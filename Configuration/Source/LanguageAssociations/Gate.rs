@@ -9,6 +9,9 @@
 //!   generated artifacts, owned output scope, derivation error findings and the
 //!   certificate check through `Hosted::Provenance::Emit` are verified in one
 //!   place.
+//!   The same drift verification applies the shared
+//!   `Provenance::Digest::Resolve_Certificate_Row` resolver to the
+//!   store-backed certificate inputs.
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
 //!
@@ -59,7 +62,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		Render::Language_Associations_Regen,
 	);
 
-	Hosted::Derivation::Drift::Verify(
+	Hosted::Derivation::Drift::Verify_With(
 		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
 			.With_Label("language-association artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
@@ -69,6 +72,10 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Language_Associations_Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Outcome.Certificate,
+			Root,
+		),
 	)
 	.Into_Result()
 }

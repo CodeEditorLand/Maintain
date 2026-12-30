@@ -55,7 +55,7 @@ test("Rest serve.js placement and bin launchers follow the Server gate", () => {
 	);
 	assert.match(Candidate, /format!\("\{\}\/bin\/\{Name\}", Paths\.Target\)/);
 	assert.match(Candidate, /include_str!\("\.\.\/Bin\/Windows\.cmd"\)/);
-	assert.match(Candidate, /include_str!\("\.\.\/Bin\/Posix\.sh"\)/);
+	assert.match(Candidate, /include_str!\("\.\.\/Bin\/Posix\.template"\)/);
 	assert.match(Candidate, /ProductServerApplicationName/);
 	for (const Name of ["fiddee-server", "code-server-oss"]) {
 		assert.ok(
@@ -75,7 +75,7 @@ test("Rest serve.js placement and bin launchers follow the Server gate", () => {
 		existsSync(
 			path.join(
 				RepositoryRoot,
-				"Element/Rest/Configuration/Source/Artifact/Server/Bin/Posix.sh",
+				"Element/Rest/Configuration/Source/Artifact/Server/Bin/Posix.template",
 			),
 		),
 	);

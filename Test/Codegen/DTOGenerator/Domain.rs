@@ -59,9 +59,10 @@ fn Fn() {
 	);
 
 	assert!(
-		Hosted::Certificate::Fresh(&Parsed, &Root).is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
+			.is_empty(),
 		"DTO certificate is fresh: {:?}",
-		Hosted::Certificate::Fresh(&Parsed, &Root)
+		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
 	);
 
 	let Encoded =

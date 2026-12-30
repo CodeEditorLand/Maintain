@@ -886,18 +886,7 @@ const StateAuthority_Section:&str =
 	"Target/Knowledge.redb#DerivedStateAuthority";
 
 fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
-	for Relative in [
-		Codegen::Generator::Services::Constants::ManifestPath::Const,
-		"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
-		"Element/Wind/Source/IPC/SkyEvent.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
-		"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
-	] {
+	for &Relative in LibraryMaintain::StateAuthority::Inputs {
 		Write_File(Root, Relative, "// fixture input\n");
 	}
 

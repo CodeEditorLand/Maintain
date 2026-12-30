@@ -19,7 +19,6 @@ use ::FeatureCore::{
 	Model::{
 		Availability,
 		Capability_Def,
-		CapabilityRow,
 		Core,
 		CountsRow,
 		Feature_Def,
@@ -226,7 +225,7 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 	let Members = Registry::Reactor_Umbrella_Members;
 
-	assert_eq!(Members.len(), 45);
+	assert_eq!(Members.len(), 44);
 
 	assert!(Registry::Reactor_Not_Umbrella.is_empty());
 
@@ -321,39 +320,6 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 			.unwrap()
 			.Ok
 	);
-}
-
-#[test]
-fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
-	let Row = FeatureRow::New(
-		"Example",
-		"Mountain",
-		"Feature",
-		Strategy::UpstreamTypeScriptShim,
-		Policy::OptIn,
-		"summary",
-	)
-	.Hosts(&["Tauri"])
-	.Requires(&["FeatureCore"]);
-
-	assert_eq!(Row.ID, "Example");
-
-	assert_eq!(Row.Strategy, Strategy::UpstreamTypeScriptShim);
-
-	assert_eq!(Row.Policy, Policy::OptIn);
-
-	assert_eq!(Row.Hosts, &["Tauri"]);
-
-	assert_eq!(Row.Requires, &["FeatureCore"]);
-
-	assert_eq!(Row.TestHooks, &["feature-core-conformance"]);
-
-	let Capability =
-		CapabilityRow::New("Example", "Workbench", "A", &["A", "B"], "summary");
-
-	assert_eq!(Capability.Strategy, Strategy::UpstreamTypeScriptShim);
-
-	assert_eq!(Capability.Default, "A");
 }
 
 #[test]
@@ -476,41 +442,29 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 	let mut Features = Registry::Features().to_vec();
 
-	Features.push(
-		FeatureRow::New(
-			"UnknownCapabilityRequirement",
-			"Mountain",
-			"Feature",
-			Strategy::UpstreamTypeScriptShim,
-			Policy::OptIn,
-			"test row naming an unknown capability",
-		)
-		.Requires(&["Tier.NotACapability"]),
-	);
+	// Synthetic negative-control rows use the canonical `FeatureRow::DEFAULT`
+	// fields; the row constructors are tested in `FeatureCore::Tests` inside
+	// the canonical registry crate.
+	Features.push(FeatureRow {
+		ID:"UnknownCapabilityRequirement",
+		Summary:"test row naming an unknown capability",
+		Requires:&["Tier.NotACapability"],
+		..FeatureRow::DEFAULT
+	});
 
-	Features.push(
-		FeatureRow::New(
-			"UnknownTierRequirement",
-			"Mountain",
-			"Feature",
-			Strategy::UpstreamTypeScriptShim,
-			Policy::OptIn,
-			"test row naming an unknown tier capability",
-		)
-		.Tiers(&["NotACapability=On"]),
-	);
+	Features.push(FeatureRow {
+		ID:"UnknownTierRequirement",
+		Summary:"test row naming an unknown tier capability",
+		Tiers:&["NotACapability=On"],
+		..FeatureRow::DEFAULT
+	});
 
-	Features.push(
-		FeatureRow::New(
-			"DisallowedTierValue",
-			"Mountain",
-			"Feature",
-			Strategy::UpstreamTypeScriptShim,
-			Policy::OptIn,
-			"test row naming a disallowed capability value",
-		)
-		.Tiers(&["WebSocket=NotAValue"]),
-	);
+	Features.push(FeatureRow {
+		ID:"DisallowedTierValue",
+		Summary:"test row naming a disallowed capability value",
+		Tiers:&["WebSocket=NotAValue"],
+		..FeatureRow::DEFAULT
+	});
 
 	let Capabilities = Registry::Capabilities();
 

@@ -293,8 +293,10 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence:String::from(
 				"Element/Grove/Configuration/Source/Transport/Channel/\
-				 WASMTransport.rs:395 (CallWASMFunction); Test/WASMTransport.\
-				 test_call_wasm_function_invokes_export",
+				 WASMTransport/Methods/Execution/CallWASMFunction.rs:15 \
+				 (CallWASMFunction); Element/Grove/Configuration/Source/\
+				 Transport/Channel/WASMTransport/Test.rs:69 \
+				 (test_call_wasm_function_invokes_export)",
 			),
 
 			Status:String::from("Retired"),
@@ -323,8 +325,12 @@ pub fn Fn() -> Vec<Type> {
 			Witness:String::from("Grove/Test/HostBridge::Callbacks_Dispatch"),
 
 			Evidence:String::from(
-				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge.rs:274 \
-				 (HostBridgeImpl::new); Test/HostBridge::test_send_to_wasm_roundtrip",
+				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
+				 Methods/Construction/New.rs:13 (Struct::new); \
+				 Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
+				 Test.rs:128 (test_send_to_wasm_roundtrip); \
+				 Element/Grove/Configuration/Source/WASM/Bridge/HostBridge/\
+				 Test.rs:206 (Struct as HostBridgeImpl)",
 			),
 
 			Status:String::from("Retired"),

@@ -440,7 +440,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows and the BuildInfo product/version/channel/commit projections",
+			Model:"Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows, the BuildInfo product/version/channel/commit projections and the extensionsGallery constants Common::Probe::Gallery reads",
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
@@ -491,7 +491,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"tsrs",
 
-			Effect:"Emit the typed identity module (Common TypeScript + Rust), the BuildInfo Rust/TS/Docs/Tauri projections and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
+			Effect:"Emit the typed identity module (Common TypeScript + Rust, including the product gallery constants), the BuildInfo Rust/TS/Docs/Tauri projections and the folded identifier-vocabulary Rust module, publish DerivedIdentifierVocabulary rows to Target/Knowledge.redb, fan product.json copies into the runtime targets and return whether any output changed",
 
 			Gate:"CodegenCheck",
 
@@ -3742,6 +3742,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Sky/Source/Function/Sky/Bridge",
 					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
 					"Element/Wind/Source/IPC/SkyEvent.ts",
+					"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 				],
 
 				Outputs:&[

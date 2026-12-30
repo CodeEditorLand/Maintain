@@ -70,9 +70,13 @@ pub const Startup_Command:&str = "Maintain Test --Scenario Element/Maintain/Conf
 
 /// Example packaged Mountain trace build: the existing `Telemetry` Cargo
 /// feature plus the compile-time `Capture`/`Emit` constants enabled, packaged
-/// into the portable built root. The `Trace`/`Record` runtime environment is
+/// into the portable built root. `CargoFeatures` is a plan-critical key and
+/// cannot be overridden with `--Env`; the Telemetry feature travels through
+/// the Tauri cargo passthrough with the canonical debug-bundled feature list
+/// (`FeatureCore,DebugREPL,DevLog`) preserved, so the one package still
+/// carries DebugREPL and DevLog. The `Trace`/`Record` runtime environment is
 /// supplied by the launcher, not baked here.
-pub const Trace_Build_Command:&str = "Maintain Build --Profile debug-bundled --Env CargoFeatures=Telemetry --Env Capture=true --Env Emit=true --Package";
+pub const Trace_Build_Command:&str = "Maintain Build --Profile debug-bundled --Env Capture=true --Env Emit=true --Package -- --no-bundle --features FeatureCore,DebugREPL,DevLog,Telemetry";
 
 /// Example packaged Mountain launch environment for one trace capture: the
 /// dev-log sink (`Record=1`) and lifecycle/extensions/config/cocoon tags,

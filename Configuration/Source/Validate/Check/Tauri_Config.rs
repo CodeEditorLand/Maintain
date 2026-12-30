@@ -10,7 +10,8 @@
 //!      production frontendDist is reported when not built yet.
 //!   2. Feature wiring: every `tauri` feature enabled in
 //!      `Element/Mountain/Cargo.toml` exists in the vendored tauri manifest;
-//!      `default-features = false`; `custom-protocol`, `wry`, `tray-icon`,
+//!      `default-features = false` (explicit on the member or inherited from
+//!      `[workspace.dependencies] tauri`); `custom-protocol`, `wry`, `tray-icon`,
 //!      `image-png`, `common-controls-v6` stay enabled; release-DCE candidates
 //!      (`devtools`, `rustls-tls`, `dynamic-acl`, …) are reported as warnings;
 //!      every `tauri/<feature>` reference resolves.
@@ -247,26 +248,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 	}
 
-	let Default_Features = Tauri_Dep
-		.and_then(|Each| Each.get("default-features"))
-		.and_then(toml::Value::as_bool);
-
-	Report.Check(
-		"Mountain's tauri dependency disables default features (keeps dynamic-acl out)",
-
-		Default_Features == Some(false),
-
-		&format!(
-			"default-features={}",
-
-			match Default_Features {
-				Some(Value) => Value.to_string(),
-
-				None => String::from("undefined"),
-			}
-		),
-	);
-
 	// Plugin crates: declared vs used in Mountain source.
 	let Declared_Plugins:Vec<String> = Dependencies
 		.map(|Each| {
@@ -340,6 +321,59 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// Root [patch.crates-io] tauri paths exist.
 	let Root_Cargo =
 		Read_TOML(&mut Report, "Cargo.toml", &Root.join("Cargo.toml"));
+
+	// A workspace-injected dependency inherits `default-features` from
+	// `[workspace.dependencies]`; only an explicit member value overrides it.
+	let Workspace_Default_Features = Root_Cargo
+		.as_ref()
+		.and_then(|Manifest| Manifest.get("workspace"))
+		.and_then(|Workspace| Workspace.get("dependencies"))
+		.and_then(|Each| Each.get("tauri"))
+		.and_then(toml::Value::as_table)
+		.and_then(|Each| Each.get("default-features"))
+		.and_then(toml::Value::as_bool);
+
+	let Tauri_Uses_Workspace = Tauri_Dep
+		.and_then(|Each| Each.get("workspace"))
+		.and_then(toml::Value::as_bool)
+		.unwrap_or(false);
+
+	let Explicit_Default_Features = Tauri_Dep
+		.and_then(|Each| Each.get("default-features"))
+		.and_then(toml::Value::as_bool);
+
+	let Default_Features = match Explicit_Default_Features {
+		Some(Value) => Some(Value),
+
+		None if Tauri_Uses_Workspace => Workspace_Default_Features,
+
+		None => None,
+	};
+
+	let Inherited =
+		Tauri_Uses_Workspace && Explicit_Default_Features.is_none();
+
+	Report.Check(
+		"Mountain's tauri dependency disables default features (keeps dynamic-acl out)",
+
+		Default_Features == Some(false),
+
+		&format!(
+			"default-features={}{}",
+
+			match Default_Features {
+				Some(Value) => Value.to_string(),
+
+				None => String::from("undefined"),
+			},
+
+			match Inherited {
+				true => " (inherited from workspace.dependencies.tauri)",
+
+				false => "",
+			}
+		),
+	);
 
 	let mut Patch_Checked:usize = 0;
 

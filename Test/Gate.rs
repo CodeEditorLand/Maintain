@@ -4,6 +4,8 @@
 //!
 //! - `Require_Fact(<missing>)`: refuses an absent effectClaims fact instead of
 //!   reusing the committed generated file.
+//! - `EffectClaimsGateCreatesTemporaryStore`: the effect-claims gate creates
+//!   its temporary store directory before writing and cleans it up afterwards.
 //! - `Profile_Invariants`: mutated descriptors prove each pure profile
 //!   invariant predicate rejects a contradictory Reactor, feature, route-gate,
 //!   host or Electron mapping with a named reason.

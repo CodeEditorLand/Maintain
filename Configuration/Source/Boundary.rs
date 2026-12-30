@@ -7,15 +7,17 @@
 //!   Parity agent or Water/Route owner.
 //! - `Contract::Owner::Const`: `"Maintain"` - one owner for maintenance acts.
 //! - `Contract::ForbiddenTokens::Const`: research/driver/Water artifacts
-//!   Maintain must never reference (`Keys.json`, `Keys.rs`, `Research/`,
+//!   Maintain must never reference (`Keys.json`, `Research/`,
 //!   `Classification.json`, `RouteState.json`, `Coverage.json`, `Parity.json`,
-//!   `Replay.json`, `Unobservable.json`, `Water Emit`).
+//!   `Replay.json`, `Unobservable.json`, `Water Emit`). Product `Keys.rs`
+//!   modules and the generated `Fact/Keys.rs` table are product-owned.
 //! - `Contract::ForbiddenDeps::Const`: crates Maintain must never depend on
 //!   (`Water`, `Schema`, `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`,
-//!   `Coverage`, `Parity`, `Reverse`, `Flow`, `Addon`, `Script`, `Compile`,
-//!   `Keys`, `Research`, `Driver`).
+//!   `Coverage`, `Parity`, `Reverse`, `Flow`, `Addon`, `Script`, `Keys`,
+//!   `Research`, `Driver`); the active leaf crate `Compile` is allowed.
 //! - `Scan::Scan_Text::Fn(Text) -> Vec<(usize, &'static str)>`: line-numbered
-//!   hits of a forbidden token in code lines; `//` comments are not facts.
+//!   hits of a forbidden token in code lines; `//` comments are not facts and
+//!   tokens match only as whole file-name tokens.
 //! - `Manifest::Deps_Of::Fn(Manifest) -> Vec<String>`: forbidden dependency
 //!   names declared under `[dependencies]`, `[build-dependencies]` or
 //!   `[dev-dependencies]`.
@@ -23,18 +25,24 @@
 //!   package names declared under `dependencies`, `devDependencies`,
 //!   `peerDependencies` or `optionalDependencies` in a `package.json` manifest.
 //! - `Contract::ElementForbiddenFiles::Const`: research/driver/Water artifact
-//!   files no Element may keep under its own tree (`Keys.json`, `Keys.rs`,
-//!   `Classification.json`, ledgers and generated contracts).
+//!   files no Element may keep under its own tree (`Keys.json`,
+//!   `Classification.json`, ledgers and generated contracts); product
+//!   `Keys.rs` modules are allowed.
 //! - `Report::Fn(LandRoot) -> Result<Summary::Struct, String>`: scans
-//!   Maintain's `Configuration/Source` (and `Override`/`Generated` when
-//!   present) and `Cargo.toml`, checks forbidden references, files,
-//!   dependencies and cross-plane `pub use` facades.
+//!   Maintain's `Configuration/Source` and all ten leaf crate sources
+//!   (`Codegen`, `Compile`, `Derive`, `FeatureCore`, `Generator`, `Grammar`,
+//!   `Implementation`, `Intake`, `Knowledge`, `Runtime`), `Override`/`Generated`
+//!   when present, and `Cargo.toml`; skips Maintain's own `Boundary` rule files
+//!   and checks forbidden references, files, dependencies and cross-plane `pub
+//!   use` facades.
 //! - `Report::Summary::Passed`: no forbidden references, files, dependencies or
 //!   cross-plane facades.
 //! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`:
 //!   audits every workspace Element for its README plane/owner declaration,
 //!   forbidden references, files, `Cargo.toml` dependencies, `package.json`
-//!   dependencies and cross-plane `pub use` facades; Element directories
+//!   dependencies and cross-plane `pub use` facades; forbidden token hits honor
+//!   the shared `Common::Boundary::Rule::TokenAllowed` exception owner, each
+//!   Element's own `Boundary` rule files are skipped, and Element directories
 //!   excluded by the root `Cargo.toml` `[workspace] exclude` list are skipped.
 //! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub
 //!   use` facade lines, delegated to `Common::Boundary::Scan::Facades_Of::Fn`.

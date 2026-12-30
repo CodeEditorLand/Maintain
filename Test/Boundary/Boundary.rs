@@ -3,11 +3,14 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `All_Elements_Declare_Boundary`,
+//!   `Boundary_Own_Rules_And_Product_Keys_Modules_Are_Allowed`,
+//!   `Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON`,
 //!   `Element_Boundary_Refuses_All_New_Violations`,
 //!   `Element_Declaration_Accepts_Canonical_Plane_Owner_Forms`,
 //!   `Excluded_Elements_Are_Skipped`,
 //!   `Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane`,
-//!   `Listed_Elements_Share_Boundary_Coverage`, `Maintain_Boundary_Passes`.
+//!   `Leaf_Sources_Are_Scanned`, `Listed_Elements_Share_Boundary_Coverage`,
+//!   `Maintain_Boundary_Passes`.
 //!
 //! ## Limits
 //!
@@ -15,6 +18,12 @@
 
 #[path = "Boundary/All_Elements_Declare_Boundary.rs"]
 pub mod All_Elements_Declare_Boundary;
+
+#[path = "Boundary/Boundary_Own_Rules_And_Product_Keys_Modules_Are_Allowed.rs"]
+pub mod Boundary_Own_Rules_And_Product_Keys_Modules_Are_Allowed;
+
+#[path = "Boundary/Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON.rs"]
+pub mod Element_Boundary_Allows_Product_Keys_Modules_And_Refuses_Research_Keys_JSON;
 
 #[path = "Boundary/Element_Boundary_Refuses_All_New_Violations.rs"]
 pub mod Element_Boundary_Refuses_All_New_Violations;
@@ -27,6 +36,9 @@ pub mod Excluded_Elements_Are_Skipped;
 
 #[path = "Boundary/Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane.rs"]
 pub mod Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane;
+
+#[path = "Boundary/Leaf_Sources_Are_Scanned.rs"]
+pub mod Leaf_Sources_Are_Scanned;
 
 #[path = "Boundary/Listed_Elements_Share_Boundary_Coverage.rs"]
 pub mod Listed_Elements_Share_Boundary_Coverage;

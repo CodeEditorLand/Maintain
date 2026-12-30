@@ -3,19 +3,31 @@
 //! ## Contract
 //!
 //! - `Boundary::Check::Fn` passes on the Maintain tree with no forbidden
-//!   references, files, dependencies or cross-plane `pub use` facades.
-//! - `Boundary::Scan::Scan_Text::Fn` reports a forbidden token in a code line
-//!   and ignores one in a `//` comment.
+//!   references, files, dependencies or cross-plane `pub use` facades; the
+//!   active leaf crate `Compile` is allowed and research dependencies stay
+//!   refused.
+//! - `Boundary::Scan::Scan_Text::Fn` reports a forbidden token in a code line,
+//!   matches only whole file-name tokens (`EnvKeys.rs` is not `Keys.rs`) and
+//!   ignores one in a `//` comment.
+//! - `Boundary::Report::Fn` scans Maintain's `Configuration/Source` and all ten
+//!   leaf crate sources (`Codegen`, `Compile`, `Derive`, `FeatureCore`,
+//!   `Generator`, `Grammar`, `Implementation`, `Intake`, `Knowledge`,
+//!   `Runtime`), skips Maintain's own `Boundary` rule files, and allows product
+//!   `Keys.rs` modules while refusing research artifacts.
 //! - `Boundary::Manifest::Deps_Of::Fn` and
 //!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
 //!   npm dependencies.
 //! - `Boundary::Elements::Fn` audits every workspace Element for its README
 //!   declaration, forbidden references, files, `Cargo.toml`/`package.json`
-//!   dependencies and cross-plane `pub use` facades.
+//!   dependencies and cross-plane `pub use` facades; forbidden token hits honor
+//!   the shared `Common::Boundary::Rule::TokenAllowed` exceptions and each
+//!   Element's own `Boundary` rule files are skipped.
 //! - Synthetic Element trees prove the file-presence, package dependency and
 //!   cross-plane facade checks refuse violations while barrel re-exports and
-//!   allowlisted cross-crate re-exports are allowed; canonical linked-owner
-//!   README declarations are accepted.
+//!   allowlisted cross-crate re-exports are allowed; product `Keys.rs` modules
+//!   and policy names are allowed while research `Keys.json` references and
+//!   files stay refused; canonical linked-owner README declarations are
+//!   accepted.
 //! - The 16 workspace Elements are audited by `Boundary::Elements::Fn`; the
 //!   listed Elements share boundary coverage and workspace-excluded research
 //!   assets are skipped while real Elements stay audited.

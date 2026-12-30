@@ -1111,7 +1111,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 			.expect("ReactorBackend feature")
 			.iter()
 			.filter_map(toml::Value::as_str)
-			.any(|Each| Each == "ReactorIPC")
+			.any(|Each| Each == "ReactorTerminal")
 	);
 
 	assert!(
@@ -2853,6 +2853,332 @@ fn Use() {
 	assert!(
 		!Second.Results.iter().any(|Each| Each.Check.contains("regressed"))
 	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Dependency graph scope controls (task-357)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn dependency_graph_excludes_nested_workspace_member_from_parent_usage() {
+	use Check::Dependency_Graph::Scan;
+
+	let Fixture = Scratch("dependency-graph-nested-member");
+
+	Write_Fixture(
+		&Fixture,
+		"Cargo.toml",
+		r#"[workspace]
+members = ["Parent", "Parent/Leaf"]
+[workspace.dependencies]
+UsedInParent = { path = "Parent" }
+LeafOnly = { path = "Parent/Leaf" }
+LeafIntegrationOnly = { path = "Parent/Leaf" }
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Parent/Cargo.toml",
+		r#"[package]
+name = "Parent"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+path = "Configuration/Source/Library.rs"
+
+[dependencies]
+UsedInParent = { workspace = true }
+LeafOnly = { workspace = true }
+LeafIntegrationOnly = { workspace = true }
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Parent/Configuration/Source/Library.rs",
+		r#"pub fn Use() {
+	let _ = UsedInParent::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Parent/Leaf/Cargo.toml",
+		r#"[package]
+name = "Leaf"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+path = "Source/Library.rs"
+
+[[test]]
+name = "Integration"
+path = "Test/Integration.rs"
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Parent/Leaf/Source/Library.rs",
+		r#"pub fn Use() {
+	let _ = LeafOnly::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Parent/Leaf/Test/Integration.rs",
+		r#"fn T() {
+	let _ = LeafIntegrationOnly::X;
+}
+"#,
+	);
+
+	let Findings = Scan(&Fixture).expect("scan fixture");
+
+	assert_eq!(Findings.Members, 2);
+
+	assert!(
+		Findings.Unused.iter().any(|Each| Each.contains("LeafOnly")),
+		"{:?}",
+		Findings.Unused
+	);
+
+	assert!(
+		Findings
+			.Unused
+			.iter()
+			.any(|Each| Each.contains("LeafIntegrationOnly")),
+		"{:?}",
+		Findings.Unused
+	);
+
+	assert!(
+		!Findings.Unused.iter().any(|Each| Each.contains("UsedInParent")),
+		"{:?}",
+		Findings.Unused
+	);
+
+	assert!(
+		!Findings
+			.Test_Only
+			.iter()
+			.any(|Each| Each.contains("LeafIntegrationOnly")),
+		"{:?}",
+		Findings.Test_Only
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn dependency_graph_classifies_test_scope_by_module_structure_and_integration_directory()
+{
+	use Check::Dependency_Graph::Scan;
+
+	let Fixture = Scratch("dependency-graph-test-scope");
+
+	Write_Fixture(
+		&Fixture,
+		"Cargo.toml",
+		r#"[workspace]
+members = ["Crate"]
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Cargo.toml",
+		r#"[package]
+name = "Crate"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+path = "Configuration/Source/Library.rs"
+
+[features]
+TestStage = []
+
+[dependencies]
+NormalModule = "1"
+FeatureModule = "1"
+CfgModuleOnly = "1"
+PathTestOnly = "1"
+IntegrationOnly = "1"
+DefaultTestsOnly = "1"
+InlineTestOnly = "1"
+UnusedNormal = "1"
+
+[dev-dependencies]
+DevUsed = "1"
+CfgDevUsed = "1"
+InlineDevUsed = "1"
+
+[[test]]
+name = "Integration"
+path = "Test/Integration.rs"
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Library.rs",
+		r#"pub mod Test;
+
+pub mod FeatureTest;
+
+pub mod Terminal;
+
+#[cfg(test)]
+mod UnitTest;
+
+#[cfg(test)]
+mod Inline {
+	fn Test() {
+		let _ = InlineTestOnly::X;
+		let _ = InlineDevUsed::X;
+	}
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Test.rs",
+		"pub mod Scenario;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Test/Scenario.rs",
+		"pub mod Adapter;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Test/Scenario/Adapter.rs",
+		"pub mod HTTP;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Test/Scenario/Adapter/HTTP.rs",
+		r#"pub fn Use() {
+	let _ = NormalModule::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/FeatureTest.rs",
+		r#"pub fn Use() {
+	let _ = FeatureModule::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/UnitTest.rs",
+		r#"fn Test() {
+	let _ = CfgModuleOnly::X;
+	let _ = CfgDevUsed::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Terminal.rs",
+		r#"#[cfg(test)]
+#[path = "Terminal/Test.rs"]
+pub mod Test;
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Terminal/Test.rs",
+		"pub mod Child;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Configuration/Source/Terminal/Child.rs",
+		r#"fn Test() {
+	let _ = PathTestOnly::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/Test/Integration.rs",
+		r#"fn T() {
+	let _ = IntegrationOnly::X;
+	let _ = DevUsed::X;
+}
+"#,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Crate/tests/DefaultIntegration.rs",
+		r#"fn T() {
+	let _ = DefaultTestsOnly::X;
+}
+"#,
+	);
+
+	let Findings = Scan(&Fixture).expect("scan fixture");
+
+	let Unused = Findings.Unused.join("\n");
+
+	let Test_Only = Findings.Test_Only.join("\n");
+
+	assert!(Unused.contains("UnusedNormal"), "{Unused}");
+
+	for Normal in [
+		"NormalModule",
+		"FeatureModule",
+		"DevUsed",
+		"CfgDevUsed",
+		"InlineDevUsed",
+	] {
+		assert!(!Unused.contains(Normal), "{Normal} in unused:\n{Unused}");
+
+		assert!(
+			!Test_Only.contains(Normal),
+			"{Normal} in test-only:\n{Test_Only}"
+		);
+	}
+
+	for Test_Only_Dependency in [
+		"CfgModuleOnly",
+		"PathTestOnly",
+		"IntegrationOnly",
+		"DefaultTestsOnly",
+		"InlineTestOnly",
+	] {
+		assert!(
+			Test_Only.contains(Test_Only_Dependency),
+			"{Test_Only_Dependency} missing from test-only:\n{Test_Only}"
+		);
+
+		assert!(
+			!Unused.contains(Test_Only_Dependency),
+			"{Test_Only_Dependency} in unused:\n{Unused}"
+		);
+	}
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
@@ -6007,6 +6333,326 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 	let _ = std::fs::remove_dir_all(&Fixture);
 
 	let _ = std::fs::remove_dir_all(&Clean);
+}
+
+// ---------------------------------------------------------------------------
+// Tauri configuration and session-scope negative controls
+// ---------------------------------------------------------------------------
+
+#[test]
+fn tauri_configuration_workspace_inheritance_requires_default_features_false()
+{
+	use Check::Tauri_Config::Run;
+
+	let Fixture = Scratch("tauri-configuration");
+
+	let Required_Features =
+		"[\"common-controls-v6\", \"custom-protocol\", \"image-png\", \"tray-icon\", \"wry\"]";
+
+	let Write_Manifest = |Member_Default_Features:&str| {
+		Write_Fixture(
+			&Fixture,
+			"Element/Mountain/Cargo.toml",
+			&format!(
+				"[package]\nname = \"Mountain\"\nversion = \"0.1.0\"\n\n[dependencies]\ntauri = {{ workspace = true{Member_Default_Features}, features = {Required_Features} }}\n\n[features]\ndefault = []\n"
+			),
+		);
+	};
+
+	let Write_Root = |Root_Tauri:&str| {
+		Write_Fixture(
+			&Fixture,
+			"Cargo.toml",
+			&format!("[workspace.dependencies]\n{Root_Tauri}\n"),
+		);
+	};
+
+	Write_Fixture(
+		&Fixture,
+		"Dependency/Tauri/Dependency/Tauri/crates/tauri/Cargo.toml",
+		"[package]\nname = \"tauri\"\nversion = \"2.0.0\"\n\n[features]\ncommon-controls-v6 = []\ncustom-protocol = []\nimage-png = []\ntray-icon = []\nwry = []\n",
+	);
+
+	for Relative in [
+		"Element/Mountain/tauri.conf.json",
+		"Element/Mountain/tauri.conf.prod.json",
+		"Element/Mountain/tauri.microsoftstore.conf.json",
+	] {
+		Write_Fixture(
+			&Fixture,
+			Relative,
+			"{\"app\":{},\"build\":{},\"bundle\":{},\"identifier\":\"land.mountain\",\"productName\":\"Mountain\",\"version\":\"0.1.0\"}\n",
+		);
+	}
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Check_Name =
+		"Mountain's tauri dependency disables default features (keeps dynamic-acl out)";
+
+	let Row = |Outcome:&Report::Report| {
+		Outcome
+			.Results
+			.iter()
+			.find(|Each| Each.Check == Check_Name)
+			.cloned()
+			.expect("default-features check row")
+	};
+
+	// workspace = true inherits false from [workspace.dependencies] tauri.
+	Write_Root("tauri = { version = \"2\", default-features = false }");
+
+	Write_Manifest("");
+
+	let Inherited_False = Run(&Options);
+
+	assert_eq!(
+		Inherited_False.Counts().Error,
+		0,
+		"{:?}",
+		Inherited_False.Results
+	);
+
+	let Inherited_False_Row = Row(&Inherited_False);
+
+	assert_eq!(Inherited_False_Row.Level, Report::Level::Pass);
+
+	assert!(
+		Inherited_False_Row.Detail.contains(
+			"default-features=false (inherited from workspace.dependencies.tauri)"
+		),
+		"{}",
+		Inherited_False_Row.Detail
+	);
+
+	// workspace = true inherits true from [workspace.dependencies] tauri.
+	Write_Root("tauri = { version = \"2\", default-features = true }");
+
+	let Inherited_True = Run(&Options);
+
+	assert_eq!(
+		Inherited_True.Counts().Error,
+		1,
+		"{:?}",
+		Inherited_True.Results
+	);
+
+	let Inherited_True_Row = Row(&Inherited_True);
+
+	assert_eq!(Inherited_True_Row.Level, Report::Level::Error);
+
+	assert!(
+		Inherited_True_Row.Detail.contains(
+			"default-features=true (inherited from workspace.dependencies.tauri)"
+		),
+		"{}",
+		Inherited_True_Row.Detail
+	);
+
+	// An absent workspace default-features is undefined and fails the check.
+	Write_Root("tauri = { version = \"2\" }");
+
+	let Inherited_Absent = Run(&Options);
+
+	assert_eq!(
+		Inherited_Absent.Counts().Error,
+		1,
+		"{:?}",
+		Inherited_Absent.Results
+	);
+
+	let Inherited_Absent_Row = Row(&Inherited_Absent);
+
+	assert_eq!(Inherited_Absent_Row.Level, Report::Level::Error);
+
+	assert!(
+		Inherited_Absent_Row.Detail.contains(
+			"default-features=undefined (inherited from workspace.dependencies.tauri)"
+		),
+		"{}",
+		Inherited_Absent_Row.Detail
+	);
+
+	// An explicit member default-features = false wins over a true workspace
+	// value.
+	Write_Root("tauri = { version = \"2\", default-features = true }");
+
+	Write_Manifest(", default-features = false");
+
+	let Explicit_False = Run(&Options);
+
+	assert_eq!(
+		Explicit_False.Counts().Error,
+		0,
+		"{:?}",
+		Explicit_False.Results
+	);
+
+	let Explicit_False_Row = Row(&Explicit_False);
+
+	assert_eq!(Explicit_False_Row.Level, Report::Level::Pass);
+
+	assert!(
+		Explicit_False_Row.Detail.contains("default-features=false")
+			&& !Explicit_False_Row
+				.Detail
+				.contains("inherited from workspace.dependencies.tauri"),
+		"{}",
+		Explicit_False_Row.Detail
+	);
+
+	// An explicit member default-features = true wins over a false workspace
+	// value.
+	Write_Root("tauri = { version = \"2\", default-features = false }");
+
+	Write_Manifest(", default-features = true");
+
+	let Explicit_True = Run(&Options);
+
+	assert_eq!(
+		Explicit_True.Counts().Error,
+		1,
+		"{:?}",
+		Explicit_True.Results
+	);
+
+	let Explicit_True_Row = Row(&Explicit_True);
+
+	assert_eq!(Explicit_True_Row.Level, Report::Level::Error);
+
+	assert!(
+		Explicit_True_Row.Detail.contains("default-features=true")
+			&& !Explicit_True_Row
+				.Detail
+				.contains("inherited from workspace.dependencies.tauri"),
+		"{}",
+		Explicit_True_Row.Detail
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps()
+{
+	use Check::Session_Scope::Run;
+
+	let Fixture = Scratch("session-scope");
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Owner =
+		"Element/Cocoon/Source/Protocol/Ownership/ExtHostFrameOwnership.ts";
+
+	// The migrated owner keeps CreateSessionScope and holds no module-level map.
+	Write_Fixture(&Fixture, Owner, &Read(Owner));
+
+	let Migrated = Run(&Options);
+
+	let Owner_Errors:Vec<String> = Migrated
+		.Results
+		.iter()
+		.filter(|Each| {
+			Each.Level == Report::Level::Error && Each.Detail.contains(Owner)
+		})
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(Owner_Errors.is_empty(), "{Owner_Errors:?}");
+
+	assert!(
+		Migrated.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "no-unregistered-session-maps"
+		}),
+		"{:?}",
+		Migrated.Results
+	);
+
+	// The deleted Legacy_Files row leaves no stale ratchet note for the owner.
+	assert!(
+		!Migrated.Results.iter().any(|Each| {
+			Each.Check == "legacy-session-maps-stale"
+				&& Each.Detail.contains(Owner)
+		}),
+		"{:?}",
+		Migrated.Results
+	);
+
+	// Losing the shared scope usage from a registered owner is an Error.
+	Write_Fixture(&Fixture, Owner, "export const Detached = 1;\n");
+
+	let Missing = Run(&Options);
+
+	assert!(
+		Missing.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "session-scope-registration-missing"
+				&& Each.Detail.contains(Owner)
+				&& Each.Detail.contains("CreateSessionScope")
+		}),
+		"{:?}",
+		Missing.Results
+	);
+
+	// Fresh module-level Map/Set declarations in a scanned root are reported
+	// per line; the migrated owner is no longer on the Legacy_Files ratchet.
+	let Fresh =
+		"Element/Cocoon/Source/Protocol/Ownership/FreshOwnershipState.ts";
+
+	Write_Fixture(
+		&Fixture,
+		Fresh,
+		"const FreshHandles = new Map<string, number>();\nconst FreshWithheld = new Set<number>();\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Owner,
+		"const SuppressedHandles = new Map<string, Set<number>>();\n",
+	);
+
+	let Unregistered = Run(&Options);
+
+	let Hits:Vec<&Report::Result> = Unregistered
+		.Results
+		.iter()
+		.filter(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "no-unregistered-session-maps"
+		})
+		.collect();
+
+	for Expected in [
+		"FreshOwnershipState.ts:1:",
+		"FreshOwnershipState.ts:2:",
+		"ExtHostFrameOwnership.ts:1:",
+	] {
+		assert!(
+			Hits.iter().any(|Each| {
+				Each.Detail.contains(Expected)
+					&& Each.Detail.contains("is not registered session state")
+			}),
+			"{Expected} missing from {:?}",
+			Hits.iter().map(|Each| &Each.Detail).collect::<Vec<_>>()
+		);
+	}
+
+	assert!(
+		!Hits
+			.iter()
+			.any(|Each| Each.Detail.contains("exceeds the recorded legacy ratchet")),
+		"{:?}",
+		Hits.iter().map(|Each| &Each.Detail).collect::<Vec<_>>()
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
 use std::fmt::Write as _;

@@ -276,7 +276,8 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 	);
 
 	assert!(
-		Hosted::Certificate::Fresh(&Parsed, &Root).is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(&Parsed, &Root)
+			.is_empty(),
 		"canonical certificate digests match disk"
 	);
 

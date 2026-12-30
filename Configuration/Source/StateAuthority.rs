@@ -9,8 +9,10 @@
 //!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
 //!   `Element/Sky/Source/Function/Sky/Bridge/`, `InstallSkyBridge.ts`
-//!   `DOMMirrorChannels` and Wind's `SkyEvent.ts`.
-//! - `Output` is the typed `Land.StateAuthority/1` matrix: nine domain rows,
+//!   `DOMMirrorChannels`, Wind's `SkyEvent.ts` and the authored
+//!   `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json`
+//!   channel rows.
+//! - `Output` is the typed `Land.StateAuthority/1` matrix: seven domain rows,
 //!   summary counts, per-source SHA-256 digests, generator provenance and a
 //!   canonical digest. `TypeScript(Output)` emits the typed projection
 //!   `Element/Common/TypeScript/Generated/StateAuthority/StateAuthority.ts`
@@ -83,6 +85,27 @@ const SkyBridgePath:&str =
 	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts";
 
 const SkyEventPath:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
+
+/// Authored SkyBridgeAdapters policy that owns the adapter family channel rows
+/// (`<Family>Adapter.<Key>Channel` resolves through these rows).
+const SkyBridgePolicyPath:&str =
+	"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json";
+
+/// Repository-relative inputs the matrix reads, fingerprints and hashes into
+/// `SourceDigests`.
+pub const Inputs:&[&str] = &[
+	ServicesPath,
+	SkyBridgePath,
+	SkyEventPath,
+	SkyBridgePolicyPath,
+	"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
+	"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
+];
 
 /// Input of the state-authority derivation: the Land root.
 #[derive(Clone, Debug, Default)]
@@ -192,6 +215,39 @@ pub struct DomMirror {
 	pub Channel:String,
 
 	pub DomEvent:Option<String>,
+}
+
+/// Authored SkyBridgeAdapters policy document shape the matrix reads.
+#[derive(serde::Deserialize)]
+struct AdapterPolicyFile {
+	Families:std::collections::BTreeMap<String, AdapterFamilyPolicy>,
+}
+
+/// One authored SkyBridgeAdapters policy family.
+#[derive(serde::Deserialize)]
+struct AdapterFamilyPolicy {
+	#[serde(default)]
+	Channels:Vec<AdapterChannelPolicy>,
+}
+
+/// One authored SkyBridgeAdapters channel row.
+#[derive(serde::Deserialize)]
+struct AdapterChannelPolicy {
+	Key:String,
+
+	#[serde(default)]
+	Channel:Option<String>,
+
+	#[serde(default)]
+	SkyEvent:Option<String>,
+}
+
+/// Typed view of the authored SkyBridgeAdapters policy channel rows.
+#[derive(Clone, Debug, Default)]
+struct AdapterPolicy {
+	Families:std::collections::BTreeSet<String>,
+
+	Channels:std::collections::BTreeMap<(String, String), String>,
 }
 
 /// One removed symbol checked absent from the status-bar installer.
@@ -369,9 +425,69 @@ fn IdentifierAt(Text:&str, At:usize) -> String {
 	Text[At..End].to_string()
 }
 
+/// Parse the authored SkyBridgeAdapters policy into its family names and
+/// channel rows (`(family, key) -> SkyEvent.<Name>` or channel string).
+fn ParseAdapterPolicy(Source:&str) -> Result<AdapterPolicy, String> {
+	let File:AdapterPolicyFile = serde_json::from_str(Source).map_err(|Cause| {
+		format!("state-authority: SkyBridgeAdapters policy invalid: {Cause}")
+	})?;
+
+	let mut Out = AdapterPolicy::default();
+
+	for (Family, Spec) in File.Families {
+		Out.Families.insert(Family.clone());
+
+		for Row in Spec.Channels {
+			let Token = match Row.SkyEvent.as_deref() {
+				Some(Event) if !Event.is_empty() => format!("SkyEvent.{Event}"),
+
+				_ => match Row.Channel.as_deref() {
+					Some(Channel) if !Channel.is_empty() => {
+						Channel.to_string()
+					},
+
+					_ => continue,
+				},
+			};
+
+			Out.Channels.insert((Family.clone(), Row.Key), Token);
+		}
+	}
+
+	Ok(Out)
+}
+
+/// Resolve a generated `<Family>Adapter.<Key>Channel` property reference to
+/// the policy channel row's token.
+fn ResolveAdapterChannel(
+	Reference:&str,
+	AdapterChannels:&std::collections::BTreeMap<(String, String), String>,
+) -> Option<String> {
+	let (Adapter, Property) = Reference.split_once('.')?;
+
+	let Family = Adapter.strip_prefix("Sky")?.strip_suffix("Adapter")?;
+
+	let Key = Property.strip_suffix("Channel")?;
+
+	if Family.is_empty() || Key.is_empty() {
+		return None;
+	}
+
+	AdapterChannels.get(&(Family.to_string(), Key.to_string())).cloned()
+}
+
 /// Scan every `Register(...)` / `GatedRegister(...)` call as
 /// `(raw token, normalized channel, handler)`.
-fn ScanRegistrations(Source:&str) -> Vec<(String, String, String)> {
+///
+/// Literal channels and `SkyEvent.<Name>` tokens stay as written. A generated
+/// adapter channel property (`Sky<Family>Adapter.<Key>Channel`) resolves
+/// through the authored SkyBridgeAdapters policy channel rows to its
+/// `SkyEvent.<Name>` token (or channel string when the row has no SkyEvent);
+/// an adapter channel property absent from the policy is refused.
+fn ScanRegistrations(
+	Source:&str,
+	AdapterChannels:&std::collections::BTreeMap<(String, String), String>,
+) -> Result<Vec<(String, String, String)>, String> {
 	let mut Out = Vec::new();
 
 	let mut Index = 0usize;
@@ -397,9 +513,38 @@ fn ScanRegistrations(Source:&str) -> Vec<(String, String, String)> {
 
 			(format!("SkyEvent.{Name}"), "SkyEvent.".len() + Name.len())
 		} else {
-			Index = Pos + 1;
+			let Receiver = IdentifierAt(Source, Pos);
 
-			continue;
+			let After = Pos + Receiver.len();
+
+			let Property = if Receiver.starts_with("Sky")
+				&& Receiver.ends_with("Adapter")
+				&& Source.as_bytes().get(After) == Some(&b'.')
+			{
+				IdentifierAt(Source, After + 1)
+			} else {
+				String::new()
+			};
+
+			if Property.ends_with("Channel") {
+				let Reference = format!("{Receiver}.{Property}");
+
+				match ResolveAdapterChannel(&Reference, AdapterChannels) {
+					Some(Resolved) => {
+						(Resolved, Receiver.len() + 1 + Property.len())
+					},
+
+					None => {
+						return Err(format!(
+							"state-authority: unresolved generated adapter channel reference {Reference}"
+						));
+					},
+				}
+			} else {
+				Index = (Pos + 1).min(Source.len());
+
+				continue;
+			}
 		};
 
 		let mut Tail = Pos + Length;
@@ -427,10 +572,10 @@ fn ScanRegistrations(Source:&str) -> Vec<(String, String, String)> {
 
 		Out.push((Token, String::new(), Handler));
 
-		Index = Tail.max(Pos + 1);
+		Index = Tail.max(Pos + 1).min(Source.len());
 	}
 
-	Out
+	Ok(Out)
 }
 
 /// Normalize raw channel tokens (`"sky://x"` or `SkyEvent.Name`) to channel
@@ -726,29 +871,59 @@ fn CocoonFact(
 	}
 }
 
+/// Whether a gate expression is a generated native-RPC ownership consequence.
+fn NativeRPCGate(Expression:Option<&str>) -> bool {
+	matches!(Expression, Some("IsNativeExtensionHostRPC()") | Some("true"))
+		|| Expression
+			.map(|Value| {
+				Value.ends_with(".NativeExtensionHostOwns()")
+					|| Value.ends_with(".StockOwnsExtHost")
+			})
+			.unwrap_or(false)
+}
+
 /// Build a gate fact from one source constant.
 fn GateFactOf(Source:&str, Symbol:&str) -> GateFact {
 	let Expression = DeriveConstant(Source, Symbol);
 
-	let NativeRPC = matches!(
-		Expression.as_deref(),
-		Some("IsNativeExtensionHostRPC()") | Some("true")
-	) || Expression
-		.as_deref()
-		.map(|Value| {
-			Value.ends_with(".NativeExtensionHostOwns()")
-				|| Value.ends_with(".StockOwnsExtHost")
-		})
-		.unwrap_or(false);
-
 	GateFact {
 		Symbol:Symbol.to_string(),
 
+		Present:Expression.is_some(),
+
+		NativeRPC:NativeRPCGate(Expression.as_deref()),
+
+		Expression,
+	}
+}
+
+/// Build a gate fact from a generated adapter ownership call
+/// (`Sky<Family>Adapter.NativeExtensionHostOwns()`) used directly in `Source`.
+fn AdapterGateFactOf(
+	Source:&str,
+	Families:&std::collections::BTreeSet<String>,
+) -> GateFact {
+	let Expression = Families.iter().find_map(|Family| {
+		let Candidate = format!("Sky{Family}Adapter.NativeExtensionHostOwns()");
+
+		Source.contains(&Candidate).then_some(Candidate)
+	});
+
+	let Symbol = Expression
+		.as_deref()
+		.map(|Value| Value.trim_end_matches("()").to_string())
+		.unwrap_or_else(|| String::from("NativeExtensionHostOwns"));
+
+	let Present = Expression.is_some();
+
+	GateFact {
+		Symbol,
+
+		NativeRPC:NativeRPCGate(Expression.as_deref()),
+
 		Expression,
 
-		Present:DeriveConstant(Source, Symbol).is_some(),
-
-		NativeRPC,
+		Present,
 	}
 }
 
@@ -790,6 +965,10 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let SkyEventSource = Read(Root, SkyEventPath)?;
 
+	let SkyBridgePolicy = Read(Root, SkyBridgePolicyPath)?;
+
+	let AdapterPolicy = ParseAdapterPolicy(&SkyBridgePolicy)?;
+
 	let Statusbar =
 		Read(Root, &format!("{BridgeDirectory}/InstallStatusbar.ts"))?;
 
@@ -818,11 +997,15 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let DomMirrors = DeriveDomMirrorTable(&SkyBridge);
 
-	let StatusbarRegistrations =
-		NormalizeChannels(ScanRegistrations(&Statusbar), &EventByChannel);
+	let StatusbarRegistrations = NormalizeChannels(
+		ScanRegistrations(&Statusbar, &AdapterPolicy.Channels)?,
+		&EventByChannel,
+	);
 
-	let DiagnosticsRegistrations =
-		NormalizeChannels(ScanRegistrations(&Diagnostics), &EventByChannel);
+	let DiagnosticsRegistrations = NormalizeChannels(
+		ScanRegistrations(&Diagnostics, &AdapterPolicy.Channels)?,
+		&EventByChannel,
+	);
 
 	let StatusbarChannels = DeriveChannels(&StatusbarRegistrations);
 
@@ -901,6 +1084,10 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		&InlineCompletions,
 		"NativeExtensionHostOwnsInlineCompletions",
 	);
+
+	let TerminalGate = AdapterGateFactOf(&Terminal, &AdapterPolicy.Families);
+
+	let TerminalGateSymbol = TerminalGate.Symbol.clone();
 
 	let mut Domains:Vec<DomainRow> = Vec::new();
 
@@ -1112,7 +1299,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 			Role:"DOM terminal relays; ext-host terminal ownership yielded to stock terminal bridge".to_string(),
 
-			Gate:GateFactOf(&Terminal, "NativeTerminalStockOwnsExtHost"),
+			Gate:TerminalGate,
 
 			TaskOwnerPredicate:None,
 		}],
@@ -1123,7 +1310,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 		RemovedSymbols:Vec::new(),
 
-		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"), "ext-host terminal state mirror", "gated by NativeTerminalStockOwnsExtHost (yielded by earlier Sky lane)")],
+		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"), "ext-host terminal state mirror", &format!("gated by {TerminalGateSymbol}() (yielded by earlier Sky lane)"))],
 
 		InstallSites:Vec::new(),
 	});
@@ -1176,18 +1363,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		InstallSites:Vec::new(),
 	});
 
-	let mut Paths:Vec<String> = vec![
-		ServicesPath.to_string(),
-		SkyBridgePath.to_string(),
-		SkyEventPath.to_string(),
-		format!("{BridgeDirectory}/InstallStatusbar.ts"),
-		format!("{BridgeDirectory}/InstallDiagnostics.ts"),
-		format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
-		format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
-		format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
-		format!("{BridgeDirectory}/InstallInlineCompletions.ts"),
-		format!("{BridgeDirectory}/InstallDeadChannelListeners.ts"),
-	];
+	let mut Paths:Vec<String> =
+		Inputs.iter().map(|Path| (*Path).to_string()).collect();
 
 	Paths.sort();
 
@@ -1700,18 +1877,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Fingerprint.Text(Generator);
 
-		for Relative in [
-			ServicesPath,
-			SkyBridgePath,
-			SkyEventPath,
-			"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
-		] {
+		for &Relative in Inputs {
 			Fingerprint.Text(Relative);
 
 			Fingerprint.Path(&Input.Root.join(Relative))?;
@@ -1846,6 +2012,17 @@ mod Test {
 
 			Temp { Root }
 		}
+
+		fn Write(&self, Relative:&str, Text:&str) {
+			let At = self.Root.join(Relative);
+
+			if let Some(Parent) = At.parent() {
+				std::fs::create_dir_all(Parent)
+					.expect("create fixture directory");
+			}
+
+			std::fs::write(&At, Text).expect("write fixture");
+		}
 	}
 
 	impl Drop for Temp {
@@ -1875,6 +2052,10 @@ mod Test {
 	#[test]
 	fn PublishRestoresSectionFromVerifiedObjectAndReDerivesOnCorruptObject() {
 		let Temp = Temp::Create("restore");
+
+		for &Relative in Inputs {
+			Temp.Write(Relative, "// fixture input\n");
+		}
 
 		let Root = &Temp.Root;
 
@@ -1973,6 +2154,248 @@ mod Test {
 		.expect("clear rows again");
 
 		assert!(Publish(Root).is_err());
+	}
+
+	#[test]
+	fn ScanRegistrationsResolvesAdapterChannelPropertyThroughPolicy() {
+		let Policy = ParseAdapterPolicy(
+			r#"{"Families":{"Diagnostics":{"Channels":[{"Key":"Changed","Channel":"sky://diagnostics/changed","SkyEvent":"DiagnosticsChanged","RoundTrip":false}]}}}"#,
+		)
+		.expect("policy parses");
+
+		let Source = r#"await Register(SkyDiagnosticsAdapter.ChangedChannel, Handler);
+await Register("sky://literal/channel", Handler);
+await Register(SkyEvent.StatusBarUpdate, Handler);"#;
+
+		let Registrations =
+			ScanRegistrations(Source, &Policy.Channels).expect("registrations");
+
+		let Tokens:Vec<&str> = Registrations
+			.iter()
+			.map(|(Token, _, _)| Token.as_str())
+			.collect();
+
+		assert_eq!(
+			Tokens,
+			vec![
+				"SkyEvent.DiagnosticsChanged",
+				"sky://literal/channel",
+				"SkyEvent.StatusBarUpdate",
+			]
+		);
+	}
+
+	#[test]
+	fn ScanRegistrationsRefusesUnresolvedAdapterChannelProperty() {
+		let Policy = ParseAdapterPolicy(
+			r#"{"Families":{"Diagnostics":{"Channels":[{"Key":"Changed","SkyEvent":"DiagnosticsChanged"}]}}}"#,
+		)
+		.expect("policy parses");
+
+		let Error = ScanRegistrations(
+			"await Register(SkyDiagnosticsAdapter.MissingChannel, Handler);",
+			&Policy.Channels,
+		)
+		.expect_err("unresolved adapter channel must be refused");
+
+		assert!(Error.contains("SkyDiagnosticsAdapter.MissingChannel"));
+	}
+
+	#[test]
+	fn ScanRegistrationsSkipsPlainIdentifiers() {
+		let Policy = AdapterPolicy::default();
+
+		let Registrations = ScanRegistrations(
+			"await Register(ChangedChannel, Handler);\nawait Register(Other.ChangedChannel, Handler);",
+			&Policy.Channels,
+		)
+		.expect("plain identifiers are not adapter channel properties");
+
+		assert!(Registrations.is_empty());
+	}
+
+	#[test]
+	fn ParseAdapterPolicyRejectsMalformedOrFamilylessDocuments() {
+		assert!(ParseAdapterPolicy("not json").is_err());
+
+		assert!(ParseAdapterPolicy("{}").is_err());
+	}
+
+	#[test]
+	fn ParseAdapterPolicyMapsSkyEventAndLiteralChannelRows() {
+		let Policy = ParseAdapterPolicy(
+			r#"{"Families":{"LanguageFeatures":{"Channels":[{"Key":"CancelRequest","Channel":"language:cancelRequest"}]},"Diagnostics":{"Channels":[{"Key":"Changed","Channel":"sky://diagnostics/changed","SkyEvent":"DiagnosticsChanged"}]}}}"#,
+		)
+		.expect("policy parses");
+
+		assert_eq!(
+			ResolveAdapterChannel(
+				"SkyDiagnosticsAdapter.ChangedChannel",
+				&Policy.Channels
+			)
+			.as_deref(),
+			Some("SkyEvent.DiagnosticsChanged")
+		);
+
+		assert_eq!(
+			ResolveAdapterChannel(
+				"SkyLanguageFeaturesAdapter.CancelRequestChannel",
+				&Policy.Channels
+			)
+			.as_deref(),
+			Some("language:cancelRequest")
+		);
+
+		assert_eq!(
+			ResolveAdapterChannel("SkyDiagnosticsAdapter.Changed", &Policy.Channels),
+			None
+		);
+	}
+
+	#[test]
+	fn DomMirrorsForResolvesDiagnosticsChangedRelay() {
+		let EventByChannel = ParseEventNames(
+			"export default ({\n\tDiagnosticsChanged: \"sky://diagnostics/changed\",\n});",
+		);
+
+		let Mirrors = DeriveDomMirrorTable(
+			"const DOMMirrorChannels: Readonly<Record<string, string>> = {\n\t[SkyEvent.DiagnosticsChanged]: \"cel:diagnostics:changed\",\n};",
+		);
+
+		let DomMirrors = DomMirrorsFor(
+			&[String::from("SkyEvent.DiagnosticsChanged")],
+			&EventByChannel,
+			&Mirrors,
+		);
+
+		assert_eq!(
+			DomMirrors,
+			vec![DomMirror {
+				Channel:String::from("SkyEvent.DiagnosticsChanged"),
+
+				DomEvent:Some(String::from("cel:diagnostics:changed")),
+			}]
+		);
+	}
+
+	#[test]
+	fn GateFactOfDerivesConstAndRefusesMissingSymbol() {
+		let Source = "const NativeExtensionHostOwnsDiagnostics =\n\t\tSkyDiagnosticsAdapter.NativeExtensionHostOwns();\n";
+
+		let Gate = GateFactOf(Source, "NativeExtensionHostOwnsDiagnostics");
+
+		assert_eq!(
+			Gate.Expression.as_deref(),
+			Some("SkyDiagnosticsAdapter.NativeExtensionHostOwns()")
+		);
+
+		assert!(Gate.Present);
+
+		assert!(Gate.NativeRPC);
+
+		let Missing = GateFactOf(Source, "NativeTerminalStockOwnsExtHost");
+
+		assert_eq!(Missing.Expression, None);
+
+		assert!(!Missing.Present);
+
+		assert!(!Missing.NativeRPC);
+	}
+
+	#[test]
+	fn AdapterGateFactOfDerivesTerminalOwnershipExpressionFromSource() {
+		let Policy = ParseAdapterPolicy(
+			r#"{"Families":{"Diagnostics":{"Channels":[]},"Terminal":{"Shape":"MainThreadTerminalServiceShape"}}}"#,
+		)
+		.expect("policy parses");
+
+		let Source = "if (SkyTerminalAdapter.NativeExtensionHostOwns()) return;\n";
+
+		let Gate = AdapterGateFactOf(Source, &Policy.Families);
+
+		assert_eq!(
+			Gate.Expression.as_deref(),
+			Some("SkyTerminalAdapter.NativeExtensionHostOwns()")
+		);
+
+		assert_eq!(Gate.Symbol, "SkyTerminalAdapter.NativeExtensionHostOwns");
+
+		assert!(Gate.Present);
+
+		assert!(Gate.NativeRPC);
+
+		let Missing = AdapterGateFactOf("const Other = 1;\n", &Policy.Families);
+
+		assert_eq!(Missing.Expression, None);
+
+		assert!(!Missing.Present);
+
+		assert!(!Missing.NativeRPC);
+	}
+
+	#[test]
+	fn RealSkyBridgeSourcesResolveAdapterChannelAndTerminalGate() {
+		let Root =
+			std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+		let Policy = ParseAdapterPolicy(
+			&Read(&Root, SkyBridgePolicyPath).expect("policy"),
+		)
+		.expect("policy parses");
+
+		let Diagnostics = Read(
+			&Root,
+			&format!("{BridgeDirectory}/InstallDiagnostics.ts"),
+		)
+		.expect("diagnostics installer");
+
+		let Registrations = ScanRegistrations(&Diagnostics, &Policy.Channels)
+			.expect("diagnostics registrations");
+
+		let Channels = DeriveChannels(&Registrations);
+
+		assert_eq!(Channels, vec![String::from("SkyEvent.DiagnosticsChanged")]);
+
+		let Gate = GateFactOf(&Diagnostics, "NativeExtensionHostOwnsDiagnostics");
+
+		assert_eq!(
+			Gate.Expression.as_deref(),
+			Some("SkyDiagnosticsAdapter.NativeExtensionHostOwns()")
+		);
+
+		assert!(Gate.Present);
+
+		let Bridge = Read(&Root, SkyBridgePath).expect("sky bridge");
+
+		let EventByChannel =
+			ParseEventNames(&Read(&Root, SkyEventPath).expect("sky event table"));
+
+		let Mirrors = DeriveDomMirrorTable(&Bridge);
+
+		let DomMirrors = DomMirrorsFor(&Channels, &EventByChannel, &Mirrors);
+
+		assert!(DomMirrors.contains(&DomMirror {
+			Channel:String::from("SkyEvent.DiagnosticsChanged"),
+
+			DomEvent:Some(String::from("cel:diagnostics:changed")),
+		}));
+
+		let Terminal = Read(
+			&Root,
+			&format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
+		)
+		.expect("terminal installer");
+
+		let TerminalGate = AdapterGateFactOf(&Terminal, &Policy.Families);
+
+		assert_eq!(
+			TerminalGate.Expression.as_deref(),
+			Some("SkyTerminalAdapter.NativeExtensionHostOwns()")
+		);
+
+		assert!(TerminalGate.Present);
+
+		assert!(TerminalGate.NativeRPC);
 	}
 }
 

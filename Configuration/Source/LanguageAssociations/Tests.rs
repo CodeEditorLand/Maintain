@@ -437,9 +437,10 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	);
 
 	assert!(
-		Hosted::Certificate::Fresh(&First.Certificate, &Root).is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root)
+			.is_empty(),
 		"{:?}",
-		Hosted::Certificate::Fresh(&First.Certificate, &Root)
+		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root)
 	);
 
 	Gate::Check(&Root).expect("gate check after emit");

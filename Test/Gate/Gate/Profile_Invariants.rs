@@ -233,14 +233,14 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 	let mut Missing_Umbrella = Mountain;
 
 	if let Some(Umbrella) = Missing_Umbrella.get_mut("ReactorBackend") {
-		Umbrella.retain(|Each| Each != "ReactorIPC");
+		Umbrella.retain(|Each| Each != "ReactorTerminal");
 	}
 
 	let Reasons = Invariants::Check_Mountain_Features(&Missing_Umbrella);
 
 	assert!(
 		Reasons.iter().any(|Each| {
-			Each.contains("ReactorBackend") && Each.contains("ReactorIPC")
+			Each.contains("ReactorBackend") && Each.contains("ReactorTerminal")
 		}),
 		"{Reasons:?}"
 	);

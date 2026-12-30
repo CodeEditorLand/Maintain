@@ -9,7 +9,11 @@
 				"crates/tauri-build/src/lib.rs",
 				"crates/tauri-plugin/Cargo.toml",
 				"crates/tauri-plugin/src/build/mod.rs",
+				"crates/tauri-runtime-wry/Cargo.toml",
 				"crates/tauri-runtime-wry/src/lib.rs",
+				"crates/tauri-runtime/Cargo.toml",
+				"crates/tauri-runtime/src/lib.rs",
+				"crates/tauri-runtime/src/webview.rs",
 				"crates/tauri-utils/build.rs",
 				"crates/tauri-utils/src/config.rs",
 				"crates/tauri-utils/src/diagnostics.rs",
@@ -24,7 +28,11 @@
 				"crates/tauri/src/ipc/mod.rs",
 				"crates/tauri/src/ipc/protocol.rs",
 				"crates/tauri/src/ipc/protocol/preflight.rs",
+				"crates/tauri/src/lib.rs",
 				"crates/tauri/src/manager/mod.rs",
+				"crates/tauri/src/manager/webview.rs",
+				"crates/tauri/src/plugin/mobile.rs",
+				"crates/tauri/src/test/mock_runtime.rs",
 				"crates/tauri/src/webview/mod.rs",
 				"crates/tauri/src/webview/webview_window.rs"
 			],
@@ -34,6 +42,9 @@
 			"upstreamBranch": "Current",
 			"patched": [
 				"Cargo.toml",
+				"src/android/binding.rs",
+				"src/android/main_pipe.rs",
+				"src/android/mod.rs",
 				"src/lib.rs",
 				"src/util.rs",
 				"src/web_context.rs",
@@ -46,7 +57,14 @@
 		},
 		"Dependency/Tauri/Dependency/Tao": {
 			"upstreamBranch": "Current",
-			"patched": ["src/platform_impl/windows/event_loop.rs"],
+			"patched": [
+				"Cargo.toml",
+				"src/platform_impl/android/mod.rs",
+				"src/platform_impl/android/ndk_glue.rs",
+				"src/platform_impl/windows/event_loop.rs",
+				"tao-macros/examples/android_fn.rs",
+				"tao-macros/src/lib.rs"
+			],
 			"pending": {}
 		},
 		"Dependency/Tauri/Dependency/PluginsWorkspace": {

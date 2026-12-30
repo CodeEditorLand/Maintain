@@ -2621,7 +2621,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 						CERTIFICATE,
 						&Fresh,
 						&Certificate_Generator(),
-						Resolve_Section,
+						::Generator::Provenance::Digest::Resolve_Certificate_Row(
+							&Fresh,
+							Root,
+						),
 					) {
 					Result.Errors.push(Finding.Detail);
 				}
@@ -4095,24 +4098,6 @@ pub fn Input_Rows(
 	}
 
 	Ok(Rows)
-}
-
-/// Resolve the generator-owned `Section` input row for the Tauri config fact.
-///
-/// The certificate records the typed `Upstream.TauriConfig` fact rows rather
-/// than the whole `Target/Knowledge.redb` file, so the certificate verifier
-/// needs this digest convention instead of `Hosted::Digest::Tree`. Returns
-/// `None` for every other row so the canonical verifier handles it.
-fn Resolve_Section(
-	Row:&Hosted::Certificate::DigestRow,
-
-	Root:&std::path::Path,
-) -> Option<Result<(String, u64), String>> {
-	if Row.Path != TAURI_CONFIG_FACT_SECTION {
-		return None;
-	}
-
-	Some(Tauri_Config_Section_Digest(Root))
 }
 
 /// Canonical digest and byte length of the typed `Upstream.TauriConfig` fact

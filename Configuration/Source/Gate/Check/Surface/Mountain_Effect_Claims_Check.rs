@@ -14,7 +14,7 @@
 /// reflection of the effect claim domains: run
 /// `Rest::Fact::Upstream::EffectClaims::Fn::Fn`
 /// over the `CreateEffectForRequest` domains and `Channel.rs`, publish the
-/// typed rows into a temp knowledge store, render them through
+/// typed rows into a freshly created temp knowledge store, render them through
 /// `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`, run the shared
 /// `Eliminate::Stage::Emit::Form::Fn` form stage and byte-compare the result
 /// with the committed file. An absent or underivable fact fails the check
@@ -35,6 +35,10 @@ pub fn Fn() -> Result<(), String> {
 	let _ = std::fs::remove_dir_all(&Temp);
 
 	let Outcome = (|| -> Result<(), String> {
+		std::fs::create_dir_all(&Temp).map_err(|Cause| {
+			format!("effect claims gate temporary directory: {Cause}")
+		})?;
+
 		let Store = Temp.join("Knowledge.redb");
 
 		let Channel = LandRoot

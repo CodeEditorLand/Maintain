@@ -29,8 +29,9 @@
 //! ## Limits
 //!
 //! - Does not author or validate codes; `Hosted::Diagnostic::CodeRegistry` owns
-//!   the authored rows, and its `TypeScript_Registry_Matches_Authored_Rows`
-//!   test plus the Common drift test check the checked-in artifacts.
+//!   the authored rows, its `TypeScript_Registry_Matches_Authored_Rows` test
+//!   checks the rendered rows, and Common's `DiagnosticRegistry` test target
+//!   checks the checked-in artifacts against the Hosted renderer.
 //! - No post-formatting step: the renderer output is already Prettier-clean and
 //!   LF-terminated.
 //!

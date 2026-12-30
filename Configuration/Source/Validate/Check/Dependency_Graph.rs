@@ -6,13 +6,20 @@
 //!   `Hosted::Workspace::Parse`; `[workspace.dependencies]` values for the
 //!   consistency checks) and every member manifest, then classifies each member
 //!   `.rs` file into normal, test or build scope:
-//!   - test scope: any path component `Test`, `Tests`, `tests`, `TestHarness`
-//!     or a test-shaped file name;
+//!   - test scope: files under the member's top-level `Test/` or `tests/`
+//!     integration-test directories, declared `[[test]]` targets, and modules
+//!     declared through `#[cfg(test)]` (or an `all(...)` requiring `test`),
+//!     including their child modules and `include!` targets; `#[cfg(test)]`
+//!     items inside a normal file route their identifiers to test scope;
 //!   - build scope: the declared `package.build` script, `build.rs`,
 //!     `Configuration/Build/**`, `build/**`, plus files reached through `#[path
 //!     = "..."]` or `include!("...")` from a build-scope file;
-//!   - normal scope: everything else (including generated Rust compiled into
-//!     the crate).
+//!   - normal scope: everything else (including normal library modules under
+//!     `Source/Test/**` declared without `#[cfg(test)]` and generated Rust
+//!     compiled into the crate).
+//! - A workspace member's usage walk excludes every nested workspace member
+//!   crate root declared in the root `[workspace] members` list, so a leaf
+//!   crate's identifiers never satisfy its parent's dependency checks.
 //! - Dependency usage is a token-aware identifier scan (comments and strings
 //!   skipped, shared with `Validate::Check::Acronym_Naming`). A dependency key
 //!   is matched by its crate-root identifier (`-` → `_`); an optional
@@ -45,9 +52,12 @@
 //! - Macro-generated references, `CARGO_FEATURE_*` reads, and dependencies used
 //!   only through a derive macro without naming the crate are not modelled; the
 //!   checks are report-only until the baseline is clean.
-//! - Inline `#[cfg(test)] mod ...` blocks inside normal files count as normal
-//!   scope, so a test-only dependency used only inside such a block is not
-//!   reported.
+//! - Module test scope follows external `mod Name;` declarations resolved from
+//!   the member's lib/bin/test roots (`#[path = "..."]` modules are treated
+//!   like `mod.rs`, so their children are siblings), `include!` targets inherit
+//!   the including item's scope, and files outside the reachable module graph
+//!   fall back to physical stem-directory resolution; declarations inside
+//!   inline `mod { ... }` blocks and macro bodies are not parsed.
 //! - Target-specific dependency tables are merged with the top-level tables;
 //!   duplicate declarations of the same key in the same kind are counted once.
 //! - Cross-member feature references are matched by feature name, not by
@@ -136,6 +146,54 @@ pub struct Member {
 
 	/// `required-features` of tests, bins, benches and examples.
 	pub Required_Features:Vec<String>,
+
+	/// Crate root source paths relative to the member directory (lib, bins, tests).
+	pub Crate_Roots:BTreeSet<String>,
+
+	/// Declared `[[test]]` target paths relative to the member directory.
+	pub Test_Targets:BTreeSet<String>,
+}
+
+/// One external module declaration (`mod Name;`) in a member source file.
+#[derive(Debug, Clone)]
+struct Module_Declaration {
+	/// Member-relative POSIX path of the declaring file.
+	Declaring:String,
+
+	/// Declared module name.
+	Name:String,
+
+	/// Explicit `#[path = "..."]` value when present.
+	Path_Attr:Option<String>,
+
+	/// Whether the declaration is gated by `#[cfg(test)]`.
+	Cfg_Test:bool,
+}
+
+/// One resolved external module declaration.
+#[derive(Debug, Clone)]
+struct Resolved_Module_Declaration {
+	/// Member-relative POSIX path of the declaring file.
+	Declaring:String,
+
+	/// Member-relative POSIX path of the declared module file.
+	Target:String,
+
+	/// Whether the declaration is gated by `#[cfg(test)]`.
+	Cfg_Test:bool,
+}
+
+/// One resolved `include!("...")` target in a member source file.
+#[derive(Debug, Clone)]
+struct Include_Declaration {
+	/// Member-relative POSIX path of the including file.
+	Declaring:String,
+
+	/// Member-relative POSIX path of the included file.
+	Target:String,
+
+	/// Whether the include sits inside a `#[cfg(test)]` item.
+	Cfg_Test:bool,
 }
 
 /// Result of one dependency-graph scan.
@@ -278,6 +336,58 @@ fn Parse_Required_Features(Manifest:&toml::Value) -> Vec<String> {
 	Out.into_iter().collect()
 }
 
+fn Parse_Target_Paths(
+	Manifest:&toml::Value,
+
+	Directory:&Path,
+) -> (BTreeSet<String>, BTreeSet<String>) {
+	let mut Crate_Roots:BTreeSet<String> = BTreeSet::new();
+
+	let mut Test_Targets:BTreeSet<String> = BTreeSet::new();
+
+	if let Some(Path) = Manifest
+		.get("lib")
+		.and_then(|Lib| Lib.get("path"))
+		.and_then(toml::Value::as_str)
+	{
+		Crate_Roots.insert(Normalize_Relative(Path));
+	} else if Is_File(&Directory.join("src/lib.rs")) {
+		Crate_Roots.insert(String::from("src/lib.rs"));
+	}
+
+	for Section in ["bin", "test"] {
+		if let Some(Entries) =
+			Manifest.get(Section).and_then(toml::Value::as_array)
+		{
+			for Entry in Entries {
+				if let Some(Path) =
+					Entry.get("path").and_then(toml::Value::as_str)
+				{
+					let Normalized = Normalize_Relative(Path);
+
+					Crate_Roots.insert(Normalized.clone());
+
+					if Section == "test" {
+						Test_Targets.insert(Normalized);
+					}
+				}
+			}
+		}
+	}
+
+	if !Manifest
+		.get("bin")
+		.and_then(toml::Value::as_array)
+		.map(|Entries| !Entries.is_empty())
+		.unwrap_or(false)
+		&& Is_File(&Directory.join("src/main.rs"))
+	{
+		Crate_Roots.insert(String::from("src/main.rs"));
+	}
+
+	(Crate_Roots, Test_Targets)
+}
+
 fn Parse_Build_Script(
 	Manifest:&toml::Value,
 
@@ -305,30 +415,851 @@ fn Parse_Build_Script(
 	Some(Relative.replace('\\', "/"))
 }
 
-fn Is_Test_Path(Relative:&str) -> bool {
-	let Components:Vec<&str> = Relative.split('/').collect();
+fn Normalize_Relative(Value:&str) -> String {
+	let Normalized = Value.replace('\\', "/");
 
-	if Components.iter().any(|Component| {
-		*Component == "Test"
-			|| *Component == "Tests"
-			|| *Component == "tests"
-			|| *Component == "TestHarness"
-	}) {
-		return true;
+	let mut Parts:Vec<&str> = Vec::new();
+
+	for Part in Normalized.split('/') {
+		match Part {
+			"" | "." => {},
+
+			".." => {
+				Parts.pop();
+			},
+
+			Other => Parts.push(Other),
+		}
 	}
 
-	let Name = Components.last().copied().unwrap_or("");
+	Parts.join("/")
+}
 
-	let Lower = Name.to_ascii_lowercase();
+fn Join_Relative(Base:&str, Child:&str) -> String {
+	match Base.is_empty() {
+		true => Normalize_Relative(Child),
 
-	Lower == "test.rs"
-		|| Lower == "tests.rs"
-		|| Lower.ends_with("_test.rs")
-		|| Lower.ends_with("_tests.rs")
-		|| Lower.ends_with(".test.rs")
-		|| Lower.ends_with(".tests.rs")
-		|| Lower.ends_with("-test.rs")
-		|| Lower.ends_with("-tests.rs")
+		false => Normalize_Relative(&format!("{Base}/{Child}")),
+	}
+}
+
+fn Is_Nested_Member_Path(Relative:&str, Nested:&[String]) -> bool {
+	Nested.iter().any(|Root| {
+		Relative == Root || Relative.starts_with(&format!("{Root}/"))
+	})
+}
+
+fn Attribute_Is_Cfg_Test(Content:&str) -> bool {
+	let Compact:String = Content
+		.chars()
+		.filter(|Each| !Each.is_ascii_whitespace())
+		.collect();
+
+	Compact == "cfg(test)"
+		|| (Compact.starts_with("cfg(all(") && Compact.contains("test"))
+}
+
+fn Attribute_Path_Value(Content:&str) -> Option<String> {
+	let (Name, Value) = Content.split_once('=')?;
+
+	if Name.trim() != "path" {
+		return None;
+	}
+
+	let Value = Value.trim();
+
+	Value
+		.strip_prefix('"')
+		.and_then(|Rest| Rest.strip_suffix('"'))
+		.map(str::to_string)
+}
+
+fn Skip_Block_Comment(Bytes:&[u8], Index:usize) -> usize {
+	let Len = Bytes.len();
+
+	let mut Cursor = Index + 2;
+
+	let mut Depth = 1usize;
+
+	while Cursor < Len && Depth > 0 {
+		if Bytes[Cursor] == b'/'
+			&& Cursor + 1 < Len
+			&& Bytes[Cursor + 1] == b'*'
+		{
+			Depth += 1;
+
+			Cursor += 2;
+		} else if Bytes[Cursor] == b'*'
+			&& Cursor + 1 < Len
+			&& Bytes[Cursor + 1] == b'/'
+		{
+			Depth -= 1;
+
+			Cursor += 2;
+		} else {
+			Cursor += 1;
+		}
+	}
+
+	Cursor
+}
+
+fn Skip_Quoted(Bytes:&[u8], Index:usize) -> usize {
+	let Len = Bytes.len();
+
+	let mut Cursor = Index + 1;
+
+	while Cursor < Len {
+		if Bytes[Cursor] == b'\\' {
+			Cursor += 2;
+
+			continue;
+		}
+
+		if Bytes[Cursor] == b'"' {
+			return Cursor + 1;
+		}
+
+		Cursor += 1;
+	}
+
+	Len
+}
+
+fn Skip_Character(Bytes:&[u8], Index:usize) -> usize {
+	let Len = Bytes.len();
+
+	if Index + 2 < Len && Bytes[Index + 2] == b'\'' {
+		return Index + 3;
+	}
+
+	if Index + 3 < Len
+		&& Bytes[Index + 1] == b'\\'
+		&& Bytes[Index + 3] == b'\''
+	{
+		return Index + 4;
+	}
+
+	if Index + 1 < Len && Bytes[Index + 1] == b'\\' {
+		let mut Cursor = Index + 2;
+
+		while Cursor < Len
+			&& Bytes[Cursor] != b'\''
+			&& Bytes[Cursor] != b'\n'
+		{
+			Cursor += 1;
+		}
+
+		if Cursor < Len && Bytes[Cursor] == b'\'' {
+			return Cursor + 1;
+		}
+	}
+
+	Index + 1
+}
+
+fn Skip_Delimited(
+	Bytes:&[u8],
+	Open:usize,
+	Opening:u8,
+	Closing:u8,
+) -> usize {
+	let Len = Bytes.len();
+
+	let mut Cursor = Open + 1;
+
+	let mut Depth = 1usize;
+
+	while Cursor < Len && Depth > 0 {
+		let Byte = Bytes[Cursor];
+
+		if Byte == b'/' && Cursor + 1 < Len {
+			let Next = Bytes[Cursor + 1];
+
+			if Next == b'/' {
+				Cursor += 2;
+
+				while Cursor < Len && Bytes[Cursor] != b'\n' {
+					Cursor += 1;
+				}
+
+				continue;
+			}
+
+			if Next == b'*' {
+				Cursor = Skip_Block_Comment(Bytes, Cursor);
+
+				continue;
+			}
+		}
+
+		if Byte == b'"' {
+			Cursor = Skip_Quoted(Bytes, Cursor);
+
+			continue;
+		}
+
+		if Byte == b'\'' {
+			Cursor = Skip_Character(Bytes, Cursor);
+
+			continue;
+		}
+
+		if Byte == Opening {
+			Depth += 1;
+		} else if Byte == Closing {
+			Depth -= 1;
+		}
+
+		Cursor += 1;
+	}
+
+	Cursor
+}
+
+fn Skip_Raw_String(Bytes:&[u8], Start:usize) -> Option<usize> {
+	let Len = Bytes.len();
+
+	let mut Index = Start;
+
+	if Index < Len && (Bytes[Index] == b'b' || Bytes[Index] == b'c') {
+		Index += 1;
+	}
+
+	if Index >= Len || Bytes[Index] != b'r' {
+		return None;
+	}
+
+	Index += 1;
+
+	let mut Hashes = 0usize;
+
+	while Index < Len && Bytes[Index] == b'#' {
+		Hashes += 1;
+
+		Index += 1;
+	}
+
+	if Index >= Len || Bytes[Index] != b'"' {
+		return None;
+	}
+
+	Index += 1;
+
+	while Index < Len {
+		if Bytes[Index] == b'"' {
+			let mut Check = Index + 1;
+
+			let mut Matched = 0usize;
+
+			while Matched < Hashes
+				&& Check < Len
+				&& Bytes[Check] == b'#'
+			{
+				Check += 1;
+
+				Matched += 1;
+			}
+
+			if Matched == Hashes {
+				return Some(Check);
+			}
+		}
+
+		Index += 1;
+	}
+
+	Some(Len)
+}
+
+fn Resolve_Module_Declarations(
+	Declarations:&[Module_Declaration],
+	Crate_Roots:&BTreeSet<String>,
+	Directory:&Path,
+) -> Vec<Resolved_Module_Declaration> {
+	let mut Module_Dirs:BTreeMap<String, String> = BTreeMap::new();
+
+	for Root in Crate_Roots {
+		let Parent = Root
+			.rsplit_once('/')
+			.map(|(Before, _)| Before.to_string())
+			.unwrap_or_default();
+
+		Module_Dirs.insert(Root.clone(), Parent);
+	}
+
+	let mut Processed:Vec<bool> = vec![false; Declarations.len()];
+
+	let mut Out:Vec<Resolved_Module_Declaration> = Vec::new();
+
+	let mut Fallback_Added = false;
+
+	loop {
+		let mut Changed = false;
+
+		for (Index, Declaration) in Declarations.iter().enumerate() {
+			let Some(Child_Dir) = Module_Dirs.get(&Declaration.Declaring).cloned()
+			else {
+				continue;
+			};
+
+			let Target = match &Declaration.Path_Attr {
+				Some(Path_Value) => {
+					let Physical_Parent = Declaration
+						.Declaring
+						.rsplit_once('/')
+						.map(|(Before, _)| Before.to_string())
+						.unwrap_or_default();
+
+					let Candidate =
+						Join_Relative(&Physical_Parent, Path_Value);
+
+					Is_File(&Directory.join(&Candidate))
+						.then_some(Candidate)
+				},
+
+				None => {
+					let mut Found:Option<String> = None;
+
+					for Candidate in [
+						Join_Relative(
+							&Child_Dir,
+							&format!("{}.rs", Declaration.Name),
+						),
+						Join_Relative(
+							&Child_Dir,
+							&format!("{}/mod.rs", Declaration.Name),
+						),
+					] {
+						if Is_File(&Directory.join(&Candidate)) {
+							Found = Some(Candidate);
+
+							break;
+						}
+					}
+
+					Found
+				},
+			};
+
+			let Some(Target) = Target else {
+				continue;
+			};
+
+			let Target_Child_Dir = match &Declaration.Path_Attr {
+				Some(_) => Target
+					.rsplit_once('/')
+					.map(|(Before, _)| Before.to_string())
+					.unwrap_or_default(),
+
+				None => Join_Relative(&Child_Dir, &Declaration.Name),
+			};
+
+			if !Module_Dirs.contains_key(&Target) {
+				Module_Dirs.insert(Target.clone(), Target_Child_Dir);
+
+				Changed = true;
+			}
+
+			if !Processed[Index] {
+				Processed[Index] = true;
+
+				Out.push(Resolved_Module_Declaration {
+					Declaring:Declaration.Declaring.clone(),
+					Target,
+					Cfg_Test:Declaration.Cfg_Test,
+				});
+			}
+		}
+
+		if Changed {
+			continue;
+		}
+
+		if !Fallback_Added {
+			Fallback_Added = true;
+
+			for Declaration in Declarations {
+				if Module_Dirs.contains_key(&Declaration.Declaring) {
+					continue;
+				}
+
+				let Parent = Declaration
+					.Declaring
+					.rsplit_once('/')
+					.map(|(Before, _)| Before.to_string())
+					.unwrap_or_default();
+
+				let File_Name = Declaration
+					.Declaring
+					.rsplit_once('/')
+					.map(|(_, Name)| Name)
+					.unwrap_or(Declaration.Declaring.as_str());
+
+				let Dir = match File_Name == "mod.rs" {
+					true => Parent,
+
+					false => Declaration
+						.Declaring
+						.strip_suffix(".rs")
+						.unwrap_or(Declaration.Declaring.as_str())
+						.to_string(),
+				};
+
+				Module_Dirs.insert(Declaration.Declaring.clone(), Dir);
+
+				Changed = true;
+			}
+
+			if Changed {
+				continue;
+			}
+		}
+
+		break;
+	}
+
+	Out
+}
+
+fn Collect_Module_Declarations(
+	Text:&str,
+	Declaring:&str,
+	Out:&mut Vec<Module_Declaration>,
+) {
+	let Bytes = Text.as_bytes();
+
+	let Len = Bytes.len();
+
+	let mut Index = 0usize;
+
+	let mut Pending:Vec<String> = Vec::new();
+
+	while Index < Len {
+		let Byte = Bytes[Index];
+
+		if Byte.is_ascii_whitespace() {
+			Index += 1;
+
+			continue;
+		}
+
+		if let Some(End) = Skip_Raw_String(Bytes, Index) {
+			Index = End;
+
+			Pending.clear();
+
+			continue;
+		}
+
+		if Byte == b'/' && Index + 1 < Len {
+			let Next = Bytes[Index + 1];
+
+			if Next == b'/' {
+				Index += 2;
+
+				while Index < Len && Bytes[Index] != b'\n' {
+					Index += 1;
+				}
+
+				continue;
+			}
+
+			if Next == b'*' {
+				Index = Skip_Block_Comment(Bytes, Index);
+
+				continue;
+			}
+		}
+
+		if Byte == b'"' {
+			Index = Skip_Quoted(Bytes, Index);
+
+			Pending.clear();
+
+			continue;
+		}
+
+		if Byte == b'\'' {
+			Index = Skip_Character(Bytes, Index);
+
+			Pending.clear();
+
+			continue;
+		}
+
+		if Byte == b'#' {
+			if Index + 1 < Len && Bytes[Index + 1] == b'!' {
+				if Index + 2 < Len && Bytes[Index + 2] == b'[' {
+					Index = Skip_Delimited(Bytes, Index + 2, b'[', b']');
+				} else {
+					Index += 2;
+				}
+
+				continue;
+			}
+
+			if Index + 1 < Len && Bytes[Index + 1] == b'[' {
+				let End = Skip_Delimited(Bytes, Index + 1, b'[', b']');
+
+				if End > Index + 2 && End <= Len {
+					Pending.push(Text[Index + 2..End - 1].to_string());
+				}
+
+				Index = End;
+
+				continue;
+			}
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Byte.is_ascii_alphabetic() || Byte == b'_' {
+			let Start = Index;
+
+			Index += 1;
+
+			while Index < Len
+				&& (Bytes[Index].is_ascii_alphanumeric()
+					|| Bytes[Index] == b'_')
+			{
+				Index += 1;
+			}
+
+			let Identifier = &Text[Start..Index];
+
+			let mut Peek = Index;
+
+			while Peek < Len && Bytes[Peek].is_ascii_whitespace() {
+				Peek += 1;
+			}
+
+			if Peek < Len && Bytes[Peek] == b'!' {
+				let mut Group = Peek + 1;
+
+				while Group < Len && Bytes[Group].is_ascii_whitespace() {
+					Group += 1;
+				}
+
+				if Group < Len {
+					let End = match Bytes[Group] {
+						b'{' => Some(Skip_Delimited(Bytes, Group, b'{', b'}')),
+
+						b'(' => Some(Skip_Delimited(Bytes, Group, b'(', b')')),
+
+						b'[' => Some(Skip_Delimited(Bytes, Group, b'[', b']')),
+
+						_ => None,
+					};
+
+					if let Some(End) = End {
+						Index = End;
+
+						Pending.clear();
+
+						continue;
+					}
+				}
+			}
+
+			match Identifier {
+				"pub" | "crate" | "super" | "self" | "unsafe" | "async"
+				| "extern" | "default" => {
+					if Identifier == "pub" && Peek < Len && Bytes[Peek] == b'('
+					{
+						Index = Skip_Delimited(Bytes, Peek, b'(', b')');
+					}
+
+					continue;
+				},
+
+				"mod" => {
+					let Name_Start = Peek;
+
+					let mut Cursor = Peek;
+
+					while Cursor < Len
+						&& (Bytes[Cursor].is_ascii_alphanumeric()
+							|| Bytes[Cursor] == b'_')
+					{
+						Cursor += 1;
+					}
+
+					let Name = &Text[Name_Start..Cursor];
+
+					while Cursor < Len && Bytes[Cursor].is_ascii_whitespace() {
+						Cursor += 1;
+					}
+
+					if !Name.is_empty() && Cursor < Len && Bytes[Cursor] == b';' {
+						let Cfg_Test = Pending
+							.iter()
+							.any(|Attr| Attribute_Is_Cfg_Test(Attr));
+
+						let Path_Attr = Pending
+							.iter()
+							.find_map(|Attr| Attribute_Path_Value(Attr));
+
+						Out.push(Module_Declaration {
+							Declaring:Declaring.to_string(),
+							Name:Name.to_string(),
+							Path_Attr,
+							Cfg_Test,
+						});
+
+						Index = Cursor + 1;
+					} else if Cursor < Len && Bytes[Cursor] == b'{' {
+						Index = Skip_Delimited(Bytes, Cursor, b'{', b'}');
+					} else {
+						Index = Cursor;
+					}
+
+					Pending.clear();
+
+					continue;
+				},
+
+				_ => {
+					Pending.clear();
+				},
+			}
+
+			continue;
+		}
+
+		Pending.clear();
+
+		Index += 1;
+	}
+}
+
+fn Collect_Include_Declarations(
+	Text:&str,
+	Declaring:&str,
+	Directory:&Path,
+	Test_Ranges:&[(usize, usize)],
+	Out:&mut Vec<Include_Declaration>,
+) {
+	let Bytes = Text.as_bytes();
+
+	let Len = Bytes.len();
+
+	let Parent = Declaring
+		.rsplit_once('/')
+		.map(|(Before, _)| Before.to_string())
+		.unwrap_or_default();
+
+	let mut Index = 0usize;
+
+	let mut Line = 1usize;
+
+	while Index < Len {
+		let Byte = Bytes[Index];
+
+		if Byte == b'\n' {
+			Line += 1;
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Byte.is_ascii_whitespace() {
+			Index += 1;
+
+			continue;
+		}
+
+		if let Some(End) = Skip_Raw_String(Bytes, Index) {
+			Line += Bytes[Index..End]
+				.iter()
+				.filter(|Each| **Each == b'\n')
+				.count();
+
+			Index = End;
+
+			continue;
+		}
+
+		if Byte == b'/' && Index + 1 < Len {
+			let Next = Bytes[Index + 1];
+
+			if Next == b'/' {
+				Index += 2;
+
+				while Index < Len && Bytes[Index] != b'\n' {
+					Index += 1;
+				}
+
+				continue;
+			}
+
+			if Next == b'*' {
+				let End = Skip_Block_Comment(Bytes, Index);
+
+				Line += Bytes[Index..End]
+					.iter()
+					.filter(|Each| **Each == b'\n')
+					.count();
+
+				Index = End;
+
+				continue;
+			}
+		}
+
+		if Byte == b'"' {
+			let End = Skip_Quoted(Bytes, Index);
+
+			Line += Bytes[Index..End]
+				.iter()
+				.filter(|Each| **Each == b'\n')
+				.count();
+
+			Index = End;
+
+			continue;
+		}
+
+		if Byte == b'\'' {
+			let End = Skip_Character(Bytes, Index);
+
+			Line += Bytes[Index..End]
+				.iter()
+				.filter(|Each| **Each == b'\n')
+				.count();
+
+			Index = End;
+
+			continue;
+		}
+
+		if Byte.is_ascii_alphabetic() || Byte == b'_' {
+			let Start = Index;
+
+			Index += 1;
+
+			while Index < Len
+				&& (Bytes[Index].is_ascii_alphanumeric()
+					|| Bytes[Index] == b'_')
+			{
+				Index += 1;
+			}
+
+			let Identifier = &Text[Start..Index];
+
+			let mut Peek = Index;
+
+			while Peek < Len && Bytes[Peek].is_ascii_whitespace() {
+				Peek += 1;
+			}
+
+			if Peek < Len && Bytes[Peek] == b'!' {
+				let mut Group = Peek + 1;
+
+				while Group < Len && Bytes[Group].is_ascii_whitespace() {
+					Group += 1;
+				}
+
+				if Group < Len {
+					let Delimiter = match Bytes[Group] {
+						b'(' => Some((b'(', b')')),
+
+						b'{' => Some((b'{', b'}')),
+
+						b'[' => Some((b'[', b']')),
+
+						_ => None,
+					};
+
+					if let Some((Opening, Closing)) = Delimiter {
+						let End =
+							Skip_Delimited(Bytes, Group, Opening, Closing);
+
+						if Identifier == "include" {
+							let mut Cursor = Group + 1;
+
+							while Cursor < Len
+								&& Bytes[Cursor].is_ascii_whitespace()
+							{
+								Cursor += 1;
+							}
+
+							if Cursor < Len && Bytes[Cursor] == b'"' {
+								let Close = Skip_Quoted(Bytes, Cursor);
+
+								if Close > Cursor + 1 {
+									let Candidate =
+										Text[Cursor + 1..Close - 1].trim();
+
+									if !Candidate.is_empty() {
+										let Target = Join_Relative(
+											&Parent,
+											Candidate,
+										);
+
+										if Is_File(&Directory.join(&Target)) {
+											let Cfg_Test = Test_Ranges
+												.iter()
+												.any(|(Range_Start, Range_End)| {
+													Line >= *Range_Start
+														&& Line <= *Range_End
+												});
+
+											Out.push(Include_Declaration {
+												Declaring:Declaring.to_string(),
+												Target,
+												Cfg_Test,
+											});
+										}
+									}
+								}
+							}
+						}
+
+						Line += Bytes[Index..End]
+							.iter()
+							.filter(|Each| **Each == b'\n')
+							.count();
+
+						Index = End;
+
+						continue;
+					}
+				}
+			}
+
+			continue;
+		}
+
+		Index += 1;
+	}
+}
+
+fn Add_Test_Root(Roots:&mut BTreeSet<String>, File:&str) {
+	let Normalized = Normalize_Relative(File);
+
+	if Normalized.is_empty() {
+		return;
+	}
+
+	if let Some(Stem) = Normalized.strip_suffix(".rs") {
+		Roots.insert(format!("{Stem}/"));
+	}
+
+	Roots.insert(Normalized);
+}
+
+fn Is_Test_Module(Relative:&str, Roots:&BTreeSet<String>) -> bool {
+	Roots.iter().any(|Root| {
+		match Root.ends_with('/') {
+			true => Relative.starts_with(Root),
+
+			false => Relative == Root,
+		}
+	})
 }
 
 fn Is_Build_Path(Relative:&str, Build_Script:Option<&str>) -> bool {
@@ -559,18 +1490,36 @@ fn Visit_File(
 
 	Collect_Feature_References(&Text, Feature_Refs);
 
-	let Target = match Scope {
-		"test" => &mut *Test,
+	let Test_Ranges:Vec<(usize, usize)> = match Scope {
+		"normal" if Text.contains("cfg(") && Text.contains("test") => {
+			crate::Validate::Check::Shared_Framework::Test_Item_Ranges(&Text)
+		},
 
-		"build" => &mut *Build,
-
-		_ => &mut *Normal,
+		_ => Vec::new(),
 	};
 
 	crate::Validate::Check::Acronym_Naming::Visit_Identifiers(
 		&Text,
 		false,
-		&mut |Identifier, _Line| {
+		&mut |Identifier, Line| {
+			let Target = match Scope {
+				"test" => &mut *Test,
+
+				"build" => &mut *Build,
+
+				_ => {
+					let In_Test = Test_Ranges.iter().any(|(Start, End)| {
+						Line >= *Start && Line <= *End
+					});
+
+					match In_Test {
+						true => &mut *Test,
+
+						false => &mut *Normal,
+					}
+				},
+			};
+
 			Target.insert(Identifier.to_string());
 		},
 	);
@@ -583,7 +1532,9 @@ fn Visit_File(
 fn Collect_Usage(
 	Member_Directory:&Path,
 
-	Build_Script:Option<&str>,
+	Member:&Member,
+
+	Nested:&[String],
 ) -> (BTreeSet<String>, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>) {
 	let mut Normal:BTreeSet<String> = BTreeSet::new();
 
@@ -605,6 +1556,10 @@ fn Collect_Usage(
 		Max_Bytes:Some(Max_Bytes),
 	};
 
+	let Build_Script = Member.Build_Script.as_deref();
+
+	let mut Files:Vec<(String, PathBuf)> = Vec::new();
+
 	for File in Walk(Member_Directory, &Walk_Options) {
 		let Relative = match File.strip_prefix(Member_Directory) {
 			Ok(Relative) => Relative_To(Path::new(""), Relative),
@@ -612,19 +1567,138 @@ fn Collect_Usage(
 			Err(_) => Relative_To(Member_Directory, &File),
 		};
 
-		Visit_File(
-			&File,
-			match Is_Test_Path(&Relative) {
-				true => "test",
+		let Relative = Normalize_Relative(&Relative);
 
-				false => {
-					match Is_Build_Path(&Relative, Build_Script) {
-						true => "build",
+		if Is_Nested_Member_Path(&Relative, Nested) {
+			continue;
+		}
 
-						false => "normal",
-					}
-				},
+		Files.push((Relative, File));
+	}
+
+	let mut Test_Roots:BTreeSet<String> = BTreeSet::new();
+
+	Test_Roots.insert(String::from("Test/"));
+
+	Test_Roots.insert(String::from("tests/"));
+
+	for Target in &Member.Test_Targets {
+		Add_Test_Root(&mut Test_Roots, Target);
+	}
+
+	let mut Raw_Declarations:Vec<Module_Declaration> = Vec::new();
+
+	let mut Include_Declarations:Vec<Include_Declaration> = Vec::new();
+
+	for (Relative, File) in &Files {
+		if Is_Build_Path(Relative, Build_Script) {
+			continue;
+		}
+
+		if let Ok(Text) = Read_Text(File) {
+			if !Relative.starts_with("Test/")
+				&& !Relative.starts_with("tests/")
+			{
+				Collect_Module_Declarations(
+					&Text,
+					Relative,
+					&mut Raw_Declarations,
+				);
+			}
+
+			if Text.contains("include!") {
+				let Test_Ranges =
+					match Text.contains("cfg(") && Text.contains("test") {
+						true => {
+							crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
+								&Text,
+							)
+						},
+
+						false => Vec::new(),
+					};
+
+				Collect_Include_Declarations(
+					&Text,
+					Relative,
+					Member_Directory,
+					&Test_Ranges,
+					&mut Include_Declarations,
+				);
+			}
+		}
+	}
+
+	let Declarations = Resolve_Module_Declarations(
+		&Raw_Declarations,
+		&Member.Crate_Roots,
+		Member_Directory,
+	);
+
+	for Declaration in &Declarations {
+		if Declaration.Cfg_Test {
+			Add_Test_Root(&mut Test_Roots, &Declaration.Target);
+		}
+	}
+
+	for Include in &Include_Declarations {
+		if Include.Cfg_Test {
+			Add_Test_Root(&mut Test_Roots, &Include.Target);
+		}
+	}
+
+	loop {
+		let mut Changed = false;
+
+		for Declaration in &Declarations {
+			if !Is_Test_Module(&Declaration.Declaring, &Test_Roots) {
+				continue;
+			}
+
+			let Before = Test_Roots.len();
+
+			Add_Test_Root(&mut Test_Roots, &Declaration.Target);
+
+			if Test_Roots.len() != Before {
+				Changed = true;
+			}
+		}
+
+		for Include in &Include_Declarations {
+			if !Is_Test_Module(&Include.Declaring, &Test_Roots) {
+				continue;
+			}
+
+			let Before = Test_Roots.len();
+
+			Add_Test_Root(&mut Test_Roots, &Include.Target);
+
+			if Test_Roots.len() != Before {
+				Changed = true;
+			}
+		}
+
+		if !Changed {
+			break;
+		}
+	}
+
+	for (Relative, File) in &Files {
+		let Scope = match Is_Test_Module(Relative, &Test_Roots) {
+			true => "test",
+
+			false => {
+				match Is_Build_Path(Relative, Build_Script) {
+					true => "build",
+
+					false => "normal",
+				}
 			},
+		};
+
+		Visit_File(
+			File,
+			Scope,
 			&mut Normal,
 			&mut Test,
 			&mut Build,
@@ -635,6 +1709,10 @@ fn Collect_Usage(
 
 	let mut Visited:BTreeSet<PathBuf> =
 		Build_Queue.iter().map(|(File, _)| File.clone()).collect();
+
+	let Member_Canonical = Member_Directory
+		.canonicalize()
+		.unwrap_or_else(|_| Member_Directory.to_path_buf());
 
 	let mut Position = 0usize;
 
@@ -649,6 +1727,15 @@ fn Collect_Usage(
 
 			if !Canonical.is_file() || !Visited.insert(Canonical.clone()) {
 				continue;
+			}
+
+			if let Ok(Relative) = Canonical.strip_prefix(&Member_Canonical) {
+				let Relative =
+					Normalize_Relative(&Relative.to_string_lossy().replace('\\', "/"));
+
+				if Is_Nested_Member_Path(&Relative, Nested) {
+					continue;
+				}
 			}
 
 			if let Ok(Included_Text) = Read_Text(&Canonical) {
@@ -706,6 +1793,8 @@ fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 		.unwrap_or("")
 		.to_string();
 
+	let (Crate_Roots, Test_Targets) = Parse_Target_Paths(&Manifest, &Directory);
+
 	Ok(Member {
 		Relative:Member_Relative.to_string(),
 		Package,
@@ -713,6 +1802,8 @@ fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 		Dependencies:Parse_Dependencies(&Manifest),
 		Features:Feature_Table(&Manifest),
 		Required_Features:Parse_Required_Features(&Manifest),
+		Crate_Roots,
+		Test_Targets,
 	})
 }
 
@@ -754,6 +1845,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 	let mut Findings = Findings::default();
 
+	let Active_Members:Vec<String> = Members_List
+		.iter()
+		.map(|Member_Relative| Member_Relative.replace('\\', "/"))
+		.filter(|Normalized| !Hosted::Workspace::Excludes(&Excluded, Normalized))
+		.map(|Normalized| Normalize_Relative(&Normalized))
+		.collect();
+
 	let mut Parsed:Vec<(
 		Member,
 		BTreeSet<String>,
@@ -762,13 +1860,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 		BTreeSet<String>,
 	)> = Vec::new();
 
-	for Member_Relative in &Members_List {
-		let Normalized = Member_Relative.replace('\\', "/");
-
-		if Hosted::Workspace::Excludes(&Excluded, &Normalized) {
-			continue;
-		}
-
+	for Normalized in &Active_Members {
 		if !Root.join(&Normalized).is_dir() {
 			Findings.Workspace_Problems.push(format!(
 				"workspace member `{Normalized}` has no directory"
@@ -789,10 +1881,17 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 			},
 		};
 
-		let (Normal, Test, Build, Feature_Refs) = Collect_Usage(
-			&Root.join(&Normalized),
-			Member.Build_Script.as_deref(),
-		);
+		let Nested:Vec<String> = Active_Members
+			.iter()
+			.filter(|Other| {
+				*Other != Normalized
+					&& Other.starts_with(&format!("{Normalized}/"))
+			})
+			.map(|Other| Other[Normalized.len() + 1..].to_string())
+			.collect();
+
+		let (Normal, Test, Build, Feature_Refs) =
+			Collect_Usage(&Root.join(&Normalized), &Member, &Nested);
 
 		Parsed.push((Member, Feature_Refs, Normal, Test, Build));
 	}

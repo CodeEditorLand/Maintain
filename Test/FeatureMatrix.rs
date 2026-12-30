@@ -74,7 +74,7 @@ fn mountain_manifest_declares_reactor_umbrella_and_cfg_refs() {
 
 	assert!(Manifest.Features.contains_key("MistDNS"));
 
-	assert!(Manifest.Umbrella_Member("ReactorIPC"));
+	assert!(Manifest.Umbrella_Member("ReactorTerminal"));
 
 	assert!(Manifest.Umbrella_Member("ReactorBuild"));
 

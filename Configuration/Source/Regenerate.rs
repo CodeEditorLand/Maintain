@@ -11,7 +11,9 @@
 //!      `Build::Order::Sort_Producers` order, then `StateAuthority::Publish`);
 //!   4. `Maintain Provenance` (`Provenance::Run::Fn` writes and publishes the
 //!      provenance ledger);
-//!   5. `Maintain Gate` (`Gate::Fn`, every outcome must pass);
+//!   5. `Maintain Gate` (pre-Gate settle compacts `Target/Knowledge.redb`
+//!      through `Store::Derived::Compact::Fn`, then `Gate::Fn`, every outcome
+//!      must pass);
 //!   6. `Maintain Implementation` (implementation-state ledger write);
 //!   7. `Maintain Manual` (build manual write).
 //! - `Run::Fn(DryRun)` prints the ordered plan and exact standalone commands
@@ -19,6 +21,13 @@
 //!   stage refuses the command.
 //! - `MUST NOT` reorder stages: `Gate` verifies the `Provenance` manifest, so
 //!   `Provenance` must precede `Gate`.
+//! - Pre-Gate settle: `Run::Fn` compacts `Target/Knowledge.redb` through
+//!   `Store::Derived::Compact::Fn` at the start of stage 5, after the last
+//!   store-writing stage and before `Gate::Fn`; an absent store is a no-op
+//!   and the `compacted`/`no-op` boolean is logged. Compaction `MUST` be the
+//!   last store step before Gate: stages 1-4 write the store and a
+//!   single-region redb doubles its file on any page shortage, so compacting
+//!   earlier lets it regrow.
 //! - `MUST NOT` run cargo or any build system; `Rest Fact` requires a binary
 //!   already built from current sources.
 //!
@@ -38,6 +47,10 @@
 //! `Target/debug/Maintain.exe Derivations Emit`; `Target/debug/Maintain.exe
 //! Provenance`; `Target/debug/Maintain.exe Gate`; `Target/debug/Maintain.exe
 //! Implementation`; `Target/debug/Maintain.exe Manual`.
+//! The pre-Gate compaction runs in-process through
+//! `Store::Derived::Compact::Fn`, the same owner behind
+//! `Target/debug/Store.exe Compact --Store Target/Knowledge.redb`; it is not
+//! an eighth stage or a separate binary invocation.
 //!
 //! After a package exists, compare its manifest digest with the verify
 //! report: `Target/debug/Maintain.exe Build Package Verify --PackageRoot

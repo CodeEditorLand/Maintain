@@ -779,7 +779,8 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert!(Problems.is_empty(), "certificate problems: {Problems:?}");
 
-	let Fresh = Hosted::Certificate::Fresh(&First.Certificate, &Root);
+	let Fresh =
+		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root);
 
 	assert!(Fresh.is_empty(), "certificate freshness: {Fresh:?}");
 

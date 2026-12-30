@@ -388,7 +388,7 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 	);
 
 	Text.push_str(
-		"const fn Origin_Slice(Index: usize) -> &'static [&'static str] {\n\t&ORIGINS[ORIGIN_START[Index] as usize..ORIGIN_START[Index + 1] as usize]\n}\n\n",
+		"const fn Origin_Slice(Index: usize) -> &'static [&'static str] {\n\tlet Start = ORIGIN_START[Index] as usize;\n\n\tlet End = ORIGIN_START[Index + 1] as usize;\n\n\tORIGINS.split_at(Start).1.split_at(End - Start).0\n}\n\n",
 	);
 
 	Text.push_str("const fn Build_Rows() -> [Row; COUNT] {\n");
@@ -753,6 +753,18 @@ mod Tests {
 		assert!(Rust.contains("\"IPC/a:b\""));
 
 		assert!(Rust.contains("pub const ROWS: &[Row] = &Build_Rows();"));
+
+		assert!(
+			Rust.contains(
+				"ORIGINS.split_at(Start).1.split_at(End - Start).0"
+			),
+			"Origin_Slice must slice with const split_at"
+		);
+
+		assert!(
+			!Rust.contains("&ORIGINS["),
+			"Origin_Slice must not range-index ORIGINS in a const fn"
+		);
 
 		let Ts = RenderTs(std::slice::from_ref(&Row));
 

@@ -71,7 +71,6 @@ pub const TIER_FEATURES:&[TierFeatureRow] = &[TierFeatureRow {
 /// The `ReactorBackend` umbrella members, in canonical order: every
 /// declared Mountain `Reactor*` feature except the umbrella itself.
 pub const Reactor_Umbrella_Members:&[&str] = &[
-	"ReactorIPC",
 	"ReactorTerminal",
 	"ReactorConfiguration",
 	"ReactorCommands",
@@ -152,7 +151,6 @@ pub const REPORT_ORDER:&[&str] = &[
 	"MistWebSocket",
 	"cocoon",
 	"grove",
-	"ReactorIPC",
 	"ReactorTerminal",
 	"ReactorConfiguration",
 	"ReactorCommands",
@@ -775,26 +773,6 @@ pub const FEATURES:&[FeatureRow] = &[
 	.Hooks(&["upstream-tests"]),
 
 	// --- Reactor slices (opt-in migration gates) ----------------------------
-	FeatureRow::New(
-		"ReactorIPC",
-
-		"Mountain",
-
-		"Reactor",
-
-		Strategy::RustNativeHostBoundary,
-
-		Policy::Reactor,
-
-		"Reactor host-boundary IPC slice",
-	)
-	.Impl(
-		"Legacy non-reactor IPC host path (unchanged default)",
-
-		"ReactorIPC slice at the host boundary",
-	)
-	.Hooks(&["feature-gate-honesty", "reactor-conformance"]),
-
 	FeatureRow::New(
 		"ReactorTerminal",
 
@@ -2174,7 +2152,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 	.Impl(
 		"Upstream VS Code IPC TypeScript shim over the Tauri/Wind channel host boundary; legacy ElectronIPC profiles are Electron-shaped shims over Tauri events, not Electron IPC",
 
-		"ReactorIPC slice at the host boundary; upstream TypeScript shim unchanged",
+		"Shared bounded Reactor::Ring outbound IPC queue compiled in every build; upstream TypeScript shim unchanged",
 	),
 
 	CapabilityRow::New(

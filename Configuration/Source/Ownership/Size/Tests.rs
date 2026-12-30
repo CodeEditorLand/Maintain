@@ -445,7 +445,10 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	let Report = super::Collect::Report_From_Map(&Fixture.Root, &Map)
 		.expect("size report");
 
-	assert!(!Report.Baseline_Present);
+	assert!(
+		Report.Entries.iter().all(|Each| Each.Evaluation.is_none()),
+		"fixture entries are additive against the compiled baseline"
+	);
 
 	let Has = |Category:super::Model::Category, ID:&str, Bytes:u64| {
 		Report.Entries.iter().any(|Each| {

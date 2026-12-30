@@ -34,9 +34,9 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   exhaustively. `--By-Crate` is the one hyphenated long flag.
 - **No shell scripts.** [Maintain][Maintain] 💪🏻 ships no `.sh` scripts. Each
   Element keeps its own build/smoke scripts (`prepublishOnly.sh`, and `Run.sh`
-  where present), alongside `Element/Common/Source/RestBinary.sh`,
+  where present), alongside `Element/Common/Source/RestBinary.source`,
   `Element/Vine/Test/Run.sh` and
-  `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
+  `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template`.
 - **Policy, repositories and format.** `Policy` and `Update` drive dependency
   updates (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`);
   `Repository` dispatches 24 closed git operations; `Format` runs `Shell`,

@@ -7,8 +7,10 @@
 //!   compiled table agreement, then hands one
 //!   `Hosted::Derivation::Drift::Declaration` to the shared drift engine: the
 //!   generated artifacts, owned output scopes, derivation error findings and
-//!   the certificate check through `Hosted::Provenance::Emit` are verified in
-//!   one place with the exact regeneration call.
+//!   the certificate check through `Hosted::Provenance::Emit`, with the shared
+//!   `Provenance::Digest::Resolve_Certificate_Row` resolver for store-backed
+//!   certificate inputs, are verified in one place with the exact regeneration
+//!   call.
 //! - Refuses a graph whose `Counts` disagree with its table lengths (mechanism:
 //!   explicit comparisons).
 //!
@@ -154,7 +156,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		"cargo run -q -p Maintain -- ContributionGraph Emit",
 	);
 
-	Hosted::Derivation::Drift::Verify(
+	Hosted::Derivation::Drift::Verify_With(
 		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
 			.With_Label("contribution graph artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
@@ -166,6 +168,10 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Outcome.Certificate,
+			Root,
+		),
 	)
 	.Into_Result()
 }

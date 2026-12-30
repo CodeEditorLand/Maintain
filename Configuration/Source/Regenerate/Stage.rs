@@ -13,6 +13,9 @@
 //! - `MUST` keep `Maintain Codegen` as the All pass over
 //!   `Codegen::Engine::All::Operations::Const`; there is no `Codegen All` clap
 //!   spelling.
+//! - The seven-stage list stays closed: the pre-Gate Knowledge store
+//!   compaction is part of the `MaintainGate` settle before `Gate::Fn`, not
+//!   an eighth stage.
 
 /// One stage in the ordered post-hold regeneration pipeline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,7 +32,8 @@ pub enum Enum {
 	/// Write and publish the generated-artifact provenance ledger.
 	MaintainProvenance,
 
-	/// Run the shared-model, generation and derivation gate harness.
+	/// Compact the Knowledge store, then run the shared-model, generation and
+	/// derivation gate harness.
 	MaintainGate,
 
 	/// Refresh the implementation-state ledger.
@@ -170,7 +174,9 @@ impl Enum {
 				"exit 0; the provenance ledger is written and Provenance --Check has no findings"
 			},
 
-			Self::MaintainGate => "every Gate::Fn outcome has Passed=true",
+			Self::MaintainGate => {
+				"pre-Gate settle compacts Target/Knowledge.redb through Store::Derived::Compact::Fn (absent store is a no-op), then every Gate::Fn outcome has Passed=true"
+			},
 
 			Self::MaintainImplementation => {
 				"exit 0; the implementation ledger is written and Implementation --Check reports current"
@@ -202,7 +208,7 @@ impl Enum {
 			},
 
 			Self::MaintainGate => {
-				"any failed Gate outcome; the refusal names every failed outcome"
+				"compaction refusal or any failed Gate outcome; the refusal names every failed outcome"
 			},
 
 			Self::MaintainImplementation => {

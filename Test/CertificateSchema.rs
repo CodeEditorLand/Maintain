@@ -432,9 +432,10 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 	.expect("FactKeys certificate");
 
 	assert!(
-		Hosted::Certificate::Fresh(&FactKeys, &Root).is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(&FactKeys, &Root)
+			.is_empty(),
 		"FactKeys certificate digests match disk: {:?}",
-		Hosted::Certificate::Fresh(&FactKeys, &Root)
+		::Generator::Provenance::Digest::Fresh_Certificate(&FactKeys, &Root)
 	);
 }
 

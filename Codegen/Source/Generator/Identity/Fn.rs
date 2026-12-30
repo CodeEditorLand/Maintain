@@ -7,7 +7,8 @@
 //!   over the authored `ProductIdentity.ts` head, write it once to Common's
 //!   generated TypeScript module and its compact scalar constants module
 //!   `ProductIdentity/Constants.ts` re-exported by the main module, render and
-//!   write the Rust identity projection, copy the document to the five
+//!   write the Rust identity projection (including the `extensionsGallery`
+//!   constants Common's `Probe::Gallery` reads), copy the document to the five
 //!   `Destination` paths, and return whether any output changed. Consumers
 //!   import the TypeScript projection through
 //!   `@codeeditorland/common/Generated/ProductIdentity.js`.

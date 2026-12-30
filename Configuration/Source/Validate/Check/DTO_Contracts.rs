@@ -25,6 +25,8 @@
 //!   derivation findings and the fresh certificate to the drift engine, so
 //!   every generated Sky declaration, cross-language module and the checked-in
 //!   certificate must equal a fresh derivation from source.
+//!   The shared `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   generator-owned certificate input rows.
 //! - `MUST NOT` write or regenerate anything; generator parity remains with
 //!   Maintain's `GenerationRegistryCheck` gate and `DTOParity`, and stale
 //!   outputs report the exact `Maintain Codegen DTO` command.
@@ -561,9 +563,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						)
 						.With_Fresh_Certificate(Outcome.Certificate.clone());
 
-					let Findings =
-						Hosted::Derivation::Drift::Verify(&Declaration)
-							.Findings;
+					let Findings = Hosted::Derivation::Drift::Verify_With(
+						&Declaration,
+						::Generator::Provenance::Digest::Resolve_Certificate_Row(
+							&Outcome.Certificate,
+							&Root,
+						),
+					)
+					.Findings;
 
 					if Findings.is_empty() {
 						Report.Pass(

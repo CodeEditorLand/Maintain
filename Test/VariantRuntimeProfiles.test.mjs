@@ -253,7 +253,7 @@ const ArrayLiteral = (text, name) => {
 	return [...match[1].matchAll(/"([^"]+)"/g)].map((each) => each[1]);
 };
 
-test("Reactor umbrella registry and Mountain manifest agree on the 45-member umbrella with no pending opt-in actors", () => {
+test("Reactor umbrella registry and Mountain manifest agree on the 44-member umbrella with no pending opt-in actors", () => {
 	const manifest = Read("Element/Mountain/Cargo.toml");
 	const registry = Read("Element/Maintain/FeatureCore/Source/Registry.rs");
 	const backendMatch = /^ReactorBackend\s*=\s*\[([\s\S]*?)^\]/m.exec(
@@ -275,8 +275,8 @@ test("Reactor umbrella registry and Mountain manifest agree on the 45-member umb
 	);
 	assert.equal(
 		umbrella.length,
-		45,
-		"ReactorBackend carries all 45 declared Reactor* leaves",
+		44,
+		"ReactorBackend carries all 44 declared Reactor* leaves",
 	);
 	assert.deepEqual(
 		[...notUmbrella].sort(),

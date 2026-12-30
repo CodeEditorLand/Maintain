@@ -1,6 +1,7 @@
 //! # Template::Run::Fn: feed every Element's template, project the index, save it
 
-/// Feed, project and save the Element index; answer whether it changed.
+/// Feed, project and save the Element index and every folded projection;
+/// answer whether anything changed.
 ///
 /// # Errors
 ///
@@ -80,77 +81,62 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		},
 	}
 
-	Ok(Changed
-		|| (match Out.is_some() {
-			true => false,
+	// Evaluate every folded projection even when the index or an earlier
+	// projection changed: each write is independent, so one write run must
+	// refresh every stale artefact.
+	let mut Changed = Changed;
 
-			false => {
-				let Each = crate::Template::NPMrc::Write::Fn(LandRoot, DryRun)
-					.map_err(Enum::Refused)?;
+	if Out.is_none() {
+		let Each = crate::Template::NPMrc::Write::Fn(LandRoot, DryRun)
+			.map_err(Enum::Refused)?;
 
-				Report::Detail::Fn(
-					Word::Note,
-					&["npmrc", if Each { "projected" } else { "unchanged" }],
-				);
+		Report::Detail::Fn(
+			Word::Note,
+			&["npmrc", if Each { "projected" } else { "unchanged" }],
+		);
 
-				Each
-			},
-		})
-		|| (match Out.is_some() {
-			true => false,
+		Changed = Changed || Each;
 
-			false => {
-				let Each =
-					crate::Template::Profiles::Project::Fn(LandRoot, DryRun)
-						.map_err(Enum::Refused)?;
+		let Each = crate::Template::Profiles::Project::Fn(LandRoot, DryRun)
+			.map_err(Enum::Refused)?;
 
-				Report::Detail::Fn(
-					Word::Note,
-					&["profiles", if Each { "projected" } else { "unchanged" }],
-				);
+		Report::Detail::Fn(
+			Word::Note,
+			&["profiles", if Each { "projected" } else { "unchanged" }],
+		);
 
-				Each
-			},
-		})
-		|| (match Out.is_some() {
-			true => false,
+		Changed = Changed || Each;
 
-			false => {
-				let Each = crate::Template::CargoConfig::Project::Write::Fn(
-					LandRoot, DryRun,
-				)
+		let Each =
+			crate::Template::CargoConfig::Project::Write::Fn(LandRoot, DryRun)
 				.map_err(Enum::Refused)?;
 
-				Report::Detail::Fn(
-					Word::Note,
-					&[
-						"cargo-config",
-						if Each { "projected" } else { "unchanged" },
-					],
-				);
+		Report::Detail::Fn(
+			Word::Note,
+			&[
+				"cargo-config",
+				if Each { "projected" } else { "unchanged" },
+			],
+		);
 
-				Each
-			},
-		})
-		|| (match Out.is_some() {
-			true => false,
+		Changed = Changed || Each;
 
-			false => {
-				let Each =
-					crate::Template::TsconfigCheck::Write::Fn(LandRoot, DryRun)
-						.map_err(Enum::Refused)?;
+		let Each =
+			crate::Template::TsconfigCheck::Write::Fn(LandRoot, DryRun)
+				.map_err(Enum::Refused)?;
 
-				Report::Detail::Fn(
-					Word::Note,
-					&[
-						"tsconfig-check",
-						if Each { "projected" } else { "unchanged" },
-					],
-				);
+		Report::Detail::Fn(
+			Word::Note,
+			&[
+				"tsconfig-check",
+				if Each { "projected" } else { "unchanged" },
+			],
+		);
 
-				Each
-			},
-		}))
+		Changed = Changed || Each;
+	}
+
+	Ok(Changed)
 }
 
 use std::path::Path;

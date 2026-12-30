@@ -10,7 +10,16 @@
 //! - `MUST` use the existing owners: `Facts::Rest::Run`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
 //!   `Provenance::Run::Fn`, `Gate::Fn`, `Implementation::Derive::Write::Fn` and
-//!   `Manual::Run::Fn`.
+//!   `Manual::Run::Fn`, plus `Store::Derived::Compact::Fn` for the pre-Gate
+//!   store settle.
+//! - Pre-Gate settle: at the start of the `MaintainGate` stage, before
+//!   `Gate::Fn`, compact the Knowledge store at
+//!   `Common::Profile::Layout::Build::StoreFile::Const` through
+//!   `Store::Derived::Compact::Fn`; an absent store is a no-op, and the
+//!   `compacted`/`no-op` boolean is logged. Compaction `MUST` stay the last
+//!   store step before Gate: stages 1-4 write the store, and a single-region
+//!   redb doubles its file on any page shortage, so compacting earlier lets
+//!   the file regrow.
 //! - `MUST NOT` reimplement a generator, gate or ledger.
 
 /// Print or execute the one ordered regeneration pipeline.
@@ -124,6 +133,21 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 			},
 
 			super::Stage::Enum::MaintainGate => {
+				let Store_Path =
+					Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+				let Compacted = if Store_Path.is_file() {
+					Store::Derived::Compact::Fn(&Store_Path)
+						.map_err(::Generator::Runtime::Error::Enum::Refused)?
+				} else {
+					false
+				};
+
+				println!(
+					"compact: {}",
+					if Compacted { "compacted" } else { "no-op" }
+				);
+
 				let mut Failed:Vec<String> = Vec::new();
 
 				for Outcome in crate::Gate::Fn() {

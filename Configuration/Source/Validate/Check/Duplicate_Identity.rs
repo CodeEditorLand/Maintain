@@ -194,31 +194,59 @@ fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Body between a literal table opener and its closing line.
+/// Body between a literal table opener and its closing `] as const;`.
+///
+/// The generated mirror keeps the opener, first value and closing bracket on
+/// the same line when the owning template writes the placeholder inline, so
+/// the end marker is found without requiring a leading newline.
 fn Literal_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 	let Start = Text.find(Marker)?;
 
 	let Rest = &Text[Start + Marker.len()..];
 
-	let End = Rest.find("\n] as const;")?;
+	let End = Rest.find("] as const;")?;
 
 	Some(&Rest[..End])
 }
 
-/// Quoted string literal values of a plain string tuple body.
+/// Quoted string literal values of a plain string tuple body, in order.
 fn Quoted_Values(Body:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
-	for Line in Body.lines() {
-		let Trimmed = Line.trim().trim_end_matches(',');
+	let mut Rest = Body;
 
-		if !Trimmed.starts_with('"') || !Trimmed.ends_with('"') {
-			continue;
+	while let Some(Start) = Rest.find('"') {
+		let After = &Rest[Start..];
+
+		let mut Escaped = false;
+
+		let mut End:Option<usize> = None;
+
+		for (Index, Character) in After.char_indices().skip(1) {
+			match Character {
+				'\\' if !Escaped => Escaped = true,
+
+				'"' if !Escaped => {
+					End = Some(Index);
+
+					break;
+				},
+
+				_ => Escaped = false,
+			}
 		}
 
-		if let Ok(Value) = serde_json::from_str::<String>(Trimmed) {
+		let Some(End) = End else {
+			break;
+		};
+
+		let Literal = &After[..=End];
+
+		if let Ok(Value) = serde_json::from_str::<String>(Literal) {
 			Out.push(Value);
 		}
+
+		Rest = &After[End + 1..];
 	}
 
 	Out

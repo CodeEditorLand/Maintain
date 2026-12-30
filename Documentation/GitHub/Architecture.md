@@ -33,9 +33,9 @@ scripts.
   `Configuration/Source/<Context>/<Operation>/<Relation...>/Subject.rs`.
 - [Maintain][Maintain] 💪🏻 has no `.sh` scripts. Each Element keeps its own
   build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present),
-  alongside `Element/Common/Source/RestBinary.sh`, `Element/Vine/Test/Run.sh`
+  alongside `Element/Common/Source/RestBinary.source`, `Element/Vine/Test/Run.sh`
   and
-  `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.sh`.
+  `Element/Mountain/Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template`.
 
 ---
 

@@ -319,6 +319,40 @@ pub fn Fn() -> Struct {
 					},
 
 					BagKey {
+						Name:"Tunnel".to_string(),
+
+						TS:"\tTunnel?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"tunnelService".to_string(),
+							Symbol:"ITunnelService".to_string(),
+							Module:"vs/platform/tunnel/common/tunnel.ts".to_string(),
+							Line:Some(17),
+							SourceSHA256:"27186a270e9fd94da6bbde33c3c62386bee8703cb3c31520a5789c23dab32f7a".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
+						Name:"TunnelService".to_string(),
+
+						TS:"\tTunnelService?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"tunnelService".to_string(),
+							Symbol:"ITunnelService".to_string(),
+							Module:"vs/platform/tunnel/common/tunnel.ts".to_string(),
+							Line:Some(17),
+							SourceSHA256:"27186a270e9fd94da6bbde33c3c62386bee8703cb3c31520a5789c23dab32f7a".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
 						Name:"Statusbar".to_string(),
 
 						TS:"\tStatusbar?: CelStatusbarServiceLike;".to_string(),
@@ -1434,6 +1468,74 @@ pub fn Fn() -> Struct {
 					},
 
 					BagKey {
+						Name:"ChatAgent".to_string(),
+
+						TS:"\tChatAgent?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"chatAgentService".to_string(),
+							Symbol:"IChatAgentService".to_string(),
+							Module:"vs/workbench/contrib/chat/common/participants/chatAgents.ts".to_string(),
+							Line:Some(228),
+							SourceSHA256:"001683d139455b29a84c842399bf621422e053247071074e590734f9fd9b2726".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
+						Name:"ChatAgentService".to_string(),
+
+						TS:"\tChatAgentService?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"chatAgentService".to_string(),
+							Symbol:"IChatAgentService".to_string(),
+							Module:"vs/workbench/contrib/chat/common/participants/chatAgents.ts".to_string(),
+							Line:Some(228),
+							SourceSHA256:"001683d139455b29a84c842399bf621422e053247071074e590734f9fd9b2726".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
+						Name:"Chat".to_string(),
+
+						TS:"\tChat?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"IChatService".to_string(),
+							Symbol:"IChatService".to_string(),
+							Module:"vs/workbench/contrib/chat/common/chatService/chatService.ts".to_string(),
+							Line:Some(2292),
+							SourceSHA256:"5fb385bea8655cfb94e002818a84f607f23e001da264a787138e453af0b75e70".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
+						Name:"ChatService".to_string(),
+
+						TS:"\tChatService?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"IChatService".to_string(),
+							Symbol:"IChatService".to_string(),
+							Module:"vs/workbench/contrib/chat/common/chatService/chatService.ts".to_string(),
+							Line:Some(2292),
+							SourceSHA256:"5fb385bea8655cfb94e002818a84f607f23e001da264a787138e453af0b75e70".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
 						Name:"Emitter".to_string(),
 
 						TS:"\tEmitter?: new () => unknown;".to_string(),
@@ -1502,9 +1604,9 @@ pub fn Fn() -> Struct {
 					},
 
 					BagKey {
-						Name:"UriIdentity".to_string(),
+						Name:"URIIdentity".to_string(),
 
-						TS:"\tUriIdentity?: Record<string, unknown>;".to_string(),
+						TS:"\tURIIdentity?: Record<string, unknown>;".to_string(),
 
 						Fact:Some(FactRef {
 							Table:"services".to_string(),
@@ -1581,6 +1683,23 @@ pub fn Fn() -> Struct {
 							Module:"vs/platform/workspace/common/workspace.ts".to_string(),
 							Line:Some(396),
 							SourceSHA256:"a9f52efb113f4481c493cb913ca56a024f0a5d1fd8b8c78515a6effdaf7643c1".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
+						Name:"WorkspaceTrust".to_string(),
+
+						TS:"\tWorkspaceTrust?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"workspaceTrustManagementService".to_string(),
+							Symbol:"IWorkspaceTrustManagementService".to_string(),
+							Module:"vs/platform/workspace/common/workspaceTrust.ts".to_string(),
+							Line:Some(62),
+							SourceSHA256:"a01de0091a55a23968475eef16a3fa4c65370cf25b618aa8715fb81b279190e8".to_string(),
 						}),
 
 						FactMember:None,
@@ -1981,6 +2100,23 @@ pub fn Fn() -> Struct {
 							Symbol:"IEditorResolverService".to_string(),
 							Module:"vs/workbench/services/editor/common/editorResolverService.ts".to_string(),
 							Line:Some(26),
+							SourceSHA256:"3d8b5661ed7a2ce14cf91437a9e655f4b6fe5573c36724e42403382ee488c59d".to_string(),
+						}),
+
+						FactMember:None,
+					},
+
+					BagKey {
+						Name:"RegisteredEditorPriority".to_string(),
+
+						TS:"\tRegisteredEditorPriority?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"schemas".to_string(),
+							ID:"vs/workbench/services/editor/common/editorResolverService.ts#RegisteredEditorPriority".to_string(),
+							Symbol:"".to_string(),
+							Module:"vs/workbench/services/editor/common/editorResolverService.ts".to_string(),
+							Line:Some(145),
 							SourceSHA256:"3d8b5661ed7a2ce14cf91437a9e655f4b6fe5573c36724e42403382ee488c59d".to_string(),
 						}),
 

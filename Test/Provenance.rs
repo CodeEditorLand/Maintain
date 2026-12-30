@@ -24,6 +24,10 @@
 //!   selector resolves to its table's canonical JSON row digest and changes
 //!   `Declared_Inputs_Digest` when that table changes; another plan row leaves
 //!   `Build.Plan.Editor` unchanged.
+//! - `DriftVerifyWithResolvesStoreSectionCertificateRows`: canonical
+//!   `Drift::Verify` reports store-backed section inputs as missing, while
+//!   `Drift::Verify_With` with `Resolve_Certificate_Row` verifies the
+//!   contribution tables and their typed section digests.
 //!
 //! ## Limits
 //!
@@ -289,6 +293,207 @@ fn DigestsAreRealSHA256() {
 	assert_eq!(Missing.Kind, "Missing");
 
 	assert!(Missing.SHA256.is_empty());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
+	let Root = Scratch("drift-resolver");
+
+	let Store_Path = Root.join("Target/Knowledge.redb");
+
+	std::fs::create_dir_all(Root.join("Target")).expect("target directory");
+
+	Rest::Fact::Upstream::Contribution::Write::Fn(
+		&Store_Path,
+		&serde_json::json!({
+			"Schema":"Land.VSCodeContributions/1",
+			"Scanned":0,
+			"Skipped":0,
+			"SkippedDirectories":[],
+			"Extensions":[],
+			"ConfigurationKeys":[],
+			"Views":[],
+			"ViewContainers":[],
+			"ContextKeys":[],
+			"APIProposals":[],
+			"WorkbenchModules":[],
+		}),
+	)
+	.expect("publish contribution fact");
+
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Store::Contract::Command::Type {
+			ID:String::from("test.command"),
+
+			Module:String::from("vs/test.ts"),
+
+			Line:Some(1),
+
+			SourceSHA256:None,
+
+			Side:String::from("browser"),
+
+			Derivation:String::from("test"),
+		}],
+	)
+	.expect("seed command table");
+
+	Store::Inventory::Menu::Write(&Store_Path, &[]).expect("seed menu table");
+
+	Store::Inventory::Keybinding::Write(&Store_Path, &[])
+		.expect("seed keybinding table");
+
+	Store::Interface::ExtensionPoint::Write(&Store_Path, &[])
+		.expect("seed extension-point table");
+
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain ContributionGraph",
+		"contribution-graph/1",
+		"Maintain.ContributionGraph",
+		"cargo run -q -p Maintain -- ContributionGraph Emit",
+	);
+
+	let Key = Hosted::Derivation::Key::Of(&[b"drift-store-section-resolver"]);
+
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
+
+	for Path in [
+		"Target/Knowledge.redb#commands",
+		"Target/Knowledge.redb#Upstream.Contribution",
+	] {
+		let Bytes =
+			::Generator::Provenance::Digest::Section_Bytes(&Root, Path, None)
+				.expect("known section selector")
+				.expect("section bytes");
+
+		Certificate.Inputs.push(Hosted::Certificate::DigestRow {
+			Path:String::from(Path),
+
+			Kind:String::from("File"),
+
+			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+
+			Bytes:0,
+
+			Policy:String::new(),
+		});
+	}
+
+	Certificate.Invariants = vec![Hosted::Certificate::Invariant {
+		ID:String::from("ok"),
+
+		Ok:true,
+
+		Detail:String::from("ok"),
+	}];
+
+	let Relative = "Certificate.json";
+
+	Write(
+		&Root.join(Relative),
+		&Hosted::Provenance::Emit::JSON(&Certificate)
+			.expect("render certificate"),
+	);
+
+	let Declaration =
+		Hosted::Derivation::Drift::Declaration::New(&Root, &Generator)
+			.With_Certificate(Relative)
+			.With_Fresh_Certificate(Certificate.clone());
+
+	let Canonical = Hosted::Derivation::Drift::Verify(&Declaration);
+
+	assert!(
+		Canonical.Findings.iter().any(|Each| {
+			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
+				&& Each.Detail.contains("MissingInput")
+		}),
+		"canonical verification must report the section row as missing: {:?}",
+		Canonical.Findings
+	);
+
+	let Resolved = Hosted::Derivation::Drift::Verify_With(
+		&Declaration,
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Certificate,
+			&Root,
+		),
+	);
+
+	assert!(
+		Resolved.Is_Fresh(),
+		"shared resolver must verify store-backed certificate rows: {:?}",
+		Resolved.Findings
+	);
+
+	// Negative control: when the contribution fact is absent from the store, the
+	// shared resolver surfaces the owning store error as UnreadableInput instead
+	// of silently classifying the section row as a missing file.
+	let Absent = Scratch("drift-resolver-absent");
+
+	let Absent_Store = Absent.join("Target/Knowledge.redb");
+
+	std::fs::create_dir_all(Absent.join("Target")).expect("target directory");
+
+	Store::Contract::Command::Write(
+		&Absent_Store,
+		&[Store::Contract::Command::Type {
+			ID:String::from("test.command"),
+
+			Module:String::from("vs/test.ts"),
+
+			Line:Some(1),
+
+			SourceSHA256:None,
+
+			Side:String::from("browser"),
+
+			Derivation:String::from("test"),
+		}],
+	)
+	.expect("seed command table");
+
+	Store::Inventory::Menu::Write(&Absent_Store, &[]).expect("seed menu table");
+
+	Store::Inventory::Keybinding::Write(&Absent_Store, &[])
+		.expect("seed keybinding table");
+
+	Store::Interface::ExtensionPoint::Write(&Absent_Store, &[])
+		.expect("seed extension-point table");
+
+	Write(
+		&Absent.join(Relative),
+		&Hosted::Provenance::Emit::JSON(&Certificate)
+			.expect("render certificate"),
+	);
+
+	let Absent_Declaration =
+		Hosted::Derivation::Drift::Declaration::New(&Absent, &Generator)
+			.With_Certificate(Relative)
+			.With_Fresh_Certificate(Certificate.clone());
+
+	let Absent_Resolved = Hosted::Derivation::Drift::Verify_With(
+		&Absent_Declaration,
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Certificate,
+			&Absent,
+		),
+	);
+
+	assert!(
+		Absent_Resolved.Findings.iter().any(|Each| {
+			Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem
+				&& Each.Detail.contains("UnreadableInput")
+				&& Each.Detail.contains("contribution fact is absent")
+		}),
+		"absent contribution facts must surface as an explicit resolver error: {:?}",
+		Absent_Resolved.Findings
+	);
+
+	let _ = std::fs::remove_dir_all(&Absent);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

@@ -57,8 +57,8 @@
 //! - First-party Rust source MUST NOT contain a `:::` token outside comments,
 //!   string, char and raw-string literals: `rustfmt.toml`'s
 //!   `space_after_colon = false` collapses `Field: ::Crate::Path` into invalid
-//!   `Field:::Crate::Path`. A hit is an `Error` naming every `file:line`; it is
-//!   never ratcheted.
+//!   `Field:::Crate::Path`. Every hit is an `Error` naming its `file:line`; it
+//!   is never ratcheted.
 //! - The baseline is an explicit **removal-only** vocabulary (Schema 2):
 //!   `Words` (acronym casing), `Abbreviations` (full words), `Action_Names`
 //!   (present-tense action verbs), and `Generated_Words`,
@@ -1183,14 +1183,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	);
 
 	for Samples in Counts.Corrupted_Paths.values() {
-		Report.Error(
-			"invalid triple-colon token",
+		for Site in Samples {
+			Report.Error(
+				"invalid triple-colon token",
 
-			&format!(
-				"`:::` outside comments and literals is invalid Rust (rustfmt `space_after_colon = false` collapses `Field: ::Crate::Path`); sites: {}",
-				Sample(Samples, 8)
-			),
-		);
+				&format!(
+					"{Site}: `:::` outside comments and literals is invalid Rust (rustfmt `space_after_colon = false` collapses `Field: ::Crate::Path`)"
+				),
+			);
+		}
 	}
 
 	if Options.Update_Baseline {

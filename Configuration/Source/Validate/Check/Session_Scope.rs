@@ -78,12 +78,6 @@ const Legacy_Files:&[(&str, usize, &str, &str)] = &[
 		"PendingRequests and Sessions belong to the extension-host relay session; their DetachExtHost/AttachExtHost reset is owned by mountain-reply-routing (task-197) alongside ResetReplyRouting.",
 	),
 	(
-		"Element/Cocoon/Source/Protocol/Ownership/ExtHostFrameOwnership.ts",
-		1,
-		"reset",
-		"SuppressedMountainHandles is reset by ResetSuppressedExtHostHandles, called from AttachExtHost and DetachExtHost.",
-	),
-	(
 		"Element/Wind/Source/FileSystem/Implementation/WatchRegistry.ts",
 		1,
 		"cache",
@@ -142,6 +136,10 @@ const Scope_Files:&[(&str, &str)] = &[
 	),
 	(
 		"Element/Cocoon/Source/Protocol/EditorFlow/State/Value/LiveEditorFlows.ts",
+		"CreateSessionScope",
+	),
+	(
+		"Element/Cocoon/Source/Protocol/Ownership/ExtHostFrameOwnership.ts",
 		"CreateSessionScope",
 	),
 	(

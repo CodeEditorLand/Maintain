@@ -171,6 +171,10 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 
 	let mut Findings:Vec<(usize, super::Ledger::Finding::Struct)> = Vec::new();
 
+	let mut Overlaps:Vec<(usize, String)> = Vec::new();
+
+	let mut SpliceAllow:Vec<(usize, String)> = Vec::new();
+
 	for Each in Rows {
 		match Column_Text(Each, "Kind").as_str() {
 			"Header" => Out.Schema = Column_Text(Each, "Schema"),
@@ -283,9 +287,11 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 				))
 			},
 
-			"Overlap" => Out.Overlaps.push(Column_Text(Each, "Path")),
+			"Overlap" => Overlaps
+				.push((Column_Unsigned(Each, "Order"), Column_Text(Each, "Path"))),
 
-			"SpliceAllow" => Out.SpliceAllow.push(Column_Text(Each, "Path")),
+			"SpliceAllow" => SpliceAllow
+				.push((Column_Unsigned(Each, "Order"), Column_Text(Each, "Path"))),
 
 			_ => {},
 		}
@@ -298,6 +304,15 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 	Owners.sort_by_key(|(Order, _)| *Order);
 
 	Findings.sort_by_key(|(Order, _)| *Order);
+
+	Overlaps.sort_by_key(|(Order, _)| *Order);
+
+	SpliceAllow.sort_by_key(|(Order, _)| *Order);
+
+	Out.Overlaps = Overlaps.into_iter().map(|(_, Value)| Value).collect();
+
+	Out.SpliceAllow =
+		SpliceAllow.into_iter().map(|(_, Value)| Value).collect();
 
 	Out.Owners = Owners.into_iter().map(|(_, Value)| Value).collect();
 

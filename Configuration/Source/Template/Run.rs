@@ -17,6 +17,9 @@
 //!   `Skipped` (mechanism: `match`).
 //! - Refuses a write under `DryRun`: the flag returns before
 //!   `Runtime::Project::Fn` (mechanism: `match`).
+//! - `MUST` evaluate every folded projection even when the index or an earlier
+//!   projection changed; one write run refreshes every stale artefact
+//!   (mechanism: unconditional sequential accumulation, no short-circuit).
 //!
 //! ## Limits
 //!

@@ -108,12 +108,14 @@ pub fn Fresh_Certificate_With(
 
 /// The owning generator's digest resolver for certificate rows that are not
 /// canonical tree digests: KnowledgeDCE's `Glob` rows are composite JSON
-/// digests resolved from the KnowledgeDCE ingest map; every other row returns
-/// `None` so the canonical `Hosted::Digest::Tree` verifier handles it.
+/// digests resolved from the KnowledgeDCE ingest map, and
+/// `Target/Knowledge.redb#<Section>` rows resolve through `Section_Digest`
+/// (store tables, contribution tables and derived sections); every other row
+/// returns `None` so the canonical `Hosted::Digest::Tree` verifier handles it.
 ///
-/// Shared by `Fresh_Certificate` and `Hosted::Derivation::Drift::
-/// Verify_Certificate_With` so gates and the provenance manifest use one
-/// resolver.
+/// Shared by `Fresh_Certificate`, `Hosted::Derivation::Drift::Verify_With` and
+/// `Hosted::Derivation::Drift::Verify_Certificate_With` so gates and the
+/// provenance manifest use one resolver.
 pub fn Resolve_Certificate_Row(
 	Certificate:&Hosted::Derivation::Certificate,
 

@@ -73,12 +73,12 @@ fn Features() -> Vec<Facts::Feature> {
 			&["feature-gate-honesty", "route-profile-parity"],
 		),
 		Feature(
-			"ReactorIPC",
+			"ReactorTerminal",
 			"Mountain",
 			"Reactor",
 			"rust-native-host-boundary",
 			"Reactor",
-			&["reactor-ipc"],
+			&["reactor-terminal"],
 		),
 		Feature(
 			"ExtensionHostCocoon",
@@ -175,7 +175,7 @@ fn Feature_State(
 	let Enabled = match Row.ID.as_str() {
 		"RouteWindow" => Shell == "Tauri",
 
-		"ReactorIPC" | "BuildGate" => Reactor,
+		"ReactorTerminal" | "BuildGate" => Reactor,
 
 		"ExtensionHostCocoon" => {
 			Shell == "Tauri"
@@ -194,7 +194,7 @@ fn Feature_State(
 
 	let Availability = if Enabled {
 		match Row.ID.as_str() {
-			"ReactorIPC" => String::from("Reactor"),
+			"ReactorTerminal" => String::from("Reactor"),
 
 			_ => Compute::Strategy_Availability(&Row.Strategy),
 		}
@@ -519,14 +519,14 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 		"available cell has no omission row"
 	);
 
-	// ReactorIPC: Reactor-only in the Legacy plan.
+	// ReactorTerminal: Reactor-only in the Legacy plan.
 	assert_eq!(
-		Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Tauri),
+		Omission("ReactorTerminal", Plan::Legacy, FlavorEnum::Tauri),
 		Contract::Omission_ReactorOnly
 	);
 
 	assert_eq!(
-		Omission("ReactorIPC", Plan::Legacy, FlavorEnum::Minimal),
+		Omission("ReactorTerminal", Plan::Legacy, FlavorEnum::Minimal),
 		Contract::Omission_ReactorOnly
 	);
 
@@ -594,7 +594,7 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	);
 
 	assert_eq!(
-		Parity("ReactorIPC", FlavorEnum::Tauri),
+		Parity("ReactorTerminal", FlavorEnum::Tauri),
 		Contract::Parity_ReactorOnly
 	);
 
@@ -629,13 +629,13 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	);
 
 	assert_eq!(
-		Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri)
+		Cell(&Matrix, "ReactorTerminal", Plan::Reactor, FlavorEnum::Tauri)
 			.Availability,
 		"Reactor"
 	);
 
 	assert_eq!(
-		Cell(&Matrix, "ReactorIPC", Plan::Reactor, FlavorEnum::Tauri).Selection,
+		Cell(&Matrix, "ReactorTerminal", Plan::Reactor, FlavorEnum::Tauri).Selection,
 		Contract::Selection_Default
 	);
 

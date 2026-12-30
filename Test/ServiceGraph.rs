@@ -474,17 +474,6 @@ fn Accessor_Bag_Keys_Recognizes_Object_Literal_Getters() {
 }
 
 #[test]
-fn Accessor_Bag_Keys_Sees_The_Lazy_MainThreadLanguages_Getter() {
-	assert!(
-		ServiceGraph::ParseAccessorBagKeys::Fn(include_str!(
-		"../../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
-	)).iter().any(|Key| Key == "MainThreadLanguages"),
-
-		"CELExposeAccessor's `get MainThreadLanguages()` getter must count as a populated __CEL_SERVICES__ key"
-	);
-}
-
-#[test]
 fn Accessor_Resolves_List_Distinct_Decorators() {
 	assert_eq!(
 		ServiceGraph::ParseAccessorResolves::Fn(

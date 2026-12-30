@@ -623,9 +623,10 @@ fn CertificateIsCanonicalAndFresh() {
 	);
 
 	assert!(
-		Hosted::Certificate::Fresh(&Certificate, &Root).is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, &Root)
+			.is_empty(),
 		"canonical certificate digests match disk: {:?}",
-		Hosted::Certificate::Fresh(&Certificate, &Root)
+		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, &Root)
 	);
 
 	assert!(Certificate.Metadata.contains_key("Surface"));

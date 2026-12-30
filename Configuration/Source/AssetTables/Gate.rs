@@ -9,6 +9,9 @@
 //!   generated artifacts (Rust table, TypeScript table and certificate), owned
 //!   output scopes, derivation error findings and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place.
+//!   The certificate inputs are resolved through the shared
+//!   `Provenance::Digest::Resolve_Certificate_Row` resolver so store-backed
+//!   sections verify against their typed rows.
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
 //!
@@ -54,7 +57,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Generator = Render::Generator();
 
-	Hosted::Derivation::Drift::Verify(
+	Hosted::Derivation::Drift::Verify_With(
 		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
 			.With_Label("asset-table artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
@@ -65,6 +68,10 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Asset_Tables_Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Outcome.Certificate,
+			Root,
+		),
 	)
 	.Into_Result()
 }

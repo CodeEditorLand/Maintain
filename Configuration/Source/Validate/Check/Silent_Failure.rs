@@ -30,7 +30,9 @@
 //!     (`dispose?.()`, `close()`, `abort()`, ...), or a `.catch` attached to a
 //!     disposal call;
 //!   - a `let _ =` whose RHS calls a disposal-named function/method, or whose
-//!     source line/preceding two lines carry a marker comment.
+//!     source line/preceding two lines carry a marker comment, or whose
+//!     contiguous comment block immediately above carries the marker phrase
+//!     (the block is joined so a wrapped marker still matches).
 //! - Scope is the first-party bridge/installer trees: `Element/Sky/Source`,
 //!   `Element/Cocoon/Source`, `Element/Wind/Source`,
 //!   `Element/Common/TypeScript` for TS/JS; `Substrate/Hosted/Source`,
@@ -1891,7 +1893,37 @@ fn Marker_Near_Line(Lines:&[&str], Line:usize) -> bool {
 		}
 	}
 
-	false
+	// A justified marker comment may be wrapped over several comment lines;
+	// join the contiguous comment block immediately above the site so the
+	// phrase still matches when a formatter reflowed it.
+	let mut Index = Line.saturating_sub(1);
+
+	let mut Block = String::new();
+
+	while Index > 0 {
+		Index -= 1;
+
+		let Some(Text) = Lines.get(Index) else {
+			break;
+		};
+
+		let Trimmed = Text.trim();
+
+		if Trimmed.is_empty() {
+			break;
+		}
+
+		if !(Trimmed.starts_with("//")
+			|| Trimmed.starts_with("/*")
+			|| Trimmed.starts_with('*'))
+		{
+			break;
+		}
+
+		Block.insert_str(0, &format!("{Trimmed} "));
+	}
+
+	!Block.is_empty() && Is_Justified_Marker(&Block)
 }
 
 fn Is_Assign_Punct(Tokens:&[TokenTree], Index:usize) -> bool {
