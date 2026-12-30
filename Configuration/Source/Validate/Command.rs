@@ -243,6 +243,15 @@ pub fn Fn(
 
 	let Report = crate::Validate::Run_Gated(&Options);
 
+	if !Force_Full && crate::Validate::Incremental::Last_Prune().is_none() {
+		let _ = crate::Validate::Incremental::Prune(
+			&Land_Root,
+			"",
+			None,
+			crate::Validate::Incremental::Maximum_Entries,
+		);
+	}
+
 	let Impact = match &Selection {
 		Some(Plan) => crate::Validate::Impact::Closure_From_Plan(&Land_Root, Plan),
 
@@ -341,24 +350,11 @@ pub fn Fn(
 	};
 
 	let Metrics_Selection = match &Selection {
-		Some(Plan) => {
-			Some(crate::Validate::Incremental::Selection_With_Impact(
-				&Land_Root,
-				Plan,
-			))
-		},
+		Some(Plan) => Some(
+			crate::Performance::Metrics::Selection::For_Plan(&Land_Root, Plan),
+		),
 
-		None => crate::Validate::Impact::Query_Request(
-			&Land_Root,
-			&crate::Validate::Select::Request::default(),
-		)
-		.ok()
-		.map(|Query| {
-			crate::Performance::Metrics::Selection::From_Plan_With_Closure(
-				&Query.Plan,
-				&Query.Closure(),
-			)
-		}),
+		None => crate::Performance::Metrics::Selection::Full_With_Impact(&Land_Root),
 	};
 
 	let _ = crate::Performance::Metrics::Emit_Process(

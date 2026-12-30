@@ -46,6 +46,9 @@
 //! - Produces no traces: existing build/scenario/log/size owners produce them
 //!   in the authorized verification phase (commands in
 //!   `Performance::Contract`).
+//! - Trace-only `--Metrics` builds the sample from stage-trace files with no
+//!   `Validate::Select` plan; `selection.*` and `selection.impact-*` budget
+//!   rows stay `Incomparable` by design rather than fabricating closure counts.
 
 /// Run the `Maintain Performance` verb.
 pub fn Fn(

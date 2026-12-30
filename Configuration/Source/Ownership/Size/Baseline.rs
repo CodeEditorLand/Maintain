@@ -4,7 +4,10 @@
 //!
 //! - `Build(Entries) -> Baseline`: projects measured entries with non-zero
 //!   bytes into sorted `(Category, ID, Bytes)` rows and computes the canonical
-//!   digest.
+//!   digest. Only measured entries are projected, so the explicit
+//!   `Ownership --AcceptSizeBaseline` writer prunes rows for removed artifacts
+//!   and records new artifacts additively; stale rows are ignored by
+//!   `Check::Evaluate` until that explicit accept.
 //! - `Digest_Of(Entries) -> String`: SHA-256 over sorted
 //!   `Category\tID\tBytes\n` lines through `Hosted::Digest::Bytes`.
 //! - `From_Rows(Schema, Domain, Version, Digest, Rows) -> Result<Baseline,

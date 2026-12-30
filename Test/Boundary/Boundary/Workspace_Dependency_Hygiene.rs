@@ -1,0 +1,355 @@
+//! # Test::Boundary::Boundary::Workspace_Dependency_Hygiene: workspace dependency and formatter-plugin hygiene stay enforced.
+
+/// Workspace dependency hygiene: no member repeats a feature already enabled by
+/// its workspace entry, no unreferenced external workspace dependency entry
+/// survives, and every Prettier plugin in `prettier.config.js` is declared in
+/// the root `package.json` `devDependencies` (and every plugin devDependency is
+/// listed in the config).
+#[test]
+fn Fn() {
+	let Root = crate::Support::Land_Root::Fn();
+
+	let Root_Text =
+		std::fs::read_to_string(Root.join("Cargo.toml")).expect("read root Cargo.toml");
+
+	let Root_Manifest:toml::Value =
+		toml::from_str(&Root_Text).expect("parse root Cargo.toml");
+
+	let Workspace = Root_Manifest
+		.get("workspace")
+		.expect("workspace table");
+
+	let Members:Vec<String> = Workspace
+		.get("members")
+		.and_then(toml::Value::as_array)
+		.expect("workspace members")
+		.iter()
+		.filter_map(toml::Value::as_str)
+		.map(str::to_string)
+		.collect();
+
+	let Excluded:Vec<String> = Workspace
+		.get("exclude")
+		.and_then(toml::Value::as_array)
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(toml::Value::as_str)
+				.map(str::to_string)
+				.collect()
+		})
+		.unwrap_or_default();
+
+	let Active:Vec<String> = Members
+		.into_iter()
+		.filter(|Member| {
+			!Excluded
+				.iter()
+				.any(|Each| Member == Each || Member.starts_with(&format!("{Each}/")))
+		})
+		.collect();
+
+	let Workspace_Dependencies = Workspace
+		.get("dependencies")
+		.and_then(toml::Value::as_table)
+		.expect("workspace dependencies");
+
+	let mut Manifests:Vec<(String, toml::Value)> = Vec::new();
+
+	for Member in &Active {
+		let Text = std::fs::read_to_string(Root.join(Member).join("Cargo.toml"))
+			.unwrap_or_else(|Why| panic!("read {Member}/Cargo.toml: {Why}"));
+
+		Manifests.push((
+			Member.clone(),
+			toml::from_str(&Text)
+				.unwrap_or_else(|Why| panic!("parse {Member}/Cargo.toml: {Why}")),
+		));
+	}
+
+	let Duplicates = Duplicate_Features(Workspace_Dependencies, &Manifests);
+
+	assert!(
+		Duplicates.is_empty(),
+		"member dependencies repeat workspace-enabled features: {Duplicates:?}"
+	);
+
+	let Unreferenced = Unreferenced_External(Workspace_Dependencies, &Manifests);
+
+	assert!(
+		Unreferenced.is_empty(),
+		"external [workspace.dependencies] entries are not referenced by any member: {Unreferenced:?}"
+	);
+
+	// Negative controls: a synthetic member repeating a workspace feature and a
+	// synthetic external entry nobody references must be reported.
+	let Synthetic_Root:toml::Value = toml::from_str(
+		"[workspace.dependencies]\ntokio = { version = \"1\", features = [\"rt\"] }\nUnused = { version = \"1\" }\n",
+	)
+	.expect("synthetic root");
+
+	let Synthetic_Workspace = Synthetic_Root
+		.get("workspace")
+		.and_then(|Each| Each.get("dependencies"))
+		.and_then(toml::Value::as_table)
+		.expect("synthetic workspace dependencies");
+
+	let Synthetic_Member:toml::Value = toml::from_str(
+		"[dependencies]\ntokio = { workspace = true, features = [\"rt\", \"sync\"] }\n",
+	)
+	.expect("synthetic member");
+
+	let Synthetic_Manifests =
+		vec![(String::from("Synthetic"), Synthetic_Member)];
+
+	let Synthetic_Duplicates =
+		Duplicate_Features(Synthetic_Workspace, &Synthetic_Manifests);
+
+	assert!(
+		Synthetic_Duplicates
+			.iter()
+			.any(|Each| Each.contains("Synthetic") && Each.contains("tokio") && Each.contains("rt")),
+		"duplicate feature negative control was not detected: {Synthetic_Duplicates:?}"
+	);
+
+	let Synthetic_Unreferenced =
+		Unreferenced_External(Synthetic_Workspace, &Synthetic_Manifests);
+
+	assert!(
+		Synthetic_Unreferenced.iter().any(|Each| Each == "Unused"),
+		"unreferenced external workspace entry negative control was not detected: {Synthetic_Unreferenced:?}"
+	);
+
+	assert!(
+		!Synthetic_Unreferenced.iter().any(|Each| Each == "tokio"),
+		"referenced external workspace entry was reported: {Synthetic_Unreferenced:?}"
+	);
+
+	let Prettier_Text = std::fs::read_to_string(Root.join("prettier.config.js"))
+		.expect("read prettier.config.js");
+
+	let Package:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Root.join("package.json")).expect("read package.json"),
+	)
+	.expect("parse package.json");
+
+	let Problems = Plugin_Problems(&Prettier_Text, &Package);
+
+	assert!(
+		Problems.is_empty(),
+		"prettier plugin/devDependency drift: {Problems:?}"
+	);
+
+	let Synthetic_Problems = Plugin_Problems(
+		"export default { plugins: [\"prettier-plugin-missing\", \"prettier-plugin-present\"] };",
+		&serde_json::json!({
+			"devDependencies": {
+				"prettier-plugin-present": "1.0.0",
+				"prettier-plugin-extra": "1.0.0"
+			}
+		}),
+	);
+
+	assert!(
+		Synthetic_Problems
+			.iter()
+			.any(|Each| Each.contains("prettier-plugin-missing")),
+		"missing plugin negative control was not detected: {Synthetic_Problems:?}"
+	);
+
+	assert!(
+		Synthetic_Problems
+			.iter()
+			.any(|Each| Each.contains("prettier-plugin-extra")),
+		"extra plugin devDependency negative control was not detected: {Synthetic_Problems:?}"
+	);
+}
+
+/// Every dependency table of one manifest (top-level and target-specific).
+fn Dependency_Tables(Manifest:&toml::Value) -> Vec<&toml::value::Table> {
+	let mut Out:Vec<&toml::value::Table> = Vec::new();
+
+	for Section in ["dependencies", "dev-dependencies", "build-dependencies"] {
+		if let Some(Table) = Manifest.get(Section).and_then(toml::Value::as_table) {
+			Out.push(Table);
+		}
+
+		if let Some(Targets) = Manifest.get("target").and_then(toml::Value::as_table) {
+			for (_, Target) in Targets {
+				if let Some(Table) = Target.get(Section).and_then(toml::Value::as_table) {
+					Out.push(Table);
+				}
+			}
+		}
+	}
+
+	Out
+}
+
+/// Member `workspace = true` features that the workspace entry already enables.
+fn Duplicate_Features(
+	Workspace_Dependencies:&toml::value::Table,
+	Manifests:&[(String, toml::Value)],
+) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for (Member, Manifest) in Manifests {
+		for Table in Dependency_Tables(Manifest) {
+			for (Key, Spec) in Table {
+				let Some(Spec) = Spec.as_table() else {
+					continue;
+				};
+
+				if Spec.get("workspace").and_then(toml::Value::as_bool) != Some(true) {
+					continue;
+				}
+
+				let Some(Workspace_Spec) =
+					Workspace_Dependencies.get(Key).and_then(toml::Value::as_table)
+				else {
+					continue;
+				};
+
+				let Workspace_Features:BTreeSet<&str> = Workspace_Spec
+					.get("features")
+					.and_then(toml::Value::as_array)
+					.map(|Items| {
+						Items
+							.iter()
+							.filter_map(toml::Value::as_str)
+							.collect()
+					})
+					.unwrap_or_default();
+
+				let Member_Features:BTreeSet<&str> = Spec
+					.get("features")
+					.and_then(toml::Value::as_array)
+					.map(|Items| {
+						Items
+							.iter()
+							.filter_map(toml::Value::as_str)
+							.collect()
+					})
+					.unwrap_or_default();
+
+				let Repeated:Vec<&&str> =
+					Member_Features.intersection(&Workspace_Features).collect();
+
+				if !Repeated.is_empty() {
+					Out.push(format!(
+						"{Member}: `{Key}` repeats workspace feature(s) {Repeated:?}"
+					));
+				}
+			}
+		}
+	}
+
+	Out
+}
+
+/// External `[workspace.dependencies]` entries no member references.
+fn Unreferenced_External(
+	Workspace_Dependencies:&toml::value::Table,
+	Manifests:&[(String, toml::Value)],
+) -> Vec<String> {
+	let mut Referenced:BTreeSet<String> = BTreeSet::new();
+
+	for (_, Manifest) in Manifests {
+		for Table in Dependency_Tables(Manifest) {
+			for (Key, Spec) in Table {
+				if Spec
+					.as_table()
+					.and_then(|Each| Each.get("workspace"))
+					.and_then(toml::Value::as_bool)
+					== Some(true)
+				{
+					Referenced.insert(Key.clone());
+				}
+			}
+		}
+	}
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for (Key, Spec) in Workspace_Dependencies {
+		let Internal = Spec
+			.as_table()
+			.and_then(|Each| Each.get("path"))
+			.and_then(toml::Value::as_str)
+			.is_some_and(|Path| {
+				Path.starts_with("Element/") || Path.starts_with("Substrate/")
+			});
+
+		if !Internal && !Referenced.contains(Key) {
+			Out.push(Key.clone());
+		}
+	}
+
+	Out.sort();
+
+	Out
+}
+
+/// Prettier config plugins vs root `package.json` `devDependencies` drift.
+fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
+	let mut Problems:Vec<String> = Vec::new();
+
+	let Start = Prettier.find("plugins:").expect("prettier plugins key");
+
+	let Open = Start + Prettier[Start..].find('[').expect("prettier plugins array");
+
+	let Close = Open + Prettier[Open..].find(']').expect("prettier plugins close");
+
+	let Body = &Prettier[Open + 1..Close];
+
+	let mut Plugins:BTreeSet<String> = BTreeSet::new();
+
+	for Line in Body.lines() {
+		let Code = Line.split("//").next().unwrap_or("");
+
+		let mut Rest = Code;
+
+		while let Some(First) = Rest.find('"') {
+			let After = &Rest[First + 1..];
+
+			let Some(Last) = After.find('"') else {
+				break;
+			};
+
+			Plugins.insert(After[..Last].to_string());
+
+			Rest = &After[Last + 1..];
+		}
+	}
+
+	let Dev_Dependencies = Package
+		.get("devDependencies")
+		.and_then(serde_json::Value::as_object)
+		.expect("root package.json devDependencies");
+
+	for Plugin in &Plugins {
+		if !Dev_Dependencies.contains_key(Plugin) {
+			Problems.push(format!(
+				"prettier.config.js plugin `{Plugin}` is not a root devDependency"
+			));
+		}
+	}
+
+	for Name in Dev_Dependencies.keys() {
+		if (Name.starts_with("prettier-plugin-")
+			|| Name.starts_with("@prettier/plugin-")
+			|| Name.starts_with("@ianvs/prettier-plugin-"))
+			&& !Plugins.contains(Name)
+		{
+			Problems.push(format!(
+				"root devDependency `{Name}` is not listed in prettier.config.js plugins"
+			));
+		}
+	}
+
+	Problems.sort();
+
+	Problems
+}
+
+use std::collections::BTreeSet;

@@ -162,9 +162,7 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	assert!(TS.contains("OperationClassRows"));
 
-	assert!(TS.contains(
-		"[\"Rpc.Request\", 15000, 0,"
-	));
+	assert!(TS.contains("[\"Rpc.Request\", 15000, 0,"));
 
 	for Forbidden in [
 		"FeatureDefaults",

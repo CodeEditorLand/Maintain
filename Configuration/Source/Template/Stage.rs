@@ -129,9 +129,7 @@ where
 
 	let Absolute = LandRoot.join(At);
 
-	let Existing = std::fs::read_to_string(&Absolute).ok();
-
-	let Changed = Existing.as_deref() != Some(Text.as_str());
+	let Changed = !Hosted::File::Same::Fn(&Absolute, Text.as_bytes());
 
 	if DryRun {
 		return Ok(Changed);

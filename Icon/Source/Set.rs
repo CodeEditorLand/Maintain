@@ -109,9 +109,7 @@ pub fn Generate(
 	for (Name, Bytes) in &Entries {
 		let Target = Output.join(Name);
 
-		let Existing = std::fs::read(&Target).ok();
-
-		let Differs = Existing.as_deref() != Some(Bytes.as_slice());
+		let Differs = !Hosted::File::Same::Fn(&Target, Bytes.as_slice());
 
 		if Mode == Mode::DryRun {
 			Changed.push(Name.clone());

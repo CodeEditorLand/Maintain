@@ -447,6 +447,18 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	std::fs::write(
 		&GitHub_Readme,
 		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe generator lives at Element/Maintain/Codegen/Source/Output/Tier.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old codegen path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old codegen path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
 			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
 		),
 	)

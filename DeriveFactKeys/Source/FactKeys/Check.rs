@@ -53,11 +53,9 @@ pub mod At {
 				Artifacts.Certificate.as_str(),
 			),
 		] {
-			let Current = std::fs::read_to_string(Root.join(Relative)).ok();
-
-			if Current.as_deref() != Some(Text) {
-				Stale.push(Relative);
-			}
+		if !Hosted::File::Same::Fn(&Root.join(Relative), Text.as_bytes()) {
+			Stale.push(Relative);
+		}
 		}
 
 		if Stale.is_empty() {

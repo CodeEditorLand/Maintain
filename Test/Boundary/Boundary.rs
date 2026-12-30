@@ -11,7 +11,7 @@
 //!   `Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane`,
 //!   `Compile_Graph_Leaf_Crates_Stay_Below_Maintain`,
 //!   `Leaf_Sources_Are_Scanned`, `Listed_Elements_Share_Boundary_Coverage`,
-//!   `Maintain_Boundary_Passes`.
+//!   `Maintain_Boundary_Passes`, `Workspace_Dependency_Hygiene`.
 //!
 //! ## Limits
 //!
@@ -49,3 +49,6 @@ pub mod Listed_Elements_Share_Boundary_Coverage;
 
 #[path = "Boundary/Maintain_Boundary_Passes.rs"]
 pub mod Maintain_Boundary_Passes;
+
+#[path = "Boundary/Workspace_Dependency_Hygiene.rs"]
+pub mod Workspace_Dependency_Hygiene;

@@ -148,17 +148,8 @@ pub fn Run_Full_Uncached(
 		Detail,
 	);
 
-	let Selection = crate::Validate::Impact::Query_Request(
-		Root,
-		&crate::Validate::Select::Request::default(),
-	)
-	.ok()
-	.map(|Query| {
-		crate::Performance::Metrics::Selection::From_Plan_With_Closure(
-			&Query.Plan,
-			&Query.Closure(),
-		)
-	});
+	let Selection =
+		crate::Performance::Metrics::Selection::Full_With_Impact(Root);
 
 	let _ = crate::Performance::Metrics::Emit_Process(Root, Selection, None);
 

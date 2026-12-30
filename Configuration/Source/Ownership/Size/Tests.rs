@@ -519,6 +519,61 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	);
 }
 
+#[test]
+fn Evaluate_Ignores_Stale_Baseline_Rows_And_Reports_New_Entries_Additively() {
+	let Baseline = super::Baseline::Build(&[Entry_Of(
+		super::Model::Category::GeneratedRust,
+		"Maintain.Removed",
+		1000,
+	)]);
+
+	let (Entries, Findings) = super::Check::Evaluate(
+		&Baseline,
+		&[Entry_Of(
+			super::Model::Category::GeneratedRust,
+			"Maintain.New",
+			500,
+		)],
+		&[],
+		"2026-12-29",
+	);
+
+	assert!(Findings.is_empty());
+
+	assert_eq!(Entries.len(), 1);
+
+	assert_eq!(Entries[0].ID, "Maintain.New");
+
+	assert!(Entries[0].Detail.contains("new entry"));
+
+	assert!(!Entries.iter().any(|Each| Each.ID == "Maintain.Removed"));
+}
+
+#[test]
+fn Baseline_Manifest_Path_Rows_Exist_On_Disk() {
+	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+	let Baseline = super::Baseline::Read(&Root)
+		.expect("checked-in size baseline readable")
+		.expect("checked-in size baseline present");
+
+	let Missing:Vec<&str> = Baseline
+		.Entries
+		.iter()
+		.filter(|Each| {
+			Each.Category == super::Model::Category::Manifest
+				&& Each.ID.contains('/')
+				&& !Root.join(Each.ID.as_str()).is_file()
+		})
+		.map(|Each| Each.ID.as_str())
+		.collect();
+
+	assert!(
+		Missing.is_empty(),
+		"stale size baseline manifest paths must be pruned via Ownership --AcceptSizeBaseline: {Missing:?}"
+	);
+}
+
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;

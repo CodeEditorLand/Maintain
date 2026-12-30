@@ -233,10 +233,8 @@ pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Projected_Texts(Root, &Map)? {
 		let At = Root.join(&Relative);
 
-		match std::fs::read_to_string(&At) {
-			Ok(Previous) if Previous == Text => {},
-
-			_ => Stale.push(Relative),
+		if !Hosted::File::Same::Fn(&At, Text.as_bytes()) {
+			Stale.push(Relative);
 		}
 	}
 

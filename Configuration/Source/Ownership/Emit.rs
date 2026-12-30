@@ -42,24 +42,11 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);
 
-		if let Ok(Previous) = std::fs::read_to_string(&At) {
-			if Previous == Text {
-				continue;
-			}
-		}
-
-		if let Some(Parent) = At.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Why| {
-				format!(
-					"create ownership projection directory {}: {Why}",
-					Parent.display()
-				)
-			})?;
-		}
-
-		std::fs::write(&At, Text.as_bytes()).map_err(|Why| {
+		if !Hosted::File::WriteChanged::Fn(&At, &Text).map_err(|Why| {
 			format!("write ownership projection {}: {Why}", At.display())
-		})?;
+		})? {
+			continue;
+		}
 
 		Written.push(At.clone());
 
@@ -82,10 +69,8 @@ pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);
 
-		match std::fs::read_to_string(&At) {
-			Ok(Previous) if Previous == Text => {},
-
-			_ => Stale.push(Relative.to_string()),
+		if !Hosted::File::Same::Fn(&At, Text.as_bytes()) {
+			Stale.push(Relative.to_string());
 		}
 	}
 

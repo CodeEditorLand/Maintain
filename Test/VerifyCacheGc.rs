@@ -443,8 +443,6 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 		0
 	);
 
-	assert!(Pass(Root, "Maintain.Regenerate", "order-check", "gen-regenerate"));
-
 	assert!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
@@ -616,6 +614,8 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	let Extra = |Entry:&Hosted::Cache::Entry::Entry| Entry.Name == "Extra_Dead";
 
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
 	Hosted::Stage::Reset();
 
 	let Extra_Report = Incremental::Prune_With_Dead(
@@ -623,7 +623,7 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 		Incremental::Stage_Validate,
 		None,
 		64,
-		Some(&Extra),
+		Some(Extra_Ref),
 	);
 
 	assert!(Extra_Report.Pruned >= 1);

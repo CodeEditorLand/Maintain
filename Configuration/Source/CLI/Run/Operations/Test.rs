@@ -112,9 +112,12 @@ pub fn Fn(
 				}
 			}
 
+			let Selection =
+				crate::Performance::Metrics::Selection::Full_With_Impact(&LandRoot);
+
 			if let Err(Why) = crate::Performance::Metrics::Emit_Verification(
 				&LandRoot,
-				None,
+				Selection,
 				None,
 				None,
 			) {
@@ -194,17 +197,11 @@ pub fn Fn(
 			Shards:Request.Shards.clone(),
 		};
 
-		let Selection = crate::Validate::Impact::Query_Request(
-			&LandRoot,
-			&Select_Request,
-		)
-		.ok()
-		.map(|Query| {
-			crate::Performance::Metrics::Selection::From_Plan_With_Closure(
-				&Query.Plan,
-				&Query.Closure(),
-			)
-		});
+		let Selection =
+			crate::Performance::Metrics::Selection::For_Request(
+				&LandRoot,
+				&Select_Request,
+			);
 
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			&LandRoot,

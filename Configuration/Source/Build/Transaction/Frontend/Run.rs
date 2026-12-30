@@ -2,7 +2,7 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::{Arc, OnceLock},
+	sync::Arc,
 	time::Duration,
 };
 
@@ -69,16 +69,9 @@ impl Context {
 			.map(Duration::from_secs)
 			.unwrap_or_else(|| Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)),
 
-			Counters:Global_Counters(),
+			Counters:Hosted::Cache::Metrics::Shared_Arc(),
 		}
 	}
-}
-
-/// Process-wide counters used by contexts resolved from the environment.
-fn Global_Counters() -> Arc<Counters> {
-	static GLOBAL:OnceLock<Arc<Counters>> = OnceLock::new();
-
-	GLOBAL.get_or_init(|| Arc::new(Counters::default())).clone()
 }
 
 /// The shared process-local decision counters (see `Hosted::Cache::Metrics`).

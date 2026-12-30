@@ -765,6 +765,39 @@ impl Selection {
 	) -> Self {
 		Self::From_Plan(Plan).With_Closure(Closure)
 	}
+
+	/// Project one explicit Select request and its Impact closure counts;
+	/// `None` when the Impact query cannot be built.
+	pub fn For_Request(
+		Root:&std::path::Path,
+		Request:&crate::Validate::Select::Request,
+	) -> Option<Self> {
+		let Query =
+			crate::Validate::Impact::Query_Request(Root, Request).ok()?;
+
+		Some(Self::From_Plan_With_Closure(&Query.Plan, &Query.Closure()))
+	}
+
+	/// Project one Select plan and its Impact closure counts; falls back to
+	/// plain Select counts when the closure cannot be built.
+	pub fn For_Plan(
+		Root:&std::path::Path,
+		Plan:&crate::Validate::Select::Plan,
+	) -> Self {
+		match crate::Validate::Impact::Query_Plan(Root, Plan) {
+			Ok(Query) => {
+				Self::From_Plan_With_Closure(Plan, &Query.Closure())
+			},
+
+			Err(_) => Self::From_Plan(Plan),
+		}
+	}
+
+	/// Project the full default Select request (no selection flags) and its
+	/// Impact closure counts; `None` when the Impact query cannot be built.
+	pub fn Full_With_Impact(Root:&std::path::Path) -> Option<Self> {
+		Self::For_Request(Root, &crate::Validate::Select::Request::default())
+	}
 }
 
 /// Gate/Validate selection savings and outcome-cache reuse.

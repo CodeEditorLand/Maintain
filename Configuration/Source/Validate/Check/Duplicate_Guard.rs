@@ -38,18 +38,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Scratch_Roots:Vec<String> = Vec::new();
 
 	for Tree in Test_Trees(&Root) {
-		for File in Walk(
-			&Tree,
-			&Walk_Options {
-				Extensions:Some(&[".rs"]),
+		let mut Files = Vec::new();
 
-				Ignore_Directories,
+		Rust_Files(&Tree, &mut Files);
 
-				Ignore_File:None,
+		Files.sort();
 
-				Max_Bytes:None,
-			},
-		) {
+		for File in Files {
 			let Relative = Relative_To(&Root, &File);
 
 			let Text = match Read_Text(&File) {
@@ -128,7 +123,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			true,
 
-			"no ad-hoc std::env::temp_dir scratch roots in shared-fixture Test trees",
+			"no ad-hoc std::env::temp_dir scratch roots in crate Test trees",
 		);
 	} else {
 		for Each in &Scratch_Roots {
@@ -197,6 +192,31 @@ fn Collect_Test_Trees(Directory:&Path, Out:&mut Vec<PathBuf>) {
 	}
 }
 
+/// Collect every `.rs` file below one crate `Test` tree without workspace
+/// exclusions, so excluded crates (for example `Element/Water`) are still
+/// audited.
+fn Rust_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	for Each in Entries.flatten() {
+		let Path = Each.path();
+
+		if Path.is_dir() {
+			let Name = Path.file_name().and_then(|Value| Value.to_str()).unwrap_or("");
+
+			if Ignore_Directories.contains(&Name) {
+				continue;
+			}
+
+			Rust_Files(&Path, Out);
+		} else if Path.extension().and_then(|Value| Value.to_str()) == Some("rs") {
+			Out.push(Path);
+		}
+	}
+}
+
 /// Whether one trimmed line declares a guard or RAII wrapper that a shared
 /// TestSupport owner replaces.
 fn Is_Duplicate_Guard(Line:&str) -> bool {
@@ -259,5 +279,5 @@ use std::path::{Path, PathBuf};
 use crate::Validate::{
 	Options,
 	Report,
-	Repository::{Read_Text, Relative_To, Walk, Walk_Options},
+	Repository::{Read_Text, Relative_To},
 };

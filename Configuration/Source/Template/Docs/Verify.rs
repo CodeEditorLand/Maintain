@@ -17,7 +17,10 @@
 //!   `Land.DerivationCatalog/1`, `Registry::JSON`, `Generator_Value`,
 //!   `Ledger_Value`, `WorkspaceTopology::Render`/`Emit`, `Projection_Texts`,
 //!   `Owner::Ownership_Inputs`, deleted
-//!   `Element/Maintain/Generator/Source/Registry`); GitHub coverage matrix derived
+//!   `Element/Maintain/Generator/Source/Registry` and old Maintain leaf-crate
+//!   paths such as `Codegen/Source`, `CodegenGenerator`, `Derive/Source/DTO`,
+//!   `Configuration/Source/Build/Transaction/Mountain` and the moved
+//!   `Configuration/Source/<Context>` paths); GitHub coverage matrix derived
 //!   counts through `Tools::CoverageMatrix::Verify_Path`; stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   recorded output mismatch) when the cache is enabled.
@@ -44,6 +47,31 @@ const Stale_Claims:&[&str] = &[
 	"Projection_Texts",
 	"Owner::Ownership_Inputs",
 	"Element/Maintain/Generator/Source/Registry",
+	"Codegen/Source",
+	"CodegenGenerator",
+	"Derive/Source/DTO",
+	"Element/Maintain/Configuration/Source/Build/Transaction/Mountain",
+	"Element/Maintain/Configuration/Source/Derive",
+	"Element/Maintain/Configuration/Source/Format",
+	"Element/Maintain/Configuration/Source/Query",
+	"Element/Maintain/Configuration/Source/Release",
+	"Element/Maintain/Configuration/Source/Repository",
+	"Element/Maintain/Configuration/Source/Boundary",
+	"Element/Maintain/Configuration/Source/Container",
+	"Element/Maintain/Configuration/Source/DecisionPolicy",
+	"Element/Maintain/Configuration/Source/Fixture",
+	"Element/Maintain/Configuration/Source/Manifest",
+	"Element/Maintain/Configuration/Source/Mine",
+	"Element/Maintain/Configuration/Source/Plan",
+	"Element/Maintain/Configuration/Source/Receipt",
+	"Element/Maintain/Configuration/Source/Reconcile",
+	"Element/Maintain/Configuration/Source/Resolve",
+	"Element/Maintain/Configuration/Source/Serve",
+	"Element/Maintain/Configuration/Source/StateAuthority",
+	"Element/Maintain/Configuration/Source/Transfer",
+	"Element/Maintain/Configuration/Source/Verify",
+	"Element/Maintain/Configuration/Source/Viewer",
+	"Element/Maintain/Configuration/Source/Watch",
 ];
 
 /// Result of one authored-docs verification pass.

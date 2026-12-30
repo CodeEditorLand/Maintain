@@ -1501,29 +1501,13 @@ pub fn Selection_With_Impact(
 
 	Plan:&crate::Validate::Select::Plan,
 ) -> crate::Performance::Metrics::Selection {
-	match crate::Validate::Impact::Query_Plan(Root, Plan) {
-		Ok(Query) => {
-			crate::Performance::Metrics::Selection::From_Plan_With_Closure(
-				Plan,
-				&Query.Closure(),
-			)
-		},
-
-		Err(_) => crate::Performance::Metrics::Selection::From_Plan(Plan),
-	}
+	crate::Performance::Metrics::Selection::For_Plan(Root, Plan)
 }
 
 fn Full_Selection_With_Impact(
 	Root:&std::path::Path,
 ) -> Option<crate::Performance::Metrics::Selection> {
-	let Request = crate::Validate::Select::Request::default();
-
-	let Query = crate::Validate::Impact::Query_Request(Root, &Request).ok()?;
-
-	Some(crate::Performance::Metrics::Selection::From_Plan_With_Closure(
-		&Query.Plan,
-		&Query.Closure(),
-	))
+	crate::Performance::Metrics::Selection::Full_With_Impact(Root)
 }
 
 /// Combined selection/cache savings object for JSON report extras. Delegates
