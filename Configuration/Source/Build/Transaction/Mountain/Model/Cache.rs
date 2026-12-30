@@ -22,7 +22,9 @@
 //!   Editor plan; `Track_Inputs` fingerprints the Track source tree, the
 //!   generated `EffectClaims.rs` read by its predicates, the generated
 //!   `MainThreadOwnership.rs` read by the dispatcher's ownership gate and the
-//!   `Lower` tree.
+//!   `Lower` tree. Both answer `Err` when a present input tree or file cannot
+//!   be read; `Run`/`Run_Flagged` then skip the cache and call `Execute`
+//!   directly, while absent trees contribute no files.
 //! - Model records (`model-editor.rec`, `model-track.rec`) and blobs share the
 //!   registry cache directory and its lock/collection, so the same eviction and
 //!   concurrency rules apply.
@@ -72,7 +74,7 @@ pub(crate) fn Track_Outputs() -> Vec<Slot> {
 
 /// Extra fingerprint for the Editor model: the Lower generator tree that
 /// validates and lowers the Editor plan.
-pub(crate) fn Editor_Inputs(Workspace:&Path) -> String {
+pub(crate) fn Editor_Inputs(Workspace:&Path) -> Result<String, String> {
 	Reactor::Extra_Fingerprint(
 		Workspace,
 		&["Element/Mountain/Lower/Configuration/Source"],
@@ -82,7 +84,7 @@ pub(crate) fn Editor_Inputs(Workspace:&Path) -> String {
 
 /// Extra fingerprint for the Track model: the Track source tree, the generated
 /// effect-claim table its predicates read and the Lower generator tree.
-pub(crate) fn Track_Inputs(Workspace:&Path) -> String {
+pub(crate) fn Track_Inputs(Workspace:&Path) -> Result<String, String> {
 	Reactor::Extra_Fingerprint(
 		Workspace,
 		&[
@@ -111,7 +113,7 @@ pub(crate) fn Run(
 
 	Outputs:&[Slot],
 
-	Extra:impl FnOnce(&Path) -> String,
+	Extra:impl FnOnce(&Path) -> Result<String, String>,
 
 	Directives:&mut Build,
 
@@ -143,7 +145,7 @@ pub(crate) fn Run_Flagged(
 
 	Outputs:&[Slot],
 
-	Extra:impl FnOnce(&Path) -> String,
+	Extra:impl FnOnce(&Path) -> Result<String, String>,
 
 	Directives:&mut Build,
 
@@ -157,7 +159,11 @@ pub(crate) fn Run_Flagged(
 		return Execute(Directives).map(|(Answer, _)| Answer);
 	};
 
-	let Extra = Extra(&Context.Workspace);
+	let Extra = match Extra(&Context.Workspace) {
+		Ok(Extra) => Extra,
+
+		Err(_) => return Execute(Directives).map(|(Answer, _)| Answer),
+	};
 
 	Reactor::Run_With_Flagged(
 		&Context, Stage, Knowledge, Outputs, &Extra, Directives, Execute,

@@ -1511,7 +1511,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"environment-registry",
 
-			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read (the raw-read scan/baselines are owned by Build_Environment_Read_Check)",
+			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read and the generated EnvironmentRegistry/Reader.ts read/write helpers (the raw-read scan/baselines are owned by Build_Environment_Read_Check)",
 
 						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),

@@ -320,11 +320,22 @@ fn Ensure_Rest(
 		}
 	);
 
-	let Code =
-		::Runtime::Command::Stream::Fn("cargo", &Borrowed, Root, &Pairs)
-			.map_err(|Cause| {
-				Enum::Command(format!("Rest build for profile {Name}: {Cause}"))
-			})?;
+	let Code = ::Runtime::Command::Stream::Measured(
+		"Maintain.Cargo",
+
+		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Server.rs",
+
+		"cargo",
+
+		&Borrowed,
+
+		Root,
+
+		&Pairs,
+	)
+	.map_err(|Cause| {
+		Enum::Command(format!("Rest build for profile {Name}: {Cause}"))
+	})?;
 
 	if Code != 0 {
 		return Err(Enum::Command(format!(

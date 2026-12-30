@@ -44,8 +44,20 @@ pub(crate) fn Fn(
 	let Argument_Refs:Vec<&str> =
 		Cargo_Arguments.iter().map(String::as_str).collect();
 
-	let Code = Stream::Fn("cargo", &Argument_Refs, Root, &Pairs)
-		.map_err(|Cause| Enum::Command(format!("Air build: {Cause}")))?;
+	let Code = Stream::Measured(
+		"Maintain.Cargo",
+
+		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Air.rs",
+
+		"cargo",
+
+		&Argument_Refs,
+
+		Root,
+
+		&Pairs,
+	)
+	.map_err(|Cause| Enum::Command(format!("Air build: {Cause}")))?;
 
 	if Code != 0 {
 		return Err(Enum::Refused(format!(

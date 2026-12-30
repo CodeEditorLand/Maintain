@@ -5,7 +5,8 @@
 //! - The one raw-environment-read ratchet owner. It owns two complementary
 //!   ratchets over first-party sources:
 //!   - the per-`(Path, Key)` exact `ALLOW` ratchet below for runtime reads of
-//!     build/profile keys in authored Rust (`Fn`/`Check`), and
+//!     build/profile keys in authored Rust (`Fn`/`Check`; currently empty because
+//!     every such read goes through `Hosted::Environment::Read`), and
 //!   - the per-area total `BASELINE` ratchet (`Raw_Read_Scan`) for every raw
 //!     Rust `env::var(`/`env::var_os(`/`env::vars(`/`env::vars_os(` and
 //!     TypeScript `process.env` read outside `OWNER_FILES` and the marker-table

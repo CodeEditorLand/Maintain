@@ -247,17 +247,20 @@ fn Source_Fingerprint_Tracks_Generator_Sources_Only() {
 
 	let Workspace = Temp.Workspace();
 
-	let First = Source_Fingerprint(&Workspace);
+	let First = Source_Fingerprint(&Workspace).expect("source fingerprint");
 
 	assert_eq!(First.len(), 64);
 
-	assert_eq!(First, Source_Fingerprint(&Workspace));
+	assert_eq!(
+		First,
+		Source_Fingerprint(&Workspace).expect("stable source fingerprint")
+	);
 
 	Temp.Write("ws/Substrate/Constructive/Source/Test/Ignored.rs", "test\n");
 
 	assert_eq!(
 		First,
-		Source_Fingerprint(&Workspace),
+		Source_Fingerprint(&Workspace).expect("ignored test tree"),
 		"Test trees are not generator inputs"
 	);
 
@@ -266,13 +269,50 @@ fn Source_Fingerprint_Tracks_Generator_Sources_Only() {
 		"pub fn Render() -> &'static str { \"v2\" }\n",
 	);
 
-	let Second = Source_Fingerprint(&Workspace);
+	let Second = Source_Fingerprint(&Workspace).expect("changed source");
 
 	assert_ne!(First, Second);
 
 	Temp.Write("ws/Cargo.lock", "version = 5\n");
 
-	assert_ne!(Second, Source_Fingerprint(&Workspace));
+	assert_ne!(
+		Second,
+		Source_Fingerprint(&Workspace).expect("changed manifest")
+	);
+}
+
+#[test]
+fn Source_Fingerprint_Refuses_Unreadable_Tree_And_Keeps_Absent_Tree_Empty() {
+	let Temp = Temp::New("unreadable");
+
+	let Workspace = Temp.Workspace();
+
+	// An absent extra tree contributes no files and stays keyable.
+	assert!(Extra_Fingerprint(&Workspace, &["Absent/Source"], &[]).is_ok());
+
+	// A present path that is not a readable tree refuses the key.
+	Temp.Write("ws/Blocked", "not a directory");
+
+	assert!(Extra_Fingerprint(&Workspace, &["Blocked"], &[]).is_err());
+
+	// A non-directory Substrate entry refuses the generator source key.
+	let Broken = Temp.Path("broken-ws");
+
+	Temp.Write("broken-ws/Substrate", "not a directory");
+
+	assert!(Source_Fingerprint(&Broken).is_err());
+
+	// Key construction turns the unreadable tree into no key at all.
+	let (mut Context, Knowledge) = Fixture(&Temp);
+
+	Context.Workspace = Broken;
+
+	let Slots = vec![(Place::Generated, "A.rs".to_string())];
+
+	assert!(
+		Key_Of("settle", &Knowledge, &Context.Workspace, &Slots).is_none(),
+		"an unreadable source tree must not yield a cache key"
+	);
 }
 
 #[test]

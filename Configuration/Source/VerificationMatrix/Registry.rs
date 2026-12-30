@@ -1484,7 +1484,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Contract_Invariant,
 
-			Statement:"Environment registry rows are unique and raw environment reads stay ratcheted outside Hosted::Environment::Read; generated accessor freshness is owned by CodegenCheck.",
+			Statement:"Environment registry rows are unique and raw environment reads stay ratcheted outside Hosted::Environment::Read and the generated EnvironmentRegistry/Reader.ts read/write helpers; generated accessor freshness is owned by CodegenCheck.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
 

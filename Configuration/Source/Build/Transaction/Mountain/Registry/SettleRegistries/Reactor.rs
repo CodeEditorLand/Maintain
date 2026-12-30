@@ -17,6 +17,10 @@
 //!   `Execute` directly without reading or writing the cache.
 //! - `MUST` never fail a build because cache I/O failed: a miss runs the
 //!   existing emitter and the cache write is best effort.
+//! - `MUST` never key on a partial source read: a present generator or extra
+//!   input tree whose directory, entry, metadata or file cannot be read yields
+//!   no key (`None`), so the stage runs `Execute` uncached; an absent tree
+//!   contributes no files and keeps its existing empty tag.
 //! - Cache location: `LAND_REACTOR_REGISTRY_CACHE` when set (absolute or
 //!   relative to the workspace root), else
 //!   `<workspace>/Target/build-reactor/registry-cache`. A stage record is
@@ -455,8 +459,9 @@ pub(crate) fn Run_With_Flagged(
 }
 
 /// Fingerprint of the generator sources, cached per process for one workspace.
-fn Source_Tag(Workspace:&Path) -> String {
-	static Cached:OnceLock<(PathBuf, String)> = OnceLock::new();
+fn Source_Tag(Workspace:&Path) -> Result<String, String> {
+	static Cached:OnceLock<(PathBuf, Result<String, String>)> =
+		OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
 		(Workspace.to_path_buf(), Source_Fingerprint(Workspace))
@@ -470,22 +475,38 @@ fn Source_Tag(Workspace:&Path) -> String {
 }
 
 /// SHA-256 over every generator source tree, the Mountain build composition
-/// and the manifests that pin dependency versions.
-fn Source_Fingerprint(Workspace:&Path) -> String {
+/// and the manifests that pin dependency versions. An absent tree contributes
+/// no files; an unreadable directory, entry, metadata or file is an error.
+fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 	let mut Material = Vec::new();
 
 	let Substrate = Workspace.join("Substrate");
 
 	let mut Crates:Vec<String> = Vec::new();
 
-	if let Ok(Entries) = std::fs::read_dir(&Substrate) {
-		for Entry in Entries.flatten() {
-			if Entry.path().is_dir() {
-				if let Some(Name) = Entry.file_name().to_str() {
-					Crates.push(Name.to_string());
+	match std::fs::read_dir(&Substrate) {
+		Ok(Entries) => {
+			for Entry in Entries {
+				let Entry = Entry.map_err(|Why| {
+					format!("{}: {Why}", Substrate.display())
+				})?;
+
+				let Path = Entry.path();
+
+				let Meta = std::fs::metadata(&Path)
+					.map_err(|Why| format!("{}: {Why}", Path.display()))?;
+
+				if Meta.is_dir() {
+					if let Some(Name) = Entry.file_name().to_str() {
+						Crates.push(Name.to_string());
+					}
 				}
 			}
-		}
+		},
+
+		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {},
+
+		Err(Why) => return Err(format!("{}: {Why}", Substrate.display())),
 	}
 
 	Crates.sort();
@@ -493,63 +514,102 @@ fn Source_Fingerprint(Workspace:&Path) -> String {
 	for Crate in &Crates {
 		let Root = Substrate.join(Crate).join("Source");
 
-		let mut Files = Vec::new();
+		let Files = Collect_Tree(&Root)?;
 
-		Collect_Sources(&Root, &Root, &mut Files);
-
-		Files.sort();
-
-		Hash_Tree(&mut Material, Crate, &Root, &Files);
+		Hash_Tree(&mut Material, Crate, &Root, &Files)?;
 	}
 
 	let Root = Workspace.join(
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain",
 	);
 
-	let mut Files = Vec::new();
+	let Files = Collect_Tree(&Root)?;
 
-	Collect_Sources(&Root, &Root, &mut Files);
+	Hash_Tree(&mut Material, "Maintain::Mountain", &Root, &Files)?;
 
-	Files.sort();
-
-	Hash_Tree(&mut Material, "Maintain::Mountain", &Root, &Files);
-
-	if let Ok(Bytes) = std::fs::read(Workspace.join(
+	let Mountain = Workspace.join(
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain.rs",
-	)) {
-		Material.extend_from_slice(b"Maintain::Mountain::Root\0");
+	);
 
-		Material
-			.extend_from_slice(Hosted::Digest::Bytes::Fn(&Bytes).as_bytes());
-
-		Material.push(b'\n');
-	}
-
-	for Rel in ["Cargo.toml", "Cargo.lock", "Element/Maintain/Cargo.toml"] {
-		if let Ok(Bytes) = std::fs::read(&Workspace.join(Rel)) {
-			Material.extend_from_slice(b"manifest\0");
-
-			Material.extend_from_slice(Rel.as_bytes());
-
-			Material.push(0);
+	match std::fs::read(&Mountain) {
+		Ok(Bytes) => {
+			Material.extend_from_slice(b"Maintain::Mountain::Root\0");
 
 			Material.extend_from_slice(
 				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
 			);
 
 			Material.push(b'\n');
+		},
+
+		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {},
+
+		Err(Why) => return Err(format!("{}: {Why}", Mountain.display())),
+	}
+
+	for Rel in ["Cargo.toml", "Cargo.lock", "Element/Maintain/Cargo.toml"] {
+		let At = Workspace.join(Rel);
+
+		match std::fs::read(&At) {
+			Ok(Bytes) => {
+				Material.extend_from_slice(b"manifest\0");
+
+				Material.extend_from_slice(Rel.as_bytes());
+
+				Material.push(0);
+
+				Material.extend_from_slice(
+					Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+				);
+
+				Material.push(b'\n');
+			},
+
+			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {},
+
+			Err(Why) => return Err(format!("{}: {Why}", At.display())),
 		}
 	}
 
-	Hosted::Digest::Bytes::Fn(&Material)
+	Ok(Hosted::Digest::Bytes::Fn(&Material))
+}
+
+/// Collect `.rs` paths below `Root`; an absent root is an empty tree while an
+/// unreadable directory, entry or metadata is an error.
+fn Collect_Tree(Root:&Path) -> Result<Vec<String>, String> {
+	let mut Files = Vec::new();
+
+	if let Err(Why) =
+		Hosted::Cache::Collect_Sources::Fn(Root, Root, &mut Files)
+	{
+		let Absent = std::fs::metadata(Root)
+			.err()
+			.is_some_and(|Error| Error.kind() == std::io::ErrorKind::NotFound);
+
+		if !Absent {
+			return Err(Why);
+		}
+
+		Files.clear();
+	}
+
+	Files.sort();
+
+	Ok(Files)
 }
 
 /// Mix one source tree's sorted file digests into `Material`.
-fn Hash_Tree(Material:&mut Vec<u8>, Label:&str, Root:&Path, Files:&[String]) {
+fn Hash_Tree(
+	Material:&mut Vec<u8>,
+	Label:&str,
+	Root:&Path,
+	Files:&[String],
+) -> Result<(), String> {
 	for Rel in Files {
-		let Ok(Bytes) = std::fs::read(Root.join(Rel)) else {
-			continue;
-		};
+		let At = Root.join(Rel);
+
+		let Bytes = std::fs::read(&At)
+			.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
 		Material.extend_from_slice(Label.as_bytes());
 
@@ -564,18 +624,21 @@ fn Hash_Tree(Material:&mut Vec<u8>, Label:&str, Root:&Path, Files:&[String]) {
 
 		Material.push(b'\n');
 	}
+
+	Ok(())
 }
 
 /// SHA-256 over extra generator inputs: every non-test `.rs` file under each
 /// workspace-relative `Trees` entry and each workspace-relative `Files` entry.
-/// Used by Model stages whose inputs live outside the registry source set.
+/// Used by Model stages whose inputs live outside the registry source set. An
+/// absent tree or file contributes nothing; an unreadable one is an error.
 pub(crate) fn Extra_Fingerprint(
 	Workspace:&Path,
 
 	Trees:&[&str],
 
 	Files:&[&str],
-) -> String {
+) -> Result<String, String> {
 	let mut Material = Vec::new();
 
 	for Tree in Trees {
@@ -587,13 +650,9 @@ pub(crate) fn Extra_Fingerprint(
 
 		Material.push(0);
 
-		let mut Found = Vec::new();
+		let Found = Collect_Tree(&Root)?;
 
-		Collect_Sources(&Root, &Root, &mut Found);
-
-		Found.sort();
-
-		Hash_Tree(&mut Material, Tree, &Root, &Found);
+		Hash_Tree(&mut Material, Tree, &Root, &Found)?;
 	}
 
 	for Rel in Files {
@@ -603,43 +662,24 @@ pub(crate) fn Extra_Fingerprint(
 
 		Material.push(0);
 
-		if let Ok(Bytes) = std::fs::read(Workspace.join(Rel)) {
-			Material.extend_from_slice(
-				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
-			);
+		let At = Workspace.join(Rel);
 
-			Material.push(b'\n');
+		match std::fs::read(&At) {
+			Ok(Bytes) => {
+				Material.extend_from_slice(
+					Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+				);
+
+				Material.push(b'\n');
+			},
+
+			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {},
+
+			Err(Why) => return Err(format!("{}: {Why}", At.display())),
 		}
 	}
 
-	Hosted::Digest::Bytes::Fn(&Material)
-}
-
-/// Collect `.rs` paths relative to `Root`, skipping `Test`/`Tests` trees.
-fn Collect_Sources(Root:&Path, Dir:&Path, Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
-
-		if Path.is_dir() {
-			if Name == "Test" || Name == "Tests" {
-				continue;
-			}
-
-			Collect_Sources(Root, &Path, Out);
-		} else if Name.ends_with(".rs") {
-			if let Ok(Rel) = Path.strip_prefix(Root) {
-				Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
-			}
-		}
-	}
+	Ok(Hosted::Digest::Bytes::Fn(&Material))
 }
 
 /// Fingerprint of the store: size, mtime and the first/last 64 KiB.
@@ -729,7 +769,7 @@ fn Key_Of_Extra(
 ) -> Option<String> {
 	let Store = Store_Fingerprint(Knowledge)?;
 
-	let Sources = Source_Tag(Workspace);
+	let Sources = Source_Tag(Workspace).ok()?;
 
 	let mut Material = Vec::new();
 

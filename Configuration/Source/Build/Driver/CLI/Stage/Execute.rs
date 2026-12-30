@@ -317,10 +317,17 @@ pub(crate) fn Fn(
 		.map_err(Enum::Refused)?;
 	}
 
-	let Code = Stream::Fn(
+	let Code = Stream::Measured(
+		"Maintain.Cargo",
+
+		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
+
 		MaintainBinary.as_str(),
+
 		&SeamArgs,
+
 		&SeamCWD,
+
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {

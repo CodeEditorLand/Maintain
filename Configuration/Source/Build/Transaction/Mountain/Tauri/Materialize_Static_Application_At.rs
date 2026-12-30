@@ -30,6 +30,9 @@
 /// Inside an existing Tokio runtime, or when the runtime cannot be built, the
 /// synchronous loop below runs instead. With the feature or the env gate off
 /// (the build-script default) the synchronous loop runs unchanged.
+/// The synchronous loop records one `Maintain.Asset` `Hosted::Stage` row with
+/// wall, CPU and peak working set for the Asset workload; telemetry is
+/// best-effort observation and never changes the returned result.
 pub(crate) fn Fn(
 	Base:&std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -54,6 +57,40 @@ pub(crate) fn Fn(
 /// `Embedded_Assets` (prune stale files, validate expected destinations,
 /// write the manifest).
 fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
+	let (Outcome, Measured) =
+		Hosted::Stage::Measure(|| Fn_Sync_Inner(Base));
+
+	let Detail = match &Outcome {
+		Ok(()) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	let _ = ::Generator::Stage::Record(
+		"Maintain.Asset",
+
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Materialize_Static_Application_At.rs",
+
+		Measured,
+
+		Detail,
+	);
+
+	Outcome
+}
+
+fn Fn_Sync_Inner(
+	Base:&std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
 	// `Base` is `Element/Mountain`: the build script passes `.` (its cwd), and
 	// the CLI passes the absolute directory before Tauri validates
 	// `frontendDist`. Paths are built from `Base` so both callers agree.

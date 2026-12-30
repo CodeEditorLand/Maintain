@@ -23,6 +23,12 @@
 //!   `Shell::Environment::Path_Value::Fn`).
 //! - `MUST` build every supervised replacement with the same resolution and
 //!   environment as the first child (mechanism: `Prepare` called by `Spawn`).
+//! - `Measured(Stage, Owner, Program, Args, CWD, Environment) -> Type<i32>`:
+//!   the same console-owning child as `Fn`, wrapped in
+//!   `Hosted::Stage::Measure_Child` with the child usage returned by
+//!   `Hosted::Platform::Process::Usage::Wait_Child`, then recorded through the
+//!   Maintain `Generator::Stage::Record` bridge. Telemetry is best-effort
+//!   observation and never changes the exit code or error.
 //!
 //! ## Limits
 //!
@@ -94,14 +100,88 @@ pub fn Fn(
 	CWD:&Path,
 
 	Environment:&[(&str, &str)],
-) -> Type<i32> {
+) -> Type<i32> { Run_Child(Program, Args, CWD, Environment).map(|(Code, _Usage)| Code) }
+
+/// Run one console-owning child and return its exit code plus the child usage
+/// the shared platform owner exposes.
+fn Run_Child(
+	Program:&str,
+
+	Args:&[&str],
+
+	CWD:&Path,
+
+	Environment:&[(&str, &str)],
+) -> Type<(i32, Hosted::Platform::Process::Usage::Usage)> {
 	let (Resolved, mut Command) = Prepare(Program, Args, CWD, Environment);
 
-	let Status = Command
-		.status()
+	let mut Child = Command
+		.spawn()
 		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
-	Ok(Status.code().unwrap_or(-1))
+	let (Status, Usage) = Hosted::Platform::Process::Usage::Wait_Child(&mut Child)
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
+
+	Ok((Status.code().unwrap_or(-1), Usage))
+}
+
+/// Run a console-owning child, record one stage row with wall, CPU and child
+/// peak working set, and return its exit code unchanged.
+///
+/// # Errors
+///
+/// Returns `Enum::Command` when the program cannot be started or waited on.
+pub fn Measured(
+	Stage:&str,
+
+	Owner:&str,
+
+	Program:&str,
+
+	Args:&[&str],
+
+	CWD:&Path,
+
+	Environment:&[(&str, &str)],
+) -> Type<i32> {
+	let (Outcome, Measured) = Hosted::Stage::Measure_Child(|| {
+		match Run_Child(Program, Args, CWD, Environment) {
+			Ok((Code, Usage)) => (Ok(Code), Usage),
+
+			Err(Why) => (
+				Err(Why),
+
+				Hosted::Platform::Process::Usage::Usage::default(),
+			),
+		}
+	});
+
+	let Detail = match &Outcome {
+		Ok(Code) if *Code == 0 => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Changed(true),
+
+		Ok(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Success(false),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		)
+		.With_Success(false),
+	};
+
+	let _ = ::Generator::Stage::Record(Stage, Owner, Measured, Detail);
+
+	Outcome
 }
 
 /// Run a program that owns the console and restart it when `Generation`
