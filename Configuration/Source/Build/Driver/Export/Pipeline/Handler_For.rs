@@ -1,8 +1,14 @@
 //! # Build::Driver::Export::Pipeline::Handler_For: Resolve one export hook to its handler, or `None` when the hook is not one
 
 /// Resolve one export hook to its handler, or `None` when the hook is not one
-/// of the eight non-retire hooks the runner wires.
+/// of the eight non-retire hooks owned by
+/// `Store::Workflow::Procedure::Export_Handlers::Const` (the single hook-name
+/// owner shared with `Build::Coordinator::Stage_Kind::From_Hook`).
 pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
+	if !Store::Workflow::Procedure::Export_Handlers::Const.contains(&Hook) {
+		return None;
+	}
+
 	match Hook {
 		"resolve" => Some(Resolve as Handler<Context>),
 
