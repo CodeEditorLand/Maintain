@@ -14,7 +14,13 @@ use std::{
 use super::{
 	Fingerprint,
 	Marker::{
-		Collect, Key_Of, Lease, Manager_Of, Marker as Record, Read, TEMP_PREFIX,
+		Collect,
+		Key_Of,
+		Lease,
+		Manager_Of,
+		Marker as Record,
+		Read,
+		TEMP_PREFIX,
 		Write,
 	},
 	Outputs,
@@ -203,7 +209,8 @@ impl Temp {
 fn Clear_Built(Temp:&Temp) {
 	let _ = std::fs::remove_dir_all(Temp.Path("Element/Sky/Target"));
 
-	let _ = std::fs::remove_dir_all(Temp.Path("Element/Mountain/Target/frontend"));
+	let _ =
+		std::fs::remove_dir_all(Temp.Path("Element/Mountain/Target/frontend"));
 }
 
 /// Recreate the built Sky pages and materialized frontend of a worktree with
@@ -213,7 +220,10 @@ fn Rebuild_Built(Temp:&Temp) {
 
 	Temp.Write("Element/Sky/Target/_astro/app.js", "console.log(1);\n");
 
-	Temp.Write("Element/Mountain/Target/frontend/index.html", "<html>v1</html>\n");
+	Temp.Write(
+		"Element/Mountain/Target/frontend/index.html",
+		"<html>v1</html>\n",
+	);
 
 	Temp.Write(
 		"Element/Mountain/Target/frontend/Static/Application/product.json",
@@ -551,14 +561,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 
 	// A canonical Sky digest with no rows is incomplete.
 	Manager
-		.Write(
-			&Key,
-			&Record {
-				Sky_Files:Vec::new(),
-
-				..Marker.clone()
-			},
-		)
+		.Write(&Key, &Record { Sky_Files:Vec::new(), ..Marker.clone() })
 		.expect("write incomplete sky rows");
 
 	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
@@ -887,7 +890,6 @@ fn Sky_Digest_Tracks_Content() {
 
 	let Rows = vec![
 		Sky_Row("_astro/app.js", b"console.log(1);\n"),
-
 		Sky_Row("index.html", b"<html>v1</html>\n"),
 	];
 
@@ -927,7 +929,13 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&First_Context, &First, &Env, &First_Full, &First_Materialize)
+		Run_Stage(
+			&First_Context,
+			&First,
+			&Env,
+			&First_Full,
+			&First_Materialize
+		)
 	);
 
 	assert_eq!(1, First_Full.load(Ordering::SeqCst));
@@ -954,7 +962,13 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(0, Second_Full.load(Ordering::SeqCst));
@@ -990,7 +1004,13 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(0, Second_Full.load(Ordering::SeqCst));
@@ -1053,7 +1073,13 @@ fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(1, Second_Full.load(Ordering::SeqCst));
@@ -1080,7 +1106,13 @@ fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(2, Second_Full.load(Ordering::SeqCst));
@@ -1136,7 +1168,13 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(1, Second_Full.load(Ordering::SeqCst));
@@ -1165,7 +1203,13 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(2, Second_Full.load(Ordering::SeqCst));
@@ -1217,7 +1261,13 @@ fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(0, Second_Full.load(Ordering::SeqCst));
@@ -1267,10 +1317,7 @@ fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
 
 	let Manager = Manager_Of(&Shared, Duration::from_secs(300));
 
-	assert_eq!(
-		Hosted::Cache::Manager::Evict::Removed,
-		Manager.Evict(&Key)
-	);
+	assert_eq!(Hosted::Cache::Manager::Evict::Removed, Manager.Evict(&Key));
 
 	assert_eq!(None, Read(&Shared, &Fingerprint));
 
@@ -1282,7 +1329,13 @@ fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
 
 	assert_eq!(
 		Ok(()),
-		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+		Run_Stage(
+			&Second_Context,
+			&Second,
+			&Env,
+			&Second_Full,
+			&Second_Materialize
+		)
 	);
 
 	assert_eq!(1, Second_Full.load(Ordering::SeqCst));
@@ -1373,10 +1426,7 @@ fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
 
 	let Key = Key_Of(&Fingerprint).expect("key");
 
-	assert_eq!(
-		Hosted::Cache::Manager::Evict::Removed,
-		Manager.Evict(&Key)
-	);
+	assert_eq!(Hosted::Cache::Manager::Evict::Removed, Manager.Evict(&Key));
 
 	std::fs::OpenOptions::new()
 		.write(true)

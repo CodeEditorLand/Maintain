@@ -18,12 +18,12 @@
 //! - `ProvenanceDomainIsCatalogued`: the shared derivation catalog lists
 //!   `Maintain.Provenance`.
 //! - `EveryDeclaredStoreSelectorResolvesToARealTableDigest`: every declared
-//!   `Target/Knowledge.redb#<Section>` ledger input resolves to a real
-//!   64-hex table digest instead of `Missing`.
+//!   `Target/Knowledge.redb#<Section>` ledger input resolves to a real 64-hex
+//!   table digest instead of `Missing`.
 //! - `StoreSelectorsDigestTheirTypedTableRows`: every typed `Store` family
 //!   selector resolves to its table's canonical JSON row digest and changes
-//!   `Declared_Inputs_Digest` when that table changes; another plan row
-//!   leaves `Build.Plan.Editor` unchanged.
+//!   `Declared_Inputs_Digest` when that table changes; another plan row leaves
+//!   `Build.Plan.Editor` unchanged.
 //!
 //! ## Limits
 //!
@@ -238,7 +238,8 @@ fn DigestsAreRealSHA256() {
 	Write(&Root.join("One.txt"), "hello");
 
 	let (SHA, Bytes) =
-		::Generator::Provenance::Digest::File(&Root.join("One.txt")).expect("file digest");
+		::Generator::Provenance::Digest::File(&Root.join("One.txt"))
+			.expect("file digest");
 
 	assert_eq!(
 		SHA,
@@ -251,18 +252,19 @@ fn DigestsAreRealSHA256() {
 
 	Write(&Root.join("Tree/sub/b.txt"), "b");
 
-	let First =
-		::Generator::Provenance::Digest::Directory(&Root.join("Tree")).expect("tree digest");
+	let First = ::Generator::Provenance::Digest::Directory(&Root.join("Tree"))
+		.expect("tree digest");
 
-	let Second =
-		::Generator::Provenance::Digest::Directory(&Root.join("Tree")).expect("tree digest");
+	let Second = ::Generator::Provenance::Digest::Directory(&Root.join("Tree"))
+		.expect("tree digest");
 
 	assert_eq!(First, Second, "directory digest is deterministic");
 
 	Write(&Root.join("Tree/sub/b.txt"), "changed");
 
 	let Changed =
-		::Generator::Provenance::Digest::Directory(&Root.join("Tree")).expect("tree digest");
+		::Generator::Provenance::Digest::Directory(&Root.join("Tree"))
+			.expect("tree digest");
 
 	assert_ne!(First.0, Changed.0, "a changed leaf changes the tree digest");
 
@@ -272,13 +274,17 @@ fn DigestsAreRealSHA256() {
 
 	assert_eq!(Glob.SHA256.len(), 64);
 
-	let Symbolic = ::Generator::Provenance::Digest::Input(&Root, "Common::Route::Swallow");
+	let Symbolic =
+		::Generator::Provenance::Digest::Input(&Root, "Common::Route::Swallow");
 
 	assert_eq!(Symbolic.Kind, "Symbolic");
 
 	assert!(Symbolic.SHA256.is_empty());
 
-	let Missing = ::Generator::Provenance::Digest::Input(&Root, "Element/Test/Absent.txt");
+	let Missing = ::Generator::Provenance::Digest::Input(
+		&Root,
+		"Element/Test/Absent.txt",
+	);
 
 	assert_eq!(Missing.Kind, "Missing");
 
@@ -927,13 +933,7 @@ fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
 /// Prove one store selector resolves to a real table digest and that
 /// changing its underlying typed table changes both the input row digest and
 /// the declared-inputs stage digest.
-fn Assert_Table_Selector_Changes(
-	Root:&Path,
-
-	Name:&str,
-
-	Mutate:impl FnOnce(),
-) {
+fn Assert_Table_Selector_Changes(Root:&Path, Name:&str, Mutate:impl FnOnce()) {
 	let Selector = format!("Target/Knowledge.redb#{Name}");
 
 	let Before_Row = ::Generator::Provenance::Digest::Input(Root, &Selector);
@@ -1330,7 +1330,9 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Inventory::Surface::Write(
 			&Store_Path,
 			&[Store::Inventory::Surface::Type {
-				ID:String::from("RendererMain/channel-registration/testChannel"),
+				ID:String::from(
+					"RendererMain/channel-registration/testChannel",
+				),
 
 				Plane:String::from("RendererMain"),
 
@@ -1535,7 +1537,9 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 				Version:String::from("1"),
 
-				UpstreamRoot:String::from("Dependency/Microsoft/Dependency/Editor"),
+				UpstreamRoot:String::from(
+					"Dependency/Microsoft/Dependency/Editor",
+				),
 
 				UpstreamCommit:String::from("test"),
 

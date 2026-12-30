@@ -22,9 +22,7 @@ pub fn Fn(
 	Events:&[Event::Struct],
 ) -> Option<Enum> {
 	match Expression {
-		syn::Expr::Lit(_) => {
-			crate::Table::Str::Fn(Expression).map(Enum::Wire)
-		},
+		syn::Expr::Lit(_) => crate::Table::Str::Fn(Expression).map(Enum::Wire),
 
 		syn::Expr::Paren(Value) => {
 			Resolve_Expression(&Value.expr, Scopes, Consts, Tuples, Events)

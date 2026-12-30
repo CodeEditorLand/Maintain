@@ -71,20 +71,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| Ok(super::Render::Fn(&Manifest)?.into_bytes()),
 	)?;
 
-	let RegistryTypeScriptEmitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
-		LandRoot,
-		&LandRoot.join(super::Constants::RegistryTypeScript::Const),
-		super::Constants::Producer::Const,
-		"Codegen::Generator::Services::Registry::RenderTypeScript/1",
-		&Material,
-		DryRun,
-		|| {
-			Ok(
-				super::Registry::RenderTypeScript::Fn(&RegistryRows)
-					.into_bytes(),
-			)
-		},
-	)?;
+	let RegistryTypeScriptEmitted =
+		::Generator::Codegen::Engine::Emit::Skip::Fn(
+			LandRoot,
+			&LandRoot.join(super::Constants::RegistryTypeScript::Const),
+			super::Constants::Producer::Const,
+			"Codegen::Generator::Services::Registry::RenderTypeScript/1",
+			&Material,
+			DryRun,
+			|| {
+				Ok(super::Registry::RenderTypeScript::Fn(&RegistryRows)
+					.into_bytes())
+			},
+		)?;
 
 	let RegistryTableEmitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
 		LandRoot,
@@ -94,10 +93,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Material,
 		DryRun,
 		|| {
-			Ok(
-				super::Registry::RenderTypeScript::Table(&RegistryRows)
-					.into_bytes(),
-			)
+			Ok(super::Registry::RenderTypeScript::Table(&RegistryRows)
+				.into_bytes())
 		},
 	)?;
 

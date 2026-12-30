@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Surface`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Every surface-root file under one directory, as `<Family>/<relative-stem>`.
 pub fn Fn(
@@ -37,7 +37,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Surface::{
-	Roots::Fn as Roots,
-	Walk::Fn as Walk,
-};
+use crate::Surface::{Roots::Fn as Roots, Walk::Fn as Walk};

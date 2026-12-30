@@ -60,10 +60,14 @@ fn Fn() {
 }
 
 use std::{collections::BTreeSet, path::PathBuf};
-use ::Codegen::Sync::Registry::Channel as ChannelMirror;
-use ::Codegen::Sync::Registry::SkyEvent as SkyEventMirror;
-use ::Codegen::Sync::Relative;
-use ::Codegen::Sync::Walk;
-use Derive::Channel::Extract;
-use Derive::Handler::Extract as HandlerExtract;
-use Derive::SkyChannel::Extract as SkyChannelExtract;
+
+use ::Codegen::Sync::{
+	Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+	Relative,
+	Walk,
+};
+use Derive::{
+	Channel::Extract,
+	Handler::Extract as HandlerExtract,
+	SkyChannel::Extract as SkyChannelExtract,
+};

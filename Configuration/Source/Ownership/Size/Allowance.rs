@@ -19,8 +19,8 @@
 //! ## Limits
 //!
 //! - Authored typed policy, not a generated artifact and not a JSON baseline;
-//!   the measured artifact inventory stays in `Collect` and the ratchet bytes in
-//!   `Baseline`.
+//!   the measured artifact inventory stays in `Collect` and the ratchet bytes
+//!   in `Baseline`.
 
 /// One authored relative explanation for intentional size growth.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,11 +67,7 @@ pub fn Is_Usable(Allowance:&Allowance, Today:&str) -> bool {
 }
 
 /// Validate every authored allowance row against `Today`.
-pub fn Validate(
-	Rows:&[Allowance],
-
-	Today:&str,
-) -> Vec<super::Model::Finding> {
+pub fn Validate(Rows:&[Allowance], Today:&str) -> Vec<super::Model::Finding> {
 	let mut Out:Vec<super::Model::Finding> = Vec::new();
 
 	let mut Seen:BTreeSet<(super::Model::Category, &str)> = BTreeSet::new();
@@ -80,11 +76,8 @@ pub fn Validate(
 		if Each.ID.trim().is_empty() {
 			Out.push(super::Model::Finding::New(
 				"SizeAllowanceInvalid",
-
 				Each.Category,
-
 				Each.ID,
-
 				String::from("allowance row has an empty ID"),
 			));
 		}
@@ -92,11 +85,8 @@ pub fn Validate(
 		if !Seen.insert((Each.Category, Each.ID)) {
 			Out.push(super::Model::Finding::New(
 				"SizeAllowanceDuplicate",
-
 				Each.Category,
-
 				Each.ID,
-
 				format!(
 					"duplicate allowance row for `{}` `{}`",
 					Each.Category.Label(),
@@ -115,7 +105,9 @@ pub fn Validate(
 
 				format!(
 					"allowance for `{}` `{}` has no explicit Reason; unexplained allowances are not allowed",
+
 					Each.Category.Label(),
+
 					Each.ID
 				),
 			));
@@ -131,7 +123,9 @@ pub fn Validate(
 
 				format!(
 					"allowance for `{}` `{}` has no valid Expires (YYYY-MM-DD); unexplained allowances are not allowed",
+
 					Each.Category.Label(),
+
 					Each.ID
 				),
 			));
@@ -145,16 +139,17 @@ pub fn Validate(
 
 				format!(
 					"allowance for `{}` `{}` expired on {} (today {Today}); renew with an explicit reason or reduce the artifact",
+
 					Each.Category.Label(),
+
 					Each.ID,
+
 					Each.Expires
 				),
 			));
 		}
 
-		if Each.Maximum_Basis_Points
-			< Each.Category.Tolerance_Basis_Points()
-		{
+		if Each.Maximum_Basis_Points < Each.Category.Tolerance_Basis_Points() {
 			Out.push(super::Model::Finding::New(
 				"SizeAllowanceBelowTolerance",
 
@@ -164,9 +159,13 @@ pub fn Validate(
 
 				format!(
 					"allowance for `{}` `{}` maximum {} bp is below the category tolerance {} bp",
+
 					Each.Category.Label(),
+
 					Each.ID,
+
 					Each.Maximum_Basis_Points,
+
 					Each.Category.Tolerance_Basis_Points()
 				),
 			));

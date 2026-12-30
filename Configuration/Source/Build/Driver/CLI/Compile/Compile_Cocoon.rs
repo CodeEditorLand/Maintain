@@ -68,18 +68,21 @@ pub(crate) fn Fn(
 		},
 	};
 
-	let Status = std::process::Command::new(
-		::Runtime::Shell::Resolve::Program::Fn(),
-	)
-	.arg("Source/prepublishOnly.sh")
-	.current_dir(&CocoonDirectory)
-	.envs(Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())))
-	.env("RestBinary", RestBinary)
-	.env("PATH", CocoonPath)
-	.status()
-	.map_err(|Cause| {
-		Enum::Command(format!("cocoon prepublishOnly: {Cause}"))
-	})?;
+	let Status =
+		std::process::Command::new(::Runtime::Shell::Resolve::Program::Fn())
+			.arg("Source/prepublishOnly.sh")
+			.current_dir(&CocoonDirectory)
+			.envs(
+				Environment
+					.iter()
+					.map(|(Key, Value)| (Key.clone(), Value.clone())),
+			)
+			.env("RestBinary", RestBinary)
+			.env("PATH", CocoonPath)
+			.status()
+			.map_err(|Cause| {
+				Enum::Command(format!("cocoon prepublishOnly: {Cause}"))
+			})?;
 
 	if !Status.success() {
 		return Err(Enum::Refused(format!(
@@ -93,9 +96,9 @@ pub(crate) fn Fn(
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -132,5 +135,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as Compile_Cocoon;

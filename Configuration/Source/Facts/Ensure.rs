@@ -295,28 +295,35 @@ fn Auto_With_Cancel(
 
 		let Detail = match &Outcome {
 			Ok(Result) => {
-				let (Cache, Why) =
-					match (Mode.as_str(), Result.Regenerated) {
-						("off", _) => (
+				let (Cache, Why) = match (Mode.as_str(), Result.Regenerated) {
+					("off", _) => {
+						(
 							Hosted::Stage::Cache_Status::Skip,
 							Hosted::Stage::Why_Rebuilt::Cache_Disabled,
-						),
+						)
+					},
 
-						("check", _) => (
+					("check", _) => {
+						(
 							Hosted::Stage::Cache_Status::Hit,
 							Hosted::Stage::Why_Rebuilt::Current,
-						),
+						)
+					},
 
-						(_, true) => (
+					(_, true) => {
+						(
 							Hosted::Stage::Cache_Status::Miss,
 							Hosted::Stage::Why_Rebuilt::Input_Changed,
-						),
+						)
+					},
 
-						(_, false) => (
+					(_, false) => {
+						(
 							Hosted::Stage::Cache_Status::Hit,
 							Hosted::Stage::Why_Rebuilt::Current,
-						),
-					};
+						)
+					},
+				};
 
 				let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
 					.With_Changed(Result.Regenerated);
@@ -367,14 +374,13 @@ fn Auto_With_Cancel(
 fn Snapshot_Digests(Root:&Path) -> (Option<String>, Option<String>) {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Ok(Manifest) = Store::Upstream::FactSnapshot::Read_Manifest(&Store) else {
+	let Ok(Manifest) = Store::Upstream::FactSnapshot::Read_Manifest(&Store)
+	else {
 		return (None, None);
 	};
 
-	let mut Input_Parts:Vec<String> = vec![
-		Manifest.Upstream.Root.clone(),
-		Manifest.Upstream.Commit.clone(),
-	];
+	let mut Input_Parts:Vec<String> =
+		vec![Manifest.Upstream.Root.clone(), Manifest.Upstream.Commit.clone()];
 
 	for (Path, Digest) in &Manifest.Inputs {
 		Input_Parts.push(format!("{Path}:{Digest}"));
@@ -388,7 +394,8 @@ fn Snapshot_Digests(Root:&Path) -> (Option<String>, Option<String>) {
 
 	let Input_Refs:Vec<&str> = Input_Parts.iter().map(String::as_str).collect();
 
-	let Output_Refs:Vec<&str> = Output_Parts.iter().map(String::as_str).collect();
+	let Output_Refs:Vec<&str> =
+		Output_Parts.iter().map(String::as_str).collect();
 
 	(
 		Some(Hosted::Stage::Digest_Parts(&Input_Refs)),

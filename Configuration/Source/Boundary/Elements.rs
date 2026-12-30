@@ -31,9 +31,7 @@ pub mod ElementSummary;
 pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 	let mut Out = Vec::new();
 
-	for Entry in Hosted::Workspace::Element_Directories(
-		LandRoot,
-	) {
+	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
 		else {
 			continue;
@@ -134,9 +132,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			let Relative = Relative_Text::Fn(&Entry, &File);
 
 			for (Line, Facade) in Facades_Of::Fn(&Text) {
-				let Allowed = FacadeRoot::Fn(&Facade).is_some_and(|Facade_Root| {
-					FacadeAllowed::Fn(&Relative, &Facade_Root)
-				});
+				let Allowed =
+					FacadeRoot::Fn(&Facade).is_some_and(|Facade_Root| {
+						FacadeAllowed::Fn(&Relative, &Facade_Root)
+					});
 
 				if Allowed {
 					continue;

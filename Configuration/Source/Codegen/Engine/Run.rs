@@ -78,29 +78,36 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 				let Outcome = (Row.Run)(LandRoot, DryRun);
 
 				let (Cache, Why) = match &Outcome {
-					Ok(true) => (
-						Hosted::Stage::Cache_Status::Uncached,
-						Hosted::Stage::Why_Rebuilt::Output_Changed,
-					),
+					Ok(true) => {
+						(
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Output_Changed,
+						)
+					},
 
-					Ok(false) => (
-						Hosted::Stage::Cache_Status::Uncached,
-						Hosted::Stage::Why_Rebuilt::Current,
-					),
+					Ok(false) => {
+						(
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Current,
+						)
+					},
 
-					Err(_) => (
-						Hosted::Stage::Cache_Status::Uncached,
-						Hosted::Stage::Why_Rebuilt::Unknown,
-					),
+					Err(_) => {
+						(
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Unknown,
+						)
+					},
 				};
 
 				return (Outcome, Cache, Why, None, None);
 			};
 
-			let Input_Digest = ::Generator::Provenance::Digest::Declared_Inputs_Digest(
-				LandRoot,
-				Generator.Inputs,
-			);
+			let Input_Digest =
+				::Generator::Provenance::Digest::Declared_Inputs_Digest(
+					LandRoot,
+					Generator.Inputs,
+				);
 
 			let Configuration =
 				::Generator::Provenance::Digest::Configuration_Digest(&[
@@ -121,31 +128,35 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
 			let Probe = match DryRun {
-				true => Hosted::Stage::Cache::Probe(
-					&Manager,
-					&Identity,
-					|Outputs| {
-						::Generator::Provenance::Digest::Declared_Outputs_Current(
+				true => {
+					Hosted::Stage::Cache::Probe(
+						&Manager,
+						&Identity,
+						|Outputs| {
+							::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
 						)
-					},
-				),
+						},
+					)
+				},
 
-				false => Hosted::Stage::Cache::Probe_Restore_With(
-					&Manager,
-					LandRoot,
-					&Identity,
-					|Outputs| {
-						::Generator::Provenance::Digest::Declared_Outputs_Current(
+				false => {
+					Hosted::Stage::Cache::Probe_Restore_With(
+						&Manager,
+						LandRoot,
+						&Identity,
+						|Outputs| {
+							::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
 						)
-					},
-					|Output, Bytes| {
-						::Generator::Provenance::Digest::Restore_Stage_Section(
+						},
+						|Output, Bytes| {
+							::Generator::Provenance::Digest::Restore_Stage_Section(
 							LandRoot, Output, Bytes,
 						)
-					},
-				),
+						},
+					)
+				},
 			};
 
 			match Probe {
@@ -202,17 +213,17 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		});
 
 	let Detail = match &Outcome {
-		Ok(Changed) => Hosted::Stage::Detail::New(
-			Cache,
-			Why,
-		)
-		.With_Changed(*Changed),
+		Ok(Changed) => {
+			Hosted::Stage::Detail::New(Cache, Why).With_Changed(*Changed)
+		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Cache,
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Cache,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let Detail = match (Input_Digest, Output_Digest) {
@@ -240,4 +251,5 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use super::Verb;

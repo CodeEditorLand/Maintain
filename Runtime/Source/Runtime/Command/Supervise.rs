@@ -86,7 +86,8 @@ where
 
 				let _ = Child.0.kill();
 
-				let Deadline = Clock.Uptime().saturating_add(Policy.StopTimeout);
+				let Deadline =
+					Clock.Uptime().saturating_add(Policy.StopTimeout);
 
 				loop {
 					match Child.0.try_wait() {

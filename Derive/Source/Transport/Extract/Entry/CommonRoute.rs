@@ -12,8 +12,8 @@
 //!
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
-//! - Reads the authored Common Domain Route tables directly; no generated
-//!   text table is parsed.
+//! - Reads the authored Common Domain Route tables directly; no generated text
+//!   table is parsed.
 
 /// Read the Common Domain Route rows.
 ///
@@ -51,7 +51,9 @@ pub fn Fn() -> Type<Vec<RouteRow>> {
 
 	for &(Overlay, Preset) in Common::Domain::Route::Overlays::Const.iter() {
 		let (Route, Transport) = match Preset {
-			Some(Name) => (Name.to_string(), Preset_Transport(Name)?.to_string()),
+			Some(Name) => {
+				(Name.to_string(), Preset_Transport(Name)?.to_string())
+			},
 
 			None => (String::from("Unchanged"), String::new()),
 		};

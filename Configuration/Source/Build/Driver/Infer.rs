@@ -11,8 +11,8 @@
 //!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: folds the plan
 //!   through `Store::Workflow::Procedure::Advance::Fn` in order, marking `Ran`
 //!   on `Ok` and `Refused` plus a stop on `Err`.
-//! - `CLI(bool) -> Result<(), ::Generator::Runtime::Error::Enum>`: the `Maintain
-//!   Infer [--DryRun]` entry point.
+//! - `CLI(bool) -> Result<(), ::Generator::Runtime::Error::Enum>`: the
+//!   `Maintain Infer [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.
 //! - Refuses an unknown hook by name (mechanism: `match` returns `None`, then
@@ -41,9 +41,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Generator::Runtime::Error::Enum::Refused` when the port is absent, the plan
-/// cannot be derived, the fold refuses, or a store write, settle, receipt,
-/// reduction or key refresh fails.
+/// Returns `Generator::Runtime::Error::Enum::Refused` when the port is absent,
+/// the plan cannot be derived, the fold refuses, or a store write, settle,
+/// receipt, reduction or key refresh fails.
 pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 

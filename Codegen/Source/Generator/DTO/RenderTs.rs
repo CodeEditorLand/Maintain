@@ -7,8 +7,8 @@
 //!   machine (`Syntactic::TypeScript::Machine::Entry::Render_Module::Fn`),
 //!   which parses with OXC, applies the typed `Model::Type_Decl` and
 //!   `Model::Import_Decl` rows to the OXC AST and renders with `oxc_codegen`;
-//!   the shared write stage or `Eliminated::Fn` gates the emitted `.ts` once
-//!   at its real path.
+//!   the shared write stage or `Eliminated::Fn` gates the emitted `.ts` once at
+//!   its real path.
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text
@@ -50,7 +50,7 @@ pub fn Fn(Family:&Family_Model) -> Type<String> {
 	}
 
 	Machine::Entry::Render_Module::Fn(&Module { Sections })
-	.map_err(Enum::Manifest)
+		.map_err(Enum::Manifest)
 }
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -62,7 +62,5 @@ use Syntactic::TypeScript::{
 		Module::{Section::Enum as Section, Struct as Module},
 	},
 };
-
 use ::Derive::DTO::Model::Family_Model::Struct as Family_Model;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};

@@ -60,7 +60,8 @@ const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
 /// Returns `Enum::Manifest` when the upstream extensions directory cannot be
 /// read.
 pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
-	let Root = LandRoot.join(::Generator::Fact::Upstream_Root).join("extensions");
+	let Root =
+		LandRoot.join(::Generator::Fact::Upstream_Root).join("extensions");
 
 	let Excluded:Vec<String> = Rest::Exclude::Family::Fn()
 		.into_iter()
@@ -287,7 +288,6 @@ use std::{
 };
 
 use serde_json::{Map, Value};
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 #[cfg(test)]
@@ -386,7 +386,8 @@ mod Tests {
 
 		let Product:Value = serde_json::from_str(
 			&std::fs::read_to_string(
-				Root.join(::Generator::Fact::Upstream_Root).join("product.json"),
+				Root.join(::Generator::Fact::Upstream_Root)
+					.join("product.json"),
 			)
 			.expect("upstream product.json readable"),
 		)

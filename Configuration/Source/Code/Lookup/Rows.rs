@@ -13,11 +13,7 @@
 pub(crate) fn Fn(
 	Store:&Path,
 ) -> Result<Vec<Store::Contract::Schema::Type>, String> {
-	::Generator::Fact::Read::Fn(
-		Store,
-		"schemas",
-		Store::Contract::Schema::Read,
-	)
+	::Generator::Fact::Read::Fn(Store, "schemas", Store::Contract::Schema::Read)
 }
 
 use std::path::Path;

@@ -53,7 +53,6 @@
 use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::{Artifact, Context, Domain, Error, Fingerprint};
-
 use ::Generator::Validate::CheckRow;
 
 /// Domain id of the Tauri surface derivation.

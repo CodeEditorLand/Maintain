@@ -84,10 +84,10 @@ pub fn Fn(
 use std::path::Path;
 
 use Tabular::Storage::Table;
-
 use ::Knowledge::{
 	ReadOnly,
 	Record::{Metadata, Schema},
 	Scope,
 };
+
 use super::Type;

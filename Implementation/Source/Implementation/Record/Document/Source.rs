@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Record::Document`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `Implementation::Record::Document`; the parent module owns the
+//!   shared contract.
 
 /// One source table or fact the ledger reads.
 #[derive(Clone, Serialize)]

@@ -11,8 +11,8 @@
 //!   RPC method ownership is NOT modelled here:
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
-//!   `Element/Maintain/Codegen/Source/Generator/
-//!   MainThreadProtocol/Policy.rs`) is the single ownership artifact.
+//!   `Element/Maintain/Codegen/Source/Generator/ MainThreadProtocol/Policy.rs`)
+//!   is the single ownership artifact.
 //! - No JSON artifact is emitted. Consumers read the generated typed TypeScript
 //!   and Rust projections only; `Output` itself is the in-memory typed value
 //!   carried by the derivation machine (and its cache codec).

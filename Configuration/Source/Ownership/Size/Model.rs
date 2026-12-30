@@ -21,9 +21,7 @@
 //!   persistence in `Baseline` and rendering in `Render`.
 
 /// Tracked size class of one artifact or build output.
-#[derive(
-	Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash,
-)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Category {
 	/// Generated Rust table or projection.
 	GeneratedRust,
@@ -121,7 +119,8 @@ pub struct Entry {
 	/// Measured on-disk bytes.
 	pub Bytes:u64,
 
-	/// Number of files included in `Bytes`, when the measurement is file-based.
+	/// Number of files included in `Bytes`, when the measurement is
+	/// file-based.
 	pub Files:usize,
 
 	/// Relative evaluation against the baseline, when the baseline has a row.
@@ -169,8 +168,9 @@ pub struct Baseline {
 /// One size budget finding.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
-	/// Finding kind (`SizeRegressionUnexplained`, `SizeRegressionExceedsAllowance`,
-	/// `SizeAllowanceInvalid`, `SizeAllowanceDuplicate`, ...).
+	/// Finding kind (`SizeRegressionUnexplained`,
+	/// `SizeRegressionExceedsAllowance`, `SizeAllowanceInvalid`,
+	/// `SizeAllowanceDuplicate`, ...).
 	pub Kind:String,
 
 	/// Tracked category.
@@ -185,24 +185,8 @@ pub struct Finding {
 
 impl Finding {
 	/// Build one finding row.
-	pub fn New(
-		Kind:&str,
-
-		Category:Category,
-
-		ID:&str,
-
-		Detail:String,
-	) -> Self {
-		Finding {
-			Kind:Kind.to_string(),
-
-			Category,
-
-			ID:ID.to_string(),
-
-			Detail,
-		}
+	pub fn New(Kind:&str, Category:Category, ID:&str, Detail:String) -> Self {
+		Finding { Kind:Kind.to_string(), Category, ID:ID.to_string(), Detail }
 	}
 }
 
@@ -215,7 +199,8 @@ pub struct Report {
 	/// Whether the typed ratchet baseline was present and valid.
 	pub Baseline_Present:bool,
 
-	/// Sorted measured entries with relative evaluation when baseline rows exist.
+	/// Sorted measured entries with relative evaluation when baseline rows
+	/// exist.
 	pub Entries:Vec<Entry>,
 
 	/// Sorted budget and allowance findings.
@@ -229,8 +214,7 @@ impl Report {
 			std::collections::BTreeMap::new();
 
 		for Entry in &self.Entries {
-			*Out.entry(Entry.Category.Label()).or_insert(0) +=
-				Entry.Bytes;
+			*Out.entry(Entry.Category.Label()).or_insert(0) += Entry.Bytes;
 		}
 
 		Out

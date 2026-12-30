@@ -23,9 +23,9 @@
 //!   `Provenance::Digest::Restore_Stage_Section` (decode, replace the typed
 //!   kind, re-read and re-verify the section digest) before the derivation
 //!   runs; a miss runs the existing derivation and `Store::Derived::Replace`
-//!   and records the section bytes through `Record_With`; a missing or
-//!   corrupt object, changed input, changed generator version, changed
-//!   configuration or disabled cache therefore always re-derives.
+//!   and records the section bytes through `Record_With`; a missing or corrupt
+//!   object, changed input, changed generator version, changed configuration or
+//!   disabled cache therefore always re-derives.
 //!
 //! ## Limits
 //!
@@ -33,11 +33,12 @@
 //! - `InFlight` rows are only present when the caller supplies an active change
 //!   overlay; the gate and CLI pass an empty slice.
 //! - The cache is advisory and stores the stage marker plus the verified
-//!   canonical section bytes under `Hosted::Stage::Cache::Manager_Of(LandRoot)`;
-//!   it only writes the section through `Store::Derived::Replace` after a
-//!   verified object decode/round-trip and re-reads the section digest. A
-//!   marker records the declared output list; an absent output carries an
-//!   empty digest so the next probe reports `Output_Missing`.
+//!   canonical section bytes under
+//!   `Hosted::Stage::Cache::Manager_Of(LandRoot)`; it only writes the section
+//!   through `Store::Derived::Replace` after a verified object
+//!   decode/round-trip and re-reads the section digest. A marker records the
+//!   declared output list; an absent output carries an empty digest so the next
+//!   probe reports `Output_Missing`.
 
 /// Project one derived ledger into typed `Derived::ImplementationState` rows.
 pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
@@ -49,8 +50,9 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 
 			Values,
 
-			Provenance:"Maintain.Derive.Implementation@Land.ImplementationState/1"
-				.to_string(),
+			Provenance:
+				"Maintain.Derive.Implementation@Land.ImplementationState/1"
+					.to_string(),
 
 			Source_Digest:String::new(),
 		}
@@ -262,22 +264,19 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
-			let Identity =
-				match crate::Declared::Identity(
-					LandRoot, InFlight,
-				) {
-					Ok(Identity) => Identity,
+			let Identity = match crate::Declared::Identity(LandRoot, InFlight) {
+				Ok(Identity) => Identity,
 
-					Err(Why) => {
-						return (
-							Err(Why),
-							Hosted::Stage::Cache_Status::Uncached,
-							Hosted::Stage::Why_Rebuilt::Uncacheable,
-							None,
-							None,
-						);
-					},
-				};
+				Err(Why) => {
+					return (
+						Err(Why),
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Uncacheable,
+						None,
+						None,
+					);
+				},
+			};
 
 			let Input_Digest = Identity.Input_Digest.clone();
 
@@ -327,8 +326,8 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 
 			let Rows = Fn(&Ledger);
 
-			let Store_Path = LandRoot
-				.join(Common::Profile::Layout::Build::StoreFile::Const);
+			let Store_Path =
+				LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 			if let Some(Parent) = Store_Path.parent() {
 				if let Err(Why) = std::fs::create_dir_all(Parent) {
@@ -354,14 +353,12 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 			let mut Output_Digest = None;
 
 			if Outcome.is_ok() {
-				let Outputs =
-					::Generator::Provenance::Digest::Declared_Outputs(
-						LandRoot,
-						&[crate::Declared::Output],
-					);
+				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+					LandRoot,
+					&[crate::Declared::Output],
+				);
 
-				let Digest =
-					Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+				let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 				let Marker = Hosted::Stage::Cache::Marker::New(
 					crate::Declared::Stage,

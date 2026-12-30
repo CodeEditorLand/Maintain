@@ -53,11 +53,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Rows = &Derived.Rows;
 
-	let Routes_Material =
-		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
-			"reverse-route",
-			Rows,
-		);
+	let Routes_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+		"reverse-route",
+		Rows,
+	);
 
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 

@@ -12,9 +12,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let mut Targets:Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
 
-	for Entry in Hosted::Workspace::Element_Directories(
-		LandRoot,
-	) {
+	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		Targets.push(Entry.join(".npmrc"));
 	}
 

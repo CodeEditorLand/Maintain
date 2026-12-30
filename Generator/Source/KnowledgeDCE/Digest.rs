@@ -8,8 +8,8 @@
 //!   cache is enabled; used by the Deriver adapter's `Fingerprint` and by
 //!   `Provenance::Digest`'s certificate resolver so a cache hit never runs the
 //!   full ingest.
-//! - `Fact_Text(Root, Name)`: the canonical JSON text of one ingested Rest
-//!   fact table read from the typed `Target/Knowledge.redb` store.
+//! - `Fact_Text(Root, Name)`: the canonical JSON text of one ingested Rest fact
+//!   table read from the typed `Target/Knowledge.redb` store.
 //! - `MUST` reuse the Rust owners for every generated mirror and the typed
 //!   store rows; no JSON fact file is read.
 //!
@@ -20,10 +20,7 @@
 //!   decision reads the Rust owner.
 //! - Does not write.
 
-use std::{
-	collections::BTreeMap,
-	path::Path,
-};
+use std::{collections::BTreeMap, path::Path};
 
 use serde_json::Value;
 
@@ -105,7 +102,6 @@ pub fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 	.map_err(|Cause| format!("Rest fact table {Name}: {Cause}"))
 }
 
-
 /// Digest one repo-relative source through the shared metadata-validated
 /// file-digest cache; on a cache/stamp failure fall back to `ReadText` so the
 /// error spelling and UTF-8 validation match the full ingest.
@@ -122,7 +118,6 @@ fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
 		},
 	}
 }
-
 
 /// Digest-only ingest: the exact `Digests` map `Fn` produces, without
 /// parsing or reading unchanged files when the opt-in incremental cache is
@@ -204,4 +199,3 @@ pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
 
 	Ok(Digests)
 }
-

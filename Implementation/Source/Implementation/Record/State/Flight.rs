@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Record::State`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `Implementation::Record::State`; the parent module owns the
+//!   shared contract.
 
 /// One active change and the paths it owns.
 #[derive(Clone, Serialize, Deserialize)]

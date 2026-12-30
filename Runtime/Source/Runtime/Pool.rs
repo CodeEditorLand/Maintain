@@ -14,17 +14,18 @@
 //!   Type<Vec<Out>>`: run blocking work on at most `Workers` workers, clamped
 //!   to at least one and at most `Items.len()`, preserving input order.
 //! - `Capacity::Workers::Fn() -> usize`: the worker count resolved by
-//!   `Hosted::Execution::Topology::Topology::Maintain()`: the `MAINTAIN_WORKERS`
-//!   explicit override clamped to CPU parallelism, else memory-aware adaptive
-//!   sizing for the Maintain workload.
+//!   `Hosted::Execution::Topology::Topology::Maintain()`: the
+//!   `MAINTAIN_WORKERS` explicit override clamped to CPU parallelism, else
+//!   memory-aware adaptive sizing for the Maintain workload.
 //! - `MUST` preserve input order in every returned `Vec` (mechanism: ordered
-//!   `collect` in `Ordered::Fn::Fn`/`Ordered::Each::Fn` and input-order
-//!   handle awaiting in `Blocking::Within::Fn`).
+//!   `collect` in `Ordered::Fn::Fn`/`Ordered::Each::Fn` and input-order handle
+//!   awaiting in `Blocking::Within::Fn`).
 //! - `MUST` report an error after the workers join rather than drop it;
 //!   `Ordered::Fn::Fn`/`Ordered::Each::Fn` return the first failure in input
 //!   order and `Blocking::Within::Fn` returns the first failure in input order.
 //! - `MUST` size the rayon and tokio pools once from
-//!   `Hosted::Execution::Topology::Topology::Maintain()` (mechanism: `OnceLock`).
+//!   `Hosted::Execution::Topology::Topology::Maintain()` (mechanism:
+//!   `OnceLock`).
 //! - `MUST` give every rayon worker the shared 64 MiB stack
 //!   (`Hosted::Execution::Topology::RAYON_STACK_BYTES`): parsing a deeply
 //!   nested source recurses past the 2 MiB default only when the whole tree is

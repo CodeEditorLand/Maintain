@@ -134,5 +134,4 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-
 use ::Derive::Transport::Project;

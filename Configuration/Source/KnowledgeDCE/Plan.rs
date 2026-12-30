@@ -20,6 +20,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
+use ::Generator::KnowledgeDCE::JSON::{
+	Canonical,
+	CountMap,
+	Nullable,
+	Object,
+	StrMap,
+	Strings,
+};
 
 use super::{
 	Decide::{
@@ -32,8 +40,6 @@ use super::{
 	Graph::Graph,
 	Services::ServicesOutcome,
 };
-
-use ::Generator::KnowledgeDCE::JSON::{Canonical, CountMap, Nullable, Object, StrMap, Strings};
 
 /// The service prune candidates for one decision's reachable sides.
 fn Prune_Candidates(
@@ -352,7 +358,12 @@ pub fn BuildPlan(
 	};
 
 	Object(vec![
-		("Version", Value::String(::Generator::KnowledgeDCE::Contract::MachineVersion.to_string())),
+		(
+			"Version",
+			Value::String(
+				::Generator::KnowledgeDCE::Contract::MachineVersion.to_string(),
+			),
+		),
 		("Summary", Summary),
 		("Overlays", Overlays),
 		(

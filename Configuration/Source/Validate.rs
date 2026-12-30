@@ -11,8 +11,8 @@
 //!   pushes `Error`, `Warning`, `Info` or `Pass` rows through it.
 //! - `Command::Fn`: the `Maintain Validate` handler; parses nothing itself (the
 //!   clap `Validate` variant owns flag spelling) and returns
-//!   `Generator::Runtime::Error::Enum::Refused` when the run fails, which the binary turns
-//!   into exit code 1. Clap refuses bad flags with exit code 2.
+//!   `Generator::Runtime::Error::Enum::Refused` when the run fails, which the
+//!   binary turns into exit code 1. Clap refuses bad flags with exit code 2.
 //! - `Proactor` (behind the `Reactor` Cargo feature): a single-owner completion
 //!   session that owns one validation job per registered validator as a typed
 //!   `Reactor::Operation::Operations` entry over bounded lanes/permits, with

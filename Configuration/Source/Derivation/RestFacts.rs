@@ -124,16 +124,15 @@ impl DerivationDomain for Domain {
 			"Surface",
 			"Mined",
 		] {
-			let Digest =
-				Store_Snapshot.Digest(Name).map_err(|Why| {
-					Error::Input(
-						Self::ID,
-						format!(
-							"store table {Name}: {Why} (regenerate: {})",
-							::Generator::Fact::Regen_Instruction()
-						),
-					)
-				})?;
+			let Digest = Store_Snapshot.Digest(Name).map_err(|Why| {
+				Error::Input(
+					Self::ID,
+					format!(
+						"store table {Name}: {Why} (regenerate: {})",
+						::Generator::Fact::Regen_Instruction()
+					),
+				)
+			})?;
 
 			Fp.Text(Name);
 

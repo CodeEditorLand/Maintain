@@ -386,10 +386,9 @@ fn Node_Version(
 	let Cache = Root.join("Element/SideCar/Cache.json");
 
 	if let Ok(Text) = std::fs::read_to_string(&Cache) {
-		if let Ok(Entries) = ::Derive::Runtime::Extract::Fn(
-			&Text,
-			&Cache.display().to_string(),
-		) {
+		if let Ok(Entries) =
+			::Derive::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
+		{
 			if let Ok(Major_Number) = Major.parse::<u32>() {
 				if let Some(Entry) = Entries.iter().find(|Each| {
 					Each.Arch == Triple && Each.Major == Major_Number

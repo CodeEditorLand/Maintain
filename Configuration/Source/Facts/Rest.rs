@@ -130,17 +130,21 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Run_Inner(Root));
 
 	let Detail = match &Outcome {
-		Ok(()) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-			Hosted::Stage::Why_Rebuilt::Input_Changed,
-		)
-		.With_Changed(true),
+		Ok(()) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Input_Changed,
+			)
+			.With_Changed(true)
+		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	::Generator::Stage::Record(
@@ -190,17 +194,21 @@ pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 		Hosted::Stage::Measure(|| Run_Cancellable_Inner(Root, Cancel));
 
 	let Detail = match &Outcome {
-		Ok(()) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-			Hosted::Stage::Why_Rebuilt::Input_Changed,
-		)
-		.With_Changed(true),
+		Ok(()) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Input_Changed,
+			)
+			.With_Changed(true)
+		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	::Generator::Stage::Record(

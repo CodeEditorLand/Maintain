@@ -49,8 +49,8 @@
 //!   `Derivation::Catalog::Ledger_Findings(Root)` are owned by the
 //!   `derivations` validator (the single catalog/ledger/certificate/matrix
 //!   owner), which `ValidationHarnessCheck` runs; `ServiceGraph::Validate::Fn`
-//!   is owned by the `service-graph` validator and
-//!   `KnowledgeDCEServicesCheck`, so no derivation gate repeats them.
+//!   is owned by the `service-graph` validator and `KnowledgeDCEServicesCheck`,
+//!   so no derivation gate repeats them.
 //! - `MUST` return one named outcome per registry row and never stop at the
 //!   first failure (mechanism: every row is pushed before `Fn` returns).
 //! - `MUST NOT` write: every row is a read-only derivation or validation run.

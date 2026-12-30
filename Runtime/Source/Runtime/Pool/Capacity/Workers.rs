@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> usize`: the worker count resolved by
-//!   `Hosted::Execution::Topology::Topology::Maintain()` (the `MAINTAIN_WORKERS`
-//!   explicit override, else memory-aware adaptive sizing for the Maintain
-//!   workload).
+//!   `Hosted::Execution::Topology::Topology::Maintain()` (the
+//!   `MAINTAIN_WORKERS` explicit override, else memory-aware adaptive sizing
+//!   for the Maintain workload).
 //!
 //! ## Limits
 //!

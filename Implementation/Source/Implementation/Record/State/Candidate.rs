@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Record::State`; the parent module
-//!   owns the shared contract.
+//! - One leaf of `Implementation::Record::State`; the parent module owns the
+//!   shared contract.
 
 /// One hand-authored declaration that could be derived procedurally.
 #[derive(Clone, Serialize)]

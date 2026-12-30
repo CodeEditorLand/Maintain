@@ -281,10 +281,7 @@ fn Element_Owner(Document:&str) -> Option<&str> {
 
 /// Sorted Element directory names under the repository root.
 fn Element_Names(Root:&std::path::Path) -> Vec<String> {
-	let mut Names:Vec<String> =
-		Hosted::Workspace::Element_Directories(
-			Root,
-		)
+	let mut Names:Vec<String> = Hosted::Workspace::Element_Directories(Root)
 		.into_iter()
 		.filter_map(|Each| {
 			Each.file_name().and_then(|Name| Name.to_str()).map(String::from)

@@ -21,11 +21,7 @@ pub(in crate::Console) fn Fn(
 
 	match Element {
 		"all" | "All" => {
-			for Each in
-				Hosted::Workspace::Element_Directories(
-					Root,
-				)
-			{
+			for Each in Hosted::Workspace::Element_Directories(Root) {
 				crate::Console::Condense::Snapshot_Dir::Fn(
 					&Each.join("Model"),
 					&mut Out,

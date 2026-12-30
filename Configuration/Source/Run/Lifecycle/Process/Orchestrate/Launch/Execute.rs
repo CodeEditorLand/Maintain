@@ -59,8 +59,7 @@ pub(crate) fn Fn(
 			.env("MAINTAIN_RUN_MODE", "true");
 
 		if ::Runtime::Shell::Resolve::Present::Fn() {
-			Command
-				.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
+			Command.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
 		}
 
 		Command.spawn()

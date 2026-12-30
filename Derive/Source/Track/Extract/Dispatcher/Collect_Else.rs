@@ -10,11 +10,7 @@
 //!   the shared contract.
 
 /// Collect from the `else` arm of a generated branch.
-pub fn Fn(
-	Expression:&Expr,
-
-	Names:&mut Vec<String>,
-) -> Result<(), Vec<String>> {
+pub fn Fn(Expression:&Expr, Names:&mut Vec<String>) -> Result<(), Vec<String>> {
 	match Expression {
 		Expr::If(Value) => {
 			Collect(Value.then_branch.stmts.as_slice(), Names)?;

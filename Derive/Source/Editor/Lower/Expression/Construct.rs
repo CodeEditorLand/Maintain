@@ -56,7 +56,10 @@ pub fn Fn(
 		Argument.push(Value_(Each.to_expression(), Scope)?);
 	}
 
-	Ok(crate::Editor::Project::Expression::Expression::Enum::Construct { Argument, Type:Name })
+	Ok(crate::Editor::Project::Expression::Expression::Enum::Construct {
+		Argument,
+		Type:Name,
+	})
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;

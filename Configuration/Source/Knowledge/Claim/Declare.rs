@@ -67,5 +67,4 @@ pub fn Declare(
 use std::path::Path;
 
 use Tabular::Storage::Table;
-
 use ::Knowledge::Database;

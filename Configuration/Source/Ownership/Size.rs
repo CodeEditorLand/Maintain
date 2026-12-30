@@ -7,16 +7,17 @@
 //! - `Model`: `Category`, `Entry`, `Baseline_Entry`, `Baseline`, `Finding` and
 //!   `Report` rows. Categories are generated Rust tables, generated TypeScript
 //!   tables, manifests, bundles, packages, databases and shared cache outputs.
-//! - `Collect::Report`: derives the measured inventory from existing owners only:
-//!   `Ownership::Collect` artifact rows (grouped by producer for generated
-//!   categories, by path for databases), `WorkspaceTopology::Collect` authored
-//!   manifests, `Validate::Check::Bundle_DCE::Default_Directories` bundle
-//!   outputs, `Build::Driver::CLI::Size::Size::Parts` package parts,
-//!   `Common::Profile::Layout::Build::StoreFile` and the shared content-addressed
-//!   cache root (`Hosted::Cache::Shared::Root`). No hand-maintained artifact list.
+//! - `Collect::Report`: derives the measured inventory from existing owners
+//!   only: `Ownership::Collect` artifact rows (grouped by producer for
+//!   generated categories, by path for databases), `WorkspaceTopology::Collect`
+//!   authored manifests, `Validate::Check::Bundle_DCE::Default_Directories`
+//!   bundle outputs, `Build::Driver::CLI::Size::Size::Parts` package parts,
+//!   `Common::Profile::Layout::Build::StoreFile` and the shared
+//!   content-addressed cache root (`Hosted::Cache::Shared::Root`). No
+//!   hand-maintained artifact list.
 //! - `Baseline`: typed shrink-only ratchet projection compiled from
-//!   `Contract::Baseline_Relative`; written only by the explicit
-//!   `Ownership --AcceptSizeBaseline` command, never by `Machine::Emit`.
+//!   `Contract::Baseline_Relative`; written only by the explicit `Ownership
+//!   --AcceptSizeBaseline` command, never by `Machine::Emit`.
 //! - `Allowance`: authored typed explanations for intentional growth; every row
 //!   carries a relative maximum, a non-empty reason and a future ISO expiry.
 //! - `Check`: compares measured bytes against the baseline through

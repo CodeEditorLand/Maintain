@@ -68,10 +68,13 @@ pub fn Fn(
 	})?;
 
 	if let Some(Out) = &Out {
-		Hosted::File::WriteChanged::Fn(Out, &format!("{Rendered}\n"))
-			.map_err(|Cause| {
-				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
-			})?;
+		Hosted::File::WriteChanged::Fn(Out, &format!("{Rendered}\n")).map_err(
+			|Cause| {
+				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(
+					Cause,
+				))
+			},
+		)?;
 	}
 
 	if JSON {

@@ -4,13 +4,12 @@
 //!
 //! - `Fn(<DryRun>, <Check>) -> Type<()>`: the `Implementation` verb:
 //!   - Without `--DryRun`/`--Check`, refresh through
-//!     `Implementation::Derive::Rows::Publish`, the
-//!     `Maintain.Implementation` stage owner, which probes the declared
-//!     `Hosted::Stage::Cache` identity before deriving. A hit prints `current`
-//!     and skips the derivation scan; a miss derives the ledger from the
-//!     committed tables and facts, replaces the typed
-//!     `Derived::ImplementationState` rows in `Target/Knowledge.redb` and
-//!     prints `updated`.
+//!     `Implementation::Derive::Rows::Publish`, the `Maintain.Implementation`
+//!     stage owner, which probes the declared `Hosted::Stage::Cache` identity
+//!     before deriving. A hit prints `current` and skips the derivation scan; a
+//!     miss derives the ledger from the committed tables and facts, replaces
+//!     the typed `Derived::ImplementationState` rows in `Target/Knowledge.redb`
+//!     and prints `updated`.
 //!   - With `--DryRun` or `--Check`, always derive the ledger fresh, project
 //!     the rows and compare them with the stored kind: a difference prints
 //!     `would change` (and `--Check` exits 1); an equal kind prints `current`.
@@ -22,8 +21,8 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 //! - Passes an empty in-flight scope; an active change overlay is not read.
 //! - The stage cache is owned by `Hosted::Stage::Cache` and the declared input
-//!   identity by `Implementation::Declared`; this handler adds no cache
-//!   and no second derivation.
+//!   identity by `Implementation::Declared`; this handler adds no cache and no
+//!   second derivation.
 
 /// Refresh the implementation-state rows from the committed tables and facts.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
@@ -57,7 +56,9 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	match Refresh(&LandRoot).map_err(::Generator::Runtime::Error::Enum::Refused)? {
+	match Refresh(&LandRoot)
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?
+	{
 		0 => println!("implementation: current {}", Store_Path.display()),
 
 		_ => println!("implementation: updated {}", Store_Path.display()),

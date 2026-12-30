@@ -117,10 +117,11 @@ fn One(
 
 	Reactor:bool,
 ) -> Result<Resolved, String> {
-	let Route_Environment:HashMap<String, String> = Route_Environment_Pairs(Row)
-		.into_iter()
-		.map(|(Key, Value)| (Key.to_string(), Value))
-		.collect();
+	let Route_Environment:HashMap<String, String> =
+		Route_Environment_Pairs(Row)
+			.into_iter()
+			.map(|(Key, Value)| (Key.to_string(), Value))
+			.collect();
 
 	let Entry =
 		Config.Profiles.get(&Row.Profile).cloned().unwrap_or_else(|| {

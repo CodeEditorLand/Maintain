@@ -214,11 +214,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			::Runtime::Report::Phase::Fn(
-				DryRun,
-				"to configure",
-				"configured",
-			),
+			::Runtime::Report::Phase::Fn(DryRun, "to configure", "configured"),
 			&Clean.to_string(),
 			"already",
 			&Missing.to_string(),
@@ -234,6 +230,5 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;

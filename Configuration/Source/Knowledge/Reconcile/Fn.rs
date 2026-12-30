@@ -180,8 +180,8 @@ use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,
 	Receipt::Const as ReceiptTable,
 };
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Knowledge::{Reader};
 use ::Knowledge::{Record, Scope};
+
+use crate::Knowledge::Reader;
 use super::Verdict::Enum as Verdict;

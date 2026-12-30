@@ -33,7 +33,12 @@ pub fn Key(Name:&str) -> Result<Hosted::Cache::Key::Key, String> {
 
 	let Source = Hosted::Stage::Digest_Text("land.performance.source/1");
 
-	Hosted::Cache::Key::Key::Of(super::Contract::Namespace, Name, &Producer, &Source)
+	Hosted::Cache::Key::Key::Of(
+		super::Contract::Namespace,
+		Name,
+		&Producer,
+		&Source,
+	)
 }
 
 /// Read one stored performance report; miss or stale is `None`.

@@ -5,8 +5,8 @@
 //! - `Fn(Rows:&[Row::Struct]) -> Type<String>`: compose the nested
 //!   `ChannelEventRows` object as a `Model::Value::Enum::Object`, patch it at
 //!   its OXC span through the TypeScript `Syntactic::TypeScript::Machine`
-//!   without the tsrs gate; the shared write stage gates the emitted `.ts`
-//!   once at its real path.
+//!   without the tsrs gate; the shared write stage gates the emitted `.ts` once
+//!   at its real path.
 //! - `MUST` render through the sibling `ChannelEvent.ts` skeleton (mechanism:
 //!   one `Machine::Entry::Render::Fn` call).
 //! - `MUST NOT` own payload reshapers; `ChannelEvent.ts` keeps the `Map`
@@ -62,7 +62,10 @@ pub fn Fn(Rows:&[Row]) -> Type<String> {
 	Ok(Rendered)
 }
 
-use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::Enum as Value};
-
+use Syntactic::TypeScript::{
+	Machine::Entry::Render,
+	Model::Value::Enum as Value,
+};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use super::Row::Struct as Row;

@@ -19,11 +19,12 @@
 
 use std::path::Path;
 
+use ::Generator::Validate::CheckRow;
+
 use super::{
 	super::{Facts, Model::Type_Def},
 	Definition,
 };
-use ::Generator::Validate::CheckRow;
 
 /// Typed result of validating the remaining-family slice.
 #[derive(Debug, Clone)]

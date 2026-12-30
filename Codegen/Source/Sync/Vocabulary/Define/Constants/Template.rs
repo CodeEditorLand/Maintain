@@ -5,5 +5,4 @@
 //! - `Const`: compiled `Defines.ts` template (Rest, build time).
 
 /// Compiled `Defines.ts` template (Rest, build time).
-pub const Const:&str =
-	Compile::Template!("Source/Sync/Defines.ts");
+pub const Const:&str = Compile::Template!("Source/Sync/Defines.ts");

@@ -8,9 +8,8 @@
 //!   directory and the typed `DerivedKnowledgeDCEPlan` /
 //!   `DerivedKnowledgeDCEState` rows read from `Target/Knowledge.redb` are
 //!   compared against the recomputed machine result; both kinds are read
-//!   through one verified `Store::Derived::Read::Snapshot`. The engine
-//!   reports one
-//!   problem string per stale, missing or extra artifact or row.
+//!   through one verified `Store::Derived::Read::Snapshot`. The engine reports
+//!   one problem string per stale, missing or extra artifact or row.
 //! - `MUST NOT` write anything.
 //!
 //! ## Limits
@@ -53,7 +52,8 @@ fn Row_Map(
 pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Plan_Digest = ::Generator::KnowledgeDCE::JSON::SHA256(&RunResult.Texts.Plan);
+	let Plan_Digest =
+		::Generator::KnowledgeDCE::JSON::SHA256(&RunResult.Texts.Plan);
 
 	let mut Row_Sets:Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
 
@@ -70,10 +70,12 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 
 		Ok(Open) => {
 			let Read = match Open {
-				Some(Snapshot) => super::Rows::Read_Kind_From(
-					Snapshot,
-					Store::Derived::Kind::Enum::KnowledgeDCEPlan,
-				),
+				Some(Snapshot) => {
+					super::Rows::Read_Kind_From(
+						Snapshot,
+						Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+					)
+				},
 
 				None => Ok(None),
 			};
@@ -110,10 +112,12 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 
 		Ok(Open) => {
 			let Read = match Open {
-				Some(Snapshot) => super::Rows::Read_Kind_From(
-					Snapshot,
-					Store::Derived::Kind::Enum::KnowledgeDCEState,
-				),
+				Some(Snapshot) => {
+					super::Rows::Read_Kind_From(
+						Snapshot,
+						Store::Derived::Kind::Enum::KnowledgeDCEState,
+					)
+				},
 
 				None => Ok(None),
 			};
@@ -165,7 +169,9 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 					RunResult.Texts.RouteDispatch.clone(),
 				),
 			])
-			.With_Scopes(&[::Generator::KnowledgeDCE::Contract::ArtifactDirectory])
+			.With_Scopes(&[
+				::Generator::KnowledgeDCE::Contract::ArtifactDirectory,
+			])
 			.With_Rows(Row_Sets),
 		)
 		.Messages(),

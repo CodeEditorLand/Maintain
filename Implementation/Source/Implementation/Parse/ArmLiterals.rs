@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Parse`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Every quoted string literal directly followed by `=>` or `|`, ignoring
 /// comments.

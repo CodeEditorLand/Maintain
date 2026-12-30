@@ -25,4 +25,5 @@ impl Type {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result};
+
 use super::Type;

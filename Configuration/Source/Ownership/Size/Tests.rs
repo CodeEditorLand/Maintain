@@ -108,7 +108,9 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 		Some(Hosted::Stage::Budget::Verdict::Regressed)
 	);
 
-	assert!(Findings.iter().any(|Each| Each.Kind == "SizeRegressionUnexplained"));
+	assert!(
+		Findings.iter().any(|Each| Each.Kind == "SizeRegressionUnexplained")
+	);
 
 	let Allowed = [Allowance_Of(
 		super::Model::Category::GeneratedRust,
@@ -146,7 +148,11 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 	assert!(!Exceeded[0].Explained);
 
-	assert!(Findings.iter().any(|Each| Each.Kind == "SizeRegressionExceedsAllowance"));
+	assert!(
+		Findings
+			.iter()
+			.any(|Each| Each.Kind == "SizeRegressionExceedsAllowance")
+	);
 
 	let Expired = [Allowance_Of(
 		super::Model::Category::GeneratedRust,
@@ -169,7 +175,9 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 	assert!(Findings.iter().any(|Each| Each.Kind == "SizeAllowanceExpired"));
 
-	assert!(Findings.iter().any(|Each| Each.Kind == "SizeRegressionUnexplained"));
+	assert!(
+		Findings.iter().any(|Each| Each.Kind == "SizeRegressionUnexplained")
+	);
 }
 
 #[test]
@@ -197,39 +205,45 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 
 	assert_eq!(Baseline.Entries.len(), 1);
 
-	assert!(super::Baseline::From_Rows(
-		super::Contract::Baseline_Schema,
-		super::Contract::Domain,
-		super::Contract::Version,
-		"tampered",
-		Rows,
-	)
-	.is_err());
+	assert!(
+		super::Baseline::From_Rows(
+			super::Contract::Baseline_Schema,
+			super::Contract::Domain,
+			super::Contract::Version,
+			"tampered",
+			Rows,
+		)
+		.is_err()
+	);
 
 	let Unknown = &[("unknown-category", "Maintain.Test", 1u64)];
 
-	assert!(super::Baseline::From_Rows(
-		super::Contract::Baseline_Schema,
-		super::Contract::Domain,
-		super::Contract::Version,
-		&Digest,
-		Unknown,
-	)
-	.is_err());
+	assert!(
+		super::Baseline::From_Rows(
+			super::Contract::Baseline_Schema,
+			super::Contract::Domain,
+			super::Contract::Version,
+			&Digest,
+			Unknown,
+		)
+		.is_err()
+	);
 
 	let Unsorted = &[
 		("generated-rust", "Maintain.B", 1u64),
 		("generated-rust", "Maintain.A", 1u64),
 	];
 
-	assert!(super::Baseline::From_Rows(
-		super::Contract::Baseline_Schema,
-		super::Contract::Domain,
-		super::Contract::Version,
-		&Digest,
-		Unsorted,
-	)
-	.is_err());
+	assert!(
+		super::Baseline::From_Rows(
+			super::Contract::Baseline_Schema,
+			super::Contract::Domain,
+			super::Contract::Version,
+			&Digest,
+			Unsorted,
+		)
+		.is_err()
+	);
 }
 
 #[test]
@@ -305,10 +319,8 @@ struct Fixture {
 
 impl Fixture {
 	fn New(Name:&str) -> Self {
-		let Root = std::env::temp_dir().join(format!(
-			"land-size-{}-{Name}",
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-size-{}-{Name}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -383,7 +395,8 @@ fn Artifact_Of(
 }
 
 #[test]
-fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache() {
+fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
+{
 	let Fixture = Fixture::New("classify");
 
 	Fixture.Text("Cargo.toml", "[workspace]\nmembers = []\n");
@@ -435,10 +448,9 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	assert!(!Report.Baseline_Present);
 
 	let Has = |Category:super::Model::Category, ID:&str, Bytes:u64| {
-		Report
-			.Entries
-			.iter()
-			.any(|Each| Each.Category == Category && Each.ID == ID && Each.Bytes == Bytes)
+		Report.Entries.iter().any(|Each| {
+			Each.Category == Category && Each.ID == ID && Each.Bytes == Bytes
+		})
 	};
 
 	assert!(Has(
@@ -504,6 +516,4 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	);
 }
 
-use std::collections::BTreeSet;
-
-use std::path::PathBuf;
+use std::{collections::BTreeSet, path::PathBuf};

@@ -23,8 +23,7 @@ pub fn Fn(
 
 	let mut Names:Vec<String> = Vec::new();
 
-	let Excluded =
-		Hosted::Workspace::Exclude_List(LandRoot);
+	let Excluded = Hosted::Workspace::Exclude_List(LandRoot);
 
 	for Entry in std::fs::read_dir(&ElementRoot)? {
 		let Entry = Entry?;
@@ -110,4 +109,5 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::Documentation::Tree;

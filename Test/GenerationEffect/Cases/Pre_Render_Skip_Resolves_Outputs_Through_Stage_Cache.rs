@@ -49,10 +49,7 @@ fn Fn() {
 	)
 	.expect("pre-render hit");
 
-	assert!(
-		!Second.Changed,
-		"the recorded marker skips rendering and writing"
-	);
+	assert!(!Second.Changed, "the recorded marker skips rendering and writing");
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 1, "the renderer was not called");
 

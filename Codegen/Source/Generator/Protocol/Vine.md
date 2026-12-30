@@ -23,4 +23,3 @@
 //!
 //! Schema index: this file declares the generated Vine RPC handler rows.
 ```
-

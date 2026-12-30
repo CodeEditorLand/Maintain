@@ -40,11 +40,7 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		let _ = write!(Out, "\t\tShell:{},\n", Quote(&Profile.Shell));
 
-		let _ = write!(
-			Out,
-			"\t\tWorkbench:{},\n",
-			Quote(&Profile.Workbench)
-		);
+		let _ = write!(Out, "\t\tWorkbench:{},\n", Quote(&Profile.Workbench));
 
 		let _ = write!(
 			Out,
@@ -52,11 +48,7 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 			Quote(&Profile.ExtensionHost)
 		);
 
-		let _ = write!(
-			Out,
-			"\t\tTransport:{},\n",
-			Quote(&Profile.Transport)
-		);
+		let _ = write!(Out, "\t\tTransport:{},\n", Quote(&Profile.Transport));
 
 		let _ = write!(
 			Out,
@@ -64,11 +56,7 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 			Quote(&Profile.Preset_Compile)
 		);
 
-		let _ = write!(
-			Out,
-			"\t\tLandRoute:{},\n",
-			Quote(&Profile.LandRoute)
-		);
+		let _ = write!(Out, "\t\tLandRoute:{},\n", Quote(&Profile.LandRoute));
 
 		let _ = write!(Out, "\t\tVariant:{},\n", Quote(&Profile.Variant));
 
@@ -90,11 +78,8 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 
 		let _ = write!(Out, "\t\tDevLog:{},\n", Profile.DevLog);
 
-		let _ = write!(
-			Out,
-			"\t\tFeatures:{},\n",
-			Owned_Array(&Profile.Features)
-		);
+		let _ =
+			write!(Out, "\t\tFeatures:{},\n", Owned_Array(&Profile.Features));
 
 		Out.push_str("\t},\n");
 	}

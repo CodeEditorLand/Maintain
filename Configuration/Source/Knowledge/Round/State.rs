@@ -56,5 +56,4 @@ use Tabular::Storage::Table::{
 	Structure::Record::{Artefact::Const as Artefact, Claim::Const as Claim},
 };
 use Identity::Digest;
-
 use ::Knowledge::ReadOnly;

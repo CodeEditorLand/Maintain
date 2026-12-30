@@ -5,11 +5,10 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
 //!   `Common::Endpoint::Table::Rows`, render the typed Rust projection
 //!   `Element/Common/Configuration/Source/Generated/Endpoint.rs`, render the
-//!   TypeScript projection
-//!   `Element/Common/TypeScript/Generated/Endpoint.ts` and the compact scalar
-//!   constants module
-//!   `Element/Common/TypeScript/Generated/Endpoint/Constants.ts` re-exported
-//!   by that projection, write each only when its bytes differ and `DryRun` is
+//!   TypeScript projection `Element/Common/TypeScript/Generated/Endpoint.ts`
+//!   and the compact scalar constants module
+//!   `Element/Common/TypeScript/Generated/Endpoint/Constants.ts` re-exported by
+//!   that projection, write each only when its bytes differ and `DryRun` is
 //!   false, and return whether any file changed. Consumers import the
 //!   TypeScript projection through
 //!   `@codeeditorland/common/Generated/Endpoint.js`; constant-only consumers
@@ -67,9 +66,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Changed |= Emit::Skip::Fn(
 		LandRoot,
-		&LandRoot.join(
-			"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
-		),
+		&LandRoot
+			.join("Element/Common/TypeScript/Generated/Endpoint/Constants.ts"),
 		Producer,
 		"Codegen::Generator::Endpoint::RenderTypeScriptConstants/1",
 		&Material,
@@ -87,37 +85,47 @@ fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// `{}` ({}) default port owned by {}.\npub const {}_DefaultPort:u16 = {};\n\n",
-			Each.Service, Each.Protocol, Each.Owner, Each.Service, Each.DefaultPort
+			Each.Service,
+			Each.Protocol,
+			Each.Owner,
+			Each.Service,
+			Each.DefaultPort
 		);
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// `{}` default loopback host.\npub const {}_DefaultHost:&str = {:?};\n\n",
 			Each.Service, Each.Service, Each.Host
 		);
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// `{}` default loopback address (`host:port`).\npub const {}_DefaultAddress:&str = {:?};\n\n",
 			Each.Service,
 			Each.Service,
 			format!("{}:{}", Each.Host, Each.DefaultPort)
 		);
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// `{}` loopback IPv6 address (`[::1]:port`).\npub const {}_LoopbackV6Address:&str = {:?};\n\n",
 			Each.Service,
 			Each.Service,
 			format!("[::1]:{}", Each.DefaultPort)
 		);
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// `{}` primary environment override.\npub const {}_EnvironmentOverride:&str = {:?};\n\n",
 			Each.Service, Each.Service, Each.EnvironmentOverride
 		);
 	}
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"/// Number of fixed endpoints.\npub const Count:usize = {};\n",
 		Rows.len()
 	);
@@ -138,7 +146,8 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 			.collect::<Vec<_>>()
 			.join(", ");
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t{{ Service: {:?}, DefaultPort: {}, Host: {:?}, EnvironmentOverride: {:?}, Aliases: [{}], Protocol: {:?}, Owner: {:?} }},\n",
 			Each.Service,
 			Each.DefaultPort,
@@ -157,14 +166,16 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	Out
 }
 
-/// Render the compact scalar constants module re-exported by the main projection.
+/// Render the compact scalar constants module re-exported by the main
+/// projection.
 fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	let mut Out = String::from(
 		"/**\n * # Endpoint/Constants: generated fixed-endpoint scalar constants\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. The main `Endpoint.ts` projection re-exports this module\n * so existing consumers keep one import path.\n */\n\n",
 	);
 
 	for Each in Rows {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"export const {}_DefaultPort = {};\n\nexport const {}_DefaultHost = {:?};\n\nexport const {}_DefaultAddress = {:?};\n\nexport const {}_LoopbackV6Address = {:?};\n\nexport const {}_EnvironmentOverride = {:?};\n\n",
 			Each.Service,
 			Each.DefaultPort,
@@ -182,9 +193,9 @@ fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	Out
 }
 
-use std::fmt::Write as _;
+use std::{fmt::Write as _, path::Path};
 
-use std::path::Path;
-
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};

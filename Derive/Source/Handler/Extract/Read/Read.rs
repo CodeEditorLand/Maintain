@@ -16,8 +16,7 @@ pub fn Fn(
 	Path:&str,
 
 	Wires:Option<&Wires>,
-) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>>
-{
+) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));

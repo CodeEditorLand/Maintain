@@ -74,10 +74,12 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	let ShapeName:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match Row.Shape.Source {
-			ShapeSource::None => Table.OptionalIndex(None),
+		.map(|Row| {
+			match Row.Shape.Source {
+				ShapeSource::None => Table.OptionalIndex(None),
 
-			_ => Table.Index(&Row.Shape.Name),
+				_ => Table.Index(&Row.Shape.Name),
+			}
 		})
 		.collect();
 
@@ -85,10 +87,12 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	let ShapeSchemaID:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match Row.Shape.Source {
-			ShapeSource::None => Table.OptionalIndex(None),
+		.map(|Row| {
+			match Row.Shape.Source {
+				ShapeSource::None => Table.OptionalIndex(None),
 
-			_ => Table.Index(&Row.Shape.SchemaID),
+				_ => Table.Index(&Row.Shape.SchemaID),
+			}
 		})
 		.collect();
 
@@ -96,10 +100,12 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	let ProxyID:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Proxy {
-			Some(Value) => Table.Index(&Value.ID),
+		.map(|Row| {
+			match &Row.Proxy {
+				Some(Value) => Table.Index(&Value.ID),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -107,42 +113,40 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	let ProxyInterface:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Proxy {
-			Some(Value) => Table.Index(&Value.Interface),
+		.map(|Row| {
+			match &Row.Proxy {
+				Some(Value) => Table.Index(&Value.Interface),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
 	Table.Column("ProxyInterface", ProxyInterface);
 
-	let HandlerWire:Vec<TokenStream> = Rows
-		.iter()
-		.map(|Row| Table.Index(&Row.Handler.Wire))
-		.collect();
+	let HandlerWire:Vec<TokenStream> =
+		Rows.iter().map(|Row| Table.Index(&Row.Handler.Wire)).collect();
 
 	Table.Column("HandlerWire", HandlerWire);
 
-	let HandlerModule:Vec<TokenStream> = Rows
-		.iter()
-		.map(|Row| Table.Index(&Row.Handler.Module))
-		.collect();
+	let HandlerModule:Vec<TokenStream> =
+		Rows.iter().map(|Row| Table.Index(&Row.Handler.Module)).collect();
 
 	Table.Column("HandlerModule", HandlerModule);
 
-	let HandlerFunction:Vec<TokenStream> = Rows
-		.iter()
-		.map(|Row| Table.Index(&Row.Handler.Function))
-		.collect();
+	let HandlerFunction:Vec<TokenStream> =
+		Rows.iter().map(|Row| Table.Index(&Row.Handler.Function)).collect();
 
 	Table.Column("HandlerFunction", HandlerFunction);
 
 	let EffectClaimDomain:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.EffectClaim {
-			Some(Value) => Table.Index(&Value.Domain),
+		.map(|Row| {
+			match &Row.EffectClaim {
+				Some(Value) => Table.Index(&Value.Domain),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -150,10 +154,12 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	let EffectClaimMethod:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.EffectClaim {
-			Some(Value) => Table.Index(&Value.Method),
+		.map(|Row| {
+			match &Row.EffectClaim {
+				Some(Value) => Table.Index(&Value.Method),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -161,10 +167,12 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	let ChannelID:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.ChannelID {
-			Some(Value) => Table.Index(Value.AsStr()),
+		.map(|Row| {
+			match &Row.ChannelID {
+				Some(Value) => Table.Index(Value.AsStr()),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -192,7 +200,8 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 
 	Table.Column("Owner", Owner);
 
-	let mut TransportStart:Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
+	let mut TransportStart:Vec<TokenStream> =
+		Vec::with_capacity(Rows.len() + 1);
 
 	let Zero = Literal::u16_unsuffixed(0);
 
@@ -211,9 +220,11 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 			Offset += 1;
 		}
 
-		let Literal = Literal::u16_unsuffixed(u16::try_from(Offset).unwrap_or_else(|_| {
-			panic!("transport manifest transports exceed u16::MAX entries")
-		}));
+		let Literal = Literal::u16_unsuffixed(
+			u16::try_from(Offset).unwrap_or_else(|_| {
+				panic!("transport manifest transports exceed u16::MAX entries")
+			}),
+		);
 
 		TransportStart.push(quote! { #Literal });
 	}

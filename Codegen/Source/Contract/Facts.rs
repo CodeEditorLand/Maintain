@@ -25,8 +25,9 @@
 
 use std::path::Path;
 
-use super::Model::{Field, Pin, Type_Def, Type_Expr};
 use ::Generator::Validate::CheckRow;
+
+use super::Model::{Field, Pin, Type_Def, Type_Expr};
 
 /// Authored schema module named by generated provenance headers.
 pub const Schema_Source:&str =
@@ -427,14 +428,16 @@ pub fn Schema_Canonical(Types:&[Type_Def]) -> String {
 	let mut Out = String::new();
 
 	for Type in Types {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"type\t{}\t{}\t{}\n",
 			Type.Name, Type.Kind, Type.Contract
 		);
 
 		for (Kind, Fields) in [("field", &Type.Fields), ("slot", &Type.Items)] {
 			for Field in Fields {
-				let _ = write!(Out,
+				let _ = write!(
+					Out,
 					"{Kind}\t{}\t{}\t{}\t{}\t{}\t{}\n",
 					Field.Name,
 					Type_Canonical(&Field.Type),

@@ -55,9 +55,5 @@ use std::{
 
 use bbtree::unsync::BBTreeSet;
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{
-	Pool,
-	Report,
-};
+use ::Runtime::{Pool, Report};

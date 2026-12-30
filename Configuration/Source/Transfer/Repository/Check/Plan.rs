@@ -14,9 +14,5 @@ pub(crate) fn Fn(Source:&str, DestinationOrg:&str) {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{
-	Command,
-	Report,
-};
+use ::Runtime::{Command, Report};

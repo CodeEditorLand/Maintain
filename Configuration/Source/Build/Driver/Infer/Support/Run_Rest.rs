@@ -13,13 +13,9 @@ pub(crate) fn Fn(Context:&Context, Args:&[&str]) -> Result<(), String> {
 
 	let Command = format!("Rest {}", Args.join(" "));
 
-	let Code = ::Runtime::Command::Stream::Fn(
-		&Context.Rest,
-		Args,
-		&Directory,
-		&Pairs,
-	)
-	.map_err(|Cause| format!("{Command} could not run: {Cause}"))?;
+	let Code =
+		::Runtime::Command::Stream::Fn(&Context.Rest, Args, &Directory, &Pairs)
+			.map_err(|Cause| format!("{Command} could not run: {Cause}"))?;
 
 	match Code == 0 {
 		true => Ok(()),

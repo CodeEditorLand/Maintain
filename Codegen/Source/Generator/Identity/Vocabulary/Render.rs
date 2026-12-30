@@ -53,48 +53,66 @@ pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 	vec![
 		Category {
 			Type_Name:"CommandID",
+
 			Label:"command",
+
 			Rows:&Input.CommandID,
 		},
 		Category {
 			Type_Name:"MenuCommandID",
+
 			Label:"menu command",
+
 			Rows:&Input.MenuCommandID,
 		},
 		Category {
 			Type_Name:"MenuGroupID",
+
 			Label:"menu group",
+
 			Rows:&Input.MenuGroupID,
 		},
 		Category {
 			Type_Name:"KeybindingCommandID",
+
 			Label:"keybinding command",
+
 			Rows:&Input.KeybindingCommandID,
 		},
 		Category { Type_Name:"ViewID", Label:"view", Rows:&Input.ViewID },
 		Category {
 			Type_Name:"ViewContainerID",
+
 			Label:"view container",
+
 			Rows:&Input.ViewContainerID,
 		},
 		Category {
 			Type_Name:"LanguageID",
+
 			Label:"language",
+
 			Rows:&Input.LanguageID,
 		},
 		Category {
 			Type_Name:"ConfigurationKey",
+
 			Label:"configuration key",
+
 			Rows:&Input.ConfigurationKey,
 		},
 		Category {
 			Type_Name:"ContextKey",
+
 			Label:"context key",
+
 			Rows:&Input.ContextKey,
 		},
 		Category {
 			Type_Name:"StatusBarCommandID",
+
 			Label:"status-bar command",
+
 			Rows:&Input.StatusBarCommandID,
 		},
 	]
@@ -189,14 +207,20 @@ pub fn Canonical(Input:&Facts::Categories) -> String {
 
 	for Each in Categories(Input) {
 		Out.push_str(Each.Type_Name);
+
 		Out.push('\n');
+
 		Out.push_str(&Each.Rows.len().to_string());
+
 		Out.push('\n');
 
 		for Raw in Each.Rows {
 			Out.push_str(&Raw.len().to_string());
+
 			Out.push(':');
+
 			Out.push_str(Raw);
+
 			Out.push('\n');
 		}
 	}
@@ -211,6 +235,7 @@ pub fn Digest(Input:&Facts::Categories) -> String {
 
 fn Column(
 	Name:&str,
+
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
@@ -290,7 +315,8 @@ pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
 		"//! # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n//!\n//! One sorted table of every context key declared by pinned upstream VS Code\n//! (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n//! `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n//! Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `CONTEXT_KEYS`: every declared context key id, sorted by exact string.\n//! - `Contains`: whether pinned upstream VS Code declares the context key id.\n\n",
 	);
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"/// Number of context keys declared by pinned upstream VS Code.\npub const CONTEXT_KEY_COUNT:usize = {};\n\n/// Every declared context key id, sorted by exact string.\npub const CONTEXT_KEYS:&[&str] = &[\n",
 		Keys.len()
 	);
@@ -315,7 +341,8 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 		"/**\n * # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n *\n * One sorted table of every context key declared by pinned upstream VS Code\n * (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n * `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n * Do not edit by hand.\n */\n\n",
 	);
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"export const ContextKeyCount = {} as const;\n\n",
 		Keys.len()
 	);
@@ -323,7 +350,8 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 	Out.push_str("export const ContextKeys: readonly string[] = [\n");
 
 	for Raw in &Keys {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t{},\n",
 			serde_json::to_string(Raw).unwrap_or_else(|_| String::from("\"\""))
 		);
@@ -341,7 +369,8 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("/// One store-backed identifier vocabulary whose rows live in redb.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum Vocabulary {\n");
 
 	for Each in &Stored {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t/// `{}`: {} identifiers.\n\t{},\n",
 			Each.Type_Name, Each.Label, Each.Type_Name
 		);
@@ -356,7 +385,8 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("\t];\n\n\t/// The vocabulary's stable name and redb row-key prefix.\n\tpub const fn Name(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for Each in &Stored {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t\t\tVocabulary::{} => \"{}\",\n",
 			Each.Type_Name, Each.Type_Name
 		);
@@ -365,7 +395,8 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("\t\t}\n\t}\n\n\t/// The vocabulary's human-readable label.\n\tpub const fn Label(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for Each in &Stored {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t\t\tVocabulary::{} => \"{}\",\n",
 			Each.Type_Name, Each.Label
 		);
@@ -380,7 +411,8 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 
 	let Label = Each.Label;
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"/// One typed {Label} identifier from the generated vocabulary.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum {Type_Name} {{\n"
 	);
 
@@ -389,13 +421,19 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 	}
 
 	Out.push_str("}\n\nimpl ");
+
 	Out.push_str(Type_Name);
+
 	Out.push_str(" {\n\t/// Every generated ");
+
 	Out.push_str(Label);
+
 	Out.push_str(
 		" identifier, sorted by its exact string.\n\tpub const All:&[",
 	);
+
 	Out.push_str(Type_Name);
+
 	Out.push_str("] = &[\n");
 
 	for (Name, _) in Names(Each.Rows) {
@@ -403,7 +441,9 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 	}
 
 	Out.push_str("\t];\n\n\t/// The exact ");
+
 	Out.push_str(Label);
+
 	Out.push_str(" identifier string.\n\tpub const fn As_Str(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for (Name, Raw) in Names(Each.Rows) {
@@ -411,9 +451,13 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 	}
 
 	Out.push_str("\t\t}\n\t}\n\n\t/// Resolve an exact ");
+
 	Out.push_str(Label);
+
 	Out.push_str(" identifier string; `None` when unknown.\n\tpub fn Parse(Value:&str) -> Option<");
+
 	Out.push_str(Type_Name);
+
 	Out.push_str("> {\n\t\tSelf::All\n\t\t\t.binary_search_by(|Each| Each.As_Str().cmp(Value))\n\t\t\t.ok()\n\t\t\t.map(|Index| Self::All[Index])\n\t}\n}\n\n");
 }
 
@@ -587,15 +631,10 @@ mod Test {
 			("xml", "XML"),
 			("sql", "SQL"),
 		] {
-			assert!(
-				Text.contains(&format!("\t{Member},\n")),
-				"enum {Member}"
-			);
+			assert!(Text.contains(&format!("\t{Member},\n")), "enum {Member}");
 
 			assert!(
-				Text.contains(&format!(
-					"LanguageID::{Member} => {Raw:?},\n"
-				)),
+				Text.contains(&format!("LanguageID::{Member} => {Raw:?},\n")),
 				"As_Str {Member} -> {Raw}"
 			);
 
@@ -607,9 +646,7 @@ mod Test {
 	}
 }
 
-use std::fmt::Write as _;
-
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet, fmt::Write as _};
 
 use Store::Build::Emit::Command_Registry::Acronym;
 

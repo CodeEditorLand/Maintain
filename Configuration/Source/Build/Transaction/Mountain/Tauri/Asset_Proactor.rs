@@ -502,15 +502,13 @@ impl Options {
 
 		self.Completion_Capacity = self.Completion_Capacity.clamp(1, 4096);
 
-		self.Copy_Workers = self.Copy_Workers.clamp(
-			1,
-			Hosted::Execution::Topology::MAX_WORKER_THREADS,
-		);
+		self.Copy_Workers = self
+			.Copy_Workers
+			.clamp(1, Hosted::Execution::Topology::MAX_WORKER_THREADS);
 
-		self.Stage_Workers = self.Stage_Workers.clamp(
-			1,
-			Hosted::Execution::Topology::MAX_WORKER_THREADS,
-		);
+		self.Stage_Workers = self
+			.Stage_Workers
+			.clamp(1, Hosted::Execution::Topology::MAX_WORKER_THREADS);
 
 		self.Max_Jobs = self.Max_Jobs.clamp(1, 16);
 
@@ -532,7 +530,6 @@ impl Options {
 
 		Options.Copy_Workers = Hosted::Execution::Worker::Resolve_Environment(
 			Hosted::Execution::Worker::Workload::Asset,
-
 			Hosted::Environment::Typed::ReadLandAssetWorkers(),
 		);
 
@@ -2926,11 +2923,11 @@ impl Handle {
 				.send(Command::Start { Base, Mode, Reply })
 				.await
 				.map_err(|_| {
-					Failure::Refused(
-						Record_Kind::Rejected,
-						String::from("asset proactor is closed"),
-					)
-				})?;
+				Failure::Refused(
+					Record_Kind::Rejected,
+					String::from("asset proactor is closed"),
+				)
+			})?;
 
 			Response.await.map_err(|_| {
 				Failure::Refused(
@@ -2942,28 +2939,27 @@ impl Handle {
 		.await;
 
 		let Detail = match &Outcome {
-			Ok(Report) => Hosted::Stage::Detail::New(
-				Hosted::Stage::Cache_Status::Uncached,
+			Ok(Report) => {
+				Hosted::Stage::Detail::New(
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+				)
+				.With_Changed(Report.Copied > 0)
+			},
 
-				Hosted::Stage::Why_Rebuilt::Always_Run,
-			)
-			.With_Changed(Report.Copied > 0),
-
-			Err(_) => Hosted::Stage::Detail::New(
-				Hosted::Stage::Cache_Status::Uncached,
-
-				Hosted::Stage::Why_Rebuilt::Unknown,
-			)
-			.With_Success(false),
+			Err(_) => {
+				Hosted::Stage::Detail::New(
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Unknown,
+				)
+				.With_Success(false)
+			},
 		};
 
 		let _ = ::Generator::Stage::Record(
 			"Maintain.Asset.Proactor",
-
 			"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Asset_Proactor.rs",
-
 			Measured,
-
 			Detail,
 		);
 
@@ -3652,11 +3648,15 @@ mod Tests {
 
 		let Defaults = super::Options::default();
 
-		assert!((1..=Hosted::Execution::Topology::MAX_WORKER_THREADS)
-			.contains(&Defaults.Copy_Workers));
+		assert!(
+			(1..=Hosted::Execution::Topology::MAX_WORKER_THREADS)
+				.contains(&Defaults.Copy_Workers)
+		);
 
-		assert!((1..=Hosted::Execution::Topology::MAX_WORKER_THREADS)
-			.contains(&Defaults.Stage_Workers));
+		assert!(
+			(1..=Hosted::Execution::Topology::MAX_WORKER_THREADS)
+				.contains(&Defaults.Stage_Workers)
+		);
 
 		assert!((1..=16).contains(&Defaults.Max_Jobs));
 

@@ -13,9 +13,9 @@
 //!   hand-maintained artifact table lives in this module.
 //! - `MUST` scan `.config/land/generated/**` and every `Generated` directory
 //!   under a workspace `Element/**` tree (root Cargo workspace excludes are
-//!   skipped) except `Documentation`, `Target`, `node_modules`,
-//!   `.git` and `Test` harness trees, authored Rust module directories named
-//!   `Generated` (a sibling `Generated.rs` module index whose files carry no
+//!   skipped) except `Documentation`, `Target`, `node_modules`, `.git` and
+//!   `Test` harness trees, authored Rust module directories named `Generated`
+//!   (a sibling `Generated.rs` module index whose files carry no
 //!   `Hosted::Provenance` banner) and vendored `.d.ts`-only declaration trees.
 //! - `MUST` sort producers by id and artifacts by path for deterministic
 //!   rendering.
@@ -68,7 +68,9 @@ pub fn Build_From(
 			Regen:super::Contract::Regen_Command.to_string(),
 			Policy:String::from("CheckedIn"),
 			Inputs:vec![
-				String::from("Element/Maintain/Configuration/Source/Registry.rs"),
+				String::from(
+					"Element/Maintain/Configuration/Source/Registry.rs",
+				),
 				String::from("Element/Maintain/Generator/Source/Registry.rs"),
 				String::from("Element/Maintain/Configuration/Source/Registry"),
 				String::from(
@@ -94,8 +96,7 @@ pub fn Build_From(
 
 	Walk_Generated(&Root.join(".config/land/generated"), Root, &mut Disk, true);
 
-	let Excluded =
-		Hosted::Workspace::Exclude_List(Root);
+	let Excluded = Hosted::Workspace::Exclude_List(Root);
 
 	Walk_Element_Generated(&Root.join("Element"), Root, &Excluded, &mut Disk);
 
@@ -615,11 +616,7 @@ fn Walk_Element_Generated(
 			continue;
 		}
 
-		if Hosted::Workspace::Excludes_Path(
-			Root,
-			Excluded,
-			&Path,
-		) {
+		if Hosted::Workspace::Excludes_Path(Root, Excluded, &Path) {
 			continue;
 		}
 

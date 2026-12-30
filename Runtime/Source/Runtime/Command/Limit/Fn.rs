@@ -84,4 +84,5 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> Type<Struct> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::Command::Output::Struct;

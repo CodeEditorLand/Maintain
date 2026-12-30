@@ -7,11 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Ask`, `Claim`,
-//!   `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Round`, `Placement`,
-//!   `Pages`, `Workaround`, `Reader` and `Reconcile` own the records and
-//!   operations. The lower database, export, read-only, record and scope
-//!   owners live in the `Knowledge` crate (`::Knowledge::<Child>`).
+//! - Nothing at this level: declaration file; `Ask`, `Claim`, `Dispatch`,
+//!   `Duplicate`, `Ingest`, `Publish`, `Round`, `Placement`, `Pages`,
+//!   `Workaround`, `Reader` and `Reconcile` own the records and operations. The
+//!   lower database, export, read-only, record and scope owners live in the
+//!   `Knowledge` crate (`::Knowledge::<Child>`).
 //!
 //! ## Categories
 //!

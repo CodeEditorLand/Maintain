@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Map(<Derived>) -> String`: render `ILanguageFeaturesService.rs` under the
-//!   fenced `LanguageFeatureSurface.md` header with the three
-//!   `#[cfg(feature = "Surface_Generated")]` functions: the artifact function
+//!   fenced `LanguageFeatureSurface.md` header with the three `#[cfg(feature =
+//!   "Surface_Generated")]` functions: the artifact function
 //!   (`ProviderType::Enum -> Option<&'static str>` surface), `Provide_Method`
 //!   and `Prepare_Method`.
 //! - `MUST` render every arm from the one `Derive::Struct` passed in.

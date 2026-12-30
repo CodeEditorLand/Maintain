@@ -12,31 +12,31 @@
 //! - First-party identifiers, file stems and directory names MUST use full
 //!   words instead of abbreviations: `Environment`, `Configuration`,
 //!   `Argument`, `Command`, `Directory`, `Package`, `Repository`, `Source`,
-//!   `Destination`, `Message`, `Request`, `Response`, `Error` and
-//!   `Function`. `Abbreviation_Mappings` owns the boundary-aware replacement
-//!   table, including plural forms (`Dirs` -> `Directories`,
-//!   `Repos` -> `Repositories`). A token matches when it ends at the end of the
-//!   identifier or before `_`, `.`, an ASCII digit or an ASCII uppercase
-//!   letter, so `Config` matches `BuildConfig` but never `Configuration`.
+//!   `Destination`, `Message`, `Request`, `Response`, `Error` and `Function`.
+//!   `Abbreviation_Mappings` owns the boundary-aware replacement table,
+//!   including plural forms (`Dirs` -> `Directories`, `Repos` ->
+//!   `Repositories`). A token matches when it ends at the end of the identifier
+//!   or before `_`, `.`, an ASCII digit or an ASCII uppercase letter, so
+//!   `Config` matches `BuildConfig` but never `Configuration`.
 //! - New first-party actions MUST use present-tense action verbs instead of
 //!   past participles, gerunds or agent nouns: `Parse`, `Validate`, `Render`,
-//!   `Resolve`, `Build`, `Read`, `Write`, `Collect`, `Normalize`,
-//!   `Convert`. `Action_Mappings` owns the boundary-aware replacement table
+//!   `Resolve`, `Build`, `Read`, `Write`, `Collect`, `Normalize`, `Convert`.
+//!   `Action_Mappings` owns the boundary-aware replacement table
 //!   (`Parser`/`Parsing`/`Parsed` -> `Parse`, `Validator`/`Validation`/
 //!   `Validated` -> `Validate`, `Renderer`/`Rendering`/`Rendered` -> `Render`,
 //!   and the matching rows for Resolve, Build, Read, Write, Collect, Normalize
 //!   and Convert).
 //! - Boundary rules for acronyms mirror `Command_Registry::Acronym::Valid`: a
 //!   mixed-case token matches at the end of an identifier or before `_`, `.`,
-//!   an ASCII digit or an ASCII uppercase letter; a plural `s` is accepted
-//!   only before a boundary; `Os` at the end is not matched after an uppercase
+//!   an ASCII digit or an ASCII uppercase letter; a plural `s` is accepted only
+//!   before a boundary; `Os` at the end is not matched after an uppercase
 //!   letter. Full-word and action tokens use the same end boundary.
 //! - Language and standard-library identifiers whose spelling is external
 //!   (`Err`, `Fn`, `FnMut`, `FnOnce`) are preserved and never reported;
 //!   SCREAMING_SNAKE_CASE names (environment-variable style, including
-//!   `OTEL_*`, `VSCODE_*`, `GITHUB_*` and `__LAND_*`) are preserved
-//!   verbatim. Product names (`Rest`, `Vine`, `Tauri`, `Sky`, ...) are not
-//!   acronyms and never match.
+//!   `OTEL_*`, `VSCODE_*`, `GITHUB_*` and `__LAND_*`) are preserved verbatim.
+//!   Product names (`Rest`, `Vine`, `Tauri`, `Sky`, ...) are not acronyms and
+//!   never match.
 //! - Observability wire identifiers are preserved by construction rather than
 //!   by baseline entries: telemetry event ids and OTel/1DS names are string
 //!   literals (never scanned), and renderer-injected `__LAND_GRPC_*` globals
@@ -76,14 +76,14 @@
 //!   TypeScript template-literal interpolations and JavaScript regular
 //!   expression literals are skipped, and non-ASCII identifiers are ignored.
 //! - Lowercase words and lowercase snake_case segments (`config_path`,
-//!   `read_dir`, `std::env`) are not matched: they overlap language and
-//!   library names such as `map_err` and `read_dir`. New lowercase
-//!   first-party identifiers remain governed by review.
+//!   `read_dir`, `std::env`) are not matched: they overlap language and library
+//!   names such as `map_err` and `read_dir`. New lowercase first-party
+//!   identifiers remain governed by review.
 //! - Singular-form coverage is mechanical for abbreviated plurals (`Dirs` ->
 //!   `Directories`, `Args` -> `Arguments`); generic plural nouns that the
 //!   domain requires (table rows, collections) are not flagged. Action-verb
-//!   coverage is the explicit `Action_Mappings` family, not a general
-//!   English verb classifier.
+//!   coverage is the explicit `Action_Mappings` family, not a general English
+//!   verb classifier.
 //! - Files larger than 4 MiB are skipped as generated or vendored.
 //! - The baseline is vocabulary-based: once a legacy identifier is allowed, a
 //!   new occurrence of that same legacy identifier is not counted as new debt.
@@ -341,7 +341,9 @@ fn Token_Boundary(Bytes:&[u8], End:usize) -> bool {
 }
 
 /// The first abbreviated token in `Identifier` with its full-word replacement.
-pub fn Find_Abbreviation(Identifier:&str) -> Option<(&'static str, &'static str)> {
+pub fn Find_Abbreviation(
+	Identifier:&str,
+) -> Option<(&'static str, &'static str)> {
 	if Is_Preserved_Identifier(Identifier) {
 		return None;
 	}
@@ -733,7 +735,12 @@ pub(crate) fn Visit_Identifiers(
 
 /// Scan one source text's identifiers into the matching source or generated
 /// candidate families.
-fn Scan_Text_With(Relative:&str, Text:&str, Generated:bool, Counts:&mut Counts) {
+fn Scan_Text_With(
+	Relative:&str,
+	Text:&str,
+	Generated:bool,
+	Counts:&mut Counts,
+) {
 	Visit_Identifiers(
 		Text,
 		!Relative.ends_with(".rs"),
@@ -754,11 +761,7 @@ fn Scan_Text_With(Relative:&str, Text:&str, Generated:bool, Counts:&mut Counts) 
 				Counts.Occurrences += 1;
 
 				if Generated {
-					Record(
-						&mut Counts.Generated_Words,
-						Identifier,
-						&Location,
-					);
+					Record(&mut Counts.Generated_Words, Identifier, &Location);
 				} else {
 					Record(&mut Counts.Words, Identifier, &Location);
 				}
@@ -934,33 +937,38 @@ pub fn Scan(Root:&Path) -> Counts {
 /// required `Words` array is an error.
 fn Read_Word_Set(
 	Value:&serde_json::Value,
+
 	Key:&str,
+
 	Required:bool,
+
 	Report:&mut Report::Report,
 ) -> Option<BTreeSet<String>> {
 	match Value.get(Key) {
-		Some(Rows) => match Rows.as_array() {
-			Some(Rows) => Some(
-				Rows.iter()
-					.filter_map(|Row| Row.as_str().map(str::to_string))
-					.collect::<BTreeSet<String>>(),
-			),
+		Some(Rows) => {
+			match Rows.as_array() {
+				Some(Rows) => {
+					Some(
+						Rows.iter()
+							.filter_map(|Row| Row.as_str().map(str::to_string))
+							.collect::<BTreeSet<String>>(),
+					)
+				},
 
-			None => {
-				Report.Error(
-					"parse ratchet baseline",
+				None => {
+					Report.Error(
+						"parse ratchet baseline",
+						&format!("{Baseline_Relative} has a non-array `{Key}`"),
+					);
 
-					&format!("{Baseline_Relative} has a non-array `{Key}`"),
-				);
-
-				None
-			},
+					None
+				},
+			}
 		},
 
 		None if Required => {
 			Report.Error(
 				"parse ratchet baseline",
-
 				&format!("{Baseline_Relative} has no `{Key}` array"),
 			);
 
@@ -973,7 +981,9 @@ fn Read_Word_Set(
 
 fn Read_Baseline(
 	Path:&Path,
+
 	Require_Words:bool,
+
 	Report:&mut Report::Report,
 ) -> Option<Baseline_Sets> {
 	let Value = match Read_JSON(Path) {
@@ -993,7 +1003,12 @@ fn Read_Baseline(
 
 		Action_Names:Read_Word_Set(&Value, "Action_Names", false, Report)?,
 
-		Generated_Words:Read_Word_Set(&Value, "Generated_Words", false, Report)?,
+		Generated_Words:Read_Word_Set(
+			&Value,
+			"Generated_Words",
+			false,
+			Report,
+		)?,
 
 		Generated_Abbreviations:Read_Word_Set(
 			&Value,
@@ -1014,6 +1029,7 @@ fn Read_Baseline(
 /// Removal-only intersection: keep existing allowed entries that still occur.
 fn Intersect(
 	Allowed:&BTreeSet<String>,
+
 	Found:&BTreeMap<String, Vec<String>>,
 ) -> BTreeSet<String> {
 	Allowed
@@ -1025,29 +1041,29 @@ fn Intersect(
 
 fn Stale_Count(
 	Allowed:&BTreeSet<String>,
+
 	Found:&BTreeMap<String, Vec<String>>,
 ) -> usize {
-	Allowed
-		.iter()
-		.filter(|Word| !Found.contains_key(Word.as_str()))
-		.count()
+	Allowed.iter().filter(|Word| !Found.contains_key(Word.as_str())).count()
 }
 
 fn Legacy_Count(
 	Allowed:&BTreeSet<String>,
+
 	Found:&BTreeMap<String, Vec<String>>,
 ) -> usize {
-	Allowed
-		.iter()
-		.filter(|Word| Found.contains_key(Word.as_str()))
-		.count()
+	Allowed.iter().filter(|Word| Found.contains_key(Word.as_str())).count()
 }
 
-fn Report_New<F: Fn(&str) -> String>(
+fn Report_New<F:Fn(&str) -> String>(
 	Report:&mut Report::Report,
+
 	Label:&str,
+
 	Found:&BTreeMap<String, Vec<String>>,
+
 	Allowed:&BTreeSet<String>,
+
 	Suggest:F,
 ) -> usize {
 	let mut New_Count = 0usize;
@@ -1061,7 +1077,6 @@ fn Report_New<F: Fn(&str) -> String>(
 
 		Report.Warn(
 			&format!("{Label}: {Word}"),
-
 			&format!(
 				"use `{}`; samples: {}",
 				Suggest(Word.as_str()),
@@ -1088,14 +1103,23 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		&format!(
 			"{} source file(s) and {} generated file(s) scanned; {} acronym candidate(s), {} abbreviation candidate(s), {} action-name candidate(s); {} generated acronym candidate(s), {} generated abbreviation candidate(s), {} generated action-name candidate(s); {} acronym occurrence(s)",
+
 			Counts.Files_Scanned,
+
 			Counts.Generated_Files_Scanned,
+
 			Counts.Words.len(),
+
 			Counts.Abbreviations.len(),
+
 			Counts.Action_Names.len(),
+
 			Counts.Generated_Words.len(),
+
 			Counts.Generated_Abbreviations.len(),
+
 			Counts.Generated_Action_Names.len(),
+
 			Counts.Occurrences,
 		),
 	);
@@ -1133,15 +1157,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 
 		let Value = serde_json::json!({
+			"Abbreviations": Abbreviations.iter().cloned().collect::<Vec<String>>(),
+			"Action_Names": Action_Names.iter().cloned().collect::<Vec<String>>(),
 			"GeneratedBy": "Maintain Validate --Only acronym-naming --UpdateBaseline",
+			"Generated_Abbreviations": Generated_Abbreviations.iter().cloned().collect::<Vec<String>>(),
+			"Generated_Action_Names": Generated_Action_Names.iter().cloned().collect::<Vec<String>>(),
+			"Generated_Words": Generated_Words.iter().cloned().collect::<Vec<String>>(),
 			"Note": "Removal-only baseline for the naming ratchet: legacy acronym, abbreviation, action-name and generated-output identifiers allowed by the baseline. New findings are reported as warnings and are never added by --UpdateBaseline; rename the producer or record external/upstream provenance explicitly in Acronym_Naming.rs.",
 			"Schema": 2,
 			"Words": Words.iter().cloned().collect::<Vec<String>>(),
-			"Abbreviations": Abbreviations.iter().cloned().collect::<Vec<String>>(),
-			"Action_Names": Action_Names.iter().cloned().collect::<Vec<String>>(),
-			"Generated_Words": Generated_Words.iter().cloned().collect::<Vec<String>>(),
-			"Generated_Abbreviations": Generated_Abbreviations.iter().cloned().collect::<Vec<String>>(),
-			"Generated_Action_Names": Generated_Action_Names.iter().cloned().collect::<Vec<String>>(),
 		});
 
 		match Write_JSON(&Baseline_Path, &Value) {
@@ -1150,11 +1174,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				&format!(
 					"removal-only: {} word(s), {} abbreviation(s), {} action name(s), {} generated word(s), {} generated abbreviation(s), {} generated action name(s) retained",
+
 					Words.len(),
+
 					Abbreviations.len(),
+
 					Action_Names.len(),
+
 					Generated_Words.len(),
+
 					Generated_Abbreviations.len(),
+
 					Generated_Action_Names.len(),
 				),
 			),
@@ -1228,10 +1258,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		+ Legacy_Count(
 			&Allowed.Generated_Abbreviations,
 			&Counts.Generated_Abbreviations,
-		) + Legacy_Count(
-		&Allowed.Generated_Action_Names,
-		&Counts.Generated_Action_Names,
-	);
+		)
+		+ Legacy_Count(
+			&Allowed.Generated_Action_Names,
+			&Counts.Generated_Action_Names,
+		);
 
 	let Stale_Total = Stale_Count(&Allowed.Words, &Counts.Words)
 		+ Stale_Count(&Allowed.Abbreviations, &Counts.Abbreviations)
@@ -1240,10 +1271,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		+ Stale_Count(
 			&Allowed.Generated_Abbreviations,
 			&Counts.Generated_Abbreviations,
-		) + Stale_Count(
-		&Allowed.Generated_Action_Names,
-		&Counts.Generated_Action_Names,
-	);
+		)
+		+ Stale_Count(
+			&Allowed.Generated_Action_Names,
+			&Counts.Generated_Action_Names,
+		);
 
 	if New_Total == 0 {
 		Report.Pass(

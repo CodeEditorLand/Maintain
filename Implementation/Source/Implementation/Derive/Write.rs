@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Derive`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Derive`; the parent module owns the shared
+//!   contract.
 
 /// Derive and publish the implementation-state ledger rows.
 ///

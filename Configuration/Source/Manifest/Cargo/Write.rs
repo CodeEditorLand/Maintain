@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not preserve file permissions; parent creation and atomic
-//!   replacement belong to `Hosted::File::WriteChanged`.
+//! - Does not preserve file permissions; parent creation and atomic replacement
+//!   belong to `Hosted::File::WriteChanged`.
 //!
 //! Because: a version pass opens every manifest and changes very few, so an
 //! unchanged file must not be rewritten.
@@ -36,4 +36,5 @@ pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
 }
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::Manifest::Cargo::File;

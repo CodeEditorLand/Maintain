@@ -69,9 +69,9 @@ pub fn Fn() -> Struct {
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
 	Struct {
-		Schema: ::Generator::Registry::Generation_Schema.to_string(),
+		Schema:::Generator::Registry::Generation_Schema.to_string(),
 
-		Owners: ::Generator::Registry::Owners()
+		Owners:::Generator::Registry::Owners()
 			.iter()
 			.map(|Value| {
 				Owner::Struct {
@@ -88,7 +88,7 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Generators: ::Generator::Registry::Generators()
+		Generators:::Generator::Registry::Generators()
 			.iter()
 			.map(|Value| {
 				Row::Struct {
@@ -178,7 +178,7 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Findings: ::Generator::Registry::Findings()
+		Findings:::Generator::Registry::Findings()
 			.iter()
 			.map(|Value| {
 				Finding::Struct {
@@ -197,12 +197,12 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Overlaps: ::Generator::Registry::Overlaps()
+		Overlaps:::Generator::Registry::Overlaps()
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
 
-		SpliceAllow: ::Generator::Registry::Splice_Allow()
+		SpliceAllow:::Generator::Registry::Splice_Allow()
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),

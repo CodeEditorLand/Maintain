@@ -4,9 +4,9 @@
 //!
 //! - `Fn`: read a `const <Name>: &[Struct]` table into named string cells.
 //! - A literal table is an array of struct literals with string fields.
-//! - A compact table is a `STRINGS` pool const, a `COLUMNS` const of
-//!   `(field, column)` pairs whose columns are `&[u16]` indices into `STRINGS`,
-//!   and a `COUNT` usize const; every row is decoded from the pool.
+//! - A compact table is a `STRINGS` pool const, a `COLUMNS` const of `(field,
+//!   column)` pairs whose columns are `&[u16]` indices into `STRINGS`, and a
+//!   `COUNT` usize const; every row is decoded from the pool.
 //!
 //! ## Limits
 //!
@@ -68,26 +68,23 @@ pub fn Fn(
 	}
 
 	let Strings = String_Array(
-		Constants
-			.get("STRINGS")
-			.copied()
-			.ok_or_else(|| format!("{Path}: compact `{Name}` has no STRINGS const"))?,
+		Constants.get("STRINGS").copied().ok_or_else(|| {
+			format!("{Path}: compact `{Name}` has no STRINGS const")
+		})?,
 		Path,
 	)?;
 
 	let Count = Unsigned_Const(
-		Constants
-			.get("COUNT")
-			.copied()
-			.ok_or_else(|| format!("{Path}: compact `{Name}` has no COUNT const"))?,
+		Constants.get("COUNT").copied().ok_or_else(|| {
+			format!("{Path}: compact `{Name}` has no COUNT const")
+		})?,
 		Path,
 	)?;
 
 	let Columns = Column_List(
-		Constants
-			.get("COLUMNS")
-			.copied()
-			.ok_or_else(|| format!("{Path}: compact `{Name}` has no COLUMNS const"))?,
+		Constants.get("COLUMNS").copied().ok_or_else(|| {
+			format!("{Path}: compact `{Name}` has no COLUMNS const")
+		})?,
 		&Constants,
 		Path,
 	)?;
@@ -98,14 +95,14 @@ pub fn Fn(
 		let mut Row:BBTreeMap<String, String> = BBTreeMap::new();
 
 		for (Field, Column) in &Columns {
-			let At = *Column
-				.get(Index)
-				.ok_or_else(|| {
-					format!("{Path}: column `{Field}` is shorter than COUNT")
-				})? as usize;
+			let At = *Column.get(Index).ok_or_else(|| {
+				format!("{Path}: column `{Field}` is shorter than COUNT")
+			})? as usize;
 
 			let Value = Strings.get(At).ok_or_else(|| {
-				format!("{Path}: column `{Field}` index {At} is outside STRINGS")
+				format!(
+					"{Path}: column `{Field}` index {At} is outside STRINGS"
+				)
 			})?;
 
 			Row.insert(Field.clone(), Value.clone());
@@ -182,45 +179,63 @@ fn Column_List(
 		let mut Parts = Tuple.elems.iter();
 
 		let Some(syn::Expr::Lit(Literal)) = Parts.next() else {
-			return Err(format!("{Path}: a COLUMNS field name is not a literal"));
+			return Err(format!(
+				"{Path}: a COLUMNS field name is not a literal"
+			));
 		};
 
 		let syn::Lit::Str(Field) = &Literal.lit else {
-			return Err(format!("{Path}: a COLUMNS field name is not a string"));
+			return Err(format!(
+				"{Path}: a COLUMNS field name is not a string"
+			));
 		};
 
 		let Some(syn::Expr::Path(Column_Path)) = Parts.next() else {
-			return Err(format!("{Path}: a COLUMNS column is not a const path"));
+			return Err(format!(
+				"{Path}: a COLUMNS column is not a const path"
+			));
 		};
 
 		let Some(Column_Ident) = Column_Path.path.get_ident() else {
-			return Err(format!("{Path}: a COLUMNS column is not a plain ident"));
+			return Err(format!(
+				"{Path}: a COLUMNS column is not a plain ident"
+			));
 		};
 
 		let Column_Expr = Constants
 			.get(&Column_Ident.to_string())
 			.copied()
 			.ok_or_else(|| {
-				format!("{Path}: COLUMNS column `{Column_Ident}` is not a const")
+				format!(
+					"{Path}: COLUMNS column `{Column_Ident}` is not a const"
+				)
 			})?;
 
 		let syn::Expr::Array(Column) = Unwrap_Reference(Column_Expr) else {
-			return Err(format!("{Path}: COLUMNS column `{Column_Ident}` is not an array"));
+			return Err(format!(
+				"{Path}: COLUMNS column `{Column_Ident}` is not an array"
+			));
 		};
 
 		let mut Values:Vec<u16> = Vec::new();
 
 		for Cell in &Column.elems {
 			let syn::Expr::Lit(Literal) = Cell else {
-				return Err(format!("{Path}: COLUMNS column `{Column_Ident}` holds a non-literal"));
+				return Err(format!(
+					"{Path}: COLUMNS column `{Column_Ident}` holds a non-literal"
+				));
 			};
 
 			let syn::Lit::Int(Value) = &Literal.lit else {
-				return Err(format!("{Path}: COLUMNS column `{Column_Ident}` holds a non-integer"));
+				return Err(format!(
+					"{Path}: COLUMNS column `{Column_Ident}` holds a non-integer"
+				));
 			};
 
 			Values.push(Value.base10_parse::<u16>().map_err(|Why| {
-				format!("{Path}: COLUMNS column `{Column_Ident}` index is not a u16: {Why}")
+				format!(
+					"{Path}: COLUMNS column `{Column_Ident}` index is not a u16: {Why}"
+				)
 			})?);
 		}
 

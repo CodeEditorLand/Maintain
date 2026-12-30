@@ -7,8 +7,8 @@
 //!   `Provides`: variant -> `$provide*` method, `Prepares`: operation -> `$`
 //!   method).
 //! - `Fn(<ProviderType_Text>, <Schema>, <Protocol>, <Policy>) -> Result<Struct,
-//!   String>`: parses the Common `ProviderType::Enum` variants with `syn`, finds
-//!   the `ILanguageFeaturesService` schema interface, resolves the exact
+//!   String>`: parses the Common `ProviderType::Enum` variants with `syn`,
+//!   finds the `ILanguageFeaturesService` schema interface, resolves the exact
 //!   `languages.register*` method for each mapped schema field
 //!   (`Resolve_Method`), gates every emitted identifier against the schema and
 //!   the exact `ExtHostLanguageFeaturesShape` `$` methods, and returns the arm
@@ -89,11 +89,11 @@ pub fn Fn(
 		.ShapeMethods
 		.get(Constants::Shape)
 		.ok_or_else(|| {
-			format!(
-				"language-feature surface: shape `{}` is not in the upstream protocol fact",
-				Constants::Shape
-			)
-		})?;
+		format!(
+			"language-feature surface: shape `{}` is not in the upstream protocol fact",
+			Constants::Shape
+		)
+	})?;
 
 	Validate_Policy(Authored, &Variants)?;
 
@@ -104,10 +104,8 @@ pub fn Fn(
 			continue;
 		}
 
-		let Some(Field) = Interface
-			.Fields
-			.iter()
-			.find(|Each| Each.Name == *FieldName)
+		let Some(Field) =
+			Interface.Fields.iter().find(|Each| Each.Name == *FieldName)
 		else {
 			return Err(format!(
 				"language-feature surface: schema missing field `{FieldName}` for ProviderType variant `{Variant}`"
@@ -139,11 +137,7 @@ pub fn Fn(
 			continue;
 		};
 
-		Surfaces.push(Pair {
-			Key:Variant.clone(),
-
-			Value:Surface.clone(),
-		});
+		Surfaces.push(Pair { Key:Variant.clone(), Value:Surface.clone() });
 	}
 
 	let mut Provides:Vec<Pair> = Vec::new();
@@ -201,7 +195,7 @@ fn Validate_Policy(
 	for (Variant, Field) in Authored.VariantFields {
 		if Variant.is_empty() || Field.is_empty() {
 			return Err(String::from(
-				"LanguageFeatureSurfacePolicy.VariantFields: variant and field must be non-empty"
+				"LanguageFeatureSurfacePolicy.VariantFields: variant and field must be non-empty",
 			));
 		}
 
@@ -223,7 +217,7 @@ fn Validate_Policy(
 	for (Variant, Method) in Authored.ProvideMethods {
 		if Variant.is_empty() || Method.is_empty() {
 			return Err(String::from(
-				"LanguageFeatureSurfacePolicy.ProvideMethods: variant and method must be non-empty"
+				"LanguageFeatureSurfacePolicy.ProvideMethods: variant and method must be non-empty",
 			));
 		}
 
@@ -245,7 +239,7 @@ fn Validate_Policy(
 	for (Operation, Method) in Authored.PrepareMethods {
 		if Operation.is_empty() || Method.is_empty() {
 			return Err(String::from(
-				"LanguageFeatureSurfacePolicy.PrepareMethods: operation and method must be non-empty"
+				"LanguageFeatureSurfacePolicy.PrepareMethods: operation and method must be non-empty",
 			));
 		}
 
@@ -339,28 +333,35 @@ fn Resolve_Method<'a>(
 		.iter()
 		.filter(|Method| {
 			Method.Name.ends_with(TypeArgument)
-				|| Method.Targets.iter().any(|Target| Target.ends_with(TypeArgument))
+				|| Method
+					.Targets
+					.iter()
+					.any(|Target| Target.ends_with(TypeArgument))
 		})
 		.collect();
 
 	match Matches.len() {
 		1 => Ok(*Matches[0]),
 
-		0 => Err(format!(
-			"schema has no register method for field `{}` (type `{}`)",
-			Field.Name, Field.Type
-		)),
+		0 => {
+			Err(format!(
+				"schema has no register method for field `{}` (type `{}`)",
+				Field.Name, Field.Type
+			))
+		},
 
-		_ => Err(format!(
-			"schema has ambiguous register methods for field `{}` (type `{}`): {}",
-			Field.Name,
-			Field.Type,
-			Matches
-				.iter()
-				.map(|Method| Method.Name.as_str())
-				.collect::<Vec<_>>()
-				.join(", ")
-		)),
+		_ => {
+			Err(format!(
+				"schema has ambiguous register methods for field `{}` (type `{}`): {}",
+				Field.Name,
+				Field.Type,
+				Matches
+					.iter()
+					.map(|Method| Method.Name.as_str())
+					.collect::<Vec<_>>()
+					.join(", ")
+			))
+		},
 	}
 }
 
@@ -395,7 +396,9 @@ fn Type_Argument(Type:&str) -> Option<&str> {
 /// Parses the `ProviderType::Enum` variant names with explicit discriminants.
 fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
 	let File = syn::parse_file(Text).map_err(|Error| {
-		format!("language-feature surface: ProviderType source is not valid Rust: {Error}")
+		format!(
+			"language-feature surface: ProviderType source is not valid Rust: {Error}"
+		)
 	})?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -418,7 +421,7 @@ fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
 
 	if Out.is_empty() {
 		return Err(String::from(
-			"language-feature surface: ProviderType source has no Enum variants"
+			"language-feature surface: ProviderType source has no Enum variants",
 		));
 	}
 

@@ -63,12 +63,10 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	let mut StartupPairs:Vec<(String, String)> = Vec::new();
 
 	for &Variant in super::Constants::Startup::Const {
-		let TypeScriptName = super::super::super::Mirror::Name::Fn(Variant, &Aliases);
+		let TypeScriptName =
+			super::super::super::Mirror::Name::Fn(Variant, &Aliases);
 
-		if StartupPairs
-			.iter()
-			.any(|(Name, _)| Name == &TypeScriptName)
-		{
+		if StartupPairs.iter().any(|(Name, _)| Name == &TypeScriptName) {
 			return Err(Enum::Manifest(format!(
 				"Channel: startup variant `{Variant}` is listed twice"
 			)));

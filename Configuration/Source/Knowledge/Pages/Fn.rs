@@ -16,7 +16,9 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		crate::Build::Resolution::Variant::Route::Route_Env::Fn(Variant)
 			.map_err(|Cause| {
 				match Cause {
-					::Generator::Runtime::Error::Enum::Refused(Message) => Message,
+					::Generator::Runtime::Error::Enum::Refused(Message) => {
+						Message
+					},
 
 					_ => "Variant resolution failed".to_string(),
 				}
@@ -31,76 +33,86 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
 	// read or poll; the Sky build still runs and the publish step below is an
 	// explicit no-op with a note.
-	let Increment:Option<String> = match Hosted::Environment::Read::String("Increment") {
-		Some(Value) if !Value.trim().is_empty() => Some(Value.trim().to_string()),
+	let Increment:Option<String> =
+		match Hosted::Environment::Read::String("Increment") {
+			Some(Value) if !Value.trim().is_empty() => {
+				Some(Value.trim().to_string())
+			},
 
-		_ => {
-			match !crate::Build::Driver::Export::Store::Absent::Fn(Store) {
-				true => {
-					let One = super::Retry::Fn(|| {
-						crate::Knowledge::Ask::One::One(Store, "Rest", "Tree")
-							.map_err(|Cause| Cause.to_string())
-					})?;
-
-					let Need =
-						crate::Build::Driver::CLI::Producer::Tree_Need::Fn("");
-
-					let mut Readiness = super::Retry::Fn(|| {
-						Store::Runtime::Poll::Fn(Store, &[Need.clone()])
-					})?;
-
-					// A nested `rest` prepublishOnly in the same turbo run
-					// recompiles the Rest tree after `Rest Server` published
-					// it, so the recorded digest can lag the bytes on disk.
-					// Refresh the publication record from the recorded address
-					// (recomputing the digest over the current tree) and
-					// re-poll before refusing; a tree that is genuinely absent
-					// or invalid still refuses.
-					if !Readiness.Ready && !One.At.is_empty() {
-						let Refreshed = super::Retry::Fn(|| {
-							Store::Runtime::Publish::Fn(
-								Store,
-								"Rest",
-								"Tree",
-								&One.At,
-								&One.Variant,
+			_ => {
+				match !crate::Build::Driver::Export::Store::Absent::Fn(Store) {
+					true => {
+						let One = super::Retry::Fn(|| {
+							crate::Knowledge::Ask::One::One(
+								Store, "Rest", "Tree",
 							)
-							.map(|_| ())
-						});
+							.map_err(|Cause| Cause.to_string())
+						})?;
 
-						if Refreshed.is_ok() {
-							Readiness = super::Retry::Fn(|| {
-								Store::Runtime::Poll::Fn(Store, &[Need.clone()])
-							})?;
+						let Need =
+							crate::Build::Driver::CLI::Producer::Tree_Need::Fn(
+								"",
+							);
+
+						let mut Readiness = super::Retry::Fn(|| {
+							Store::Runtime::Poll::Fn(Store, &[Need.clone()])
+						})?;
+
+						// A nested `rest` prepublishOnly in the same turbo run
+						// recompiles the Rest tree after `Rest Server`
+						// published it, so the recorded digest can lag the
+						// bytes on disk. Refresh the publication record from
+						// the recorded address (recomputing the digest over the
+						// current tree) and re-poll before refusing; a tree
+						// that is genuinely absent or invalid still refuses.
+						if !Readiness.Ready && !One.At.is_empty() {
+							let Refreshed = super::Retry::Fn(|| {
+								Store::Runtime::Publish::Fn(
+									Store,
+									"Rest",
+									"Tree",
+									&One.At,
+									&One.Variant,
+								)
+								.map(|_| ())
+							});
+
+							if Refreshed.is_ok() {
+								Readiness = super::Retry::Fn(|| {
+									Store::Runtime::Poll::Fn(
+										Store,
+										&[Need.clone()],
+									)
+								})?;
+							}
 						}
-					}
 
-					M!(Guard(
-						Readiness.Ready,
-						format!(
-							"Rest/Tree is not closed: {}",
-							Readiness.Waiting.join(", ")
-						)
-					));
+						M!(Guard(
+							Readiness.Ready,
+							format!(
+								"Rest/Tree is not closed: {}",
+								Readiness.Waiting.join(", ")
+							)
+						));
 
-					match One.Digest.trim() {
-						"" => None,
+						match One.Digest.trim() {
+							"" => None,
 
-						Digest => Some(Digest.to_string()),
-					}
-				},
+							Digest => Some(Digest.to_string()),
+						}
+					},
 
-				false => {
-					println!(
-						"note: pages store absent ({}); Rest/Tree readiness not checked",
-						Store.display()
-					);
+					false => {
+						println!(
+							"note: pages store absent ({}); Rest/Tree readiness not checked",
+							Store.display()
+						);
 
-					None
-				},
-			}
-		},
-	};
+						None
+					},
+				}
+			},
+		};
 
 	// The tree Sky's pages reference must exist before the build: with the
 	// store present `Rest/Tree` readiness already gates it; with the store
@@ -326,5 +338,4 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	))
 }
 
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{fmt::Write as _, path::Path};

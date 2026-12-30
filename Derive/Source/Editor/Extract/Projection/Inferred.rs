@@ -17,15 +17,24 @@
 pub fn Fn(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
 	for Each in Instructions {
 		match Each {
-			crate::Editor::Project::Expression::Instruction::Enum::Return { Value } => Into.push(Value.clone()),
+			crate::Editor::Project::Expression::Instruction::Enum::Return {
+				Value,
+			} => Into.push(Value.clone()),
 
-			crate::Editor::Project::Expression::Instruction::Enum::If { Then, Otherwise, .. } => {
+			crate::Editor::Project::Expression::Instruction::Enum::If {
+				Then,
+				Otherwise,
+				..
+			} => {
 				Fn(Then, Into);
 
 				Fn(Otherwise, Into);
 			},
 
-			crate::Editor::Project::Expression::Instruction::Enum::While { Body, .. } => Fn(Body, Into),
+			crate::Editor::Project::Expression::Instruction::Enum::While {
+				Body,
+				..
+			} => Fn(Body, Into),
 
 			_ => {},
 		}

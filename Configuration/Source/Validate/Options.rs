@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one option bag shared by every validator: repository root,
-//!   severity/printing flags, the baseline update switch, the `--Only`
-//!   selector and the bundle DCE budget switches.
+//!   severity/printing flags, the baseline update switch, the `--Only` selector
+//!   and the bundle DCE budget switches.
 //! - `Root_Path`: the explicit root, or the Land root found by walking up from
 //!   the working directory through `Runtime::Root::Fn::Fn`; a missing root
 //!   falls back to the current directory so a validator still reports instead

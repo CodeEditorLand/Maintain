@@ -53,17 +53,23 @@ fn Entry(
 ) -> ::Generator::Provenance::Model::Entry::Struct {
 	let mut Seen:BTreeSet<&str> = BTreeSet::new();
 
-	let mut Recorded_Inputs:Vec<::Generator::Provenance::Model::Digest_Row::Struct> = Vec::new();
+	let mut Recorded_Inputs:Vec<
+		::Generator::Provenance::Model::Digest_Row::Struct,
+	> = Vec::new();
 
 	for Input in Inputs {
 		if !Seen.insert(Input.as_str()) {
 			continue;
 		}
 
-		Recorded_Inputs.push(::Generator::Provenance::Digest::Input_With(Root, Input, Snapshot));
+		Recorded_Inputs.push(::Generator::Provenance::Digest::Input_With(
+			Root, Input, Snapshot,
+		));
 	}
 
-	let mut Recorded_Outputs:Vec<::Generator::Provenance::Model::Digest_Row::Struct> = Vec::new();
+	let mut Recorded_Outputs:Vec<
+		::Generator::Provenance::Model::Digest_Row::Struct,
+	> = Vec::new();
 
 	let mut Seen_Outputs:BTreeSet<&str> = BTreeSet::new();
 
@@ -79,11 +85,15 @@ fn Entry(
 		// the output (and its `BuildOnly` policy); `Provenance::Check` accepts
 		// the manifest as its own output and the Derivation catalog `Check`
 		// owns its freshness.
-		if Output.as_str() == ::Generator::Provenance::Contract::Manifest_Relative {
+		if Output.as_str()
+			== ::Generator::Provenance::Contract::Manifest_Relative
+		{
 			continue;
 		}
 
-		Recorded_Outputs.push(::Generator::Provenance::Digest::Output_With(Root, Output, Snapshot));
+		Recorded_Outputs.push(::Generator::Provenance::Digest::Output_With(
+			Root, Output, Snapshot,
+		));
 	}
 
 	// A canonical `Land.Certificate/1` certificate carries the Deriver identity
@@ -154,7 +164,8 @@ pub fn Build_From(
 		false => None,
 	};
 
-	let mut Generators:Vec<::Generator::Provenance::Model::Entry::Struct> = Vec::new();
+	let mut Generators:Vec<::Generator::Provenance::Model::Entry::Struct> =
+		Vec::new();
 
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
@@ -176,7 +187,8 @@ pub fn Build_From(
 		));
 	}
 
-	let mut Artifacts:Vec<::Generator::Provenance::Model::Entry::Struct> = Vec::new();
+	let mut Artifacts:Vec<::Generator::Provenance::Model::Entry::Struct> =
+		Vec::new();
 
 	for Row in &Ledger.Artifacts {
 		Artifacts.push(Entry(
@@ -195,11 +207,11 @@ pub fn Build_From(
 	}
 
 	Ok(Manifest {
-		Schema: ::Generator::Provenance::Contract::Manifest_Schema.to_string(),
-		Digest: ::Generator::Provenance::Contract::Digest_Algorithm.to_string(),
-		Generator: ::Generator::Provenance::Contract::Generator.to_string(),
+		Schema:::Generator::Provenance::Contract::Manifest_Schema.to_string(),
+		Digest:::Generator::Provenance::Contract::Digest_Algorithm.to_string(),
+		Generator:::Generator::Provenance::Contract::Generator.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Ledger: ::Generator::Provenance::Contract::Ledger_Relative.to_string(),
+		Ledger:::Generator::Provenance::Contract::Ledger_Relative.to_string(),
 		Generators,
 		Artifacts,
 	})
@@ -217,10 +229,9 @@ fn Uses_Derived(Ledger:&crate::Registry::Ledger::Struct) -> bool {
 				.map(|Artifact| (&Artifact.Inputs, &Artifact.Outputs)),
 		)
 		.any(|(Inputs, Outputs)| {
-			Inputs
-				.iter()
-				.chain(Outputs.iter())
-				.any(|Path| ::Generator::Provenance::Digest::Derived_Section_Path(Path))
+			Inputs.iter().chain(Outputs.iter()).any(|Path| {
+				::Generator::Provenance::Digest::Derived_Section_Path(Path)
+			})
 		})
 }
 
@@ -250,14 +261,18 @@ fn Unsigned_Column(Name:&str, Value:usize) -> Store::Derived::Column::Type {
 	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
 }
 
-fn Encode_Digest_Row(Row:&::Generator::Provenance::Model::Digest_Row::Struct) -> String {
+fn Encode_Digest_Row(
+	Row:&::Generator::Provenance::Model::Digest_Row::Struct,
+) -> String {
 	format!(
 		"{}\t{}\t{}\t{}\t{}",
 		Row.Path, Row.Kind, Row.SHA256, Row.Bytes, Row.Policy
 	)
 }
 
-fn Decode_Digest_Row(Text:&str) -> Option<::Generator::Provenance::Model::Digest_Row::Struct> {
+fn Decode_Digest_Row(
+	Text:&str,
+) -> Option<::Generator::Provenance::Model::Digest_Row::Struct> {
 	let Parts:Vec<&str> = Text.split('\t').collect();
 
 	if Parts.len() != 5 {
@@ -401,7 +416,9 @@ fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
 fn Entry_From_Row(
 	Row:&Store::Derived::Row::Type,
 ) -> Option<::Generator::Provenance::Model::Entry::Struct> {
-	let Decode = |Name:&str| -> Option<Vec<::Generator::Provenance::Model::Digest_Row::Struct>> {
+	let Decode = |Name:&str| -> Option<
+		Vec<::Generator::Provenance::Model::Digest_Row::Struct>,
+	> {
 		Column_List(Row, Name)
 			.iter()
 			.map(|Each| Decode_Digest_Row(Each))
@@ -429,9 +446,15 @@ fn Entry_From_Row(
 pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 	let mut Header:Option<Store::Derived::Row::Type> = None;
 
-	let mut Generators:Vec<(usize, ::Generator::Provenance::Model::Entry::Struct)> = Vec::new();
+	let mut Generators:Vec<(
+		usize,
+		::Generator::Provenance::Model::Entry::Struct,
+	)> = Vec::new();
 
-	let mut Artifacts:Vec<(usize, ::Generator::Provenance::Model::Entry::Struct)> = Vec::new();
+	let mut Artifacts:Vec<(
+		usize,
+		::Generator::Provenance::Model::Entry::Struct,
+	)> = Vec::new();
 
 	for Row in Rows {
 		match Column_Text(Row, "Kind").as_str() {
@@ -469,9 +492,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 }
 
 /// Read the typed manifest rows from `Target/Knowledge.redb`.
-pub fn Read(Root:&Path) -> Result<Manifest, String> {
-	Read_With(Root, None)
-}
+pub fn Read(Root:&Path) -> Result<Manifest, String> { Read_With(Root, None) }
 
 /// Read the typed manifest rows from `Target/Knowledge.redb`, using a
 /// caller-owned derived read snapshot when present.
@@ -484,22 +505,9 @@ pub fn Read_With(
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Rows = match Snapshot {
-		Some(Snapshot) => Snapshot
-			.Read(Store::Derived::Kind::Enum::ProvenanceLedger)
-			.map_err(|Why| {
-				format!(
-					"provenance manifest {}: {Why}; regenerate with: {}",
-					::Generator::Provenance::Contract::Manifest_Relative,
-					::Generator::Provenance::Contract::Regen_Command
-				)
-			})?,
-
-		None => match Store_Path.is_file() {
-			true => {
-				Store::Derived::Read::Fn(
-					&Store_Path,
-					Store::Derived::Kind::Enum::ProvenanceLedger,
-				)
+		Some(Snapshot) => {
+			Snapshot
+				.Read(Store::Derived::Kind::Enum::ProvenanceLedger)
 				.map_err(|Why| {
 					format!(
 						"provenance manifest {}: {Why}; regenerate with: {}",
@@ -507,9 +515,28 @@ pub fn Read_With(
 						::Generator::Provenance::Contract::Regen_Command
 					)
 				})?
-			},
+		},
 
-			false => Vec::new(),
+		None => {
+			match Store_Path.is_file() {
+				true => {
+					Store::Derived::Read::Fn(
+						&Store_Path,
+						Store::Derived::Kind::Enum::ProvenanceLedger,
+					)
+					.map_err(|Why| {
+						format!(
+						"provenance manifest {}: {Why}; regenerate with: {}",
+
+						::Generator::Provenance::Contract::Manifest_Relative,
+
+						::Generator::Provenance::Contract::Regen_Command
+					)
+					})?
+				},
+
+				false => Vec::new(),
+			}
 		},
 	};
 

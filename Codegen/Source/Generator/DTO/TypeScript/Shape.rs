@@ -47,5 +47,4 @@ pub fn Fn(Shape:&Ts_Shape) -> Type_Model {
 }
 
 use Syntactic::TypeScript::Model::Type::Enum as Type_Model;
-
 use ::Derive::DTO::Model::Ts_Shape::Enum as Ts_Shape;

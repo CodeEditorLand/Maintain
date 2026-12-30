@@ -32,10 +32,7 @@ pub fn Fn(Expression:&syn::Expr) -> Option<Vec<(String, String)>> {
 
 				let Rust = crate::Table::Str::Fn(Elements.next()?)?;
 
-				Pairs.push((
-					Rust,
-					crate::Table::Str::Fn(Elements.next()?)?,
-				));
+				Pairs.push((Rust, crate::Table::Str::Fn(Elements.next()?)?));
 			}
 
 			Some(Pairs)

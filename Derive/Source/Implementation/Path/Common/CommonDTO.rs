@@ -10,5 +10,4 @@
 //!   the shared contract.
 
 /// The typed Common DTO family table.
-pub const Const:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Family.rs";
+pub const Const:&str = "Element/Maintain/Derive/Source/DTO/Manifest/Family.rs";

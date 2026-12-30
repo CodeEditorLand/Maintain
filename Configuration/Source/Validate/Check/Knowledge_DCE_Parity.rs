@@ -73,17 +73,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	};
 
 	let Plan_Rows = match &Snapshot {
-		Some(Snapshot) => match crate::KnowledgeDCE::Rows::Read_Kind_From(
-			Snapshot,
-			Store::Derived::Kind::Enum::KnowledgeDCEPlan,
-		) {
-			Ok(Rows) => Rows,
+		Some(Snapshot) => {
+			match crate::KnowledgeDCE::Rows::Read_Kind_From(
+				Snapshot,
+				Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+			) {
+				Ok(Rows) => Rows,
 
-			Err(Error) => {
-				Report.Error("read Derived::KnowledgeDCEPlan rows", &Error);
+				Err(Error) => {
+					Report.Error("read Derived::KnowledgeDCEPlan rows", &Error);
 
-				return Report;
-			},
+					return Report;
+				},
+			}
 		},
 
 		None => None,
@@ -139,26 +141,29 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	};
 
 	let State_Rows = match &Snapshot {
-		Some(Snapshot) => match crate::KnowledgeDCE::Rows::Read_Kind_From(
-			Snapshot,
-			Store::Derived::Kind::Enum::KnowledgeDCEState,
-		) {
-			Ok(Some(Rows)) => Some(Rows),
+		Some(Snapshot) => {
+			match crate::KnowledgeDCE::Rows::Read_Kind_From(
+				Snapshot,
+				Store::Derived::Kind::Enum::KnowledgeDCEState,
+			) {
+				Ok(Some(Rows)) => Some(Rows),
 
-			Ok(None) => {
-				Report.Info(
-					"Derived::KnowledgeDCEState rows",
-					"not present; cache metadata check skipped",
-				);
+				Ok(None) => {
+					Report.Info(
+						"Derived::KnowledgeDCEState rows",
+						"not present; cache metadata check skipped",
+					);
 
-				None
-			},
+					None
+				},
 
-			Err(Error) => {
-				Report.Error("read Derived::KnowledgeDCEState rows", &Error);
+				Err(Error) => {
+					Report
+						.Error("read Derived::KnowledgeDCEState rows", &Error);
 
-				None
-			},
+					None
+				},
+			}
 		},
 
 		None => {

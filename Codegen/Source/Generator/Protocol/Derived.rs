@@ -10,8 +10,8 @@
 //!   `Maintain.Codegen.Protocol` and the derivation source digest.
 //! - `MUST` project the same rows and digests the generated tables are rendered
 //!   from (mechanism: one `Rows::Struct` input).
-//! - Refuses nothing: the row set was validated by `Rows::Derive`; store
-//!   schema validation stays in `Store::Derived::Publish`.
+//! - Refuses nothing: the row set was validated by `Rows::Derive`; store schema
+//!   validation stays in `Store::Derived::Publish`.
 //!
 //! ## Limits
 //!
@@ -28,7 +28,6 @@ pub fn Rows(
 	for Row in &Source.Handlers {
 		Out.push(Derived_Row(
 			format!("Handler/{}", Row.Surface),
-
 			vec![
 				Column("Match", Text(&Row.Match)),
 				Column("Provider", Text(&Row.Provider)),
@@ -46,7 +45,6 @@ pub fn Rows(
 	for Row in &Source.Methods {
 		Out.push(Derived_Row(
 			format!("Method/{}", Row.Surface),
-
 			vec![
 				Column("Method", Text(&Row.Method)),
 				Column("RowKind", Text("Method")),
@@ -61,7 +59,6 @@ pub fn Rows(
 	for Row in &Source.Dispatch {
 		Out.push(Derived_Row(
 			format!("Dispatch/{}", Row.Surface),
-
 			vec![
 				Column("Method", Text(&Row.Method)),
 				Column("RowKind", Text("Dispatch")),
@@ -75,7 +72,6 @@ pub fn Rows(
 	for Row in &Source.Gaps {
 		Out.push(Derived_Row(
 			format!("Gap/{}", Row.Surface),
-
 			vec![
 				Column("Reason", Text(&Row.Reason)),
 				Column("RowKind", Text("Gap")),
@@ -88,7 +84,6 @@ pub fn Rows(
 
 	Out.push(Derived_Row(
 		String::from("Summary"),
-
 		vec![
 			Column("DispatchCount", Unsigned(Source.Dispatch.len() as u64)),
 			Column("DispatchDigest", Text(&Source.Digests.Dispatch)),
@@ -106,7 +101,10 @@ pub fn Rows(
 	Out
 }
 
-fn Column(Name:&str, Value:Store::Derived::Value::Enum) -> Store::Derived::Column::Type {
+fn Column(
+	Name:&str,
+	Value:Store::Derived::Value::Enum,
+) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
 
@@ -137,4 +135,3 @@ fn Derived_Row(
 		Source_Digest:Source_Digest.to_string(),
 	}
 }
-

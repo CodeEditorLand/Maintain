@@ -16,8 +16,8 @@
 //!   caller is recorded in `EmittedFrom`, and join them with
 //!   `Derive::SkyChannel::Extract::Join::Fn`. `Emit::Rust::Fn` narrows a
 //!   `format!("sky://...")` literal prefix (directly or through a local
-//!   binding) to the suffix literals named in the module when any match a
-//!   table wire, otherwise to every table wire that starts with it, resolves
+//!   binding) to the suffix literals named in the module when any match a table
+//!   wire, otherwise to every table wire that starts with it, resolves
 //!   module-level `const` channels and `match` expressions whose arms name
 //!   `sky://` wires, reads `SendNotification::Fn`/`RelayToSky::Fn` channel
 //!   arguments, reads an `Emit*` helper's argument-1 channel (`EmitSky(handle,
@@ -30,9 +30,9 @@
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits::Fn`'s `syn` parse).
-//! - `MUST` keep the emitter files in scan order and return one row per
-//!   channel with the listener flag from the Sky scan; the rows feed
-//!   `Render::Fn`, `ChannelEvent::Rows::Fn` and `Warn::Fn`.
+//! - `MUST` keep the emitter files in scan order and return one row per channel
+//!   with the listener flag from the Sky scan; the rows feed `Render::Fn`,
+//!   `ChannelEvent::Rows::Fn` and `Warn::Fn`.
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` render or write; `Render::Fn` fills the template and
 //!   `Sync::Run::Fn` owns the pre-render probe, dry-run and write decision.
@@ -143,47 +143,41 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 		&LandRoot.join(super::Constants::Sky::Const),
 	);
 
-	let SkyFound:Vec<Vec<Listen::Struct>> =
-		::Runtime::Pool::Ordered::Fn::Fn(
-			&SkyPaths,
-			move |At:&PathBuf| -> Type<Vec<Listen::Struct>> {
-				match At.extension().and_then(|Each| Each.to_str()) {
-					Some("ts") | Some("tsx") => {},
+	let SkyFound:Vec<Vec<Listen::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
+		&SkyPaths,
+		move |At:&PathBuf| -> Type<Vec<Listen::Struct>> {
+			match At.extension().and_then(|Each| Each.to_str()) {
+				Some("ts") | Some("tsx") => {},
 
-					_ => return Ok(Vec::new()),
-				}
+				_ => return Ok(Vec::new()),
+			}
 
-				::Derive::SkyChannel::Extract::Listen::TypeScript::Fn(
-					&super::super::super::Read::Fn(At)?,
-					&super::super::super::Relative::Fn(LandRoot, At),
-					&Spelled,
-				)
-				.map_err(|Each| Enum::Manifest(Each.join("; ")))
-			},
-		)?;
+			::Derive::SkyChannel::Extract::Listen::TypeScript::Fn(
+				&super::super::super::Read::Fn(At)?,
+				&super::super::super::Relative::Fn(LandRoot, At),
+				&Spelled,
+			)
+			.map_err(|Each| Enum::Manifest(Each.join("; ")))
+		},
+	)?;
 
 	let Emits:Vec<Emit::Struct> =
 		MountainFound.iter().flat_map(|(Each, _)| Each.clone()).collect();
 
-	let Helpers:Vec<
-		::Derive::SkyChannel::Extract::Helper::Helper::Struct,
-	> = MountainFound.into_iter().flat_map(|(_, Each)| Each).collect();
+	let Helpers:Vec<::Derive::SkyChannel::Extract::Helper::Helper::Struct> =
+		MountainFound.into_iter().flat_map(|(_, Each)| Each).collect();
 
-	let Emits = ::Derive::SkyChannel::Extract::Helper::Resolve::Fn(
-		&Emits, &Helpers,
-	);
+	let Emits =
+		::Derive::SkyChannel::Extract::Helper::Resolve::Fn(&Emits, &Helpers);
 
 	let Listens:Vec<Listen::Struct> = SkyFound.into_iter().flatten().collect();
 
-	let Channels =
-		::Derive::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
+	let Channels = ::Derive::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
 
 	Ok(Channels)
 }
 
 use std::path::{Path, PathBuf};
-use ::Derive::SkyChannel::Project::Channel;
-use ::Derive::SkyChannel::Project::Emit;
-use ::Derive::SkyChannel::Project::Listen;
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
+
+use ::Derive::SkyChannel::Project::{Channel, Emit, Listen};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

@@ -108,9 +108,7 @@ pub fn Valid_Identifier(Text:&str) -> bool {
 	match Chars.next() {
 		Some(First) => {
 			(First.is_ascii_alphabetic() || First == '_')
-				&& Chars.all(|Each| {
-					Each.is_ascii_alphanumeric() || Each == '_'
-				})
+				&& Chars.all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
 		},
 
 		None => false,
@@ -125,4 +123,3 @@ pub fn Valid_Method(Text:&str) -> bool {
 		None => false,
 	}
 }
-

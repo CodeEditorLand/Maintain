@@ -56,11 +56,9 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 
 	Compile_Wind(&Root, Environment, Release)?;
 
-	let WindIPCDigest =
-		Wind_IPC_Digest(&Root).map_err(Enum::Refused)?;
+	let WindIPCDigest = Wind_IPC_Digest(&Root).map_err(Enum::Refused)?;
 
-	let RewriteDigest =
-		Rest_Rewrite_Digest(&Root).map_err(Enum::Refused)?;
+	let RewriteDigest = Rest_Rewrite_Digest(&Root).map_err(Enum::Refused)?;
 
 	let MarkerValue = Marker_Value(
 		&Product,
@@ -181,9 +179,9 @@ mod Tests {
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -220,5 +218,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as Prepare;

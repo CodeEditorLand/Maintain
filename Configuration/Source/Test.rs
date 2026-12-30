@@ -7,8 +7,8 @@
 //!   `Runtime::Command::Run::Fn` only).
 //! - Refuses a hidden suite: `Run` invokes the crate's own `cargo test` or
 //!   `cargo check` (or the installed `carnage test` / `carnage check`
-//!   accelerator), never a list of tests this crate maintains (mechanism:
-//!   fixed argument list).
+//!   accelerator), never a list of tests this crate maintains (mechanism: fixed
+//!   argument list).
 //! - Refuses a silent pass: a non-zero exit is reported and the verb fails
 //!   (mechanism: `Result` in `Run`).
 //!

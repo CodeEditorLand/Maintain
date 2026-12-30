@@ -8,8 +8,8 @@
 //!   no provider-specific behaviour.
 //! - `MUST` read parameter names from `Derive::Reverse` rows, never from a
 //!   second hand-maintained table.
-//! - The shared write stage gates the emitted `.ts` once at its real path;
-//!   this renderer does not type-check.
+//! - The shared write stage gates the emitted `.ts` once at its real path; this
+//!   renderer does not type-check.
 //!
 //! ## Limits
 //!
@@ -81,9 +81,7 @@ pub(crate) const Adapter_Entries:[(&str, &str); 51] = [
 pub fn Fn(Rows:&[Route]) -> Type<String> {
 	let mut Out = String::new();
 
-	Out.push_str(
-		"// Source: the derived reverse route rows\n",
-	);
+	Out.push_str("// Source: the derived reverse route rows\n");
 
 	Out.push_str("// and the Rest protocol method signatures.\n");
 

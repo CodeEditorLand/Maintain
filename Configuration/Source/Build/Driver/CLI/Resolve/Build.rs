@@ -225,10 +225,9 @@ pub(crate) fn With_Supplied_Environment(
 	// resolved environment the child build receives and merge them into the
 	// published `CargoFeatures` list, so the flavor overlay that declares the
 	// tier cannot compile its implementation out.
-	let Tier_Features =
-		::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
-			EnvironmentVariables.get(Key).map(String::as_str)
-		});
+	let Tier_Features = ::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
+		EnvironmentVariables.get(Key).map(String::as_str)
+	});
 
 	if !Tier_Features.is_empty() {
 		let mut Published:Vec<String> = EnvironmentVariables
@@ -671,9 +670,9 @@ pub(crate) fn With_Supplied_Environment(
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -710,5 +709,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as Build;

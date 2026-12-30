@@ -15,8 +15,8 @@
 //!   through `Derive::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, render the Rust
 //!   manifest and both dispatch-graph files, and write each through
-//!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
-//!   false; return whether any file changed.
+//!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and
+//!   `DryRun` is false; return whether any file changed.
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `Derive::Transport::Fn` reads only the source tables).
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings

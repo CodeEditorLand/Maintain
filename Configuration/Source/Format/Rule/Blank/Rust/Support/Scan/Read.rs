@@ -324,10 +324,9 @@ mod Tests {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Format::{
-		Outcome,
-		Rule::Blank::{Insert, Scan, State, Step},
-		Target,
-	},
+
+use crate::Format::{
+	Outcome,
+	Rule::Blank::{Insert, Scan, State, Step},
+	Target,
 };

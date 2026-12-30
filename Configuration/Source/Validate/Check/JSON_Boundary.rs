@@ -8,14 +8,14 @@
 //!   and human reports. This validator makes that rule enforceable.
 //! - Scanned scopes: `.config/land/generated/**`, every workspace
 //!   `Element/**/Generated/**` directory (root Cargo workspace excludes are
-//!   skipped; including
-//!   `Element/Rest/Generated/Fact/**`), `Element/Maintain/Model/**` and
+//!   skipped; including `Element/Rest/Generated/Fact/**`),
+//!   `Element/Maintain/Model/**` and
 //!   `Element/Maintain/Configuration/Validate/**`.
 //! - `Rules`: the explicit, justified classification table. `External` and
 //!   `Fixture` rules allow JSON that is genuinely an external boundary manifest
-//!   or a validator fixture. `Legacy` rules ratchet the internal JSON
-//!   artifacts that already existed when the gate landed; they are reported as
-//!   one `Warning` summary plus one `Info` row per rule so `--Strict` keeps
+//!   or a validator fixture. `Legacy` rules ratchet the internal JSON artifacts
+//!   that already existed when the gate landed; they are reported as one
+//!   `Warning` summary plus one `Info` row per rule so `--Strict` keeps
 //!   tracking the debt while the normal `Maintain Validate` and `Maintain Gate`
 //!   runs only fail on new debt.
 //! - Any scanned `.json` file that matches no rule is an `Error`: a new

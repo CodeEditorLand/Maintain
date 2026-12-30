@@ -18,8 +18,8 @@
 //!   `Relative_To`, `Resolve`: pure helpers with the same observable results as
 //!   the JavaScript `lib/Repository.mjs` functions.
 //! - `Write_JSON`: deterministic tab-indented JSON with a trailing newline;
-//!   only the ratchet baselines are ever written, and
-//!   only under the explicit `--UpdateBaseline` flag.
+//!   only the ratchet baselines are ever written, and only under the explicit
+//!   `--UpdateBaseline` flag.
 //! - `MUST NOT` write any other file (mechanism: every other helper is a read
 //!   or a pure function).
 //!
@@ -209,10 +209,7 @@ fn Visit(
 				false => format!("{Workspace_Prefix}/{Relative_Path}"),
 			};
 
-			if Hosted::Workspace::Excludes(
-				Excluded,
-				&Workspace_Relative,
-			) {
+			if Hosted::Workspace::Excludes(Excluded, &Workspace_Relative) {
 				continue;
 			}
 
@@ -263,28 +260,18 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 	if Is_Directory(Start) {
 		let (Workspace_Prefix, Excluded) =
 			match Hosted::File::Workspace_Root::Fn(Start) {
-				Some(Root) => (
-					Relative_To(&Root, Start),
-					Hosted::Workspace::Exclude_List(
-						&Root,
-					),
-				),
+				Some(Root) => {
+					(
+						Relative_To(&Root, Start),
+						Hosted::Workspace::Exclude_List(&Root),
+					)
+				},
 
 				None => (String::new(), Vec::new()),
 			};
 
-		if !Hosted::Workspace::Excludes(
-			&Excluded,
-			&Workspace_Prefix,
-		) {
-			Visit(
-				Start,
-				"",
-				Options,
-				&Workspace_Prefix,
-				&Excluded,
-				&mut Found,
-			);
+		if !Hosted::Workspace::Excludes(&Excluded, &Workspace_Prefix) {
+			Visit(Start, "", Options, &Workspace_Prefix, &Excluded, &mut Found);
 		}
 	}
 

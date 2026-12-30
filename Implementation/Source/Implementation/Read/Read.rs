@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Read`; the parent module owns the shared
+//!   contract.
 
 /// Read one repository-relative text file.
 pub fn Fn(LandRoot:&Path, Relative:&str) -> Result<String, String> {

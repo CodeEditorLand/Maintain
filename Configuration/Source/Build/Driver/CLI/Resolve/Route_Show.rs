@@ -512,8 +512,8 @@ mod Tests {
 
 use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::{
 	Build::Resolution::Plan::Context as Plan_Context,
 	Configuration,

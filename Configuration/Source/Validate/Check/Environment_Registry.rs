@@ -6,22 +6,24 @@
 //!   an `Enum` row with a non-empty default must list that default in
 //!   `Allowed`. One `Pass` row or one `Error` per violation.
 //! - `no-raw-environment-reads`: maps the report of the one raw-read ratchet
-//!   owner `Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan` into
-//!   `Validate::Report` rows: every new raw environment read beyond the
+//!   owner `Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan`
+//!   into `Validate::Report` rows: every new raw environment read beyond the
 //!   per-area `BASELINE` is an `Error`, an area below its recorded baseline is
 //!   an `environment-raw-stale` `Info` row, and remaining reads in ratcheted
 //!   areas are an `environment-raw-baseline` `Info` row. The scan,
 //!   `OWNER_FILES`, marker-table `NON_READ_FILES`, token lists, ignore
-//!   directories and the `BASELINE` table live in `Build_Environment_Read_Check`;
-//!   this validator owns no second scan or baseline. Do not add rows to hide new
-//!   raw reads.
-//! - Generated accessor freshness (`Substrate/Hosted/Source/Environment/Typed.rs`
-//!   and `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` plus the
-//!   compact `Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts`
-//!   read/write helpers and per-owner `EnvironmentRegistry/<Owner>.ts` modules
-//!   re-exported by it) is owned by the `Maintain.Codegen.EnvironmentRegistry`
-//!   generator and checked by `Gate::Check::Surface::Codegen_Check`; this
-//!   validator no longer repeats it.
+//!   directories and the `BASELINE` table live in
+//!   `Build_Environment_Read_Check`; this validator owns no second scan or
+//!   baseline. Do not add rows to hide new raw reads.
+//! - Generated accessor freshness
+//!   (`Substrate/Hosted/Source/Environment/Typed.rs` and
+//!   `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` plus the
+//!   compact `Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.
+//!   ts` read/write helpers and per-owner `EnvironmentRegistry/<Owner>.ts`
+//!   modules re-exported by it) is owned by the
+//!   `Maintain.Codegen.EnvironmentRegistry` generator and checked by
+//!   `Gate::Check::Surface::Codegen_Check`; this validator no longer repeats
+//!   it.
 //! - `MUST` report every new hit, not stop at the first.
 //! - `MUST` be registered in `Validate::Registry::All` (name
 //!   `environment-registry`), which makes it run in `Maintain Validate` and in
@@ -29,8 +31,9 @@
 //!
 //! ## Limits
 //!
-//! - The raw-read scan is line-oriented (`Hosted::Boundary::Scan`), not an
-//!   AST; its limits are documented with the owner in `Build_Environment_Read_Check`.
+//! - The raw-read scan is line-oriented (`Hosted::Boundary::Scan`), not an AST;
+//!   its limits are documented with the owner in
+//!   `Build_Environment_Read_Check`.
 //! - This validator does not inspect generated accessor bytes; `CodegenCheck`
 //!   compares them byte-for-byte against the generator's dry run.
 
@@ -118,6 +121,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			&format!(
 				"{} raw environment read(s) remain in {} ratcheted area(s); migrate them to Hosted::Environment::Read or the generated accessors and lower the baseline",
+
 				Raw.Total, Raw.Active
 			),
 		);
@@ -131,12 +135,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 mod Test {
 	use std::path::{Path, PathBuf};
 
-	fn Root() -> PathBuf {
-		Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-	}
+	fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 	fn Mountain_Source(Relative:&str) -> String {
-		let At = Root().join("Element/Mountain/Configuration/Source").join(Relative);
+		let At =
+			Root().join("Element/Mountain/Configuration/Source").join(Relative);
 
 		std::fs::read_to_string(&At)
 			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", At.display()))

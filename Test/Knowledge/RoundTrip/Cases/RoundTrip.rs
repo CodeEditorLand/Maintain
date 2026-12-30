@@ -23,13 +23,10 @@ fn Fn() {
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
 	assert_eq!(
-		::Knowledge::Identity::Fn::Fn(
-			Profile::Enum::Declared,
-			&Each
-		)
-		.Text()
-		.to_string()
-		.len(),
+		::Knowledge::Identity::Fn::Fn(Profile::Enum::Declared, &Each)
+			.Text()
+			.to_string()
+			.len(),
 		64,
 		"a logical identity is a full SHA-256 digest"
 	);
@@ -75,6 +72,6 @@ fn Fn() {
 use std::path::PathBuf;
 
 use Identity::Profile;
-use LibraryMaintain::Knowledge::{Reader};
+use LibraryMaintain::Knowledge::Reader;
 use ::Knowledge::{Database, Record, Scope};
 use Tabular::Storage::Table;

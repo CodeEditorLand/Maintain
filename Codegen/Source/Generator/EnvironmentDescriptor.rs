@@ -18,9 +18,10 @@
 //! - The projection probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Verbatim` with the canonical Mountain schema/project source
 //!   material, renderer identity and producer before rendering; a hit whose
-//!   existing output still has its recorded SHA-256 skips rendering and writing,
-//!   and a miss renders, writes verbatim through `Hosted::File::WriteChanged`
-//!   (or compares on a dry run) and records the pre-render marker on a real run.
+//!   existing output still has its recorded SHA-256 skips rendering and
+//!   writing, and a miss renders, writes verbatim through
+//!   `Hosted::File::WriteChanged` (or compares on a dry run) and records the
+//!   pre-render marker on a real run.
 //! - Refuses a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -33,9 +34,8 @@
 
 /// Emit the generated TypeScript environment-descriptor projection.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let At = LandRoot.join(
-		"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts",
-	);
+	let At = LandRoot
+		.join("Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts");
 
 	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
 		&[
@@ -44,6 +44,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
 				),
 			),
+
 			&::Generator::Codegen::Engine::Emit::Skip::Digest_File(
 				&LandRoot.join(
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",

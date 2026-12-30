@@ -499,8 +499,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	// POSIX shell's directory on `PATH` so a plain cmd/PowerShell host does not
 	// need Git for Windows prepended by hand.
 	if ::Runtime::Shell::Resolve::Present::Fn() {
-		ShellCommand
-			.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
+		ShellCommand.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
 	}
 
 	match Argument.CocoonTierDefine.as_deref().filter(|Value| !Value.is_empty())
@@ -619,31 +618,29 @@ use std::{
 };
 
 use Evidential::Record::Word::Enum::Enum as Word;
+use ::Runtime::Report;
 
-use crate::{
-	Build::{
-		Contract::{
-			Argument::Struct,
-			Environment,
-			Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
-			Error::Enum,
-			Manifest,
-			Target::Detect,
-		},
-		Resolution::Text::{Pascal, Word as TextWord},
-		Transaction::{
-			Edit,
-			Guard::Struct as Guard,
-			Process::{
-				CargoFile::Const as CargoFile,
-				ExternalBinNode::Fn as ExternalBinNode,
-				IDDelimiter::Const as IDDelimiter,
-				JSONFile::Const as JSONFile,
-				JSONFiveFile::Const as JSONFiveFile,
-				NameDelimiter::Const as NameDelimiter,
-				PlistFile::Const as PlistFile,
-			},
+use crate::Build::{
+	Contract::{
+		Argument::Struct,
+		Environment,
+		Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
+		Error::Enum,
+		Manifest,
+		Target::Detect,
+	},
+	Resolution::Text::{Pascal, Word as TextWord},
+	Transaction::{
+		Edit,
+		Guard::Struct as Guard,
+		Process::{
+			CargoFile::Const as CargoFile,
+			ExternalBinNode::Fn as ExternalBinNode,
+			IDDelimiter::Const as IDDelimiter,
+			JSONFile::Const as JSONFile,
+			JSONFiveFile::Const as JSONFiveFile,
+			NameDelimiter::Const as NameDelimiter,
+			PlistFile::Const as PlistFile,
 		},
 	},
 };
-use ::Runtime::Report;

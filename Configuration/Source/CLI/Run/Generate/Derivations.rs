@@ -112,8 +112,8 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 		Verb::Enum::Emit { Only } => {
 			let LandRoot = Root::Fn::Fn()?;
 
-			let Selected =
-				Select(&Only).map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			let Selected = Select(&Only)
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			#[cfg(feature = "Reactor")]
 			{
@@ -164,10 +164,9 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			}
 
 			if !Failures.is_empty() {
-				return Err(::Generator::Runtime::Error::Enum::Refused(format!(
-					"derivations failed: {}",
-					Failures.join("; ")
-				)));
+				return Err(::Generator::Runtime::Error::Enum::Refused(
+					format!("derivations failed: {}", Failures.join("; ")),
+				));
 			}
 
 			Ok(())
@@ -176,8 +175,8 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 		Verb::Enum::Check { Only } => {
 			let LandRoot = Root::Fn::Fn()?;
 
-			let Selected =
-				Select(&Only).map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			let Selected = Select(&Only)
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			#[cfg(feature = "Reactor")]
 			{
@@ -224,10 +223,12 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			}
 
 			if !Stale.is_empty() {
-				return Err(::Generator::Runtime::Error::Enum::Refused(format!(
-					"derivation artifacts are stale: {}",
-					Stale.join("; ")
-				)));
+				return Err(::Generator::Runtime::Error::Enum::Refused(
+					format!(
+						"derivation artifacts are stale: {}",
+						Stale.join("; ")
+					),
+				));
 			}
 
 			println!("derivations: current");

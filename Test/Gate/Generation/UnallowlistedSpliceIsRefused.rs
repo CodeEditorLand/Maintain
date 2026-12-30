@@ -31,6 +31,7 @@ fn Fn() {
 
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Splice_Check_At::Check(
 		&Root,
+
 		&Unallowlisted,
 	)
 	.expect_err("a splicing source outside SpliceAllow must be refused");
@@ -63,6 +64,7 @@ fn Fn() {
 
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Splice_Check_At::Check(
 		&Root,
+
 		&Unknown,
 	)
 	.expect_err("an allowlist entry naming no generator source must be refused");

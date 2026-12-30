@@ -4,8 +4,9 @@
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: extract one pinned
 //!   upstream operation, write its record and metadata into the Plan database,
-//!   write the TypeScript projection through `Generator::Codegen::Engine::Emit::Write`,
-//!   and return whether anything changed.
+//!   write the TypeScript projection through
+//!   `Generator::Codegen::Engine::Emit::Write`, and return whether anything
+//!   changed.
 //! - `MUST` read the pinned client from `Source`, never search for it.
 //! - `MUST` return `false` without rewriting the Plan or projections when the
 //!   stored record, metadata and projections already match (mechanism:

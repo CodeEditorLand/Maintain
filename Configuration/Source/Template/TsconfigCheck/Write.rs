@@ -12,9 +12,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let mut Changed = false;
 
-	for Entry in Hosted::Workspace::Element_Directories(
-		LandRoot,
-	) {
+	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
 		else {
 			continue;

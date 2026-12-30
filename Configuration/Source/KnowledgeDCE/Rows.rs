@@ -18,9 +18,8 @@
 //!   stored rows (containers, arrays in index order, object keys unescaped); an
 //!   absent store or absent kind yields `None`.
 //! - `Open_Snapshot` opens one verified `Store::Derived::Read::Snapshot` for
-//!   operations that read both the plan and state kinds; `Read_Kind_From`
-//!   reads one kind from that snapshot with the same rows and errors as
-//!   `Read_Kind`.
+//!   operations that read both the plan and state kinds; `Read_Kind_From` reads
+//!   one kind from that snapshot with the same rows and errors as `Read_Kind`.
 //! - `Value_From_Rows` is pure and shared by both readers and by the parity
 //!   checks.
 //!
@@ -524,7 +523,8 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 		&super::Run::Options { Write:false, Services:true },
 	)?;
 
-	let Plan_Digest = ::Generator::KnowledgeDCE::JSON::SHA256(&Outcome.Texts.Plan);
+	let Plan_Digest =
+		::Generator::KnowledgeDCE::JSON::SHA256(&Outcome.Texts.Plan);
 
 	Publish_Derived(Root, &Outcome.Plan, &Outcome.State, &Plan_Digest)
 }

@@ -3,15 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed
-//!   language-feature schema fact (`Store::Upstream::VSCodeSchema`) and protocol
-//!   fact (`Store::Upstream::VSCodeProtocol`) plus the Common `ProviderType`
-//!   enum and the typed policy (`Policy::Authored`: the variant -> schema field,
-//!   provide-method and prepare-method tables), derive the `ProviderType` ->
-//!   `VSCodeAPI/languages/<method>` map and gate every identifier against the
-//!   schema and the `ExtHostLanguageFeaturesShape` methods (`Derive`), render
-//!   `Element/Mountain/Configuration/Generated/Surface/ILanguageFeaturesService.rs`
-//!   (`Render`) and write it through `Codegen::Engine::Emit::Skip::Fn` only
-//!   when bytes differ and `DryRun` is false.
+//!   language-feature schema fact (`Store::Upstream::VSCodeSchema`) and
+//!   protocol fact (`Store::Upstream::VSCodeProtocol`) plus the Common
+//!   `ProviderType` enum and the typed policy (`Policy::Authored`: the variant
+//!   -> schema field, provide-method and prepare-method tables), derive the
+//!   `ProviderType` -> `VSCodeAPI/languages/<method>` map and gate every
+//!   identifier against the schema and the `ExtHostLanguageFeaturesShape`
+//!   methods (`Derive`), render
+//!   `Element/Mountain/Configuration/Generated/Surface/
+//!   ILanguageFeaturesService.rs` (`Render`) and write it through
+//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
+//!   false.
 //! - `MUST` derive the surface method for each mapped variant from the schema
 //!   field's `languages.register*` method, never from a hand-typed surface
 //!   (mechanism: `Derive::Resolve_Method`).
@@ -40,8 +42,8 @@
 //!   absent from `ProvideMethods` fall through to `_ => None`.
 //! - Does not emit JSON or redb rows; the generated Rust map is the consumer
 //!   surface.
-//! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`; the
-//!   Rust compile happens in Mountain.
+//! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
+//!   the Rust compile happens in Mountain.
 //!
 //! Schema index: `LanguageFeatureSurface` declares its children and owns no
 //! definition of its own.

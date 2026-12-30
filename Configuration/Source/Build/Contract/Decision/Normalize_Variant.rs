@@ -23,14 +23,13 @@ pub(crate) fn Fn(Value:&str) -> Type<String> {
 use std::collections::{BTreeMap, HashMap};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Build::Contract::Decision::{
-		Environment_Pairs::Fn as Environment_Pairs,
-		Normalize_Mode::Fn as Normalize_Mode,
-		Resolve::Fn as Resolve,
-		Struct,
-		Summary::Fn as Summary,
-		Variant_Plan::Fn as Variant_Plan,
-	},
+
+use crate::Build::Contract::Decision::{
+	Environment_Pairs::Fn as Environment_Pairs,
+	Normalize_Mode::Fn as Normalize_Mode,
+	Resolve::Fn as Resolve,
+	Struct,
+	Summary::Fn as Summary,
+	Variant_Plan::Fn as Variant_Plan,
 };
 use self::Fn as Normalize_Variant;

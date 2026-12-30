@@ -69,7 +69,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::{
-	Channel::Extract::RouteTable,
-	Provider::Source::Const as Source,
-};
+use crate::{Channel::Extract::RouteTable, Provider::Source::Const as Source};

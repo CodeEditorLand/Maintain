@@ -114,7 +114,8 @@ pub fn Debug_REPL(Profile:&str) -> bool {
 
 /// Whether a real route Cargo feature is active for the running build script.
 pub fn Active() -> bool {
-	if Hosted::Environment::Read::String("CARGO_FEATURE_FEATURECORE").is_some() {
+	if Hosted::Environment::Read::String("CARGO_FEATURE_FEATURECORE").is_some()
+	{
 		return true;
 	}
 
@@ -138,4 +139,5 @@ pub fn DevLog_Active() -> bool {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::Build::Resolution::Route::Preset::Preset_Row::Fn as Preset_Row;

@@ -9,16 +9,15 @@
 //!   `[workspace.dependencies]` entries, reads every member manifest for its
 //!   internal dependency edges, and runs `Audit` against the checked-in
 //!   manifests.
-//! - `Audit(Root, &mut Map)`: appends one `Finding` per drift; never writes.
-//!   An ownership input classified `BuildTree` is a build output tree produced
-//!   by its owning build, so its absence on a clean checkout is not drift; the
+//! - `Audit(Root, &mut Map)`: appends one `Finding` per drift; never writes. An
+//!   ownership input classified `BuildTree` is a build output tree produced by
+//!   its owning build, so its absence on a clean checkout is not drift; the
 //!   remaining ownership inputs must exist on disk.
 //! - `Ownership_Inputs(Root)`: the typed ownership-map inputs.
 //! - `MUST` derive member crates from `Cargo.toml` facts (a crate whose
 //!   manifest declares its own `[workspace]` is not a member; the root
 //!   `[workspace] exclude` list owned by `Hosted::Workspace` is honoured) and
-//!   never
-//!   rewrite external dependency entries.
+//!   never rewrite external dependency entries.
 //! - `MUST` sort crates in root `[workspace] members` order (`Substrate/`
 //!   first, then `Element/`, each lexicographic) and edges deterministically.
 //!

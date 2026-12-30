@@ -29,5 +29,4 @@ use Tabular::Storage::Table::Foundation::Identity::{
 	Clock::Const as ClockTable,
 	ClockKey::Const as ClockKey,
 };
-
 use ::Knowledge::{ReadOnly, Record};

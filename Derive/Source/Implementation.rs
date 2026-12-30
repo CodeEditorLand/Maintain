@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Path`: the one source-path table for every implementation ledger row
-//!   (Common, Cocoon, Maintain, Mountain, Rest and Routes). The pure
-//!   constants have no dependency on Maintain, so the Codegen::Sync leaf and
-//!   the `Implementation` leaf crate read the same paths as
+//!   (Common, Cocoon, Maintain, Mountain, Rest and Routes). The pure constants
+//!   have no dependency on Maintain, so the Codegen::Sync leaf and the
+//!   `Implementation` leaf crate read the same paths as
 //!   `::Derive::Implementation::Path::<Family>::<Leaf>::Const`.
 //! - `MUST` keep every path here a single authored constant; the
 //!   `Implementation` leaf crate owns the derivation and ledger rows that

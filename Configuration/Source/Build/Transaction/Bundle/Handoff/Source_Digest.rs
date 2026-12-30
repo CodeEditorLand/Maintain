@@ -48,25 +48,23 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Build::{
-		Contract::Decision,
-		Transaction::Bundle::{
-			Contract::{
-				Handoff::Struct as Handoff,
-				ManifestSchema::Const as MANIFEST_SCHEMA,
-				Request::Struct as Request,
-				RequestSchema::Const as REQUEST_SCHEMA,
-			},
-			Handoff::{
-				Cache_Key::Fn as Cache_Key,
-				Ensure::Fn as Ensure,
-				Safe_Relative::Fn as Safe_Relative,
-				Safe_URL_Path::Fn as Safe_URL_Path,
-				Validate_Manifest::Fn as Validate_Manifest,
-			},
+
+use crate::Build::{
+	Contract::Decision,
+	Transaction::Bundle::{
+		Contract::{
+			Handoff::Struct as Handoff,
+			ManifestSchema::Const as MANIFEST_SCHEMA,
+			Request::Struct as Request,
+			RequestSchema::Const as REQUEST_SCHEMA,
+		},
+		Handoff::{
+			Cache_Key::Fn as Cache_Key,
+			Ensure::Fn as Ensure,
+			Safe_Relative::Fn as Safe_Relative,
+			Safe_URL_Path::Fn as Safe_URL_Path,
+			Validate_Manifest::Fn as Validate_Manifest,
 		},
 	},
 };

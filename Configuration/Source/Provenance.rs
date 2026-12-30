@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Model`, `Contract` and `Digest` live in the lower `::Generator::Provenance`
-//!   owner: the `Land.Provenance/1` manifest shape (`Manifest`, `Entry`,
-//!   `Digest_Row`), the paths/schema tags/policy vocabulary, and the declared
-//!   file/tree/glob/section digests with the certificate freshness resolvers.
+//! - `Model`, `Contract` and `Digest` live in the lower
+//!   `::Generator::Provenance` owner: the `Land.Provenance/1` manifest shape
+//!   (`Manifest`, `Entry`, `Digest_Row`), the paths/schema tags/policy
+//!   vocabulary, and the declared file/tree/glob/section digests with the
+//!   certificate freshness resolvers.
 //! - Maintain's `Model` rows are keyed by the `ID` columns of the typed
 //!   generation-ledger view (`Registry::Ledger::Fn()`), whose derived rows are
 //!   published as `Target/Knowledge.redb#DerivedGenerationRegistry`.
@@ -17,8 +18,8 @@
 //!   regeneration command.
 //! - `Manifest::Build_From`/`Read_With` and `Check::Fn_With`/`Fn_From_With`
 //!   read every derived section a call names through one verified
-//!   `Store::Derived::Read::Snapshot`; `Run::Fn` shares one snapshot across
-//!   the check findings and the stored manifest.
+//!   `Store::Derived::Read::Snapshot`; `Run::Fn` shares one snapshot across the
+//!   check findings and the stored manifest.
 //! - `Header::Fn`: the one banner check shared by the generation gate and the
 //!   provenance check; accepts an unversioned banner or the exact
 //!   `Hosted::Provenance` versioned spelling.

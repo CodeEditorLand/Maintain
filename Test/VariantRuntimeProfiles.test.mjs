@@ -255,9 +255,7 @@ const ArrayLiteral = (text, name) => {
 
 test("Reactor umbrella registry and Mountain manifest agree on the 45-member umbrella with no pending opt-in actors", () => {
 	const manifest = Read("Element/Mountain/Cargo.toml");
-	const registry = Read(
-		"Element/Maintain/FeatureCore/Source/Registry.rs",
-	);
+	const registry = Read("Element/Maintain/FeatureCore/Source/Registry.rs");
 	const backendMatch = /^ReactorBackend\s*=\s*\[([\s\S]*?)^\]/m.exec(
 		manifest,
 	);

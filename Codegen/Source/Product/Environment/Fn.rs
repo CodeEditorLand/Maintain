@@ -20,14 +20,10 @@
 /// Returns `Enum::Refused` when a file cannot be read or parsed, or needs
 /// shell expansion.
 pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
-	super::WithProduction::Fn(
-		LandRoot,
-		crate::Product::Production::Fn(),
-	)
+	super::WithProduction::Fn(LandRoot, crate::Product::Production::Fn())
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::Result::Type;

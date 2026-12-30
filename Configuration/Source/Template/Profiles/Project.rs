@@ -88,9 +88,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	}
 
 	for (Path, Text) in &Outputs {
-		Hosted::File::WriteChanged::Fn(Path, Text).map_err(|Cause| {
-			format!("{}: {Cause}", Path.display())
-		})?;
+		Hosted::File::WriteChanged::Fn(Path, Text)
+			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 	}
 
 	Ok(Changed)

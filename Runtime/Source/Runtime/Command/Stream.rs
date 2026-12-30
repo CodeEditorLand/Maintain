@@ -100,7 +100,9 @@ pub fn Fn(
 	CWD:&Path,
 
 	Environment:&[(&str, &str)],
-) -> Type<i32> { Run_Child(Program, Args, CWD, Environment).map(|(Code, _Usage)| Code) }
+) -> Type<i32> {
+	Run_Child(Program, Args, CWD, Environment).map(|(Code, _Usage)| Code)
+}
 
 /// Run one console-owning child and return its exit code plus the child usage
 /// the shared platform owner exposes.
@@ -119,8 +121,10 @@ fn Run_Child(
 		.spawn()
 		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
-	let (Status, Usage) = Hosted::Platform::Process::Usage::Wait_Child(&mut Child)
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
+	let (Status, Usage) = Hosted::Platform::Process::Usage::Wait_Child(
+		&mut Child,
+	)
+	.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	Ok((Status.code().unwrap_or(-1), Usage))
 }
@@ -148,35 +152,36 @@ pub fn Measured(
 		match Run_Child(Program, Args, CWD, Environment) {
 			Ok((Code, Usage)) => (Ok(Code), Usage),
 
-			Err(Why) => (
-				Err(Why),
-
-				Hosted::Platform::Process::Usage::Usage::default(),
-			),
+			Err(Why) => {
+				(Err(Why), Hosted::Platform::Process::Usage::Usage::default())
+			},
 		}
 	});
 
 	let Detail = match &Outcome {
-		Ok(Code) if *Code == 0 => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
+		Ok(Code) if *Code == 0 => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Changed(true)
+		},
 
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Changed(true),
+		Ok(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false)
+		},
 
-		Ok(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Success(false),
-
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = ::Generator::Stage::Record(Stage, Owner, Measured, Detail);
@@ -231,11 +236,8 @@ pub fn Supervised(
 		Command.spawn()
 	};
 
-	let Status =
-		crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
-			.map_err(|Cause| {
-				Enum::Command(format!("{}: {}", Resolved, Cause))
-			})?;
+	let Status = crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
+		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	Ok(Status.code().unwrap_or(-1))
 }

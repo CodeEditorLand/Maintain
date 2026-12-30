@@ -90,7 +90,6 @@ use Syntactic::TypeScript::Model::{
 	Declare::Type_Decl::Struct as Type_Decl,
 	Type::Enum as Type_Model,
 };
-
 use ::Derive::DTO::Model::{
 	Item_Kind::Enum as Item_Kind,
 	Item_Model::Struct as Item_Model,

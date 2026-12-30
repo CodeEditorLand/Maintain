@@ -113,7 +113,6 @@ use Tabular::Storage::Table::{
 	Contract::Service::Service::Const as Service,
 	Foundation::Identity::Metadata::Const as MetadataTable,
 };
-
 use ::Knowledge::{Database, Record};
 
 use crate::Resolve;

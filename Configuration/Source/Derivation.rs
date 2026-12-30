@@ -4,9 +4,9 @@
 //!
 //! - Declares the Maintain-owned `Hosted::Derivation::Domain` adapters:
 //!   `FactKeys`, `KnowledgeDCE`, `ServiceGraph`, `RestFacts`, `Conformance`,
-//!   `ReactorDescriptors` and `TestBuild`, plus the `Catalog` of every
-//!   domain registered with the shared engine. The `Maintain.Codegen.DTO`
-//!   domain lives in the lower `Codegen` crate's `Derivation::DTO`.
+//!   `ReactorDescriptors` and `TestBuild`, plus the `Catalog` of every domain
+//!   registered with the shared engine. The `Maintain.Codegen.DTO` domain lives
+//!   in the lower `Codegen` crate's `Derivation::DTO`.
 //! - Every adapter is a thin typed contract over the single domain
 //!   implementation (`Derive::FactKeys::Compute`, `KnowledgeDCE::Run`,
 //!   `ServiceGraph::Derive`); no adapter re-implements parsing, joining or

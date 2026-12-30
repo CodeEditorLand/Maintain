@@ -1531,21 +1531,23 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 			let Decision = match &Identity {
-				Some(Identity) => Hosted::Stage::Cache::Probe_Restore_With(
-					&Manager,
-					Root,
-					Identity,
-					|Outputs| {
-						::Generator::Provenance::Digest::Declared_Outputs_Current(
+				Some(Identity) => {
+					Hosted::Stage::Cache::Probe_Restore_With(
+						&Manager,
+						Root,
+						Identity,
+						|Outputs| {
+							::Generator::Provenance::Digest::Declared_Outputs_Current(
 							Root, Outputs,
 						)
-					},
-					|Output, Bytes| {
-						::Generator::Provenance::Digest::Restore_Stage_Section(
+						},
+						|Output, Bytes| {
+							::Generator::Provenance::Digest::Restore_Stage_Section(
 							Root, Output, Bytes,
 						)
-					},
-				),
+						},
+					)
+				},
 
 				None => {
 					Hosted::Stage::Cache::Probe::Miss {
@@ -1597,8 +1599,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 							&["Target/Knowledge.redb#DerivedStateAuthority"],
 						);
 
-					let Digest =
-						Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+					let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 					let Marker = Hosted::Stage::Cache::Marker::New(
 						"Maintain.StateAuthority",
@@ -1772,16 +1773,20 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Check_Inner(Root));
 
 	let Detail = match &Outcome {
-		Ok(()) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		),
+		Ok(()) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	::Generator::Stage::Record(
@@ -1856,7 +1861,9 @@ mod Test {
 			Values:vec![Store::Derived::Column::Type {
 				Name:String::from("Authority"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from("Fixture")),
+				Value:Store::Derived::Value::Enum::Text(String::from(
+					"Fixture",
+				)),
 			}],
 
 			Provenance:String::from("test@1"),
@@ -1896,10 +1903,7 @@ mod Test {
 		.With_Configuration(
 			&::Generator::Provenance::Digest::Configuration_Digest(&[
 				("stage", "maintain-state-authority-publish"),
-				(
-					"section",
-					"Target/Knowledge.redb#DerivedStateAuthority",
-				),
+				("section", "Target/Knowledge.redb#DerivedStateAuthority"),
 			]),
 		);
 

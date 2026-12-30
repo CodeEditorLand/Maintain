@@ -2615,13 +2615,14 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	{
 		match Hosted::Certificate::Parse(CertificateText) {
 			Ok(Fresh) => {
-				for Finding in Hosted::Derivation::Drift::Verify_Certificate_With(
-					Root,
-					CERTIFICATE,
-					&Fresh,
-					&Certificate_Generator(),
-					Resolve_Section,
-				) {
+				for Finding in
+					Hosted::Derivation::Drift::Verify_Certificate_With(
+						Root,
+						CERTIFICATE,
+						&Fresh,
+						&Certificate_Generator(),
+						Resolve_Section,
+					) {
 					Result.Errors.push(Finding.Detail);
 				}
 			},
@@ -4079,7 +4080,8 @@ pub fn Input_Rows(
 				Rows.push(Row);
 			}
 		} else if At.is_dir() {
-			if let Ok((SHA, Bytes)) = ::Generator::Provenance::Digest::Directory(&At)
+			if let Ok((SHA, Bytes)) =
+				::Generator::Provenance::Digest::Directory(&At)
 			{
 				Rows.push(Hosted::Certificate::DigestRow {
 					Path:Relative,
@@ -4103,6 +4105,7 @@ pub fn Input_Rows(
 /// `None` for every other row so the canonical verifier handles it.
 fn Resolve_Section(
 	Row:&Hosted::Certificate::DigestRow,
+
 	Root:&std::path::Path,
 ) -> Option<Result<(String, u64), String>> {
 	if Row.Path != TAURI_CONFIG_FACT_SECTION {

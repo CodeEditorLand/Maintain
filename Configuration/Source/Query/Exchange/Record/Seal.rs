@@ -9,6 +9,6 @@ pub(in crate::Query::Exchange) fn Fn<T:Serialize>(Record:&T) -> Type<String> {
 
 use serde::Serialize;
 use Identity::Digest;
-
 use ::Generator::Runtime::Error::Result::Type;
+
 use super::super::Contract::Error::Fn as Error;

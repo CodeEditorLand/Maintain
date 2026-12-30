@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn`: The typed `Derived::ImplementationState` rows in
-//!   `Target/Knowledge.redb` equal a fresh
-//!   `Implementation::Derive::Rows` derivation with an empty in-flight
-//!   scope; a difference names `Maintain Implementation`.
+//!   `Target/Knowledge.redb` equal a fresh `Implementation::Derive::Rows`
+//!   derivation with an empty in-flight scope; a difference names `Maintain
+//!   Implementation`.
 //!
 //! ## Limits
 //!

@@ -46,7 +46,5 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Configuration,
-	Script::Contract::Action,
-};
+
+use crate::{Configuration, Script::Contract::Action};

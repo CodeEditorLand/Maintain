@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Const`: The generated Wind channel mirror barrel (`Channel.ts`).
-//! - `Constants`: The compact generated startup projection (`Channel.Constants.ts`).
+//! - `Constants`: The compact generated startup projection
+//!   (`Channel.Constants.ts`).
 //! - `Table`: The generated full channel row table (`Channel.Table.ts`).
 //!
 //! ## Limits

@@ -38,4 +38,5 @@ impl Store::Runtime::Junction::Producer::Trait for Struct {
 use std::path::Path;
 
 use ::Runtime::Command::Stream;
+
 use super::Struct;

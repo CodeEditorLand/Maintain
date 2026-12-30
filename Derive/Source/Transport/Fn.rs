@@ -589,7 +589,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		}
 	}
 
-	// --- Common Domain Route rows: route-selection facts, classified by kind ---
+	// --- Common Domain Route rows: route-selection facts, classified by kind
+	// ---
 	for Row in &CommonRoutes {
 		Classified.push(ClassifiedRow {
 			Source:String::from("CommonRoute"),
@@ -801,10 +802,12 @@ fn Protocol_Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Type<String> {
 	match &Column.Value {
 		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
 
-		_ => Err(Enum::Manifest(format!(
-			"transport: derived MainThreadProtocol row `{}` column `{Name}` is not text",
-			Row.Key
-		))),
+		_ => {
+			Err(Enum::Manifest(format!(
+				"transport: derived MainThreadProtocol row `{}` column `{Name}` is not text",
+				Row.Key
+			)))
+		},
 	}
 }
 
@@ -831,14 +834,12 @@ use Common::{
 		Wire,
 	},
 };
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Transport::{
-		Extract,
-		Path as Transport_Path,
-		Policy,
-		Project,
-		Project::Classified::Struct as ClassifiedRow,
-	},
+
+use crate::Transport::{
+	Extract,
+	Path as Transport_Path,
+	Policy,
+	Project,
+	Project::Classified::Struct as ClassifiedRow,
 };

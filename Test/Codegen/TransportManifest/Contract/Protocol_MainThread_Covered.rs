@@ -1,6 +1,7 @@
 //! # Test::Codegen::TransportManifest::Contract::Protocol_MainThread_Covered: derived protocol RPC rows, route rows and MainThreadProtocol rows are covered.
 
-/// Derived protocol RPC rows, route rows and MainThreadProtocol rows are covered.
+/// Derived protocol RPC rows, route rows and MainThreadProtocol rows are
+/// covered.
 #[test]
 fn Fn() {
 	let Model = crate::Support::Model::Fn();
@@ -80,7 +81,8 @@ fn Fn() {
 		);
 	}
 
-	let Routes = Extract::Entry::CommonRoute::Fn().expect("Common Domain Route rows");
+	let Routes =
+		Extract::Entry::CommonRoute::Fn().expect("Common Domain Route rows");
 
 	assert_eq!(Routes.len(), 75, "Common Domain Route rows");
 
@@ -114,7 +116,10 @@ fn Fn() {
 	)
 	.expect("derived MainThreadProtocol rows");
 
-	assert!(!Main_Rows.is_empty(), "derived MainThreadProtocol rows are published");
+	assert!(
+		!Main_Rows.is_empty(),
+		"derived MainThreadProtocol rows are published"
+	);
 
 	let mut Main_Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
@@ -147,10 +152,9 @@ fn Fn() {
 
 		if !Model.Channels.iter().any(|Each| Each.ID.AsStr() == ID) {
 			assert!(
-				Model
-					.Classified
-					.iter()
-					.any(|Each| Each.Source == "MainThreadProtocol" && Each.ID == ID),
+				Model.Classified.iter().any(|Each| {
+					Each.Source == "MainThreadProtocol" && Each.ID == ID
+				}),
 				"MainThreadProtocol shape {Shape} is neither a channel nor classified"
 			);
 		}
@@ -203,12 +207,10 @@ use Common::{
 	},
 };
 use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::All;
-use LibraryMaintain::Codegen::Engine::Run;
-use LibraryMaintain::Codegen::Engine::Verb;
+use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
 use ::Codegen::Output::Transport as TransportCodegen;
-use Derive::Relay;
-use Derive::Transport;
-use Derive::Transport::Extract;
-use Derive::Transport::Policy;
-use Derive::Transport::Project;
+use Derive::{
+	Relay,
+	Transport,
+	Transport::{Extract, Policy, Project},
+};

@@ -2,40 +2,38 @@
 //!
 //! ## Contract
 //!
-//! - Each wired Maintain stage is exercised on a temporary Land root: the
-//!   first write run is `Miss`/`Cold` and writes its declared outputs, the
-//!   second run is `Hit`/`Current` and does not rewrite them, and the
-//!   recorded marker carries the stage generator identity and output rows.
+//! - Each wired Maintain stage is exercised on a temporary Land root: the first
+//!   write run is `Miss`/`Cold` and writes its declared outputs, the second run
+//!   is `Hit`/`Current` and does not rewrite them, and the recorded marker
+//!   carries the stage generator identity and output rows.
 //! - `Codegen::Engine::Run::Fn` (the `DirectoryFence` generator): an input
-//!   change misses with `Input_Changed`; a `DryRun` configuration change
-//!   misses with `Configuration_Changed`; deleting an output and its object
-//!   misses with `Output_Missing`; altering an output byte and removing its
-//!   object misses with `Output_Changed`; deleting only the file restores it
-//!   through `Probe_Restore` as a hit; `LAND_REACTOR_BUILD=0` reports
+//!   change misses with `Input_Changed`; a `DryRun` configuration change misses
+//!   with `Configuration_Changed`; deleting an output and its object misses
+//!   with `Output_Missing`; altering an output byte and removing its object
+//!   misses with `Output_Changed`; deleting only the file restores it through
+//!   `Probe_Restore` as a hit; `LAND_REACTOR_BUILD=0` reports
 //!   `Uncached`/`Cache_Disabled` and writes no marker.
 //! - `Registry::Projection::Publish`: cold publish returns `Ok(true)` and
 //!   publishes the `DerivedGenerationRegistry` rows, the second run returns
 //!   `Ok(false)` as `Hit`/`Current`; removing the store misses with
-//!   `Output_Missing`; replacing the section rows misses with
-//!   `Output_Changed`; a disabled cache reports `Uncached`/`Cache_Disabled`
-//!   and writes no marker.
-//! - `StateAuthority::Publish`: a recorded identity marker hits with
-//!   `Ok(0)` and leaves the published `DerivedStateAuthority` section
-//!   untouched; the same marker identity explains `Input_Changed`,
-//!   `Generator_Changed`, `Configuration_Changed`, `Output_Missing` and
-//!   `Output_Changed`; the cache-disabled probe is
-//!   `Uncached`/`Cache_Disabled` and no marker is written.
+//!   `Output_Missing`; replacing the section rows misses with `Output_Changed`;
+//!   a disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
+//! - `StateAuthority::Publish`: a recorded identity marker hits with `Ok(0)`
+//!   and leaves the published `DerivedStateAuthority` section untouched; the
+//!   same marker identity explains `Input_Changed`, `Generator_Changed`,
+//!   `Configuration_Changed`, `Output_Missing` and `Output_Changed`; the
+//!   cache-disabled probe is `Uncached`/`Cache_Disabled` and no marker is
+//!   written.
 //! - `Implementation::Derive::Rows::Publish`: the recorded marker hits with
 //!   `Ok(0)`, the marker identity explains `Configuration_Changed`, and a
 //!   disabled cache runs the body instead of accepting the hit and never
 //!   rewrites the marker.
-//! - `Manual::Run::Fn`: the writing run misses cold and writes the manual
-//!   tree, the second run hits and rewrites nothing; `Check`/`DryRun` always
-//!   render without consulting or writing the cache; removing the manual tree
-//!   misses with `Output_Missing`; editing a generated page misses with
-//!   `Output_Changed`; editing a catalog input misses with `Input_Changed`;
-//!   a disabled cache reports `Uncached`/`Cache_Disabled` and writes no
-//!   marker.
+//! - `Manual::Run::Fn`: the writing run misses cold and writes the manual tree,
+//!   the second run hits and rewrites nothing; `Check`/`DryRun` always render
+//!   without consulting or writing the cache; removing the manual tree misses
+//!   with `Output_Missing`; editing a generated page misses with
+//!   `Output_Changed`; editing a catalog input misses with `Input_Changed`; a
+//!   disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 //!
@@ -59,13 +57,7 @@ use std::{
 };
 
 use Hosted::Stage::{
-	Cache::{
-		Digest_Outputs,
-		Identity,
-		Manager_Of,
-		Marker,
-		Output,
-	},
+	Cache::{Digest_Outputs, Identity, Manager_Of, Marker, Output},
 	Cache_Status,
 	Record,
 	Why_Rebuilt,
@@ -105,10 +97,7 @@ impl Drop for Capture_Guard {
 }
 
 fn Clear_Captured() {
-	CAPTURED
-		.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.clear();
+	CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
 }
 
 fn Last_Stage(Stage:&str) -> Record {
@@ -148,14 +137,11 @@ impl Environment_Guard {
 	fn Isolate(Root:&Path) -> Self {
 		Self::Set(
 			"LAND_SHARED_CACHE",
-
 			Some(&Root.join("Target/build-reactor").to_string_lossy()),
 		)
 	}
 
-	fn Disable_Cache() -> Self {
-		Self::Set("LAND_REACTOR_BUILD", Some("0"))
-	}
+	fn Disable_Cache() -> Self { Self::Set("LAND_REACTOR_BUILD", Some("0")) }
 }
 
 impl Drop for Environment_Guard {
@@ -173,6 +159,7 @@ impl Drop for Environment_Guard {
 
 struct Root_Environment_Guard {
 	Shared:Environment_Guard,
+
 	Reactor:Option<Environment_Guard>,
 }
 
@@ -183,7 +170,6 @@ impl Root_Environment_Guard {
 
 			Reactor:Some(Environment_Guard::Set(
 				"LAND_REACTOR_BUILD",
-
 				Some("1"),
 			)),
 		}
@@ -225,9 +211,7 @@ impl Drop for Temp {
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
-fn Store_Path(Root:&Path) -> PathBuf {
-	Root.join("Target/Knowledge.redb")
-}
+fn Store_Path(Root:&Path) -> PathBuf { Root.join("Target/Knowledge.redb") }
 
 fn Marker_For(
 	Root:&Path,
@@ -245,9 +229,10 @@ fn Marker_For(
 
 	let Marker:Marker = serde_json::from_value(Entry.Payload).ok()?;
 
-	let Identity = Identity::New(&Entry.Namespace, &Entry.Name, &Marker.Generator)
-		.With_Input(&Marker.Input_Digest)
-		.With_Configuration(&Marker.Configuration_Digest);
+	let Identity =
+		Identity::New(&Entry.Namespace, &Entry.Name, &Marker.Generator)
+			.With_Input(&Marker.Input_Digest)
+			.With_Configuration(&Marker.Configuration_Digest);
 
 	Some((Identity, Marker))
 }
@@ -285,13 +270,12 @@ fn Bumped_Input(Identity:&Identity) -> Identity {
 }
 
 fn Probe_Why(Root:&Path, Identity:&Identity) -> (Cache_Status, Why_Rebuilt) {
-	let Decision = Hosted::Stage::Cache::Probe(
-		&Manager_Of(Root),
-		Identity,
-		|Outputs| {
-			Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)
-		},
-	);
+	let Decision =
+		Hosted::Stage::Cache::Probe(&Manager_Of(Root), Identity, |Outputs| {
+			Generator::Provenance::Digest::Declared_Outputs_Current(
+				Root, Outputs,
+			)
+		});
 
 	(Decision.Cache(), Decision.Why())
 }
@@ -314,7 +298,12 @@ fn Modified(At:&Path) -> std::time::SystemTime {
 		.expect("file metadata")
 }
 
-fn Assert_Stage(Record:&Record, Cache:Cache_Status, Why:Why_Rebuilt, Changed:bool) {
+fn Assert_Stage(
+	Record:&Record,
+	Cache:Cache_Status,
+	Why:Why_Rebuilt,
+	Changed:bool,
+) {
 	assert_eq!(Record.Cache, Cache, "stage {}", Record.Stage);
 
 	assert_eq!(Record.Why_Rebuilt, Why, "stage {}", Record.Stage);
@@ -331,7 +320,6 @@ fn Object_Of(Root:&Path, Digest:&str) -> PathBuf {
 fn Remove_Output_Object(Root:&Path, Output:&Output) {
 	for At in [
 		Object_Of(Root, &Output.Digest),
-
 		Manager_Of(Root).Root().join("trees").join(&Output.Digest),
 	] {
 		if At.is_file() {
@@ -352,17 +340,17 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	let _Environment = Root_Environment_Guard::Enabled(Root);
 
-	let Operation = LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-
 		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
-
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
-	let Input_Path = "Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs";
+	let Input_Path =
+		"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs";
 
 	Clear_Captured();
 
@@ -389,8 +377,9 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		})
 		.collect();
 
-	let (Identity, Marker) = Marker_For(Root, "maintain-codegen", "DirectoryFence")
-		.expect("codegen marker");
+	let (Identity, Marker) =
+		Marker_For(Root, "maintain-codegen", "DirectoryFence")
+			.expect("codegen marker");
 
 	assert_eq!(Marker.Generator, "Maintain.Codegen.DirectoryFence@1.0.0");
 
@@ -445,8 +434,9 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		assert_eq!(Modified(At), Before[Index], "input change rewrote output");
 	}
 
-	let (Identity, Marker) = Marker_For(Root, "maintain-codegen", "DirectoryFence")
-		.expect("updated codegen marker");
+	let (Identity, Marker) =
+		Marker_For(Root, "maintain-codegen", "DirectoryFence")
+			.expect("updated codegen marker");
 
 	// Configuration change: a DryRun probe changes the dry-run configuration
 	// digest while inputs and generator stay the same.
@@ -575,7 +565,8 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	// and neither the generator marker nor the pre-render marker is written.
 	let Disabled = Temp::Create("codegen-disabled");
 
-	let _Disabled_Environment = Root_Environment_Guard::Disabled(&Disabled.Root);
+	let _Disabled_Environment =
+		Root_Environment_Guard::Disabled(&Disabled.Root);
 
 	Clear_Captured();
 
@@ -602,7 +593,10 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		assert!(Disabled.Root.join(Relative).is_file());
 	}
 
-	assert_eq!(Marker_Count(&Disabled.Root, "maintain-codegen", "DirectoryFence"), 0);
+	assert_eq!(
+		Marker_Count(&Disabled.Root, "maintain-codegen", "DirectoryFence"),
+		0
+	);
 
 	assert_eq!(
 		Marker_Count(&Disabled.Root, "maintain-codegen-render", Outputs[0]),
@@ -648,8 +642,9 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	assert_eq!(Published, Expected);
 
-	let (Identity, Marker) = Marker_For(Root, "maintain-registry-projection", "publish")
-		.expect("projection marker");
+	let (Identity, Marker) =
+		Marker_For(Root, "maintain-registry-projection", "publish")
+			.expect("projection marker");
 
 	assert_eq!(
 		Marker.Generator,
@@ -789,7 +784,12 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	let Restored_Changed = Last_Stage("Maintain.Registry.Projection");
 
-	Assert_Stage(&Restored_Changed, Cache_Status::Hit, Why_Rebuilt::Current, false);
+	Assert_Stage(
+		&Restored_Changed,
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
@@ -847,7 +847,8 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	// Uncached/Cache_Disabled and writes no marker.
 	let Disabled = Temp::Create("projection-disabled");
 
-	let _Disabled_Environment = Root_Environment_Guard::Disabled(&Disabled.Root);
+	let _Disabled_Environment =
+		Root_Environment_Guard::Disabled(&Disabled.Root);
 
 	Clear_Captured();
 
@@ -881,28 +882,20 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	);
 }
 
-const StateAuthority_Section:&str = "Target/Knowledge.redb#DerivedStateAuthority";
+const StateAuthority_Section:&str =
+	"Target/Knowledge.redb#DerivedStateAuthority";
 
 fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 	for Relative in [
 		Codegen::Generator::Services::Constants::ManifestPath::Const,
-
 		"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
-
 		"Element/Wind/Source/IPC/SkyEvent.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
-
 		"Element/Sky/Source/Function/Sky/Bridge/InstallDeadChannelListeners.ts",
 	] {
 		Write_File(Root, Relative, "// fixture input\n");
@@ -958,7 +951,8 @@ fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 
 		let Digest = Digest_Outputs(&Outputs);
 
-		let Marker = Marker::New("Maintain.StateAuthority", &Identity, &Digest, Outputs);
+		let Marker =
+			Marker::New("Maintain.StateAuthority", &Identity, &Digest, Outputs);
 
 		assert!(Hosted::Stage::Cache::Record(
 			&Manager_Of(Root),
@@ -981,13 +975,16 @@ fn MainThread_Row() -> Store::Derived::Row::Type {
 			Store::Derived::Column::Type {
 				Name:String::from("Owner"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from("StockRenderer")),
+				Value:Store::Derived::Value::Enum::Text(String::from(
+					"StockRenderer",
+				)),
 			},
-
 			Store::Derived::Column::Type {
 				Name:String::from("Method"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from("$fixture")),
+				Value:Store::Derived::Value::Enum::Text(String::from(
+					"$fixture",
+				)),
 			},
 		],
 
@@ -1138,7 +1135,8 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	// never records a marker.
 	let Disabled = Temp::Create("state-authority-disabled");
 
-	let _Disabled_Environment = Root_Environment_Guard::Disabled(&Disabled.Root);
+	let _Disabled_Environment =
+		Root_Environment_Guard::Disabled(&Disabled.Root);
 
 	let Disabled_Identity = Prepare_StateAuthority_Root(&Disabled.Root, false);
 
@@ -1149,7 +1147,8 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 
 	Clear_Captured();
 
-	let Disabled_Outcome = LibraryMaintain::StateAuthority::Publish(&Disabled.Root);
+	let Disabled_Outcome =
+		LibraryMaintain::StateAuthority::Publish(&Disabled.Root);
 
 	let Disabled_Record = Last_Stage("Maintain.StateAuthority");
 
@@ -1226,7 +1225,10 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	)
 	.expect("implementation marker");
 
-	assert_eq!(Recorded.Generator, Implementation::Declared::Generator().expect("generator"));
+	assert_eq!(
+		Recorded.Generator,
+		Implementation::Declared::Generator().expect("generator")
+	);
 
 	assert_eq!(
 		Probe_Why(Root, &Bumped_Generator(&Marker_Identity)),
@@ -1411,7 +1413,8 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	Clear_Captured();
 
 	assert_eq!(
-		LibraryMaintain::Manual::Run::Fn(Root, false, false).expect("cold manual"),
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("cold manual"),
 		true
 	);
 
@@ -1427,8 +1430,8 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	let Modified_At = Modified(&Readme);
 
-	let (Identity, Marker) = Marker_For(Root, "maintain-manual", "render")
-		.expect("manual marker");
+	let (Identity, Marker) =
+		Marker_For(Root, "maintain-manual", "render").expect("manual marker");
 
 	assert_eq!(
 		Marker.Generator,
@@ -1442,7 +1445,8 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	Clear_Captured();
 
 	assert_eq!(
-		LibraryMaintain::Manual::Run::Fn(Root, false, false).expect("warm manual"),
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("warm manual"),
 		false
 	);
 
@@ -1541,7 +1545,12 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	Manual_Stage(&Restored_Changed);
 
-	Assert_Stage(&Restored_Changed, Cache_Status::Hit, Why_Rebuilt::Current, false);
+	Assert_Stage(
+		&Restored_Changed,
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
 
 	assert_eq!(std::fs::read(&Readme).expect("manual readme restored"), Page);
 
@@ -1667,7 +1676,8 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	// Uncached/Cache_Disabled and records no marker.
 	let Disabled = Temp::Create("manual-disabled");
 
-	let _Disabled_Environment = Root_Environment_Guard::Disabled(&Disabled.Root);
+	let _Disabled_Environment =
+		Root_Environment_Guard::Disabled(&Disabled.Root);
 
 	Prepare_Manual_Root(&Disabled.Root);
 

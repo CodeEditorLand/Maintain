@@ -21,8 +21,6 @@
 
 use std::collections::BTreeMap;
 
-use super::Values::Values;
-
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
@@ -31,6 +29,8 @@ use ::Generator::KnowledgeDCE::{
 	},
 	JSON::Literal,
 };
+
+use super::Values::Values;
 
 /// The generated static dispatch helper for Wind/Sky.
 pub fn RouteDispatch(

@@ -30,11 +30,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	let Text = super::super::super::Read::Fn(&At)?;
 
-	let Rows = ::Derive::Stub::Extract::Fn::Fn(
-		&Text,
-		super::Constants::Source::Const,
-	)
-	.map_err(|Each| ::Generator::Runtime::Error::Enum::Manifest(Each.join("; ")))?;
+	let Rows =
+		::Derive::Stub::Extract::Fn::Fn(&Text, super::Constants::Source::Const)
+			.map_err(|Each| {
+				::Generator::Runtime::Error::Enum::Manifest(Each.join("; "))
+			})?;
 
 	Ok(super::super::super::Artefact::Struct {
 		Path:LandRoot.join(super::Constants::Destination::Const),

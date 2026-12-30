@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Build(Entries) -> Baseline`: projects measured entries with non-zero bytes
-//!   into sorted `(Category, ID, Bytes)` rows and computes the canonical digest.
+//! - `Build(Entries) -> Baseline`: projects measured entries with non-zero
+//!   bytes into sorted `(Category, ID, Bytes)` rows and computes the canonical
+//!   digest.
 //! - `Digest_Of(Entries) -> String`: SHA-256 over sorted
 //!   `Category\tID\tBytes\n` lines through `Hosted::Digest::Bytes`.
-//! - `From_Rows(Schema, Domain, Version, Digest, Rows) -> Result<Baseline, String>`:
-//!   validates schema/domain/version, category labels, uniqueness, deterministic
-//!   order and digest; refuses unknown categories or tampered rows.
+//! - `From_Rows(Schema, Domain, Version, Digest, Rows) -> Result<Baseline,
+//!   String>`: validates schema/domain/version, category labels, uniqueness,
+//!   deterministic order and digest; refuses unknown categories or tampered
+//!   rows.
 //! - `Read(Root) -> Result<Option<Baseline>, String>`: reads the compiled typed
 //!   projection at `Contract::Baseline_Relative`; `None` before the first
 //!   explicit acceptance, an error when its identity, rows or digest drifted.
@@ -22,8 +24,8 @@
 //! - Reads and writes only the one typed baseline projection; no JSON, redb or
 //!   second cache.
 //! - The projection is compiled into the crate through `include!`, so accepting
-//!   a new baseline takes effect after the next build; the projection bytes stay
-//!   part of the ownership gate inputs.
+//!   a new baseline takes effect after the next build; the projection bytes
+//!   stay part of the ownership gate inputs.
 
 mod Projection {
 	include!(concat!(
@@ -34,7 +36,8 @@ mod Projection {
 
 /// Canonical SHA-256 digest over sorted baseline rows.
 pub fn Digest_Of(Entries:&[super::Model::Baseline_Entry]) -> String {
-	let mut Sorted:Vec<&super::Model::Baseline_Entry> = Entries.iter().collect();
+	let mut Sorted:Vec<&super::Model::Baseline_Entry> =
+		Entries.iter().collect();
 
 	Sorted.sort_by(|Left, Right| {
 		(Left.Category, Left.ID.as_str())
@@ -61,12 +64,14 @@ pub fn Build(Entries:&[super::Model::Entry]) -> super::Model::Baseline {
 	let mut Rows:Vec<super::Model::Baseline_Entry> = Entries
 		.iter()
 		.filter(|Each| Each.Bytes > 0)
-		.map(|Each| super::Model::Baseline_Entry {
-			Category:Each.Category,
+		.map(|Each| {
+			super::Model::Baseline_Entry {
+				Category:Each.Category,
 
-			ID:Each.ID.clone(),
+				ID:Each.ID.clone(),
 
-			Bytes:Each.Bytes,
+				Bytes:Each.Bytes,
+			}
 		})
 		.collect();
 
@@ -176,7 +181,7 @@ pub fn From_Rows(
 
 	if Sorted != Entries {
 		return Err(String::from(
-			"size budget baseline rows are not sorted deterministically"
+			"size budget baseline rows are not sorted deterministically",
 		));
 	}
 
@@ -239,7 +244,4 @@ pub fn Write(
 	Ok(Baseline)
 }
 
-use std::collections::BTreeSet;
-
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{collections::BTreeSet, fmt::Write as _, path::Path};

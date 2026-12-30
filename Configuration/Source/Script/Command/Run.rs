@@ -70,11 +70,10 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Script::{
-		Build::{Capture, Clean, Environment, Marker},
-		Contract::{Action, Verb},
-		Release::{Notarize, Sign, Updater},
-	},
+
+use crate::Script::{
+	Build::{Capture, Clean, Environment, Marker},
+	Contract::{Action, Verb},
+	Release::{Notarize, Sign, Updater},
 };
 use super::Profile;

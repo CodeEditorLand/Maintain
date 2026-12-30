@@ -21,7 +21,8 @@ pub fn Fn(Identity:&Struct) -> String {
 	);
 
 	fn Constant(Out:&mut String, Name:&str, Value:&str) {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// {Name} projected from Element/Sky/Public/product.json.\n"
 		);
 

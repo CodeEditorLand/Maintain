@@ -118,22 +118,19 @@ pub fn Stage_Package(
 
 	Request:&Request,
 ) -> Result<Outcome, String> {
-	let ((Outcome, Input_Digest), Measured) =
-		Hosted::Stage::Measure(|| {
-			let Source = match Source::Derive(Root, Plan, Environment, Request)
-			{
-				Ok(Source) => Source,
+	let ((Outcome, Input_Digest), Measured) = Hosted::Stage::Measure(|| {
+		let Source = match Source::Derive(Root, Plan, Environment, Request) {
+			Ok(Source) => Source,
 
-				Err(Why) => return (Err(Why), None),
-			};
+			Err(Why) => return (Err(Why), None),
+		};
 
-			let Input_Digest =
-				Hosted::Stage::Digest_Text(&format!("{:?}", Source));
+		let Input_Digest = Hosted::Stage::Digest_Text(&format!("{:?}", Source));
 
-			let Outcome = Stage_Source(&Source, Plan);
+		let Outcome = Stage_Source(&Source, Plan);
 
-			(Outcome, Some(Input_Digest))
-		});
+		(Outcome, Some(Input_Digest))
+	});
 
 	let Detail = match &Outcome {
 		Ok(Result) => {
@@ -343,8 +340,7 @@ fn Materialize(
 						Digest:Tree,
 					}];
 
-					let Digest =
-						Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+					let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 					let Marker = Hosted::Stage::Cache::Marker::New(
 						"Maintain.Package.Copy",

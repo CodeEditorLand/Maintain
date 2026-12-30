@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Derive`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Derive`; the parent module owns the shared
+//!   contract.
 
 /// Derive the implementation-state ledger from the committed tables and facts.
 ///
@@ -477,8 +477,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	let (ChannelText, Channel) =
 		Declared::Read_With_Path(LandRoot, "Common.Channel")?;
 
-	let ChannelWires =
-		Wires(&ChannelText, Channel, "DefineChannels", None)?;
+	let ChannelWires = Wires(&ChannelText, Channel, "DefineChannels", None)?;
 
 	let DispatchMatch = Declared::Path("Mountain.DispatchMatch")?;
 
@@ -714,9 +713,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		ModuleTree {
 			Module:String::from("VSCodeAPI"),
 
-			Directory:String::from(
-				Declared::Path("Mountain.SurfaceFiles.VSCodeAPI")?,
-			),
+			Directory:String::from(Declared::Path(
+				"Mountain.SurfaceFiles.VSCodeAPI",
+			)?),
 
 			Family:String::from("VSCodeAPI"),
 
@@ -738,9 +737,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		ModuleTree {
 			Module:String::from("ExtHostRPC"),
 
-			Directory:String::from(
-				Declared::Path("Mountain.SurfaceFiles.ExtHostRPC")?,
-			),
+			Directory:String::from(Declared::Path(
+				"Mountain.SurfaceFiles.ExtHostRPC",
+			)?),
 
 			Family:String::from("ExtHostRPC"),
 
@@ -759,9 +758,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		ModuleTree {
 			Module:String::from("VSCode"),
 
-			Directory:String::from(
-				Declared::Path("Mountain.SurfaceFiles.VSCode")?,
-			),
+			Directory:String::from(Declared::Path(
+				"Mountain.SurfaceFiles.VSCode",
+			)?),
 
 			Family:String::from("VSCode"),
 
@@ -778,13 +777,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		},
 	];
 
-	let ShapeRows = Section(&RelayText, "export const MainThreadShapeRows")
-		.unwrap_or("");
+	let ShapeRows =
+		Section(&RelayText, "export const MainThreadShapeRows").unwrap_or("");
 
-	let MainShapes = ShapeRows
-		.lines()
-		.filter(|Line| Line.starts_with("\t\""))
-		.count();
+	let MainShapes =
+		ShapeRows.lines().filter(|Line| Line.starts_with("\t\"")).count();
 
 	let MainMethods = Quoted(&RelayText, "const MainThreadMethodTable", "};")
 		.chunks(2)
@@ -806,8 +803,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let GenerationRows = ::Generator::Registry::Generators().len();
 
-	let GenerationOutputs:usize =
-		::Generator::Registry::Generators().iter().map(|Row| Row.Outputs.len()).sum();
+	let GenerationOutputs:usize = ::Generator::Registry::Generators()
+		.iter()
+		.map(|Row| Row.Outputs.len())
+		.sum();
 
 	let GenerationOwners = ::Generator::Registry::Owners().len();
 
@@ -1164,29 +1163,20 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		PolicyAliasShapes,
 	);
 
-	Pins.insert(
-		String::from("Surface.ShadowedOverrideRelay"),
-		ShadowedRelay,
-	);
+	Pins.insert(String::from("Surface.ShadowedOverrideRelay"), ShadowedRelay);
 
 	Pins.insert(String::from("Surface.Override.Native"), OverrideNative);
 
 	Pins.insert(String::from("Surface.Override.Relay"), OverrideRelay);
 
-	Pins.insert(
-		String::from("Surface.Override.Discard"),
-		OverrideDiscard,
-	);
+	Pins.insert(String::from("Surface.Override.Discard"), OverrideDiscard);
 
 	Pins.insert(
 		String::from("Surface.Override.Passthrough"),
 		OverridePassthrough,
 	);
 
-	Pins.insert(
-		String::from("Surface.Generated.Native"),
-		GeneratedNative,
-	);
+	Pins.insert(String::from("Surface.Generated.Native"), GeneratedNative);
 
 	Pins.insert(
 		String::from("Surface.Generated.Passthrough"),
@@ -1807,7 +1797,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				String::from(
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
-				String::from("Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs"),
+				String::from(
+					"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
+				),
 				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
 
@@ -1863,10 +1855,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Rows:RelayRows,
 
-			DerivedFrom:vec![
-				String::from(Relay),
-				String::from(EffectClaims),
-			],
+			DerivedFrom:vec![String::from(Relay), String::from(EffectClaims)],
 
 			Candidate:String::from(
 				"Derive from MainThreadProtocol shapes/methods plus claims; \
@@ -1981,7 +1970,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				OverrideRows.len(),
 			),
 
-			Path:String::from("Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs"),
+			Path:String::from(
+				"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
+			),
 
 			Rows:OverrideRows.len(),
 
@@ -2398,10 +2389,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Surface.VSCodeAPI.Relay"), VSCodeRelay);
 
-	Pins.insert(
-		String::from("Surface.VSCodeAPI.Discard"),
-		VSCodeDiscard,
-	);
+	Pins.insert(String::from("Surface.VSCodeAPI.Discard"), VSCodeDiscard);
 
 	Pins.insert(
 		String::from("Surface.VSCodeAPI.Passthrough"),
@@ -2608,7 +2596,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("Generated surface tables/SurfaceTree conversion"),
+			Task:String::from(
+				"Generated surface tables/SurfaceTree conversion",
+			),
 
 			Note:String::from(
 				"Generated surface tables/SurfaceTree converted to tsrs/OXC.",
@@ -2665,9 +2655,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Completed {
 			Task:String::from("OXC output reconciliation"),
 
-			Note:String::from(
-				"OXC AST/codegen rendering restored.",
-			),
+			Note:String::from("OXC AST/codegen rendering restored."),
 		},
 		Completed {
 			Task:String::from("Codegen DTO"),
@@ -2796,9 +2784,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			format!(
 				"Cross-checked Common Domain Route counts: {} presets, {} \
 				 profiles, {} overlays.",
-				RoutePresets,
-				RouteProfiles,
-				RouteOverlays,
+				RoutePresets, RouteProfiles, RouteOverlays,
 			),
 			format!(
 				"Cross-checked Channel coverage: {} wires = {} handler-backed + \
@@ -3067,10 +3053,12 @@ fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
 	match &Column.Value {
 		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
 
-		_ => Err(format!(
-			"implementation: derived row `{}` column `{Name}` is not text",
-			Row.Key
-		)),
+		_ => {
+			Err(format!(
+				"implementation: derived row `{}` column `{Name}` is not text",
+				Row.Key
+			))
+		},
 	}
 }
 
@@ -3091,6 +3079,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::{
+	Declared,
 	Parse::{
 		ArmLiterals::Fn as ArmLiterals,
 		CountLines::Fn as CountLines,
@@ -3099,12 +3088,7 @@ use crate::{
 		Vocabulary::Fn as Vocabulary,
 		VocabularyRefs::Fn as VocabularyRefs,
 	},
-	Declared,
-	Read::{
-		JSON::Fn as JSON,
-		Quoted::Fn as Quoted,
-		Section::Fn as Section,
-	},
+	Read::{JSON::Fn as JSON, Quoted::Fn as Quoted, Section::Fn as Section},
 	Record::{
 		Document::{
 			Ledger::Struct as Ledger,

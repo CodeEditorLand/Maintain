@@ -184,7 +184,10 @@ fn Emit_Entry(
 	LandRoot:&Path,
 ) -> Type<()> {
 	let Emitted = (Entry.Emit)(Machine, LandRoot).map_err(|Why| {
-		::Generator::Runtime::Error::Enum::Refused(format!("{}: {Why}", Entry.ID))
+		::Generator::Runtime::Error::Enum::Refused(format!(
+			"{}: {Why}",
+			Entry.ID
+		))
 	})?;
 
 	for Each in Emitted {

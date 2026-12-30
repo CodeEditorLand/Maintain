@@ -163,7 +163,9 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.push_str("// MainThread ownership rows derived by Maintain Build Mountain from the\n// typed Store::Derived::MainThreadProtocol rows.\n// Do not edit by hand.\n\n");
 
-	Out.push_str("/// Ownership lookup keys sorted by key.\nconst KEYS: &[&str] = &[\n");
+	Out.push_str(
+		"/// Ownership lookup keys sorted by key.\nconst KEYS: &[&str] = &[\n",
+	);
 
 	for Row in &Rows {
 		let _ = write!(Out, "    {:?},\n", Row.0);
@@ -184,15 +186,16 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 		Owner_Index.push(Owner as u8);
 
-		let SideEffect = match SideEffects.iter().position(|Each| *Each == Row.4) {
-			Some(Index) => Index,
+		let SideEffect =
+			match SideEffects.iter().position(|Each| *Each == Row.4) {
+				Some(Index) => Index,
 
-			None => {
-				SideEffects.push(Row.4);
+				None => {
+					SideEffects.push(Row.4);
 
-				SideEffects.len() - 1
-			},
-		};
+					SideEffects.len() - 1
+				},
+			};
 
 		SideEffect_Index.push(SideEffect as u8);
 
@@ -211,17 +214,40 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	Push_Strings(&mut Out, "Shared ownership owner names.", "OWNERS", &Owners);
 
-	Push_Column(&mut Out, "Row index into the owner pool.", "OWNER_INDEX", &Owner_Index);
+	Push_Column(
+		&mut Out,
+		"Row index into the owner pool.",
+		"OWNER_INDEX",
+		&Owner_Index,
+	);
 
-	Push_Strings(&mut Out, "Shared side-effect names.", "SIDE_EFFECTS", &SideEffects);
+	Push_Strings(
+		&mut Out,
+		"Shared side-effect names.",
+		"SIDE_EFFECTS",
+		&SideEffects,
+	);
 
-	Push_Column(&mut Out, "Row index into the side-effect pool.", "SIDE_EFFECT_INDEX", &SideEffect_Index);
+	Push_Column(
+		&mut Out,
+		"Row index into the side-effect pool.",
+		"SIDE_EFFECT_INDEX",
+		&SideEffect_Index,
+	);
 
-	Push_Column(&mut Out, "Packed raw-relay and mountain-forward flags per row.", "FLAGS", &Flags);
+	Push_Column(
+		&mut Out,
+		"Packed raw-relay and mountain-forward flags per row.",
+		"FLAGS",
+		&Flags,
+	);
 
 	let Count = Rows.len();
 
-	let _ = write!(Out, "const fn Build_Rows() -> [(&'static str, &'static str, bool, bool, &'static str); {Count}] {{\n    let mut Out:[(&'static str, &'static str, bool, bool, &'static str); {Count}] = [(\"\", \"\", false, false, \"\"); {Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Count} {{\n        Out[Index] = (KEYS[Index], OWNERS[OWNER_INDEX[Index] as usize], FLAGS[Index] & 1 != 0, FLAGS[Index] & 2 != 0, SIDE_EFFECTS[SIDE_EFFECT_INDEX[Index] as usize]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
+	let _ = write!(
+		Out,
+		"const fn Build_Rows() -> [(&'static str, &'static str, bool, bool, &'static str); {Count}] {{\n    let mut Out:[(&'static str, &'static str, bool, bool, &'static str); {Count}] = [(\"\", \"\", false, false, \"\"); {Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Count} {{\n        Out[Index] = (KEYS[Index], OWNERS[OWNER_INDEX[Index] as usize], FLAGS[Index] & 1 != 0, FLAGS[Index] & 2 != 0, SIDE_EFFECTS[SIDE_EFFECT_INDEX[Index] as usize]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"
+	);
 
 	Out.push_str("/// Every ownership lookup row: `(key, owner, raw_relay,\n/// mountain_forward, side_effect)` sorted by key.\npub const Rows: &[(&str, &str, bool, bool, &str)] = &Build_Rows();\n\n");
 

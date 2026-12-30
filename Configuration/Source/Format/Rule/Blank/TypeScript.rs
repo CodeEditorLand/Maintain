@@ -66,4 +66,5 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Result::Type;
+
 use crate::Format::{Outcome, Target};

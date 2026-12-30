@@ -17,8 +17,8 @@
 //!   `Generator::Codegen::Output::Eliminated::Fn::Fn` refuses a `.ts` type
 //!   error before writing and stamps a valid script.
 //! - `Table_Validate_TypeChecks_Emitted_Text`:
-//!   `Generator::Codegen::Engine::Table::Validate` refuses a type error in emitted text
-//!   and accepts valid emitted text.
+//!   `Generator::Codegen::Engine::Table::Validate` refuses a type error in
+//!   emitted text and accepts valid emitted text.
 //! - `Artifact_Verify_Uses_Tsrs_Gate`: the Store `Artifact::Machine` Verify
 //!   state fails a TypeScript artifact through the same tsrs gate.
 //! - `Directory_Output_Ts_Files_Are_Gated`:

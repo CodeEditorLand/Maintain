@@ -12,8 +12,7 @@
 pub fn Fn(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 	let mut Out = Vec::new();
 
-	let Excluded =
-		Hosted::Workspace::Exclude_List(LandRoot);
+	let Excluded = Hosted::Workspace::Exclude_List(LandRoot);
 
 	for Root in ["Element", "Substrate"] {
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
@@ -21,11 +20,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 			&["sh"],
 			crate::Gate::Shell::Skip::Const,
 		) {
-			if Hosted::Workspace::Excludes_Path(
-				LandRoot,
-				&Excluded,
-				&File,
-			) {
+			if Hosted::Workspace::Excludes_Path(LandRoot, &Excluded, &File) {
 				continue;
 			}
 

@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Surface`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Keep only surface-root entries, dropping submodule leaves nested under a
 /// sibling `.rs` entry.

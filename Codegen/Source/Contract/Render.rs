@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `TypeScript_Runtime(&Output)`: renders
-//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts`
-//!   — the shared compact positional codec runtime (`Define_Codec`,
+//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.
+//!   ts` — the shared compact positional codec runtime (`Define_Codec`,
 //!   `Define_Tuple_Codec`, primitive tags, field modes, thunked references and
 //!   array type descriptors) imported by the shared and family modules. It is
 //!   not re-exported by the compatibility barrel, so the barrel's export
@@ -12,21 +12,21 @@
 //! - `TypeScript_Shared(&Output)`: renders
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts` —
 //!   the shared `Codec`/`JSONValue` runtime surface plus the DTO types
-//!   referenced by another contract family (closed over the shared types'
-//!   own references), importing `JSONValue` from the shared Common Boundary
-//!   owner (`Element/Common/TypeScript/Function/Boundary.ts`) instead of
-//!   inlining it; shared DTO codecs use the compact positional runtime.
+//!   referenced by another contract family (closed over the shared types' own
+//!   references), importing `JSONValue` from the shared Common Boundary owner
+//!   (`Element/Common/TypeScript/Function/Boundary.ts`) instead of inlining it;
+//!   shared DTO codecs use the compact positional runtime.
 //! - `TypeScript_Family(&Output, <Family>)`: renders one contract family as
-//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/<Family>.ts`
-//!   — only that family's generated interfaces/tuple types plus compact
+//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/<Family>.ts` —
+//!   only that family's generated interfaces/tuple types plus compact
 //!   positional `Define_Codec`/`Define_Tuple_Codec` rows whose `encode`/
-//!   `decode` bodies live in `CodecRuntime`, importing `Codec`, `JSONValue`
-//!   and any shared DTO types from `./Shared.js`.
+//!   `decode` bodies live in `CodecRuntime`, importing `Codec`, `JSONValue` and
+//!   any shared DTO types from `./Shared.js`.
 //! - `TypeScript(&Output)`: renders the compatibility barrel
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts`
-//!   re-exporting `Shared` and every family module in schema contract order,
-//!   so existing exports/values/order are unchanged while consumers that need
-//!   one family evaluate only that module.
+//!   re-exporting `Shared` and every family module in schema contract order, so
+//!   existing exports/values/order are unchanged while consumers that need one
+//!   family evaluate only that module.
 //! - `Rust(&Output)`: renders
 //!   `Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs`
 //!   — serde structs/tuple structs with camelCase wire names, snake_case Rust
@@ -56,7 +56,8 @@ use super::{
 pub const TypeScript_Path:&str =
 	"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts";
 
-/// Repository-relative directory of the generated per-family TypeScript modules.
+/// Repository-relative directory of the generated per-family TypeScript
+/// modules.
 pub const TypeScript_Directory:&str =
 	"Element/Common/TypeScript/Generated/Contract/CrossLanguage";
 
@@ -64,9 +65,9 @@ pub const TypeScript_Directory:&str =
 pub const TypeScript_Shared_Path:&str =
 	"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts";
 
-/// Repository-relative path of the generated shared compact codec runtime module.
-pub const TypeScript_Runtime_Path:&str =
-	"Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts";
+/// Repository-relative path of the generated shared compact codec runtime
+/// module.
+pub const TypeScript_Runtime_Path:&str = "Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts";
 
 /// Repository-relative path of one generated contract-family TypeScript module.
 pub fn TypeScript_Path_Of(Family:&str) -> String {
@@ -537,9 +538,8 @@ pub fn TypeScript(Output:&Output) -> String {
 	Out.push_str("export * from \"./CrossLanguage/Shared.js\";\n\n");
 
 	for Family in &Families {
-		let _ = write!(Out,
-			"export * from \"./CrossLanguage/{Family}.js\";\n\n"
-		);
+		let _ =
+			write!(Out, "export * from \"./CrossLanguage/{Family}.js\";\n\n");
 	}
 
 	Trim_Trailing_Blank(&mut Out);
@@ -788,7 +788,7 @@ pub fn TypeScript_Runtime(Output:&Output) -> String {
 			String::from("Contracts: Shared."),
 			String::from(
 				"Compact positional codec runtime shared by the \
-				 CrossLanguage contract modules."
+				 CrossLanguage contract modules.",
 			),
 		],
 	);
@@ -847,10 +847,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 			},
 		};
 
-		Line(
-			Out,
-			&format!("\t[\"{}\", {Mode}, {Spec}{Aliases}],", Field.Name),
-		);
+		Line(Out, &format!("\t[\"{}\", {Mode}, {Spec}{Aliases}],", Field.Name));
 	}
 
 	Line(Out, "]);\n");
@@ -1363,6 +1360,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 	]
 }
 
-use std::fmt::Write as _;
-
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	fmt::Write as _,
+};

@@ -69,4 +69,5 @@ pub fn Fn(Out:&mut String, Target:&crate::Repository::Struct) -> Type<()> {
 use std::fmt::Write as _;
 
 use ::Generator::Runtime::Error::Result::Type;
+
 use crate::Repository::Read::Command::Run::Word::{Label, State};

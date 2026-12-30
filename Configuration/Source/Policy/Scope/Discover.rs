@@ -99,6 +99,6 @@ use prun::Crawl::{
 	Entry::Struct as Entry,
 	Request::{Respect, Struct as Request},
 };
-
 use ::Generator::Runtime::Error::Result::Type;
+
 use crate::Manifest::{Kind, Struct};

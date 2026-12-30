@@ -4,14 +4,14 @@
 //!
 //! - `Fn(Rows:&[Row]) -> String`: render the compact deterministic
 //!   `Services.Registry.ts` module with the `CelServiceKey` const and union
-//!   type and the thin `ReadCelService` getter over `globalThis.__CEL_SERVICES__`
-//!   (one typed key or, with no key, the live services bag for multi-key
-//!   readiness gates). Constant-only and reader consumers import this module
-//!   without evaluating the row table.
+//!   type and the thin `ReadCelService` getter over
+//!   `globalThis.__CEL_SERVICES__` (one typed key or, with no key, the live
+//!   services bag for multi-key readiness gates). Constant-only and reader
+//!   consumers import this module without evaluating the row table.
 //! - `Table(Rows:&[Row]) -> String`: render the deterministic
 //!   `Services.Table.ts` row module with `CelServiceEntry`,
-//!   `CelServiceRegistry` and `LookupCelService`, importing `CelServiceKey`
-//!   and `CelServiceKeyName` from `./Services.Registry.js`.
+//!   `CelServiceRegistry` and `LookupCelService`, importing `CelServiceKey` and
+//!   `CelServiceKeyName` from `./Services.Registry.js`.
 //! - Deterministic: the same rows yield identical text; no timestamps.
 //! - Refers to no ambient `CelServicesProbe` type, so the shared tsrs
 //!   single-file gate validates the registry module with `--ignoreConfig`.
@@ -75,9 +75,9 @@ export const CelServiceRegistry: readonly CelServiceEntry[] = [
 	);
 
 	for Row in Rows {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t{{ Key: CelServiceKey.{}, ServiceID: {:?}, Symbol: {:?}, Module: {:?} }},\n",
-
 			Row.Key, Row.ServiceID, Row.Symbol, Row.Module
 		);
 	}

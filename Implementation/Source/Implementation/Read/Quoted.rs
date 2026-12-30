@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Read`; the parent module owns the shared
+//!   contract.
 
 /// Read every double-quoted string between `Start` and `End`.
 pub fn Fn(Text:&str, Start:&str, End:&str) -> Vec<String> {

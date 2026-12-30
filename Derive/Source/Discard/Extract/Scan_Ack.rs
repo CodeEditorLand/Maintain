@@ -29,13 +29,11 @@ pub fn Fn(
 					List.get(Index + 1)
 				{
 					if let Some(Reason) = First_Literal(Group.stream()) {
-						Found.push(
-							crate::Discard::Project::Record::Struct {
-								Reason,
+						Found.push(crate::Discard::Project::Record::Struct {
+							Reason,
 
-								File:File.to_string(),
-							},
-						);
+							File:File.to_string(),
+						});
 					}
 				}
 			}

@@ -7,14 +7,8 @@ fn Fn() {
 	let Root = crate::Support::Temp_Root::Fn("declaration");
 
 	for (Name, Declaration) in [
-		(
-			"Air",
-			"**Plane / Owner** - Product plane, owner [`Air`][Air].\n",
-		),
-		(
-			"Wind",
-			"**Plane: Product** \\ **Owner:** [`Wind`][Wind].\n",
-		),
+		("Air", "**Plane / Owner** - Product plane, owner [`Air`][Air].\n"),
+		("Wind", "**Plane: Product** \\ **Owner:** [`Wind`][Wind].\n"),
 		(
 			"Maintain",
 			"**Plane / Owner** - [Maintain][Maintain] is the **Maintenance** plane, owner [`Maintain`][Maintain].\n",

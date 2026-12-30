@@ -10,14 +10,13 @@
 //!
 //! ## Limits
 //!
-//! - The runtime is sized from `Hosted::Execution::Topology::Topology::Maintain()`
-//!   (`MAINTAIN_WORKERS` explicit override else memory-aware adaptive
-//!   sizing) for both worker and blocking counts; all Tokio drivers are
-//!   enabled by the shared builder.
+//! - The runtime is sized from
+//!   `Hosted::Execution::Topology::Topology::Maintain()` (`MAINTAIN_WORKERS`
+//!   explicit override else memory-aware adaptive sizing) for both worker and
+//!   blocking counts; all Tokio drivers are enabled by the shared builder.
 
 /// The tokio runtime, sized once from the Hosted Maintain topology.
-pub(in crate::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime>
-{
+pub(in crate::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime> {
 	static Tokio:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
 
 	Tokio

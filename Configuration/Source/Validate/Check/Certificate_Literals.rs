@@ -27,14 +27,13 @@
 //!   gated; generator-specific `Metadata` and `Inputs`/`Outputs` assembly stay
 //!   with each generator.
 //! - This validator's own file is excluded from the scan: its lexical tokens
-//!   and negative-control tests name the literal builders but never construct
-//!   a certificate.
+//!   and negative-control tests name the literal builders but never construct a
+//!   certificate.
 
 /// This validator's own source. Its lexical tokens and negative-control tests
 /// name the literal builders without constructing a certificate, so the
 /// machinery file is not a consumer and is excluded from the scan.
-const Self_Path:&str =
-	"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs";
+const Self_Path:&str = "Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs";
 
 /// First-party Rust source roots scanned for literal certificate builders.
 const Roots:&[&str] = &[

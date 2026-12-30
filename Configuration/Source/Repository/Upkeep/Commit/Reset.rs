@@ -133,11 +133,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 					Name,
 					&crate::Repository::Read::Walk::Short::Fn(Wanted)
 				),
-				::Runtime::Report::Phase::Fn(
-					DryRun,
-					"would reset",
-					"reset",
-				),
+				::Runtime::Report::Phase::Fn(DryRun, "would reset", "reset"),
 			],
 		);
 
@@ -267,6 +263,5 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;

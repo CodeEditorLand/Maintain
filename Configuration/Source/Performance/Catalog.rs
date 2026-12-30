@@ -3,20 +3,19 @@
 //! ## Contract
 //!
 //! - `Rows()`: the closed benchmark table covering every `Dimension` with
-//!   relative basis-point tolerances and minimum sample counts.
-//!   Startup rows separate the measurable phases from the existing hooks:
-//!   prelude (`mountain:lifecycle:phase` boot event to
-//!   `land:mountain:session:start`), setup entry (to the `setup` phase event),
-//!   config pass 1 (`lifecycle:config:initialize`), extension scan cache-hit
-//!   versus live (`lifecycle:extensions:scan`), Vine/Air/Cocoon start
-//!   (`lifecycle:vine:start`, `lifecycle:air:start`,
-//!   `lifecycle:cocoon:start`), whole post-setup
-//!   (`lifecycle:postsetup:complete`), total startup-ready from the Mountain
-//!   log, packaged startup from the scenario report and the Sky bridge install
-//!   scenario step. Extension activation rows separate the overall maximum
-//!   from the `*` startup activation burst.
-//!   The post-scan configuration re-merge phase was removed (task-144): the
-//!   single merge is `lifecycle:config:initialize` and no re-merge row exists.
+//!   relative basis-point tolerances and minimum sample counts. Startup rows
+//!   separate the measurable phases from the existing hooks: prelude
+//!   (`mountain:lifecycle:phase` boot event to `land:mountain:session:start`),
+//!   setup entry (to the `setup` phase event), config pass 1
+//!   (`lifecycle:config:initialize`), extension scan cache-hit versus live
+//!   (`lifecycle:extensions:scan`), Vine/Air/Cocoon start
+//!   (`lifecycle:vine:start`, `lifecycle:air:start`, `lifecycle:cocoon:start`),
+//!   whole post-setup (`lifecycle:postsetup:complete`), total startup-ready
+//!   from the Mountain log, packaged startup from the scenario report and the
+//!   Sky bridge install scenario step. Extension activation rows separate the
+//!   overall maximum from the `*` startup activation burst. The post-scan
+//!   configuration re-merge phase was removed (task-144): the single merge is
+//!   `lifecycle:config:initialize` and no re-merge row exists.
 //! - `Find(ID)`: looks one benchmark up by stable ID.
 //! - `Validate()`: structural findings for empty/duplicate IDs, empty
 //!   descriptions, unknown units, non-relative (zero) tolerances, missing
@@ -56,6 +55,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Stage_Total_Wall,
 		},
+
 		Benchmark {
 			ID:"build.warm",
 
@@ -77,6 +77,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Stage_Total_Wall,
 		},
+
 		Benchmark {
 			ID:"build.incremental-change-to-package",
 
@@ -98,6 +99,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Stage_Total_Wall,
 		},
+
 		Benchmark {
 			ID:"startup.packaged",
 
@@ -119,6 +121,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Scenario_Step { Prefix:"startup" },
 		},
+
 		Benchmark {
 			ID:"startup.mountain-log",
 
@@ -140,6 +143,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Mountain_Startup,
 		},
+
 		Benchmark {
 			ID:"startup.phase.prelude",
 
@@ -161,6 +165,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Offset { From:OTLP_Point::Lifecycle_Phase("boot"), To:OTLP_Point::Session_Start },
 		},
+
 		Benchmark {
 			ID:"startup.phase.setup",
 
@@ -182,6 +187,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Offset { From:OTLP_Point::Session_Start, To:OTLP_Point::Lifecycle_Phase("setup") },
 		},
+
 		Benchmark {
 			ID:"startup.phase.configuration-initialize",
 
@@ -203,6 +209,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize },
 		},
+
 		Benchmark {
 			ID:"startup.phase.extensions-scan.cache-hit",
 
@@ -224,6 +231,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan },
 		},
+
 		Benchmark {
 			ID:"startup.phase.extensions-scan.live",
 
@@ -245,6 +253,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan },
 		},
+
 		Benchmark {
 			ID:"startup.phase.vine-start",
 
@@ -266,6 +275,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecycleVineStart },
 		},
+
 		Benchmark {
 			ID:"startup.phase.air-start",
 
@@ -287,6 +297,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecycleAirStart },
 		},
+
 		Benchmark {
 			ID:"startup.phase.cocoon-start",
 
@@ -308,6 +319,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart },
 		},
+
 		Benchmark {
 			ID:"startup.phase.post-setup",
 
@@ -329,6 +341,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::OTLP_Span { Event:Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete },
 		},
+
 		Benchmark {
 			ID:"startup.sky-bridge-install",
 
@@ -350,6 +363,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Scenario_Step { Prefix:"sky-bridge-install" },
 		},
+
 		Benchmark {
 			ID:"activation.extension-host",
 
@@ -371,6 +385,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Extension_Activation,
 		},
+
 		Benchmark {
 			ID:"activation.extension-host.burst",
 
@@ -392,6 +407,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Extension_Activation_Event { Event:"*" },
 		},
+
 		Benchmark {
 			ID:"ipc.round-trip",
 
@@ -413,6 +429,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Scenario_Step { Prefix:"ipc-round-trip" },
 		},
+
 		Benchmark {
 			ID:"memory.build-peak",
 
@@ -434,6 +451,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Stage_Peak_Memory,
 		},
+
 		Benchmark {
 			ID:"size.generated",
 
@@ -455,6 +473,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Extract:Extract::Size_Categories { Categories:&["generated-rust", "generated-typescript", "manifest"] },
 		},
+
 		Benchmark {
 			ID:"size.bundle",
 
@@ -490,75 +509,111 @@ pub fn Find(ID:&str) -> Option<&'static Benchmark> {
 pub fn Validate() -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
-	let mut Seen:std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+	let mut Seen:std::collections::BTreeSet<&str> =
+		std::collections::BTreeSet::new();
 
 	for Row in Rows() {
 		if Row.ID.is_empty() || !Seen.insert(Row.ID) {
-			Findings.push(format!("benchmark id `{}` is empty or repeated", Row.ID));
+			Findings.push(format!(
+				"benchmark id `{}` is empty or repeated",
+				Row.ID
+			));
 		}
 
 		if Row.Title.is_empty() || Row.Description.is_empty() {
-			Findings.push(format!("benchmark `{}` has an empty title or description", Row.ID));
+			Findings.push(format!(
+				"benchmark `{}` has an empty title or description",
+				Row.ID
+			));
 		}
 
 		if Row.Unit != "milliseconds" && Row.Unit != "bytes" {
-			Findings.push(format!("benchmark `{}` has unknown unit `{}`", Row.ID, Row.Unit));
+			Findings.push(format!(
+				"benchmark `{}` has unknown unit `{}`",
+				Row.ID, Row.Unit
+			));
 		}
 
-		if Row.Regression_Basis_Points == 0 || Row.Improvement_Basis_Points == 0 {
-			Findings.push(format!("benchmark `{}` must use positive relative basis-point tolerances", Row.ID));
+		if Row.Regression_Basis_Points == 0 || Row.Improvement_Basis_Points == 0
+		{
+			Findings.push(format!(
+				"benchmark `{}` must use positive relative basis-point tolerances",
+				Row.ID
+			));
 		}
 
 		if Row.Minimum_Samples == 0 {
-			Findings.push(format!("benchmark `{}` must require at least one sample", Row.ID));
+			Findings.push(format!(
+				"benchmark `{}` must require at least one sample",
+				Row.ID
+			));
 		}
 
 		let Compatible = match (Row.Source, Row.Extract) {
-			(Source::Stage_Trace, Extract::Stage_Total_Wall | Extract::Stage_Peak_Memory) => true,
+			(
+				Source::Stage_Trace,
+				Extract::Stage_Total_Wall | Extract::Stage_Peak_Memory,
+			) => true,
 
 			(Source::Scenario_Report, Extract::Scenario_Step { .. }) => true,
 
-			(Source::Extension_Host_Log, Extract::Extension_Activation | Extract::Extension_Activation_Event { .. }) => true,
+			(
+				Source::Extension_Host_Log,
+				Extract::Extension_Activation
+				| Extract::Extension_Activation_Event { .. },
+			) => true,
 
 			(Source::Mountain_Log, Extract::Mountain_Startup) => true,
 
 			(Source::Size_Report, Extract::Size_Categories { .. }) => true,
 
-			(Source::OTLP_Trace, Extract::OTLP_Span { .. } | Extract::OTLP_Offset { .. }) => true,
+			(
+				Source::OTLP_Trace,
+				Extract::OTLP_Span { .. } | Extract::OTLP_Offset { .. },
+			) => true,
 
 			_ => false,
 		};
 
 		if !Compatible {
-			Findings.push(format!("benchmark `{}` source `{}` does not match extractor `{}`", Row.ID, Row.Source.As_Str(), Row.Extract.Label()));
+			Findings.push(format!(
+				"benchmark `{}` source `{}` does not match extractor `{}`",
+				Row.ID,
+				Row.Source.As_Str(),
+				Row.Extract.Label()
+			));
 		}
 	}
 
 	for Each_Dimension in Dimension::All() {
 		if !Rows().iter().any(|Each| Each.Dimension == Each_Dimension) {
-			Findings.push(format!("dimension `{}` has no benchmark row", Each_Dimension.As_Str()));
+			Findings.push(format!(
+				"dimension `{}` has no benchmark row",
+				Each_Dimension.As_Str()
+			));
 		}
 	}
 
 	Findings
 }
 
-/// Machine-readable catalog projection for `Maintain Performance --Plan --JSON`.
+/// Machine-readable catalog projection for `Maintain Performance --Plan
+/// --JSON`.
 pub fn Plan_JSON() -> serde_json::Value {
 	serde_json::json!({
-		"Schema":"land.performance.catalog/1",
 		"Rows":Rows().iter().map(|Each| serde_json::json!({
-			"ID":Each.ID,
-			"Dimension":Each.Dimension.As_Str(),
-			"Title":Each.Title,
 			"Description":Each.Description,
-			"Unit":Each.Unit,
-			"Regression_Basis_Points":Each.Regression_Basis_Points,
+			"Dimension":Each.Dimension.As_Str(),
+			"Extract":Each.Extract.Label(),
+			"ID":Each.ID,
 			"Improvement_Basis_Points":Each.Improvement_Basis_Points,
 			"Minimum_Samples":Each.Minimum_Samples,
+			"Regression_Basis_Points":Each.Regression_Basis_Points,
 			"Source":Each.Source.As_Str(),
-			"Extract":Each.Extract.Label(),
+			"Title":Each.Title,
+			"Unit":Each.Unit,
 		})).collect::<Vec<_>>(),
+		"Schema":"land.performance.catalog/1",
 	})
 }
 

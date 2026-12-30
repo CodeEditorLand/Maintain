@@ -153,8 +153,8 @@ pub fn Resolve_Certificate_Row_With<'a>(
 
 	&Path,
 ) -> Option<Result<(String, u64), String>>
- + Sync
- + 'a {
++ Sync
++ 'a {
 	let Digests = Certificate_Digests(Certificate, Root);
 
 	move |Row, _| Resolve_Certificate_Digest(Row, &Digests, Root, Snapshot)
@@ -283,10 +283,8 @@ pub fn Section_Bytes(
 			}
 
 			Store::Build::Plan::Read(&Store).and_then(|Rows| {
-				let Selected:Vec<&Store::Build::Plan::Type> = Rows
-					.iter()
-					.filter(|Each| Each.ID.as_str() == ID)
-					.collect();
+				let Selected:Vec<&Store::Build::Plan::Type> =
+					Rows.iter().filter(|Each| Each.ID.as_str() == ID).collect();
 
 				serde_json::to_vec(&Selected).map_err(|Why| Why.to_string())
 			})
@@ -325,25 +323,28 @@ pub fn Section_Bytes(
 			Ok(Text.into_bytes())
 		},
 
-		_ => match Family_Table(&Store, Section) {
-			Some(Bytes) => Bytes,
+		_ => {
+			match Family_Table(&Store, Section) {
+				Some(Bytes) => Bytes,
 
-			None => {
-				let Tables =
-					match crate::ContributionGraph::Facts::Store_Rows(Root) {
-						Ok(Tables) => Tables,
+				None => {
+					let Tables =
+						match crate::ContributionGraph::Facts::Store_Rows(Root)
+						{
+							Ok(Tables) => Tables,
 
-						Err(Why) => return Some(Err(Why)),
+							Err(Why) => return Some(Err(Why)),
+						};
+
+					let Some((_, Bytes)) =
+						Tables.into_iter().find(|(Name, _)| *Name == Section)
+					else {
+						return None;
 					};
 
-				let Some((_, Bytes)) =
-					Tables.into_iter().find(|(Name, _)| *Name == Section)
-				else {
-					return None;
-				};
-
-				return Some(Ok(Bytes));
-			},
+					return Some(Ok(Bytes));
+				},
+			}
 		},
 	};
 
@@ -385,7 +386,9 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 
 		"Build.Plan" => JSON_Rows(Store::Build::Plan::Read(Store)),
 
-		"Contract.Capability" => JSON_Rows(Store::Contract::Capability::Read(Store)),
+		"Contract.Capability" => {
+			JSON_Rows(Store::Contract::Capability::Read(Store))
+		},
 
 		"Contract.Channel" => JSON_Rows(Store::Contract::Channel::Read(Store)),
 
@@ -395,7 +398,9 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 			JSON_Rows(Store::Contract::Composition::Read(Store))
 		},
 
-		"Contract.Condition" => JSON_Rows(Store::Contract::Condition::Read(Store)),
+		"Contract.Condition" => {
+			JSON_Rows(Store::Contract::Condition::Read(Store))
+		},
 
 		"Contract.Proxy" => JSON_Rows(Store::Contract::Proxy::Read(Store)),
 
@@ -403,7 +408,9 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 
 		"Contract.Schema" => JSON_Rows(Store::Contract::Schema::Read(Store)),
 
-		"Contract.Selection" => JSON_Rows(Store::Contract::Selection::Read(Store)),
+		"Contract.Selection" => {
+			JSON_Rows(Store::Contract::Selection::Read(Store))
+		},
 
 		"Contract.Service" => JSON_Rows(Store::Contract::Service::Read(Store)),
 
@@ -413,9 +420,13 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 
 		"Flow.Rail" => JSON_Rows(Store::Flow::Rail::Read(Store)),
 
-		"Interface.Boundary" => JSON_Rows(Store::Interface::Boundary::Read(Store)),
+		"Interface.Boundary" => {
+			JSON_Rows(Store::Interface::Boundary::Read(Store))
+		},
 
-		"Interface.Extension" => JSON_Rows(Store::Interface::Extension::Read(Store)),
+		"Interface.Extension" => {
+			JSON_Rows(Store::Interface::Extension::Read(Store))
+		},
 
 		"Interface.ExtensionPoint" => {
 			JSON_Rows(Store::Interface::ExtensionPoint::Read(Store))
@@ -433,9 +444,13 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 
 		"Inventory.Menu" => JSON_Rows(Store::Inventory::Menu::Read(Store)),
 
-		"Inventory.Surface" => JSON_Rows(Store::Inventory::Surface::Read(Store)),
+		"Inventory.Surface" => {
+			JSON_Rows(Store::Inventory::Surface::Read(Store))
+		},
 
-		"Knowledge.Concept" => JSON_Rows(Store::Knowledge::Concept::Read(Store)),
+		"Knowledge.Concept" => {
+			JSON_Rows(Store::Knowledge::Concept::Read(Store))
+		},
 
 		"Knowledge.Mined" => JSON_Rows(Store::Knowledge::Mined::Read(Store)),
 
@@ -445,17 +460,27 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 			JSON_Rows(Store::Lifecycle::StateFamily::Read(Store))
 		},
 
-		"Lifecycle.Terminal" => JSON_Rows(Store::Lifecycle::Terminal::Read(Store)),
+		"Lifecycle.Terminal" => {
+			JSON_Rows(Store::Lifecycle::Terminal::Read(Store))
+		},
 
-		"Projection.Column" => JSON_Rows(Store::Projection::Column::Read(Store)),
+		"Projection.Column" => {
+			JSON_Rows(Store::Projection::Column::Read(Store))
+		},
 
-		"Projection.Consumer" => JSON_Rows(Store::Projection::Consumer::Read(Store)),
+		"Projection.Consumer" => {
+			JSON_Rows(Store::Projection::Consumer::Read(Store))
+		},
 
-		"Projection.Filter" => JSON_Rows(Store::Projection::Filter::Read(Store)),
+		"Projection.Filter" => {
+			JSON_Rows(Store::Projection::Filter::Read(Store))
+		},
 
 		"Projection.Index" => JSON_Rows(Store::Projection::Index::Read(Store)),
 
-		"Projection.Listener" => JSON_Rows(Store::Projection::Listener::Read(Store)),
+		"Projection.Listener" => {
+			JSON_Rows(Store::Projection::Listener::Read(Store))
+		},
 
 		"Projection.Requirement" => {
 			JSON_Rows(Store::Projection::Requirement::Read(Store))
@@ -467,13 +492,17 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 
 		"Projection.View" => JSON_Rows(Store::Projection::View::Read(Store)),
 
-		"Upstream.Constant" => JSON_Rows(Store::Upstream::Constant::Read(Store)),
+		"Upstream.Constant" => {
+			JSON_Rows(Store::Upstream::Constant::Read(Store))
+		},
 
 		"Upstream.EffectClaim" => {
 			JSON_Rows(Store::Upstream::EffectClaim::Read(Store))
 		},
 
-		"Upstream.FactScan" => JSON_Rows(Store::Upstream::FactScan::Read(Store)),
+		"Upstream.FactScan" => {
+			JSON_Rows(Store::Upstream::FactScan::Read(Store))
+		},
 
 		"Upstream.FactSnapshot" => {
 			JSON_Rows(Store::Upstream::FactSnapshot::Read(Store))
@@ -487,9 +516,13 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 			JSON_Rows(Store::Upstream::PromptLocation::Read(Store))
 		},
 
-		"Upstream.VSCodeAPI" => JSON_Rows(Store::Upstream::VSCodeAPI::Read(Store)),
+		"Upstream.VSCodeAPI" => {
+			JSON_Rows(Store::Upstream::VSCodeAPI::Read(Store))
+		},
 
-		"Upstream.VSCodeDTS" => JSON_Rows(Store::Upstream::VSCodeDTS::Read(Store)),
+		"Upstream.VSCodeDTS" => {
+			JSON_Rows(Store::Upstream::VSCodeDTS::Read(Store))
+		},
 
 		"Upstream.VSCodeDTSSurface" => {
 			JSON_Rows(Store::Upstream::VSCodeDTSSurface::Read(Store))
@@ -503,9 +536,11 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 
 /// Canonical JSON bytes of one typed store row list.
 fn JSON_Rows<T:serde::Serialize>(
-	Rows:Result<Vec<T>, String>
+	Rows:Result<Vec<T>, String>,
 ) -> Result<Vec<u8>, String> {
-	Rows.and_then(|Rows| serde_json::to_vec(&Rows).map_err(|Why| Why.to_string()))
+	Rows.and_then(|Rows| {
+		serde_json::to_vec(&Rows).map_err(|Why| Why.to_string())
+	})
 }
 
 /// Deterministic text encoding of one derived row for a stable section digest.
@@ -711,14 +746,13 @@ pub fn Output_With(
 
 	let Full = Root.join(Path);
 
-	let (Kind, SHA, Bytes) =
-		if Section && Path == "Target/Knowledge.redb" {
-			match Section_Digest(Root, Declared, Snapshot) {
-				Some(Ok((SHA, Bytes))) => ("Section", SHA, Bytes),
+	let (Kind, SHA, Bytes) = if Section && Path == "Target/Knowledge.redb" {
+		match Section_Digest(Root, Declared, Snapshot) {
+			Some(Ok((SHA, Bytes))) => ("Section", SHA, Bytes),
 
-				_ => ("Missing", String::new(), 0),
-			}
-		} else if Full.is_file() {
+			_ => ("Missing", String::new(), 0),
+		}
+	} else if Full.is_file() {
 		match File(&Full) {
 			Ok((SHA, Bytes)) => {
 				(
@@ -764,9 +798,7 @@ pub fn Output_With(
 /// This is the input identity a stage cache records for a generator or
 /// derivation whose inputs are declared in the typed registry ledger.
 pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
-	let Snapshot = match Declared
-		.iter()
-		.any(|Each| Derived_Section_Path(Each))
+	let Snapshot = match Declared.iter().any(|Each| Derived_Section_Path(Each))
 	{
 		true => Open_Derived_Snapshot(Root),
 
@@ -797,9 +829,7 @@ pub fn Declared_Outputs(
 
 	Declared:&[&str],
 ) -> Vec<Hosted::Stage::Cache::Output> {
-	let Snapshot = match Declared
-		.iter()
-		.any(|Each| Derived_Section_Path(Each))
+	let Snapshot = match Declared.iter().any(|Each| Derived_Section_Path(Each))
 	{
 		true => Open_Derived_Snapshot(Root),
 
@@ -835,12 +865,12 @@ pub fn Declared_Outputs_Current(
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
 
-	let Snapshot = match Outputs.iter().any(|Each| Derived_Section_Path(&Each.At))
-	{
-		true => Open_Derived_Snapshot(Root),
+	let Snapshot =
+		match Outputs.iter().any(|Each| Derived_Section_Path(&Each.At)) {
+			true => Open_Derived_Snapshot(Root),
 
-		false => None,
-	};
+			false => None,
+		};
 
 	let mut State = Hosted::Stage::Cache::Output_State::Current;
 
@@ -999,15 +1029,15 @@ fn Decode_Derived_Rows(
 				},
 
 				Store::Derived::Schema::Shape::Enum::TextList => {
-					Store::Derived::Value::Enum::TextList(match Raw.is_empty()
-					{
-						true => Vec::new(),
+					Store::Derived::Value::Enum::TextList(
+						match Raw.is_empty() {
+							true => Vec::new(),
 
-						false => Raw
-							.split('\u{1f}')
-							.map(String::from)
-							.collect(),
-					})
+							false => {
+								Raw.split('\u{1f}').map(String::from).collect()
+							},
+						},
+					)
 				},
 			};
 
@@ -1065,16 +1095,17 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 		.map(|(Name, Value)| format!("{Name}={Value}"))
 		.collect();
 
-	let mut Environment:Vec<(String, String)> = Hosted::Environment::Read::Variables_OS()
-		.into_iter()
-		.filter_map(|(Name, Value)| {
-			let Name = Name.to_string_lossy().into_owned();
+	let mut Environment:Vec<(String, String)> =
+		Hosted::Environment::Read::Variables_OS()
+			.into_iter()
+			.filter_map(|(Name, Value)| {
+				let Name = Name.to_string_lossy().into_owned();
 
-			((Name.starts_with("LAND_") || Name.starts_with("LandBuild"))
-				&& !Cache_Location(&Name))
+				((Name.starts_with("LAND_") || Name.starts_with("LandBuild"))
+					&& !Cache_Location(&Name))
 				.then(|| (Name, Value.to_string_lossy().into_owned()))
-		})
-		.collect();
+			})
+			.collect();
 
 	Environment.sort();
 
@@ -1143,7 +1174,12 @@ mod Test {
 		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 	}
 
-	fn Row(Key:&str, Authority:&str, Channels:Vec<&str>, Deleted:u64) -> Store::Derived::Row::Type {
+	fn Row(
+		Key:&str,
+		Authority:&str,
+		Channels:Vec<&str>,
+		Deleted:u64,
+	) -> Store::Derived::Row::Type {
 		Store::Derived::Row::Type {
 			Kind:Store::Derived::Kind::Enum::StateAuthority,
 
@@ -1153,9 +1189,10 @@ mod Test {
 				Store::Derived::Column::Type {
 					Name:String::from("Authority"),
 
-					Value:Store::Derived::Value::Enum::Text(Authority.to_string()),
+					Value:Store::Derived::Value::Enum::Text(
+						Authority.to_string(),
+					),
 				},
-
 				Store::Derived::Column::Type {
 					Name:String::from("Channels"),
 
@@ -1163,7 +1200,6 @@ mod Test {
 						Channels.into_iter().map(String::from).collect(),
 					),
 				},
-
 				Store::Derived::Column::Type {
 					Name:String::from("Deleted"),
 
@@ -1187,7 +1223,6 @@ mod Test {
 
 		let Rows = vec![
 			Row("Authority", "Fixture", vec!["alpha", "beta"], 7),
-
 			Row("Second", "Other", Vec::new(), 0),
 		];
 

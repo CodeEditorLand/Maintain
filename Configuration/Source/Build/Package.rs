@@ -9,12 +9,11 @@
 //!   (safe `app/` staging, symlink/junction dereference and replacement),
 //!   `Digest` (content digest of every copy input and of the complete `app/`
 //!   tree), `Stage` (derive -> cached copy -> manifest -> atomic write ->
-//!   verify), `Checksum`
-//!   (deterministic sorted SHA-256 sums), `Emit` (plan projection, counts,
-//!   hashes and atomic `BUILD.json`/`SHA256SUMS.txt` writing), `Verify`
-//!   (read-only package verification), `Ledger` (typed export-ledger
-//!   projection) and `Probe` (hardened manifest-digest and fresh-verification
-//!   probe).
+//!   verify), `Checksum` (deterministic sorted SHA-256 sums), `Emit` (plan
+//!   projection, counts, hashes and atomic `BUILD.json`/`SHA256SUMS.txt`
+//!   writing), `Verify` (read-only package verification), `Ledger` (typed
+//!   export-ledger projection) and `Probe` (hardened manifest-digest and
+//!   fresh-verification probe).
 //! - `CLI` exposes the same owner as `Maintain Build Package
 //!   Stage|Verify|Probe|Ledger`; `Stage` derives and materializes the package
 //!   from `--Profile` (or the caller's `--PackageRoot`/`--BuiltRoot`/

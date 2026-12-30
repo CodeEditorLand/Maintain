@@ -11,11 +11,7 @@
 //!   contract.
 
 /// Parse one named top-level JSON value out of the TypeScript policy table.
-pub fn Fn<T:DeserializeOwned>(
-	Text:&str,
-
-	Name:&str,
-) -> Result<T, String> {
+pub fn Fn<T:DeserializeOwned>(Text:&str, Name:&str) -> Result<T, String> {
 	serde_json::from_str(
 		crate::Reverse::Extract::JSON::Fn(Text, Name)
 			.ok_or_else(|| format!("no `export const {Name}` JSON value"))?,

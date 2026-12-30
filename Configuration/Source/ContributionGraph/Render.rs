@@ -196,8 +196,7 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 
 		let Variant = Intern(&mut Pool, &mut Seen, &Each.Variant);
 
-		let Features =
-			Liveness_Indices(&mut Pool, &mut Seen, &Each.Features);
+		let Features = Liveness_Indices(&mut Pool, &mut Seen, &Each.Features);
 
 		let ReachableSides =
 			Liveness_Indices(&mut Pool, &mut Seen, &Each.ReachableSides);
@@ -207,30 +206,55 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 
 		Profiles.push(format!(
 			"\t[{}, {}, {}, {}, {}, {}, [{}], [{}], [{}], {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],",
+
 			Profile,
+
 			Shell,
+
 			Workbench,
+
 			ExtensionHost,
+
 			Product,
+
 			Variant,
+
 			Features,
+
 			ReachableSides,
+
 			LiveEntries,
+
 			Each.LiveCommands,
+
 			Each.LiveMenus,
+
 			Each.LiveKeybindings,
+
 			Each.LiveConfigurations,
+
 			Each.LiveViews,
+
 			Each.LiveViewContainers,
+
 			Each.LiveContextKeys,
+
 			Each.LiveAPIProposals,
+
 			Each.LiveActivationEvents,
+
 			Each.LiveExtensionDependencies,
+
 			Each.LiveLanguages,
+
 			Each.LiveGrammars,
+
 			Each.LiveThemes,
+
 			Each.LiveExtensions,
+
 			Each.LiveModules,
+
 			Each.LiveExtensionPoints,
 		));
 	}
@@ -778,12 +802,14 @@ pub fn Stamp(
 	Certificate.Inputs = Graph
 		.Inputs
 		.iter()
-		.map(|Each| DigestRow {
-			Path:Each.Path.clone(),
-			Kind:String::from("File"),
-			SHA256:Each.SHA256.clone(),
-			Bytes:0,
-			Policy:String::new(),
+		.map(|Each| {
+			DigestRow {
+				Path:Each.Path.clone(),
+				Kind:String::from("File"),
+				SHA256:Each.SHA256.clone(),
+				Bytes:0,
+				Policy:String::new(),
+			}
 		})
 		.collect();
 

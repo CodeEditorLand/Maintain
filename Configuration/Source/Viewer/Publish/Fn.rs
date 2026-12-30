@@ -80,11 +80,9 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Viewer::Document,
-};
 use ::Runtime::{Project, Report};
+
+use crate::Viewer::Document;
 use super::Assets::{
 	Collector::Const as Collector,
 	Compose::Const as Compose,

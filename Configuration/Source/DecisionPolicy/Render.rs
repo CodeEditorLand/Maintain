@@ -124,11 +124,8 @@ pub fn Rust(Output:&Output) -> String {
 		Quote(super::Model::Schema)
 	);
 
-	let _ = write!(
-		Out,
-		"pub const DIGEST:&str = {};\n\n",
-		Quote(&Output.Digest)
-	);
+	let _ =
+		write!(Out, "pub const DIGEST:&str = {};\n\n", Quote(&Output.Digest));
 
 	Out.push_str("/// (Class, TimeoutMilliseconds, RetryMilliseconds, Reason)\npub const OPERATION_CLASSES:&[(&str, u64, u64, &str)] = &[\n");
 

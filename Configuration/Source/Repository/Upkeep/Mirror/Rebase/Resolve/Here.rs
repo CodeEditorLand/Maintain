@@ -11,6 +11,5 @@ pub(crate) fn Fn(Handle:&git2::Repository) -> Option<String> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::Result::Type;
 use ::Runtime::Report;

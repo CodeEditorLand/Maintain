@@ -82,8 +82,7 @@ pub fn Text(Report:&super::Model::Report) -> String {
 	let _ = write!(
 		Out,
 		"size-budget\t{}\tbaseline-present={}\n",
-		Report.Schema,
-		Report.Baseline_Present
+		Report.Schema, Report.Baseline_Present
 	);
 
 	for (Label, Bytes) in Report.Totals() {

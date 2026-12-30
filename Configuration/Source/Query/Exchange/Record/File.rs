@@ -25,6 +25,6 @@ pub(in crate::Query::Exchange) fn Fn(
 use std::path::{Path, PathBuf};
 
 use Identity::Digest;
-
 use ::Generator::Runtime::Error::Result::Type;
+
 use super::super::Contract::Error::Fn as Error;

@@ -22,8 +22,8 @@
 //! - `Size`: relative size budgets for generated Rust/TS tables, manifests,
 //!   bundles, packages, databases and shared cache outputs; derived from this
 //!   map plus existing bundle/package/cache owners, evaluated against a typed
-//!   ratchet baseline (`SizeBaseline.rs`) accepted only by
-//!   `Ownership --AcceptSizeBaseline`, with authored relative allowances.
+//!   ratchet baseline (`SizeBaseline.rs`) accepted only by `Ownership
+//!   --AcceptSizeBaseline`, with authored relative allowances.
 //!   `Check::Fn`/`Check::Validate` include its gate rows.
 //! - `Domain`: `Hosted::Derivation::Domain` adapter (`Maintain.Ownership`).
 //!

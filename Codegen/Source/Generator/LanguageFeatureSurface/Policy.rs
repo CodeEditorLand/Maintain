@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: the one typed policy value `Maintain.Codegen.LanguageFeatureSurface`
-//!   reads: the `ProviderType` variant -> `ILanguageFeaturesService` field table
-//!   (`VariantFields`), the variant -> `ExtHostLanguageFeaturesShape` provide
-//!   method table (`ProvideMethods`) and the prepare operation -> protocol method
-//!   table (`PrepareMethods`).
-//! - `Authored`: the single typed policy value; it is hashed into the derivation
-//!   source digest.
+//! - `Type`: the one typed policy value
+//!   `Maintain.Codegen.LanguageFeatureSurface` reads: the `ProviderType`
+//!   variant -> `ILanguageFeaturesService` field table (`VariantFields`), the
+//!   variant -> `ExtHostLanguageFeaturesShape` provide method table
+//!   (`ProvideMethods`) and the prepare operation -> protocol method table
+//!   (`PrepareMethods`).
+//! - `Authored`: the single typed policy value; it is hashed into the
+//!   derivation source digest.
 //! - `Path`: the authored policy path named by provenance and registry rows.
 //!
 //! ## Limits
@@ -30,8 +31,7 @@ pub struct Type {
 }
 
 /// The authored language-feature surface policy path.
-pub const Path:&str =
-	"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Policy.rs";
+pub const Path:&str = "Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Policy.rs";
 
 /// The one typed policy `Maintain.Codegen.LanguageFeatureSurface` reads.
 pub const Authored:Type = Type {

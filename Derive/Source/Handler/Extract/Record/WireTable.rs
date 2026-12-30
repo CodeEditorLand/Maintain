@@ -70,11 +70,9 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 		}
 	}
 
-	if let Ok(Events) = crate::Channel::Extract::Fn::Fn(
-		Channel,
-		"Channel.rs",
-		"DefineChannels",
-	) {
+	if let Ok(Events) =
+		crate::Channel::Extract::Fn::Fn(Channel, "Channel.rs", "DefineChannels")
+	{
 		for Event in Events {
 			Add(&Event.Variant, &Event.Wire);
 		}

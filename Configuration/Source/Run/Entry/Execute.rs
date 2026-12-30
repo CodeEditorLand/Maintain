@@ -33,8 +33,6 @@ pub fn Fn() {
 
 use clap::Parser;
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Run::Setup::Argument::Struct as Argument,
-};
 use ::Runtime::Report;
+
+use crate::Run::Setup::Argument::Struct as Argument;

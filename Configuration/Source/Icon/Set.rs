@@ -126,10 +126,9 @@ pub fn Generate(
 			Changed.push(Name.clone());
 
 			if Mode == Mode::Write {
-				Hosted::File::WriteChangedBytes::Fn(&Target, Bytes)
-					.map_err(|Cause| {
-					format!("icon write {}: {Cause}", Target.display())
-				})?;
+				Hosted::File::WriteChangedBytes::Fn(&Target, Bytes).map_err(
+					|Cause| format!("icon write {}: {Cause}", Target.display()),
+				)?;
 			}
 		}
 	}

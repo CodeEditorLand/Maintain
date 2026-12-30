@@ -48,9 +48,7 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 
 					let Resolved = match self.Wires {
 						Some(Wires) => {
-							match crate::Handler::Override::Fn::Fn(
-								Module,
-							) {
+							match crate::Handler::Override::Fn::Fn(Module) {
 								Some(Wire) => Some(Wire.to_string()),
 
 								None => Wires.Resolve(Module),

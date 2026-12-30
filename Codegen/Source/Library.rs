@@ -4,13 +4,13 @@
 //!
 //! - Declares the generator contexts moved out of Maintain: `Generator`
 //!   (product and protocol generators), `Output` (`Tier` and `Transport`
-//!   projections), `Product` (the product document and its merge), `Sync`
-//!   (the IPC registry mirrors), `Engine::Contract` (one upstream operation
-//!   into one Plan) and `Derivation::DTO` with its `Contract` codec model.
-//! - `MUST` keep every generator reachable from `Maintain` through the
-//!   external crate path (`::Codegen::<Path>`); Maintain owns dispatch
-//!   (`Codegen::Engine::{All, Reconcile, Run, Verb}`), registry rows, CLI
-//!   verbs and gates.
+//!   projections), `Product` (the product document and its merge), `Sync` (the
+//!   IPC registry mirrors), `Engine::Contract` (one upstream operation into one
+//!   Plan) and `Derivation::DTO` with its `Contract` codec model.
+//! - `MUST` keep every generator reachable from `Maintain` through the external
+//!   crate path (`::Codegen::<Path>`); Maintain owns dispatch
+//!   (`Codegen::Engine::{All, Reconcile, Run, Verb}`), registry rows, CLI verbs
+//!   and gates.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain on the
 //!   `Generator` support crate plus lower crates, so a change to a Maintain
 //!   validator or driver never recompiles the generators.

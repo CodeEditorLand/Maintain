@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Root) -> Result<String, String>`: FNV-1a 64-bit lowercase hex digest
-//!   over the sorted names and bytes of every file in `Element/Wind/Target/IPC`.
+//!   over the sorted names and bytes of every file in
+//!   `Element/Wind/Target/IPC`.
 //! - `MUST` propagate an unreadable directory, entry or file as `Err` so the
 //!   Rest tree marker can never be keyed on a partial IPC table set.
 
@@ -18,8 +19,7 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 	let mut Names:Vec<std::ffi::OsString> = Vec::new();
 
 	for Entry in Entries {
-		let Entry = Entry
-			.map_err(|Why| format!("{}: {Why}", IPC.display()))?;
+		let Entry = Entry.map_err(|Why| format!("{}: {Why}", IPC.display()))?;
 
 		Names.push(Entry.file_name());
 	}
@@ -49,9 +49,9 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -88,5 +88,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as Wind_IPC_Digest;

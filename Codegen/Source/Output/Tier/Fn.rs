@@ -5,14 +5,14 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
 //!   from the one `Capabilities` table through the TypeScript machine over the
 //!   authored `Tier.ts` skeleton, write it through
-//!   `Generator::Codegen::Engine::Emit::Write` when its bytes differ and `DryRun` is
-//!   false, and return whether it changed.
-//! - The render runs only on a pre-render cache miss: `Emit::Skip::Fn` probes the
-//!   shared `Hosted::Stage::Cache` with the canonical capability-row/skeleton
-//!   material, the renderer identity and the producer; a hit whose existing
-//!   mirror still has its recorded SHA-256 returns unchanged without calling
-//!   `Render::Fn`, and a miss renders, writes through the one write stage and
-//!   records the pre-render marker on a real run.
+//!   `Generator::Codegen::Engine::Emit::Write` when its bytes differ and
+//!   `DryRun` is false, and return whether it changed.
+//! - The render runs only on a pre-render cache miss: `Emit::Skip::Fn` probes
+//!   the shared `Hosted::Stage::Cache` with the canonical
+//!   capability-row/skeleton material, the renderer identity and the producer;
+//!   a hit whose existing mirror still has its recorded SHA-256 returns
+//!   unchanged without calling `Render::Fn`, and a miss renders, writes through
+//!   the one write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
 //!   `DryRun` and compares without writing).
 //! - Refuses a write or comparison failure (mechanism: `Result`).

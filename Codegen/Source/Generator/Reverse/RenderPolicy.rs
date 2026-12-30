@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(Rows:&[Route::Struct], Current:&str) -> Type<String>`: render the
-//!   `RouteFacts` initialiser as a shared string pool over `Shape`/`Proxy`
-//!   plus positional rows (`[Key, Kind, ShapeIndex, ProxyIndex]`) decoded at
-//!   load, and splice only that initialiser span through
-//!   `Syntactic::TypeScript::Rewrite::Fn::Fn`, so every authored policy
-//!   section stays byte-identical. The exported `RouteFacts` name, declared
-//!   type, row order and values are unchanged.
-//! - Refuses a policy text that does not parse or does not carry a
-//!   `RouteFacts` declaration with an initialiser.
+//!   `RouteFacts` initialiser as a shared string pool over `Shape`/`Proxy` plus
+//!   positional rows (`[Key, Kind, ShapeIndex, ProxyIndex]`) decoded at load,
+//!   and splice only that initialiser span through
+//!   `Syntactic::TypeScript::Rewrite::Fn::Fn`, so every authored policy section
+//!   stays byte-identical. The exported `RouteFacts` name, declared type, row
+//!   order and values are unchanged.
+//! - Refuses a policy text that does not parse or does not carry a `RouteFacts`
+//!   declaration with an initialiser.
 //!
 //! ## Limits
 //!
@@ -150,6 +150,5 @@ fn Quote(Text:&str) -> String {
 use std::collections::BTreeMap;
 
 use Syntactic::TypeScript::Oxc::GetSpan;
-
 use ::Derive::Reverse::Project::Route::Struct::Struct as Route;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

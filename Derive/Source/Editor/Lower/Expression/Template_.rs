@@ -53,7 +53,10 @@ pub fn Fn(
 	));
 
 	for Each in Into {
-		Out = crate::Editor::Project::Expression::Expression::Enum::Concat { Left:Box::new(Out), Right:Box::new(Each) };
+		Out = crate::Editor::Project::Expression::Expression::Enum::Concat {
+			Left:Box::new(Out),
+			Right:Box::new(Each),
+		};
 	}
 
 	Ok(Out)

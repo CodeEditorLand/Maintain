@@ -37,15 +37,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let At = LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts");
 
-	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
-		&[
+	let Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
 			&::Generator::Provenance::Digest::Directory(&LandRoot.join(
 				"Element/Common/Configuration/Source/Domain/Profile/Layout",
 			))
 			.map(|(SHA, _)| SHA)
 			.unwrap_or_default(),
-		],
-	);
+		]);
 
 	::Generator::Codegen::Engine::Emit::Skip::Verbatim(
 		LandRoot,

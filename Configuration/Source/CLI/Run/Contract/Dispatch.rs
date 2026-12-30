@@ -6,12 +6,13 @@
 //!   context that owns it; `None` returns `Ok(())` without doing anything.
 //! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
-//! - `MUST` map context errors into `Generator::Runtime::Error::Enum` (mechanism: `?` and
-//!   `map_err`).
+//! - `MUST` map context errors into `Generator::Runtime::Error::Enum`
+//!   (mechanism: `?` and `map_err`).
 //! - `MUST` initialize the process-wide Rayon pool once from
-//!   `Hosted::Execution::Topology::Topology::Maintain().Rayon` when a verb is dispatched
-//!   so every direct `par_iter` pass shares the memory-aware Maintain worker
-//!   count (mechanism: `Hosted::Execution::Rayon::Ensure_Global`).
+//!   `Hosted::Execution::Topology::Topology::Maintain().Rayon` when a verb is
+//!   dispatched so every direct `par_iter` pass shares the memory-aware
+//!   Maintain worker count (mechanism:
+//!   `Hosted::Execution::Rayon::Ensure_Global`).
 //! - Refuses a missing required flag with `Enum::Refused` (mechanism:
 //!   `ok_or_else` in the arm).
 //! - Refuses `Ask --Digest` without `--Element` and `--Kind`, a diverged
@@ -44,8 +45,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Generator::Runtime::Error::Enum` from the selected context, a missing
-/// required flag, or a refused gate, replay or digest check.
+/// Returns `Generator::Runtime::Error::Enum` from the selected context, a
+/// missing required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
@@ -446,22 +447,25 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			JSON,
 			Plan,
 			DryRun,
-		}) => crate::Performance::Command::Fn(
-			Sample,
-			Baseline,
-			Output,
-			AcceptBaseline,
-			Check,
-			JSON,
-			Plan,
-			DryRun,
-		),
+		}) => {
+			crate::Performance::Command::Fn(
+				Sample,
+				Baseline,
+				Output,
+				AcceptBaseline,
+				Check,
+				JSON,
+				Plan,
+				DryRun,
+			)
+		},
 
 		None => Ok(()),
 	}
 }
 
 use ::Generator::Runtime::Error::Result::Type;
+
 use crate::{
 	CLI::{
 		Run::{

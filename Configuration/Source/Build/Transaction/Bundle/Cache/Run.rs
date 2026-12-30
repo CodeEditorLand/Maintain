@@ -84,8 +84,8 @@ impl Context {
 			Max_Records:Hosted::Environment::Read::String(
 				"LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS",
 			)
-				.and_then(|Value| Value.trim().parse::<usize>().ok())
-				.unwrap_or(DEFAULT_MAX_RECORDS),
+			.and_then(|Value| Value.trim().parse::<usize>().ok())
+			.unwrap_or(DEFAULT_MAX_RECORDS),
 
 			Counters:Global_Counters(),
 		}
@@ -246,22 +246,27 @@ pub(crate) fn Fn<E>(
 		let Context = Context::Of(Root);
 
 		Fn_With_Decision(
-			&Context, Request, Out_Directory, Out_Rel, Generator, Env, Full, Validate,
+			&Context,
+			Request,
+			Out_Directory,
+			Out_Rel,
+			Generator,
+			Env,
+			Full,
+			Validate,
 		)
 	});
 
 	let Detail = match &Outcome {
 		Ok(Digest) => {
-			let mut Detail = Hosted::Stage::Detail::New(
-				Decision.Cache,
-				Decision.Why,
-			)
-			.With_Changed(matches!(
-				Decision.Cache,
-				Hosted::Stage::Cache_Status::Miss
-					| Hosted::Stage::Cache_Status::Repair
-			))
-			.With_Output(Digest.clone());
+			let mut Detail =
+				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
+					.With_Changed(matches!(
+						Decision.Cache,
+						Hosted::Stage::Cache_Status::Miss
+							| Hosted::Stage::Cache_Status::Repair
+					))
+					.With_Output(Digest.clone());
 
 			if let Some(Fingerprint) = &Decision.Fingerprint {
 				Detail = Detail.With_Input(Fingerprint.clone());
@@ -271,11 +276,9 @@ pub(crate) fn Fn<E>(
 		},
 
 		Err(_) => {
-			let mut Detail = Hosted::Stage::Detail::New(
-				Decision.Cache,
-				Decision.Why,
-			)
-			.With_Success(false);
+			let mut Detail =
+				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
+					.With_Success(false);
 
 			if let Some(Fingerprint) = &Decision.Fingerprint {
 				Detail = Detail.With_Input(Fingerprint.clone());
@@ -318,7 +321,14 @@ pub(crate) fn Fn_With<E>(
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
 	Fn_With_Decision(
-		Context, Request, Out_Directory, Out_Rel, Generator, Env, Full, Validate,
+		Context,
+		Request,
+		Out_Directory,
+		Out_Rel,
+		Generator,
+		Env,
+		Full,
+		Validate,
 	)
 	.0
 }
@@ -393,7 +403,9 @@ fn Fn_With_Decision<E>(
 			}
 		}
 
-		if let Some(Restored) = Outputs::Restore(&Context.Dir, Out_Directory, Seen) {
+		if let Some(Restored) =
+			Outputs::Restore(&Context.Dir, Out_Directory, Seen)
+		{
 			if Restored > 0 {
 				if let Ok(Digest) = Validate() {
 					if Digest == Seen.Manifest {

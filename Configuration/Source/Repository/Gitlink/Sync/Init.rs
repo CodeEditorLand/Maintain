@@ -70,6 +70,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;

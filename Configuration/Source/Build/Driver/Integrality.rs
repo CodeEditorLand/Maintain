@@ -29,8 +29,8 @@
 //!     registered `derivations` validator still owns `Catalog::Validate`,
 //!     `Catalog::Ledger_Findings` and the certificate/profile-matrix checks,
 //!     and the `service-graph` and `environment-registry` validators stay
-//!     registered (their raw-read owner `Build_Environment_Read_Check` is a named
-//!     `Gate::Fn` row); `TemplateCheck` still reaches
+//!     registered (their raw-read owner `Build_Environment_Read_Check` is a
+//!     named `Gate::Fn` row); `TemplateCheck` still reaches
 //!     `Template::Profiles::Project::Fn` → `Template::Profiles::Validate::Fn`,
 //!     so the folded preset/icon/Cargo-profile checks stay gated;
 //!   - `Validate::Run_Gated` / `Validate::Run` still iterate
@@ -256,7 +256,8 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	let Derivations_Validator = include_str!("../../Validate/Check/Derivations.rs");
+	let Derivations_Validator =
+		include_str!("../../Validate/Check/Derivations.rs");
 
 	for (Needle, Missing) in [
 		(
@@ -276,7 +277,8 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	}
 
 	// 5. The folded profile-source checks stay reachable from TemplateCheck.
-	let Template_Check = include_str!("../../Gate/Check/Surface/Template_Check.rs");
+	let Template_Check =
+		include_str!("../../Gate/Check/Surface/Template_Check.rs");
 
 	if !Template_Check.contains("Template::Run::Fn::Fn(") {
 		Problems.push(String::from(

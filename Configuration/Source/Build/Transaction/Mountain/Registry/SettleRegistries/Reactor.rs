@@ -239,7 +239,9 @@ impl Context {
 
 		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
-		let Dir = match Hosted::Environment::Read::String("LAND_REACTOR_REGISTRY_CACHE") {
+		let Dir = match Hosted::Environment::Read::String(
+			"LAND_REACTOR_REGISTRY_CACHE",
+		) {
 			Some(Explicit) if !Explicit.trim().is_empty() => {
 				let Given = PathBuf::from(Explicit.trim());
 
@@ -264,12 +266,14 @@ impl Context {
 
 /// Whether the reactor build cache is enabled for this process.
 pub(crate) fn Enabled() -> bool {
-	!Hosted::Environment::Read::String("LAND_REACTOR_BUILD").is_some_and(|Value| {
-		matches!(
-			Value.trim().to_ascii_lowercase().as_str(),
-			"0" | "false" | "off" | "no" | "disabled"
-		)
-	})
+	!Hosted::Environment::Read::String("LAND_REACTOR_BUILD").is_some_and(
+		|Value| {
+			matches!(
+				Value.trim().to_ascii_lowercase().as_str(),
+				"0" | "false" | "off" | "no" | "disabled"
+			)
+		},
+	)
 }
 
 /// Print one cache decision to stderr when the reactor build is enabled.
@@ -460,8 +464,7 @@ pub(crate) fn Run_With_Flagged(
 
 /// Fingerprint of the generator sources, cached per process for one workspace.
 fn Source_Tag(Workspace:&Path) -> Result<String, String> {
-	static Cached:OnceLock<(PathBuf, Result<String, String>)> =
-		OnceLock::new();
+	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
 
 	let Known = Cached.get_or_init(|| {
 		(Workspace.to_path_buf(), Source_Fingerprint(Workspace))
@@ -487,9 +490,8 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 	match std::fs::read_dir(&Substrate) {
 		Ok(Entries) => {
 			for Entry in Entries {
-				let Entry = Entry.map_err(|Why| {
-					format!("{}: {Why}", Substrate.display())
-				})?;
+				let Entry = Entry
+					.map_err(|Why| format!("{}: {Why}", Substrate.display()))?;
 
 				let Path = Entry.path();
 
@@ -579,8 +581,7 @@ fn Source_Fingerprint(Workspace:&Path) -> Result<String, String> {
 fn Collect_Tree(Root:&Path) -> Result<Vec<String>, String> {
 	let mut Files = Vec::new();
 
-	if let Err(Why) =
-		Hosted::Cache::Collect_Sources::Fn(Root, Root, &mut Files)
+	if let Err(Why) = Hosted::Cache::Collect_Sources::Fn(Root, Root, &mut Files)
 	{
 		let Absent = std::fs::metadata(Root)
 			.err()
@@ -601,8 +602,11 @@ fn Collect_Tree(Root:&Path) -> Result<Vec<String>, String> {
 /// Mix one source tree's sorted file digests into `Material`.
 fn Hash_Tree(
 	Material:&mut Vec<u8>,
+
 	Label:&str,
+
 	Root:&Path,
+
 	Files:&[String],
 ) -> Result<(), String> {
 	for Rel in Files {

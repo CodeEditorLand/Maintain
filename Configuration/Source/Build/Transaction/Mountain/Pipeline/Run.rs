@@ -8,15 +8,16 @@
 //!   early; default builds only run a boolean check per stage.
 //! - `MUST` keep `Fact::Ensure` first and emit `Fact::EffectClaims` before
 //!   `Model::Track`, because the Track derivation reads the generated
-//!   `Generated/Rest/EffectClaims.rs` table before it can emit
-//!   `TrackModel.rs`; the timer wraps each call and returns its answer
-//!   unchanged (mechanism: the fixed call order below and `Timed`).
+//!   `Generated/Rest/EffectClaims.rs` table before it can emit `TrackModel.rs`;
+//!   the timer wraps each call and returns its answer unchanged (mechanism: the
+//!   fixed call order below and `Timed`).
 
 /// The pipeline body, run from the Mountain root.
 pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	let mut Trace = Trace::Start();
 
-	if Hosted::Environment::Read::String("CARGO_FEATURE_SURFACE_GENERATED").is_some()
+	if Hosted::Environment::Read::String("CARGO_FEATURE_SURFACE_GENERATED")
+		.is_some()
 	{
 		println!(
 			"cargo:rerun-if-changed={}",
@@ -137,7 +138,8 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 		Directives.Watch_Env("PROFILE");
 
 		if !crate::Build::Resolution::Route::Output::Features::DevLog_Active()
-			&& Hosted::Environment::Read::String("PROFILE").as_deref() == Some("debug")
+			&& Hosted::Environment::Read::String("PROFILE").as_deref()
+				== Some("debug")
 		{
 			Directives.Cfg_Value("feature", "DevLog");
 		}
@@ -198,14 +200,13 @@ impl Trace {
 		let Start = Clock.Uptime();
 
 		Self {
-			Enabled:!Hosted::Environment::Read::String("LAND_REACTOR_BUILD").is_some_and(
-				|Value| {
+			Enabled:!Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
+				.is_some_and(|Value| {
 					matches!(
 						Value.trim().to_ascii_lowercase().as_str(),
 						"0" | "false" | "off" | "no" | "disabled"
 					)
-				},
-			),
+				}),
 
 			Clock,
 
@@ -233,12 +234,9 @@ impl Trace {
 
 		self.Printed = true;
 
-		let Total = self
-			.Clock
-			.Uptime()
-			.saturating_sub(self.Start)
-			.as_secs_f64()
-			* 1000.0;
+		let Total =
+			self.Clock.Uptime().saturating_sub(self.Start).as_secs_f64()
+				* 1000.0;
 
 		let Width = self
 			.Rows
@@ -298,6 +296,7 @@ use std::{
 };
 
 use Compositional::Build::Build::Struct as Build;
+use Hosted::Time::Clock as _;
 
 use crate::Build::Transaction::Mountain::{
 	Config::{Cfg::Fn as EmitCfgFlags, Environment::Fn as PrewarmEnvironment},
@@ -339,5 +338,3 @@ use crate::Build::Transaction::Mountain::{
 		Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest,
 	},
 };
-
-use Hosted::Time::Clock as _;

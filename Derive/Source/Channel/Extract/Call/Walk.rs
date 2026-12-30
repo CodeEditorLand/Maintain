@@ -10,13 +10,7 @@
 //!   shared contract.
 
 /// Walk one block for variant uses.
-pub fn Fn(
-	Block:&syn::Block,
-
-	Function:&str,
-
-	Calls:&mut Vec<Call::Struct>,
-) {
+pub fn Fn(Block:&syn::Block, Function:&str, Calls:&mut Vec<Call::Struct>) {
 	for Each in &Block.stmts {
 		match Each {
 			syn::Stmt::Local(Value) => {
@@ -34,7 +28,4 @@ pub fn Fn(
 	}
 }
 
-use crate::Channel::{
-	Extract::Call::Visit::Fn as Visit,
-	Project::Call,
-};
+use crate::Channel::{Extract::Call::Visit::Fn as Visit, Project::Call};

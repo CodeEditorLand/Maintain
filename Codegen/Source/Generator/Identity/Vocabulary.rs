@@ -39,9 +39,9 @@
 //! - Each module probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Fn` with the canonical identifier-input digest
 //!   (`Render::Digest(&Categories)`), renderer identity and producer before
-//!   rendering; a hit whose existing output still has its recorded SHA-256 skips
-//!   rendering and writing, and a miss renders, writes through the one write
-//!   stage and records the pre-render marker on a real run.
+//!   rendering; a hit whose existing output still has its recorded SHA-256
+//!   skips rendering and writing, and a miss renders, writes through the one
+//!   write stage and records the pre-render marker on a real run.
 //!
 //! ## Limits
 //!
@@ -149,5 +149,7 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 
 use std::path::Path;
 
-use ::Generator::Codegen::Engine::{Emit, Show};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::{Emit, Show},
+	Runtime::Error::{Enum, Result::Type},
+};

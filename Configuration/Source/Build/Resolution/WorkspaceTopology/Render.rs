@@ -152,11 +152,8 @@ pub fn Exports_Text(
 			let _ = write!(
 				Out,
 				"{Inner}{}: {{\n{Deep}\"types\": {},\n{Deep}\"default\": {}\n{Inner}}}{Comma}\n",
-
 				JSON_Quote(&Rule.Subpath)?,
-
 				JSON_Quote(&Rule.Types)?,
-
 				JSON_Quote(&Rule.Default)?
 			);
 		}
@@ -287,9 +284,7 @@ fn Text_Column(
 
 	Seen:&mut BTreeMap<String, usize>,
 ) -> Data {
-	Data::Text(
-		Values.iter().map(|Each| Intern(Pool, Seen, Each)).collect(),
-	)
+	Data::Text(Values.iter().map(|Each| Intern(Pool, Seen, Each)).collect())
 }
 
 fn Bool_Column(Values:&[bool]) -> Data {
@@ -459,18 +454,16 @@ fn Rust_Table(Out:&mut String, Table:&Table) {
 
 	for (Name, Data) in &Table.Fields {
 		let Expr = match Data {
-			Data::Text(_) => format!(
-				"Text(STRINGS, {}_{}, Index)",
-				Table.Prefix,
-				Name.to_uppercase()
-			),
-
-			Data::Bool(_) => {
+			Data::Text(_) => {
 				format!(
-					"{}_{}[Index] != 0",
+					"Text(STRINGS, {}_{}, Index)",
 					Table.Prefix,
 					Name.to_uppercase()
 				)
+			},
+
+			Data::Bool(_) => {
+				format!("{}_{}[Index] != 0", Table.Prefix, Name.to_uppercase())
 			},
 
 			Data::Slice(_) => {
@@ -612,7 +605,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Key",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Key.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -620,7 +616,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -628,7 +627,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Version",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Version.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Version.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -636,7 +638,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Directory",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Directory.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -644,7 +649,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Manifest",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Manifest.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Manifest.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -652,7 +660,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Private",
 			Bool_Column(
-				&Map.Packages.iter().map(|Each| Each.Private).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Private)
+					.collect::<Vec<_>>(),
 			),
 		),
 	];
@@ -661,7 +672,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Exports.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Exports
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -669,7 +683,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Subpath",
 			Text_Column(
-				&Map.Exports.iter().map(|Each| Each.Subpath.clone()).collect::<Vec<_>>(),
+				&Map.Exports
+					.iter()
+					.map(|Each| Each.Subpath.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -677,7 +694,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Types",
 			Text_Column(
-				&Map.Exports.iter().map(|Each| Each.Types.clone()).collect::<Vec<_>>(),
+				&Map.Exports
+					.iter()
+					.map(|Each| Each.Types.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -685,7 +705,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Default",
 			Text_Column(
-				&Map.Exports.iter().map(|Each| Each.Default.clone()).collect::<Vec<_>>(),
+				&Map.Exports
+					.iter()
+					.map(|Each| Each.Default.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -696,7 +719,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -704,7 +730,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Group",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Group.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -712,7 +741,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -720,7 +752,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Specifier",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Specifier.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -731,7 +766,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -739,7 +777,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Group",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Group.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -747,7 +788,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -755,7 +799,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Specifier",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Specifier.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -766,7 +813,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"File",
 			Text_Column(
-				&Map.Tsconfig_Paths.iter().map(|Each| Each.File.clone()).collect::<Vec<_>>(),
+				&Map.Tsconfig_Paths
+					.iter()
+					.map(|Each| Each.File.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -774,7 +824,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Specifier",
 			Text_Column(
-				&Map.Tsconfig_Paths.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&Map.Tsconfig_Paths
+					.iter()
+					.map(|Each| Each.Specifier.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -782,7 +835,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Target",
 			Text_Column(
-				&Map.Tsconfig_Paths.iter().map(|Each| Each.Target.clone()).collect::<Vec<_>>(),
+				&Map.Tsconfig_Paths
+					.iter()
+					.map(|Each| Each.Target.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -793,7 +849,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"File",
 			Text_Column(
-				&Map.Source_Aliases.iter().map(|Each| Each.File.clone()).collect::<Vec<_>>(),
+				&Map.Source_Aliases
+					.iter()
+					.map(|Each| Each.File.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -801,7 +860,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Directory",
 			Text_Column(
-				&Map.Source_Aliases.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&Map.Source_Aliases
+					.iter()
+					.map(|Each| Each.Directory.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -809,7 +871,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Indent",
 			Text_Column(
-				&Map.Source_Aliases.iter().map(|Each| Each.Indent.clone()).collect::<Vec<_>>(),
+				&Map.Source_Aliases
+					.iter()
+					.map(|Each| Each.Indent.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -817,7 +882,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Specifier",
 			Text_Column(
-				&Map.Source_Aliases.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&Map.Source_Aliases
+					.iter()
+					.map(|Each| Each.Specifier.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -825,7 +893,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Target",
 			Text_Column(
-				&Map.Source_Aliases.iter().map(|Each| Each.Target.clone()).collect::<Vec<_>>(),
+				&Map.Source_Aliases
+					.iter()
+					.map(|Each| Each.Target.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -833,7 +904,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Relative",
 			Text_Column(
-				&Map.Source_Aliases.iter().map(|Each| Each.Relative.clone()).collect::<Vec<_>>(),
+				&Map.Source_Aliases
+					.iter()
+					.map(|Each| Each.Relative.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -844,7 +918,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Crates.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Crates
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -852,7 +929,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Directory",
 			Text_Column(
-				&Map.Crates.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&Map.Crates
+					.iter()
+					.map(|Each| Each.Directory.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -860,7 +940,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Manifest",
 			Text_Column(
-				&Map.Crates.iter().map(|Each| Each.Manifest.clone()).collect::<Vec<_>>(),
+				&Map.Crates
+					.iter()
+					.map(|Each| Each.Manifest.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -868,7 +951,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Group",
 			Text_Column(
-				&Map.Crates.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&Map.Crates
+					.iter()
+					.map(|Each| Each.Group.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -879,7 +965,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Key",
 			Text_Column(
-				&Map.Workspace_Dependencies.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&Map.Workspace_Dependencies
+					.iter()
+					.map(|Each| Each.Key.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -887,7 +976,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Workspace_Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Workspace_Dependencies
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -895,7 +987,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Path",
 			Text_Column(
-				&Map.Workspace_Dependencies.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&Map.Workspace_Dependencies
+					.iter()
+					.map(|Each| Each.Path.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -906,7 +1001,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"From",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.From.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.From.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -914,7 +1012,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"FromCrate",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.From_Crate.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.From_Crate.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -922,7 +1023,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"To",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.To.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.To.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -930,7 +1034,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"ToCrate",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.To_Crate.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.To_Crate.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -938,7 +1045,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Section",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.Section.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.Section.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -946,7 +1056,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Via",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.Via.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.Via.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -957,7 +1070,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Path",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Path.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -965,7 +1081,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Owner",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Owner.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Owner.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -973,7 +1092,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Crate",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Crate.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Crate.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -981,7 +1103,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -989,7 +1114,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"ExportSubpath",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Export_Subpath.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Export_Subpath.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -997,7 +1125,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Alias",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Alias.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Alias.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1005,7 +1136,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Runtime",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Runtime.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Runtime.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1013,7 +1147,10 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Kind",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Kind.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Kind.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1021,13 +1158,19 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Generated",
 			Bool_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Generated).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Generated)
+					.collect::<Vec<_>>(),
 			),
 		),
 		(
 			"Consumers",
 			Slice_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Consumers.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Consumers.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1037,72 +1180,112 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 	let Tables:Vec<Table> = vec![
 		Table {
 			Name:"Packages",
+
 			Struct:"Package",
+
 			Prefix:"PACKAGE",
+
 			Doc:"Every npm workspace package in topology order.",
+
 			Fields:Packages,
 		},
 		Table {
 			Name:"PackageExports",
+
 			Struct:"PackageExport",
+
 			Prefix:"PACKAGE_EXPORT",
+
 			Doc:"Every projected package.json exports entry.",
+
 			Fields:Package_Exports,
 		},
 		Table {
 			Name:"PackageDependencies",
+
 			Struct:"PackageDependency",
+
 			Prefix:"PACKAGE_DEPENDENCY",
+
 			Doc:"Every projected internal package dependency edge.",
+
 			Fields:Package_Dependencies,
 		},
 		Table {
 			Name:"ExternalPins",
+
 			Struct:"ExternalPin",
+
 			Prefix:"EXTERNAL_PIN",
+
 			Doc:"Every published internal pin kept verbatim.",
+
 			Fields:External_Pins,
 		},
 		Table {
 			Name:"TsconfigPaths",
+
 			Struct:"TsconfigPath",
+
 			Prefix:"TSCONFIG_PATH",
+
 			Doc:"Every projected compilerOptions.paths entry.",
+
 			Fields:Tsconfig_Paths,
 		},
 		Table {
 			Name:"SourceAliases",
+
 			Struct:"SourceAlias",
+
 			Prefix:"SOURCE_ALIAS",
+
 			Doc:"Every projected source-alias entry.",
+
 			Fields:Source_Aliases,
 		},
 		Table {
 			Name:"Crates",
+
 			Struct:"Crate",
+
 			Prefix:"CRATE",
+
 			Doc:"Every discovered Cargo workspace member crate.",
+
 			Fields:Crates,
 		},
 		Table {
 			Name:"WorkspaceDependencies",
+
 			Struct:"WorkspaceDependency",
+
 			Prefix:"WORKSPACE_DEPENDENCY",
+
 			Doc:"Every projected internal workspace dependency entry.",
+
 			Fields:Workspace_Dependencies,
 		},
 		Table {
 			Name:"CrateEdges",
+
 			Struct:"CrateEdge",
+
 			Prefix:"CRATE_EDGE",
+
 			Doc:"Every internal dependency edge declared by a member crate.",
+
 			Fields:Crate_Edges,
 		},
 		Table {
 			Name:"OwnershipInputs",
+
 			Struct:"OwnershipInput",
+
 			Prefix:"OWNERSHIP_INPUT",
+
 			Doc:"Every ownership-map input.",
+
 			Fields:Ownership_Inputs,
 		},
 	];
@@ -1353,7 +1536,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Key",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Key.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1361,7 +1547,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1369,7 +1558,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Version",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Version.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Version.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1377,7 +1569,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Directory",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Directory.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1385,7 +1580,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Manifest",
 			Text_Column(
-				&Map.Packages.iter().map(|Each| Each.Manifest.clone()).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Manifest.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1393,7 +1591,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Private",
 			Bool_Column(
-				&Map.Packages.iter().map(|Each| Each.Private).collect::<Vec<_>>(),
+				&Map.Packages
+					.iter()
+					.map(|Each| Each.Private)
+					.collect::<Vec<_>>(),
 			),
 		),
 	];
@@ -1402,7 +1603,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1425,7 +1629,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Group",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Group.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1433,7 +1640,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1441,7 +1651,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Specifier",
 			Text_Column(
-				&Map.Dependencies.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&Map.Dependencies
+					.iter()
+					.map(|Each| Each.Specifier.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1452,7 +1665,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1475,7 +1691,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Group",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Group.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1483,7 +1702,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Name",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Name.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1491,7 +1713,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Specifier",
 			Text_Column(
-				&Map.Pins.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&Map.Pins
+					.iter()
+					.map(|Each| Each.Specifier.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1502,7 +1727,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Key",
 			Text_Column(
-				&Map.Workspace_Dependencies.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&Map.Workspace_Dependencies
+					.iter()
+					.map(|Each| Each.Key.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1510,7 +1738,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Workspace_Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Workspace_Dependencies
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1518,7 +1749,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Path",
 			Text_Column(
-				&Map.Workspace_Dependencies.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&Map.Workspace_Dependencies
+					.iter()
+					.map(|Each| Each.Path.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1529,7 +1763,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"From",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.From.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.From.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1537,7 +1774,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"FromCrate",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.From_Crate.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.From_Crate.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1545,7 +1785,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"To",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.To.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.To.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1553,7 +1796,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"ToCrate",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.To_Crate.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.To_Crate.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1561,7 +1807,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Section",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.Section.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.Section.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1569,7 +1818,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Via",
 			Text_Column(
-				&Map.Crate_Edges.iter().map(|Each| Each.Via.clone()).collect::<Vec<_>>(),
+				&Map.Crate_Edges
+					.iter()
+					.map(|Each| Each.Via.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1580,7 +1832,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Path",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Path.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1588,7 +1843,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Owner",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Owner.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Owner.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1596,7 +1854,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Crate",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Crate.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Crate.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1604,7 +1865,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Package",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Package.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1612,7 +1876,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"ExportSubpath",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Export_Subpath.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Export_Subpath.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1620,7 +1887,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Alias",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Alias.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Alias.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1628,7 +1898,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Runtime",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Runtime.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Runtime.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1636,7 +1909,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Kind",
 			Text_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Kind.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Kind.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1644,13 +1920,19 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		(
 			"Generated",
 			Bool_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Generated).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Generated)
+					.collect::<Vec<_>>(),
 			),
 		),
 		(
 			"Consumers",
 			Slice_Column(
-				&Map.Ownership_Inputs.iter().map(|Each| Each.Consumers.clone()).collect::<Vec<_>>(),
+				&Map.Ownership_Inputs
+					.iter()
+					.map(|Each| Each.Consumers.clone())
+					.collect::<Vec<_>>(),
 				&mut Pool,
 				&mut Seen,
 			),
@@ -1682,7 +1964,9 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	Ts_Table(&mut Out, "TopologyPackages", "TopologyPackage", &Packages);
 
-	Out.push_str("export const PackageExports: readonly TopologyPackageExport[] = [\n");
+	Out.push_str(
+		"export const PackageExports: readonly TopologyPackageExport[] = [\n",
+	);
 
 	for Package in &Map.Packages {
 		let Rules = Map.Exports_Of(&Package.Key);
@@ -1695,17 +1979,10 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str("\t{\n");
 
-		let _ = write!(
-			Out,
-			"\t\tPackage: {},\n",
-			JSON_Quote(&Package.Name)?
-		);
+		let _ = write!(Out, "\t\tPackage: {},\n", JSON_Quote(&Package.Name)?);
 
-		let _ = write!(
-			Out,
-			"\t\tManifest: {},\n",
-			JSON_Quote(&Package.Manifest)?
-		);
+		let _ =
+			write!(Out, "\t\tManifest: {},\n", JSON_Quote(&Package.Manifest)?);
 
 		let _ = write!(Out, "\t\tExports: {Text},\n");
 
@@ -1841,5 +2118,4 @@ pub fn JSON_Quote(Text:&str) -> Result<String, String> {
 		.map_err(|Why| format!("workspace topology render: {Why}"))
 }
 
-use std::collections::BTreeMap;
-use std::fmt::Write as _;
+use std::{collections::BTreeMap, fmt::Write as _};

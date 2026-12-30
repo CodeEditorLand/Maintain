@@ -15,7 +15,8 @@
 pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
 	let Relative = Literal.value();
 
-	let Manifest = match Hosted::Environment::Read::String("CARGO_MANIFEST_DIR") {
+	let Manifest = match Hosted::Environment::Read::String("CARGO_MANIFEST_DIR")
+	{
 		Some(Item) => PathBuf::from(Item),
 
 		None => {

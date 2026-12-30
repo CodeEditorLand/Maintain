@@ -28,11 +28,7 @@ impl Fixture {
 
 		std::fs::create_dir_all(&Root).unwrap();
 
-		Fixture {
-			Root,
-
-			View:crate::Registry::Ledger::Struct::default(),
-		}
+		Fixture { Root, View:crate::Registry::Ledger::Struct::default() }
 	}
 
 	fn Write(&self, Relative:&str, Text:&str) {
@@ -45,11 +41,7 @@ impl Fixture {
 		std::fs::write(At, Text).unwrap();
 	}
 
-	fn Ledger(
-		&mut self,
-
-		Producers:&[crate::Registry::Ledger::Row::Struct],
-	) {
+	fn Ledger(&mut self, Producers:&[crate::Registry::Ledger::Row::Struct]) {
 		self.View = crate::Registry::Ledger::Struct {
 			Schema:String::from("Land.Generation/1"),
 
@@ -208,9 +200,9 @@ fn Check_Skips_Authored_Generated_Module_And_Declaration_Directories() {
 		super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(
-		Findings
-			.iter()
-			.all(|Each| Each.Kind != super::Contract::Finding_Artifact_Without_Producer),
+		Findings.iter().all(|Each| {
+			Each.Kind != super::Contract::Finding_Artifact_Without_Producer
+		}),
 		"{Findings:?}"
 	);
 }

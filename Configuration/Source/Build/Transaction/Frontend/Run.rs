@@ -238,15 +238,13 @@ pub(crate) fn Fn<E>(
 
 	let Detail = match &Outcome {
 		Ok(()) => {
-			let mut Detail = Hosted::Stage::Detail::New(
-				Decision.Cache,
-				Decision.Why,
-			)
-			.With_Changed(matches!(
-				Decision.Cache,
-				Hosted::Stage::Cache_Status::Miss
-					| Hosted::Stage::Cache_Status::Repair
-			));
+			let mut Detail =
+				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
+					.With_Changed(matches!(
+						Decision.Cache,
+						Hosted::Stage::Cache_Status::Miss
+							| Hosted::Stage::Cache_Status::Repair
+					));
 
 			if let Some(Digest) = &Decision.Fingerprint {
 				Detail = Detail.With_Input(Digest.clone());
@@ -260,11 +258,9 @@ pub(crate) fn Fn<E>(
 		},
 
 		Err(_) => {
-			let mut Detail = Hosted::Stage::Detail::New(
-				Decision.Cache,
-				Decision.Why,
-			)
-			.With_Success(false);
+			let mut Detail =
+				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
+					.With_Success(false);
 
 			if let Some(Digest) = &Decision.Fingerprint {
 				Detail = Detail.With_Input(Digest.clone());

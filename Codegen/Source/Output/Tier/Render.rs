@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Element:&str) -> Type<String>`: render the tier mirror text from the
 //!   one capability table through the TypeScript machine over the authored
-//!   `Tier.ts` skeleton without the tsrs gate; the shared write stage gates
-//!   the emitted `.ts` once at its real path.
+//!   `Tier.ts` skeleton without the tsrs gate; the shared write stage gates the
+//!   emitted `.ts` once at its real path.
 //! - `MUST` refuse a capability whose default is not one of its values before
 //!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
 //! - Refuses a missing resolution marker or `Tier` declaration as
@@ -153,7 +153,7 @@ pub fn Fn(Element:&str) -> Type<String> {
 		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
 			Sections,
 		})
-			.map_err(Enum::Manifest)?;
+		.map_err(Enum::Manifest)?;
 
 	Ok(Rendered)
 }
@@ -163,5 +163,4 @@ use Syntactic::TypeScript::Model::{
 	Module::{Section::Enum as Section, Struct as Module},
 	Value::Enum as Value,
 };
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};

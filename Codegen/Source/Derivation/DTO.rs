@@ -11,11 +11,10 @@
 //!   module, the compact codec runtime module, one module per contract family
 //!   and the compatibility barrel), Rust DTO module and contract module index
 //!   (final, provenance-stamped bytes) plus the canonical `Land.Certificate/1`
-//!   text for the derivation.
-//!   The separate
-//!   `Maintain.Contract.CrossLanguage` domain/certificate is retired: the DTO
-//!   domain is the one owner of DTO and contract codecs and its certificate is
-//!   the one checked-in certificate (`DTO/Certificate.json`).
+//!   text for the derivation. The separate `Maintain.Contract.CrossLanguage`
+//!   domain/certificate is retired: the DTO domain is the one owner of DTO and
+//!   contract codecs and its certificate is the one checked-in certificate
+//!   (`DTO/Certificate.json`).
 //! - `Fingerprint` folds the canonical domain identity and every direct input
 //!   file: the typed DTO manifest owner sources, every family's declared
 //!   `Source` file and every file below the sibling `<stem>/` module directory
@@ -26,20 +25,20 @@
 //!   artifact probes the shared `Hosted::Stage::Cache` through
 //!   `Generator::Codegen::Engine::Emit::Skip::Begin` with the canonical family
 //!   or contract material, renderer identity and producer before rendering: a
-//!   hit whose existing output still has its recorded SHA-256 reads the existing
-//!   artifact bytes (the same final bytes the renderer and `Eliminated::Fn`
-//!   produced) and skips rendering, forming and the tsrs gate; a miss renders
-//!   and forms as before, runs the one tsrs gate on `.ts`, and records the
-//!   pre-render marker only when `Input.Record` is true (a real `Machine::Emit`
-//!   path, never a check or dry run).
+//!   hit whose existing output still has its recorded SHA-256 reads the
+//!   existing artifact bytes (the same final bytes the renderer and
+//!   `Eliminated::Fn` produced) and skips rendering, forming and the tsrs gate;
+//!   a miss renders and forms as before, runs the one tsrs gate on `.ts`, and
+//!   records the pre-render marker only when `Input.Record` is true (a real
+//!   `Machine::Emit` path, never a check or dry run).
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`Derive::DTO::Derive::Surface::Fn`), renders each family through
 //!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each
-//!   artifact through `Generator::Codegen::Output::Eliminated::Fn` so the bytes carry the
-//!   same banner, inline pass and TypeScript gate as the legacy write path. It
-//!   then calls `Contract::Derive::Fn(Root)` (typed schema validation + drift
-//!   pins; any error problem refuses the derive) and renders the cross-language
-//!   TS/Rust modules plus the contract module index through
+//!   artifact through `Generator::Codegen::Output::Eliminated::Fn` so the bytes
+//!   carry the same banner, inline pass and TypeScript gate as the legacy write
+//!   path. It then calls `Contract::Derive::Fn(Root)` (typed schema validation
+//!   + drift pins; any error problem refuses the derive) and renders the
+//!   cross-language TS/Rust modules plus the contract module index through
 //!   `Contract::Render::{TypeScript_Runtime, TypeScript_Shared,
 //!   TypeScript_Family, TypeScript, Rust, Module}`; the contract invariants are
 //!   attached to the one DTO certificate.
@@ -47,9 +46,8 @@
 //!   `Element/Sky/Source/Generated/DTO/Certificate.json`, the cross-language
 //!   shared TypeScript module, the compact codec runtime module, the per-family
 //!   TypeScript modules, the compatibility barrel, the Rust DTO module and the
-//!   contract module index;
-//!   `Machine::Emit` owns the write-if-changed step and `Machine::Check` the
-//!   read-only freshness comparison. The redb
+//!   contract module index; `Machine::Emit` owns the write-if-changed step and
+//!   `Machine::Check` the read-only freshness comparison. The redb
 //!   `Derived::Kind::CrossLanguage` rows are published by
 //!   `Contract::Derived::Publish(Root)` at the DTO emit boundary.
 //! - `Provenance` attaches the rendered certificate fields to the engine
@@ -87,8 +85,7 @@ pub const Domain_ID:&str = "Maintain.Codegen.DTO";
 pub const Domain_Version:&str = "dto/7";
 
 /// Producer stamped into the generated banners and the certificate.
-pub const Producer:&str =
-	crate::Generator::DTO::Constants::Producer::Const;
+pub const Producer:&str = crate::Generator::DTO::Constants::Producer::Const;
 
 /// Exact regeneration command recorded in the certificate.
 pub const Regen:&str = "cargo run -q -p Maintain -- Codegen DTO";
@@ -526,12 +523,11 @@ impl DerivationDomain for Domain {
 				|| {
 					let Rust_Path = Root.join(&Family.Outputs.Mountain);
 
-					let Raw = crate::Generator::DTO::RenderRust::Fn(
-						&Project, Family,
-					)
-					.map_err(|Each| {
-						Error::Fn(Domain_ID, Each.to_string())
-					})?;
+					let Raw =
+						crate::Generator::DTO::RenderRust::Fn(&Project, Family)
+							.map_err(|Each| {
+								Error::Fn(Domain_ID, Each.to_string())
+							})?;
 
 					::Generator::Codegen::Output::Eliminated::Fn::Fn(
 						&Rust_Path, &Raw, Producer,

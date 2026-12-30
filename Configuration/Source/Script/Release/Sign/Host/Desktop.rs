@@ -16,9 +16,10 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-	let At = PathBuf::from(M!(Hosted::Environment::Read::String("HOME") |> Default))
-		.join("Desktop")
-		.join(AppName);
+	let At =
+		PathBuf::from(M!(Hosted::Environment::Read::String("HOME") |> Default))
+			.join("Desktop")
+			.join(AppName);
 
 	println!("sign\tdesktop\t{}", At.display());
 

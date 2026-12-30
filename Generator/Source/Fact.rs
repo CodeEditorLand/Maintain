@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Read::Fn(Store, Name, From_Store)`: reads one typed Rest fact table through
-//!   the caller's typed `Store` family reader from `Knowledge.redb`, naming the
-//!   table in the refusal message.
+//! - `Read::Fn(Store, Name, From_Store)`: reads one typed Rest fact table
+//!   through the caller's typed `Store` family reader from `Knowledge.redb`,
+//!   naming the table in the refusal message.
 //! - `Legacy::Fn() -> bool`: whether the legacy store path is explicitly
 //!   enabled (`LAND_STORE_LEGACY=1`).
 //! - `Regen_Instruction() -> String`: the exact command to regenerate the

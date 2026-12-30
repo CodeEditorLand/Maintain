@@ -5,18 +5,17 @@
 //! - The one raw-environment-read ratchet owner. It owns two complementary
 //!   ratchets over first-party sources:
 //!   - the per-`(Path, Key)` exact `ALLOW` ratchet below for runtime reads of
-//!     build/profile keys in authored Rust (`Fn`/`Check`; currently empty because
-//!     every such read goes through `Hosted::Environment::Read`), and
+//!     build/profile keys in authored Rust (`Fn`/`Check`; currently empty
+//!     because every such read goes through `Hosted::Environment::Read`), and
 //!   - the per-area total `BASELINE` ratchet (`Raw_Read_Scan`) for every raw
 //!     Rust `env::var(`/`env::var_os(`/`env::vars(`/`env::vars_os(` and
 //!     TypeScript `process.env` read outside `OWNER_FILES` and the marker-table
-//!     `NON_READ_FILES`, one entry per
-//!     `Element/<Name>` or `Substrate/<Name>` area with its recorded hit count
-//!     and the reason the area is not migrated yet. A hit beyond the recorded
-//!     count is a finding; a count below the baseline is a stale-baseline
-//!     notice so the baseline is lowered. Shrinking the baseline is progress;
-//!     migrating an area deletes its row. Do not add rows to hide new raw
-//!     reads.
+//!     `NON_READ_FILES`, one entry per `Element/<Name>` or `Substrate/<Name>`
+//!     area with its recorded hit count and the reason the area is not migrated
+//!     yet. A hit beyond the recorded count is a finding; a count below the
+//!     baseline is a stale-baseline notice so the baseline is lowered.
+//!     Shrinking the baseline is progress; migrating an area deletes its row.
+//!     Do not add rows to hide new raw reads.
 //!   `Validate::Check::Environment_Registry::Run` maps `Raw_Read_Scan` into
 //!   its `Validate::Report` rows; the scan, `OWNER_FILES`, token lists, ignore
 //!   directories and `BASELINE` live here only.
@@ -59,9 +58,9 @@
 //!   inside a string literal truncates that line. Block comments are not
 //!   stripped. Scanned roots are `Substrate` and `Element`; `Generated`,
 //!   `Test`, `Target`, `node_modules`, `Documentation`, `dist`, `Fixtures`,
-//!   `vendor`, `Harness` and `TestHarness` directories are skipped. Compile-time
-//!   `env!`/`option_env!` and `import.meta.env` defines are not raw process
-//!   reads and are not reported.
+//!   `vendor`, `Harness` and `TestHarness` directories are skipped.
+//!   Compile-time `env!`/`option_env!` and `import.meta.env` defines are not
+//!   raw process reads and are not reported.
 //! - Paths excluded by the root Cargo workspace (`[workspace] exclude`, for
 //!   example retained research assets) are skipped by both scans.
 
@@ -192,7 +191,8 @@ pub const BASELINE:&[(&str, usize, &str)] = &[
 const RUST_RAW_TOKENS:&[&str] =
 	&["env::var(", "env::var_os(", "env::vars(", "env::vars_os("];
 
-/// Raw TypeScript process-environment read token for the per-area baseline scan.
+/// Raw TypeScript process-environment read token for the per-area baseline
+/// scan.
 const TS_RAW_TOKENS:&[&str] = &["process.env"];
 
 /// Directory names never descended into while scanning source roots for the
@@ -225,8 +225,7 @@ pub fn Is_Build_Key(Key:&str) -> bool {
 /// Run the ratchet against the Land tree found from the current working
 /// directory.
 pub fn Fn() -> Result<(), String> {
-	let Root =
-		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+	let Root = ::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Findings = Check(&Root);
 
@@ -251,8 +250,7 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 	let mut Actual:std::collections::BTreeMap<(String, String), Vec<usize>> =
 		std::collections::BTreeMap::new();
 
-	let Excluded =
-		Hosted::Workspace::Exclude_List(Root);
+	let Excluded = Hosted::Workspace::Exclude_List(Root);
 
 	for Sub in ["Element", "Substrate"] {
 		let At = Root.join(Sub);
@@ -364,11 +362,7 @@ fn Visit(
 			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 		if Path.is_dir() {
-			if Hosted::Workspace::Excludes_Path(
-				Root,
-				Excluded,
-				&Path,
-			) {
+			if Hosted::Workspace::Excludes_Path(Root, Excluded, &Path) {
 				continue;
 			}
 
@@ -415,12 +409,10 @@ fn Visit(
 			.map(|Each| Each.replace('\\', "/"))
 			.unwrap_or_default();
 
-		// Build-script helpers (not the runtime) and this scanner's own
-		// literal table are not runtime reads.
+		// Build-script helpers (not the runtime) and the scanner/marker tables
+		// are not runtime reads.
 		if Relative.contains("Mountain/Configuration/Build/")
-			|| Relative
-				== "Element/Maintain/Configuration/Source/Gate/Check/Surface/\
-				    Build_Environment_Read_Check.rs"
+			|| NON_READ_FILES.contains(&Relative.as_str())
 		{
 			continue;
 		}
@@ -716,8 +708,10 @@ mod Test {
 	/// unallowlisted read, a duplicate row and accepts an exact match.
 	#[test]
 	fn compare_flags_stale_and_duplicate_allow_rows() {
-		let mut Actual:std::collections::BTreeMap<(String, String), Vec<usize>> =
-			std::collections::BTreeMap::new();
+		let mut Actual:std::collections::BTreeMap<
+			(String, String),
+			Vec<usize>,
+		> = std::collections::BTreeMap::new();
 
 		Actual.insert(
 			(
@@ -729,8 +723,11 @@ mod Test {
 
 		let Stale = [Row {
 			Path:"Element/Sample/Source/Gone.rs",
+
 			Key:"ProductFlavor",
+
 			Count:1,
+
 			Reason:"test row",
 		}];
 
@@ -755,8 +752,11 @@ mod Test {
 
 		let Matching = [Row {
 			Path:"Element/Sample/Source/Read.rs",
+
 			Key:"ProductFlavor",
+
 			Count:1,
+
 			Reason:"test row",
 		}];
 
@@ -765,21 +765,29 @@ mod Test {
 		let Duplicate = [
 			Row {
 				Path:"Element/Sample/Source/Read.rs",
+
 				Key:"ProductFlavor",
+
 				Count:1,
+
 				Reason:"first row",
 			},
 			Row {
 				Path:"Element/Sample/Source/Read.rs",
+
 				Key:"ProductFlavor",
+
 				Count:1,
+
 				Reason:"second row",
 			},
 		];
 
-		assert!(Compare(&Actual, &Duplicate)
-			.iter()
-			.any(|Each| Each.contains("duplicate ALLOW row")));
+		assert!(
+			Compare(&Actual, &Duplicate)
+				.iter()
+				.any(|Each| Each.contains("duplicate ALLOW row"))
+		);
 	}
 
 	/// The live tree matches the ratchet: no unallowlisted runtime read of a

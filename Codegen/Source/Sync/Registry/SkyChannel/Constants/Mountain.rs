@@ -5,5 +5,4 @@
 //! - `Const`: the Mountain source tree the channel scan reads.
 
 /// The Mountain source tree the channel scan reads.
-pub const Const:&str =
-	::Derive::DTO::Contract::Mountain_Source_Root::Const;
+pub const Const:&str = ::Derive::DTO::Contract::Mountain_Source_Root::Const;

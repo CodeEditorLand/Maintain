@@ -279,11 +279,8 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 				for Raw_Output in &From.Outputs {
 					if Selector_Matches(&Producer_Output(Raw_Output), &Input) {
-						if Shares_Allowlisted_Output(
-							Raw_Output,
-							To,
-							&Overlaps,
-						) {
+						if Shares_Allowlisted_Output(Raw_Output, To, &Overlaps)
+						{
 							continue;
 						}
 
@@ -1196,9 +1193,7 @@ fn Shares_Allowlisted_Output(
 		return false;
 	}
 
-	To.Outputs
-		.iter()
-		.any(|Raw_To_Output| Clean_Output(Raw_To_Output) == Output)
+	To.Outputs.iter().any(|Raw_To_Output| Clean_Output(Raw_To_Output) == Output)
 }
 
 /// The selector key of one producer output: a store row kind keeps its `#Kind`

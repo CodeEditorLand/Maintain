@@ -67,18 +67,24 @@ fn Fn() {
 	);
 
 	assert!(
-		Channel.Main.Text.contains("export { default } from \"./Channel.Table.js\";"),
+		Channel
+			.Main
+			.Text
+			.contains("export { default } from \"./Channel.Table.js\";"),
 		"the channel barrel re-exports the default full table"
 	);
 
 	assert!(
-		Channel.Compact.Text
-			.contains("export const ChannelRoutePrefixes: readonly string[] = ["),
+		Channel.Compact.Text.contains(
+			"export const ChannelRoutePrefixes: readonly string[] = ["
+		),
 		"the compact module carries the route-prefix list"
 	);
 
 	assert!(
-		Channel.Compact.Text
+		Channel
+			.Compact
+			.Text
 			.contains("export const WindowGetZoom = \"window:getZoom\";"),
 		"the compact module carries the Preload startup channel"
 	);
@@ -146,10 +152,14 @@ fn Fn() {
 }
 
 use std::{collections::BTreeSet, path::PathBuf};
-use ::Codegen::Sync::Registry::Channel as ChannelMirror;
-use ::Codegen::Sync::Registry::SkyEvent as SkyEventMirror;
-use ::Codegen::Sync::Relative;
-use ::Codegen::Sync::Walk;
-use Derive::Channel::Extract;
-use Derive::Handler::Extract as HandlerExtract;
-use Derive::SkyChannel::Extract as SkyChannelExtract;
+
+use ::Codegen::Sync::{
+	Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+	Relative,
+	Walk,
+};
+use Derive::{
+	Channel::Extract,
+	Handler::Extract as HandlerExtract,
+	SkyChannel::Extract as SkyChannelExtract,
+};

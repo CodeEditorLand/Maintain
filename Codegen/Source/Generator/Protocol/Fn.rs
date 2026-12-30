@@ -8,8 +8,8 @@
 //!   digest, derive the ExtHostRPC row set and digests (`Rows::Derive`), render
 //!   Mountain's `Configuration/Generated/Surface/RPC.rs`, Vine's
 //!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto`
-//!   (`Render`), write each file through `Codegen::Engine::Emit::Skip::Fn`
-//!   only when bytes differ and `DryRun` is false, and publish the same rows as
+//!   (`Render`), write each file through `Codegen::Engine::Emit::Skip::Fn` only
+//!   when bytes differ and `DryRun` is false, and publish the same rows as
 //!   typed `Store::Derived::Kind::Protocol` rows through
 //!   `Store::Derived::Publish::Fn` after a real emit.
 //! - Each artifact probes the shared `Hosted::Stage::Cache` through
@@ -60,8 +60,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
-	let Rows =
-		super::Rows::Derive(&Facts, &Policy::Authored).map_err(Enum::Manifest)?;
+	let Rows = super::Rows::Derive(&Facts, &Policy::Authored)
+		.map_err(Enum::Manifest)?;
 
 	let Facts_Digest = Hosted::Digest::Bytes::Fn(Facts_Text.as_bytes());
 
@@ -131,7 +131,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 use super::{Constants, Policy};

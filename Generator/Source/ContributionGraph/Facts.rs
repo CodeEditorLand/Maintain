@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Fingerprinting helper only; Maintain's `ContributionGraph::Facts::Fn`
-//!   owns the full canonical input read.
+//! - Fingerprinting helper only; Maintain's `ContributionGraph::Facts::Fn` owns
+//!   the full canonical input read.
 
 use std::path::Path;
 
@@ -61,4 +61,3 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 
 	Ok(Out)
 }
-

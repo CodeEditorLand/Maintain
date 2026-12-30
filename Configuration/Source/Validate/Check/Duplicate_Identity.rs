@@ -224,7 +224,8 @@ fn Quoted_Values(Body:&str) -> Vec<String> {
 	Out
 }
 
-/// Check every `Sky*Channels` table in the generated Sky bridge adapter family modules.
+/// Check every `Sky*Channels` table in the generated Sky bridge adapter family
+/// modules.
 fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Directory = "Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters";
 
@@ -278,9 +279,7 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 			let Line = Lines[Index].trim_start();
 
 			if Line.starts_with("export const ")
-				&& Line.contains(
-					"Channels: readonly SkyBridgeChannelRow[] = [",
-				)
+				&& Line.contains("Channels: readonly SkyBridgeChannelRow[] = [")
 			{
 				let Name = Line["export const ".len()..]
 					.split(':')
@@ -339,6 +338,7 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 }
+
 /// Check one generated Wind object mirror's keys and wire values.
 fn Check_Object_Rows(
 	Root:&std::path::Path,

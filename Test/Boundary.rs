@@ -19,8 +19,8 @@
 //! - The 16 workspace Elements are audited by `Boundary::Elements::Fn`; the
 //!   listed Elements share boundary coverage and workspace-excluded research
 //!   assets are skipped while real Elements stay audited.
-//! - `Verification_Debt_Notes_Are_Recorded` reads the Wind and Maintain
-//!   READMEs and requires each to keep its `Verification debt:` note.
+//! - `Verification_Debt_Notes_Are_Recorded` reads the Wind and Maintain READMEs
+//!   and requires each to keep its `Verification debt:` note.
 //!
 //! ## Limits
 //!

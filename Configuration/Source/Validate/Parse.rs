@@ -7,11 +7,11 @@
 //!   `Syntactic::TypeScript::Parse::File` OXC boundary. No validator
 //!   pattern-matches raw source text when a parser can answer the question.
 //! - `Extract_Descriptor_Entries`, `Extract_Rust_Define_Table`,
-//!   `Extract_Generate_Handler`,
-//!   `Extract_String_Array`, `Extract_Language_Arms` read Rust AST nodes.
-//! - `Extract_Define_Table`, `Extract_Import_Meta_Environment`, `Extract_Process_Environment`,
-//!   `Extract_Land_Tiers_Reads`, `Extract_Runtime_Ts_Hits`,
-//!   `Extract_Tier_Unions`, `Extract_Tier_Defaults`,
+//!   `Extract_Generate_Handler`, `Extract_String_Array`,
+//!   `Extract_Language_Arms` read Rust AST nodes.
+//! - `Extract_Define_Table`, `Extract_Import_Meta_Environment`,
+//!   `Extract_Process_Environment`, `Extract_Land_Tiers_Reads`,
+//!   `Extract_Runtime_Ts_Hits`, `Extract_Tier_Unions`, `Extract_Tier_Defaults`,
 //!   `Extract_Channel_Route_Tier`, `Extract_Resolve_Flags` and
 //!   `Extract_Sky_Define_Flags` read OXC AST nodes.
 //! - `Strip_Comments` and `Mask_Strings` are lexical helpers that preserve byte
@@ -24,9 +24,9 @@
 //!
 //! ## Limits
 //!
-//! - `Extract_Import_Meta_Environment` classifies the direct forms the validators
-//!   forbid: dotted, bracketed literal, computed dynamic and bare; a base
-//!   wrapped in extra parentheses beyond one level is not unwrapped.
+//! - `Extract_Import_Meta_Environment` classifies the direct forms the
+//!   validators forbid: dotted, bracketed literal, computed dynamic and bare; a
+//!   base wrapped in extra parentheses beyond one level is not unwrapped.
 //! - `Extract_Language_Arms` reads string-literal patterns (`"language:x"`)
 //!   from match-arm patterns only.
 //! - `Extract_Generate_Handler` reads one `generate_handler![...]` macro
@@ -1657,8 +1657,11 @@ pub fn Extract_Import_Meta_Environment(
 		return Err(format!("{File_Path}: {}", Messages.join("; ")));
 	}
 
-	let mut Visitor =
-		Environment_Visitor { Bases:Vec::new(), Dots:Vec::new(), Brackets:Vec::new() };
+	let mut Visitor = Environment_Visitor {
+		Bases:Vec::new(),
+		Dots:Vec::new(),
+		Brackets:Vec::new(),
+	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
 

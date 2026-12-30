@@ -45,8 +45,8 @@ pub fn Fn(
 	}
 
 	// Maintain Derive: the static implementation-state snapshot emitter.
-	let Implementation = LandRoot
-		.join("Element/Maintain/Implementation/Source/Library.rs");
+	let Implementation =
+		LandRoot.join("Element/Maintain/Implementation/Source/Library.rs");
 
 	if Implementation.is_file() {
 		Out.push(
@@ -155,13 +155,11 @@ pub fn Fn(
 				)
 			},
 
-			"EmitCommands" => {
-				(
-					"Maintain.Build.Mountain.Commands",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
-					crate::Build::Transaction::Mountain::Fact::Commands::Producer,
-				)
-			},
+			"EmitCommands" => (
+				"Maintain.Build.Mountain.Commands",
+				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
+				crate::Build::Transaction::Mountain::Fact::Commands::Producer,
+			),
 
 			"EmitMainThreadOwnership" => {
 				(
@@ -259,7 +257,7 @@ fn Emitter_Name(Line:&str) -> Option<&str> {
 			let Closure = Rest.split_once("||")?.1.trim_start();
 
 			Closure.strip_prefix('{').unwrap_or(Closure).trim_start()
-		}
+		},
 
 		None => Line,
 	};

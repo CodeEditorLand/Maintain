@@ -237,10 +237,9 @@ fn Check_Certificate_Artifact(
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Problem in Hosted::Certificate::Verify(&Certificate)
-		.into_iter()
-		.chain(::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
-	{
+	for Problem in Hosted::Certificate::Verify(&Certificate).into_iter().chain(
+		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, Root),
+	) {
 		Problems.push(format!(
 			"certificate {} {}: {}",
 			Problem.Code, Problem.Path, Problem.Detail

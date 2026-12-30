@@ -10,8 +10,8 @@
 //!   `Provider`, `State`); an empty field inherits the generated row value.
 //! - `ShortcutRow` / `ShortcutEntry`: one recorded parity shortcut (`Surface`,
 //!   `Kind`, `Entries`) with its `(Args, Result)` replay samples.
-//! - `Authored`: the single typed policy value; it is hashed into the derived-row
-//!   source digest.
+//! - `Authored`: the single typed policy value; it is hashed into the
+//!   derived-row source digest.
 //! - `Path`: the authored policy path named by provenance and registry rows.
 //!
 //! ## Limits
@@ -30,11 +30,12 @@ pub struct OverrideRow {
 	/// Match kind; empty inherits the generated row match.
 	pub Match:&'static str,
 
-	/// Provider (`Native`, `Relay`, `Discard` or `Passthrough`); empty inherits
-	/// the generated row provider.
+	/// Provider (`Native`, `Relay`, `Discard` or `Passthrough`); empty
+	/// inherits the generated row provider.
 	pub Provider:&'static str,
 
-	/// Emission state (`Override`); empty defaults to the policy override state.
+	/// Emission state (`Override`); empty defaults to the policy override
+	/// state.
 	pub State:&'static str,
 }
 
@@ -103,7 +104,15 @@ pub const Authored:Type = Type {
 
 	TilePrefix:"Mountain",
 
-	NodeBuiltins:&["fs", "os", "crypto", "child_process", "net", "http", "worker_threads"],
+	NodeBuiltins:&[
+		"fs",
+		"os",
+		"crypto",
+		"child_process",
+		"net",
+		"http",
+		"worker_threads",
+	],
 
 	Shortcuts:&[
 		ShortcutRow {
@@ -111,364 +120,232 @@ pub const Authored:Type = Type {
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[[]]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[[]]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/debug/registerDebugAdapterDescriptorFactory",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",null]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",null]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/debug/registerDebugAdapterTrackerFactory",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",null]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",null]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/debug/registerDebugConfigurationProvider",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",{}]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",{}]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/debug/removeBreakpoints",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[[]]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[[]]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/debug/startDebugging",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[null,\"water\"]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[null,\"water\"]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/debug/stopDebugging",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/extensions/getExtension",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\"]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\"]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/l10n/t",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\"]",
-
-					Result:"water",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\"]", Result:"water" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/languages/createDiagnosticCollection",
 
 			Kind:"grammar",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
+			Entries:&[ShortcutEntry {
+				Args:"[]",
 
-					Result:"{\"_name\":\"_generated_diagnostic_collection_name_#0\",\"_owner\":\"_generated_diagnostic_collection_name_#0\",\"_maxDiagnosticsTotal\":1100,\"_maxDiagnosticsPerFile\":1000,\"_isDisposed\":false}",
-				},
-			],
+				Result:"{\"_name\":\"_generated_diagnostic_collection_name_#0\",\"_owner\":\"_generated_diagnostic_collection_name_#0\",\"_maxDiagnosticsTotal\":1100,\"_maxDiagnosticsPerFile\":1000,\"_isDisposed\":false}",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/languages/getDiagnostics",
 
 			Kind:"grammar",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[{\"$mid\":1,\"external\":\"file:///tmp/water-probe\",\"path\":\"/tmp/water-probe\",\"scheme\":\"file\"}]",
+			Entries:&[ShortcutEntry {
+				Args:"[{\"$mid\":1,\"external\":\"file:///tmp/water-probe\",\"path\":\"/tmp/water-probe\",\"scheme\":\"file\"}]",
 
-					Result:"[]",
-				},
-			],
+				Result:"[]",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/languages/getLanguages",
 
 			Kind:"grammar",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
-
-					Result:"[]",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[]", Result:"[]" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/tasks/executeTask",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[null]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[null]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/tasks/fetchTasks",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
-
-					Result:"null",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[]", Result:"null" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/tasks/registerTaskProvider",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",{}]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",{}]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/tests/createTestController",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",\"water\"]",
+			Entries:&[ShortcutEntry {
+				Args:"[\"water\",\"water\"]",
 
-					Result:"{\"items\":[],\"label\":\"water\",\"id\":\"water\"}",
-				},
-			],
+				Result:"{\"items\":[],\"label\":\"water\",\"id\":\"water\"}",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/createInputBox",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
+			Entries:&[ShortcutEntry {
+				Args:"[]",
 
-					Result:"{\"_store\":{\"_toDispose\":{},\"_isDisposed\":false},\"_extension\":{\"activationEvents\":[\"*\"],\"contributes\":{\"commands\":[{\"command\":\"waterProbe.fuzz\",\"title\":\"Water Probe: Fuzz surfaces\"},{\"command\":\"waterProbe.find\",\"title\":\"Water Probe: Fuzzy find surfaces\"},{\"command\":\"waterProbe.ui\",\"title\":\"Water Probe: Drive UI surfaces\"},{\"command\":\"waterProbe.call.registerCodeActionsProvider\",\"title\":\"Water Probe: Call registerCodeActionsProvider\"},{\"command\":\"waterProbe.call.registerDocumentPasteEditProvider\",\"title\":\"Wat",
-				},
-			],
+				Result:"{\"_store\":{\"_toDispose\":{},\"_isDisposed\":false},\"_extension\":{\"activationEvents\":[\"*\"],\"contributes\":{\"commands\":[{\"command\":\"waterProbe.fuzz\",\"title\":\"Water Probe: Fuzz surfaces\"},{\"command\":\"waterProbe.find\",\"title\":\"Water Probe: Fuzzy find surfaces\"},{\"command\":\"waterProbe.ui\",\"title\":\"Water Probe: Drive UI surfaces\"},{\"command\":\"waterProbe.call.registerCodeActionsProvider\",\"title\":\"Water Probe: Call registerCodeActionsProvider\"},{\"command\":\"waterProbe.call.registerDocumentPasteEditProvider\",\"title\":\"Wat",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/createQuickPick",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
+			Entries:&[ShortcutEntry {
+				Args:"[]",
 
-					Result:"{\"_store\":{\"_toDispose\":{},\"_isDisposed\":false},\"_extension\":{\"activationEvents\":[\"*\"],\"contributes\":{\"commands\":[{\"command\":\"waterProbe.fuzz\",\"title\":\"Water Probe: Fuzz surfaces\"},{\"command\":\"waterProbe.find\",\"title\":\"Water Probe: Fuzzy find surfaces\"},{\"command\":\"waterProbe.ui\",\"title\":\"Water Probe: Drive UI surfaces\"},{\"command\":\"waterProbe.call.registerCodeActionsProvider\",\"title\":\"Water Probe: Call registerCodeActionsProvider\"},{\"command\":\"waterProbe.call.registerDocumentPasteEditProvider\",\"title\":\"Wat",
-				},
-			],
+				Result:"{\"_store\":{\"_toDispose\":{},\"_isDisposed\":false},\"_extension\":{\"activationEvents\":[\"*\"],\"contributes\":{\"commands\":[{\"command\":\"waterProbe.fuzz\",\"title\":\"Water Probe: Fuzz surfaces\"},{\"command\":\"waterProbe.find\",\"title\":\"Water Probe: Fuzzy find surfaces\"},{\"command\":\"waterProbe.ui\",\"title\":\"Water Probe: Drive UI surfaces\"},{\"command\":\"waterProbe.call.registerCodeActionsProvider\",\"title\":\"Water Probe: Call registerCodeActionsProvider\"},{\"command\":\"waterProbe.call.registerDocumentPasteEditProvider\",\"title\":\"Wat",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/createStatusBarItem",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\"]",
+			Entries:&[ShortcutEntry {
+				Args:"[\"water\"]",
 
-					Result:"{\"_disposed\":false,\"_text\":\"\",\"_latestCommandRegistrationWasPublished\":false,\"_staleCommandRegistrations\":{\"_toDispose\":{},\"_isDisposed\":false},\"_entryId\":\"water.water-probe.water\",\"_extension\":{\"activationEvents\":[\"*\"],\"contributes\":{\"commands\":[{\"command\":\"waterProbe.fuzz\",\"title\":\"Water Probe: Fuzz surfaces\"},{\"command\":\"waterProbe.find\",\"title\":\"Water Probe: Fuzzy find surfaces\"},{\"command\":\"waterProbe.ui\",\"title\":\"Water Probe: Drive UI surfaces\"},{\"command\":\"waterProbe.call.registerCodeActionsProvider\"",
-				},
-			],
+				Result:"{\"_disposed\":false,\"_text\":\"\",\"_latestCommandRegistrationWasPublished\":false,\"_staleCommandRegistrations\":{\"_toDispose\":{},\"_isDisposed\":false},\"_entryId\":\"water.water-probe.water\",\"_extension\":{\"activationEvents\":[\"*\"],\"contributes\":{\"commands\":[{\"command\":\"waterProbe.fuzz\",\"title\":\"Water Probe: Fuzz surfaces\"},{\"command\":\"waterProbe.find\",\"title\":\"Water Probe: Fuzzy find surfaces\"},{\"command\":\"waterProbe.ui\",\"title\":\"Water Probe: Drive UI surfaces\"},{\"command\":\"waterProbe.call.registerCodeActionsProvider\"",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/createTerminal",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
+			Entries:&[ShortcutEntry {
+				Args:"[]",
 
-					Result:"{\"name\":\"\",\"processId\":{},\"creationOptions\":{},\"state\":{\"isInteractedWith\":false}}",
-				},
-			],
+				Result:"{\"name\":\"\",\"processId\":{},\"creationOptions\":{},\"state\":{\"isInteractedWith\":false}}",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/createTextEditorDecorationType",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[{}]",
+			Entries:&[ShortcutEntry {
+				Args:"[{}]",
 
-					Result:"{\"key\":\"TextEditorDecorationType1\"}",
-				},
-			],
+				Result:"{\"key\":\"TextEditorDecorationType1\"}",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/registerTerminalLinkProvider",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[{}]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[{}]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/registerTerminalProfileProvider",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",{}]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",{}]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/window/setStatusBarMessage",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",0]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",0]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/workspace/asRelativePath",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\"]",
-
-					Result:"water",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\"]", Result:"water" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/workspace/getConfiguration",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[]", Result:"{}" }],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/workspace/getWorkspaceFolder",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[{\"$mid\":1,\"path\":\"/tmp/water-probe\",\"scheme\":\"file\"}]",
+			Entries:&[ShortcutEntry {
+				Args:"[{\"$mid\":1,\"path\":\"/tmp/water-probe\",\"scheme\":\"file\"}]",
 
-					Result:"null",
-				},
-			],
+				Result:"null",
+			}],
 		},
 		ShortcutRow {
 			Surface:"VSCodeAPI/workspace/registerTaskProvider",
 
 			Kind:"pure",
 
-			Entries:&[
-				ShortcutEntry {
-					Args:"[\"water\",{}]",
-
-					Result:"{}",
-				},
-			],
+			Entries:&[ShortcutEntry { Args:"[\"water\",{}]", Result:"{}" }],
 		},
 	],
 

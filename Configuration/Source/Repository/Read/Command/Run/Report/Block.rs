@@ -154,9 +154,8 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Repository::Read::Command::{
-		Run::Report::{Line, Show},
-		Verb,
-	},
+
+use crate::Repository::Read::Command::{
+	Run::Report::{Line, Show},
+	Verb,
 };

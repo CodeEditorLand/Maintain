@@ -15,8 +15,7 @@ pub(in crate::Sync::Registry::SkyChannel) struct Struct<'a> {
 	pub(in crate::Sync::Registry::SkyChannel) Found:Vec<Emit::Struct>,
 
 	/// The event table that resolves a `SkyEvent::Enum::<Variant>` argument.
-	pub(in crate::Sync::Registry::SkyChannel) Events:
-		&'a [Event::Struct],
+	pub(in crate::Sync::Registry::SkyChannel) Events:&'a [Event::Struct],
 
 	/// The local `let` bindings per open block that hold a resolved wire.
 	pub(in crate::Sync::Registry::SkyChannel) Scopes:
@@ -24,5 +23,4 @@ pub(in crate::Sync::Registry::SkyChannel) struct Struct<'a> {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Derive::Channel::Project::Event;
-use ::Derive::SkyChannel::Project::Emit;
+use ::Derive::{Channel::Project::Event, SkyChannel::Project::Emit};

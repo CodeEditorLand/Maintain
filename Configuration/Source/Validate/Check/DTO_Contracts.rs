@@ -26,8 +26,8 @@
 //!   every generated Sky declaration, cross-language module and the checked-in
 //!   certificate must equal a fresh derivation from source.
 //! - `MUST NOT` write or regenerate anything; generator parity remains with
-//!   Maintain's `GenerationRegistryCheck` gate and `DTOParity`, and
-//!   stale outputs report the exact `Maintain Codegen DTO` command.
+//!   Maintain's `GenerationRegistryCheck` gate and `DTOParity`, and stale
+//!   outputs report the exact `Maintain Codegen DTO` command.
 //!
 //! ## Limits
 //!

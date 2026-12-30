@@ -13,10 +13,9 @@ pub(crate) fn Fn(
 
 	// Same child `PATH` rule as Cocoon: host separator and the resolved shell
 	// directory, never a literal `:`.
-	let WindPath =
-		::Runtime::Shell::Environment::Path::Fn(&[WindDirectory
-			.join("node_modules")
-			.join(".bin")]);
+	let WindPath = ::Runtime::Shell::Environment::Path::Fn(&[WindDirectory
+		.join("node_modules")
+		.join(".bin")]);
 
 	// The script and the package scripts it starts use `Rest` (through
 	// `RestBinary` or `../../Target/debug/Rest`); pass the host-suffixed
@@ -31,16 +30,21 @@ pub(crate) fn Fn(
 		},
 	};
 
-	let WindStatus = std::process::Command::new(
-		::Runtime::Shell::Resolve::Program::Fn(),
-	)
-	.arg("Source/prepublishOnly.sh")
-	.current_dir(&WindDirectory)
-	.envs(Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())))
-	.env("RestBinary", RestBinary)
-	.env("PATH", WindPath)
-	.status()
-	.map_err(|Cause| Enum::Command(format!("wind prepublishOnly: {Cause}")))?;
+	let WindStatus =
+		std::process::Command::new(::Runtime::Shell::Resolve::Program::Fn())
+			.arg("Source/prepublishOnly.sh")
+			.current_dir(&WindDirectory)
+			.envs(
+				Environment
+					.iter()
+					.map(|(Key, Value)| (Key.clone(), Value.clone())),
+			)
+			.env("RestBinary", RestBinary)
+			.env("PATH", WindPath)
+			.status()
+			.map_err(|Cause| {
+				Enum::Command(format!("wind prepublishOnly: {Cause}"))
+			})?;
 
 	if !WindStatus.success() {
 		return Err(Enum::Refused(format!(
@@ -54,9 +58,9 @@ pub(crate) fn Fn(
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -93,5 +97,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as Compile_Wind;

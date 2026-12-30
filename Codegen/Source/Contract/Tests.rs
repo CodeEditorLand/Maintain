@@ -173,7 +173,9 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_Shared.contains("export interface Codec<T>"));
 
-	assert!(!First_Shared.contains("export interface AccessibilityInformation"));
+	assert!(
+		!First_Shared.contains("export interface AccessibilityInformation")
+	);
 
 	assert!(!First_Shared.contains("FailBoundary("));
 
@@ -181,17 +183,26 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	let First_StatusBar = Render::TypeScript_Family(&Output, "StatusBar");
 
-	assert_eq!(First_StatusBar, Render::TypeScript_Family(&Output, "StatusBar"));
+	assert_eq!(
+		First_StatusBar,
+		Render::TypeScript_Family(&Output, "StatusBar")
+	);
 
 	assert!(First_StatusBar.starts_with(Banner));
 
 	assert!(First_StatusBar.contains("// Contracts: StatusBar."));
 
-	assert!(First_StatusBar.contains("export interface AccessibilityInformation"));
+	assert!(
+		First_StatusBar.contains("export interface AccessibilityInformation")
+	);
 
-	assert!(First_StatusBar.contains("export const AccessibilityInformationCodec"));
+	assert!(
+		First_StatusBar.contains("export const AccessibilityInformationCodec")
+	);
 
-	assert!(First_StatusBar.contains("export const StatusBarEntryPayloadCodec"));
+	assert!(
+		First_StatusBar.contains("export const StatusBarEntryPayloadCodec")
+	);
 
 	assert!(First_StatusBar.contains("from \"./CodecRuntime.js\";"));
 
@@ -205,7 +216,9 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 		"Define_Codec<StatusBarEntryPayload>(\"StatusBarEntryPayload\", ["
 	));
 
-	assert!(First_StatusBar.contains("[\"id\", 0, 0, [\"handle\", \"entryID\"]]"));
+	assert!(
+		First_StatusBar.contains("[\"id\", 0, 0, [\"handle\", \"entryID\"]]")
+	);
 
 	assert!(First_StatusBar.contains("[\"name\", 3, 0]"));
 
@@ -225,7 +238,8 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(!First_StatusBar.contains("export interface Codec<T>"));
 
-	let First_SourceControl = Render::TypeScript_Family(&Output, "SourceControl");
+	let First_SourceControl =
+		Render::TypeScript_Family(&Output, "SourceControl");
 
 	assert!(First_SourceControl.contains(
 		"export type SCMRawResource = [handle: number, resourceUri: JSONValue,"
@@ -241,7 +255,10 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(!First_SourceControl.contains("Function/Boundary.js"));
 
-	assert!(!First_SourceControl.contains("export const StatusBarEntryPayloadCodec"));
+	assert!(
+		!First_SourceControl
+			.contains("export const StatusBarEntryPayloadCodec")
+	);
 
 	let First_Storage = Render::TypeScript_Family(&Output, "Storage");
 
@@ -263,7 +280,10 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_Output.contains("export interface OutputShowDTO"));
 
-	assert!(First_Output.contains("[\"channel\", 0, 0, [\"name\", \"handle\", \"id\"]]"));
+	assert!(
+		First_Output
+			.contains("[\"channel\", 0, 0, [\"name\", \"handle\", \"id\"]]")
+	);
 
 	assert!(First_Output.contains("[\"preserveFocus\", 2, 2]"));
 
@@ -289,7 +309,9 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_TS.contains("export * from \"./CrossLanguage/Shared.js\";"));
 
-	assert!(First_TS.contains("export * from \"./CrossLanguage/StatusBar.js\";"));
+	assert!(
+		First_TS.contains("export * from \"./CrossLanguage/StatusBar.js\";")
+	);
 
 	assert!(First_TS.contains("export * from \"./CrossLanguage/Output.js\";"));
 
@@ -405,9 +427,7 @@ fn Cross_Family_References_Stay_In_The_Shared_Module() {
 				Fields:vec![Field {
 					Name:String::from("shared"),
 
-					Type:Type_Expr::Ref {
-						Ref:String::from("SharedDTO"),
-					},
+					Type:Type_Expr::Ref { Ref:String::from("SharedDTO") },
 
 					Optional:false,
 
@@ -445,9 +465,7 @@ fn Cross_Family_References_Stay_In_The_Shared_Module() {
 
 	assert!(Shared_Module.contains("from \"./CodecRuntime.js\";"));
 
-	assert!(Shared_Module.contains(
-		"Define_Codec<SharedDTO>(\"SharedDTO\", ["
-	));
+	assert!(Shared_Module.contains("Define_Codec<SharedDTO>(\"SharedDTO\", ["));
 
 	assert!(!Shared_Module.contains("const Wire"));
 

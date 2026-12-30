@@ -1279,10 +1279,7 @@ fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
 		Changed_Rest.Verification.Errors
 	);
 
-	assert_eq!(
-		Changed_Rest_Decision.Cache,
-		Hosted::Stage::Cache_Status::Miss
-	);
+	assert_eq!(Changed_Rest_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
 
 	assert_eq!(
 		Changed_Rest_Decision.Why,

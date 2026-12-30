@@ -19,9 +19,8 @@
 
 /// Render the main typed identity module from one resolved identity.
 pub fn Fn(Identity:&Struct) -> Type<String> {
-	let mut Sections:Vec<Section> = vec![Section::Text(
-		super::super::Constants::Head::Const.to_string(),
-	)];
+	let mut Sections:Vec<Section> =
+		vec![Section::Text(super::super::Constants::Head::Const.to_string())];
 
 	Sections.push(Section::Text(
 		"\nexport * from \"./ProductIdentity/Constants.js\";\n\n".to_string(),
@@ -42,7 +41,7 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
 			Sections,
 		})
-			.map_err(Enum::Manifest)?;
+		.map_err(Enum::Manifest)?;
 
 	Ok(Rendered)
 }
@@ -178,7 +177,7 @@ pub fn Constants(Identity:&Struct) -> Type<String> {
 		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
 			Sections,
 		})
-			.map_err(Enum::Manifest)?;
+		.map_err(Enum::Manifest)?;
 
 	Ok(Rendered)
 }
@@ -187,6 +186,6 @@ use Syntactic::TypeScript::Model::{
 	Module::{Section::Enum as Section, Struct as Module},
 	Value::Enum as Value,
 };
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use super::super::Typed::Struct;

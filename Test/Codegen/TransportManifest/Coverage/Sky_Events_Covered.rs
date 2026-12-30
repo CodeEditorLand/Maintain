@@ -45,12 +45,10 @@ use Common::{
 	},
 };
 use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::All;
-use LibraryMaintain::Codegen::Engine::Run;
-use LibraryMaintain::Codegen::Engine::Verb;
+use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
 use ::Codegen::Output::Transport as TransportCodegen;
-use Derive::Relay;
-use Derive::Transport;
-use Derive::Transport::Extract;
-use Derive::Transport::Policy;
-use Derive::Transport::Project;
+use Derive::{
+	Relay,
+	Transport,
+	Transport::{Extract, Policy, Project},
+};

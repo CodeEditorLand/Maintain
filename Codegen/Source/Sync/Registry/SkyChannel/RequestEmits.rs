@@ -43,6 +43,7 @@ pub fn Fn(
 
 	Ok(Collector.Found)
 }
-use ::Derive::Channel::Project::Event;
-use ::Derive::SkyChannel::Project::Emit;
+
+use ::Derive::{Channel::Project::Event, SkyChannel::Project::Emit};
+
 use super::RequestCollector::Struct::Struct as RequestCollector;

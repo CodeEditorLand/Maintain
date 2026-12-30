@@ -40,6 +40,11 @@ use std::{
 };
 
 use serde_json::Value;
+use ::Generator::KnowledgeDCE::Contract::{
+	ArtifactDirectory,
+	Join,
+	RouteDispatchGenerated,
+};
 
 use super::{
 	Decide::{DecideProfiles, Decisions},
@@ -48,8 +53,6 @@ use super::{
 	Services::ServicesOutcome,
 	Validate::Invariant,
 };
-
-use ::Generator::KnowledgeDCE::Contract::{ArtifactDirectory, Join, RouteDispatchGenerated};
 
 /// Run options: `Write` (default true) and `Services` (default true).
 #[derive(Clone, Debug)]

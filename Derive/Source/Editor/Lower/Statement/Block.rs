@@ -38,7 +38,11 @@ pub fn Fn(
 
 	for Each in &mut Out {
 		match Each {
-			crate::Editor::Project::Expression::Instruction::Enum::Let { Name, Mutable, .. } => {
+			crate::Editor::Project::Expression::Instruction::Enum::Let {
+				Name,
+				Mutable,
+				..
+			} => {
 				*Mutable = Assigned.contains(Name);
 			},
 

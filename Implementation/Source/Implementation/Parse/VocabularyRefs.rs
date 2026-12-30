@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Parse`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a source
 /// text.

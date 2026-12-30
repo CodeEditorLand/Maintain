@@ -14,8 +14,8 @@
 //! ## Limits
 //!
 //! - The aggregate `Gate::Fn` run belongs to `Gate::Derivation`'s
-//!   `ValidationHarnessCheck`; the wiring of every named gate outcome is
-//!   pinned by `Build::Driver::Integrality::Fn`.
+//!   `ValidationHarnessCheck`; the wiring of every named gate outcome is pinned
+//!   by `Build::Driver::Integrality::Fn`.
 //! - Synthetic views mutate one field at a time; they do not regenerate
 //!   artifacts or run the live tree gates.
 

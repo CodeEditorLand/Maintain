@@ -22,12 +22,10 @@ fn Fn() {
 
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Registry_Check_At::Check(
 		&Root,
+
 		&Mutated,
 	)
 	.expect_err("a duplicate generator row must be refused");
 
-	assert!(
-		Error.contains("declared twice"),
-		"unexpected refusal: {Error}"
-	);
+	assert!(Error.contains("declared twice"), "unexpected refusal: {Error}");
 }

@@ -9,8 +9,8 @@
 //! - Each target probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Fn` with its fence material, renderer identity and producer
 //!   before rendering; a hit whose existing output still has its recorded
-//!   SHA-256 skips rendering and writing, and a miss renders, writes through the
-//!   one write stage and records the pre-render marker on a real run.
+//!   SHA-256 skips rendering and writing, and a miss renders, writes through
+//!   the one write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
 //!   `DryRun` and compares without writing).
 //! - Refuses a render or write failure as `Enum::Manifest` (mechanism:

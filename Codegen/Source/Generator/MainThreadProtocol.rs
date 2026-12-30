@@ -57,9 +57,9 @@
 //! - The emitted module also carries `MainThreadShapeRows` (one row for every
 //!   upstream `MainThread*` shape, including the three method-less shapes) and
 //!   `MainThreadProtocolDigest` (SHA-256 over the canonical MainContext method
-//!   rows `Surface\tMethod\tRelay\tRest:extHost.protocol:<Surface>/<Method>\n`),
-//!   so Cocoon's `Protocol/MainContext/Inventory.ts` derives its inventory from
-//!   this module alone.
+//!   rows `Surface\tMethod\tRelay\tRest:extHost.protocol:<Surface>/<Method>\
+//!   n`), so Cocoon's `Protocol/MainContext/Inventory.ts` derives its inventory
+//!   from this module alone.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, an ambiguous bare-name
@@ -139,9 +139,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
-	// Derive rows on every run: real runs publish them even on a pre-render hit,
-	// and dry runs keep the contract validation; the pre-render skip wraps only
-	// the TypeScript text render.
+	// Derive rows on every run: real runs publish them even on a pre-render
+	// hit, and dry runs keep the contract validation; the pre-render skip wraps
+	// only the TypeScript text render.
 	let Derived =
 		Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
 			.map_err(Enum::Manifest)?;
@@ -1425,7 +1425,8 @@ fn Derived_Rows(
 
 	// --- row key coherence: the record key is Shape/Method ----------------
 	for (Key, Row) in &Rows {
-		let Derived_Key = format!("{}/{}", Str(Row, "Shape"), Str(Row, "Method"));
+		let Derived_Key =
+			format!("{}/{}", Str(Row, "Shape"), Str(Row, "Method"));
 
 		if *Key != Derived_Key {
 			Errors.push(format!(
@@ -1884,7 +1885,8 @@ fn Render(Derived:&Derived) -> String {
 		JSON(&Derived.Provenance)
 	);
 
-	let RowsBody = Derived.Rows
+	let RowsBody = Derived
+		.Rows
 		.iter()
 		.map(|(_, Row)| format!("\t{},", Method_Row_Positional(Row)))
 		.collect::<Vec<String>>()
@@ -1892,108 +1894,203 @@ fn Render(Derived:&Derived) -> String {
 
 	let RowsLine = [
 		"type MainThreadMethodRowValues = readonly [",
+
 		"\tShape: string,",
+
 		"\tMethod: string,",
+
 		"\tWire: string,",
+
 		"\tOwner: MainThreadOwner,",
+
 		"\tReason: string,",
+
 		"\tParameters: readonly (readonly [Name: string, Type: string, Optional: boolean, Rest: boolean])[],",
+
 		"\tTypeNames: readonly string[],",
+
 		"\tReturnType: string,",
+
 		"\tReturnVoid: boolean,",
+
 		"\tEvent: boolean,",
+
 		"\tRegister: boolean,",
+
 		"\tPayload: MainThreadPayloadMapping,",
+
 		"\tRawRelay: boolean,",
+
 		"\tMountainForward: boolean,",
+
 		"\tStockReply: MainThreadStockReply,",
+
 		"\tMountainReply: MainThreadMountainReply,",
+
 		"\tRequiresReplyRouting: boolean,",
+
 		"\tEventForwarding: MainThreadEventForwarding,",
+
 		"\tRefresh: MainThreadRefreshRoute | null,",
+
 		"\tSideEffect: MainThreadSideEffect,",
+
 		"\tProviderIDOwner: MainThreadProviderIDOwner | null,",
+
 		"\tObjectKey: string,",
+
 		"\tGuard: MainThreadGuard | null,",
+
 		"\tOrigin: MainThreadOrigin,",
+
 		"];",
+
 		"",
+
 		"const MainThreadMethodRowValues: readonly MainThreadMethodRowValues[] = [",
+
 		RowsBody.as_str(),
+
 		"];",
+
 		"",
+
 		"const DecodeMainThreadMethodRow = (Values: MainThreadMethodRowValues): [string, MainThreadMethodRow] => {",
+
 		"\tconst [Shape, Method, Wire, Owner, Reason, Parameters, TypeNames, ReturnType, ReturnVoid, Event, Register, Payload, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, Refresh, SideEffect, ProviderIDOwner, ObjectKey, Guard, Origin] = Values;",
+
 		"",
+
 		"\treturn [",
+
 		"\t\t`${Shape}/${Method}`,",
+
 		"\t\t{",
+
 		"\t\t\tShape,",
+
 		"\t\t\tMethod,",
+
 		"\t\t\tWire,",
+
 		"\t\t\tOwner,",
+
 		"\t\t\tReason,",
+
 		"\t\t\tParameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name, Type, Optional, Rest })),",
+
 		"\t\t\tTypeNames,",
+
 		"\t\t\tReturnType,",
+
 		"\t\t\tReturnVoid,",
+
 		"\t\t\tEvent,",
+
 		"\t\t\tRegister,",
+
 		"\t\t\tPayload,",
+
 		"\t\t\tRawRelay,",
+
 		"\t\t\tMountainForward,",
+
 		"\t\t\tStockReply,",
+
 		"\t\t\tMountainReply,",
+
 		"\t\t\tRequiresReplyRouting,",
+
 		"\t\t\tEventForwarding,",
+
 		"\t\t\tRefresh,",
+
 		"\t\t\tSideEffect,",
+
 		"\t\t\tProviderIDOwner,",
+
 		"\t\t\tObjectKey,",
+
 		"\t\t\tGuard,",
+
 		"\t\t\tOrigin,",
+
 		"\t\t},",
+
 		"\t];",
+
 		"};",
+
 		"",
+
 		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = Object.fromEntries(MainThreadMethodRowValues.map(DecodeMainThreadMethodRow));",
 	]
 	.join("\n");
 
-	let ContractsBody = Derived.Raw_Method_Table
+	let ContractsBody = Derived
+		.Raw_Method_Table
 		.iter()
-		.map(|(Key, Value)| format!("\t{},", Raw_Contract_Positional(Key, Value)))
+		.map(|(Key, Value)| {
+			format!("\t{},", Raw_Contract_Positional(Key, Value))
+		})
 		.collect::<Vec<String>>()
 		.join("\n");
 
 	let RawContractsLine = [
 		"type MainThreadRawMethodContractValues = readonly [",
+
 		"\tKey: string,",
+
 		"\tOwner: MainThreadOwner,",
+
 		"\tShapes: readonly string[],",
+
 		"\tAmbiguous: boolean,",
+
 		"\tRawRelay: boolean,",
+
 		"\tMountainForward: boolean,",
+
 		"\tStockReply: MainThreadStockReply,",
+
 		"\tMountainReply: MainThreadMountainReply,",
+
 		"\tRequiresReplyRouting: boolean,",
+
 		"\tEventForwarding: MainThreadEventForwarding,",
+
 		"\tSideEffect: MainThreadSideEffect,",
+
 		"\tGuard: MainThreadGuard | null,",
+
 		"\tOrigin: MainThreadOrigin,",
+
 		"\tReason: string,",
+
 		"];",
+
 		"",
+
 		"const MainThreadRawMethodContractValues: readonly MainThreadRawMethodContractValues[] = [",
+
 		ContractsBody.as_str(),
+
 		"];",
+
 		"",
+
 		"const DecodeMainThreadRawMethodContract = (Values: MainThreadRawMethodContractValues): [string, MainThreadRawMethodContract] => {",
+
 		"\tconst [Key, Owner, Shapes, Ambiguous, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, SideEffect, Guard, Origin, Reason] = Values;",
+
 		"",
+
 		"\treturn [Key, { Owner, Shapes, Ambiguous, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, SideEffect, Guard, Origin, Reason }];",
+
 		"};",
+
 		"",
+
 		"export const MainThreadRawMethodContracts: Readonly<Record<string, MainThreadRawMethodContract>> = Object.fromEntries(MainThreadRawMethodContractValues.map(DecodeMainThreadRawMethodContract));",
 	]
 	.join("\n");
@@ -2001,7 +2098,8 @@ fn Render(Derived:&Derived) -> String {
 	let MethodTableLine = format!(
 		"export const MainThreadMethodTable: Readonly<Record<string, string>> = {};",
 		JSON(&Value::Object(
-			Derived.Method_Table
+			Derived
+				.Method_Table
 				.iter()
 				.map(|(Key, Wire)| (Key.clone(), json!(Wire)))
 				.collect()
@@ -2011,12 +2109,12 @@ fn Render(Derived:&Derived) -> String {
 	let LegacyPayloadAliasesLine = format!(
 		"const MainThreadLegacyPayloadAliases: Readonly<Record<string, string>> = {};",
 		JSON(&Value::Object(
-			Derived.Legacy_Payload_Aliases
+			Derived
+				.Legacy_Payload_Aliases
 				.iter()
-				.map(|(Method, AliasOf)| (
-					Method.clone(),
-					Value::String(AliasOf.clone()),
-				))
+				.map(|(Method, AliasOf)| {
+					(Method.clone(), Value::String(AliasOf.clone()))
+				})
 				.collect()
 		))
 	);
@@ -2102,7 +2200,12 @@ fn Render(Derived:&Derived) -> String {
 	let AmbiguousLine = format!(
 		"export const MainThreadAmbiguousNames: readonly string[] = {};",
 		JSON(&Value::Array(
-			Derived.Ambiguous_Names.iter().cloned().map(Value::String).collect()
+			Derived
+				.Ambiguous_Names
+				.iter()
+				.cloned()
+				.map(Value::String)
+				.collect()
 		))
 	);
 
@@ -2126,11 +2229,15 @@ fn Render(Derived:&Derived) -> String {
 	let ShapeRowsLine = [
 		format!(
 			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};",
+
 			JSON(&Value::Object(Derived.Shape_Rows.clone()))
 		),
+
 		String::new(),
+
 		format!(
 			"export const MainThreadProtocolDigest: string = {};",
+
 			JSON(&Value::String(Derived.Protocol_Digest.clone()))
 		),
 	]
@@ -3415,8 +3522,10 @@ mod Tests {
 		);
 
 		assert!(
-			include_str!("../../../Configuration/Source/Build/Driver/Derive.rs")
-				.contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
+			include_str!(
+				"../../../Configuration/Source/Build/Driver/Derive.rs"
+			)
+			.contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
 		);
 	}
 
@@ -3428,10 +3537,12 @@ mod Tests {
 
 		assert!(Own.contains(concat!("fn ", "Derived_Rows(")));
 
-		assert!(Own.contains(concat!(
-			"fn Render(Derived:&Derived) -> ",
-			"String {"
-		)));
+		assert!(
+			Own.contains(concat!(
+				"fn Render(Derived:&Derived) -> ",
+				"String {"
+			))
+		);
 
 		assert!(Own.contains(concat!(
 			"Derived_Rows(LandRoot, &Facts, ",
@@ -3465,9 +3576,8 @@ mod Tests {
 			.find(concat!("fn ", "Derived_Rows("))
 			.expect("derived rows step");
 
-		let Skip = Own
-			.find(concat!("Emit::", "Skip::Fn("))
-			.expect("pre-render probe");
+		let Skip =
+			Own.find(concat!("Emit::", "Skip::Fn(")).expect("pre-render probe");
 
 		let Render = Own
 			.find(concat!("|| Ok(Render(", "&Derived).into_bytes())"))
@@ -3534,9 +3644,9 @@ mod Tests {
 			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};"
 		));
 
-		assert!(Own.contains(
-			"export const MainThreadProtocolDigest: string = {};"
-		));
+		assert!(
+			Own.contains("export const MainThreadProtocolDigest: string = {};")
+		);
 
 		assert!(Own.contains("\"ShapeRowCount\": Shape_Rows.len(),"));
 	}
@@ -3549,5 +3659,4 @@ use std::{
 
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};

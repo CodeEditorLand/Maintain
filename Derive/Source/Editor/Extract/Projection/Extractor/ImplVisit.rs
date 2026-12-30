@@ -780,13 +780,11 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 							.iter()
 							.filter(|Each| {
 								Each.Unsupported.is_none()
-
 									&& matches!(
 										Each.Kind,
 
 										crate::Editor::Project::Model::OperationKind::Enum::Instance
 									)
-
 									&& !Operations
 										.iter()
 										.any(|One| One.Name == Each.Name)

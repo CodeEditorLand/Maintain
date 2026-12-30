@@ -12,9 +12,7 @@
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
-	for Entry in Hosted::Workspace::Element_Directories(
-		LandRoot,
-	) {
+	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
 		let Package = Entry.join("package.json");
 
 		if !Package.is_file() {

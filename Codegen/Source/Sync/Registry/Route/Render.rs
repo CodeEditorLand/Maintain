@@ -58,9 +58,8 @@ pub fn Fn(
 		})
 		.collect();
 
-	let mut SortedSwallows:Vec<
-		&::Derive::Channel::Project::Swallow::Struct,
-	> = Swallows.iter().collect();
+	let mut SortedSwallows:Vec<&::Derive::Channel::Project::Swallow::Struct> =
+		Swallows.iter().collect();
 
 	SortedSwallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 
@@ -94,6 +93,8 @@ pub fn Fn(
 	Ok(Rendered)
 }
 
-use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::Enum as Value};
-
+use Syntactic::TypeScript::{
+	Machine::Entry::Render,
+	Model::Value::Enum as Value,
+};
 use ::Generator::Runtime::Error::{Enum, Result::Type};

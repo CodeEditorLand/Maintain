@@ -58,11 +58,7 @@ pub(crate) fn Fn(
 			&[
 				&At.display().to_string(),
 				&Destination.display().to_string(),
-				::Runtime::Report::Phase::Fn(
-					DryRun,
-					"would rename",
-					"renamed",
-				),
+				::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
 			],
 		));
 
@@ -79,6 +75,5 @@ pub(crate) fn Fn(
 }
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Walk::Entry::Struct as Entry;

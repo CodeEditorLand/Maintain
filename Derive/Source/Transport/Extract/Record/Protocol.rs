@@ -27,4 +27,3 @@ pub struct Struct {
 }
 
 use crate::Transport::Extract::Record::RPCRow::Struct as RPCRow;
-

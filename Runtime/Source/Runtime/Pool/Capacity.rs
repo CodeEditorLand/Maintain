@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Workers::Fn() -> usize`: the worker count resolved by
-//!   `Hosted::Execution::Topology::Topology::Maintain()` (`MAINTAIN_WORKERS` explicit
-//!   override else memory-aware adaptive sizing).
+//!   `Hosted::Execution::Topology::Topology::Maintain()` (`MAINTAIN_WORKERS`
+//!   explicit override else memory-aware adaptive sizing).
 //! - `Rayon::Fn()` and `Runtime::Fn()`: the rayon and tokio pools sized once
 //!   from the same Hosted Maintain topology (mechanism: `OnceLock`).
 //!

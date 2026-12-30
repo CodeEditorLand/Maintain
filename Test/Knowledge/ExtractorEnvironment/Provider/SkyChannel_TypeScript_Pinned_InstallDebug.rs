@@ -7,11 +7,10 @@ fn Fn() {
 		"Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts",
 	);
 
-	let Events =
-		::Codegen::Sync::Registry::SkyEvent::Spelled::Fn(
-			&crate::Support::LandRoot::Fn(),
-		)
-		.expect("the event table reads");
+	let Events = ::Codegen::Sync::Registry::SkyEvent::Spelled::Fn(
+		&crate::Support::LandRoot::Fn(),
+	)
+	.expect("the event table reads");
 
 	let Found = SkyChannelExtract::Listen::TypeScript::Fn(
 		&Text,
@@ -28,16 +27,17 @@ fn Fn() {
 }
 
 use std::path::PathBuf;
-use Derive::Channel::Extract as ChannelExtract;
-use Derive::Command::Extract as CommandExtract;
-use Derive::Define::Extract as DefineExtract;
-use Derive::Diff::Extract as DiffExtract;
-use Derive::Discard::Extract as DiscardExtract;
-use Derive::Handler::Extract as HandlerExtract;
-use Derive::Registration::Extract as RegistrationExtract;
-use Derive::Runtime::Extract as RuntimeExtract;
-use Derive::Runtime::Resolve;
-use Derive::SkyChannel::Extract as SkyChannelExtract;
-use Derive::Stub::Extract as StubExtract;
-use Derive::Track::Extract as TrackExtract;
-use Derive::Track::Project::Predicate;
+
+use Derive::{
+	Channel::Extract as ChannelExtract,
+	Command::Extract as CommandExtract,
+	Define::Extract as DefineExtract,
+	Diff::Extract as DiffExtract,
+	Discard::Extract as DiscardExtract,
+	Handler::Extract as HandlerExtract,
+	Registration::Extract as RegistrationExtract,
+	Runtime::{Extract as RuntimeExtract, Resolve},
+	SkyChannel::Extract as SkyChannelExtract,
+	Stub::Extract as StubExtract,
+	Track::{Extract as TrackExtract, Project::Predicate},
+};

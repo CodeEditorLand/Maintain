@@ -35,16 +35,22 @@ fn Fn() {
 		SkyChannel::Extract::Helper::Resolve::Fn(
 			&SkyChannel::Extract::Emit::Rust::Fn(
 				"pub fn Fn() { handle.emit(\"sky://fixture/helper\", payload); }\n",
+
 				"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/DecorationsChanged.rs",
+
 				&[],
 			)
 			.expect("the emitter fixture parses"),
+
 			&SkyChannel::Extract::Helper::Helpers::Fn(
 				concat!(
 					"fn f() {\n",
+
 					"	effect!(run_time, { Providers::DecorationsChanged::Fn(); });\n",
+
 					"}\n",
 				),
+
 				"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs",
 			)
 			.expect("the helper fixture parses")
@@ -54,14 +60,17 @@ fn Fn() {
 			Each.Name == "sky://fixture/helper"
 				&& Each.File.ends_with("Dispatcher.rs")
 		}),
+
 		"the helper caller is attributed the helper's wire"
 	);
 }
 
 use std::path::PathBuf;
-use Derive::Channel::Extract;
-use Derive::Channel::Extract::RouteTable;
-use Derive::Define;
-use Derive::Handler;
-use Derive::SkyChannel;
-use Derive::Stub;
+
+use Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

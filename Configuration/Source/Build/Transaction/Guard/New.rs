@@ -65,12 +65,10 @@ use std::{
 };
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Build::{
-		Contract::Error::Enum,
-		Transaction::Guard::BackupSuffix::Const as BackupSuffix,
-	},
-};
 use ::Runtime::Report;
+
+use crate::Build::{
+	Contract::Error::Enum,
+	Transaction::Guard::BackupSuffix::Const as BackupSuffix,
+};
 use super::Struct;

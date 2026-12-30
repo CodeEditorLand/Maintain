@@ -394,8 +394,7 @@ fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
 	let Graph = Build_From(&Map).unwrap();
 
 	assert!(Graph.Findings.iter().any(|Each| {
-		Each.Kind == Finding_Unowned_Artifact
-			&& Each.Blocking
+		Each.Kind == Finding_Unowned_Artifact && Each.Blocking
 	}));
 
 	assert!(!Graph.Accepts());
@@ -436,11 +435,7 @@ fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
 	assert!(Graph.Accepts());
 
 	for ID in ["Maintain.Test.Identity", "Maintain.Test.Tauri"] {
-		let Node = Graph
-			.Producers
-			.iter()
-			.find(|Each| Each.ID == ID)
-			.unwrap();
+		let Node = Graph.Producers.iter().find(|Each| Each.ID == ID).unwrap();
 
 		assert!(Node.Depends_On.is_empty(), "{ID}: {:?}", Node.Depends_On);
 	}
@@ -499,7 +494,9 @@ fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
 		.find(|Each| Each.ID == "Maintain.Test.Reader")
 		.unwrap();
 
-	assert!(Reader.Depends_On.contains(&String::from("Maintain.Test.Identity")));
+	assert!(
+		Reader.Depends_On.contains(&String::from("Maintain.Test.Identity"))
+	);
 
 	assert!(Reader.Depends_On.contains(&String::from("Maintain.Test.Tauri")));
 }

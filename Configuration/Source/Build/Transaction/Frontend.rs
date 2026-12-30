@@ -29,21 +29,22 @@
 //!   relative to the workspace root), else
 //!   `<Hosted::Cache::Shared::Root>/frontend-cache` (the shared main-checkout
 //!   `Target/build-reactor/frontend-cache`, overridden by
-//!   `LAND_REACTOR_FRONTEND_CACHE` or `LAND_SHARED_CACHE`); the single typed record
-//!   is one `Hosted::Cache::Manager` entry (namespace `maintain-frontend`, slot
-//!   `frontend`, producer `FORMAT`, source the input fingerprint) under the
-//!   manager's `entries/` layout, and the built Sky page bytes live as
-//!   SHA-256-verified content-addressed objects under `<cache root>/objects/`
+//!   `LAND_REACTOR_FRONTEND_CACHE` or `LAND_SHARED_CACHE`); the single typed
+//!   record is one `Hosted::Cache::Manager` entry (namespace
+//!   `maintain-frontend`, slot `frontend`, producer `FORMAT`, source the input
+//!   fingerprint) under the manager's `entries/` layout, and the built Sky page
+//!   bytes live as SHA-256-verified content-addressed objects under `<cache
+//!   root>/objects/`
 //!   (`Hosted::Stage::Cache::{Store_Object,Read_Object,Restore}`). A changed
 //!   input fingerprint reads as stale (a miss) and a write atomically replaces
 //!   the slot through the manager.
-//! - Collection: after recording or refreshing the marker, `Manager::Collect_Keeping`
-//!   keeps the slot and enforces the manager limits while
-//!   `Hosted::Stage::Cache::Sweep_Objects` removes canonical Sky objects no
-//!   remaining valid `maintain-frontend` record references once older than the
-//!   temp grace, plus stale atomic-write temp files; leased entries and their
-//!   referenced objects are never evicted. Orphan object removals count in the
-//!   `pruned` counter.
+//! - Collection: after recording or refreshing the marker,
+//!   `Manager::Collect_Keeping` keeps the slot and enforces the manager limits
+//!   while `Hosted::Stage::Cache::Sweep_Objects` removes canonical Sky objects
+//!   no remaining valid `maintain-frontend` record references once older than
+//!   the temp grace, plus stale atomic-write temp files; leased entries and
+//!   their referenced objects are never evicted. Orphan object removals count
+//!   in the `pruned` counter.
 //! - Traces: with `LAND_REACTOR_BUILD=1`, one `[land-reactor-build]
 //!   frontend-cache ...` line per decision (hit, repair, miss, skip, gc) to
 //!   stderr, and fixed-size hit/repair/miss/skip/pruned counters
@@ -68,11 +69,11 @@
 //!   every build; content changes that preserve a file's size are not detected,
 //!   while input changes and missing/altered-size files are.
 //! - The record is one manager entry carrying the fingerprint, digests and the
-//!   built Sky page file rows (`Hosted::Stage::Cache::Output`: relative path and
-//!   SHA-256), with no read-modify-write;
-//!   concurrent frontend builds each publish a complete entry and the last
-//!   rename wins. The manager's collection lock guards only the temp sweep,
-//!   which removes stale `.land-cache-*` temp files older than
+//!   built Sky page file rows (`Hosted::Stage::Cache::Output`: relative path
+//!   and SHA-256), with no read-modify-write; concurrent frontend builds each
+//!   publish a complete entry and the last rename wins. The manager's
+//!   collection lock guards only the temp sweep, which removes stale
+//!   `.land-cache-*` temp files older than
 //!   `LAND_REACTOR_FRONTEND_CACHE_TEMP_GRACE_SECS` (default 300 s) while
 //!   protecting the just-written slot. The retired `frontend.rec` marker file
 //!   is inert and ignored.

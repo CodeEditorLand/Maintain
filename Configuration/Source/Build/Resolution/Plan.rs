@@ -2,19 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Resolve(LandRoot, Name, Overrides, Supplied, Configuration) -> Type<Context>`:
-//!   the sole resolver for `Maintain Build`, `Run`, `ShowProfile`,
-//!   `ValidateProfile`, `Resolve`, `Plan`, `--DryRun` and packaging. It follows
-//!   a profile alias, resolves the `-reactor` variation of a route profile, and
-//!   resolves a configured profile that has no generated descriptor from the
-//!   same tables. A generated profile is resolved from the three generated
-//!   artifacts: `.config/land/generated/profiles/<Name>.toml` (the route
-//!   environment the cargo alias passes), `Profile_Descriptors.rs` (the
-//!   route/feature descriptor) and the typed `FeatureCore::Resolve::All`
-//!   snapshots (the expanded FeatureCore dependency closure, capabilities and
-//!   defines). No generated JSON snapshot is read. The canonical feature list
-//!   is composed by `Cargo_Features::From_Descriptor`, the same composer
-//!   `Maintain Build` publishes.
+//! - `Resolve(LandRoot, Name, Overrides, Supplied, Configuration) ->
+//!   Type<Context>`: the sole resolver for `Maintain Build`, `Run`,
+//!   `ShowProfile`, `ValidateProfile`, `Resolve`, `Plan`, `--DryRun` and
+//!   packaging. It follows a profile alias, resolves the `-reactor` variation
+//!   of a route profile, and resolves a configured profile that has no
+//!   generated descriptor from the same tables. A generated profile is resolved
+//!   from the three generated artifacts:
+//!   `.config/land/generated/profiles/<Name>.toml` (the route environment the
+//!   cargo alias passes), `Profile_Descriptors.rs` (the route/feature
+//!   descriptor) and the typed `FeatureCore::Resolve::All` snapshots (the
+//!   expanded FeatureCore dependency closure, capabilities and defines). No
+//!   generated JSON snapshot is read. The canonical feature list is composed by
+//!   `Cargo_Features::From_Descriptor`, the same composer `Maintain Build`
+//!   publishes.
 //! - `Context`: the plan plus the resolved profile entry, Route row, Decision
 //!   row, canonical environment and server-shell classification. Every CLI
 //!   consumer reads these fields instead of resolving the route, features,
@@ -190,15 +191,17 @@ impl Context {
 	pub fn Publish(&self, Environment:&mut HashMap<String, String>) {
 		if let Some(Row) = &self.Route {
 			for (Key, Value) in
-				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
-			{
+				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(
+					Row,
+				) {
 				Environment.insert(Key.to_string(), Value);
 			}
 		}
 
 		for (Key, Value) in
-			crate::Build::Contract::Decision::Environment_Pairs::Fn(&self.Decision)
-		{
+			crate::Build::Contract::Decision::Environment_Pairs::Fn(
+				&self.Decision,
+			) {
 			Environment.insert(Key.to_string(), Value);
 		}
 
@@ -312,7 +315,12 @@ pub fn Resolve(
 		crate::Build::Resolution::Profile_Descriptor::Find(&Effective)
 	{
 		return Resolve_Generated(
-			LandRoot, &Effective, Descriptor, Overrides, Supplied, Configuration,
+			LandRoot,
+			&Effective,
+			Descriptor,
+			Overrides,
+			Supplied,
+			Configuration,
 		);
 	}
 
@@ -396,7 +404,10 @@ fn Resolve_Generated(
 		})?;
 
 	let Get = |Key:&str| -> Option<String> {
-		Environment_Table.get(Key).and_then(toml::Value::as_str).map(str::to_string)
+		Environment_Table
+			.get(Key)
+			.and_then(toml::Value::as_str)
+			.map(str::to_string)
 	};
 
 	let Snapshots =
@@ -888,7 +899,8 @@ fn Resolve_Generated(
 		Toolchain:crate::Dependency::Toolchain::Rows(),
 	};
 
-	let Entry = Entry_For(LandRoot, Configuration, Descriptor.Base, &Route_Row)?;
+	let Entry =
+		Entry_For(LandRoot, Configuration, Descriptor.Base, &Route_Row)?;
 
 	let Environment = Canonical_Environment(
 		&Entry,
@@ -1245,8 +1257,9 @@ fn Entry_For(
 			let mut Environment:HashMap<String, String> = HashMap::new();
 
 			for (Key, Value) in
-				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
-			{
+				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(
+					Row,
+				) {
 				Environment.insert(Key.to_string(), Value);
 			}
 
@@ -1268,7 +1281,12 @@ fn Entry_For(
 			Err(Enum::Refused(format!(
 				"Profile '{Resolved}' not found. Available profiles: {}; route \
 			 profiles: {}",
-				Configuration.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
+				Configuration
+					.Profiles
+					.keys()
+					.cloned()
+					.collect::<Vec<_>>()
+					.join(", "),
 				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
 					LandRoot
 				) {
@@ -1538,7 +1556,10 @@ mod Tests {
 
 		assert!(!Browser.Requires_Debug_REPL);
 
-		assert_eq!(Browser.Out_Directory, "Element/Rest/Target/Microsoft/VSCode");
+		assert_eq!(
+			Browser.Out_Directory,
+			"Element/Rest/Target/Microsoft/VSCode"
+		);
 
 		assert_eq!(
 			Browser.Staging,
@@ -1555,7 +1576,10 @@ mod Tests {
 
 		assert_eq!(Server.Shell, "Node");
 
-		assert_eq!(Server.Out_Directory, "Element/Rest/Target/Microsoft/VSCode");
+		assert_eq!(
+			Server.Out_Directory,
+			"Element/Rest/Target/Microsoft/VSCode"
+		);
 
 		let Web = Fn(&Root(), "web-browser", &[]).expect("web-browser plan");
 
@@ -1764,8 +1788,9 @@ mod Tests {
 			},
 		);
 
-		let Context = Resolve(&Root, "custom-plan-profile", &[], &[], &Configuration)
-			.expect("custom profile plan");
+		let Context =
+			Resolve(&Root, "custom-plan-profile", &[], &[], &Configuration)
+				.expect("custom profile plan");
 
 		assert_eq!(Context.Plan.Profile, "custom-plan-profile");
 
@@ -1924,8 +1949,8 @@ mod Tests {
 use std::{collections::HashMap, path::Path};
 
 use serde::Serialize;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::{
 	Build::{
 		Contract::Decision::Struct as Decision_Row,

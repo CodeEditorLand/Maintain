@@ -5,8 +5,8 @@
 //! - `Invalid_Combinations_Are_Refused`: mutated descriptors prove each rule
 //!   rejects a contradictory Reactor, feature, route-gate, host or Electron
 //!   mapping with a named reason instead of passing silently.
-//! - `Mountain_Umbrella_And_Route_Gates_Are_Enforced`: removing a route gate
-//!   or a Reactor umbrella member from the Mountain feature table is refused.
+//! - `Mountain_Umbrella_And_Route_Gates_Are_Enforced`: removing a route gate or
+//!   a Reactor umbrella member from the Mountain feature table is refused.
 //! - `Host_Facts_Apply_Only_To_Tauri_Shells`: a capability or plugin fact
 //!   failure names every Tauri-shell profile and leaves Electron/Browser/Node
 //!   profiles alone.
@@ -14,9 +14,10 @@
 //! ## Limits
 //!
 //! - Does not run cargo or regenerate descriptors; reads the current generated
-//!   table and manifests. The positive live-tree pass is the `ProfileMatrixCheck`
-//!   gate (`Gate::Check::Surface::Profile_Matrix_Check`), and the generated
-//!   compile-time assertions are proved by compiling Maintain.
+//!   table and manifests. The positive live-tree pass is the
+//!   `ProfileMatrixCheck` gate (`Gate::Check::Surface::Profile_Matrix_Check`),
+//!   and the generated compile-time assertions are proved by compiling
+//!   Maintain.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -25,9 +26,7 @@ use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 	Invariants,
 };
 
-fn Root() -> std::path::PathBuf {
-	Runtime::Root::Fn::Fn().expect("Land root")
-}
+fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
 fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
 	{

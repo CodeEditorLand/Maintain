@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Request`: the selection inputs: `Changed` (git working-tree changes across
-//!   the Land root and every nested submodule), `Affected` (explicit
+//! - `Request`: the selection inputs: `Changed` (git working-tree changes
+//!   across the Land root and every nested submodule), `Affected` (explicit
 //!   Land-root-relative paths), `Owners` (`Registry::Owners` names) and
 //!   `Generators` (`Registry::Generators`, `Registry::Derivations` or
 //!   `Registry::Other_Artifacts` ids).
@@ -44,11 +44,11 @@
 //!
 //! ## Limits
 //!
-//! - Impact is declared by the existing metadata and the explicit validator/gate
-//!   input declarations. A file that no matrix row, generator row, ledger row,
-//!   scenario definition or declared input names is reported as unmapped and
-//!   falls back to the full matrix; the selector does not guess by scanning
-//!   validator source text.
+//! - Impact is declared by the existing metadata and the explicit
+//!   validator/gate input declarations. A file that no matrix row, generator
+//!   row, ledger row, scenario definition or declared input names is reported
+//!   as unmapped and falls back to the full matrix; the selector does not guess
+//!   by scanning validator source text.
 //! - `--Changed` reads `git status --porcelain --untracked-files=all` in the
 //!   root repository and every nested `.gitmodules` path; a missing git or a
 //!   failing status is an error, not an empty selection.
@@ -196,7 +196,8 @@ impl Plan {
 	/// Restrict the validator column to `Only` names; other columns stay as
 	/// selected.
 	pub fn Restrict_Validators(&mut self, Only:&[String]) {
-		self.Validators.retain(|Each| Only.iter().any(|Name| Name == &Each.Name));
+		self.Validators
+			.retain(|Each| Only.iter().any(|Name| Name == &Each.Name));
 	}
 
 	/// The serialized plan (`Land.ImpactSelection/1`).
@@ -211,37 +212,37 @@ impl Plan {
 					.unwrap_or((Each.Name.as_str(), ""));
 
 				serde_json::json!({
+					"reasons": Each.Reasons,
 					"scenario": Scenario,
 					"token": Token,
-					"reasons": Each.Reasons,
 				})
 			})
 			.collect();
 
 		serde_json::json!({
-			"schema": Schema,
-			"mode": self.Mode.Label(),
 			"changed": self.Changed,
-			"unmapped": self.Unmapped,
+			"gates": Selected_JSON(&self.Gates),
+			"generators": Selected_JSON(&self.Generators),
+			"mode": self.Mode.Label(),
+			"notes": self.Notes,
 			"owners": self
 				.Owners
 				.iter()
 				.map(|Each| {
 					serde_json::json!({
-						"name": Each.Name,
 						"files": Each.Files,
+						"name": Each.Name,
 					})
 				})
 				.collect::<Vec<_>>(),
-			"rows": Selected_JSON(&self.Rows),
-			"generators": Selected_JSON(&self.Generators),
-			"validators": Selected_JSON(&self.Validators),
-			"gates": Selected_JSON(&self.Gates),
-			"unit_tests": Selected_JSON(&self.Unit_Tests),
-			"vitest_tests": Selected_JSON(&self.Vitest_Tests),
-			"scenarios": Selected_JSON(&self.Scenarios),
 			"probes": Probes,
-			"notes": self.Notes,
+			"rows": Selected_JSON(&self.Rows),
+			"scenarios": Selected_JSON(&self.Scenarios),
+			"schema": Schema,
+			"unit_tests": Selected_JSON(&self.Unit_Tests),
+			"unmapped": self.Unmapped,
+			"validators": Selected_JSON(&self.Validators),
+			"vitest_tests": Selected_JSON(&self.Vitest_Tests),
 		})
 	}
 
@@ -341,12 +342,7 @@ fn Selected_JSON(List:&[Selected]) -> Vec<serde_json::Value> {
 }
 
 fn Print_Selected(Kind:&str, Each:&Selected) {
-	println!(
-		"SELECT  {} {} :: {}",
-		Kind,
-		Each.Name,
-		Each.Reasons.join("; ")
-	);
+	println!("SELECT  {} {} :: {}", Kind, Each.Name, Each.Reasons.join("; "));
 }
 
 /// One generator or generation-ledger row projected into a uniform matcher.
@@ -541,9 +537,11 @@ fn Declaration_Matches_File(Input:&Input_Declaration, File:&str) -> bool {
 	match Input.Kind {
 		Input_Kind::File => Input_Matches(Input.Value, File),
 
-		Input_Kind::Owner => Owner_Root(Input.Value)
-			.map(|Root| Path_Matches(File, Root))
-			.unwrap_or(false),
+		Input_Kind::Owner => {
+			Owner_Root(Input.Value)
+				.map(|Root| Path_Matches(File, Root))
+				.unwrap_or(false)
+		},
 
 		Input_Kind::Digest => {
 			let Path = Input.Value.split('#').next().unwrap_or("").trim();
@@ -571,11 +569,7 @@ fn Declaration_Matches_Owner(
 	}
 }
 
-fn Declaration_Matches_Entry(
-	Input:&Input_Declaration,
-
-	Entry:&Entry,
-) -> bool {
+fn Declaration_Matches_Entry(Input:&Input_Declaration, Entry:&Entry) -> bool {
 	match Input.Kind {
 		Input_Kind::File => {
 			Input_Matches(Input.Value, Entry.Source)
@@ -750,6 +744,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 					if Path_Matches(File, Path) {
 						Row_Hits.push(format!(
 							"changed file {File} matches matrix row {} negative control {Path}#{Name}",
+
 							Row.ID
 						));
 					}
@@ -757,7 +752,9 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 			}
 
 			for Evidence in Row.Evidence {
-				if !Evidence.Path.contains('<') && Path_Matches(File, Evidence.Path) {
+				if !Evidence.Path.contains('<')
+					&& Path_Matches(File, Evidence.Path)
+				{
 					Row_Hits.push(format!(
 						"changed file {File} matches matrix row {} evidence {}",
 						Row.ID, Evidence.Path
@@ -794,20 +791,18 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 				Select_Scenario(
 					&mut Acc,
 					ID,
-					format!("changed file {File} owns the embedded scenario definitions"),
+					format!(
+						"changed file {File} owns the embedded scenario definitions"
+					),
 				);
 			}
 
 			for Row in Rows {
-				if Row
-					.Packaged_Probes
-					.iter()
-					.any(|Probe| {
-						crate::Test::Scenario::Builtin::Identifiers()
-							.iter()
-							.any(|ID| *ID == Probe.Scenario)
-					})
-				{
+				if Row.Packaged_Probes.iter().any(|Probe| {
+					crate::Test::Scenario::Builtin::Identifiers()
+						.iter()
+						.any(|ID| *ID == Probe.Scenario)
+				}) {
 					Select_Row(
 						&mut Acc,
 						Row,
@@ -826,7 +821,9 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 			Select_Scenario(
 				&mut Acc,
 				&ID,
-				format!("changed file {File} is the definition of scenario {ID}"),
+				format!(
+					"changed file {File} is the definition of scenario {ID}"
+				),
 			);
 
 			for Row in Rows {
@@ -896,14 +893,18 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 		Unmapped.sort();
 
 		let Reasons:Vec<String> = match Unmapped.len() {
-			1 => vec![format!(
-				"full-matrix fallback: changed file {} has no matrix row, generator, ledger or scenario mapping",
-				Unmapped[0]
-			)],
+			1 => {
+				vec![format!(
+					"full-matrix fallback: changed file {} has no matrix row, generator, ledger or scenario mapping",
+					Unmapped[0]
+				)]
+			},
 
-			Count => vec![format!(
-				"full-matrix fallback: {Count} changed files are unmapped (see unmapped)"
-			)],
+			Count => {
+				vec![format!(
+					"full-matrix fallback: {Count} changed files are unmapped (see unmapped)"
+				)]
+			},
 		};
 
 		let mut Plan =
@@ -911,6 +912,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 
 		Plan.Notes.push(format!(
 			"{} changed file(s) are unmapped; the full matrix is selected instead of guessing",
+
 			Unmapped.len()
 		));
 
@@ -952,7 +954,11 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 				Select_Entry(
 					&mut Acc,
 					Entry,
-					format!("owner {Name} owns {} {}", Entry.Kind.Label(), Entry.ID),
+					format!(
+						"owner {Name} owns {} {}",
+						Entry.Kind.Label(),
+						Entry.ID
+					),
 				);
 			}
 		}
@@ -1116,7 +1122,10 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 				let Source = Row_Source_Path(Row);
 
 				if Source_Matches(Entry.Source, Source)
-					|| Entry.Inputs.iter().any(|Input| Input_Matches(Input, Source))
+					|| Entry
+						.Inputs
+						.iter()
+						.any(|Input| Input_Matches(Input, Source))
 				{
 					if !Acc.Rows.contains_key(Row.ID) {
 						Acc.Rows.insert(
@@ -1625,13 +1634,7 @@ fn Expand_Row(Acc:&mut Accum, Row:&Row) -> bool {
 	New
 }
 
-fn Expand_Control(
-	Acc:&mut Accum,
-
-	Row:&Row,
-
-	Control:&Negative_Control,
-) -> bool {
+fn Expand_Control(Acc:&mut Accum, Row:&Row, Control:&Negative_Control) -> bool {
 	let Reason = format!("negative control declared by matrix row {}", Row.ID);
 
 	match Control.Kind {
@@ -1845,8 +1848,7 @@ fn Glob_Here(Pattern:&[char], Path:&[char]) -> bool {
 	}
 
 	if Pattern[0] == '?' {
-		return Path[0] != '/'
-			&& Glob_Here(&Pattern[1..], &Path[1..]);
+		return Path[0] != '/' && Glob_Here(&Pattern[1..], &Path[1..]);
 	}
 
 	Pattern[0] == Path[0] && Glob_Here(&Pattern[1..], &Path[1..])
@@ -1880,7 +1882,8 @@ pub fn Relative_Input(Root:&Path, Text:&str) -> String {
 	}
 }
 
-/// Whether `File` equals `Target`, is under it, or is a directory containing it.
+/// Whether `File` equals `Target`, is under it, or is a directory containing
+/// it.
 fn Path_Matches(File:&str, Target:&str) -> bool {
 	let File = File.trim_end_matches('/');
 
@@ -1961,7 +1964,8 @@ fn Collect_Repositories(
 ) {
 	Out.push((Directory.to_path_buf(), Prefix.to_string()));
 
-	let Ok(Text) = std::fs::read_to_string(Directory.join(".gitmodules")) else {
+	let Ok(Text) = std::fs::read_to_string(Directory.join(".gitmodules"))
+	else {
 		return;
 	};
 

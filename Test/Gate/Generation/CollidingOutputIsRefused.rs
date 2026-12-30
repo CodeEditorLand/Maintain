@@ -39,12 +39,14 @@ fn Fn() {
 
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Collision_Check_At::Check(
 		&Root,
+
 		&Colliding,
 	)
 	.expect_err("two live producers of one output must be refused");
 
 	assert!(
-		Error.contains("two producers") && Error.contains("Synthetic.Generator.A"),
+		Error.contains("two producers")
+			&& Error.contains("Synthetic.Generator.A"),
 		"unexpected refusal: {Error}"
 	);
 
@@ -55,6 +57,7 @@ fn Fn() {
 
 	LibraryMaintain::Gate::Generation::At::Generation_Collision_Check_At::Check(
 		&Root,
+
 		&Allowlisted,
 	)
 	.expect("a report-mode overlap allowlist accepts the duplicate producer");

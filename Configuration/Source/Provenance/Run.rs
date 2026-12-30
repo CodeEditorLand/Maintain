@@ -11,9 +11,8 @@
 //!   - `Check == true`: `Machine::Derive::<Domain>` computes the fresh manifest
 //!     without writing, then `Check::Fn_With` compares it with the stored rows
 //!     and `Manifest::Read_With` reads the stored manifest, both from one
-//!     verified `Store::Derived::Read::Snapshot`; it
-//!     adds `ManifestStale` when the stored manifest differs from the fresh
-//!     derivation.
+//!     verified `Store::Derived::Read::Snapshot`; it adds `ManifestStale` when
+//!     the stored manifest differs from the fresh derivation.
 //! - `Outcome` exposes the typed manifest, its rendered text, the shared
 //!   Deriver's `Key`, `Input_Key` and `Certificate` so callers never parse a
 //!   projection.
@@ -25,10 +24,9 @@
 use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::Certificate;
+use ::Generator::Provenance::Model::Manifest::Struct as Manifest;
 
 use super::Check::Finding;
-
-use ::Generator::Provenance::Model::Manifest::Struct as Manifest;
 
 /// One provenance run result.
 #[derive(Debug, Clone)]
@@ -67,8 +65,7 @@ fn Groups(Manifest:&Manifest) -> usize {
 
 /// Write or check the provenance manifest.
 pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
-	let (Outcome, Measured) =
-		Hosted::Stage::Measure(|| Run_Inner(Root, Check));
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| Run_Inner(Root, Check));
 
 	let Detail = match &Outcome {
 		Ok(Result) => {
@@ -91,11 +88,13 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 			Detail
 		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	::Generator::Stage::Record(
@@ -128,12 +127,12 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 		// Read the check findings and the stored manifest through one verified
 		// Store::Derived read transaction.
-		let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
+		let Snapshot =
+			::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
 
 		let mut Findings = super::Check::Fn_With(Root, Snapshot.as_ref())?;
 
-		if let Ok(Stored) =
-			super::Manifest::Read_With(Root, Snapshot.as_ref())
+		if let Ok(Stored) = super::Manifest::Read_With(Root, Snapshot.as_ref())
 		{
 			if Stored != Manifest
 				&& !Findings.iter().any(|Each| {
@@ -142,11 +141,13 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 				Findings.push(Finding {
 					ID:String::from("Manifest"),
 					Kind:super::Check::Kind::ManifestStale,
-					Path: ::Generator::Provenance::Contract::Manifest_Relative.to_string(),
+					Path:::Generator::Provenance::Contract::Manifest_Relative
+						.to_string(),
 					Detail:String::from(
 						"stored manifest rows differ from a fresh derivation",
 					),
-					Regen: ::Generator::Provenance::Contract::Regen_Command.to_string(),
+					Regen:::Generator::Provenance::Contract::Regen_Command
+						.to_string(),
 				});
 			}
 		}

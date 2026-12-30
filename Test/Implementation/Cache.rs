@@ -50,14 +50,16 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 	// Input-changed control: changing one declared file changes the stage
 	// identity, so the recorded marker no longer hits and the refresh derives
 	// fresh instead of reusing the stale marker.
-	let Presets =
-		Root.join(Declared::Path("Common.RoutePresets").expect("declared presets path"));
+	let Presets = Root.join(
+		Declared::Path("Common.RoutePresets").expect("declared presets path"),
+	);
 
 	if let Some(Parent) = Presets.parent() {
 		std::fs::create_dir_all(Parent).expect("create presets directory");
 	}
 
-	std::fs::write(&Presets, "pub const X: usize = 1;\n").expect("write presets");
+	std::fs::write(&Presets, "pub const X: usize = 1;\n")
+		.expect("write presets");
 
 	assert!(super::Refresh(Root).is_err());
 
@@ -117,8 +119,10 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 
 	let Identity = Declared::Identity(Root, &[]).expect("stage identity");
 
-	let Outputs =
-		::Generator::Provenance::Digest::Declared_Outputs(Root, &[Declared::Output]);
+	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+		Root,
+		&[Declared::Output],
+	);
 
 	assert_eq!(Outputs.len(), 1);
 

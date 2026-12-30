@@ -10,10 +10,10 @@
 //!   `Element/Common/Configuration/Source/Generated/ValueConverters.rs` and the
 //!   TypeScript upstream converters
 //!   `Element/Common/TypeScript/Generated/ValueConverters.ts` compatibility
-//!   barrel plus its per-family converter modules and shared helper module under
-//!   `Element/Common/TypeScript/Generated/ValueConverters/`, write each only
-//!   when its bytes differ and `DryRun` is false, and return whether any file
-//!   changed.
+//!   barrel plus its per-family converter modules and shared helper module
+//!   under `Element/Common/TypeScript/Generated/ValueConverters/`, write each
+//!   only when its bytes differ and `DryRun` is false, and return whether any
+//!   file changed.
 //! - `MUST` derive every output from `Common::Value::Converter::Table` rows and
 //!   the DTO contracts (mechanism: the table read and the DTO project check).
 //! - `MUST` refuse a mapped DTO field the DTO contract does not declare, a DTO
@@ -91,10 +91,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	for Row in Rows {
-		let Family_Material = Emit::Skip::Digest_Material(&[
-			&Material,
-			Row.Family,
-		]);
+		let Family_Material =
+			Emit::Skip::Digest_Material(&[&Material, Row.Family]);
 
 		Changed |= Emit::Skip::Fn(
 			LandRoot,
@@ -116,8 +114,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Check every mapped/defaulted DTO field against the derived DTO contract.
 fn Validate_DTO(LandRoot:&Path) -> Type<()> {
-	let Project = ::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot)
-		.map_err(|Cause| {
+	let Project =
+		::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot).map_err(|Cause| {
 			Enum::Manifest(format!("value converters DTO project: {Cause}"))
 		})?;
 
@@ -434,18 +432,15 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 	for Row in Rows.iter().filter(|Each| Each.Rust) {
 		let DTO = DTO_Path(Row);
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// Convert one extHost `{}` wire value into `{}`.\npub fn {}_FromWire(Value:&Value) -> Option<{}> {{\n\tSome({} {{\n",
-
 			Row.Family, DTO, Row.Family, DTO, DTO
 		);
 
 		for Field in Row.Fields {
-			let _ = write!(Out,
-				"\t\t{}:{},\n",
-				Field.DTO,
-				Rust_From_Expr(Field)
-			);
+			let _ =
+				write!(Out, "\t\t{}:{},\n", Field.DTO, Rust_From_Expr(Field));
 		}
 
 		for (Name, _, Default) in Row.Defaults {
@@ -454,9 +449,9 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 
 		Out.push_str("\t})\n}\n\n");
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// Convert one `{}` DTO into the extHost `{}` wire value.\npub fn {}_ToWire(From:&{}) -> Value {{\n\tlet mut Out = Map::new();\n\n",
-
 			DTO, Row.Family, Row.Family, DTO
 		);
 
@@ -467,9 +462,9 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 		Out.push_str("\tValue::Object(Out)\n}\n\n");
 	}
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"/// Number of generated wire converter families.\npub const Count:usize = {};\n\n",
-
 		Rows.iter().filter(|Each| Each.Rust).count()
 	);
 
@@ -630,7 +625,8 @@ fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 	}
 }
 
-/// Render the shared helper module imported by the per-family converter modules.
+/// Render the shared helper module imported by the per-family converter
+/// modules.
 fn Render_TypeScript_Shared() -> String {
 	let mut Out = String::from(
 		"/**\n * # ValueConverters/Shared: generated shared helpers for the upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Do not edit by hand. Family modules import these helpers; the main `ValueConverters.ts`\n * projection re-exports the family modules.\n */\n\n",
@@ -663,11 +659,13 @@ fn Render_TypeScript_Shared() -> String {
 /// Render one converter family module re-exported by the main projection.
 fn Render_TypeScript_Family(
 	Row:&Common::Value::Converter::Row::Struct,
+
 	Rows:&[Common::Value::Converter::Row::Struct],
 ) -> String {
 	let mut Body = String::new();
 
-	let _ = write!(Body,
+	let _ = write!(
+		Body,
 		"export const {}FromUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
 		Row.Family
 	);
@@ -686,7 +684,8 @@ fn Render_TypeScript_Family(
 
 	Body.push_str("\treturn Out;\n};\n\n");
 
-	let _ = write!(Body,
+	let _ = write!(
+		Body,
 		"export const {}ToUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
 		Row.Family
 	);
@@ -721,7 +720,8 @@ fn Render_TypeScript_Family(
 		.collect();
 
 	if !Used_Helpers.is_empty() {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"import {{ {} }} from \"./Shared.js\";\n\n",
 			Used_Helpers.join(", ")
 		);
@@ -743,7 +743,8 @@ fn Render_TypeScript_Family(
 		}
 
 		if !Names.is_empty() {
-			let _ = write!(Out,
+			let _ = write!(
+				Out,
 				"import {{ {} }} from \"./{}.js\";\n\n",
 				Names.join(", "),
 				Other.Family
@@ -763,7 +764,8 @@ fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 	);
 
 	for Row in Rows {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"export * from \"./ValueConverters/{}.js\";\n\n",
 			Row.Family
 		);
@@ -934,9 +936,7 @@ fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
 	}
 }
 
-use std::fmt::Write as _;
-
-use std::path::Path;
+use std::{fmt::Write as _, path::Path};
 
 use Syntactic::TypeScript::Oxc::Ast::ast::{
 	ClassElement,
@@ -949,6 +949,7 @@ use Common::Value::Converter::{
 	Kind::Enum as Kind,
 	Transform::Enum as Transform,
 };
-
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};

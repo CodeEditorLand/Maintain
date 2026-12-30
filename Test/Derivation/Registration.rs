@@ -319,9 +319,9 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 	);
 
 	assert!(
-		Gates
-			.iter()
-			.any(|Each| Each.Name == "PerformanceBudgetCheck" && Each.Needs_Root),
+		Gates.iter().any(|Each| {
+			Each.Name == "PerformanceBudgetCheck" && Each.Needs_Root
+		}),
 		"PerformanceBudgetCheck gate row with Needs_Root"
 	);
 

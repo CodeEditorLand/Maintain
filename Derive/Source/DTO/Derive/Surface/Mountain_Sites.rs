@@ -16,14 +16,12 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 
 	let mut Sites = Vec::new();
 
-	let Ok(Derive) =
-		Hosted::Regex::Cache::Fn(r"(?s)#\[derive\(([^)]*)\)\]")
+	let Ok(Derive) = Hosted::Regex::Cache::Fn(r"(?s)#\[derive\(([^)]*)\)\]")
 	else {
 		return Sites;
 	};
 
-	let Ok(Serde) =
-		Hosted::Regex::Cache::Fn(r"\b(?:Serialize|Deserialize)\b")
+	let Ok(Serde) = Hosted::Regex::Cache::Fn(r"\b(?:Serialize|Deserialize)\b")
 	else {
 		return Sites;
 	};

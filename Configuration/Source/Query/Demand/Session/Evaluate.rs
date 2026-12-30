@@ -148,6 +148,7 @@ impl super::Struct {
 }
 
 use ::Derive::Editor::Project::Contract::Projection::Struct as Projection;
+
 use super::super::{
 	Contract::{
 		Reply::Struct as Reply,

@@ -10,9 +10,7 @@
 //! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptExtractor`;
 //!   the parent module owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Vec<Listen::Struct>>
-	for Struct<'_>
-{
+impl crate::Editor::Parse::Visit::Trait<Vec<Listen::Struct>> for Struct<'_> {
 	fn Fn(
 		&self,
 

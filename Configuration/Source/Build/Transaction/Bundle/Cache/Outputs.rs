@@ -80,7 +80,8 @@ pub(crate) fn Capture(
 
 	Manifest_Digest:&str,
 ) -> Option<Marker> {
-	let Text = std::fs::read_to_string(Out_Directory.join("manifest.json")).ok()?;
+	let Text =
+		std::fs::read_to_string(Out_Directory.join("manifest.json")).ok()?;
 
 	if Digest_Of(Text.as_bytes()) != Manifest_Digest {
 		return None;

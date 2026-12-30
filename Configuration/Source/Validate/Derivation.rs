@@ -297,7 +297,10 @@ fn Check_Certificate_Catalog(
 		Relative,
 		&Certificate,
 		&Generator,
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(&Certificate, Root),
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Certificate,
+			Root,
+		),
 	);
 
 	match (Entry.Check)(Machine, Root) {
@@ -641,7 +644,7 @@ impl Provider for Shared_Provider {
 /// the root cannot be resolved so callers keep their file-artifact readers.
 pub fn Shared() -> Option<Box<dyn Provider>> {
 	Some(Box::new(Shared_Provider {
-		Root: ::Runtime::Root::Fn::Fn().ok()?,
+		Root:::Runtime::Root::Fn::Fn().ok()?,
 		Machine:Hosted::Derivation::Machine::New(),
 	}))
 }

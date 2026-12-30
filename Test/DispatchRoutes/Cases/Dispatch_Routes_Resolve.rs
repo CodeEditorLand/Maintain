@@ -45,12 +45,10 @@ fn Fn() {
 		.unwrap_or_else(|Cause| panic!("Channel.rs did not parse: {Cause}"));
 
 	let HandlerRows =
-		Derive::Transport::Extract::Entry::Handlers::Fn(
-			&Root.join("../.."),
-		)
-		.unwrap_or_else(|Cause| {
-			panic!("HandlerRegistry.rs unreadable: {Cause}")
-		});
+		Derive::Transport::Extract::Entry::Handlers::Fn(&Root.join("../.."))
+			.unwrap_or_else(|Cause| {
+				panic!("HandlerRegistry.rs unreadable: {Cause}")
+			});
 
 	let Registry:BTreeSet<String> =
 		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();

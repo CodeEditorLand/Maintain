@@ -4,12 +4,13 @@
 //!
 //! - `Fn`: read a `const <Name>: &[Struct]` table into named string cells.
 //! - Delegates to the single `Derive::Transport::Extract::Source::Table` owner
-//!   so literal and compact (`STRINGS`/`COLUMNS`/`COUNT`) tables share one parser.
+//!   so literal and compact (`STRINGS`/`COLUMNS`/`COUNT`) tables share one
+//!   parser.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Table`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Table`; the parent module owns the shared
+//!   contract.
 
 /// Read a `const <Name>: &[Struct]` table into named string cells.
 pub fn Fn(

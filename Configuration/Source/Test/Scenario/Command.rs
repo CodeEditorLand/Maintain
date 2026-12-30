@@ -17,8 +17,8 @@
 //!     `land.verification.outcome/1` documents to the sibling `<Output
 //!     stem>.outcomes.json`.
 //!   - A non-`PASS` verdict is refused with the failed and errored counts.
-//! - `MUST` return `Generator::Runtime::Error::Enum::Refused` for every failure; the CLI
-//!   already prints it and exits non-zero.
+//! - `MUST` return `Generator::Runtime::Error::Enum::Refused` for every
+//!   failure; the CLI already prints it and exits non-zero.
 //!
 //! ## Limits
 //!
@@ -115,5 +115,6 @@ pub fn Fn(
 
 use std::{collections::BTreeMap, path::Path};
 
-use super::{Report, Report::Verdict, Runner, Schema};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use super::{Report, Report::Verdict, Runner, Schema};

@@ -23,9 +23,9 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 
 	let mut Out = String::new();
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"//! # {}\n//!\n//! ## Contract\n//!\n//! - `Const`: names projected from `Runtime::Walk::Skip`; do not edit.\n//!\n//! ## Limits\n//!\n//! - Thin projection of the shared fence; no per-owner names.\n\n",
-
 		Target.Header
 	);
 
@@ -46,7 +46,8 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 	Out
 }
 
-/// The canonical pre-render material over the target fields and shared fence names.
+/// The canonical pre-render material over the target fields and shared fence
+/// names.
 pub fn Material(Target:&super::Target::Struct) -> String {
 	let Names = Names();
 

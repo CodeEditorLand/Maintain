@@ -12,15 +12,15 @@
 //!   under namespace `maintain-frontend`, slot `frontend`, producer `FORMAT`
 //!   and source `Fingerprint`. Only a hit whose payload has the expected shape
 //!   and names the requested fingerprint is returned; missing, stale (another
-//!   input fingerprint), corrupt, wrongly typed, or a record whose Sky rows
-//!   are empty, unsafe, duplicated, non-canonical or do not hash to the
-//!   recorded Sky digest is `None`.
+//!   input fingerprint), corrupt, wrongly typed, or a record whose Sky rows are
+//!   empty, unsafe, duplicated, non-canonical or do not hash to the recorded
+//!   Sky digest is `None`.
 //! - `Write(Dir, Marker, Grace) -> (bool, u64)`: `Manager::Write` atomically
 //!   replaces the single slot, then `Manager::Collect_Keeping` sweeps stale
 //!   `.land-cache-*` temp files and refuses to evict the just-written slot.
 //!   Returns `(recorded, pruned)`; cache I/O never panics.
-//! - `Lease(Dir, Fingerprint, Grace) -> Option<Lease::Guard>`: advisory lease on
-//!   the single frontend slot for an in-flight hit, Sky restore, repair or
+//! - `Lease(Dir, Fingerprint, Grace) -> Option<Lease::Guard>`: advisory lease
+//!   on the single frontend slot for an in-flight hit, Sky restore, repair or
 //!   capture so a concurrent collection never evicts the record or its objects
 //!   under the run.
 //! - `Collect(Dir, Keep, Grace) -> u64`: `Manager::Collect_Keeping` keeps the
@@ -34,9 +34,9 @@
 //! - The manager owns the entry layout (`entries/maintain-frontend/...`), the
 //!   lock and the temp sweep. The retired `frontend.rec` file is inert and
 //!   ignored; unknown files in the cache directory are never touched.
-//! - The record is one typed entry (fingerprint, digests and Sky page rows) with
-//!   no read-modify-write; concurrent frontend builds each publish a complete
-//!   entry and the last rename wins.
+//! - The record is one typed entry (fingerprint, digests and Sky page rows)
+//!   with no read-modify-write; concurrent frontend builds each publish a
+//!   complete entry and the last rename wins.
 
 /// Marker format version; bump when the record semantics change.
 pub(crate) const FORMAT:&str = "land-frontend-cache/3";
@@ -227,8 +227,7 @@ pub(crate) fn Collect(
 			continue;
 		}
 
-		let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload)
-		else {
+		let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload) else {
 			continue;
 		};
 

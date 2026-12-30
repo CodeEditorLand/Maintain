@@ -39,11 +39,11 @@ pub(crate) fn Fn(
 
 	// The generated route profile descriptor owns the compiler profile. The
 	// resolved environment publishes that generated name as `LandBundleProfile`
-	// (from `Build::Contract::Decision::Environment_Pairs`); `Profile` is accepted for
-	// a caller that names the profile directly. Only a custom profile without
-	// a descriptor falls back to the name/`NODE_ENV` heuristic. One shared
-	// predicate keeps this override, the export tier and the Rest build stage
-	// on the same answer.
+	// (from `Build::Contract::Decision::Environment_Pairs`); `Profile` is
+	// accepted for a caller that names the profile directly. Only a custom
+	// profile without a descriptor falls back to the name/`NODE_ENV` heuristic.
+	// One shared predicate keeps this override, the export tier and the Rest
+	// build stage on the same answer.
 	//
 	// The four host keys come from the one `Host::Tauri_Environment` merge: a
 	// caller value wins, the product environment fills the rest, and
@@ -115,9 +115,11 @@ fn Apply_Profile_Capability(
 		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false)
-		|| Hosted::Environment::Read::String(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
-			.map(|Value| Flag(Value.as_str()))
-			.unwrap_or(false))
+		|| Hosted::Environment::Read::String(
+			crate::Tools::TauriSurface::PROFILE_ACL_ENV,
+		)
+		.map(|Value| Flag(Value.as_str()))
+		.unwrap_or(false))
 	{
 		return Ok(());
 	}
@@ -241,9 +243,9 @@ mod tests {
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -280,5 +282,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as TauriConfigOverride;

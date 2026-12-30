@@ -11,8 +11,8 @@
 //! ## Limits
 //!
 //! - The pool is sized from `Hosted::Execution::Topology::Topology::Maintain()`
-//!   (`MAINTAIN_WORKERS` explicit override else memory-aware adaptive
-//!   sizing) and every worker gets the shared 64 MiB Rayon stack.
+//!   (`MAINTAIN_WORKERS` explicit override else memory-aware adaptive sizing)
+//!   and every worker gets the shared 64 MiB Rayon stack.
 
 /// The rayon pool, sized once from the Hosted Maintain topology.
 pub(in crate::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {

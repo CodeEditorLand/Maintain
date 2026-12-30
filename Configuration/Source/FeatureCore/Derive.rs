@@ -42,6 +42,7 @@ use ::FeatureCore::{
 	},
 	Registry,
 };
+
 use super::{Contract, Render, Resolve, Validate};
 
 /// Input of the domain: the Land root.
@@ -82,13 +83,15 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 	let Upstream_Shim_Strategies:usize = Features
 		.iter()
 		.filter(|Each| {
-			Each.Strategy == ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
+			Each.Strategy
+				== ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
 		})
 		.count()
 		+ Capabilities
 			.iter()
 			.filter(|Each| {
-				Each.Strategy == ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
+				Each.Strategy
+					== ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
 			})
 			.count();
 
@@ -118,7 +121,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 		Domain:Contract::DomainID.to_string(),
 
-		Classification: ::FeatureCore::Model::Runtime_Classification.to_string(),
+		Classification:::FeatureCore::Model::Runtime_Classification.to_string(),
 
 		Features:Features.iter().map(Feature_Def).collect(),
 
@@ -256,7 +259,10 @@ impl Hosted::Derivation::Domain for Domain {
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(&Input.Root, Contract::CapabilityTypeScriptModule),
+			Path:Contract::Join(
+				&Input.Root,
+				Contract::CapabilityTypeScriptModule,
+			),
 
 			Text:Render::Render_Capability_TS(Output),
 		});

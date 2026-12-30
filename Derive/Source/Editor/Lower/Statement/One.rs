@@ -33,7 +33,11 @@ pub fn Fn(
 				},
 			};
 
-			Ok(vec![crate::Editor::Project::Expression::Instruction::Enum::Return { Value:Coerce(Value, Scope) }])
+			Ok(vec![
+				crate::Editor::Project::Expression::Instruction::Enum::Return {
+					Value:Coerce(Value, Scope),
+				},
+			])
 		},
 
 		ast::Statement::IfStatement(If) => Ok(vec![Conditional(If, Scope)?]),
@@ -53,7 +57,12 @@ pub fn Fn(
 				},
 			};
 
-			Ok(vec![crate::Editor::Project::Expression::Instruction::Enum::While { Condition, Body }])
+			Ok(vec![
+				crate::Editor::Project::Expression::Instruction::Enum::While {
+					Condition,
+					Body,
+				},
+			])
 		},
 
 		ast::Statement::ForStatement(For) => For_(For, Scope),

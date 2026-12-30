@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Main(Source:&str) -> String`: render the `Channel.ts` barrel text with the
-//!   source header, `export * from "./Channel.Constants.js";` and
-//!   `export { default } from "./Channel.Table.js";` so existing default
-//!   imports keep the full table's values and order while startup consumers
-//!   import the compact module.
-//! - `Compact(Source:&str, Pairs:&[(String, String)], Startup:&[(String, String)]) -> String`:
-//!   render `Channel.Constants.ts` with `ChannelRoutePrefixes` (the unique
-//!   prefixes before `:` in wire order, matching `ChannelRoute`'s
-//!   `Wire.slice(0, Wire.indexOf(":"))` projection) and one
-//!   `export const <Name> = "<Wire>";` per startup channel.
+//! - `Main(Source:&str) -> String`: render the `Channel.ts` barrel text with
+//!   the source header, `export * from "./Channel.Constants.js";` and `export {
+//!   default } from "./Channel.Table.js";` so existing default imports keep the
+//!   full table's values and order while startup consumers import the compact
+//!   module.
+//! - `Compact(Source:&str, Pairs:&[(String, String)], Startup:&[(String,
+//!   String)]) -> String`: render `Channel.Constants.ts` with
+//!   `ChannelRoutePrefixes` (the unique prefixes before `:` in wire order,
+//!   matching `ChannelRoute`'s `Wire.slice(0, Wire.indexOf(":"))` projection)
+//!   and one `export const <Name> = "<Wire>";` per startup channel.
 //! - `MUST` derive every value from the sorted table pairs; no routing or
 //!   channel data is authored here.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
@@ -25,7 +25,8 @@
 pub fn Main(Source:&str) -> String {
 	let mut Out = String::new();
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"// TS mirror of {Source} (single source of truth; add entries there, never here).\n// The compact startup projection lives in Channel.Constants.ts; the full row table lives in Channel.Table.ts.\n\nexport * from \"./Channel.Constants.js\";\n\nexport {{ default }} from \"./Channel.Table.js\";\n"
 	);
 
@@ -42,7 +43,8 @@ pub fn Compact(
 ) -> String {
 	let mut Out = String::new();
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"// Compact startup projection of {Source} (single source of truth; add entries there, never here).\n// The full channel row table lives in Channel.Table.ts; startup paths import this module.\n\nexport const ChannelRoutePrefixes: readonly string[] = [\n"
 	);
 

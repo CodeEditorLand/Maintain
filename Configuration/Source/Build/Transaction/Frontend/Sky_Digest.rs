@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(Sky) -> Option<String>`: content digest of the built Sky pages tree
-//!   (`Element/Sky/Target`): sorted forward-slashed relative paths and
-//!   per-file content digests under `land-frontend-sky/1`. `None` when the tree
-//!   is absent or empty.
+//!   (`Element/Sky/Target`): sorted forward-slashed relative paths and per-file
+//!   content digests under `land-frontend-sky/1`. `None` when the tree is
+//!   absent or empty.
 //! - `From_Rows(&[Hosted::Stage::Cache::Output]) -> String`: the same digest
 //!   computed from recorded cache rows (`At` relative to `Sky`, `Digest` the
-//!   file SHA-256) in sorted path order, so a marker can prove its recorded
-//!   Sky digest matches its file rows without re-reading the tree.
+//!   file SHA-256) in sorted path order, so a marker can prove its recorded Sky
+//!   digest matches its file rows without re-reading the tree.
 //! - `Relative_Files(Sky) -> Vec<String>`: sorted forward-slashed relative file
 //!   paths below `Sky`; empty when the tree is absent or has no files.
 //!
@@ -60,9 +60,7 @@ pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
 
 /// The digest of recorded Sky pages rows: sorted relative paths and their
 /// content digests under the same material as `Fn`.
-pub(crate) fn From_Rows(
-	Files:&[Hosted::Stage::Cache::Output],
-) -> String {
+pub(crate) fn From_Rows(Files:&[Hosted::Stage::Cache::Output]) -> String {
 	let mut Sorted:Vec<&Hosted::Stage::Cache::Output> = Files.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.At.cmp(&Right.At));

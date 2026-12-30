@@ -18,8 +18,9 @@
 //!   explicit overrides and refuse any other value (mechanism: `Normalize_*`).
 //! - `MUST` derive `Base` as `/RestBundle/<variant>/` and `BuildID` from the
 //!   plan fields (mechanism: `Base`, `Digest`).
-//! - `Environment_Pairs(&Struct)` returns the `LandBundle*` environment pairs the rest
-//!   of the build reads; `MUST` not infer them again from `Pack`/`Boot`.
+//! - `Environment_Pairs(&Struct)` returns the `LandBundle*` environment pairs
+//!   the rest of the build reads; `MUST` not infer them again from
+//!   `Pack`/`Boot`.
 //!
 //! ## Limits
 //!
@@ -94,13 +95,12 @@ pub mod Variant_Plan;
 use std::collections::{BTreeMap, HashMap};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Build::Contract::Decision::{
-		Environment_Pairs::Fn as Environment_Pairs,
-		Normalize_Mode::Fn as Normalize_Mode,
-		Normalize_Variant::Fn as Normalize_Variant,
-		Resolve::Fn as Resolve,
-		Summary::Fn as Summary,
-		Variant_Plan::Fn as Variant_Plan,
-	},
+
+use crate::Build::Contract::Decision::{
+	Environment_Pairs::Fn as Environment_Pairs,
+	Normalize_Mode::Fn as Normalize_Mode,
+	Normalize_Variant::Fn as Normalize_Variant,
+	Resolve::Fn as Resolve,
+	Summary::Fn as Summary,
+	Variant_Plan::Fn as Variant_Plan,
 };

@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Parse`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Read `pub const <Name>: &str = "<value>"` rows into a name -> value map.
 pub fn Fn(Text:&str) -> BBTreeMap<String, String> {

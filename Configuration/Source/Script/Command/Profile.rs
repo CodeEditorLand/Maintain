@@ -77,7 +77,5 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Configuration,
-	Script::Contract::Action,
-};
+
+use crate::{Configuration, Script::Contract::Action};

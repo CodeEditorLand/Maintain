@@ -6,4 +6,3 @@ pub(crate) fn Fn() -> PathBuf {
 }
 
 use std::path::PathBuf;
-

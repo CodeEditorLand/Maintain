@@ -19,5 +19,8 @@ pub(crate) fn Fn(Relative:&str) -> bool {
 }
 
 use std::path::PathBuf;
-use Derive::Command::Extract as CommandExtract;
-use Derive::Registration::Extract as RegistrationExtract;
+
+use Derive::{
+	Command::Extract as CommandExtract,
+	Registration::Extract as RegistrationExtract,
+};

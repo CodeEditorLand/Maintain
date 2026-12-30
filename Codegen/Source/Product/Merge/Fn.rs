@@ -6,7 +6,8 @@
 //!   `product.json`, overlay the resolved `Product*` variables onto its parsed
 //!   object, insert `extensionEnabledApiProposals` derived from the shipped
 //!   built-in extension manifests, render tab-indented JSON and hand it to
-//!   `Generator::Codegen::Engine::Emit::Write`, which compares and writes unless `DryRun`.
+//!   `Generator::Codegen::Engine::Emit::Write`, which compares and writes
+//!   unless `DryRun`.
 //! - `MUST` write only when the merged text differs and `DryRun` is false
 //!   (mechanism: `Emit::Write` byte comparison and `DryRun` flag).
 //! - `MUST` preserve every key the existing document holds when its text parses
@@ -176,9 +177,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	let Data_Bytes = serde_json::to_vec(&Data)
 		.map_err(|Each| Enum::Refused(format!("product: {Each}")))?;
 
-	let Material = Emit::Skip::Digest_Material(&[
-		&Hosted::Digest::Bytes::Fn(&Data_Bytes),
-	]);
+	let Material =
+		Emit::Skip::Digest_Material(&[&Hosted::Digest::Bytes::Fn(&Data_Bytes)]);
 
 	let Emitted = Emit::Skip::Fn(
 		LandRoot,
@@ -204,5 +204,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 use std::{fs, path::Path};
 
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};

@@ -3,14 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render every artefact
-//!   from its derived facts, hand each one to `Generator::Codegen::Engine::Emit::Write`
-//!   (which compares and writes unless `DryRun`), print one line per output file
-//!   and the channel warnings, and return whether any output changed. The
-//!   channel mirror artefact owns three output files (`Channel.ts`,
-//!   `Channel.Constants.ts` and `Channel.Table.ts`) printed under the one
-//!   `sync-channel-mirror` class. The Sky channel mirror scans its channel rows
-//!   before the pre-render probe because they feed `ChannelEvent` and the
-//!   warnings; a pre-render hit skips only the `SkyChannels.ts` template fill.
+//!   from its derived facts, hand each one to
+//!   `Generator::Codegen::Engine::Emit::Write` (which compares and writes
+//!   unless `DryRun`), print one line per output file and the channel warnings,
+//!   and return whether any output changed. The channel mirror artefact owns
+//!   three output files (`Channel.ts`, `Channel.Constants.ts` and
+//!   `Channel.Table.ts`) printed under the one `sync-channel-mirror` class. The
+//!   Sky channel mirror scans its channel rows before the pre-render probe
+//!   because they feed `ChannelEvent` and the warnings; a pre-render hit skips
+//!   only the `SkyChannels.ts` template fill.
 //! - `MUST` probe the pre-render cache for every artefact and render every miss
 //!   before the first write, so a failure in one generator leaves the tree
 //!   untouched (mechanism: all `Emit::Skip::Begin`/`Prepare` probes and miss

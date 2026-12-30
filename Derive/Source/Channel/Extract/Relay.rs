@@ -27,11 +27,7 @@ pub fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Relay::Struct>, Vec<String>> {
-	crate::Editor::Parse::Fn::Fn(
-		Text,
-		Path,
-		RelayExtractor_Row { Events },
-	)
+	crate::Editor::Parse::Fn::Fn(Text, Path, RelayExtractor_Row { Events })
 }
 
 #[path = "Relay/Channel.rs"]

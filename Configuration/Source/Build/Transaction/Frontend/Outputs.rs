@@ -6,12 +6,13 @@
 //!   materialized frontend tree: every entry's normalized relative path, kind
 //!   (`d` directory, `f` file) and, for files, byte length, folded in sorted
 //!   path order. `None` when the root is missing or is not a directory.
-//! - `Capture_Sky(Manager, Sky) -> Option<(String, Vec<Hosted::Stage::Cache::Output>)>`:
-//!   read every built Sky pages file below `Sky` (`Element/Sky/Target`), store
-//!   its verified content-addressed object through `Hosted::Stage::Cache::Store_Object`
-//!   under the manager root, and return the recorded Sky digest and sorted file
-//!   rows. `None` when the tree is absent or empty, an object cannot be stored,
-//!   or the recorded rows disagree with a fresh tree digest.
+//! - `Capture_Sky(Manager, Sky) -> Option<(String,
+//!   Vec<Hosted::Stage::Cache::Output>)>`: read every built Sky pages file
+//!   below `Sky` (`Element/Sky/Target`), store its verified content-addressed
+//!   object through `Hosted::Stage::Cache::Store_Object` under the manager
+//!   root, and return the recorded Sky digest and sorted file rows. `None` when
+//!   the tree is absent or empty, an object cannot be stored, or the recorded
+//!   rows disagree with a fresh tree digest.
 //! - `Restore_Sky(Manager, Sky, Marker) -> bool`: restore missing or altered
 //!   Sky page files from verified objects through write-if-changed
 //!   (`Hosted::Stage::Cache::Restore`), remove stale extra files below `Sky`

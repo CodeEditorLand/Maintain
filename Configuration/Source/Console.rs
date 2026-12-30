@@ -76,10 +76,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 		.map(|Each| Each.len())
 		.unwrap_or(0);
 
-	let Session = format!(
-		"session-{}",
-		Hosted::Time::Now_Seconds::Fn()
-	);
+	let Session = format!("session-{}", Hosted::Time::Now_Seconds::Fn());
 
 	let Selection = M!(Store::Contract::Selection::Active::Fn(&Path).map(|Each| Each.Composition) |> Default);
 

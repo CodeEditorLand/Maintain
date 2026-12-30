@@ -14,9 +14,7 @@
 /// This mirrors the primitive rows of `Extract::TypeName`. It exists because a
 /// declaration is lowered here, not there; anything outside the primitives
 /// refuses, so the two tables cannot silently disagree about a carried type.
-pub fn Fn(
-	Annotated:Option<&ast::TSTypeAnnotation<'_>>,
-) -> Option<String> {
+pub fn Fn(Annotated:Option<&ast::TSTypeAnnotation<'_>>) -> Option<String> {
 	match &Annotated?.type_annotation {
 		ast::TSType::TSNumberKeyword(_) => Some("U32".to_string()),
 

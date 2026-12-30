@@ -2,24 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot) -> Type<Protocol>`: read the typed `Store::Derived::Kind::Protocol`
-//!   rows from `<LandRoot>/<StorePath>` and split them by `RowKind` into the
-//!   handler, method, dispatch and gap `RPCRow`s; `Summary` rows are skipped.
+//! - `Fn(LandRoot) -> Type<Protocol>`: read the typed
+//!   `Store::Derived::Kind::Protocol` rows from `<LandRoot>/<StorePath>` and
+//!   split them by `RowKind` into the handler, method, dispatch and gap
+//!   `RPCRow`s; `Summary` rows are skipped.
 //! - Refuses an unreadable or malformed store, an empty derived Protocol table,
 //!   a row with an unknown `RowKind`, and a row missing a required `Surface`,
 //!   `Shape`, `Method` or `Reason` text cell as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
+//!   the shared contract.
 
 /// Read the derived ExtHostRPC protocol rows.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the derived Protocol rows are absent, unreadable,
-/// malformed or carry an unknown row kind.
+/// Returns `Enum::Manifest` when the derived Protocol rows are absent,
+/// unreadable, malformed or carry an unknown row kind.
 pub fn Fn(LandRoot:&Path) -> Type<Protocol> {
 	let Store_Path = LandRoot.join(StorePath::Const);
 
@@ -33,7 +34,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Protocol> {
 
 	if Rows.is_empty() {
 		return Err(Enum::Manifest(String::from(
-			"transport: derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`"
+			"transport: derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`",
 		)));
 	}
 
@@ -116,10 +117,12 @@ fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
 	match &Column.Value {
 		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
 
-		_ => Err(format!(
-			"derived Protocol row `{}` column `{Name}` is not text",
-			Row.Key
-		)),
+		_ => {
+			Err(format!(
+				"derived Protocol row `{}` column `{Name}` is not text",
+				Row.Key
+			))
+		},
 	}
 }
 
@@ -132,10 +135,6 @@ use std::path::Path;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Transport::{
-	Extract::Record::{
-		Protocol::Struct as Protocol,
-		RPCRow::Struct as RPCRow,
-	},
+	Extract::Record::{Protocol::Struct as Protocol, RPCRow::Struct as RPCRow},
 	Path::StorePath,
 };
-

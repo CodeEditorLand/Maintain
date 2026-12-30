@@ -7,9 +7,9 @@
 //!   manifest, checks and registry validation.
 //! - `Model`: the `Land.Provenance/1` manifest shape (`Manifest`, `Entry`,
 //!   `Digest_Row`).
-//! - `Digest`: deterministic SHA-256 of files, trees, globs and declared
-//!   rows, stage-cache declared-input/output identities, and the freshness
-//!   resolvers for canonical certificates.
+//! - `Digest`: deterministic SHA-256 of files, trees, globs and declared rows,
+//!   stage-cache declared-input/output identities, and the freshness resolvers
+//!   for canonical certificates.
 //! - `MUST` stay Maintain-free; Maintain's `Provenance` owns the manifest
 //!   build, check, domain and run, and the `Implementation` leaf crate reads
 //!   `Digest` here.

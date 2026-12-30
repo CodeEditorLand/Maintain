@@ -21,9 +21,9 @@
 //!   `Generated_DTO` tree with one `#[path]` module per family output.
 //! - `MUST` fail on a missing family, an unresolved manifest name or a stale
 //!   output (mechanism: assertions and `expect`).
-//! - `Domain`: the `Derivation::DTO::Domain` renders the same 74 artifacts
-//!   (52 Common DTO declarations/aliases plus the shared cross-language module,
-//!   the compact codec runtime module, 17 contract-family modules, the
+//! - `Domain`: the `Derivation::DTO::Domain` renders the same 74 artifacts (52
+//!   Common DTO declarations/aliases plus the shared cross-language module, the
+//!   compact codec runtime module, 17 contract-family modules, the
 //!   compatibility barrel, the Rust module and the contract module index),
 //!   stamps a canonical `Land.Certificate/1` equal to the engine certificate,
 //!   round-trips `Encode`/`Decode`, reuses the memory memo and reports every

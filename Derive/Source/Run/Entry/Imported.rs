@@ -28,14 +28,13 @@ pub fn Fn(
 
 	let mut Out:Vec<String> = Vec::new();
 
-	for Each in
-		crate::Editor::Extract::Import::Read::Fn(Text, &Identity)
-			.map_err(|Errors| {
-				::Generator::Runtime::Error::Enum::Refused(format!(
-					"Derive: {Identity} did not parse:\n{}",
-					Errors.join("\n")
-				))
-			})? {
+	for Each in crate::Editor::Extract::Import::Read::Fn(Text, &Identity)
+		.map_err(|Errors| {
+			::Generator::Runtime::Error::Enum::Refused(format!(
+				"Derive: {Identity} did not parse:\n{}",
+				Errors.join("\n")
+			))
+		})? {
 		match Each.From.starts_with('.') {
 			true => {},
 
@@ -78,11 +77,22 @@ pub fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-use crate::Editor::Extract;
-use crate::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Editor::Project::Contract::Span::Struct as Span;
-use crate::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Editor::Project::Model::Type::Struct as Type;
-use crate::Run::Entry::Record::Fn as Record;
+
+use crate::{
+	Editor::{
+		Extract,
+		Project::{
+			Contract::{
+				Fingerprint::Struct as Fingerprint,
+				SourceIdentity::Struct as SourceIdentity,
+				Span::Struct as Span,
+			},
+			Expression::{
+				Expression::Enum as Expression,
+				Instruction::Enum as Instruction,
+			},
+			Model::Type::Struct as Type,
+		},
+	},
+	Run::Entry::Record::Fn as Record,
+};

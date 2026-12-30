@@ -64,12 +64,10 @@ pub fn Fn(
 		},
 	}
 
-	Ok(vec![
-		crate::Editor::Project::Expression::Instruction::Enum::Assign {
-			Name,
-			Value:Value_(&Assignment.right, Scope)?,
-		},
-	])
+	Ok(vec![crate::Editor::Project::Expression::Instruction::Enum::Assign {
+		Name,
+		Value:Value_(&Assignment.right, Scope)?,
+	}])
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;

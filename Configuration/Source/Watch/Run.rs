@@ -14,7 +14,8 @@
 //!   classifier reads `TauriDev` on every watcher event, and the turbo
 //!   `prepublishOnly` children inherit `Variant` and the PATH prefix.
 //! - Refuses a runtime that cannot start, a verb that cannot be parsed or a
-//!   watcher that returns an error as `Generator::Runtime::Error::Enum::Refused`.
+//!   watcher that returns an error as
+//!   `Generator::Runtime::Error::Enum::Refused`.
 //!
 //! ## Limits
 //!
@@ -25,8 +26,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Generator::Runtime::Error::Enum::Refused` when the Land root cannot be
-/// resolved, the Tokio runtime cannot start, the Rest `Watch --Live` verb
+/// Returns `Generator::Runtime::Error::Enum::Refused` when the Land root cannot
+/// be resolved, the Tokio runtime cannot start, the Rest `Watch --Live` verb
 /// cannot be parsed, or the watcher returns an error.
 pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
@@ -48,12 +49,13 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 		Hosted::Execution::Topology::Topology::Maintain().Tokio,
 	)
 	.map_err(|Cause| {
-		::Generator::Runtime::Error::Enum::Refused(format!("watch runtime: {Cause}"))
+		::Generator::Runtime::Error::Enum::Refused(format!(
+			"watch runtime: {Cause}"
+		))
 	})?;
 
 	Hosted::Execution::Runtime::Block_On_Owned(
 		&Runtime,
-
 		Rest::CLI::Run::Fn::Fn(Some(Verb)),
 	)
 	.map_err(|Cause| {

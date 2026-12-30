@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Surface`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Surface`; the parent module owns the shared
+//!   contract.
 
 /// Mark every row whose path or manual-tile evidence is inside an active
 /// change scope.
@@ -56,7 +56,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Record::State::{
-	Flight::Struct as Flight,
-	Row::Struct as Row,
-};
+use crate::Record::State::{Flight::Struct as Flight, Row::Struct as Row};

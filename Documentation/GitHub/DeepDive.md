@@ -83,36 +83,36 @@ docs are the architecture.
 
 ## Key Modules 🗺️
 
-| Path                                                                | Description                                                                             |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `Configuration/Source/CLI/Verb.rs`                                  | One verb enum with explicit command spellings                                           |
-| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                      |
-| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                 | Exhaustive verb dispatch                                                                |
-| `Configuration/Source/CLI/Run.rs`                                   | Run categories and the `Fn` re-export                                                   |
-| `Configuration/Source/Policy.rs`                                    | Resolved policy                                                                         |
-| `Configuration/Source/Update.rs`                                    | Dependency update planning and applying                                                 |
-| `Configuration/Source/Repository.rs`                                | Closed git operation set                                                                |
-| `Configuration/Source/Format.rs`                                    | Tree format passes, line-ending and Markdown-table rules                                |
-| `Configuration/Source/Transfer.rs`                                  | Tree copy and repository moves                                                          |
-| `Configuration/Source/Test.rs`                                      | Cargo test/check wrapper and built-output telemetry scan                                |
-| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate |
-| `Configuration/Source/Template.rs`                                  | Template rendering                                                                      |
-| `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                                               |
-| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/` | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
-| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs` | Environment/release scripts and version planning                                        |
-| `Configuration/Source/Knowledge.rs`                                 | Knowledge store and reconcile verbs                                                     |
-| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                                  |
-| `Configuration/Source/Gate.rs`                                      | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks |
-| `Configuration/Source/Container.rs`                                 | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`)                     |
-| `Configuration/Source/Icon.rs`                                      | App icon set generation from the shared or Reactor SVG template                         |
-| `Configuration/Source/Boundary.rs`                                  | Maintenance-plane boundary gate                                                         |
-| `Configuration/Source/CLI/Eliminate.rs`                             | Filesystem layer for the shared inliner                                                 |
-| `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                                        |
-| `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                                              |
-| `Configuration/Source/Registry.rs`                                  | Typed codegen verb, derivation gate and validator registry                              |
-| `Target/Knowledge.redb#DerivedImplementationState`                  | Typed implementation-state rows (`Maintain.Derive.Implementation`)                      |
-| `Source/Template.rs`                                                | Element template source                                                                 |
-| `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                                             |
+| Path                                                                  | Description                                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/CLI/Verb.rs`                                    | One verb enum with explicit command spellings                                                                                         |
+| `Configuration/Source/CLI/Root.rs`                                    | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                                                                    |
+| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                   | Exhaustive verb dispatch                                                                                                              |
+| `Configuration/Source/CLI/Run.rs`                                     | Run categories and the `Fn` re-export                                                                                                 |
+| `Configuration/Source/Policy.rs`                                      | Resolved policy                                                                                                                       |
+| `Configuration/Source/Update.rs`                                      | Dependency update planning and applying                                                                                               |
+| `Configuration/Source/Repository.rs`                                  | Closed git operation set                                                                                                              |
+| `Configuration/Source/Format.rs`                                      | Tree format passes, line-ending and Markdown-table rules                                                                              |
+| `Configuration/Source/Transfer.rs`                                    | Tree copy and repository moves                                                                                                        |
+| `Configuration/Source/Test.rs`                                        | Cargo test/check wrapper and built-output telemetry scan                                                                              |
+| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate                                      |
+| `Configuration/Source/Template.rs`                                    | Template rendering                                                                                                                    |
+| `Configuration/Source/Documentation.rs`                               | Rustdoc render and verify                                                                                                             |
+| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/`   | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
+| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs`   | Environment/release scripts and version planning                                                                                      |
+| `Configuration/Source/Knowledge.rs`                                   | Knowledge store and reconcile verbs                                                                                                   |
+| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`        | Configuration-driven build and dev run                                                                                                |
+| `Configuration/Source/Gate.rs`                                        | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks                                               |
+| `Configuration/Source/Container.rs`                                   | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`)                                                                   |
+| `Configuration/Source/Icon.rs`                                        | App icon set generation from the shared or Reactor SVG template                                                                       |
+| `Configuration/Source/Boundary.rs`                                    | Maintenance-plane boundary gate                                                                                                       |
+| `Configuration/Source/CLI/Eliminate.rs`                               | Filesystem layer for the shared inliner                                                                                               |
+| `Configuration/Source/Build/Contract/Target/Supported.rs`             | Four supported release platforms                                                                                                      |
+| `Configuration/Source/Build/Contract/Target/Current.rs`               | Compile-time host platform                                                                                                            |
+| `Configuration/Source/Registry.rs`                                    | Typed codegen verb, derivation gate and validator registry                                                                            |
+| `Target/Knowledge.redb#DerivedImplementationState`                    | Typed implementation-state rows (`Maintain.Derive.Implementation`)                                                                    |
+| `Source/Template.rs`                                                  | Element template source                                                                                                               |
+| `Test/Assembly.rs`, `Test/Boundary.rs`                                | Assembly and boundary tests                                                                                                           |
 
 ---
 
@@ -185,26 +185,26 @@ named arm; a new verb cannot be parsed and then forgotten.
 `Codegen` runs the generators declared by `Codegen::Engine::Verb::Enum`; the
 artifact-producing verbs are:
 
-| Generator   | Output                                                                                                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Product`   | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                                   |
-| `Identity`  | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                                          |
-| `Sync`      | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                                       |
-| `Contract`  | Extracts one upstream operation and writes its plan                                                                                                                  |
-| `Reconcile` | Compares the plan against the export that claims it                                                                                                                  |
-| `Tier`      | Emits the [Wind][Wind] 🍃 tier mirror from the capability table                                                                                                      |
-| `Reverse`   | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts |
-| `Services`  | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                     |
-| `Transport` | Renders the Rust and TypeScript transport manifest tables from `Derive::Transport`                                                                                    |
-| `DTO`       | Renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules     |
+| Generator   | Output                                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Product`   | Merges the resolved `Product*` variables into `product.json` when the bytes differ                                                                              |
+| `Identity`  | Emits the typed product identity module and fans `product.json` copies into runtime targets                                                                     |
+| `Sync`      | Emits the handler registry and the IPC channel, route, define and stub mirrors                                                                                  |
+| `Contract`  | Extracts one upstream operation and writes its plan                                                                                                             |
+| `Reconcile` | Compares the plan against the export that claims it                                                                                                             |
+| `Tier`      | Emits the [Wind][Wind] 🍃 tier mirror from the capability table                                                                                                 |
+| `Reverse`   | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts     |
+| `Services`  | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                |
+| `Transport` | Renders the Rust and TypeScript transport manifest tables from `Derive::Transport`                                                                              |
+| `DTO`       | Renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
 `Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
 `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
-`TerminalRegistry`, `ValueConverters`, `ObjectOwnership`,
-`PathLayout` and `EnvironmentDescriptor`; `Reconcile` compares a Plan with an
-Export and emits nothing, and `Profiles` is emitted by
-`Template::Profiles::Project` and gated by `TemplateCheck`.
+`TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout` and
+`EnvironmentDescriptor`; `Reconcile` compares a Plan with an Export and emits
+nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
+`TemplateCheck`.
 
 - TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
   codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`
@@ -213,9 +213,9 @@ Export and emits nothing, and `Profiles` is emitted by
   tree differs from the generated output
 - The pure data tables in `Element/Maintain/Generator/Source/Registry.rs` are
   the generator registry: 39 generators and 197 outputs owned by
-  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
-  [Common][Common] 🧑🏻‍🏭; they also record owners,
-  zero report-mode findings, one overlap and the splice allowlist
+  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they
+  also record owners, zero report-mode findings, one overlap and the splice
+  allowlist
 - `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
   [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and
@@ -278,26 +278,24 @@ decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
   `FactoryLocal`
 - `CodegenCheck`, `ImplementationStateCheck`, `Services_Parity`,
   `FixtureEnvironment`, `MountainSourceGeneratedCheck`,
-  `MountainEffectClaimsCheck`,
-  `TrackModelCheck`, `GenerationRegistryCheck`, `GenerationCollisionCheck`,
-  `GenerationSpliceCheck`, `GenerationProvenanceCheck`, `TypeScriptValidity`,
-  `DTOParity`, `TemplateCheck`, `ProfileMatrixCheck`,
-  `KnowledgeDCEServicesCheck`, `KnowledgeDCEProfileCheck`,
-  `KnowledgeDCERouteCheck`, `ContributionGraphCheck`, `BuildEnvReadCheck` and
-  `VerificationMatrixCheck`
-- Derivation rows: `FeatureMatrixCheck`, `FeatureCoreCheck`,
-  `ConformanceGate`, `FeatureConformanceGate`, `ReactorDescriptorsCheck`,
-  `TestBuildContractCheck`, `LanguageAssociationsGate`, `AssetTablesGate`,
-  `CommandWireCheck`, `DecisionPolicyCheck`, `StateAuthorityCheck`,
-  `BuildIntegralityCheck`, `OwnershipMapCheck`, `BuildOrderCheck`,
-  `WorkspaceTopologyCheck`, `ValidationHarnessCheck` (the whole `Validate`
-  registry through `Validate::Run_Gated`, non-strict) and
-  `PerformanceBudgetCheck` (portable relative performance budgets). The
-  catalog/ledger and
-  certificate drift checks live in the `derivations` validator, the service
-  graph adapter in the `service-graph` validator and the profile presets/icon
-  checks in `Template::Profiles::Validate::Validate_Source_Tables`; no
-  duplicate derivation gate rows remain.
+  `MountainEffectClaimsCheck`, `TrackModelCheck`, `GenerationRegistryCheck`,
+  `GenerationCollisionCheck`, `GenerationSpliceCheck`,
+  `GenerationProvenanceCheck`, `TypeScriptValidity`, `DTOParity`,
+  `TemplateCheck`, `ProfileMatrixCheck`, `KnowledgeDCEServicesCheck`,
+  `KnowledgeDCEProfileCheck`, `KnowledgeDCERouteCheck`,
+  `ContributionGraphCheck`, `BuildEnvReadCheck` and `VerificationMatrixCheck`
+- Derivation rows: `FeatureMatrixCheck`, `FeatureCoreCheck`, `ConformanceGate`,
+  `FeatureConformanceGate`, `ReactorDescriptorsCheck`, `TestBuildContractCheck`,
+  `LanguageAssociationsGate`, `AssetTablesGate`, `CommandWireCheck`,
+  `DecisionPolicyCheck`, `StateAuthorityCheck`, `BuildIntegralityCheck`,
+  `OwnershipMapCheck`, `BuildOrderCheck`, `WorkspaceTopologyCheck`,
+  `ValidationHarnessCheck` (the whole `Validate` registry through
+  `Validate::Run_Gated`, non-strict) and `PerformanceBudgetCheck` (portable
+  relative performance budgets). The catalog/ledger and certificate drift checks
+  live in the `derivations` validator, the service graph adapter in the
+  `service-graph` validator and the profile presets/icon checks in
+  `Template::Profiles::Validate::Validate_Source_Tables`; no duplicate
+  derivation gate rows remain.
 - Shell decisions: `ShellAllowlist`, `ShellShebang` and `ShellInvocation` over
   the Element and Substrate tree
 - Boundary gates: `MaintainBoundary` and `ElementBoundary`
@@ -315,8 +313,8 @@ per crate. `Catalogue` prints every Division/Operation address in the
 `Composite` catalogue.
 
 `Maintain Validate` is the separate static validator harness; its
-`shared-framework` validator runs the hard rules and the 17 production
-ratchets (`lock_unwrap`, `ignored_io_write`, `empty_object_fallback`,
+`shared-framework` validator runs the hard rules and the 17 production ratchets
+(`lock_unwrap`, `ignored_io_write`, `empty_object_fallback`,
 `reqwest_client_new`, `chars_next_unwrap`, `to_string_pretty_fallback`,
 `hex_outside_hosted`, `local_record_escape_codec`,
 `local_wildcard_backtracking`, `direct_fs_write`, `raw_regex_compile`,

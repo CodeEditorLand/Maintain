@@ -47,10 +47,7 @@ pub mod At {
 		let mut Stale:Vec<&str> = Vec::new();
 
 		for (Relative, Text) in [
-			(
-				crate::FactKeys::Constants::KeysRust,
-				Artifacts.Keys.as_str(),
-			),
+			(crate::FactKeys::Constants::KeysRust, Artifacts.Keys.as_str()),
 			(
 				crate::FactKeys::Constants::Certificate,
 				Artifacts.Certificate.as_str(),

@@ -5,7 +5,8 @@
 //! - `Handlers`: read the HandlerRegistry rows.
 //! - `Reverse`: read the generated reverse route rows through OXC.
 //! - `Protocol`: read the derived ExtHostRPC protocol rows from the store.
-//! - `CommonRoute`: read the Common Domain Route preset, profile and overlay rows.
+//! - `CommonRoute`: read the Common Domain Route preset, profile and overlay
+//!   rows.
 //! - `ChannelServer`: read the Mountain ChannelServer `CHANNELS` pairs.
 //!
 //! ## Limits

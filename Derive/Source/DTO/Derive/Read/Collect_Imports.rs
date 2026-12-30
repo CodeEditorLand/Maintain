@@ -10,13 +10,7 @@
 //!   contract.
 
 /// Record every cross-family named reference.
-pub fn Fn(
-	Shape:&Ts_Shape,
-
-	Own:&str,
-
-	Out:&mut BBTreeSet<(String, String)>,
-) {
+pub fn Fn(Shape:&Ts_Shape, Own:&str, Out:&mut BBTreeSet<(String, String)>) {
 	match Shape {
 		Ts_Shape::Named { Family, Name } => {
 			if Family != Own {

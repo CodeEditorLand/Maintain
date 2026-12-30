@@ -22,7 +22,9 @@
 //! - Pure evaluation: no file I/O, environment reads or orchestration.
 
 /// Index samples by benchmark ID.
-pub fn Sample_Map(Samples:&[Hosted::Stage::Budget::Sample]) -> std::collections::BTreeMap<String, Vec<u64>> {
+pub fn Sample_Map(
+	Samples:&[Hosted::Stage::Budget::Sample],
+) -> std::collections::BTreeMap<String, Vec<u64>> {
 	let mut Out = std::collections::BTreeMap::new();
 
 	for Each in Samples {
@@ -51,10 +53,8 @@ pub fn Build_Samples(
 			continue;
 		}
 
-		let Source = Sources
-			.get(Row.ID)
-			.map(|Each| Each.join("; "))
-			.unwrap_or_default();
+		let Source =
+			Sources.get(Row.ID).map(|Each| Each.join("; ")).unwrap_or_default();
 
 		Out.push(Hosted::Stage::Budget::Sample {
 			Benchmark:Row.ID.to_string(),
@@ -99,7 +99,8 @@ pub fn Evaluate_Rows(
 			Row.Minimum_Samples,
 		);
 
-		let Evaluation = Policy.Evaluate_Samples(&Baseline_Values, Measured_Values);
+		let Evaluation =
+			Policy.Evaluate_Samples(&Baseline_Values, Measured_Values);
 
 		Out.push(Hosted::Stage::Budget::Evaluation_Row {
 			Benchmark:Row.ID.to_string(),
@@ -147,9 +148,11 @@ pub fn Check(Report:&Hosted::Stage::Budget::Report) -> Result<(), String> {
 	let mut Parts:Vec<String> = Vec::new();
 
 	for Row in Regressions.iter().take(8) {
-		let Baseline = Hosted::Stage::Budget::Median(&Row.Baseline).unwrap_or(0);
+		let Baseline =
+			Hosted::Stage::Budget::Median(&Row.Baseline).unwrap_or(0);
 
-		let Measured = Hosted::Stage::Budget::Median(&Row.Measured).unwrap_or(0);
+		let Measured =
+			Hosted::Stage::Budget::Median(&Row.Measured).unwrap_or(0);
 
 		let Ratio = Row
 			.Evaluation
@@ -159,13 +162,18 @@ pub fn Check(Report:&Hosted::Stage::Budget::Report) -> Result<(), String> {
 
 		Parts.push(format!(
 			"{} baseline={} measured={} ratio={} tolerance={}bp",
-			Row.Benchmark, Baseline, Measured, Ratio, Row.Evaluation.Tolerance_Basis_Points
+			Row.Benchmark,
+			Baseline,
+			Measured,
+			Ratio,
+			Row.Evaluation.Tolerance_Basis_Points
 		));
 	}
 
 	let Extra = Regressions.len().saturating_sub(Parts.len());
 
-	let Suffix = if Extra > 0 { format!("; +{Extra} more") } else { String::new() };
+	let Suffix =
+		if Extra > 0 { format!("; +{Extra} more") } else { String::new() };
 
 	Err(format!("performance regression(s): {}{Suffix}", Parts.join("; ")))
 }

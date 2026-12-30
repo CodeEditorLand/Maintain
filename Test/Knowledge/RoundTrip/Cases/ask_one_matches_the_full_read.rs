@@ -26,8 +26,9 @@ fn Fn() {
 	)
 	.expect("publishes");
 
-	let One = LibraryMaintain::Knowledge::Ask::One::One(&Store_Path, "Rest", "Tree")
-		.expect("the published pair is found");
+	let One =
+		LibraryMaintain::Knowledge::Ask::One::One(&Store_Path, "Rest", "Tree")
+			.expect("the published pair is found");
 
 	let Full = LibraryMaintain::Knowledge::Ask::Fn::Fn(&Store_Path, None)
 		.expect("the full read finds the record");
@@ -46,13 +47,14 @@ fn Fn() {
 
 	assert_eq!(One.Round, 0);
 
-	assert_eq!(
-		One.Schema,
-		::Knowledge::Record::Artefact::Schema::Const
-	);
+	assert_eq!(One.Schema, ::Knowledge::Record::Artefact::Schema::Const);
 
-	let Absent = LibraryMaintain::Knowledge::Ask::One::One(&Store_Path, "Rest", "Absent")
-		.expect_err("an absent pair is refused");
+	let Absent = LibraryMaintain::Knowledge::Ask::One::One(
+		&Store_Path,
+		"Rest",
+		"Absent",
+	)
+	.expect_err("an absent pair is refused");
 
 	assert_eq!(Absent, "no artefact published for `Rest/Absent`");
 

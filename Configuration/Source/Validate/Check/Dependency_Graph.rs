@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Reads the root `Cargo.toml` `[workspace]` (`members` and `exclude`
-//!   through `Hosted::Workspace::Parse`; `[workspace.dependencies]` values for
-//!   the consistency checks) and every member manifest, then classifies
-//!   each member `.rs` file into normal, test or build scope:
+//! - Reads the root `Cargo.toml` `[workspace]` (`members` and `exclude` through
+//!   `Hosted::Workspace::Parse`; `[workspace.dependencies]` values for the
+//!   consistency checks) and every member manifest, then classifies each member
+//!   `.rs` file into normal, test or build scope:
 //!   - test scope: any path component `Test`, `Tests`, `tests`, `TestHarness`
 //!     or a test-shaped file name;
 //!   - build scope: the declared `package.build` script, `build.rs`,
@@ -765,10 +765,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 	for Member_Relative in &Members_List {
 		let Normalized = Member_Relative.replace('\\', "/");
 
-		if Hosted::Workspace::Excludes(
-			&Excluded,
-			&Normalized,
-		) {
+		if Hosted::Workspace::Excludes(&Excluded, &Normalized) {
 			continue;
 		}
 

@@ -238,9 +238,10 @@ pub fn Fn() -> Result<(), String> {
 
 	// `LAND_REPORT_ALL_GENERATED=1` includes the authored files in the diff so
 	// the canonical fact-coverage burn-down can be measured.
-	let Report_All = Hosted::Environment::Read::String("LAND_REPORT_ALL_GENERATED")
-		.map(|Value| Value == "1")
-		.unwrap_or(false);
+	let Report_All =
+		Hosted::Environment::Read::String("LAND_REPORT_ALL_GENERATED")
+			.map(|Value| Value == "1")
+			.unwrap_or(false);
 
 	crate::Gate::Check::Surface::Gate_Files::Fn(
 		&TempDir,

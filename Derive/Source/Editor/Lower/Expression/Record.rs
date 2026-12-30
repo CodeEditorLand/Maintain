@@ -49,9 +49,7 @@ pub fn Fn(
 		});
 	}
 
-	Ok(crate::Editor::Project::Expression::Expression::Enum::Record {
-		Field,
-	})
+	Ok(crate::Editor::Project::Expression::Expression::Enum::Record { Field })
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;

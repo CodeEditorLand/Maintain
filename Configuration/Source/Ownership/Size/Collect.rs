@@ -6,20 +6,22 @@
 //!   measures every tracked category; `Report_From_Map(Root, &Map)` reuses an
 //!   already derived map.
 //! - Generated categories come from `Ownership::Collect` artifact rows:
-//!   `TypedRust` -> `GeneratedRust`, `TypedTypeScript` -> `GeneratedTypeScript`,
-//!   `.redb` artifacts -> `Database` keyed by path, and every other format ->
-//!   `Manifest`; generated Rust/TS/manifest bytes are grouped by producer id.
-//! - Authored manifests come from `WorkspaceTopology::Collect::Build`: workspace
-//!   package manifests, member `Cargo.toml` manifests, tsconfig files and
-//!   source-alias config files, keyed by path.
+//!   `TypedRust` -> `GeneratedRust`, `TypedTypeScript` ->
+//!   `GeneratedTypeScript`, `.redb` artifacts -> `Database` keyed by path, and
+//!   every other format -> `Manifest`; generated Rust/TS/manifest bytes are
+//!   grouped by producer id.
+//! - Authored manifests come from `WorkspaceTopology::Collect::Build`:
+//!   workspace package manifests, member `Cargo.toml` manifests, tsconfig files
+//!   and source-alias config files, keyed by path.
 //! - Bundles come from `Validate::Check::Bundle_DCE::Default_Directories`,
 //!   measured as whole directories through the existing
 //!   `Build::Driver::CLI::Size::Dir_Bytes`; packages come from
 //!   `Build::Driver::CLI::Size::Size::Parts`; databases include
 //!   `Common::Profile::Layout::Build::StoreFile` and every `.redb` found under
-//!   the shared content-addressed cache root (`Hosted::Cache::Shared::Root`); shared cache
-//!   children containing a `.redb` are `Database`, the rest are `Cache`, with
-//!   portable `SharedCache/<child>` ids independent of the cache location.
+//!   the shared content-addressed cache root (`Hosted::Cache::Shared::Root`);
+//!   shared cache children containing a `.redb` are `Database`, the rest are
+//!   `Cache`, with portable `SharedCache/<child>` ids independent of the cache
+//!   location.
 //! - Artifacts under bundle directories or the shared cache root are skipped
 //!   from generated categories so no byte is counted twice.
 //! - `MUST` derive every row from declarations and filesystem facts; no
@@ -51,8 +53,10 @@ pub fn Report_From_Map(
 
 	Map:&super::super::Model::Map,
 ) -> Result<super::Model::Report, String> {
-	let mut Seeds:BTreeMap<(super::Model::Category, String), super::Model::Entry> =
-		BTreeMap::new();
+	let mut Seeds:BTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	> = BTreeMap::new();
 
 	Collect_Generated(Root, Map, &mut Seeds);
 
@@ -71,17 +75,24 @@ pub fn Report_From_Map(
 	let Today = crate::Validate::Check::Silent_Failure::Today_UTC();
 
 	let (Entries, mut Findings) = match &Baseline {
-		Some(Baseline) => super::Check::Evaluate(
-			Baseline,
-			&Raw,
-			super::Allowance::Allowances,
-			&Today,
-		),
+		Some(Baseline) => {
+			super::Check::Evaluate(
+				Baseline,
+				&Raw,
+				super::Allowance::Allowances,
+				&Today,
+			)
+		},
 
-		None => (
-			Raw,
-			super::Allowance::Validate(super::Allowance::Allowances, &Today),
-		),
+		None => {
+			(
+				Raw,
+				super::Allowance::Validate(
+					super::Allowance::Allowances,
+					&Today,
+				),
+			)
+		},
 	};
 
 	Findings.sort();
@@ -190,17 +201,19 @@ fn Collect_Manifests(
 
 	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) -> Result<(), String> {
-	let Topology = crate::Build::Resolution::WorkspaceTopology::Collect::Build(
-		Root,
-	)
-	.map_err(|Why| format!("size manifests: {Why}"))?;
+	let Topology =
+		crate::Build::Resolution::WorkspaceTopology::Collect::Build(Root)
+			.map_err(|Why| format!("size manifests: {Why}"))?;
 
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
 
 	Add_Manifest(
 		Root,
+
 		crate::Build::Resolution::WorkspaceTopology::Contract::Cargo_Manifest_Relative,
+
 		Seeds,
+
 		&mut Seen,
 	);
 
@@ -433,24 +446,26 @@ fn Add_Entry(
 
 	let Key = (Category, ID.clone());
 
-	let Entry = Seeds.entry(Key).or_insert_with(|| super::Model::Entry {
-		Category,
+	let Entry = Seeds.entry(Key).or_insert_with(|| {
+		super::Model::Entry {
+			Category,
 
-		ID:ID.clone(),
+			ID:ID.clone(),
 
-		Owner:Owner.clone(),
+			Owner:Owner.clone(),
 
-		Producer:Producer.clone(),
+			Producer:Producer.clone(),
 
-		Bytes:0,
+			Bytes:0,
 
-		Files:0,
+			Files:0,
 
-		Evaluation:None,
+			Evaluation:None,
 
-		Explained:false,
+			Explained:false,
 
-		Detail:String::new(),
+			Detail:String::new(),
+		}
 	});
 
 	Entry.Bytes = Entry.Bytes.saturating_add(Bytes);
@@ -466,6 +481,7 @@ fn Add_Entry(
 	}
 }
 
-use std::collections::{BTreeMap, BTreeSet};
-
-use std::path::Path;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};

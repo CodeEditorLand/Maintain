@@ -14,10 +14,10 @@
 //!   name, ok, strict, counts, results }` or the line-oriented report
 //!   (`PASS`/`INFO`/`WARN`/`FAIL` rows and a summary line), and returns whether
 //!   the run passed.
-//! - `Report::To_JSON_With(Strict, Extra)` and
-//!   `Report::Print_With(JSON, Quiet, Strict, Extra)`: the same projections with
-//!   one optional extra top-level key (the `selection` plan of a change-impact
-//!   run); the plain `To_JSON`/`Print` forms stay unchanged for full runs.
+//! - `Report::To_JSON_With(Strict, Extra)` and `Report::Print_With(JSON, Quiet,
+//!   Strict, Extra)`: the same projections with one optional extra top-level
+//!   key (the `selection` plan of a change-impact run); the plain
+//!   `To_JSON`/`Print` forms stay unchanged for full runs.
 //! - `MUST` preserve row order and every detail verbatim so the Rust CLI
 //!   reports the same findings as the JavaScript validators it replaces
 //!   (mechanism: one `Results` vector, no filtering in `Print`).
@@ -243,8 +243,9 @@ impl Report {
 
 		let Passed = self.Ok(Strict);
 
-		let Text = serde_json::to_string_pretty(&self.To_JSON_With(Strict, Extra))
-			.unwrap_or_else(|_| String::from("{}"));
+		let Text =
+			serde_json::to_string_pretty(&self.To_JSON_With(Strict, Extra))
+				.unwrap_or_else(|_| String::from("{}"));
 
 		println!("{Text}");
 

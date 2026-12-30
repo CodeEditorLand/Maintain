@@ -3,20 +3,20 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
-//!   facts (`Store::Upstream::VSCodeProtocol`, `Store::Upstream::VSCodeDTSSurface`
-//!   and `Store::Upstream::VSCodeSchema` in `Target/Knowledge.redb`) and the
-//!   typed policy (`Codegen::Generator::Surface::Policy::Authored`), derive the
-//!   declared `VSCodeAPI/*`, `ExtHostRPC/*` and `Node/*` surface rows plus the
-//!   authored override rows and recorded Native handler rows (`Rows::Derive`),
-//!   render Mountain's `Configuration/Generated/Surface/Surfaces.rs`,
-//!   `Contract.rs`, slim `Module.rs` and `Configuration/Override/Surface/
-//!   Surfaces.rs` (`Render`), write each file through
-//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
-//!   false, and publish the same rows as typed `Store::Derived::Kind::Surface`
-//!   rows after a real emit.
-//! - `MUST` derive every row from the upstream facts and the typed policy, never
-//!   from the committed generated modules or a probe ledger
-//!   (mechanism: only facts and policy are read).
+//!   facts (`Store::Upstream::VSCodeProtocol`,
+//!   `Store::Upstream::VSCodeDTSSurface` and `Store::Upstream::VSCodeSchema` in
+//!   `Target/Knowledge.redb`) and the typed policy
+//!   (`Codegen::Generator::Surface::Policy::Authored`), derive the declared
+//!   `VSCodeAPI/*`, `ExtHostRPC/*` and `Node/*` surface rows plus the authored
+//!   override rows and recorded Native handler rows (`Rows::Derive`), render
+//!   Mountain's `Configuration/Generated/Surface/Surfaces.rs`, `Contract.rs`,
+//!   slim `Module.rs` and `Configuration/Override/Surface/ Surfaces.rs`
+//!   (`Render`), write each file through `Codegen::Engine::Emit::Skip::Fn` only
+//!   when bytes differ and `DryRun` is false, and publish the same rows as
+//!   typed `Store::Derived::Kind::Surface` rows after a real emit.
+//! - `MUST` derive every row from the upstream facts and the typed policy,
+//!   never from the committed generated modules or a probe ledger (mechanism:
+//!   only facts and policy are read).
 //! - `MUST` emit every declared surface from facts, not a probe-corroborated
 //!   subset (mechanism: `Rows::Derive` reads the complete upstream fact sets).
 //! - `MUST` preserve the row fields `Surface`, `Tile`, `Match`, `Provider`,
@@ -28,8 +28,8 @@
 //!   protocol, d.ts surface and schema fact digests and the `Policy::Path`
 //!   source digest), its renderer identity/version and the generator producer
 //!   before rendering; a hit whose existing output still has its recorded
-//!   SHA-256 skips rendering and writing, and a miss renders, writes through the
-//!   one write stage and records the pre-render marker on a real run.
+//!   SHA-256 skips rendering and writing, and a miss renders, writes through
+//!   the one write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
 //!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
 //!   is published only when `DryRun` is false).

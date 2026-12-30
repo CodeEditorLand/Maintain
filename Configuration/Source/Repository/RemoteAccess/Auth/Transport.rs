@@ -104,7 +104,6 @@ pub mod Promisor {
 	}
 
 	use bbtree::unsync::BBTreeSet;
-
 	use ::Generator::Runtime::Error::{Enum, Result::Type};
 }
 

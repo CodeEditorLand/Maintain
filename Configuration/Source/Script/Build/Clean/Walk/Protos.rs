@@ -3,8 +3,7 @@
 /// Every `.proto` file the shell bumped, outside a vendor, build or
 /// workspace-excluded tree.
 pub(crate) fn Fn(LandRoot:&Path) -> Vec<PathBuf> {
-	let Excluded =
-		Hosted::Workspace::Exclude_List(LandRoot);
+	let Excluded = Hosted::Workspace::Exclude_List(LandRoot);
 
 	::Runtime::Walk::Fn::Fn(
 		&LandRoot.join("Element"),

@@ -4,9 +4,9 @@
 //!
 //! - Each projection and the Tauri version splice probe the shared
 //!   `Hosted::Stage::Cache` through `Emit::Skip::Fn` with the canonical
-//!   build-info material, renderer identity and producer before rendering; a hit
-//!   whose existing output still has its recorded SHA-256 skips rendering and
-//!   writing, and a miss renders, writes through the one write stage and
+//!   build-info material, renderer identity and producer before rendering; a
+//!   hit whose existing output still has its recorded SHA-256 skips rendering
+//!   and writing, and a miss renders, writes through the one write stage and
 //!   records the pre-render marker on a real run.
 
 /// Write the Rust, TypeScript and Markdown projections and splice the Tauri
@@ -90,14 +90,13 @@ fn Write_Tauri(
 		|| {
 			let Current = fs::read_to_string(&At)?;
 
-			let Next = Splice_Version(&Current, &Info.Version).ok_or_else(
-				|| {
+			let Next =
+				Splice_Version(&Current, &Info.Version).ok_or_else(|| {
 					Enum::Manifest(format!(
 						"BuildInfo: {} has no top-level \"version\" string",
 						At.display()
 					))
-				},
-			)?;
+				})?;
 
 			Ok(Next.into_bytes())
 		},
@@ -151,8 +150,10 @@ fn Splice_Version(Text:&str, Version:&str) -> Option<String> {
 
 use std::{fs, path::Path};
 
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 #[cfg(test)]
 mod tests {

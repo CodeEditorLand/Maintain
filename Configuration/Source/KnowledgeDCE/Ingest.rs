@@ -36,7 +36,6 @@ use std::{
 };
 
 use serde_json::Value;
-
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
@@ -340,7 +339,10 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 	let mut Fact_Raw:BTreeMap<String, String> = BTreeMap::new();
 
 	for Name in FactTables {
-		Fact_Raw.insert((*Name).to_string(), ::Generator::KnowledgeDCE::Digest::Fact_Text(Root, Name)?);
+		Fact_Raw.insert(
+			(*Name).to_string(),
+			::Generator::KnowledgeDCE::Digest::Fact_Text(Root, Name)?,
+		);
 	}
 
 	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
@@ -363,7 +365,9 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	Digests.insert(
 		format!("{FactsDirectory}/*"),
-		SHA256(&::Generator::KnowledgeDCE::JSON::Canonical(&Object(Fact_Hashes))),
+		SHA256(&::Generator::KnowledgeDCE::JSON::Canonical(&Object(
+			Fact_Hashes,
+		))),
 	);
 
 	let Env_Hashes:Vec<(&str, Value)> = Env_Raw
@@ -373,7 +377,9 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	Digests.insert(
 		format!("{ProfileEnvDirectory}/*"),
-		SHA256(&::Generator::KnowledgeDCE::JSON::Canonical(&Object(Env_Hashes))),
+		SHA256(&::Generator::KnowledgeDCE::JSON::Canonical(&Object(
+			Env_Hashes,
+		))),
 	);
 
 	let Overlays:BTreeMap<String, Overlay> = super::Parse::Overlays(

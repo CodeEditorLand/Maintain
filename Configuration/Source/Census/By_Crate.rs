@@ -20,8 +20,7 @@
 pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 	let mut Out:Vec<(String, Struct)> = Vec::new();
 
-	let Excluded =
-		Hosted::Workspace::Exclude_List(Root);
+	let Excluded = Hosted::Workspace::Exclude_List(Root);
 
 	for Group in ["Element", "Substrate"] {
 		let Directory = Root.join(Group);
@@ -39,11 +38,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 
 			let Path = Entry.path();
 
-			if Hosted::Workspace::Excludes_Path(
-				Root,
-				&Excluded,
-				&Path,
-			) {
+			if Hosted::Workspace::Excludes_Path(Root, &Excluded, &Path) {
 				continue;
 			}
 

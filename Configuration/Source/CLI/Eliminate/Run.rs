@@ -10,8 +10,9 @@
 //!   `Options.DryRun` is set (mechanism: `println!` with `concat!`).
 //! - `MUST NOT` print when both `Verbose` and `DryRun` are false (mechanism:
 //!   `match`).
-//! - Propagates `Generator::Runtime::Error::Enum::IO` for a read/write failure and
-//!   `Generator::Runtime::Error::Enum::Refused` for a transform or pattern failure.
+//! - Propagates `Generator::Runtime::Error::Enum::IO` for a read/write failure
+//!   and `Generator::Runtime::Error::Enum::Refused` for a transform or pattern
+//!   failure.
 //!
 //! ## Limits
 //!
@@ -27,7 +28,8 @@
 /// # Errors
 ///
 /// Returns `Generator::Runtime::Error::Enum::IO` for a file failure and
-/// `Generator::Runtime::Error::Enum::Refused` for a transform or pattern failure.
+/// `Generator::Runtime::Error::Enum::Refused` for a transform or pattern
+/// failure.
 pub fn Fn(
 	Options:&crate::CLI::Eliminate::Struct,
 ) -> ::Generator::Runtime::Error::Result::Type<()> {

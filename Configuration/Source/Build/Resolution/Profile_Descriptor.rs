@@ -119,8 +119,8 @@ pub fn Is_Release(
 /// Whether the resolved build environment names a release profile.
 ///
 /// Reads `Profile` then `LandBundleProfile` (the generated name published by
-/// `Build::Contract::Decision::Environment_Pairs`) and applies [`Is_Release`]. Without
-/// a profile name only `NODE_ENV=production` is release.
+/// `Build::Contract::Decision::Environment_Pairs`) and applies [`Is_Release`].
+/// Without a profile name only `NODE_ENV=production` is release.
 pub fn Environment_Is_Release(
 	Environment:&std::collections::HashMap<String, String>,
 ) -> bool {

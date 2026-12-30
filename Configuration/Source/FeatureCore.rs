@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - One canonical registry (`::FeatureCore::Registry` in the lower
-//!   `FeatureCore` crate) declares every feature and tier
-//!   capability of every build/flavor once: stable ID, owner, domain, strategy
-//!   (default `UpstreamTypeScriptShim`: upstream VS Code TypeScript compiled
-//!   through Rest/Sky/Wind behind a thin shim; Rust-native only at the host
-//!   boundary, build/control plane or measured performance paths),
-//!   requirements, non-reactor and reactor implementations, host/transport/
-//!   tier availability, default/opt-in policy, conformance/test hooks,
-//!   provenance and summary.
+//!   `FeatureCore` crate) declares every feature and tier capability of every
+//!   build/flavor once: stable ID, owner, domain, strategy (default
+//!   `UpstreamTypeScriptShim`: upstream VS Code TypeScript compiled through
+//!   Rest/Sky/Wind behind a thin shim; Rust-native only at the host boundary,
+//!   build/control plane or measured performance paths), requirements,
+//!   non-reactor and reactor implementations, host/transport/ tier
+//!   availability, default/opt-in policy, conformance/test hooks, provenance
+//!   and summary.
 //! - `Resolve` maps every generated profile/flavor (all 96: base and
 //!   `-reactor`, Tauri/Electron/Browser/Node, Grove/WASM/Worker, Bundled/
 //!   Production/Shim, Rest Reactor/non-Reactor) to one `FeatureSnapshot`
@@ -47,8 +47,8 @@
 //!   (`Template::Profiles::Resolve`) and Cargo manifests stay the build's
 //!   execution path and are checked for parity here. The compatibility adapters
 //!   `::Codegen::Output::Tier::Table::Capabilities` and
-//!   `::Codegen::Output::Tier::CargoFeatures` delegate to this core;
-//!   per-flavor forks are deleted only after parity tests pass.
+//!   `::Codegen::Output::Tier::CargoFeatures` delegate to this core; per-flavor
+//!   forks are deleted only after parity tests pass.
 //! - `Maintain.FeatureCore` is a `CheckedIn` derivation: regenerate with `cargo
 //!   run -q -p Maintain -- FeatureCore`; never hand-edit its outputs.
 

@@ -3,22 +3,23 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest facts
-//!   (`Store::Upstream::VSCodeProtocol`, `Store::Upstream::VSCodeDTSSurface` and
-//!   `Store::Upstream::VSCodeSchema`), hash their serializations and the typed
-//!   policy source into the derivation source digest, derive the surface row set
-//!   (`Rows::Derive`), render Mountain's `Configuration/Generated/Surface/
-//!   Surfaces.rs`, `Contract.rs`, slim `Module.rs` and `Configuration/Override/
-//!   Surface/Surfaces.rs` (`Render`), write each file through
-//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
-//!   false, and publish the same rows as typed `Store::Derived::Kind::Surface`
-//!   rows through `Store::Derived::Publish::Fn` after a real emit.
+//!   (`Store::Upstream::VSCodeProtocol`, `Store::Upstream::VSCodeDTSSurface`
+//!   and `Store::Upstream::VSCodeSchema`), hash their serializations and the
+//!   typed policy source into the derivation source digest, derive the surface
+//!   row set (`Rows::Derive`), render Mountain's
+//!   `Configuration/Generated/Surface/ Surfaces.rs`, `Contract.rs`, slim
+//!   `Module.rs` and `Configuration/Override/ Surface/Surfaces.rs` (`Render`),
+//!   write each file through `Codegen::Engine::Emit::Skip::Fn` only when bytes
+//!   differ and `DryRun` is false, and publish the same rows as typed
+//!   `Store::Derived::Kind::Surface` rows through `Store::Derived::Publish::Fn`
+//!   after a real emit.
 //! - Each artifact probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Fn` with the canonical facts/policy material (the serialized
 //!   protocol, d.ts surface and schema fact digests and the `Policy::Path`
 //!   source digest), its renderer identity/version and the generator producer
 //!   before rendering; a hit whose existing output still has its recorded
-//!   SHA-256 skips rendering and writing, and a miss renders, writes through the
-//!   one write stage and records the pre-render marker on a real run.
+//!   SHA-256 skips rendering and writing, and a miss renders, writes through
+//!   the one write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
 //!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
 //!   is published only when `DryRun` is false).
@@ -26,15 +27,15 @@
 //!   are inputs only, and the generated Rust files plus the typed redb rows are
 //!   the consumer surfaces.
 //! - Refuses a missing or malformed fact, an invalid policy row, an undeclared
-//!   override or shortcut surface, a duplicate row and a write or publish failure
-//!   as `Enum::Manifest`.
+//!   override or shortcut surface, a duplicate row and a write or publish
+//!   failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
 //! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
 //!   the Rust compile happens in the owning Element.
-//! - Does not touch `RPC.rs`, the Vine outputs or the `ILanguageFeaturesService`
-//!   map; `Codegen::Generator::Protocol` and
+//! - Does not touch `RPC.rs`, the Vine outputs or the
+//!   `ILanguageFeaturesService` map; `Codegen::Generator::Protocol` and
 //!   `Codegen::Generator::LanguageFeatureSurface` own those.
 
 /// Emit Mountain's surface tables, override mirror and Derived::Surface rows.
@@ -52,10 +53,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			Enum::Manifest(format!("surface: protocol facts not read: {Why}"))
 		})?;
 
-	let Dts =
-		Store::Upstream::VSCodeDTSSurface::Read(&Store_Path).map_err(|Why| {
-			Enum::Manifest(format!("surface: d.ts surface facts not read: {Why}"))
-		})?;
+	let Dts = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path).map_err(
+		|Why| {
+			Enum::Manifest(format!(
+				"surface: d.ts surface facts not read: {Why}"
+			))
+		},
+	)?;
 
 	let Schema =
 		Store::Upstream::VSCodeSchema::Read(&Store_Path).map_err(|Why| {
@@ -161,7 +165,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 use super::{Constants, Policy};

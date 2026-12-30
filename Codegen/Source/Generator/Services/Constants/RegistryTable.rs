@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Const`: the generated TypeScript registry row table module beside
-//!   `Services.Registry.ts`; holds `CelServiceEntry`, `CelServiceRegistry`
-//!   and `LookupCelService`.
+//!   `Services.Registry.ts`; holds `CelServiceEntry`, `CelServiceRegistry` and
+//!   `LookupCelService`.
 
 /// The generated TypeScript registry row table module.
 pub const Const:&str =

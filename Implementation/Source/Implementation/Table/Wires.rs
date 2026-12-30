@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Table`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Table`; the parent module owns the shared
+//!   contract.
 
 /// Read the string literals of one macro invocation, optionally filtered by
 /// prefix.

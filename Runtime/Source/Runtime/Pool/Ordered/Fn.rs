@@ -29,6 +29,6 @@ where
 }
 
 use rayon::prelude::*;
-
 use ::Generator::Runtime::Error::Result::Type;
+
 use super::super::Capacity::Rayon;

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Parse`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Count lines of a text that start with a prefix.
 pub fn Fn(Text:&str, Prefix:&str) -> usize {

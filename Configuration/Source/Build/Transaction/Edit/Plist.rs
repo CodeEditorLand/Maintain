@@ -90,14 +90,12 @@ use std::{fs, path::Path};
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
 use Evidential::Record::Word::Enum::Enum as Word;
+use ::Runtime::Report;
 
-use crate::{
-	Build::{
-		Contract::Error::Enum,
-		Transaction::Edit::Plist::{
-			BuildEnvironmentDict::Fn as BuildEnvironmentDict,
-			WritePlist::Fn as WritePlist,
-		},
+use crate::Build::{
+	Contract::Error::Enum,
+	Transaction::Edit::Plist::{
+		BuildEnvironmentDict::Fn as BuildEnvironmentDict,
+		WritePlist::Fn as WritePlist,
 	},
 };
-use ::Runtime::Report;

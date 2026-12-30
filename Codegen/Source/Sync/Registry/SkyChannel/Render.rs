@@ -4,20 +4,20 @@
 //!
 //! - `Fn(Found:&[Channel::Struct]) -> Type<String>`: render the
 //!   `SkyChannels.ts` template by filling its named slots through
-//!   `Render::Template::Fill` with a shared segment pool over the
-//!   `EmittedFrom` emitter paths, one path table of segment indices, the
-//!   channel name tuple and positional rows
-//!   (`[NameIndex, EmittedFromPathIndices, ListenedFromSky]`) decoded at load.
-//!   The exported `SkyChannelName` union, `SkyChannels` rows (names, emitter
-//!   paths, listener flag, order) and `SkyChannelCount` are unchanged; the
-//!   repeated path prefixes and per-row field names are no longer emitted.
+//!   `Render::Template::Fill` with a shared segment pool over the `EmittedFrom`
+//!   emitter paths, one path table of segment indices, the channel name tuple
+//!   and positional rows (`[NameIndex, EmittedFromPathIndices,
+//!   ListenedFromSky]`) decoded at load. The exported `SkyChannelName` union,
+//!   `SkyChannels` rows (names, emitter paths, listener flag, order) and
+//!   `SkyChannelCount` are unchanged; the repeated path prefixes and per-row
+//!   field names are no longer emitted.
 //! - `MUST` run only on a pre-render miss: `Sync::Run::Fn` scans the rows
 //!   through `Rows::Fn`, probes `Emit::Skip::Begin` on the canonical row digest
 //!   plus the authored template source digest with renderer identity/version
 //!   `Codegen::Sync::Registry::SkyChannel::Render/1` and the Sync producer, and
 //!   calls this fill only on a miss; a hit skips it and reports unchanged.
-//! - The shared write stage gates the emitted `.ts` once at its real path;
-//!   this renderer does not type-check the template output.
+//! - The shared write stage gates the emitted `.ts` once at its real path; this
+//!   renderer does not type-check the template output.
 //! - `MUST NOT` write; the caller owns the pre-render, dry-run and write
 //!   decision.
 

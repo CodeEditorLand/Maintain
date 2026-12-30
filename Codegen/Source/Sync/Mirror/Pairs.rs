@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Source:&str, Macro:&str, Kind:&str, Aliases:&[(&str, &str)]) -> Type<Vec<(String, String)>>`:
-//!   read the macro table through `Rows::Fn`, apply `Name::Fn` to each variant
-//!   and sort the pairs by wire name, then TypeScript name so the mirror is
-//!   independent of declaration order.
+//! - `Fn(LandRoot:&Path, Source:&str, Macro:&str, Kind:&str, Aliases:&[(&str,
+//!   &str)]) -> Type<Vec<(String, String)>>`: read the macro table through
+//!   `Rows::Fn`, apply `Name::Fn` to each variant and sort the pairs by wire
+//!   name, then TypeScript name so the mirror is independent of declaration
+//!   order.
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
 //!   over the file text (mechanism: the one `Rows::Fn` call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
@@ -35,7 +36,9 @@ pub fn Fn(
 
 	let mut Pairs:Vec<(String, String)> = Events
 		.iter()
-		.map(|Each| (super::Name::Fn(&Each.Variant, Aliases), Each.Wire.clone()))
+		.map(|Each| {
+			(super::Name::Fn(&Each.Variant, Aliases), Each.Wire.clone())
+		})
 		.collect();
 
 	Pairs.sort_by(|Left, Right| {

@@ -15,20 +15,19 @@
 //!   `Derive::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
 //!   caller is recorded in `EmittedFrom`, join them with
 //!   `Derive::SkyChannel::Extract::Join::Fn`; the rows feed `Render::Fn`,
-//!   `ChannelEvent::Rows::Fn` and `Warn::Fn`.
-//!   `Emit::Rust::Fn` narrows a `format!("sky://...")` literal prefix (directly
-//!   or through a local binding) to the suffix literals named in the module
-//!   when any match a table wire, otherwise to every table wire that starts
-//!   with it, resolves module-level `const` channels and `match` expressions
-//!   whose arms name `sky://` wires, reads
-//!   `SendNotification::Fn`/`RelayToSky::Fn` channel arguments, reads an
-//!   `Emit*` helper's argument-1 channel (`EmitSky(handle, channel, payload)`)
-//!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
-//!   bound by destructuring a tuple-returning helper in the same module (`let
-//!   (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join::Fn` lists each
-//!   emitting file once per channel. A `//! ## Legacy` module contributes no
-//!   rows, and a module-level `const EVENT` wire (a VSCodeAPI relay tile)
-//!   contributes one row for that file.
+//!   `ChannelEvent::Rows::Fn` and `Warn::Fn`. `Emit::Rust::Fn` narrows a
+//!   `format!("sky://...")` literal prefix (directly or through a local
+//!   binding) to the suffix literals named in the module when any match a table
+//!   wire, otherwise to every table wire that starts with it, resolves
+//!   module-level `const` channels and `match` expressions whose arms name
+//!   `sky://` wires, reads `SendNotification::Fn`/`RelayToSky::Fn` channel
+//!   arguments, reads an `Emit*` helper's argument-1 channel (`EmitSky(handle,
+//!   channel, payload)`) when argument 0 does not resolve, and resolves a
+//!   `LogSkyEmit` channel bound by destructuring a tuple-returning helper in
+//!   the same module (`let (Channel, Payload) = AlreadyOpenEvent(uri)`);
+//!   `Join::Fn` lists each emitting file once per channel. A `//! ## Legacy`
+//!   module contributes no rows, and a module-level `const EVENT` wire (a
+//!   VSCodeAPI relay tile) contributes one row for that file.
 //! - `Render::Fn(Found:&[Channel::Struct]) -> Type<String>`: fill the sibling
 //!   `SkyChannels.ts` template through `Render::Template::Fill`: a shared
 //!   segment pool over the `EmittedFrom` paths, one path table of segment
@@ -44,10 +43,10 @@
 //! - `MUST` key the rendered mirror through
 //!   `Generator::Codegen::Engine::Emit::Skip` in `Sync::Run::Fn` on the
 //!   canonical row digest plus the authored template source digest, with
-//!   renderer identity/version
-//!   `Codegen::Sync::Registry::SkyChannel::Render/1` and the Sync producer: a
-//!   hit skips the template fill while the scanned rows still reach
-//!   `ChannelEvent` and the warnings (mechanism: the one `Emit::Skip::Begin`).
+//!   renderer identity/version `Codegen::Sync::Registry::SkyChannel::Render/1`
+//!   and the Sync producer: a hit skips the template fill while the scanned
+//!   rows still reach `ChannelEvent` and the warnings (mechanism: the one
+//!   `Emit::Skip::Begin`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the pre-render, dry-run and write
 //!   decision (mechanism: `Rows::Fn` returns rows and `Render::Fn` returns the

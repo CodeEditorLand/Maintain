@@ -16,10 +16,10 @@
 //!   lifecycle spans and `mountain:lifecycle:phase` events plus
 //!   `land:mountain:session:start` collected as OTLP JSON payloads from the
 //!   `/v1/traces` endpoint, `Mountain.dev.log` for the `[Boot] [Perf] Startup
-//!   ready in <N>ms` line, the extension-host log for the `*` activation
-//!   burst and the scenario report for the `sky-bridge-install` observe step.
-//! - The post-scan configuration re-merge phase was removed (task-144); its
-//!   old span is not emitted and no benchmark row exists. The single merge is
+//!   ready in <N>ms` line, the extension-host log for the `*` activation burst
+//!   and the scenario report for the `sky-bridge-install` observe step.
+//! - The post-scan configuration re-merge phase was removed (task-144); its old
+//!   span is not emitted and no benchmark row exists. The single merge is
 //!   measured by `startup.phase.configuration-initialize`.
 //!
 //! ## Limits
@@ -42,7 +42,8 @@ pub const Report_Name:&str = "report";
 pub const Plan_Command:&str = "cargo run -q -p Maintain -- Performance --Plan";
 
 /// Exact command that evaluates recorded samples against the accepted baseline.
-pub const Check_Command:&str = "cargo run -q -p Maintain -- Performance --Check";
+pub const Check_Command:&str =
+	"cargo run -q -p Maintain -- Performance --Check";
 
 /// Exact command that accepts the recorded report as the new baseline.
 pub const Accept_Baseline_Command:&str =
@@ -50,33 +51,28 @@ pub const Accept_Baseline_Command:&str =
 
 /// Example cold-build trace command: the existing `Hosted::Stage` default sink
 /// writes canonical JSON lines to standard error.
-pub const Cold_Build_Trace_Command:&str =
-	"LAND_REACTOR_BUILD=1 Maintain Build --Profile debug-bundled --Package 2> Target/performance/build-cold.jsonl";
+pub const Cold_Build_Trace_Command:&str = "LAND_REACTOR_BUILD=1 Maintain Build --Profile debug-bundled --Package 2> Target/performance/build-cold.jsonl";
 
 /// Example warm-build trace command (same inputs, warm caches).
-pub const Warm_Build_Trace_Command:&str =
-	"LAND_REACTOR_BUILD=1 Maintain Build --Profile debug-bundled --Package 2> Target/performance/build-warm.jsonl";
+pub const Warm_Build_Trace_Command:&str = "LAND_REACTOR_BUILD=1 Maintain Build --Profile debug-bundled --Package 2> Target/performance/build-warm.jsonl";
 
 /// Example incremental change-to-package trace command (touch one input between
 /// the warm baseline and this run).
-pub const Incremental_Build_Trace_Command:&str =
-	"LAND_REACTOR_BUILD=1 Maintain Build --Profile debug-bundled --Package 2> Target/performance/build-incremental.jsonl";
+pub const Incremental_Build_Trace_Command:&str = "LAND_REACTOR_BUILD=1 Maintain Build --Profile debug-bundled --Package 2> Target/performance/build-incremental.jsonl";
 
 /// Example scenario report command for packaged startup and IPC round-trip
-/// benchmarks (`Maintain Test --Scenario` writes `land.scenario-runner.report/1`).
-pub const Scenario_Report_Command:&str =
-	"Maintain Test --Scenario <benchmark-scenario.toml> --Scenario-Argument package_directory=<pkg> --Output Target/performance/scenario.json";
+/// benchmarks (`Maintain Test --Scenario` writes
+/// `land.scenario-runner.report/1`).
+pub const Scenario_Report_Command:&str = "Maintain Test --Scenario <benchmark-scenario.toml> --Scenario-Argument package_directory=<pkg> --Output Target/performance/scenario.json";
 
 /// Exact packaged startup benchmark command (existing scenario runner owner).
-pub const Startup_Command:&str =
-	"Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json";
+pub const Startup_Command:&str = "Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json";
 
 /// Example packaged Mountain trace build: the existing `Telemetry` Cargo
 /// feature plus the compile-time `Capture`/`Emit` constants enabled, packaged
 /// into the portable built root. The `Trace`/`Record` runtime environment is
 /// supplied by the launcher, not baked here.
-pub const Trace_Build_Command:&str =
-	"Maintain Build --Profile debug-bundled --Env CargoFeatures=Telemetry --Env Capture=true --Env Emit=true --Package";
+pub const Trace_Build_Command:&str = "Maintain Build --Profile debug-bundled --Env CargoFeatures=Telemetry --Env Capture=true --Env Emit=true --Package";
 
 /// Example packaged Mountain launch environment for one trace capture: the
 /// dev-log sink (`Record=1`) and lifecycle/extensions/config/cocoon tags,
@@ -86,27 +82,23 @@ pub const Trace_Build_Command:&str =
 /// the `startup.phase.*` rows; `Mountain.dev.log` is the
 /// `startup.mountain-log` trace and the extension-host log is the
 /// `activation.*` trace.
-pub const Trace_Environment:&str =
-	"Record=1;Trace=lifecycle,extensions,config,cocoon;Pipe=http://127.0.0.1:<collector-port>;CdpPort=<cdp-port>;DebugREPL=1;DebugREPLPort=<repl-port>";
+pub const Trace_Environment:&str = "Record=1;Trace=lifecycle,extensions,config,cocoon;Pipe=http://127.0.0.1:<collector-port>;CdpPort=<cdp-port>;DebugREPL=1;DebugREPLPort=<repl-port>";
 
 /// Example Sky webview trace capture: CDP `Performance`/`Tracing` during
 /// workbench boot on the launched app's `CdpPort` (see the
 /// `land-app-testing` skill); the budgeted `startup.sky-bridge-install` row
 /// reads the existing scenario report's `sky-bridge-install` observe step.
-pub const Sky_Bridge_Trace_Command:&str =
-	"Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json";
+pub const Sky_Bridge_Trace_Command:&str = "Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json";
 
 /// Example Cocoon bootstrap CPU profile command (existing Node `--cpu-prof`
 /// flag on the Cocoon sidecar entry) and the OTLP `maincontext.*` spans the
 /// Cocoon `Hooks/Telemetry` hook posts to the same `Pipe` endpoint; both are
 /// evidence for the `activation.*` rows, not a separate benchmark source.
-pub const Cocoon_Profile_Command:&str =
-	"node --cpu-prof --cpu-prof-dir=Target/performance <package>/app/cocoon/Main.js";
+pub const Cocoon_Profile_Command:&str = "node --cpu-prof --cpu-prof-dir=Target/performance <package>/app/cocoon/Main.js";
 
 /// Exact attach-only IPC round-trip benchmark command (existing scenario runner
 /// owner).
-pub const IPC_Command:&str =
-	"Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/IPC.toml --Output Target/performance/ipc.json";
+pub const IPC_Command:&str = "Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/IPC.toml --Output Target/performance/ipc.json";
 
 /// Exact sample-record commands for every benchmark dimension; trace paths are
 /// produced by the existing owner commands above and reports are stored in the

@@ -12,8 +12,6 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> bool {
 use std::{fs, io::Read, path::Path};
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Codegen::Product;
 use ::Runtime::Command;

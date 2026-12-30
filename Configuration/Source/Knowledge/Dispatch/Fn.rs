@@ -78,10 +78,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 			Child.arg("-c").arg(Command).current_dir(&Root);
 
 			if ::Runtime::Shell::Resolve::Present::Fn() {
-				Child.env(
-					"PATH",
-					::Runtime::Shell::Environment::Path::Fn(&[]),
-				);
+				Child.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
 			}
 
 			let Status = Child.status().map_err(|Error| {

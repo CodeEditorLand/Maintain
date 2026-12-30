@@ -11,7 +11,8 @@
 //! - `MUST` emit identical text for identical plans (mechanism: row order is
 //!   the plan's sorted order and every pool literal is Rust-debug escaped).
 //! - `MUST` take the static Rust scaffolding from the real
-//!   `Render/Rust.template` asset through `::Generator::Render::Template::Fill`.
+//!   `Render/Rust.template` asset through
+//!   `::Generator::Render::Template::Fill`.
 //! - Refuses nothing: an empty plan renders empty `ROWS` and `ELIGIBLE`.
 //!
 //! ## Limits
@@ -100,10 +101,8 @@ pub fn Rust(Plan:&Plan) -> String {
 		}
 	}
 
-	let Strings:Vec<String> = Pool
-		.iter()
-		.map(|Each| format!("{:?}", Each.as_str()))
-		.collect();
+	let Strings:Vec<String> =
+		Pool.iter().map(|Each| format!("{:?}", Each.as_str())).collect();
 
 	let Strings_Text = Lines(&Strings);
 

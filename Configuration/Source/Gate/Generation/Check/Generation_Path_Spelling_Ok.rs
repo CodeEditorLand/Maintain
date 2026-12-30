@@ -31,8 +31,7 @@ pub fn Fn(Path:&str) -> bool {
 	let Prefix = Path[..At].trim_end_matches('/');
 
 	let Element_Scoped = At == 0
-		|| (Prefix.starts_with("Element/")
-			&& !Prefix[8..].contains('/'));
+		|| (Prefix.starts_with("Element/") && !Prefix[8..].contains('/'));
 
 	if !Element_Scoped {
 		return true;

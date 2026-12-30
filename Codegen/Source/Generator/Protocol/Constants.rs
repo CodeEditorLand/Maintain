@@ -5,8 +5,8 @@
 //! - `Facts`: the protocol fact input label.
 //! - `Mountain_Target`, `Vine_RPC_Target`, `Vine_Module_Target` and
 //!   `Vine_Proto_Target`: the generated output paths relative to the Land root.
-//! - `Producer` and `Provenance`: the provenance banner producer and derived-row
-//!   provenance of `Maintain.Codegen.Protocol`.
+//! - `Producer` and `Provenance`: the provenance banner producer and
+//!   derived-row provenance of `Maintain.Codegen.Protocol`.
 //!
 //! ## Limits
 //!
@@ -20,8 +20,7 @@ pub const Mountain_Target:&str =
 	"Element/Mountain/Configuration/Generated/Surface/RPC.rs";
 
 /// Vine's generated RPC handler table path.
-pub const Vine_RPC_Target:&str =
-	"Element/Vine/Configuration/Generated/RPC.rs";
+pub const Vine_RPC_Target:&str = "Element/Vine/Configuration/Generated/RPC.rs";
 
 /// Vine's generated module index path.
 pub const Vine_Module_Target:&str =

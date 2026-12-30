@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Cause:Eliminate::Contract::Error::Enum) -> Generator::Runtime::Error::Enum`: map
-//!   a library failure into the CLI's runtime error.
+//! - `Fn(Cause:Eliminate::Contract::Error::Enum) ->
+//!   Generator::Runtime::Error::Enum`: map a library failure into the CLI's
+//!   runtime error.
 
 /// Map a library failure into the CLI's runtime error.
 pub(super) fn Fn(

@@ -26,17 +26,15 @@
 //!   those through `Hosted::Stage::Detail`.
 //! - Does not own the record shape, measurement, digest canonicalization or
 //!   bounded ring; `Hosted::Stage` owns all of those.
-//! - Derived-row digests hash the typed `Debug` projection of row values;
-//!   use `Hosted::Stage::Digest_Rows` for certificate digest rows.
+//! - Derived-row digests hash the typed `Debug` projection of row values; use
+//!   `Hosted::Stage::Digest_Rows` for certificate digest rows.
 
 /// Forward one stage record to Console telemetry and the shared Hosted ring.
 pub fn Emit(Record:&Hosted::Stage::Record) {
 	let Attributes = Attributes(Record);
 
-	let Borrowed:Vec<(&str, &str)> = Attributes
-		.iter()
-		.map(|(Key, Value)| (*Key, Value.as_str()))
-		.collect();
+	let Borrowed:Vec<(&str, &str)> =
+		Attributes.iter().map(|(Key, Value)| (*Key, Value.as_str())).collect();
 
 	Console::Telemetry::Emit::Events::Event_Gated::Fn(
 		"land.build.stage",
@@ -66,7 +64,9 @@ pub fn Record(
 }
 
 /// Stable telemetry attributes for one stage record.
-pub fn Attributes(Record:&Hosted::Stage::Record) -> Vec<(&'static str, String)> {
+pub fn Attributes(
+	Record:&Hosted::Stage::Record,
+) -> Vec<(&'static str, String)> {
 	let mut Out:Vec<(&'static str, String)> = vec![
 		("stage.name", Record.Stage.clone()),
 		("stage.owner", Record.Owner.clone()),
@@ -122,7 +122,10 @@ pub fn Digest_File(At:&std::path::Path) -> Option<String> {
 }
 
 /// SHA-256 of one root-relative directory tree when it is readable.
-pub fn Digest_Directory(Root:&std::path::Path, Relative:&str) -> Option<String> {
+pub fn Digest_Directory(
+	Root:&std::path::Path,
+	Relative:&str,
+) -> Option<String> {
 	Hosted::Certificate::DigestRow::From_Directory(Root, Relative)
 		.ok()
 		.map(|Row| Row.SHA256)

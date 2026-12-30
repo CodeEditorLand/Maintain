@@ -22,10 +22,9 @@
 //!   failed run; a `Validate` error on a cached candidate is a miss or repair,
 //!   never a build failure.
 //! - Cache location: `LAND_REACTOR_BUNDLE_CACHE` when set (absolute or relative
-//!   to the workspace root), else
-//!   `<Hosted::Cache::Shared::Root>/bundle-cache` (the shared main-checkout
-//!   `Target/build-reactor/bundle-cache`, overridden by
-//!   `LAND_REACTOR_BUNDLE_CACHE` or `LAND_SHARED_CACHE`); one typed
+//!   to the workspace root), else `<Hosted::Cache::Shared::Root>/bundle-cache`
+//!   (the shared main-checkout `Target/build-reactor/bundle-cache`, overridden
+//!   by `LAND_REACTOR_BUNDLE_CACHE` or `LAND_SHARED_CACHE`); one typed
 //!   `Hosted::Cache::Manager` entry per fingerprint lives under
 //!   `entries/maintain-bundle/...` (namespace `maintain-bundle`, name and
 //!   source the fingerprint, producer `FORMAT`), replaced atomically through
@@ -52,9 +51,9 @@
 //!   caller before the request is written.
 //! - Output validity is Rest's manifest plus the SHA-256 of every listed file
 //!   and of the manifest text itself, not a fresh scan of unlisted files in
-//!   `Out_Directory`; Rest publishes `Out_Directory` atomically, so an unlisted extra file
-//!   is ignored. Missing or altered listed files and manifest are repaired from
-//!   verified blobs.
+//!   `Out_Directory`; Rest publishes `Out_Directory` atomically, so an unlisted
+//!   extra file is ignored. Missing or altered listed files and manifest are
+//!   repaired from verified blobs.
 //! - Repairs write output files through a sibling temp and remove it on
 //!   failure; a crash between write and rename can leave one hidden temp file
 //!   in `Out_Directory`, which the next full Rest publish replaces.

@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Surface`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Surface`; the parent module owns the shared
+//!   contract.
 
 /// The manual tile file for one surface, when it exists.
 pub fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
@@ -37,7 +37,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Declared::{
-	ExtHostRPC_Directory,
-	VSCodeAPI_Directory,
-};
+use crate::Declared::{ExtHostRPC_Directory, VSCodeAPI_Directory};

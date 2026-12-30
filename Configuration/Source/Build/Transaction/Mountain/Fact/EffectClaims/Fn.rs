@@ -92,27 +92,63 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		Kind_Start.push(Kind_Rows.len() as u16);
 	}
 
-	Push_Strings(&mut Out, "Domains that claim at least one exact method.", "EXACT_DOMAINS", &Exact_Domains);
+	Push_Strings(
+		&mut Out,
+		"Domains that claim at least one exact method.",
+		"EXACT_DOMAINS",
+		&Exact_Domains,
+	);
 
-	Push_Column(&mut Out, "Prefix offsets into EXACT_ROWS per exact domain.", "EXACT_START", &Exact_Start);
+	Push_Column(
+		&mut Out,
+		"Prefix offsets into EXACT_ROWS per exact domain.",
+		"EXACT_START",
+		&Exact_Start,
+	);
 
-	Push_Column(&mut Out, "Row indices of exact claims grouped by domain.", "EXACT_ROWS", &Exact_Rows);
+	Push_Column(
+		&mut Out,
+		"Row indices of exact claims grouped by domain.",
+		"EXACT_ROWS",
+		&Exact_Rows,
+	);
 
 	let Exact_Count = Exact_Rows.len();
 
-	let _ = write!(Out, "const fn Build_Exact() -> [&'static str; {Exact_Count}] {{\n    let mut Out:[&'static str; {Exact_Count}] = [\"\"; {Exact_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Exact_Count} {{\n        Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
+	let _ = write!(
+		Out,
+		"const fn Build_Exact() -> [&'static str; {Exact_Count}] {{\n    let mut Out:[&'static str; {Exact_Count}] = [\"\"; {Exact_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Exact_Count} {{\n        Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"
+	);
 
 	Out.push_str("/// Exact methods grouped by domain.\nconst EXACT_METHODS: &[&'static str] = &Build_Exact();\n\n");
 
-	Push_Strings(&mut Out, "Domains that make at least one claim.", "KIND_DOMAINS", &Kind_Domains);
+	Push_Strings(
+		&mut Out,
+		"Domains that make at least one claim.",
+		"KIND_DOMAINS",
+		&Kind_Domains,
+	);
 
-	Push_Column(&mut Out, "Prefix offsets into KIND_ROWS per claim domain.", "KIND_START", &Kind_Start);
+	Push_Column(
+		&mut Out,
+		"Prefix offsets into KIND_ROWS per claim domain.",
+		"KIND_START",
+		&Kind_Start,
+	);
 
-	Push_Column(&mut Out, "Row indices of all claims grouped by domain.", "KIND_ROWS", &Kind_Rows);
+	Push_Column(
+		&mut Out,
+		"Row indices of all claims grouped by domain.",
+		"KIND_ROWS",
+		&Kind_Rows,
+	);
 
 	let Kind_Count = Kind_Rows.len();
 
-	let _ = write!(Out, "const fn Build_Kinds() -> [(&'static str, &'static str); {Kind_Count}] {{\n    let mut Out:[(&'static str, &'static str); {Kind_Count}] = [(\"\", \"\"); {Kind_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Kind_Count} {{\n        let Row = Rows[KIND_ROWS[Index] as usize];\n\n        Out[Index] = (Row.1, Row.2);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
+	let _ = write!(
+		Out,
+		"const fn Build_Kinds() -> [(&'static str, &'static str); {Kind_Count}] {{\n    let mut Out:[(&'static str, &'static str); {Kind_Count}] = [(\"\", \"\"); {Kind_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Kind_Count} {{\n        let Row = Rows[KIND_ROWS[Index] as usize];\n\n        Out[Index] = (Row.1, Row.2);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"
+	);
 
 	Out.push_str("/// `(method, kind)` claims grouped by domain.\nconst KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();\n\n");
 

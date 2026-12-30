@@ -27,7 +27,8 @@ fn Fn() {
 	.expect("the render-only module entry does not type-check");
 
 	assert!(
-		Rendered_Module.contains("Bad") && Rendered_Module.contains("not a number"),
+		Rendered_Module.contains("Bad")
+			&& Rendered_Module.contains("not a number"),
 		"the rendered module is returned: {Rendered_Module}"
 	);
 }

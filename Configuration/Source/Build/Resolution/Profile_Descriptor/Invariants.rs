@@ -991,8 +991,7 @@ pub fn Check_Mountain_Features(
 	let Umbrella_Members:&[&str] =
 		::FeatureCore::Registry::Reactor_Umbrella_Members;
 
-	let Not_Umbrella:&[&str] =
-		::FeatureCore::Registry::Reactor_Not_Umbrella;
+	let Not_Umbrella:&[&str] = ::FeatureCore::Registry::Reactor_Not_Umbrella;
 
 	match Features.get("ReactorBackend") {
 		Some(Umbrella) => {

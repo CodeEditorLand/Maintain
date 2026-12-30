@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn::Fn` derives the transport
-//!   manifest model; every row validates through
+//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn::Fn` derives the
+//!   transport manifest model; every row validates through
 //!   `Common::Transport::Manifest::Validate::Manifest`, the catalog builds, and
 //!   no entry id, channel id or classification triple repeats.
 //! - `Common_IPC_Channels_Covered`: every one of the 588
@@ -26,9 +26,9 @@
 //! - `Protocol_MainThread_Covered`: the 172 derived ExtHostRPC handlers (167
 //!   channels, 5 classified empty shapes), 1037 methods, 565 dispatch entries
 //!   and 3 gaps are covered; every method and dispatch row names a handler
-//!   shape and every gap names a handler surface; all 75 Common Domain Route rows are
-//!   classified; all 86 MainThreadProtocol shapes with methods and 565 derived
-//!   MainThreadProtocol rows are a channel/gap and a dispatch row.
+//!   shape and every gap names a handler surface; all 75 Common Domain Route
+//!   rows are classified; all 86 MainThreadProtocol shapes with methods and 565
+//!   derived MainThreadProtocol rows are a channel/gap and a dispatch row.
 //! - `Rest_Facts_Classified`: the 99 Rest channel rows (60 ChannelServer
 //!   aliases, 39 classified), 170 proxy rows (62 reverse-referenced, 108
 //!   classified), 136 surface rows and 196 command rows are each covered or

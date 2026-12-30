@@ -30,6 +30,7 @@ use ::FeatureCore::{
 	},
 	Registry,
 };
+
 use super::{Contract, Render, Validate};
 
 fn Manifests() -> BTreeMap<String, Vec<String>> {
@@ -94,20 +95,21 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 		});
 	}
 
-	let Conformance:Vec<::FeatureCore::Model::ConformanceHook> = Registry::Features()
-		.iter()
-		.zip(Features.iter())
-		.filter(|(_, Row)| Row.Enabled)
-		.map(|(Def, Row)| {
-			::FeatureCore::Model::ConformanceHook {
-				Feature:Def.ID.to_string(),
-				Family:Def.TestHooks.join(","),
-				Availability:Row.Availability,
-				NonReactor:Def.NonReactor.to_string(),
-				Reactor:Def.Reactor.to_string(),
-			}
-		})
-		.collect();
+	let Conformance:Vec<::FeatureCore::Model::ConformanceHook> =
+		Registry::Features()
+			.iter()
+			.zip(Features.iter())
+			.filter(|(_, Row)| Row.Enabled)
+			.map(|(Def, Row)| {
+				::FeatureCore::Model::ConformanceHook {
+					Feature:Def.ID.to_string(),
+					Family:Def.TestHooks.join(","),
+					Availability:Row.Availability,
+					NonReactor:Def.NonReactor.to_string(),
+					Reactor:Def.Reactor.to_string(),
+				}
+			})
+			.collect();
 
 	FeatureSnapshot {
 		Schema:String::from("land.feature-snapshot/1"),

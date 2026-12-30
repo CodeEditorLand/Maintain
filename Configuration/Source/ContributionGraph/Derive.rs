@@ -71,8 +71,9 @@ impl DeriveDomain for Domain {
 			Parts.push(Part::Bare(Input.Root.join(Relative)));
 		}
 
-		for (_, Bytes) in ::Generator::ContributionGraph::Facts::Store_Rows(&Input.Root)
-			.map_err(|Why| Error::Fn(Self::ID, Why))?
+		for (_, Bytes) in
+			::Generator::ContributionGraph::Facts::Store_Rows(&Input.Root)
+				.map_err(|Why| Error::Fn(Self::ID, Why))?
 		{
 			Parts.push(Part::Bytes(Bytes));
 		}

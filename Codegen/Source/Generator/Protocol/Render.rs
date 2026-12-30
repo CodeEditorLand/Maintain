@@ -57,7 +57,8 @@ pub fn Mountain_RPC(Rows:&Rows::Struct) -> String {
 
 /// Render Vine's generated `RPC.rs`.
 pub fn Vine_RPC(Rows:&Rows::Struct) -> String {
-	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!("Vine.md"));
+	let Header =
+		Hosted::Markdown::Block::FenceBody::Fn(include_str!("Vine.md"));
 
 	Hosted::Code::Pretty::Fn(Shape_Tokens(Rows), &Header)
 }
@@ -79,9 +80,8 @@ pub fn Vine_Module() -> String {
 
 /// Render Vine's generated `Protocol.proto`.
 pub fn Vine_Proto(Rows:&Rows::Struct) -> String {
-	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!(
-		"VineProto.md"
-	));
+	let Header =
+		Hosted::Markdown::Block::FenceBody::Fn(include_str!("VineProto.md"));
 
 	let mut Out = String::new();
 

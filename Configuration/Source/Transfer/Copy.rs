@@ -92,10 +92,7 @@ use prun::Crawl::{
 	Entry::Struct as Entry,
 	Request::{Respect, Struct as Request},
 };
-
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Transfer::{File, Struct},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Pool;
+
+use crate::Transfer::{File, Struct};

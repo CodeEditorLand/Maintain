@@ -86,7 +86,8 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"/// `{}` ({}) owned by {}.\npub const {}:&str = {:?};\n\n",
 			Each.Scheme,
 			format!("{:?}", Each.Family),
@@ -96,7 +97,8 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 		);
 	}
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"/// Number of URI-scheme rows.\npub const Count:usize = {};\n",
 		Rows.len()
 	);
@@ -197,7 +199,8 @@ export const URISchemes: readonly URISchemeRow[] = [
 			.collect::<Vec<_>>()
 			.join(", ");
 
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"\t{{ Scheme: {:?}, Symbol: {:?}, Family: {:?}, Match: {:?}, Authority: {:?}, Path: {:?}, Owner: {:?}, Capabilities: [{}], Origins: [{}], Navigation: {:?}, Reserved: {}, Docs: {:?} }},\n",
 			Each.Scheme,
 			Each.Symbol,
@@ -291,13 +294,16 @@ export const ValidateURISchemeAuthorityPath = (
 }
 
 /// Render the compact scheme-symbol constants and policy predicate module.
-fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
+fn Render_TypeScript_Constants(
+	Rows:&[Common::URI::Scheme::Row::Row],
+) -> String {
 	let mut Out = String::from(
 		"/**\n * # URISchemeRegistry/Constants: generated URI-scheme symbols and compact policy sets\n *\n * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.\n * Do not edit by hand. The main `URISchemeRegistry.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only and predicate\n * consumers import this compact module directly.\n */\n\n",
 	);
 
 	for Each in Rows {
-		let _ = write!(Out,
+		let _ = write!(
+			Out,
 			"export const {} = {:?};\n\n",
 			Each.Symbol, Each.Scheme
 		);
@@ -310,8 +316,7 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 			&& Each.Capabilities.iter().any(|Capability| {
 				*Capability
 					== Common::URI::Scheme::Capability::Enum::ExternalOpen
-			})
-		{
+			}) {
 			let _ = write!(Out, "\t{:?},\n", Each.Scheme);
 		}
 	}
@@ -321,7 +326,8 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 	Out.push_str("export const ReservedSchemes: readonly string[] = [\n");
 
 	for Each in Rows {
-		if Each.Match == Common::URI::Scheme::Row::Match::Exact && Each.Reserved {
+		if Each.Match == Common::URI::Scheme::Row::Match::Exact && Each.Reserved
+		{
 			let _ = write!(Out, "\t{:?},\n", Each.Scheme);
 		}
 	}
@@ -337,9 +343,9 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 	Out
 }
 
-use std::fmt::Write as _;
+use std::{fmt::Write as _, path::Path};
 
-use std::path::Path;
-
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};

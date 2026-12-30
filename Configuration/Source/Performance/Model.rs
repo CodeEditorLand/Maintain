@@ -27,7 +27,9 @@
 //!   `Evaluate` owns comparisons.
 
 /// One performance dimension.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub enum Dimension {
 	/// Complete cold build wall time.
 	Cold_Build,
@@ -65,7 +67,9 @@ impl Dimension {
 
 			Dimension::Warm_Build => "warm-build",
 
-			Dimension::Incremental_Change_To_Package => "incremental-change-to-package",
+			Dimension::Incremental_Change_To_Package => {
+				"incremental-change-to-package"
+			},
 
 			Dimension::Startup => "startup",
 
@@ -156,9 +160,11 @@ impl OTLP_Point {
 	/// Canonical label used in the catalog plan.
 	pub fn Label(self) -> String {
 		match self {
-			OTLP_Point::Session_Start => Common::Generated::TelemetrySchema::SessionStartName(
-				Common::Telemetry::Tier::Enum::Mountain.AsStr(),
-			),
+			OTLP_Point::Session_Start => {
+				Common::Generated::TelemetrySchema::SessionStartName(
+					Common::Telemetry::Tier::Enum::Mountain.AsStr(),
+				)
+			},
 
 			OTLP_Point::Lifecycle_Phase(Phase) => {
 				format!("{}@{Phase}", Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID())
@@ -211,9 +217,13 @@ impl Extract {
 
 			Extract::Stage_Peak_Memory => String::from("stage-peak-memory"),
 
-			Extract::Scenario_Step { Prefix } => format!("scenario-step:{Prefix}"),
+			Extract::Scenario_Step { Prefix } => {
+				format!("scenario-step:{Prefix}")
+			},
 
-			Extract::Extension_Activation => String::from("extension-activation"),
+			Extract::Extension_Activation => {
+				String::from("extension-activation")
+			},
 
 			Extract::Mountain_Startup => String::from("mountain-startup"),
 

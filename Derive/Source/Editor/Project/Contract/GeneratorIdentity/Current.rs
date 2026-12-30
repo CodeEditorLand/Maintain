@@ -24,5 +24,4 @@ impl Struct {
 	}
 }
 
-use crate::Editor::Project::Contract::GeneratorIdentity::Producer;
-use crate::Editor::Project::Contract::GeneratorIdentity::Struct;
+use crate::Editor::Project::Contract::GeneratorIdentity::{Producer, Struct};

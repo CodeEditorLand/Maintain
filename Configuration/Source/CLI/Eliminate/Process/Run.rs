@@ -37,7 +37,9 @@ pub fn Fn(
 	Pattern:&str,
 
 	Options:&crate::CLI::Eliminate::Struct,
-) -> ::Generator::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
+) -> ::Generator::Runtime::Error::Result::Type<
+	crate::CLI::Eliminate::Stats::Struct,
+> {
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
@@ -96,5 +98,4 @@ pub fn Fn(
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Runtime::Report;

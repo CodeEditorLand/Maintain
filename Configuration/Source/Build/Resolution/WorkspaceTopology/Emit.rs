@@ -224,8 +224,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 
 		let Written =
 			Hosted::File::WriteChanged::Fn(&At, &Text).map_err(|Why| {
-			format!("write workspace topology projection {Relative}: {Why}")
-		})?;
+				format!("write workspace topology projection {Relative}: {Why}")
+			})?;
 
 		if Written {
 			Changed.push(Relative);

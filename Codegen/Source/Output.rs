@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the output children `Tier` and `Transport`;
-//!   owns no definition.
+//! - `Schema index`: declares the output children `Tier` and `Transport`; owns
+//!   no definition.
 //! - The codegen write stage (`Eliminated`) lives in the lower `Generator`
 //!   crate's `Codegen::Output`; consumers import it through
 //!   `::Generator::Codegen::Output::Eliminated`.

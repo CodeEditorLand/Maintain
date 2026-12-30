@@ -6,10 +6,11 @@
 //!   render the one TypeScript identity module through the TypeScript machine
 //!   over the authored `ProductIdentity.ts` head, write it once to Common's
 //!   generated TypeScript module and its compact scalar constants module
-//!   `ProductIdentity/Constants.ts` re-exported by the main module, render and write the Rust identity
-//!   projection, copy the document to the five `Destination` paths, and return
-//!   whether any output changed. Consumers import the TypeScript projection
-//!   through `@codeeditorland/common/Generated/ProductIdentity.js`.
+//!   `ProductIdentity/Constants.ts` re-exported by the main module, render and
+//!   write the Rust identity projection, copy the document to the five
+//!   `Destination` paths, and return whether any output changed. Consumers
+//!   import the TypeScript projection through
+//!   `@codeeditorland/common/Generated/ProductIdentity.js`.
 //! - `MUST` also emit the typed build info projections through
 //!   `BuildInfo::Emit::Fn` (Common Rust, Common TypeScript, generated Markdown,
 //!   and the Tauri configuration `version` splice).
@@ -19,11 +20,11 @@
 //!   (mechanism: `Codegen::Engine::Emit::Write` /
 //!   `Codegen::Engine::Emit::Apply` byte comparison).
 //! - Each identity module, Rust projection and product copy probes the shared
-//!   `Hosted::Stage::Cache` through `Emit::Skip::Fn` with the canonical resolved
-//!   identity material, renderer identity and producer before rendering; a hit
-//!   whose existing output still has its recorded SHA-256 skips rendering and
-//!   writing, and a miss renders, writes through the one write stage and
-//!   records the pre-render marker on a real run.
+//!   `Hosted::Stage::Cache` through `Emit::Skip::Fn` with the canonical
+//!   resolved identity material, renderer identity and producer before
+//!   rendering; a hit whose existing output still has its recorded SHA-256
+//!   skips rendering and writing, and a miss renders, writes through the one
+//!   write stage and records the pre-render marker on a real run.
 //! - Refuses a missing or non-string required field among the eight
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
@@ -125,5 +126,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::{fs, path::Path};
 
-use ::Generator::Codegen::Engine::{Emit, Show};
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::{
+	Codegen::Engine::{Emit, Show},
+	Runtime::Error::Result::Type,
+};

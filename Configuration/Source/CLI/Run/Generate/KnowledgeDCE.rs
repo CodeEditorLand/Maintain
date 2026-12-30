@@ -94,11 +94,8 @@ pub fn Fn(
 			false => std::env::current_dir()?.join(Out),
 		};
 
-		Hosted::File::WriteChangedBytes::Fn(
-			&Out,
-			Result.Texts.Plan.as_bytes(),
-		)
-		.map_err(std::io::Error::other)?;
+		Hosted::File::WriteChangedBytes::Fn(&Out, Result.Texts.Plan.as_bytes())
+			.map_err(std::io::Error::other)?;
 	}
 
 	if Profile.is_some() || Variant.is_some() {
@@ -126,7 +123,10 @@ pub fn Fn(
 			},
 		} {
 			Some(Decision) => {
-				print!("{}", ::Generator::KnowledgeDCE::JSON::Pretty(&Decision));
+				print!(
+					"{}",
+					::Generator::KnowledgeDCE::JSON::Pretty(&Decision)
+				);
 			},
 
 			None => {

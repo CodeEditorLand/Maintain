@@ -1959,8 +1959,7 @@ pub fn JSON_Schema() -> String {
 	Text
 }
 
-use std::collections::BTreeMap;
-use std::fmt::Write as _;
+use std::{collections::BTreeMap, fmt::Write as _};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

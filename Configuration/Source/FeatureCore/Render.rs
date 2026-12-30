@@ -15,7 +15,8 @@
 //!   `Defines(Profile)` resolvers expand them without duplicating per-profile
 //!   rows or build-time defines.
 //! - `Render_Capability_TS`: the compact Common TypeScript capability/tier
-//!   vocabulary (`Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`):
+//!   vocabulary
+//!   (`Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`):
 //!   capability names, domains, defaults, allowed values and pure capability
 //!   queries, consumed directly by constant-only consumers such as Wind's Tauri
 //!   main-process tier modules.
@@ -38,7 +39,14 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-use ::FeatureCore::Model::{Core, FeatureDef, FeatureRow, FeatureSnapshot, Policy};
+use ::FeatureCore::Model::{
+	Core,
+	FeatureDef,
+	FeatureRow,
+	FeatureSnapshot,
+	Policy,
+};
+
 use super::{Contract, Resolve};
 
 /// Digest of the core with `Digest` cleared (compact JSON, SHA-256).
@@ -189,8 +197,8 @@ pub(super) fn Compact_Profile(
 			},
 		};
 
-		let Inactive_Flag =
-			Feature.Availability == ::FeatureCore::Model::Availability::Unavailable;
+		let Inactive_Flag = Feature.Availability
+			== ::FeatureCore::Model::Availability::Unavailable;
 
 		let (Implementation, Availability) =
 			Runtime_Fields(&Def.Owner, &Def.ID);
@@ -266,7 +274,8 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		let _ = write!(Features, "\t\tStrategy:{},\n", R(Def.Strategy.Key()));
 
-		let _ = write!(Features, "\t\tReactorFeature:{},\n", R(Reactor_Feature));
+		let _ =
+			write!(Features, "\t\tReactorFeature:{},\n", R(Reactor_Feature));
 
 		let _ = write!(
 			Features,
@@ -306,7 +315,8 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		let _ = write!(Capabilities, "\t\tValues:{},\n", Array(&Def.Values));
 
-		let _ = write!(Capabilities, "\t\tStrategy:{},\n", R(Def.Strategy.Key()));
+		let _ =
+			write!(Capabilities, "\t\tStrategy:{},\n", R(Def.Strategy.Key()));
 
 		Capabilities.push_str("\t},\n");
 	}
@@ -516,9 +526,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 		let _ = write!(
 			Out,
 			"\t\t/// Compile-time constant for registry feature `{}`.\n\t\tpub const {Name}:bool = cfg!(feature = {});\n",
-
 			Def.ID,
-
 			R(&Def.ID)
 		);
 	}
@@ -656,28 +664,24 @@ fn Runtime_Rust(Core:&Core) -> String {
 	let _ = write!(
 		Out,
 		"\t\t/// Shell kinds present in the generated snapshots.\n\t\tpub const SHELLS:&[&str] = &[{}];\n\n",
-
 		Quoted(&Shells)
 	);
 
 	let _ = write!(
 		Out,
 		"\t\t/// Workbench kinds present in the generated snapshots.\n\t\tpub const WORKBENCHES:&[&str] = &[{}];\n\n",
-
 		Quoted(&Workbenches)
 	);
 
 	let _ = write!(
 		Out,
 		"\t\t/// Extension-host kinds present in the generated snapshots.\n\t\tpub const EXTENSION_HOSTS:&[&str] = &[{}];\n\n",
-
 		Quoted(&Extension_Hosts)
 	);
 
 	let _ = write!(
 		Out,
 		"\t\t/// Transport kinds present in the generated snapshots.\n\t\tpub const TRANSPORTS:&[&str] = &[{}];\n\n",
-
 		Quoted(&Transports)
 	);
 
@@ -702,7 +706,6 @@ fn Runtime_Rust(Core:&Core) -> String {
 	let _ = write!(
 		Out,
 		"\t\t/// Distinct product flavors present in the generated snapshots.\n\t\tpub const ALL:&[&str] = &[{}];\n\n",
-
 		Quoted(&Flavors)
 	);
 
@@ -768,7 +771,8 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 			Capability_Domain.push_str(",\n");
 		}
 
-		let _ = write!(Capability_Domain, "\t{}: {}", Each.Name, R(&Each.Domain));
+		let _ =
+			write!(Capability_Domain, "\t{}: {}", Each.Name, R(&Each.Domain));
 	}
 
 	let mut Capability_Default = String::new();
@@ -778,7 +782,8 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 			Capability_Default.push_str(",\n");
 		}
 
-		let _ = write!(Capability_Default, "\t{}: {}", Each.Name, R(&Each.Default));
+		let _ =
+			write!(Capability_Default, "\t{}: {}", Each.Name, R(&Each.Default));
 	}
 
 	let mut Capability_Values = String::new();

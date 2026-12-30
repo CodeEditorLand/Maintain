@@ -90,6 +90,6 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 use Identity::Profile;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use super::super::{Database, ReadOnly, Record, Scope};
-use ::Generator::Runtime::Error::{Enum, Result::Type};

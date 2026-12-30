@@ -13,8 +13,8 @@ pub(crate) fn Fn(
 ) -> Result<(), String> {
 	let Done = ::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
 		.map_err(|Cause| {
-		format!("{Setting} but {Program} could not run: {Cause}")
-	})?;
+			format!("{Setting} but {Program} could not run: {Cause}")
+		})?;
 
 	if Done.Code != 0 {
 		return Err(format!(

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source:&str, Pairs:&[(String, String)], Tail:&str, Tag:&str) -> Type<String>`:
-//!   render `Pairs` through `Generator::Codegen::Engine::Table::Render::Fn`
-//!   and wrap a refusal as `Enum::Manifest("<Tag>: ...")`.
+//! - `Fn(Source:&str, Pairs:&[(String, String)], Tail:&str, Tag:&str) ->
+//!   Type<String>`: render `Pairs` through
+//!   `Generator::Codegen::Engine::Table::Render::Fn` and wrap a refusal as
+//!   `Enum::Manifest("<Tag>: ...")`.
 //! - `MUST` keep `Table::Render::Fn` as the one table renderer (mechanism: the
 //!   one call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
@@ -29,8 +30,8 @@ pub fn Fn(
 
 	Tag:&str,
 ) -> Type<String> {
-	::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail).map_err(
-		|Each| {
+	::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail)
+		.map_err(|Each| {
 			match Each {
 				Enum::Manifest(Cause) => {
 					Enum::Manifest(format!("{Tag}: {Cause}"))
@@ -38,8 +39,7 @@ pub fn Fn(
 
 				Other => Enum::Manifest(format!("{Tag}: {Other}")),
 			}
-		},
-	)
+		})
 }
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};

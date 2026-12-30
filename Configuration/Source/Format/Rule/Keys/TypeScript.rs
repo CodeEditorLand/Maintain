@@ -22,4 +22,5 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
+
 use crate::Format::{Outcome, Target};

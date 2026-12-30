@@ -42,5 +42,4 @@ pub fn Fn(Handle:&git2::Repository, Name:&str) {
 }
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Runtime::Report;

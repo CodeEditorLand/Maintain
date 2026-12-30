@@ -28,11 +28,7 @@ pub fn Fn(
 
 	Local:&str,
 ) -> Result<Vec<String>, Vec<String>> {
-	crate::Editor::Parse::Fn::Fn(
-		Text,
-		Path,
-		Struct { Local:Local.to_string() },
-	)
+	crate::Editor::Parse::Fn::Fn(Text, Path, Struct { Local:Local.to_string() })
 }
 
 /// The namespace-usage visitor request.

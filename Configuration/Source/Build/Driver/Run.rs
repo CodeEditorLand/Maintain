@@ -56,8 +56,9 @@ mod Tests {
 
 use clap::Parser;
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Build::{Contract::Argument::Struct, Transaction::Process::Fn as Process},
-};
 use ::Runtime::Report;
+
+use crate::Build::{
+	Contract::Argument::Struct,
+	Transaction::Process::Fn as Process,
+};

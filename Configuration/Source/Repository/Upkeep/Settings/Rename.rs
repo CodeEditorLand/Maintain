@@ -125,11 +125,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			&[
 				&format!("{}/{}", Owner, Name),
 				&Wanted,
-				::Runtime::Report::Phase::Fn(
-					DryRun,
-					"would rename",
-					"renamed",
-				),
+				::Runtime::Report::Phase::Fn(DryRun, "would rename", "renamed"),
 			],
 		);
 
@@ -179,6 +175,5 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;

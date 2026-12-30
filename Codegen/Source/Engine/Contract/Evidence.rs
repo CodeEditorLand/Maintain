@@ -49,6 +49,5 @@ use std::path::Path;
 
 use Identity::Digest;
 use ::Derive::IPC::Project::Operation::Struct as Operation;
-use ::Knowledge::Export;
-use ::Knowledge::Record;
+use ::Knowledge::{Export, Record};
 use ::Generator::Runtime::Error::Result::Type;

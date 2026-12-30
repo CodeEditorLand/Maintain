@@ -17,8 +17,8 @@
 //!   registry rows, CLI verbs, gates and the generator bodies.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
 //!   change to a Maintain generator, validator or driver never recompiles the
-//!   shared error, write-stage and TypeScript-template support, and a change
-//!   to one support module recompiles only this crate and its dependents.
+//!   shared error, write-stage and TypeScript-template support, and a change to
+//!   one support module recompiles only this crate and its dependents.
 //! - `Lexeme` registers the local `M!` lexeme name against the shared Factory
 //!   lexicon; it owns no shape.
 //!

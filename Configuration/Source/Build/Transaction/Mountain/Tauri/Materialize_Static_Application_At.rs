@@ -57,31 +57,29 @@ pub(crate) fn Fn(
 /// `Embedded_Assets` (prune stale files, validate expected destinations,
 /// write the manifest).
 fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
-	let (Outcome, Measured) =
-		Hosted::Stage::Measure(|| Fn_Sync_Inner(Base));
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| Fn_Sync_Inner(Base));
 
 	let Detail = match &Outcome {
-		Ok(()) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
+		Ok(()) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+			)
+		},
 
-			Hosted::Stage::Why_Rebuilt::Always_Run,
-		),
-
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Uncached,
-
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false)
+		},
 	};
 
 	let _ = ::Generator::Stage::Record(
 		"Maintain.Asset",
-
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Materialize_Static_Application_At.rs",
-
 		Measured,
-
 		Detail,
 	);
 

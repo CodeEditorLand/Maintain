@@ -7,8 +7,8 @@
 //! - `MUST` render through the sibling `Defines.ts` skeleton and the TypeScript
 //!   `Syntactic::TypeScript::Machine`: the `DefineTable` rows are composed as a
 //!   `Model::Value::Enum::Array` of objects and patched at its OXC span
-//!   (mechanism: one `Machine::Entry::Render::Fn` call); the shared write
-//!   stage gates the emitted `.ts` once at its real path.
+//!   (mechanism: one `Machine::Entry::Render::Fn` call); the shared write stage
+//!   gates the emitted `.ts` once at its real path.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
@@ -51,7 +51,9 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 	Ok(Rendered)
 }
 
-use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::Enum as Value};
+use Syntactic::TypeScript::{
+	Machine::Entry::Render,
+	Model::Value::Enum as Value,
+};
 use ::Derive::Define::Project::Row;
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::{Enum, Result::Type};

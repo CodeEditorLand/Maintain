@@ -46,6 +46,6 @@ impl Type {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-
 use ::Generator::Runtime::Error::{Enum, Result};
+
 use super::Type;

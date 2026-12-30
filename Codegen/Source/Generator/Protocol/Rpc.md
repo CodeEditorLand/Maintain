@@ -44,4 +44,3 @@
 //!
 //! Schema index: this file declares the generated RPC handler table.
 ```
-

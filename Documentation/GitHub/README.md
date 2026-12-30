@@ -49,14 +49,14 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `LanguageFeatureSurface`, `SkyBridgeAdapters`, `DiagnosticRegistry`,
   `EnvironmentRegistry`, `URISchemeRegistry`, `TerminalRegistry`,
   `ValueConverters`, `ObjectOwnership`, `PathLayout` and
-  `EnvironmentDescriptor`) with `--DryRun` and `--Check`. `Reconcile` compares
-  a Plan with an Export and emits nothing; `Profiles` is emitted by
+  `EnvironmentDescriptor`) with `--DryRun` and `--Check`. `Reconcile` compares a
+  Plan with an Export and emits nothing; `Profiles` is emitted by
   `Template::Profiles::Project` and gated by `TemplateCheck`; every other verb
   is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
   tables in `Element/Maintain/Generator/Source/Registry.rs` are the generator
-  registry: 39 generators and 197 outputs owned by
-  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
-  [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish` publishes the typed
+  registry: 39 generators and 197 outputs owned by [Maintain][Maintain] 💪🏻,
+  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭.
+  `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
   [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which
   returns the typed generation summary in memory with no generated JSON.
@@ -66,9 +66,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   aliases); `Maintain Build --Variant <name>` builds one shell variant.
   `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
   `Reactor`) joined by `+`; `Reactor` enables the opt-in Reactor/Proactor core
-  and selects the `reactor` icon. A real build takes `Target/Build.lock` and
-  the shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`,
-  runs
+  and selects the `reactor` icon. A real build takes `Target/Build.lock` and the
+  shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`, runs
   `Codegen::Sync` before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles
   [Cocoon][Cocoon] 🦋 when the route spawns the extension host, and starts the
   child build through the environment passthrough verb. Build subcommands are
@@ -101,42 +100,42 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 
 ## Source map 🗺️
 
-| Path                                                                | Role                                                                   |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Configuration/Source/Library.rs`                                   | Crate root; declares children and re-exports nothing                   |
-| `Configuration/Source/Main.rs`                                      | Binary entry; hands arguments to the CLI dispatcher                    |
-| `Configuration/Source/CLI/Verb.rs`                                  | Closed 64-verb enum with explicit spellings                            |
-| `Configuration/Source/CLI/Root.rs`                                  | `clap` root parser named [`Maintain`][Maintain] 💪🏻                     |
-| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                 | Exhaustive verb dispatch                                               |
-| `Configuration/Source/CLI/Run.rs`                                   | Run categories and `Fn` re-export                                      |
-| `Configuration/Source/Policy.rs`                                    | Resolved policy                                                        |
-| `Configuration/Source/Update.rs`                                    | Dependency update planning and applying                                |
-| `Configuration/Source/Repository.rs`                                | Closed git operation set                                               |
-| `Configuration/Source/Format.rs`                                    | Format passes, line endings and Markdown tables                        |
-| `Configuration/Source/Transfer.rs`                                  | Tree copy and repository moves                                         |
-| `Configuration/Source/Test.rs`                                      | Cargo test/check wrapper and telemetry scan                            |
-| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate |
-| `Configuration/Source/Template.rs`                                  | Template rendering                                                     |
-| `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                              |
-| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/` | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
-| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs` | Environment/release scripts and version planning                       |
-| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                 |
-| `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs` | Compose stacks and icon sets                                           |
-| `Configuration/Source/Knowledge.rs`                                 | Knowledge store verbs                                                  |
-| `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`   | Live Console and typed code mode                                       |
-| `Configuration/Source/Gate.rs`                                      | Shared-model gates                                                     |
-| `Configuration/Source/Assembly.rs`                                  | Twelve-material Element assembly                                       |
-| `Configuration/Source/Census.rs`                                    | Rust tree counts                                                       |
-| `Configuration/Source/Boundary.rs`                                  | Maintenance-plane boundary gate                                        |
-| `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                       |
-| `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                             |
-| `Configuration/Source/Build/Transaction/Lock.rs`                    | `Target/Build.lock` advisory build lock + shared-cache build lease     |
-| `Configuration/Source/CLI/Build/Argument.rs`                        | Build argument set                                                     |
-| `Configuration/Source/Build/Resolution/Variant.rs`                  | Shell variant and flavor resolution                                    |
-| `Configuration/Source/Registry.rs`                                  | Typed codegen verb, derivation gate and validator registry             |
-| `Target/Knowledge.redb#DerivedImplementationState`                  | Typed implementation-state rows (`Maintain.Derive.Implementation`)     |
-| `Source/Template.rs`                                                | Element template source                                                |
-| `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                            |
+| Path                                                                  | Role                                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/Library.rs`                                     | Crate root; declares children and re-exports nothing                                                                                  |
+| `Configuration/Source/Main.rs`                                        | Binary entry; hands arguments to the CLI dispatcher                                                                                   |
+| `Configuration/Source/CLI/Verb.rs`                                    | Closed 64-verb enum with explicit spellings                                                                                           |
+| `Configuration/Source/CLI/Root.rs`                                    | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                                                                    |
+| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                   | Exhaustive verb dispatch                                                                                                              |
+| `Configuration/Source/CLI/Run.rs`                                     | Run categories and `Fn` re-export                                                                                                     |
+| `Configuration/Source/Policy.rs`                                      | Resolved policy                                                                                                                       |
+| `Configuration/Source/Update.rs`                                      | Dependency update planning and applying                                                                                               |
+| `Configuration/Source/Repository.rs`                                  | Closed git operation set                                                                                                              |
+| `Configuration/Source/Format.rs`                                      | Format passes, line endings and Markdown tables                                                                                       |
+| `Configuration/Source/Transfer.rs`                                    | Tree copy and repository moves                                                                                                        |
+| `Configuration/Source/Test.rs`                                        | Cargo test/check wrapper and telemetry scan                                                                                           |
+| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate                                      |
+| `Configuration/Source/Template.rs`                                    | Template rendering                                                                                                                    |
+| `Configuration/Source/Documentation.rs`                               | Rustdoc render and verify                                                                                                             |
+| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/`   | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
+| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs`   | Environment/release scripts and version planning                                                                                      |
+| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`        | Configuration-driven build and dev run                                                                                                |
+| `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs`   | Compose stacks and icon sets                                                                                                          |
+| `Configuration/Source/Knowledge.rs`                                   | Knowledge store verbs                                                                                                                 |
+| `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`     | Live Console and typed code mode                                                                                                      |
+| `Configuration/Source/Gate.rs`                                        | Shared-model gates                                                                                                                    |
+| `Configuration/Source/Assembly.rs`                                    | Twelve-material Element assembly                                                                                                      |
+| `Configuration/Source/Census.rs`                                      | Rust tree counts                                                                                                                      |
+| `Configuration/Source/Boundary.rs`                                    | Maintenance-plane boundary gate                                                                                                       |
+| `Configuration/Source/Build/Contract/Target/Supported.rs`             | Four supported release platforms                                                                                                      |
+| `Configuration/Source/Build/Contract/Target/Current.rs`               | Compile-time host platform                                                                                                            |
+| `Configuration/Source/Build/Transaction/Lock.rs`                      | `Target/Build.lock` advisory build lock + shared-cache build lease                                                                    |
+| `Configuration/Source/CLI/Build/Argument.rs`                          | Build argument set                                                                                                                    |
+| `Configuration/Source/Build/Resolution/Variant.rs`                    | Shell variant and flavor resolution                                                                                                   |
+| `Configuration/Source/Registry.rs`                                    | Typed codegen verb, derivation gate and validator registry                                                                            |
+| `Target/Knowledge.redb#DerivedImplementationState`                    | Typed implementation-state rows (`Maintain.Derive.Implementation`)                                                                    |
+| `Source/Template.rs`                                                  | Element template source                                                                                                               |
+| `Test/Assembly.rs`, `Test/Boundary.rs`                                | Assembly and boundary tests                                                                                                           |
 
 ## Boundaries 🛡️
 

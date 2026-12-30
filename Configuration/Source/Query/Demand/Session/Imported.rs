@@ -75,12 +75,10 @@ impl super::Struct {
 		Text:&str,
 	) -> Result<Vec<(String, String, Vec<String>)>, String> {
 		let Bindings =
-			::Derive::Editor::Extract::Import::ReadBindings::Fn(
-				Text, Locator,
-			)
-			.map_err(|Errors| {
-				format!("{Locator} did not parse: {}", Errors.join("; "))
-			})?;
+			::Derive::Editor::Extract::Import::ReadBindings::Fn(Text, Locator)
+				.map_err(|Errors| {
+					format!("{Locator} did not parse: {}", Errors.join("; "))
+				})?;
 
 		let mut Out:Vec<(String, String, Vec<String>)> = Vec::new();
 
@@ -204,12 +202,11 @@ impl super::Struct {
 
 		Visiting:&mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
-		let Exports = ::Derive::Editor::Extract::Import::ReadExports::Fn(
-			Text, Locator,
-		)
-		.map_err(|Errors| {
-			format!("{Locator} did not parse: {}", Errors.join("; "))
-		})?;
+		let Exports =
+			::Derive::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
+				.map_err(|Errors| {
+				format!("{Locator} did not parse: {}", Errors.join("; "))
+			})?;
 
 		if Exports.Class.iter().any(|Each| Each.as_str() == Name) {
 			return Ok(Some((
@@ -287,12 +284,11 @@ impl super::Struct {
 
 		Visiting:&mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
-		let Exports = ::Derive::Editor::Extract::Import::ReadExports::Fn(
-			Text, Locator,
-		)
-		.map_err(|Errors| {
-			format!("{Locator} did not parse: {}", Errors.join("; "))
-		})?;
+		let Exports =
+			::Derive::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
+				.map_err(|Errors| {
+				format!("{Locator} did not parse: {}", Errors.join("; "))
+			})?;
 
 		if let Some(Name) = &Exports.Default {
 			return Ok(Some((
@@ -450,7 +446,9 @@ impl super::Struct {
 		Ok(())
 	}
 }
+
 use ::Derive::Editor::Extract::Import::Kind::Enum as Kind;
+
 use crate::Query::Demand::Evaluation::Dependency::Struct as Dependency;
 
 #[cfg(test)]

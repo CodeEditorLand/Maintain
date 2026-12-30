@@ -105,17 +105,17 @@ pub enum Verb {
 		#[arg(long = "Matrix", alias = "matrix")]
 		Matrix:Option<std::path::PathBuf>,
 	},
-
 }
 
 /// Dispatch one `Tools` operation to the module that owns it.
 ///
 /// # Errors
 ///
-/// Returns `Generator::Runtime::Error::Enum` when the Land root cannot be resolved or an
-/// operation reports a failure through the runtime error type. Validators
-/// with findings exit the process with status 1 (matching the removed
-/// scripts). Target cache cleanup is only reachable through `Maintain Clean`.
+/// Returns `Generator::Runtime::Error::Enum` when the Land root cannot be
+/// resolved or an operation reports a failure through the runtime error type.
+/// Validators with findings exit the process with status 1 (matching the
+/// removed scripts). Target cache cleanup is only reachable through `Maintain
+/// Clean`.
 pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
@@ -218,6 +218,5 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 
 			Ok(())
 		},
-
 	}
 }

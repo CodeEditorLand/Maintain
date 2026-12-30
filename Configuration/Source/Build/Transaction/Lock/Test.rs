@@ -81,10 +81,8 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 
 #[test]
 fn SharedLeaseIsRefusedAcrossWorktreesAndReleasedOnDrop() {
-	let Base = std::env::temp_dir().join(format!(
-		"maintain-build-shared-lease-{}",
-		std::process::id()
-	));
+	let Base = std::env::temp_dir()
+		.join(format!("maintain-build-shared-lease-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Base);
 
@@ -98,11 +96,8 @@ fn SharedLeaseIsRefusedAcrossWorktreesAndReleasedOnDrop() {
 		std::fs::create_dir_all(Root.join("Target")).expect("worktree target");
 	}
 
-	std::fs::write(
-		Workspace.join("Cargo.toml"),
-		"[workspace]\nmembers = []\n",
-	)
-	.expect("workspace manifest");
+	std::fs::write(Workspace.join("Cargo.toml"), "[workspace]\nmembers = []\n")
+		.expect("workspace manifest");
 
 	let First = Fn(&First_Root).expect("first worktree lock");
 

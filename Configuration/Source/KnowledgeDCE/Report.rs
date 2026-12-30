@@ -15,10 +15,12 @@
 //!   fields and values.
 
 use serde_json::Value;
+use ::Generator::KnowledgeDCE::{
+	Contract::{ArtifactDirectory, RouteDispatchGenerated},
+	JSON::Object,
+};
 
 use super::{Check::Freshness, Run::RunOutcome};
-
-use ::Generator::KnowledgeDCE::{Contract::{ArtifactDirectory, RouteDispatchGenerated}, JSON::Object};
 
 /// Build the machine-readable report.
 pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {

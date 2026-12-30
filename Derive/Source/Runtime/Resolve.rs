@@ -66,5 +66,6 @@ pub fn Fn(
 	})
 }
 
-use super::Project::{Entry, Resolution};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use super::Project::{Entry, Resolution};

@@ -4,12 +4,12 @@
 //!
 //! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: render the
 //!   `DefineChannels!` table through `Codegen::Sync::Mirror` into the main
-//!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup
-//!   projection (`ChannelRoutePrefixes` plus the declared `Startup` variants)
-//!   and the lazy `Channel.Table.ts` full row table (`Generator::Codegen::Engine::Table::Render`:
-//!   the rows are a `Model::Value::Enum::Object_Spaced` patched into the
-//!   `default` table at its OXC span) with the channel destination, aliases and
-//!   `satisfies` type.
+//!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup projection
+//!   (`ChannelRoutePrefixes` plus the declared `Startup` variants) and the lazy
+//!   `Channel.Table.ts` full row table
+//!   (`Generator::Codegen::Engine::Table::Render`: the rows are a
+//!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
+//!   its OXC span) with the channel destination, aliases and `satisfies` type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
 //!   through `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases::Fn` call).

@@ -13,14 +13,14 @@
 //!   Surfaces?: "<file>") -> TokenStream`: scan `Directory` relative to the
 //!   calling crate's manifest and emit the inline module tree with one
 //!   `#[path]` leaf per `.rs` file, so no hand-authored module list is needed.
-//!   When `Surfaces` names a Maintain-generated surface table, every implemented file's
-//!   surface id must appear as a `Surface: "..."` row (filtered by `Family`); a
-//!   method tile `<Family>/<Shape>/$<method>` is covered by its
-//!   `<Family>/<Shape>` shape row. A missing row is a compile error. Emits
-//!   `Implemented` and `Missing` surface lists plus `include_str!` watches for
-//!   every scanned file and the data table. Rows are deduplicated by Surface,
-//!   so a table that repeats `SURFACES` rows in its `NATIVE` handler table
-//!   yields one row per distinct Surface.
+//!   When `Surfaces` names a Maintain-generated surface table, every
+//!   implemented file's surface id must appear as a `Surface: "..."` row
+//!   (filtered by `Family`); a method tile `<Family>/<Shape>/$<method>` is
+//!   covered by its `<Family>/<Shape>` shape row. A missing row is a compile
+//!   error. Emits `Implemented` and `Missing` surface lists plus `include_str!`
+//!   watches for every scanned file and the data table. Rows are deduplicated
+//!   by Surface, so a table that repeats `SURFACES` rows in its `NATIVE`
+//!   handler table yields one row per distinct Surface.
 //! - `MUST` prefer `Template.rs` over `Source/Template.rs` when both exist
 //!   (mechanism: `if Legacy.is_file()`).
 //! - `MUST` emit a compile error naming the file for a missing/unreadable

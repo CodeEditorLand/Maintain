@@ -22,10 +22,15 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
+use ::Generator::KnowledgeDCE::{
+	Contract::HostTiers,
+	JSON::{Canonical, Compact, Literal, Nullable, Object, StrMap, Strings},
+};
 
-use super::{Graph::Graph, Values::{DefineRow, Descriptor, Overlay, Values}};
-
-use ::Generator::KnowledgeDCE::{Contract::HostTiers, JSON::{Canonical, Compact, Literal, Nullable, Object, StrMap, Strings}};
+use super::{
+	Graph::Graph,
+	Values::{DefineRow, Descriptor, Overlay, Values},
+};
 
 /// One dead branch with its stable id and human-readable reason.
 #[derive(Clone, Debug)]

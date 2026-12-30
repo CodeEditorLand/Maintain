@@ -28,7 +28,6 @@ pub fn Rows(
 	for Row in &Source.Generated {
 		Out.push(Derived_Row(
 			format!("Generated/{}", Row.Surface),
-
 			vec![
 				Column("Match", Text(&Row.Match)),
 				Column("Provider", Text(&Row.Provider)),
@@ -44,7 +43,6 @@ pub fn Rows(
 	for Row in &Source.Overrides {
 		Out.push(Derived_Row(
 			format!("Override/{}", Row.Surface),
-
 			vec![
 				Column("Match", Text(&Row.Match)),
 				Column("Provider", Text(&Row.Provider)),
@@ -64,7 +62,6 @@ pub fn Rows(
 
 		Out.push(Derived_Row(
 			format!("Native/{}/{:04}", Row.Surface, *Index),
-
 			vec![
 				Column("Args", Text(&Row.Args)),
 				Column("Kind", Text(&Row.Kind)),
@@ -80,7 +77,6 @@ pub fn Rows(
 
 	Out.push(Derived_Row(
 		String::from("Summary"),
-
 		vec![
 			Column("GeneratedCount", Unsigned(Source.Generated.len() as u64)),
 			Column("GeneratedDigest", Text(&Source.Digests.Generated)),

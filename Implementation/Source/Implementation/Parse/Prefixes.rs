@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Parse`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Every `starts_with("...")` prefix literal in a source text.
 pub fn Fn(Text:&str) -> BBTreeSet<String> {

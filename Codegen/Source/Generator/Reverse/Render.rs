@@ -4,18 +4,18 @@
 //!
 //! - `Fn(Rows:&[Route::Struct]) -> Type<String>`: render the `ReverseRoutes`
 //!   module as one shared string pool over the repeated `Shape`, `Proxy` and
-//!   `Source` columns plus positional rows
-//!   (`[Key, Kind, ShapeIndex, ProxyIndex, SourceIndex]`) decoded at load by a
-//!   thin `DecodeReverseRouteRow` helper. `Family` is derived from the first
-//!   `Shape` segment (`ExtHost` removed) and `HandlerID` is derived as
+//!   `Source` columns plus positional rows (`[Key, Kind, ShapeIndex,
+//!   ProxyIndex, SourceIndex]`) decoded at load by a thin
+//!   `DecodeReverseRouteRow` helper. `Family` is derived from the first `Shape`
+//!   segment (`ExtHost` removed) and `HandlerID` is derived as
 //!   `Reverse.ts#<Key>`, the same rules `Derive::Reverse` applies, so the
 //!   generated rows carry the same exported names, types, order and values
 //!   without repeating the per-row field names or the shared strings.
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
 //!   `Rows`).
-//! - The shared write stage gates the emitted `.ts` once at its real path;
-//!   this renderer does not type-check.
+//! - The shared write stage gates the emitted `.ts` once at its real path; this
+//!   renderer does not type-check.
 //!
 //! ## Limits
 //!
@@ -114,7 +114,8 @@ const DecodeReverseRouteRow = (Values: readonly [string, 0 | 1, number, number, 
 export const ReverseRoutes: readonly ReverseRouteRow[] = ReverseRouteValues.map(DecodeReverseRouteRow);\n\n",
 	);
 
-	let _ = write!(Out,
+	let _ = write!(
+		Out,
 		"export const ReverseRowCount = {};\n\n\
 export const ReverseRouteCount = {};\n\n\
 export const ReverseNotificationCount = {};\n\n\
@@ -154,9 +155,7 @@ fn Quote(Text:&str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
 
-use std::fmt::Write as _;
-
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, fmt::Write as _};
 
 use ::Derive::Reverse::Project::Route::Struct::Struct as Route;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

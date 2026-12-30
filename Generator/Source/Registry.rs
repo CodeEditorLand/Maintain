@@ -18,8 +18,8 @@
 //!   validator, codegen dispatch or validation logic. Maintain's `Registry`
 //!   owns `Codegen_Verb`/`Gate`/`Validator` rows, `Codegen_Verbs()`,
 //!   `Derivation_Gates()`, `Validators()`, `Validate()` and `JSON()`.
-//! - `MUST` keep every row a declaration: paths, ids, versions, schemas,
-//!   inputs and outputs are data; `Maintain` owns the runner bodies.
+//! - `MUST` keep every row a declaration: paths, ids, versions, schemas, inputs
+//!   and outputs are data; `Maintain` owns the runner bodies.
 //!
 //! ## Limits
 //!
@@ -297,74 +297,59 @@ pub fn Splice_Allow() -> &'static [&'static str] {
 	&[
 		// Reverse: `format!` in the policy-read refusal message only.
 		"Element/Maintain/Codegen/Source/Generator/Reverse/Fn.rs",
-
 		// EffectClaims: refusal text plus the compact generated Rust table
 		// (static header/tail fragments and row literals) rendered from the
 		// typed EffectClaim store rows.
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
-
 		// MainThreadOwnership: refusal text, the compact generated ownership
-		// table rendered from the derived MainThreadProtocol rows, and `.find(`
-		// row-field lookups.
+		// table rendered from the derived MainThreadProtocol rows, and
+		// `.find(` row-field lookups.
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
-
 		// Commands: `format!` in the store-read refusal messages only; the
-		// command table text is rendered by Store::Build::Emit::Command_Registry.
+		// command table text is rendered by
+		// Store::Build::Emit::Command_Registry.
 		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
-
 		// DTO: `format!` in the derivation refusal messages only; declarations
 		// are rendered by the typed DTO renderers.
 		"Element/Maintain/Codegen/Source/Generator/DTO/Fn.rs",
-
 		// MainThreadProtocol: validation and refusal text, derived-row and
 		// canonical digest rendering, and `.find(` data lookups.
 		"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
-
 		// Protocol: `format!` in the fact, policy and derived-store refusal
 		// messages only.
 		"Element/Maintain/Codegen/Source/Generator/Protocol/Fn.rs",
-
 		// Surface: `format!` in the fact, policy and derived-store refusal
 		// messages only.
 		"Element/Maintain/Codegen/Source/Generator/Surface/Fn.rs",
-
 		// LanguageFeatureSurface: `format!` in the fact, source and derived
 		// refusal messages only.
 		"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Fn.rs",
-
 		// Endpoint: refusal text, rendered endpoint rows and addresses, static
 		// generated TypeScript template fragments, and `.find(` in the
 		// generated TypeScript lookup.
 		"Element/Maintain/Codegen/Source/Generator/Endpoint.rs",
-
 		// SkyBridgeAdapters: refusal text, generated TypeScript row and module
-		// rendering, static template fragments, `.replace(` inside the generated
-		// TypeScript text, and `.find(` data lookups.
+		// rendering, static template fragments, `.replace(` inside the
+		// generated TypeScript text, and `.find(` data lookups.
 		"Element/Maintain/Codegen/Source/Generator/SkyBridgeAdapters.rs",
-
-		// EnvironmentRegistry: `format!` builds the per-owner output path only;
-		// the bytes are rendered by Hosted::Environment::Render.
+		// EnvironmentRegistry: `format!` builds the per-owner output path
+		// only; the bytes are rendered by Hosted::Environment::Render.
 		"Element/Maintain/Codegen/Source/Generator/EnvironmentRegistry.rs",
-
-		// URISchemeRegistry: refusal text, rendered scheme rows, static generated
-		// TypeScript template fragments, and `.find(` inside the generated
-		// TypeScript lookup.
+		// URISchemeRegistry: refusal text, rendered scheme rows, static
+		// generated TypeScript template fragments, and `.find(` inside the
+		// generated TypeScript lookup.
 		"Element/Maintain/Codegen/Source/Generator/URISchemeRegistry.rs",
-
 		// TerminalRegistry: refusal text, rendered terminal rows, static
-		// generated TypeScript template fragments, `.find(` inside the generated
-		// TypeScript lookup, and `.find(` row lookups.
+		// generated TypeScript template fragments, `.find(` inside the
+		// generated TypeScript lookup, and `.find(` row lookups.
 		"Element/Maintain/Codegen/Source/Generator/TerminalRegistry.rs",
-
-		// ValueConverters: refusal text, rendered Rust and TypeScript converter
-		// expressions, static template fragments, the helper-export rewrite, and
-		// `.find(` DTO lookups.
+		// ValueConverters: refusal text, rendered Rust and TypeScript
+		// converter expressions, static template fragments, the helper-export
+		// rewrite, and `.find(` DTO lookups.
 		"Element/Maintain/Codegen/Source/Generator/ValueConverters.rs",
-
 		// ObjectOwnership: `format!` in the table and runtime-registry refusal
 		// messages only.
 		"Element/Maintain/Codegen/Source/Generator/ObjectOwnership.rs",
-
 		// PathLayout: `format!` in the table-validation refusal message only.
 		"Element/Maintain/Codegen/Source/Generator/PathLayout.rs",
 	]
@@ -2684,15 +2669,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Certificate:"",
 
-			Inputs:&[
-				"Dependency/Microsoft/Dependency/Editor/src",
-				"Element/Sky/Source",
-				"Element/Wind/Source",
-				"Element/Mountain/Configuration/Source",
-				"Target/Knowledge.redb#Contract.Service",
-				"Target/Knowledge.redb#Projection.Consumer",
-				"Element/Rest/Generated/Fact",
-			],
+				Inputs:&[
+					"Dependency/Microsoft/Dependency/Editor/src",
+					"Element/Sky/Source",
+					"Element/Wind/Source",
+					"Element/Mountain/Configuration/Source",
+					"Target/Knowledge.redb#Contract.Service",
+					"Target/Knowledge.redb#Projection.Consumer",
+					"Element/Rest/Generated/Fact",
+				],
 
 				Outputs:&[],
 
@@ -3125,9 +3110,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Maintain/Generator/Source/Provenance",
 				],
 
-				Outputs:&[
-					"Target/Knowledge.redb#DerivedProvenanceLedger",
-				],
+				Outputs:&["Target/Knowledge.redb#DerivedProvenanceLedger"],
 
 				Regen:"cargo run -q -p Maintain -- Provenance",
 
@@ -3207,16 +3190,16 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Certificate:".config/land/generated/contribution-graph/Certificate.json",
 
-			Inputs:&[
-				"Target/Knowledge.redb#Contract.Command",
-				"Target/Knowledge.redb#Inventory.Menu",
-				"Target/Knowledge.redb#Inventory.Keybinding",
-				"Target/Knowledge.redb#Interface.ExtensionPoint",
-				"Target/Knowledge.redb#Upstream.Contribution",
-			],
+				Inputs:&[
+					"Target/Knowledge.redb#Contract.Command",
+					"Target/Knowledge.redb#Inventory.Menu",
+					"Target/Knowledge.redb#Inventory.Keybinding",
+					"Target/Knowledge.redb#Interface.ExtensionPoint",
+					"Target/Knowledge.redb#Upstream.Contribution",
+				],
 
-			Outputs:&[
-				"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
+				Outputs:&[
+					"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
 					"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
 					"Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts",
 					"Element/Rest/Configuration/Generated/ContributionLiveness.rs",
@@ -4121,9 +4104,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Inputs:&[
 					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
 					"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
-				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
-				"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
+					"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
+					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
@@ -4275,9 +4258,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Maintain/Generator/Source/Registry.rs",
 				],
 
-				Outputs:&[
-					"Target/Knowledge.redb#DerivedGenerationRegistry",
-				],
+				Outputs:&["Target/Knowledge.redb#DerivedGenerationRegistry"],
 
 				Regen:"cargo run -q -p Maintain -- Build --Profile debug-mountain",
 

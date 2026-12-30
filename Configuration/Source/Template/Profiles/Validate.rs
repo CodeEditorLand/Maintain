@@ -21,7 +21,9 @@ pub const Expected_Preset_Count:usize = 23;
 /// missing authored icon art file.
 pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 	let Tables = crate::Build::Resolution::Route::Parse::Tables::Fn(LandRoot)
-		.map_err(|Cause| format!("profile matrix: route tables: {Cause}"))?;
+		.map_err(|Cause| {
+		format!("profile matrix: route tables: {Cause}")
+	})?;
 
 	if Tables.Presets.len() != Expected_Preset_Count {
 		return Err(format!(
@@ -33,7 +35,8 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 	let mut Seen_Presets:BTreeSet<&str> = BTreeSet::new();
 
 	for Preset in &Tables.Presets {
-		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str()) {
+		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str())
+		{
 			return Err(format!(
 				"profile matrix: route preset `{}` is empty or declared more than once in Presets.rs",
 				Preset.Name
@@ -101,10 +104,12 @@ pub fn Validate_Cargo_Profile(
 	match Node_Env {
 		Some(Actual) if Actual == Expected_Node_Env => Ok(()),
 
-		Actual => Err(format!(
-			"profile matrix: `{Name}` env NODE_ENV `{}` disagrees with Cargo profile `{Cargo_Profile}` (expected `{Expected_Node_Env}`)",
-			Actual.unwrap_or("undefined")
-		)),
+		Actual => {
+			Err(format!(
+				"profile matrix: `{Name}` env NODE_ENV `{}` disagrees with Cargo profile `{Cargo_Profile}` (expected `{Expected_Node_Env}`)",
+				Actual.unwrap_or("undefined")
+			))
+		},
 	}
 }
 
@@ -153,7 +158,9 @@ pub fn Fn(
 	let mut Warnings:Vec<String> = Vec::new();
 
 	let Cargo_Manifest = std::fs::read_to_string(LandRoot.join("Cargo.toml"))
-		.map_err(|Cause| format!("profile matrix: root Cargo.toml: {Cause}"))?;
+		.map_err(|Cause| {
+		format!("profile matrix: root Cargo.toml: {Cause}")
+	})?;
 
 	let Cargo_Value:toml::Value = toml::from_str(&Cargo_Manifest)
 		.map_err(|Cause| format!("profile matrix: root Cargo.toml: {Cause}"))?;

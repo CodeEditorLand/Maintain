@@ -111,5 +111,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::Knowledge::{Ingest};
-use ::Knowledge::{Record};
+use ::Knowledge::Record;
+
+use crate::Knowledge::Ingest;

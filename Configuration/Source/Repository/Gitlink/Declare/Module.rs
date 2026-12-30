@@ -101,11 +101,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				Word::Write,
 				&[
 					&File.display().to_string(),
-					::Runtime::Report::Phase::Fn(
-						DryRun,
-						"would add",
-						"added",
-					),
+					::Runtime::Report::Phase::Fn(DryRun, "would add", "added"),
 					Each,
 				],
 			);
@@ -164,9 +160,5 @@ use std::{
 
 use bbtree::unsync::BBTreeSet;
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{
-	Pool,
-	Report,
-};
+use ::Runtime::{Pool, Report};

@@ -19,9 +19,8 @@
 //!   `Ok(false)` on the restored hit; a missing or corrupt object or a stale
 //!   extra file misses, renders and writes write-if-changed through
 //!   `Manual::Write`, then records the tree digest and its manifest/child
-//!   objects through `Record`.
-//!   `--DryRun` and `--Check` always render and report without consulting or
-//!   writing the cache.
+//!   objects through `Record`. `--DryRun` and `--Check` always render and
+//!   report without consulting or writing the cache.
 //!
 //! ## Limits
 //!
@@ -77,20 +76,26 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 				let Outcome = Write(LandRoot, &Catalog, DryRun, Check);
 
 				let (Cache, Why) = match &Outcome {
-					Ok(true) => (
-						Hosted::Stage::Cache_Status::Uncached,
-						Hosted::Stage::Why_Rebuilt::Output_Changed,
-					),
+					Ok(true) => {
+						(
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Output_Changed,
+						)
+					},
 
-					Ok(false) => (
-						Hosted::Stage::Cache_Status::Uncached,
-						Hosted::Stage::Why_Rebuilt::Current,
-					),
+					Ok(false) => {
+						(
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Current,
+						)
+					},
 
-					Err(_) => (
-						Hosted::Stage::Cache_Status::Uncached,
-						Hosted::Stage::Why_Rebuilt::Unknown,
-					),
+					Err(_) => {
+						(
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Unknown,
+						)
+					},
 				};
 
 				return (Outcome, Cache, Why, Some(Input_Digest), None);
@@ -165,8 +170,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 	let Detail = match &Outcome {
 		Ok(Changed) => {
-			let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
-				.With_Changed(*Changed);
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(*Changed);
 
 			if let Some(Digest) = Input_Digest {
 				Detail = Detail.With_Input(Digest);

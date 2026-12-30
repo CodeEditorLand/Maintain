@@ -20,8 +20,7 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&str,
-) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>>
-{
+) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>> {
 	Read(Text, Path, None)
 }
 

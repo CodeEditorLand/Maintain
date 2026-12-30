@@ -30,7 +30,10 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 
 	Out.push(Row(
 		"Header",
-		vec![Text("Kind", "Header"), Text("Schema", ::Generator::Registry::Generation_Schema)],
+		vec![
+			Text("Kind", "Header"),
+			Text("Schema", ::Generator::Registry::Generation_Schema),
+		],
 	));
 
 	for (Order, Value) in ::Generator::Registry::Owners().iter().enumerate() {
@@ -46,7 +49,8 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	for (Order, Value) in ::Generator::Registry::Generators().iter().enumerate() {
+	for (Order, Value) in ::Generator::Registry::Generators().iter().enumerate()
+	{
 		Out.push(Row(
 			&format!("Generator/{}", Value.ID),
 			vec![
@@ -73,7 +77,8 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	let mut Artifacts:Vec<(u8, &::Generator::Registry::Ledger_Row)> = Vec::new();
+	let mut Artifacts:Vec<(u8, &::Generator::Registry::Ledger_Row)> =
+		Vec::new();
 
 	for Each in ::Generator::Registry::Derivations() {
 		if Each.Section == ::Generator::Registry::Section::Artifacts {
@@ -137,7 +142,9 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	for (Order, Value) in ::Generator::Registry::Splice_Allow().iter().enumerate() {
+	for (Order, Value) in
+		::Generator::Registry::Splice_Allow().iter().enumerate()
+	{
 		Out.push(Row(
 			&format!("SpliceAllow/{Value}"),
 			vec![
@@ -162,8 +169,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 
 	let mut Owners:Vec<(usize, super::Ledger::Owner::Struct)> = Vec::new();
 
-	let mut Findings:Vec<(usize, super::Ledger::Finding::Struct)> =
-		Vec::new();
+	let mut Findings:Vec<(usize, super::Ledger::Finding::Struct)> = Vec::new();
 
 	for Each in Rows {
 		match Column_Text(Each, "Kind").as_str() {
@@ -309,8 +315,8 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 pub fn Publish(Root:&Path) -> Result<bool, String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
-			let Store_Path = Root
-				.join(Common::Profile::Layout::Build::StoreFile::Const);
+			let Store_Path =
+				Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 			let mut New = Rows();
 
@@ -405,11 +411,10 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 			let mut Output_Digest = None;
 
 			if Outcome.is_ok() {
-				let Outputs =
-					::Generator::Provenance::Digest::Declared_Outputs(
-						Root,
-						&["Target/Knowledge.redb#DerivedGenerationRegistry"],
-					);
+				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+					Root,
+					&["Target/Knowledge.redb#DerivedGenerationRegistry"],
+				);
 
 				let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
@@ -440,8 +445,8 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 
 	let Detail = match &Outcome {
 		Ok(Changed) => {
-			let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
-				.With_Changed(*Changed);
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(*Changed);
 
 			if let Some(Digest) = Input_Digest {
 				Detail = Detail.With_Input(Digest);
@@ -616,8 +621,7 @@ mod Test {
 
 		std::fs::create_dir_all(First.join("Target")).expect("first target");
 
-		std::fs::create_dir_all(Second.join("Target"))
-			.expect("second target");
+		std::fs::create_dir_all(Second.join("Target")).expect("second target");
 
 		std::fs::write(
 			Workspace.join("Cargo.toml"),
@@ -625,7 +629,8 @@ mod Test {
 		)
 		.expect("workspace manifest");
 
-		let Store = First.join(Common::Profile::Layout::Build::StoreFile::Const);
+		let Store =
+			First.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Second_Store =
 			Second.join(Common::Profile::Layout::Build::StoreFile::Const);

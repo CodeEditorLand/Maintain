@@ -5,8 +5,8 @@
 //! - `Const:[&str; 17]`: crates Maintain must never depend on (`Water`,
 //!   `Schema`, `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`,
 //!   `Parity`, `Reverse`, `Flow`, `Addon`, `Script`, `Compile`, `Keys`,
-//!   `Research`, `Driver`); `Water` is a retired research archive excluded
-//!   from the root Cargo workspace and stays in the forbidden list.
+//!   `Research`, `Driver`); `Water` is a retired research archive excluded from
+//!   the root Cargo workspace and stays in the forbidden list.
 //!
 //! ## Limits
 //!

@@ -45,5 +45,4 @@ pub fn Fn(
 }
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
 use ::Runtime::Report;

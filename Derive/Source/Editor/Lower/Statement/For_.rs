@@ -67,12 +67,10 @@ pub fn Fn(
 		None => {},
 	}
 
-	Out.push(
-		crate::Editor::Project::Expression::Instruction::Enum::While {
-			Body,
-			Condition,
-		},
-	);
+	Out.push(crate::Editor::Project::Expression::Instruction::Enum::While {
+		Body,
+		Condition,
+	});
 
 	Ok(Out)
 }

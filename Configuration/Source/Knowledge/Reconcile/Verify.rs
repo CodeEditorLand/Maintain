@@ -28,6 +28,6 @@ pub(in crate::Knowledge::Store::Reconcile) fn Fn(
 use std::path::Path;
 
 use Identity::Digest;
-
 use ::Generator::Runtime::Error::Result::Type;
+
 use super::Verdict::Enum as Verdict;

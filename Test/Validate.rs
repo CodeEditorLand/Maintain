@@ -6,10 +6,10 @@
 //!   and newline count; `Mask_Strings` blanks literal contents; the
 //!   `generate_handler!` token walk reads cfg-gated and unconditional commands;
 //!   OXC extractors classify `import.meta.env` and `process.env` reads.
-//! - Parser-backed extractor tests: generated descriptors parse into 96
-//!   entries and the Rust/TS define tables agree on 11 rows; the typed
-//!   `Icon::Variant` resolver is exercised through its public enum instead of
-//!   the retired source-text icon-key scanner.
+//! - Parser-backed extractor tests: generated descriptors parse into 96 entries
+//!   and the Rust/TS define tables agree on 11 rows; the typed `Icon::Variant`
+//!   resolver is exercised through its public enum instead of the retired
+//!   source-text icon-key scanner.
 //! - TOML tests: tables, dotted keys, inline tables and arrays parse; duplicate
 //!   keys and malformed documents are refused; seeded random documents
 //!   round-trip; repository manifests have their expected shapes.
@@ -25,8 +25,8 @@
 //!   removed JavaScript tests; they are not a proof of parser equivalence.
 //! - Current-tree validator runs belong to `Gate::Derivation`'s
 //!   `ValidationHarnessCheck` (the whole `Validate::Registry::All` through
-//!   `Validate::Run_Gated`); this target keeps the synthetic-fixture
-//!   validator negatives and the parser/report unit tests.
+//!   `Validate::Run_Gated`); this target keeps the synthetic-fixture validator
+//!   negatives and the parser/report unit tests.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -56,9 +56,7 @@ use LibraryMaintain::Validate::{
 	Select,
 };
 
-fn Root() -> std::path::PathBuf {
-	Runtime::Root::Fn::Fn().expect("Land root")
-}
+fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
 fn Default_Options() -> Options::Struct {
 	Options::Struct { Root:Some(Root()), ..Options::Struct::default() }
@@ -512,14 +510,11 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 		);
 	}
 
-	let Base:std::collections::HashMap<String, String> = [
-		("LandPreset", "Sidecar"),
-		("Pack", ""),
-		("Variant", "Mountain"),
-	]
-	.into_iter()
-	.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
-	.collect();
+	let Base:std::collections::HashMap<String, String> =
+		[("LandPreset", "Sidecar"), ("Pack", ""), ("Variant", "Mountain")]
+			.into_iter()
+			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
+			.collect();
 
 	let Derive = |Environment:&std::collections::HashMap<String, String>| {
 		LibraryMaintain::Icon::Variant::Enum::Of_Environment(Environment).Key()
@@ -645,7 +640,8 @@ fn tauri_plugins_extract_expression_and_type_paths() {
 }
 
 #[test]
-fn extract_import_meta_environment_classifies_dot_bracket_dynamic_and_bare_reads() {
+fn extract_import_meta_environment_classifies_dot_bracket_dynamic_and_bare_reads()
+ {
 	let Accesses = Parse::Extract_Import_Meta_Environment("import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;", "Sample.ts")
 		.expect("OXC parses");
 
@@ -1645,7 +1641,8 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	assert_eq!(Outcome.Counts().Error, 0);
 
-	// --UpdateBaseline is removal-only: it drops StaleJson and never adds NewGrpc.
+	// --UpdateBaseline is removal-only: it drops StaleJson and never adds
+	// NewGrpc.
 	let Update = Options::Struct {
 		Root:Some(Fixture.clone()),
 
@@ -1668,7 +1665,8 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	assert!(
 		Second.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Warning && Each.Check.contains("NewGrpc")
+			Each.Level == Report::Level::Warning
+				&& Each.Check.contains("NewGrpc")
 		}),
 		"{:?}",
 		Second.Results.iter().map(|Each| &Each.Check).collect::<Vec<_>>()
@@ -1688,10 +1686,7 @@ fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
 
 	assert_eq!(Find_Abbreviation("Out_Dir"), Some(("Dir", "Directory")));
 
-	assert_eq!(
-		Find_Abbreviation("Ignore_Dirs"),
-		Some(("Dirs", "Directories"))
-	);
+	assert_eq!(Find_Abbreviation("Ignore_Dirs"), Some(("Dirs", "Directories")));
 
 	assert_eq!(Find_Abbreviation("Env_Pairs"), Some(("Env", "Environment")));
 
@@ -1731,10 +1726,7 @@ fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
 
 	assert_eq!(Find_Action("Parser"), Some(("Parser", "Parse")));
 
-	assert_eq!(
-		Find_Action("ConfigValidator"),
-		Some(("Validator", "Validate"))
-	);
+	assert_eq!(Find_Action("ConfigValidator"), Some(("Validator", "Validate")));
 
 	assert_eq!(Find_Action("Renderer"), Some(("Renderer", "Render")));
 
@@ -1763,7 +1755,8 @@ fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
 }
 
 #[test]
-fn naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names() {
+fn naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names()
+ {
 	use Check::Acronym_Naming::{Counts, Scan_Text};
 
 	let mut Counts = Counts::default();
@@ -1796,7 +1789,8 @@ fn Build_Renderer() {}
 }
 
 #[test]
-fn naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline() {
+fn naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline()
+ {
 	use Check::Acronym_Naming::{Baseline_Relative, Run};
 
 	let Fixture = Scratch("naming-generated");
@@ -1899,8 +1893,11 @@ fn naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_bas
 fn Impact(Affected:&[&str]) -> Select::Plan {
 	let Request = Select::Request {
 		Changed:false,
+
 		Affected:Affected.iter().map(|Each| Each.to_string()).collect(),
+
 		Owners:Vec::new(),
+
 		Generators:Vec::new(),
 	};
 
@@ -1922,16 +1919,13 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
 
 	assert!(
-		Names(&Plan.Validators)
-			.iter()
-			.any(|Each| Each == "silent-failure"),
+		Names(&Plan.Validators).iter().any(|Each| Each == "silent-failure"),
 		"silent-failure must be selected: {:?}",
 		Plan.Validators
 	);
 
 	assert!(
-		Plan.Validators.len()
-			< LibraryMaintain::Registry::Validators().len(),
+		Plan.Validators.len() < LibraryMaintain::Registry::Validators().len(),
 		"declared inputs must narrow the selection below the full validator registry"
 	);
 
@@ -1964,7 +1958,9 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 			Each.Name
 				== "Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline"
 		}),
+
 		"{:?}",
+
 		Plan.Unit_Tests
 	);
 }
@@ -2058,9 +2054,7 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 	let Scenarios = Names(&Plan.Scenarios);
 
 	assert!(
-		Scenarios
-			.iter()
-			.any(|Each| Each == "conformance-statusbar-prettier"),
+		Scenarios.iter().any(|Each| Each == "conformance-statusbar-prettier"),
 		"{Scenarios:?}"
 	);
 
@@ -2072,9 +2066,9 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 	let Probes = Names(&Plan.Probes);
 
 	assert!(
-		Probes
-			.iter()
-			.any(|Each| Each == "conformance-statusbar-prettier#status-item-once"),
+		Probes.iter().any(|Each| {
+			Each == "conformance-statusbar-prettier#status-item-once"
+		}),
 		"{Probes:?}"
 	);
 
@@ -2159,8 +2153,7 @@ fn impact_selection_maps_declared_validator_input_without_full_fallback() {
 	);
 
 	assert!(
-		Plan.Validators.len()
-			< LibraryMaintain::Registry::Validators().len(),
+		Plan.Validators.len() < LibraryMaintain::Registry::Validators().len(),
 		"declared inputs must narrow a validator source change below the full registry"
 	);
 }
@@ -2200,8 +2193,7 @@ fn impact_selection_narrows_broad_generator_change_to_declared_checks() {
 	);
 
 	assert!(
-		Plan.Validators.len()
-			< LibraryMaintain::Registry::Validators().len(),
+		Plan.Validators.len() < LibraryMaintain::Registry::Validators().len(),
 		"a broad generator change must narrow below the full validator registry"
 	);
 }
@@ -2241,8 +2233,11 @@ fn impact_selection_maps_generator_output_to_declared_validator_input() {
 fn impact_selection_uses_declared_owner_and_digest_inputs() {
 	let Owner_Request = Select::Request {
 		Changed:false,
+
 		Affected:Vec::new(),
+
 		Owners:vec![String::from("Exchange")],
+
 		Generators:Vec::new(),
 	};
 
@@ -2265,8 +2260,11 @@ fn impact_selection_uses_declared_owner_and_digest_inputs() {
 
 	let Generator_Request = Select::Request {
 		Changed:false,
+
 		Affected:Vec::new(),
+
 		Owners:Vec::new(),
+
 		Generators:vec![String::from("Maintain.Registry")],
 	};
 
@@ -2376,8 +2374,11 @@ fn impact_selection_is_deterministic_and_every_check_has_a_reason() {
 fn impact_selection_owner_and_generator_inputs_are_validated() {
 	let Owner_Request = Select::Request {
 		Changed:false,
+
 		Affected:Vec::new(),
+
 		Owners:vec![String::from("Maintain")],
+
 		Generators:Vec::new(),
 	};
 
@@ -2395,8 +2396,11 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 
 	let Generator_Request = Select::Request {
 		Changed:false,
+
 		Affected:Vec::new(),
+
 		Owners:Vec::new(),
+
 		Generators:vec![String::from("Maintain.Codegen.Endpoint")],
 	};
 
@@ -2410,15 +2414,16 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 	);
 
 	assert!(
-		Names(&Generator_Plan.Gates)
-			.iter()
-			.any(|Each| Each == "CodegenCheck")
+		Names(&Generator_Plan.Gates).iter().any(|Each| Each == "CodegenCheck")
 	);
 
 	let Unknown_Owner = Select::Request {
 		Changed:false,
+
 		Affected:Vec::new(),
+
 		Owners:vec![String::from("Missing")],
+
 		Generators:Vec::new(),
 	};
 
@@ -2429,8 +2434,11 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 
 	let Unknown_Generator = Select::Request {
 		Changed:false,
+
 		Affected:Vec::new(),
+
 		Owners:Vec::new(),
+
 		Generators:vec![String::from("Maintain.Missing")],
 	};
 
@@ -2462,8 +2470,8 @@ fn impact_selection_parses_porcelain_lines_and_full_request() {
 		vec!["old.rs", "new.rs"]
 	);
 
-	let Full = Select::Build(&Root(), &Select::Request::default())
-		.expect("full plan");
+	let Full =
+		Select::Build(&Root(), &Select::Request::default()).expect("full plan");
 
 	assert_eq!(Full.Mode, Select::Mode::Full);
 
@@ -2485,11 +2493,7 @@ fn impact_selection_parses_porcelain_lines_and_full_request() {
 #[test]
 fn validate_cli_accepts_impact_selection_flags() {
 	use clap::Parser;
-
-	use LibraryMaintain::CLI::{
-		Root::Struct as CLIRoot,
-		Verb::Enum as Verb,
-	};
+	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
 
 	let Parsed = CLIRoot::try_parse_from([
 		"Maintain",
@@ -3825,18 +3829,16 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 
 	Write_Profile_Source_Tables(&Fixture, 23);
 
-	Validate_Source_Tables(&Fixture).expect("23 presets, 7 icon keys and both icon art files");
+	Validate_Source_Tables(&Fixture)
+		.expect("23 presets, 7 icon keys and both icon art files");
 
 	std::fs::remove_file(Fixture.join("Element/Mountain/app-icon-reactor.svg"))
 		.expect("remove reactor icon art");
 
-	let Missing_Art =
-		Validate_Source_Tables(&Fixture).expect_err("missing icon art is refused");
+	let Missing_Art = Validate_Source_Tables(&Fixture)
+		.expect_err("missing icon art is refused");
 
-	assert!(
-		Missing_Art.contains("app-icon-reactor.svg"),
-		"{Missing_Art}"
-	);
+	assert!(Missing_Art.contains("app-icon-reactor.svg"), "{Missing_Art}");
 
 	Write_Profile_Source_Tables(&Fixture, 22);
 
@@ -3851,8 +3853,13 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 	let Cargo_Profiles:std::collections::BTreeSet<String> =
 		["dev", "release"].into_iter().map(str::to_string).collect();
 
-	Validate_Cargo_Profile("debug", "dev", Some("development"), &Cargo_Profiles)
-		.expect("declared Cargo profile and matching NODE_ENV");
+	Validate_Cargo_Profile(
+		"debug",
+		"dev",
+		Some("development"),
+		&Cargo_Profiles,
+	)
+	.expect("declared Cargo profile and matching NODE_ENV");
 
 	let Undeclared = Validate_Cargo_Profile(
 		"debug",
@@ -3867,11 +3874,18 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 		"{Undeclared}"
 	);
 
-	let Wrong_Node_Environment =
-		Validate_Cargo_Profile("release", "release", Some("development"), &Cargo_Profiles)
-			.expect_err("NODE_ENV disagreeing with the Cargo profile is refused");
+	let Wrong_Node_Environment = Validate_Cargo_Profile(
+		"release",
+		"release",
+		Some("development"),
+		&Cargo_Profiles,
+	)
+	.expect_err("NODE_ENV disagreeing with the Cargo profile is refused");
 
-	assert!(Wrong_Node_Environment.contains("NODE_ENV"), "{Wrong_Node_Environment}");
+	assert!(
+		Wrong_Node_Environment.contains("NODE_ENV"),
+		"{Wrong_Node_Environment}"
+	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
@@ -3881,7 +3895,8 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads() {
+fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads()
+{
 	use LibraryMaintain::Gate::Check::Surface::Build_Environment_Read_Check::Check;
 
 	let Fixture = Scratch("build-env-read-ratchet");
@@ -3896,8 +3911,9 @@ fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads() 
 
 	assert!(
 		Findings.iter().any(|Each| {
-			Each.contains("unallowlisted runtime read of build/profile env `ProductFlavor`")
-				&& Each.contains("Element/Sample/Source/Read.rs")
+			Each.contains(
+				"unallowlisted runtime read of build/profile env `ProductFlavor`",
+			) && Each.contains("Element/Sample/Source/Read.rs")
 		}),
 		"{Findings:?}"
 	);
@@ -5365,10 +5381,7 @@ fn shared_framework_extended_ratchets_flag_debt_and_respect_allowlists() {
 		("ambient_clock", "Element/Sample/Source/Debt.rs:4"),
 		("epoch_conversion", "Element/Sample/Source/Debt.rs:5"),
 		("default_hasher", "Element/Sample/Source/Debt.rs:6"),
-		(
-			"default_hasher",
-			"Substrate/Hosted/Source/Digest/Sample.rs:1",
-		),
+		("default_hasher", "Substrate/Hosted/Source/Digest/Sample.rs:1"),
 		(
 			"default_hasher",
 			"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/Other.rs:1",
@@ -5481,9 +5494,7 @@ fn shared_framework_update_baseline_is_removal_only() {
 	);
 
 	assert!(
-		Growth_Errors
-			.iter()
-			.any(|Each| Each.contains("baseline not updated")),
+		Growth_Errors.iter().any(|Each| Each.contains("baseline not updated")),
 		"{Growth_Errors:?}"
 	);
 
@@ -5558,9 +5569,7 @@ fn shared_framework_update_baseline_is_removal_only() {
 	);
 
 	assert!(
-		Missing_Errors
-			.iter()
-			.any(|Each| Each.contains("baseline not updated")),
+		Missing_Errors.iter().any(|Each| Each.contains("baseline not updated")),
 		"{Missing_Errors:?}"
 	);
 
@@ -5715,7 +5724,8 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 }
 
 #[test]
-fn defines_flags_forbidden_client_environment_reads_and_missing_define_owners() {
+fn defines_flags_forbidden_client_environment_reads_and_missing_define_owners()
+{
 	use Check::Defines::Run;
 
 	let Fixture = Scratch("defines");

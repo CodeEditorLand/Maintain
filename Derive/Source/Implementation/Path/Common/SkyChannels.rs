@@ -10,5 +10,4 @@
 //!   the shared contract.
 
 /// The generated Sky channel mirror.
-pub const Const:&str =
-	"Element/Sky/Source/Function/Generated/SkyChannels.ts";
+pub const Const:&str = "Element/Sky/Source/Function/Generated/SkyChannels.ts";

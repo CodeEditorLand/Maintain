@@ -19,10 +19,8 @@ fn Fn() {
 	let Wires = HandlerExtract::Record::WireTable::Fn(&Vocabulary, &Channel);
 
 	let Rows =
-		Derive::Transport::Extract::Entry::Handlers::Fn(
-			&Root.join("../.."),
-		)
-		.expect("the handler registry is readable");
+		Derive::Transport::Extract::Entry::Handlers::Fn(&Root.join("../.."))
+			.expect("the handler registry is readable");
 
 	assert_eq!(Rows.len(), 287, "the handler registry row pin changed");
 
@@ -70,10 +68,14 @@ fn Fn() {
 }
 
 use std::{collections::BTreeSet, path::PathBuf};
-use ::Codegen::Sync::Registry::Channel as ChannelMirror;
-use ::Codegen::Sync::Registry::SkyEvent as SkyEventMirror;
-use ::Codegen::Sync::Relative;
-use ::Codegen::Sync::Walk;
-use Derive::Channel::Extract;
-use Derive::Handler::Extract as HandlerExtract;
-use Derive::SkyChannel::Extract as SkyChannelExtract;
+
+use ::Codegen::Sync::{
+	Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
+	Relative,
+	Walk,
+};
+use Derive::{
+	Channel::Extract,
+	Handler::Extract as HandlerExtract,
+	SkyChannel::Extract as SkyChannelExtract,
+};

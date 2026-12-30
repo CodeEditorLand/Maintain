@@ -271,19 +271,36 @@ pub fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-use crate::Editor::Extract;
-use crate::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
-use crate::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
-use crate::Editor::Project::Contract::Span::Struct as Span;
-use crate::Editor::Project::Expression::Expression::Enum as Expression;
-use crate::Editor::Project::Expression::Instruction::Enum as Instruction;
-use crate::Editor::Project::Model::Type::Struct as Type;
-use crate::Run::Analyse::Closure::Fn as Closure;
-use crate::Run::Entry::Imported::Fn as Imported;
-use crate::Run::Entry::Record::Fn as Record;
-use crate::Run::Entry::Resolve::Fn as Resolve;
-use crate::Run::Entry::Split::Fn as Split;
-use crate::Run::Fingerprint::Behaviour::Fn as Behaviour;
-use crate::Run::Fingerprint::Comments::Fn as Comments;
-use crate::Run::Fingerprint::Contract::Fn as Contract;
-use crate::Run::Fingerprint::Digest::Fn as Digest;
+
+use crate::{
+	Editor::{
+		Extract,
+		Project::{
+			Contract::{
+				Fingerprint::Struct as Fingerprint,
+				SourceIdentity::Struct as SourceIdentity,
+				Span::Struct as Span,
+			},
+			Expression::{
+				Expression::Enum as Expression,
+				Instruction::Enum as Instruction,
+			},
+			Model::Type::Struct as Type,
+		},
+	},
+	Run::{
+		Analyse::Closure::Fn as Closure,
+		Entry::{
+			Imported::Fn as Imported,
+			Record::Fn as Record,
+			Resolve::Fn as Resolve,
+			Split::Fn as Split,
+		},
+		Fingerprint::{
+			Behaviour::Fn as Behaviour,
+			Comments::Fn as Comments,
+			Contract::Fn as Contract,
+			Digest::Fn as Digest,
+		},
+	},
+};

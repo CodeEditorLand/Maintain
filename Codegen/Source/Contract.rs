@@ -7,15 +7,15 @@
 //!   Storage, Terminal, Task, Debug, Notebook, Comments, Webview,
 //!   Authentication, Telemetry, TreeView, Output, Configuration, Workspace,
 //!   Chat and Testing. It lives in typed Rust, not an internal JSON file.
-//! - `Render` emits two typed projections from that schema:
-//!   the split TypeScript layout under
-//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/`
-//!   (`Shared.ts` owns the `Codec`/`JSONValue` surface and cross-family DTO
-//!   types; `CodecRuntime.ts` owns the compact positional codec runtime that
-//!   imports the `Expect*`/`FailBoundary` helpers from the shared Common
-//!   Boundary owner; one `<Family>.ts` module holds each contract family's
-//!   interfaces plus compact positional `Define_Codec`/`Define_Tuple_Codec`
-//!   rows whose strict `encode`/`decode` bodies live in the runtime) with the
+//! - `Render` emits two typed projections from that schema: the split
+//!   TypeScript layout under
+//!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/` (`Shared.ts`
+//!   owns the `Codec`/`JSONValue` surface and cross-family DTO types;
+//!   `CodecRuntime.ts` owns the compact positional codec runtime that imports
+//!   the `Expect*`/`FailBoundary` helpers from the shared Common Boundary
+//!   owner; one `<Family>.ts` module holds each contract family's interfaces
+//!   plus compact positional `Define_Codec`/`Define_Tuple_Codec` rows whose
+//!   strict `encode`/`decode` bodies live in the runtime) with the
 //!   compatibility barrel
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts`
 //!   re-exporting `Shared` and every family module (not the internal runtime

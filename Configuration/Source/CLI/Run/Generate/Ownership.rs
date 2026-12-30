@@ -44,7 +44,7 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 		if Check {
 			return Err(::Generator::Runtime::Error::Enum::Refused(
 				String::from(
-					"--AcceptSizeBaseline cannot be combined with --Check"
+					"--AcceptSizeBaseline cannot be combined with --Check",
 				),
 			));
 		}
@@ -52,12 +52,9 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 		let Report = crate::Ownership::Size::Collect::Report(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-		let Baseline = crate::Ownership::Size::Baseline::Write(
-			&LandRoot,
-
-			&Report.Entries,
-		)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		let Baseline =
+			crate::Ownership::Size::Baseline::Write(&LandRoot, &Report.Entries)
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!(
 			"ownership size baseline: {} entries accepted",
@@ -91,7 +88,9 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 				"derivation `{ID}` is not registered"
 			))
 		})?
-		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| {
+			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 

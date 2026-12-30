@@ -1077,15 +1077,11 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 
 	// The canonical FeatureCore directory and the scanner's own directory are
 	// exempt from the fork scan.
-	std::fs::create_dir_all(
-		Temp.join("Element/Maintain/FeatureCore/Source"),
-	)
-	.expect("canonical dir");
+	std::fs::create_dir_all(Temp.join("Element/Maintain/FeatureCore/Source"))
+		.expect("canonical dir");
 
 	std::fs::write(
-		Temp.join(
-			"Element/Maintain/FeatureCore/Source/Registry.rs",
-		),
+		Temp.join("Element/Maintain/FeatureCore/Source/Registry.rs"),
 		"pub const FEATURES:&[FeatureRow] = &[FeatureRow::New(\"X\")];\n",
 	)
 	.expect("canonical file");

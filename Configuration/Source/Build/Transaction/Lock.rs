@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<LandRoot>) -> Result<Guard, Enum>`: opens
 //!   `<LandRoot>/Target/Build.lock`, takes an exclusive advisory lock on it
-//!   (`File::try_lock`) and writes the current pid into the file. It also
-//!   holds the shared-cache build lease
+//!   (`File::try_lock`) and writes the current pid into the file. It also holds
+//!   the shared-cache build lease
 //!   `<Hosted::Cache::Shared::Root(<LandRoot>)>/Build.lock` with the same
 //!   exclusive advisory lock and pid, so one real build at a time mutates the
 //!   shared cache across worktrees and agents of one checkout; when the shared
@@ -117,9 +117,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 /// Contention is `Err(Enum::Refused)` naming the owner pid and lock path; an
 /// unusable shared base is `Ok(None)` so the per-tree lock still guards the
 /// build and cache I/O stays best effort.
-fn Shared_Lease(
-	LandRoot:&Path,
-) -> Result<Option<(PathBuf, File)>, Enum> {
+fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, Enum> {
 	let Dir = Hosted::Cache::Shared::Root(LandRoot);
 
 	if std::fs::create_dir_all(&Dir).is_err() {

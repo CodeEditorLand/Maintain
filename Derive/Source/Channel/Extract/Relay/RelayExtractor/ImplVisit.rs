@@ -10,9 +10,7 @@
 //! - One leaf of `Derive::Channel::Extract::Relay::RelayExtractor`; the parent
 //!   module owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Vec<Relay::Struct>>
-	for Struct<'_>
-{
+impl crate::Editor::Parse::Visit::Trait<Vec<Relay::Struct>> for Struct<'_> {
 	fn Fn(
 		&self,
 

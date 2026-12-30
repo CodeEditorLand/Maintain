@@ -3,16 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
-//!   protocol fact (`Store::Upstream::VSCodeProtocol` in `Target/Knowledge.redb`)
-//!   and the typed policy (`Codegen::Generator::Protocol::Policy::Authored`),
-//!   derive one `ExtHostRPC/<Shape>` handler row set plus its method, dispatch
-//!   and gap rows and digests (`Rows::Derive`), render Mountain's
+//!   protocol fact (`Store::Upstream::VSCodeProtocol` in
+//!   `Target/Knowledge.redb`) and the typed policy
+//!   (`Codegen::Generator::Protocol::Policy::Authored`), derive one
+//!   `ExtHostRPC/<Shape>` handler row set plus its method, dispatch and gap
+//!   rows and digests (`Rows::Derive`), render Mountain's
 //!   `Configuration/Generated/Surface/RPC.rs`, Vine's
-//!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto` from that
-//!   one row set (`Render`), write each file through
+//!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto` from
+//!   that one row set (`Render`), write each file through
 //!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
-//!   false, and publish the same rows as typed
-//!   `Store::Derived::Kind::Protocol` rows after a real emit.
+//!   false, and publish the same rows as typed `Store::Derived::Kind::Protocol`
+//!   rows after a real emit.
 //! - `MUST` derive every row from the upstream protocol fact and the typed
 //!   policy, never from the committed generated modules or a probe ledger
 //!   (mechanism: only facts and policy are read).
@@ -61,21 +62,19 @@ pub mod Rows;
 mod Test {
 	use super::{Derived, Policy, Render, Row, Rows};
 
-	const Native_Override:[Policy::ProviderOverride; 1] = [
-		Policy::ProviderOverride {
+	const Native_Override:[Policy::ProviderOverride; 1] =
+		[Policy::ProviderOverride {
 			Surface:"ExtHostRPC/ExtHostAlphaShape",
 
 			Provider:"Native",
-		},
-	];
+		}];
 
-	const Unknown_Override:[Policy::ProviderOverride; 1] = [
-		Policy::ProviderOverride {
+	const Unknown_Override:[Policy::ProviderOverride; 1] =
+		[Policy::ProviderOverride {
 			Surface:"ExtHostRPC/UnknownShape",
 
 			Provider:"Native",
-		},
-	];
+		}];
 
 	fn Facts() -> Store::Upstream::VSCodeProtocol::Fact {
 		Store::Upstream::VSCodeProtocol::Fact {
@@ -115,19 +114,13 @@ mod Test {
 				ShapeMethods:[
 					(
 						String::from("ExtHostAlphaShape"),
-						vec![
-							String::from("$ping"),
-							String::from("$pong"),
-						],
+						vec![String::from("$ping"), String::from("$pong")],
 					),
 					(
 						String::from("MainThreadBetaShape"),
 						vec![String::from("$go")],
 					),
-					(
-						String::from("MainThreadEmptyShape"),
-						Vec::new(),
-					),
+					(String::from("MainThreadEmptyShape"), Vec::new()),
 				]
 				.into_iter()
 				.collect(),
@@ -143,7 +136,8 @@ mod Test {
 
 	#[test]
 	fn Derives_Handler_Method_Dispatch_And_Gap_Rows() {
-		let Rows = Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
+		let Rows =
+			Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
 
 		assert_eq!(Rows.Handlers.len(), 3, "handler rows");
 
@@ -161,7 +155,10 @@ mod Test {
 
 		assert_eq!(Rows.Handlers[0].Side, "ExtHost");
 
-		assert_eq!(Rows.Handlers[0].Tile, "Mountain/ExtHostRPC/ExtHostAlphaShape");
+		assert_eq!(
+			Rows.Handlers[0].Tile,
+			"Mountain/ExtHostRPC/ExtHostAlphaShape"
+		);
 
 		assert_eq!(Rows.Handlers[1].Side, "MainThread");
 
@@ -236,7 +233,8 @@ mod Test {
 
 	#[test]
 	fn Renders_One_Row_Set_With_Shared_Handler_Digest() {
-		let Rows = Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
+		let Rows =
+			Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
 
 		let Mountain = Render::Mountain_RPC(&Rows);
 
@@ -260,9 +258,13 @@ mod Test {
 
 		assert!(Vine.contains(&Digest.replace(":&str", ": &str")));
 
-		assert!(Proto.contains("rpc ExtHostAlphaShape(RPCRequest) returns (RPCResponse);"));
+		assert!(Proto.contains(
+			"rpc ExtHostAlphaShape(RPCRequest) returns (RPCResponse);"
+		));
 
-		assert!(Proto.contains("rpc MainThreadBetaShape(RPCRequest) returns (RPCResponse);"));
+		assert!(Proto.contains(
+			"rpc MainThreadBetaShape(RPCRequest) returns (RPCResponse);"
+		));
 
 		assert!(!Proto.contains("MainThreadEmptyShape(RPCRequest)"));
 
@@ -271,7 +273,8 @@ mod Test {
 
 	#[test]
 	fn Projects_Valid_Derived_Protocol_Rows() {
-		let Rows = Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
+		let Rows =
+			Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
 
 		let Derived = Derived::Rows(&Rows, &"a".repeat(64));
 
@@ -285,7 +288,8 @@ mod Test {
 			Store::Derived::Schema::Validate::Fn(Each)
 				.expect("derived Protocol row validates");
 
-			let Bytes = Store::Derived::Codec::Encode(Each).expect("encode row");
+			let Bytes =
+				Store::Derived::Codec::Encode(Each).expect("encode row");
 
 			let Decoded =
 				Store::Derived::Codec::Decode(&Bytes).expect("decode row");

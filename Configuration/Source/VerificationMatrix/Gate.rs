@@ -16,10 +16,10 @@
 //!   - fails a negative-control scenario without an `Expect = "fail"` step or a
 //!     missing negative-control test anchor;
 //!   - fails when any registered validator is not mapped by a matrix row;
-//!   - fails when any validator, derivation gate or named gate has no
-//!     explicit input declaration, when an owner or digest input names an
-//!     unregistered owner or unknown ledger selector, or when a named gate
-//!     input declaration is repeated or unreferenced;
+//!   - fails when any validator, derivation gate or named gate has no explicit
+//!     input declaration, when an owner or digest input names an unregistered
+//!     owner or unknown ledger selector, or when a named gate input declaration
+//!     is repeated or unreferenced;
 //!   - fails when any built-in scenario other than the selftest and the
 //!     negative control is not mapped as a packaged probe, or when
 //!     `runner-negative-control` is not referenced.
@@ -392,14 +392,13 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		));
 	}
 }
+
 fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	let Owners:Vec<&str> =
 		::Generator::Registry::Owners().iter().map(|Each| Each.Name).collect();
 
-	let Validators:Vec<&str> = crate::Registry::Validators()
-		.iter()
-		.map(|Each| Each.Name)
-		.collect();
+	let Validators:Vec<&str> =
+		crate::Registry::Validators().iter().map(|Each| Each.Name).collect();
 
 	let Derivation_Gates:Vec<&str> = crate::Registry::Derivation_Gates()
 		.iter()
@@ -514,10 +513,8 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 
 		if Gate.Inputs.is_empty() {
-			Errors.push(format!(
-				"named gate `{}` declares no inputs",
-				Gate.Name
-			));
+			Errors
+				.push(format!("named gate `{}` declares no inputs", Gate.Name));
 		}
 
 		Validate_Declared_Inputs(
@@ -532,9 +529,8 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 	for Name in &Named {
 		if !Declared.contains(Name) {
-			Errors.push(format!(
-				"named gate `{Name}` has no input declaration"
-			));
+			Errors
+				.push(format!("named gate `{Name}` has no input declaration"));
 		}
 	}
 
@@ -562,9 +558,8 @@ fn Validate_Declared_Inputs(
 ) {
 	for Input in Inputs {
 		if Input.Value.trim().is_empty() {
-			Errors.push(format!(
-				"{Label} `{Name}` has an empty declared input"
-			));
+			Errors
+				.push(format!("{Label} `{Name}` has an empty declared input"));
 
 			continue;
 		}
@@ -577,6 +572,7 @@ fn Validate_Declared_Inputs(
 				{
 					Errors.push(format!(
 						"{Label} `{Name}` declared file input `{}` is not a path, directory or glob",
+
 						Input.Value
 					));
 				}
@@ -595,6 +591,7 @@ fn Validate_Declared_Inputs(
 				if !Selectors.contains(Input.Value) {
 					Errors.push(format!(
 						"{Label} `{Name}` declared digest input `{}` is not a ledger input or output selector",
+
 						Input.Value
 					));
 				}

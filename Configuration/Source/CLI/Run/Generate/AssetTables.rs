@@ -55,7 +55,9 @@ pub fn Fn(Check:bool) -> Type<()> {
 				"derivation `{ID}` is not registered"
 			))
 		})?
-		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| {
+			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 

@@ -142,7 +142,13 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true, features = ["net", "rt", "rt-multi-thread", "sync", "time"] }
+tokio = { workspace = true, features = [
+	"net",
+	"rt",
+	"rt-multi-thread",
+	"sync",
+	"time"
+] }
 tokio-tungstenite = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }

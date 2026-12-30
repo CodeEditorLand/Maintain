@@ -68,6 +68,6 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 use Identity::Digest;
-
 use ::Knowledge::{Database, Record};
+
 use crate::Verify::Replay;

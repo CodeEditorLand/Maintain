@@ -16,5 +16,4 @@ pub(in crate::Query::Demand) enum Enum {
 }
 
 use serde::{Deserialize, Serialize};
-
 use ::Derive::Editor::Project::Contract::Projection::Struct as Projection;

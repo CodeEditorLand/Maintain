@@ -6,25 +6,25 @@
 //!   the production registry runner resolves one registered validator by name,
 //!   returns the typed `Validate::Report::Report`, records the typed verdict
 //!   (`Passed` + `Counts`) in the bounded ledger and settles the counters.
-//! - `Proactor_Suite_Matches_Synchronous_Run_For_Defines`: `Handle::Run` through
-//!   the session produces the same aggregated report (name, `[<validator>]` row
-//!   prefixing, row order, unknown `--Only` row) as `Validate::Run` for a cheap
-//!   read-only validator (`defines`, which reads only the authored define
-//!   tables and never writes).
+//! - `Proactor_Suite_Matches_Synchronous_Run_For_Defines`: `Handle::Run`
+//!   through the session produces the same aggregated report (name,
+//!   `[<validator>]` row prefixing, row order, unknown `--Only` row) as
+//!   `Validate::Run` for a cheap read-only validator (`defines`, which reads
+//!   only the authored define tables and never writes).
 //! - Ordering, single-flight, cancellation/timeout/stale, lane and permit
 //!   overload, the read-only facts guard and the registry-order suite are
 //!   pinned as unit tests inside `Validate/Proactor.rs` with a deterministic
 //!   fake runner and a condvar release gate (no wall-clock sleeps).
-//! - `MUST` stay read-only: no test passes `--UpdateBaseline`, no
-//!   test triggers `Rest Fact`, and no test writes repository artifacts.
+//! - `MUST` stay read-only: no test passes `--UpdateBaseline`, no test triggers
+//!   `Rest Fact`, and no test writes repository artifacts.
 //!
 //! ## Limits
 //!
 //! - These tests need the opt-in `Reactor` Cargo feature; the test target
 //!   declares `required-features = ["Reactor"]`.
 //! - `defines` reads the authored define tables, so its pass/fail verdict
-//!   depends on the tree state; the tests assert the typed shape and
-//!   sync/async parity, not that the tree is currently fresh.
+//!   depends on the tree state; the tests assert the typed shape and sync/async
+//!   parity, not that the tree is currently fresh.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

@@ -35,7 +35,5 @@ pub fn Fn(Verb:&str, Name:&str, Entry:&Profile) {
 }
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Configuration,
-	Configuration::Profile::Struct as Profile,
-};
+
+use crate::{Configuration, Configuration::Profile::Struct as Profile};

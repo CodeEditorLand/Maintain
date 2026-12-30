@@ -56,6 +56,6 @@ impl Struct {
 }
 
 use regex::Regex;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::Reverse::Sender::Patterns::Struct;

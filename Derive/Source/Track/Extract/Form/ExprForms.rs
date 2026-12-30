@@ -22,15 +22,11 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 			match Each.op {
 				syn::BinOp::Or(_) => {
 					let mut Forms =
-						crate::Track::Extract::Form::ExprForms::Fn(
-							&Each.left,
-						);
+						crate::Track::Extract::Form::ExprForms::Fn(&Each.left);
 
-					Forms.extend(
-						crate::Track::Extract::Form::ExprForms::Fn(
-							&Each.right,
-						),
-					);
+					Forms.extend(crate::Track::Extract::Form::ExprForms::Fn(
+						&Each.right,
+					));
 
 					Forms
 				},

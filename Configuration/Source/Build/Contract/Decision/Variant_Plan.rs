@@ -33,14 +33,13 @@ pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
 use std::collections::{BTreeMap, HashMap};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::{
-	Build::Contract::Decision::{
-		Environment_Pairs::Fn as Environment_Pairs,
-		Normalize_Mode::Fn as Normalize_Mode,
-		Normalize_Variant::Fn as Normalize_Variant,
-		Resolve::Fn as Resolve,
-		Struct,
-		Summary::Fn as Summary,
-	},
+
+use crate::Build::Contract::Decision::{
+	Environment_Pairs::Fn as Environment_Pairs,
+	Normalize_Mode::Fn as Normalize_Mode,
+	Normalize_Variant::Fn as Normalize_Variant,
+	Resolve::Fn as Resolve,
+	Struct,
+	Summary::Fn as Summary,
 };
 use self::Fn as Variant_Plan;

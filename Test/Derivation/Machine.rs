@@ -136,15 +136,13 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 
 #[test]
 fn FactKeys_Domain_Matches_Compute_And_Reuses() {
-
 	let Root = root();
 
 	let Machine = Machine::New();
 
 	let Input = FactKeys::Input { Root:Root.clone() };
 
-	let Direct = Derive::FactKeys::Compute::Fn(&Root)
-		.expect("direct compute");
+	let Direct = Derive::FactKeys::Compute::Fn(&Root).expect("direct compute");
 
 	let First =
 		Machine.Derive::<FactKeys::Domain>(&Input).expect("domain derive");
@@ -177,7 +175,6 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 
 #[test]
 fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
-
 	let Root = root();
 
 	let CacheDir = std::env::temp_dir()
@@ -216,12 +213,10 @@ fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
 
 #[test]
 fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
-
 	let Root = root();
 
 	let Direct = LibraryMaintain::KnowledgeDCE::Run::Fn(
 		&Root,
-
 		&LibraryMaintain::KnowledgeDCE::Run::Options {
 			Write:false,
 			Services:true,
@@ -321,7 +316,6 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 
 #[test]
 fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
-
 	let Root = root();
 
 	let Input = ServiceGraphDerivation::Input {
@@ -341,7 +335,6 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 
 	assert_eq!(
 		serde_json::to_value(&First.Value.Summary).expect("summary json"),
-
 		serde_json::to_value(&Direct.Summary).expect("direct summary json")
 	);
 
@@ -383,7 +376,6 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 
 	assert_eq!(
 		serde_json::to_value(&Decoded).expect("decoded json"),
-
 		serde_json::to_value(&Direct).expect("direct json")
 	);
 
@@ -405,7 +397,6 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 
 #[test]
 fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
-
 	let Root = root();
 
 	let Input = ServiceGraphDerivation::Input {
@@ -416,7 +407,6 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 
 	let CacheDir = std::env::temp_dir().join(format!(
 		"maintain-servicegraph-derivation-{}",
-
 		std::process::id()
 	));
 
@@ -444,7 +434,6 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 
 	assert_eq!(
 		serde_json::to_value(&Second.Value).expect("cached json"),
-
 		serde_json::to_value(&First.Value).expect("first json")
 	);
 
@@ -453,7 +442,6 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 
 #[test]
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
-
 	let IDs = Catalog::IDs();
 
 	assert_eq!(IDs.len(), 24);
@@ -486,7 +474,6 @@ fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 
 #[test]
 fn Catalog_Emit_And_Check_Validator_Domain_Has_No_Artifacts() {
-
 	let Root = root();
 
 	let Machine = Machine::New();
@@ -515,7 +502,6 @@ fn Catalog_Emit_And_Check_Validator_Domain_Has_No_Artifacts() {
 
 #[test]
 fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
-
 	let Root = root();
 
 	let Build = Machine::New()
@@ -602,7 +588,6 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 
 #[test]
 fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
-
 	let Root = root();
 
 	let Outcome = Machine::New()
@@ -613,7 +598,6 @@ fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
 
 	let Text = LibraryMaintain::FeatureMatrix::Matrix::Certificate_JSON(
 		&Root,
-
 		&Outcome.Value,
 	)
 	.expect("rendered certificate");
@@ -647,7 +631,6 @@ fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
 
 #[test]
 fn Conformance_Domain_Attests_Manifest_And_Reuses() {
-
 	let Root = root();
 
 	let Input =
@@ -672,7 +655,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 	assert_eq!(
 		First.Value.Behavioural_Certificates
 			+ First.Value.Structural_Certificates,
-
 		First.Value.Certificates
 	);
 
@@ -682,7 +664,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(
 		First.Value.Manifest_Generator,
-
 		"Mountain::IPC::ReactorConformance::Report::Export"
 	);
 
@@ -693,7 +674,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	let Stored_Rows = ::Store::Derived::Read::Fn(
 		&Store_Path,
-
 		::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 	)
 	.unwrap_or_else(|Why| {
@@ -701,7 +681,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 			"typed conformance rows in {}: {Why}; run the gated export \
 			 `{}`",
 			Store_Path.display(),
-
 			LibraryMaintain::Derivation::Conformance::Manifest_Refresh_Command
 		)
 	});
@@ -711,7 +690,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 		.map(|Row| {
 			(
 				Row.Key.clone(),
-
 				::Store::Derived::Codec::Encode(Row)
 					.expect("encode conformance row"),
 			)
@@ -720,7 +698,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(
 		First.Value.Manifest_Digest,
-
 		::Store::Derived::Digest::Rows(&Encoded)
 	);
 
@@ -740,7 +717,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(
 		First.Certificate.Regen,
-
 		LibraryMaintain::Derivation::Conformance::Regen_Command
 	);
 
@@ -752,13 +728,11 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(
 		First.Certificate.Inputs.len(),
-
 		LibraryMaintain::Derivation::Conformance::Inputs.len()
 	);
 
 	assert_eq!(
 		First.Certificate.Inputs[0].Path,
-
 		LibraryMaintain::Derivation::Conformance::Inputs[0]
 	);
 
@@ -780,7 +754,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 			.Metadata
 			.get("Evidence")
 			.and_then(serde_json::Value::as_str),
-
 		Some("RecordedManifestOnly")
 	);
 
@@ -790,7 +763,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 			.Metadata
 			.get("BehaviouralSuitesExecuted")
 			.and_then(serde_json::Value::as_bool),
-
 		Some(false)
 	);
 
@@ -800,7 +772,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 			.Metadata
 			.get("EvidenceTable")
 			.and_then(serde_json::Value::as_str),
-
 		Some(LibraryMaintain::Derivation::Conformance::Evidence_Table)
 	);
 
@@ -827,7 +798,6 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 #[test]
 fn Conformance_Committed_Certificate_Equals_Derived_Outcome() {
-
 	let Root = root();
 
 	let Machine = Machine::New();
@@ -846,18 +816,14 @@ fn Conformance_Committed_Certificate_Equals_Derived_Outcome() {
 		Hosted::Certificate::Read(&Root, Relative).unwrap_or_else(|Why| {
 			panic!(
 				"{Relative}: {Why}; regenerate with `{}`",
-
 				LibraryMaintain::Derivation::Conformance::Regen_Command
 			)
 		});
 
 	assert_eq!(
 		Committed,
-
 		Outcome.Certificate,
-
 		"committed conformance certificate is stale; regenerate with `{}`",
-
 		LibraryMaintain::Derivation::Conformance::Regen_Command
 	);
 
@@ -867,14 +833,12 @@ fn Conformance_Committed_Certificate_Equals_Derived_Outcome() {
 
 	let Text = LibraryMaintain::Derivation::Conformance::Certificate_Text(
 		&Root,
-
 		&Outcome.Value,
 	)
 	.expect("rendered certificate");
 
 	assert_eq!(
 		Text.as_bytes(),
-
 		std::fs::read(Root.join(Relative))
 			.expect("committed certificate bytes")
 			.as_slice()
@@ -886,14 +850,12 @@ fn Conformance_Committed_Certificate_Equals_Derived_Outcome() {
 
 	assert!(
 		Checked.is_empty(),
-
 		"conformance certificate is stale: {Checked:?}"
 	);
 }
 
 #[test]
 fn Conformance_Encode_Roundtrips_And_Rejects_Garbage() {
-
 	let Root = root();
 
 	let Machine = Machine::New();
@@ -927,7 +889,6 @@ fn Conformance_Encode_Roundtrips_And_Rejects_Garbage() {
 }
 
 fn Conformance_Manifest() -> serde_json::Value {
-
 	serde_json::json!({
 		"certificates": [
 			{
@@ -983,34 +944,28 @@ fn Conformance_Manifest() -> serde_json::Value {
 fn Row_Column(
 	Name:&str,
 
-	Value: ::Store::Derived::Value::Enum,
+	Value:::Store::Derived::Value::Enum,
 ) -> ::Store::Derived::Column::Type {
-
 	::Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
 
 fn Row_Text(Name:&str, Value:&str) -> ::Store::Derived::Column::Type {
-
 	Row_Column(Name, ::Store::Derived::Value::Enum::Text(Value.to_string()))
 }
 
 fn Row_Unsigned(Name:&str, Value:u64) -> ::Store::Derived::Column::Type {
-
 	Row_Column(Name, ::Store::Derived::Value::Enum::Unsigned(Value))
 }
 
 fn Row_Flag(Name:&str, Value:bool) -> ::Store::Derived::Column::Type {
-
 	Row_Column(Name, ::Store::Derived::Value::Enum::Flag(Value))
 }
 
 fn Row_List(Name:&str, Values:Vec<String>) -> ::Store::Derived::Column::Type {
-
 	Row_Column(Name, ::Store::Derived::Value::Enum::TextList(Values))
 }
 
 fn Manifest_Strings(Value:&serde_json::Value) -> Vec<String> {
-
 	Value
 		.as_array()
 		.expect("string array")
@@ -1022,19 +977,17 @@ fn Manifest_Strings(Value:&serde_json::Value) -> Vec<String> {
 fn Conformance_Rows(
 	Manifest:&serde_json::Value,
 ) -> Vec<::Store::Derived::Row::Type> {
-
 	let mut Rows:Vec<::Store::Derived::Row::Type> = Vec::new();
 
 	for Entry in
 		Manifest["certificates"].as_array().expect("certificates array")
-
 	{
 		let Surface = Entry["surface"].as_str().expect("surface").to_string();
 
 		let Family = Entry["family"].as_str().expect("family").to_string();
 
 		Rows.push(::Store::Derived::Row::Type {
-			Kind: ::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+			Kind:::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
 			Key:format!("Certificate/{Surface}\u{1f}{Family}"),
 
@@ -1042,7 +995,6 @@ fn Conformance_Rows(
 				Row_Text("Family", &Family),
 				Row_Text(
 					"Fidelity",
-
 					Entry["fidelity"].as_str().expect("fidelity"),
 				),
 				Row_Text("Oracle", Entry["oracle"].as_str().expect("oracle")),
@@ -1051,22 +1003,18 @@ fn Conformance_Rows(
 				Row_Flag("Exact", Entry["exact"].as_bool().expect("exact")),
 				Row_Unsigned(
 					"Checks",
-
 					Entry["checks"].as_u64().expect("checks"),
 				),
 				Row_Unsigned(
 					"Passed",
-
 					Entry["passed"].as_u64().expect("passed"),
 				),
 				Row_Unsigned(
 					"Failed",
-
 					Entry["failed"].as_u64().expect("failed"),
 				),
 				Row_Unsigned(
 					"Unsupported",
-
 					Entry["unsupported"].as_u64().expect("unsupported"),
 				),
 				Row_Unsigned("Gaps", Entry["gaps"].as_u64().expect("gaps")),
@@ -1085,63 +1033,54 @@ fn Conformance_Rows(
 	let Counts = &Manifest["counts"];
 
 	Rows.push(::Store::Derived::Row::Type {
-		Kind: ::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		Kind:::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
 		Key:String::from(LibraryMaintain::Derivation::Conformance::Summary_Key),
 
 		Values:vec![
 			Row_Unsigned(
 				"CertificateCount",
-
 				Counts["certificates"].as_u64().expect("certificates"),
 			),
 			Row_Unsigned("Checks", Report["checks"].as_u64().expect("checks")),
 			Row_Flag("Exact", Report["exact"].as_bool().expect("exact")),
 			Row_Unsigned(
 				"ExactCertificateCount",
-
 				Counts["exactCertificates"]
 					.as_u64()
 					.expect("exactCertificates"),
 			),
 			Row_Unsigned(
 				"ExactSurfaceCount",
-
 				Counts["exactSurfaces"].as_u64().expect("exactSurfaces"),
 			),
 			Row_List(
 				"ExactSurfaces",
-
 				Manifest_Strings(&Manifest["exactSurfaces"]),
 			),
 			Row_Unsigned("Failed", Report["failed"].as_u64().expect("failed")),
 			Row_List("Families", Manifest_Strings(&Manifest["families"])),
 			Row_Unsigned(
 				"FamilyCount",
-
 				Counts["families"].as_u64().expect("families"),
 			),
 			Row_Text(
 				"Fidelity",
-
 				Report["fidelity"].as_str().expect("fidelity"),
 			),
 			Row_Unsigned("Gaps", Report["gaps"].as_u64().expect("gaps")),
 			Row_Text(
 				"Generator",
-
 				Manifest["generator"].as_str().expect("generator"),
 			),
 			Row_Unsigned("Passed", Report["passed"].as_u64().expect("passed")),
 			Row_Unsigned(
 				"SchemaVersion",
-
 				Manifest["schemaVersion"].as_u64().expect("schemaVersion"),
 			),
 			Row_Unsigned("Suites", Report["suites"].as_u64().expect("suites")),
 			Row_Unsigned(
 				"Unsupported",
-
 				Report["unsupported"].as_u64().expect("unsupported"),
 			),
 		],
@@ -1157,7 +1096,6 @@ fn Conformance_Rows(
 }
 
 fn Write_Conformance_Rows(Root:&Path, Manifest:&serde_json::Value) {
-
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -1170,7 +1108,6 @@ fn Write_Conformance_Rows(Root:&Path, Manifest:&serde_json::Value) {
 }
 
 fn Write_Conformance_File(Path:&Path, Text:&str) {
-
 	if let Some(Parent) = Path.parent() {
 		std::fs::create_dir_all(Parent).expect("fixture parent");
 	}
@@ -1180,10 +1117,8 @@ fn Write_Conformance_File(Path:&Path, Text:&str) {
 
 #[test]
 fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
-
 	let Scratch = std::env::temp_dir().join(format!(
 		"maintain-conformance-derivation-{}",
-
 		std::process::id()
 	));
 
@@ -1191,16 +1126,12 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 	for Relative in [
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
-
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
-
 		"Substrate/Reactor/Source/Conformance.rs",
-
 		"Substrate/Reactor/Source/Conformance/Certificate.rs",
 	] {
 		Write_Conformance_File(
 			&Scratch.join(Relative),
-
 			"// conformance fixture source\n",
 		);
 	}
@@ -1255,7 +1186,6 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 	assert_eq!(
 		Emitted.Emitted[0].Path,
-
 		Scratch.join(
 			LibraryMaintain::Derivation::Conformance::Certificate_Relative
 		)
@@ -1271,10 +1201,8 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 	assert_eq!(
 		Written,
-
 		LibraryMaintain::Derivation::Conformance::Certificate_Text(
 			&Scratch,
-
 			&Emitted.Value
 		)
 		.expect("rendered fixture certificate")
@@ -1304,9 +1232,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 		Bad.Value.Problems.iter().any(|Each| {
 			Each.contains("structural certificate must never certify Exact")
 		}),
-
 		"problems: {:?}",
-
 		Bad.Value.Problems
 	);
 
@@ -1315,9 +1241,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 			.Problems
 			.iter()
 			.any(|Each| Each.contains("exact true disagrees")),
-
 		"problems: {:?}",
-
 		Bad.Value.Problems
 	);
 
@@ -1326,9 +1250,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 			.Problems
 			.iter()
 			.any(|Each| Each.contains("counts-exact-certificates")),
-
 		"problems: {:?}",
-
 		Bad.Value.Problems
 	);
 
@@ -1345,7 +1267,6 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 	assert!(
 		Problems.iter().any(|Each| Each.Code == "conformance-manifest"),
-
 		"problems: {Problems:?}"
 	);
 
@@ -1355,7 +1276,6 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 	assert!(
 		Stale.iter().any(|Each| Each.Changed),
-
 		"changed manifest must make the certificate stale"
 	);
 
@@ -1418,7 +1338,6 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 #[test]
 fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
-
 	let Projection = Catalog::Ledger_JSON();
 
 	let Rows =
@@ -1426,9 +1345,7 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	assert_eq!(
 		Rows.len(),
-
 		Catalog::All().len(),
-
 		"one projected ledger row per catalog domain"
 	);
 
@@ -1449,7 +1366,6 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	assert!(
 		Findings.is_empty(),
-
 		"published generation-ledger rows mirror the registry projection: \
 		 {Findings:?}"
 	);
@@ -1466,7 +1382,6 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	assert_eq!(
 		Missing_Rows, 1,
-
 		"the one removed generator row is reported missing: {Missing:?}"
 	);
 
@@ -1475,7 +1390,6 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 			Each.Code == "LedgerRowMissing"
 				&& Each.Subject.as_deref() == Some("Maintain.Codegen.Product")
 		}),
-
 		"the missing finding names the removed generator row: {Missing:?}"
 	);
 
@@ -1488,14 +1402,12 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 
 	assert!(
 		Section.iter().any(|Each| Each.Code == "LedgerSectionDrift"),
-
 		"a missing ledger header is reported as section drift: {Section:?}"
 	);
 }
 
 #[test]
 fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
-
 	use LibraryMaintain::Derivation::ReactorDescriptors;
 
 	let Root = root();
@@ -1522,9 +1434,7 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 	assert!(
 		First.Value.Problems.is_empty(),
-
 		"problems: {:?}",
-
 		First.Value.Problems
 	);
 
@@ -1532,9 +1442,7 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 	assert!(
 		First.Value.Checks.iter().all(|Each| Each.Level == "pass"),
-
 		"checks: {:?}",
-
 		First.Value.Checks
 	);
 
@@ -1631,7 +1539,6 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 #[test]
 fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
-
 	use Hosted::Derivation::Domain as DerivationDomain;
 
 	let Root = root();
@@ -1646,9 +1553,9 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 	)
 	.expect("protocol fact");
 
-	let Route = std::fs::read(Root.join(
-		Derive::FactKeys::Constants::LanguageRouteSource,
-	))
+	let Route = std::fs::read(
+		Root.join(Derive::FactKeys::Constants::LanguageRouteSource),
+	)
 	.expect("language route source");
 
 	let mut Expected = Hosted::Derivation::Fingerprint::New();
@@ -1672,14 +1579,10 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 
 	assert_eq!(
 		Key,
-
 		Hosted::Derivation::Key::Of(&[
 			Hosted::Derivation::MachineVersion.as_bytes(),
-
 			<FactKeys::Domain as DerivationDomain>::ID.as_bytes(),
-
 			<FactKeys::Domain as DerivationDomain>::VERSION.as_bytes(),
-
 			Expected.As_Bytes(),
 		])
 	);
@@ -1687,7 +1590,6 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 
 #[test]
 fn KnowledgeDCE_Digests_Only_Equals_Full_Ingest() {
-
 	let Root = root();
 
 	let Full =
@@ -1699,9 +1601,7 @@ fn KnowledgeDCE_Digests_Only_Equals_Full_Ingest() {
 	assert_eq!(Only, Full.Digests);
 
 	assert_eq!(
-		Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Only)
-			.As_Bytes(),
-
+		Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Only).As_Bytes(),
 		Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Full.Digests)
 			.As_Bytes()
 	);

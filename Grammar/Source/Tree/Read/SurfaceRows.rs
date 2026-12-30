@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `Fn(File:&Path, Family:&str) -> syn::Result<Vec<String>>`: every unique
-//!   `Surface: "..."` row in a Maintain-generated surface table, filtered to `Family` when
-//!   it is non-empty.
+//!   `Surface: "..."` row in a Maintain-generated surface table, filtered to
+//!   `Family` when it is non-empty.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Grammar::Tree::Read`; the parent module owns the shared
 //!   contract.
 
-/// Every unique `Surface: "..."` row in a Maintain-generated surface table, filtered to
-/// `Family` when it is non-empty.
+/// Every unique `Surface: "..."` row in a Maintain-generated surface table,
+/// filtered to `Family` when it is non-empty.
 ///
 /// The table repeats `SURFACES` rows inside its `NATIVE` handler table; one
 /// row per distinct Surface is returned so `Implemented`/`Missing` count

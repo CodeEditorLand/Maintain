@@ -16,9 +16,9 @@
 //!   `Hosted::Stage::Budget::Policy` and reports meaningful regressions only
 //!   (relative ratios, never host-specific absolute ceilings).
 //! - `Gate`: validates the catalog and evaluates the recorded
-//!   `performance/report` stage-cache entry against `performance/baseline`
-//!   when present; missing recorded traces are not regressions, malformed
-//!   reports and meaningful regressions fail.
+//!   `performance/report` stage-cache entry against `performance/baseline` when
+//!   present; missing recorded traces are not regressions, malformed reports
+//!   and meaningful regressions fail.
 //! - `Command`: the `Maintain Performance` verb; records samples from existing
 //!   trace files, accepts a baseline and checks for regressions without
 //!   launching builds or creating a parallel benchmark orchestrator.
@@ -27,7 +27,8 @@
 //!   `Hosted::Stage::Budget::Report` (`land.performance.report/1`); this module
 //!   never creates a second trace/report schema, cache, table or inventory.
 //!   Reports are stored through the existing `Hosted::Stage::Cache` manager in
-//!   the `performance` namespace (`performance/report`, `performance/baseline`).
+//!   the `performance` namespace (`performance/report`,
+//!   `performance/baseline`).
 //!
 //! ## Limits
 //!

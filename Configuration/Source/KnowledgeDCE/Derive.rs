@@ -24,6 +24,10 @@
 //!   callers pass its outcome in, or `None` for `--NoServices`.
 
 use serde_json::Value;
+use ::Generator::KnowledgeDCE::{
+	Contract::MachineVersion,
+	JSON::{Canonical, Compact, Object, Pretty, SHA256, Text},
+};
 
 use super::{
 	Decide::{DecideProfiles, Decisions},
@@ -34,8 +38,6 @@ use super::{
 	Services::ServicesOutcome,
 	Validate::{Fn as ValidatePlan, Invariant},
 };
-
-use ::Generator::KnowledgeDCE::{Contract::MachineVersion, JSON::{Canonical, Compact, Object, Pretty, SHA256, Text}};
 
 /// Everything the pure derivation produces.
 #[derive(Clone, Debug)]
@@ -248,7 +250,8 @@ pub fn Fn(
 		),
 	]);
 
-	let Fp = ::Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests);
+	let Fp =
+		::Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests);
 
 	let DeriverKey = Hosted::Derivation::Key::Of(&[
 		Hosted::Derivation::MachineVersion.as_bytes(),
@@ -296,7 +299,9 @@ pub fn Fn(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-		Value::String(::Generator::KnowledgeDCE::Contract::Output_Schema.to_string()),
+		Value::String(
+			::Generator::KnowledgeDCE::Contract::Output_Schema.to_string(),
+		),
 	);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(

@@ -4,16 +4,16 @@
 //!
 //! - `Begin(LandRoot, At, Producer, Renderer, Material) -> Decision`: build the
 //!   pre-render identity of one artifact through `Hosted::Stage::Cache` and
-//!   probe it before the renderer runs. The identity uses the shared stage-cache
-//!   manager (`Hosted::Stage::Cache::Manager_Of(LandRoot)`), namespace
-//!   `maintain-codegen-render`, slot name the root-relative output path, the
-//!   renderer identity/version as its generator, the renderer's derived
-//!   rows/skeleton `Material` digest as its input, and a configuration digest
-//!   over the producer and `Source_Digest(LandRoot)`. `Decision::Hit` means the
-//!   recorded identity matches and the existing output file still has its
-//!   recorded SHA-256 (`Files_Current_At`), so the caller skips rendering and
-//!   reports unchanged; `Decision::Miss(Ticket)` means the caller renders and
-//!   writes the artifact and then records the pre-render marker.
+//!   probe it before the renderer runs. The identity uses the shared
+//!   stage-cache manager (`Hosted::Stage::Cache::Manager_Of(LandRoot)`),
+//!   namespace `maintain-codegen-render`, slot name the root-relative output
+//!   path, the renderer identity/version as its generator, the renderer's
+//!   derived rows/skeleton `Material` digest as its input, and a configuration
+//!   digest over the producer and `Source_Digest(LandRoot)`. `Decision::Hit`
+//!   means the recorded identity matches and the existing output file still has
+//!   its recorded SHA-256 (`Files_Current_At`), so the caller skips rendering
+//!   and reports unchanged; `Decision::Miss(Ticket)` means the caller renders
+//!   and writes the artifact and then records the pre-render marker.
 //! - `Fn(LandRoot, At, Producer, Renderer, Material, DryRun, Render) ->
 //!   Type<Emit::Struct>`: the one-step form for a generator that renders and
 //!   writes one artifact: a hit returns the unchanged `Emit::Struct` without
@@ -23,38 +23,38 @@
 //!   `Ticket::Record` on a real run.
 //! - `Verbatim(LandRoot, At, Producer, Renderer, Material, DryRun, Label,
 //!   Render) -> Type<bool>`: the same pre-render probe for a verbatim artifact
-//!   that must be written without the Eliminate banner: a hit returns unchanged;
-//!   a miss calls `Render`, writes through `Hosted::File::WriteChanged::Fn`
-//!   (or compares without writing on a dry run) and records the pre-render
-//!   marker on a real run; a write failure is `Enum::Manifest` prefixed with
-//!   `Label`.
-//! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on a
-//!   dry run, an uncacheable identity or (for `Record`) an unreadable output;
+//!   that must be written without the Eliminate banner: a hit returns
+//!   unchanged; a miss calls `Render`, writes through
+//!   `Hosted::File::WriteChanged::Fn` (or compares without writing on a dry
+//!   run) and records the pre-render marker on a real run; a write failure is
+//!   `Enum::Manifest` prefixed with `Label`.
+//! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on
+//!   a dry run, an uncacheable identity or (for `Record`) an unreadable output;
 //!   otherwise record one `Hosted::Stage::Cache::Output` for the root-relative
 //!   output with the written file's SHA-256 and publish the marker through
 //!   `Hosted::Stage::Cache::Record`, which stores the verified
-//!   content-addressed object and runs guarded collection. `Record_Bytes` is for
-//!   a derivation that derives before writing its artifacts: it records the
+//!   content-addressed object and runs guarded collection. `Record_Bytes` is
+//!   for a derivation that derives before writing its artifacts: it records the
 //!   expected final digest and the marker can only hit once the written file
 //!   matches it.
 //! - `Digest_Material(&[&str]) -> String` / `Digest_Rows(Label, &[T: Debug]) ->
-//!   String` / `Digest_File(At) -> String`: canonical SHA-256 over the renderer's
-//!   ordered derived row parts through `Hosted::Stage::Digest_Parts`; `Digest_Rows`
-//!   hashes one labelled typed row list's `Debug` projection (the same typed
-//!   projection `Generator::Stage::Digest_Derived_Rows` uses), and `Digest_File`
-//!   hashes one source file whose rows the renderer extracts (empty when
-//!   unreadable).
-//! - `Source_Digest(LandRoot) -> Result<String, String>`: process-cached SHA-256
-//!   over the sorted `.rs` source rows of
+//!   String` / `Digest_File(At) -> String`: canonical SHA-256 over the
+//!   renderer's ordered derived row parts through
+//!   `Hosted::Stage::Digest_Parts`; `Digest_Rows` hashes one labelled typed row
+//!   list's `Debug` projection (the same typed projection
+//!   `Generator::Stage::Digest_Derived_Rows` uses), and `Digest_File` hashes
+//!   one source file whose rows the renderer extracts (empty when unreadable).
+//! - `Source_Digest(LandRoot) -> Result<String, String>`: process-cached
+//!   SHA-256 over the sorted `.rs` source rows of
 //!   `Substrate/{Eliminate,Hosted,Syntactic}/Source`,
 //!   `Element/Maintain/Generator/Source` and `Element/Maintain/Codegen/Source`
-//!   (the renderer, write stage and machine owners), so a renderer, formatter or
-//!   machine edit invalidates every pre-render marker without a manual version
-//!   bump. An unreadable source tree is refused as `Err`; `Begin` then returns
-//!   an uncacheable miss instead of keying on a partial tree.
+//!   (the renderer, write stage and machine owners), so a renderer, formatter
+//!   or machine edit invalidates every pre-render marker without a manual
+//!   version bump. An unreadable source tree is refused as `Err`; `Begin` then
+//!   returns an uncacheable miss instead of keying on a partial tree.
 //! - `MUST` never change generated bytes: a hit returns unchanged only when the
-//!   output file on disk equals the recorded SHA-256 of a previous real write; a
-//!   miss renders and writes through the same write path as before.
+//!   output file on disk equals the recorded SHA-256 of a previous real write;
+//!   a miss renders and writes through the same write path as before.
 //! - `MUST NOT` record on a dry run or when the output cannot be hashed.
 //!
 //! ## Limits
@@ -75,9 +75,10 @@
 //! - `Begin` never writes; `Probe` only reads the manager entry and hashes the
 //!   existing output file.
 
-use std::path::{Path, PathBuf};
-
-use std::sync::OnceLock;
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
 
 /// Schema tag folded into the pre-render configuration identity.
 const Schema:&str = "land.codegen-render/1";
@@ -149,12 +150,8 @@ pub fn Begin(
 		Err(_) => return Uncacheable(LandRoot, At, Relative, Renderer),
 	};
 
-	let Configuration = Hosted::Stage::Digest_Parts(&[
-		Schema,
-		Producer,
-		Renderer,
-		&Source,
-	]);
+	let Configuration =
+		Hosted::Stage::Digest_Parts(&[Schema, Producer, Renderer, &Source]);
 
 	let Identity =
 		Hosted::Stage::Cache::Identity::New(Namespace, &Relative, Renderer)
@@ -245,11 +242,7 @@ pub fn Fn(
 ) -> crate::Runtime::Error::Result::Type<super::Struct::Struct> {
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => {
-			Ok(super::Struct::Struct {
-				Path:At.to_path_buf(),
-
-				Changed:false,
-			})
+			Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:false })
 		},
 
 		Decision::Miss(Ticket) => {
@@ -296,10 +289,8 @@ pub fn Verbatim(
 			let Text = Render();
 
 			if DryRun {
-				return Ok(
-					std::fs::read_to_string(At).ok().as_deref()
-						!= Some(Text.as_str()),
-				);
+				return Ok(std::fs::read_to_string(At).ok().as_deref()
+					!= Some(Text.as_str()));
 			}
 
 			let Changed =
@@ -403,11 +394,11 @@ pub fn Digest_File(At:&Path) -> String {
 /// process; empty when those trees are absent, `Err` when a source tree
 /// cannot be read.
 pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
-	static Cached:OnceLock<(PathBuf, Result<String, String>)> =
-		OnceLock::new();
+	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
 
-	let Known =
-		Cached.get_or_init(|| (LandRoot.to_path_buf(), Compute_Source_Digest(LandRoot)));
+	let Known = Cached.get_or_init(|| {
+		(LandRoot.to_path_buf(), Compute_Source_Digest(LandRoot))
+	});
 
 	if Known.0 == LandRoot {
 		Known.1.clone()

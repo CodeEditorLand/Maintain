@@ -103,58 +103,59 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let (Expected, Actual, Label) = match Each.Mode {
-			"Alias" => match Target.Kind {
-				::Derive::DTO::Model::Item_Kind::Enum::Struct => {
-					(
-						Set(
-							&::Derive::DTO::Wire::Fields::Wire_Fields::Fn(
+		let (Expected, Actual, Label) =
+			match Each.Mode {
+				"Alias" => {
+					match Target.Kind {
+						::Derive::DTO::Model::Item_Kind::Enum::Struct => (
+							Set(&::Derive::DTO::Wire::Fields::Wire_Fields::Fn(
 								Target,
-							),
+							)),
+							Set(&Mountain.Wire_Fields),
+							"wire field",
 						),
-						Set(&Mountain.Wire_Fields),
-						"wire field",
-					)
+
+						::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+							Set(
+								&::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
+									Target,
+								),
+							),
+							Set(&Mountain.Wire_Variants),
+							"wire variant",
+						),
+					}
 				},
 
-				::Derive::DTO::Model::Item_Kind::Enum::Enum => (
-					Set(&::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
-						Target,
-					)),
-					Set(&Mountain.Wire_Variants),
-					"wire variant",
-				),
-			},
-
-			"Adapt" => match Target.Kind {
-				::Derive::DTO::Model::Item_Kind::Enum::Struct => {
-					(
-						Set(
-							&::Derive::DTO::Wire::Fields::Rust_Fields::Fn(
+				"Adapt" => {
+					match Target.Kind {
+						::Derive::DTO::Model::Item_Kind::Enum::Struct => (
+							Set(&::Derive::DTO::Wire::Fields::Rust_Fields::Fn(
 								Target,
-							),
+							)),
+							Set(&Mountain.Rust_Fields),
+							"Rust field",
 						),
-						Set(&Mountain.Rust_Fields),
-						"Rust field",
-					)
+
+						::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+							Set(
+								&::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
+									Target,
+								),
+							),
+							Set(&Mountain.Rust_Variants),
+							"Rust variant",
+						),
+					}
 				},
 
-				::Derive::DTO::Model::Item_Kind::Enum::Enum => (
-					Set(&::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
-						Target,
-					)),
-					Set(&Mountain.Rust_Variants),
-					"Rust variant",
-				),
-			},
-
-			Other => {
-				return Err(format!(
-					"DTO mapped `{}::{}` has unknown Mode `{Other}`",
-					Each.Path, Each.Struct
-				));
-			},
-		};
+				Other => {
+					return Err(format!(
+						"DTO mapped `{}::{}` has unknown Mode `{Other}`",
+						Each.Path, Each.Struct
+					));
+				},
+			};
 
 		if Expected != Actual {
 			return Err(format!(
@@ -222,8 +223,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	let Sites =
-		::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
+	let Sites = ::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
 
 	if Sites.len() != EXPECTED_SITES {
 		return Err(format!(

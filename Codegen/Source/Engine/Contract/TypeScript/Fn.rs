@@ -90,5 +90,4 @@ use Syntactic::TypeScript::Model::{
 	Module::{Section::Enum as Section, Struct as Module},
 	Value::Enum as Value,
 };
-
 use ::Derive::IPC::Project::Operation::Struct as Operation;

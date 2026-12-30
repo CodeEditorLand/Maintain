@@ -5,9 +5,8 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Source = Root.join(
-		"Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs",
-	);
+	let Source =
+		Root.join("Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs");
 
 	let Text = std::fs::read_to_string(&Source)
 		.unwrap_or_else(|Cause| panic!("{}: {Cause}", Source.display()));
@@ -30,12 +29,10 @@ fn Fn() {
 
 	assert!(
 		!Generator::Registry::Splice_Allow().iter().any(|Each| {
-			*Each
-				== "Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs"
+			*Each == "Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs"
 		}),
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);
 }
 
 use std::path::PathBuf;
-

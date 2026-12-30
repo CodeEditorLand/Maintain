@@ -10,6 +10,4 @@
 //!   shared contract.
 
 /// Hex SHA-256 of the exact bytes that were parsed.
-pub fn Fn(Text:&str) -> String {
-	Hosted::Digest::Bytes::Fn(Text.as_bytes())
-}
+pub fn Fn(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }

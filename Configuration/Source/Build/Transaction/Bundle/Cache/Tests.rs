@@ -136,7 +136,8 @@ fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
 
 	std::fs::write(Out_Directory.join("chunks/app.js"), &App).expect("app");
 
-	std::fs::write(Out_Directory.join("chunks/other.js"), &Other).expect("other");
+	std::fs::write(Out_Directory.join("chunks/other.js"), &Other)
+		.expect("other");
 
 	let App_Digest = Outputs::Digest_Of(App.as_bytes());
 
@@ -149,7 +150,8 @@ fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
 		 \"chunks/app.js\"}}\n"
 	);
 
-	std::fs::write(Out_Directory.join("manifest.json"), &Manifest).expect("manifest");
+	std::fs::write(Out_Directory.join("manifest.json"), &Manifest)
+		.expect("manifest");
 
 	Outputs::Digest_Of(Manifest.as_bytes())
 }
@@ -563,7 +565,8 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(1, Before.Misses);
 
-	std::fs::remove_file(Out_Directory.join("chunks/app.js")).expect("remove app");
+	std::fs::remove_file(Out_Directory.join("chunks/app.js"))
+		.expect("remove app");
 
 	assert_eq!(
 		Ok(First.clone()),
@@ -705,7 +708,8 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		.find(|Each| Each.Path == "chunks/app.js")
 		.expect("app row");
 
-	std::fs::remove_file(Out_Directory.join("chunks/app.js")).expect("remove app");
+	std::fs::remove_file(Out_Directory.join("chunks/app.js"))
+		.expect("remove app");
 
 	std::fs::remove_file(Context.Dir.join("blobs").join(&App.Digest))
 		.expect("remove blob");

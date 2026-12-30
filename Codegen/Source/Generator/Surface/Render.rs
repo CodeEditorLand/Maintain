@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `Surfaces(<Rows>) -> String`: render the generated `Surfaces.rs` under the
-//!   fenced `Surfaces.md` header: the `Row` shape, the `SURFACES` table sorted by
-//!   `Surface`, the `Handler` shape and the `NATIVE` handler table.
-//! - `Contract() -> String`: render `Contract.rs` under the fenced `Contract.md`
-//!   header: the `Surface` trait and the `Registry` backed by `Surfaces::SURFACES`
-//!   and `Surfaces::NATIVE`.
+//!   fenced `Surfaces.md` header: the `Row` shape, the `SURFACES` table sorted
+//!   by `Surface`, the `Handler` shape and the `NATIVE` handler table.
+//! - `Contract() -> String`: render `Contract.rs` under the fenced
+//!   `Contract.md` header: the `Surface` trait and the `Registry` backed by
+//!   `Surfaces::SURFACES` and `Surfaces::NATIVE`.
 //! - `Module() -> String`: render the slim `Module.rs` under the fenced
 //!   `Module.md` header declaring `Contract`, `Surfaces` and `RPC`.
 //! - `Override_Surfaces(<Rows>) -> String`: render the override `Surfaces.rs`
-//!   under the fenced `OverrideSurfaces.md` header: the override `Row` shape and
-//!   the `SURFACES` table sorted by `Surface`.
+//!   under the fenced `OverrideSurfaces.md` header: the override `Row` shape
+//!   and the `SURFACES` table sorted by `Surface`.
 //! - `MUST` render every table from the one `Rows::Struct` passed in; the
 //!   override rows and Native rows come from the same derivation as the
 //!   generated rows.

@@ -9,16 +9,12 @@ fn Fn() {
 	let LandRoot =
 		Root.parent().and_then(|Each| Each.parent()).expect("land root");
 
-	let Channels =
-		::Codegen::Sync::Registry::SkyChannel::Rows::Fn(LandRoot)
-			.expect("the sky channels derive");
+	let Channels = ::Codegen::Sync::Registry::SkyChannel::Rows::Fn(LandRoot)
+		.expect("the sky channels derive");
 
 	let Rows =
-		::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(
-			LandRoot,
-			&Channels,
-		)
-		.expect("the channel-event rows derive");
+		::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(LandRoot, &Channels)
+			.expect("the channel-event rows derive");
 
 	let Row = |Channel:&str, Event:&str| {
 		Rows.iter()
@@ -90,9 +86,11 @@ fn Fn() {
 }
 
 use std::path::PathBuf;
-use Derive::Channel::Extract;
-use Derive::Channel::Extract::RouteTable;
-use Derive::Define;
-use Derive::Handler;
-use Derive::SkyChannel;
-use Derive::Stub;
+
+use Derive::{
+	Channel::{Extract, Extract::RouteTable},
+	Define,
+	Handler,
+	SkyChannel,
+	Stub,
+};

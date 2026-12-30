@@ -42,4 +42,5 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 }
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::Manifest::NPM::File;

@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed
-//!   `Store::Upstream::VSCodeSchema` and `Store::Upstream::VSCodeProtocol` facts
-//!   and the Common `ProviderType` DTO source, hash them with the typed policy
-//!   source into the derivation source digest, derive and gate the arm tables
-//!   (`Derive::Fn`), render `ILanguageFeaturesService.rs` (`Render::Map`) and
-//!   write it through `Codegen::Engine::Emit::Skip::Fn` only when bytes differ
-//!   and `DryRun` is false.
+//!   `Store::Upstream::VSCodeSchema` and `Store::Upstream::VSCodeProtocol`
+//!   facts and the Common `ProviderType` DTO source, hash them with the typed
+//!   policy source into the derivation source digest, derive and gate the arm
+//!   tables (`Derive::Fn`), render `ILanguageFeaturesService.rs`
+//!   (`Render::Map`) and write it through `Codegen::Engine::Emit::Skip::Fn`
+//!   only when bytes differ and `DryRun` is false.
 //! - The map probes the shared `Hosted::Stage::Cache` through `Emit::Skip::Fn`
 //!   with the canonical facts/ProviderType/policy material (the serialized
 //!   schema and protocol fact digests, the `ProviderType_Source` file digest
@@ -19,22 +19,23 @@
 //!   real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
 //!   `DryRun` and `Ticket::Record` is a no-op on a dry run).
-//! - Refuses an unreadable fact or ProviderType source, an invalid policy row, a
-//!   naming-gate violation and a write failure as `Enum::Manifest`.
+//! - Refuses an unreadable fact or ProviderType source, an invalid policy row,
+//!   a naming-gate violation and a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
-//! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`; the
-//!   Rust compile happens in Mountain.
+//! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
+//!   the Rust compile happens in Mountain.
 //! - Does not touch the surface table, contract, module index or RPC outputs;
-//!   `Codegen::Generator::Surface` and `Codegen::Generator::Protocol` own those.
+//!   `Codegen::Generator::Surface` and `Codegen::Generator::Protocol` own
+//!   those.
 
 /// Emit Mountain's `ProviderType` language-feature surface map.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when facts or the ProviderType source cannot be read,
-/// the policy or facts are refused, or the write is refused.
+/// Returns `Enum::Manifest` when facts or the ProviderType source cannot be
+/// read, the policy or facts are refused, or the write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -53,14 +54,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			))
 		})?;
 
-	let Provider_Type_Text = Hosted::File::Read::Fn(
-		&LandRoot.join(Constants::ProviderType_Source),
-	)
-	.map_err(|Why| {
-		Enum::Manifest(format!(
-			"language-feature surface: ProviderType source not read: {Why}"
-		))
-	})?;
+	let Provider_Type_Text =
+		Hosted::File::Read::Fn(&LandRoot.join(Constants::ProviderType_Source))
+			.map_err(|Why| {
+				Enum::Manifest(format!(
+					"language-feature surface: ProviderType source not read: {Why}"
+				))
+			})?;
 
 	let Schema_Text = serde_json::to_string(&Schema).map_err(|Why| {
 		Enum::Manifest(format!(
@@ -86,15 +86,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let _Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
-	let Derived =
-		super::Derive::Fn(&Provider_Type_Text, &Schema, &Protocol, &Policy::Authored)
-			.map_err(Enum::Manifest)?;
+	let Derived = super::Derive::Fn(
+		&Provider_Type_Text,
+		&Schema,
+		&Protocol,
+		&Policy::Authored,
+	)
+	.map_err(Enum::Manifest)?;
 
 	let Schema_Digest = Hosted::Digest::Bytes::Fn(Schema_Text.as_bytes());
 
 	let Protocol_Digest = Hosted::Digest::Bytes::Fn(Protocol_Text.as_bytes());
 
-	let Provider_Digest = Hosted::Digest::Bytes::Fn(Provider_Type_Text.as_bytes());
+	let Provider_Digest =
+		Hosted::Digest::Bytes::Fn(Provider_Type_Text.as_bytes());
 
 	let Policy_Digest = Emit::Skip::Digest_File(&LandRoot.join(Policy::Path));
 
@@ -120,7 +125,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::{
+	Codegen::Engine::Emit,
+	Runtime::Error::{Enum, Result::Type},
+};
 
 use super::{Constants, Policy};

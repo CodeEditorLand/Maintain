@@ -47,6 +47,6 @@ use Intake::{
 	Contract::Limit::Const as Limit,
 	Record::Request::Enum as Request,
 };
-
 use ::Generator::Runtime::Error::Result::Type;
+
 use super::{super::Contract::Error::Fn as Error, Execute::Fn as Execute};

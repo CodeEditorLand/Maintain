@@ -2,26 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the derived generated rows, override rows, Native handler rows and
-//!   their three digests.
+//! - `Struct`: the derived generated rows, override rows, Native handler rows
+//!   and their three digests.
 //! - `Derive(<Protocol>, <Dts>, <Schema>, <Policy>) -> Result<Struct, String>`:
 //!   takes the declared surface set as `ExtHostRPC/<Shape>` from the protocol
 //!   inventory shape names union proxy order, `VSCodeAPI/<Namespace>/<Name>`
 //!   from the d.ts surface pairs union the language-feature `languages` methods
-//!   and API functions, and `Node/<builtin>` from the policy builtins; emits one
-//!   generated row per declared surface (`Tile = <TilePrefix>/<Surface>`,
-//!   `Provider = Native` when a policy shortcut names it else `DefaultProvider`,
-//!   `Match = DefaultMatch`, `State = DefaultState`), one override row per
-//!   authored override (inheriting empty fields from the generated row or the
-//!   policy defaults) and one Native handler row per shortcut entry, sorted by
-//!   `Surface` then `Args`.
-//! - `Digest_*`: deterministic SHA-256 hex digest over each table's
-//!   `|`-joined cells in row order (`Surface|Tile|Match|Provider|State` for the
-//!   generated and override tables, `Surface|Kind|Args|Result` for Native).
+//!   and API functions, and `Node/<builtin>` from the policy builtins; emits
+//!   one generated row per declared surface (`Tile = <TilePrefix>/<Surface>`,
+//!   `Provider = Native` when a policy shortcut names it else
+//!   `DefaultProvider`, `Match = DefaultMatch`, `State = DefaultState`), one
+//!   override row per authored override (inheriting empty fields from the
+//!   generated row or the policy defaults) and one Native handler row per
+//!   shortcut entry, sorted by `Surface` then `Args`.
+//! - `Digest_*`: deterministic SHA-256 hex digest over each table's `|`-joined
+//!   cells in row order (`Surface|Tile|Match|Provider|State` for the generated
+//!   and override tables, `Surface|Kind|Args|Result` for Native).
 //! - Refuses an empty declared surface set, a malformed surface segment, an
 //!   invalid policy default, a duplicate shortcut or override surface, a
-//!   duplicate `(Surface, Args)` Native handler, an invalid override provider or
-//!   state, and a shortcut or override surface that is not declared as
+//!   duplicate `(Surface, Args)` Native handler, an invalid override provider
+//!   or state, and a shortcut or override surface that is not declared as
 //!   `Err(String)`.
 //!
 //! ## Limits
@@ -152,7 +152,7 @@ pub fn Derive(
 
 	if Declared.is_empty() {
 		return Err(String::from(
-			"surface: the upstream facts declare no surfaces"
+			"surface: the upstream facts declare no surfaces",
 		));
 	}
 
@@ -197,10 +197,9 @@ pub fn Derive(
 
 	for Shortcut in Authored.Shortcuts {
 		for Entry in Shortcut.Entries {
-			if !Native_Seen.insert((
-				Shortcut.Surface.to_string(),
-				Entry.Args.to_string(),
-			)) {
+			if !Native_Seen
+				.insert((Shortcut.Surface.to_string(), Entry.Args.to_string()))
+			{
 				return Err(format!(
 					"SurfacePolicy.Shortcuts: duplicate Native handler for `{}` args `{}`",
 					Shortcut.Surface, Entry.Args
@@ -225,10 +224,8 @@ pub fn Derive(
 			.then_with(|| Left.Args.cmp(&Right.Args))
 	});
 
-	let Base:BBTreeMap<&str, &SurfaceRow> = Generated
-		.iter()
-		.map(|Row| (Row.Surface.as_str(), Row))
-		.collect();
+	let Base:BBTreeMap<&str, &SurfaceRow> =
+		Generated.iter().map(|Row| (Row.Surface.as_str(), Row)).collect();
 
 	let mut Override_Map:BBTreeMap<String, SurfaceRow> = BBTreeMap::new();
 
@@ -250,27 +247,31 @@ pub fn Derive(
 		let Inherit = Base.get(Each.Surface).copied();
 
 		let Tile = match Each.Tile.is_empty() {
-			true => Inherit
-				.map(|Row| Row.Tile.clone())
-				.unwrap_or_else(|| {
+			true => {
+				Inherit.map(|Row| Row.Tile.clone()).unwrap_or_else(|| {
 					format!("{}/{}", Authored.TilePrefix, Each.Surface)
-				}),
+				})
+			},
 
 			false => Each.Tile.to_string(),
 		};
 
 		let Match = match Each.Match.is_empty() {
-			true => Inherit
-				.map(|Row| Row.Match.clone())
-				.unwrap_or_else(|| Authored.DefaultMatch.to_string()),
+			true => {
+				Inherit
+					.map(|Row| Row.Match.clone())
+					.unwrap_or_else(|| Authored.DefaultMatch.to_string())
+			},
 
 			false => Each.Match.to_string(),
 		};
 
 		let Provider = match Each.Provider.is_empty() {
-			true => Inherit
-				.map(|Row| Row.Provider.clone())
-				.unwrap_or_else(|| Authored.DefaultProvider.to_string()),
+			true => {
+				Inherit
+					.map(|Row| Row.Provider.clone())
+					.unwrap_or_else(|| Authored.DefaultProvider.to_string())
+			},
 
 			false => Each.Provider.to_string(),
 		};
@@ -335,9 +336,7 @@ fn Validate_Policy(Authored:&Policy::Type) -> Result<(), String> {
 		("TilePrefix", Authored.TilePrefix),
 	] {
 		if Value.is_empty() {
-			return Err(format!(
-				"SurfacePolicy.{Name}: must be non-empty"
-			));
+			return Err(format!("SurfacePolicy.{Name}: must be non-empty"));
 		}
 	}
 
@@ -351,7 +350,10 @@ fn Validate_Policy(Authored:&Policy::Type) -> Result<(), String> {
 	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in Authored.Shortcuts {
-		if Each.Surface.is_empty() || Each.Kind.is_empty() || Each.Entries.is_empty() {
+		if Each.Surface.is_empty()
+			|| Each.Kind.is_empty()
+			|| Each.Entries.is_empty()
+		{
 			return Err(format!(
 				"SurfacePolicy.Shortcuts: surface `{}` needs a kind and entries",
 				Each.Surface
@@ -371,7 +373,7 @@ fn Validate_Policy(Authored:&Policy::Type) -> Result<(), String> {
 	for Each in Authored.Overrides {
 		if Each.Surface.is_empty() {
 			return Err(String::from(
-				"SurfacePolicy.Overrides: a row needs a surface"
+				"SurfacePolicy.Overrides: a row needs a surface",
 			));
 		}
 

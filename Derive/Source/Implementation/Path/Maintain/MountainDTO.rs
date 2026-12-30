@@ -10,4 +10,5 @@
 //!   owns the shared contract.
 
 /// The typed Mountain DTO classification tables.
-pub const Const:&str = "Element/Maintain/Derive/Source/DTO/Manifest/Classification.rs";
+pub const Const:&str =
+	"Element/Maintain/Derive/Source/DTO/Manifest/Classification.rs";

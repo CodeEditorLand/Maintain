@@ -34,7 +34,9 @@ pub fn Fn(Value:Expression, Scope:&Scope) -> Expression {
 		// A literal's domain is not fixed until its context is, so a `Number`
 		// reaching an `I32` result is coerced exactly as a `U32` is.
 		("I32", Some("U32")) | ("I32", Some("Number")) => {
-			crate::Editor::Project::Expression::Expression::Enum::Int32Coerce { Value:Box::new(Value) }
+			crate::Editor::Project::Expression::Expression::Enum::Int32Coerce {
+				Value:Box::new(Value),
+			}
 		},
 
 		_ => Value,

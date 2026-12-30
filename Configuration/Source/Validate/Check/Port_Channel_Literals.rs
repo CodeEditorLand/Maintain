@@ -16,8 +16,9 @@
 //!   `tunnel/provider-changed`), reported once per line per token.
 //! - The authored owner tables (`Common/Endpoint/Table.rs`,
 //!   `Common/Workbench/IPC/Channel.rs`, `Common/Workbench/IPC/SkyEvent.rs`),
-//!   the generated Wind mirrors (`Wind/Source/IPC/{Channel,Channel.Constants,Channel.Table,SkyEvent}.ts`) and
-//!   this validator are excluded.
+//!   the generated Wind mirrors
+//!   (`Wind/Source/IPC/{Channel,Channel.Constants,Channel.Table,SkyEvent}.ts`)
+//!   and this validator are excluded.
 //! - Scanned roots: `Element` and `Substrate`. Test trees (`Test`, `tests`,
 //!   `TrackTest`), inline `#[cfg(test)]` Rust items, fixtures, generated
 //!   output, documentation, build outputs and vendored code are excluded.

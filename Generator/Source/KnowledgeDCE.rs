@@ -10,8 +10,8 @@
 //!   re-reading unchanged files) and `Fact_Text` (the canonical JSON text of
 //!   one store-backed Rest fact table).
 //! - `MUST` stay Maintain-free; Maintain's `KnowledgeDCE` owns the full ingest,
-//!   graph, decisions, plan, run, check and validation, and the `Implementation`
-//!   leaf crate reaches `Digest`/`Contract`/`JSON` here.
+//!   graph, decisions, plan, run, check and validation, and the
+//!   `Implementation` leaf crate reaches `Digest`/`Contract`/`JSON` here.
 //!
 //! ## Limits
 //!

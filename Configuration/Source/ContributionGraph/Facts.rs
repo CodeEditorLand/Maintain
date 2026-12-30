@@ -641,7 +641,9 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	let mut Inputs:Vec<InputDigest> = Vec::new();
 
-	for (Name, Bytes) in ::Generator::ContributionGraph::Facts::Store_Rows(Root)? {
+	for (Name, Bytes) in
+		::Generator::ContributionGraph::Facts::Store_Rows(Root)?
+	{
 		Inputs.push(InputDigest {
 			Path:format!("Target/Knowledge.redb#{Name}"),
 

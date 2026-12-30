@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Evaluate(Baseline, Seeds, Allowances, Today) -> (Entries, Findings)`: pure
-//!   comparison of measured entries against baseline rows through
+//! - `Evaluate(Baseline, Seeds, Allowances, Today) -> (Entries, Findings)`:
+//!   pure comparison of measured entries against baseline rows through
 //!   `Hosted::Stage::Budget::Evaluate` with each category's relative tolerance;
 //!   regressions above tolerance need a matching usable `Allowance` row whose
 //!   relative maximum covers the measured growth. Missing rows are additive;
@@ -50,15 +50,12 @@ pub fn Evaluate(
 
 		Entry.Detail.clear();
 
-		let Some(Row) = Baseline
-			.Entries
-			.iter()
-			.find(|Each| {
-				Each.Category == Entry.Category && Each.ID == Entry.ID
-			})
-		else {
-			Entry.Detail =
-				String::from("new entry (additive; accept the baseline to ratchet it)");
+		let Some(Row) = Baseline.Entries.iter().find(|Each| {
+			Each.Category == Entry.Category && Each.ID == Entry.ID
+		}) else {
+			Entry.Detail = String::from(
+				"new entry (additive; accept the baseline to ratchet it)",
+			);
 
 			Out.push(Entry);
 
@@ -76,11 +73,9 @@ pub fn Evaluate(
 		if Evaluation.Verdict == Hosted::Stage::Budget::Verdict::Regressed {
 			let mut Handled = false;
 
-			if let Some(Allowance) = super::Allowance::Find(
-				Allowances,
-				Entry.Category,
-				&Entry.ID,
-			) {
+			if let Some(Allowance) =
+				super::Allowance::Find(Allowances, Entry.Category, &Entry.ID)
+			{
 				if super::Allowance::Is_Usable(Allowance, Today) {
 					let Within = Hosted::Stage::Budget::Evaluate(
 						Row.Bytes,
@@ -109,11 +104,17 @@ pub fn Evaluate(
 
 							format!(
 								"{} `{}` grew from {} to {} bytes (delta {} bp) beyond the explained allowance maximum {} bp; update the allowance reason/ceiling or reduce the artifact",
+
 								Entry.Category.Label(),
+
 								Entry.ID,
+
 								Row.Bytes,
+
 								Entry.Bytes,
+
 								Evaluation.Delta_Basis_Points.unwrap_or(0),
+
 								Allowance.Maximum_Basis_Points
 							),
 						));
@@ -130,11 +131,17 @@ pub fn Evaluate(
 
 						format!(
 							"{} `{}` grew from {} to {} bytes (delta {} bp, tolerance {} bp) and its matching allowance row is invalid or expired; renew with an explicit Reason and future Expires or reduce the artifact",
+
 							Entry.Category.Label(),
+
 							Entry.ID,
+
 							Row.Bytes,
+
 							Entry.Bytes,
+
 							Evaluation.Delta_Basis_Points.unwrap_or(0),
+
 							Evaluation.Tolerance_Basis_Points
 						),
 					));
@@ -153,18 +160,24 @@ pub fn Evaluate(
 
 					format!(
 						"{} `{}` grew from {} to {} bytes (delta {} bp, tolerance {} bp); explain with an `Ownership::Size::Allowance::Allowances` row (Reason, future Expires, Maximum_Basis_Points), reduce/compact the artifact, or explicitly accept the baseline with `{}`",
+
 						Entry.Category.Label(),
+
 						Entry.ID,
+
 						Row.Bytes,
+
 						Entry.Bytes,
+
 						Evaluation.Delta_Basis_Points.unwrap_or(0),
+
 						Evaluation.Tolerance_Basis_Points,
+
 						super::Contract::Accept_Command
 					),
 				));
 			}
-		} else if Evaluation.Verdict
-			== Hosted::Stage::Budget::Verdict::Improved
+		} else if Evaluation.Verdict == Hosted::Stage::Budget::Verdict::Improved
 		{
 			Entry.Detail = format!(
 				"shrank below the accepted baseline ({} -> {} bytes); lower the baseline with `{}`",
@@ -241,7 +254,6 @@ pub fn Append_Validation(
 	if !Size.Baseline_Present {
 		Report.Error(
 			"size budget baseline",
-
 			&format!(
 				"size budget baseline is missing at {}; accept it explicitly with `{}`",
 				super::Contract::Baseline_Relative,
@@ -254,9 +266,13 @@ pub fn Append_Validation(
 
 			&format!(
 				"{} entries ({} bytes) across {} categories measured; run `{}` to accept the ratchet baseline",
+
 				Size.Entries.len(),
+
 				Total,
+
 				Size.Totals().len(),
+
 				super::Contract::Accept_Command
 			),
 		);
@@ -265,7 +281,6 @@ pub fn Append_Validation(
 	for Finding in &Size.Findings {
 		Report.Error(
 			"size budget",
-
 			&format!(
 				"[{}] {} `{}`: {}",
 				Finding.Kind,
@@ -290,7 +305,6 @@ pub fn Append_Validation(
 
 				Report.Info(
 					"size budget shrink",
-
 					&format!(
 						"{} `{}` is below its accepted baseline; lower the baseline with `{}`",
 						Entry.Category.Label(),
@@ -316,10 +330,15 @@ pub fn Append_Validation(
 
 			&format!(
 				"{} entries ({} bytes) across {} categories within relative ratchets; shrunk={} additive-not-yet-baselined={}",
+
 				Size.Entries.len(),
+
 				Total,
+
 				Size.Totals().len(),
+
 				Improved,
+
 				Additive
 			),
 		);

@@ -53,7 +53,8 @@ impl Domain_Trait for Domain {
 
 	const ID:&'static str = ::Generator::Provenance::Contract::Domain_ID;
 
-	const VERSION:&'static str = ::Generator::Provenance::Contract::Domain_Version;
+	const VERSION:&'static str =
+		::Generator::Provenance::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Input) -> Result<Fingerprint, Error> {
 		let Manifest = super::Manifest::Build(&Input.Root)
@@ -87,9 +88,11 @@ impl Domain_Trait for Domain {
 
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
-		Certificate.Generator = ::Generator::Provenance::Contract::Generator.to_string();
+		Certificate.Generator =
+			::Generator::Provenance::Contract::Generator.to_string();
 
-		Certificate.Regen = ::Generator::Provenance::Contract::Regen_Command.to_string();
+		Certificate.Regen =
+			::Generator::Provenance::Contract::Regen_Command.to_string();
 
 		Certificate.Policy = String::from("CheckedIn");
 

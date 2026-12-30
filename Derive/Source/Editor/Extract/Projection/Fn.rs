@@ -26,7 +26,9 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 	Ok(Projection {
 		Diagnostic:Found.Diagnostic,
 
-		Generator:crate::Editor::Project::Contract::GeneratorIdentity::Struct::Current(),
+		Generator:
+			crate::Editor::Project::Contract::GeneratorIdentity::Struct::Current(
+			),
 
 		Module:Found.Module,
 

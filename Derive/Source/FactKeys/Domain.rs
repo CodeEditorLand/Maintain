@@ -83,15 +83,16 @@ impl DerivationDomain for Domain {
 				)
 			})?;
 
-		let Parts =
-			[
-				Part::Text(Self::ID),
-				Part::Text(Self::VERSION),
-				Part::Raw(Protocol.as_bytes()),
-				Part::Bare(Input.Root.join(
-					crate::FactKeys::Constants::LanguageRouteSource,
-				)),
-			];
+		let Parts = [
+			Part::Text(Self::ID),
+			Part::Text(Self::VERSION),
+			Part::Raw(Protocol.as_bytes()),
+			Part::Bare(
+				Input
+					.Root
+					.join(crate::FactKeys::Constants::LanguageRouteSource),
+			),
+		];
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
@@ -132,9 +133,7 @@ impl DerivationDomain for Domain {
 				Output.Keys.clone(),
 			),
 			Artifact::New(
-				Input
-					.Root
-					.join(crate::FactKeys::Constants::Certificate),
+				Input.Root.join(crate::FactKeys::Constants::Certificate),
 				Output.Certificate.clone(),
 			),
 		]
@@ -163,5 +162,6 @@ impl DerivationDomain for Domain {
 ///
 /// Returns the engine's input error when an input file cannot be read.
 pub fn Key_Of(Root:&std::path::Path) -> Result<Hosted::Derivation::Key, Error> {
-	Hosted::Derivation::Machine::New().Key_Of::<Domain>(&Input { Root:Root.to_path_buf() })
+	Hosted::Derivation::Machine::New()
+		.Key_Of::<Domain>(&Input { Root:Root.to_path_buf() })
 }

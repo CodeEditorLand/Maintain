@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At:&Path, Text:&str, Producer:&str) -> Result<String, String>`:
-//!   form, stamp and (for TypeScript extensions) tsrs-validate one generated
-//!   text before it is compared or written; the write stage decodes the input
-//!   bytes once and passes the borrowed text here.
+//! - `Fn(At:&Path, Text:&str, Producer:&str) -> Result<String, String>`: form,
+//!   stamp and (for TypeScript extensions) tsrs-validate one generated text
+//!   before it is compared or written; the write stage decodes the input bytes
+//!   once and passes the borrowed text here.
 //!
 //! ## Limits
 //!

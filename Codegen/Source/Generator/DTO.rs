@@ -6,8 +6,8 @@
 //!   a TypeScript declaration module through the render-only TypeScript machine
 //!   (`Syntactic::TypeScript::Machine::Entry::Render_Module::Fn`), which parses
 //!   with OXC, applies the typed `Model::Type_Decl` and `Model::Import_Decl`
-//!   rows to the OXC AST and renders with `oxc_codegen`; `Eliminated::Fn`
-//!   gates the emitted `.ts` once at its real path.
+//!   rows to the OXC AST and renders with `oxc_codegen`; `Eliminated::Fn` gates
+//!   the emitted `.ts` once at its real path.
 //! - `RenderRust::Fn(<Project>, <Family>) -> Type<String>`: render the Mountain
 //!   DTO aliases of one family (`pub type` rows inside a module tree mirroring
 //!   the Mountain source paths) from `quote!` tokens through

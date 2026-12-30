@@ -101,11 +101,11 @@
 //!   inside a stage; the work still runs, unchanged, on the worker thread.
 //! - The bounded ledger stores outcome summaries, not stage output bodies; the
 //!   per-stage detail is the runner's `Ok(String)` or the error message.
-//! - `Run_Legacy` preserves the original typed `Generator::Runtime::Error::Enum` of a
-//!   failing `Prepare`/`Execute` stage through a private error slot; only
-//!   coordinator-generated refusals (cancel, timeout, invalidation, admission)
-//!   surface as `Enum::Refused`. `Run_Export` already returns `String` errors,
-//!   so its error text is unchanged.
+//! - `Run_Legacy` preserves the original typed
+//!   `Generator::Runtime::Error::Enum` of a failing `Prepare`/`Execute` stage
+//!   through a private error slot; only coordinator-generated refusals (cancel,
+//!   timeout, invalidation, admission) surface as `Enum::Refused`. `Run_Export`
+//!   already returns `String` errors, so its error text is unchanged.
 //! - `Build::Transaction::Mountain::Pipeline::Run` (the build-script emitter
 //!   sequence with heterogeneous closures over a shared mutable `Directives`)
 //!   is not wired here; it remains synchronous with its existing `Trace`
@@ -1970,10 +1970,7 @@ impl Owner {
 			.Stage_Started
 			.take()
 			.map(|Started| {
-				self.Clock
-					.Uptime()
-					.saturating_sub(Started)
-					.as_millis() as u64
+				self.Clock.Uptime().saturating_sub(Started).as_millis() as u64
 			})
 			.unwrap_or(0);
 
@@ -2758,9 +2755,9 @@ pub fn Run_Export(
 ///
 /// Returns `None` when already inside a Tokio runtime or when the
 /// current-thread runtime cannot be built, so the caller falls back to the
-/// synchronous sequence. The original typed `Generator::Runtime::Error::Enum` of a
-/// failing `Prepare`/`Execute` is preserved; coordinator-generated refusals
-/// surface as `Enum::Refused`.
+/// synchronous sequence. The original typed `Generator::Runtime::Error::Enum`
+/// of a failing `Prepare`/`Execute` is preserved; coordinator-generated
+/// refusals surface as `Enum::Refused`.
 pub fn Run_Legacy(
 	Root:&std::path::Path,
 
@@ -2799,9 +2796,9 @@ pub fn Run_Legacy(
 		Ok(Stages) => Stages,
 
 		Err(Why) => {
-			return Some(Err(::Generator::Runtime::Error::Enum::Refused(format!(
-				"build order: {Why}"
-			))));
+			return Some(Err(::Generator::Runtime::Error::Enum::Refused(
+				format!("build order: {Why}"),
+			)));
 		},
 	};
 

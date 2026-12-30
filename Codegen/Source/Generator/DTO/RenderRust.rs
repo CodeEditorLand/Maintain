@@ -110,10 +110,8 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
 use std::fmt::Write as _;
 
 use quote::quote;
-
 use ::Derive::DTO::Model::{
 	Family_Model::Struct as Family_Model,
 	Project::Struct as Project,
 };
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};

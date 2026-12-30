@@ -87,14 +87,10 @@ impl Struct {
 	}
 
 	/// The string pool values, index 0 first.
-	pub fn Strings(&self) -> &[String] {
-		&self.Strings
-	}
+	pub fn Strings(&self) -> &[String] { &self.Strings }
 
 	/// The named column token streams, in column order.
-	pub fn Columns(&self) -> &[(&'static str, TokenStream)] {
-		&self.Columns
-	}
+	pub fn Columns(&self) -> &[(&'static str, TokenStream)] { &self.Columns }
 }
 
 use std::collections::BTreeMap;

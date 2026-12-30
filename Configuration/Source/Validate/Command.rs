@@ -22,13 +22,13 @@
 //!   enabled, `Run_Gated` routes the run through `Validate::Proactor`
 //!   (single-owner validation session); otherwise it is exactly
 //!   `Validate::Run`.
-//! - A failed run returns `Generator::Runtime::Error::Enum::Refused` with the error and
-//!   warning counts; the shared `Hosted::CLI_Main!` entry point prints it and
-//!   exits with status 1. Clap refuses an unknown flag with status 2 before
-//!   this handler runs.
+//! - A failed run returns `Generator::Runtime::Error::Enum::Refused` with the
+//!   error and warning counts; the shared `Hosted::CLI_Main!` entry point
+//!   prints it and exits with status 1. Clap refuses an unknown flag with
+//!   status 2 before this handler runs.
 //! - `MUST NOT` parse flags or decide validator policy here (mechanism: every
-//!   field is passed straight into `Options::Struct`; selection is delegated
-//!   to `Validate::Select`).
+//!   field is passed straight into `Options::Struct`; selection is delegated to
+//!   `Validate::Select`).
 //!
 //! ## Limits
 //!
@@ -152,9 +152,8 @@ pub fn Fn(
 							continue;
 						}
 
-						let Impacted = Selected_Names
-							.iter()
-							.any(|Each| Each == &Trimmed);
+						let Impacted =
+							Selected_Names.iter().any(|Each| Each == &Trimmed);
 
 						let Unknown =
 							!Known.iter().any(|Each| *Each == Trimmed.as_str());
@@ -202,9 +201,8 @@ pub fn Fn(
 
 	let Passed = match JSON {
 		true => {
-			let Extra = Selection
-				.as_ref()
-				.map(|Each| ("selection", Each.To_JSON()));
+			let Extra =
+				Selection.as_ref().map(|Each| ("selection", Each.To_JSON()));
 
 			Report.Print_With(true, Quiet, Strict, Extra)
 		},
@@ -232,9 +230,7 @@ pub fn Fn(
 	}
 }
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Validate::Select,
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Root;
+
+use crate::Validate::Select;

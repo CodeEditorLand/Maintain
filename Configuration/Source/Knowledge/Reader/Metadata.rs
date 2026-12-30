@@ -15,4 +15,5 @@ impl Type {
 }
 
 use ::Knowledge::Record::Metadata;
+
 use super::Type;

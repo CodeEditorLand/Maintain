@@ -9,8 +9,8 @@
 //!   the returned refusal names that stage's error.
 //! - `MUST` use the existing owners: `Facts::Rest::Run`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
-//!   `Provenance::Run::Fn`, `Gate::Fn`,
-//!   `Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
+//!   `Provenance::Run::Fn`, `Gate::Fn`, `Implementation::Derive::Write::Fn` and
+//!   `Manual::Run::Fn`.
 //! - `MUST NOT` reimplement a generator, gate or ledger.
 
 /// Print or execute the one ordered regeneration pipeline.
@@ -90,10 +90,9 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 					{
 						let Emitted =
 							(Entry.Emit)(Machine, &Root).map_err(|Why| {
-								::Generator::Runtime::Error::Enum::Refused(format!(
-									"{}: {Why}",
-									Entry.ID
-								))
+								::Generator::Runtime::Error::Enum::Refused(
+									format!("{}: {Why}", Entry.ID),
+								)
 							})?;
 
 						for Each in Emitted {
@@ -137,10 +136,12 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 				}
 
 				if !Failed.is_empty() {
-					return Err(::Generator::Runtime::Error::Enum::Refused(format!(
-						"regenerate gate failed: {}",
-						Failed.join("; ")
-					)));
+					return Err(::Generator::Runtime::Error::Enum::Refused(
+						format!(
+							"regenerate gate failed: {}",
+							Failed.join("; ")
+						),
+					));
 				}
 
 				println!("gate: all outcomes passed");

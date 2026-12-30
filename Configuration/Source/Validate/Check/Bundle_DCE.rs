@@ -77,8 +77,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Report = Report::Report::New("bundle-dce");
 
-	let Explicit:Option<Vec<std::path::PathBuf>> =
-		Options.Directory.as_ref().map(|Directory| vec![Resolve(&Root, Directory)]);
+	let Explicit:Option<Vec<std::path::PathBuf>> = Options
+		.Directory
+		.as_ref()
+		.map(|Directory| vec![Resolve(&Root, Directory)]);
 
 	let Directories:Vec<std::path::PathBuf> = match &Explicit {
 		Some(Explicit) => {

@@ -12,9 +12,9 @@
 //!   `Inventory.ShapeMethods`, one dispatch row per `MainThread*Shape` method
 //!   and one gap row per resolved `MainThread*Shape` without dispatch rows
 //!   (`MissingShapeMethods`, `EmptyShapeMethods` or `NoDispatchRows`).
-//! - `Digest_*`: deterministic SHA-256 hex digest over each table's
-//!   `|`-joined cells in row order (`Handler` seven cells, `Method` four,
-//!   `Dispatch` three, `Gap` three).
+//! - `Digest_*`: deterministic SHA-256 hex digest over each table's `|`-joined
+//!   cells in row order (`Handler` seven cells, `Method` four, `Dispatch`
+//!   three, `Gap` three).
 //! - Refuses an empty upstream shape set, a malformed shape or method
 //!   identifier, a method surface that is not an `ExtHostRPC/<Shape>/$<method>`
 //!   surface, an invalid or duplicate policy provider override and an unknown
@@ -22,8 +22,8 @@
 //!
 //! ## Limits
 //!
-//! - Rows come only from the typed upstream protocol fact and the typed
-//!   policy; no probe ledger or generated module is read.
+//! - Rows come only from the typed upstream protocol fact and the typed policy;
+//!   no probe ledger or generated module is read.
 //! - Method rows exist only for resolved shapes; dispatch rows cover only
 //!   `MainThread*Shape` methods; gap rows add no handlers or methods.
 
@@ -86,7 +86,7 @@ pub fn Derive(
 
 	if Upstream_Shapes.is_empty() {
 		return Err(String::from(
-			"protocol: the upstream VSCodeProtocol fact contains no ExtHostRPC shapes"
+			"protocol: the upstream VSCodeProtocol fact contains no ExtHostRPC shapes",
 		));
 	}
 
@@ -261,9 +261,7 @@ fn Validate_Policy(Authored:&Policy::Type) -> Result<(), String> {
 		("TilePrefix", Authored.TilePrefix),
 	] {
 		if Value.is_empty() {
-			return Err(format!(
-				"ProtocolPolicy.{Name}: must be non-empty"
-			));
+			return Err(format!("ProtocolPolicy.{Name}: must be non-empty"));
 		}
 	}
 
@@ -351,9 +349,7 @@ pub fn Digest_Methods(Rows:&[MethodRow]) -> String {
 pub fn Digest_Dispatch(Rows:&[DispatchRow]) -> String {
 	Digest_Lines(
 		Rows.iter()
-			.map(|Row| {
-				format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method)
-			})
+			.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Method))
 			.collect(),
 	)
 }
@@ -362,9 +358,7 @@ pub fn Digest_Dispatch(Rows:&[DispatchRow]) -> String {
 pub fn Digest_Gaps(Rows:&[GapRow]) -> String {
 	Digest_Lines(
 		Rows.iter()
-			.map(|Row| {
-				format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Reason)
-			})
+			.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Reason))
 			.collect(),
 	)
 }
@@ -374,7 +368,12 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use super::{
 	Policy,
 	Row::{
-		DispatchRow, GapRow, HandlerRow, MethodRow, Side_Of, Valid_Identifier,
+		DispatchRow,
+		GapRow,
+		HandlerRow,
+		MethodRow,
+		Side_Of,
+		Valid_Identifier,
 		Valid_Method,
 	},
 };

@@ -224,7 +224,8 @@ pub fn Fn() -> Result<(), String> {
 	);
 
 	match std::fs::read_to_string(
-		&LandRoot.join(::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated),
+		&LandRoot
+			.join(::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated),
 	) {
 		Ok(Text) if Text == Expected => {},
 

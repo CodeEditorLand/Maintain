@@ -4,9 +4,9 @@
 //!
 //! - `Schema index`: declares the moved contract generator child `Contract`;
 //!   owns no definition.
-//! - Maintain keeps the dispatch and CLI categories (`All`, `Reconcile`,
-//!   `Run`, `Verb`) under `Maintain::Codegen::Engine`; the contract generator
-//!   is reached through `::Codegen::Engine::Contract`.
+//! - Maintain keeps the dispatch and CLI categories (`All`, `Reconcile`, `Run`,
+//!   `Verb`) under `Maintain::Codegen::Engine`; the contract generator is
+//!   reached through `::Codegen::Engine::Contract`.
 //!
 //! ## Limits
 //!

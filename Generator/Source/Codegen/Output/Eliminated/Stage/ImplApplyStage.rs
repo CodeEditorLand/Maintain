@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl Store::Build::Generation::Effect::Apply::Stage for Struct`: asks
-//!   the shared `Eliminate::Stage::Emit::Cache` under `Eliminated::Variant`
-//!   first; a hit (recorded raw-input digest and existing output digest match)
-//!   skips forming, validation and saving and reports unchanged. On a miss it
-//!   forms and stamps one generated text through `Eliminated::Fn` and the
-//!   shared validation gate, writes or compares it, and records the final
-//!   output digest on a real run; a dry run never records or refreshes.
+//! - `impl Store::Build::Generation::Effect::Apply::Stage for Struct`: asks the
+//!   shared `Eliminate::Stage::Emit::Cache` under `Eliminated::Variant` first;
+//!   a hit (recorded raw-input digest and existing output digest match) skips
+//!   forming, validation and saving and reports unchanged. On a miss it forms
+//!   and stamps one generated text through `Eliminated::Fn` and the shared
+//!   validation gate, writes or compares it, and records the final output
+//!   digest on a real run; a dry run never records or refreshes.
 //!
 //! ## Limits
 //!

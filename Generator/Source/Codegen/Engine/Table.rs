@@ -29,8 +29,8 @@
 //!   byte comparison.
 //! - Does not validate row names or values; it renders what it is given.
 //! - `Render` parses, round-trips and renders through the TypeScript machine
-//!   without type-checking; the shared write stage gates the emitted `.ts`
-//!   once at its real path, and `Validate`/`ValidateAt` remain the explicit
+//!   without type-checking; the shared write stage gates the emitted `.ts` once
+//!   at its real path, and `Validate`/`ValidateAt` remain the explicit
 //!   validators for a directly written artifact such as the authored policy.
 //!
 //! Because: `SkyEvent.ts`, `Channel.ts` and the Sky channel mirror share one

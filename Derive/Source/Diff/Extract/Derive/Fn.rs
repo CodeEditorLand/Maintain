@@ -20,8 +20,7 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Realization::Struct>, Vec<String>> {
-	crate::Editor::Parse::Fn::Fn(Text, Path, Extractor)
-		.map(|Each| Each.Records)
+	crate::Editor::Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
 use crate::{

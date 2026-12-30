@@ -12,10 +12,7 @@ use std::{
 };
 
 use toml_edit::{DocumentMut, Item, Table, Value, value};
-
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Release::Member::Struct,
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Pool;
+
+use crate::Release::Member::Struct;

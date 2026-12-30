@@ -28,7 +28,9 @@ pub fn Fn(
 
 	if Check {
 		let Plan = crate::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(
-			|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+			|Each| {
+				::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+			},
 		)?;
 
 		println!(

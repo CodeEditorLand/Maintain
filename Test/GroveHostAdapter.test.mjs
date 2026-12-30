@@ -419,9 +419,7 @@ test("profiles and Mountain stay honestly unavailable until a binary is built an
 		/ExtensionHost=GroveWASM is experimental\/unavailable: no runnable Grove host is launched/,
 		"PostSetup still warns honestly",
 	);
-	const Registry = Read(
-		"Element/Maintain/FeatureCore/Source/Registry.rs",
-	);
+	const Registry = Read("Element/Maintain/FeatureCore/Source/Registry.rs");
 	assert.match(
 		Registry,
 		/Grove WASM extension-host tier gate \(experimental\/unavailable: declared only; no runnable Grove host is launched\)/,

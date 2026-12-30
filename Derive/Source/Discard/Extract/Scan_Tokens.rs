@@ -64,7 +64,4 @@ pub fn Fn(
 	}
 }
 
-use crate::Discard::{
-	Extract::Scan_Ack::Fn as Scan_Ack,
-	Project::Record,
-};
+use crate::Discard::{Extract::Scan_Ack::Fn as Scan_Ack, Project::Record};

@@ -26,9 +26,9 @@
 //!   `Request`/`ChannelCall`.
 //! - `MUST` refuse an unclassified route: an entry whose id is not one of the
 //!   five classified families (`IPC/`, `Handler/`, `SkyEvent/`, `Reverse/`,
-//!   `Protocol/Dispatch/`) is an error, so the generator and the build gate fail
-//!   instead of emitting a row without an origin (mechanism: `Origins` returns
-//!   `Err`).
+//!   `Protocol/Dispatch/`) is an error, so the generator and the build gate
+//!   fail instead of emitting a row without an origin (mechanism: `Origins`
+//!   returns `Err`).
 //! - Rows are sorted by `Key`; `RenderRust` emits the Mountain projection as
 //!   packed columns (shared string pool, `u16` indices, flat origin list) with
 //!   a `const fn` builder that materialises the same `ROWS: &[Row]` constant,
@@ -108,6 +108,7 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
 
 		let Response = match EntryRow.Kind {
 			Kind::Request | Kind::ChannelCall => "Reply",
+
 			Kind::Notification | Kind::Event | Kind::ChannelEvent => "None",
 		};
 
@@ -251,32 +252,47 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 	let mut Text = String::new();
 
 	Text.push_str("// One typed dispatch row per transport manifest entry, derived from Rest facts,\n");
+
 	Text.push_str("// Element registries, EffectClaims, HandlerRegistry, Maintain-generated protocol and Vine RPC rows, and reverse routes.\n");
+
 	Text.push_str(
 		"// Do not edit by hand; run `Maintain Codegen Transport`.\n\n",
 	);
+
 	let _ = write!(
 		Text,
 		"/// The number of generated dispatch rows.\npub const COUNT: usize = {}usize;\n\n",
 		Rows.len()
 	);
+
 	Text.push_str("/// One typed dispatch row.\n#[derive(Clone, Copy, Debug)]\npub struct Row {\n");
+
 	Text.push_str("\t/// Stable row key (transport manifest entry id).\n\tpub Key: &'static str,\n\n");
+
 	Text.push_str("\t/// Channel id the row belongs to, or empty.\n\tpub Channel: &'static str,\n\n");
+
 	Text.push_str(
 		"\t/// Handler wire / method name.\n\tpub Method: &'static str,\n\n",
 	);
+
 	Text.push_str("\t/// Sorted upstream origins that contributed the row.\n\tpub Origins: &'static [&'static str],\n\n");
+
 	Text.push_str(
 		"\t/// Owning product plane.\n\tpub Owner: &'static str,\n\n",
 	);
+
 	Text.push_str(
 		"\t/// Request/payload shape label.\n\tpub Request: &'static str,\n\n",
 	);
+
 	Text.push_str("\t/// Response class (`Reply` or `None`).\n\tpub Response: &'static str,\n\n");
+
 	Text.push_str("\t/// Handler location (`Module::Function`).\n\tpub Handler: &'static str,\n\n");
+
 	Text.push_str("\t/// Swallow policy (`SWALLOW:<Owner>`, `DISCARD:<Owner>` or `PASSTHROUGH`).\n\tpub Swallow: &'static str,\n\n");
+
 	Text.push_str("\t/// Timeout class (`Cancellable`, `NoReply` or `BoundedRequest`).\n\tpub Timeout: &'static str,\n}\n\n");
+
 	let mut Strings:Vec<String> = vec![String::new()];
 
 	let mut Seen:BTreeMap<String, u16> = BTreeMap::new();
@@ -370,26 +386,45 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 	Text.push_str(
 		"const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n",
 	);
+
 	Text.push_str(
 		"const fn Origin_Slice(Index: usize) -> &'static [&'static str] {\n\t&ORIGINS[ORIGIN_START[Index] as usize..ORIGIN_START[Index + 1] as usize]\n}\n\n",
 	);
+
 	Text.push_str("const fn Build_Rows() -> [Row; COUNT] {\n");
+
 	Text.push_str("\tlet mut Rows: [Row; COUNT] = [Row {\n");
+
 	Text.push_str("\t\tKey: \"\",\n\t\tChannel: \"\",\n\t\tMethod: \"\",\n\t\tOrigins: &[],\n\t\tOwner: \"\",\n\t\tRequest: \"\",\n\t\tResponse: \"\",\n\t\tHandler: \"\",\n\t\tSwallow: \"\",\n\t\tTimeout: \"\",\n\t}; COUNT];\n\n");
+
 	Text.push_str("\tlet mut Index = 0usize;\n\n");
+
 	Text.push_str("\twhile Index < COUNT {\n\t\tRows[Index] = Row {\n");
+
 	Text.push_str("\t\t\tKey: Text(STRINGS, KEY, Index),\n");
+
 	Text.push_str("\t\t\tChannel: Text(STRINGS, CHANNEL, Index),\n");
+
 	Text.push_str("\t\t\tMethod: Text(STRINGS, METHOD, Index),\n");
+
 	Text.push_str("\t\t\tOrigins: Origin_Slice(Index),\n");
+
 	Text.push_str("\t\t\tOwner: Text(STRINGS, OWNER, Index),\n");
+
 	Text.push_str("\t\t\tRequest: Text(STRINGS, REQUEST, Index),\n");
+
 	Text.push_str("\t\t\tResponse: Text(STRINGS, RESPONSE, Index),\n");
+
 	Text.push_str("\t\t\tHandler: Text(STRINGS, HANDLER, Index),\n");
+
 	Text.push_str("\t\t\tSwallow: Text(STRINGS, SWALLOW, Index),\n");
+
 	Text.push_str("\t\t\tTimeout: Text(STRINGS, TIMEOUT, Index),\n");
+
 	Text.push_str("\t\t};\n\n\t\tIndex += 1;\n\t}\n\n\tRows\n}\n\n");
+
 	Text.push_str("/// Every dispatch row, sorted by Key.\n");
+
 	Text.push_str("pub const ROWS: &[Row] = &Build_Rows();\n");
 
 	Text
@@ -398,7 +433,9 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 /// Intern one string into the shared pool and return its `u16` index.
 fn Intern(
 	Value:&str,
+
 	Strings:&mut Vec<String>,
+
 	Seen:&mut BTreeMap<String, u16>,
 ) -> u16 {
 	if let Some(Index) = Seen.get(Value) {
@@ -454,21 +491,37 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 	Text.push_str(
 		"// One typed dispatch row per transport manifest entry; see\n",
 	);
+
 	Text.push_str("// Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs for the Rust projection.\n\n");
+
 	Text.push_str("export interface DispatchGraphRow {\n");
+
 	Text.push_str("\treadonly Key: string;\n\n\treadonly Channel: string;\n\n\treadonly Method: string;\n\n\treadonly Origins: readonly string[];\n\n\treadonly Owner: string;\n\n\treadonly Request: string;\n\n\treadonly Response: string;\n\n\treadonly Handler: string;\n\n\treadonly Swallow: string;\n\n\treadonly Timeout: string;\n}\n\n");
+
 	Text.push_str("type DispatchGraphRowValues = readonly [\n");
+
 	Text.push_str("\tKey: string,\n");
+
 	Text.push_str("\tChannel: string,\n");
+
 	Text.push_str("\tMethod: string,\n");
+
 	Text.push_str("\tOrigins: readonly string[],\n");
+
 	Text.push_str("\tOwner: string,\n");
+
 	Text.push_str("\tRequest: string,\n");
+
 	Text.push_str("\tResponse: string,\n");
+
 	Text.push_str("\tHandler: string,\n");
+
 	Text.push_str("\tSwallow: string,\n");
+
 	Text.push_str("\tTimeout: string,\n");
+
 	Text.push_str("];\n\n");
+
 	Text.push_str(
 		"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [\n",
 	);
@@ -503,10 +556,15 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 	}
 
 	Text.push_str("];\n\n");
+
 	Text.push_str("const DecodeDispatchGraphRow = (Values: DispatchGraphRowValues): DispatchGraphRow => {\n");
+
 	Text.push_str("\tconst [Key, Channel, Method, Origins, Owner, Request, Response, Handler, Swallow, Timeout] = Values;\n\n");
+
 	Text.push_str("\treturn { Key, Channel, Method, Origins, Owner, Request, Response, Handler, Swallow, Timeout };\n");
+
 	Text.push_str("};\n\n");
+
 	Text.push_str("export const DispatchGraph: readonly DispatchGraphRow[] = DispatchGraphRowValues.map(DecodeDispatchGraphRow);\n");
 
 	Text
@@ -664,14 +722,23 @@ mod Tests {
 	fn Renders_Rust_And_TypeScript_Projections() {
 		let Row = Row {
 			Key:String::from("IPC/a:b"),
+
 			Channel:String::from("IPC/a"),
+
 			Method:String::from("a:b"),
+
 			Origins:vec![String::from("CommonIPC")],
+
 			Owner:String::from("Tauri"),
+
 			Request:String::from("None"),
+
 			Response:String::from("Reply"),
+
 			Handler:String::from("Module::Sub::Fn"),
+
 			Swallow:String::from("PASSTHROUGH"),
+
 			Timeout:String::from("BoundedRequest"),
 		};
 
@@ -701,9 +768,7 @@ mod Tests {
 	}
 }
 
-use std::collections::BTreeMap;
-
-use std::fmt::Write as _;
+use std::{collections::BTreeMap, fmt::Write as _};
 
 use Common::{
 	IPC::Channel::Priority,

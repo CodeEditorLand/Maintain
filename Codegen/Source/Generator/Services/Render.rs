@@ -5,9 +5,9 @@
 //! - `Fn(Manifest:&Manifest) -> Type<String>`: emit the exact `Services.d.ts`
 //!   text through the TypeScript machine from the manifest's `Header`, `Doc`,
 //!   `Members`, `BagKeys` and parsed `Declare` without the tsrs gate; `Run::Fn`
-//!   hands the text to `Codegen::Engine::Emit::Write`, whose shared write
-//!   stage gates the changed `.ts` once at its real path, stamps provenance,
-//!   inlines and compares before writing.
+//!   hands the text to `Codegen::Engine::Emit::Write`, whose shared write stage
+//!   gates the changed `.ts` once at its real path, stamps provenance, inlines
+//!   and compares before writing.
 //! - `MUST` build every declaration as typed model rows: `Section::Declaration`
 //!   with `Patch` rows, never hand-printed TypeScript.
 //!
@@ -64,8 +64,10 @@ pub fn Fn(Manifest:&Manifest) -> Type<String> {
 
 	Sections.push(Section::Text("\n".to_string()));
 
-	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module { Sections })
-		.map_err(Enum::Manifest)
+	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
+		Sections,
+	})
+	.map_err(Enum::Manifest)
 }
 
 use Syntactic::TypeScript::Model::{
@@ -73,6 +75,6 @@ use Syntactic::TypeScript::Model::{
 	Module::{Section::Enum as Section, Struct as Module},
 	Value::Enum as Value,
 };
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use super::Record::Manifest::Struct as Manifest;

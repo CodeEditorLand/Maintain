@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Read`; the parent module owns the shared
+//!   contract.
 
 /// Read the module file and every non-test `.rs` file under its companion
 /// directory.

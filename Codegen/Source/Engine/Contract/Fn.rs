@@ -4,8 +4,9 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: extract one pinned
 //!   upstream operation, write its record and metadata into the Plan database,
-//!   write the TypeScript projection through `Generator::Codegen::Engine::Emit::Write`,
-//!   and return whether anything changed.
+//!   write the TypeScript projection through
+//!   `Generator::Codegen::Engine::Emit::Write`, and return whether anything
+//!   changed.
 //! - `MUST` read the pinned client from `Source`, never search for it.
 //! - `MUST` return `false` without rewriting the Plan or projections when the
 //!   stored record, metadata and projections already match (mechanism:
@@ -67,10 +68,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Bytes = serde_json::to_vec(&Record)
 		.map_err(|Each| Enum::Refused(format!("operation record: {Each}")))?;
 
-	let Key =
-		::Derive::IPC::Identity::Fn(Profile::Enum::Declared, &Record)
-			.Text()
-			.to_string();
+	let Key = ::Derive::IPC::Identity::Fn(Profile::Enum::Declared, &Record)
+		.Text()
+		.to_string();
 
 	let Metadata = Record::Metadata::Type {
 		Derivation:"Codegen::Engine::Contract".to_string(),
@@ -91,9 +91,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Places = super::Places::Fn(LandRoot, &Directory);
 
-	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
-		&[&Hosted::Digest::Bytes::Fn(&Bytes)],
-	);
+	let Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+			&Hosted::Digest::Bytes::Fn(&Bytes),
+		]);
 
 	let Renderer = "Codegen::Engine::Contract::TypeScript::Fn/1";
 
@@ -119,10 +120,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	});
 
 	let Rendered = match Needs_Render {
-		true => Some(
-			super::TypeScript::Fn::Fn(&Record)
-				.map_err(|Each| Enum::Refused(Each.join("; ")))?,
-		),
+		true => {
+			Some(
+				super::TypeScript::Fn::Fn(&Record)
+					.map_err(|Each| Enum::Refused(Each.join("; ")))?,
+			)
+		},
 
 		false => None,
 	};
@@ -180,7 +183,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		match Decision {
 			::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {},
 
-			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(
+				Ticket,
+			) => {
 				let Rendered = Rendered.as_deref().ok_or_else(|| {
 					Enum::Manifest(
 						"contract: missing rendered projection".to_string(),
@@ -209,11 +214,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			let Rendered_Bytes = match &Rendered {
 				Some(Text) => Text.len(),
 
-				None => Places
-					.first()
-					.and_then(|Each| std::fs::metadata(Each).ok())
-					.map(|Meta| Meta.len() as usize)
-					.unwrap_or(0),
+				None => {
+					Places
+						.first()
+						.and_then(|Each| std::fs::metadata(Each).ok())
+						.map(|Meta| Meta.len() as usize)
+						.unwrap_or(0)
+				},
 			};
 
 			println!(
@@ -270,12 +277,6 @@ use std::path::{Path, PathBuf};
 
 use Tabular::Storage::Table;
 use Identity::{Digest, Profile};
-use ::Derive::IPC::Extract;
-use ::Derive::IPC::Project::Operation::Struct as Operation;
-use ::Knowledge::Database;
-use ::Knowledge::Export;
-use ::Knowledge::ReadOnly;
-use ::Knowledge::Record;
-use ::Knowledge::Scope;
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Derive::IPC::{Extract, Project::Operation::Struct as Operation};
+use ::Knowledge::{Database, Export, ReadOnly, Record, Scope};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

@@ -47,9 +47,7 @@ pub fn Fn(LandRoot:&Path, Apply:bool) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Repository::Read::Walk::Tree,
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Pool;
+
+use crate::Repository::Read::Walk::Tree;

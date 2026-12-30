@@ -31,5 +31,5 @@ pub fn Fn(
 		super::RequestMacroTokens::Fn(&Stream, File, Events, Found);
 	}
 }
-use ::Derive::Channel::Project::Event;
-use ::Derive::SkyChannel::Project::Emit;
+
+use ::Derive::{Channel::Project::Event, SkyChannel::Project::Emit};

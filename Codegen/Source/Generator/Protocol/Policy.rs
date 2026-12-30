@@ -69,4 +69,3 @@ pub const Authored:Type = Type {
 
 	ExcludedShapes:&[],
 };
-

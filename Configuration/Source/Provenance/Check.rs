@@ -21,9 +21,9 @@
 //! - `Fn_From(Root, &Ledger)` and `Coverage_From(Root, &Ledger)`: the same
 //!   checks over an explicit typed ledger view (`Registry::Ledger::Struct`).
 //! - `Fn_With(Root, Snapshot)` and `Fn_From_With(Root, &Ledger, Snapshot)`
-//!   accept one caller-owned `Store::Derived::Read::Snapshot` so a caller
-//!   that also reads the stored manifest shares one verified read
-//!   transaction; `Fn` and `Fn_From` open one snapshot per call.
+//!   accept one caller-owned `Store::Derived::Read::Snapshot` so a caller that
+//!   also reads the stored manifest shares one verified read transaction; `Fn`
+//!   and `Fn_From` open one snapshot per call.
 //! - Declared inputs are compared through `Digest::Clean`, the same
 //!   canonicalizer `Digest::Input` uses when recording manifest paths, so a
 //!   parenthetical ledger annotation such as `Target/Knowledge.redb (Editor
@@ -415,7 +415,9 @@ fn Validate_Metadata(
 		}
 	}
 
-	if !Row.Policy.is_empty() && !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy) {
+	if !Row.Policy.is_empty()
+		&& !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy)
+	{
 		Findings.push(Finding(
 			&Row.ID,
 			Kind::MetadataInvalid,
@@ -428,7 +430,8 @@ fn Validate_Metadata(
 			Regen,
 		));
 	} else if !Row.Policy.is_empty() {
-		let Expected = ::Generator::Provenance::Contract::Expected_Policy(&Row.Outputs);
+		let Expected =
+			::Generator::Provenance::Contract::Expected_Policy(&Row.Outputs);
 
 		if Expected != Row.Policy {
 			Findings.push(Finding(
@@ -445,11 +448,12 @@ fn Validate_Metadata(
 		}
 	}
 
-	let Expected_Coverage = ::Generator::Provenance::Contract::Expected_Certificate_Policy(
-		&Row.Outputs,
-		&Row.Certificate,
-		&Row.Gate,
-	);
+	let Expected_Coverage =
+		::Generator::Provenance::Contract::Expected_Certificate_Policy(
+			&Row.Outputs,
+			&Row.Certificate,
+			&Row.Gate,
+		);
 
 	if Expected_Coverage.is_empty() {
 		// The MissingCoverage check below owns rows with outputs and neither a
@@ -589,6 +593,7 @@ fn Validate_Metadata(
 									Kind::DomainFinding => {
 										format!(
 											"[{}] {}",
+
 											Problem.Code, Problem.Detail
 										)
 									},
@@ -764,13 +769,7 @@ pub fn Fn_From_With(
 			Outputs:Row.Outputs.clone(),
 		};
 
-		Validate_Metadata(
-			Root,
-			&Spec,
-			&Row.Source,
-			&mut Findings,
-			Snapshot,
-		);
+		Validate_Metadata(Root, &Spec, &Row.Source, &mut Findings, Snapshot);
 
 		Specs.push(Spec);
 	}
@@ -810,13 +809,7 @@ pub fn Fn_From_With(
 			Outputs:Row.Outputs.clone(),
 		};
 
-		Validate_Metadata(
-			Root,
-			&Spec,
-			&Row.Source,
-			&mut Findings,
-			Snapshot,
-		);
+		Validate_Metadata(Root, &Spec, &Row.Source, &mut Findings, Snapshot);
 
 		Specs.push(Spec);
 	}
@@ -855,8 +848,10 @@ pub fn Fn_From_With(
 		));
 	}
 
-	let mut Recorded:BTreeMap<String, &::Generator::Provenance::Model::Entry::Struct> =
-		BTreeMap::new();
+	let mut Recorded:BTreeMap<
+		String,
+		&::Generator::Provenance::Model::Entry::Struct,
+	> = BTreeMap::new();
 
 	for Entry in Manifest.Generators.iter().chain(Manifest.Artifacts.iter()) {
 		if Recorded.insert(Entry.ID.clone(), Entry).is_some() {
@@ -953,8 +948,14 @@ pub fn Fn_From_With(
 			}
 		}
 
-		let Recorded_Inputs:BTreeMap<&str, &::Generator::Provenance::Model::Digest_Row::Struct> =
-			Entry.Inputs.iter().map(|Each| (Each.Path.as_str(), Each)).collect();
+		let Recorded_Inputs:BTreeMap<
+			&str,
+			&::Generator::Provenance::Model::Digest_Row::Struct,
+		> = Entry
+			.Inputs
+			.iter()
+			.map(|Each| (Each.Path.as_str(), Each))
+			.collect();
 
 		let Declared_Inputs:BTreeMap<&str, ()> = Spec
 			.Inputs
@@ -981,7 +982,9 @@ pub fn Fn_From_With(
 				continue;
 			};
 
-			let Current = ::Generator::Provenance::Digest::Input_With(Root, Declared, Snapshot);
+			let Current = ::Generator::Provenance::Digest::Input_With(
+				Root, Declared, Snapshot,
+			);
 
 			if Recorded.Kind == "Symbolic" || Current.Kind == "Symbolic" {
 				if Recorded.Kind != Current.Kind {
@@ -1038,12 +1041,14 @@ pub fn Fn_From_With(
 			}
 		}
 
-		let Recorded_Outputs:BTreeMap<&str, &::Generator::Provenance::Model::Digest_Row::Struct> =
-			Entry
-				.Outputs
-				.iter()
-				.map(|Each| (Each.Path.as_str(), Each))
-				.collect();
+		let Recorded_Outputs:BTreeMap<
+			&str,
+			&::Generator::Provenance::Model::Digest_Row::Struct,
+		> = Entry
+			.Outputs
+			.iter()
+			.map(|Each| (Each.Path.as_str(), Each))
+			.collect();
 
 		let Declared_Outputs:BTreeMap<&str, ()> =
 			Spec.Outputs.iter().map(|Each| (Each.as_str(), ())).collect();
@@ -1055,7 +1060,8 @@ pub fn Fn_From_With(
 				// accept the declared output without a recorded digest. Its
 				// freshness is owned by the Derivation catalog check.
 				if Spec.ID == ::Generator::Provenance::Contract::Domain_ID
-					&& Path.as_str() == ::Generator::Provenance::Contract::Manifest_Relative
+					&& Path.as_str()
+						== ::Generator::Provenance::Contract::Manifest_Relative
 				{
 					continue;
 				}
@@ -1087,7 +1093,9 @@ pub fn Fn_From_With(
 				));
 			}
 
-			let Current = ::Generator::Provenance::Digest::Output_With(Root, Path, Snapshot);
+			let Current = ::Generator::Provenance::Digest::Output_With(
+				Root, Path, Snapshot,
+			);
 
 			if Recorded.Policy == "BuildOnly" && Current.Kind == "Missing" {
 				continue;
@@ -1207,11 +1215,12 @@ pub fn Coverage_From(
 			false => Regen,
 		};
 
-		let Expected = ::Generator::Provenance::Contract::Expected_Certificate_Policy(
-			Outputs,
-			Certificate,
-			Gate,
-		);
+		let Expected =
+			::Generator::Provenance::Contract::Expected_Certificate_Policy(
+				Outputs,
+				Certificate,
+				Gate,
+			);
 
 		if Outputs.is_empty() {
 			if Certificate_Policy == "DirectiveOnly" {

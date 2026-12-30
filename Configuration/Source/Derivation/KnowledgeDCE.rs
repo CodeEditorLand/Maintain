@@ -4,11 +4,11 @@
 //!
 //! - `Input::New(Root)`: the Land root the DCE machine reads plus two lazily
 //!   initialized snapshots owned by that input value: the digest map
-//!   (`Generator::KnowledgeDCE::Digest::Digests_Only`) used by `Fingerprint`, and the full
-//!   `Ingest::Ingested` (values + digests) used by `Derive`. When the opt-in
-//!   incremental cache is disabled (the default), `Fingerprint` runs the full
-//!   ingest exactly as before and `Derive` reuses that one snapshot. When it is
-//!   enabled, `Fingerprint` only computes the digest map through the
+//!   (`Generator::KnowledgeDCE::Digest::Digests_Only`) used by `Fingerprint`,
+//!   and the full `Ingest::Ingested` (values + digests) used by `Derive`. When
+//!   the opt-in incremental cache is disabled (the default), `Fingerprint` runs
+//!   the full ingest exactly as before and `Derive` reuses that one snapshot.
+//!   When it is enabled, `Fingerprint` only computes the digest map through the
 //!   metadata-validated file-digest cache (no reads for unchanged files) and a
 //!   memory/persistent cache hit never runs the full ingest; a miss runs it
 //!   once in `Derive`. Construct a fresh `Input` for every lookup that must
@@ -218,7 +218,8 @@ impl DerivationDomain for Domain {
 
 	const ID:&'static str = ::Generator::KnowledgeDCE::Contract::Domain_ID;
 
-	const VERSION:&'static str = ::Generator::KnowledgeDCE::Contract::Domain_Version;
+	const VERSION:&'static str =
+		::Generator::KnowledgeDCE::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		if Hosted::Derivation::Incremental::Enabled() {
@@ -245,7 +246,9 @@ impl DerivationDomain for Domain {
 
 		let Ingested = Input.Ingested()?;
 
-		Ok(::Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests))
+		Ok(::Generator::KnowledgeDCE::Contract::Fingerprint_Of(
+			&Ingested.Digests,
+		))
 	}
 
 	fn Derive(

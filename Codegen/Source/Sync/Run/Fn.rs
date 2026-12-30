@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render every artefact
-//!   from its derived facts, hand each one to `Generator::Codegen::Engine::Emit::Write`
-//!   (which compares and writes unless `DryRun`), print one line per output file
-//!   and the channel warnings, and return whether any output changed. The
-//!   channel mirror artefact owns three output files (`Channel.ts`,
-//!   `Channel.Constants.ts` and `Channel.Table.ts`) printed under the one
-//!   `sync-channel-mirror` class.
+//!   from its derived facts, hand each one to
+//!   `Generator::Codegen::Engine::Emit::Write` (which compares and writes
+//!   unless `DryRun`), print one line per output file and the channel warnings,
+//!   and return whether any output changed. The channel mirror artefact owns
+//!   three output files (`Channel.ts`, `Channel.Constants.ts` and
+//!   `Channel.Table.ts`) printed under the one `sync-channel-mirror` class.
 //! - Every artefact probes the shared `Hosted::Stage::Cache` through
 //!   `Emit::Skip::Begin` before rendering: the material is the canonical digest
 //!   of the source files or derived rows the artefact reads, the renderer
@@ -22,8 +22,8 @@
 //!   digest: a hit skips the template render while the rows still reach
 //!   `ChannelEvent` and `Warn`.
 //! - `MUST` render every artefact before the first write, so a failure in one
-//!   generator leaves the tree untouched (mechanism: every `Prepare`/`Begin` and
-//!   miss render precedes the first `Emit::Write`).
+//!   generator leaves the tree untouched (mechanism: every `Prepare`/`Begin`
+//!   and miss render precedes the first `Emit::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
 //!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,
@@ -43,14 +43,15 @@
 //!   path.
 //! - The material over-approximates rows with the source-file or directory
 //!   digest most artefacts read; an unrelated edit in the handler tree causes a
-//!   miss, never a stale hit. The Sky channel mirror's material is its canonical
-//!   row digest plus the authored template source digest; a template edit
-//!   invalidates the hit even though the compiled template is not a `.rs`
+//!   miss, never a stale hit. The Sky channel mirror's material is its
+//!   canonical row digest plus the authored template source digest; a template
+//!   edit invalidates the hit even though the compiled template is not a `.rs`
 //!   source row.
 
 /// One artefact prepared before the first write.
 enum Prepared {
-	/// The pre-render cache verified the existing output: skip render and write.
+	/// The pre-render cache verified the existing output: skip render and
+	/// write.
 	Hit(::Generator::Codegen::Engine::Emit::Struct::Struct),
 
 	/// A real miss: the ticket records the marker after the rendered bytes are
@@ -129,7 +130,7 @@ fn Emit_Decided(
 
 	Text:String,
 
-	Decision: ::Generator::Codegen::Engine::Emit::Skip::Decision,
+	Decision:::Generator::Codegen::Engine::Emit::Skip::Decision,
 
 	DryRun:bool,
 ) -> Type<::Generator::Codegen::Engine::Emit::Struct::Struct> {
@@ -204,13 +205,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&LandRoot.join(Define::Constants::Source::Const),
 	);
 
-	let Discard_Material = Emit::Skip::Digest_Material(&[
-		&Directory_Material(LandRoot, Discard::Constants::Source::Const),
-	]);
+	let Discard_Material = Emit::Skip::Digest_Material(&[&Directory_Material(
+		LandRoot,
+		Discard::Constants::Source::Const,
+	)]);
 
-	let Stub_Material = Emit::Skip::Digest_File(
-		&LandRoot.join(Stub::Constants::Source::Const),
-	);
+	let Stub_Material =
+		Emit::Skip::Digest_File(&LandRoot.join(Stub::Constants::Source::Const));
 
 	let SkyChannelRows = SkyChannel::Rows::Fn(LandRoot)?;
 
@@ -246,10 +247,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	};
 
 	let ChannelEvent_Material = Emit::Skip::Digest_Material(&[
-		&Emit::Skip::Digest_Rows(
-			"sync-channel-event",
-			&SkyChannelRows,
-		),
+		&Emit::Skip::Digest_Rows("sync-channel-event", &SkyChannelRows),
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(ChannelEvent::Constants::ChannelSource::Const),
 		),
@@ -274,11 +272,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| Ok(SkyEvent::Fn::Fn(LandRoot)?.Text),
 	)?;
 
-	let Channel_Main_At =
-		LandRoot.join(Channel::Constants::Destination::Const);
+	let Channel_Main_At = LandRoot.join(Channel::Constants::Destination::Const);
 
-	let Channel_Compact_At =
-		LandRoot.join(Channel::Constants::Compact::Const);
+	let Channel_Compact_At = LandRoot.join(Channel::Constants::Compact::Const);
 
 	let Channel_Table_At = LandRoot.join(Channel::Constants::Table::Const);
 
@@ -312,9 +308,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Channel_Table_Decision,
 	]
 	.iter()
-	.any(|Each| {
-		matches!(Each, Emit::Skip::Decision::Miss(_))
-	});
+	.any(|Each| matches!(Each, Emit::Skip::Decision::Miss(_)));
 
 	let ChannelPlan = match Channel_Needs_Render {
 		true => Some(Channel::Fn::Fn(LandRoot)?),
@@ -457,9 +451,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Generator::Codegen::Engine::Emit;
-use ::Generator::Codegen::Engine::Show;
+use ::Generator::{
+	Codegen::Engine::{Emit, Show},
+	Runtime::Error::Result::Type,
+};
+
 use super::super::{
 	Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub},
 	Vocabulary::{Define, Discard, Handler},

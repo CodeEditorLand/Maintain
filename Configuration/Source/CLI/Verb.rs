@@ -1314,23 +1314,27 @@ pub enum Enum {
 		#[arg(long = "Generator", value_delimiter = ',', alias = "generator")]
 		Generator:Vec<String>,
 
-	/// Print the impact selection plan and run no validator.
+		/// Print the impact selection plan and run no validator.
 		#[arg(long = "Plan", alias = "plan")]
 		Plan:bool,
 	},
 
-	/// Record portable relative performance samples from existing traces and check budgets.
+	/// Record portable relative performance samples from existing traces and
+	/// check budgets.
 	#[command(name = "Performance")]
 	Performance {
-		/// Record one sample source as `Benchmark=Path`; repeatable. `size.*` rows read the size owner directly and need no path.
+		/// Record one sample source as `Benchmark=Path`; repeatable. `size.*`
+		/// rows read the size owner directly and need no path.
 		#[arg(long = "Sample", alias = "sample")]
 		Sample:Vec<String>,
 
-		/// Read a human-readable baseline report export instead of the stored `performance/baseline` entry.
+		/// Read a human-readable baseline report export instead of the stored
+		/// `performance/baseline` entry.
 		#[arg(long = "Baseline", alias = "baseline")]
 		Baseline:Option<std::path::PathBuf>,
 
-		/// Also write a human-readable report export to this path; the gate reads the stored report.
+		/// Also write a human-readable report export to this path; the gate
+		/// reads the stored report.
 		#[arg(long = "Output", alias = "output")]
 		Output:Option<std::path::PathBuf>,
 

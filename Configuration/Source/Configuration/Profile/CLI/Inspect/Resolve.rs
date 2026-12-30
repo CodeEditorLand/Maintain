@@ -130,5 +130,4 @@ pub fn With_Format_From_Plan(
 }
 
 use colored::Colorize;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};

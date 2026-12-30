@@ -31,6 +31,7 @@ fn Fn() {
 
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Registry_Check_At::Check(
 		&Root,
+
 		&Mutated,
 	)
 	.expect_err("a stale registered generator row must be refused");

@@ -73,5 +73,6 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 	Ok(Out)
 }
 
-use super::Project::Entry;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use super::Project::Entry;

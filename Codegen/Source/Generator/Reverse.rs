@@ -11,9 +11,9 @@
 //!   from the same row list.
 //! - `RenderPolicy::Fn(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
 //!   render the `RouteFacts` initialiser as a shared string pool over
-//!   `Shape`/`Proxy` plus positional rows and splice only that initialiser
-//!   span through `Syntactic::TypeScript::Rewrite::Fn::Fn`, leaving the
-//!   authored policy sections byte-identical.
+//!   `Shape`/`Proxy` plus positional rows and splice only that initialiser span
+//!   through `Syntactic::TypeScript::Rewrite::Fn::Fn`, leaving the authored
+//!   policy sections byte-identical.
 //! - `RenderProtocol::Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`:
 //!   render the typed `ReverseProtocol` projection (`ReverseProtocolProxies`
 //!   and `ReverseProtocolShapes`) from the ExtHost protocol projection selected

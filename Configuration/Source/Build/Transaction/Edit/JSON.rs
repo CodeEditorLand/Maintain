@@ -166,11 +166,9 @@ use std::{fs, path::Path};
 use serde::Serialize;
 use serde_json::Value as JSONValue;
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Build::{
-		Contract::Error::Enum,
-		Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON,
-	},
-};
 use ::Runtime::Report;
+
+use crate::Build::{
+	Contract::Error::Enum,
+	Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON,
+};

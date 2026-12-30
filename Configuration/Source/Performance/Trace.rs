@@ -9,29 +9,29 @@
 //!   - `Test::Scenario::Report` report: durations of steps whose ID equals or
 //!     extends `Prefix` (passing reports only);
 //!   - extension-host log through `Test::Scenario::Log::Segment`: maximum
-//!     activation latency from the host start timestamp, or the maximum
-//!     latency of activations whose activation event equals one named event
-//!     (the `*` startup burst);
+//!     activation latency from the host start timestamp, or the maximum latency
+//!     of activations whose activation event equals one named event (the `*`
+//!     startup burst);
 //!   - Mountain development log: `Startup ready in <N>ms` lines;
 //!   - size owner (`crate::Ownership::Size::Collect::Report`): bytes summed
 //!     over the requested category labels;
 //!   - OTLP trace payloads (the JSON bodies the existing Mountain/Cocoon
 //!     `otel_span!`/`otel_event!` hooks post to `/v1/traces`): duration of
-//!     every span named `Name`, or the milliseconds between a `From` and a
-//!     `To` timestamp (a wire name or a `mountain:lifecycle:phase` event
-//!     selected by its generated `lifecycle.phase` attribute).
+//!     every span named `Name`, or the milliseconds between a `From` and a `To`
+//!     timestamp (a wire name or a `mountain:lifecycle:phase` event selected by
+//!     its generated `lifecycle.phase` attribute).
 //! - `MUST` return `Err` when a source is missing, malformed, has no matching
 //!   records or lacks the requested measurement; never invent a zero sample.
 //! - `MUST` reuse existing parsers: `Hosted::Stage::Read_Trace`,
 //!   `Test::Scenario::Report` serde model and `Test::Scenario::Log::Segment`.
 //!   OTLP payloads are read through `serde_json` only (one or more concatenated
-//!   `resourceSpans` documents per file) and the lifecycle phase event name
-//!   and attribute key come from the generated `Common::Generated::TelemetrySchema`.
+//!   `resourceSpans` documents per file) and the lifecycle phase event name and
+//!   attribute key come from the generated
+//!   `Common::Generated::TelemetrySchema`.
 //!
 //! ## Limits
 //!
-//! - Reads trace files only; never runs builds, launches apps or writes
-//!   traces.
+//! - Reads trace files only; never runs builds, launches apps or writes traces.
 //! - Stage total wall is the sum of recorded stage wall milliseconds (the same
 //!   stage set must be compared); it is not a separate build stopwatch.
 
@@ -51,7 +51,11 @@ pub fn Collect(
 				.map_err(|Why| format!("{}: {Why}", Row.ID))?;
 
 			if Records.is_empty() {
-				return Err(format!("{}: stage trace {} has no records", Row.ID, At.display()));
+				return Err(format!(
+					"{}: stage trace {} has no records",
+					Row.ID,
+					At.display()
+				));
 			}
 
 			Ok(vec![Records.iter().map(|Each| Each.Wall_Millis).sum()])
@@ -63,10 +67,17 @@ pub fn Collect(
 			let Records = Hosted::Stage::Read_Trace(At)
 				.map_err(|Why| format!("{}: {Why}", Row.ID))?;
 
-			match Records.iter().filter_map(|Each| Each.Peak_Memory_Bytes).max() {
+			match Records.iter().filter_map(|Each| Each.Peak_Memory_Bytes).max()
+			{
 				Some(Value) => Ok(vec![Value]),
 
-				None => Err(format!("{}: stage trace {} has no peak memory measurement", Row.ID, At.display())),
+				None => {
+					Err(format!(
+						"{}: stage trace {} has no peak memory measurement",
+						Row.ID,
+						At.display()
+					))
+				},
 			}
 		},
 
@@ -75,15 +86,32 @@ pub fn Collect(
 
 			let Text = Hosted::File::Read::Fn(At)?;
 
-			let Report:crate::Test::Scenario::Report::Report = serde_json::from_str(&Text)
-				.map_err(|Why| format!("{}: scenario report {}: {Why}", Row.ID, At.display()))?;
+			let Report:crate::Test::Scenario::Report::Report =
+				serde_json::from_str(&Text).map_err(|Why| {
+					format!(
+						"{}: scenario report {}: {Why}",
+						Row.ID,
+						At.display()
+					)
+				})?;
 
-			if Report.Schema.as_str() != crate::Test::Scenario::Model::REPORT_SCHEMA {
-				return Err(format!("{}: scenario report {} has schema `{}`", Row.ID, At.display(), Report.Schema));
+			if Report.Schema.as_str()
+				!= crate::Test::Scenario::Model::REPORT_SCHEMA
+			{
+				return Err(format!(
+					"{}: scenario report {} has schema `{}`",
+					Row.ID,
+					At.display(),
+					Report.Schema
+				));
 			}
 
 			if Report.Verdict != crate::Test::Scenario::Report::Verdict::Pass {
-				return Err(format!("{}: scenario report {} verdict is not PASS", Row.ID, At.display()));
+				return Err(format!(
+					"{}: scenario report {} verdict is not PASS",
+					Row.ID,
+					At.display()
+				));
 			}
 
 			let Prefixed = format!("{Prefix}-");
@@ -91,12 +119,18 @@ pub fn Collect(
 			let Values:Vec<u64> = Report
 				.Results
 				.iter()
-				.filter(|Each| Each.ID == Prefix || Each.ID.starts_with(Prefixed.as_str()))
+				.filter(|Each| {
+					Each.ID == Prefix || Each.ID.starts_with(Prefixed.as_str())
+				})
 				.map(|Each| Each.Duration_Milliseconds)
 				.collect();
 
 			if Values.is_empty() {
-				return Err(format!("{}: scenario report {} has no `{Prefix}` step", Row.ID, At.display()));
+				return Err(format!(
+					"{}: scenario report {} has no `{Prefix}` step",
+					Row.ID,
+					At.display()
+				));
 			}
 
 			Ok(Values)
@@ -107,12 +141,23 @@ pub fn Collect(
 
 			let Text = Hosted::File::Read::Fn(At)?;
 
-			let Segment = crate::Test::Scenario::Log::Segment::Parse(&Text, 200);
+			let Segment =
+				crate::Test::Scenario::Log::Segment::Parse(&Text, 200);
 
-			let Start = Segment.Start.ok_or_else(|| format!("{}: extension-host log {} has no host start line", Row.ID, At.display()))?;
+			let Start = Segment.Start.ok_or_else(|| {
+				format!(
+					"{}: extension-host log {} has no host start line",
+					Row.ID,
+					At.display()
+				)
+			})?;
 
 			if Segment.Activation_Events.is_empty() {
-				return Err(format!("{}: extension-host log {} has no activation events", Row.ID, At.display()));
+				return Err(format!(
+					"{}: extension-host log {} has no activation events",
+					Row.ID,
+					At.display()
+				));
 			}
 
 			let Start_Millis = Parse_Timestamp_Millis(&Start.Timestamp)
@@ -124,7 +169,8 @@ pub fn Collect(
 				let Event_Millis = Parse_Timestamp_Millis(&Event.Timestamp)
 					.map_err(|Why| format!("{}: {Why}", Row.ID))?;
 
-				let Delta = Event_Millis.saturating_sub(Start_Millis).max(0) as u64;
+				let Delta =
+					Event_Millis.saturating_sub(Start_Millis).max(0) as u64;
 
 				Maximum = Maximum.max(Delta);
 			}
@@ -137,9 +183,16 @@ pub fn Collect(
 
 			let Text = Hosted::File::Read::Fn(At)?;
 
-			let Segment = crate::Test::Scenario::Log::Segment::Parse(&Text, 200);
+			let Segment =
+				crate::Test::Scenario::Log::Segment::Parse(&Text, 200);
 
-			let Start = Segment.Start.ok_or_else(|| format!("{}: extension-host log {} has no host start line", Row.ID, At.display()))?;
+			let Start = Segment.Start.ok_or_else(|| {
+				format!(
+					"{}: extension-host log {} has no host start line",
+					Row.ID,
+					At.display()
+				)
+			})?;
 
 			let Start_Millis = Parse_Timestamp_Millis(&Start.Timestamp)
 				.map_err(|Why| format!("{}: {Why}", Row.ID))?;
@@ -151,18 +204,27 @@ pub fn Collect(
 					continue;
 				}
 
-				let Event_Millis = Parse_Timestamp_Millis(&Activation.Timestamp)
-					.map_err(|Why| format!("{}: {Why}", Row.ID))?;
+				let Event_Millis =
+					Parse_Timestamp_Millis(&Activation.Timestamp)
+						.map_err(|Why| format!("{}: {Why}", Row.ID))?;
 
-				let Delta = Event_Millis.saturating_sub(Start_Millis).max(0) as u64;
+				let Delta =
+					Event_Millis.saturating_sub(Start_Millis).max(0) as u64;
 
-				Maximum = Some(Maximum.map_or(Delta, |Current| Current.max(Delta)));
+				Maximum =
+					Some(Maximum.map_or(Delta, |Current| Current.max(Delta)));
 			}
 
 			match Maximum {
 				Some(Value) => Ok(vec![Value]),
 
-				None => Err(format!("{}: extension-host log {} has no activation event `{Event}`", Row.ID, At.display())),
+				None => {
+					Err(format!(
+						"{}: extension-host log {} has no activation event `{Event}`",
+						Row.ID,
+						At.display()
+					))
+				},
 			}
 		},
 
@@ -180,7 +242,11 @@ pub fn Collect(
 				.collect();
 
 			if Values.is_empty() {
-				return Err(format!("{}: OTLP trace {} has no span named `{Name}`", Row.ID, At.display()));
+				return Err(format!(
+					"{}: OTLP trace {} has no span named `{Name}`",
+					Row.ID,
+					At.display()
+				));
 			}
 
 			Ok(Values)
@@ -196,19 +262,34 @@ pub fn Collect(
 			let To_Starts = Select_Starts(&Spans, To);
 
 			if From_Starts.is_empty() {
-				return Err(format!("{}: OTLP trace {} has no `{}` timestamp", Row.ID, At.display(), From.Label()));
+				return Err(format!(
+					"{}: OTLP trace {} has no `{}` timestamp",
+					Row.ID,
+					At.display(),
+					From.Label()
+				));
 			}
 
 			if To_Starts.is_empty() {
-				return Err(format!("{}: OTLP trace {} has no `{}` timestamp", Row.ID, At.display(), To.Label()));
+				return Err(format!(
+					"{}: OTLP trace {} has no `{}` timestamp",
+					Row.ID,
+					At.display(),
+					To.Label()
+				));
 			}
 
 			let mut Values:Vec<u64> = Vec::new();
 
 			for (Index, From_Start) in From_Starts.iter().enumerate() {
-				let Next_From = From_Starts.get(Index + 1).copied().unwrap_or(u64::MAX);
+				let Next_From =
+					From_Starts.get(Index + 1).copied().unwrap_or(u64::MAX);
 
-				let Some(To_Start) = To_Starts.iter().copied().find(|Start| *Start >= *From_Start && *Start < Next_From) else {
+				let Some(To_Start) = To_Starts
+					.iter()
+					.copied()
+					.find(|Start| *Start >= *From_Start && *Start < Next_From)
+				else {
 					continue;
 				};
 
@@ -216,7 +297,13 @@ pub fn Collect(
 			}
 
 			if Values.is_empty() {
-				return Err(format!("{}: OTLP trace {} has no `{}` at or after any `{}`", Row.ID, At.display(), To.Label(), From.Label()));
+				return Err(format!(
+					"{}: OTLP trace {} has no `{}` at or after any `{}`",
+					Row.ID,
+					At.display(),
+					To.Label(),
+					From.Label()
+				));
 			}
 
 			Ok(Values)
@@ -238,7 +325,10 @@ pub fn Collect(
 
 				let Rest = Line[Position + Marker.len()..].trim_start();
 
-				let Digits:String = Rest.chars().take_while(|Each| Each.is_ascii_digit()).collect();
+				let Digits:String = Rest
+					.chars()
+					.take_while(|Each| Each.is_ascii_digit())
+					.collect();
 
 				if let Ok(Value) = Digits.parse::<u64>() {
 					Values.push(Value);
@@ -246,7 +336,11 @@ pub fn Collect(
 			}
 
 			if Values.is_empty() {
-				return Err(format!("{}: Mountain log {} has no `{Marker}<N>ms` line", Row.ID, At.display()));
+				return Err(format!(
+					"{}: Mountain log {} has no `{Marker}<N>ms` line",
+					Row.ID,
+					At.display()
+				));
 			}
 
 			Ok(Values)
@@ -259,7 +353,11 @@ pub fn Collect(
 			let Total:u64 = Report
 				.Entries
 				.iter()
-				.filter(|Each| Categories.iter().any(|Category| Each.Category.Label() == *Category))
+				.filter(|Each| {
+					Categories
+						.iter()
+						.any(|Category| Each.Category.Label() == *Category)
+				})
 				.map(|Each| Each.Bytes)
 				.sum();
 
@@ -273,7 +371,13 @@ fn Require_Path<'A>(
 
 	Path:Option<&'A std::path::Path>,
 ) -> Result<&'A std::path::Path, String> {
-	Path.ok_or_else(|| format!("{}: a trace path is required for source `{}`", Row.ID, Row.Source.As_Str()))
+	Path.ok_or_else(|| {
+		format!(
+			"{}: a trace path is required for source `{}`",
+			Row.ID,
+			Row.Source.As_Str()
+		)
+	})
 }
 
 /// One span or event decoded from an OTLP trace payload.
@@ -300,47 +404,85 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 	let Text = Hosted::File::Read::Fn(At)
 		.map_err(|Why| format!("OTLP trace {}: {Why}", At.display()))?;
 
-	let Stream = serde_json::Deserializer::from_str(&Text).into_iter::<serde_json::Value>();
+	let Stream = serde_json::Deserializer::from_str(&Text)
+		.into_iter::<serde_json::Value>();
 
 	let mut Out:Vec<OTLP_Span> = Vec::new();
 
 	for Document in Stream {
-		let Value = Document.map_err(|Why| format!("OTLP trace {}: {Why}", At.display()))?;
+		let Value = Document
+			.map_err(|Why| format!("OTLP trace {}: {Why}", At.display()))?;
 
-		let Some(Resource_Spans) = Value.get("resourceSpans").and_then(serde_json::Value::as_array) else {
+		let Some(Resource_Spans) =
+			Value.get("resourceSpans").and_then(serde_json::Value::as_array)
+		else {
 			continue;
 		};
 
 		for Resource in Resource_Spans {
-			let Some(Scope_Spans) = Resource.get("scopeSpans").and_then(serde_json::Value::as_array) else {
+			let Some(Scope_Spans) = Resource
+				.get("scopeSpans")
+				.and_then(serde_json::Value::as_array)
+			else {
 				continue;
 			};
 
 			for Scope in Scope_Spans {
-				let Some(Spans) = Scope.get("spans").and_then(serde_json::Value::as_array) else {
+				let Some(Spans) =
+					Scope.get("spans").and_then(serde_json::Value::as_array)
+				else {
 					continue;
 				};
 
 				for Span in Spans {
-					let Some(Name) = Span.get("name").and_then(serde_json::Value::as_str) else {
-						return Err(format!("OTLP trace {}: span without a name", At.display()));
+					let Some(Name) =
+						Span.get("name").and_then(serde_json::Value::as_str)
+					else {
+						return Err(format!(
+							"OTLP trace {}: span without a name",
+							At.display()
+						));
 					};
 
-					let Start_Nanos = Parse_OTLP_Nanos(Span.get("startTimeUnixNano"))
-						.ok_or_else(|| format!("OTLP trace {}: span `{Name}` has no startTimeUnixNano", At.display()))?;
+					let Start_Nanos =
+						Parse_OTLP_Nanos(Span.get("startTimeUnixNano"))
+							.ok_or_else(|| {
+								format!(
+									"OTLP trace {}: span `{Name}` has no startTimeUnixNano",
+									At.display()
+								)
+							})?;
 
-					let End_Nanos = Parse_OTLP_Nanos(Span.get("endTimeUnixNano"))
-						.ok_or_else(|| format!("OTLP trace {}: span `{Name}` has no endTimeUnixNano", At.display()))?;
+					let End_Nanos =
+						Parse_OTLP_Nanos(Span.get("endTimeUnixNano"))
+							.ok_or_else(|| {
+								format!(
+									"OTLP trace {}: span `{Name}` has no endTimeUnixNano",
+									At.display()
+								)
+							})?;
 
-					let mut Attributes:std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
+					let mut Attributes:std::collections::BTreeMap<
+						String,
+						String,
+					> = std::collections::BTreeMap::new();
 
-					if let Some(Entries) = Span.get("attributes").and_then(serde_json::Value::as_array) {
+					if let Some(Entries) = Span
+						.get("attributes")
+						.and_then(serde_json::Value::as_array)
+					{
 						for Entry in Entries {
-							let Some(Key) = Entry.get("key").and_then(serde_json::Value::as_str) else {
+							let Some(Key) = Entry
+								.get("key")
+								.and_then(serde_json::Value::as_str)
+							else {
 								continue;
 							};
 
-							if let Some(Value) = Entry.get("value").and_then(OTLP_Attribute_Value) {
+							if let Some(Value) = Entry
+								.get("value")
+								.and_then(OTLP_Attribute_Value)
+							{
 								Attributes.insert(Key.to_string(), Value);
 							}
 						}
@@ -373,9 +515,13 @@ fn OTLP_Attribute_Value(Value:&serde_json::Value) -> Option<String> {
 		match Value.get(Key) {
 			Some(serde_json::Value::String(Text)) => return Some(Text.clone()),
 
-			Some(serde_json::Value::Number(Number)) => return Some(Number.to_string()),
+			Some(serde_json::Value::Number(Number)) => {
+				return Some(Number.to_string());
+			},
 
-			Some(serde_json::Value::Bool(Flag)) => return Some(Flag.to_string()),
+			Some(serde_json::Value::Bool(Flag)) => {
+				return Some(Flag.to_string());
+			},
 
 			_ => {},
 		}
@@ -390,7 +536,9 @@ fn Parse_OTLP_Nanos(Value:Option<&serde_json::Value>) -> Option<u64> {
 		serde_json::Value::String(Text) => Text.trim().parse::<u64>().ok(),
 
 		serde_json::Value::Number(Number) => {
-			Number.as_u64().or_else(|| Number.as_f64().map(|Each| Each.max(0.0) as u64))
+			Number
+				.as_u64()
+				.or_else(|| Number.as_f64().map(|Each| Each.max(0.0) as u64))
 		},
 
 		_ => None,
@@ -398,14 +546,21 @@ fn Parse_OTLP_Nanos(Value:Option<&serde_json::Value>) -> Option<u64> {
 }
 
 /// Sorted start timestamps of every span/event addressed by `Point`.
-fn Select_Starts(Spans:&[OTLP_Span], Point:super::Model::OTLP_Point) -> Vec<u64> {
+fn Select_Starts(
+	Spans:&[OTLP_Span],
+	Point:super::Model::OTLP_Point,
+) -> Vec<u64> {
 	let mut Starts:Vec<u64> = match Point {
 		super::Model::OTLP_Point::Session_Start => {
 			let Name = Common::Generated::TelemetrySchema::SessionStartName(
 				Common::Telemetry::Tier::Enum::Mountain.AsStr(),
 			);
 
-			Spans.iter().filter(|Span| Span.Name == Name).map(|Span| Span.Start_Nanos).collect()
+			Spans
+				.iter()
+				.filter(|Span| Span.Name == Name)
+				.map(|Span| Span.Start_Nanos)
+				.collect()
 		},
 
 		super::Model::OTLP_Point::Lifecycle_Phase(Phase) => {
@@ -415,7 +570,11 @@ fn Select_Starts(Spans:&[OTLP_Span], Point:super::Model::OTLP_Point) -> Vec<u64>
 
 			Spans
 				.iter()
-				.filter(|Span| Span.Name == Event_Name && Span.Attributes.get(Attribute).map(String::as_str) == Some(Phase))
+				.filter(|Span| {
+					Span.Name == Event_Name
+						&& Span.Attributes.get(Attribute).map(String::as_str)
+							== Some(Phase)
+				})
 				.map(|Span| Span.Start_Nanos)
 				.collect()
 		},
@@ -431,7 +590,9 @@ fn Parse_Timestamp_Millis(Text:&str) -> Result<i64, String> {
 	let Trimmed = Text.trim();
 
 	for Format in ["%Y-%m-%d %H:%M:%S%.f", "%Y-%m-%d %H:%M:%S"] {
-		if let Ok(Parsed) = chrono::NaiveDateTime::parse_from_str(Trimmed, Format) {
+		if let Ok(Parsed) =
+			chrono::NaiveDateTime::parse_from_str(Trimmed, Format)
+		{
 			return Ok(Parsed.and_utc().timestamp_millis());
 		}
 	}

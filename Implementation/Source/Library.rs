@@ -55,8 +55,8 @@
 //!   handler file exists before calling a handler `Implemented` (mechanism:
 //!   `LandRoot.join` and `is_file`).
 //! - `MUST` count unique surfaces in `ModuleTree` rows: the `NATIVE` handler
-//!   rows repeat `SURFACES` rows, so `SurfaceRows` and `Missing` are derived from
-//!   the deduplicated generated surface set (mechanism: `BTreeSet` over
+//!   rows repeat `SURFACES` rows, so `SurfaceRows` and `Missing` are derived
+//!   from the deduplicated generated surface set (mechanism: `BTreeSet` over
 //!   `GeneratedRows`).
 //! - Refuses an unreadable or unparseable source as `Err(String)` naming the
 //!   path (mechanism: `Result`).
@@ -76,13 +76,13 @@
 //!   overlay.
 //! - Rest schemas (105 MB) and the large events/services/channels facts are
 //!   counted, not row-enumerated.
-//! - The stage cache is advisory and keyed by declared input content: a
-//!   changed input row, file, directory or in-flight overlay changes the key
-//!   and forces a fresh derivation; a missing or changed output section also
-//!   forces a fresh derivation and republish. Gate checks always derive fresh
-//!   and never accept a cached result.
-//! - Reverse route rows come from the typed `Derive::Reverse::Fn` owner and
-//!   Sky channel listener rows from the typed
+//! - The stage cache is advisory and keyed by declared input content: a changed
+//!   input row, file, directory or in-flight overlay changes the key and forces
+//!   a fresh derivation; a missing or changed output section also forces a
+//!   fresh derivation and republish. Gate checks always derive fresh and never
+//!   accept a cached result.
+//! - Reverse route rows come from the typed `Derive::Reverse::Fn` owner and Sky
+//!   channel listener rows from the typed
 //!   `Codegen::Sync::Registry::SkyChannel::Rows` owner; the generated
 //!   `ReverseRoutes.ts` and `SkyChannels.ts` text formats are not parsed here.
 //!

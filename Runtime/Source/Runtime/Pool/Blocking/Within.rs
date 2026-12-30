@@ -46,8 +46,7 @@ where
 		for Item in Items {
 			let Work = Arc::clone(&Work);
 
-			let Handle =
-				Lanes.Submit_Blocking(Lane, move || Work(&Item)).await;
+			let Handle = Lanes.Submit_Blocking(Lane, move || Work(&Item)).await;
 
 			Handles.push(Handle);
 		}

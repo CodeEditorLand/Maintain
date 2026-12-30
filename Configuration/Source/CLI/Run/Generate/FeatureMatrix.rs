@@ -71,7 +71,9 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(Missing)?
-		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| {
+			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 

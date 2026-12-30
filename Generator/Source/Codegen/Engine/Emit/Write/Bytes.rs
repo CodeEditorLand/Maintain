@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At, Bytes, Producer, DryRun, Store) -> Type<Struct>`: build the `Write`
-//!   effect for the owned `Bytes` at `At` and apply it through `Apply`, moving
-//!   the buffer into the effect without copying; the single Eliminate stage
-//!   stamps provenance, gates `.ts`/`.mts`/`.cts`/`.tsx`, and compares
+//! - `Fn(At, Bytes, Producer, DryRun, Store) -> Type<Struct>`: build the
+//!   `Write` effect for the owned `Bytes` at `At` and apply it through `Apply`,
+//!   moving the buffer into the effect without copying; the single Eliminate
+//!   stage stamps provenance, gates `.ts`/`.mts`/`.cts`/`.tsx`, and compares
 //!   bytes.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   `Struct`).
@@ -43,7 +43,10 @@ pub fn Fn(
 
 	let Outcome = super::super::Apply::Fn(&Effect, DryRun, Store)?;
 
-	Ok(super::super::Struct::Struct { Path:At.to_path_buf(), Changed:Outcome.Changed })
+	Ok(super::super::Struct::Struct {
+		Path:At.to_path_buf(),
+		Changed:Outcome.Changed,
+	})
 }
 
 use std::path::Path;

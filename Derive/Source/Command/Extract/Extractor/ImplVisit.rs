@@ -19,8 +19,7 @@ impl
 		&self,
 
 		Program:&ast::Program<'_>,
-	) -> Result<crate::Command::Project::Extraction::Struct, Vec<String>>
-	{
+	) -> Result<crate::Command::Project::Extraction::Struct, Vec<String>> {
 		let mut Registration:Vec<
 			crate::Command::Project::Registration::Struct,
 		> = Vec::new();

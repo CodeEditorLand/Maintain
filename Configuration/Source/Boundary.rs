@@ -36,14 +36,14 @@
 //!   forbidden references, files, `Cargo.toml` dependencies, `package.json`
 //!   dependencies and cross-plane `pub use` facades; Element directories
 //!   excluded by the root `Cargo.toml` `[workspace] exclude` list are skipped.
-//! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub use`
-//!   facade lines, delegated to `Common::Boundary::Scan::Facades_Of::Fn`.
+//! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub
+//!   use` facade lines, delegated to `Common::Boundary::Scan::Facades_Of::Fn`.
 //! - Facade classification and legitimate cross-crate re-exports share one
-//!   owner: `Common::Boundary::Rule::{FacadeRoot, FacadeRoots, FacadeExceptions,
-//!   FacadeAllowed}`. Only a leading `::` or a root in `FacadeRoots::Const` is
-//!   a facade; local barrel re-exports are allowed; an allowlisted
-//!   `(file, root)` pair in `FacadeExceptions::Const` is skipped using the
-//!   root-relative `/`-separated path.
+//!   owner: `Common::Boundary::Rule::{FacadeRoot, FacadeRoots,
+//!   FacadeExceptions, FacadeAllowed}`. Only a leading `::` or a root in
+//!   `FacadeRoots::Const` is a facade; local barrel re-exports are allowed; an
+//!   allowlisted `(file, root)` pair in `FacadeExceptions::Const` is skipped
+//!   using the root-relative `/`-separated path.
 //! - `Check::Check_Elements::Fn(LandRoot) -> Result<String, String>`: hard
 //!   cross-Element gate over `Elements`.
 //! - `Check::Fn(LandRoot) -> Result<String, String>`: hard gate.

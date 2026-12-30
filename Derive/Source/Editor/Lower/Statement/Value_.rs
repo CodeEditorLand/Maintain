@@ -59,7 +59,9 @@ pub fn Fn(
 			// `undefined` is a value, not a name: it is the absent value, and
 			// the vocabulary already spells that as `Null`.
 			match Name {
-				"undefined" => return Ok(crate::Editor::Project::Expression::Expression::Enum::Null),
+				"undefined" => return Ok(
+					crate::Editor::Project::Expression::Expression::Enum::Null,
+				),
 
 				_ => {},
 			}
@@ -76,16 +78,24 @@ pub fn Fn(
 			}
 		},
 
-		ast::Expression::ThisExpression(_) => Ok(crate::Editor::Project::Expression::Expression::Enum::This),
-
-		ast::Expression::BooleanLiteral(Value) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Boolean { Value:Value.value })
+		ast::Expression::ThisExpression(_) => {
+			Ok(crate::Editor::Project::Expression::Expression::Enum::This)
 		},
 
-		ast::Expression::NullLiteral(_) => Ok(crate::Editor::Project::Expression::Expression::Enum::Null),
+		ast::Expression::BooleanLiteral(Value) => {
+			Ok(crate::Editor::Project::Expression::Expression::Enum::Boolean {
+				Value:Value.value,
+			})
+		},
+
+		ast::Expression::NullLiteral(_) => {
+			Ok(crate::Editor::Project::Expression::Expression::Enum::Null)
+		},
 
 		ast::Expression::NumericLiteral(Value) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Number { Value:Integer(Value.value)? })
+			Ok(crate::Editor::Project::Expression::Expression::Enum::Number {
+				Value:Integer(Value.value)?,
+			})
 		},
 
 		ast::Expression::StringLiteral(Value) => {
@@ -132,7 +142,6 @@ pub fn Fn(
 							));
 							},
 						},
-
 						Each.type_annotation.as_deref().and_then(|Each| {
 							match &Each.type_annotation {
 								ast::TSType::TSNumberKeyword(_) => {
@@ -171,7 +180,6 @@ pub fn Fn(
 
 			Working.Parameter.insert(
 				Parameter.clone(),
-
 				Type.clone().unwrap_or_else(|| "Any".to_string()),
 			);
 
@@ -205,7 +213,11 @@ pub fn Fn(
 				},
 			};
 
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Lambda { Body:Box::new(Body), Parameter, Type })
+			Ok(crate::Editor::Project::Expression::Expression::Enum::Lambda {
+				Body:Box::new(Body),
+				Parameter,
+				Type,
+			})
 		},
 
 		ast::Expression::TemplateLiteral(Template) => {

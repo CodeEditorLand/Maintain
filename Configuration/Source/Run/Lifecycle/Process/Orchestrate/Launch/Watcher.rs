@@ -285,16 +285,12 @@ mod Tests {
 	include!("Watcher/Tests.rs");
 }
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Run::Entry::Error::{Enum, Result::Type},
-};
 use ::Runtime::Report;
+
+use crate::Run::Entry::Error::{Enum, Result::Type};

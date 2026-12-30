@@ -103,18 +103,18 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 			let Relative = Relative_Text::Fn(&Root, &File);
 
 			for (Line, Facade) in Facades_Of::Fn(&Text) {
-				let Allowed = FacadeRoot::Fn(&Facade).is_some_and(|Facade_Root| {
-					FacadeAllowed::Fn(&Relative, &Facade_Root)
-				});
+				let Allowed =
+					FacadeRoot::Fn(&Facade).is_some_and(|Facade_Root| {
+						FacadeAllowed::Fn(&Relative, &Facade_Root)
+					});
 
 				if Allowed {
 					continue;
 				}
 
-				Summary.Facades.push(format!(
-					"{}:{Line}: {Facade}",
-					File.display()
-				));
+				Summary
+					.Facades
+					.push(format!("{}:{Line}: {Facade}", File.display()));
 			}
 		}
 	}

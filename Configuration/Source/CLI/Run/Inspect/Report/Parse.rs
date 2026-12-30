@@ -41,7 +41,11 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 
 	match ::Generator::TypeCheck::Is_Script(std::path::Path::new(&At)) {
 		true => {
-			match ::Generator::TypeCheck::Fn(std::path::Path::new(&At), false, true) {
+			match ::Generator::TypeCheck::Fn(
+				std::path::Path::new(&At),
+				false,
+				true,
+			) {
 				Ok(Checked) => {
 					println!(
 						"  type check: {} error(s), {} warning(s) \

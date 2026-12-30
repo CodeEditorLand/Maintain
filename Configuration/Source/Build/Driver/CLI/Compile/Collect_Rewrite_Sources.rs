@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Dir, Out) -> Result<(), String>`: recursively collects every file
-//!   under `Dir` into `Out`. An unreadable directory, entry or file metadata
-//!   is refused as `<path>: <error>` so the Rest tree digest can never be keyed
-//!   on a partial rewrite asset set.
+//!   under `Dir` into `Out`. An unreadable directory, entry or file metadata is
+//!   refused as `<path>: <error>` so the Rest tree digest can never be keyed on
+//!   a partial rewrite asset set.
 //!
 //! ## Limits
 //!
@@ -28,8 +28,7 @@ pub(crate) fn Fn(
 		.map_err(|Why| format!("{}: {Why}", Dir.display()))?;
 
 	for Entry in Entries {
-		let Entry = Entry
-			.map_err(|Why| format!("{}: {Why}", Dir.display()))?;
+		let Entry = Entry.map_err(|Why| format!("{}: {Why}", Dir.display()))?;
 
 		let Path = Entry.path();
 
@@ -49,9 +48,9 @@ pub(crate) fn Fn(
 use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Command::Stream;
 
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -88,5 +87,4 @@ use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
 };
-use ::Runtime::Command::Stream;
 use self::Fn as Collect_Rewrite_Sources;

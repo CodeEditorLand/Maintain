@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Channel]) -> super::Table::Struct`: intern every channel
-//!   string into the shared pool and emit one `&[...]` column token list per
+//! - `Fn(Rows:&[Channel]) -> super::Table::Struct`: intern every channel string
+//!   into the shared pool and emit one `&[...]` column token list per
 //!   `Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct`
 //!   field, in field order: `ID`, `Wire`, `NumericID`, `Kind`, `MethodStart`,
 //!   `Methods`, `EventStart`, `Events`, `ProxyID`, `ProxyInterface`,
@@ -75,10 +75,13 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 			MethodOffset += 1;
 		}
 
-		let Literal =
-			Literal::u16_unsuffixed(u16::try_from(MethodOffset).unwrap_or_else(|_| {
-				panic!("transport manifest channel methods exceed u16::MAX entries")
-			}));
+		let Literal = Literal::u16_unsuffixed(
+			u16::try_from(MethodOffset).unwrap_or_else(|_| {
+				panic!(
+					"transport manifest channel methods exceed u16::MAX entries"
+				)
+			}),
+		);
 
 		MethodStart.push(quote! { #Literal });
 	}
@@ -102,10 +105,13 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 			EventOffset += 1;
 		}
 
-		let Literal =
-			Literal::u16_unsuffixed(u16::try_from(EventOffset).unwrap_or_else(|_| {
-				panic!("transport manifest channel events exceed u16::MAX entries")
-			}));
+		let Literal = Literal::u16_unsuffixed(
+			u16::try_from(EventOffset).unwrap_or_else(|_| {
+				panic!(
+					"transport manifest channel events exceed u16::MAX entries"
+				)
+			}),
+		);
 
 		EventStart.push(quote! { #Literal });
 	}
@@ -116,10 +122,12 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 
 	let ProxyID:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Proxy {
-			Some(Value) => Table.Index(&Value.ID),
+		.map(|Row| {
+			match &Row.Proxy {
+				Some(Value) => Table.Index(&Value.ID),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -127,10 +135,12 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 
 	let ProxyInterface:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Proxy {
-			Some(Value) => Table.Index(&Value.Interface),
+		.map(|Row| {
+			match &Row.Proxy {
+				Some(Value) => Table.Index(&Value.Interface),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -138,10 +148,12 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 
 	let HandlerWire:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Handler {
-			Some(Value) => Table.Index(&Value.Wire),
+		.map(|Row| {
+			match &Row.Handler {
+				Some(Value) => Table.Index(&Value.Wire),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -149,10 +161,12 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 
 	let HandlerModule:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Handler {
-			Some(Value) => Table.Index(&Value.Module),
+		.map(|Row| {
+			match &Row.Handler {
+				Some(Value) => Table.Index(&Value.Module),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 
@@ -160,10 +174,12 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 
 	let HandlerFunction:Vec<TokenStream> = Rows
 		.iter()
-		.map(|Row| match &Row.Handler {
-			Some(Value) => Table.Index(&Value.Function),
+		.map(|Row| {
+			match &Row.Handler {
+				Some(Value) => Table.Index(&Value.Function),
 
-			None => Table.OptionalIndex(None),
+				None => Table.OptionalIndex(None),
+			}
 		})
 		.collect();
 

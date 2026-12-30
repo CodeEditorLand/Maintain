@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Read`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Read`; the parent module owns the shared
+//!   contract.
 
 /// One named TypeScript const block up to its closing `];` or `};`.
 pub fn Fn<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {

@@ -31,5 +31,4 @@ use Syntactic::TypeScript::Model::{
 	Declare::Type_Member::Struct as Type_Member,
 	Type::Enum as Type_Model,
 };
-
 use ::Derive::DTO::Model::Field_Model::Struct as Field_Model;

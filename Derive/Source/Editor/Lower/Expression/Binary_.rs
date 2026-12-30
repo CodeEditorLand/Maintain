@@ -67,7 +67,6 @@ pub fn Fn(
 			// a string operand by design.
 			if Binary.operator == ast::BinaryOperator::Addition
 				&& (LeftType == "String" || RightType == "String")
-
 			{
 				return Ok(crate::Editor::Project::Expression::Expression::Enum::Concat {
 					Left:Box::new(Left),

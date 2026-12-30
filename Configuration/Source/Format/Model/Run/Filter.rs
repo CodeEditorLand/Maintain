@@ -20,15 +20,14 @@ pub fn Fn(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Format::{
-		Context::Tree,
-		Kind,
-		Model::{Report, Show},
-		Outcome,
-		Program::{Python, Rust, Shell, TypeScript},
-		Rule::{Blank, Keys, LineEnding, Markdown},
-		Target,
-	},
-};
 use ::Runtime::Pool;
+
+use crate::Format::{
+	Context::Tree,
+	Kind,
+	Model::{Report, Show},
+	Outcome,
+	Program::{Python, Rust, Shell, TypeScript},
+	Rule::{Blank, Keys, LineEnding, Markdown},
+	Target,
+};

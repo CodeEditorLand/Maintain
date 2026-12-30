@@ -17,4 +17,5 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Enum;
+
 use super::Struct;

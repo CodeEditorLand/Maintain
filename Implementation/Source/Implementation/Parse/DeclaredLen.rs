@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Implementation::Parse`; the parent module owns the
-//!   shared contract.
+//! - One leaf of `Implementation::Parse`; the parent module owns the shared
+//!   contract.
 
 /// Read the declared length of `pub const <Name>:[...; N]`.
 pub fn Fn(Text:&str, Name:&str) -> usize {

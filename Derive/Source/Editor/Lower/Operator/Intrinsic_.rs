@@ -18,13 +18,9 @@ pub fn Fn(
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
 	let Intrinsic = match Method {
-		"max" => {
-			crate::Editor::Project::Expression::Intrinsic::Enum::Max
-		},
+		"max" => crate::Editor::Project::Expression::Intrinsic::Enum::Max,
 
-		"min" => {
-			crate::Editor::Project::Expression::Intrinsic::Enum::Min
-		},
+		"min" => crate::Editor::Project::Expression::Intrinsic::Enum::Min,
 
 		Other => {
 			return Err(Refusal::New(format!(
@@ -37,12 +33,16 @@ pub fn Fn(
 	let Argument = Argument_(Call, Scope)?;
 
 	match Argument.len() == 2 {
-		true => Ok(crate::Editor::Project::Expression::Expression::Enum::Intrinsic { Argument, Intrinsic }),
+		true => Ok(
+			crate::Editor::Project::Expression::Expression::Enum::Intrinsic {
+				Argument,
+				Intrinsic,
+			},
+		),
 
 		false => {
 			Err(Refusal::New(format!(
 				"`Math.max(..)` takes two arguments in this vocabulary, not {}",
-
 				Argument.len()
 			)))
 		},

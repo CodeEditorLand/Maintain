@@ -25,15 +25,15 @@ pub(crate) fn Fn(
 		CWD:LandRoot.to_path_buf(),
 		Ecosystem:Kind::Enum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
-		Program: ::Runtime::Shell::Resolve::Program::Fn(),
+		Program:::Runtime::Shell::Resolve::Program::Fn(),
 	});
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use crate::{
 	Manifest::{Bare, Cargo, Kind, Lock, NPM},
 	Policy::Mode,

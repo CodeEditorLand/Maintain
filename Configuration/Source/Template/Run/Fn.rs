@@ -156,10 +156,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use ::Generator::Runtime::Error::Enum;
-use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Template::{Index, Model, Registry},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;
+
+use crate::Template::{Index, Model, Registry};

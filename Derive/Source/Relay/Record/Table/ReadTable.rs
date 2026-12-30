@@ -88,8 +88,4 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Relay::Record::{
-	Entry,
-	Table::Struct,
-	Unwrap::Fn as Unwrap,
-};
+use crate::Relay::Record::{Entry, Table::Struct, Unwrap::Fn as Unwrap};

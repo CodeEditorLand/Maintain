@@ -198,15 +198,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				))
 			})?;
 
-		let Password = Hosted::Environment::Read::String(PasswordEnvironmentVariable)
-			.filter(|Each| !Each.is_empty())
-			.ok_or_else(|| {
-				Enum::Refused(format!(
-					"binary.notarize.macos.password_env names \
+		let Password =
+			Hosted::Environment::Read::String(PasswordEnvironmentVariable)
+				.filter(|Each| !Each.is_empty())
+				.ok_or_else(|| {
+					Enum::Refused(format!(
+						"binary.notarize.macos.password_env names \
 					 `{PasswordEnvironmentVariable}` but that environment \
 					 variable is unset or empty"
-				))
-			})?;
+					))
+				})?;
 
 		(
 			vec![

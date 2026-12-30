@@ -13,15 +13,14 @@ fn Fn() {
 		.filter(|Each| Each.Status != "Retired")
 		.find_map(|Each| {
 			Each.Outputs.iter().find_map(|Output| {
-				let Banner =
-					!Output.contains('#')
-						&& !Output.starts_with("Target/")
-						&& !Output.contains("/Target/")
-						&& !Output
-							.starts_with(".config/land/generated/platform-freeze/")
-						&& (Output.ends_with(".rs")
-							|| Output.ends_with(".ts")
-							|| Output.ends_with(".md"));
+				let Banner = !Output.contains('#')
+					&& !Output.starts_with("Target/")
+					&& !Output.contains("/Target/")
+					&& !Output
+						.starts_with(".config/land/generated/platform-freeze/")
+					&& (Output.ends_with(".rs")
+						|| Output.ends_with(".ts")
+						|| Output.ends_with(".md"));
 
 				if Banner && Root.join(Output).is_file() {
 					Some(((*Each).clone(), Output.clone()))
@@ -48,6 +47,7 @@ fn Fn() {
 
 	let Error = LibraryMaintain::Gate::Generation::At::Generation_Provenance_Check_At::Check(
 		&Root,
+
 		&Mutated,
 	)
 	.expect_err("a generated output without its producer banner must be refused");
@@ -66,6 +66,7 @@ fn Fn() {
 
 	LibraryMaintain::Gate::Generation::At::Generation_Provenance_Check_At::Check(
 		&Root,
+
 		&Restored,
 	)
 	.expect("the unmutated row carries its producer banner");

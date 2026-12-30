@@ -19,7 +19,8 @@ pub fn Fn(
 	ByCrate:bool,
 ) -> Type<()> {
 	let Root = M!(Take_Some_Or(Tree, Path, {
-		std::env::current_dir().map_err(::Generator::Runtime::Error::Enum::IO)?
+		std::env::current_dir()
+			.map_err(::Generator::Runtime::Error::Enum::IO)?
 	}));
 
 	if ByCrate {
@@ -108,7 +109,9 @@ pub fn Fn(
 				),
 			)
 			.map_err(|Cause| {
-				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(
+					Cause,
+				))
 			})?;
 		},
 

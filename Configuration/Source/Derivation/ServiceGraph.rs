@@ -172,13 +172,9 @@ impl DerivationDomain for Domain {
 		for (Table, Family) in
 			[("services", "Service"), ("consumers", "Consumer")]
 		{
-			let Digest =
-				Store_Snapshot.Digest(Family).map_err(|Cause| {
-					Error::Fn(
-						Self::ID,
-						format!("store table {Table}: {Cause}"),
-					)
-				})?;
+			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
+				Error::Fn(Self::ID, format!("store table {Table}: {Cause}"))
+			})?;
 
 			Parts.push(Part::Text(Table));
 

@@ -28,43 +28,45 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 	Output
 		.Decisions
 		.iter()
-		.map(|(Map_Key, Row)| Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::DecisionPolicy,
+		.map(|(Map_Key, Row)| {
+			Store::Derived::Row::Type {
+				Kind:Store::Derived::Kind::Enum::DecisionPolicy,
 
-			Key:Map_Key.clone(),
+				Key:Map_Key.clone(),
 
-			Values:vec![
-				Column(
-					"Key",
-					Store::Derived::Value::Enum::Text(Row.Key.clone()),
-				),
-				Column(
-					"Kind",
-					Store::Derived::Value::Enum::Text(Row.Kind.clone()),
-				),
-				Column(
-					"Provenance",
-					Store::Derived::Value::Enum::Text(
-						Row.Provenance.clone(),
+				Values:vec![
+					Column(
+						"Key",
+						Store::Derived::Value::Enum::Text(Row.Key.clone()),
 					),
-				),
-				Column(
-					"Reason",
-					Store::Derived::Value::Enum::Text(Row.Reason.clone()),
-				),
-				Column(
-					"Value",
-					Store::Derived::Value::Enum::Text(Row.Value.clone()),
-				),
-			],
+					Column(
+						"Kind",
+						Store::Derived::Value::Enum::Text(Row.Kind.clone()),
+					),
+					Column(
+						"Provenance",
+						Store::Derived::Value::Enum::Text(
+							Row.Provenance.clone(),
+						),
+					),
+					Column(
+						"Reason",
+						Store::Derived::Value::Enum::Text(Row.Reason.clone()),
+					),
+					Column(
+						"Value",
+						Store::Derived::Value::Enum::Text(Row.Value.clone()),
+					),
+				],
 
-			Provenance:format!(
-				"{}@{}",
-				super::Model::Domain,
-				super::Model::Schema
-			),
+				Provenance:format!(
+					"{}@{}",
+					super::Model::Domain,
+					super::Model::Schema
+				),
 
-			Source_Digest:Output.Digest.clone(),
+				Source_Digest:Output.Digest.clone(),
+			}
 		})
 		.collect()
 }

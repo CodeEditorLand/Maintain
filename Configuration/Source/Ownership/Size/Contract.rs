@@ -14,10 +14,10 @@
 //!   a size baseline).
 //! - `*_Tolerance_Basis_Points`: portable relative tolerances (basis points,
 //!   10_000 = 100%). There are no absolute byte or machine-specific ceilings.
-//! - `Generated_Tolerance_Basis_Points = 500` (5%) for generated Rust/TS tables;
-//!   `Output_Tolerance_Basis_Points = 1000` (10%) for manifests, bundles and
-//!   packages; `Database_Tolerance_Basis_Points = 1500` (15%) for databases and
-//!   shared cache outputs.
+//! - `Generated_Tolerance_Basis_Points = 500` (5%) for generated Rust/TS
+//!   tables; `Output_Tolerance_Basis_Points = 1000` (10%) for manifests,
+//!   bundles and packages; `Database_Tolerance_Basis_Points = 1500` (15%) for
+//!   databases and shared cache outputs.
 //! - Baseline acceptance is explicit and deferred to after generated-output
 //!   regeneration/compaction and after a built tree exists for
 //!   bundle/package/database/cache entries (shared content-addressed cache

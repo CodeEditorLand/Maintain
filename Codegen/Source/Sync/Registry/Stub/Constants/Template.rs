@@ -5,5 +5,4 @@
 //! - `Const`: compiled `ChannelStubMap.ts` template (Rest, build time).
 
 /// Compiled `ChannelStubMap.ts` template (Rest, build time).
-pub const Const:&str =
-	Compile::Template!("Source/Sync/ChannelStubMap.ts");
+pub const Const:&str = Compile::Template!("Source/Sync/ChannelStubMap.ts");

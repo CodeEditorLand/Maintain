@@ -14,8 +14,8 @@
 //!   deterministic order; pass when every remaining finding is accepted by the
 //!   shrink-only `Ratchet` baseline, and block every new finding. Also runs the
 //!   `Ownership::Size` relative size budget gate over the same derived map, so
-//!   a missing baseline, unexplained size regression or invalid allowance
-//!   fails the ownership gate and `Ownership --Check`.
+//!   a missing baseline, unexplained size regression or invalid allowance fails
+//!   the ownership gate and `Ownership --Check`.
 //! - `Findings(Root) -> Result<Vec<Finding>, String>`: the typed finding list
 //!   from the typed generation-ledger view (`Registry::Ledger::Fn()`).
 //! - `Findings_From(Root, &Ledger)`: the typed finding list over an explicit
@@ -23,7 +23,8 @@
 //! - `Blocking(Root) -> Result<Vec<Finding>, String>`: findings outside the
 //!   legacy ratchet; only these fail the gate.
 //! - `Validate(Options) -> Report`: adapter for `Validate::Registry::All`;
-//!   appends the `Ownership::Size` validator rows (baseline/findings/shrink/pass).
+//!   appends the `Ownership::Size` validator rows
+//!   (baseline/findings/shrink/pass).
 //! - `Fn_From`, `Blocking_From` and `Validate_From`: the ownership-only seams
 //!   over an explicit ledger view used by fixture tests; public `Fn`/`Validate`
 //!   add the size budget gate.
@@ -281,9 +282,7 @@ pub fn Validate(
 			Append_Ownership_Validation(&mut Report, &Map);
 
 			match super::Size::Collect::Report_From_Map(&Root, &Map) {
-				Err(Error) => {
-					Report.Error("measure artifact sizes", &Error)
-				},
+				Err(Error) => Report.Error("measure artifact sizes", &Error),
 
 				Ok(Size) => {
 					super::Size::Check::Append_Validation(&mut Report, &Size)
@@ -595,9 +594,7 @@ fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
 fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 	let mut Files:Vec<PathBuf> = Vec::new();
 
-	for Base in Hosted::Workspace::Element_Directories(
-		Root,
-	) {
+	for Base in Hosted::Workspace::Element_Directories(Root) {
 		for Sub in [
 			"Configuration/Source",
 			"Source",
@@ -656,10 +653,10 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 			|| Name.ends_with(".tsx")
 			|| Name.ends_with(".mts")
 			|| Name.ends_with(".cts"))
-				&& !(Name.ends_with("Tests.rs")
-					|| Name.ends_with("Test.rs")
-					|| Name.contains(".test.")
-					|| Name.ends_with(".spec.ts"))
+			&& !(Name.ends_with("Tests.rs")
+				|| Name.ends_with("Test.rs")
+				|| Name.contains(".test.")
+				|| Name.ends_with(".spec.ts"))
 		{
 			Out.push(Path);
 		}

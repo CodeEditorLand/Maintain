@@ -6,8 +6,8 @@
 //!   structurally valid, unique and covers every performance dimension with
 //!   positive basis-point tolerances and sample floors.
 //! - `Evaluate_Fails_Only_On_Meaningful_Regression`: within/improved and
-//!   insufficient-sample rows pass; a regression beyond the row tolerance
-//!   fails naming the benchmark and ratio; zero baselines are incomparable.
+//!   insufficient-sample rows pass; a regression beyond the row tolerance fails
+//!   naming the benchmark and ratio; zero baselines are incomparable.
 //! - `Report_Round_Trips_Through_Hosted_Stage_Budget`: the structured report
 //!   renders, parses and rejects a foreign schema.
 //! - `Stage_Trace_Round_Trips_Through_Hosted_Stage`: stage trace JSONL
@@ -20,10 +20,9 @@
 //! - `Extension_Host_Log_Burst_Extraction_Computes_Star_Activation`: the
 //!   activation-event extractor yields the `*` startup burst latency and
 //!   refuses a log without `*` activations.
-//! - `OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads`: concatenated
-//!   OTLP trace payloads yield span durations and phase offsets for the
-//!   startup phase rows; missing spans, broken JSON and empty payloads are
-//!   refused.
+//! - `OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads`: concatenated OTLP
+//!   trace payloads yield span durations and phase offsets for the startup
+//!   phase rows; missing spans, broken JSON and empty payloads are refused.
 //! - `Startup_Phase_Rows_Pin_Generated_Telemetry_Names`: every OTLP span name
 //!   and lifecycle phase literal in the catalog matches the generated
 //!   `Common::Generated::TelemetrySchema` owner.
@@ -53,9 +52,13 @@ fn Catalog_Covers_Every_Dimension_With_Relative_Tolerances() {
 		assert!(Row.Minimum_Samples >= 1);
 	}
 
-	assert!(LibraryMaintain::Performance::Catalog::Find("size.generated").is_some());
+	assert!(
+		LibraryMaintain::Performance::Catalog::Find("size.generated").is_some()
+	);
 
-	assert!(LibraryMaintain::Performance::Catalog::Find("size.bundle").is_some());
+	assert!(
+		LibraryMaintain::Performance::Catalog::Find("size.bundle").is_some()
+	);
 }
 
 #[test]
@@ -231,21 +234,21 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 	let Path = Root.join("report.json");
 
 	let Text = serde_json::json!({
-		"schema":"land.scenario-runner.report/1",
-		"runner":"1.0.0",
-		"generatedAt":"2026-12-29T00:00:00.000Z",
-		"startedAt":null,
-		"finishedAt":null,
 		"elapsedMilliseconds":100,
-		"verdict":"PASS",
-		"scenario":null,
+		"finishedAt":null,
+		"generatedAt":"2026-12-29T00:00:00.000Z",
 		"metadata":{},
 		"results":[
-			{"id":"ipc-round-trip-1","area":null,"title":"one","status":"PASS","durationMilliseconds":12,"detail":null},
-			{"id":"ipc-round-trip-2","area":null,"title":"two","status":"PASS","durationMilliseconds":18,"detail":null},
-			{"id":"startup","area":null,"title":"launch","status":"PASS","durationMilliseconds":500,"detail":null}
+			{"area":null,"detail":null,"durationMilliseconds":12,"id":"ipc-round-trip-1","status":"PASS","title":"one"},
+			{"area":null,"detail":null,"durationMilliseconds":18,"id":"ipc-round-trip-2","status":"PASS","title":"two"},
+			{"area":null,"detail":null,"durationMilliseconds":500,"id":"startup","status":"PASS","title":"launch"}
 		],
-		"summary":{"total":3,"passed":3,"failed":0,"warned":0,"skipped":0,"errored":0}
+		"runner":"1.0.0",
+		"scenario":null,
+		"schema":"land.scenario-runner.report/1",
+		"startedAt":null,
+		"summary":{"errored":0,"failed":0,"passed":3,"skipped":0,"total":3,"warned":0},
+		"verdict":"PASS"
 	}).to_string();
 
 	Hosted::File::WriteAtomic::Fn(&Path, &Text).expect("write scenario report");
@@ -253,17 +256,15 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 	let Row = LibraryMaintain::Performance::Catalog::Find("ipc.round-trip")
 		.expect("ipc benchmark");
 
-	let Values = LibraryMaintain::Performance::Trace::Collect(
-		&Root,
-		Row,
-		Some(&Path),
-	)
-	.expect("collect ipc samples");
+	let Values =
+		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
+			.expect("collect ipc samples");
 
 	assert_eq!(Values, vec![12, 18]);
 
-	let Startup = LibraryMaintain::Performance::Catalog::Find("startup.packaged")
-		.expect("startup benchmark");
+	let Startup =
+		LibraryMaintain::Performance::Catalog::Find("startup.packaged")
+			.expect("startup benchmark");
 
 	let Values = LibraryMaintain::Performance::Trace::Collect(
 		&Root,
@@ -278,7 +279,10 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 
 	Hosted::File::WriteAtomic::Fn(&Path, &Failed).expect("write failed report");
 
-	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path)).is_err());
+	assert!(
+		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
+			.is_err()
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -297,15 +301,14 @@ fn Extension_Host_Log_Extraction_Computes_Max_Activation() {
 
 	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
 
-	let Row = LibraryMaintain::Performance::Catalog::Find("activation.extension-host")
-		.expect("activation benchmark");
-
-	let Values = LibraryMaintain::Performance::Trace::Collect(
-		&Root,
-		Row,
-		Some(&Path),
+	let Row = LibraryMaintain::Performance::Catalog::Find(
+		"activation.extension-host",
 	)
-	.expect("collect activation samples");
+	.expect("activation benchmark");
+
+	let Values =
+		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
+			.expect("collect activation samples");
 
 	assert_eq!(Values, vec![750]);
 
@@ -327,11 +330,14 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 
 	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
 
-	let Row = LibraryMaintain::Performance::Catalog::Find("activation.extension-host.burst")
-		.expect("burst benchmark");
+	let Row = LibraryMaintain::Performance::Catalog::Find(
+		"activation.extension-host.burst",
+	)
+	.expect("burst benchmark");
 
-	let Values = LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
-		.expect("collect burst samples");
+	let Values =
+		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
+			.expect("collect burst samples");
 
 	assert_eq!(Values, vec![900]);
 
@@ -339,14 +345,23 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 
 	Hosted::File::WriteAtomic::Fn(
 		&Without_Burst,
+
 		concat!(
 			"2026-12-29 21:00:00.000 [info] Extension host with pid 1234 started\n",
+
 			"2026-12-29 21:00:00.250 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n"
 		),
 	)
 	.expect("write log without burst");
 
-	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Without_Burst)).is_err());
+	assert!(
+		LibraryMaintain::Performance::Trace::Collect(
+			&Root,
+			Row,
+			Some(&Without_Burst)
+		)
+		.is_err()
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -359,30 +374,32 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	let Base:u64 = 1_700_000_000_000_000_000;
 
-	let Timestamp = |Offset_Millis:u64| (Base + Offset_Millis * 1_000_000).to_string();
+	let Timestamp =
+		|Offset_Millis:u64| (Base + Offset_Millis * 1_000_000).to_string();
 
 	let Phase = |Offset_Millis:u64, Phase_Name:&str, Transition:&str| {
 		serde_json::json!({
-			"name":Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
-			"startTimeUnixNano":Timestamp(Offset_Millis),
-			"endTimeUnixNano":Timestamp(Offset_Millis),
 			"attributes":[
 				{"key":Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,"value":{"stringValue":Phase_Name}},
 				{"key":Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,"value":{"stringValue":Transition}},
 			],
+			"endTimeUnixNano":Timestamp(Offset_Millis),
+			"name":Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
+			"startTimeUnixNano":Timestamp(Offset_Millis),
 		})
 	};
 
 	let Span = |Name:&str, Start_Millis:u64, End_Millis:u64| {
 		serde_json::json!({
+			"attributes":[],
+			"endTimeUnixNano":Timestamp(End_Millis),
 			"name":Name,
 			"startTimeUnixNano":Timestamp(Start_Millis),
-			"endTimeUnixNano":Timestamp(End_Millis),
-			"attributes":[],
 		})
 	};
 
-	let Session_Start = Common::Generated::TelemetrySchema::SessionStartName("mountain");
+	let Session_Start =
+		Common::Generated::TelemetrySchema::SessionStartName("mountain");
 
 	let Head = serde_json::json!({
 		"resourceSpans":[{
@@ -415,10 +432,12 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	})
 	.to_string();
 
-	Hosted::File::WriteAtomic::Fn(&Path, &format!("{Head}\n{Tail}\n")).expect("write OTLP trace");
+	Hosted::File::WriteAtomic::Fn(&Path, &format!("{Head}\n{Tail}\n"))
+		.expect("write OTLP trace");
 
 	let Collect = |ID:&str| {
-		let Row = LibraryMaintain::Performance::Catalog::Find(ID).expect("benchmark row");
+		let Row = LibraryMaintain::Performance::Catalog::Find(ID)
+			.expect("benchmark row");
 
 		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
 	};
@@ -427,57 +446,105 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	assert_eq!(Collect("startup.phase.setup").expect("setup"), vec![180]);
 
-	assert_eq!(Collect("startup.phase.configuration-initialize").expect("configuration"), vec![250]);
+	assert_eq!(
+		Collect("startup.phase.configuration-initialize")
+			.expect("configuration"),
+		vec![250]
+	);
 
-	assert_eq!(Collect("startup.phase.extensions-scan.cache-hit").expect("cache hit scan"), vec![500]);
+	assert_eq!(
+		Collect("startup.phase.extensions-scan.cache-hit")
+			.expect("cache hit scan"),
+		vec![500]
+	);
 
-	assert_eq!(Collect("startup.phase.extensions-scan.live").expect("live scan"), vec![500]);
+	assert_eq!(
+		Collect("startup.phase.extensions-scan.live").expect("live scan"),
+		vec![500]
+	);
 
 	assert_eq!(Collect("startup.phase.vine-start").expect("vine"), vec![50]);
 
 	assert_eq!(Collect("startup.phase.air-start").expect("air"), vec![10]);
 
-	assert_eq!(Collect("startup.phase.cocoon-start").expect("cocoon"), vec![180]);
+	assert_eq!(
+		Collect("startup.phase.cocoon-start").expect("cocoon"),
+		vec![180]
+	);
 
-	assert_eq!(Collect("startup.phase.post-setup").expect("post-setup"), vec![950]);
+	assert_eq!(
+		Collect("startup.phase.post-setup").expect("post-setup"),
+		vec![950]
+	);
 
-	let Cocoon_Row = LibraryMaintain::Performance::Catalog::Find("startup.phase.cocoon-start")
-		.expect("cocoon benchmark");
+	let Cocoon_Row = LibraryMaintain::Performance::Catalog::Find(
+		"startup.phase.cocoon-start",
+	)
+	.expect("cocoon benchmark");
 
 	let Partial = Root.join("partial.json");
 
-	Hosted::File::WriteAtomic::Fn(&Partial, &Head).expect("write partial trace");
+	Hosted::File::WriteAtomic::Fn(&Partial, &Head)
+		.expect("write partial trace");
 
-	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Cocoon_Row, Some(&Partial)).is_err());
+	assert!(
+		LibraryMaintain::Performance::Trace::Collect(
+			&Root,
+			Cocoon_Row,
+			Some(&Partial)
+		)
+		.is_err()
+	);
 
 	let Broken = Root.join("broken.json");
 
-	Hosted::File::WriteAtomic::Fn(&Broken, "{\"resourceSpans\":").expect("write broken trace");
+	Hosted::File::WriteAtomic::Fn(&Broken, "{\"resourceSpans\":")
+		.expect("write broken trace");
 
-	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Cocoon_Row, Some(&Broken)).is_err());
+	assert!(
+		LibraryMaintain::Performance::Trace::Collect(
+			&Root,
+			Cocoon_Row,
+			Some(&Broken)
+		)
+		.is_err()
+	);
 
 	let Empty = Root.join("empty.json");
 
-	Hosted::File::WriteAtomic::Fn(&Empty, "{\"resourceSpans\":[]}").expect("write empty trace");
+	Hosted::File::WriteAtomic::Fn(&Empty, "{\"resourceSpans\":[]}")
+		.expect("write empty trace");
 
-	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Cocoon_Row, Some(&Empty)).is_err());
+	assert!(
+		LibraryMaintain::Performance::Trace::Collect(
+			&Root,
+			Cocoon_Row,
+			Some(&Empty)
+		)
+		.is_err()
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
 #[test]
 fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
-	use LibraryMaintain::Performance::Catalog;
-	use LibraryMaintain::Performance::Model::{Extract, OTLP_Point};
+	use LibraryMaintain::Performance::{
+		Catalog,
+		Model::{Extract, OTLP_Point},
+	};
 
-	let Span_Event = |ID:&str| match Catalog::Find(ID).expect("row").Extract {
-		Extract::OTLP_Span { Event } => Event,
+	let Span_Event = |ID:&str| {
+		match Catalog::Find(ID).expect("row").Extract {
+			Extract::OTLP_Span { Event } => Event,
 
-		_ => panic!("{ID} must extract an OTLP span"),
+			_ => panic!("{ID} must extract an OTLP span"),
+		}
 	};
 
 	assert_eq!(
 		Span_Event("startup.phase.configuration-initialize"),
+
 		Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize
 	);
 
@@ -516,12 +583,15 @@ fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
 		"mountain:lifecycle:phase"
 	);
 
-	let Session_Start = Common::Generated::TelemetrySchema::SessionStartName("mountain");
+	let Session_Start =
+		Common::Generated::TelemetrySchema::SessionStartName("mountain");
 
-	let Offset = |ID:&str| match Catalog::Find(ID).expect("row").Extract {
-		Extract::OTLP_Offset { From, To } => (From, To),
+	let Offset = |ID:&str| {
+		match Catalog::Find(ID).expect("row").Extract {
+			Extract::OTLP_Offset { From, To } => (From, To),
 
-		_ => panic!("{ID} must extract an OTLP offset"),
+			_ => panic!("{ID} must extract an OTLP offset"),
+		}
 	};
 
 	let Prelude = Offset("startup.phase.prelude");
@@ -536,10 +606,7 @@ fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
 
 	assert_eq!(Setup.1, OTLP_Point::Lifecycle_Phase("setup"));
 
-	assert_eq!(
-		OTLP_Point::Session_Start.Label(),
-		Session_Start
-	);
+	assert_eq!(OTLP_Point::Session_Start.Label(), Session_Start);
 }
 
 #[test]
@@ -633,7 +700,8 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 	let Entry_Path = Manager.Root().join(Key.Relative_Path());
 
-	Hosted::File::WriteAtomic::Fn(&Entry_Path, "{broken").expect("write corrupt report");
+	Hosted::File::WriteAtomic::Fn(&Entry_Path, "{broken")
+		.expect("write corrupt report");
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_err());
 
@@ -641,7 +709,8 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 }
 
 fn Temporary(Name:&str) -> std::path::PathBuf {
-	static NEXT:std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+	static NEXT:std::sync::atomic::AtomicUsize =
+		std::sync::atomic::AtomicUsize::new(0);
 
 	let Base = std::env::temp_dir().join(format!(
 		"land-performance-{Name}-{}-{}",

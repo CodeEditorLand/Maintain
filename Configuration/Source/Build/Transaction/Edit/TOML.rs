@@ -231,8 +231,6 @@ use toml_edit::{
 	Value as TOMLValue,
 };
 use Evidential::Record::Word::Enum::Enum as Word;
-
-use crate::{
-	Build::Contract::Error::Enum,
-};
 use ::Runtime::Report;
+
+use crate::Build::Contract::Error::Enum;

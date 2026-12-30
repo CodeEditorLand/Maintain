@@ -13,8 +13,8 @@
 //!   `Table::Validate_At` and `.tsx` through `TypeCheck::Gate`, and compares
 //!   bytes.
 //! - `Write::Bytes::Fn(At, Bytes, Producer, DryRun, Store)`: the same for an
-//!   owned byte buffer, moved into the effect without copying; generators
-//!   that stream their output into a `Vec<u8>` use this entry.
+//!   owned byte buffer, moved into the effect without copying; generators that
+//!   stream their output into a `Vec<u8>` use this entry.
 //! - `Skip::Begin(LandRoot, At, Producer, Renderer, Material) -> Decision` and
 //!   `Skip::Fn(LandRoot, At, Producer, Renderer, Material, DryRun, Render)`:
 //!   probe the shared `Hosted::Stage::Cache` before rendering one artifact; a
@@ -22,9 +22,9 @@
 //!   without calling the renderer, while a miss renders, writes through
 //!   `Write::Bytes::Fn` and records the pre-render marker on a real run.
 //! - `Skip::Ticket::{Record, Record_Bytes}`: publish the written output digest
-//!   of one pre-render miss; `Skip::Digest_Material`/`Digest_Rows`/`Digest_File`
-//!   and `Source_Digest` build the canonical rows/skeleton and renderer-source
-//!   identity.
+//!   of one pre-render miss;
+//!   `Skip::Digest_Material`/`Digest_Rows`/`Digest_File` and `Source_Digest`
+//!   build the canonical rows/skeleton and renderer-source identity.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   struct).
 //! - Refuses a count, a message or write behaviour: none has a field

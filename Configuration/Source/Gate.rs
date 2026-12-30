@@ -12,9 +12,9 @@
 //!   authored Services manifest and committed `Services.d.ts` agree, every fact
 //!   row resolves and every `FactMember` exists upstream), `FixtureEnvironment`
 //!   (the store fixture's determinism, provenance, digests, poison table and
-//!   test-fixture exclusion) and `MountainSourceGeneratedCheck` (the store-derived
-//!   `Configuration/Generated/Rest` tree equals a fresh emit from the facts
-//!   tree plus compiled-in defaults, `Route` included).
+//!   test-fixture exclusion) and `MountainSourceGeneratedCheck` (the
+//!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
+//!   the facts tree plus compiled-in defaults, `Route` included).
 //!   `MountainEffectClaimsCheck` compares the committed
 //!   `Configuration/Generated/Rest/EffectClaims.rs` with a fresh
 //!   `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through

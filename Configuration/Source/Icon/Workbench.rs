@@ -335,9 +335,10 @@ fn Write_If_Different(
 		}
 	}
 
-	let Changed = Hosted::File::WriteChanged::Fn(Path, Bytes).map_err(|Cause| {
-		format!("workbench icon write {}: {Cause}", Path.display())
-	})?;
+	let Changed =
+		Hosted::File::WriteChanged::Fn(Path, Bytes).map_err(|Cause| {
+			format!("workbench icon write {}: {Cause}", Path.display())
+		})?;
 
 	if Changed {
 		Written.push(Path.to_path_buf());

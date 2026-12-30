@@ -31,7 +31,9 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 				)
 			));
 
-			Parsed.Validate().map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			Parsed
+				.Validate()
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
