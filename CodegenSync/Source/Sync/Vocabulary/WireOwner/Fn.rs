@@ -76,7 +76,261 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 
 	let Stock = Stock_Rows(LandRoot)?;
 
-	Ok(super::Rows { Wires, Stock })
+	let NativeHost = Native_Host_Methods(LandRoot)?;
+
+	Ok(super::Rows { Wires, Stock, NativeHost })
+}
+
+/// Derive one row per upstream `ICommonNativeHostService` method from the Rest
+/// `schemas` fact and the Mountain `NativeHost::Router` routes.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the schemas fact or router cannot be read,
+/// when the upstream nativeHost interface is absent, or when an upstream
+/// method has no `NativeHost::Router` arm.
+pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
+	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Schemas = ::Generator::Fact::Read::Fn(
+		&Knowledge,
+		"schemas",
+		Store::Contract::Schema::Read,
+	)
+	.map_err(|Why| {
+		Enum::Manifest(format!("wire-owner: Rest schemas fact: {Why}"))
+	})?;
+
+	let mut Pending:Vec<String> =
+		vec![String::from(super::Constants::NativeHostInterface)];
+
+	let mut Visited:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Methods:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Found_Interface = false;
+
+	while let Some(Name) = Pending.pop() {
+		if !Visited.insert(Name.clone()) {
+			continue;
+		}
+
+		for Schema in &Schemas {
+			if Schema.Name != Name {
+				continue;
+			}
+
+			Found_Interface = true;
+
+			for Member in &Schema.Members {
+				if Member.Kind == "method" {
+					Methods.insert(Member.Name.clone());
+				}
+			}
+
+			for Parent in &Schema.Extends {
+				Pending.push(Parent.clone());
+			}
+		}
+	}
+
+	if !Found_Interface {
+		return Err(Enum::Manifest(format!(
+			"wire-owner: Rest schemas fact has no `{}` interface row; run `Rest Inspect Fact`",
+			super::Constants::NativeHostInterface
+		)));
+	}
+
+	if Methods.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"wire-owner: `{}` declares no method members in the Rest schemas fact",
+			super::Constants::NativeHostInterface
+		)));
+	}
+
+	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
+
+	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
+		Enum::Manifest(format!(
+			"wire-owner: cannot read `{}`: {Why}",
+			Vocabulary_Path.display()
+		))
+	})?;
+
+	let Vocabulary = Vocabulary_Map(&Vocabulary_Text);
+
+	let Router_Text = std::fs::read_to_string(
+		LandRoot.join(super::Constants::NativeHostRouter),
+	)
+	.map_err(|Why| {
+		Enum::Manifest(format!(
+			"wire-owner: cannot read `{}`: {Why}",
+			super::Constants::NativeHostRouter
+		))
+	})?;
+
+	let Routed = Routed_Wires(&Router_Text, &Vocabulary)?;
+
+	let mut Rows:Vec<super::NativeHostRow> = Vec::new();
+
+	let mut Unimplemented:Vec<String> = Vec::new();
+
+	for Method in &Methods {
+		let Wire = format!("nativeHost:{}", Method);
+
+		let (Class, Detail) = Native_Host_Class(&Wire, &Routed);
+
+		if Class == "Unimplemented" {
+			Unimplemented.push(Method.clone());
+		}
+
+		Rows.push(super::NativeHostRow {
+			Wire,
+
+			Method:Method.clone(),
+
+			Class,
+
+			Detail,
+		});
+	}
+
+	if !Unimplemented.is_empty() {
+		return Err(Enum::Manifest(format!(
+			"wire-owner: {} upstream nativeHost method(s) have no owner: {}",
+			Unimplemented.len(),
+			Unimplemented.join(", ")
+		)));
+	}
+
+	Ok(Rows)
+}
+
+/// Classify one upstream nativeHost wire against the Mountain router routes.
+fn Native_Host_Class(Wire:&str, Routed:&BBTreeSet<String>) -> (&'static str, String) {
+	if Routed.iter().any(|Each| Each == Wire) {
+		return ("MountainHandler", String::from("NativeHost::Router"));
+	}
+
+	("Unimplemented", String::new())
+}
+
+/// Collect every `nativeHost:` wire matched by a `NativeHost::Router` row.
+fn Routed_Wires(
+	Text:&str,
+
+	Vocabulary:&BBTreeMap<String, String>,
+) -> Type<BBTreeSet<String>> {
+	let Stream:proc_macro2::TokenStream = Text.parse().map_err(|Why| {
+		Enum::Manifest(format!("wire-owner: nativeHost router tokens: {Why}"))
+	})?;
+
+	let mut Macros:Vec<proc_macro2::Group> = Vec::new();
+
+	Find_Triggers(Stream, &mut Macros);
+
+	let mut Wires:BBTreeSet<String> = BBTreeSet::new();
+
+	for Macro in Macros {
+		let Tokens:Vec<proc_macro2::TokenTree> = Macro.stream().into_iter().collect();
+
+		let Some(Rows) = Rows_Group(&Tokens) else {
+			continue;
+		};
+
+		let mut Raw_Arms:Vec<Vec<proc_macro2::TokenTree>> = Vec::new();
+
+		let mut Current:Vec<proc_macro2::TokenTree> = Vec::new();
+
+		for Token in Rows.stream() {
+			if let proc_macro2::TokenTree::Punct(Punct) = &Token {
+				if Punct.as_char() == ',' {
+					if !Current.is_empty() {
+						Raw_Arms.push(std::mem::take(&mut Current));
+					}
+
+					continue;
+				}
+			}
+
+			Current.push(Token);
+		}
+
+		if !Current.is_empty() {
+			Raw_Arms.push(Current);
+		}
+
+		for Raw in Raw_Arms {
+			for Wire in Pattern_Wires(&Raw, Vocabulary) {
+				if Wire.starts_with("nativeHost:") {
+					Wires.insert(Wire);
+				}
+			}
+		}
+	}
+
+	Ok(Wires)
+}
+
+/// Extract every string-literal and vocabulary-constant wire from one arm's
+/// pattern tokens (the tokens before the top-level `=>`).
+fn Pattern_Wires(
+	Tokens:&[proc_macro2::TokenTree],
+
+	Vocabulary:&BBTreeMap<String, String>,
+) -> Vec<String> {
+	let mut Arrow:Option<usize> = None;
+
+	for Index in 0..Tokens.len().saturating_sub(1) {
+		let Equal = matches!(&Tokens[Index], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '=');
+
+		let Greater = matches!(&Tokens[Index + 1], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '>');
+
+		if Equal && Greater {
+			Arrow = Some(Index);
+
+			break;
+		}
+	}
+
+	let End = Arrow.unwrap_or(Tokens.len());
+
+	let Pattern = Flatten(&Tokens[..End]);
+
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Index = 0usize;
+
+	while Index < Pattern.len() {
+		match &Pattern[Index] {
+			Flat::Str(Value) => Out.push(Value.clone()),
+
+			Flat::Ident(Name) if Name == "IPC" => {
+				if Index >= 5 && Index + 3 < Pattern.len() {
+					let Before = matches!(&Pattern[Index - 1], Flat::Punct(':'))
+						&& matches!(&Pattern[Index - 2], Flat::Punct(':'))
+						&& matches!(&Pattern[Index - 3], Flat::Ident(Each) if Each == "Vocabulary");
+
+					let After = matches!(&Pattern[Index + 1], Flat::Punct(':'))
+						&& matches!(&Pattern[Index + 2], Flat::Punct(':'));
+
+					if Before && After {
+						if let Flat::Ident(Constant) = &Pattern[Index + 3] {
+							if let Some(Wire) = Vocabulary.get(Constant) {
+								Out.push(Wire.clone());
+							}
+						}
+					}
+				}
+			}
+
+			_ => {}
+		}
+
+		Index += 1;
+	}
+
+	Out
 }
 
 /// Derive the stock main-process channel mapping rows from the Rest `channels` fact.
@@ -221,7 +475,7 @@ fn Classify(
 		);
 	}
 
-	if Handler_Wires.contains(Wire) {
+	if Handler_Wires.iter().any(|Each| Each == Wire) {
 		return ("MountainHandler", String::from("HandlerRegistry"));
 	}
 

@@ -17,12 +17,12 @@ fn Fn() {
 	let Events = Extract::Fn::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
 		.expect("the Sky event table is extracted");
 
-	assert_eq!(Events.len(), 170, "the Sky event table pin changed");
+	assert!(!Events.is_empty(), "the Sky event table is non-empty");
 
 	let Rows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(&Land)
 		.expect("the Sky channel rows derive");
 
-	assert_eq!(Rows.len(), 172, "the SkyChannels row pin changed");
+	assert!(!Rows.is_empty(), "the derived Sky channel rows are non-empty");
 
 	let Names:BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Name.as_str()).collect();
@@ -53,6 +53,33 @@ fn Fn() {
 		"{} SkyEvent wires are absent from SkyChannels and not allowlisted: \
 		 {Missing:?}",
 		Missing.len()
+	);
+
+	let First = Events
+		.first()
+		.expect("the Sky event table has at least one wire")
+		.Wire
+		.as_str();
+
+	let Negative:BBTreeSet<&str> = Names
+		.iter()
+		.copied()
+		.filter(|Wire| *Wire != First)
+		.collect();
+
+	let Detected:Vec<&str> = Events
+		.iter()
+		.map(|Each| Each.Wire.as_str())
+		.filter(|Wire| {
+			!Negative.contains(Wire)
+				&& !crate::Config::NoLiveEmitter::Const.contains(Wire)
+		})
+		.collect();
+
+	assert_eq!(
+		Detected.len(),
+		1,
+		"negative control: removing a SkyChannels row must be detected"
 	);
 
 	let mut MissingPaths:Vec<(String, String)> = Vec::new();

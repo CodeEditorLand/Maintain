@@ -48,6 +48,8 @@ pub mod Facts;
 
 pub mod Generator_Scripts;
 
+pub mod Hand_Defined;
+
 pub mod Inventory_Drift;
 
 pub mod JSON_Boundary;
@@ -73,6 +75,8 @@ pub mod Surface_Descriptor;
 pub mod Runtime_Ts;
 
 pub mod Session_Scope;
+
+pub mod Shape_Exhaustiveness;
 
 pub mod Shared_Framework;
 

@@ -128,8 +128,9 @@ pub const Reactor_Not_Umbrella:&[&str] = &[];
 
 /// The presentation order of Mountain features for diagnostics/reporting
 /// (`Manifest::REPORT_ORDER`, `Manifest::Reported()`): the historical DebugREPL
-/// `gates` wire order (DebugREPL first), then the three features that order
-/// never listed (`FeatureCore`, `PluginFS`, `TauriProfileACL`). It references
+/// `gates` wire order (DebugREPL first), then the four opt-in host features
+/// that order never listed (`FeatureCore`, `PluginFS`, `TauriProfileACL`,
+/// `TauriUpdater`). It references
 /// registry IDs only and must be a permutation of every Mountain feature
 /// (`report-order-complete` invariant).
 pub const REPORT_ORDER:&[&str] = &[
@@ -202,6 +203,7 @@ pub const REPORT_ORDER:&[&str] = &[
 	"FeatureCore",
 	"PluginFS",
 	"TauriProfileACL",
+	"TauriUpdater",
 ];
 
 /// Owning crate -> its authored Cargo manifest, relative to the Land root.
@@ -700,6 +702,26 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Rust-native per-profile Tauri ACL gate on the host boundary",
 
 		"Same ACL gate under ReactorBackend",
+	)
+	.Hooks(&["feature-gate-honesty", "tauri-surface-verify"]),
+
+	FeatureRow::New(
+		"TauriUpdater",
+
+		"Mountain",
+
+		"Host",
+
+		Strategy::TauriCommand,
+
+		Policy::OptIn,
+
+		"Opt-in tauri-plugin-updater runtime plugin registration",
+	)
+	.Impl(
+		"Tauri updater plugin consuming plugins.updater from the binary.updater owner",
+
+		"Same updater plugin under ReactorBackend",
 	)
 	.Hooks(&["feature-gate-honesty", "tauri-surface-verify"]),
 
@@ -2263,7 +2285,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 	.Strategy(Strategy::RustNativeHostBoundary)
 	.Tier_Gate(TierGate::Routed)
 	.Impl(
-		"Upstream VS Code search service TypeScript; Mountain SearchRouter host boundary serves the search:* fallback channels (stock search service owns the native path)",
+		"Upstream VS Code search service TypeScript shim over the Mountain search host boundary (SearchProvider + search:* IPC); Mountain owns file-scheme file/text search through the workbench provider OwnerGate; stock ext-host search providers remain only for extension non-file schemes and AI text search",
 
 		"ReactorSearch slice; upstream shim unchanged",
 	),

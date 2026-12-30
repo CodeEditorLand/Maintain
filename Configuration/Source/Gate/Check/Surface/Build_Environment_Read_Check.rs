@@ -30,14 +30,21 @@
 //! - `Is_Build_Key(Key) -> bool`: the one classification predicate: exact
 //!   build/profile keys plus the `Tier*` (capability tiers) and `Product*`
 //!   (product identity) families.
-//! - A Mountain read of one of these keys must go through
-//!   `LandFixTier::Baked.Resolve(Key)` (runtime override first for dev, then the
-//!   `OUT_DIR/EnvironmentSnapshot.rs` baked snapshot of the resolved
-//!   profile/overlay env bound through `Hosted::Environment::Baked::Snapshot`,
-//!   then the caller's default) or a compile-time
-//!   const / `option_env!` baked by `Configuration/Build.rs`. A raw
-//!   `std::env::var` ignores the resolved env whenever the packaged binary is
-//!   launched without re-exporting the build variables.
+//! - A Mountain read of one of these keys must go through its single owner:
+//!   product identity (`Product*` product fields) through
+//!   `ProductRouter::Identity` (generated `BuildInfo`/`ProductIdentity` plus
+//!   the frozen product descriptor, with explicit runtime override
+//!   precedence), tier capabilities (`Tier<Capability>`, `ProductFlavor`)
+//!   through `Generated_FeatureCore::Runtime::Capability::Resolve` /
+//!   `Flavor::Current`, build-only inputs (`Hosted::Environment::Registry`
+//!   `Scope::Baked`, for example `MistDNS` and `TierCommandEventBroadcast`)
+//!   through `LandFixTier::Baked.Resolve(Key)` (runtime override first for
+//!   dev, then the `OUT_DIR/EnvironmentSnapshot.rs` baked snapshot of the
+//!   resolved profile/overlay env bound through
+//!   `Hosted::Environment::Baked::Snapshot`), or a compile-time const /
+//!   `option_env!` baked by `Configuration/Build.rs`. A raw `std::env::var`
+//!   ignores the resolved env whenever the packaged binary is launched
+//!   without re-exporting the build variables.
 //! - Legitimate runtime CLI/configuration reads (Rest/Maintain build CLIs,
 //!   secrets, HOME/PATH, server port/data dir, debug switches) stay runtime and
 //!   are allowlisted per `(Path, Key)` with their count and reason; the ratchet
@@ -231,8 +238,9 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"build/profile env reads changed ({} finding(s)); route Mountain \
-				 runtime reads through LandFixTier::Baked.Resolve or a compile-time \
-				 const, or add/remove a justified ALLOW row:\n{}",
+				 runtime reads through the ProductRouter identity owner, FeatureCore::Runtime \
+				 capability query, LandFixTier::Baked.Resolve for build-only inputs, \
+				 or a compile-time const, or add/remove a justified ALLOW row:\n{}",
 				Findings.len(),
 				Findings.join("\n")
 			))
@@ -375,8 +383,9 @@ fn Compare(
 				Findings.push(format!(
 					"new runtime read of build/profile env `{Key}` at \
 					 {Path}:{Lines:?} (ALLOW expects {Expected}); route through \
-					 LandFixTier::Baked.Resolve / a compile-time const or add a \
-					 justified ALLOW row"
+					 the ProductRouter identity owner / FeatureCore::Runtime capability query / \
+					 LandFixTier::Baked.Resolve for build-only inputs / a compile-time \
+					 const or add a justified ALLOW row"
 				));
 			},
 
@@ -391,8 +400,9 @@ fn Compare(
 			None => {
 				Findings.push(format!(
 					"unallowlisted runtime read of build/profile env `{Key}` at \
-					 {Path}:{Lines:?}; route through LandFixTier::Baked.Resolve / a \
-					 compile-time const or add a justified ALLOW row"
+					 {Path}:{Lines:?}; route through the ProductRouter identity owner / FeatureCore::Runtime capability query / \
+					 LandFixTier::Baked.Resolve for build-only inputs / a compile-time \
+					 const or add a justified ALLOW row"
 				));
 			},
 		}
@@ -798,11 +808,13 @@ mod Test {
 		);
 	}
 
-	/// Mountain's product/tier decisions are resolved through the generated
-	/// Environment table (`LandFixTier::Baked.Resolve`), not a raw `env::var` that
-	/// would ignore the resolved profile/overlay env in a packaged launch.
+	/// Mountain product identity and tier capabilities resolve through their
+	/// single owners (`ProductRouter::Identity`, `Generated_FeatureCore::Runtime`)
+	/// and build-only inputs through the baked snapshot (`LandFixTier::Baked.Resolve`),
+	/// not a raw `env::var` that would ignore the resolved profile/overlay env in
+	/// a packaged launch.
 	#[test]
-	fn mountain_profile_reads_use_the_resolved_environment() {
+	fn mountain_profile_reads_use_the_generated_owners() {
 		let Root =
 			std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 
@@ -810,29 +822,45 @@ mod Test {
 
 		for (Relative, Needle) in [
 			(
-				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Frozen_Identity.rs",
-				"LandFixTier::Baked.Resolve(\"ProductFlavor\")",
+				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
+				"Generated_FeatureCore::Runtime::Flavor::Current()",
 			),
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
-				"LandFixTier::Baked.Resolve(\"ProductFlavor\")",
+				"ProductRouter::Identity::Frozen(",
+			),
+			(
+				"ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs",
+				"ProductRouter::Identity::Resolve(",
 			),
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-				"LandFixTier::Baked.Resolve(\"TierIPC\")",
+				"Generated_FeatureCore::Runtime::Capability::Resolve(\"IPC\")",
 			),
 			(
 				"Binary/Main/Entry/Setup.rs",
-				"LandFixTier::Baked.Resolve(\"TierWebSocket\")",
+				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
 			),
 			("Binary/Main/Entry/Setup.rs", "LandFixTier::Baked.Resolve(\"MistDNS\")"),
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
-				"LandFixTier::Baked.Resolve(\"TierWebSocket\")",
+				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
 			),
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
 				"LandFixTier::Baked.Resolve(",
+			),
+			(
+				"FeatureAvailability/Select.rs",
+				"Generated_FeatureCore::Runtime::Flavor::Current()",
+			),
+			(
+				"Binary/Host/DeepLink/Register/Schemes.rs",
+				"ProductRouter::Identity::Resolve(\"urlProtocol\")",
+			),
+			(
+				"Environment/Core/EnvironmentProvider/Identity/ResolveURIScheme.rs",
+				"ProductRouter::Identity::Resolve(\"urlProtocol\")",
 			),
 		] {
 			assert!(

@@ -216,11 +216,6 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 			"template/profile freshness (including the `Profiles` codegen verb) is not gated",
 		),
 		(
-			"Name:\"MountainEffectClaimsCheck\"",
-			Gate_Checks_Source,
-			"the committed EffectClaims freshness gate is not wired into Gate::Fn",
-		),
-		(
 			"Name:\"TrackModelCheck\"",
 			Gate_Checks_Source,
 			"the committed TrackModel freshness gate is not wired into Gate::Fn",

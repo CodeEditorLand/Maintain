@@ -147,27 +147,11 @@ pub fn Fn(
 				)
 			},
 
-			"EmitEffectClaims" => {
-				(
-					"Maintain.Build.Mountain.EffectClaims",
-					"Element/Mountain/Composition/Configuration/Source/Fact/EffectClaims/Fn.rs",
-					"Mountain Build",
-				)
-			},
-
 			"EmitCommands" => (
 				"Maintain.Build.Mountain.Commands",
 				"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
 				::MountainComposition::Fact::Commands::Producer,
 			),
-
-			"EmitMainThreadOwnership" => {
-				(
-					"Maintain.Build.Mountain.MainThreadOwnership",
-					"Element/Mountain/Composition/Configuration/Source/Fact/MainThreadOwnership/Fn.rs",
-					"Mountain Build",
-				)
-			},
 
 			"SettleExpandedRegistries" => {
 				(

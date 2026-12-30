@@ -71,19 +71,12 @@ fn Fn() {
 		 table"
 	);
 
-	// `Matches` now resolves through `EffectClaims::Claims(...)` for every
-	// domain, so no literal `Exact("$gitExec")` / `Prefix("grove:")` predicate
-	// is visible; the claims table owns the predicate.
-	let Git = Domains
-		.iter()
-		.find(|Each| Each.Name == "Git")
-		.expect("Git is a domain");
-
+	// `Matches` resolves through `EffectClaims::Claims(...)`, so no literal
+	// `Prefix("grove:")` predicate is visible; the claims table owns the
+	// predicate. The retired Git effect domain is no longer a domain.
 	assert!(
-		!Git.Predicate
-			.iter()
-			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
-		"a claims-table predicate is not a literal Exact"
+		Domains.iter().all(|Each| Each.Name != "Git"),
+		"the Git effect domain is retired; git execution is owned by the SCM host boundary"
 	);
 
 	assert!(

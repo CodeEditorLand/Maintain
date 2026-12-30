@@ -74,7 +74,24 @@ pub struct StockRow {
 	pub Reason:String,
 }
 
-/// Every derived wire-owner and stock-channel row.
+/// One derived upstream nativeHost HostBoundaryIPC method row.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct NativeHostRow {
+	/// The nativeHost wire string (`nativeHost:<method>`).
+	pub Wire:String,
+
+	/// The upstream `ICommonNativeHostService` method name.
+	pub Method:String,
+
+	/// The owner class (`MountainHandler` when the Mountain `NativeHost::Router`
+	/// routes the wire, else `Unimplemented`).
+	pub Class:&'static str,
+
+	/// The owning router evidence.
+	pub Detail:String,
+}
+
+/// Every derived wire-owner, stock-channel and nativeHost-method row.
 #[derive(Debug, Clone, Default)]
 pub struct Rows {
 	/// One row per Common IPC wire, in registry order.
@@ -82,6 +99,9 @@ pub struct Rows {
 
 	/// One row per distinct Rest stock channel id, sorted by channel.
 	pub Stock:Vec<StockRow>,
+
+	/// One row per upstream `ICommonNativeHostService` method, sorted by method.
+	pub NativeHost:Vec<NativeHostRow>,
 }
 
 /// The canonical class labels in gate order.

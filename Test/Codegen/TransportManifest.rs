@@ -25,16 +25,15 @@
 //!   both.
 //! - `ChannelServer_Covered`: every ChannelServer `CHANNELS` pair either
 //!   aliases an `IPC/<prefix>` channel or is a classified `ChannelServer` row.
-//! - `Protocol_MainThread_Covered`: the 172 derived ExtHostRPC handlers (167
-//!   channels, 5 classified empty shapes), 1037 methods, 565 dispatch entries
-//!   and 3 gaps are covered; every method and dispatch row names a handler
-//!   shape and every gap names a handler surface; all 75 Common Domain Route
-//!   rows are classified; all 86 MainThreadProtocol shapes with methods and 565
-//!   derived MainThreadProtocol rows are a channel/gap and a dispatch row.
-//! - `Rest_Facts_Classified`: the 99 Rest channel rows (60 ChannelServer
-//!   aliases, 39 classified), 170 proxy rows (62 reverse-referenced, 108
-//!   classified), 136 surface rows and 196 command rows are each covered or
-//!   classified exactly once.
+//! - `Protocol_MainThread_Covered`: every derived ExtHostRPC handler shape is
+//!   a channel or classified empty shape, every method and dispatch row names
+//!   a handler shape, every gap names a handler surface, every Common Domain
+//!   Route row is classified, and every derived MainThreadProtocol shape with
+//!   methods is a channel/gap and dispatch row; counts come from the derived
+//!   rows, not hand literals.
+//! - `Rest_Facts_Classified`: every Rest channel, proxy, surface and command
+//!   fact row is covered or classified exactly once; counts come from the
+//!   fact rows, not hand literals.
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
 //!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
 //!   `push_str`/`Hosted::Rust` text splicing.

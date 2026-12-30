@@ -1,6 +1,6 @@
-//! # Test::Codegen::TransportManifest::Support::Protocol: The derived 172/1037/565/3 protocol tables.
+//! # Test::Codegen::TransportManifest::Support::Protocol: The derived protocol tables.
 
-/// The derived 172/1037/565/3 protocol tables.
+/// The derived protocol tables.
 pub(crate) fn Fn() -> Extract::Record::Protocol::Struct {
 	Extract::Entry::Protocol::Fn(&crate::Support::Root::Fn())
 		.expect("derived protocol rows")

@@ -192,11 +192,6 @@ rootless!(
 );
 
 rootless!(
-	Run_Mountain_Effect_Claims_Check,
-	crate::Gate::Check::Surface::Mountain_Effect_Claims_Check::Fn
-);
-
-rootless!(
 	Run_Track_Model_Check,
 	crate::Gate::Check::Surface::Track_Model_Check::Fn
 );
@@ -233,6 +228,11 @@ rootless!(Run_Template_Check, crate::Gate::Check::Surface::Template_Check::Fn);
 rootless!(
 	Run_Profile_Matrix_Check,
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Fn
+);
+
+rootless!(
+	Run_Variant_Coverage_Check,
+	crate::Gate::Check::Surface::Variant_Coverage_Check::Fn
 );
 
 rootless!(
@@ -500,6 +500,33 @@ pub fn Profile_Matrix_Check_Cache_Record(Root:&std::path::Path) -> bool {
 /// Evict a recorded profile-matrix outcome.
 pub fn Profile_Matrix_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
 	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Invalidate(Root)
+}
+
+/// Complete declared inputs of the variant-coverage check.
+pub fn Variant_Coverage_Check_Inputs() -> &'static [&'static str] {
+	crate::Gate::Check::Surface::Variant_Coverage_Check::Declared_Inputs()
+}
+
+/// Complete semantic input digest of the variant-coverage check.
+pub fn Variant_Coverage_Check_Input_Digest(Root:&std::path::Path) -> String {
+	crate::Gate::Check::Surface::Variant_Coverage_Check::Input_Digest(Root)
+}
+
+/// Probe the cached variant-coverage outcome.
+pub fn Variant_Coverage_Check_Cache_Probe(
+	Root:&std::path::Path,
+) -> Result<Hosted::Stage::Cache::Probe, String> {
+	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Probe(Root)
+}
+
+/// Record a passing variant-coverage outcome.
+pub fn Variant_Coverage_Check_Cache_Record(Root:&std::path::Path) -> bool {
+	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Record(Root)
+}
+
+/// Evict a recorded variant-coverage outcome.
+pub fn Variant_Coverage_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
+	crate::Gate::Check::Surface::Variant_Coverage_Check::Cache_Invalidate(Root)
 }
 
 fn Run_Verification_Matrix(Root:&std::path::Path) -> Result<(), String> {
@@ -1125,19 +1152,6 @@ pub fn All() -> &'static [Check] {
 			Run:Run_Mountain_Source_Generated_Check,
 		},
 		Check {
-			Name:"MountainEffectClaimsCheck",
-
-			Description:"Committed EffectClaims.rs equals a fresh reflection",
-
-			Needs_Root:false,
-
-			Inputs:&[],
-
-			Cache:true,
-
-			Run:Run_Mountain_Effect_Claims_Check,
-		},
-		Check {
 			Name:"TrackModelCheck",
 
 			Description:"Committed TrackModel.rs equals a fresh derivation",
@@ -1426,6 +1440,19 @@ pub fn All() -> &'static [Check] {
 			Cache:false,
 
 			Run:Run_Profile_Matrix_Check,
+		},
+		Check {
+			Name:"VariantCoverageCheck",
+
+			Description:"Every build variant/profile keeps full canonical SurfaceDescriptor coverage",
+
+			Needs_Root:false,
+
+			Inputs:&[],
+
+			Cache:false,
+
+			Run:Run_Variant_Coverage_Check,
 		},
 		Check {
 			Name:"KnowledgeDCEServicesCheck",

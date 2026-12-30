@@ -10,9 +10,6 @@
 //!
 //! - Declaration file; the leaves own the behavior.
 
-#[path = "Mountain_Effect_Claims_Check.rs"]
-pub mod Mountain_Effect_Claims_Check;
-
 #[path = "Track_Model_Check.rs"]
 pub mod Track_Model_Check;
 

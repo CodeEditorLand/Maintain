@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Host_Of`, `Owner_Of`, `Operation_Class_Of`, `Tier_Default`,
+//! - `Host_Of`, `Owner_For_Value`, `Owner_Of`, `Operation_Class_Of`, `Tier_Default`,
 //!   `Surface_Kind_Of`, `Pattern_Of` and `Implementation_Of` are the one
 //!   derived classification of every FeatureCore capability from its declared
 //!   registry row (`Domain`, `Default`, `Strategy`, `Name`) and the
@@ -95,14 +95,12 @@ pub fn Host_Of(Default:&str, Strategy:Strategy) -> &'static str {
 	}
 }
 
-/// The owner Element for one capability, derived from domain, tier default and
-/// strategy. Transport capabilities with a native host-boundary strategy name
-/// the Rust host Element (`Mountain` for the Mountain channel boundary, `Vine`
-/// for gRPC, `Mist` for the Mist/WebSocket tier); only a stock shim transport
-/// names the renderer shim (`Wind`).
-pub fn Owner_Of(Domain:&str, Default:&str, Strategy:Strategy) -> &'static str {
-	let Host = Host_Of(Default, Strategy);
-
+/// The owner Element for one capability from its domain, one tier value and
+/// the classified host. Transport capabilities with a Rust host classification
+/// name the Rust host Element (`Mountain` for the Mountain channel boundary,
+/// `Vine` for gRPC, `Mist` for the Mist/WebSocket tier); only a stock shim
+/// transport names the renderer shim (`Wind`).
+pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
 	if Host == Host_Disabled {
 		return Owner_None;
 	}
@@ -124,7 +122,7 @@ pub fn Owner_Of(Domain:&str, Default:&str, Strategy:Strategy) -> &'static str {
 
 		"ExtensionHost" => "Cocoon",
 
-		"Transport" => match Default {
+		"Transport" => match Value {
 			"Mist" => "Mist",
 
 			"gRPC" => "Vine",
@@ -134,18 +132,24 @@ pub fn Owner_Of(Domain:&str, Default:&str, Strategy:Strategy) -> &'static str {
 			"Disabled" => Owner_None,
 
 			_ => {
-				if Strategy.Is_Native() {
+				if Host == Host_Rust {
 					"Mountain"
 				} else {
 					"Wind"
 				}
-			}
+			},
 		},
 
 		"Diagnostics" => "Mist",
 
 		_ => "Mountain",
 	}
+}
+
+/// The owner Element for one capability, derived from domain, tier default and
+/// strategy.
+pub fn Owner_Of(Domain:&str, Default:&str, Strategy:Strategy) -> &'static str {
+	Owner_For_Value(Domain, Default, Host_Of(Default, Strategy))
 }
 
 /// The operation-budget class that governs one capability domain.

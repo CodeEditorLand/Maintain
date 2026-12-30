@@ -9,6 +9,11 @@
 //! - Reports the measurement summary (counts by kind/pattern/family/owner/state/
 //!   implementation/verification, weighted support score, Disabled separate
 //!   from Missing/Stub) and requires every source family to have rows.
+//! - Requires one capability `Service` row per `FeatureCore::Registry` capability
+//!   (Family `Service`), agrees its Owner/Tier/Capability with the single
+//!   `FeatureCore::Service` classification and refuses a `RustHost` capability
+//!   whose owner is not a Rust host Element (no TS/Node owner for a native host
+//!   boundary).
 //! - Verifies both generated projections exist and carry the canonical rows
 //!   (`Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts`).
@@ -84,11 +89,132 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		"ContextKey",
 		"VSCodeAPI",
 		"SwallowPolicy",
+		"Service",
+		"AirService",
 	] {
 		if Measured.ByFamily.get(Family).copied().unwrap_or(0) == 0 {
 			Out.Error(
 				"family-coverage",
 				&format!("surface-descriptor: no rows for family `{Family}`"),
+			);
+		}
+	}
+
+	for Capability in ::FeatureCore::Registry::Capabilities() {
+		let Expected_Owner = ::FeatureCore::Service::Owner_Of(
+			Capability.Domain,
+			Capability.Default,
+			Capability.Strategy,
+		);
+
+		let Expected_Host =
+			::FeatureCore::Service::Host_Of(Capability.Default, Capability.Strategy);
+
+		let Expected_Tier =
+			::FeatureCore::Service::Tier_Default(Capability.Name, Capability.Default);
+
+		let Some(Row) = Rows
+			.iter()
+			.find(|Row| Row.Family == "Service" && Row.Member == Capability.Name)
+		else {
+			Out.Error(
+				"service-coverage",
+				&format!(
+					"surface-descriptor: missing Service row for capability `{}`",
+					Capability.Name
+				),
+			);
+
+			continue;
+		};
+
+		if Row.Owner != Expected_Owner {
+			Out.Error(
+				"service-owner",
+				&format!(
+					"surface-descriptor: capability `{}` Service row owner `{}` disagrees with FeatureCore::Service owner `{Expected_Owner}`",
+					Capability.Name, Row.Owner
+				),
+			);
+		}
+
+		if Row.Tier != Expected_Tier {
+			Out.Error(
+				"service-tier",
+				&format!(
+					"surface-descriptor: capability `{}` Service row tier `{}` disagrees with derived tier default `{Expected_Tier}`",
+					Capability.Name, Row.Tier
+				),
+			);
+		}
+
+		if Row.Capability != Capability.Name {
+			Out.Error(
+				"service-capability",
+				&format!(
+					"surface-descriptor: capability `{}` Service row carries capability `{}`",
+					Capability.Name, Row.Capability
+				),
+			);
+		}
+
+		if Expected_Host == ::FeatureCore::Service::Host_Rust
+			&& !::FeatureCore::Service::Is_Rust_Owner(&Row.Owner)
+		{
+			Out.Error(
+				"service-host-owner",
+				&format!(
+					"surface-descriptor: RustHost capability `{}` names non-Rust owner `{}`; a native host boundary must have one Rust host owner",
+					Capability.Name, Row.Owner
+				),
+			);
+		}
+	}
+
+	if Rows
+		.iter()
+		.filter(|Row| Row.Family == "Service")
+		.count()
+		== 0
+	{
+		Out.Error(
+			"service-coverage",
+			"surface-descriptor: no Service rows were derived from FeatureCore capabilities",
+		);
+	}
+
+	for RPC in ["CheckForUpdates", "DownloadUpdate", "ApplyUpdate"] {
+		if !Rows
+			.iter()
+			.any(|Row| Row.Shape == "AirService" && Row.Member == RPC)
+		{
+			Out.Error(
+				"airservice-coverage",
+				&format!(
+					"surface-descriptor: missing AirService RPC row `{RPC}`"
+				),
+			);
+		}
+	}
+
+	for Wire in [
+		"update:_applySpecificUpdate",
+		"update:_getInitialState",
+		"update:applyUpdate",
+		"update:checkForUpdates",
+		"update:downloadUpdate",
+		"update:isLatestVersion",
+		"update:quitAndInstall",
+	] {
+		if !Rows
+			.iter()
+			.any(|Row| Row.Shape == "IPC" && Row.Member == Wire)
+		{
+			Out.Error(
+				"update-wire-coverage",
+				&format!(
+					"surface-descriptor: missing update IPC wire row `{Wire}`"
+				),
 			);
 		}
 	}
@@ -142,6 +268,93 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => Out.Error("closure-graph", &Why),
 	}
 
+	match ::DeriveTransport::Transport::Project::TypeShape::Fn(&Root) {
+		Ok(Catalog) => {
+			match Catalog.Validate() {
+				Ok(()) => Out.Pass(
+					"type-shape-catalog",
+					&format!("{} TypeShape self-description rows validate", Catalog.Count()),
+				),
+
+				Err(Why) => Out.Error("type-shape-catalog", &Why),
+			}
+
+			match Catalog.Coverage() {
+				Ok(()) => Out.Pass(
+					"type-shape-coverage",
+					"every CoreType framework type is described by a derived TypeShape row",
+				),
+
+				Err(Why) => Out.Error("type-shape-coverage", &Why),
+			}
+
+			let SelfRows = Catalog.Describe();
+
+			match Common::Surface::Validate::Rows(&SelfRows) {
+				Ok(()) => Out.Pass(
+					"type-shape-describe",
+					&format!("{} TypeShape rows project to valid SurfaceDescriptor rows", SelfRows.len()),
+				),
+
+				Err(Why) => Out.Error("type-shape-describe", &Why),
+			}
+
+			match Common::Surface::Closure::Conform::Rows(&SelfRows) {
+				Ok(()) => Out.Pass(
+					"type-shape-conformance",
+					"TypeShape self-description rows are derived-source conformant",
+				),
+
+				Err(Why) => Out.Error("type-shape-conformance", &Why),
+			}
+
+			Out.Pass("type-shape-measurement", &Catalog.Measure().Summary());
+
+			let SelfGaps = Catalog.Gaps();
+
+			if SelfGaps.is_empty() {
+				Out.Pass(
+					"type-shape-closure",
+					"framework self-description closes with zero open gaps",
+				);
+			} else {
+				Out.Error(
+					"type-shape-closure",
+					&format!("framework self-description has {} open gaps", SelfGaps.len()),
+				);
+			}
+
+			let CountMarker = format!("pub const COUNT:usize = {};", Catalog.Count());
+
+			for (Path, Marker) in [
+				(
+					"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
+					CountMarker.as_str(),
+				),
+				(
+					"Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts",
+					"TYPE_SHAPE_ROWS",
+				),
+			] {
+				match Hosted::Scan::File::Text(&Root.join(Path)) {
+					Ok(Text) if Text.contains(Marker) => Out.Pass(
+						"type-shape-projection",
+						&format!("{Path} carries {Marker}"),
+					),
+
+					Ok(_) => Out.Error(
+						"type-shape-projection",
+						&format!("{Path} is stale; run `cargo run -q -p Maintain -- Codegen Transport`"),
+					),
+
+					Err(Error) => Out.Error("type-shape-projection", &format!("{Path}: {Error}")),
+				}
+			}
+		}
+
+		Err(Why) => Out.Error("type-shape-catalog", &Why),
+	}
+
 	for (Path, Marker) in [
 		(
 			"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
@@ -172,6 +385,32 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
+	let Schema_Columns = <Common::Surface::Schema::SurfaceSchema as Common::Surface::Schema::Schema>::Columns();
+
+	if Schema_Columns.len() == 29 {
+		Out.Pass("schema-contract", "SurfaceSchema declares 29 typed descriptor columns");
+	} else {
+		Out.Error("schema-contract", &format!("SurfaceSchema declares {} columns, expected 29", Schema_Columns.len()));
+	}
+
+	if let Some(First) = Rows.first() {
+		let Node = Common::Surface::Schema::Node::<Common::Surface::Schema::SurfaceSchema>::New(First.ID.clone(), First.clone());
+
+		match Common::Surface::Schema::Contract::Validate(&Node) {
+			Ok(()) => Out.Pass("schema-contract", "generated SurfaceDescriptor row validates through Node<SurfaceSchema> Contract"),
+
+			Err(Why) => Out.Error("schema-contract", &Why),
+		}
+
+		if Common::Surface::Schema::Contract::Project(&Node).ID == First.ID {
+			Out.Pass("schema-contract", "Node<SurfaceSchema> Contract::Project round-trips the typed row");
+		} else {
+			Out.Error("schema-contract", "Node<SurfaceSchema> Contract::Project lost the typed row id");
+		}
+	} else {
+		Out.Error("schema-contract", "no SurfaceDescriptor rows to validate through Node<SurfaceSchema>");
+	}
+
 	let mut Violations:Vec<String> = Vec::new();
 
 	for Directory in ["Element", "Substrate"] {
@@ -185,55 +424,3 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 	} else {
 		for Violation in Violations {
-			Out.Error("single-bridge-primitive", &Violation);
-		}
-	}
-
-	Out
-}
-
-fn Scan_Bridges(Directory:&std::path::Path, Root:&std::path::Path, Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			let Name = Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
-			if matches!(Name, "Documentation" | "Target" | "target" | "node_modules") {
-				continue;
-			}
-
-			Scan_Bridges(&Path, Root, Out);
-
-			continue;
-		}
-
-		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
-			continue;
-		}
-
-		let Ok(Text) = std::fs::read_to_string(&Path) else {
-			continue;
-		};
-
-		if !Text.contains("struct Bridge<") && !Text.contains("struct Bridge ") {
-			continue;
-		}
-
-		let Allowed = Root
-			.join("Element/Common/Configuration/Source/Surface/Runtime.rs");
-
-		if Path == Allowed {
-			continue;
-		}
-
-		Out.push(format!(
-			"hand-written bridge struct `{}` must be a Common::Surface::Runtime::Bridge<P> backed by descriptor rows",
-			Path.display()
-		));
-	}
-}

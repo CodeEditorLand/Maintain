@@ -3400,6 +3400,158 @@ pub fn Rows() -> &'static [Row] {
 				),
 			],
 		},
+		Row {
+			ID:"contract.surface-closure",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Surface::Closure conformance and coverage fail closed: non-derived Source, missing Tests/Certificate anchors, Disabled rows with verification, Verified rows with pending anchors, duplicate or unrepresented boundary members and missing gap plan steps are refused; closure report and universal contract graph measure the same rows.",
+
+			Source:"Element/Common/Configuration/Source/Surface/Closure/Conform.rs",
+
+			Structural_Gates:&[Validator("surface-descriptor")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Conform_Refuses_Hand_Defined_Source_And_Duplicate_Key",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Conform_Refuses_Verified_Row_With_Pending_Anchors",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Conform_Refuses_Disabled_Row_With_Verification",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Conform_Coverage_Requires_Exactly_One_Row_Per_Boundary_Member",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Operation_Refuses_Disabled_And_Unimplemented_Execution",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Report_Separates_Closed_Disabled_And_Open_Gaps",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs",
+					"Graph_Refuses_Hand_Defined_Source_And_Missing_Edge_Source",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs#Conform_Refuses_Hand_Defined_Source_And_Duplicate_Key",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs#Conform_Refuses_Verified_Row_With_Pending_Anchors",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs#Conform_Refuses_Disabled_Row_With_Verification",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs#Conform_Coverage_Requires_Exactly_One_Row_Per_Boundary_Member",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs#Operation_Refuses_Disabled_And_Unimplemented_Execution",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Closure/Test.rs#Graph_Refuses_Hand_Defined_Source_And_Missing_Edge_Source",
+				),
+			],
+		},
+		Row {
+			ID:"contract.surface-variant-coverage",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every generated build profile and variant (Mountain Full/RustOnly/NodeFirst/Embedded/Minimal, Node/Browser servers, all 96 profiles) resolves every canonical SurfaceDescriptor row without losing functionality or relying on a hand-maintained profile table.",
+
+			Source:"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
+
+			Structural_Gates:&[Gate("VariantCoverageCheck")],
+
+			Unit_Tests:&[Test(
+				"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs",
+				"Capability_Name_Resolves_Tier_Prefix_And_Family",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs#Validate_Refuses_Findings_And_Accepts_Empty",
+			)],
+		},
+		Row {
+			ID:"contract.hand-defined-tables",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"New hand-defined fact tables in VS Code fact domains are rejected; existing authored or pending-migration tables are owned baseline exceptions whose replacement passes the single derived-source grammar.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
+
+			Structural_Gates:&[Validator("hand-defined")],
+
+			Unit_Tests:&[Test(VALIDATE_TESTS, "hand_defined_flags_new_table_and_stale_baseline")],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#hand_defined_flags_new_table_and_stale_baseline",
+			)],
+		},
+		Row {
+			ID:"contract.shape-exhaustiveness",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every canonical VS Code shape family maps to a SurfaceDescriptor row; missing/extra/unrepresented shapes and Missing/Stub implementations without owned Disabled decisions fail closed with no functionality loss.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
+
+			Structural_Gates:&[Validator("shape-exhaustiveness")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
+					"Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape",
+				),
+				Test(VALIDATE_TESTS, "shape_exhaustiveness_fails_closed_without_facts"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#shape_exhaustiveness_fails_closed_without_facts",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs#Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape",
+				),
+			],
+		},
 	];
 
 	ROWS
@@ -3568,25 +3720,6 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 			],
 		},
 		Gate_Input {
-			Name:"MountainEffectClaimsCheck",
-
-			Inputs:&[
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Effect_Claims_Check.rs",
-				),
-				Declare_File(
-					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-				),
-				Declare_File(
-					"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
-				),
-				Declare_File(
-					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-				),
-				Declare_Digest("Target/Knowledge.redb#Upstream.EffectClaim"),
-			],
-		},
-		Gate_Input {
 			Name:"TrackModelCheck",
 
 			Inputs:&[
@@ -3623,6 +3756,33 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File("Element/Maintain/Scenario/Source"),
+			],
+		},
+		Gate_Input {
+			Name:"VariantCoverageCheck",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
+				),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureCore"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureCore.rs"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/Route"),
+				Declare_File("Element/Maintain/Configuration/Source/Template"),
+				Declare_File("Element/Maintain/DeriveTransport/Source"),
+				Declare_File("Element/Common/Configuration/Source/Surface"),
+				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
+				Declare_File(".config/land/generated/Profile_Descriptors.rs"),
+				Declare_File(".config/land/profiles.toml"),
+				Declare_File("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),
+				Declare_Digest("Target/Knowledge.redb#DerivedMainThreadProtocol"),
+				Declare_Digest("Target/Knowledge.redb#DerivedSurface"),
+				Declare_Digest("Target/Knowledge.redb#DerivedFeatureGraph"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeDTSSurface"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeSchema"),
 			],
 		},
 	];

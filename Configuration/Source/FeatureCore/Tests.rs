@@ -1441,3 +1441,121 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 	);
 }
 
+#[test]
+fn Service_Plan_And_Surface_Classification_Agree_For_Transport_And_Storage() {
+	use ::FeatureCore::Service;
+
+	let Core = Core_With_Profiles(Vec::new());
+
+	let Rows = super::ServicePlan::Rows(&Core);
+
+	let Row_Of = |Name:&str| {
+		Rows.iter()
+			.find(|Row| Row.Service == Name)
+			.unwrap_or_else(|| panic!("missing service plan row `{Name}`"))
+	};
+
+	for (Name, Domain, Tier, Owner) in [
+		("RemoteProcedureCall", "Transport", "gRPC", "Vine"),
+		("IPC", "Transport", "Mountain", "Mountain"),
+		("Storage", "Host", "Mountain", "Mountain"),
+	] {
+		let Row = Row_Of(Name);
+
+		assert_eq!(Row.Domain, Domain, "{Name} domain");
+
+		assert_eq!(Row.TierDefault, Tier, "{Name} tier default");
+
+		assert_eq!(Row.Host, "RustHost", "{Name} host");
+
+		assert_eq!(Row.Owner, Owner, "{Name} Rust host owner");
+
+		assert_eq!(
+			Row.OwnerCrate,
+			format!("Library{Owner}"),
+			"{Name} owner crate"
+		);
+
+		assert_eq!(
+			Row.Strategy,
+			"rust-native-host-boundary",
+			"{Name} strategy"
+		);
+
+		assert!(
+			Service::Is_Rust_Owner(Row.Owner),
+			"{Name} RustHost capability must name a Rust owner"
+		);
+
+		assert_ne!(Row.Owner, "Wind", "{Name} must not name a TS shim as Rust host");
+
+		assert!(Row.FollowUp.starts_with("Rust-eligible:"), "{Name} follow-up");
+	}
+
+	assert_eq!(Row_Of("IPC").OperationClass, "Relay.Request");
+
+	assert_eq!(Row_Of("Storage").OperationClass, "Rpc.Request");
+
+	assert_eq!(
+		Service::Surface_Kind_Of("RemoteProcedureCall", "Transport", "gRPC", Strategy::RustNativeHostBoundary),
+		Common::Surface::Kind::Enum::ExternalProtocol
+	);
+
+	assert_eq!(
+		Service::Surface_Kind_Of("IPC", "Transport", "Mountain", Strategy::RustNativeHostBoundary),
+		Common::Surface::Kind::Enum::HostBoundaryIPC
+	);
+
+	assert_eq!(
+		Service::Surface_Kind_Of("Storage", "Host", "Mountain", Strategy::RustNativeHostBoundary),
+		Common::Surface::Kind::Enum::State
+	);
+
+	assert_eq!(
+		Service::Pattern_Of("RemoteProcedureCall", "Transport", "gRPC", Strategy::RustNativeHostBoundary),
+		Common::Surface::Pattern::Enum::RequestResponse
+	);
+
+	assert_eq!(
+		Service::Pattern_Of("IPC", "Transport", "Mountain", Strategy::RustNativeHostBoundary),
+		Common::Surface::Pattern::Enum::Command
+	);
+
+	assert_eq!(
+		Service::Pattern_Of("Storage", "Host", "Mountain", Strategy::RustNativeHostBoundary),
+		Common::Surface::Pattern::Enum::StateSnapshot
+	);
+
+	// Negative controls: a Rust host boundary never resolves to the Wind shim,
+	// while a stock transport shim resolves to Wind and an external tier to External.
+	assert_eq!(
+		Service::Owner_For_Value("Transport", "Mountain", "RustHost"),
+		"Mountain"
+	);
+
+	assert_eq!(
+		Service::Owner_For_Value("Transport", "HandRolled", "StockTSNode"),
+		"Wind"
+	);
+
+	assert_eq!(
+		Service::Owner_For_Value("Transport", "Node", "ExternalService"),
+		"External"
+	);
+
+	for Strategy_Value in [
+		Strategy::UpstreamTypeScriptShim,
+		Strategy::RustNativeHostBoundary,
+		Strategy::RustNativePerformance,
+		Strategy::Cocoon,
+		Strategy::Extension,
+		Strategy::TauriCommand,
+		Strategy::OS,
+	] {
+		assert_eq!(
+			Service::Strategy_Parse(Strategy_Value.Key()),
+			Some(Strategy_Value),
+			"strategy key round-trip"
+		);
+	}
+}

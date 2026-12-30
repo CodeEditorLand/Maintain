@@ -587,6 +587,10 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/StockChannel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
+				"Target/Knowledge.redb#Contract.Channel",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
@@ -892,7 +896,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
 				"Element/Mountain/Configuration/Source",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
-				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs",
 			],
 
@@ -933,7 +936,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Compositional::Environment::Prewarm rows over the resolved environment, resolved through Hosted::Environment::Baked::Snapshot",
+		Model:"Compositional::Environment::Prewarm rows for Hosted::Environment::Registry Scope::Baked build-only inputs over the resolved environment, resolved through Hosted::Environment::Baked::Snapshot",
 
 			Inputs:&[
 				"Resolved .env.Land* environment",
@@ -1038,8 +1041,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Lower/Configuration/Source",
 				"Element/Mountain/Configuration/Source",
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
-				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-				"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
 				"Element/Mountain/Composition/Configuration/Source/Model/Header/TrackModel.md",
 			],
 
@@ -1260,84 +1261,6 @@ pub fn Generators() -> &'static [Generator] {
 			Renderer:"Raw",
 
 			Effect:"Write the lifecycle phase constants",
-
-			Gate:"MountainSourceGeneratedCheck",
-
-			Verb:"",
-		},
-		Generator {
-			ID:"Maintain.Build.Mountain.EffectClaims",
-
-			Owner:"Maintain",
-
-			Producer:"Mountain Build",
-
-			Source:"Element/Mountain/Composition/Configuration/Source/Fact/EffectClaims/Fn.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Mountain.EffectClaims/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
-
-			Policy:"CheckedIn",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Legacy",
-
-			Model:"Rest::Fact::EffectClaims::Row rows",
-
-			Inputs:&["Target/Knowledge.redb#Upstream.EffectClaim"],
-
-			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-			],
-
-			Renderer:"Raw",
-
-			Effect:"Write the effect claim table and domain predicates",
-
-			Gate:"MountainEffectClaimsCheck",
-
-			Verb:"",
-		},
-		Generator {
-			ID:"Maintain.Build.Mountain.MainThreadOwnership",
-
-			Owner:"Maintain",
-
-			Producer:"Mountain Build",
-
-			Source:"Element/Mountain/Composition/Configuration/Source/Fact/MainThreadOwnership/Fn.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Mountain.MainThreadOwnership/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
-
-			Policy:"CheckedIn",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Legacy",
-
-			Model:"Store::Derived::MainThreadProtocol rows with explicit RawRelay, MountainForward, Guard and Origin",
-
-			Inputs:&["Target/Knowledge.redb#DerivedMainThreadProtocol"],
-
-			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
-			],
-
-			Renderer:"Raw",
-
-			Effect:"Write the generated MainThread ownership lookup from the derived MainThreadProtocol rows",
 
 			Gate:"MountainSourceGeneratedCheck",
 
@@ -1665,7 +1588,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Source/VSCode",
 				"Element/Mountain/Configuration/Source/Tile/Registry/Tiles.rs",
 				"Element/Mountain/Configuration/Source/Binary/IPC/Message/InvokeCommand.rs",
-				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",

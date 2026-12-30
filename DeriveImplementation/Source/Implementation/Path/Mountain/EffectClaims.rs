@@ -11,4 +11,4 @@
 
 /// The generated Mountain effect claim table.
 pub const Const:&str =
-	"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs";
+	"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs";

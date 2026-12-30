@@ -2,8 +2,8 @@
 
 /// SkyEvent wires allowed to have no live emitter in `SkyChannels.ts`.
 ///
-/// Empty today: all 170 wires are represented. Add a wire here only with the
-/// reason it has no live emitter.
+/// Empty today: every derived wire is represented. Add a wire here only with
+/// the reason it has no live emitter; no hand count is stored.
 pub(crate) const Const:&[&str] = &[];
 
 use std::path::PathBuf;

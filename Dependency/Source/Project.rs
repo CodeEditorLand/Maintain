@@ -817,13 +817,20 @@ mod Tests {
 
 	#[test]
 	fn the_pnpm_workspace_pins_are_read() {
-		let Text = "overrides:\n    \"@emmetio/stream-reader-utils\": \"0.1.0\"\npackageExtensions:\n    \"@vscode/extension-telemetry\":\n        dependencies:\n            \"@microsoft/applicationinsights-common\": \"3.4.8\"\n";
+		let Text = "overrides:\n    \"@emmetio/stream-reader-utils\": \"0.1.0\"\n    \"@azure/msal-node-extensions@5.3.2>keytar\": \"file:Dependency/Microsoft/Dependency/Editor/extensions/microsoft-authentication/packageMocks/keytar\"\npackageExtensions:\n    \"@vscode/extension-telemetry\":\n        dependencies:\n            \"@microsoft/applicationinsights-common\": \"3.4.8\"\n";
 
 		let (Overrides, Extensions) = Parse_Pnpm_Workspace(Text);
 
-		assert_eq!(Overrides.len(), 1);
+		assert_eq!(Overrides.len(), 2);
 
 		assert_eq!(Overrides[0].Version, "0.1.0");
+
+		assert_eq!(Overrides[1].Name, "@azure/msal-node-extensions@5.3.2>keytar");
+
+		assert_eq!(
+			Overrides[1].Version,
+			"file:Dependency/Microsoft/Dependency/Editor/extensions/microsoft-authentication/packageMocks/keytar"
+		);
 
 		assert_eq!(Extensions.len(), 1);
 

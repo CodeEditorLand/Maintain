@@ -228,65 +228,57 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	// --- EffectClaims shapes ---
-	let Claim_Path = Root.join(::DeriveTransport::Transport::Path::EffectClaimsPath::Const);
+	match Store::Upstream::EffectClaim::Read(
+		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+	) {
+		Ok(Claims) => {
+			let mut Unique:Vec<(String, String, String)> = Claims
+				.iter()
+				.map(|Each| (Each.Domain.clone(), Each.Method.clone(), Each.Kind.clone()))
+				.collect();
 
-	match std::fs::read_to_string(&Claim_Path) {
-		Ok(Claim_Text) => match ::Derive::Relay::Source::Claims::Fn(
-			&Claim_Text,
+			Unique.sort();
 
-			::DeriveTransport::Transport::Path::EffectClaimsPath::Const,
-		) {
-			Ok(Claims) => {
-				let mut Unique:Vec<(String, String, String)> = Claims
-					.iter()
-					.map(|Each| (Each.Domain.clone(), Each.Pattern.clone(), Each.Kind.clone()))
-					.collect();
+			Unique.dedup();
 
-				Unique.sort();
+			let mut Required:Vec<String> = Vec::new();
 
-				Unique.dedup();
+			for (Domain, Pattern, Kind) in &Unique {
+				Required.push(Common::Surface::Validate::Key(
+					Common::Surface::Kind::Enum::Effect,
 
-				let mut Required:Vec<String> = Vec::new();
+					Domain,
 
-				for (Domain, Pattern, Kind) in &Unique {
-					Required.push(Common::Surface::Validate::Key(
-						Common::Surface::Kind::Enum::Effect,
+					&format!("{Pattern}:{Kind}"),
+				));
+			}
 
-						Domain,
+			for Address in Missing_Addresses(&Ids, &Required) {
+				Out.Error(
+					"effect-claims",
 
-						&format!("{Pattern}:{Kind}"),
-					));
-				}
+					&format!("EffectClaims row has no SurfaceDescriptor row (`{Address}`)"),
+				);
+			}
 
-				for Address in Missing_Addresses(&Ids, &Required) {
-					Out.Error(
-						"effect-claims",
+			let Actual = Source_Count("Store::Upstream::EffectClaim");
 
-						&format!("EffectClaims row has no SurfaceDescriptor row (`{Address}`)"),
-					);
-				}
+			if Actual != Unique.len() {
+				Out.Error(
+					"effect-claims",
 
-				let Actual = Source_Count("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
+					&format!("EffectClaims descriptor rows {Actual} != canonical unique claims {}", Unique.len()),
+				);
+			} else {
+				Out.Pass(
+					"effect-claims",
 
-				if Actual != Unique.len() {
-					Out.Error(
-						"effect-claims",
-
-						&format!("EffectClaims descriptor rows {Actual} != canonical unique claims {}", Unique.len()),
-					);
-				} else {
-					Out.Pass(
-						"effect-claims",
-
-						&format!("{} unique EffectClaims rows mapped to SurfaceDescriptor", Unique.len()),
-					);
-				}
-			},
-
-			Err(Errors) => Out.Error("effect-claims", &format!("EffectClaims parse: {}", Errors.join("; "))),
+					&format!("{} unique EffectClaims rows mapped to SurfaceDescriptor", Unique.len()),
+				);
+			}
 		},
 
-		Err(Why) => Out.Error("effect-claims", &format!("{}: {Why}", Claim_Path.display())),
+		Err(Why) => Out.Error("effect-claims", &format!("EffectClaim rows: {Why}")),
 	}
 
 	// --- ProviderRegistration families ---
@@ -653,6 +645,99 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 
 		Err(Why) => Out.Error("version-shape", &format!("Store::Upstream::FactSnapshot: {Why}")),
+	}
+
+	// --- VS Code command registrations ---
+	match Store::Contract::Command::Read(&Store_Path) {
+		Ok(Commands) => {
+			if !Commands.is_empty() {
+				let Represented = Rows.iter().any(|Row| {
+					Row.Source == "Store::Contract::Command" || Row.Family == "Command"
+				});
+
+				if !Represented {
+					Out.Error(
+						"unrepresented-shape",
+
+						&format!(
+							"{} VS Code command registration rows (Store::Contract::Command) have no SurfaceDescriptor rows; fold commands into DeriveTransport::Transport::Project::SurfaceDescriptor (task-70/task-52)",
+							Commands.len()
+						),
+					);
+				} else {
+					Out.Pass(
+						"commands",
+
+						&format!("{} VS Code command rows represented in SurfaceDescriptor", Commands.len()),
+					);
+				}
+			}
+		},
+
+		Err(Why) => Out.Error("commands", &format!("Store::Contract::Command: {Why}")),
+	}
+
+	// --- vscode.d.ts declared schema kinds (TypeShape representation) ---
+	match Store::Upstream::VSCodeType::Read(&Store_Path) {
+		Ok(Type_Rows) => {
+			if !Type_Rows.is_empty() {
+				let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
+
+				for Row in &Type_Rows {
+					Kinds.insert(Row.Kind.clone());
+				}
+
+				let Represented = Rows.iter().any(|Row| {
+					Row.Source == "Store::Upstream::VSCodeType"
+						|| Row.Source == "Store::Upstream::VSCodeDTS"
+				});
+
+				if !Represented {
+					Out.Error(
+						"unrepresented-shape",
+
+						&format!(
+							"{} vscode.d.ts declared schema rows (kinds: {}) have no SurfaceDescriptor rows; fold the normalized TypeShape/VSCodeType declarations into SurfaceDescriptor (task-56/task-68/task-70)",
+							Type_Rows.len(),
+							Kinds.iter().cloned().collect::<Vec<_>>().join(", ")
+						),
+					);
+				} else {
+					Out.Pass(
+						"vscode-dts-kinds",
+
+						&format!("{} vscode.d.ts declared schema rows across {} kind(s) represented in SurfaceDescriptor", Type_Rows.len(), Kinds.len()),
+					);
+				}
+			}
+		},
+
+		Err(Why) => Out.Error("vscode-dts-kinds", &format!("Store::Upstream::VSCodeType: {Why}")),
+	}
+
+	match Store::Upstream::VSCodeDTS::Read(&Store_Path) {
+		Ok(Inventory_Rows) => {
+			let Total:usize = Inventory_Rows
+				.iter()
+				.map(|Row| Row.Namespaces + Row.Declarations + Row.Members)
+				.sum();
+
+			if Total > 0 && Source_Count("Store::Upstream::VSCodeDTSSurface") == 0 {
+				Out.Error(
+					"unrepresented-shape",
+
+					&format!("vscode.d.ts inventory reports {Total} exported declarations but no VSCodeDTSSurface descriptor rows exist"),
+				);
+			} else if Total > 0 {
+				Out.Pass(
+					"vscode-dts-inventory",
+
+					&format!("vscode.d.ts inventory ({Total} declarations) mapped through {} VSCodeDTSSurface descriptor rows", Source_Count("Store::Upstream::VSCodeDTSSurface")),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("vscode-dts-inventory", &format!("Store::Upstream::VSCodeDTS: {Why}")),
 	}
 
 	// --- Functionality-loss and evidence checks ---

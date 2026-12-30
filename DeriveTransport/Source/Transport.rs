@@ -5,9 +5,10 @@
 //! - `Fn(LandRoot:&Path) -> Type<Project::Model::Struct>`: derives one
 //!   transport manifest from the existing source tables, reusing their row
 //!   types and readers instead of a parallel hand list:
-//!   - `Common::IPC::Channel::Enum::All()` (581 wires, their priority lane and
+//!   - `Common::IPC::Channel::Enum::All()` (their priority lane and
 //!     `Channel::Route`/`ChannelStub::Table` policy) and
-//!     `Common::IPC::SkyEvent::Enum::All()` (170 wires);
+//!     `Common::IPC::SkyEvent::Enum::All()`; the counts come from the owner
+//!     tables, never a hand pin;
 //!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn`
 //!     (`channels`, `proxies`, `services`, `schemas`, `surfaces`, `events`,
 //!     `commands`), with the `channels` rows resolved against
@@ -20,27 +21,23 @@
 //!     `Extract::Entry::Reverse::Fn` (the same derivation that renders
 //!     `Generated/ReverseRoutes.ts`);
 //!   - the typed `Store::Derived::Kind::Protocol` rows published by
-//!     `Maintain.Codegen.Protocol` through `Extract::Entry::Protocol::Fn` (172
-//!     handlers, 1037 methods, 565 dispatch rows, 3 gaps), the Common
-//!     `Domain::Route` tables through `Extract::Entry::CommonRoute::Fn` (23
-//!     presets, 39 profiles, 13 overlays) and the typed
-//!     `Store::Derived::Kind::MainThreadProtocol` rows published by
-//!     `Maintain.Codegen.MainThreadProtocol` (86 shapes with methods, 565
-//!     methods) as the coverage cross-check;
+//!     `Maintain.Codegen.Protocol` through `Extract::Entry::Protocol::Fn`, the
+//!     Common `Domain::Route` tables through `Extract::Entry::CommonRoute::Fn`
+//!     and the typed `Store::Derived::Kind::MainThreadProtocol` rows published
+//!     by `Maintain.Codegen.MainThreadProtocol` as the coverage cross-check;
 //!   - the typed `HandlerRegistry.rs` table through
-//!     `Extract::Entry::Handlers::Fn` (285 rows) and
-//!     `Generated/Rest/EffectClaims.rs` through `Derive::Relay::Source::Claims`
-//!     (694 rows);
+//!     `Extract::Entry::Handlers::Fn` and
+//!     `Generated/Rest/EffectClaims.rs` through `Derive::Relay::Source::Claims`;
 //!   - `ChannelServer::Registry::CHANNELS` through
-//!     `Extract::Entry::ChannelServer::Fn` (75 pairs).
-//! - `Entries`: one row per IPC channel (581), one per handler-only wire (114),
-//!   one per Sky event (170), one per reverse route (688) and one per derived
-//!   ExtHostRPC dispatch (565); an IPC row's `Handler` is the HandlerRegistry
-//!   row for its wire, or the `Unhandled` marker when none exists.
-//! - `Channels`: one `IPC/<prefix>` call channel per Common IPC prefix (98),
-//!   the `Reverse` duplex channel, and one `ExtHostRPC/<Shape>` call channel
-//!   per derived ExtHostRPC handler with method rows (167); a shape with no
-//!   methods is classified, never emitted as an empty channel.
+//!     `Extract::Entry::ChannelServer::Fn`.
+//! - `Entries`: one row per IPC channel, one per handler-only wire, one per Sky
+//!   event, one per reverse route and one per derived ExtHostRPC dispatch; an
+//!   IPC row's `Handler` is the HandlerRegistry row for its wire, or the
+//!   `Unhandled` marker when none exists.
+//! - `Channels`: one `IPC/<prefix>` call channel per Common IPC prefix, the
+//!   `Reverse` duplex channel, and one `ExtHostRPC/<Shape>` call channel per
+//!   derived ExtHostRPC handler with method rows; a shape with no methods is
+//!   classified, never emitted as an empty channel.
 //! - `Classified`: every source row that is not a manifest row: derived
 //!   protocol gaps/empty shapes, Common Domain Route rows, ChannelServer pairs
 //!   with no IPC prefix, ChannelStub rows, Rest channels without a

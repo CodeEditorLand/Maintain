@@ -13,7 +13,8 @@
 //! - `Host_For_Value`/`Owner_For_Value`: the same classification parameterized
 //!   by an explicit tier value (used by `FeatureCore::ProfileSurfaces` to
 //!   resolve the effective host/owner of a capability in every generated
-//!   profile); `Host_Of`/`Owner_Of` delegate to them for the registry default.
+//!   profile). Every classification delegates to the single
+//!   `::FeatureCore::Service` owner; no second ownership table exists here.
 //! - `Render_Rust(Core)` emits `Contract::ServicePlanModule` and
 //!   `Render_TS(Core)` emits `Contract::ServicePlanTypeScriptModule`; both are
 //!   deterministic typed projections of the same rows.
@@ -25,10 +26,6 @@
 //! - Capability-level plan only: RPC method ownership stays with the generated
 //!   `MainThreadProtocol.ts`; feature-level rows stay in `FeatureCore` itself.
 //! - Pure text; writes nothing (the derivation engine writes artifacts).
-
-use ::FeatureCore::Model::{CapabilityDef, Core, Strategy};
-
-use ::FeatureCore::Service;
 
 /// Schema tag of the generated service-plan projections.
 pub const Schema:&str = "land.service-plan/1";
@@ -65,29 +62,7 @@ pub struct Row {
 
 /// Classify one capability from one tier value and its strategy.
 pub fn Host_For_Value(Value:&str, Strategy:Strategy) -> &'static str {
-	match Value {
-		"Disabled" => Host_Disabled,
-
-		"Mountain" | "Mist" | "gRPC" => Host_Rust,
-
-		"Process" => Host_Stock,
-
-		"Node" => {
-			if Strategy.Is_Native() {
-				Host_Rust
-			} else {
-				Host_External
-			}
-		},
-
-		_ => {
-			if Strategy.Is_Native() {
-				Host_Rust
-			} else {
-				Host_Stock
-			}
-		},
-	}
+	Service::Host_Of(Value, Strategy)
 }
 
 /// Classify one capability from its tier default and strategy.
@@ -97,59 +72,17 @@ pub fn Host_Of(Capability:&CapabilityDef) -> &'static str {
 
 /// The owner Element for one capability from its domain, tier value and host.
 pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
-	if Host == Host_Disabled {
-		return "None";
-	}
-
-	if Host == Host_External {
-		return "External";
-	}
-
- 	match Domain {
-		"Host" => "Mountain",
-
-		"Workbench" => {
-			if Host == Host_Rust {
-				"Mountain"
-			} else {
-				"Sky"
-			}
-		},
-
-		"ExtensionHost" => "Cocoon",
-
- 		"Transport" => match Value {
-			"Mist" => "Mist",
-
-			"gRPC" => "Vine",
-
-			"Disabled" => "None",
-
-			_ => "Wind",
-		},
-
-		"Diagnostics" => "Mist",
-
-		_ => "Mountain",
-	}
+	Service::Owner_For_Value(Domain, Value, Host)
 }
 
-/// The owner Element for one capability, derived from host and domain.
-pub fn Owner_Of(Capability:&CapabilityDef, Host:&str) -> &'static str {
-	Owner_For_Value(&Capability.Domain, &Capability.Default, Host)
+/// The owner Element for one capability, derived from domain, default and strategy.
+pub fn Owner_Of(Capability:&CapabilityDef, _Host:&str) -> &'static str {
+	Service::Owner_Of(&Capability.Domain, &Capability.Default, Capability.Strategy)
 }
 
 /// The operation-budget class that governs one capability domain.
 pub fn Operation_Class_Of(Domain:&str) -> &'static str {
-	match Domain {
-		"Transport" => "Relay.Request",
-
-		"ExtensionHost" => "Relay.Activation",
-
-		"Diagnostics" => "Telemetry.RetryBase",
-
-		_ => "Rpc.Request",
-	}
+	Service::Operation_Class_Of(Domain)
 }
 
 fn Operation_Budget(Class:&str) -> (u64, u64) {
@@ -179,12 +112,7 @@ fn Operation_Budget(Class:&str) -> (u64, u64) {
 }
 
 fn Tier_Default(Capability:&CapabilityDef) -> String {
-	let Key = format!("Tier{}", Capability.Name);
-
-	Hosted::Environment::Registry::Find(&Key)
-		.map(|Row| Row.Default.to_string())
-		.filter(|Value| !Value.is_empty())
-		.unwrap_or_else(|| Capability.Default.clone())
+	Service::Tier_Default(&Capability.Name, &Capability.Default)
 }
 
 fn Follow_Up(Capability:&CapabilityDef, Host:&str) -> String {
@@ -343,5 +271,9 @@ pub fn Render_TS(Core:&Core) -> String {
 
 	Out
 }
+
+use ::FeatureCore::Model::{CapabilityDef, Core, Strategy};
+
+use ::FeatureCore::Service;
 
 use std::fmt::Write as _;

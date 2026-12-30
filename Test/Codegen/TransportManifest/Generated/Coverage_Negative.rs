@@ -35,7 +35,7 @@ fn Fn() {
 		"extra row is detected"
 	);
 
-	Actual.remove("row/b");
+	Actual.remove(&String::from("row/b"));
 
 	crate::Support::Coverage::Fn(&Expected, &Actual, "exact")
 		.expect("exact row set passes");

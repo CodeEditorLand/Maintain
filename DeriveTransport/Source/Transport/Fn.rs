@@ -109,28 +109,15 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		MethodInventory.entry(Shape).or_default().insert(Method);
 	}
 
-	let ClaimText = std::fs::read_to_string(
-		LandRoot.join(Transport_Path::EffectClaimsPath::Const),
+	let ClaimRows = Store::Upstream::EffectClaim::Read(
+		&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),
 	)
-	.map_err(|Why| {
-		Enum::Manifest(format!(
-			"transport: cannot read `{}`: {Why}",
-			Transport_Path::EffectClaimsPath::Const
-		))
-	})?;
-
-	let ClaimRows = ::Derive::Relay::Source::Claims::Fn(
-		&ClaimText,
-		Transport_Path::EffectClaimsPath::Const,
-	)
-	.map_err(|Errors| {
-		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
-	})?;
+	.map_err(|Why| Enum::Manifest(format!("transport: EffectClaim rows: {Why}")))?;
 
 	let mut Claims:Vec<(String, String, String)> = ClaimRows
 		.iter()
 		.map(|Each| {
-			(Each.Domain.clone(), Each.Pattern.clone(), Each.Kind.clone())
+			(Each.Domain.clone(), Each.Method.clone(), Each.Kind.clone())
 		})
 		.collect();
 

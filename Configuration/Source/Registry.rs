@@ -1562,9 +1562,6 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Wind/Source/Transport/Generated/DispatchGraph.ts",
 				),
-				Declare_File(
-					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-				),
 				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
 				Declare_File(
@@ -2237,6 +2234,57 @@ pub fn Validators() -> &'static [Validator] {
 			],
 
 			Run:crate::Validate::Check::Surface_Descriptor::Run,
+		},
+		Validator {
+			Name:"hand-defined",
+
+			Description:"No new hand-defined fact tables in VS Code fact domains: existing authored or pending-migration tables are owned baseline exceptions with a derived-source replacement; stale exceptions warn",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/Hand_Defined.rs",
+				),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
+				Declare_File("Element/Maintain/DecisionPolicy/Source"),
+				Declare_File("Element/Maintain/DeriveHandler/Source"),
+				Declare_File(
+					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route",
+				),
+				Declare_File("Element/Common/Configuration/Source/Provider"),
+				Declare_File("Element/Common/Configuration/Source/ObjectOwnership"),
+				Declare_File(
+					"Element/Common/Configuration/Source/Surface/Closure/Conform.rs",
+				),
+			],
+
+			Run:crate::Validate::Check::Hand_Defined::Run,
+		},
+		Validator {
+			Name:"shape-exhaustiveness",
+
+			Description:"Every canonical VS Code shape family (TS declarations, MainThread shapes, transport entries/channels, EffectClaims, providers, objects, context keys, FeatureGraph build/profile rows, Surface rows, Swallow policy, contributions, upstream version) maps to a SurfaceDescriptor row; missing/extra/unrepresented shapes and Missing/Stub implementations fail closed",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/Shape_Exhaustiveness.rs",
+				),
+				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
+				Declare_File("Element/Common/Configuration/Source/Surface"),
+				Declare_File(
+					"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+				),
+				Declare_File(
+					"Element/Maintain/CodegenTransport/Source/Output/Transport/Fn.rs",
+				),
+				Declare_File(
+					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+				),
+				Declare_File(
+					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
+				),
+			],
+
+			Run:crate::Validate::Check::Shape_Exhaustiveness::Run,
 		},
 	];
 

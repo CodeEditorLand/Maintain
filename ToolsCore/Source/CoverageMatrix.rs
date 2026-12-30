@@ -170,7 +170,8 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 }
 
 /// The current semantic input digest of the `--Fix` refresh slot for one matrix
-/// path (file digest, output selector, generator and metadata digest).
+/// path (file digest, output selector, generator, metadata digest and the
+/// upstream-fact/derived-row gap-register digest).
 pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 	let File_Digest = Hosted::Digest::File::Fn(Path).ok()?;
 

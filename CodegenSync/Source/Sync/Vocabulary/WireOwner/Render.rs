@@ -128,7 +128,7 @@ pub fn Fn(Owners:&super::Rows) -> String {
 
 /// Append one shared string pool declaration.
 fn Push_Pool(Text:&mut String, Name:&str, Pool:&[String]) {
-	let _ = write!(Text, "/// Shared {} string pool.\nconst {}: &[&'static str] = &[\n", Name.replace('_', " ").to_lowercase(), Name);
+	let _ = write!(Text, "/// Shared {} pool.\nconst {}: &[&'static str] = &[\n", Name.replace('_', " ").to_lowercase(), Name);
 
 	for Value in Pool {
 		let _ = write!(Text, "\t{},\n", Rust_String(Value));

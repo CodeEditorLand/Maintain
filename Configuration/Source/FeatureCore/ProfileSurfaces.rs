@@ -35,7 +35,7 @@
 //! - Invariants: `profile-descriptor-parity` (resolved profiles and generated
 //!   descriptors agree 1:1), `capability-values-valid` (every resolved value is
 //!   an allowed capability value), `no-implicit-disabled` (`Disabled` only for
-//!   capabilities whose registry default is `Disabled`), `no-functionality-loss`
+//!   capabilities that declare `Disabled` among their allowed values), `no-functionality-loss`
 //!   (every canonical row is classified and every profile keeps every row: no
 //!   row is dropped, no row resolves to a disabled owner unless the capability
 //!   is explicitly disabled by its registry policy or the row is an explicit
@@ -60,14 +60,6 @@
 //!   (task-29); this module consumes the canonical rows and resolves their
 //!   capability/owner policy per profile.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
-
-use ::FeatureCore::Model::{CapabilityRow, FeatureSnapshot, InvariantRow};
-use ::FeatureCore::Registry;
-
-use super::ServicePlan;
-
 /// One capability's resolved value and effective host/owner in one profile.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CapabilityResolution {
@@ -86,7 +78,8 @@ pub struct CapabilityResolution {
 	/// Whether the resolved value is one of the capability's allowed values.
 	pub Valid:bool,
 
-	/// Whether the capability is explicitly disabled by its registry default.
+	/// Whether the resolved `Disabled` value is an allowed registry policy
+	/// (`Disabled` is one of the capability's declared values).
 	pub ExplicitDisabled:bool,
 }
 
@@ -331,8 +324,8 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 			let Owner =
 				ServicePlan::Owner_For_Value(Capability.Domain, &Value, Host);
 
-			let Explicit_Disabled =
-				Capability.Default == "Disabled" && Value == "Disabled";
+			let Explicit_Disabled = Value == "Disabled"
+				&& Capability.Values.iter().any(|Each| *Each == "Disabled");
 
 			if !Valid {
 				Invalid_Capabilities += 1;
@@ -347,7 +340,7 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 				Implicit_Disabled += 1;
 
 				Findings.push(format!(
-					"profile {}: capability {} resolves Disabled but its registry default is {}",
+					"profile {}: capability {} resolves Disabled but its declared values do not allow Disabled (default {})",
 					Snapshot.Profile, Capability.Name, Capability.Default
 				));
 			}
@@ -585,7 +578,7 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 			"no-implicit-disabled",
 			Implicit_Disabled == 0,
 			format!(
-				"{} implicit disabled capability resolutions (only registry-default Disabled is explicit)",
+				"{} implicit disabled capability resolutions (only a declared Disabled value is explicit)",
 				Implicit_Disabled
 			),
 		),
@@ -702,6 +695,162 @@ pub fn Summary(Matrix:&Matrix) -> String {
 	)
 }
 
+/// Renders the compact typed Rust projection of the profile-parameterized
+/// surface matrix (one row per generated profile and one per variant group).
+/// Pure text: emission is owned by the FeatureCore derivation when wired.
+pub fn Render_Rust(Matrix:&Matrix) -> String {
+	let mut Out = String::from(
+		"// Profile-parameterized Surface policy matrix (FeatureCore::ProfileSurfaces).\n\n",
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Number of generated profiles in the matrix.\npub const PROFILE_COUNT:usize = {}usize;\n",
+		Matrix.Profiles.len()
+	);
+
+	let _ = writeln!(
+		Out,
+		"/// Number of variant/shell/workbench/preset groups.\npub const VARIANT_COUNT:usize = {}usize;\n",
+		Matrix.Variants.len()
+	);
+
+	Out.push_str("#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ProfileSurfaceRow {\n\tpub Profile:&'static str,\n\tpub Base:&'static str,\n\tpub Reactor:bool,\n\tpub Preset:&'static str,\n\tpub Shell:&'static str,\n\tpub Workbench:&'static str,\n\tpub ExtensionHost:&'static str,\n\tpub Transport:&'static str,\n\tpub Variant:&'static str,\n\tpub Flavor:&'static str,\n\tpub Capabilities:&'static str,\n\tpub SurfaceTotal:usize,\n\tpub OwnerResolved:usize,\n\tpub OwnerOverridden:usize,\n\tpub ProfileIndependent:usize,\n\tpub DisabledSurfaces:usize,\n\tpub LostSurfaces:usize,\n\tpub MissingOrStub:usize,\n\tpub EnabledFeatures:usize,\n\tpub ReachableFeatures:usize,\n\tpub ConformanceHooks:usize,\n\tpub Ok:bool,\n}\n\n");
+
+	Out.push_str("pub const PROFILES:&[ProfileSurfaceRow] = &[\n");
+
+	for Row in &Matrix.Profiles {
+		let Capabilities = Row
+			.Capabilities
+			.iter()
+			.map(|Each| format!("{}={}", Each.Name, Each.Value))
+			.collect::<Vec<String>>()
+			.join(",");
+
+		let _ = writeln!(
+			Out,
+			"\tProfileSurfaceRow {{ Profile: {:?}, Base: {:?}, Reactor: {}, Preset: {:?}, Shell: {:?}, Workbench: {:?}, ExtensionHost: {:?}, Transport: {:?}, Variant: {:?}, Flavor: {:?}, Capabilities: {:?}, SurfaceTotal: {}, OwnerResolved: {}, OwnerOverridden: {}, ProfileIndependent: {}, DisabledSurfaces: {}, LostSurfaces: {}, MissingOrStub: {}, EnabledFeatures: {}, ReachableFeatures: {}, ConformanceHooks: {}, Ok: {} }},",
+			Row.Profile,
+			Row.Base,
+			Row.Reactor,
+			Row.Preset,
+			Row.Shell,
+			Row.Workbench,
+			Row.ExtensionHost,
+			Row.Transport,
+			Row.Variant,
+			Row.Flavor,
+			Capabilities,
+			Row.SurfaceTotal,
+			Row.OwnerResolved,
+			Row.OwnerOverridden,
+			Row.ProfileIndependent,
+			Row.DisabledSurfaces,
+			Row.LostSurfaces,
+			Row.MissingOrStub,
+			Row.EnabledFeatures,
+			Row.ReachableFeatures,
+			Row.ConformanceHooks,
+			Row.Ok
+		);
+	}
+
+	Out.push_str("];\n\n");
+
+	Out.push_str("#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct VariantSurfaceRow {\n\tpub Variant:&'static str,\n\tpub Shell:&'static str,\n\tpub Workbench:&'static str,\n\tpub Preset:&'static str,\n\tpub Profiles:usize,\n\tpub Ok:bool,\n}\n\n");
+
+	Out.push_str("pub const VARIANTS:&[VariantSurfaceRow] = &[\n");
+
+	for Row in &Matrix.Variants {
+		let _ = writeln!(
+			Out,
+			"\tVariantSurfaceRow {{ Variant: {:?}, Shell: {:?}, Workbench: {:?}, Preset: {:?}, Profiles: {}, Ok: {} }},",
+			Row.Variant,
+			Row.Shell,
+			Row.Workbench,
+			Row.Preset,
+			Row.Profiles,
+			Row.Ok
+		);
+	}
+
+	Out.push_str("];\n");
+
+	Out
+}
+
+/// Renders the compact TypeScript projection of the profile-parameterized
+/// surface matrix for consumers that read the profile coverage at runtime.
+pub fn Render_TS(Matrix:&Matrix) -> String {
+	let mut Out = String::from(
+		"// Profile-parameterized Surface policy matrix (FeatureCore::ProfileSurfaces).\n\n",
+	);
+
+	Out.push_str("export interface ProfileSurfaceRow {\n\treadonly Profile: string;\n\treadonly Base: string;\n\treadonly Reactor: boolean;\n\treadonly Preset: string;\n\treadonly Shell: string;\n\treadonly Workbench: string;\n\treadonly ExtensionHost: string;\n\treadonly Transport: string;\n\treadonly Variant: string;\n\treadonly Flavor: string;\n\treadonly Capabilities: string;\n\treadonly SurfaceTotal: number;\n\treadonly OwnerResolved: number;\n\treadonly OwnerOverridden: number;\n\treadonly ProfileIndependent: number;\n\treadonly DisabledSurfaces: number;\n\treadonly LostSurfaces: number;\n\treadonly MissingOrStub: number;\n\treadonly EnabledFeatures: number;\n\treadonly ReachableFeatures: number;\n\treadonly ConformanceHooks: number;\n\treadonly Ok: boolean;\n}\n\n");
+
+	Out.push_str("export const ProfileSurfaceRows: readonly ProfileSurfaceRow[] = [\n");
+
+	for Row in &Matrix.Profiles {
+		let Capabilities = Row
+			.Capabilities
+			.iter()
+			.map(|Each| format!("{}={}", Each.Name, Each.Value))
+			.collect::<Vec<String>>()
+			.join(",");
+
+		let _ = writeln!(
+			Out,
+			"\t{{ Profile: {:?}, Base: {:?}, Reactor: {}, Preset: {:?}, Shell: {:?}, Workbench: {:?}, ExtensionHost: {:?}, Transport: {:?}, Variant: {:?}, Flavor: {:?}, Capabilities: {:?}, SurfaceTotal: {}, OwnerResolved: {}, OwnerOverridden: {}, ProfileIndependent: {}, DisabledSurfaces: {}, LostSurfaces: {}, MissingOrStub: {}, EnabledFeatures: {}, ReachableFeatures: {}, ConformanceHooks: {}, Ok: {} }},",
+			Row.Profile,
+			Row.Base,
+			Row.Reactor,
+			Row.Preset,
+			Row.Shell,
+			Row.Workbench,
+			Row.ExtensionHost,
+			Row.Transport,
+			Row.Variant,
+			Row.Flavor,
+			Capabilities,
+			Row.SurfaceTotal,
+			Row.OwnerResolved,
+			Row.OwnerOverridden,
+			Row.ProfileIndependent,
+			Row.DisabledSurfaces,
+			Row.LostSurfaces,
+			Row.MissingOrStub,
+			Row.EnabledFeatures,
+			Row.ReachableFeatures,
+			Row.ConformanceHooks,
+			Row.Ok
+		);
+	}
+
+	Out.push_str("];\n\n");
+
+	let _ = writeln!(
+		Out,
+		"export const ProfileSurfaceCount = {};\nexport const VariantSurfaceCount = {};",
+		Matrix.Profiles.len(),
+		Matrix.Variants.len()
+	);
+
+	Out
+}
+
 fn Invariant(ID:&str, Ok:bool, Detail:String) -> InvariantRow {
 	InvariantRow { ID:ID.to_string(), Ok, Detail }
 }
+
+#[cfg(test)]
+#[path = "ProfileSurfaces/Test.rs"]
+mod Test;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write;
+use std::path::Path;
+
+use ::FeatureCore::Model::{CapabilityRow, FeatureSnapshot, InvariantRow};
+use ::FeatureCore::Registry;
+
+use super::ServicePlan;

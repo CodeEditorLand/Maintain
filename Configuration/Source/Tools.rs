@@ -82,7 +82,7 @@ pub enum Verb {
 	/// Check or fix the derived tables of the VS Code API coverage matrix.
 	#[command(name = "CoverageMatrix")]
 	CoverageMatrix {
-		/// Rewrite the derived summary tables from section 1.
+		/// Rewrite the derived summary tables and the fact/certificate-derived section 6 gap register.
 		#[arg(long = "Fix", alias = "fix")]
 		Fix:bool,
 

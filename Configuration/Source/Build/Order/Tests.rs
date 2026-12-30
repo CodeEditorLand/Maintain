@@ -277,7 +277,6 @@ fn Redb_Row_Kind_Outputs_Do_Not_Satisfy_Whole_Store_Inputs() {
 				"Maintain",
 				&["Target/Knowledge.redb"],
 				&[
-					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				],
 			),
 			Producer_Row(
@@ -285,7 +284,6 @@ fn Redb_Row_Kind_Outputs_Do_Not_Satisfy_Whole_Store_Inputs() {
 				"Maintain",
 				&[
 					"Target/Knowledge.redb",
-					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				],
 				&["Target/Knowledge.redb#DerivedImplementationState"],
 			),

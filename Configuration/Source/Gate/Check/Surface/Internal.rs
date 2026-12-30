@@ -5,7 +5,8 @@
 //! - Declares the `Internal` children of `Gate::Check::Surface`:
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Codegen_Check`,
 //!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`,
-//!   `Template_Check`, `Profile_Matrix_Check`, `Knowledge_DCE_Services_Check`,
+//!   `Template_Check`, `Profile_Matrix_Check`, `Variant_Coverage_Check`,
+//!   `Knowledge_DCE_Services_Check`,
 //!   `Knowledge_DCE_Profile_Check`, `Knowledge_DCE_Route_Check`; each is read
 //!   from `Surface/<Child>.rs`.
 //!
@@ -36,6 +37,9 @@ pub(in crate::Gate) mod Template_Check;
 
 #[path = "Profile_Matrix_Check.rs"]
 pub(in crate::Gate) mod Profile_Matrix_Check;
+
+#[path = "Variant_Coverage_Check.rs"]
+pub(in crate::Gate) mod Variant_Coverage_Check;
 
 #[path = "Knowledge_DCE_Services_Check.rs"]
 pub(in crate::Gate) mod Knowledge_DCE_Services_Check;

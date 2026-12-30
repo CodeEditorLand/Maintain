@@ -15,9 +15,6 @@
 //! Because: the fact tree and generated cross-check tables are one authored
 //! statement shared by the derivation and its audit.
 
-#[path = "Path/EffectClaimsPath.rs"]
-pub mod EffectClaimsPath;
-
 #[path = "Path/MainThreadProtocolPath.rs"]
 pub mod MainThreadProtocolPath;
 

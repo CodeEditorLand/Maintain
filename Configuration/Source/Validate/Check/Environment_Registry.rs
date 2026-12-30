@@ -147,16 +147,17 @@ mod Test {
 			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", At.display()))
 	}
 
-	/// Mountain product/tier decisions resolve through the baked environment
-	/// snapshot (`LandFixTier::Baked.Resolve`, owned by
-	/// `Hosted::Environment::Baked::Snapshot`), never a raw process env read that
-	/// ignores the resolved profile/overlay env.
+	/// Mountain product identity and tier capabilities resolve through their
+	/// single owners (`ProductRouter::Identity`, `Generated_FeatureCore::Runtime`)
+	/// and build-only inputs through the baked snapshot (`LandFixTier::Baked.Resolve`,
+	/// owned by `Hosted::Environment::Baked::Snapshot`), never a raw process env
+	/// read that ignores the resolved profile/overlay env.
 	#[test]
 	fn mountain_consumers_resolve_the_generated_environment() {
 		for (Relative, Raw) in [
 			(
-				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Frozen_Identity.rs",
-				concat!("std::env::var", "(\"ProductFlavor\")"),
+				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
+				concat!("std::env::var", "(\"ProductVersion\")"),
 			),
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
@@ -185,10 +186,50 @@ mod Test {
 				!Text.contains(Raw),
 				"{Relative} still reads the raw process env: {Raw}"
 			);
-
+		}
+		for (Relative, Expected) in [
+			(
+				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
+				"Generated_FeatureCore::Runtime::Flavor::Current()",
+			),
+			(
+				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
+				"ProductRouter::Identity::Frozen(",
+			),
+			(
+				"ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs",
+				"ProductRouter::Identity::Resolve(",
+			),
+			(
+				"Binary/Main/Entry/Setup.rs",
+				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
+			),
+			(
+				"Binary/Main/Entry/Setup.rs",
+				"LandFixTier::Baked.Resolve(\"MistDNS\")",
+			),
+			(
+				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
+			),
+			(
+				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+				"LandFixTier::Baked.Resolve(\"TierCommandEventBroadcast\")",
+			),
+			(
+				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+				"Generated_FeatureCore::Runtime::Capability::Resolve(\"IPC\")",
+			),
+			(
+				"FeatureAvailability/Select.rs",
+				"Generated_FeatureCore::Runtime::Flavor::Current()",
+			),
+		] {
+			let Text = Mountain_Source(Relative);
+			
 			assert!(
-				Text.contains("LandFixTier::Baked.Resolve("),
-				"{Relative} must resolve through LandFixTier::Baked.Resolve"
+				Text.contains(Expected),
+				"{Relative} must resolve through {Expected}"
 			);
 		}
 	}
@@ -206,30 +247,28 @@ mod Test {
 		);
 	}
 
-	/// The Mountain build script watches the resolved profile keys it bakes.
+	/// The Mountain build script watches the registry `Scope::Baked` rows it
+	/// bakes, deriving the key list from the one environment registry.
 	#[test]
-	fn build_script_watches_the_resolved_profile_keys() {
+	fn build_script_watches_the_baked_registry_keys() {
 		let At = Root().join("Element/Mountain/Configuration/Build.rs");
 
 		let Text = std::fs::read_to_string(&At)
 			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", At.display()));
 
-		for Key in [
-			"ProductFlavor",
-			"TierIPC",
-			"TierWebSocket",
-			"TierCommandEventBroadcast",
-			"MistDNS",
-		] {
-			assert!(
-				Text.contains(&format!("\"{Key}\"")),
-				"Build.rs must watch the resolved profile key {Key}"
-			);
-		}
+		assert!(
+			Text.contains("Hosted::Environment::Registry::Rows()"),
+			"Build.rs must derive the watched baked keys from Hosted::Environment::Registry::Rows()"
+		);
 
 		assert!(
-			Text.contains("cargo:rerun-if-env-changed={Key}"),
-			"Build.rs must emit rerun-if-env-changed for the resolved profile keys"
+			Text.contains("Hosted::Environment::Registry::Scope::Baked"),
+			"Build.rs must watch only Scope::Baked rows"
+		);
+
+		assert!(
+			Text.contains("cargo:rerun-if-env-changed={}"),
+			"Build.rs must emit rerun-if-env-changed for the baked registry keys"
 		);
 	}
 }

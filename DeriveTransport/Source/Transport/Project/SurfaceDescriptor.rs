@@ -8,9 +8,11 @@
 //!   transport manifest entries and channels, derived `MainThreadProtocol`
 //!   rows, EffectClaims rows, derived `Surface` rows, `ProviderRegistration`
 //!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
-//!   nodes, `VSCodeDTSSurface` declarations and the Air daemon gRPC
+//!   nodes, `VSCodeDTSSurface` declarations, the Air daemon gRPC
 //!   `AirService` RPCs parsed from `Element/Air/Proto/Air.proto` (ExternalProtocol
-//!   / RequestResponse rows; no hand table).
+//!   / RequestResponse rows; no hand table) and one capability `Service` row per
+//!   FeatureCore capability classified by the one `FeatureCore::Service` owner
+//!   (Kind/Pattern/Owner/Tier/Host/Strategy/Implementation; Family `Service`).
 //! - Every row carries the closed `SurfaceKind` and `Pattern`, the typed
 //!   address `<SurfaceKind>:<Shape>.<Member>`, TS/contract type signature,
 //!   owner, codec, reply/effect/guard/scope policy, capability/tier,
@@ -36,6 +38,10 @@
 
 use std::path::Path;
 
+use ::FeatureCore::Model::Strategy as FeatureStrategy;
+
+use ::FeatureCore::Service;
+
 use Common::Surface::{Descriptor, Kind, Measurement, Pattern, State, Validate};
 
 /// Derive one SurfaceDescriptor row per typed VS Code surface member.
@@ -47,6 +53,8 @@ pub fn Fn(
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let mut Rows:Vec<Descriptor::Struct> = Vec::new();
+
+	let Wire_Owners = Wire_Owner_Map(LandRoot);
 
 	let Provenance = match Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path) {
 		Ok(Manifest)
@@ -140,6 +148,52 @@ pub fn Fn(
 		Row.Verification = State::Verification::Enum::Static;
 
 		Row.Weight = 1;
+
+		if EntryRow.ID.starts_with("IPC/") {
+			if let Some((Class, Detail)) = Wire_Owners.get(EntryRow.Handler.Wire.as_str()) {
+				match Class.as_str() {
+					"MountainHandler" | "MountainPrefixArm" => {
+						Row.Owner = String::from("Mountain");
+						Row.Guard = String::from("OwnerGate");
+						Row.Tier = String::from("Mountain");
+						Row.Implementation = State::Implementation::Enum::Native;
+						Row.State = State::Lifecycle::Enum::Implemented;
+						Row.Tests = format!("wire-owner:{}", Detail);
+					}
+					"NodeTier" => {
+						Row.Owner = String::from("Node");
+						Row.Guard = String::from("Tier");
+						Row.Tier = String::from("Node");
+						Row.Capability = Detail.clone();
+						Row.Implementation = State::Implementation::Enum::Bridge;
+						Row.State = State::Lifecycle::Enum::Owned;
+						Row.Tests = format!("wire-owner:{}", Detail);
+					}
+					"CocoonBridge" => {
+						Row.Owner = String::from("Node");
+						Row.Guard = String::from("OwnerGate");
+						Row.Tier = String::from("Node");
+						Row.Implementation = State::Implementation::Enum::Bridge;
+						Row.State = State::Lifecycle::Enum::Owned;
+						Row.Tests = format!("wire-owner:{}", Detail);
+					}
+					"DiscardAck" => {
+						Row.Owner = String::from("Mountain");
+						Row.Guard = String::from("OwnerGate");
+						Row.Tier = String::from("Mountain");
+						Row.Implementation = State::Implementation::Enum::Stub;
+						Row.State = State::Lifecycle::Enum::Implemented;
+						Row.Tests = format!("wire-owner:{}", Detail);
+					}
+					"Unimplemented" => {
+						Row.Owner = String::from("None");
+						Row.Implementation = State::Implementation::Enum::Missing;
+						Row.State = State::Lifecycle::Enum::Described;
+					}
+					_ => {}
+				}
+			}
+		}
 
 		Rows.push(Row);
 	}
@@ -697,6 +751,106 @@ pub fn Fn(
 		};
 
 		Rows.push(Out);
+
+		if Prefix == "Capability" {
+			let Name = Rest.strip_prefix("Tier.").unwrap_or(Rest);
+
+			let Domain = Cell_Text_Value(Row, "Domain");
+
+			let Default = Cell_Text_Value(Row, "Default");
+
+			let Strategy_Key = Cell_Text_Value(Row, "Strategy");
+
+			let Strategy_Value = Service::Strategy_Parse(&Strategy_Key)
+				.unwrap_or(FeatureStrategy::UpstreamTypeScriptShim);
+
+			let Surface_Kind =
+				Service::Surface_Kind_Of(Name, &Domain, &Default, Strategy_Value);
+
+			let Surface_Pattern =
+				Service::Pattern_Of(Name, &Domain, &Default, Strategy_Value);
+
+			let Host = Service::Host_Of(&Default, Strategy_Value);
+
+			let Tier_Default = Service::Tier_Default(Name, &Default);
+
+			let mut Service_Row = Base(
+				Surface_Kind,
+				Surface_Pattern,
+				"Service",
+				Name,
+				"Maintain.FeatureCore@ServicePlan",
+			);
+
+			Service_Row.TypeSignature = format!(
+				"Service<{Name}>({Domain}:{Tier_Default};{Host};{Strategy_Key})"
+			);
+
+			Service_Row.Direction = match Surface_Kind {
+				Kind::Enum::ExternalProtocol | Kind::Enum::HostBoundaryIPC => "ClientToHost",
+
+				Kind::Enum::State => "Local",
+
+				_ => "Bidirectional",
+			}
+			.to_string();
+
+			Service_Row.Request = Domain.clone();
+
+			Service_Row.Response = "Result".to_string();
+
+			Service_Row.Codec = match Surface_Kind {
+				Kind::Enum::ExternalProtocol => "Contract::CrossLanguage",
+
+				Kind::Enum::State => "Hosted::Persistence",
+
+				_ => "Hosted::Boundary",
+			}
+			.to_string();
+
+			Service_Row.Owner =
+				Service::Owner_Of(&Domain, &Default, Strategy_Value).to_string();
+
+			Service_Row.ReplyPolicy = match Surface_Pattern {
+				Pattern::Enum::RequestResponse | Pattern::Enum::Command => "Reply",
+
+				_ => "None",
+			}
+			.to_string();
+
+			Service_Row.EffectPolicy = "None".to_string();
+
+			Service_Row.Guard = format!("OwnerGate:{Host}");
+
+			Service_Row.SessionScope = match Surface_Kind {
+				Kind::Enum::State => "Global",
+
+				_ => "Session",
+			}
+			.to_string();
+
+			Service_Row.Capability = Name.to_string();
+
+			Service_Row.Tier = Tier_Default;
+
+			Service_Row.Family = "Service".to_string();
+
+			Service_Row.Source = "Store::Derived::FeatureGraph".to_string();
+
+			Service_Row.Tests =
+				"Element/Maintain/Configuration/Source/FeatureCore/Tests.rs".to_string();
+
+			Service_Row.Implementation =
+				Service::Implementation_Of(&Default, Strategy_Value);
+
+			Service_Row.Verification = match Service_Row.Implementation {
+				State::Implementation::Enum::Disabled => State::Verification::Enum::None,
+
+				_ => State::Verification::Enum::Static,
+			};
+
+			Rows.push(Service_Row);
+		}
 	}
 
 	// --- vscode.d.ts declarations: ExtensionAPI rows ---
@@ -1316,7 +1470,109 @@ pub fn RenderRust(Rows:&[Descriptor::Struct]) -> String {
 	Out.push_str("\t\t\tWeight:WEIGHT[Index],\n\t\t});\n\t}\n\tOut\n}\n\n");
 	Out.push_str("/// Measurement over the generated rows.\npub fn Measurement() -> Common::Surface::Measurement::Struct { Common::Surface::Measurement::Struct::Count(&Rows()) }\n\n");
 	Out.push_str("/// Every generated row of one surface kind.\npub fn By_Kind(Kind:Common::Surface::Kind::Enum) -> Vec<Common::Surface::Descriptor::Struct> { Rows().into_iter().filter(|Row| Row.Kind == Kind).collect() }\n\n");
-	Out.push_str("/// Every generated row of one measurement family.\npub fn By_Family(Family:&str) -> Vec<Common::Surface::Descriptor::Struct> { Rows().into_iter().filter(|Row| Row.Family == Family).collect() }\n");
+	Out.push_str("/// Every generated row of one measurement family.\npub fn By_Family(Family:&str) -> Vec<Common::Surface::Descriptor::Struct> { Rows().into_iter().filter(|Row| Row.Family == Family).collect() }\n\n");
+	let mut Schema_Columns = String::new();
+
+	for Name in COLUMN_NAMES {
+		Schema_Columns.push_str(&format!("\"{Name}\", "));
+	}
+
+	Out.push_str("/// Generated schema marker for the SurfaceDescriptor row family.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]\npub struct GeneratedSurfaceSchema;\n\nimpl Common::Surface::Graph::Kind for GeneratedSurfaceSchema {\n\ttype Row = Common::Surface::Descriptor::Struct;\n\n\tconst Kind:Common::Surface::Graph::NodeKind::Enum = Common::Surface::Graph::NodeKind::Enum::SurfaceBoundary;\n}\n\nimpl Common::Surface::Schema::Schema for GeneratedSurfaceSchema {\n\ttype Policy = Common::Surface::Schema::Policy::Struct;\n\n\ttype Provenance = Common::Surface::Schema::Provenance::Struct;\n\n\tconst Name:&'static str = \"SurfaceDescriptor\";\n\n\tfn Columns() -> &'static [&'static str] { &[");
+	Out.push_str(&Schema_Columns);
+	Out.push_str("] }\n\n\tfn Visitors() -> &'static [&'static str] { &[\"Validate\", \"Measurement\", \"Closure\", \"Graph\"] }\n\n\tfn All() -> Vec<Self::Row> { Rows() }\n\n\tfn Count() -> usize { ROW_COUNT }\n\n\tfn Validate(Row:&Self::Row) -> Result<(), String> { Common::Surface::Validate::Descriptor(Row) }\n}\n\n/// Canonical generated node alias.\npub type GeneratedSurfaceNode = Common::Surface::Graph::Node<GeneratedSurfaceSchema>;\n");
+	Out
+}
+
+/// Decode the generated `WIRE_OWNERS` table from `HandlerRegistry.rs` into
+/// `wire -> (class, detail)`.
+fn Wire_Owner_Map(LandRoot:&Path) -> std::collections::BTreeMap<String, (String, String)> {
+	let mut Out:std::collections::BTreeMap<String, (String, String)> =
+		std::collections::BTreeMap::new();
+
+	let Path = LandRoot.join(
+		"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
+	);
+
+	let Ok(Text) = std::fs::read_to_string(&Path) else {
+		return Out;
+	};
+
+	let Ok(File) = syn::parse_file(&Text) else {
+		return Out;
+	};
+
+	let mut Strings:Vec<String> = Vec::new();
+
+	let mut Wires:Vec<u16> = Vec::new();
+
+	let mut Classes:Vec<u16> = Vec::new();
+
+	let mut Details:Vec<u16> = Vec::new();
+
+	for Item in &File.items {
+		let syn::Item::Const(Constant) = Item else {
+			continue;
+		};
+
+		let Name = Constant.ident.to_string();
+
+		let Expr = match &*Constant.expr {
+			syn::Expr::Reference(Each) => &*Each.expr,
+			Each => Each,
+		};
+
+		let syn::Expr::Array(Array) = Expr else {
+			continue;
+		};
+
+		match Name.as_str() {
+			"WIRE_OWNER_STRINGS" => {
+				for Each in &Array.elems {
+					if let syn::Expr::Lit(Literal) = Each {
+						if let syn::Lit::Str(Value) = &Literal.lit {
+							Strings.push(Value.value());
+						}
+					}
+				}
+			}
+			"WIRE_OWNER_WIRE" | "WIRE_OWNER_CLASS" | "WIRE_OWNER_DETAIL" => {
+				let mut Values:Vec<u16> = Vec::new();
+				for Each in &Array.elems {
+					if let syn::Expr::Lit(Literal) = Each {
+						if let syn::Lit::Int(Value) = &Literal.lit {
+							if let Ok(Index) = Value.base10_parse::<u16>() {
+								Values.push(Index);
+							}
+						}
+					}
+				}
+				match Name.as_str() {
+					"WIRE_OWNER_WIRE" => Wires = Values,
+					"WIRE_OWNER_CLASS" => Classes = Values,
+					_ => Details = Values,
+				}
+			}
+			_ => {}
+		}
+	}
+
+	for Index in 0..Wires.len() {
+		let Some(Wire) = Strings.get(Wires[Index] as usize) else {
+			continue;
+		};
+		let Class = Classes
+			.get(Index)
+			.and_then(|At| Strings.get(*At as usize))
+			.cloned()
+			.unwrap_or_default();
+		let Detail = Details
+			.get(Index)
+			.and_then(|At| Strings.get(*At as usize))
+			.cloned()
+			.unwrap_or_default();
+		Out.insert(Wire.clone(), (Class, Detail));
+	}
+
 	Out
 }
 
@@ -1362,5 +1618,11 @@ pub fn RenderTs(Rows:&[Descriptor::Struct]) -> String {
 	}
 	Out.push_str("];\n\n");
 	Out.push_str(&format!("export const SurfaceDescriptorCount = {};\n", Rows.len()));
+	let Columns = COLUMN_NAMES
+		.iter()
+		.map(|Name| TS_String(Name))
+		.collect::<Vec<_>>()
+		.join(", ");
+	Out.push_str(&format!("export const SurfaceDescriptorSchema = {{ Name: \"SurfaceDescriptor\", Kind: \"SurfaceBoundary\", Columns: [{Columns}] as const, Visitors: [\"Validate\", \"Measurement\", \"Closure\", \"Graph\"] as const }} as const;\n"));
 	Out
 }

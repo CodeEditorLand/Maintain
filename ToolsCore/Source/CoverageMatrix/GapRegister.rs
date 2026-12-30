@@ -28,6 +28,7 @@
 //!   owners; no parallel extraction or stored gap table.
 
 /// One derived parity gap row.
+#[derive(Debug)]
 pub(super) struct Row {
 	pub Kind:String,
 

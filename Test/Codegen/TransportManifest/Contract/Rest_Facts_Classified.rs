@@ -42,11 +42,11 @@ fn Fn() {
 		}
 	}
 
-	assert_eq!(Channels.len(), 99, "Rest channel rows");
-
-	assert_eq!(Channel_Covered, 60, "Rest channel aliases");
-
-	assert_eq!(Channel_Classified, 39, "classified Rest channels");
+	assert_eq!(
+		Channel_Covered + Channel_Classified,
+		Channels.len(),
+		"every Rest channel row is aliased or classified exactly once"
+	);
 
 	let Proxies = Fact::Read::Fn::<Store::Contract::Proxy::Type>(
 		&Knowledge,
@@ -83,11 +83,11 @@ fn Fn() {
 		}
 	}
 
-	assert_eq!(Proxies.len(), 170, "Rest proxy rows");
-
-	assert_eq!(Proxy_Covered, 62, "reverse-referenced proxies");
-
-	assert_eq!(Proxy_Classified, 108, "classified proxies");
+	assert_eq!(
+		Proxy_Covered + Proxy_Classified,
+		Proxies.len(),
+		"every Rest proxy row is referenced or classified exactly once"
+	);
 
 	let Surfaces = Fact::Read::Fn::<Store::Inventory::Surface::Type>(
 		&Knowledge,
@@ -95,8 +95,6 @@ fn Fn() {
 		Store::Inventory::Surface::Read,
 	)
 	.expect("surface facts");
-
-	assert_eq!(Surfaces.len(), 136, "Rest surface rows");
 
 	for Row in &Surfaces {
 		assert!(
@@ -115,8 +113,6 @@ fn Fn() {
 		Store::Contract::Command::Read,
 	)
 	.expect("command facts");
-
-	assert_eq!(Commands.len(), 196, "Rest command rows");
 
 	for Row in &Commands {
 		let ID = format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0));

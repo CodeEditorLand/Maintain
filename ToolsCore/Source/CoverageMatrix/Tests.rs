@@ -494,6 +494,25 @@ fn GapRegisterTreatsAbsentSurfaceAsGap() {
 }
 
 #[test]
+fn GapRegisterRefusesMissingDerivedRows() {
+	let Root = Gap_Store("gap-no-derived");
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	Store::Upstream::VSCodeAPI::Write(
+		&Store_Path,
+		&[Gap_Fact("RendererExtHost/vscode-api/env.openExternal", "env.openExternal")],
+	)
+	.expect("write vscode api facts");
+
+	let Error = super::GapRegister::Derive(&Root).expect_err("missing derived rows refused");
+
+	assert!(Error.contains("derived Surface rows are absent"), "{Error}");
+
+	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
+#[test]
 fn GapRegisterReportsMissingStoreAsNone() {
 	let Root = TempDirectory("gap-missing");
 

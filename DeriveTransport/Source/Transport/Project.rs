@@ -51,3 +51,6 @@ pub mod Name;
 
 #[path = "Project/SurfaceDescriptor.rs"]
 pub mod SurfaceDescriptor;
+
+#[path = "Project/TypeShape.rs"]
+pub mod TypeShape;

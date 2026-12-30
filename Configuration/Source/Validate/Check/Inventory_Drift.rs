@@ -668,23 +668,9 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Validate generated Mountain effect claims and the pinned count against
-/// the typed `Store::Upstream::EffectClaim` rows.
+/// Validate the typed `Store::Upstream::EffectClaim` rows and their unique keys.
 fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Fact_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
-
-	let Generated_Path = Root
-		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
-
-	let Generated_Text = match Read_Text(&Generated_Path) {
-		Ok(Generated) => Generated,
-
-		Err(Why) => {
-			Out.Error("effect-claims", &Why);
-
-			return;
-		},
-	};
 
 	let Fact:Vec<Store::Upstream::EffectClaim::Type> =
 		match Store::Upstream::EffectClaim::Read(&Fact_Path) {
@@ -700,45 +686,23 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			},
 		};
 
-	let Fact_Rows:Vec<(String, String, String)> = Fact
-		.into_iter()
-		.map(|Row| (Row.Domain, Row.Method, Row.Kind))
-		.collect();
-
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Generated_Rows = match Read_Effect_Claims_Rows(&Generated_Text) {
-		Some(Rows) => Rows,
+	let mut Seen:std::collections::BTreeSet<(String, String, String)> =
+		std::collections::BTreeSet::new();
 
-		None => {
+	for Row in &Fact {
+		if Row.Domain.is_empty() || Row.Method.is_empty() || Row.Kind.is_empty() {
 			Problems.push(String::from(
-				"EffectClaims.rs compact STRINGS/ROW_DOMAIN/ROW_METHOD/ROW_KIND tables are missing or malformed",
+				"an effect claim needs a domain, method and kind",
 			));
+		}
 
-			Vec::new()
-		},
-	};
-
-	if Fact_Rows.len() != Generated_Rows.len() {
-		Problems.push(format!(
-			"EffectClaims.rs has {} rows; the EffectClaim table has {} rows",
-			Generated_Rows.len(),
-			Fact_Rows.len()
-		));
-	}
-
-	for (Index, (Generated, Fact)) in
-		Generated_Rows.iter().zip(Fact_Rows.iter()).enumerate()
-	{
-		if Generated != Fact {
+		if !Seen.insert((Row.Domain.clone(), Row.Method.clone(), Row.Kind.clone())) {
 			Problems.push(format!(
-				"EffectClaims.rs row {Index}: generated {}/{}/{}, fact {}/{}/{}",
-				Generated.0, Generated.1, Generated.2, Fact.0, Fact.1, Fact.2
+				"duplicate EffectClaim row {}/{}/{}",
+				Row.Domain, Row.Method, Row.Kind
 			));
-
-			if Problems.len() > 12 {
-				break;
-			}
 		}
 	}
 
@@ -747,9 +711,9 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			"effect-claims",
 
 			&format!(
-				"generated EffectClaims.rs matches all {} EffectClaim rows",
+				"{} EffectClaim rows are unique and feed the SurfaceDescriptor Effect family",
 
-				Fact_Rows.len()
+				Fact.len()
 			),
 		);
 	} else {

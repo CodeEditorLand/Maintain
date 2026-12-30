@@ -27,6 +27,7 @@ path = "Source/Library.rs"
 Common = { workspace = true }
 Derive = { workspace = true }
 DeriveReverse = { workspace = true }
+FeatureCore = { workspace = true }
 Generator = { workspace = true }
 Store = { workspace = true }
 

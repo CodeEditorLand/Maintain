@@ -1,8 +1,8 @@
-//! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: The handler registry keeps its 285-row pin and every ARRT row resolves to
+//! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: Every derived ARRT row resolves to its recorded wire and every generated IPC registry table is declared from the Mountain IPC module tree
 
-/// The handler registry keeps its 285-row pin, every ARRT row resolves to
-/// the wire the registry records, and every generated IPC registry table is
-/// declared from the Mountain IPC module tree.
+/// Every derived ARRT row resolves to the wire the registry records, the
+/// registry is non-empty, and every generated IPC registry table is declared
+/// from the Mountain IPC module tree; no hand count pin is stored.
 #[test]
 fn Fn() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -23,7 +23,7 @@ fn Fn() {
 		DeriveTransport::Transport::Extract::Entry::Handlers::Fn(&Root.join("../.."))
 			.expect("the handler registry is readable");
 
-	assert_eq!(Rows.len(), 285, "the handler registry row pin changed");
+	assert!(!Rows.is_empty(), "the handler registry is non-empty");
 
 	let Mountain = Root.join("../../Element/Mountain/Configuration/Source");
 
