@@ -234,16 +234,12 @@ impl Shape {
 					return true;
 				}
 
-				let Manifest_Ok = std::fs::read(Manifest)
-					.map(|Bytes| {
-						Hosted::Digest::Bytes::Fn(&Bytes) == Manifest_Digest.as_str()
-					})
+				let Manifest_Ok = Hosted::Digest::Stream::Read(Manifest)
+					.map(|(Digest, _)| Digest == Manifest_Digest.as_str())
 					.unwrap_or(false);
 
-				let Sums_Ok = std::fs::read(Sums)
-					.map(|Bytes| {
-						Hosted::Digest::Bytes::Fn(&Bytes) == Sums_Digest.as_str()
-					})
+				let Sums_Ok = Hosted::Digest::Stream::Read(Sums)
+					.map(|(Digest, _)| Digest == Sums_Digest.as_str())
 					.unwrap_or(false);
 
 				!Manifest_Ok || !Sums_Ok

@@ -85,11 +85,11 @@ pub(crate) fn Capture_Sky(
 		Vec::with_capacity(Files.len());
 
 	for Rel in Files {
-		let Bytes = std::fs::read(Sky.join(&Rel)).ok()?;
-
-		let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
-
-		if !Hosted::Stage::Cache::Store_Object(Manager, &Digest, &Bytes) {
+		let At = Sky.join(&Rel);
+	
+		let (Digest, _) = Hosted::Digest::Stream::Read(&At).ok()?;
+	
+		if !Hosted::Cache::Object::Store_Path(Manager.Root(), &Digest, &At) {
 			return None;
 		}
 

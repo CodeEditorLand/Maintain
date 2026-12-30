@@ -22,9 +22,15 @@
 //!     failure is refused.
 //!   - `--JSON`: print the gate report through the shared
 //!     `Validate::Report::Print_With_Extras` owner with `selection`, `impact`, `outcomes`,
-//!     `savings` and `full` keys; `--JSONL` prints the report JSONL, the shared
-//!     outcomes JSONL and one savings line; `--Outcomes` prints the shared
-//!     verification outcomes and a selection/cache savings summary in text.
+//!     `savings`, `verification_prune` and `full` keys; `--JSONL` prints the
+//!     report JSONL, the shared outcomes JSONL, one savings line and one
+//!     `verification-prune` line; `--Outcomes` prints the shared verification
+//!     outcomes, a selection/cache savings summary and the verification-prune
+//!     summary in text.
+//!   - Non-`--Full`/`--Release` runs call the shared
+//!     `Validate::Incremental::Prune` once after the gate outcomes so the
+//!     report carries fresh prune/invalidation counts; full/release runs skip
+//!     maintenance to preserve uncached semantics.
 //!   - Shell and boundary checks always run after gate outcomes; every outcome
 //!     is written to `--Out` when present; any failed outcome is refused with
 //!     the failed names.
@@ -180,6 +186,15 @@ pub fn Fn(
 				Passed:false,
 			});
 		},
+	}
+
+	if !Force_Full {
+		let _ = crate::Validate::Incremental::Prune(
+			&LandRoot,
+			"",
+			None,
+			crate::Validate::Incremental::Maximum_Entries,
+		);
 	}
 
 	let mut Failed:Vec<String> = Vec::new();

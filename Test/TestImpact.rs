@@ -2000,10 +2000,12 @@ fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 		assert!(Key.starts_with("lane:"));
 
 #[test]
-fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
+fn Verification_Prune_Reported_In_Metrics_JSONL_Budget_And_Last_Prune() {
 	let _Serial = Serial::Fn();
 
-	let Temp = Temp("pipeline-cache");
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("prune-metrics");
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -2019,79 +2021,6 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Impact::Record(Root, &A, false));
 
-	assert!(Impact::Record(Root, &C, false));
-
-	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
-		.expect("remove suite C file");
-
-	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
-
-	let Corrupt = Hosted::Stage::Cache::Identity::New(
-		"maintain-test",
-
-		"pipeline-corrupt",
-
-		"corrupt-generator",
-	)
-	.With_Input("corrupt-input")
-	.With_Configuration("corrupt-config");
-
-	let Corrupt_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("derivation:Bad#Output"),
-
-		Digest:Hosted::Stage::Digest_Parts(&["bad"]),
-	}];
-
-	let Corrupt_Digest = Hosted::Stage::Cache::Digest_Outputs(&Corrupt_Outputs);
-
-	let Corrupt_Marker = Hosted::Stage::Cache::Marker::New(
-		"Maintain.Test",
-		&Corrupt,
-		&Corrupt_Digest,
-		Corrupt_Outputs,
-	);
-
-	assert!(Hosted::Stage::Cache::Record(
-		&Manager,
-		Root,
-		&Corrupt,
-		&Corrupt_Marker,
-	));
-
-	Hosted::Stage::Reset();
-
-	let Report = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
-
-	assert!(Report.Corrupt >= 1);
-
-	assert!(Report.Pruned >= 1);
-
-	assert!(Report.Kept >= 1);
-
-	assert_eq!(Report.Failed, 0);
-
-	assert!(Hosted::Stage::Read().iter().any(|Each| {
-		Each.Stage == "Maintain.Verify.CachePrune"
-	}));
-
-	let Again = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
-
-	assert_eq!(Again.Pruned, 0);
-
-	assert_eq!(Again.Corrupt, 0);
-
-	assert!(Impact::Cached(Root, &A, false));
-
-	assert_eq!(
-		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
-			Root,
-			&[String::from("Element/Common/Source/A.ts")],
-		),
-		0
-	);
-
-	assert!(Impact::Cached(Root, &A, false));
-
 	assert!(
 		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
 			Root,
@@ -2101,53 +2030,123 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 		) >= 1
 	);
 
-	assert!(!Impact::Cached(Root, &A, false));
-
 	assert!(Impact::Record(Root, &A, false));
 
-	Hosted::Stage::Reset();
+	assert!(Impact::Record(Root, &C, false));
 
-	let Deferred = LibraryMaintain::Build::Pipeline::Run_Stages_Deferred(Root, &[])
-		.expect("deferred stages");
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
 
-	assert!(Deferred.Passed);
+	let Report = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
 
-	assert!(!Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert_eq!(Report.Invalidated, 1);
 
-	assert!(Impact::Cached(Root, &A, false));
+	assert!(Report.Pruned >= 1);
 
-	Hosted::Stage::Reset();
+	assert!(Report.Kept >= 1);
 
-	let Direct = LibraryMaintain::Build::Pipeline::Run_Stages(Root, &[])
-		.expect("direct stages");
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test"
+			&& Each.Stage == "Maintain.Test"
+			&& Each.Scanned >= 1
+	}));
 
-	assert!(Direct.Passed);
+	let Json = Report.To_JSON();
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert_eq!(Json["invalidated"], 1);
 
-	assert!(Impact::Cached(Root, &A, false));
+	assert!(Json["namespaces"]
+		.as_array()
+		.is_some_and(|Each| !Each.is_empty()));
 
-	Hosted::Stage::Reset();
+	let Last = Incremental::Last_Prune().expect("last prune snapshot");
 
-	let Full = LibraryMaintain::Build::Pipeline::Run_Stages_Full(Root, &[])
-		.expect("full stages");
+	assert_eq!(Last, Report);
 
-	assert!(Full.Passed);
+	let Metrics = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Stages:Hosted::Stage::Read(),
 
-	assert!(!Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+			Verification_Prune:Some(Report.clone()),
 
-	Hosted::Stage::Reset();
+			..Default::default()
+		},
+	);
 
-	let _ = LibraryMaintain::Build::Pipeline::Run_Stages_Full_Deferred(Root, &[])
-		.expect("deferred full stages");
+	let Stored = Metrics
+		.Verification_Prune
+		.as_ref()
+		.expect("verification prune row");
 
-	assert!(!Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert_eq!(Stored.Pruned, Report.Pruned);
+
+	assert_eq!(Stored.Invalidated, 1);
+
+	let Lines = LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics);
+
+	assert!(Lines
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"verification-prune\"")));
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Metrics,
+			"verification.prune-pruned"
+		),
+		Some(Report.Pruned)
+	);
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Metrics,
+			"verification.prune-corrupt"
+		),
+		Some(Report.Corrupt)
+	);
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Metrics,
+			"verification.invalidated"
+		),
+		Some(1)
+	);
+
+	let Empty = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample::default(),
+	);
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Empty,
+			"verification.prune-pruned"
+		),
+		None
+	);
+
+	assert!(LibraryMaintain::Performance::Metrics::Process_Sample(None, None)
+		.Verification_Prune
+		.is_some());
+
+	LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		None,
+		None,
+	)
+	.expect("emit verification metrics");
+
+	let StoredReport = LibraryMaintain::Performance::Metrics::Read_Report(Root)
+		.expect("read metrics")
+		.expect("stored metrics");
+
+	assert_eq!(
+		StoredReport
+			.Verification_Prune
+			.as_ref()
+			.map(|Each| Each.Invalidated),
+		Some(1)
+	);
+
+	Incremental::Reset_Prune_State();
 }

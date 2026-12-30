@@ -160,8 +160,10 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	assert!(TS.contains("ResolveOperationClass"));
 
+	assert!(TS.contains("OperationClassRows"));
+
 	assert!(TS.contains(
-		"\"Rpc.Request\": { TimeoutMilliseconds: 15000, RetryMilliseconds: 0"
+		"[\"Rpc.Request\", 15000, 0,"
 	));
 
 	for Forbidden in [

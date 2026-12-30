@@ -458,7 +458,7 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 		for File in &Files {
 			let At = Root.join(File);
 
-			let Bytes = std::fs::read(&At)
+			let (Digest, _) = Hosted::Digest::Stream::Read(&At)
 				.map_err(|Why| format!("{}: {Why}", At.display()))?;
 
 			Material.extend_from_slice(Crate.as_bytes());
@@ -469,9 +469,7 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 
 			Material.push(0);
 
-			Material.extend_from_slice(
-				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
-			);
+			Material.extend_from_slice(Digest.as_bytes());
 
 			Material.push(b'\n');
 		}

@@ -48,6 +48,11 @@ fn Fn() {
 	))
 	.is_err());
 
+	assert!(Cache_Policy::From_Headers(
+		&Policy_Text.replace("  ! Cache-Control\n", "")
+	)
+	.is_err());
+
 	Host::Validate("aggregate", &Host::Fn("aggregate")).expect("aggregate host");
 
 	Host::Validate("Water", &Host::Fn("Water")).expect("water host");

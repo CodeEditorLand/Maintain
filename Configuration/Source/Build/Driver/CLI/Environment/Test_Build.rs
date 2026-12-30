@@ -381,11 +381,9 @@ fn Harness_Digest(Harness:&str) -> String {
 
 		Material.push(0);
 
-		match std::fs::read(Root.join(Name)) {
-			Ok(Bytes) => {
-				Material.extend_from_slice(
-					Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
-				);
+		match Hosted::Digest::Stream::Read(&Root.join(Name)) {
+			Ok((Digest, _)) => {
+				Material.extend_from_slice(Digest.as_bytes());
 			},
 
 			Err(_) => {
@@ -407,8 +405,8 @@ fn Dependency_Digest() -> String {
 	let At = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("../../pnpm-lock.yaml");
 
-	match std::fs::read(&At) {
-		Ok(Bytes) => Hosted::Digest::Bytes::Fn(&Bytes),
+	match Hosted::Digest::Stream::Read(&At) {
+		Ok((Digest, _)) => Digest,
 
 		Err(_) => String::from("missing"),
 	}

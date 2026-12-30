@@ -306,11 +306,11 @@ pub struct InputFacts {
 
 /// SHA-256 hex of one file.
 pub fn Digest_File(Path:&Path) -> Result<String, String> {
-	let Bytes = std::fs::read(Path).map_err(|Why| {
-		format!("contribution input {}: {Why}", Path.display())
-	})?;
-
-	Ok(Hosted::Digest::Bytes::Fn(&Bytes))
+	Hosted::Digest::Stream::Read(Path)
+		.map(|(Digest, _)| Digest)
+		.map_err(|Why| {
+			format!("contribution input {}: {Why}", Path.display())
+		})
 }
 
 /// Read all canonical contribution inputs under `Root`.

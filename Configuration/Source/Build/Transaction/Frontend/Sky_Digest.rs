@@ -41,7 +41,7 @@ pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
 	Material.push(0);
 
 	for Rel in &Files {
-		let Ok(Bytes) = std::fs::read(Sky.join(Rel)) else {
+		let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&Sky.join(Rel)) else {
 			continue;
 		};
 
@@ -49,8 +49,7 @@ pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
 
 		Material.push(0);
 
-		Material
-			.extend_from_slice(Hosted::Digest::Bytes::Fn(&Bytes).as_bytes());
+		Material.extend_from_slice(Digest.as_bytes());
 
 		Material.push(b'\n');
 	}

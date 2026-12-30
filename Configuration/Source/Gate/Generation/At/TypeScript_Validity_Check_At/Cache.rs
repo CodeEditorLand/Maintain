@@ -99,15 +99,13 @@ pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> Stri
 		let Candidate = Dir.join("tsconfig.json");
 
 		if Candidate.is_file() {
-			if let Ok(Bytes) = std::fs::read(&Candidate) {
+			if let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&Candidate) {
 				let Relative = Candidate
 					.strip_prefix(LandRoot)
 					.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
 					.unwrap_or_else(|_| {
 						Hosted::Path::Slash::Fn(&Candidate.to_string_lossy())
 					});
-
-				let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
 
 				return Hosted::Stage::Digest_Parts(&[
 					"tsconfig",

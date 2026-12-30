@@ -274,14 +274,13 @@ fn Hash_Tree<F:Fn(&str) -> bool>(
 	Files.sort();
 
 	for Rel in &Files {
-		let Bytes = std::fs::read(Root.join(Rel)).ok()?;
+		let (Digest, _) = Hosted::Digest::Stream::Read(&Root.join(Rel)).ok()?;
 
 		Material.extend_from_slice(Rel.as_bytes());
 
 		Material.push(0);
 
-		Material
-			.extend_from_slice(Hosted::Digest::Bytes::Fn(&Bytes).as_bytes());
+		Material.extend_from_slice(Digest.as_bytes());
 
 		Material.push(b'\n');
 	}

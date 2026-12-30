@@ -103,7 +103,7 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 	let mut Rows:Vec<String> = Vec::new();
 
 	for File in Files {
-		let Ok(Bytes) = std::fs::read(&File) else {
+		let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&File) else {
 			continue;
 		};
 
@@ -113,7 +113,7 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 			.to_string_lossy()
 			.replace('\\', "/");
 
-		Rows.push(format!("{Relative}:{}", Hosted::Digest::Bytes::Fn(&Bytes)));
+		Rows.push(format!("{Relative}:{Digest}"));
 	}
 
 	SHA256(&Rows.join("\n"))
@@ -121,8 +121,8 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 
 /// A single-file content digest (`"missing"` when the file is absent).
 fn FileContentDigest(Root:&Path, Relative:&str) -> String {
-	match std::fs::read(Root.join(Relative)) {
-		Ok(Bytes) => Hosted::Digest::Bytes::Fn(&Bytes),
+	match Hosted::Digest::Stream::Read(&Root.join(Relative)) {
+		Ok((Digest, _)) => Digest,
 
 		Err(_) => "missing".to_string(),
 	}

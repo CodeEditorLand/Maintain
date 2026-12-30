@@ -506,7 +506,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
-				"Element/Maintain/CodegenProduct/Source/ProductIdentity.ts",
+				"Element/Maintain/CodegenIdentity/Source/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
 				".env.Land",
 				".env.Land.Production",

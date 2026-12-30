@@ -89,16 +89,10 @@ pub fn Fn(Root:&Path) -> Struct {
 	let mut Targets:Vec<Target> = Vec::new();
 
 	for &(Name, Relative) in TARGETS {
-		let Bytes = std::fs::read(Root.join(Relative)).ok();
-
-		let (SHA256, Length) = match Bytes {
-			Some(Bytes) => {
-				(
-					Some(Hosted::Digest::Bytes::Fn(&Bytes)),
-
-					Some(Bytes.len() as u64),
-				)
-			},
+		let Streamed = Hosted::Digest::Stream::Read(&Root.join(Relative)).ok();
+	
+		let (SHA256, Length) = match Streamed {
+			Some((Digest, Bytes)) => (Some(Digest), Some(Bytes)),
 
 			None => (None, None),
 		};

@@ -133,6 +133,8 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	let Root = &Temp.Root;
 
+	Incremental::Reset_Prune_State();
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "Validator_A", "gen-a"));
@@ -536,6 +538,8 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
 	let Root = &Temp.Root;
+
+	Incremental::Reset_Prune_State();
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 

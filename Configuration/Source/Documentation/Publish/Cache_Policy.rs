@@ -12,7 +12,8 @@
 //! - `From_Headers(Headers) -> Result<Struct, String>`: validates the `_headers`
 //!   blocks: the `/*` block carries CORS, frame-ancestor CSP, `! X-Frame-Options`
 //!   and the revalidating HTML `Cache-Control`, and every immutable path block
-//!   carries the immutable `Cache-Control`; returns the typed policy.
+//!   detaches the root `Cache-Control` (`! Cache-Control`) and sets the
+//!   immutable `Cache-Control`; returns the typed policy.
 //!
 //! ## Limits
 //!
@@ -74,6 +75,12 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 	for Path in Immutable_Paths {
 		let Section = Block(&Normalized, Path)
 			.ok_or_else(|| format!("_headers policy missing block: {Path}"))?;
+
+		if !Has_Line(Section, "! Cache-Control") {
+			return Err(format!(
+				"_headers policy missing Cache-Control detach: {Path}"
+			));
+		}
 
 		if !Has_Line(Section, &Immutable_Line) {
 			return Err(format!(

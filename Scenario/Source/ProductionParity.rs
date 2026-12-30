@@ -151,9 +151,9 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 	};
 
 	let Executable_SHA256 = if Executable_Exists {
-		std::fs::read(&Executable_Path)
+		Hosted::Digest::Stream::Read(&Executable_Path)
 			.ok()
-			.map(|Bytes| Hosted::Digest::Bytes::Fn(&Bytes))
+			.map(|(Digest, _)| Digest)
 	} else {
 		None
 	};

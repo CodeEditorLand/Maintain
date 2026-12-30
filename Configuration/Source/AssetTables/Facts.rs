@@ -142,24 +142,24 @@ fn Push_Asset(
 		return;
 	}
 
-	let Bytes = std::fs::read(Root.join(Relative)).ok();
-
-	let Present = Bytes.is_some();
-
-	let Bytes = Bytes.unwrap_or_default();
+	let Streamed = Hosted::Digest::Stream::Read(&Root.join(Relative)).ok();
+	
+	let Present = Streamed.is_some();
+	
+	let (SHA256, Bytes) = match Streamed {
+		Some((Digest, Bytes)) => (Digest, Bytes),
+	
+		None => (String::new(), 0),
+	};
 
 	Assets.push(AssetRow {
 		Path:Relative.to_string(),
 
 		Kind:Kind.to_string(),
 
-		Bytes:Bytes.len() as u64,
-
-		SHA256:if Present {
-			Hosted::Digest::Bytes::Fn(&Bytes)
-		} else {
-			String::new()
-		},
+		Bytes,
+	
+		SHA256,
 
 		Present,
 

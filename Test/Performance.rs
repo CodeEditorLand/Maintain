@@ -28,6 +28,10 @@
 //!   `Common::Generated::TelemetrySchema` owner.
 //! - `Gate_Validates_Catalog_And_Fails_Only_On_Regression`: missing recorded
 //!   reports pass, malformed reports fail and recorded regressions fail.
+//! - `Metrics_Process_Sample_Reads_SidePass_Shared_Summary`: the Rest-owned
+//!   side-pass cache summary (hits/misses/derived/published/pruned) is read
+//!   through `Process_Sample`, projected into the report's `Side_Pass` row and
+//!   emitted as a `side-pass` JSONL line.
 //! - `MUST` write only temporary directories, never `Target` or the repository.
 
 #![allow(
@@ -871,4 +875,57 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 	assert!(JSON.contains("\"Schema\": \"land.performance.metrics/1\""));
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
+	use LibraryMaintain::Performance::Metrics;
+
+	let Holder = Rest::CLI::Run::Inspect::Fact::SidePassCache::Shared();
+
+	Holder.Clear();
+
+	assert!(Metrics::Process_Sample(None, None).Side_Pass.is_none());
+
+	let Summary = Rest::CLI::Run::Inspect::Fact::SidePassCache::Summary {
+		Hits:5,
+
+		Misses:3,
+
+		Derived:3,
+
+		Published:2,
+
+		Pruned:4,
+	};
+
+	Holder.Record(&Summary);
+
+	let Sample = Metrics::Process_Sample(None, None);
+
+	let Row = Sample.Side_Pass.as_ref().expect("side-pass snapshot");
+
+	assert_eq!(Row.Hits, 5);
+
+	assert_eq!(Row.Misses, 3);
+
+	assert_eq!(Row.Derived, 3);
+
+	assert_eq!(Row.Published, 2);
+
+	assert_eq!(Row.Pruned, 4);
+
+	let Report = Metrics::Build(&Sample);
+
+	let Side_Pass = Report.Side_Pass.as_ref().expect("side-pass row");
+
+	assert_eq!(Side_Pass.Hits, 5);
+
+	assert_eq!(Side_Pass.Pruned, 4);
+
+	let JSONL = Metrics::Render_JSONL(&Report);
+
+	assert!(JSONL.lines().any(|Line| Line.contains("\"kind\":\"side-pass\"")));
+
+	Holder.Clear();
 }

@@ -717,9 +717,9 @@ fn Package_Outputs_Current(
 
 		match std::fs::symlink_metadata(Path) {
 			Ok(Meta) if Meta.is_file() => {
-				match std::fs::read(Path) {
-					Ok(Bytes) => {
-						if Hosted::Digest::Bytes::Fn(&Bytes) != Each.Digest {
+				match Hosted::Digest::Stream::Read(Path) {
+					Ok((Digest, _)) => {
+						if Digest != Each.Digest {
 							State = Hosted::Stage::Cache::Output_State::Changed;
 						}
 					},
