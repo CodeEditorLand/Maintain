@@ -1753,7 +1753,8 @@ pub struct Prune_Report {
 	/// Corrupt/invalid markers or report rows whose report object is missing/corrupt.
 	pub Corrupt:u64,
 
-	/// Intended evictions refused by leases, locks or filesystem failures.
+	/// Intended evictions refused by leases, locks or filesystem failures:
+	/// included in `Pruned`/`Corrupt` and still present after collection.
 	pub Failed:u64,
 
 	/// Cache bytes reclaimed by the shared collection pass (entry envelopes and swept objects).

@@ -100,20 +100,6 @@ fn Fn() {
 			let _ = fs::remove_dir_all(Doc.join("static.files"));
 		}
 
- 		if Current_Mode == 3 {
- 			let Legacy:Vec<String> = match Full {
- 				true => Listed.clone(),
-
- 				false => vec!["Alpha".to_string()],
- 			};
-
- 			fs::write(
- 				Doc.join("search-index.js"),
- 				format!("// {}", Legacy.join(",")),
- 			)
- 			.expect("legacy search index");
- 		}
-
 		let Listed:Vec<String> = match (!Full && Current_Mode == 1) {
 			true => Wanted.iter().map(|Name| Name.to_string()).collect(),
 
@@ -160,6 +146,20 @@ fn Fn() {
 			format!("/* {} */", Active),
 		)
 		.expect("static css");
+
+		if Current_Mode == 3 {
+			let Legacy:Vec<String> = match Full {
+				true => Listed.clone(),
+
+				false => vec!["Alpha".to_string()],
+			};
+
+			fs::write(
+				Doc.join("search-index.js"),
+				format!("// {}", Legacy.join(",")),
+			)
+			.expect("legacy search index");
+		}
 
 		Ok(::Runtime::Command::Output::Struct {
 			Code:0,
@@ -229,6 +229,24 @@ fn Fn() {
 	assert!(Doc.join("search.index/root.js").is_file());
 
 	assert!(Doc.join("static.files/rustdoc.css").is_file());
+
+	Mode.store(3, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 4; }\n",
+	)
+	.expect("alpha change");
+
+	let Legacy = Crate::Run(Root, &Element, Active, &Execute).expect("legacy");
+
+	assert_eq!(Legacy.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 8);
+
+	assert!(fs::read_to_string(Doc.join("search-index.js"))
+		.expect("legacy search index")
+		.contains("Beta"));
 
 	let _ = fs::remove_dir_all(Root);
 }

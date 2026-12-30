@@ -852,21 +852,24 @@ pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
 
 /// Post-run verification cache prune for one watch cycle: the shared test
 /// maintenance pass (removed test-suite and removed-manifest-scenario rows
-/// included) in one collection pass.
+/// included) in one collection pass over every verification namespace not
+/// owned by `Gate::Incremental` (Gate-owned namespaces are pruned once inside
+/// Gate's targeted pass).
 pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report {
-	crate::Test::Cache::Prune_Maintenance(
+	crate::Test::Cache::Prune_Maintenance_Except(
 		Root,
+		crate::Validate::Incremental::Gate_Owned_Namespaces,
 		crate::Test::Cache::Maximum_Entries,
 	)
 }
 
-/// Pre-run cache maintenance for one watch cycle. Dry runs and cache-bypassing
-/// plans (Full/Release/`Full_Fallback`) skip verification and package-cache
-/// invalidation so uncached cycles never mutate verification outcomes or
-/// package cache entries; scan cache invalidation still runs so later cached
-/// cycles see fresh scans.
+/// Pre-run cache maintenance for one watch cycle. Dry runs, unchanged plans and
+/// cache-bypassing plans (Full/Release/`Full_Fallback`) skip verification and
+/// package-cache invalidation so uncached cycles never mutate verification
+/// outcomes or package cache entries; scan cache invalidation still runs for
+/// cache-bypassing plans so later cached cycles see fresh scans.
 pub fn Invalidate_Plan(Root:&Path, Plan:&Plan, DryRun:bool) -> usize {
-	if DryRun {
+	if DryRun || Plan.Is_Unchanged() {
 		return 0;
 	}
 
@@ -880,7 +883,8 @@ pub fn Invalidate_Plan(Root:&Path, Plan:&Plan, DryRun:bool) -> usize {
 }
 
 /// Post-run verification cache maintenance for one watch cycle: one generic
-/// all-namespace prune on cached non-dry cycles; dry and cache-bypassing plans
+/// prune of every verification namespace not owned by `Gate::Incremental` on
+/// cached, changed, non-dry cycles; dry, unchanged and cache-bypassing plans
 /// (Full/Release/`Full_Fallback`) skip it entirely.
 pub fn Prune_Plan(
 	Root:&Path,
@@ -889,15 +893,11 @@ pub fn Prune_Plan(
 
 	DryRun:bool,
 ) -> Option<crate::Test::Cache::Prune_Report> {
-	if DryRun || Plan.Bypasses_Cache() {
+	if DryRun || Plan.Is_Unchanged() || Plan.Bypasses_Cache() {
 		return None;
 	}
 
-	Some(crate::Test::Cache::Prune_Maintenance_Except(
-		Root,
-		crate::Validate::Incremental::Gate_Owned_Namespaces,
-		crate::Test::Cache::Maximum_Entries,
-	))
+	Some(Prune_Verification_Cache(Root))
 }
 
 /// Execute one change-driven plan with the real owners.
@@ -980,7 +980,7 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 	let mut Outcome = Outcome?;
 
-	if !DryRun {
+	if !DryRun && !Plan.Is_Unchanged() {
 		let _ = crate::Validate::Impact::Persist(Root);
 
 		Outcome.Verification_Prune = Prune_Plan(Root, Plan, DryRun);

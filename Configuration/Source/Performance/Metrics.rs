@@ -77,8 +77,9 @@
 //!   `Pipeline_Row::From_Report` projects the report without recomputing
 //!   statuses or savings and carries `Bypass` (full/release/forced runs);
 //!   `Emit_Pipeline(Root, &Report)` stores the metrics
-//!   report with that projection in the existing `performance/metrics-report`
-//!   slot and is best effort for pipeline callers.
+//!   report with that projection and the report's own
+//!   `Verification_Prune`/`Impact` context in the existing
+//!   `performance/metrics-report` slot and is best effort for pipeline callers.
 //! - `Write_Report`/`Read_Report`/`Write_Baseline`/`Read_Baseline`: store the
 //!   typed report in the existing `performance` stage-cache namespace
 //!   (`metrics-report`, `metrics-baseline`) through `Performance::Store`; no
@@ -2450,6 +2451,12 @@ pub fn Emit_Pipeline(
 	);
 
 	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+	// The pipeline report owns this run's prune/impact context: use it rather
+	// than a previous process-wide Last_Prune snapshot so full/release bypass
+	// and deferred-maintenance runs report no prune for this run consistently
+	// in both the top-level metrics row and Pipeline_Row.
+	Sample.Verification_Prune = Pipeline.Verification_Prune.clone();
 
 	Sample.Pipeline = Some(Pipeline_Row::From_Report(Pipeline));
 

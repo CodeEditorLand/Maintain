@@ -8,20 +8,30 @@ pub(crate) fn Fn(
 
 	Plan:&Decision::Struct,
 ) -> Type<String> {
-	let Text = std::fs::read_to_string(Manifest_Path).map_err(|Cause| {
+	let (Manifest_Digest, _) =
+		Hosted::Digest::Stream::Read(Manifest_Path).map_err(|Cause| {
+			Enum::Refused(format!(
+				"bundle manifest {}: {Cause}",
+				Manifest_Path.display()
+			))
+		})?;
+
+	let Handle = std::fs::File::open(Manifest_Path).map_err(|Cause| {
 		Enum::Refused(format!(
 			"bundle manifest {}: {Cause}",
 			Manifest_Path.display()
 		))
 	})?;
 
-	let Value:serde_json::Value =
-		serde_json::from_str(&Text).map_err(|Cause| {
-			Enum::Refused(format!(
-				"bundle manifest {}: not JSON: {Cause}",
-				Manifest_Path.display()
-			))
-		})?;
+	let Value:serde_json::Value = serde_json::from_reader(
+		std::io::BufReader::new(Handle),
+	)
+	.map_err(|Cause| {
+		Enum::Refused(format!(
+			"bundle manifest {}: not JSON: {Cause}",
+			Manifest_Path.display()
+		))
+	})?;
 
 	let Schema = M!(Texted(Value, "schema", ""));
 
@@ -89,13 +99,12 @@ pub(crate) fn Fn(
 			)));
 		}
 
-		let Bytes = std::fs::read(&At).map_err(|Cause| {
-			Enum::Refused(format!(
-				"bundle manifest file `{Relative}` unreadable: {Cause}"
-			))
-		})?;
-
-		let Actual = Kernel::Identity::DigestBytes::Fn(&Bytes);
+		let (Actual, _) =
+			Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
+				Enum::Refused(format!(
+					"bundle manifest file `{Relative}` unreadable: {Cause}"
+				))
+			})?;
 
 		if !Actual.eq_ignore_ascii_case(SHA) {
 			return Err(Enum::Refused(format!(
@@ -191,7 +200,7 @@ pub(crate) fn Fn(
 		}
 	}
 
-	Ok(Kernel::Identity::DigestBytes::Fn(Text.as_bytes()))
+	Ok(Manifest_Digest)
 }
 
 use std::path::{Component, Path, PathBuf};

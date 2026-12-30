@@ -724,7 +724,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Ownership_Invariant,
 
-			Statement:"Test targets across every Element and Substrate crate Test tree (including Exchange, Vine, Water and its subcrates, Cache, Mountain, Eliminate, Constructive and Connective) reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards or ad-hoc temp_dir roots.",
+			Statement:"Test targets across every Element and Substrate crate Test tree at any crate depth (including Water subcrates, newly split Maintain leaf crates, Exchange, Vine, Cache, Mountain, Eliminate, Constructive and Connective) reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards or ad-hoc temp_dir roots.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
 

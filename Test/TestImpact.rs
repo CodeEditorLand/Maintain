@@ -1845,6 +1845,10 @@ fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
 		Passed:true,
 
 		Bypass:true,
+
+		Verification_Prune:None,
+
+		Impact:None,
 	};
 
 	LibraryMaintain::Performance::Metrics::Emit_Pipeline(Root, &Pipeline)
@@ -2309,6 +2313,50 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Impact::Record(Root, &C, false));
 
+	let Regenerate_Namespace = Incremental::Namespace_For_Stage("Maintain.Regenerate");
+
+	let Stale_Regenerate = "retired-stage-key";
+
+	let Stale_Identity = Incremental::Identity_From_Digests(
+		&Regenerate_Namespace,
+		"Maintain.Regenerate",
+		Stale_Regenerate,
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("stale regenerate identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Stale_Identity,
+		"Maintain.Regenerate",
+		Stale_Regenerate,
+	));
+
+	let Active_Key = LibraryMaintain::Build::Pipeline::Stage::All()[0]
+		.Checkpoint_Key()
+		.to_string();
+
+	let Active_Identity = Incremental::Identity_From_Digests(
+		&Regenerate_Namespace,
+		"Maintain.Regenerate",
+		&Active_Key,
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("active regenerate identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Active_Identity,
+		"Maintain.Regenerate",
+		&Active_Key,
+	));
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
@@ -2357,8 +2405,22 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 			&& Each.Namespace != "maintain-typescript-validity"
 	}));
 
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-regenerate"
+			&& Each.Pruned >= 1
+			&& Each.Kept >= 1
+	}));
+
 	assert!(Manager.Entries().iter().any(|Each| {
 		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate_Slot"
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-regenerate" && Each.Name == Stale_Regenerate
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-regenerate" && Each.Name == Active_Key
 	}));
 
 	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);

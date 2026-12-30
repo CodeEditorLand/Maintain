@@ -212,7 +212,7 @@ pub(crate) fn Fn(
 				));
 			}
 
-			let Text = std::fs::read_to_string(&Manifest).map_err(|Cause| {
+			let Text = Hosted::Scan::File::Text(&Manifest).map_err(|Cause| {
 				format!(
 					"binary.updater manifest unreadable at {}: {Cause}",
 					Manifest.display()

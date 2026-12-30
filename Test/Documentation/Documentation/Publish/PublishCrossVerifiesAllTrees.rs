@@ -127,6 +127,8 @@ fn Fn() {
 		Each.Tree == "Gamma" && Each.Cause == "publish manifest not recorded"
 	}));
 
+	assert!(Cross.Failures.iter().any(|Each| Each.Tree == "aggregate"));
+
 	let _ = fs::remove_dir_all(&Gamma.Directory);
 
 	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);

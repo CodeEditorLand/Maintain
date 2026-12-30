@@ -228,6 +228,14 @@ fn Fn() {
 		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Expected)).is_err()
 	);
 
+	let mut Tampered_Host = Expected.clone();
+
+	Tampered_Host.Base_URL = "https://example.invalid/".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Host)).is_err()
+	);
+
 	let Headers_Path = Doc.join("_headers");
 
 	fs::write(&Headers_Path, "/*\n  stale\n").expect("stale headers");

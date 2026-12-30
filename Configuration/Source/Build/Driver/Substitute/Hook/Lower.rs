@@ -21,7 +21,7 @@
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Contract = Context.Root.join("Target/Substitute/Contract.rs");
 
-	let Text = std::fs::read_to_string(&Contract).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(&Contract).map_err(|Cause| {
 		format!(
 			"lower refused: contract file is absent: {}: {Cause}",
 			Contract.display()

@@ -464,6 +464,26 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore github readme after stale claim");
 
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe pins live at Element/Maintain/Configuration/Source/Dependency.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old dependency path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old dependency path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after dependency path");
+
 	let Nested = Root.join("Element/Air/Documentation/GitHub");
 
 	std::fs::create_dir_all(&Nested).expect("nested github docs");

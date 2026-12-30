@@ -128,6 +128,32 @@ fn Fn() {
 		Restored_Page.contains("https://rust.documentation.alpha.editor.land/")
 	);
 
+	fs::remove_dir_all(Root.join("Element/Gamma")).expect("remove gamma tree");
+
+	let Removed_Input = Render::Aggregate::Input(Root).expect("removed input");
+
+	assert_ne!(Removed_Input, Added_Input);
+
+	let Removed =
+		Step::Fn(Root, &Target, &Active, &Removed_Input, |Root, Target| {
+			Calls.fetch_add(1, Ordering::SeqCst);
+
+			Render::Aggregate::Build(Root, Target, &Active)
+		})
+		.expect("aggregate removed");
+
+	assert_eq!(Removed.Cache, Cache_Status::Miss);
+
+	assert_eq!(Removed.Why, Why_Rebuilt::Input_Changed);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 4);
+
+	let Removed_Page = fs::read_to_string(&Index).expect("removed index");
+
+	assert!(!Removed_Page.contains("https://rust.documentation.gamma.editor.land/"));
+
+	assert!(Removed_Page.contains("https://rust.documentation.alpha.editor.land/"));
+
 	let _ = fs::remove_dir_all(&At);
 }
 

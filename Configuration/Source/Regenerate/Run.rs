@@ -74,20 +74,6 @@ pub fn Fn(
 
 	let Force = Full || Release;
 
-	if !Force && !crate::Validate::Incremental::Bypass_Active() {
-		let Active:Vec<String> = crate::Build::Pipeline::Stage::All()
-			.iter()
-			.map(|Each| Each.Checkpoint_Key().to_string())
-			.collect();
-
-		let _ = crate::Validate::Incremental::Prune(
-			&Root,
-			crate::Regenerate::Checkpoint::Stage_ID,
-			Some(&Active),
-			crate::Validate::Incremental::Maximum_Entries,
-		);
-	}
-
 	let Report = match Force {
 		true => crate::Build::Pipeline::Run_Full(
 			&Root,

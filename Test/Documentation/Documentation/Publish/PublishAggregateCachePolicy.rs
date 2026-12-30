@@ -80,6 +80,14 @@ fn Fn() {
 		assert_eq!(Manifest.Headers, Policy_Text);
 	}
 
+	let mut Tampered_Links = Aggregate_Expected.clone();
+
+	Tampered_Links.Links[0].URL = "https://example.invalid/".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Aggregate, Some(&Tampered_Links)).is_err()
+	);
+
 	let Headers_Path = At.join(Tree::Path).join("doc").join("_headers");
 
 	fs::write(&Headers_Path, "/*\n  stale\n").expect("stale aggregate headers");
@@ -167,6 +175,18 @@ fn Fn() {
 	assert!(Cross.Passed());
 
 	assert_eq!(Cross.Verified, 3);
+
+	let Invalid = crate::Support::Land::Element(&At, "Bad.Name", "pub fn bad() {}\n");
+
+	let Invalid_Error = Publish::Manifest::Fn(&At, &Aggregate)
+		.expect_err("invalid element host");
+
+	assert!(
+		Invalid_Error.contains("invalid publish tree name"),
+		"{Invalid_Error}"
+	);
+
+	let _ = Invalid;
 
 	let _ = fs::remove_dir_all(&At);
 }

@@ -32,6 +32,12 @@
 //!   `Cross_Owner_Changed(Changed)`; `Maintain(Root, Changed, DryRun)` is the
 //!   one maintenance entry point (cross-owner invalidation followed by bounded
 //!   prune, no-op on `DryRun`).
+//! - `Prune_Report::Invalidated` carries the package entries evicted by
+//!   `Invalidate`/`Invalidate_Cross_Owner` since the previous prune pass;
+//!   `Last_Prune()` / `Last_Invalidated()` expose the process-local snapshot
+//!   for `Performance::Metrics` (`Package_Prune` row, `package-prune` JSONL
+//!   kind, `package.prune-*` budgets) and `Reset_Prune_State()` clears it for
+//!   test isolation. No second cache or store is created.
 //! - `MUST` preserve `BUILD.json`/`SHA256SUMS.txt` reuse, `Verify`/`Probe`/
 //!   `Ledger` semantics and atomic swap; GC only evicts cache entries/objects,
 //!   never package outputs. The next stage after eviction/prune records fresh
@@ -107,20 +113,25 @@ pub struct Prune_Report {
 
 	/// Cache entry bytes reclaimed by the pass.
 	pub Reclaimed_Bytes:u64,
+
+	/// Cross-owner invalidation entries evicted since the previous prune pass.
+	#[serde(default)]
+	pub Invalidated:u64,
 }
 
 impl Prune_Report {
 	/// One-line deterministic summary.
 	pub fn Summary(&self) -> String {
 		format!(
-			"package-cache-prune scanned={} kept={} pruned={} corrupt={} failed={} objects-removed={} reclaimed-bytes={}",
+			"package-cache-prune scanned={} kept={} pruned={} corrupt={} failed={} objects-removed={} reclaimed-bytes={} invalidated={}",
 			self.Scanned,
 			self.Kept,
 			self.Pruned,
 			self.Corrupt,
 			self.Failed,
 			self.Objects_Removed,
-			self.Reclaimed_Bytes
+			self.Reclaimed_Bytes,
+			self.Invalidated
 		)
 	}
 
@@ -129,6 +140,7 @@ impl Prune_Report {
 		serde_json::json!({
 			"corrupt": self.Corrupt,
 			"failed": self.Failed,
+			"invalidated": self.Invalidated,
 			"kept": self.Kept,
 			"objects_removed": self.Objects_Removed,
 			"pruned": self.Pruned,
@@ -138,6 +150,12 @@ impl Prune_Report {
 		})
 	}
 }
+
+static PENDING_INVALIDATED:std::sync::atomic::AtomicU64 =
+	std::sync::atomic::AtomicU64::new(0);
+
+static LAST_PRUNE:std::sync::Mutex<Option<Prune_Report>> =
+	std::sync::Mutex::new(None);
 
 fn Normalize_Changed(Text:&str) -> String {
 	let mut Out = Text.trim().replace('\\', "/");
@@ -560,6 +578,9 @@ pub fn Prune_With_Dead(
 		let Reclaimed_Bytes =
 			Before.Bytes.saturating_sub(Collected.Snapshot.Bytes);
 
+		let Invalidated = PENDING_INVALIDATED
+			.swap(0, std::sync::atomic::Ordering::Relaxed);
+
 		Prune_Report {
 			Scanned,
 			Kept,
@@ -568,8 +589,13 @@ pub fn Prune_With_Dead(
 			Failed,
 			Objects_Removed:Collected.Objects_Removed,
 			Reclaimed_Bytes,
+			Invalidated,
 		}
 	});
+
+	if let Ok(mut Guard) = LAST_PRUNE.lock() {
+		*Guard = Some(Report.clone());
+	}
 
 	let mut Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
@@ -619,7 +645,12 @@ pub fn Invalidate(Root:&Path) -> usize {
 		Is_Package_Namespace(&Entry.Namespace)
 	};
 
-	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+	let Removed =
+		Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead;
+
+	PENDING_INVALIDATED.fetch_add(Removed, std::sync::atomic::Ordering::Relaxed);
+
+	Removed as usize
 }
 
 /// Invalidate every package cache entry when a profile/config/product/source/
@@ -642,6 +673,26 @@ pub fn Maintain(Root:&Path, Changed:&[String], DryRun:bool) -> Prune_Report {
 	let _ = Invalidate_Cross_Owner(Root, Changed);
 
 	Prune(Root, None, Maximum_Entries)
+}
+
+/// Last completed package cache prune report in this process (telemetry
+/// snapshot for `Performance::Metrics`; no second cache or store).
+pub fn Last_Prune() -> Option<Prune_Report> {
+	LAST_PRUNE.lock().ok().and_then(|Guard| Guard.clone())
+}
+
+/// Pending cross-owner invalidation count not yet folded into a prune report.
+pub fn Last_Invalidated() -> u64 {
+	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Reset process-local prune/invalidation snapshots for test isolation.
+pub fn Reset_Prune_State() {
+	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
+
+	if let Ok(mut Guard) = LAST_PRUNE.lock() {
+		*Guard = None;
+	}
 }
 
 use std::path::{Path, PathBuf};

@@ -21,7 +21,8 @@
 //!   `Element/Maintain/Generator/Source/Registry` and old Maintain leaf-crate
 //!   paths such as `Codegen/Source`, `CodegenGenerator`, `Derive/Source/DTO`,
 //!   `Configuration/Source/Build/Transaction/Mountain` and the moved
-//!   `Configuration/Source/<Context>` paths, old ValidateModel source paths and
+//!   `Configuration/Source/<Context>` paths, old ValidateModel and
+//!   Dependency/ServiceGraph source paths and
 //!   `Validate::{Report,Options,Repository,Parse}` symbols, plus stale symbol
 //!   claims such as `Derive::DTO`, `Derive::Transport`,
 //!   `Codegen::Product::Environment`, `Codegen::Output::Tier` and
@@ -83,6 +84,8 @@ const Stale_Claims:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Validate/Options",
 	"Element/Maintain/Configuration/Source/Validate/Repository",
 	"Element/Maintain/Configuration/Source/Validate/Parse",
+	"Element/Maintain/Configuration/Source/Dependency",
+	"Element/Maintain/Configuration/Source/ServiceGraph",
 	"Validate::Report",
 	"Validate::Options",
 	"Validate::Repository",

@@ -279,6 +279,10 @@ pub fn Run_Selected_Names(
 			.collect();
 
 		let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+			if Entry.Namespace != crate::Validate::Incremental::Namespace_Gate {
+				return false;
+			}
+
 			let Name = Entry.Name.as_str();
 
 			if let Some((Check, _)) = Name.split_once('/') {
@@ -290,19 +294,23 @@ pub fn Run_Selected_Names(
 
 		let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
 
-		let _ = crate::Validate::Incremental::Prune_With_Dead(
+		let Excluded:Vec<&str> =
+			crate::Validate::Incremental::Verification_Namespaces
+				.iter()
+				.copied()
+				.filter(|Each| {
+					!crate::Validate::Incremental::Gate_Owned_Namespaces
+						.contains(Each)
+				})
+				.collect();
+
+		let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
 			Root,
-			crate::Validate::Incremental::Stage_Gate,
+			"",
 			None,
 			crate::Validate::Incremental::Maximum_Entries,
 			Some(Extra_Ref),
-		);
-
-		let _ = crate::Validate::Incremental::Prune(
-			Root,
-			"TypeScriptValidity",
-			None,
-			crate::Validate::Incremental::Maximum_Entries,
+			&Excluded,
 		);
 	}
 

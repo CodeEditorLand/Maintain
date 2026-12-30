@@ -40,13 +40,15 @@ pub fn Fn(
 
 	SidecarPath:Option<&str>,
 ) -> Result<bool, Enum> {
-	let Data = fs::read_to_string(File)?;
-
 	let mut Parsed:JSONValue =
 		if File.extension().and_then(|s| s.to_str()) == Some("json5") {
+			let Data = fs::read_to_string(File)?;
+
 			json5::from_str(&Data)?
 		} else {
-			serde_json::from_str(&Data)?
+			let Handle = std::fs::File::open(File)?;
+
+			serde_json::from_reader(std::io::BufReader::new(Handle))?
 		};
 
 	let mut Modified = false;
@@ -161,6 +163,49 @@ pub fn Fn(
 	Ok(Modified)
 }
 
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+
+	#[test]
+	fn rewrites_large_json_document_preserving_other_fields() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-edit-json-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("temp root");
+
+		let File = Root.join("tauri.conf.json");
+
+		let Padding = "x".repeat(200_000);
+
+		let Input = format!(
+			"{{\"version\":\"0\",\"productName\":\"Old\",\"identifier\":\"old\",\"pad\":\"{Padding}\"}}"
+		);
+
+		std::fs::write(&File, Input).expect("config write");
+
+		assert!(Fn(&File, "New", "new.id", "1.0.0", None).expect("rewrite"));
+
+		let Parsed:serde_json::Value = serde_json::from_str(
+			&std::fs::read_to_string(&File).expect("read config"),
+		)
+		.expect("parse config");
+
+		assert_eq!(Parsed["version"].as_str(), Some("1.0.0"));
+
+		assert_eq!(Parsed["productName"].as_str(), Some("New"));
+
+		assert_eq!(Parsed["identifier"].as_str(), Some("new.id"));
+
+		assert_eq!(Parsed["pad"].as_str().map(str::len), Some(200_000));
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
 pub mod DedupeJSON;
 
 use std::{fs, path::Path};
