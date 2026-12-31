@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveHandler::Handler::Extract::Record::Wires`; the parent module
 //!   owns the shared contract.
 
-impl Struct {
+impl RecordWires {
 	/// Resolve one `::`-joined ARRT module path to its vocabulary or channel
 	/// wire, trying the whole path then each shorter suffix, so a category
 	/// prefix added by decomposition does not hide the authored module name.
@@ -35,7 +35,12 @@ impl Struct {
 }
 
 use crate::Handler::{
-	Extract::{Read::Normalise::Fn as Normalise, Record::Wires::Struct},
-	Override,
-	Project::{Handler, Wire},
+	Extract::{
+		Read::Normalise::Fn as Normalise,
+		Record::Wires::RecordWires,
+	},
+	Project::{
+		Handler,
+		Wire,
+	},
 };

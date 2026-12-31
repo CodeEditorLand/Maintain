@@ -6,7 +6,7 @@
 //!   `SendUserInterfaceRequest` calls, local bindings and macro token groups of
 //!   one parsed module.
 
-impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
+impl<'ast, 'a> syn::visit::Visit<'ast> for SkyChannelRequestCollector<'a> {
 	/// Record a `SendUserInterfaceRequest` call (channel is argument 1).
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let syn::Expr::Path(Value) = &*Node.func {
@@ -90,4 +90,4 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
 
 use bbtree::unsync::BBTreeMap;
 
-use super::Struct::Struct;
+use super::Struct::SkyChannelRequestCollector;

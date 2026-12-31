@@ -51,7 +51,7 @@ pub fn Fn(
 	Row:&Route_Row,
 
 	Environment:&BBTreeMap<String, String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Preset = Row.Preset.as_str();
 
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
@@ -130,7 +130,7 @@ pub fn Fn(
 	};
 
 	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
-		.map_err(|Cause| Enum::Manifest(Cause))?;
+		.map_err(|Cause| RuntimeErrorEnum::Manifest(Cause))?;
 
 	Hosted::File::WriteAtomic::Fn(
 		&LandRoot.join(Destination),
@@ -138,9 +138,9 @@ pub fn Fn(
 			Body,
 			Digest:Projective::File::Digest_Of::Fn(&Raw),
 		})
-		.map_err(|Cause| Enum::Manifest(Cause))?,
+		.map_err(|Cause| RuntimeErrorEnum::Manifest(Cause))?,
 	)
-	.map_err(|Message| Enum::IO(std::io::Error::other(Message)))?;
+	.map_err(|Message| RuntimeErrorEnum::IO(std::io::Error::other(Message)))?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&LandRoot.join(Destination));
 
@@ -166,19 +166,21 @@ pub mod Allow_Noop;
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use serde::Serialize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::{
 	Driver::Verify::{
 		Allow_Noop::Fn as Allow_Noop,
-		Body::Struct as Body_Row,
+		Body::VerifyBodyRow as Body_Row,
 		Destination::Const as Destination,
 		Discard::Const as Discard,
-		IPC::Struct as IPC_Row,
-		Manifest::Struct as Manifest_Row,
+		IPC::VerifyIPC as IPC_Row,
+		Manifest::VerifyManifestRow as Manifest_Row,
 		Producer::Const as Producer,
-		Resources::Struct as Resources_Row,
+		Resources::VerifyResources as Resources_Row,
 	},
-	Resolution::Route::Table::Route_Row::Struct as Route_Row,
+	Resolution::Route::Table::Route_Row::TableRoute_Row as Route_Row,
 };

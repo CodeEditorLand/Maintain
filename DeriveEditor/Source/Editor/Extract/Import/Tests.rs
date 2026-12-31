@@ -1,8 +1,8 @@
 use super::*;
 use crate::Editor::Extract::Import::{
-	Binding::Struct as BindingRecord,
-	Kind::Enum as BindingKind,
-	Reexport::Struct as ReexportRecord,
+	Binding::ImportBinding as BindingRecord,
+	Kind::ImportKindEnum as BindingKind,
+	Reexport::ImportReexport as ReexportRecord,
 };
 
 /// Every import form is reported with its binding kind.

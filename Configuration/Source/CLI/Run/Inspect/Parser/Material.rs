@@ -11,26 +11,26 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse a material file, check it and print its address.
-pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
-	let Parsed = Composite::Material::Material::Struct::Parse(&Text)
+	let Parsed = Composite::Material::Material::MaterialMaterial::Parse(&Text)
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::Enum::Refused(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 				"material text did not parse".to_string(),
 			)
 		})?;
 
-	Parsed.Check().map_err(::Generator::Runtime::Error::Enum::Refused)?;
+	Parsed.Check().map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Address = M!(Parsed.Address() |> Default);
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Done,
+		Evidential::Record::Word::Enum::RecordWord::Done,
 		&[&Path.display().to_string(), &Address],
 	);
 
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

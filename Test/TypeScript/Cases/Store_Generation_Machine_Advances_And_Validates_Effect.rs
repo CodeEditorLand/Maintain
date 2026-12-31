@@ -6,7 +6,7 @@ fn Fn() {
 
 	assert_eq!(Advance::Fn("Compared", "Skip").expect("skip"), "Unchanged");
 
-	let Write = Effect::Enum::Write {
+	let Write = Effect::GenerationEffect::Write {
 		Path:"Element/Out.ts".to_string(),
 
 		Bytes:b"x".to_vec(),

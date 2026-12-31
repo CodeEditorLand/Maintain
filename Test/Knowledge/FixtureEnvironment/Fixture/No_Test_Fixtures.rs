@@ -13,6 +13,4 @@ fn Fn() {
 		.expect("no test fixtures");
 }
 
-use std::path::PathBuf;
-
 use ::Fixture::Environment;

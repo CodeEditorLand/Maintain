@@ -25,6 +25,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 # The lower Editor cluster the Command/Diff/IPC/Registration/Relay contexts read.
 DeriveEditor = { workspace = true }
 # The shared identity, lexeme and TypeScript syntax owners the base contexts call.

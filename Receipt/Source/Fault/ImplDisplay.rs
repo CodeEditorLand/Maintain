@@ -9,14 +9,14 @@
 //!
 //! - Formats only; carries no context beyond the stored reason.
 
-impl fmt::Display for Enum {
+impl fmt::Display for ReceiptFaultEnum {
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Enum::Write(Why) => write!(Form, "receipt unwritable: {Why}"),
+			ReceiptFaultEnum::Write(Why) => write!(Form, "receipt unwritable: {Why}"),
 
-			Enum::Read(Why) => write!(Form, "receipt unreadable: {Why}"),
+			ReceiptFaultEnum::Read(Why) => write!(Form, "receipt unreadable: {Why}"),
 
-			Enum::Schema(Found) => {
+			ReceiptFaultEnum::Schema(Found) => {
 				write!(
 					Form,
 					"receipt declares `{Found}`, not `{}`",
@@ -24,11 +24,11 @@ impl fmt::Display for Enum {
 				)
 			},
 
-			Enum::Tree(Why) => write!(Form, "tree unreadable: {Why}"),
+			ReceiptFaultEnum::Tree(Why) => write!(Form, "tree unreadable: {Why}"),
 		}
 	}
 }
 
 use std::fmt;
 
-use super::{super::Schema, Enum};
+use super::{super::Schema, ReceiptFaultEnum};

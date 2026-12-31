@@ -11,14 +11,14 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse an invocation file, check it and print its digest.
-pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
 		"invocation",
-		Operational::Activation::Invocation::Struct::Parse,
+		Operational::Activation::Invocation::ActivationInvocation::Parse,
 		|Each| Each.Check(),
 		|Each| Each.Digest(),
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

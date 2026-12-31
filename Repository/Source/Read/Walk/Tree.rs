@@ -37,12 +37,12 @@ pub mod Cap;
 ///
 /// Returns `Enum::Git` when the root cannot be opened or a repository's
 /// submodule list cannot be read.
-pub fn Fn(Root:&Path) -> Type<Vec<crate::Struct>> {
+pub fn Fn(Root:&Path) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
 	let mut Seen:BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	let mut Pending:VecDeque<(PathBuf, usize)> = VecDeque::new();
 
-	let mut Found:Vec<crate::Struct> = Vec::new();
+	let mut Found:Vec<crate::RepositoryRepository> = Vec::new();
 
 	Pending.push_back((Root.to_path_buf(), 0));
 
@@ -92,4 +92,4 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeSet;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

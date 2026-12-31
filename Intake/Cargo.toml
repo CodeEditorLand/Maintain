@@ -25,6 +25,7 @@ path = "Configuration/Source/Bin/Feature.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 Compositional = { workspace = true }
 Hosted = { workspace = true }
 

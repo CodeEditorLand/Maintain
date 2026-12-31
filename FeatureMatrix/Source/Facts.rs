@@ -60,6 +60,54 @@ impl Knowledge {
 	}
 }
 
+/// Validates the knowledge counts: each sided table's side distribution sums to its row count.
+pub fn Validate_Knowledge(Body:&Knowledge) -> Result<(), String> {
+	for (Table, By_Side) in [
+		("services", &Body.ServicesBySide),
+		("channels", &Body.ChannelsBySide),
+		("commands", &Body.CommandsBySide),
+	] {
+		let Distributed:usize = By_Side.values().copied().sum();
+
+		if Distributed != Body.Count(Table) {
+			return Err(format!(
+				"feature-matrix knowledge: {Table} side distribution {Distributed} != rows {}",
+				Body.Count(Table)
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// Canonical feature-matrix knowledge Container kind (`Body = Knowledge`).
+Common::Define_Notice_Kind!(
+	KnowledgeKind,
+	"FeatureMatrixKnowledge",
+	Knowledge,
+	Columns = ["Counts", "ServicesBySide", "ChannelsBySide", "CommandsBySide"],
+	Validate = Validate_Knowledge
+);
+/// Canonical Container row for the VS Code knowledge counts.
+pub type KnowledgeContainer = Common::Notice::Row<KnowledgeKind>;
+
+impl Knowledge {
+	/// Total fact rows across every scanned table, measured in Containers (1 row = 1 C).
+	pub fn Total(&self) -> Common::Notice::ContainerCount {
+		Common::Notice::ContainerCount::New(
+			self.Counts.values().copied().sum::<usize>() as u64,
+		)
+	}
+
+	/// Wraps these knowledge counts as one canonical Container row.
+	pub fn As_Container(&self) -> KnowledgeContainer {
+		KnowledgeContainer::From_Body(
+			String::from("FeatureMatrix:Knowledge"),
+			self.clone(),
+		)
+	}
+}
+
 /// The typed store rows for one scanned fact table, when it is store-backed.
 fn Store_Rows(
 	Store:&Path,

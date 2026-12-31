@@ -12,7 +12,7 @@
 //! - Does not resolve aliases: `ConfigurationCore::CLI` owns them.
 
 /// List every profile name, sorted.
-pub fn Fn(Config:&Struct) -> Vec<&str> {
+pub fn Fn(Config:&MaintainConfigurationRow) -> Vec<&str> {
 	let mut Profiles:Vec<&str> =
 		Config.Profiles.keys().map(|Name| Name.as_str()).collect();
 
@@ -21,4 +21,4 @@ pub fn Fn(Config:&Struct) -> Vec<&str> {
 	Profiles
 }
 
-use crate::Configuration::Struct;
+use crate::Configuration::MaintainConfigurationRow;

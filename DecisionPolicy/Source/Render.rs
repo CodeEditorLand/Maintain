@@ -54,22 +54,45 @@ fn Header(Output:&Output) -> String {
 	.Code_Preamble(Some(Output.Digest.as_str()), &[])
 }
 
+/// Render the canonical TypeScript Container row surface for one decision family.
+fn Row_Kind(Out:&mut String, Name:&str) {
+	let _ = write!(
+		Out,
+		"export interface {Name}Kind extends Kind {{\n\treadonly Body: {Name}Body;\n\treadonly Name: \"{Name}\";\n\treadonly Facets: NoFacets;\n}}\n\n"
+	);
+
+	let _ = write!(
+		Out,
+		"export type {Name} = Container<{Name}Kind>;\n\n"
+	);
+
+	let _ = write!(
+		Out,
+		"export const Create{Name} = (NoticeID: NoticeID, Body: {Name}Body, Slots: ContainerSlots<{Name}Kind> = {{}}): {Name} => CreateContainer<{Name}Kind>(NoticeID, Body, Slots);\n\n"
+	);
+}
+
 /// Render the TypeScript projection consumed by Sky/Wind.
 pub fn TypeScript(Output:&Output) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
 
-	Out.push_str("export interface OperationClassDecision {\n\treadonly TimeoutMilliseconds: number;\n\treadonly RetryMilliseconds: number;\n\treadonly Reason: string;\n}\n\n");
+	Out.push_str(Common::Generated::TS_Container_Import);
 
-	Out.push_str("const OperationClassRows: readonly (readonly [string, number, number, string])[] = [\n");
+	Out.push_str("export interface OperationClassDecisionBody {\n\treadonly Class: string;\n\treadonly TimeoutMilliseconds: number;\n\treadonly RetryMilliseconds: number;\n\treadonly Reason: string;\n}\n\n");
+
+	Row_Kind(&mut Out, "OperationClassDecision");
+
+	Out.push_str("export const OperationClassDecisions: readonly OperationClassDecision[] = [\n");
 
 	for Row in Rows(Output, "OperationClass") {
 		let (Timeout, Retry) = Parse_Operation_Class(&Row.Value);
 
 		let _ = write!(
 			Out,
-			"\t[{}, {}, {}, {}],\n",
+			"\tCreateOperationClassDecision({}, {{ Class: {}, TimeoutMilliseconds: {}, RetryMilliseconds: {}, Reason: {} }}),\n",
+			format!("\"OperationClassDecision:{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			Timeout,
 			Retry,
@@ -77,41 +100,64 @@ pub fn TypeScript(Output:&Output) -> String {
 		);
 	}
 
-	Out.push_str("];\n\nexport const OperationClasses: Readonly<Record<string, OperationClassDecision>> = Object.fromEntries(\n\tOperationClassRows.map(([Key, TimeoutMilliseconds, RetryMilliseconds, Reason]): [string, OperationClassDecision] => [Key, { TimeoutMilliseconds, RetryMilliseconds, Reason }]),\n);\n\n");
+	Out.push_str("];\n\nexport const OperationClasses: Readonly<Record<string, OperationClassDecision>> = Object.fromEntries(\n\tOperationClassDecisions.map((Row): [string, OperationClassDecision] => [Row.Body.Class, Row]),\n);\n\n");
 
 	Out.push_str("export const LookupOperationClass = (Class: string): OperationClassDecision | undefined => OperationClasses[Class];\n");
 
 	Out.push_str("\nexport const ResolveOperationClass = (Class: string): OperationClassDecision => {\n\tconst Row = OperationClasses[Class];\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Unknown operation class: ${Class}`);\n\t}\n\n\treturn Row;\n};\n");
 
-	Out.push_str("export const ChannelRouteSwallows: readonly (readonly [string, string, string])[] = [\n");
+	Out.push_str("export interface ChannelRouteSwallowBody {\n\treadonly Channel: string;\n\treadonly Kind: string;\n\treadonly Owner: string;\n}\n\n");
+
+	Row_Kind(&mut Out, "ChannelRouteSwallow");
+
+	Out.push_str("export const ChannelRouteSwallows: readonly ChannelRouteSwallow[] = [\n");
 
 	for Row in Rows(Output, "ChannelRouteSwallow") {
+		let Channel = Parse_Field(&Row.Value, "Channel");
+
+		let Kind = Parse_Field(&Row.Value, "Kind");
+
 		let _ = write!(
 			Out,
-			"\t[{}, {}, {}],\n",
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Channel"))),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Kind"))),
+			"\tCreateChannelRouteSwallow({}, {{ Channel: {}, Kind: {}, Owner: {} }}),\n",
+			format!(
+				"\"ChannelRouteSwallow:{}:{}\"",
+				Hosted::Escape::Rust::Fn(&Channel),
+				Hosted::Escape::Rust::Fn(&Kind)
+			),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Channel)),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Kind)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner")))
 		);
 	}
 
-	Out.push_str("];\n\nexport const ChannelRouteTiers: readonly (readonly [string, string])[] = [\n");
+	Out.push_str("];\n\nexport interface ChannelRouteTierBody {\n\treadonly Prefix: string;\n\treadonly Capability: string;\n}\n\n");
+
+	Row_Kind(&mut Out, "ChannelRouteTier");
+
+	Out.push_str("export const ChannelRouteTiers: readonly ChannelRouteTier[] = [\n");
 
 	for Row in Rows(Output, "ChannelRouteTier") {
 		let _ = write!(
 			Out,
-			"\t[{}, {}],\n",
+			"\tCreateChannelRouteTier({}, {{ Prefix: {}, Capability: {} }}),\n",
+			format!("\"ChannelRouteTier:{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Capability")))
 		);
 	}
 
-	Out.push_str("];\n\nexport const ChannelRouteAliases: readonly (readonly [string, string])[] = [\n");
+	Out.push_str("];\n\nexport interface ChannelRouteAliasBody {\n\treadonly Channel: string;\n\treadonly Prefix: string;\n}\n\n");
+
+	Row_Kind(&mut Out, "ChannelRouteAlias");
+
+	Out.push_str("export const ChannelRouteAliases: readonly ChannelRouteAlias[] = [\n");
 
 	for Row in Rows(Output, "ChannelRouteAlias") {
 		let _ = write!(
 			Out,
-			"\t[{}, {}],\n",
+			"\tCreateChannelRouteAlias({}, {{ Channel: {}, Prefix: {} }}),\n",
+			format!("\"ChannelRouteAlias:{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix")))
 		);

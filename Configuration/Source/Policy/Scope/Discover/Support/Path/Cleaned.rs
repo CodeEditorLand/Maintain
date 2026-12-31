@@ -10,7 +10,7 @@
 //!   contract.
 
 /// The roots the policy names, cleaned for comparison.
-pub fn Fn(Resolved:&crate::Policy::Struct) -> Vec<String> {
+pub fn Fn(Resolved:&crate::Policy::MaintainPolicy) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for Root in Resolved.Scope.Roots.iter().chain(Resolved.Scope.Extra.iter()) {
@@ -22,11 +22,9 @@ pub fn Fn(Resolved:&crate::Policy::Struct) -> Vec<String> {
 	Out
 }
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-use ::Generator::Runtime::Error::Result::Type;
+use prun::Crawl::Request::Respect;
 
-use ::Manifest::{Kind, Struct};
+use ::Manifest::{
+	Kind,
+	ManifestManifest,
+};

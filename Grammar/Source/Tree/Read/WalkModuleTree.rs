@@ -145,4 +145,4 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
+use crate::Tree::Contract::TreeDirectory::ContractTreeDirectory as TreeDirectory;

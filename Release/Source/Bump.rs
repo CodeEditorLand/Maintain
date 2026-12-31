@@ -44,7 +44,7 @@ pub mod Source;
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a manifest cannot be read, parsed, or edited.
-pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
+pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> ErrorResultType<Vec<ReleaseMember>> {
 	let Root = LandRoot.join(crate::Bump::Config::Manifest::Const);
 
 	let Before = crate::Bump::Source::Read::Fn(&Root)?;
@@ -58,10 +58,10 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	// Every member manifest is its own read, parse and one-value edit, so the
 	// scan runs on the pool and keeps the member order; the writes below stay
 	// sequential and in the same order.
-	let Pending:Vec<(PathBuf, String, DocumentMut, Struct)> = Pool::Ordered::Fn::Fn(
+	let Pending:Vec<(PathBuf, String, DocumentMut, ReleaseMember)> = Pool::Ordered::Fn::Fn(
 		&Listed,
 
-		|Each:&String| -> Type<Option<(PathBuf, String, DocumentMut, Struct)>> {
+		|Each:&String| -> ErrorResultType<Option<(PathBuf, String, DocumentMut, ReleaseMember)>> {
 			let At = LandRoot.join(Each).join(crate::Bump::Config::Manifest::Const);
 
 			let Text = crate::Bump::Source::Read::Fn(&At)?;
@@ -85,7 +85,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 
 				Next,
 
-				Struct { Name:Title, Path:At, Version:Current },
+				ReleaseMember { Name:Title, Path:At, Version:Current },
 			)))
 		},
 	)?
@@ -101,7 +101,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 		}
 	}
 
-	let mut Found:Vec<Struct> = Vec::new();
+	let mut Found:Vec<ReleaseMember> = Vec::new();
 
 	for (_, _, _, Each) in Pending {
 		Found.push(Each);
@@ -110,13 +110,22 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> Type<Vec<Struct>> {
 	Ok(Found)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::{
+	Path,
+	PathBuf,
 };
 
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use toml_edit::{
+	DocumentMut,
+	Value,
+	value,
+};
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
 use ::Runtime::Pool;
 
-use crate::Member::Struct;
+use crate::Member::ReleaseMember;

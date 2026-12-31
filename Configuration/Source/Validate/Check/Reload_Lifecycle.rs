@@ -79,7 +79,7 @@ const Handler_Migrations:&[(&str, &str, &str)] = &[
 ];
 
 /// Run the reload/restart lifecycle ownership check.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("reload-lifecycle");

@@ -1,18 +1,20 @@
 //! # Release::Bump::Source::Parse: Parse one manifest as a document that keeps its comments and order.
 
 /// Parse one manifest as a document that keeps its comments and order.
-pub fn Fn(Text:&str, At:&Path) -> Type<DocumentMut> {
+pub fn Fn(Text:&str, At:&Path) -> ErrorResultType<DocumentMut> {
 	Text.parse::<DocumentMut>()
-		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
+		.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::Path;
+
+use toml_edit::{
+	DocumentMut,
+	Value,
+	value,
 };
 
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
-
-use crate::Member::Struct;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

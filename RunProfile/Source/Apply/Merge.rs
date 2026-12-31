@@ -57,4 +57,4 @@ pub fn Fn(Base:&Profile, Override:&Profile) -> Profile {
 	}
 }
 
-use ::RunProfileModel::Entry::Struct as Profile;
+use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;

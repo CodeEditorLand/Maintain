@@ -10,15 +10,15 @@
 //!   shared contract.
 
 /// Whether one predicate form accepts a method name.
-pub fn Fn(Form:&Predicate::Enum, Method:&str) -> bool {
+pub fn Fn(Form:&Predicate::ProjectPredicateEnum, Method:&str) -> bool {
 	match Form {
-		Predicate::Enum::Exact(Text) => Text == Method,
+		Predicate::ProjectPredicateEnum::Exact(Text) => Text == Method,
 
-		Predicate::Enum::Prefix(Text) => Method.starts_with(Text.as_str()),
+		Predicate::ProjectPredicateEnum::Prefix(Text) => Method.starts_with(Text.as_str()),
 
-		Predicate::Enum::Suffix(Text) => Method.ends_with(Text.as_str()),
+		Predicate::ProjectPredicateEnum::Suffix(Text) => Method.ends_with(Text.as_str()),
 
-		Predicate::Enum::Other(_) => false,
+		Predicate::ProjectPredicateEnum::Other(_) => false,
 	}
 }
 

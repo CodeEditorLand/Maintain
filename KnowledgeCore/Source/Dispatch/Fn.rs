@@ -7,7 +7,7 @@
 /// Returns a message when the store is absent, the Land root cannot be
 /// resolved, a producer has no declared command, a command cannot start, or a
 /// producer exits non-zero.
-pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
+pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::DispatchOutcomeRow, String> {
 	if !Store.is_file() {
 		return Err(format!(
 			"dispatch: store {} does not exist",
@@ -37,7 +37,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 		for Each in &Claims {
 			if Store::Runtime::Poll::Fn(
 				Store,
-				&[Store::Runtime::Poll::Need::Struct {
+				&[Store::Runtime::Poll::Need::PollNeed {
 					From:&Each.From,
 
 					Kind:&Each.Kind,
@@ -117,7 +117,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 
 	let Row = Store::Flow::Round::Advance::Fn(Store)?;
 
-	Ok(super::Outcome::Struct {
+	Ok(super::Outcome::DispatchOutcomeRow {
 		Ran,
 		Round:Row.Round,
 		Rounds,

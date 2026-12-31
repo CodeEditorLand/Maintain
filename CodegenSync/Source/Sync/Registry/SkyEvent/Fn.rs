@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
-//!   the test remains the cross-check.
+//! - The Common source-text mirror tests were pruned: this generator plus the
+//!   generated-output freshness gate enforce the mirror from the one table.
 //! - Does not type-check the rendered TypeScript; the shared write stage gates
 //!   each changed `.ts` output once at its real path.
 
@@ -33,7 +33,7 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, the alias table is missing, or the rendered TypeScript does not
 /// parse.
-pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let Pairs = ::DeriveChannel::SkyEvent::CommonAliases::Fn(LandRoot)?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
@@ -43,7 +43,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	super::super::super::Mirror::Fn::Fn(
 		LandRoot,
-		super::super::super::Mirror::Request::Struct {
+		super::super::super::Mirror::Request::MirrorRequestRow {
 			Aliases:&Aliases,
 
 			Destination:super::Constants::Destination::Const,
@@ -63,4 +63,4 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

@@ -9,7 +9,7 @@
 //! - One leaf of `Oracle::Module`; the parent module owns the shared contract.
 
 /// A declaration node, however the statement wraps it.
-pub enum Enum<'a, 'b> {
+pub enum ModuleNode<'a, 'b> {
 	Interface(&'b TSInterfaceDeclaration<'a>),
 
 	Class(&'b Class<'a>),

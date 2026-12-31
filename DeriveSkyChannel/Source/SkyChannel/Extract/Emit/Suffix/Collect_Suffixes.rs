@@ -17,7 +17,7 @@
 /// general; when the module names the suffixes it accepts (a match allowlist,
 /// a doc contract or an explicit wire literal), expanding the prefix only to
 /// those suffixes keeps an unreachable wire out of the emitter's provenance.
-pub fn Fn(Source:&syn::File, Events:&[Event::Struct]) -> Vec<String> {
+pub fn Fn(Source:&syn::File, Events:&[Event::ProjectEventRow]) -> Vec<String> {
 	struct LiteralCollector {
 		/// Every string literal in the module, in source order.
 		Raw:Vec<String>,

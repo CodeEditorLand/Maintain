@@ -7,8 +7,8 @@ pub(in crate::Exchange) fn Fn(
 	ScopeName:&str,
 
 	Identity:&str,
-) -> Type<PathBuf> {
-	match Digest::Type::Parse(Identity).is_some() {
+) -> ErrorResultType<PathBuf> {
+	match Digest::IdentityDigest::Parse(Identity).is_some() {
 		true => {},
 
 		false => {
@@ -25,6 +25,6 @@ pub(in crate::Exchange) fn Fn(
 use std::path::{Path, PathBuf};
 
 use Identity::Digest;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::super::Contract::Error::Fn as Error;

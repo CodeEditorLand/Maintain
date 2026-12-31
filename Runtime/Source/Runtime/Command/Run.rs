@@ -32,7 +32,7 @@
 ///
 /// Returns `Enum::Command` when the program cannot be started or its output
 /// cannot be collected.
-pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Specification = Hosted::Process::Specification::New(&Resolved)
@@ -60,10 +60,10 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
 			| Hosted::Process::Error::Runtime { Message } => Message,
 		};
 
-		Enum::Command(format!("{}: {}", Resolved, Message))
+		RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Message))
 	})?;
 
-	Ok(Struct {
+	Ok(CommandOutputRow {
 		Code:Outcome.ExitCode.unwrap_or(-1),
 
 		Stderr:Outcome.Stderr.Text(),
@@ -74,6 +74,6 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::Command::Output::Struct;
+use crate::Command::Output::CommandOutputRow;

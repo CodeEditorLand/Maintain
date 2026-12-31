@@ -14,11 +14,11 @@
 /// A call whose variant the table does not state yields no route: the join is
 /// the fact, and half a fact is not one.
 pub fn Fn(
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 
-	Calls:&[Call::Struct],
-) -> Vec<Route::Struct> {
-	let mut Routes:Vec<Route::Struct> = Vec::new();
+	Calls:&[Call::ProjectCall],
+) -> Vec<Route::ProjectRoute> {
+	let mut Routes:Vec<Route::ProjectRoute> = Vec::new();
 
 	for Each in Calls {
 		let Wire =
@@ -28,7 +28,7 @@ pub fn Fn(
 				None => continue,
 			};
 
-		Routes.push(Route::Struct {
+		Routes.push(Route::ProjectRoute {
 			Function:Each.Function.clone(),
 
 			Variant:Each.Variant.clone(),

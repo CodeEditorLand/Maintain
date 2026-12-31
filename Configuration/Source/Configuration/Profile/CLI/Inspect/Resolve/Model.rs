@@ -20,7 +20,7 @@
 //! - Does not resolve a profile; `Build::Resolution::Plan::Resolve` owns that.
 
 /// One profile resolution in a format-neutral shape.
-pub struct Struct {
+pub struct ResolveModelRow {
 	/// The resolved profile name after alias following.
 	pub Name:String,
 
@@ -51,7 +51,7 @@ pub fn From_Plan(
 	Context:&crate::Build::Resolution::Plan::Context,
 
 	Route:bool,
-) -> Struct {
+) -> ResolveModelRow {
 	let Resolved = Context.Plan.Profile.clone();
 
 	let Entry = &Context.Entry;
@@ -93,7 +93,7 @@ pub fn From_Plan(
 		None => (BBTreeMap::new(), false),
 	};
 
-	Struct {
+	ResolveModelRow {
 		Name:Resolved,
 
 		Route:Route_Summary,

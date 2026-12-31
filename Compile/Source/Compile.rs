@@ -49,14 +49,14 @@ pub(super) fn Fn(
 		)
 	})?;
 
-	let mut Config = Rest::Configuration::Request::Compiler::Struct::default();
+	let mut Config = Rest::Configuration::Request::Compiler::RequestCompilerRow::default();
 
 	Config.Module = "esmodule".to_string();
 
 	Config.ModuleFormat =
-		Rest::Configuration::ModuleFormat::Enum::Parse("esmodule");
+		Rest::Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("esmodule");
 
-	let Options = Rest::Configuration::Request::Compile::Struct {
+	let Options = Rest::Configuration::Request::Compile::RequestCompileRow {
 		Config,
 
 		Entry:vec![vec![Dir.to_string_lossy().to_string()]],
@@ -64,7 +64,7 @@ pub(super) fn Fn(
 		Exclude:vec!["node_modules".to_string(), ".d.ts".to_string()],
 
 		Output:Out.to_string_lossy().to_string(),
-		..Rest::Configuration::Request::Compile::Struct::default()
+		..Rest::Configuration::Request::Compile::RequestCompileRow::default()
 	};
 
 	let Runtime = Hosted::Execution::Runtime::Build(

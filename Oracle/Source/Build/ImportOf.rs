@@ -62,5 +62,5 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 
 use crate::{
 	Build::NameOfExport::Fn as NameOfExport,
-	Scan::Import::Struct as Import,
+	Scan::Import::ScanImport as Import,
 };

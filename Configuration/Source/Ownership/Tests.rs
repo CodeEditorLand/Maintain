@@ -16,7 +16,7 @@ use std::path::PathBuf;
 struct Fixture {
 	Root:PathBuf,
 
-	View:crate::Registry::Ledger::Struct,
+	View:crate::Registry::Ledger::RegistryLedgerRow,
 }
 
 impl Fixture {
@@ -28,7 +28,7 @@ impl Fixture {
 
 		std::fs::create_dir_all(&Root).unwrap();
 
-		Fixture { Root, View:crate::Registry::Ledger::Struct::default() }
+		Fixture { Root, View:crate::Registry::Ledger::RegistryLedgerRow::default() }
 	}
 
 	fn Write(&self, Relative:&str, Text:&str) {
@@ -41,8 +41,8 @@ impl Fixture {
 		std::fs::write(At, Text).unwrap();
 	}
 
-	fn Ledger(&mut self, Producers:&[crate::Registry::Ledger::Row::Struct]) {
-		self.View = crate::Registry::Ledger::Struct {
+	fn Ledger(&mut self, Producers:&[crate::Registry::Ledger::Row::LedgerRowRow]) {
+		self.View = crate::Registry::Ledger::RegistryLedgerRow {
 			Schema:String::from("Land.Generation/1"),
 
 			Generators:Producers.to_vec(),
@@ -66,8 +66,8 @@ fn Generator(
 	Inputs:&[&str],
 
 	Outputs:&[&str],
-) -> crate::Registry::Ledger::Row::Struct {
-	crate::Registry::Ledger::Row::Struct {
+) -> crate::Registry::Ledger::Row::LedgerRowRow {
+	crate::Registry::Ledger::Row::LedgerRowRow {
 		ID:ID.to_string(),
 
 		Owner:Owner.to_string(),
@@ -539,7 +539,7 @@ fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
 
 	Declared_JSON(&mut Fixture);
 
-	let Options = ::ValidateModel::Options::Struct {
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.Root.clone()),
 
 		..Default::default()

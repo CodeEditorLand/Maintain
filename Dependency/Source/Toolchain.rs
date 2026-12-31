@@ -144,6 +144,34 @@ mod Tests {
 	}
 }
 
+
+/// Validates one Row row: Tool is required.
+pub fn Validate_Row(Body:&Row) -> Result<(), String> {
+	if Body.Tool.trim().is_empty() {
+		return Err(String::from("DependencyRow: Tool is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyRow Container kind (`Body = Row`).
+Carrier::Define_Container_Kind!(
+	RowKind,
+	"DependencyRow",
+	Row,
+	Columns = ["Tool", "Required", "Override"],
+	Validate = Validate_Row
+);
+/// Canonical Container row for one Row.
+pub type RowContainer = Carrier::Row<RowKind>;
+
+impl Row {
+	/// Wraps this Row row as one canonical Container row.
+	pub fn As_Container(&self) -> RowContainer {
+		RowContainer::From_Body(format!("DependencyRow:{}", self.Tool), self.clone())
+	}
+}
+
 use Hosted::Environment::Toolchain::{
 	Diagnostic::Diagnostic,
 	Requirement::Requirement,

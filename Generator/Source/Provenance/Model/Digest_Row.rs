@@ -12,4 +12,4 @@
 
 /// One recorded input or output digest, identical to the canonical certificate
 /// row.
-pub type Struct = Hosted::Certificate::DigestRow;
+pub type ModelDigest_RowRow = Hosted::Certificate::DigestRow;

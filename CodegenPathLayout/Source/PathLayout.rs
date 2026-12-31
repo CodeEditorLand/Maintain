@@ -30,9 +30,9 @@
 //!   LF-terminated.
 
 /// Emit the generated TypeScript path-layout projection.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	Common::Profile::Layout::Validate::Fn().map_err(|Cause| {
-		Enum::Manifest(format!("path-layout table: {Cause}"))
+		RuntimeErrorEnum::Manifest(format!("path-layout table: {Cause}"))
 	})?;
 
 	let At = LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts");
@@ -60,4 +60,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

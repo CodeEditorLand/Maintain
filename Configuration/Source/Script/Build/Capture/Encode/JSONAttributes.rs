@@ -1,12 +1,12 @@
 //! # Script::Build::Capture::Encode::JSONAttributes: The positional `key=value` pairs as OTLP attribute objects.
 
 /// The positional `key=value` pairs as OTLP attribute objects.
-pub(crate) fn Fn(Properties:&[String]) -> Type<String> {
+pub(crate) fn Fn(Properties:&[String]) -> ErrorResultType<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in Properties {
 		let (Key, Value) = M!(Take_Some_Or(Each.split_once('='), Pair, {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"property `{}` is not key=value",
 				Each
 			)));
@@ -22,9 +22,9 @@ pub(crate) fn Fn(Properties:&[String]) -> Type<String> {
 	Ok(Out.join(","))
 }
 
-use std::{fs, io::Read, path::Path};
+use std::io::Read;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::CodegenProduct::Product;
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

@@ -41,7 +41,7 @@
 ///
 /// Returns `Enum::Refused` when the environment cannot be resolved and
 /// `Enum::Manifest` when rendering or writing fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Emit::Struct::EngineEmit> {
 	let Values = super::super::Environment::Fn::Fn(LandRoot)?;
 
 	let At = LandRoot
@@ -61,7 +61,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	}
 
 	let Object = M!(Take_Some_Or(Data.as_object_mut(), Object, {
-		return Err(Enum::Manifest(format!("{}: not an object", At.display())));
+		return Err(RuntimeErrorEnum::Manifest(format!("{}: not an object", At.display())));
 	}));
 
 	let Short = super::Pick::Fn(&Values, "ProductNameShort", "FIDDEE");
@@ -178,7 +178,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	Object.insert("extensionEnabledApiProposals".into(), Proposals);
 
 	let Data_Bytes = serde_json::to_vec(&Data)
-		.map_err(|Each| Enum::Refused(format!("product: {Each}")))?;
+		.map_err(|Each| RuntimeErrorEnum::Refused(format!("product: {Each}")))?;
 
 	let Material =
 		Emit::Skip::Digest_Material(&[&Hosted::Digest::Bytes::Fn(&Data_Bytes)]);
@@ -209,5 +209,5 @@ use std::{fs, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };

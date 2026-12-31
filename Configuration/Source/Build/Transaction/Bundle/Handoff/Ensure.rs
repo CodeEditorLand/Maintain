@@ -10,16 +10,16 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Plan:&Decision::Struct,
+	Plan:&Decision::ContractDecisionRow,
 
 	Environment:&mut BBTreeMap<String, String>,
 
 	Rest:&str,
 
 	Release:bool,
-) -> Type<Handoff> {
+) -> ErrorResultType<Handoff> {
 	if Plan.Mode != "bundled" {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"Bundle::Ensure requires mode=bundled; profile {} resolved mode={}",
 			Plan.Profile, Plan.Mode
 		)));
@@ -74,11 +74,11 @@ pub fn Fn(
 	Hosted::File::WriteChanged::Fn(
 		&Request_Path,
 		&(serde_json::to_string_pretty(&Request).map_err(|Cause| {
-			Enum::Refused(format!("bundle request serialise: {Cause}"))
+			RuntimeErrorEnum::Refused(format!("bundle request serialise: {Cause}"))
 		})? + "\n"),
 	)
 	.map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"bundle request {}: {Cause}",
 			Request_Path.display()
 		))
@@ -99,18 +99,22 @@ pub fn Fn(
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
-	let Request_Flag =
-		format!("--{}", Rest::CLI::Parser::Registry::Request.Name);
-
-	let Out_Flag = format!("--{}", Rest::CLI::Parser::Registry::Out.Name);
-
-	let Args = [
+	let Args_Owned = Rest::CLI::Parser::Registry::Command(
 		Rest::CLI::Parser::Registry::WorkbenchBundle,
-		Request_Flag.as_str(),
-		Request_Rel.as_str(),
-		Out_Flag.as_str(),
-		Out_Rel.as_str(),
-	];
+		&[
+			(
+				Rest::CLI::Parser::Registry::Request.Name,
+				Some(Request_Rel.as_str()),
+			),
+			(
+				Rest::CLI::Parser::Registry::Out.Name,
+				Some(Out_Rel.as_str()),
+			),
+		],
+	)
+	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("Rest WorkbenchBundle: {Cause}")))?;
+
+	let Args:Vec<&str> = Args_Owned.iter().map(String::as_str).collect();
 
 	let Manifest_Path = Out_Directory.join("manifest.json");
 
@@ -132,13 +136,13 @@ pub fn Fn(
 				&Program, &Args, LandRoot, &Pairs,
 			)
 			.map_err(|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"Rest WorkbenchBundle could not run: {Cause}"
 				))
 			})?;
 
 			if Code != 0 {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"Rest WorkbenchBundle exited {Code} for buildID {}",
 					Plan.BuildID
 				)));
@@ -205,25 +209,26 @@ pub fn Fn(
 	})
 }
 
-use std::path::{Component, Path, PathBuf};
+use std::path::{
+	Path,
+};
 
 use bbtree::unsync::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::{
 	Contract::Decision,
 	Transaction::Bundle::{
 		Contract::{
-			Handoff::Struct as Handoff,
-			ManifestSchema::Const as MANIFEST_SCHEMA,
-			Request::Struct as Request,
+			Handoff::ContractHandoff as Handoff,
+			Request::ContractRequestRow as Request,
 			RequestSchema::Const as REQUEST_SCHEMA,
 		},
 		Handoff::{
 			Cache_Key::Fn as Cache_Key,
-			Safe_Relative::Fn as Safe_Relative,
-			Safe_URL_Path::Fn as Safe_URL_Path,
 			Source_Digest::Fn as Source_Digest,
 			Validate_Manifest::Fn as Validate_Manifest,
 		},

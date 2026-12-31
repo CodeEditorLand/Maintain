@@ -19,11 +19,11 @@ pub(crate) fn Fn(
 	LandRoot:&std::path::Path,
 
 	Environment:&BBTreeMap<String, String>,
-) -> ::Generator::Runtime::Error::Result::Type<Vec<String>> {
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<Vec<String>> {
 	::MountainComposition::Tauri::Clear_Resource_Destination::Report(
 		LandRoot, true,
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
 		LandRoot,
@@ -38,7 +38,7 @@ pub(crate) fn Fn(
 		Environment,
 		Icons.as_ref(),
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	Ok(vec!["--config".to_string(), Override])
 }

@@ -2,7 +2,7 @@
 
 /// One pair of canonical byte strings.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct SupportTextRow {
 	/// The `Declared` profile's bytes.
 	pub(crate) Declared:String,
 

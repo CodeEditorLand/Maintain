@@ -8,11 +8,3 @@ pub(crate) fn Fn(Key:&str, Fallback:&str) -> String {
 		_ => Fallback.to_string(),
 	}
 }
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::{self, Output::Struct as Output};

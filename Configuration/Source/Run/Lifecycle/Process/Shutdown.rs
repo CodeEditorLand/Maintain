@@ -14,5 +14,5 @@
 /// Print the shutdown line for a development run.
 pub fn Fn() { Report::Line(Word::Note, &["Shutting down run process..."]); }
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;

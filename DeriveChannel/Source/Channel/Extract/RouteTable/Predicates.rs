@@ -14,14 +14,14 @@ pub fn Fn(
 	Expression:&syn::Expr,
 
 	Path:&str,
-) -> Result<Vec<Predicate::Struct>, Vec<String>> {
+) -> Result<Vec<Predicate::ProjectPredicateRow>, Vec<String>> {
 	let Array = ::Derive::Table::Array::Fn(Expression, Path)?;
 
-	let mut Out:Vec<Predicate::Struct> = Vec::new();
+	let mut Out:Vec<Predicate::ProjectPredicateRow> = Vec::new();
 
 	for Each in &Array.elems {
 		match ::Derive::Table::Str::Fn(Each) {
-			Some(Prefix) => Out.push(Predicate::Struct { Prefix }),
+			Some(Prefix) => Out.push(Predicate::ProjectPredicateRow { Prefix }),
 
 			None => {
 				return Err(vec![format!(

@@ -15,7 +15,7 @@ pub fn Fn(
 	Store:&Path,
 
 	Facts:Option<&Path>,
-) -> Result<super::Outcome::Struct, String> {
+) -> Result<super::Outcome::RoundOutcomeRow, String> {
 	// The state before any round runs; each round is compared against the one
 	// before it, so "settled" means a round that produced no change - not a
 	// round that ran.
@@ -49,7 +49,7 @@ pub fn Fn(
 			if Now == *Previous {
 				super::Clock::Fn(
 					Store,
-					&Record::Clock::Type {
+					&Record::Clock::RecordClock {
 						Input:super::Input::Fn(Facts)?,
 
 						Round,
@@ -69,7 +69,7 @@ pub fn Fn(
 
 	match Result {
 		Ok((Settled, Pass)) => {
-			Ok(super::Outcome::Struct {
+			Ok(super::Outcome::RoundOutcomeRow {
 				Converged:true,
 
 				Oscillated:false,
@@ -80,11 +80,11 @@ pub fn Fn(
 			})
 		},
 
-		Err(Kernel::Fix::Error::Enum::Step(Why)) => Err(Why),
+		Err(Kernel::Fix::Error::FixErrorEnum::Step(Why)) => Err(Why),
 
 		// A state that repeats an earlier round is a circle, not a fixed point.
-		Err(Kernel::Fix::Error::Enum::Oscillates { Passes, State }) => {
-			Ok(super::Outcome::Struct {
+		Err(Kernel::Fix::Error::FixErrorEnum::Oscillates { Passes, State }) => {
+			Ok(super::Outcome::RoundOutcomeRow {
 				Converged:false,
 
 				Oscillated:true,
@@ -95,8 +95,8 @@ pub fn Fn(
 			})
 		},
 
-		Err(Kernel::Fix::Error::Enum::Unsettled { Passes, State }) => {
-			Ok(super::Outcome::Struct {
+		Err(Kernel::Fix::Error::FixErrorEnum::Unsettled { Passes, State }) => {
+			Ok(super::Outcome::RoundOutcomeRow {
 				Converged:false,
 
 				Oscillated:false,

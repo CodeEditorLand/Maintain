@@ -8,10 +8,10 @@ fn Fn() {
 
 	std::fs::create_dir_all(&DTO).expect("DTO directory");
 
-	let Ledger = LibraryMaintain::Registry::Ledger::Struct {
+	let Ledger = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Test.DTO"),
 
 			Owner:String::from("Test"),

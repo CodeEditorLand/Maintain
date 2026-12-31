@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the
 //!   shared contract.
 
-impl Struct {
+impl CheckVocabulary {
 	/// Resolve one wire method name to its matching vocabulary evidence.
 	pub fn Resolve(&self, Wire:&str) -> Option<String> {
 		if self.Channel.contains(Wire) {
@@ -42,4 +42,4 @@ impl Struct {
 	}
 }
 
-use crate::Relay::Check::Vocabulary::Struct;
+use crate::Relay::Check::Vocabulary::CheckVocabulary;

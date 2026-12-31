@@ -8,7 +8,7 @@
 //!
 //! - One leaf of `Format::Outcome`; the parent module owns the shared contract.
 
-impl Struct {
+impl FormatOutcomeRow {
 	/// The record of a pass that found nothing to change.
 	pub fn Unchanged(Target:&crate::Target::Struct) -> Self {
 		Self {
@@ -23,4 +23,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::FormatOutcomeRow;

@@ -25,6 +25,51 @@
 //!   implementation. The `Maintain FactKeys` CLI handler routes through
 //!   `Derivation::Catalog::{Emit_One,Check_One}` for this row.
 
+
+/// Canonical DeriveFactKeysInput Container kind (`Body = Input`).
+Carrier::Define_Container_Kind!(
+	InputKind,
+	"DeriveFactKeysInput",
+	Input,
+	Columns = ["Root"]
+);
+/// Canonical Container row for one Input.
+pub type InputContainer = Carrier::Row<InputKind>;
+
+impl Input {
+	/// Wraps this Input row as one canonical Container row.
+	pub fn As_Container(&self) -> InputContainer {
+		InputContainer::From_Body(String::from("DeriveFactKeysInput"), self.clone())
+	}
+}
+
+/// Validates one Output row: Keys is required.
+pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+	if Body.Keys.trim().is_empty() {
+		return Err(String::from("DeriveFactKeysOutput: Keys is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveFactKeysOutput Container kind (`Body = Output`).
+Carrier::Define_Container_Kind!(
+	OutputKind,
+	"DeriveFactKeysOutput",
+	Output,
+	Columns = ["Keys", "Certificate", "SCM", "Language"],
+	Validate = Validate_Output
+);
+/// Canonical Container row for one Output.
+pub type OutputContainer = Carrier::Row<OutputKind>;
+
+impl Output {
+	/// Wraps this Output row as one canonical Container row.
+	pub fn As_Container(&self) -> OutputContainer {
+		OutputContainer::From_Body(format!("DeriveFactKeysOutput:{}", self.Keys), self.clone())
+	}
+}
+
 use std::path::PathBuf;
 
 use Hosted::Derivation::{

@@ -2,8 +2,8 @@
 
 #[test]
 fn Fn() {
-	let Table = Relay::Record::Table::Struct {
-		Entry:vec![Relay::Record::Entry::Struct {
+	let Table = Relay::Record::Table::RecordTable {
+		Entry:vec![Relay::Record::Entry::RecordEntryRow {
 			Key:"MainThreadMissingShape/$missing".to_string(),
 
 			Method:"$missing".to_string(),
@@ -20,7 +20,7 @@ fn Fn() {
 		Ambiguous:BBTreeSet::new(),
 	};
 
-	let Context = Relay::Source::MainContext::Struct {
+	let Context = Relay::Source::MainContext::SourceMainContext {
 		Methods:0,
 
 		Shapes:BBTreeMap::new(),
@@ -30,7 +30,7 @@ fn Fn() {
 
 	Routes.insert("fs.readFile".to_string());
 
-	let Vocabulary = Relay::Check::Vocabulary::Struct {
+	let Vocabulary = Relay::Check::Vocabulary::CheckVocabulary {
 		Channel:BBTreeSet::new(),
 
 		Claims:Vec::new(),
@@ -54,7 +54,9 @@ fn Fn() {
 	assert_eq!(Report.Evidence[0].1, "Route:fs.readFile".to_string());
 }
 
-use std::path::{Path, PathBuf};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Derive::Relay;

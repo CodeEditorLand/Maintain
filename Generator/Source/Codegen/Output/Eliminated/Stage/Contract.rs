@@ -20,4 +20,4 @@
 //!   on a local extension list (mechanism: `Eliminate::Stage::Source::Fn`).
 
 /// The codegen write stage for `Generation::Effect::Apply`.
-pub struct Struct;
+pub struct StageContract;

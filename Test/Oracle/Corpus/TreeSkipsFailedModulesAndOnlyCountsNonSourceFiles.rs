@@ -26,7 +26,7 @@ fn Fn() {
 	std::fs::write(Root.join("view.vue"), "<template></template>\n")
 		.expect("unsupported module");
 
-	let Corpus = Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::Struct {
+	let Corpus = Oracle::Scan::Tree::Fn(&Oracle::Origin::Working::OriginWorking {
 		Label:"0123456789012345678901234567890123456789".to_string(),
 
 		Root:Root.clone(),

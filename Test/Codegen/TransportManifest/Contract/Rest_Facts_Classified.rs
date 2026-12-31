@@ -29,7 +29,7 @@ fn Fn() {
 		let Classified = Model
 			.Classified
 			.iter()
-			.any(|Each| Each.Source == "RestChannel" && Each.ID == ID);
+			.any(|Each| Each.Body.Source == "RestChannel" && Each.Body.ID == ID);
 
 		if Vanilla.contains(Row.ID.as_str()) {
 			assert!(!Classified, "aliased channel {ID} is classified");
@@ -70,7 +70,7 @@ fn Fn() {
 		let Classified = Model
 			.Classified
 			.iter()
-			.any(|Each| Each.Source == "Proxy" && Each.ID == ID);
+			.any(|Each| Each.Body.Source == "Proxy" && Each.Body.ID == ID);
 
 		if Reverse_Shapes.contains(Row.ID.as_str()) {
 			assert!(!Classified, "referenced proxy {ID} is classified");
@@ -101,7 +101,7 @@ fn Fn() {
 			Model
 				.Classified
 				.iter()
-				.any(|Each| Each.Source == "Surface" && Each.ID == Row.ID),
+				.any(|Each| Each.Body.Source == "Surface" && Each.Body.ID == Row.ID),
 			"surface {} is not classified",
 			Row.ID
 		);
@@ -121,28 +121,16 @@ fn Fn() {
 			Model
 				.Classified
 				.iter()
-				.any(|Each| Each.Source == "Command" && Each.ID == ID),
+				.any(|Each| Each.Body.Source == "Command" && Each.Body.ID == ID),
 			"command {ID} is not classified"
 		);
 	}
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 use bbtree::unsync::BBTreeSet;
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
+
+use Common::Transport::Manifest::Entry::Kind;
+
 use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};
+
+use ::DeriveTransport::Transport;

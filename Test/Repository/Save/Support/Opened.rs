@@ -15,7 +15,4 @@ pub(crate) fn Fn(At:&Path) -> git2::Repository {
 	Handle
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;

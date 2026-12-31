@@ -29,10 +29,10 @@
 ///
 /// Returns `Enum::Manifest` when the TypeScript machine refuses the skeleton, a
 /// collision, the rendered value or the type tail.
-pub fn Fn(Source:&str, Rows:&[(String, String)], Tail:&str) -> Type<String> {
+pub fn Fn(Source:&str, Rows:&[(String, String)], Tail:&str) -> ErrorResultType<String> {
 	use Syntactic::TypeScript::{
 		Machine,
-		Model::{Type::Enum as Type_Tail, Value::Enum as Value},
+		Model::{Type::TypeScriptModelEnum as Type_Tail, Value::ModelValueEnum as Value},
 	};
 
 	Machine::Entry::Render::Fn(
@@ -58,7 +58,7 @@ pub fn Fn(Source:&str, Rows:&[(String, String)], Tail:&str) -> Type<String> {
 			Eliminated
 		},
 	)
-	.map_err(|Each| Enum::Manifest(format!("Table: {Each}")))
+	.map_err(|Each| RuntimeErrorEnum::Manifest(format!("Table: {Each}")))
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

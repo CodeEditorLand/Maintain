@@ -334,25 +334,25 @@ fn Liveness_Indices(
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
-fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Flag(Value))
+fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Flag(Value))
 }
 
-fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::TextList(Value.to_vec()))
+fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::TextList(Value.to_vec()))
 }
 
 /// Build the typed `Derived::ContributionGraphReport` rows for the store.
@@ -363,12 +363,12 @@ fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
 /// grammar, theme, extension, workbench module, edge, liveness, orphan,
 /// prune-candidate, gate, finding and input row is keyed by its section
 /// identity. No JSON is emitted.
-pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Source_Digest = Graph.Digest.as_str();
 
-	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
-		Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::ContributionGraphReport,
+	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
+		Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::ContributionGraphReport,
 
 			Key,
 
@@ -383,7 +383,7 @@ pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
 
 	let Counts = &Graph.Counts;
 
-	let mut Out:Vec<Store::Derived::Row::Type> = vec![Row(
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = vec![Row(
 		String::from("Report"),
 		vec![
 			Text("Schema", "Land.ContributionGraph.Report/1"),

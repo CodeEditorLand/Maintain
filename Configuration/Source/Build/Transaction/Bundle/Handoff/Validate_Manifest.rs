@@ -6,18 +6,18 @@ pub(crate) fn Fn(
 
 	Manifest_Path:&Path,
 
-	Plan:&Decision::Struct,
-) -> Type<String> {
+	Plan:&Decision::ContractDecisionRow,
+) -> ErrorResultType<String> {
 	let (Manifest_Digest, _) =
 		Hosted::Digest::Stream::Read(Manifest_Path).map_err(|Cause| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"bundle manifest {}: {Cause}",
 				Manifest_Path.display()
 			))
 		})?;
 
 	let Handle = std::fs::File::open(Manifest_Path).map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"bundle manifest {}: {Cause}",
 			Manifest_Path.display()
 		))
@@ -27,7 +27,7 @@ pub(crate) fn Fn(
 		std::io::BufReader::new(Handle),
 	)
 	.map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"bundle manifest {}: not JSON: {Cause}",
 			Manifest_Path.display()
 		))
@@ -36,7 +36,7 @@ pub(crate) fn Fn(
 	let Schema = M!(Texted(Value, "schema", ""));
 
 	if Schema != MANIFEST_SCHEMA {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"bundle manifest schema `{Schema}` is not `{MANIFEST_SCHEMA}`"
 		)));
 	}
@@ -48,7 +48,7 @@ pub(crate) fn Fn(
 	] {
 		if let Some(Found) = M!(Value |> Key(Key) |> Texted) {
 			if Found != Expected {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"bundle manifest {Key} `{Found}` does not match plan \
 					 `{Expected}`"
 				)));
@@ -60,7 +60,7 @@ pub(crate) fn Fn(
 		.get("files")
 		.and_then(serde_json::Value::as_array)
 		.ok_or_else(|| {
-			Enum::Refused(String::from("bundle manifest has no files array"))
+			RuntimeErrorEnum::Refused(String::from("bundle manifest has no files array"))
 		})?;
 
 	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
@@ -68,20 +68,20 @@ pub(crate) fn Fn(
 	for Each in Files {
 		let Relative = Hosted::JSON::Field::Str::Fn(Each, "path")
 			.ok_or_else(|| {
-				Enum::Refused(String::from(
+				RuntimeErrorEnum::Refused(String::from(
 					"bundle manifest file row has no path",
 				))
 			})?;
 
 		if !Safe_Relative(Relative) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest file path `{Relative}` is not relative"
 			)));
 		}
 
 		let SHA = Hosted::JSON::Field::Str::Fn(Each, "sha256")
 			.ok_or_else(|| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"bundle manifest file `{Relative}` has no sha256"
 				))
 			})?;
@@ -89,7 +89,7 @@ pub(crate) fn Fn(
 		let At = Out_Directory.join(Relative);
 
 		if !At.is_file() {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest file `{Relative}` is missing at {}",
 				At.display()
 			)));
@@ -97,13 +97,13 @@ pub(crate) fn Fn(
 
 		let (Actual, _) =
 			Hosted::Digest::Stream::Read(&At).map_err(|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"bundle manifest file `{Relative}` unreadable: {Cause}"
 				))
 			})?;
 
 		if !Actual.eq_ignore_ascii_case(SHA) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest file `{Relative}` sha256 mismatch: \
 				 manifest {SHA}, actual {Actual}"
 			)));
@@ -115,11 +115,11 @@ pub(crate) fn Fn(
 	let Entry = Hosted::JSON::Field::Str::Fn(&Value, "entry")
 		.filter(|Each| !Each.is_empty())
 		.ok_or_else(|| {
-			Enum::Refused(String::from("bundle manifest has no entry"))
+			RuntimeErrorEnum::Refused(String::from("bundle manifest has no entry"))
 		})?;
 
 	if !Safe_Relative(Entry) {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"bundle manifest entry `{Entry}` is not relative"
 		)));
 	}
@@ -127,14 +127,14 @@ pub(crate) fn Fn(
 	let Entry_Path = Out_Directory.join(Entry);
 
 	if !Entry_Path.is_file() {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"bundle manifest entry `{Entry}` is missing at {}",
 			Entry_Path.display()
 		)));
 	}
 
 	if !Paths.contains(Entry) {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"bundle manifest entry `{Entry}` is not listed in files"
 		)));
 	}
@@ -143,18 +143,18 @@ pub(crate) fn Fn(
 		let Base = Hosted::JSON::Field::Str::Fn(&Value, "base")
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
-				Enum::Refused(String::from("bundle manifest has no base"))
+				RuntimeErrorEnum::Refused(String::from("bundle manifest has no base"))
 			})?;
 
 		if !Safe_URL_Path(Base) || !Base.ends_with('/') {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest base `{Base}` is not an absolute URL path \
 				 ending in `/`"
 			)));
 		}
 
 		if Base != Plan.Base.as_str() {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest base `{Base}` does not match plan `{}`",
 				Plan.Base
 			)));
@@ -165,7 +165,7 @@ pub(crate) fn Fn(
 			.and_then(|Each| Hosted::JSON::Field::Str::Fn(Each, "vscodeFileRoot"))
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
-				Enum::Refused(String::from(
+				RuntimeErrorEnum::Refused(String::from(
 					"bundle manifest has no runtime.vscodeFileRoot",
 				))
 			})?;
@@ -177,14 +177,14 @@ pub(crate) fn Fn(
 		};
 
 		if !Safe_URL_Path(&Root) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest runtime.vscodeFileRoot `{Root}` is not a \
 				 safe URL path"
 			)));
 		}
 
 		if !Root.starts_with(Base) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest runtime.vscodeFileRoot `{Root}` must be \
 				 under base `{Base}` in bundled mode"
 			)));
@@ -194,27 +194,26 @@ pub(crate) fn Fn(
 	Ok(Manifest_Digest)
 }
 
-use std::path::{Component, Path, PathBuf};
+use std::path::{
+	Path,
+};
 
 use bbtree::unsync::BBTreeSet;
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::{
 	Contract::Decision,
 	Transaction::Bundle::{
 		Contract::{
-			Handoff::Struct as Handoff,
+			Handoff::ContractHandoff as Handoff,
 			ManifestSchema::Const as MANIFEST_SCHEMA,
-			Request::Struct as Request,
-			RequestSchema::Const as REQUEST_SCHEMA,
 		},
 		Handoff::{
-			Cache_Key::Fn as Cache_Key,
-			Ensure::Fn as Ensure,
 			Safe_Relative::Fn as Safe_Relative,
 			Safe_URL_Path::Fn as Safe_URL_Path,
-			Source_Digest::Fn as Source_Digest,
 		},
 	},
 };

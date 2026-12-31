@@ -52,6 +52,7 @@ pub const SOURCE_ROOTS:&[&str] = &[
 	"Element/Maintain/CodegenEndpoint/Source",
 	"Element/Maintain/CodegenEnvironmentDescriptor/Source",
 	"Element/Maintain/CodegenEnvironmentRegistry/Source",
+	"Element/Maintain/CodegenFramework/Source",
 	"Element/Maintain/CodegenIdentity/Source",
 	"Element/Maintain/CodegenLanguageFeatureSurface/Source",
 	"Element/Maintain/CodegenMainThreadProtocol/Source",
@@ -306,7 +307,7 @@ fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
 fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
 	let Skip_File = |Name:&str| Name.ends_with(".d.ts");
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 
 		Suffixes:EXTENSIONS,

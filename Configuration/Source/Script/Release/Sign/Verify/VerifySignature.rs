@@ -5,7 +5,7 @@
 /// `--deep` covers nested code and the copied Air binary; `--strict` rejects
 /// resources that are not sealed by the signature. A non-zero exit is
 /// returned as `Enum::Command` by `Run`.
-pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> ErrorResultType<()> {
 	crate::Script::Release::Sign::Support::Command::Run::Fn(
 		LandRoot,
 		"codesign",
@@ -21,10 +21,11 @@ pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 	)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::Path;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command;

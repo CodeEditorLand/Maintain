@@ -11,7 +11,7 @@
 
 /// One enum variant.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct Struct {
+pub struct ModelVariant {
 	/// The variant name.
 	pub Name:String,
 
@@ -29,6 +29,34 @@ pub struct Struct {
 	/// The text, when the source states a string value.
 	#[serde(default)]
 	pub Text:Option<String>,
+}
+
+
+/// Validates one ModelVariant row: Name is required.
+pub fn Validate_ModelVariant(Body:&ModelVariant) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DeriveEditorModelVariant: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorModelVariant Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ModelVariantKind,
+	"DeriveEditorModelVariant",
+	ModelVariant,
+	Columns = ["Name", "Value", "Text"],
+	Validate = Validate_ModelVariant
+);
+/// Canonical Container row for one ModelVariant.
+pub type ModelVariantContainer = Carrier::Row<ModelVariantKind>;
+
+impl ModelVariant {
+	/// Wraps this ModelVariant row as one canonical Container row.
+	pub fn As_Container(&self) -> ModelVariantContainer {
+		ModelVariantContainer::From_Body(format!("DeriveEditorModelVariant:{}", self.Name), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

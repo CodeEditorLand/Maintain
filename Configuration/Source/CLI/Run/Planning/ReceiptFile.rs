@@ -11,14 +11,14 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse an activation receipt file, check it and print its digest.
-pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
+pub fn Fn(Path:std::path::PathBuf) -> ErrorResultType<()> {
 	crate::CLI::Run::Contract::ShowRecord::Fn(
 		&Path,
 		"receipt",
-		Operational::Activation::Receipt::Struct::Parse,
+		Operational::Activation::Receipt::ActivationReceipt::Parse,
 		|Each| Each.Check(),
 		|Each| Each.Digest(),
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

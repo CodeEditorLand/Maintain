@@ -8,17 +8,17 @@
 //!
 //! - Maps only the three closed scope variants.
 
-impl Enum {
+impl KnowledgeScopeEnum {
 	/// The word the database names for this scope.
 	pub fn Text(&self) -> &'static str {
 		match self {
-			Enum::Map => "Map",
+			KnowledgeScopeEnum::Map => "Map",
 
-			Enum::Plan => "Plan",
+			KnowledgeScopeEnum::Plan => "Plan",
 
-			Enum::Export => "Export",
+			KnowledgeScopeEnum::Export => "Export",
 		}
 	}
 }
 
-use super::Enum;
+use super::KnowledgeScopeEnum;

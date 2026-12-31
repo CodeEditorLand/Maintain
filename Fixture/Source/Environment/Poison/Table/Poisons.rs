@@ -13,9 +13,9 @@
 /// The poison table: semantic poisons must be detected, cosmetic poisons must
 /// leave the extracted fact rows unchanged.
 pub fn Fn()
--> &'static [crate::Environment::Poison::Table::Poison::Struct] {
+-> &'static [crate::Environment::Poison::Table::Poison::TablePoison] {
 	&[
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"tamper-store-row",
 
 			Kind:"semantic",
@@ -24,7 +24,7 @@ pub fn Fn()
 
 			Apply:Poison_Tamper_Row::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"empty-channel-id",
 
 			Kind:"semantic",
@@ -33,7 +33,7 @@ pub fn Fn()
 
 			Apply:Poison_Empty_Channel_ID::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"digest-mismatch",
 
 			Kind:"semantic",
@@ -42,7 +42,7 @@ pub fn Fn()
 
 			Apply:Poison_Digest_Mismatch::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"missing-module",
 
 			Kind:"semantic",
@@ -51,7 +51,7 @@ pub fn Fn()
 
 			Apply:Poison_Missing_Module::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"line-past-end",
 
 			Kind:"semantic",
@@ -60,7 +60,7 @@ pub fn Fn()
 
 			Apply:Poison_Line_Past_End::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"test-path-row",
 
 			Kind:"semantic",
@@ -69,7 +69,7 @@ pub fn Fn()
 
 			Apply:Poison_Test_Path::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"duplicate-row",
 
 			Kind:"semantic",
@@ -78,7 +78,7 @@ pub fn Fn()
 
 			Apply:Poison_Duplicate_Row::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"truncated-store",
 
 			Kind:"semantic",
@@ -87,7 +87,7 @@ pub fn Fn()
 
 			Apply:Poison_Truncated_Store::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"append-comment",
 
 			Kind:"cosmetic",
@@ -96,7 +96,7 @@ pub fn Fn()
 
 			Apply:Poison_Append_Comment::Fn,
 		},
-		crate::Environment::Poison::Table::Poison::Struct {
+		crate::Environment::Poison::Table::Poison::TablePoison {
 			Name:"append-whitespace",
 
 			Kind:"cosmetic",

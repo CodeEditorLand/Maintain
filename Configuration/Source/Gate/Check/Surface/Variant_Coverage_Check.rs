@@ -6,7 +6,7 @@
 //!   `FeatureCore::ProfileSurfaces::Matrix` (which resolves every generated
 //!   profile from `FeatureCore::Resolve::All` + `Build::Resolution::Profile_Descriptor::All`
 //!   and projects the canonical `SurfaceDescriptor` rows through the shared
-//!   `Common::Surface::Closure` helpers) and validates it through
+//!   `Common::Surface::Validate::Conform` helpers) and validates it through
 //!   `FeatureCore::ProfileSurfaces::Validate`.
 //! - Every generated profile (all 96: base and `-reactor`; Tauri/Electron/
 //!   Browser/Node shells; Mountain Full/RustOnly/NodeFirst/Embedded/Minimal and

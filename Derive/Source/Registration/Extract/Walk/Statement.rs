@@ -36,6 +36,6 @@ pub fn Fn(Value:&ast::Statement<'_>, Out:&mut Found) {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Registration::Extract::{
-	Found::Struct as Found,
+	Found::ExtractFoundRow as Found,
 	Walk::{Body::Fn as Body, Expression::Fn as Expression},
 };

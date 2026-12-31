@@ -20,7 +20,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 			"--file",
 
-			"Container/ConsoleViewer.Dockerfile",
+			"TelemetryStack/ConsoleViewer.Dockerfile",
 
 			"."
 		],
@@ -45,7 +45,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	// The compose file is named relative to the Land root so the command line
 	// carries no host-specific absolute path.
-	let Compose_File = "Container/Console.yaml";
+	let Compose_File = "TelemetryStack/Console.yaml";
 
 	// The collector reaches the viewer by service name on the compose network;
 	// a bare `docker run` leaves the viewer on the default bridge where
@@ -117,7 +117,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::{Command::Run, Report};
 
 use super::Assets::{

@@ -19,7 +19,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	};
 
 	let mut Collector = Collector {
-		Source:crate::RustSource::Struct::New(Text),
+		Source:crate::RustSource::ServiceGraphRustSource::New(Text),
 
 		Out:Vec::new(),
 	};
@@ -30,7 +30,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-	Source:crate::RustSource::Struct<'a>,
+	Source:crate::RustSource::ServiceGraphRustSource<'a>,
 
 	Out:Vec<String>,
 }

@@ -9,7 +9,7 @@ fn Fn() {
 
 	for Each in Vectors.Sorted.Vectors {
 		assert_eq!(
-			Profile::Enum::Sorted
+			Profile::IdentityProfile::Sorted
 				.Contract(&Each.Domain, &Each.Value)
 				.expect("the recorded value is canonical"),
 			Each.Digest,

@@ -9,9 +9,9 @@ fn Fn() {
 		"redb",
 	);
 
-	let _ = Database::Type::Fn(&Root).expect("the database is created");
+	let _ = Database::KnowledgeDatabase::Fn(&Root).expect("the database is created");
 
-	match Reader::Fn::Fn(&Root, Scope::Enum::Plan) {
+	match Reader::Fn::Fn(&Root, Scope::KnowledgeScopeEnum::Plan) {
 		Ok(_) => panic!("a database without metadata is not a Plan"),
 
 		Err(_) => {},
@@ -22,6 +22,8 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use Identity::Profile;
-use ::Knowledge::{Database, Reader, Record, Scope};
-use Tabular::Storage::Table;
+use ::Knowledge::{
+	Database,
+	Reader,
+	Scope,
+};

@@ -17,7 +17,7 @@
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
 	super::Rows::Fn(
 		LandRoot,
 		super::Constants::Source::Const,
@@ -28,6 +28,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Channel::Project::Event;

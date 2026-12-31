@@ -34,18 +34,18 @@
 /// Returns the error of the selected operation, or of `Show::Fn` for
 /// `Status`.
 pub fn Fn(
-	Target:&crate::Struct,
+	Target:&crate::RepositoryRepository,
 
-	Operation:Verb::Enum,
+	Operation:Verb::CommandVerbEnum,
 
 	DryRun:bool,
-) -> Type<String> {
+) -> ErrorResultType<String> {
 	let mut Out = String::new();
 
 	match Operation {
-		Verb::Enum::Status => Show::Fn(&mut Out, Target)?,
+		Verb::CommandVerbEnum::Status => Show::Fn(&mut Out, Target)?,
 
-		Verb::Enum::Hooks => {
+		Verb::CommandVerbEnum::Hooks => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -53,7 +53,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::Sync => {
+		Verb::CommandVerbEnum::Sync => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -61,7 +61,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::Absorb => {
+		Verb::CommandVerbEnum::Absorb => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -69,7 +69,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::Garbage => {
+		Verb::CommandVerbEnum::Garbage => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -77,7 +77,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::CommitGraph => {
+		Verb::CommandVerbEnum::CommitGraph => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -85,7 +85,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::PruneRemote => {
+		Verb::CommandVerbEnum::PruneRemote => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -93,7 +93,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::Transport => {
+		Verb::CommandVerbEnum::Transport => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -101,7 +101,7 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::Origin => {
+		Verb::CommandVerbEnum::Origin => {
 			Line::Fn(
 				&mut Out,
 				Target,
@@ -109,41 +109,41 @@ pub fn Fn(
 			)
 		},
 
-		Verb::Enum::Advance => {},
+		Verb::CommandVerbEnum::Advance => {},
 
-		Verb::Enum::Save => {},
+		Verb::CommandVerbEnum::Save => {},
 
-		Verb::Enum::Init => {},
+		Verb::CommandVerbEnum::Init => {},
 
-		Verb::Enum::Modules => {},
+		Verb::CommandVerbEnum::Modules => {},
 
-		Verb::Enum::Configure => {},
+		Verb::CommandVerbEnum::Configure => {},
 
-		Verb::Enum::Branch => {},
+		Verb::CommandVerbEnum::Branch => {},
 
-		Verb::Enum::License => {},
+		Verb::CommandVerbEnum::License => {},
 
-		Verb::Enum::Reset => {},
+		Verb::CommandVerbEnum::Reset => {},
 
-		Verb::Enum::Identity => {},
+		Verb::CommandVerbEnum::Identity => {},
 
-		Verb::Enum::Setting => {},
+		Verb::CommandVerbEnum::Setting => {},
 
-		Verb::Enum::Merge => {},
+		Verb::CommandVerbEnum::Merge => {},
 
-		Verb::Enum::Rebase => {},
+		Verb::CommandVerbEnum::Rebase => {},
 
-		Verb::Enum::Pin => {},
+		Verb::CommandVerbEnum::Pin => {},
 
-		Verb::Enum::Default => {},
+		Verb::CommandVerbEnum::Default => {},
 
-		Verb::Enum::Rename => {},
+		Verb::CommandVerbEnum::Rename => {},
 	}
 
 	Ok(Out)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Read::Command::{
 	Run::Report::{Line, Show},

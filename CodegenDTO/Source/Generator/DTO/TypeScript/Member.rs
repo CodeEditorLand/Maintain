@@ -18,17 +18,21 @@ pub fn Fn(Field:&Field_Model) -> Type_Member {
 		false => super::Shape::Fn(&Field.Type),
 	};
 
-	Type_Member {
+	New_Type_Member(Type_Member_Body {
 		Name:Field.Wire_Name.clone(),
 
 		Type:Shape,
 
 		Optional:Field.Optional,
-	}
+	})
 }
 
 use Syntactic::TypeScript::Model::{
-	Declare::Type_Member::Struct as Type_Member,
-	Type::Enum as Type_Model,
+	Declare::Type_Member::{
+		Body as Type_Member_Body,
+		New as New_Type_Member,
+		DeclareType_Member as Type_Member,
+	},
+	Type::TypeScriptModelEnum as Type_Model,
 };
-use ::DeriveDTO::DTO::Model::Field_Model::Struct as Field_Model;
+use ::DeriveDTO::DTO::Model::Field_Model::ModelField_Model as Field_Model;

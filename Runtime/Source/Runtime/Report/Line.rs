@@ -7,4 +7,4 @@ pub fn Fn(Record:Word, Field:&[&str]) {
 	println!("{}", Text(Record, Field));
 }
 
-use Evidential::Record::{Text::Fn as Text, Word::Enum::Enum as Word};
+use Evidential::Record::{Text::Fn as Text, Word::Enum::RecordWord as Word};

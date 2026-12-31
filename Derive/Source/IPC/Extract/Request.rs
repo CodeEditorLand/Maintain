@@ -10,7 +10,7 @@
 //!   contract.
 
 /// What one extraction is asked for.
-pub struct Struct<'a> {
+pub struct ExtractRequestRow<'a> {
 	/// The exact source text that was read.
 	pub Text:&'a str,
 

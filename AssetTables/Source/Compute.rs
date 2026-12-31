@@ -331,7 +331,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 	let mut Icons:Vec<IconRow> = Vec::new();
 
-	for Variant in ::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::IconVariant::All {
 		Icons.push(IconRow {
 			Key:Variant.Key().to_string(),
 
@@ -391,7 +391,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 	}
 
 	for Icon in &Icons {
-		if ::Icon::Variant::Enum::From_Key(&Icon.Key).is_none() {
+		if ::Icon::Variant::IconVariant::From_Key(&Icon.Key).is_none() {
 			Findings.push(Finding {
 				Severity:String::from("Error"),
 				Code:String::from("UnknownVariant"),

@@ -28,15 +28,15 @@ pub fn Fn(
 	PlanPath:&Path,
 
 	ReceiptPath:&Path,
-) -> Result<Delta::Struct, Fault::Enum> {
+) -> Result<Delta::ReconcileDelta, Fault::ReconcileFaultEnum> {
 	let Plan = Plan::Check::Fn(PlanPath)
-		.map_err(|Each| Fault::Enum::Plan(format!("{Each}")))?;
+		.map_err(|Each| Fault::ReconcileFaultEnum::Plan(format!("{Each}")))?;
 
 	let Receipt = Receipt::Show::Fn(ReceiptPath)
-		.map_err(|Each| Fault::Enum::Receipt(format!("{Each}")))?;
+		.map_err(|Each| Fault::ReconcileFaultEnum::Receipt(format!("{Each}")))?;
 
 	if Plan.Variant != Receipt.Variant {
-		return Err(Fault::Enum::Variant(format!(
+		return Err(Fault::ReconcileFaultEnum::Variant(format!(
 			"plan is `{}`, receipt is `{}`",
 			Plan.Variant, Receipt.Variant
 		)));
@@ -54,7 +54,7 @@ pub fn Fn(
 		.map(|Each| (Each.ID.as_str(), Each.Digest.as_str()))
 		.collect();
 
-	let mut Delta = Delta::Struct::default();
+	let mut Delta = Delta::ReconcileDelta::default();
 
 	for (ID, Digest) in &Expected {
 		match Observed.get(ID) {

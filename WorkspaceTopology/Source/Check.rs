@@ -44,7 +44,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 /// Run the workspace topology validator and map every finding to a report
 /// error.
 pub fn Validate(
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 

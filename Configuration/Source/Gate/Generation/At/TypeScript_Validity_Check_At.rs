@@ -55,7 +55,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 pub fn Check(
 	LandRoot:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
 	Check_Forced(LandRoot, Ledger, false)
 }
@@ -65,7 +65,7 @@ pub fn Check(
 pub fn Check_Forced(
 	LandRoot:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 
 	Force:bool,
 ) -> Result<(), String> {

@@ -37,7 +37,7 @@ pub fn Fn(
 }
 
 use crate::Reverse::Sender::{
-	Patterns::Struct as Patterns,
+	Patterns::SenderPatterns as Patterns,
 	Resolve::Is_Identifier::Fn as Is_Identifier,
 	Scan::Preceding_Assignment::Fn as Preceding_Assignment,
 };

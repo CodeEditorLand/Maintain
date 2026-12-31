@@ -12,14 +12,14 @@
 
 /// Inspect or repair the git repositories of the tree.
 pub fn Fn(
-	Operation:Repository::Read::Command::Verb::Enum,
+	Operation:Repository::Read::Command::Verb::CommandVerbEnum,
 
 	DryRun:bool,
 
 	Name:Option<String>,
 
 	Tree:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	// The operation acts on the repository the working directory is
@@ -31,7 +31,7 @@ pub fn Fn(
 		false => {
 			::Repository::Read::Locate::Open::Fn(
 				&std::env::current_dir()
-					.map_err(::Generator::Runtime::Error::Enum::IO)?,
+					.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?,
 			)?
 			.Path
 		},
@@ -46,5 +46,5 @@ pub fn Fn(
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

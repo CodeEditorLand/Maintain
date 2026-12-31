@@ -61,6 +61,103 @@
 //!   `try_send` (best effort); if the mailbox is full the actor drains the
 //!   queued commands and ends when the runtime is torn down.
 
+
+/// Canonical FactsOptions Container kind (`Body = Options`).
+Carrier::Define_Container_Kind!(
+	OptionsKind,
+	"FactsOptions",
+	Options,
+	Columns = ["Capacity", "Completion_Capacity", "Max_In_Flight", "Timeout", "Ledger"]
+);
+/// Canonical Container row for one Options.
+pub type OptionsContainer = Carrier::Row<OptionsKind>;
+
+impl Options {
+	/// Wraps this Options row as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(format!("FactsOptions:{}", self.Capacity), self.clone())
+	}
+}
+
+/// Canonical FactsCounters Container kind (`Body = Counters`).
+Carrier::Define_Container_Kind!(
+	CountersKind,
+	"FactsCounters",
+	Counters,
+	Columns = ["Submitted", "Coalesced", "Completed", "Failed", "Cancelled", "Timed_Out", "Rejected", "Stale", "Invalidated"]
+);
+/// Canonical Container row for one Counters.
+pub type CountersContainer = Carrier::Row<CountersKind>;
+
+impl Counters {
+	/// Wraps this Counters row as one canonical Container row.
+	pub fn As_Container(&self) -> CountersContainer {
+		CountersContainer::From_Body(format!("FactsCounters:{}", self.Submitted), self.clone())
+	}
+}
+
+/// Validates one Record row: Snapshot is required.
+pub fn Validate_Record(Body:&Record) -> Result<(), String> {
+	if Body.Snapshot.trim().is_empty() {
+		return Err(String::from("FactsRecord: Snapshot is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical FactsRecord Container kind (`Body = Record`).
+Carrier::Define_Container_Kind!(
+	RecordKind,
+	"FactsRecord",
+	Record,
+	Columns = ["Op", "Root", "Snapshot", "Policy", "Generation", "Kind", "Regenerated", "Message"],
+	Validate = Validate_Record
+);
+/// Canonical Container row for one Record.
+pub type RecordContainer = Carrier::Row<RecordKind>;
+
+impl Record {
+	/// Wraps this Record row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordContainer {
+		RecordContainer::From_Body(format!("FactsRecord:{}", self.Snapshot), self.clone())
+	}
+}
+
+/// Canonical FactsSnapshot Container kind (`Body = Snapshot`).
+Carrier::Define_Container_Kind!(
+	SnapshotKind,
+	"FactsSnapshot",
+	Snapshot,
+	Columns = ["Generation", "In_Flight", "Closed", "Max_In_Flight", "Counters", "Ledger", "Ledger_Dropped", "Runtime"]
+);
+/// Canonical Container row for one Snapshot.
+pub type SnapshotContainer = Carrier::Row<SnapshotKind>;
+
+impl Snapshot {
+	/// Wraps this Snapshot row as one canonical Container row.
+	pub fn As_Container(&self) -> SnapshotContainer {
+		SnapshotContainer::From_Body(format!("FactsSnapshot:{}", self.Generation), self.clone())
+	}
+}
+
+
+/// Canonical FactsHandle Container kind (`Body = Handle`).
+Carrier::Define_Container_Kind!(
+	HandleKind,
+	"FactsHandle",
+	Handle,
+	Columns = ["Inner"]
+);
+/// Canonical Container row for one Handle.
+pub type HandleContainer = Carrier::Row<HandleKind>;
+
+impl Handle {
+	/// Wraps this Handle row as one canonical Container row.
+	pub fn As_Container(&self) -> HandleContainer {
+		HandleContainer::From_Body(String::from("FactsHandle"), self.clone())
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -669,7 +766,7 @@ impl Session {
 			let _Guard = Guard;
 
 			let Task = Hosted::Execution::Spawn::Blocking(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				move || Run_Work(&Task_Root, Policy, &Worker_Cancel),
 			)
 			.await;
@@ -778,7 +875,7 @@ impl Session {
 
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = Operations.cancel(Flight.Op).await;
 					},
@@ -847,7 +944,7 @@ impl ReactorTrait for Session {
 
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Reply.send(Operations.cancel(Op).await);
 						},
@@ -866,7 +963,7 @@ impl ReactorTrait for Session {
 
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Reply.send(Operations.cancel_all().await);
 						},
@@ -935,7 +1032,7 @@ impl Drop for Handle_Inner {
 
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -1119,7 +1216,7 @@ pub fn Start(
 					// bounded fallback: each in-flight operation settles
 					// exactly once.
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Retry.send(Pending).await;
 						},

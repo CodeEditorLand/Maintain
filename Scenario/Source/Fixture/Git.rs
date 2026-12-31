@@ -500,6 +500,33 @@ fn Split_Nul(Text:&str) -> Vec<String> {
 
 static NEXT_FIXTURE:AtomicU64 = AtomicU64::new(0);
 
+/// Validates one Options row: Name is required.
+pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("ScenarioOptions: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioOptions Container kind (`Body = Options`).
+Carrier::Define_Container_Kind!(
+	OptionsKind,
+	"ScenarioOptions",
+	Options,
+	Columns = ["Name", "Modified_File", "Untracked_File", "Staged_File", "Baseline_Commit", "Git_Program", "Baseline_Content", "Modified_Content", "Untracked_Content", "Staged_Content"],
+	Validate = Validate_Options
+);
+/// Canonical Container row for one Options.
+pub type OptionsContainer = Carrier::Row<OptionsKind>;
+
+impl Options {
+	/// Wraps this Options row as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(format!("ScenarioOptions:{}", self.Name), self.clone())
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicU64, Ordering},

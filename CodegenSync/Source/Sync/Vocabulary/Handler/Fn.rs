@@ -33,7 +33,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a handler file cannot be read or parsed.
-pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let Directory = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
@@ -50,7 +50,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		.join(::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher);
 
 	let Dispatcher_Text = std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"handler: cannot read `{}`: {Why}",
 			Dispatcher_Path.display()
 		))
@@ -62,16 +62,16 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&Dispatcher_Text,
 		&Directory,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	// Every file is its own read and parse, so the scan runs on the pool and
 	// the handler list is merged in walk order before the stable sort.
-	let PerFile:Vec<Vec<Record::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let PerFile:Vec<Vec<Record::ProjectHandlerRow>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Paths,
-		|At:&PathBuf| -> Type<Vec<Record::Struct>> {
+		|At:&PathBuf| -> ErrorResultType<Vec<Record::ProjectHandlerRow>> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
-				Some(Eliminate::Contract::Language::Enum::Rust)
+				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok(Vec::new());
 			}
@@ -81,11 +81,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
 				&Wires,
 			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
 		},
 	)?;
 
-	let mut Found:Vec<Record::Struct> = PerFile.into_iter().flatten().collect();
+	let mut Found:Vec<Record::ProjectHandlerRow> = PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
 
@@ -94,13 +94,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher,
 	);
 
-	super::ModuleSchema::Validate_Rows(&Module_Rows).map_err(Enum::Manifest)?;
-
-	let _Instances = super::ModuleSchema::Instances(&Module_Rows);
+	super::ModuleSchema::Validate_Rows(&Module_Rows).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Owners = super::super::WireOwner::Fn::Fn(LandRoot, &Found)?;
 
-	Ok(super::super::super::Artefact::Struct {
+	Ok(super::super::super::Artefact::SyncArtefact {
 		Path:LandRoot.join(super::Constants::Destination::Const),
 		Text:super::Render::Fn(&Found, &Owners)?,
 	})
@@ -109,4 +107,4 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 use std::path::{Path, PathBuf};
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

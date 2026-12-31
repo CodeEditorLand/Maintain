@@ -11,14 +11,14 @@
 
 /// Round-trip a cell through text and require equal value and digest.
 pub fn Fn() -> Result<(), String> {
-	let Cell = Compositional::Graph::Structure::Cell::Struct::New(
+	let Cell = Compositional::Graph::Structure::Cell::StructureCell::New(
 		"gate".to_string(),
-		vec![Compositional::Graph::Structure::Port::Struct::New(
+		vec![Compositional::Graph::Structure::Port::StructurePort::New(
 			"in",
-			Compositional::Graph::Vocabulary::Port_Direction::Enum::In,
-			Compositional::Graph::Vocabulary::Port_Kind::Enum::Token,
+			Compositional::Graph::Vocabulary::Port_Direction::VocabularyPort_Direction::In,
+			Compositional::Graph::Vocabulary::Port_Kind::VocabularyPort_Kind::Token,
 		)],
-		vec![Compositional::Graph::Structure::Attribute::Struct::New("k", "v")],
+		vec![Compositional::Graph::Structure::Attribute::StructureAttribute::New("k", "v")],
 		String::new(),
 		String::new(),
 	);
@@ -26,7 +26,7 @@ pub fn Fn() -> Result<(), String> {
 	Cell.Check()?;
 
 	let Parsed =
-		Compositional::Graph::Structure::Cell::Struct::Parse(&Cell.Text())
+		Compositional::Graph::Structure::Cell::StructureCell::Parse(&Cell.Text())
 			.ok_or_else(|| String::from("cell did not parse"))?;
 
 	match Parsed == Cell && Parsed.Digest() == Cell.Digest() {

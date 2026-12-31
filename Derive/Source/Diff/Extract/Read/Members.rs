@@ -44,13 +44,16 @@ pub fn Fn(Properties:&[ast::ObjectPropertyKind<'_>], Out:&mut Found) {
 			continue;
 		}
 
-		Out.Records.push(Realization::Struct { Expression, Name });
+		Out.Records.push(Realization::ProjectRealization { Expression, Name });
 	}
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Diff::{
-	Extract::{Contract::Found::Struct as Found, Read::Form::Fn as Form},
-	Project::{Realization, Receipt},
+	Extract::{
+		Contract::Found::ContractFound as Found,
+		Read::Form::Fn as Form,
+	},
+	Project::Realization,
 };

@@ -390,5 +390,60 @@ pub fn Default_Schema() -> String { String::from(SCENARIO_SCHEMA) }
 /// Default adapter family.
 pub fn Default_Adapter() -> String { String::from("custom") }
 
+
+/// Validates one Step row: ID is required.
+pub fn Validate_Step(Body:&Step) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioStep: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioStep Container kind (`Body = Step`).
+Carrier::Define_Container_Kind!(
+	StepKind,
+	"ScenarioStep",
+	Step,
+	Columns = ["ID", "Area", "Title", "Action", "Arguments", "Expect"],
+	Validate = Validate_Step
+);
+/// Canonical Container row for one Step.
+pub type StepContainer = Carrier::Row<StepKind>;
+
+impl Step {
+	/// Wraps this Step row as one canonical Container row.
+	pub fn As_Container(&self) -> StepContainer {
+		StepContainer::From_Body(format!("ScenarioStep:{}", self.ID), self.clone())
+	}
+}
+
+/// Validates one Definition row: ID is required.
+pub fn Validate_Definition(Body:&Definition) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioDefinition: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioDefinition Container kind (`Body = Definition`).
+Carrier::Define_Container_Kind!(
+	DefinitionKind,
+	"ScenarioDefinition",
+	Definition,
+	Columns = ["Schema", "ID", "Title", "Adapter", "Description", "Metadata", "Steps"],
+	Validate = Validate_Definition
+);
+/// Canonical Container row for one Definition.
+pub type DefinitionContainer = Carrier::Row<DefinitionKind>;
+
+impl Definition {
+	/// Wraps this Definition row as one canonical Container row.
+	pub fn As_Container(&self) -> DefinitionContainer {
+		DefinitionContainer::From_Body(format!("ScenarioDefinition:{}", self.ID), self.clone())
+	}
+}
+
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};

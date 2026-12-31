@@ -10,7 +10,7 @@
 //!   the shared contract.
 
 /// Resolve a profile name, following an alias when the file has one.
-pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
+pub fn Fn(Name:&str, Config:&Configuration::MaintainConfigurationRow) -> String {
 	match &Config.CLI {
 		Some(Settings) => {
 			match Settings.ProfileAliases.get(Name) {
@@ -28,6 +28,7 @@ pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 	Name.to_string()
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::{Configuration, Configuration::Profile::Struct as Profile};
+use crate::{
+	Configuration,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
+};

@@ -12,12 +12,11 @@ pub(crate) fn Fn(Root:&Path) -> String {
 	std::fs::write(&Path, crate::Config::Body::Const)
 		.expect("the artifact is written");
 
-	Digest::Type::Fn(crate::Config::Body::Const).Text().to_string()
+	Digest::IdentityDigest::Fn(crate::Config::Body::Const).Text().to_string()
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use Identity::Digest;
+
 use ::KnowledgeCore::Reconcile;
-use Tabular::Storage::Table;

@@ -52,3 +52,6 @@ pub(in crate::Gate) mod Knowledge_DCE_Route_Check;
 
 #[path = "Contribution_Graph_Check.rs"]
 pub(in crate::Gate) mod Contribution_Graph_Check;
+
+#[path = "Self_Solution_Check.rs"]
+pub(in crate::Gate) mod Self_Solution_Check;

@@ -16,12 +16,30 @@
 /// it. `VSCode-Derivation` requires every fact to carry its warrant, and the
 /// span is the part of that warrant the producer can always supply.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractSpan {
 	/// The first byte of the construct.
 	pub Start:u32,
 
 	/// One past its last byte.
 	pub End:u32,
+}
+
+
+/// Canonical DeriveEditorContractSpan Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ContractSpanKind,
+	"DeriveEditorContractSpan",
+	ContractSpan,
+	Columns = ["Start", "End"]
+);
+/// Canonical Container row for one ContractSpan.
+pub type ContractSpanContainer = Carrier::Row<ContractSpanKind>;
+
+impl ContractSpan {
+	/// Wraps this ContractSpan row as one canonical Container row.
+	pub fn As_Container(&self) -> ContractSpanContainer {
+		ContractSpanContainer::From_Body(format!("DeriveEditorContractSpan:{}", self.Start), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

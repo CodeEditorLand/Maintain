@@ -17,18 +17,18 @@
 ///
 /// Returns `Enum::Manifest` naming `Label` and the parser or tsrs diagnostics
 /// when the emitted TypeScript does not parse or type-check.
-pub fn Fn(Label:&str, At:&Path, Text:&str) -> Type<String> {
+pub fn Fn(Label:&str, At:&Path, Text:&str) -> ErrorResultType<String> {
 	Syntactic::TypeScript::Machine::Entry::Read::Fn(Text).map_err(|Each| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"{Label}: generated TypeScript does not parse: {Each}"
 		))
 	})?;
 
-	crate::TypeCheck::Gate(Label, Text, At).map_err(Enum::Manifest)?;
+	crate::TypeCheck::Gate(Label, Text, At).map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Text.to_string())
 }
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

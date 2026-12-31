@@ -23,14 +23,4 @@ fn Fn() {
 	assert_eq!(Canonical_Route("Nope"), None);
 }
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::Enum;
-use LibraryMaintain::Build::Resolution::Variant::{
-	Route::{
-		Canonical_Route::Fn as Canonical_Route,
-		Route_Env::Fn as Route_Env,
-		Route_Of::Fn as Route_Of,
-		Shells::Fn as Shells,
-	},
-	Shell::Apply_Shell::Fn as Apply_Shell,
-};
+use LibraryMaintain::Build::Resolution::Variant::Route::Canonical_Route::Fn;

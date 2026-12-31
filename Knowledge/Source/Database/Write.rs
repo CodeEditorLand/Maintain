@@ -11,7 +11,7 @@
 //!
 //! - Does not serialize or validate records; callers supply canonical bytes.
 
-impl Type {
+impl KnowledgeDatabase {
 	/// Write one canonical record and commit before returning.
 	///
 	/// # Errors
@@ -26,26 +26,26 @@ impl Type {
 		Key:&str,
 
 		Value:&[u8],
-	) -> Result::Type<()> {
+	) -> Result::ErrorResultType<()> {
 		let Transaction = self
 			.Inner
 			.begin_write()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		{
 			let mut Each = Transaction
 				.open_table(Table)
-				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+				.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 			Each.insert(Key, Value)
-				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+				.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 		}
 
-		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
+		Transaction.commit().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
 	}
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-use ::Generator::Runtime::Error::{Enum, Result};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
-use super::Type;
+use super::KnowledgeDatabase;

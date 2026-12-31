@@ -7,7 +7,7 @@
 /// Returns an error when the knowledge root is not absolute, the pin or
 /// repository cannot be opened, the Require exceeds its budget, the request or
 /// record is invalid, or a record cannot be published.
-pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
+pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> ErrorResultType<Reply> {
 	match Store.is_absolute() {
 		true => {},
 
@@ -36,7 +36,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				},
 			}
 
-			let Stored:super::super::super::Demand::Contract::Request::Struct =
+			let Stored:super::super::super::Demand::Contract::Request::ContractRequestRow =
 				toml::from_str(&Require).map_err(Error)?;
 
 			match Stored.Element == Context.Element {
@@ -60,7 +60,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				Projection:serde_json::to_value(Result.Projection)
 					.map_err(Error)?,
 
-				RequireHash:Digest::Type::Fn(Require.as_bytes())
+				RequireHash:Digest::IdentityDigest::Fn(Require.as_bytes())
 					.Text()
 					.to_owned(),
 
@@ -69,7 +69,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				Schema:Schema.to_owned(),
 			};
 
-			let Identity = Commit(Store, Scope::Enum::Plan, &Offer)?;
+			let Identity = Commit(Store, Scope::KnowledgeScopeEnum::Plan, &Offer)?;
 
 			Ok(Reply::Offered { Identity, Offer })
 		},
@@ -77,12 +77,12 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 		Request::Export { Context, Offer, GeneratorSource, Artifact } => {
 			ContextValid(&Context)?;
 
-			let Input:Offer = ReadRecord(Store, Scope::Enum::Plan, &Offer)?;
+			let Input:Offer = ReadRecord(Store, Scope::KnowledgeScopeEnum::Plan, &Offer)?;
 
 			match Input.Schema == Schema
 				&& Input.Context == Context
 				&& Input.Revision == Pin
-				&& Digest::Type::Parse(&GeneratorSource).is_some()
+				&& Digest::IdentityDigest::Parse(&GeneratorSource).is_some()
 				&& Artifact.len() <= ArtifactLimit
 			{
 				true => {},
@@ -101,7 +101,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 			let Observation = Observation {
 				Artifact,
 
-				ArtifactHash:Digest::Type::Fn(Artifact.as_bytes())
+				ArtifactHash:Digest::IdentityDigest::Fn(Artifact.as_bytes())
 					.Text()
 					.to_owned(),
 
@@ -118,11 +118,11 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				Surface:Observed,
 			};
 
-			let Identity = Commit(Store, Scope::Enum::Export, &Observation)?;
+			let Identity = Commit(Store, Scope::KnowledgeScopeEnum::Export, &Observation)?;
 
 			let Map = Commit(
 				Store,
-				Scope::Enum::Map,
+				Scope::KnowledgeScopeEnum::Map,
 				&Reconcile(&Identity, &Observation, &Input),
 			)?;
 
@@ -146,10 +146,10 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				toml::from_str(&Require).map_err(Error)?;
 
 			let Observation:Observation =
-				ReadRecord(Store, Scope::Enum::Export, &Receipt)?;
+				ReadRecord(Store, Scope::KnowledgeScopeEnum::Export, &Receipt)?;
 
 			let Offer:Offer =
-				ReadRecord(Store, Scope::Enum::Plan, &Observation.Offer)?;
+				ReadRecord(Store, Scope::KnowledgeScopeEnum::Plan, &Observation.Offer)?;
 
 			match Stored.Version == 1
 				&& Stored.Element == Context.Element
@@ -163,7 +163,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				&& Offer.Revision == Pin
 				&& Compatible(&Observation.Context, &Context)
 				&& Observation.Context.Element != Context.Element
-				&& Digest::Type::Fn(Observation.Artifact.as_bytes()).Text()
+				&& Digest::IdentityDigest::Fn(Observation.Artifact.as_bytes()).Text()
 					== Observation.ArtifactHash
 				&& Surface(&Observation.Artifact)? == Observation.Surface
 			{
@@ -181,8 +181,8 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 			// of the observation to external authority.
 			let Map = Seal(&Reconcile(&Receipt, &Observation, &Offer))?;
 
-			let Actual:super::super::Record::Reconciled::Struct =
-				ReadRecord(Store, Scope::Enum::Map, &Map)?;
+			let Actual:super::super::Record::Reconciled::RecordReconciled =
+				ReadRecord(Store, Scope::KnowledgeScopeEnum::Map, &Map)?;
 
 			let Projection = ConsumerProjection {
 				ArtifactHash:Actual.ArtifactHash,
@@ -197,7 +197,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 
 				Receipt,
 
-				RequireHash:Digest::Type::Fn(Require.as_bytes())
+				RequireHash:Digest::IdentityDigest::Fn(Require.as_bytes())
 					.Text()
 					.to_owned(),
 
@@ -210,7 +210,7 @@ pub fn Fn(Editor:&Path, Pin:&str, Store:&Path, Request:Request) -> Type<Reply> {
 				Surface:Actual.Surface,
 			};
 
-			let Identity = Commit(Store, Scope::Enum::Plan, &Projection)?;
+			let Identity = Commit(Store, Scope::KnowledgeScopeEnum::Plan, &Projection)?;
 
 			Ok(Reply::Projected { Identity, Projection })
 		},
@@ -225,22 +225,22 @@ use Intake::{
 		Schema::Const as Schema,
 	},
 	Record::{
-		ConsumerProjection::Struct as ConsumerProjection,
-		Observation::Struct as Observation,
-		Offer::Struct as Offer,
-		Reply::Enum as Reply,
-		Request::Enum as Request,
+		ConsumerProjection::RecordConsumerProjection as ConsumerProjection,
+		Observation::RecordObservation as Observation,
+		Offer::RecordOffer as Offer,
+		Reply::RecordReply as Reply,
+		Request::RecordRequestEnum as Request,
 	},
 };
 use Identity::Digest;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Knowledge::Scope;
 
 use super::super::{
-	super::Demand::Session::Struct as Session,
+	super::Demand::Session::DemandSession as Session,
 	Artifact::{
 		Compatible::Fn as Compatible,
-		ConsumerRequire::Struct as ConsumerRequire,
+		ConsumerRequire::ArtifactConsumerRequire as ConsumerRequire,
 		ContextValid::Fn as ContextValid,
 		Surface::Fn as Surface,
 	},

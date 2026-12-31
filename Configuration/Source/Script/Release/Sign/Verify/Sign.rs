@@ -13,7 +13,7 @@ pub(crate) fn Fn(
 	HardenedRuntime:bool,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let mut Arguments:Vec<String> = vec![
 		"--force".to_string(),
 		"--deep".to_string(),
@@ -36,10 +36,8 @@ pub(crate) fn Fn(
 	)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Command;

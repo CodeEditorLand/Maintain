@@ -16,7 +16,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		crate::Build::Resolution::Variant::Route::Route_Env::Fn(Variant)
 			.map_err(|Cause| {
 				match Cause {
-					::Generator::Runtime::Error::Enum::Refused(Message) => {
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Message) => {
 						Message
 					},
 

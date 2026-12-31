@@ -15,9 +15,9 @@
 /// line never has to think about a carriage return the normaliser has not
 /// seen yet. Both loops go through `Runtime::Pool`, so the work is spread
 /// over the machine and the outcomes still arrive in walk order.
-pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
+pub fn Fn(Targets:&[Target::Struct]) -> ErrorResultType<Vec<Outcome::FormatOutcomeRow>> {
 	let Ends:Vec<usize> = (0..Targets.len())
-		.filter(|Index| Targets[*Index].Kind == Kind::Enum::Dos2Unix)
+		.filter(|Index| Targets[*Index].Kind == Kind::FormatKindEnum::Dos2Unix)
 		.collect();
 
 	let mut Outcomes =
@@ -28,7 +28,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 			&{
 				let Eliminated:Vec<usize> = (0..Targets.len())
 					.filter(|Index| {
-						Targets[*Index].Kind != Kind::Enum::Dos2Unix
+						Targets[*Index].Kind != Kind::FormatKindEnum::Dos2Unix
 					})
 					.collect();
 
@@ -38,9 +38,9 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 				let Each = &Targets[*Index];
 
 				match Each.Kind {
-					Kind::Enum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
+					Kind::FormatKindEnum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
 
-					Kind::Enum::Rust => {
+					Kind::FormatKindEnum::Rust => {
 						let Sorted = Keys::Rust::Fn(Each)?;
 
 						Ok(Some(crate::Model::Run::Merge::Fn(
@@ -49,7 +49,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 						)))
 					},
 
-					Kind::Enum::Prettier => {
+					Kind::FormatKindEnum::Prettier => {
 						let Blanked = Blank::TypeScript::Fn(Each)?;
 
 						match Keys::Is_Script(&Each.Path) {
@@ -82,17 +82,24 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 	Ok(Outcomes)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Pool;
 
 use crate::{
-	Context::Tree,
 	Kind,
-	Model::{Report, Show},
 	Outcome,
-	Program::{Python, Rust, Shell, TypeScript},
-	Rule::{Blank, Keys, LineEnding, Markdown},
+	Program::{
+		Rust,
+		TypeScript,
+	},
+	Rule::{
+		Blank,
+		Keys,
+		LineEnding,
+		Markdown,
+	},
 	Target,
 };

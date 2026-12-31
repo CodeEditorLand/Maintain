@@ -23,10 +23,10 @@
 		"multiple build profiles."
 	)
 )]
-pub struct Struct {
+pub struct BuildArgumentRow {
 	/// The build subcommand, or the profile shortcut when it is omitted.
 	#[command(subcommand)]
-	pub Command:Option<Enum>,
+	pub Command:Option<BuildVerbEnum>,
 
 	/// The build profile to use.
 	#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]
@@ -135,11 +135,11 @@ pub struct Struct {
 mod Tests {
 	use clap::Parser;
 
-	use super::Struct;
+	use super::BuildArgumentRow;
 
 	#[test]
 	fn Test_Flags_Parse_On_The_Build_Shortcut() {
-		let Parsed = Struct::try_parse_from([
+		let Parsed = BuildArgumentRow::try_parse_from([
 			"maintain",
 			"--Profile",
 			"debug-bundled",
@@ -154,7 +154,7 @@ mod Tests {
 		assert_eq!(Parsed.TestRoots.as_deref(), Some("all"));
 
 		let Product =
-			Struct::try_parse_from(["maintain", "--Profile", "debug-bundled"])
+			BuildArgumentRow::try_parse_from(["maintain", "--Profile", "debug-bundled"])
 				.expect("parse product");
 
 		assert!(!Product.Test);
@@ -163,7 +163,7 @@ mod Tests {
 
 		assert!(!Product.Package);
 
-		let Packaged = Struct::try_parse_from([
+		let Packaged = BuildArgumentRow::try_parse_from([
 			"maintain",
 			"--Profile",
 			"debug-bundled",
@@ -192,4 +192,4 @@ mod Tests {
 use clap::Parser;
 
 use ::ConfigurationCore::Parse::{KeyValue, Profile};
-use super::Verb::Enum;
+use super::Verb::BuildVerbEnum;

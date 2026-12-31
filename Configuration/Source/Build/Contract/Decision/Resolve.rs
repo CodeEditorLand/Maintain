@@ -9,10 +9,10 @@
 pub fn Fn(
 	Profile:&str,
 
-	Row:Option<&crate::Build::Resolution::Route::Table::Route_Row::Struct>,
+	Row:Option<&crate::Build::Resolution::Route::Table::Route_Row::TableRoute_Row>,
 
 	Environment:&BBTreeMap<String, String>,
-) -> Type<Struct> {
+) -> ErrorResultType<ContractDecisionRow> {
 	let Lower = Profile.to_ascii_lowercase();
 
 	let Row_Preset = Row.map(|Each| Each.Preset.clone()).unwrap_or_default();
@@ -128,7 +128,7 @@ pub fn Fn(
 
 	let Slug = Spatial::Path::Slug::Fn(Profile, &['/', '\\', ':', ' ', '\t']);
 
-	Ok(Struct {
+	Ok(ContractDecisionRow {
 		Base,
 
 		BuildID:format!(
@@ -166,14 +166,15 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::Contract::Decision::{
-	Environment_Pairs::Fn as Environment_Pairs,
 	Normalize_Mode::Fn as Normalize_Mode,
 	Normalize_Variant::Fn as Normalize_Variant,
-	Struct,
-	Summary::Fn as Summary,
+	ContractDecisionRow,
 	Variant_Plan::Fn as Variant_Plan,
 };
 use self::Fn as Resolve;

@@ -10,7 +10,7 @@
 //!   contract.
 
 /// The paths of one pass, in walk order.
-pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {
+pub fn Fn(Targets:&[Target::Struct], Pass:Kind::FormatKindEnum) -> Vec<PathBuf> {
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	for Each in Targets {
@@ -22,17 +22,12 @@ pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {
 	Out
 }
 
-use std::path::{Path, PathBuf};
-
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Pool;
+use std::path::{
+	Path,
+	PathBuf,
+};
 
 use crate::{
-	Context::Tree,
 	Kind,
-	Model::{Report, Show},
-	Outcome,
-	Program::{Python, Rust, Shell, TypeScript},
-	Rule::{Blank, Keys, LineEnding, Markdown},
 	Target,
 };

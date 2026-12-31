@@ -91,17 +91,25 @@ struct Group {
 	Rows:Vec<GroupRow>,
 }
 
-/// The per-group derived counts.
+/// The per-group derived counts, measured in Container units (1 operation = 1 C).
 struct GroupCounts {
-	Limits:usize,
+	Limits:ContainerCount,
 
-	Operations:usize,
+	Operations:ContainerCount,
 
-	Partial:usize,
+	Partial:ContainerCount,
 
-	Unrepresentable:Vec<(String, usize)>,
+	Unrepresentable:Vec<(String, ContainerCount)>,
 
-	Working:usize,
+	Working:ContainerCount,
+}
+
+impl GroupCounts {
+	/// Coverage ratio of the group: Working Containers / Operations Containers.
+	#[allow(dead_code)]
+	pub(super) fn Coverage(&self) -> ContainerRatio {
+		ContainerRatio::Coverage(self.Working, self.Operations)
+	}
 }
 
 /// The full evaluation of one matrix file.
@@ -116,9 +124,9 @@ struct Evaluation {
 
 	Groups:Vec<Group>,
 
-	Counts:BBTreeMap<String, usize>,
+	Counts:BBTreeMap<String, ContainerCount>,
 
-	Total:usize,
+	Total:ContainerCount,
 
 	Errors:Vec<String>,
 
@@ -159,7 +167,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		Report.Pass(
 			&format!(
 				"Coverage matrix is consistent: {} operations across {} namespace groups.",
-				Evaluation.Total,
+				Evaluation.Total.0,
 				Evaluation.Groups.len()
 			),
 			"",
@@ -206,7 +214,7 @@ pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
 		return Err(Evaluation.Drifts.join("; "));
 	}
 
-	Ok((Evaluation.Total, Evaluation.Groups.len()))
+	Ok((Evaluation.Total.0 as usize, Evaluation.Groups.len()))
 }
 
 /// Verify one coverage matrix file against its Rest facts and Maintain
@@ -227,7 +235,7 @@ pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
 		return Err(Evaluation.Drifts.join("; "));
 	}
 
-	Ok((Evaluation.Total, Evaluation.Groups.len()))
+	Ok((Evaluation.Total.0 as usize, Evaluation.Groups.len()))
 }
 
 /// Run the `CoverageMatrix` operation; returns the process exit code.
@@ -326,7 +334,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 		println!(
 			"Coverage matrix is consistent: {} operations across {} namespace groups.",
-			Evaluation.Total,
+			Evaluation.Total.0,
 			Evaluation.Groups.len()
 		);
 
@@ -360,7 +368,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 					.Vocabulary
 					.iter()
 					.filter(|Status| {
-						Evaluation.Counts.get(*Status).copied().unwrap_or(0) > 0
+						Evaluation.Counts.get(*Status).copied().unwrap_or(ContainerCount::Zero()).0 > 0
 					})
 					.map(|Status| {
 						vec![
@@ -369,7 +377,8 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 								.Counts
 								.get(Status)
 								.copied()
-								.unwrap_or(0)
+								.unwrap_or(ContainerCount::Zero())
+								.0
 								.to_string(),
 						]
 					})
@@ -393,10 +402,10 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 						vec![
 							Group.Display.clone(),
-							Expected.Operations.to_string(),
-							Expected.Working.to_string(),
-							Expected.Limits.to_string(),
-							Expected.Partial.to_string(),
+							Expected.Operations.0.to_string(),
+							Expected.Working.0.to_string(),
+							Expected.Limits.0.to_string(),
+							Expected.Partial.0.to_string(),
 						]
 					})
 					.collect::<Vec<_>>(),
@@ -411,7 +420,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		let Replaced = TotalPattern
 			.replace(
 				&Lines[Line],
-				format!("({} operations)", Evaluation.Total).as_str(),
+				format!("({} operations)", Evaluation.Total.0).as_str(),
 			)
 			.to_string();
 
@@ -456,7 +465,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		"Updated {}: fixed {} drift(s) ({} operations across {} namespace groups).",
 		Path.display(),
 		Evaluation.Drifts.len(),
-		Evaluation.Total,
+		Evaluation.Total.0,
 		Evaluation.Groups.len()
 	);
 
@@ -606,8 +615,11 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 	Evaluation.Counts =
 		StatusCounts(&Evaluation.Groups, &Evaluation.Vocabulary);
 
-	Evaluation.Total =
-		Evaluation.Groups.iter().map(|Group| Group.Rows.len()).sum();
+	Evaluation.Total = Evaluation
+		.Groups
+		.iter()
+		.map(|Group| ContainerCount::New(Group.Rows.len() as u64))
+		.sum();
 
 	let Summary =
 		FindSection(Lines, |Line| Line.starts_with("## Coverage summary"));
@@ -691,21 +703,23 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 			Listed.insert(Status.clone(), Value);
 
-			let Actual = Evaluation.Counts.get(&Status).copied().unwrap_or(0);
+			let Actual = Evaluation.Counts.get(&Status).copied().unwrap_or(ContainerCount::Zero());
 
-			if Value != Actual {
+			if Value != Actual.0 as usize {
 				Evaluation.Drifts.push(format!(
-					"status table: `{Status}` lists {Value}, section 1 has {Actual}"
+					"status table: `{Status}` lists {Value}, section 1 has {}",
+					Actual.0
 				));
 			}
 		}
 
 		for Status in &Evaluation.Vocabulary {
-			let Actual = Evaluation.Counts.get(Status).copied().unwrap_or(0);
+			let Actual = Evaluation.Counts.get(Status).copied().unwrap_or(ContainerCount::Zero());
 
-			if Actual > 0 && !Listed.contains_key(Status) {
+			if Actual.0 > 0 && !Listed.contains_key(Status) {
 				Evaluation.Drifts.push(format!(
-					"status table: missing `{Status}` ({Actual} in section 1)"
+					"status table: missing `{Status}` ({} in section 1)",
+					Actual.0
 				));
 			}
 		}
@@ -758,9 +772,9 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 			for (Status, Count) in &Expected.Unrepresentable {
 				Evaluation.Errors.push(format!(
-					"{}: {Count} row(s) with status `{Status}` have no column in the namespace table",
+					"{}: {} row(s) with status `{Status}` have no column in the namespace table",
 
-					Group.Key
+					Group.Key, Count.0
 				));
 			}
 
@@ -786,10 +800,10 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 			for Column in 0..Want.len() {
 				let ListedValue = Values.get(Column).copied().unwrap_or(0);
 
-				if ListedValue != Want[Column] {
+				if ListedValue != Want[Column].0 as usize {
 					Evaluation.Drifts.push(format!(
 						"namespace table: `{}` {} lists {ListedValue}, section 1 has {}",
-						Group.Key, Names[Column], Want[Column]
+						Group.Key, Names[Column], Want[Column].0
 					));
 				}
 			}
@@ -813,12 +827,12 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 			if let Some(Capture) = TotalPattern.captures(&Lines[Index]) {
 				Evaluation.TotalLine = Some(Index);
 
-				if Capture[1].parse::<usize>().unwrap_or(usize::MAX)
-					!= Evaluation.Total
+				if Capture[1].parse::<u64>().unwrap_or(u64::MAX)
+					!= Evaluation.Total.0
 				{
 					Evaluation.Drifts.push(format!(
 						"summary prose: lists {} operations, section 1 has {}",
-						&Capture[1], Evaluation.Total
+						&Capture[1], Evaluation.Total.0
 					));
 				}
 
@@ -1220,8 +1234,8 @@ fn Operations(
 }
 
 /// Counts initialised to zero for every status in the vocabulary.
-fn ZeroCounts(Vocabulary:&[String]) -> BBTreeMap<String, usize> {
-	Vocabulary.iter().map(|Status| (Status.clone(), 0)).collect()
+fn ZeroCounts(Vocabulary:&[String]) -> BBTreeMap<String, ContainerCount> {
+	Vocabulary.iter().map(|Status| (Status.clone(), ContainerCount::Zero())).collect()
 }
 
 /// Status totals across every group.
@@ -1229,12 +1243,13 @@ fn StatusCounts(
 	Groups:&[Group],
 
 	Vocabulary:&[String],
-) -> BBTreeMap<String, usize> {
+) -> BBTreeMap<String, ContainerCount> {
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Group in Groups {
 		for Row in &Group.Rows {
-			*Counts.entry(Row.Status.clone()).or_insert(0) += 1;
+			*Counts.entry(Row.Status.clone()).or_insert(ContainerCount::Zero()) +=
+				ContainerCount::One();
 		}
 	}
 
@@ -1246,7 +1261,8 @@ fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Row in &Group.Rows {
-		*Counts.entry(Row.Status.clone()).or_insert(0) += 1;
+		*Counts.entry(Row.Status.clone()).or_insert(ContainerCount::Zero()) +=
+			ContainerCount::One();
 	}
 
 	let Representable =
@@ -1255,22 +1271,22 @@ fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
 	let Unrepresentable = Counts
 		.iter()
 		.filter(|(Status, Count)| {
-			**Count > 0 && !Representable.contains(&Status.as_str())
+			Count.0 > 0 && !Representable.contains(&Status.as_str())
 		})
 		.map(|(Status, Count)| (Status.clone(), *Count))
 		.collect::<Vec<_>>();
 
 	GroupCounts {
-		Limits:Counts.get("Working (limits)").copied().unwrap_or(0)
-			+ Counts.get(FOLDED_INTO_LIMITS).copied().unwrap_or(0),
+		Limits:Counts.get("Working (limits)").copied().unwrap_or(ContainerCount::Zero())
+			+ Counts.get(FOLDED_INTO_LIMITS).copied().unwrap_or(ContainerCount::Zero()),
 
-		Operations:Group.Rows.len(),
+		Operations:ContainerCount::New(Group.Rows.len() as u64),
 
-		Partial:Counts.get("Partial").copied().unwrap_or(0),
+		Partial:Counts.get("Partial").copied().unwrap_or(ContainerCount::Zero()),
 
 		Unrepresentable,
 
-		Working:Counts.get("Working").copied().unwrap_or(0),
+		Working:Counts.get("Working").copied().unwrap_or(ContainerCount::Zero()),
 	}
 }
 
@@ -1349,3 +1365,5 @@ fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 mod Tests;
 
 mod GapRegister;
+
+use Common::Notice::{ContainerCount, ContainerRatio};

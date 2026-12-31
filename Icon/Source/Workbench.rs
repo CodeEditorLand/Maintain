@@ -38,7 +38,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Variant::Enum as Variant;
+use crate::Variant::IconVariant as Variant;
 
 /// The compiled-tree-relative generic product-logo asset.
 pub const Relative:&str = "vs/workbench/browser/media/code-icon.svg";

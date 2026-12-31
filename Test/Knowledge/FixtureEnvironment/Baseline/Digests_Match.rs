@@ -16,6 +16,4 @@ fn Fn() {
 	.expect("digests");
 }
 
-use std::path::PathBuf;
-
 use ::Fixture::Environment;

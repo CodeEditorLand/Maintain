@@ -13,9 +13,9 @@
 pub fn Fn<'a>(
 	Elements:&'a [Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement<'a>],
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 
-	Pairs:&mut Vec<Relay::Struct>,
+	Pairs:&mut Vec<Relay::ProjectRelay>,
 ) {
 	for Each in Elements {
 		let Inner = match Each {
@@ -26,7 +26,7 @@ pub fn Fn<'a>(
 			_ => continue,
 		};
 
-		Pairs.push(Relay::Struct { Source: match Inner.elements.first() {
+		Pairs.push(Relay::ProjectRelay { Source: match Inner.elements.first() {
 			Some(Syntactic::TypeScript::Oxc::Ast::ast::ArrayExpressionElement::StringLiteral(
 				Value,
 			)) => {

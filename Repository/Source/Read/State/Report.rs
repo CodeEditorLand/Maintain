@@ -15,13 +15,30 @@
 
 /// Everything one repository reports about itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct StateReportRow {
 	/// The repository this report describes.
-	pub Repository:crate::Struct,
+	pub Repository:crate::RepositoryRepository,
 
 	/// Every path that differs; `Status` produces this sorted by path.
-	pub Changes:Vec<crate::Read::State::Change::Struct>,
+	pub Changes:Vec<crate::Read::State::Change::StateChange>,
 
 	/// Every submodule the repository declares.
-	pub Submodules:Vec<crate::Gitlink::Declare::Submodule::Struct>,
+	pub Submodules:Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule>,
+}
+
+/// Canonical RepositoryStateReportRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	StateReportRowKind,
+	"RepositoryStateReportRow",
+	StateReportRow,
+	Columns = ["Repository", "Changes", "Submodules"]
+);
+/// Canonical Container row for one StateReportRow.
+pub type StateReportRowContainer = Carrier::Row<StateReportRowKind>;
+
+impl StateReportRow {
+	/// Wraps this StateReportRow row as one canonical Container row.
+	pub fn As_Container(&self) -> StateReportRowContainer {
+		StateReportRowContainer::From_Body(String::from("RepositoryStateReportRow"), self.clone())
+	}
 }

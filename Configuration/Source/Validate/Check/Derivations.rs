@@ -726,7 +726,7 @@ fn Check_Profile_Matrix(
 
 /// Run the structured-derivation checks through the shared-Deriver seam when
 /// one is wired, otherwise through the serialized artifacts.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Provider = crate::Validate::Derivation::Shared();
 
 	Run_With(Options, Provider.as_deref())
@@ -734,7 +734,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Run the structured-derivation checks with an explicit typed provider.
 pub fn Run_With(
-	Options:&Options::Struct,
+	Options:&Options::ValidateModelOptionsRow,
 
 	Provider:Option<&dyn crate::Validate::Derivation::Provider>,
 ) -> Report::Report {

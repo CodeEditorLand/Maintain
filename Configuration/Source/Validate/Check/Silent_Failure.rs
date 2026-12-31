@@ -573,7 +573,7 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 	// warnings keep the exact sequential order.
 	let TypeScript_Outcomes:Vec<Scanned_File> =
 		::Runtime::Pool::Ordered::Fn::Fn(&TypeScript_Files, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_TypeScript_File(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_TypeScript_File(
 				Relative, File,
 			))
 		})
@@ -628,7 +628,7 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 
 	let Rust_Outcomes:Vec<Scanned_Rust_File> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Rust_File(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Rust_File(
 				Relative, File,
 			))
 		})
@@ -947,7 +947,7 @@ fn Parse_Baseline(
 }
 
 /// Run the silent-failure ratchet; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("silent-failure");
@@ -2535,16 +2535,16 @@ mod Test {
 		)
 		.expect("fixture source");
 
-		let Options = Options::Struct {
+		let Options = Options::ValidateModelOptionsRow {
 			Root:Some(Fixture.clone()),
-			..Options::Struct::default()
+			..Options::ValidateModelOptionsRow::default()
 		};
 
-		let Update = Options::Struct {
+		let Update = Options::ValidateModelOptionsRow {
 			Root:Some(Fixture.clone()),
 
 			Update_Baseline:true,
-			..Options::Struct::default()
+			..Options::ValidateModelOptionsRow::default()
 		};
 
 		assert!(

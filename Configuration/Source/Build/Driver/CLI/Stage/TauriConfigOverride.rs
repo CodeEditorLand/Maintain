@@ -42,7 +42,7 @@
 pub(crate) fn Fn(
 	Environment:&BBTreeMap<String, String>,
 
-	Icons:Option<&::Icon::Set::Struct>,
+	Icons:Option<&::Icon::Set::IconSet>,
 ) -> Result<String, String> {
 	let CWD = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
@@ -185,7 +185,7 @@ fn Blank_Before_Build(Config:&mut serde_json::Value) {
 fn Apply_Icons(
 	Config:&mut serde_json::Value,
 
-	Icons:Option<&::Icon::Set::Struct>,
+	Icons:Option<&::Icon::Set::IconSet>,
 ) {
 	if let Some(Icons) = Icons {
 		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
@@ -223,7 +223,7 @@ fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
 fn Apply_Updater_Settings(
 	Config:&mut serde_json::Value,
 
-	Updater:Option<&::ConfigurationCore::Binary::Updater::Struct>,
+	Updater:Option<&::ConfigurationCore::Binary::Updater::BinaryUpdater>,
 ) {
 	let Some(Updater) = Updater else {
 		return;
@@ -263,7 +263,7 @@ mod tests {
 	use std::path::PathBuf;
 
 	use bbtree::unsync::BBTreeMap;
-	use ::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
+	use ::Icon::{Set::IconSet as IconSet, Variant::IconVariant as IconVariant};
 
 	use super::{Apply_Icons, Apply_Updater_Settings, Blank_Before_Build};
 
@@ -319,7 +319,7 @@ mod tests {
 	#[test]
 	fn updater_override_requires_enabled_pubkey_and_endpoint() {
 		let Updater = |Enabled:bool, Pubkey:&str, Endpoints:Vec<String>| {
-			::ConfigurationCore::Binary::Updater::Struct {
+			::ConfigurationCore::Binary::Updater::BinaryUpdater {
 				Enabled:Some(Enabled),
 
 				Endpoints:Some(Endpoints),
@@ -368,44 +368,24 @@ use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
 
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+};
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
-			Compile_Wind::Fn as Compile_Wind,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
-			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
-		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
 		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
 		Stage::{
 			Execute::Fn as Execute,
-			Prepare::Fn as Prepare,
 			Server::Fn as Server,
-			Stage_Sidecar::Fn as Stage_Sidecar,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Build::{
+		Argument::BuildArgumentRow,
+	},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as TauriConfigOverride;

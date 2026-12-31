@@ -12,19 +12,19 @@
 /// Collect every type one instruction constructs or names.
 pub fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
 	match Instruction {
-		::DeriveEditor::Editor::Project::Expression::Instruction::Enum::Return {
+		::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction::Return {
 			Value,
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Instruction::Enum::Let {
+		| ::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction::Let {
 			Value,
 			..
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Instruction::Enum::Assign {
+		| ::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction::Assign {
 			Value,
 			..
 		} => Value_(Value, Into),
 
-		::DeriveEditor::Editor::Project::Expression::Instruction::Enum::If {
+		::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction::If {
 			Condition,
 
 			Then,
@@ -42,7 +42,7 @@ pub fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
 			}
 		},
 
-		::DeriveEditor::Editor::Project::Expression::Instruction::Enum::While {
+		::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction::While {
 			Condition,
 
 			Body,
@@ -58,22 +58,9 @@ pub fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
 	}
 }
 
-use ::DeriveEditor::Editor::{
-	Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
+use ::DeriveEditor::Editor::Project::Expression::{
+	Expression::ExpressionExpression as Expression,
+	Instruction::ExpressionInstruction as Instruction,
 };
 
-use crate::{
-	Run::Analyse::Value_::Fn as Value_,
-};
+use crate::Run::Analyse::Value_::Fn;

@@ -29,7 +29,7 @@ pub(crate) fn Fn(
 	Environment:&BBTreeMap<String, String>,
 
 	Source:&str,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Jobs = Hosted::Execution::Worker::Cargo_Jobs_From(
 		Environment.get("CARGO_BUILD_JOBS").map(String::as_str),
 	)
@@ -54,11 +54,11 @@ pub(crate) fn Fn(
 		&Pairs,
 	)
 	.map_err(|Cause| {
-		Enum::Command(format!("cargo build ({Source}): {Cause}"))
+		RuntimeErrorEnum::Command(format!("cargo build ({Source}): {Cause}"))
 	})?;
 
 	if Code != 0 {
-		return Err(Enum::Command(format!(
+		return Err(RuntimeErrorEnum::Command(format!(
 			"cargo build ({Source}) exited {Code}"
 		)));
 	}
@@ -67,4 +67,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

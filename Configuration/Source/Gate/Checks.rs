@@ -81,11 +81,123 @@ pub struct Check {
 	pub Run:fn(&std::path::Path) -> Result<(), String>,
 }
 
+/// Validates one bounded gate check row: name and description are required and the runner is present.
+pub fn Validate_Check(Body:&Check) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("gate-check: name must not be empty"));
+	}
+
+	if Body.Description.trim().is_empty() {
+		return Err(format!("gate-check `{}`: description must not be empty", Body.Name));
+	}
+
+	Ok(())
+}
+
+/// Canonical GateCheck Container kind (`Body = Gate::Checks::Check`).
+Common::Notice::Define_Notice_Kind!(
+	GateCheckKind,
+	"GateCheck",
+	Check,
+	Columns = ["Name", "Description", "Needs_Root", "Inputs", "Cache"],
+	Validate = Validate_Check
+);
+
+/// Canonical GateCheck Container row: one bounded `Gate::Fn` check as `Container<GateCheckKind>`.
+pub type GateCheck = Common::Notice::Row<GateCheckKind>;
+
+impl Check {
+	/// Wraps this check row as one canonical GateCheck Container row.
+	pub fn As_Container(&self) -> GateCheck {
+		GateCheck::From_Body(self.Name.to_string(), *self)
+	}
+}
+
+/// Every bounded check as canonical GateCheck Container rows in execution order.
+pub fn All_Containers() -> Vec<GateCheck> {
+	All().iter().map(Check::As_Container).collect()
+}
+
 macro_rules! inputs {
 
 	($($Path:literal),* $(,)?) => {
 		&[$(Declare_File($Path)),*]
 	};
+}
+
+/// Base check inputs plus every generator and derivation source directory derived
+/// from `GeneratorRegistry::Generators()` / `Derivations()` / `Other_Artifacts()`.
+fn Derived_Source_Inputs(Base:&[&'static str]) -> Vec<Input_Declaration> {
+	let mut Out:Vec<Input_Declaration> = Base.iter().map(|Each| Declare_File(Each)).collect();
+
+	for Directory in ::GeneratorRegistry::Generator_Source_Directories()
+		.into_iter()
+		.chain(::GeneratorRegistry::Derivation_Source_Directories())
+	{
+		let Declaration = Declare_File(Directory);
+
+		if !Out.contains(&Declaration) { Out.push(Declaration); }
+	}
+
+	Out
+}
+
+/// Declared inputs of `GenerationRegistryCheck`: the fixed generation-owner files
+/// plus the derived generator and derivation source directories.
+fn Generation_Registry_Inputs() -> &'static [Input_Declaration] {
+	static CELL:std::sync::OnceLock<Vec<Input_Declaration>> = std::sync::OnceLock::new();
+
+	CELL
+		.get_or_init(|| {
+			Derived_Source_Inputs(&[
+				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Registry_Check.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Registry_Check_At.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discover.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discovered.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Root.rs",
+				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/Configuration/Source/Registry",
+				"Element/Maintain/Configuration/Source/Codegen/Engine/All",
+				"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
+				"Element/Maintain/Implementation/Source/Library.rs",
+				"Element/Maintain/Implementation/Source",
+				"Element/Maintain/Configuration/Source",
+				"Substrate/Store/Source/Build",
+				"Element/Mountain/Composition/Configuration/Source",
+				"Element/Exchange/Configuration/Source",
+				"Element/Common/Configuration/Source",
+			])
+		})
+		.as_slice()
+}
+
+/// Declared inputs of `GenerationSpliceCheck`: the fixed generation-owner files
+/// plus the derived generator and derivation source directories.
+fn Generation_Splice_Inputs() -> &'static [Input_Declaration] {
+	static CELL:std::sync::OnceLock<Vec<Input_Declaration>> = std::sync::OnceLock::new();
+
+	CELL
+		.get_or_init(|| {
+			Derived_Source_Inputs(&[
+				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Splice_Check.rs",
+				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs",
+				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/Configuration/Source/Registry",
+				"Element/Maintain/Configuration/Source",
+				"Element/Mountain/Composition/Configuration/Source",
+				"Element/Maintain/Implementation/Source",
+				"Substrate/Store/Source/Build",
+				"Element/Exchange/Configuration/Source",
+				"Element/Common/Configuration/Source",
+			])
+		})
+		.as_slice()
 }
 
 macro_rules! rootless {
@@ -170,6 +282,8 @@ rootless!(
 rootless!(Run_Factory_Local, crate::Gate::Check::Surface::Factory_Local::Fn);
 
 rootless!(Run_Codegen_Check, crate::Gate::Check::Surface::Codegen_Check::Fn);
+
+rootless!(Run_Self_Solution_Check, crate::Gate::Check::Surface::Self_Solution_Check::Fn);
 
 rootless!(
 	Run_Implementation_State_Check,
@@ -638,9 +752,36 @@ fn Run_Shard_Provenance_Check(Root:&std::path::Path) -> Result<(), String> {
 	))
 }
 
+fn Run_Alembic_Register_Check(Root:&std::path::Path) -> Result<(), String> {
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
+		Root:Some(Root.to_path_buf()),
+
+		..Default::default()
+	};
+
+	let Report = crate::Validate::Check::Alembic_Register::Run(&Options);
+
+	let Errors:Vec<String> = Report
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
+		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
+		.collect();
+
+	if Errors.is_empty() {
+		return Ok(());
+	}
+
+	Err(format!("alembic-register: {} finding(s): {}", Errors.len(), Errors.join("; ")))
+}
+
 /// Every bounded `Gate::Fn` check in execution order.
 pub fn All() -> &'static [Check] {
-	static ROWS:&[Check] = &[
+	static ROWS:std::sync::OnceLock<Vec<Check>> = std::sync::OnceLock::new();
+
+	ROWS
+		.get_or_init(|| {
+			vec![
 		Check {
 			Name:"Catalogue",
 
@@ -1171,68 +1312,7 @@ pub fn All() -> &'static [Check] {
 
 			Needs_Root:false,
 
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Registry_Check.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Registry_Check_At.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discover.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Discovered.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/Discover/Generation_Root.rs",
-				"Element/Maintain/Configuration/Source/Registry.rs",
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-				"Element/Maintain/Configuration/Source/Registry",
-				"Element/Maintain/Configuration/Source/Codegen/Engine/All",
-				"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
-				"Element/Maintain/Implementation/Source/Library.rs",
-				"Element/Maintain/Implementation/Source",
-				"Element/Maintain/Configuration/Source",
-				"Element/Maintain/Derive/Source",
-				"Element/Maintain/DeriveEditor/Source",
-				"Element/Maintain/DeriveChannel/Source",
-				"Element/Maintain/DeriveSkyChannel/Source",
-				"Element/Maintain/DeriveHandler/Source",
-				"Element/Maintain/DeriveDTO/Source",
-				"Element/Maintain/DeriveReverse/Source",
-				"Element/Maintain/DeriveTransport/Source",
-				"Element/Maintain/DeriveImplementation/Source",
-				"Element/Maintain/DeriveRun/Source",
-				"Element/Maintain/DeriveFactKeys/Source",
-				"Element/Maintain/DeriveDiscard/Source",
-				"Element/Maintain/DeriveRuntime/Source",
-				"Element/Maintain/DeriveTrack/Source",
-				"Substrate/Store/Source/Build",
-				"Element/Maintain/CodegenEngine/Source",
-				"Element/Maintain/CodegenOutput/Source",
-				"Element/Maintain/CodegenProduct/Source",
-				"Element/Maintain/CodegenSync/Source",
-				"Element/Maintain/CodegenContract/Source",
-				"Element/Maintain/CodegenDTO/Source",
-				"Element/Maintain/CodegenDTOModel/Source",
-				"Element/Maintain/CodegenTier/Source",
-				"Element/Maintain/CodegenTransport/Source",
-				"Element/Maintain/CodegenDiagnosticRegistry/Source",
-				"Element/Maintain/CodegenDirectoryFence/Source",
-				"Element/Maintain/CodegenEndpoint/Source",
-				"Element/Maintain/CodegenEnvironmentDescriptor/Source",
-				"Element/Maintain/CodegenEnvironmentRegistry/Source",
-				"Element/Maintain/CodegenIdentity/Source",
-				"Element/Maintain/CodegenLanguageFeatureSurface/Source",
-				"Element/Maintain/CodegenMainThreadProtocol/Source",
-				"Element/Maintain/CodegenObjectOwnership/Source",
-				"Element/Maintain/CodegenPathLayout/Source",
-				"Element/Maintain/CodegenProtocol/Source",
-				"Element/Maintain/CodegenReverse/Source",
-				"Element/Maintain/CodegenServices/Source",
-				"Element/Maintain/CodegenSkyBridgeAdapters/Source",
-				"Element/Maintain/CodegenTransport/Source",
-				"Element/Maintain/CodegenTerminalRegistry/Source",
-				"Element/Maintain/CodegenURISchemeRegistry/Source",
-				"Element/Maintain/CodegenValueConverters/Source",
-				"Element/Mountain/Composition/Configuration/Source",
-				"Element/Exchange/Configuration/Source",
-				"Element/Common/Configuration/Source",
-			),
+			Inputs:Generation_Registry_Inputs(),
 
 			Cache:true,
 
@@ -1266,62 +1346,7 @@ pub fn All() -> &'static [Check] {
 
 			Needs_Root:false,
 
-			Inputs:inputs!(
-				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/Check/Generation_Splice_Check.rs",
-				"Element/Maintain/Configuration/Source/Gate/Generation/At/Generation_Splice_Check_At.rs",
-				"Element/Maintain/Configuration/Source/Registry.rs",
-				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-				"Element/Maintain/Configuration/Source/Registry",
-				"Element/Maintain/Configuration/Source",
-				"Element/Maintain/CodegenEngine/Source",
-				"Element/Maintain/CodegenOutput/Source",
-				"Element/Maintain/CodegenProduct/Source",
-				"Element/Maintain/CodegenSync/Source",
-				"Element/Maintain/CodegenContract/Source",
-				"Element/Maintain/CodegenDTO/Source",
-				"Element/Maintain/CodegenDTOModel/Source",
-				"Element/Maintain/CodegenTier/Source",
-				"Element/Maintain/CodegenTransport/Source",
-				"Element/Maintain/CodegenDiagnosticRegistry/Source",
-				"Element/Maintain/CodegenDirectoryFence/Source",
-				"Element/Maintain/CodegenEndpoint/Source",
-				"Element/Maintain/CodegenEnvironmentDescriptor/Source",
-				"Element/Maintain/CodegenEnvironmentRegistry/Source",
-				"Element/Maintain/CodegenIdentity/Source",
-				"Element/Maintain/CodegenLanguageFeatureSurface/Source",
-				"Element/Maintain/CodegenMainThreadProtocol/Source",
-				"Element/Maintain/CodegenObjectOwnership/Source",
-				"Element/Maintain/CodegenPathLayout/Source",
-				"Element/Maintain/CodegenProtocol/Source",
-				"Element/Maintain/CodegenReverse/Source",
-				"Element/Maintain/CodegenServices/Source",
-				"Element/Maintain/CodegenSkyBridgeAdapters/Source",
-				"Element/Maintain/CodegenTransport/Source",
-				"Element/Maintain/CodegenTerminalRegistry/Source",
-				"Element/Maintain/CodegenURISchemeRegistry/Source",
-				"Element/Maintain/CodegenValueConverters/Source",
-				"Element/Maintain/Derive/Source",
-				"Element/Maintain/DeriveEditor/Source",
-				"Element/Maintain/DeriveChannel/Source",
-				"Element/Maintain/DeriveSkyChannel/Source",
-				"Element/Maintain/DeriveHandler/Source",
-				"Element/Maintain/DeriveDTO/Source",
-				"Element/Maintain/DeriveReverse/Source",
-				"Element/Maintain/DeriveTransport/Source",
-				"Element/Maintain/DeriveImplementation/Source",
-				"Element/Maintain/DeriveRun/Source",
-				"Element/Maintain/DeriveFactKeys/Source",
-				"Element/Maintain/DeriveDiscard/Source",
-				"Element/Maintain/DeriveRuntime/Source",
-				"Element/Maintain/DeriveTrack/Source",
-				"Element/Mountain/Composition/Configuration/Source",
-				"Element/Maintain/Implementation/Source",
-				"Substrate/Store/Source/Build",
-				"Element/Exchange/Configuration/Source",
-				"Element/Common/Configuration/Source",
-			),
+			Inputs:Generation_Splice_Inputs(),
 
 			Cache:true,
 
@@ -1601,9 +1626,46 @@ pub fn All() -> &'static [Check] {
 
 			Run:Run_Shard_Provenance_Check,
 		},
-	];
+		Check {
+			Name:"SelfSolutionCheck",
 
-	ROWS
+			Description:"Self-solution register laws, digest-keyed fixed point, VS Code Rust/Node parity, conformance, coverage/fulfillment and explicit residual gaps",
+
+			Needs_Root:true,
+
+			Inputs:inputs!(
+				"Substrate/Carrier/Source/Ontology/SelfSolution.rs",
+				"Substrate/Carrier/Source/Ontology/SelfSolution",
+				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Self_Solution_Check.rs",
+			),
+
+			Cache:false,
+
+			Run:Run_Self_Solution_Check,
+		},
+		Check {
+			Name:"AlembicRegisterCheck",
+
+			Description:"Alembic Register laws A1-A8, benchmark validation/alignment, ratio additivity, single-owner scan and Alembic register/TypeScript projection freshness",
+
+			Needs_Root:true,
+
+			Inputs:inputs!(
+				"Substrate/Carrier/Source/AlembicModel.rs",
+				"Element/Maintain/CodegenFramework/Source",
+				"Element/Maintain/Configuration/Source/Validate/Check/Alembic_Register.rs",
+				"Documentation/GitHub/AlembicRegister.md",
+				"Element/Common/TypeScript/Interface/Alembic.ts",
+				"Element/Common/TypeScript/Function/Alembic.ts",
+			),
+
+			Cache:false,
+
+			Run:Run_Alembic_Register_Check,
+		},
+			]
+		})
+		.as_slice()
 }
 
 /// Look one bounded check up by name.
@@ -1621,6 +1683,42 @@ pub fn Inputs(Name:&str) -> &'static [Input_Declaration] {
 	}
 
 	Find(Name).map(|Each| Each.Inputs).unwrap_or(&[])
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	#[test]
+	fn NegativeControlRejectsEmptyGateCheckAndOutcomeRows() {
+		let Rows = All_Containers();
+
+		assert_eq!(Rows.len(), All().len());
+
+		assert!(Rows.iter().all(|Each| Each.Validate().is_ok()));
+
+		let mut Empty = All()[0].As_Container();
+
+		Empty.Body.Name = "";
+
+		assert!(Empty.Validate().is_err());
+
+		let Good = crate::Gate::Outcome::GateOutcomeRow::New("Check", Ok(()));
+
+		assert!(Good.As_Container("Check").Validate().is_ok());
+
+		let Bad = crate::Gate::Outcome::GateOutcomeRow {
+			Name:String::new(),
+			Passed:true,
+			Detail:String::from("ok"),
+		};
+
+		assert!(Bad.As_Container("Bad").Validate().is_err());
+
+		assert!(crate::Gate::Stage::Validate_Outcomes(&[Bad]).is_err());
+
+		assert!(crate::Gate::Stage::Validate_Outcomes(&[Good]).is_ok());
+	}
 }
 
 use ::GeneratorRegistry::{Declare_Digest, Declare_File, Input_Declaration};

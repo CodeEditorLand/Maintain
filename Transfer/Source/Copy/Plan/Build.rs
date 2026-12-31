@@ -1,7 +1,7 @@
 //! # Transfer::Copy::Plan::Build: Read both trees and record which files differ.
 
 /// Read both trees and record which files differ.
-pub(crate) fn Fn(Source:&Path, Destination:&Path) -> Type<Struct> {
+pub(crate) fn Fn(Source:&Path, Destination:&Path) -> ErrorResultType<TransferTransfer> {
 	let mut Request = Request::Fn(Source.to_path_buf());
 
 	// The transfer carries what the source tree shows of itself, so the walk
@@ -27,29 +27,39 @@ pub(crate) fn Fn(Source:&Path, Destination:&Path) -> Type<Struct> {
 		crate::Copy::Plan::Same::Fn(At, &Destination.join(Relative))
 	})?;
 
-	let mut Files:Vec<File::Struct> = Vec::with_capacity(Paths.len());
+	let mut Files:Vec<File::TransferFile> = Vec::with_capacity(Paths.len());
 
 	for ((At, Relative), Same) in Paths.into_iter().zip(Equal) {
-		Files.push(File::Struct { Path:At, Relative, Same });
+		Files.push(File::TransferFile { Path:At, Relative, Same });
 	}
 
 	Files.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 
-	Ok(Struct {
+	Ok(TransferTransfer {
 		Destination:Destination.to_path_buf(),
 		Files,
 		Source:Source.to_path_buf(),
 	})
 }
 
-use std::{fs, io, path::Path};
+use std::{
+	io,
+	path::Path,
+};
 
 use prun::Crawl::{
-	self,
 	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+	Request::{
+		Respect,
+		Struct as Request,
+	},
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Pool;
 
-use crate::{File, Struct};
+use crate::{
+	File,
+	TransferTransfer,
+};

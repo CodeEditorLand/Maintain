@@ -2,9 +2,9 @@
 
 /// The recorded sorted vectors.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct SupportRecorded {
 	/// Every recorded vector.
-	pub(crate) Vectors:Vec<crate::Support::Contract::Struct>,
+	pub(crate) Vectors:Vec<crate::Support::Contract::SupportContractRow>,
 }
 
 use serde::Deserialize;

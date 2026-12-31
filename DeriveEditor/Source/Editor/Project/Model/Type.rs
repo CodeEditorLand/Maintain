@@ -11,7 +11,7 @@
 
 /// One type the consumer will emit.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct Struct {
+pub struct ProjectModelRow {
 	/// The type name.
 	pub Name:String,
 
@@ -56,14 +56,42 @@ pub struct Struct {
 	pub Service:Option<Service>,
 }
 
+
+/// Validates one ProjectModelRow row: Name is required.
+pub fn Validate_ProjectModelRow(Body:&ProjectModelRow) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DeriveEditorProjectModelRow: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorProjectModelRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectModelRowKind,
+	"DeriveEditorProjectModelRow",
+	ProjectModelRow,
+	Columns = ["Name", "Span", "Extends", "Field", "Operation", "Fingerprint", "Variant", "Service"],
+	Validate = Validate_ProjectModelRow
+);
+/// Canonical Container row for one ProjectModelRow.
+pub type ProjectModelRowContainer = Carrier::Row<ProjectModelRowKind>;
+
+impl ProjectModelRow {
+	/// Wraps this ProjectModelRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectModelRowContainer {
+		ProjectModelRowContainer::From_Body(format!("DeriveEditorProjectModelRow:{}", self.Name), self.clone())
+	}
+}
+
 use serde::{Deserialize, Serialize};
 
 use crate::Editor::Project::{
-	Contract::{Fingerprint::Struct as Fingerprint, Span::Struct as Span},
+	Contract::{Fingerprint::ContractFingerprint as Fingerprint, Span::ContractSpan as Span},
 	Model::{
-		Field::Struct as Field,
-		Operation::Struct as Operation,
-		Service::Struct as Service,
-		Variant::Struct as Variant,
+		Field::ModelField as Field,
+		Operation::ModelOperationRow as Operation,
+		Service::ModelService as Service,
+		Variant::ModelVariant as Variant,
 	},
 };

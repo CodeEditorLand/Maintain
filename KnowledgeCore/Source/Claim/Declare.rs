@@ -30,7 +30,7 @@ pub fn Declare(
 	Kind:&str,
 
 	Variant:&str,
-) -> Result<Store::Workflow::Claim::Type, String> {
+) -> Result<Store::Workflow::Claim::WorkflowClaim, String> {
 	if Element == From {
 		return Err(format!(
 			"`{Element}` claims its own `{Kind}`: a consumer of its own \
@@ -38,7 +38,7 @@ pub fn Declare(
 		));
 	}
 
-	let Claim = Store::Workflow::Claim::Type {
+	let Claim = Store::Workflow::Claim::WorkflowClaim {
 		Element:Element.to_string(),
 
 		From:From.to_string(),
@@ -50,13 +50,13 @@ pub fn Declare(
 		Variant:Variant.to_string(),
 	};
 
-	let Bytes = M!(serde_json::to_vec(&Claim) |> Text)?;
+	let Bytes = M!(Store::Foundation::Family::Codec::Encode(&Claim.Key(), &Claim) |> Text)?;
 
 	let Database = M!(Take_Ok_Or(
-		Database::Type::Open(Store),
+		Database::KnowledgeDatabase::Open(Store),
 		Each,
 		_,
-		M!(Database::Type::Fn(Store) |> Text)?
+		M!(Database::KnowledgeDatabase::Fn(Store) |> Text)?
 	));
 
 	M!(Database.Write(Table::Structure::Record::Claim::Const, &Claim.Key(), Bytes.as_slice()) |> Text)?;

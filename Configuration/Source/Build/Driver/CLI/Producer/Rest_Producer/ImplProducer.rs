@@ -1,10 +1,10 @@
 //! # Build::Driver::CLI::Producer::Rest_Producer::ImplProducer: the Rest server junction producer
 
-impl Store::Runtime::Junction::Producer::Trait for Struct {
+impl Store::Runtime::Junction::Producer::JunctionProducer for ProducerRest_Producer {
 	fn Produce(
 		&self,
 
-		_Need:Store::Runtime::Poll::Need::Struct<'_>,
+		_Need:Store::Runtime::Poll::Need::PollNeed<'_>,
 
 		_Store:&std::path::Path,
 	) -> Result<(), String> {
@@ -39,4 +39,4 @@ use std::path::Path;
 
 use ::Runtime::Command::Stream;
 
-use super::Struct;
+use super::ProducerRest_Producer;

@@ -9,7 +9,7 @@ fn Fn() {
 	let Build = Fingerprint::Fn(&Identity);
 
 	let Envelope =
-		Render::Fn(Render::Projection::Enum::JSON, &Identity, &Build);
+		Render::Fn(Render::Projection::RenderProjection::JSON, &Identity, &Build);
 
 	assert!(Envelope.contains(Build.Text()));
 

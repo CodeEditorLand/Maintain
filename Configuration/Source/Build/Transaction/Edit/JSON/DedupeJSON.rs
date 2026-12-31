@@ -59,12 +59,6 @@ pub(crate) fn Fn(Value:&mut JSONValue) -> bool {
 	}
 }
 
-use std::{fs, path::Path};
-
-use serde::Serialize;
 use serde_json::Value as JSONValue;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Runtime::Report;
 
-use ::BuildError::Enum;
 use self::Fn as DedupeJSON;

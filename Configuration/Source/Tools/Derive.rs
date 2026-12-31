@@ -16,7 +16,7 @@
 //!   paths + bytes only, no absolute root, including the profile inputs);
 //!   `Provenance` copies the canonical `Land.Certificate/1` fields rendered
 //!   into `Generated/Tauri/Certificate.json`.
-//! - `BuildConfigDomain`: input `{ Root }`; output `BuildConfigOutput { Checks
+//! - `BuildConfigurationDomain`: input `{ Root }`; output `BuildConfigurationOutput { Checks
 //!   }` mapped from `ToolsCore::BuildConfig::Check`; `Derive` records every
 //!   non-pass row as a finding (`error` -> `Error`, `warning` -> `Warning`,
 //!   `info` -> `Note`) and `Provenance` stamps generator, regeneration command,
@@ -29,7 +29,7 @@
 //!   (`Files`, `Digest`). `Artifacts` maps those rendered texts to absolute
 //!   paths under `Root`, so `Machine::Emit` writes them write-if-changed and
 //!   `Maintain Build` regenerates them before consumers compile; findings and
-//!   provenance follow the same shape as `BuildConfigDomain`.
+//!   provenance follow the same shape as `BuildConfigurationDomain`.
 //! - `Fingerprint` records the root, every direct source path (descriptor,
 //!   handler registrations, webview roots, config profiles, MIME table) and
 //!   every option, so the shared Deriver cache keys on all inputs.
@@ -49,6 +49,146 @@
 //!
 //! Because: Elements should call one derivation machine over typed domains
 //! instead of reading generated projections or re-implementing the parsers.
+
+
+/// Canonical ConfigurationTauriSurfaceInput Container kind (`Body = TauriSurfaceInput`).
+Common::Define_Notice_Kind!(
+	TauriSurfaceInputKind,
+	"ConfigurationTauriSurfaceInput",
+	TauriSurfaceInput,
+	Columns = ["Root"]
+);
+/// Canonical Container row for one TauriSurfaceInput.
+pub type TauriSurfaceInputContainer = Common::Notice::Row<TauriSurfaceInputKind>;
+
+impl TauriSurfaceInput {
+	/// Wraps this TauriSurfaceInput row as one canonical Container row.
+	pub fn As_Container(&self) -> TauriSurfaceInputContainer {
+		TauriSurfaceInputContainer::From_Body(String::from("ConfigurationTauriSurfaceInput"), self.clone())
+	}
+}
+
+/// Validates one RenderedFile row: Path is required.
+pub fn Validate_RenderedFile(Body:&RenderedFile) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ConfigurationRenderedFile: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationRenderedFile Container kind (`Body = RenderedFile`).
+Common::Define_Notice_Kind!(
+	RenderedFileKind,
+	"ConfigurationRenderedFile",
+	RenderedFile,
+	Columns = ["Path", "Text"],
+	Validate = Validate_RenderedFile
+);
+/// Canonical Container row for one RenderedFile.
+pub type RenderedFileContainer = Common::Notice::Row<RenderedFileKind>;
+
+impl RenderedFile {
+	/// Wraps this RenderedFile row as one canonical Container row.
+	pub fn As_Container(&self) -> RenderedFileContainer {
+		RenderedFileContainer::From_Body(format!("ConfigurationRenderedFile:{}", self.Path), self.clone())
+	}
+}
+
+/// Canonical ConfigurationTauriSurfaceOutput Container kind (`Body = TauriSurfaceOutput`).
+Common::Define_Notice_Kind!(
+	TauriSurfaceOutputKind,
+	"ConfigurationTauriSurfaceOutput",
+	TauriSurfaceOutput,
+	Columns = ["Manifest", "Files"]
+);
+/// Canonical Container row for one TauriSurfaceOutput.
+pub type TauriSurfaceOutputContainer = Common::Notice::Row<TauriSurfaceOutputKind>;
+
+impl TauriSurfaceOutput {
+	/// Wraps this TauriSurfaceOutput row as one canonical Container row.
+	pub fn As_Container(&self) -> TauriSurfaceOutputContainer {
+		TauriSurfaceOutputContainer::From_Body(String::from("ConfigurationTauriSurfaceOutput"), self.clone())
+	}
+}
+
+/// Canonical ConfigurationBuildConfigurationInput Container kind (`Body = BuildConfigurationInput`).
+Common::Define_Notice_Kind!(
+	BuildConfigurationInputKind,
+	"ConfigurationBuildConfigurationInput",
+	BuildConfigurationInput,
+	Columns = ["Root"]
+);
+/// Canonical Container row for one BuildConfigurationInput.
+pub type BuildConfigurationInputContainer = Common::Notice::Row<BuildConfigurationInputKind>;
+
+impl BuildConfigurationInput {
+	/// Wraps this BuildConfigurationInput row as one canonical Container row.
+	pub fn As_Container(&self) -> BuildConfigurationInputContainer {
+		BuildConfigurationInputContainer::From_Body(String::from("ConfigurationBuildConfigurationInput"), self.clone())
+	}
+}
+
+/// Canonical ConfigurationBuildConfigurationOutput Container kind (`Body = BuildConfigurationOutput`).
+Common::Define_Notice_Kind!(
+	BuildConfigurationOutputKind,
+	"ConfigurationBuildConfigurationOutput",
+	BuildConfigurationOutput,
+	Columns = ["Checks"]
+);
+/// Canonical Container row for one BuildConfigurationOutput.
+pub type BuildConfigurationOutputContainer = Common::Notice::Row<BuildConfigurationOutputKind>;
+
+impl BuildConfigurationOutput {
+	/// Wraps this BuildConfigurationOutput row as one canonical Container row.
+	pub fn As_Container(&self) -> BuildConfigurationOutputContainer {
+		BuildConfigurationOutputContainer::From_Body(String::from("ConfigurationBuildConfigurationOutput"), self.clone())
+	}
+}
+
+/// Canonical ConfigurationNLSInput Container kind (`Body = NLSInput`).
+Common::Define_Notice_Kind!(
+	NLSInputKind,
+	"ConfigurationNLSInput",
+	NLSInput,
+	Columns = ["Root", "Locale", "Directories"]
+);
+/// Canonical Container row for one NLSInput.
+pub type NLSInputContainer = Common::Notice::Row<NLSInputKind>;
+
+impl NLSInput {
+	/// Wraps this NLSInput row as one canonical Container row.
+	pub fn As_Container(&self) -> NLSInputContainer {
+		NLSInputContainer::From_Body(String::from("ConfigurationNLSInput"), self.clone())
+	}
+}
+
+/// Validates one NLSOutput row: Digest is required.
+pub fn Validate_NLSOutput(Body:&NLSOutput) -> Result<(), String> {
+	if Body.Digest.trim().is_empty() {
+		return Err(String::from("ConfigurationNLSOutput: Digest is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationNLSOutput Container kind (`Body = NLSOutput`).
+Common::Define_Notice_Kind!(
+	NLSOutputKind,
+	"ConfigurationNLSOutput",
+	NLSOutput,
+	Columns = ["Checks", "Files", "Digest"],
+	Validate = Validate_NLSOutput
+);
+/// Canonical Container row for one NLSOutput.
+pub type NLSOutputContainer = Common::Notice::Row<NLSOutputKind>;
+
+impl NLSOutput {
+	/// Wraps this NLSOutput row as one canonical Container row.
+	pub fn As_Container(&self) -> NLSOutputContainer {
+		NLSOutputContainer::From_Body(format!("ConfigurationNLSOutput:{}", self.Digest), self.clone())
+	}
+}
 
 use std::path::{Path, PathBuf};
 
@@ -256,25 +396,25 @@ pub fn TauriSurface_Key(Root:&Path) -> Result<Hosted::Derivation::Key, Error> {
 
 /// Input of the build configuration domain.
 #[derive(Debug, Clone)]
-pub struct BuildConfigInput {
+pub struct BuildConfigurationInput {
 	/// The Land root.
 	pub Root:PathBuf,
 }
 
 /// Output of the build configuration domain.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct BuildConfigOutput {
+pub struct BuildConfigurationOutput {
 	/// Validator rows in report order.
 	pub Checks:Vec<CheckRow>,
 }
 
 /// The build configuration derivation domain.
-pub struct BuildConfigDomain;
+pub struct BuildConfigurationDomain;
 
-impl Domain for BuildConfigDomain {
-	type Input = BuildConfigInput;
+impl Domain for BuildConfigurationDomain {
+	type Input = BuildConfigurationInput;
 
-	type Output = BuildConfigOutput;
+	type Output = BuildConfigurationOutput;
 
 	const ID:&'static str = BUILD_CONFIG_DOMAIN_ID;
 
@@ -310,7 +450,7 @@ impl Domain for BuildConfigDomain {
 	) -> Result<Self::Output, Error> {
 		let Report = ::ToolsCore::BuildConfig::Check(&Input.Root);
 
-		let Output = BuildConfigOutput { Checks:Check_Rows(&Report) };
+		let Output = BuildConfigurationOutput { Checks:Check_Rows(&Report) };
 
 		Record_Checks(Context, &Output.Checks);
 
@@ -636,7 +776,7 @@ fn AddDirectory(
 
 	Directory:&Path,
 ) -> Result<(), Error> {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 
 		Suffixes:&[],
@@ -706,9 +846,9 @@ pub fn EmitTauriSurface(
 /// Returns the shared Deriver error (fingerprint, cache or domain failure).
 pub fn DeriveBuildConfig(
 	Root:&Path,
-) -> Result<Hosted::Derivation::Outcome<BuildConfigOutput>, Error> {
-	crate::Derivation::Catalog::Shared_Machine().Derive::<BuildConfigDomain>(
-		&BuildConfigInput { Root:Root.to_path_buf() },
+) -> Result<Hosted::Derivation::Outcome<BuildConfigurationOutput>, Error> {
+	crate::Derivation::Catalog::Shared_Machine().Derive::<BuildConfigurationDomain>(
+		&BuildConfigurationInput { Root:Root.to_path_buf() },
 	)
 }
 

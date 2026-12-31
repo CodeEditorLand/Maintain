@@ -362,6 +362,105 @@ pub fn Markdown(Report:&Report) -> String {
 	Markdown::Render(&Document)
 }
 
+
+/// Canonical ScenarioSummary Container kind (`Body = Summary`).
+Carrier::Define_Container_Kind!(
+	SummaryKind,
+	"ScenarioSummary",
+	Summary,
+	Columns = ["Total", "Passed", "Failed", "Warned", "Skipped", "Errored"]
+);
+/// Canonical Container row for one Summary.
+pub type SummaryContainer = Carrier::Row<SummaryKind>;
+
+impl Summary {
+	/// Wraps this Summary row as one canonical Container row.
+	pub fn As_Container(&self) -> SummaryContainer {
+		SummaryContainer::From_Body(format!("ScenarioSummary:{}", self.Total), self.clone())
+	}
+}
+
+/// Validates one Step_Result row: ID is required.
+pub fn Validate_Step_Result(Body:&Step_Result) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioStep_Result: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioStep_Result Container kind (`Body = Step_Result`).
+Carrier::Define_Container_Kind!(
+	Step_ResultKind,
+	"ScenarioStep_Result",
+	Step_Result,
+	Columns = ["ID", "Area", "Title", "Status", "Duration_Milliseconds", "Detail", "Error"],
+	Validate = Validate_Step_Result
+);
+/// Canonical Container row for one Step_Result.
+pub type Step_ResultContainer = Carrier::Row<Step_ResultKind>;
+
+impl Step_Result {
+	/// Wraps this Step_Result row as one canonical Container row.
+	pub fn As_Container(&self) -> Step_ResultContainer {
+		Step_ResultContainer::From_Body(format!("ScenarioStep_Result:{}", self.ID), self.clone())
+	}
+}
+
+/// Validates one Scenario_Reference row: ID is required.
+pub fn Validate_Scenario_Reference(Body:&Scenario_Reference) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioScenario_Reference: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioScenario_Reference Container kind (`Body = Scenario_Reference`).
+Carrier::Define_Container_Kind!(
+	Scenario_ReferenceKind,
+	"ScenarioScenario_Reference",
+	Scenario_Reference,
+	Columns = ["Schema", "ID", "Title", "Adapter"],
+	Validate = Validate_Scenario_Reference
+);
+/// Canonical Container row for one Scenario_Reference.
+pub type Scenario_ReferenceContainer = Carrier::Row<Scenario_ReferenceKind>;
+
+impl Scenario_Reference {
+	/// Wraps this Scenario_Reference row as one canonical Container row.
+	pub fn As_Container(&self) -> Scenario_ReferenceContainer {
+		Scenario_ReferenceContainer::From_Body(format!("ScenarioScenario_Reference:{}", self.ID), self.clone())
+	}
+}
+
+/// Validates one Report row: Schema is required.
+pub fn Validate_Report(Body:&Report) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("ScenarioReport: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioReport Container kind (`Body = Report`).
+Carrier::Define_Container_Kind!(
+	ReportKind,
+	"ScenarioReport",
+	Report,
+	Columns = ["Schema", "Runner", "Generated_At", "Started_At", "Finished_At", "Elapsed_Milliseconds", "Verdict", "Scenario", "Metadata", "Results", "Summary"],
+	Validate = Validate_Report
+);
+/// Canonical Container row for one Report.
+pub type ReportContainer = Carrier::Row<ReportKind>;
+
+impl Report {
+	/// Wraps this Report row as one canonical Container row.
+	pub fn As_Container(&self) -> ReportContainer {
+		ReportContainer::From_Body(format!("ScenarioReport:{}", self.Schema), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;

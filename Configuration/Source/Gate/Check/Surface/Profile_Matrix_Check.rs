@@ -357,7 +357,7 @@ fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
 
 	let Surface = crate::Tools::TauriSurface::ValidateRepository(LandRoot);
 
-	let Options = ::ValidateModel::Options::Struct {
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(LandRoot.to_path_buf()),
 
 		..Default::default()

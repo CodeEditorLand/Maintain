@@ -13,9 +13,9 @@
 
 /// Run one environment or release script over the tree.
 pub fn Fn(
-	Operation:crate::Script::Contract::Verb::Enum,
+	Operation:crate::Script::Contract::Verb::ContractVerbEnumType,
 
-	Action:Option<crate::Script::Contract::Action::Enum>,
+	Action:Option<crate::Script::Contract::Action::ContractActionEnum>,
 
 	Name:Option<String>,
 
@@ -24,7 +24,7 @@ pub fn Fn(
 	Property:Vec<String>,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Script::Command::Run::Fn(
@@ -38,5 +38,5 @@ pub fn Fn(
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

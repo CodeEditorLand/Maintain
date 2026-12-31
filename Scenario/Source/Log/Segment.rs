@@ -761,3 +761,209 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		Prettier_Error_Line_Count,
 	}
 }
+
+/// Validates one Start row: Timestamp is required.
+pub fn Validate_Start(Body:&Start) -> Result<(), String> {
+	if Body.Timestamp.trim().is_empty() {
+		return Err(String::from("ScenarioStart: Timestamp is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioStart Container kind (`Body = Start`).
+Carrier::Define_Container_Kind!(
+	StartKind,
+	"ScenarioStart",
+	Start,
+	Columns = ["Timestamp", "Process_ID"],
+	Validate = Validate_Start
+);
+/// Canonical Container row for one Start.
+pub type StartContainer = Carrier::Row<StartKind>;
+
+impl Start {
+	/// Wraps this Start row as one canonical Container row.
+	pub fn As_Container(&self) -> StartContainer {
+		StartContainer::From_Body(format!("ScenarioStart:{}", self.Timestamp), self.clone())
+	}
+}
+
+/// Validates one Activation_Event row: Extension is required.
+pub fn Validate_Activation_Event(Body:&Activation_Event) -> Result<(), String> {
+	if Body.Extension.trim().is_empty() {
+		return Err(String::from("ScenarioActivation_Event: Extension is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioActivation_Event Container kind (`Body = Activation_Event`).
+Carrier::Define_Container_Kind!(
+	Activation_EventKind,
+	"ScenarioActivation_Event",
+	Activation_Event,
+	Columns = ["Timestamp", "Extension", "Startup", "Activation_Event", "Root_Cause"],
+	Validate = Validate_Activation_Event
+);
+/// Canonical Container row for one Activation_Event.
+pub type Activation_EventContainer = Carrier::Row<Activation_EventKind>;
+
+impl Activation_Event {
+	/// Wraps this Activation_Event row as one canonical Container row.
+	pub fn As_Container(&self) -> Activation_EventContainer {
+		Activation_EventContainer::From_Body(format!("ScenarioActivation_Event:{}", self.Extension), self.clone())
+	}
+}
+
+/// Validates one Failed_Activation row: Message is required.
+pub fn Validate_Failed_Activation(Body:&Failed_Activation) -> Result<(), String> {
+	if Body.Message.trim().is_empty() {
+		return Err(String::from("ScenarioFailed_Activation: Message is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioFailed_Activation Container kind (`Body = Failed_Activation`).
+Carrier::Define_Container_Kind!(
+	Failed_ActivationKind,
+	"ScenarioFailed_Activation",
+	Failed_Activation,
+	Columns = ["Timestamp", "Extension", "Message", "Proposal", "Declares"],
+	Validate = Validate_Failed_Activation
+);
+/// Canonical Container row for one Failed_Activation.
+pub type Failed_ActivationContainer = Carrier::Row<Failed_ActivationKind>;
+
+impl Failed_Activation {
+	/// Wraps this Failed_Activation row as one canonical Container row.
+	pub fn As_Container(&self) -> Failed_ActivationContainer {
+		Failed_ActivationContainer::From_Body(format!("ScenarioFailed_Activation:{}", self.Message), self.clone())
+	}
+}
+
+/// Validates one Provider_Failure row: Timestamp is required.
+pub fn Validate_Provider_Failure(Body:&Provider_Failure) -> Result<(), String> {
+	if Body.Timestamp.trim().is_empty() {
+		return Err(String::from("ScenarioProvider_Failure: Timestamp is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioProvider_Failure Container kind (`Body = Provider_Failure`).
+Carrier::Define_Container_Kind!(
+	Provider_FailureKind,
+	"ScenarioProvider_Failure",
+	Provider_Failure,
+	Columns = ["Timestamp", "Text", "Next_Line"],
+	Validate = Validate_Provider_Failure
+);
+/// Canonical Container row for one Provider_Failure.
+pub type Provider_FailureContainer = Carrier::Row<Provider_FailureKind>;
+
+impl Provider_Failure {
+	/// Wraps this Provider_Failure row as one canonical Container row.
+	pub fn As_Container(&self) -> Provider_FailureContainer {
+		Provider_FailureContainer::From_Body(format!("ScenarioProvider_Failure:{}", self.Timestamp), self.clone())
+	}
+}
+
+/// Validates one Duplicate_Registration row: Extension is required.
+pub fn Validate_Duplicate_Registration(Body:&Duplicate_Registration) -> Result<(), String> {
+	if Body.Extension.trim().is_empty() {
+		return Err(String::from("ScenarioDuplicate_Registration: Extension is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioDuplicate_Registration Container kind (`Body = Duplicate_Registration`).
+Carrier::Define_Container_Kind!(
+	Duplicate_RegistrationKind,
+	"ScenarioDuplicate_Registration",
+	Duplicate_Registration,
+	Columns = ["Timestamp", "Extension", "Text"],
+	Validate = Validate_Duplicate_Registration
+);
+/// Canonical Container row for one Duplicate_Registration.
+pub type Duplicate_RegistrationContainer = Carrier::Row<Duplicate_RegistrationKind>;
+
+impl Duplicate_Registration {
+	/// Wraps this Duplicate_Registration row as one canonical Container row.
+	pub fn As_Container(&self) -> Duplicate_RegistrationContainer {
+		Duplicate_RegistrationContainer::From_Body(format!("ScenarioDuplicate_Registration:{}", self.Extension), self.clone())
+	}
+}
+
+/// Validates one Proposal_Violation row: Extension is required.
+pub fn Validate_Proposal_Violation(Body:&Proposal_Violation) -> Result<(), String> {
+	if Body.Extension.trim().is_empty() {
+		return Err(String::from("ScenarioProposal_Violation: Extension is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioProposal_Violation Container kind (`Body = Proposal_Violation`).
+Carrier::Define_Container_Kind!(
+	Proposal_ViolationKind,
+	"ScenarioProposal_Violation",
+	Proposal_Violation,
+	Columns = ["Extension", "Proposal", "Timestamp"],
+	Validate = Validate_Proposal_Violation
+);
+/// Canonical Container row for one Proposal_Violation.
+pub type Proposal_ViolationContainer = Carrier::Row<Proposal_ViolationKind>;
+
+impl Proposal_Violation {
+	/// Wraps this Proposal_Violation row as one canonical Container row.
+	pub fn As_Container(&self) -> Proposal_ViolationContainer {
+		Proposal_ViolationContainer::From_Body(format!("ScenarioProposal_Violation:{}", self.Extension), self.clone())
+	}
+}
+
+/// Validates one Error_Line row: Text is required.
+pub fn Validate_Error_Line(Body:&Error_Line) -> Result<(), String> {
+	if Body.Text.trim().is_empty() {
+		return Err(String::from("ScenarioError_Line: Text is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioError_Line Container kind (`Body = Error_Line`).
+Carrier::Define_Container_Kind!(
+	Error_LineKind,
+	"ScenarioError_Line",
+	Error_Line,
+	Columns = ["Text", "Count"],
+	Validate = Validate_Error_Line
+);
+/// Canonical Container row for one Error_Line.
+pub type Error_LineContainer = Carrier::Row<Error_LineKind>;
+
+impl Error_Line {
+	/// Wraps this Error_Line row as one canonical Container row.
+	pub fn As_Container(&self) -> Error_LineContainer {
+		Error_LineContainer::From_Body(format!("ScenarioError_Line:{}", self.Text), self.clone())
+	}
+}
+
+/// Canonical ScenarioSegment Container kind (`Body = Segment`).
+Carrier::Define_Container_Kind!(
+	SegmentKind,
+	"ScenarioSegment",
+	Segment,
+	Columns = ["Found", "Start", "Line_Count", "Segment_Start_Line", "Eager_Activated", "Activation_Events", "Activation_Extension_IDs", "Failed_Activations", "Proposal_Violations", "Provider_Failures", "Git_Provider_Failures", "Other_Provider_Failures", "Duplicate_Registrations", "Error_Lines", "Error_Line_Count", "Git_Error_Line_Count", "Prettier_Error_Line_Count"]
+);
+/// Canonical Container row for one Segment.
+pub type SegmentContainer = Carrier::Row<SegmentKind>;
+
+impl Segment {
+	/// Wraps this Segment row as one canonical Container row.
+	pub fn As_Container(&self) -> SegmentContainer {
+		SegmentContainer::From_Body(format!("ScenarioSegment:{}", self.Found), self.clone())
+	}
+}

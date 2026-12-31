@@ -2,10 +2,16 @@
 // cache
 
 use std::{
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 	sync::{
 		Arc,
-		atomic::{AtomicUsize, Ordering},
+		atomic::{
+			AtomicUsize,
+			Ordering,
+		},
 	},
 	time::Duration,
 };
@@ -25,9 +31,14 @@ use super::{
 		Write,
 	},
 	Outputs,
-	Run::{self, Context, Counters, Fn_With},
+	Run::{
+		self,
+		Context,
+		Counters,
+		Fn_With,
+	},
 };
-use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;
+use crate::Build::Transaction::Bundle::Contract::Request::ContractRequestRow as Request;
 
 /// Relative output directory of the synthetic bundle.
 const OUT_REL:&str = "Element/Rest/Target/Bundle/demo-0123456789ab/electron";
@@ -1039,4 +1050,3 @@ fn Capture_And_Restore_Stream_Large_Bundle_Outputs() {
 		std::fs::read(Out_Directory.join("chunks/app.js")).expect("restored")
 	);
 }
-

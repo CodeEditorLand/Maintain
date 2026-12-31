@@ -21,7 +21,7 @@
 ///
 /// Returns the `Record::Table` parse errors when `Text` does not parse or the
 /// generated table declarations are missing or malformed.
-pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
+pub fn Fn(Text:&str, Path:&str) -> Result<SourceMainContext, Vec<String>> {
 	let Table = crate::Relay::Record::Table::Fn::Fn(Text, Path)?;
 
 	let mut Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
@@ -41,9 +41,9 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
 		Methods += 1;
 	}
 
-	Ok(Struct { Methods, Shapes })
+	Ok(SourceMainContext { Methods, Shapes })
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Relay::Source::MainContext::Struct;
+use crate::Relay::Source::MainContext::SourceMainContext;

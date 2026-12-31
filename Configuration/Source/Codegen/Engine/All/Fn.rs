@@ -32,12 +32,12 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` naming the operation when one generator fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
 	let Waves = super::Plan::Waves();
 
 	let Results = super::Plan::Run(&Waves, |Name, Operation| {
 		super::super::Run::Fn(LandRoot, Operation, DryRun)
-			.map_err(|Each| Enum::Refused(format!("{Name}: {Each}")))
+			.map_err(|Each| RuntimeErrorEnum::Refused(format!("{Name}: {Each}")))
 	})?;
 
 	let mut Changed_Flags:Vec<bool> =
@@ -62,9 +62,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>> {
 		})
 		.collect();
 
+	if !DryRun {
+		let Store_Path =
+			LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		Store::Knowledge::Carrier::Project::Fn(&Store_Path).map_err(|Why| {
+			RuntimeErrorEnum::Refused(format!("knowledge-carrier: project: {Why}"))
+		})?;
+	}
+
 	Ok(Changed)
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

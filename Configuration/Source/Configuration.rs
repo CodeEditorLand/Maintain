@@ -34,30 +34,30 @@ pub mod Workbench;
 
 /// The configuration loaded from `land-config.json`.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct MaintainConfigurationRow {
 	/// The configuration format version.
 	#[serde(rename = "version")]
 	pub Version:String,
 
 	/// The workbench settings.
 	#[serde(rename = "workbench")]
-	pub Workbench:Option<Workbench::Struct>,
+	pub Workbench:Option<Workbench::ConfigurationWorkbench>,
 
 	/// The feature flags.
 	#[serde(rename = "features")]
-	pub Features:Option<BBTreeMap<String, ::ConfigurationCore::Feature::Struct>>,
+	pub Features:Option<BBTreeMap<String, ::ConfigurationCore::Feature::ConfigurationCoreFeature>>,
 
 	/// The binary and signing settings.
 	#[serde(rename = "binary")]
-	pub Binary:Option<::ConfigurationCore::Binary::Struct>,
+	pub Binary:Option<::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
 	/// The build and run profiles, by name.
 	#[serde(rename = "profiles")]
-	pub Profiles:BBTreeMap<String, Profile::Struct>,
+	pub Profiles:BBTreeMap<String, Profile::ConfigurationProfileRow>,
 
 	/// The template values every profile starts from.
 	#[serde(rename = "templates")]
-	pub Templates:Option<::ConfigurationCore::Template::Struct>,
+	pub Templates:Option<::ConfigurationCore::Template::ConfigurationCoreTemplate>,
 
 	/// The environment variable prefix of each crate.
 	#[serde(rename = "env_prefixes")]
@@ -69,11 +69,11 @@ pub struct Struct {
 
 	/// The inventory of every environment variable the build knows.
 	#[serde(rename = "environment_variables")]
-	pub EnvironmentVariables:Option<::ConfigurationCore::Environment::Inventory::Struct>,
+	pub EnvironmentVariables:Option<::ConfigurationCore::Environment::Inventory::EnvironmentInventory>,
 
 	/// The CLI settings.
 	#[serde(rename = "cli")]
-	pub CLI:Option<::ConfigurationCore::CLI::Struct>,
+	pub CLI:Option<::ConfigurationCore::CLI::ConfigurationCoreCLI>,
 }
 
 use bbtree::unsync::BBTreeMap;

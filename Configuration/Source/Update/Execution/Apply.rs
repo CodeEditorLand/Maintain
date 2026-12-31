@@ -39,8 +39,8 @@ pub mod Carry;
 ///
 /// Returns `Err` when a command cannot be started or a manifest writer or
 /// parser fails through `?`.
-pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
-	let mut Out = Outcome::Struct {
+pub fn Fn(Plan:&PlanningPlanRow) -> ErrorResultType<Outcome::RunOutcomeRowType> {
+	let mut Out = Outcome::RunOutcomeRowType {
 		Failed:None,
 
 		Ran:Vec::new(),
@@ -52,7 +52,7 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::Enum::Command { Label, Program, Args, CWD, .. } => {
+			Action::ModelActionEnum::Command { Label, Program, Args, CWD, .. } => {
 				if !crate::Update::Execution::Apply::Carry::Run::Fn(
 					Label, Program, Args, CWD, &mut Out,
 				)? {
@@ -62,13 +62,13 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 				}
 			},
 
-			Action::Enum::Write { .. } => {},
+			Action::ModelActionEnum::Write { .. } => {},
 		}
 	}
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::Enum::Write {
+			Action::ModelActionEnum::Write {
 				Ecosystem,
 
 				File,
@@ -87,7 +87,7 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 				)?
 			},
 
-			Action::Enum::Command { .. } => {},
+			Action::ModelActionEnum::Command { .. } => {},
 		}
 	}
 
@@ -96,12 +96,16 @@ pub fn Fn(Plan:&Struct) -> Type<Outcome::Struct> {
 	Ok(Out)
 }
 
-use std::path::Path;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Command::Output;
+use ::Manifest::{
+	Cargo,
+	Kind,
+	NPM,
+};
 
-use ::Manifest::{Cargo, Kind, NPM};
-use crate::{
-	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
+use crate::Update::Planning::Plan::{
+	Model::Action,
+	Run::Outcome,
+	PlanningPlanRow,
 };

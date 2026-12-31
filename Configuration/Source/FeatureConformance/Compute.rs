@@ -124,7 +124,7 @@ struct FeatureState {
 ///
 /// Returns a message when a profile flavor cannot be classified or the digest
 /// cannot be computed.
-pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
+pub fn Fn(Source:&Facts::FeatureConformanceFactsRow) -> Result<Matrix, String> {
 	let mut Findings:Vec<FindingRow> = Vec::new();
 
 	for Each in &Source.ForkFindings {

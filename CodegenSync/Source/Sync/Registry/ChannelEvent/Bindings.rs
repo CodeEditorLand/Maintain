@@ -143,4 +143,4 @@ pub const Const:&[Binding] = &[
 	},
 ];
 
-use super::Binding::Struct as Binding;
+use super::Binding::ChannelEventBinding as Binding;

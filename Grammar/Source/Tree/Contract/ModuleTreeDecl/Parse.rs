@@ -9,7 +9,7 @@
 //! - One leaf of `Grammar::Tree::Contract::ModuleTreeDecl`; the parent module
 //!   owns the shared contract.
 
-impl Parse for Struct {
+impl Parse for ContractModuleTreeDecl {
 	fn parse(Input:ParseStream) -> syn::Result<Self> {
 		let mut Module:Option<Ident> = None;
 
@@ -68,4 +68,4 @@ use syn::{
 	parse::{Parse, ParseStream},
 };
 
-use super::Struct;
+use super::ContractModuleTreeDecl;

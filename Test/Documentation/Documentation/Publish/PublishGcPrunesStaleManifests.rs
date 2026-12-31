@@ -99,8 +99,12 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::DocumentationCore::{Header, Tree};
-use LibraryMaintain::Documentation::{Publish};
+use ::DocumentationCore::{
+	Header,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::Publish;

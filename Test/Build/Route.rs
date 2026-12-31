@@ -2,14 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Tables` parses the Route record tables under
-//!   `Element/Common/Configuration/Source/Domain/Route/`: 23 `PRESETS`, 39
-//!   `PROFILES`, 13 `OVERLAYS`.
+//! - `Tables` derives the Route record tables from the canonical
+//!   `Common::Domain::Route::{Routes, Presets, Profiles, Overlays}` owners:
+//!   23 `PRESETS`, 48 `PROFILES` (equal to `Profiles::Const`), 13 `OVERLAYS`;
+//!   no hand-maintained `EXTRA_PROFILES` table remains.
 //! - Every profile declared in `Land/.vscode/land-config.json` is mapped by
-//!   `PROFILES` (none discarded; `oxc-bundle`/`swc-bundle` are in Mountain's
-//!   `PROFILES`, and the remaining `EXTRA_PROFILES` names are mapped alongside
-//!   it); every `.env.Land.*` overlay file in `Land` (excluding `.Sample`) is
-//!   mapped by `OVERLAYS` (none discarded).
+//!   `PROFILES` (none discarded); every `.env.Land.*` overlay file in `Land`
+//!   (excluding `.Sample`) is mapped by `OVERLAYS` (none discarded).
 //! - `For_Profile` maps representative route profiles onto Route/Variant rows:
 //!   debug-server -> Server/R2/Mountain/Server; debug-sidecar ->
 //!   Sidecar/R3/Mountain/Static; debug-static -> Static/R4/Mountain/Static;

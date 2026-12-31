@@ -54,7 +54,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 		)
 	));
 
-	let mut Stream = Hosted::Digest::Stream::Struct::New();
+	let mut Stream = Hosted::Digest::Stream::DigestStream::New();
 
 	for Path in [&Train_Path, &Eval_Path] {
 		if Hosted::Digest::Stream::Read_Text(Path).is_ok() {

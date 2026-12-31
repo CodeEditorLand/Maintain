@@ -68,8 +68,6 @@ enum Render_Task {
 	Define,
 
 	Discard,
-
-	Stub,
 }
 
 /// One rendered Sync artefact or channel plan.
@@ -80,7 +78,7 @@ enum Rendered {
 
 	SkyEvent(String),
 
-	Channel(Channel::Output::Struct),
+	Channel(Channel::Output::ChannelOutputRow),
 
 	ChannelEvent(String),
 
@@ -89,15 +87,13 @@ enum Rendered {
 	Define(String),
 
 	Discard(String),
-
-	Stub(String),
 }
 
 /// One artefact prepared before the first write.
 enum Prepared {
 	/// The pre-render cache verified the existing output: skip render and
 	/// write.
-	Hit(::Generator::Codegen::Engine::Emit::Struct::Struct),
+	Hit(::Generator::Codegen::Engine::Emit::Struct::EngineEmit),
 
 	/// A real miss: the ticket records the marker after the rendered bytes are
 	/// written through the one write stage.
@@ -114,7 +110,7 @@ fn Prepared_From(
 ) -> Prepared {
 	match Decision {
 		Emit::Skip::Decision::Hit => Prepared::Hit(
-			::Generator::Codegen::Engine::Emit::Struct::Struct {
+			::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
 				Path:At.to_path_buf(),
 
 				Changed:false,
@@ -133,7 +129,7 @@ fn Emit_Prepared(
 	Prepared:Prepared,
 
 	DryRun:bool,
-) -> Type<::Generator::Codegen::Engine::Emit::Struct::Struct> {
+) -> ErrorResultType<::Generator::Codegen::Engine::Emit::Struct::EngineEmit> {
 	match Prepared {
 		Prepared::Hit(Emitted) => Ok(Emitted),
 
@@ -167,7 +163,7 @@ fn Directory_Material(LandRoot:&Path, Relative:&str) -> String {
 /// Returns `Enum::Manifest` when a source tree cannot be read, a scan yields
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Stock_Channels = crate::Sync::Vocabulary::WireOwner::Fn::Stock_Rows(LandRoot)?;
 
 	let Native_Host_Methods =
@@ -237,9 +233,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		LandRoot,
 		Discard::Constants::Source::Const,
 	)]);
-
-	let Stub_Material =
-		Emit::Skip::Digest_File(&LandRoot.join(Stub::Constants::Source::Const));
 
 	let SkyChannelRows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(LandRoot)?;
 
@@ -376,16 +369,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Discard_Material,
 	);
 
-	let Stub_At = LandRoot.join(Stub::Constants::Destination::Const);
-
-	let Stub_Decision = Emit::Skip::Begin(
-		LandRoot,
-		&Stub_At,
-		super::Constants::Producer::Const,
-		"Codegen::Sync::Registry::Stub::Render/1",
-		&Stub_Material,
-	);
-
 	let mut Tasks:Vec<Render_Task> = Vec::new();
 
 	if matches!(&SkyChannel_Decision, Emit::Skip::Decision::Miss(_)) {
@@ -420,13 +403,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Tasks.push(Render_Task::Discard);
 	}
 
-	if matches!(&Stub_Decision, Emit::Skip::Decision::Miss(_)) {
-		Tasks.push(Render_Task::Stub);
-	}
-
 	let Rendered:Vec<Rendered> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Tasks,
-		|Task:&Render_Task| -> Type<Rendered> {
+		|Task:&Render_Task| -> ErrorResultType<Rendered> {
 			match *Task {
 				Render_Task::SkyChannel => Ok(Rendered::SkyChannel(
 					SkyChannel::Render::Fn(&SkyChannelRows)?,
@@ -460,9 +439,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					Ok(Rendered::Discard(Discard::Fn::Fn(LandRoot)?.Text))
 				},
 
-				Render_Task::Stub => {
-					Ok(Rendered::Stub(Stub::Fn::Fn(LandRoot)?.Text))
-				},
 			}
 		},
 	)?;
@@ -487,8 +463,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let mut Discard_Text = String::new();
 
-	let mut Stub_Text = String::new();
-
 	for Each in Rendered {
 		match Each {
 			Rendered::SkyChannel(Text) => SkyChannel_Text = Text,
@@ -512,8 +486,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			Rendered::Define(Text) => Define_Text = Text,
 
 			Rendered::Discard(Text) => Discard_Text = Text,
-
-			Rendered::Stub(Text) => Stub_Text = Text,
 		}
 	}
 
@@ -572,11 +544,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		DryRun,
 	)?;
 
-	let StubEmit = Emit_Prepared(
-		Prepared_From(&Stub_At, Stub_Decision, Stub_Text),
-		DryRun,
-	)?;
-
 	let HandlerChanged = Show::Fn("sync-handlers", &[HandlerEmit]);
 
 	let ChannelChanged = Show::Fn("sync-channels", &[SkyChannelEmit]);
@@ -595,8 +562,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let DefineChanged = Show::Fn("sync-defines", &[DefineEmit]);
 
-	let StubChanged = Show::Fn("sync-channel-stub", &[StubEmit]);
-
 	let DiscardChanged = Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
 
 	SkyChannel::Warn::Fn(&SkyChannelRows);
@@ -608,7 +573,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		|| ChannelEventChanged
 		|| RouteChanged
 		|| DefineChanged
-		|| StubChanged
 		|| DiscardChanged)
 }
 
@@ -616,10 +580,10 @@ use std::path::Path;
 
 use ::Generator::{
 	Codegen::Engine::{Emit, Show},
-	Runtime::Error::Result::Type,
+	Runtime::Error::Result::ErrorResultType,
 };
 
 use super::super::{
-	Registry::{Channel, ChannelEvent, SkyChannel, SkyEvent, Stub},
+	Registry::{Channel, ChannelEvent, SkyChannel, SkyEvent},
 	Vocabulary::{Define, Discard, Handler},
 };

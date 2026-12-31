@@ -11,6 +11,4 @@ pub fn Fn(At:&Path) -> Option<git2::Config> {
 	git2::Config::open(&File).ok()
 }
 
-use std::path::{Path, PathBuf};
-
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use std::path::Path;

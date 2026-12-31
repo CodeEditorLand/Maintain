@@ -103,4 +103,4 @@ pub(crate) fn Fn(
 
 use std::{fs, path::Path};
 
-use super::Report::Struct;
+use super::Report::CensusReportRow;

@@ -1,6 +1,6 @@
 //! # Build::Transaction::Guard::Disarm: Keep the modified file and delete the backup.
 
-impl Struct {
+impl TransactionGuard {
 	/// Keep the modified file and delete the backup.
 	pub fn Disarm(&mut self) {
 		self.Armed = false;
@@ -17,15 +17,6 @@ impl Struct {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
 };
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Runtime::Report;
-
-use ::BuildError::Enum;
-
-use crate::Build::{
-	Transaction::Guard::BackupSuffix::Const as BackupSuffix,
-};
-use super::Struct;
+use super::TransactionGuard;

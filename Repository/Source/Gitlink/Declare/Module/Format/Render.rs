@@ -1,8 +1,8 @@
 //! # Repository::Gitlink::Declare::Module::Format::Render: Render a document in the canonical shape, comments included.
 
 /// Render a document in the canonical shape, comments included.
-pub fn Fn(Document:&super::super::Model::Document::Struct) -> String {
-	let mut Out = Hosted::Text::Builder::Struct::New();
+pub fn Fn(Document:&super::super::Model::Document::ModelDocument) -> String {
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for Comment in &Document.Prelude {
 		Out.Line(Comment);
@@ -45,14 +45,3 @@ pub fn Fn(Document:&super::super::Model::Document::Struct) -> String {
 
 	Out.Finish()
 }
-
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report};

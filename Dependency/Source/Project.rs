@@ -35,7 +35,7 @@ pub const EDITOR:&str = "Dependency/Microsoft/Dependency/Editor";
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Cargo {
 	/// The versioned entries, sorted by section then name.
-	pub Entries:Vec<Crate_Pin::Struct>,
+	pub Entries:Vec<Crate_Pin::CratePin>,
 }
 
 /// The npm package manager, Tauri CLI and Node.js pins read from the manifests.
@@ -163,7 +163,7 @@ pub struct Upstream {
 
 /// The one read-only projection of every pin target.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct DependencyProject {
 	/// The Cargo crate pins.
 	pub Cargo:Result<Cargo, String>,
 
@@ -184,8 +184,8 @@ pub struct Struct {
 }
 
 /// Read every pin target under `Root`.
-pub fn Fn(Root:&Path) -> Struct {
-	Struct {
+pub fn Fn(Root:&Path) -> DependencyProject {
+	DependencyProject {
 		Cargo:Cargo_Table(Root),
 
 		Package:Package_Table(Root),
@@ -233,7 +233,7 @@ pub fn Parse_Package_Manager(Value:&str) -> Option<(String, String)> {
 fn Cargo_Entries(
 	Manifest:&toml::Value,
 	Section:Crate_Pin::Section,
-) -> Vec<Crate_Pin::Struct> {
+) -> Vec<Crate_Pin::CratePin> {
 	let Table = match Section.As_Str() {
 		"workspace.dependencies" => Manifest
 			.get("workspace")
@@ -250,7 +250,7 @@ fn Cargo_Entries(
 		return Vec::new();
 	};
 
-	let mut Entries:Vec<Crate_Pin::Struct> = Vec::new();
+	let mut Entries:Vec<Crate_Pin::CratePin> = Vec::new();
 
 	for (Name, Spec) in Table {
 		let Version = match Spec.as_str() {
@@ -264,7 +264,7 @@ fn Cargo_Entries(
 		};
 
 		if let Some(Version) = Version {
-			Entries.push(Crate_Pin::Struct {
+			Entries.push(Crate_Pin::CratePin {
 				Name:Name.clone(),
 
 				Section,
@@ -300,7 +300,7 @@ fn Cargo_Table(Root:&Path) -> Result<Cargo, String> {
 
 /// The pinned Cargo crate rows projected from the root `Cargo.toml`
 /// `[workspace.dependencies]` and `[patch.crates-io]` tables.
-pub fn Cargo_Pins(Root:&Path) -> Result<Vec<Crate_Pin::Struct>, String> {
+pub fn Cargo_Pins(Root:&Path) -> Result<Vec<Crate_Pin::CratePin>, String> {
 	Ok(Cargo_Table(Root)?.Entries)
 }
 
@@ -835,6 +835,234 @@ mod Tests {
 		assert_eq!(Extensions.len(), 1);
 
 		assert_eq!(Extensions[0].Dependency, "@microsoft/applicationinsights-common");
+	}
+}
+
+
+/// Canonical DependencyCargo Container kind (`Body = Cargo`).
+Carrier::Define_Container_Kind!(
+	CargoKind,
+	"DependencyCargo",
+	Cargo,
+	Columns = ["Entries"]
+);
+/// Canonical Container row for one Cargo.
+pub type CargoContainer = Carrier::Row<CargoKind>;
+
+impl Cargo {
+	/// Wraps this Cargo row as one canonical Container row.
+	pub fn As_Container(&self) -> CargoContainer {
+		CargoContainer::From_Body(String::from("DependencyCargo"), self.clone())
+	}
+}
+
+/// Canonical DependencyPackage Container kind (`Body = Package`).
+Carrier::Define_Container_Kind!(
+	PackageKind,
+	"DependencyPackage",
+	Package,
+	Columns = ["Package_Manager", "Tauri_CLI", "Node_Version", "Node_Engine"]
+);
+/// Canonical Container row for one Package.
+pub type PackageContainer = Carrier::Row<PackageKind>;
+
+impl Package {
+	/// Wraps this Package row as one canonical Container row.
+	pub fn As_Container(&self) -> PackageContainer {
+		PackageContainer::From_Body(String::from("DependencyPackage"), self.clone())
+	}
+}
+
+/// Validates one Pnpm_Override row: Name is required.
+pub fn Validate_Pnpm_Override(Body:&Pnpm_Override) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyPnpm_Override: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyPnpm_Override Container kind (`Body = Pnpm_Override`).
+Carrier::Define_Container_Kind!(
+	Pnpm_OverrideKind,
+	"DependencyPnpm_Override",
+	Pnpm_Override,
+	Columns = ["Name", "Version"],
+	Validate = Validate_Pnpm_Override
+);
+/// Canonical Container row for one Pnpm_Override.
+pub type Pnpm_OverrideContainer = Carrier::Row<Pnpm_OverrideKind>;
+
+impl Pnpm_Override {
+	/// Wraps this Pnpm_Override row as one canonical Container row.
+	pub fn As_Container(&self) -> Pnpm_OverrideContainer {
+		Pnpm_OverrideContainer::From_Body(format!("DependencyPnpm_Override:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one Pnpm_Extension row: Name is required.
+pub fn Validate_Pnpm_Extension(Body:&Pnpm_Extension) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyPnpm_Extension: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyPnpm_Extension Container kind (`Body = Pnpm_Extension`).
+Carrier::Define_Container_Kind!(
+	Pnpm_ExtensionKind,
+	"DependencyPnpm_Extension",
+	Pnpm_Extension,
+	Columns = ["Name", "Dependency", "Version"],
+	Validate = Validate_Pnpm_Extension
+);
+/// Canonical Container row for one Pnpm_Extension.
+pub type Pnpm_ExtensionContainer = Carrier::Row<Pnpm_ExtensionKind>;
+
+impl Pnpm_Extension {
+	/// Wraps this Pnpm_Extension row as one canonical Container row.
+	pub fn As_Container(&self) -> Pnpm_ExtensionContainer {
+		Pnpm_ExtensionContainer::From_Body(format!("DependencyPnpm_Extension:{}", self.Name), self.clone())
+	}
+}
+
+/// Canonical DependencyPnpm Container kind (`Body = Pnpm`).
+Carrier::Define_Container_Kind!(
+	PnpmKind,
+	"DependencyPnpm",
+	Pnpm,
+	Columns = ["Overrides", "Package_Extensions", "Lockfile_Version"]
+);
+/// Canonical Container row for one Pnpm.
+pub type PnpmContainer = Carrier::Row<PnpmKind>;
+
+impl Pnpm {
+	/// Wraps this Pnpm row as one canonical Container row.
+	pub fn As_Container(&self) -> PnpmContainer {
+		PnpmContainer::From_Body(String::from("DependencyPnpm"), self.clone())
+	}
+}
+
+/// Validates one Product_Extension row: Name is required.
+pub fn Validate_Product_Extension(Body:&Product_Extension) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyProduct_Extension: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyProduct_Extension Container kind (`Body = Product_Extension`).
+Carrier::Define_Container_Kind!(
+	Product_ExtensionKind,
+	"DependencyProduct_Extension",
+	Product_Extension,
+	Columns = ["Name", "Version", "SHA256"],
+	Validate = Validate_Product_Extension
+);
+/// Canonical Container row for one Product_Extension.
+pub type Product_ExtensionContainer = Carrier::Row<Product_ExtensionKind>;
+
+impl Product_Extension {
+	/// Wraps this Product_Extension row as one canonical Container row.
+	pub fn As_Container(&self) -> Product_ExtensionContainer {
+		Product_ExtensionContainer::From_Body(format!("DependencyProduct_Extension:{}", self.Name), self.clone())
+	}
+}
+
+/// Canonical DependencyProduct Container kind (`Body = Product`).
+Carrier::Define_Container_Kind!(
+	ProductKind,
+	"DependencyProduct",
+	Product,
+	Columns = ["Extensions"]
+);
+/// Canonical Container row for one Product.
+pub type ProductContainer = Carrier::Row<ProductKind>;
+
+impl Product {
+	/// Wraps this Product row as one canonical Container row.
+	pub fn As_Container(&self) -> ProductContainer {
+		ProductContainer::From_Body(String::from("DependencyProduct"), self.clone())
+	}
+}
+
+/// Validates one Gitlink row: Path is required.
+pub fn Validate_Gitlink(Body:&Gitlink) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("DependencyGitlink: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyGitlink Container kind (`Body = Gitlink`).
+Carrier::Define_Container_Kind!(
+	GitlinkKind,
+	"DependencyGitlink",
+	Gitlink,
+	Columns = ["Path", "Recorded", "Checked_Out", "URL", "Branch"],
+	Validate = Validate_Gitlink
+);
+/// Canonical Container row for one Gitlink.
+pub type GitlinkContainer = Carrier::Row<GitlinkKind>;
+
+impl Gitlink {
+	/// Wraps this Gitlink row as one canonical Container row.
+	pub fn As_Container(&self) -> GitlinkContainer {
+		GitlinkContainer::From_Body(format!("DependencyGitlink:{}", self.Path), self.clone())
+	}
+}
+
+/// Canonical DependencyGitlinks Container kind (`Body = Gitlinks`).
+Carrier::Define_Container_Kind!(
+	GitlinksKind,
+	"DependencyGitlinks",
+	Gitlinks,
+	Columns = ["Rows", "VSCode_Revision", "Editor_Checked_Out"]
+);
+/// Canonical Container row for one Gitlinks.
+pub type GitlinksContainer = Carrier::Row<GitlinksKind>;
+
+impl Gitlinks {
+	/// Wraps this Gitlinks row as one canonical Container row.
+	pub fn As_Container(&self) -> GitlinksContainer {
+		GitlinksContainer::From_Body(String::from("DependencyGitlinks"), self.clone())
+	}
+}
+
+/// Canonical DependencyUpstream Container kind (`Body = Upstream`).
+Carrier::Define_Container_Kind!(
+	UpstreamKind,
+	"DependencyUpstream",
+	Upstream,
+	Columns = ["Version", "Electron_Version", "Electron_MSBuild_ID", "Node_Version", "Pnpm_Version"]
+);
+/// Canonical Container row for one Upstream.
+pub type UpstreamContainer = Carrier::Row<UpstreamKind>;
+
+impl Upstream {
+	/// Wraps this Upstream row as one canonical Container row.
+	pub fn As_Container(&self) -> UpstreamContainer {
+		UpstreamContainer::From_Body(String::from("DependencyUpstream"), self.clone())
+	}
+}
+
+/// Canonical DependencyDependencyProject Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DependencyProjectKind,
+	"DependencyDependencyProject",
+	DependencyProject,
+	Columns = ["Cargo", "Package", "Pnpm", "Product", "Gitlinks", "Upstream"]
+);
+/// Canonical Container row for one DependencyProject.
+pub type DependencyProjectContainer = Carrier::Row<DependencyProjectKind>;
+
+impl DependencyProject {
+	/// Wraps this DependencyProject row as one canonical Container row.
+	pub fn As_Container(&self) -> DependencyProjectContainer {
+		DependencyProjectContainer::From_Body(String::from("DependencyDependencyProject"), self.clone())
 	}
 }
 

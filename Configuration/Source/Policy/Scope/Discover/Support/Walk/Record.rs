@@ -11,7 +11,7 @@
 //!   contract.
 
 /// The manifest `At` declares, when its name and its directory make it one.
-pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
+pub fn Fn(LandRoot:&Path, At:&Path) -> Option<ManifestManifest> {
 	let Rel = crate::Policy::Scope::Discover::Support::Path::Below::Fn(
 		At.strip_prefix(LandRoot).ok()?,
 	);
@@ -23,7 +23,7 @@ pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
 
 	// A Python manifest is one only when the directory it sits in declares
 	// its requirements, which is the rule the policy's Python scope states.
-	match Ecosystem == Kind::Enum::Python
+	match Ecosystem == Kind::ManifestKindEnum::Python
 		&& !Directory.join("requirements.txt").is_file()
 	{
 		true => return None,
@@ -37,7 +37,7 @@ pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
 		None => ".".to_string(),
 	};
 
-	Some(Struct {
+	Some(ManifestManifest {
 		Dependent:Rel.starts_with("Dependency/"),
 
 		Directory,
@@ -50,13 +50,11 @@ pub fn Fn(LandRoot:&Path, At:&Path) -> Option<Struct> {
 	})
 }
 
-use std::path::{Component, Path};
+use std::path::Path;
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+use prun::Crawl::Request::Respect;
+
+use ::Manifest::{
+	Kind,
+	ManifestManifest,
 };
-use ::Generator::Runtime::Error::Result::Type;
-
-use ::Manifest::{Kind, Struct};

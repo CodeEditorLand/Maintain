@@ -41,7 +41,7 @@ pub mod Owns;
 ///
 /// Returns an error from `Scope::Fn`, or `Enum::Git` when deleting `origin`,
 /// setting a remote URL, or adding `Parent` fails.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["configure", "remotes"]);
@@ -135,20 +135,20 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		if HasOrigin {
 			Handle.remote_delete("origin").map_err(|Cause| {
-				Enum::Git(format!("delete origin {}: {}", Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!("delete origin {}: {}", Target.Name, Cause))
 			})?;
 		}
 
 		match Handle.find_remote(Name) {
 			Ok(_) => {
 				Handle.remote_set_url(Name, &Wanted).map_err(|Cause| {
-					Enum::Git(format!("set-url {}: {}", Target.Name, Cause))
+					RuntimeErrorEnum::Git(format!("set-url {}: {}", Target.Name, Cause))
 				})?;
 			},
 
 			Err(_) => {
 				Handle.remote(Name, &Wanted).map_err(|Cause| {
-					Enum::Git(format!(
+					RuntimeErrorEnum::Git(format!(
 						"add {} {}: {}",
 						Name, Target.Name, Cause
 					))
@@ -197,7 +197,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					if !DryRun {
 						Handle.remote("Parent", &URL).map_err(|Cause| {
-							Enum::Git(format!(
+							RuntimeErrorEnum::Git(format!(
 								"add Parent {}: {}",
 								Target.Name, Cause
 							))
@@ -229,6 +229,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;

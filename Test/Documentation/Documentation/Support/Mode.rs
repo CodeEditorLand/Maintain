@@ -21,8 +21,5 @@ pub(crate) fn Fn(File:&Path, Bits:u32) {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
-
-use ::DocumentationCore::{Header, Scope, Tree};
-use LibraryMaintain::Documentation::{Verify};

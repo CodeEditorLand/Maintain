@@ -25,7 +25,7 @@
 //!   second derivation.
 
 /// Refresh the implementation-state rows from the committed tables and facts.
-pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
+pub fn Fn(DryRun:bool, Check:bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store_Path =
@@ -57,7 +57,7 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	}
 
 	match Refresh(&LandRoot)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?
 	{
 		0 => println!("implementation: current {}", Store_Path.display()),
 
@@ -68,9 +68,9 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 }
 
 /// Derive the ledger fresh and report whether the stored kind differs.
-fn Compare(LandRoot:&Path, Store_Path:&Path) -> Type<bool> {
+fn Compare(LandRoot:&Path, Store_Path:&Path) -> ErrorResultType<bool> {
 	let Ledger = ::Implementation::Derive::Fn::Fn(LandRoot, &[])
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let mut Fresh = ::Implementation::Derive::Rows::Fn(&Ledger);
 
@@ -78,7 +78,7 @@ fn Compare(LandRoot:&Path, Store_Path:&Path) -> Type<bool> {
 
 	let Stored = Store::Derived::Read::Fn(
 		Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 	)
 	.unwrap_or_default();
 
@@ -96,5 +96,5 @@ mod Test;
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

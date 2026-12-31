@@ -225,9 +225,11 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{Class, Expression, TSInterfaceDeclaration, TSTypeName},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Class,
+	Expression,
+	TSInterfaceDeclaration,
+	TSTypeName,
 };
 
 use crate::{
@@ -236,13 +238,16 @@ use crate::{
 		EnumMembers::Fn as EnumMembers,
 		InterfaceMembers::Fn as InterfaceMembers,
 	},
-	Module::{Node::Enum as Node, Sheet::Struct as Sheet},
+	Module::{
+		Node::ModuleNode as Node,
+		Sheet::ModuleSheet as Sheet,
+	},
 	Record::{
-		Coverage::Enum as Coverage,
-		Declaration::Struct as Declaration,
-		Kind::Enum as Kind,
-		Member::Struct as Member,
-		Report::Struct as Report,
+		Coverage::RecordCoverageEnum as Coverage,
+		Declaration::RecordDeclaration as Declaration,
+		Kind::RecordKindEnum as Kind,
+		Member::RecordMember as Member,
+		Report::RecordReportRow as Report,
 	},
 	Support::Slice::Fn as Slice,
 };

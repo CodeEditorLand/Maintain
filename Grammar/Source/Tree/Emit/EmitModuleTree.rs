@@ -56,4 +56,4 @@ pub(crate) fn Fn(Node:&TreeDirectory) -> proc_macro2::TokenStream {
 use quote::quote;
 use syn::{Ident, LitStr};
 
-use crate::Tree::Contract::TreeDirectory::Struct as TreeDirectory;
+use crate::Tree::Contract::TreeDirectory::ContractTreeDirectory as TreeDirectory;

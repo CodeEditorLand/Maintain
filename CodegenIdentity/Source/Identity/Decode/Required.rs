@@ -11,12 +11,12 @@ pub fn Fn(
 	Object:&serde_json::Map<String, serde_json::Value>,
 
 	Key:&str,
-) -> Type<String> {
+) -> ErrorResultType<String> {
 	match Object.get(Key) {
 		Some(serde_json::Value::String(Value)) => Ok(Value.clone()),
 
 		_ => {
-			Err(Enum::Manifest(format!(
+			Err(RuntimeErrorEnum::Manifest(format!(
 				"product.json: `{}` is missing or not a string",
 				Key
 			)))
@@ -24,4 +24,4 @@ pub fn Fn(
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

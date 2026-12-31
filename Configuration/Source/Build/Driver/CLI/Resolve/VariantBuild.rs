@@ -1,7 +1,7 @@
 //! # Build::Driver::CLI::Resolve::VariantBuild: Build one shell variant through the single-name resolution path.
 
 /// Build one shell variant through the single-name resolution path.
-pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
+pub(crate) fn Fn(Argument:&BuildArgumentRow, Config:&Configuration::MaintainConfigurationRow) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Shell = match crate::Build::Resolution::Variant::Resolution::Resolve::Fn(
@@ -18,8 +18,8 @@ pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 	) {
 		Ok(Resolution) => Resolution,
 
-		Err(Enum::Refused(Cause)) => {
-			return Err(Enum::Refused(Cause));
+		Err(RuntimeErrorEnum::Refused(Cause)) => {
+			return Err(RuntimeErrorEnum::Refused(Cause));
 		},
 
 		Err(Cause) => return Err(Cause),
@@ -61,46 +61,21 @@ pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
 	)
 }
 
-use std::path::PathBuf;
-
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
-			Compile_Wind::Fn as Compile_Wind,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
-			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
-		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
-		Stage::{
-			Execute::Fn as Execute,
-			Prepare::Fn as Prepare,
-			Server::Fn as Server,
-			Stage_Sidecar::Fn as Stage_Sidecar,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Build::{
+		Argument::BuildArgumentRow,
+	},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as VariantBuild;

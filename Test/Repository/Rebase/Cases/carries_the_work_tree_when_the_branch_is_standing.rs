@@ -37,8 +37,3 @@ fn Fn() {
 		"the work tree followed the branch it stands on"
 	);
 }
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};

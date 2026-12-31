@@ -10,7 +10,8 @@
 //!   tables over
 //!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
 //!   `Entries()` and `Channels()` wrappers that delegate to the Common compact
-//!   builder, and `Catalog()`.
+//!   builder and return canonical `EntryRow`/`ChannelRow` Container rows, the
+//!   generated `EntryRow`/`ChannelRow` aliases, and `Catalog()`.
 //! - `MUST` keep the `use` aliases at the end of the generated module so the
 //!   columns never repeat the `Common::Transport::Manifest::Entry` paths.
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
@@ -37,8 +38,8 @@
 //!   through `Output::Batch::Bytes` and parses Rust misses on those workers.
 
 /// Render the generated Rust manifest module.
-pub fn Fn(Model:&Project::Model::Struct) -> String {
-	let mut Table = super::Table::Struct::New();
+pub fn Fn(Model:&Project::Model::ProjectModelRow) -> String {
+	let mut Table = super::Table::RustTable::New();
 
 	super::Entry::Fn(&Model.Entries, &mut Table);
 
@@ -99,13 +100,19 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 				#(#ChannelColumns),*
 			};
 
-			/// Every generated manifest entry, in declaration order.
-			pub fn Entries() -> Vec<Entry> {
+			/// Canonical Container row alias for one generated manifest entry.
+			pub type EntryRow = Common::Transport::Manifest::Entry::EntryRow;
+
+			/// Canonical Container row alias for one generated manifest channel.
+			pub type ChannelRow = Common::Transport::Manifest::Entry::ChannelRow;
+
+			/// Every generated manifest entry Container row, in declaration order.
+			pub fn Entries() -> Vec<EntryRow> {
 				CompactBuild::Entries::Fn(&ENTRY_COLUMNS)
 			}
 
-			/// Every generated manifest channel, in declaration order.
-			pub fn Channels() -> Vec<Channel> {
+			/// Every generated manifest channel Container row, in declaration order.
+			pub fn Channels() -> Vec<ChannelRow> {
 				CompactBuild::Channels::Fn(&CHANNEL_COLUMNS)
 			}
 
@@ -118,16 +125,16 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 				LookupCatalog::New(Entries(), Channels())
 			}
 
-			use Common::IPC::Channel::Priority::Enum as Priority;
+			use Common::IPC::Channel::Priority::ChannelPriorityEnum as Priority;
 
 			use Common::Transport::Manifest::Entry::Compact::Build as CompactBuild;
 
-			use Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct as ChannelColumns;
+			use Common::Transport::Manifest::Entry::Compact::Columns::Channel::ColumnsChannelRow as ChannelColumns;
 
-			use Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct as EntryColumns;
+			use Common::Transport::Manifest::Entry::Compact::Columns::Entry::ColumnsEntryRow as EntryColumns;
 
 			use Common::Transport::Manifest::Entry::{
-				Channel, ChannelKind, Direction, Entry, Kind, Plane, ShapeSource, Wire,
+				ChannelKind, Direction, Kind, Plane, ShapeSource, Wire,
 			};
 
 			use Common::Transport::Manifest::Lookup::Catalog as LookupCatalog;

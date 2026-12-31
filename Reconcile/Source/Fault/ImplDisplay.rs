@@ -9,18 +9,18 @@
 //!
 //! - Formats only; carries no context beyond the stored reason.
 
-impl fmt::Display for Enum {
+impl fmt::Display for ReconcileFaultEnum {
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Enum::Plan(Why) => write!(Form, "plan unusable: {Why}"),
+			ReconcileFaultEnum::Plan(Why) => write!(Form, "plan unusable: {Why}"),
 
-			Enum::Receipt(Why) => write!(Form, "receipt unusable: {Why}"),
+			ReconcileFaultEnum::Receipt(Why) => write!(Form, "receipt unusable: {Why}"),
 
-			Enum::Variant(Why) => write!(Form, "variant mismatch: {Why}"),
+			ReconcileFaultEnum::Variant(Why) => write!(Form, "variant mismatch: {Why}"),
 		}
 	}
 }
 
 use std::fmt;
 
-use super::Enum;
+use super::ReconcileFaultEnum;

@@ -51,4 +51,4 @@ pub fn Fn(Rows:&mut [Row], InFlight:&[Flight]) {
 	}
 }
 
-use crate::Record::State::{Flight::Struct as Flight, Row::Struct as Row};
+use crate::Record::State::{Flight::StateFlight as Flight, Row::StateRowRow as Row};

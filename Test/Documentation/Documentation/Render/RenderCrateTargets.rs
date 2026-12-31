@@ -264,7 +264,8 @@ fn Fn() {
 	let _ = fs::remove_dir_all(Root);
 }
 
-use std::{fs, path::Path};
+use std::fs;
 
-use ::DocumentationCore::{Scope};
-use LibraryMaintain::Documentation::{Render::Crate};
+use ::DocumentationCore::Scope;
+
+use LibraryMaintain::Documentation::Render::Crate;

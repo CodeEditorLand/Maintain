@@ -768,7 +768,7 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 		return Err(Diagnostics
 			.iter()
 			.map(|Each| {
-				format!("{}:{}: {}", Each.Start, Each.End, Each.Message)
+				format!("{}:{}: {}", Each.Body.Start, Each.Body.End, Each.Body.Message)
 			})
 			.collect::<Vec<_>>()
 			.join("; "));

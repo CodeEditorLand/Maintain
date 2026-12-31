@@ -67,7 +67,3 @@ fn Fn() {
 
 	assert_eq!(Resolved[0].WireName, "utilities:localhostURL:get");
 }
-
-use std::path::PathBuf;
-
-use ::DeriveHandler::{Handler::Extract as HandlerExtract};

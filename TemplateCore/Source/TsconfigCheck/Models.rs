@@ -95,4 +95,4 @@ pub(in crate::TsconfigCheck) fn Fn() -> Vec<(&'static str, Model)> {
 	]
 }
 
-use super::Model::Struct as Model;
+use super::Model::TsconfigCheckModelRow as Model;

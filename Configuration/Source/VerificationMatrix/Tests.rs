@@ -109,9 +109,9 @@ fn Probe_Without_Negative_Control_Fails() {
 		Finding_Kind::Probe_Without_Negative_Control
 	);
 
-	assert_eq!(Matrix.Coverage.Total_Probes, 1);
+	assert_eq!(Matrix.Coverage.Total_Probes.Value(), 1);
 
-	assert_eq!(Matrix.Coverage.Probes_With_Negative_Control, 0);
+	assert_eq!(Matrix.Coverage.Probes_With_Negative_Control.Value(), 0);
 }
 
 #[test]
@@ -166,11 +166,11 @@ fn Probe_With_Negative_Control_Passes() {
 
 	assert!(Matrix.Findings.is_empty(), "{:?}", Matrix.Findings);
 
-	assert_eq!(Matrix.Coverage.Total_Probes, 1);
+	assert_eq!(Matrix.Coverage.Total_Probes.Value(), 1);
 
-	assert_eq!(Matrix.Coverage.Probes_With_Negative_Control, 1);
+	assert_eq!(Matrix.Coverage.Probes_With_Negative_Control.Value(), 1);
 
-	assert_eq!(Matrix.Coverage.Rows_With_Negative_Control, 1);
+	assert_eq!(Matrix.Coverage.Rows_With_Negative_Control.Value(), 1);
 }
 
 #[test]
@@ -178,13 +178,13 @@ fn Every_Probe_Names_A_Negative_Control() {
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 
 	assert_eq!(
-		Matrix.Coverage.Total_Probes,
-		Matrix.Coverage.Probes_With_Negative_Control,
+		Matrix.Coverage.Total_Probes.Value(),
+		Matrix.Coverage.Probes_With_Negative_Control.Value(),
 		"every packaged probe must name a negative control: {}",
 		Matrix.Coverage.Summary()
 	);
 
-	assert!(Matrix.Coverage.Total_Probes > 0);
+	assert!(Matrix.Coverage.Total_Probes.Value() > 0);
 }
 
 /// Synthetic open gap so the typing invariant stays exercised while the

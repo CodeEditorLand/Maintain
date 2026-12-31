@@ -1,5 +1,7 @@
 //! # BuildTarget: the platform a build targets
 //!
+//! Classification (Container/Carrier/Ontology): typed value-row table — `Supported::Row`/`Const`/`Find` is the one platform table; `Current` and `Detect` are projections over it.
+//!
 //! ## Contract
 //!
 //! - Declares the children of the target platform: `Architecture`, `Current`,

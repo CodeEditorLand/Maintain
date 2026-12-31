@@ -11,7 +11,7 @@
 //!   shared contract.
 
 /// One discovered generator: the id, producer and source the tree declares.
-pub struct Struct {
+pub struct DiscoverGeneration_Discovered {
 	/// Stable generator id.
 	pub ID:String,
 

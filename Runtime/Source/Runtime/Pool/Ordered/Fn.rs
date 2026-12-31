@@ -6,12 +6,12 @@
 ///
 /// Returns the first error from `Work` in input order, after all items have
 /// been evaluated.
-pub fn Fn<Item, Out, Work>(Items:&[Item], Work:Work) -> Type<Vec<Out>>
+pub fn Fn<Item, Out, Work>(Items:&[Item], Work:Work) -> ErrorResultType<Vec<Out>>
 where
 	Item: Sync,
 	Out: Send,
-	Work: Fn(&Item) -> Type<Out> + Sync, {
-	let Done:Vec<Type<Out>> = match Rayon::Fn() {
+	Work: Fn(&Item) -> ErrorResultType<Out> + Sync, {
+	let Done:Vec<ErrorResultType<Out>> = match Rayon::Fn() {
 		Some(Pool) => {
 			Pool.install(|| Items.par_iter().map(|Each| Work(Each)).collect())
 		},
@@ -29,6 +29,6 @@ where
 }
 
 use rayon::prelude::*;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::super::Capacity::Rayon;

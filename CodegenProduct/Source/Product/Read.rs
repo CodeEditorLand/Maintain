@@ -23,23 +23,23 @@
 ///
 /// Returns `Enum::Manifest` naming the path when the file cannot be read or
 /// parsed.
-pub fn Fn(LandRoot:&Path) -> Type<Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<CodegenProductProduct> {
 	let At = LandRoot
 		.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 
 	let Text = fs::read_to_string(&At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	let Data = serde_json::from_str(&Text).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	Ok(Struct { Data, Path:At, Text })
+	Ok(CodegenProductProduct { Data, Path:At, Text })
 }
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use super::Struct::Struct;
+use super::Struct::CodegenProductProduct;

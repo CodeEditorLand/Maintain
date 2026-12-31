@@ -19,7 +19,7 @@
 
 /// One run profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RunProfileModelEntryRow {
 	/// The name the profile is looked up by.
 	#[serde(rename = "name")]
 	pub Name:String,
@@ -44,4 +44,4 @@ pub struct Struct {
 use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
-use crate::Config::Struct as RunProfileConfig;
+use crate::Config::RunProfileModelConfiguration as RunProfileConfig;

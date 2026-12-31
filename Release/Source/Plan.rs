@@ -44,16 +44,16 @@ pub fn Fn(
 	DryRun:bool,
 
 	Apply:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	if DryRun && Apply {
-		return Err(Enum::Refused(
+		return Err(RuntimeErrorEnum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),
 		));
 	}
 
 	let To = M!(Take_Some_Or(To, Each, Head::Const));
 
-	let Plan = Struct {
+	let Plan = ReleaseRelease {
 		Crates:Bump::Fn(LandRoot, Version, false)?,
 
 		Notes:Note::Fn(LandRoot, From, To)?,
@@ -87,6 +87,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::{Bump, Note, Struct};
+use crate::{Bump, Note, ReleaseRelease};

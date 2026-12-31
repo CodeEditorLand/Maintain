@@ -11,7 +11,7 @@ fn Fn() {
 		"$provideHover",
 	);
 
-	assert_eq!(Hover.Kind, Oracle::Record::MemberKind::Enum::Method);
+	assert_eq!(Hover.Kind, Oracle::Record::MemberKind::RecordMemberKind::Method);
 
 	assert_eq!(Hover.Parameters.len(), 5);
 
@@ -35,7 +35,5 @@ fn Fn() {
 
 	assert_eq!(Hover.Type.as_deref(), Some("Promise<HoverWithId | undefined>"));
 }
-
-use std::path::Path;
 
 use Oracle;

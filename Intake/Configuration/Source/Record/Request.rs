@@ -11,7 +11,7 @@
 /// One construction request.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
-pub enum Enum {
+pub enum RecordRequestEnum {
 	/// Ask Maintain for a construction declared in a `Require` document.
 	Query {
 		/// The build identity the request is scoped to.
@@ -54,4 +54,4 @@ pub enum Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Record::Context::Struct as Context;
+use crate::Record::Context::RecordContextRow as Context;

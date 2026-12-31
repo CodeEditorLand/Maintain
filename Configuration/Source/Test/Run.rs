@@ -39,6 +39,9 @@
 //!
 //! ## Limits
 //!
+//! - Mechanism-only exception: `Test::Run` owns external process invocation only; it declares no
+//!   row or measurement type and every suite/plan/summary it serves is a canonical
+//!   `Test::Impact` Container row.
 //! - Does not select tests; `Test::Impact` owns incremental selection and
 //!   cached pass outcomes, while this module only runs the full crate suite
 //!   (`Fn`) or one selected suite (`Run_Rust`, `Run_Vitest`, `Run_TypeCheck`).
@@ -65,7 +68,7 @@ fn Select_Program(Carnage:bool) -> &'static str {
 ///
 /// Returns `Err` when the selected cargo or Carnage process cannot be started
 /// or exits non-zero.
-pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Args:[&str; 1] = match Check {
 		true => ["check"],
 
@@ -88,7 +91,7 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> Type<()> {
 		0 => Ok(()),
 
 		Code => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"{} {} exited {}",
 				Program, Args[0], Code
 			)))
@@ -105,7 +108,7 @@ fn Execute(
 	Directory:&Path,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Shown:Vec<&str> = Args.iter().map(String::as_str).collect();
 
 	println!("  run\t{} {}\t{}", Program, Shown.join(" "), Directory.display());
@@ -122,7 +125,7 @@ fn Execute(
 		0 => Ok(()),
 
 		Code => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"{} {} exited {}",
 				Program,
 				Shown.join(" "),
@@ -152,7 +155,7 @@ pub fn Run_Rust(
 	Check:bool,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Manifest = format!("{Package_Dir}/Cargo.toml");
 
 	let Carnage = Command::Has::Fn("carnage");
@@ -301,7 +304,7 @@ pub fn Run_Vitest(
 	Filters:&[String],
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Directory = LandRoot.join(Package_Dir);
 
 	let Args = Vitest_Arguments(Package_Dir, Path, Filters);
@@ -324,7 +327,7 @@ pub fn Run_TypeCheck(
 	SkipLibCheck:bool,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	println!("  run\tTypeCheck {}\t{}", Path, LandRoot.display());
 
 	if DryRun {
@@ -333,29 +336,29 @@ pub fn Run_TypeCheck(
 
 	let Checked =
 		::Generator::TypeCheck::Fn(&LandRoot.join(Path), Fast, SkipLibCheck)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
-	for Each in &Checked.Diagnostics {
+	for Each in &Checked.Body.Diagnostics {
 		println!(
 			"{}({},{}): {} {}: {}",
-			Each.Path,
-			Each.Line,
-			Each.Column,
-			Each.Severity,
-			Each.Code,
-			Each.Message
+			Each.Body.Path,
+			Each.Body.Line,
+			Each.Body.Column,
+			Each.Body.Severity,
+			Each.Body.Code,
+			Each.Body.Message
 		);
 	}
 
 	println!(
 		"TypeCheck: {} error(s), {} warning(s) [tsrs]",
-		Checked.Errors, Checked.Warnings
+		Checked.Body.Errors, Checked.Body.Warnings
 	);
 
-	match Checked.Errors {
+	match Checked.Body.Errors {
 		0 => Ok(()),
 
-		_ => Err(Enum::Refused(format!("{} type error(s)", Checked.Errors))),
+		_ => Err(RuntimeErrorEnum::Refused(format!("{} type error(s)", Checked.Body.Errors))),
 	}
 }
 
@@ -373,5 +376,5 @@ mod Tests {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Command;

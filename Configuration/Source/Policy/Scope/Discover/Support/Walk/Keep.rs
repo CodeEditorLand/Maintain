@@ -37,7 +37,6 @@ pub fn Fn(Each:&Entry, Roots:&[String]) -> bool {
 }
 
 use prun::Crawl::{
-	self,
 	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+	Request::Respect,
 };

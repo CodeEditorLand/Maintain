@@ -386,3 +386,64 @@ mod Test {
 		assert!(Collector.Snapshot().is_none());
 	}
 }
+
+/// Validates one Why_Row row: Reason is required.
+pub fn Validate_Why_Row(Body:&Why_Row) -> Result<(), String> {
+	if Body.Reason.trim().is_empty() {
+		return Err(String::from("PerformanceDocumentationWhy_Row: Reason is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical PerformanceDocumentationWhy_Row Container kind (`Body = Why_Row`).
+Carrier::Define_Container_Kind!(
+	Why_RowKind,
+	"PerformanceDocumentationWhy_Row",
+	Why_Row,
+	Columns = ["Reason", "Count"],
+	Validate = Validate_Why_Row
+);
+/// Canonical Container row for one Why_Row.
+pub type Why_RowContainer = Carrier::Row<Why_RowKind>;
+
+impl Why_Row {
+	/// Wraps this Why_Row row as one canonical Container row.
+	pub fn As_Container(&self) -> Why_RowContainer {
+		Why_RowContainer::From_Body(format!("PerformanceDocumentationWhy_Row:{}", self.Reason), self.clone())
+	}
+}
+
+/// Canonical PerformanceDocumentationRow Container kind (`Body = Row`).
+Carrier::Define_Container_Kind!(
+	RowKind,
+	"PerformanceDocumentationRow",
+	Row,
+	Columns = ["Template_Index_Hits", "Template_Index_Misses", "Template_Card_Hits", "Template_Card_Misses", "Manual_Tree_Hits", "Manual_Tree_Misses", "Manual_Page_Hits", "Manual_Page_Misses", "Manual_Icon_Hits", "Manual_Icon_Misses", "Coverage_Matrix_Fix_Hits", "Coverage_Matrix_Fix_Misses", "Documentation_Hits", "Documentation_Misses", "Documentation_Repairs", "Documentation_Uncached", "Documentation_Changed", "Documentation_Failures", "Publish_Hits", "Publish_Misses", "Publish_Repairs", "Publish_Verified", "Publish_Failures", "Documentation_Gc_Runs", "Documentation_Gc_Pruned", "Publish_Gc_Pruned", "Reused_Pages", "Rendered_Pages", "Reused_Cards", "Rendered_Cards", "Reused_Icons", "Rendered_Icons", "Uncached", "Changed", "Why"]
+);
+/// Canonical Container row for one Row.
+pub type RowContainer = Carrier::Row<RowKind>;
+
+impl Row {
+	/// Wraps this Row row as one canonical Container row.
+	pub fn As_Container(&self) -> RowContainer {
+		RowContainer::From_Body(format!("PerformanceDocumentationRow:{}", self.Template_Index_Hits), self.clone())
+	}
+}
+
+/// Canonical PerformanceDocumentationCollector Container kind (`Body = Collector`).
+Carrier::Define_Container_Kind!(
+	CollectorKind,
+	"PerformanceDocumentationCollector",
+	Collector,
+	Columns = ["Row"]
+);
+/// Canonical Container row for one Collector.
+pub type CollectorContainer = Carrier::Row<CollectorKind>;
+
+impl Collector {
+	/// Wraps this Collector row as one canonical Container row.
+	pub fn As_Container(&self) -> CollectorContainer {
+		CollectorContainer::From_Body(String::from("PerformanceDocumentationCollector"), self.clone())
+	}
+}

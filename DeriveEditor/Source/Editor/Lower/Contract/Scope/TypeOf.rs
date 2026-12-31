@@ -10,17 +10,17 @@
 //! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent module
 //!   owns the shared contract.
 
-impl Struct {
+impl ContractScopeRow {
 	/// The projected type one lowered expression has, if it can be known.
 	pub fn TypeOf(&self, Expression:&Expression) -> Option<String> {
 		match Expression {
-			crate::Editor::Project::Expression::Expression::Enum::Length { .. } => Some("U32".to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Length { .. } => Some("U32".to_string()),
 
 			// The result of invoking a callback is the closure's stated result
 			// type, which the parameter already carries.
-			crate::Editor::Project::Expression::Expression::Enum::Invoke { Callee, .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Invoke { Callee, .. } => {
 				match Callee.as_ref() {
-					crate::Editor::Project::Expression::Expression::Enum::Local { Name } => {
+					crate::Editor::Project::Expression::Expression::ExpressionExpression::Local { Name } => {
 						match self.Parameter.get(Name) {
 							Some(Type) => {
 								Type.strip_prefix("Fn~")
@@ -36,21 +36,21 @@ impl Struct {
 				}
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Number { .. } => Some(Number.to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Number { .. } => Some(Number.to_string()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Boolean { .. } => Some("Boolean".to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Boolean { .. } => Some("Boolean".to_string()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Null => Some("Null".to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Null => Some("Null".to_string()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Int32Coerce { .. } => Some("I32".to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Int32Coerce { .. } => Some("I32".to_string()),
 
-			crate::Editor::Project::Expression::Expression::Enum::This => Some(self.Owner.clone()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::This => Some(self.Owner.clone()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Local { Name } => self.Name(Name),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Local { Name } => self.Name(Name),
 
-			crate::Editor::Project::Expression::Expression::Enum::Member { Target, Name } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Member { Target, Name } => {
 				match Target.as_ref() {
-					crate::Editor::Project::Expression::Expression::Enum::This => {
+					crate::Editor::Project::Expression::Expression::ExpressionExpression::This => {
 						self.Known.get(&self.Owner)?.get(Name).cloned()
 					},
 
@@ -62,21 +62,21 @@ impl Struct {
 				}
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Arithmetic { Left, Right, .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Arithmetic { Left, Right, .. } => {
 				Combine(&self.TypeOf(Left)?, &self.TypeOf(Right)?)
 					.ok()
 					.map(|Each| Each.to_string())
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Call { Method, .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Call { Method, .. } => {
 				self.Operation.get(Method).cloned()
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Method { Name, .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Method { Name, .. } => {
 				self.Operation.get(Name).cloned()
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Intrinsic { Argument, .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Intrinsic { Argument, .. } => {
 				// `Math.max(0, x)` has the type the operands agree on: the
 				// literal adopts the other operand's domain, so taking the
 				// first argument's type would call a `u32` result a plain
@@ -88,25 +88,25 @@ impl Struct {
 					.map(|Each| Each.to_string())
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Construct { Type, .. } => Some(Type.clone()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Construct { Type, .. } => Some(Type.clone()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Text { .. } => Some("String".to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Text { .. } => Some("String".to_string()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Concat { .. } => Some("String".to_string()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Concat { .. } => Some("String".to_string()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Record { .. } => Some(self.Owner.clone()),
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Record { .. } => Some(self.Owner.clone()),
 
-			crate::Editor::Project::Expression::Expression::Enum::Not { .. } | crate::Editor::Project::Expression::Expression::Enum::IsNone { .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Not { .. } | crate::Editor::Project::Expression::Expression::ExpressionExpression::IsNone { .. } => {
 				Some("Boolean".to_string())
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Some { Value } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Some { Value } => {
 				let Inner = self.TypeOf(Value)?;
 
 				Some(format!("Option:{Inner}"))
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Narrowed { Value, Name } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Narrowed { Value, Name } => {
 				let Inner = self.TypeOf(Value)?;
 
 				let Inner = Inner.strip_prefix("Option:")?.to_string();
@@ -114,7 +114,7 @@ impl Struct {
 				self.Known.get(&Inner)?.get(Name).cloned()
 			},
 
-			crate::Editor::Project::Expression::Expression::Enum::Compare { .. } | crate::Editor::Project::Expression::Expression::Enum::Logic { .. } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Compare { .. } | crate::Editor::Project::Expression::Expression::ExpressionExpression::Logic { .. } => {
 				Some("Boolean".to_string())
 			},
 
@@ -122,7 +122,7 @@ impl Struct {
 			// expects, `Fn~<parameter>~<result>`. An unstated parameter type is
 			// `Any`, matching the scope the body was lowered in, and the body
 			// is typed against a scope that knows the parameter.
-			crate::Editor::Project::Expression::Expression::Enum::Lambda { Parameter, Type, Body } => {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Lambda { Parameter, Type, Body } => {
 				let ParameterType =
 					Type.clone().unwrap_or_else(|| "Any".to_string());
 
@@ -142,7 +142,10 @@ impl Struct {
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Number::Const as Number, Scope::Struct},
+		Contract::{
+			Number::Const as Number,
+			Scope::ContractScopeRow,
+		},
 		Expression::{
 			Combine::Fn as Combine,
 			Construct::Fn as Construct,
@@ -150,15 +153,10 @@ use crate::Editor::{
 		},
 		Operator::Compare::Fn as Compare,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Arithmetic::ExpressionArithmetic as Arithmetic,
+		Expression::ExpressionExpression as Expression,
+		Intrinsic::ExpressionIntrinsic as Intrinsic,
+		Logic::ExpressionLogic as Logic,
 	},
 };

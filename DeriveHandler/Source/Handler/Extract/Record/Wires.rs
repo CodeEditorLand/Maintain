@@ -21,8 +21,8 @@
 /// (`LocalPTYCreateProcess` and `Local_PTY_Create_Process` both key as
 /// `localptycreateprocess`). A key claimed by two different wires is dropped as
 /// ambiguous.
-#[derive(Debug, Default)]
-pub struct Struct {
+#[derive(Debug, Default, Clone)]
+pub struct RecordWires {
 	/// Normalised name to exact wire string.
 	pub Map:BBTreeMap<String, String>,
 
@@ -33,5 +33,23 @@ pub struct Struct {
 
 #[path = "Wires/Resolve.rs"]
 pub mod Resolve;
+
+
+/// Canonical DeriveHandlerRecordWires Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RecordWiresKind,
+	"DeriveHandlerRecordWires",
+	RecordWires,
+	Columns = ["Map", "Pins"]
+);
+/// Canonical Container row for one RecordWires.
+pub type RecordWiresContainer = Carrier::Row<RecordWiresKind>;
+
+impl RecordWires {
+	/// Wraps this RecordWires row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordWiresContainer {
+		RecordWiresContainer::From_Body(String::from("DeriveHandlerRecordWires"), self.clone())
+	}
+}
 
 use bbtree::unsync::BBTreeMap;

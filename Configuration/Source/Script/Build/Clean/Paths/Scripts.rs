@@ -5,11 +5,3 @@
 
 /// The JavaScript codegen trees the clean step removes.
 pub(crate) const Const:[&str; 0] = [];
-
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
-
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;

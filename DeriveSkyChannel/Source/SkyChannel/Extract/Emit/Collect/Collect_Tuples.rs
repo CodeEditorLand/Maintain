@@ -22,7 +22,7 @@
 pub fn Fn(
 	Source:&syn::File,
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 
 	Consts:&BBTreeMap<String, Target>,
 ) -> BBTreeMap<String, Target> {

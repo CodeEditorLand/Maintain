@@ -32,9 +32,9 @@
 //!   environment merging stay in `Common::Terminal::{Resolve,Environment}`.
 
 /// Emit the Rust and TypeScript terminal registry projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	Common::Terminal::Validate::Table().map_err(|Cause| {
-		Enum::Manifest(format!("terminal registry: {Cause}"))
+		RuntimeErrorEnum::Manifest(format!("terminal registry: {Cause}"))
 	})?;
 
 	let Producer = "Maintain Codegen TerminalRegistry";
@@ -1100,5 +1100,5 @@ use std::{fmt::Write as _, path::Path};
 use bbtree::unsync::BBTreeMap;
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };

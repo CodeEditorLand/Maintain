@@ -100,6 +100,96 @@ pub struct Report {
 	pub Results:Vec<Result>,
 }
 
+/// Validates one validator result row: Check is required.
+pub fn Validate_Result(Body:&Result) -> std::result::Result<(), String> {
+	if Body.Check.trim().is_empty() {
+		return Err(String::from(
+			"validate result: Check is required",
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one named validator report: Name is required and every result row carries a Check.
+pub fn Validate_Report(Body:&Report) -> std::result::Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from(
+			"validate report: Name is required",
+		));
+	}
+
+	for Each in &Body.Results {
+		Validate_Result(Each)?;
+	}
+
+	Ok(())
+}
+
+/// Canonical validator-result Container kind (`Body = Result`).
+Carrier::Define_Container_Kind!(
+	ResultKind,
+	"ValidateResult",
+	Result,
+	Columns = ["Check", "Detail", "Level"],
+	Validate = Validate_Result
+);
+/// Canonical Container row for one validator result row.
+pub type ResultContainer = Carrier::Row<ResultKind>;
+
+/// Canonical per-severity counts Container kind (`Body = Counts`).
+Carrier::Define_Container_Kind!(
+	CountsKind,
+	"ValidateCounts",
+	Counts,
+	Columns = ["Error", "Warning", "Info", "Pass"]
+);
+/// Canonical Container row for per-severity counts.
+pub type CountsContainer = Carrier::Row<CountsKind>;
+
+/// Canonical validator-report Container kind (`Body = Report`).
+Carrier::Define_Container_Kind!(
+	ReportKind,
+	"ValidateReport",
+	Report,
+	Columns = ["Name", "Results"],
+	Validate = Validate_Report
+);
+/// Canonical Container row for one named validator report.
+pub type ReportContainer = Carrier::Row<ReportKind>;
+
+impl Result {
+	/// Wraps this result row as one canonical Container row.
+	pub fn As_Container(&self) -> ResultContainer {
+		ResultContainer::From_Body(format!("ValidateResult:{}", self.Check), self.clone())
+	}
+}
+
+impl Counts {
+	/// Total rows across all severities, measured in Containers (1 row = 1 C).
+	pub fn Total(&self) -> Carrier::ContainerCount {
+		Carrier::ContainerCount::New((self.Error + self.Warning + self.Info + self.Pass) as u64)
+	}
+
+	/// Error rows measured in Containers.
+	pub fn Error_Count(&self) -> Carrier::ContainerCount { Carrier::ContainerCount::New(self.Error as u64) }
+
+	/// Warning rows measured in Containers.
+	pub fn Warning_Count(&self) -> Carrier::ContainerCount { Carrier::ContainerCount::New(self.Warning as u64) }
+
+	/// Wraps these counts as one canonical Container row.
+	pub fn As_Container(&self) -> CountsContainer {
+		CountsContainer::From_Body(String::from("ValidateCounts"), *self)
+	}
+}
+
+impl Report {
+	/// Wraps this report as one canonical Container row.
+	pub fn As_Container(&self) -> ReportContainer {
+		ReportContainer::From_Body(format!("ValidateReport:{}", self.Name), self.clone())
+	}
+}
+
 impl Report {
 	/// Create an empty report for one validator name.
 	pub fn New(Name:&str) -> Self {

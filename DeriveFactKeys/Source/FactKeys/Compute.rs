@@ -15,6 +15,7 @@
 //! - Writes nothing; `Write::Fn` owns the file step.
 
 /// The in-memory artifacts and derived counts.
+#[derive(Clone)]
 pub struct Artifacts {
 	/// Rendered `Keys.rs` text.
 	pub Keys:String,
@@ -135,6 +136,34 @@ fn RenderCertificate(
 	Certificate.Metadata = Metadata;
 
 	Hosted::Provenance::Emit::JSON(&Certificate)
+}
+
+
+/// Validates one Artifacts row: Keys is required.
+pub fn Validate_Artifacts(Body:&Artifacts) -> Result<(), String> {
+	if Body.Keys.trim().is_empty() {
+		return Err(String::from("DeriveFactKeysArtifacts: Keys is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveFactKeysArtifacts Container kind (`Body = Artifacts`).
+Carrier::Define_Container_Kind!(
+	ArtifactsKind,
+	"DeriveFactKeysArtifacts",
+	Artifacts,
+	Columns = ["Keys", "Certificate", "SCM", "Language"],
+	Validate = Validate_Artifacts
+);
+/// Canonical Container row for one Artifacts.
+pub type ArtifactsContainer = Carrier::Row<ArtifactsKind>;
+
+impl Artifacts {
+	/// Wraps this Artifacts row as one canonical Container row.
+	pub fn As_Container(&self) -> ArtifactsContainer {
+		ArtifactsContainer::From_Body(format!("DeriveFactKeysArtifacts:{}", self.Keys), self.clone())
+	}
 }
 
 use bbtree::unsync::BBTreeMap;

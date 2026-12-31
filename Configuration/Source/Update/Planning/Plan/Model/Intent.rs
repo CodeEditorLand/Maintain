@@ -15,7 +15,7 @@
 
 /// Which pass a plan serves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Enum {
+pub enum ModelIntent {
 	/// Move the versions: the commands first, then the writes.
 	Update,
 

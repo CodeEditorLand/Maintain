@@ -34,5 +34,3 @@ fn Fn() {
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);
 }
-
-use std::path::PathBuf;

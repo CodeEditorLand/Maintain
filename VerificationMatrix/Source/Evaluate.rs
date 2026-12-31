@@ -25,19 +25,19 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 	let mut Seen:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Row in Rows {
-		Coverage.Total_Rows += 1;
+		Coverage.Total_Rows += ContainerCount::One();
 
 		match Row.Kind {
 			Invariant_Kind::Ownership_Invariant => {
-				Coverage.Ownership_Invariants += 1;
+				Coverage.Ownership_Invariants += ContainerCount::One();
 			},
 
 			Invariant_Kind::Contract_Invariant => {
-				Coverage.Contract_Invariants += 1;
+				Coverage.Contract_Invariants += ContainerCount::One();
 			},
 
 			Invariant_Kind::Bug_Class_Rule => {
-				Coverage.Bug_Class_Rules += 1;
+				Coverage.Bug_Class_Rules += ContainerCount::One();
 			},
 		}
 
@@ -58,30 +58,30 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 		let Has_Probe = !Row.Packaged_Probes.is_empty();
 
 		if Has_Gate {
-			Coverage.Rows_With_Structural_Gate += 1;
+			Coverage.Rows_With_Structural_Gate += ContainerCount::One();
 		}
 
 		if Has_Unit_Test {
-			Coverage.Rows_With_Unit_Test += 1;
+			Coverage.Rows_With_Unit_Test += ContainerCount::One();
 		}
 
 		if Has_Vitest_Test {
-			Coverage.Rows_With_Vitest_Test += 1;
+			Coverage.Rows_With_Vitest_Test += ContainerCount::One();
 		}
 
 		if Has_Probe {
-			Coverage.Rows_With_Probe += 1;
+			Coverage.Rows_With_Probe += ContainerCount::One();
 		}
 
-		Coverage.Total_Structural_Gates += Row.Structural_Gates.len();
+		Coverage.Total_Structural_Gates += ContainerCount::New(Row.Structural_Gates.len() as u64);
 
-		Coverage.Total_Unit_Tests += Row.Unit_Tests.len();
+		Coverage.Total_Unit_Tests += ContainerCount::New(Row.Unit_Tests.len() as u64);
 
-		Coverage.Total_Vitest_Tests += Row.Vitest_Tests.len();
+		Coverage.Total_Vitest_Tests += ContainerCount::New(Row.Vitest_Tests.len() as u64);
 
-		Coverage.Total_Evidence += Row.Evidence.len();
+		Coverage.Total_Evidence += ContainerCount::New(Row.Evidence.len() as u64);
 
-		Coverage.Total_Negative_Controls += Row.Negative_Controls.len();
+		Coverage.Total_Negative_Controls += ContainerCount::New(Row.Negative_Controls.len() as u64);
 
 		if !Row.Evidence.is_empty()
 			|| Row
@@ -89,17 +89,17 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 				.iter()
 				.any(|Probe| !Probe.Evidence.is_empty())
 		{
-			Coverage.Rows_With_Evidence += 1;
+			Coverage.Rows_With_Evidence += ContainerCount::One();
 		}
 
 		let mut Probe_With_Control = false;
 
 		for Probe in Row.Packaged_Probes {
-			Coverage.Total_Probes += 1;
+			Coverage.Total_Probes += ContainerCount::One();
 
-			Coverage.Total_Evidence += Probe.Evidence.len();
+			Coverage.Total_Evidence += ContainerCount::New(Probe.Evidence.len() as u64);
 
-			Coverage.Total_Negative_Controls += Probe.Negative_Controls.len();
+			Coverage.Total_Negative_Controls += ContainerCount::New(Probe.Negative_Controls.len() as u64);
 
 			if Probe.Negative_Controls.is_empty() {
 				Findings.push(Finding {
@@ -111,14 +111,14 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 					),
 				});
 			} else {
-				Coverage.Probes_With_Negative_Control += 1;
+				Coverage.Probes_With_Negative_Control += ContainerCount::One();
 
 				Probe_With_Control = true;
 			}
 		}
 
 		if !Row.Negative_Controls.is_empty() || Probe_With_Control {
-			Coverage.Rows_With_Negative_Control += 1;
+			Coverage.Rows_With_Negative_Control += ContainerCount::One();
 		}
 
 		if !Has_Gate && !Has_Unit_Test && !Has_Vitest_Test && !Has_Probe {
@@ -138,6 +138,8 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 }
 
 use bbtree::unsync::BBTreeSet;
+
+use Carrier::ContainerCount;
 
 use super::Model::{
 	Coverage,

@@ -11,7 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Record an `Ignore` decision for a mined motif and claim it.
-pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
+pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -28,9 +28,9 @@ pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
 			Ok(())
 		},
 
-		Err(Why) => Err(::Generator::Runtime::Error::Enum::Knowledge(Why)),
+		Err(Why) => Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why)),
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

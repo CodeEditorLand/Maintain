@@ -39,4 +39,4 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use ::RunProfileModel::Entry::Struct as Profile;
+use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;

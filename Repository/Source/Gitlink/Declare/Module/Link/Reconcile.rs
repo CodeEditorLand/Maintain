@@ -5,8 +5,8 @@
 pub fn Fn(
 	At:&Path,
 
-	Document:&mut super::super::Model::Document::Struct,
-) -> Type<(Vec<String>, Vec<String>)> {
+	Document:&mut super::super::Model::Document::ModelDocument,
+) -> ErrorResultType<(Vec<String>, Vec<String>)> {
 	let Handle = M!(Take_Ok_Or(
 		git2::Repository::open(At),
 		Found,
@@ -74,7 +74,7 @@ pub fn Fn(
 			None => {},
 		}
 
-		Document.Sections.push(super::super::Model::Section::Struct {
+		Document.Sections.push(super::super::Model::Section::ModelSection {
 			Comments:Vec::new(),
 
 			Keys,
@@ -88,13 +88,8 @@ pub fn Fn(
 	Ok((Added, Warnings))
 }
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report};
+
+use ::Generator::Runtime::Error::Result::ErrorResultType;

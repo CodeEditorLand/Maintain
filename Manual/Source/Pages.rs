@@ -24,6 +24,7 @@
 //!   unchanged is not rendered on a cache hit.
 
 /// One manual output page, its semantic input digest and how to render it.
+#[derive(Clone)]
 pub struct Page {
 	/// Output path relative to the Land root.
 	pub At:String,
@@ -36,6 +37,7 @@ pub struct Page {
 }
 
 /// The closed set of manual page renderers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
 	Index,
 
@@ -353,6 +355,34 @@ fn Icon_Value(Catalog:&Catalog, Key:&str) -> Value {
 
 fn Icon_Record(Icon:&IconEntry) -> Value {
 	json!([Icon.Key, Icon.Label, Icon.Accent, Icon.Source])
+}
+
+
+/// Validates one Page row: At is required.
+pub fn Validate_Page(Body:&Page) -> Result<(), String> {
+	if Body.At.trim().is_empty() {
+		return Err(String::from("ManualPage: At is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ManualPage Container kind (`Body = Page`).
+Carrier::Define_Container_Kind!(
+	PageKind,
+	"ManualPage",
+	Page,
+	Columns = ["At", "Digest", "Kind"],
+	Validate = Validate_Page
+);
+/// Canonical Container row for one Page.
+pub type PageContainer = Carrier::Row<PageKind>;
+
+impl Page {
+	/// Wraps this Page row as one canonical Container row.
+	pub fn As_Container(&self) -> PageContainer {
+		PageContainer::From_Body(format!("ManualPage:{}", self.At), self.clone())
+	}
 }
 
 use serde_json::{Value, json};

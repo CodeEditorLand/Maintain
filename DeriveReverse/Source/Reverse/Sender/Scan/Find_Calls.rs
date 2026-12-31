@@ -130,6 +130,6 @@ pub fn Fn(Text:&str, Pattern:&Regex) -> Vec<Call> {
 use regex::Regex;
 
 use crate::Reverse::Sender::{
-	Call::Struct as Call,
+	Call::SenderCall as Call,
 	Scan::Preceding_Chars::Fn as Preceding_Chars,
 };

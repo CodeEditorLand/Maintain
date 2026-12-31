@@ -47,7 +47,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 #[derive(Parser, Debug, Clone)]
-pub struct Struct {
+pub struct RunArgumentRunArgument {
 	/// The working directory the development server starts in.
 	#[arg(long = "Directory", env = ::RunVariable::DirEnvironmentVariable::Const, default_value = DirectoryDefault, alias = "directory")]
 	pub Directory:PathBuf,

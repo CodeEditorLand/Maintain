@@ -13,7 +13,7 @@ pub fn Fn(
 	DryRun:bool,
 
 	Check:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	// A generated route profile names its own icon in the descriptor, so
@@ -23,7 +23,7 @@ pub fn Fn(
 	let ProfileIcon = Profile
 		.as_deref()
 		.and_then(crate::Build::Resolution::Profile_Descriptor::Icon_Of_Profile)
-		.and_then(::Icon::Variant::Enum::From_Key);
+		.and_then(::Icon::Variant::IconVariant::From_Key);
 
 	let Selected =
 		(Variant.is_some() || Flavor.is_some()) || ProfileIcon.is_some();
@@ -42,12 +42,12 @@ pub fn Fn(
 		Resolution
 			.Environment
 			.get("IconVariant")
-			.and_then(|Key| ::Icon::Variant::Enum::From_Key(Key))
+			.and_then(|Key| ::Icon::Variant::IconVariant::From_Key(Key))
 			.unwrap_or_else(|| {
-				::Icon::Variant::Enum::Of_Flavors(&Resolution.Flavor)
+				::Icon::Variant::IconVariant::Of_Flavors(&Resolution.Flavor)
 			})
 	} else {
-		::Icon::Variant::Enum::Default
+		::Icon::Variant::IconVariant::Default
 	};
 
 	let Output = match Output {
@@ -74,7 +74,7 @@ pub fn Fn(
 	};
 
 	let Report = ::Icon::Fn::Ensure(&LandRoot, IconVariant, &Output, "", Mode)
-		.map_err(Enum::Refused)?;
+		.map_err(RuntimeErrorEnum::Refused)?;
 
 	println!(
 		"icon: {} ({}) -> {}",
@@ -128,7 +128,7 @@ pub fn Fn(
 	// tracked default set only.
 	if Selected && Mode == ::Icon::Set::Mode::Write {
 		let Workbench = ::Icon::Workbench::Publish(&LandRoot, IconVariant)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		if !Workbench.is_empty() {
 			println!("icon: workbench overlay -> {} path(s)", Workbench.len());
@@ -138,5 +138,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Root;

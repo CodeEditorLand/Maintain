@@ -14,7 +14,7 @@
 /// The trait exists instead of a `for<'a> FnOnce(&Program<'a>)` bound so
 /// that a closure with an inferred signature is not asked to prove a
 /// higher-ranked lifetime it cannot name.
-pub trait Trait<Out> {
+pub trait ParseVisit<Out> {
 	/// Read the program and return owned data.
 	///
 	/// # Errors

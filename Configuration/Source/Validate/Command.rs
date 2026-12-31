@@ -115,7 +115,7 @@ pub fn Fn(
 	Outcomes:bool,
 
 	JSONL:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Land_Root = Root::Fn::Fn()?;
 
 	let Force_Full = Full || Release;
@@ -149,7 +149,7 @@ pub fn Fn(
 		};
 
 		let mut Selected =
-			Select::Build(&Land_Root, &Request).map_err(Enum::Refused)?;
+			Select::Build(&Land_Root, &Request).map_err(RuntimeErrorEnum::Refused)?;
 
 		if Plan {
 			if let Some(Names) = Only.as_ref() {
@@ -163,7 +163,7 @@ pub fn Fn(
 
 				for Name in &Names {
 					if !Known.iter().any(|Each| *Each == Name.as_str()) {
-						return Err(Enum::Refused(format!(
+						return Err(RuntimeErrorEnum::Refused(format!(
 							"unknown validator '{Name}'"
 						)));
 					}
@@ -230,7 +230,7 @@ pub fn Fn(
 		}
 	}
 
-	let Options = ::ValidateModel::Options::Struct {
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(Land_Root.clone()),
 
 		Strict,
@@ -439,7 +439,7 @@ pub fn Fn(
 		false => {
 			let Counts = Report.Counts();
 
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"validation failed: {} error(s), {} warning(s)",
 				Counts.Error, Counts.Warning
 			)))
@@ -447,7 +447,7 @@ pub fn Fn(
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Root;
 
 use crate::Validate::Select;

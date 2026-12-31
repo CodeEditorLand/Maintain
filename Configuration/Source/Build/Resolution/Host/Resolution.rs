@@ -2,7 +2,7 @@
 
 /// One resolved host: which adapter, what `frontendDist`, which resources.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct HostResolution {
 	/// The host adapter id (`Tauri`, `Tauri-Embed`, `Tauri-Server`).
 	pub Host:String,
 
@@ -21,14 +21,4 @@ pub struct Struct {
 	pub EmbeddedAssets:bool,
 }
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::Build::Resolution::Host::{
-	Needed::Fn as Needed,
-	Resolve::Fn as Resolve,
-	Resource_Key::Fn as Resource_Key,
-	Server_Entry::Fn as Server_Entry,
-	Workbench_Route::Fn as Workbench_Route,
-};
-use self::Struct as Resolution;
+use self::HostResolution as Resolution;

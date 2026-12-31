@@ -8,9 +8,9 @@ fn Fn() {
 
 	let Default = Fingerprint::Fn(&Identity);
 
-	let Named = Fingerprint::Under::Fn(Profile::Enum::Declared, &Identity);
+	let Named = Fingerprint::Under::Fn(Profile::IdentityProfile::Declared, &Identity);
 
-	let Other = Fingerprint::Under::Fn(Profile::Enum::Sorted, &Identity);
+	let Other = Fingerprint::Under::Fn(Profile::IdentityProfile::Sorted, &Identity);
 
 	assert_eq!(Default, Named);
 

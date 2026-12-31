@@ -22,7 +22,7 @@ fn Fn() {
 		.expect(Each);
 	}
 
-	let Holder = Oracle::Origin::Working::Struct {
+	let Holder = Oracle::Origin::Working::OriginWorking {
 		Label:"sorted".to_string(),
 
 		Root:Root.clone(),
@@ -30,7 +30,7 @@ fn Fn() {
 
 	// Traversal order is not a canonical identity: the paths must not depend on
 	// the order the filesystem happens to return them in.
-	let Paths = Oracle::Origin::Source::Trait::Paths(&Holder).expect("paths");
+	let Paths = Oracle::Origin::Source::OriginSourceTrait::Paths(&Holder).expect("paths");
 
 	assert_eq!(
 		Paths,

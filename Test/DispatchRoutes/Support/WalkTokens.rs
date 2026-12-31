@@ -55,7 +55,7 @@ pub(crate) fn Fn(Tokens:&proc_macro2::TokenStream, Out:&mut Extracted) {
 use syn::{Expr, visit::Visit};
 
 use crate::Support::{
-	Collector::Struct as Collector,
-	Extracted::Struct as Extracted,
+	Collector::SupportCollectorRow as Collector,
+	Extracted::SupportExtracted as Extracted,
 	LiteralTokens::Fn as LiteralTokens,
 };

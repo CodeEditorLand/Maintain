@@ -54,7 +54,7 @@ pub mod MacOS {
 
 	/// The macOS notarization settings.
 	#[derive(Debug, Deserialize, Clone)]
-	pub struct Struct {
+	pub struct NotarizeMacOS {
 		/// The Apple ID the notarization runs as.
 		#[serde(rename = "apple_id")]
 		pub AppleID:Option<String>,
@@ -85,10 +85,28 @@ pub mod MacOS {
 
 /// The notarization settings of each platform.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct BinaryNotarize {
 	/// The macOS notarization settings.
 	#[serde(rename = "macos")]
-	pub MacOS:Option<MacOS::Struct>,
+	pub MacOS:Option<MacOS::NotarizeMacOS>,
+}
+
+
+/// Canonical ConfigurationCoreNotarizeMacOS Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	NotarizeMacOSKind,
+	"ConfigurationCoreNotarizeMacOS",
+	BinaryNotarize,
+	Columns = ["MacOS"]
+);
+/// Canonical Container row for one NotarizeMacOS.
+pub type NotarizeMacOSContainer = Carrier::Row<NotarizeMacOSKind>;
+
+impl BinaryNotarize {
+	/// Wraps this NotarizeMacOS row as one canonical Container row.
+	pub fn As_Container(&self) -> NotarizeMacOSContainer {
+		NotarizeMacOSContainer::From_Body(String::from("ConfigurationCoreNotarizeMacOS"), self.clone())
+	}
 }
 
 use serde::Deserialize;

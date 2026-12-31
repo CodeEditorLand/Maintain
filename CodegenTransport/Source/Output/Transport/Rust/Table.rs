@@ -17,7 +17,7 @@
 //!   the Common column types.
 
 /// One shared manifest string pool and named column set.
-pub struct Struct {
+pub struct RustTable {
 	Strings:Vec<String>,
 
 	Seen:BBTreeMap<String, u16>,
@@ -25,7 +25,7 @@ pub struct Struct {
 	Columns:Vec<(&'static str, TokenStream)>,
 }
 
-impl Struct {
+impl RustTable {
 	/// An empty table whose string pool holds only the absent-value index 0.
 	pub fn New() -> Self {
 		let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();

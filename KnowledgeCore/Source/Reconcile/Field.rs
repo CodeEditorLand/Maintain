@@ -5,10 +5,10 @@ pub(in crate::Reconcile) fn Fn(
 	Bytes:&[u8],
 
 	Name:&str,
-) -> Type<String> {
+) -> ErrorResultType<String> {
 	let Value:serde_json::Value =
-		M!(Take_Ok(serde_json::from_slice(Bytes), Each, Each, {
-			return Err(Enum::Refused(format!(
+		M!(Take_Ok(Store::Foundation::Family::Codec::Decode(Bytes), Each, Each, {
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"a record does not decode: {Each}"
 			)));
 		}));
@@ -17,9 +17,9 @@ pub(in crate::Reconcile) fn Fn(
 		Some(Each) => Ok(Each.to_string()),
 
 		None => {
-			Err(Enum::Refused(format!("a record has no string field `{Name}`")))
+			Err(RuntimeErrorEnum::Refused(format!("a record has no string field `{Name}`")))
 		},
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

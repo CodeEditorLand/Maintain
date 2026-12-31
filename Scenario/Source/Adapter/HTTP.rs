@@ -84,6 +84,34 @@ pub fn Fetch_JSON(URL:&str, Timeout:Duration) -> Result<Value, String> {
 	Response.JSON.ok_or_else(|| format!("HTTP {URL}: response is not JSON"))
 }
 
+
+/// Validates one Fetched row: Body is required.
+pub fn Validate_Fetched(Body:&Fetched) -> Result<(), String> {
+	if Body.Body.trim().is_empty() {
+		return Err(String::from("ScenarioFetched: Body is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioFetched Container kind (`Body = Fetched`).
+Carrier::Define_Container_Kind!(
+	FetchedKind,
+	"ScenarioFetched",
+	Fetched,
+	Columns = ["Status", "OK", "Body", "JSON"],
+	Validate = Validate_Fetched
+);
+/// Canonical Container row for one Fetched.
+pub type FetchedContainer = Carrier::Row<FetchedKind>;
+
+impl Fetched {
+	/// Wraps this Fetched row as one canonical Container row.
+	pub fn As_Container(&self) -> FetchedContainer {
+		FetchedContainer::From_Body(format!("ScenarioFetched:{}", self.Body), self.clone())
+	}
+}
+
 use std::time::Duration;
 
 use serde_json::Value;

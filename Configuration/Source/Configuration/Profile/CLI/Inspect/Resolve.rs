@@ -33,7 +33,7 @@ pub fn From_Plan(
 	Indent:&str,
 
 	Route:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Data = Model::From_Plan(Context, Route);
 
 	println!("\nResolved Profile:: {}", Data.Name.green());
@@ -104,24 +104,24 @@ pub fn With_Format_From_Plan(
 
 	Route:bool,
 
-	Format:&::ConfigurationCore::Output::Format::Enum,
-) -> Type<()> {
+	Format:&::ConfigurationCore::Output::Format::OutputFormat,
+) -> ErrorResultType<()> {
 	match Format {
-		::ConfigurationCore::Output::Format::Enum::Table => {
+		::ConfigurationCore::Output::Format::OutputFormat::Table => {
 			From_Plan(Context, Indent, Route)
 		},
 
-		::ConfigurationCore::Output::Format::Enum::JSON => {
+		::ConfigurationCore::Output::Format::OutputFormat::JSON => {
 			let Data = Model::From_Plan(Context, Route);
 
-			let Text = JSON::Fn(&Data).map_err(Enum::Manifest)?;
+			let Text = JSON::Fn(&Data).map_err(RuntimeErrorEnum::Manifest)?;
 
 			println!("{Text}");
 
 			Ok(())
 		},
 
-		::ConfigurationCore::Output::Format::Enum::Environment => {
+		::ConfigurationCore::Output::Format::OutputFormat::Environment => {
 			print!("{}", Environment::Fn(&Model::From_Plan(Context, Route)));
 
 			Ok(())
@@ -130,4 +130,4 @@ pub fn With_Format_From_Plan(
 }
 
 use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

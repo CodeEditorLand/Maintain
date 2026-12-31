@@ -22,16 +22,16 @@
 //!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest entry into column tokens.
-pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
+pub fn Fn(Rows:&[Entry], Table:&mut super::Table::RustTable) {
 	let ID:Vec<TokenStream> =
-		Rows.iter().map(|Row| Table.Index(&Row.ID)).collect();
+		Rows.iter().map(|Row| Table.Index(&Row.NoticeID)).collect();
 
 	Table.Column("ID", ID);
 
 	let Kind:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", format!("{:?}", Row.Kind));
+			let Variant = format_ident!("{}", format!("{:?}", Row.Body.Kind));
 
 			quote! { Kind::#Variant }
 		})
@@ -42,7 +42,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let Direction:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", format!("{:?}", Row.Direction));
+			let Variant = format_ident!("{}", format!("{:?}", Row.Body.Direction));
 
 			quote! { Direction::#Variant }
 		})
@@ -53,7 +53,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let Wire:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", Row.Wire.Rust());
+			let Variant = format_ident!("{}", Row.Body.Wire.Rust());
 
 			quote! { Wire::#Variant }
 		})
@@ -65,7 +65,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 		.iter()
 		.map(|Row| {
 			let Variant =
-				format_ident!("{}", format!("{:?}", Row.Shape.Source));
+				format_ident!("{}", format!("{:?}", Row.Body.Shape.Source));
 
 			quote! { ShapeSource::#Variant }
 		})
@@ -76,10 +76,10 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let ShapeName:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match Row.Shape.Source {
+			match Row.Body.Shape.Source {
 				ShapeSource::None => Table.OptionalIndex(None),
 
-				_ => Table.Index(&Row.Shape.Name),
+				_ => Table.Index(&Row.Body.Shape.Name),
 			}
 		})
 		.collect();
@@ -89,10 +89,10 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let ShapeSchemaID:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match Row.Shape.Source {
+			match Row.Body.Shape.Source {
 				ShapeSource::None => Table.OptionalIndex(None),
 
-				_ => Table.Index(&Row.Shape.SchemaID),
+				_ => Table.Index(&Row.Body.Shape.SchemaID),
 			}
 		})
 		.collect();
@@ -102,7 +102,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let ProxyID:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Proxy {
+			match &Row.Body.Proxy {
 				Some(Value) => Table.Index(&Value.ID),
 
 				None => Table.OptionalIndex(None),
@@ -115,7 +115,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let ProxyInterface:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Proxy {
+			match &Row.Body.Proxy {
 				Some(Value) => Table.Index(&Value.Interface),
 
 				None => Table.OptionalIndex(None),
@@ -126,24 +126,24 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	Table.Column("ProxyInterface", ProxyInterface);
 
 	let HandlerWire:Vec<TokenStream> =
-		Rows.iter().map(|Row| Table.Index(&Row.Handler.Wire)).collect();
+		Rows.iter().map(|Row| Table.Index(&Row.Body.Handler.Wire)).collect();
 
 	Table.Column("HandlerWire", HandlerWire);
 
 	let HandlerModule:Vec<TokenStream> =
-		Rows.iter().map(|Row| Table.Index(&Row.Handler.Module)).collect();
+		Rows.iter().map(|Row| Table.Index(&Row.Body.Handler.Module)).collect();
 
 	Table.Column("HandlerModule", HandlerModule);
 
 	let HandlerFunction:Vec<TokenStream> =
-		Rows.iter().map(|Row| Table.Index(&Row.Handler.Function)).collect();
+		Rows.iter().map(|Row| Table.Index(&Row.Body.Handler.Function)).collect();
 
 	Table.Column("HandlerFunction", HandlerFunction);
 
 	let EffectClaimDomain:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.EffectClaim {
+			match &Row.Body.EffectClaim {
 				Some(Value) => Table.Index(&Value.Domain),
 
 				None => Table.OptionalIndex(None),
@@ -156,7 +156,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let EffectClaimMethod:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.EffectClaim {
+			match &Row.Body.EffectClaim {
 				Some(Value) => Table.Index(&Value.Method),
 
 				None => Table.OptionalIndex(None),
@@ -169,7 +169,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let ChannelID:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.ChannelID {
+			match &Row.Body.ChannelID {
 				Some(Value) => Table.Index(Value.AsStr()),
 
 				None => Table.OptionalIndex(None),
@@ -182,7 +182,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let Priority:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", PriorityName(&Row.Priority));
+			let Variant = format_ident!("{}", PriorityName(&Row.Body.Priority));
 
 			quote! { Priority::#Variant }
 		})
@@ -193,7 +193,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let Owner:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", Row.Owner.AsStr());
+			let Variant = format_ident!("{}", Row.Body.Owner.AsStr());
 
 			quote! { Plane::#Variant }
 		})
@@ -213,7 +213,7 @@ pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let mut Offset:usize = 0;
 
 	for Row in Rows {
-		for Each in &Row.Transports {
+		for Each in &Row.Body.Transports {
 			let Variant = format_ident!("{}", Each.Rust());
 
 			Transports.push(quote! { Wire::#Variant });

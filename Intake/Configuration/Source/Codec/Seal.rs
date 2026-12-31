@@ -24,4 +24,4 @@ pub fn Fn<T:Serialize>(Record:&T) -> Result<String> {
 
 use serde::Serialize;
 
-use crate::Contract::Result::Type as Result;
+use crate::Contract::Result::ContractResultType as Result;

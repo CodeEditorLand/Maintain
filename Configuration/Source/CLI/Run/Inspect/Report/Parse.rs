@@ -11,31 +11,31 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Summarise one source file: its declarations and imports.
-pub fn Fn(At:Option<String>) -> Type<()> {
+pub fn Fn(At:Option<String>) -> ErrorResultType<()> {
 	let At = At.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Parse needs --At <file>",
 		))
 	})?;
 
 	let Summary =
 		Syntactic::Fn::Fn(std::path::Path::new(&At)).map_err(|Each| {
-			::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+			::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}"))
 		})?;
 
 	println!(
 		"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
-		Summary.Language,
-		Summary.Bytes,
-		Summary.Items.len(),
-		Summary.Imports.len()
+		Summary.Body.Language,
+		Summary.Body.Bytes,
+		Summary.Body.Items.len(),
+		Summary.Body.Imports.len()
 	);
 
-	for Each in &Summary.Items {
-		println!("  {:<10} {}", Each.Kind, Each.Name);
+	for Each in &Summary.Body.Items {
+		println!("  {:<10} {}", Each.Body.Kind, Each.Body.Name);
 	}
 
-	for Each in &Summary.Imports {
+	for Each in &Summary.Body.Imports {
 		println!("  import     {Each}");
 	}
 
@@ -50,18 +50,18 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 					println!(
 						"  type check: {} error(s), {} warning(s) \
 						 [tsrs]",
-						Checked.Errors, Checked.Warnings
+						Checked.Body.Errors, Checked.Body.Warnings
 					);
 
-					for Each in &Checked.Diagnostics {
+					for Each in &Checked.Body.Diagnostics {
 						println!(
 							"  {}({},{}): {} {}: {}",
-							Each.Path,
-							Each.Line,
-							Each.Column,
-							Each.Severity,
-							Each.Code,
-							Each.Message
+							Each.Body.Path,
+							Each.Body.Line,
+							Each.Body.Column,
+							Each.Body.Severity,
+							Each.Body.Code,
+							Each.Body.Message
 						);
 					}
 				},
@@ -78,4 +78,4 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

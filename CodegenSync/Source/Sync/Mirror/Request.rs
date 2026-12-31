@@ -13,7 +13,7 @@
 //!   has its own module.
 
 /// What one table mirror needs to render.
-pub struct Struct<'a> {
+pub struct MirrorRequestRow<'a> {
 	/// The Rust file that declares the table.
 	pub Source:&'a str,
 

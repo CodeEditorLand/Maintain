@@ -26,6 +26,34 @@
 //! Because: the vendored forks are patched deliberately; an unregistered
 //! ad-hoc patch must not land silently.
 
+
+/// Validates one Fork row: Path is required.
+pub fn Validate_Fork(Body:&Fork) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ConfigurationFork: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationFork Container kind (`Body = Fork`).
+Common::Define_Notice_Kind!(
+	ForkKind,
+	"ConfigurationFork",
+	Fork,
+	Columns = ["Path", "Upstream_Branch", "Patched", "Pending"],
+	Validate = Validate_Fork
+);
+/// Canonical Container row for one Fork.
+pub type ForkContainer = Common::Notice::Row<ForkKind>;
+
+impl Fork {
+	/// Wraps this Fork row as one canonical Container row.
+	pub fn As_Container(&self) -> ForkContainer {
+		ForkContainer::From_Body(format!("ConfigurationFork:{}", self.Path), self.clone())
+	}
+}
+
 use std::{path::Path, process::Command};
 
 use bbtree::unsync::BBTreeSet;
@@ -38,6 +66,7 @@ pub const MARKER_PATTERN:&str =
 	"Land patch boundary|__LAND_|// Land:|//! Land:|/// Land:|Land rewrite|Land change";
 
 /// One vendored fork's authored patch registry row.
+#[derive(Clone)]
 pub struct Fork {
 	/// Repository-relative fork path.
 	pub Path:&'static str,

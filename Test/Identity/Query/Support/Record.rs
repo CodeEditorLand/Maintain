@@ -1,7 +1,7 @@
 //! # Test::Identity::Query::Support::Record: The record this checkout produces.
 
 /// The record this checkout produces.
-pub(crate) fn Fn() -> Identity::Struct {
+pub(crate) fn Fn() -> Identity::IdentityIdentity {
 	let Package =
 		std::env::current_dir().expect("the test has a working directory");
 
@@ -13,7 +13,4 @@ pub(crate) fn Fn() -> Identity::Struct {
 		.0
 }
 
-use ::Query::Setter;
-use ::Query::{Build, Input};
-use LibraryMaintain::Identity::{Capture, Fingerprint};
-use Store::Inventory::Query::Database;
+use LibraryMaintain::Identity::Capture;

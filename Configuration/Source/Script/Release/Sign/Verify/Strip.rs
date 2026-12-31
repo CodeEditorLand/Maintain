@@ -1,7 +1,7 @@
 //! # Script::Release::Sign::Verify::Strip: The `xattr -cr` step the shell ran before signing.
 
 /// The `xattr -cr` step the shell ran before signing.
-pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> ErrorResultType<()> {
 	crate::Script::Release::Sign::Support::Command::Run::Fn(
 		LandRoot,
 		"xattr",
@@ -10,10 +10,8 @@ pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 	)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Command;

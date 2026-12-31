@@ -36,9 +36,9 @@ pub fn Fn(
 
 	Pattern:&str,
 
-	Options:&crate::Struct,
-) -> ::Generator::Runtime::Error::Result::Type<
-	crate::Stats::Struct,
+	Options:&crate::CLIEliminateCLIEliminate,
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<
+	crate::Stats::CLIEliminateStatsRow,
 > {
 	let Matcher = super::Glob::Fn(Pattern)?;
 
@@ -49,7 +49,7 @@ pub fn Fn(
 		|FilePath:&std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
 	)?;
 
-	let mut Totals = crate::Stats::Struct::default();
+	let mut Totals = crate::Stats::CLIEliminateStatsRow::default();
 
 	for (FilePath, Each) in Files.iter().zip(Done) {
 		// `Pool::Ordered::Each::Fn` already unwrapped the per-file results: it
@@ -97,5 +97,5 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;

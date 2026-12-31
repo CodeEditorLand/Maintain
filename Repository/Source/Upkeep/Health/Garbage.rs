@@ -24,7 +24,7 @@
 /// # Errors
 ///
 /// Returns an error when the command seam cannot run `git`.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	if DryRun {
 		return Ok("would run git gc --prune=now".to_string());
 	}
@@ -38,4 +38,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	Ok(crate::Read::Command::Outcome::Fn("gc --prune=now", &Done))
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

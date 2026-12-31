@@ -35,19 +35,9 @@ pub fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 	}
 }
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+use syn::parse::Parser;
 
 use crate::DTO::Raw::{
-	Raw_Variant::Struct as Raw_Variant,
-	Wire_Pair::Struct as Wire_Pair,
+	Raw_Variant::RawRaw_Variant as Raw_Variant,
+	Wire_Pair::RawWire_Pair as Wire_Pair,
 };

@@ -41,4 +41,4 @@ pub fn Fn(Root:&Path) -> Vec<PathBuf> {
 
 use std::path::{Path, PathBuf};
 
-use super::Entry::Struct as Entry;
+use super::Entry::WalkEntryRow as Entry;

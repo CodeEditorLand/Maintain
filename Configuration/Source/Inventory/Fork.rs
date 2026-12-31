@@ -36,7 +36,7 @@ mod Array;
 ///
 /// Returns `Enum::Command` when `gh api` exits non-zero, and the command error
 /// when `gh` cannot be started.
-pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> ErrorResultType<()> {
 	if DryRun {
 		println!(
 			"  fork\t{}\tper_page\t{}",
@@ -75,7 +75,7 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 			0 => {},
 
 			Code => {
-				return Err(Enum::Command(format!(
+				return Err(RuntimeErrorEnum::Command(format!(
 					"gh api exited {}: {}",
 					Code,
 					Done.Stderr.trim()
@@ -112,5 +112,5 @@ pub fn Fn(LandRoot:&Path, Org:&str, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Command;

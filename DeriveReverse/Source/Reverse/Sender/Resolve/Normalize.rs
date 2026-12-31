@@ -19,4 +19,4 @@ pub fn Fn(Expr:&str, Patterns:&Patterns) -> String {
 		.to_string()
 }
 
-use crate::Reverse::Sender::Patterns::Struct as Patterns;
+use crate::Reverse::Sender::Patterns::SenderPatterns as Patterns;

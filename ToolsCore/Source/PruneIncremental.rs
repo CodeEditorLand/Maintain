@@ -284,6 +284,173 @@ pub struct Report {
 	pub Sections:Vec<SectionReport>,
 }
 
+/// Validates one cleanup request: Keep keeps at least one incremental session and Budget is non-zero.
+pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+	if Body.Keep == 0 {
+		return Err(String::from("prune options: Keep must keep at least one session"));
+	}
+
+	if Body.Budget == Some(0) {
+		return Err(String::from("prune options: Budget must be non-zero when set"));
+	}
+
+	Ok(())
+}
+
+/// Validates one cleanup candidate: Kind, Name and Path are required and a removed candidate was selected.
+pub fn Validate_Candidate(Body:&Candidate) -> Result<(), String> {
+	if Body.Kind.trim().is_empty()
+		|| Body.Name.trim().is_empty()
+		|| Body.Path.trim().is_empty()
+	{
+		return Err(format!(
+			"prune candidate `{}`: Kind, Name and Path are required",
+			Body.Name
+		));
+	}
+
+	if Body.Removed && !Body.Selected {
+		return Err(format!(
+			"prune candidate `{}`: Removed requires Selected",
+			Body.Name
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one section report: Kind and Path are required and selected/removed counts never exceed candidates.
+pub fn Validate_Section_Report(Body:&SectionReport) -> Result<(), String> {
+	if Body.Kind.trim().is_empty() || Body.Path.trim().is_empty() {
+		return Err(String::from(
+			"prune section: Kind and Path are required",
+		));
+	}
+
+	if Body.SelectedCount > Body.CandidateCount
+		|| Body.Removed > Body.SelectedCount
+		|| Body.SelectedBytes > Body.CandidateBytes
+		|| Body.RemovedBytes > Body.SelectedBytes
+	{
+		return Err(format!(
+			"prune section `{}`: counts must satisfy removed <= selected <= candidates",
+			Body.Kind
+		));
+	}
+
+	for Candidate in &Body.Candidates {
+		Validate_Candidate(Candidate)?;
+	}
+
+	Ok(())
+}
+
+/// Validates one cleanup report: schema, operation and the candidate/selected/removed ordering invariants.
+pub fn Validate_Report(Body:&Report) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() || Body.Operation.trim().is_empty() {
+		return Err(String::from(
+			"prune report: Schema and Operation are required",
+		));
+	}
+
+	if Body.SelectedCount > Body.CandidateCount
+		|| Body.Removed > Body.SelectedCount
+		|| Body.SelectedBytes > Body.CandidateBytes
+		|| Body.RemovedBytes > Body.SelectedBytes
+	{
+		return Err(String::from(
+			"prune report: counts must satisfy removed <= selected <= candidates",
+		));
+	}
+
+	for Section in &Body.Sections {
+		Validate_Section_Report(Section)?;
+	}
+
+	Ok(())
+}
+
+/// Canonical prune-request Container kind (`Body = Options`).
+Common::Define_Notice_Kind!(
+	OptionsKind,
+	"PruneOptions",
+	Options,
+	Columns = ["Scope", "Apply", "Force", "Keep", "TargetDir", "Profile", "Budget", "JSON"],
+	Validate = Validate_Options
+);
+/// Canonical Container row for one cleanup request.
+pub type OptionsContainer = Common::Notice::Row<OptionsKind>;
+
+/// Canonical prune-candidate Container kind (`Body = Candidate`).
+Common::Define_Notice_Kind!(
+	CandidateKind,
+	"PruneCandidate",
+	Candidate,
+	Columns = ["Kind", "Profile", "Crate", "Mode", "Name", "Bytes", "MtimeMs", "Path", "Selected", "Removed", "Parent", "Full", "IsDirectory"],
+	Validate = Validate_Candidate
+);
+/// Canonical Container row for one cleanup candidate.
+pub type CandidateContainer = Common::Notice::Row<CandidateKind>;
+
+/// Canonical prune-section Container kind (`Body = SectionReport`).
+Common::Define_Notice_Kind!(
+	SectionReportKind,
+	"PruneSectionReport",
+	SectionReport,
+	Columns = ["Kind", "Profile", "Path", "CandidateCount", "CandidateBytes", "SelectedCount", "SelectedBytes", "Removed", "RemovedBytes", "Candidates"],
+	Validate = Validate_Section_Report
+);
+/// Canonical Container row for one scanned cleanup scope.
+pub type SectionReportContainer = Common::Notice::Row<SectionReportKind>;
+
+/// Canonical prune-report Container kind (`Body = Report`).
+Common::Define_Notice_Kind!(
+	ReportKind,
+	"PruneReport",
+	Report,
+	Columns = ["Schema", "Operation", "Mode", "TargetDir", "Profile", "Keep", "Force", "Refused", "ExitCode", "Message", "TotalBytes", "BudgetBytes", "ProjectedBytes", "BudgetMet", "CandidateCount", "CandidateBytes", "SelectedCount", "SelectedBytes", "Removed", "RemovedBytes", "Failed", "Errors", "ActiveProcesses", "Sections"],
+	Validate = Validate_Report
+);
+/// Canonical Container row for one complete cleanup report.
+pub type ReportContainer = Common::Notice::Row<ReportKind>;
+
+impl Options {
+	/// Wraps this cleanup request as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(
+			format!("PruneOptions:{}", self.Scope.Label()),
+			self.clone(),
+		)
+	}
+}
+
+impl Candidate {
+	/// Wraps this cleanup candidate as one canonical Container row.
+	pub fn As_Container(&self) -> CandidateContainer {
+		CandidateContainer::From_Body(
+			format!("PruneCandidate:{}:{}", self.Kind, self.Name),
+			self.clone(),
+		)
+	}
+}
+
+impl SectionReport {
+	/// Wraps this section report as one canonical Container row.
+	pub fn As_Container(&self) -> SectionReportContainer {
+		SectionReportContainer::From_Body(
+			format!("PruneSection:{}:{}", self.Kind, self.Path),
+			self.clone(),
+		)
+	}
+}
+
+impl Report {
+	/// Wraps this cleanup report as one canonical Container row.
+	pub fn As_Container(&self) -> ReportContainer {
+		ReportContainer::From_Body(String::from("PruneReport"), self.clone())
+	}
+}
+
 /// Parse a `--Budget` value: bytes (`1048576`) or a binary suffix
 /// (`KiB`, `MiB`, `GiB`, `TiB`, `K`, `M`, `G`, `T`, `KB`, `MB`, `GB`, `TB`,
 /// `B`; case-insensitive, decimals allowed with a suffix).

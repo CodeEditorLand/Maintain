@@ -223,7 +223,7 @@ pub struct Ownership {
 
 /// Complete typed MainThread protocol policy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Type {
+pub struct MainThreadProtocolPolicy {
 	pub WireDerivation:WireDerivation,
 
 	pub Ownership:Ownership,
@@ -231,7 +231,7 @@ pub struct Type {
 	pub PayloadShapes:&'static [PayloadShape],
 }
 
-impl Type {
+impl MainThreadProtocolPolicy {
 	/// Find one reviewed wire override by `Shape/Method`.
 	pub fn WireOverride(&self, Key:&str) -> Option<&WireOverride> {
 		self.WireDerivation.WireOverrides.iter().find(|Row| Row.Key == Key)
@@ -264,7 +264,7 @@ impl Type {
 }
 
 /// The single authored MainThread protocol policy.
-pub static Authored:Type = Type {
+pub static Authored:MainThreadProtocolPolicy = MainThreadProtocolPolicy {
 	WireDerivation:WireDerivation {
 		SCMSurfaces:&["MainThreadSCMShape", "MainThreadQuickDiffShape"],
 
@@ -1228,3 +1228,280 @@ pub static Authored:Type = Type {
 		},
 	],
 };
+
+/// Validates one WireOverride row: Key is required.
+pub fn Validate_WireOverride(Body:&WireOverride) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolWireOverride: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolWireOverride Container kind (`Body = WireOverride`).
+Carrier::Define_Container_Kind!(
+	WireOverrideKind,
+	"CodegenMainThreadProtocolWireOverride",
+	WireOverride,
+	Columns = ["Key", "Wire", "Reason", "Provenance"],
+	Validate = Validate_WireOverride
+);
+/// Canonical Container row for one WireOverride.
+pub type WireOverrideContainer = Carrier::Row<WireOverrideKind>;
+
+impl WireOverride {
+	/// Wraps this WireOverride row as one canonical Container row.
+	pub fn As_Container(&self) -> WireOverrideContainer {
+		WireOverrideContainer::From_Body(format!("CodegenMainThreadProtocolWireOverride:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one LegacyWireRow row: Key is required.
+pub fn Validate_LegacyWireRow(Body:&LegacyWireRow) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolLegacyWireRow: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolLegacyWireRow Container kind (`Body = LegacyWireRow`).
+Carrier::Define_Container_Kind!(
+	LegacyWireRowKind,
+	"CodegenMainThreadProtocolLegacyWireRow",
+	LegacyWireRow,
+	Columns = ["Key", "Wire", "Reason"],
+	Validate = Validate_LegacyWireRow
+);
+/// Canonical Container row for one LegacyWireRow.
+pub type LegacyWireRowContainer = Carrier::Row<LegacyWireRowKind>;
+
+impl LegacyWireRow {
+	/// Wraps this LegacyWireRow row as one canonical Container row.
+	pub fn As_Container(&self) -> LegacyWireRowContainer {
+		LegacyWireRowContainer::From_Body(format!("CodegenMainThreadProtocolLegacyWireRow:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one GuardValue row: Condition is required.
+pub fn Validate_GuardValue(Body:&GuardValue) -> Result<(), String> {
+	if Body.Condition.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolGuardValue: Condition is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolGuardValue Container kind (`Body = GuardValue`).
+Carrier::Define_Container_Kind!(
+	GuardValueKind,
+	"CodegenMainThreadProtocolGuardValue",
+	GuardValue,
+	Columns = ["Condition", "YieldTo"],
+	Validate = Validate_GuardValue
+);
+/// Canonical Container row for one GuardValue.
+pub type GuardValueContainer = Carrier::Row<GuardValueKind>;
+
+impl GuardValue {
+	/// Wraps this GuardValue row as one canonical Container row.
+	pub fn As_Container(&self) -> GuardValueContainer {
+		GuardValueContainer::From_Body(format!("CodegenMainThreadProtocolGuardValue:{}", self.Condition), self.clone())
+	}
+}
+
+/// Validates one ProviderIDOwnerValue row: Key is required.
+pub fn Validate_ProviderIDOwnerValue(Body:&ProviderIDOwnerValue) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolProviderIDOwnerValue: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolProviderIDOwnerValue Container kind (`Body = ProviderIDOwnerValue`).
+Carrier::Define_Container_Kind!(
+	ProviderIDOwnerValueKind,
+	"CodegenMainThreadProtocolProviderIDOwnerValue",
+	ProviderIDOwnerValue,
+	Columns = ["Namespace", "MintedBy", "Key"],
+	Validate = Validate_ProviderIDOwnerValue
+);
+/// Canonical Container row for one ProviderIDOwnerValue.
+pub type ProviderIDOwnerValueContainer = Carrier::Row<ProviderIDOwnerValueKind>;
+
+impl ProviderIDOwnerValue {
+	/// Wraps this ProviderIDOwnerValue row as one canonical Container row.
+	pub fn As_Container(&self) -> ProviderIDOwnerValueContainer {
+		ProviderIDOwnerValueContainer::From_Body(format!("CodegenMainThreadProtocolProviderIDOwnerValue:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one OwnershipException row: Key is required.
+pub fn Validate_OwnershipException(Body:&OwnershipException) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolOwnershipException: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolOwnershipException Container kind (`Body = OwnershipException`).
+Carrier::Define_Container_Kind!(
+	OwnershipExceptionKind,
+	"CodegenMainThreadProtocolOwnershipException",
+	OwnershipException,
+	Columns = ["Key", "Owner", "Reason", "SideEffect", "Origin", "ObjectKey", "Guard", "ProviderIDOwner"],
+	Validate = Validate_OwnershipException
+);
+/// Canonical Container row for one OwnershipException.
+pub type OwnershipExceptionContainer = Carrier::Row<OwnershipExceptionKind>;
+
+impl OwnershipException {
+	/// Wraps this OwnershipException row as one canonical Container row.
+	pub fn As_Container(&self) -> OwnershipExceptionContainer {
+		OwnershipExceptionContainer::From_Body(format!("CodegenMainThreadProtocolOwnershipException:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one RefreshRoute row: Key is required.
+pub fn Validate_RefreshRoute(Body:&RefreshRoute) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolRefreshRoute: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolRefreshRoute Container kind (`Body = RefreshRoute`).
+Carrier::Define_Container_Kind!(
+	RefreshRouteKind,
+	"CodegenMainThreadProtocolRefreshRoute",
+	RefreshRoute,
+	Columns = ["Key", "Feature", "SkyChannel", "MountainEffect", "Reason"],
+	Validate = Validate_RefreshRoute
+);
+/// Canonical Container row for one RefreshRoute.
+pub type RefreshRouteContainer = Carrier::Row<RefreshRouteKind>;
+
+impl RefreshRoute {
+	/// Wraps this RefreshRoute row as one canonical Container row.
+	pub fn As_Container(&self) -> RefreshRouteContainer {
+		RefreshRouteContainer::From_Body(format!("CodegenMainThreadProtocolRefreshRoute:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one RawMethodContract row: Name is required.
+pub fn Validate_RawMethodContract(Body:&RawMethodContract) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolRawMethodContract: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolRawMethodContract Container kind (`Body = RawMethodContract`).
+Carrier::Define_Container_Kind!(
+	RawMethodContractKind,
+	"CodegenMainThreadProtocolRawMethodContract",
+	RawMethodContract,
+	Columns = ["Name", "Owner", "Reason", "RawRelay", "MountainForward", "StockReply", "MountainReply", "RequiresReplyRouting", "EventForwarding", "SideEffect", "Guard", "Origin"],
+	Validate = Validate_RawMethodContract
+);
+/// Canonical Container row for one RawMethodContract.
+pub type RawMethodContractContainer = Carrier::Row<RawMethodContractKind>;
+
+impl RawMethodContract {
+	/// Wraps this RawMethodContract row as one canonical Container row.
+	pub fn As_Container(&self) -> RawMethodContractContainer {
+		RawMethodContractContainer::From_Body(format!("CodegenMainThreadProtocolRawMethodContract:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one PayloadShape row: Method is required.
+pub fn Validate_PayloadShape(Body:&PayloadShape) -> Result<(), String> {
+	if Body.Method.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolPayloadShape: Method is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolPayloadShape Container kind (`Body = PayloadShape`).
+Carrier::Define_Container_Kind!(
+	PayloadShapeKind,
+	"CodegenMainThreadProtocolPayloadShape",
+	PayloadShape,
+	Columns = ["Method", "Kind", "Legacy", "AliasOf", "AllowOutOfRangeArguments", "Reason", "Provenance"],
+	Validate = Validate_PayloadShape
+);
+/// Canonical Container row for one PayloadShape.
+pub type PayloadShapeContainer = Carrier::Row<PayloadShapeKind>;
+
+impl PayloadShape {
+	/// Wraps this PayloadShape row as one canonical Container row.
+	pub fn As_Container(&self) -> PayloadShapeContainer {
+		PayloadShapeContainer::From_Body(format!("CodegenMainThreadProtocolPayloadShape:{}", self.Method), self.clone())
+	}
+}
+
+/// Validates one WireDerivation row: DefaultRule is required.
+pub fn Validate_WireDerivation(Body:&WireDerivation) -> Result<(), String> {
+	if Body.DefaultRule.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolWireDerivation: DefaultRule is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolWireDerivation Container kind (`Body = WireDerivation`).
+Carrier::Define_Container_Kind!(
+	WireDerivationKind,
+	"CodegenMainThreadProtocolWireDerivation",
+	WireDerivation,
+	Columns = ["SCMSurfaces", "AmbiguousNames", "WireOverrides", "LegacyWireRows", "DefaultRule"],
+	Validate = Validate_WireDerivation
+);
+/// Canonical Container row for one WireDerivation.
+pub type WireDerivationContainer = Carrier::Row<WireDerivationKind>;
+
+impl WireDerivation {
+	/// Wraps this WireDerivation row as one canonical Container row.
+	pub fn As_Container(&self) -> WireDerivationContainer {
+		WireDerivationContainer::From_Body(format!("CodegenMainThreadProtocolWireDerivation:{}", self.DefaultRule), self.clone())
+	}
+}
+
+/// Canonical CodegenMainThreadProtocolOwnership Container kind (`Body = Ownership`).
+Carrier::Define_Container_Kind!(
+	OwnershipKind,
+	"CodegenMainThreadProtocolOwnership",
+	Ownership,
+	Columns = ["Exceptions", "RefreshRoutes", "RawMethodContracts"]
+);
+/// Canonical Container row for one Ownership.
+pub type OwnershipContainer = Carrier::Row<OwnershipKind>;
+
+impl Ownership {
+	/// Wraps this Ownership row as one canonical Container row.
+	pub fn As_Container(&self) -> OwnershipContainer {
+		OwnershipContainer::From_Body(String::from("CodegenMainThreadProtocolOwnership"), self.clone())
+	}
+}
+
+/// Canonical CodegenMainThreadProtocolType Container kind (`Body = Type`).
+Carrier::Define_Container_Kind!(
+	TypeKind,
+	"CodegenMainThreadProtocolType",
+	MainThreadProtocolPolicy,
+	Columns = ["WireDerivation", "Ownership", "PayloadShapes"]
+);
+/// Canonical Container row for one Type.
+pub type TypeContainer = Carrier::Row<TypeKind>;
+
+impl MainThreadProtocolPolicy {
+	/// Wraps this Type row as one canonical Container row.
+	pub fn As_Container(&self) -> TypeContainer {
+		TypeContainer::From_Body(String::from("CodegenMainThreadProtocolType"), self.clone())
+	}
+}

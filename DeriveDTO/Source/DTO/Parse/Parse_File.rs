@@ -505,24 +505,21 @@ pub fn Fn(
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+
 use syn::{
-	Attribute,
 	Fields,
-	GenericArgument,
 	Item,
 	Lit,
-	LitStr,
-	PathArguments,
 	Type,
 	parse::Parser as _,
 };
 
 use crate::DTO::{
-	Manifest::Family::Struct as Family,
-	Model::Item_Kind::Enum as Item_Kind,
+	Manifest::Family::ManifestFamilyRow as Family,
+	Model::Item_Kind::ModelItem_Kind as Item_Kind,
 	Parse::{
 		Flatten_Use_Tree::Fn as Flatten_Use_Tree,
 		Is_Test::Fn as Is_Test,
@@ -530,9 +527,9 @@ use crate::DTO::{
 		Parse_Serde::Fn as Parse_Serde,
 	},
 	Raw::{
-		Raw_Field::Struct as Raw_Field,
-		Raw_Item::Struct as Raw_Item,
-		Raw_Variant::Struct as Raw_Variant,
+		Raw_Field::RawRaw_Field as Raw_Field,
+		Raw_Item::RawRaw_Item as Raw_Item,
+		Raw_Variant::RawRaw_Variant as Raw_Variant,
 	},
 	Resolve::{
 		Raw_Type_Of::Fn as Raw_Type_Of,

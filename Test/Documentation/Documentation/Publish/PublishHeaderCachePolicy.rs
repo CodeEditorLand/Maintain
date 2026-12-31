@@ -525,5 +525,18 @@ use std::fs;
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
-use ::DocumentationCore::{Header, Policy, Scope, Tree};
-use LibraryMaintain::Documentation::{Publish::{self, Cache_Policy, Host}, Render};
+
+use ::DocumentationCore::{
+	Header,
+	Policy,
+	Scope,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::{
+	Publish::{
+		Cache_Policy,
+		Host,
+	},
+	Render,
+};

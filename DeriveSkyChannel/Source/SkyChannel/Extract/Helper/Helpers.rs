@@ -157,5 +157,5 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Helper>, Vec<String>> {
 
 use crate::SkyChannel::Extract::{
 	Emit::Legacy::Fn as Legacy,
-	Helper::Helper::Struct as Helper,
+	Helper::Helper::HelperHelper as Helper,
 };

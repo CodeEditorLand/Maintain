@@ -29,7 +29,7 @@ pub(in crate::Exchange) fn Fn(
 
 use Intake::{
 	Contract::Schema::Const as Schema,
-	Record::{Observation::Struct as Observation, Offer::Struct as Offer},
+	Record::{Observation::RecordObservation as Observation, Offer::RecordOffer as Offer},
 };
 
-use super::Reconciled::Struct as Reconciled;
+use super::Reconciled::RecordReconciled as Reconciled;

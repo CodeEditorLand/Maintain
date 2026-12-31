@@ -162,7 +162,7 @@ pub fn Types() -> Vec<Type_Def> {
 	vec![
 		// ── Terminal ──────────────────────────────────────────────────────
 		Struct_Def(
-			"TerminalLaunchConfig",
+			"TerminalLaunchConfiguration",
 			"Terminal",
 			"Upstream TerminalLaunchConfig: the options passed with $createTerminal. Complex unions (shellArgs, cwd, env, icon, location) stay opaque JSON; every scalar keeps its upstream type and optionality.",
 			vec![Pin_Upstream(Protocol, "TerminalLaunchConfig")],
@@ -191,14 +191,14 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"ITerminalDimensionsDto",
+			"ITerminalDimensionsDTO",
 			"Terminal",
 			"Upstream ITerminalDimensionsDto: terminal columns and rows.",
 			vec![Pin_Upstream(Protocol, "ITerminalDimensionsDto")],
 			vec![Number_("columns"), Number_("rows")],
 		),
 		Struct_Def(
-			"ITerminalLinkDto",
+			"ITerminalLinkDTO",
 			"Terminal",
 			"Upstream ITerminalLinkDto: one terminal link.",
 			vec![Pin_Upstream(Protocol, "ITerminalLinkDto")],
@@ -210,14 +210,14 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"ITerminalQuickFixTerminalCommandDto",
+			"ITerminalQuickFixTerminalCommandDTO",
 			"Terminal",
 			"Upstream ITerminalQuickFixTerminalCommandDto: a quick-fix terminal command.",
 			vec![Pin_Upstream(Protocol, "ITerminalQuickFixTerminalCommandDto")],
 			vec![Text("terminalCommand"), Optional_Flag("shouldExecute")],
 		),
 		Struct_Def(
-			"ITerminalCommandDto",
+			"ITerminalCommandDTO",
 			"Terminal",
 			"Upstream ITerminalCommandDto: a finished terminal command (all four fields are declared required but may carry undefined).",
 			vec![Pin_Upstream(Protocol, "ITerminalCommandDto")],
@@ -229,7 +229,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"ITerminalCompletionContextDto",
+			"ITerminalCompletionContextDTO",
 			"Terminal",
 			"Upstream ITerminalCompletionContextDto: command line and cursor index for completion.",
 			vec![Pin_Upstream(Protocol, "ITerminalCompletionContextDto")],
@@ -328,7 +328,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IDebugSessionFullDto",
+			"IDebugSessionFullDTO",
 			"Debug",
 			"Upstream IDebugSessionFullDto: full debug session description.",
 			vec![Pin_Upstream(Protocol, "IDebugSessionFullDto")],
@@ -343,14 +343,14 @@ pub fn Types() -> Vec<Type_Def> {
 		),
 		// ── Notebook ──────────────────────────────────────────────────────
 		Struct_Def(
-			"NotebookOutputItemDto",
+			"NotebookOutputItemDTO",
 			"Notebook",
 			"Upstream NotebookOutputItemDto: one output item with mime type and bytes.",
 			vec![Pin_Upstream(Protocol, "NotebookOutputItemDto")],
 			vec![Text("mime"), Opaque("valueBytes")],
 		),
 		Struct_Def(
-			"NotebookOutputDto",
+			"NotebookOutputDTO",
 			"Notebook",
 			"Upstream NotebookOutputDto: one notebook output.",
 			vec![Pin_Upstream(Protocol, "NotebookOutputDto")],
@@ -361,7 +361,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"NotebookCellDataDto",
+			"NotebookCellDataDTO",
 			"Notebook",
 			"Upstream NotebookCellDataDto: serialized cell data.",
 			vec![Pin_Upstream(Protocol, "NotebookCellDataDto")],
@@ -376,7 +376,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"NotebookDataDto",
+			"NotebookDataDTO",
 			"Notebook",
 			"Upstream NotebookDataDto: serialized notebook cells and metadata.",
 			vec![Pin_Upstream(Protocol, "NotebookDataDto")],
@@ -386,7 +386,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"NotebookCellDto",
+			"NotebookCellDTO",
 			"Notebook",
 			"Upstream NotebookCellDto: live notebook cell description.",
 			vec![Pin_Upstream(Protocol, "NotebookCellDto")],
@@ -435,7 +435,7 @@ pub fn Types() -> Vec<Type_Def> {
 		),
 		// ── Webview / custom editors ──────────────────────────────────────
 		Struct_Def(
-			"WebviewInputDto",
+			"WebviewInputDTO",
 			"Webview",
 			"Upstream WebviewInputDto: webview editor input kind and view type.",
 			vec![Pin_Upstream(Protocol, "WebviewInputDto")],
@@ -575,7 +575,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IMcpAuthenticationOptions",
+			"IMCPAuthenticationOptions",
 			"Authentication",
 			"Upstream IMcpAuthenticationOptions: MCP token acquisition options.",
 			vec![Pin_Upstream(Protocol, "IMcpAuthenticationOptions")],
@@ -623,7 +623,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"ITreeChildrenErrorDto",
+			"ITreeChildrenErrorDTO",
 			"TreeView",
 			"Upstream ITreeChildrenErrorDto: error while fetching children of a tree item.",
 			vec![Pin_Upstream(Protocol, "ITreeChildrenErrorDto")],
@@ -733,14 +733,14 @@ pub fn Types() -> Vec<Type_Def> {
 		),
 		// ── Workspace ─────────────────────────────────────────────────────
 		Struct_Def(
-			"IWorkspaceFolderLocationDto",
+			"IWorkspaceFolderLocationDTO",
 			"Workspace",
 			"Upstream IWorkspaceFolderLocationDto: folder uri and name.",
 			vec![Pin_Upstream(Protocol, "IWorkspaceFolderLocationDto")],
 			vec![Opaque("uri"), Text("name")],
 		),
 		Struct_Def(
-			"IWorkspaceFolderLocationsDto",
+			"IWorkspaceFolderLocationsDTO",
 			"Workspace",
 			"Upstream IWorkspaceFolderLocationsDto: one folder and its locations.",
 			vec![Pin_Upstream(Protocol, "IWorkspaceFolderLocationsDto")],
@@ -753,7 +753,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IWorkspaceEditEntryMetadataDto",
+			"IWorkspaceEditEntryMetadataDTO",
 			"Workspace",
 			"Upstream IWorkspaceEditEntryMetadataDto: workspace edit entry metadata.",
 			vec![Pin_Upstream(Protocol, "IWorkspaceEditEntryMetadataDto")],
@@ -766,7 +766,7 @@ pub fn Types() -> Vec<Type_Def> {
 		),
 		// ── Chat / agents / language model ────────────────────────────────
 		Struct_Def(
-			"IChatDebugEventCommonDto",
+			"IChatDebugEventCommonDTO",
 			"Chat",
 			"Upstream IChatDebugEventCommonDto: common chat debug event fields.",
 			vec![Pin_Upstream(Protocol, "IChatDebugEventCommonDto")],
@@ -778,14 +778,14 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IChatDebugMessageSectionDto",
+			"IChatDebugMessageSectionDTO",
 			"Chat",
 			"Upstream IChatDebugMessageSectionDto: named chat debug message section.",
 			vec![Pin_Upstream(Protocol, "IChatDebugMessageSectionDto")],
 			vec![Text("name"), Text("content")],
 		),
 		Struct_Def(
-			"ILanguageModelChatSelectorDto",
+			"ILanguageModelChatSelectorDTO",
 			"Chat",
 			"Upstream ILanguageModelChatSelectorDto: language model selector.",
 			vec![Pin_Upstream(Protocol, "ILanguageModelChatSelectorDto")],
@@ -797,7 +797,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IQuotaSnapshotDto",
+			"IQuotaSnapshotDTO",
 			"Chat",
 			"Upstream IQuotaSnapshotDto: chat quota snapshot.",
 			vec![Pin_Upstream(Protocol, "IQuotaSnapshotDto")],
@@ -812,7 +812,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IRateLimitSnapshotDto",
+			"IRateLimitSnapshotDTO",
 			"Chat",
 			"Upstream IRateLimitSnapshotDto: chat rate limit snapshot.",
 			vec![Pin_Upstream(Protocol, "IRateLimitSnapshotDto")],
@@ -823,7 +823,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IChatSessionDto",
+			"IChatSessionDTO",
 			"Chat",
 			"Upstream IChatSessionDto: chat session content description.",
 			vec![Pin_Upstream(Protocol, "IChatSessionDto")],
@@ -839,7 +839,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"IChatNewSessionRequestDto",
+			"IChatNewSessionRequestDTO",
 			"Chat",
 			"Upstream IChatNewSessionRequestDto: new chat session request.",
 			vec![Pin_Upstream(Protocol, "IChatNewSessionRequestDto")],
@@ -850,7 +850,7 @@ pub fn Types() -> Vec<Type_Def> {
 			],
 		),
 		Struct_Def(
-			"ChatSessionContentContextDto",
+			"ChatSessionContentContextDTO",
 			"Chat",
 			"Upstream ChatSessionContentContextDto: chat session content context.",
 			vec![Pin_Upstream(Protocol, "ChatSessionContentContextDto")],

@@ -2,8 +2,8 @@
 
 #[test]
 fn Fn() {
-	let Bad = Module {
-		Sections:vec![Section::Declaration(Patch {
+	let Bad = New_Module(Module_Body {
+		Sections:vec![Section::Declaration(New_Patch(Patch_Body {
 			Name:"Bad".to_string(),
 
 			Value:Value::String("not a number".to_string()),
@@ -17,8 +17,8 @@ fn Fn() {
 			Type:Some("number".to_string()),
 
 			Members:Vec::new(),
-		})],
-	};
+		}))],
+	});
 
 	let Error = Run_Module(&Bad)
 		.expect_err("the rendered module type mismatch is refused");
@@ -28,8 +28,8 @@ fn Fn() {
 		"Machine::Entry::Module::Fn reports the tsrs diagnostic: {Error}"
 	);
 
-	Run_Module(&Module {
-		Sections:vec![Section::Declaration(Patch {
+	Run_Module(&New_Module(Module_Body {
+		Sections:vec![Section::Declaration(New_Patch(Patch_Body {
 			Name:"Good".to_string(),
 
 			Value:Value::Number(1.0),
@@ -43,16 +43,27 @@ fn Fn() {
 			Type:Some("number".to_string()),
 
 			Members:Vec::new(),
-		})],
-	})
+		}))],
+	}))
 	.expect("a well-typed module renders");
 }
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Module::Fn as Run_Module,
 	Model::{
-		Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-		Module::{Section::Enum as Section, Struct as Module},
-		Value::Enum as Value,
+		Declare::{
+			Kind::DeclareKindEnum as Kind,
+			Patch::{
+				Body as Patch_Body,
+				New as New_Patch,
+			},
+		},
+		Module::{
+			Body as Module_Body,
+			New as New_Module,
+			Section::ModuleSection as Section,
+			ModelModule as Module,
+		},
+		Value::ModelValueEnum as Value,
 	},
 };

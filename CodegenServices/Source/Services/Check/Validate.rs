@@ -198,5 +198,5 @@ pub fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Services::Record::Manifest::Struct as Manifest;
+use crate::Services::Record::Manifest::RecordManifest as Manifest;
 use super::super::Constants::Target::Const as Target;

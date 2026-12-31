@@ -24,7 +24,7 @@ pub mod JSON {
 
 	/// Build the machine-readable report from a validation result.
 	pub fn Fn(
-		Validation:&crate::Result::Struct,
+		Validation:&crate::Result::ServiceGraphResultRow,
 
 		Disabled:&[String],
 
@@ -54,7 +54,7 @@ pub mod JSON {
 				serde_json::to_value(
 					&crate::ProfileReachability::Fn(
 						Validation,
-						&crate::Profile::Struct {
+						&crate::Profile::ServiceGraphProfile {
 							ReachableSides:Sides.to_vec(),
 
 							DisabledModules:Disabled.to_vec(),

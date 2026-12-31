@@ -79,7 +79,7 @@ pub fn Fn(
 	JSON:bool,
 
 	JSONL:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Force_Full = Full || Release;
@@ -91,7 +91,7 @@ pub fn Fn(
 			|| !Generator.is_empty()
 			|| !Shard.is_empty());
 
-	let mut Outcomes:Vec<crate::Gate::Outcome::Struct> = Vec::new();
+	let mut Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
 
 	let mut Selection:Option<crate::Validate::Select::Plan> = None;
 
@@ -114,7 +114,7 @@ pub fn Fn(
 
 		if Plan {
 			let Selected = crate::Validate::Select::Build(&LandRoot, &Request)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 
 			if JSON {
 				let Value = crate::Validate::Impact::Plan_JSON(&LandRoot, &Selected)
@@ -139,7 +139,7 @@ pub fn Fn(
 		}
 
 		let Result = crate::Gate::Incremental::Run_Request(&LandRoot, &Request)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		Result.Plan.Print(false);
 
@@ -162,7 +162,7 @@ pub fn Fn(
 
 	match ::Boundary::Check::Fn(&LandRoot) {
 		Ok(Detail) => {
-			Outcomes.push(crate::Gate::Outcome::Struct {
+			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
 				Name:"MaintainBoundary".to_string(),
 				Passed:true,
@@ -170,7 +170,7 @@ pub fn Fn(
 		},
 
 		Err(Detail) => {
-			Outcomes.push(crate::Gate::Outcome::Struct {
+			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
 				Name:"MaintainBoundary".to_string(),
 				Passed:false,
@@ -180,7 +180,7 @@ pub fn Fn(
 
 	match ::Boundary::Check::Check_Elements::Fn(&LandRoot) {
 		Ok(Detail) => {
-			Outcomes.push(crate::Gate::Outcome::Struct {
+			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
 				Name:"ElementBoundary".to_string(),
 				Passed:true,
@@ -188,7 +188,7 @@ pub fn Fn(
 		},
 
 		Err(Detail) => {
-			Outcomes.push(crate::Gate::Outcome::Struct {
+			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
 				Name:"ElementBoundary".to_string(),
 				Passed:false,
@@ -211,9 +211,9 @@ pub fn Fn(
 
 	for Each in &Outcomes {
 		let Word = match Each.Passed {
-			true => Evidential::Record::Word::Enum::Enum::Pass,
+			true => Evidential::Record::Word::Enum::RecordWord::Pass,
 
-			false => Evidential::Record::Word::Enum::Enum::Fail,
+			false => Evidential::Record::Word::Enum::RecordWord::Fail,
 		};
 
 		Lines.push_str(&Evidential::Record::Text::Fn(
@@ -342,9 +342,9 @@ pub fn Fn(
 	} else {
 		for Each in &Outcomes {
 			let Word = match Each.Passed {
-				true => Evidential::Record::Word::Enum::Enum::Pass,
+				true => Evidential::Record::Word::Enum::RecordWord::Pass,
 
-				false => Evidential::Record::Word::Enum::Enum::Fail,
+				false => Evidential::Record::Word::Enum::RecordWord::Fail,
 			};
 
 			::Runtime::Report::Line::Fn(Word, &[&Each.Name, &Each.Detail]);
@@ -377,7 +377,7 @@ pub fn Fn(
 	match Out {
 		Some(Out) => {
 			Hosted::File::WriteChanged::Fn(&Out, &Lines).map_err(|Cause| {
-				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(
+				::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(
 					Cause,
 				))
 			})?;
@@ -392,7 +392,7 @@ pub fn Fn(
 		true => Ok(()),
 
 		false => {
-			Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"gates failed: {}",
 				Failed.join(", ")
 			)))
@@ -400,6 +400,6 @@ pub fn Fn(
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use ::Runtime::Root;

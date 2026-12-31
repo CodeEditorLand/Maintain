@@ -707,9 +707,15 @@ fn File_Digest(At:&Path, Label:&str) -> Result<String, String> {
 	})
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 use Hosted::Stage::Cache::Output_State;
 
 use super::Schema::Package_Source;

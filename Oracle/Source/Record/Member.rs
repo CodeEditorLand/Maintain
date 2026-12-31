@@ -10,7 +10,7 @@
 
 /// One member of a declaration.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Struct {
+pub struct RecordMember {
 	/// The member name.
 	pub Name:String,
 
@@ -36,11 +36,39 @@ pub struct Struct {
 	pub Evidence:Evidence,
 }
 
+
+/// Validates one RecordMember row: Name is required.
+pub fn Validate_RecordMember(Body:&RecordMember) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("OracleRecordMember: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical OracleRecordMember Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RecordMemberKind,
+	"OracleRecordMember",
+	RecordMember,
+	Columns = ["Name", "Kind", "Parameters", "Type", "Optional", "Static", "Coverage", "Evidence"],
+	Validate = Validate_RecordMember
+);
+/// Canonical Container row for one RecordMember.
+pub type RecordMemberContainer = Carrier::Row<RecordMemberKind>;
+
+impl RecordMember {
+	/// Wraps this RecordMember row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordMemberContainer {
+		RecordMemberContainer::From_Body(format!("OracleRecordMember:{}", self.Name), self.clone())
+	}
+}
+
 use serde::Serialize;
 
 use crate::Record::{
-	Coverage::Enum as Coverage,
-	Evidence::Struct as Evidence,
-	MemberKind::Enum as MemberKind,
-	Parameter::Struct as Parameter,
+	Coverage::RecordCoverageEnum as Coverage,
+	Evidence::RecordEvidence as Evidence,
+	MemberKind::RecordMemberKind as MemberKind,
+	Parameter::RecordParameter as Parameter,
 };

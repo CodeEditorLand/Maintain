@@ -11,7 +11,7 @@
 //!   shared contract.
 
 /// The binding scan.
-pub struct Struct;
+pub struct ImportBindings;
 
 #[path = "Bindings/ImplVisit.rs"]
 pub mod ImplVisit;

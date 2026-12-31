@@ -12,7 +12,7 @@
 
 /// The derived ExtHostRPC protocol tables.
 #[derive(Debug, Clone, Default)]
-pub struct Struct {
+pub struct RecordProtocol {
 	/// The `ExtHostRPC/<Shape>` handler rows.
 	pub Handlers:Vec<RPCRow>,
 
@@ -26,4 +26,4 @@ pub struct Struct {
 	pub Gaps:Vec<RPCRow>,
 }
 
-use crate::Transport::Extract::Record::RPCRow::Struct as RPCRow;
+use crate::Transport::Extract::Record::RPCRow::RecordRPCRow as RPCRow;

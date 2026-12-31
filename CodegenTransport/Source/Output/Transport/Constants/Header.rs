@@ -15,13 +15,16 @@ pub const Const:&str = r#"//! # Generated::Transport::Manifest: the generated tr
 //!   `Strings` pool across both tables with `u16` string indices, Copy
 //!   vocabulary enums and flat index lists for `Transports`, `Methods` and
 //!   `Events`.
+//! - `EntryRow` and `ChannelRow` alias the canonical
+//!   `Common::Transport::Manifest::Entry::EntryRow` and `ChannelRow` Container rows
+//!   (`NoticeID` plus typed Body).
 //! - `Entries()` returns every generated
-//!   `Common::Transport::Manifest::Entry::Entry` row, in declaration order:
+//!   `EntryRow` Container row, in declaration order:
 //!   IPC channels, handler-only routes, Sky events, reverse routes and derived
 //!   ExtHostRPC protocol dispatches, built one row at a time from
 //!   `ENTRY_COLUMNS` by the Common compact builder.
 //! - `Channels()` returns every generated
-//!   `Common::Transport::Manifest::Entry::Channel` row: IPC prefix channels,
+//!   `ChannelRow` Container row: IPC prefix channels,
 //!   the reverse duplex channel and the ExtHostRPC shape channels, built one
 //!   row at a time from `CHANNEL_COLUMNS` by the Common compact builder.
 //! - `ENTRY_COUNT` and `CHANNEL_COUNT` are the row counts.
@@ -33,8 +36,8 @@ pub const Const:&str = r#"//! # Generated::Transport::Manifest: the generated tr
 //! ## Limits
 //!
 //! - The columns are static data; `Entries()` and `Channels()` still allocate
-//!   the owned rows because `Entry::Transports`, `Channel::Methods` and
-//!   `Channel::Events` are owned vectors and cannot be built in a const
+//!   the owned rows because `EntryRow.Body.Transports`, `ChannelRow.Body.Methods` and
+//!   `ChannelRow.Body.Events` are owned vectors and cannot be built in a const
 //!   initialiser.
 //! - Source rows that are not manifest rows stay in Maintain's
 //!   `DeriveTransport::Transport::Project::Model::Classified` as generation-time

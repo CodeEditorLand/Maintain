@@ -1,8 +1,8 @@
 //! # Test::Codegen::TransportManifest::Support::Model: The derived model, once per test.
 
 /// The derived model, once per test.
-pub(crate) fn Fn() -> Project::Model::Struct {
-	static MODEL:OnceLock<Project::Model::Struct> = OnceLock::new();
+pub(crate) fn Fn() -> Project::Model::ProjectModelRow {
+	static MODEL:OnceLock<Project::Model::ProjectModelRow> = OnceLock::new();
 
 	MODEL
 		.get_or_init(|| {
@@ -12,21 +12,11 @@ pub(crate) fn Fn() -> Project::Model::Struct {
 		.clone()
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
+use std::sync::OnceLock;
 
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
+use Common::Transport::Manifest::Entry::Kind;
+
+use ::DeriveTransport::{
+	Transport,
+	Transport::Project,
 };
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

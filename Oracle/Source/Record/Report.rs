@@ -10,7 +10,7 @@
 
 /// Everything one module declares.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Struct {
+pub struct RecordReportRow {
 	/// The report schema name.
 	pub Schema:String,
 
@@ -49,9 +49,37 @@ pub struct Struct {
 	pub Demands:Vec<String>,
 }
 
+
+/// Validates one RecordReportRow row: Path is required.
+pub fn Validate_RecordReportRow(Body:&RecordReportRow) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("OracleRecordReportRow: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical OracleRecordReportRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RecordReportRowKind,
+	"OracleRecordReportRow",
+	RecordReportRow,
+	Columns = ["Schema", "Revision", "Status", "Path", "Language", "SourceSHA256", "Declarations", "Proxies", "Imports", "Exports", "Unresolved", "Demands"],
+	Validate = Validate_RecordReportRow
+);
+/// Canonical Container row for one RecordReportRow.
+pub type RecordReportRowContainer = Carrier::Row<RecordReportRowKind>;
+
+impl RecordReportRow {
+	/// Wraps this RecordReportRow row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordReportRowContainer {
+		RecordReportRowContainer::From_Body(format!("OracleRecordReportRow:{}", self.Path), self.clone())
+	}
+}
+
 use serde::Serialize;
 
 use crate::{
-	Record::Declaration::Struct as Declaration,
-	Scan::{Import::Struct as Import, Proxy::Struct as Proxy},
+	Record::Declaration::RecordDeclaration as Declaration,
+	Scan::{Import::ScanImport as Import, Proxy::ScanProxy as Proxy},
 };

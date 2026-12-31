@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 Compile = { workspace = true }
 Derive = { workspace = true }
 DeriveEditor = { workspace = true }

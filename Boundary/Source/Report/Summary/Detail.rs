@@ -8,7 +8,7 @@
 //!
 //! - Formats the report only; does not rescan.
 
-impl Struct {
+impl ReportSummaryRow {
 	/// Deterministic one-line detail with every count.
 	pub fn Detail(&self) -> String {
 		format!(
@@ -24,5 +24,5 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ReportSummaryRow;
 use crate::Contract::{Owner, Plane};

@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 	Directories:&[PathBuf],
 
 	Extensions:&[&str],
-) -> Type<Vec<PathBuf>> {
+) -> ErrorResultType<Vec<PathBuf>> {
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	for Directory in Directories {
@@ -17,11 +17,11 @@ pub(crate) fn Fn(
 				continue;
 			},
 
-			Err(Cause) => return Err(Enum::IO(Cause)),
+			Err(Cause) => return Err(RuntimeErrorEnum::IO(Cause)),
 		};
 
 		for Each in Entries {
-			let Entry = Each.map_err(Enum::IO)?;
+			let Entry = Each.map_err(RuntimeErrorEnum::IO)?;
 
 			let At = Entry.path();
 
@@ -51,8 +51,10 @@ pub(crate) fn Fn(
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::PathBuf,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

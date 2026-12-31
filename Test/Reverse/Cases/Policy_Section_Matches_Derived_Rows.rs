@@ -17,7 +17,6 @@ fn Fn() {
 	);
 }
 
-use std::path::{Path, PathBuf};
-
 use ::CodegenReverse::Reverse as ReverseCodegen;
+
 use DeriveReverse::Reverse;

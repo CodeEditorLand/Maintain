@@ -23,8 +23,10 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::DocumentationCore::{Header, Scope, Tree};
-use LibraryMaintain::Documentation::{Verify};
+use ::DocumentationCore::{
+	Header,
+	Tree,
+};

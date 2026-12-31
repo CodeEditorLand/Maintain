@@ -92,7 +92,7 @@ pub const BUILD_KEYS:&[&str] = &[
 	"Electron",
 	"TauriDev",
 	"LandBundleMode",
-	"LandRoute",
+	Common::Domain::Route::Environment::Route,
 	"LandTree",
 	"LandPreset",
 	"LandTrustAllPermissions",
@@ -261,7 +261,7 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 		matches!(Name, "build.rs" | "Build.rs" | "Tests.rs" | "Test.rs")
 	};
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["rs"],
 
 		Suffixes:&[],

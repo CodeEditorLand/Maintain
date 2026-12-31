@@ -37,7 +37,7 @@ mod Numbers;
 ///
 /// Returns `Enum::Manifest` carrying the path when `Cargo.lock` exists but
 /// cannot be read.
-pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 	let At = LandRoot.join(crate::Lock::LockFile::Const);
 
 	if !At.is_file() {
@@ -45,7 +45,7 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	}
 
 	let Text = Hosted::Scan::File::Text(&At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
@@ -93,7 +93,11 @@ pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
 	Ok(Out)
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

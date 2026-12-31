@@ -8,7 +8,7 @@
 //!
 //! - One leaf of `Format::Outcome`; the parent module owns the shared contract.
 
-impl Struct {
+impl FormatOutcomeRow {
 	/// The record of a pass that left a file alone.
 	pub fn Skipped(Target:&crate::Target::Struct) -> Self {
 		Self {
@@ -23,4 +23,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::FormatOutcomeRow;

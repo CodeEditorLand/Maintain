@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 Rest = { workspace = true }

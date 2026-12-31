@@ -11,37 +11,37 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Type-check a TypeScript file or project with the tsrs compiler.
-pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
+pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> ErrorResultType<()> {
 	let Checked = ::Generator::TypeCheck::Fn(&Path, Fast, SkipLibCheck)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-	for Each in &Checked.Diagnostics {
+	for Each in &Checked.Body.Diagnostics {
 		println!(
 			"{}({},{}): {} {}: {}",
-			Each.Path,
-			Each.Line,
-			Each.Column,
-			Each.Severity,
-			Each.Code,
-			Each.Message
+			Each.Body.Path,
+			Each.Body.Line,
+			Each.Body.Column,
+			Each.Body.Severity,
+			Each.Body.Code,
+			Each.Body.Message
 		);
 	}
 
 	println!(
 		"TypeCheck: {} error(s), {} warning(s) [tsrs]",
-		Checked.Errors, Checked.Warnings
+		Checked.Body.Errors, Checked.Body.Warnings
 	);
 
-	match Checked.Errors {
+	match Checked.Body.Errors {
 		0 => Ok(()),
 
 		_ => {
-			Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"{} type error(s)",
-				Checked.Errors
+				Checked.Body.Errors
 			)))
 		},
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

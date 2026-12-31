@@ -75,7 +75,7 @@ pub fn Fn(
 	Release:bool,
 
 	Plan:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Scenario_Schema || Scenario.is_some() {
@@ -83,7 +83,7 @@ pub fn Fn(
 
 		for Entry in Scenario_Argument {
 			let Some((Key, Value)) = Entry.split_once('=') else {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"--Scenario-Argument `{Entry}` must be Key=Value"
 				)));
 			};
@@ -170,7 +170,7 @@ pub fn Fn(
 	};
 
 	let Selected = crate::Test::Impact::Build(&LandRoot, &Request)
-		.map_err(Enum::Refused)?;
+		.map_err(RuntimeErrorEnum::Refused)?;
 
 	if Plan {
 		Selected.Print(false);
@@ -221,7 +221,7 @@ pub fn Fn(
 		}
 	}
 
-	let Summary = Outcome.map_err(Enum::Refused)?;
+	let Summary = Outcome.map_err(RuntimeErrorEnum::Refused)?;
 
 	println!(
 		"test-impact\tsuites={}\tpassed={}\tcached={}\tfailed={}",
@@ -232,5 +232,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Root;

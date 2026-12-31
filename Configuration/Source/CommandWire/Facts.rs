@@ -5,11 +5,12 @@
 //! - `Inputs` lists every direct input file in fingerprint order: the five
 //!   files `Derivation::ReactorDescriptors::Derive_All` reads (Common channel
 //!   table, priority table, Store vocabulary, both descriptor row tables) and
-//!   the two typed command enum declarations (`Command.rs`).
+//!   the two typed command enum declarations
+//!   (`CommandRuntime/Command/File.rs` and `CommandRuntime/Command/Domain.rs`).
 //! - `Read_Input` reads one input relative to the Land root; a missing or
 //!   unreadable file is a refusal naming the path.
 //! - `Parse_Variants` parses the `pub enum Enum` declaration of one
-//!   `Command.rs` with `syn` and returns each variant's name, whether it
+//!   command enum declaration file with `syn` and returns each variant's name, whether it
 //!   carries fields, and the canonical wire documented in the first backticked
 //!   token of its doc comment (`/// \`commands:execute\` - ...`). A variant
 //!   without a documented wire is a refusal, never a silently skipped variant.
@@ -26,14 +27,14 @@ use std::path::Path;
 pub const Inputs:&[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
-	"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
-	"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
-	"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
-	"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+	"Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/File.rs",
+	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
+	"Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/Domain.rs",
+	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
 	"Substrate/Store/Source/Foundation/Vocabulary.rs",
 ];
 
-/// One typed command-enum variant parsed from `Command.rs`.
+/// One typed command-enum variant parsed from a command enum declaration file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Variant {
 	/// Rust variant name.
@@ -59,7 +60,7 @@ pub fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
 		.map_err(|Why| format!("{}: {Why}", At.display()))
 }
 
-/// Parse the `pub enum Enum` declaration of one `Command.rs`.
+/// Parse the `pub enum Enum` declaration of one command enum declaration file.
 ///
 /// # Errors
 ///

@@ -1,7 +1,7 @@
 //! # FeatureCore::ProfileSurfaces::Test: unit tests for the profile-parameterized surface matrix
 
-fn Row(Capability:&str, Family:&str, Shape:&str) -> NoticeBody {
-	NoticeBody {
+fn Row(Capability:&str, Family:&str, Shape:&str) -> SurfaceDescriptorRow {
+	SurfaceDescriptorRow {
 		ID:format!("{Shape}.{Family}"),
 
 		Kind:Kind::Enum::HostBoundaryIPC,
@@ -128,6 +128,6 @@ use super::{Capability_Name, Matrix, Validate};
 use ::FeatureCore::Model::CapabilityRow;
 use ::FeatureCore::Registry;
 
-use Common::Notice::NoticeBody;
+use Common::Surface::SurfaceDescriptorRow;
 
 use Common::Surface::{Kind, Pattern, State};

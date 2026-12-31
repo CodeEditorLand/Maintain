@@ -34,6 +34,6 @@ pub fn Fn(Profile:&Profile) -> RunProfileConfig {
 }
 
 use crate::{
-	Config::Struct as RunProfileConfig,
-	Entry::Struct as Profile,
+	Config::RunProfileModelConfiguration as RunProfileConfig,
+	Entry::RunProfileModelEntryRow as Profile,
 };

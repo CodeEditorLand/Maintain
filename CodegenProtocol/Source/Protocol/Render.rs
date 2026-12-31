@@ -37,7 +37,7 @@
 //!   `Generator::Codegen::Engine::Emit::Skip`.
 
 /// Render Mountain's generated `RPC.rs`.
-pub fn Mountain_RPC(Rows:&Rows::Struct) -> String {
+pub fn Mountain_RPC(Rows:&Rows::ProtocolRows) -> String {
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!("Rpc.md"));
 
 	let mut Pool = Pool::New();
@@ -65,7 +65,7 @@ pub fn Mountain_RPC(Rows:&Rows::Struct) -> String {
 }
 
 /// Render Vine's generated `RPC.rs`.
-pub fn Vine_RPC(Rows:&Rows::Struct) -> String {
+pub fn Vine_RPC(Rows:&Rows::ProtocolRows) -> String {
 	let Header =
 		Hosted::Markdown::Block::FenceBody::Fn(include_str!("Vine.md"));
 
@@ -94,7 +94,7 @@ pub fn Vine_Module() -> String {
 }
 
 /// Render Vine's generated `Protocol.proto`.
-pub fn Vine_Proto(Rows:&Rows::Struct) -> String {
+pub fn Vine_Proto(Rows:&Rows::ProtocolRows) -> String {
 	let Header =
 		Hosted::Markdown::Block::FenceBody::Fn(include_str!("VineProto.md"));
 
@@ -131,7 +131,7 @@ pub fn Vine_Proto(Rows:&Rows::Struct) -> String {
 	// the proto bytes equal a sequential pass.
 	let Lines:Vec<String> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rows.Handlers, |Row| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(format!(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
 				"\t// {} ({})\n\trpc {}(RPCRequest) returns (RPCResponse);\n",
 				Row.Surface, Row.Side, Row.Shape
 			))
@@ -233,7 +233,7 @@ fn Column_Tokens(Name:&str, Values:&[u16]) -> TokenStream {
 	}
 }
 
-fn Shape_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
+fn Shape_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 	let Digest = &Rows.Digests.Handler;
 
 	let Count = Rows.Handlers.len();
@@ -363,7 +363,7 @@ fn Shape_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
 	}
 }
 
-fn Method_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
+fn Method_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 	let Digest = &Rows.Digests.Method;
 
 	let Count = Rows.Methods.len();
@@ -465,7 +465,7 @@ fn Method_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
 	}
 }
 
-fn Dispatch_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
+fn Dispatch_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 	let Digest = &Rows.Digests.Dispatch;
 
 	let Count = Rows.Dispatch.len();
@@ -563,7 +563,7 @@ fn Dispatch_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
 	}
 }
 
-fn Gap_Tokens(Rows:&Rows::Struct, Pool:&mut Pool) -> TokenStream {
+fn Gap_Tokens(Rows:&Rows::ProtocolRows, Pool:&mut Pool) -> TokenStream {
 	let Digest = &Rows.Digests.Gap;
 
 	let Count = Rows.Gaps.len();
@@ -670,7 +670,7 @@ mod Tests {
 
 	use super::super::Row::{DispatchRow, GapRow, HandlerRow, MethodRow};
 
-	use super::super::Rows::{Digests, Struct as Rows_Struct};
+	use super::super::Rows::{Digests, ProtocolRows as Rows_Struct};
 
 	fn Rows() -> Rows_Struct {
 		Rows_Struct {

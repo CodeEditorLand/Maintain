@@ -103,7 +103,7 @@ pub fn Fn(
 	MetricsBaseline:bool,
 
 	MetricsOutput:Option<std::path::PathBuf>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Root = Root::Fn::Fn()?;
 
 	let Rows = ::PerformanceCore::Catalog::Rows();
@@ -128,7 +128,7 @@ pub fn Fn(
 		};
 
 		let Row = ::PerformanceCore::Catalog::Find(ID).ok_or_else(|| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"unknown benchmark `{ID}`; run Performance --Plan"
 			))
 		})?;
@@ -138,13 +138,13 @@ pub fn Fn(
 
 			_ => {
 				let Some(Text) = Path_Text else {
-					return Err(Enum::Refused(format!(
+					return Err(RuntimeErrorEnum::Refused(format!(
 						"--Sample {ID}=<path> needs a trace path"
 					)));
 				};
 
 				if Text.is_empty() {
-					return Err(Enum::Refused(format!(
+					return Err(RuntimeErrorEnum::Refused(format!(
 						"--Sample {ID}=<path> has an empty path"
 					)));
 				}
@@ -154,7 +154,7 @@ pub fn Fn(
 		};
 
 		let Extracted = super::Trace::Collect(&Root, Row, Path.as_deref())
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		Values.entry(Row.ID.to_string()).or_default().extend(Extracted);
 
@@ -188,21 +188,21 @@ pub fn Fn(
 			JSON,
 			DryRun,
 		)
-		.map_err(Enum::Refused);
+		.map_err(RuntimeErrorEnum::Refused);
 	}
 
 	let Baseline_Report = if let Some(Path) = &Baseline {
 		if !Path.exists() {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"baseline report {} does not exist",
 				Path.display()
 			)));
 		}
 
-		Some(Hosted::Stage::Budget::Report::Read(Path).map_err(Enum::Refused)?)
+		Some(Hosted::Stage::Budget::Report::Read(Path).map_err(RuntimeErrorEnum::Refused)?)
 	} else {
 		::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Baseline_Name)
-			.map_err(Enum::Refused)?
+			.map_err(RuntimeErrorEnum::Refused)?
 	};
 
 	if AcceptBaseline {
@@ -210,21 +210,21 @@ pub fn Fn(
 			::PerformanceCore::Evaluate::Build_Samples(Rows, &Values, &Sources)
 		} else if let Some(Existing) =
 			::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Report_Name)
-				.map_err(Enum::Refused)?
+				.map_err(RuntimeErrorEnum::Refused)?
 		{
 			Existing.Measured
 		} else if let Some(Path) = &Output {
 			if Path.exists() {
 				Hosted::Stage::Budget::Report::Read(Path)
-					.map_err(Enum::Refused)?
+					.map_err(RuntimeErrorEnum::Refused)?
 					.Measured
 			} else {
-				return Err(Enum::Refused(String::from(
+				return Err(RuntimeErrorEnum::Refused(String::from(
 					"Performance --AcceptBaseline needs --Sample ... or an existing recorded report",
 				)));
 			}
 		} else {
-			return Err(Enum::Refused(String::from(
+			return Err(RuntimeErrorEnum::Refused(String::from(
 				"Performance --AcceptBaseline needs --Sample ... or an existing recorded report",
 			)));
 		};
@@ -245,10 +245,10 @@ pub fn Fn(
 
 		if !DryRun {
 			::PerformanceCore::Store::Write(&Root, ::PerformanceCore::Contract::Baseline_Name, &Report)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 
 			if let Some(Path) = &Output {
-				Report.Write(Path).map_err(Enum::Refused)?;
+				Report.Write(Path).map_err(RuntimeErrorEnum::Refused)?;
 			}
 		}
 
@@ -275,10 +275,10 @@ pub fn Fn(
 
 		if !DryRun {
 			::PerformanceCore::Store::Write(&Root, ::PerformanceCore::Contract::Report_Name, &Report)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 
 			if let Some(Path) = &Output {
-				Report.Write(Path).map_err(Enum::Refused)?;
+				Report.Write(Path).map_err(RuntimeErrorEnum::Refused)?;
 			}
 		}
 
@@ -290,7 +290,7 @@ pub fn Fn(
 		);
 
 		if Check {
-			::PerformanceCore::Evaluate::Check(&Report).map_err(Enum::Refused)?;
+			::PerformanceCore::Evaluate::Check(&Report).map_err(RuntimeErrorEnum::Refused)?;
 		}
 
 		return Ok(());
@@ -298,7 +298,7 @@ pub fn Fn(
 
 	if Check {
 		let Stored = ::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Report_Name)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		let Report = if let Some(Stored) = Stored {
 			Some(Stored)
@@ -306,7 +306,7 @@ pub fn Fn(
 			if Path.exists() {
 				Some(
 					Hosted::Stage::Budget::Report::Read(Path)
-						.map_err(Enum::Refused)?,
+						.map_err(RuntimeErrorEnum::Refused)?,
 				)
 			} else {
 				None
@@ -317,13 +317,13 @@ pub fn Fn(
 
 		let Some(Report) = Report else {
 			if let Some(Path) = &Output {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"performance report {} does not exist",
 					Path.display()
 				)));
 			}
 
-			super::Metrics::Check(&Root).map_err(Enum::Refused)?;
+			super::Metrics::Check(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
 			if JSON {
 				println!(
@@ -358,15 +358,15 @@ pub fn Fn(
 			DryRun,
 		);
 
-		::PerformanceCore::Evaluate::Check(&Evaluated).map_err(Enum::Refused)?;
+		::PerformanceCore::Evaluate::Check(&Evaluated).map_err(RuntimeErrorEnum::Refused)?;
 
-		super::Metrics::Check(&Root).map_err(Enum::Refused)?;
+		super::Metrics::Check(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
 		return Ok(());
 	}
 
 	let Stored = ::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Report_Name)
-		.map_err(Enum::Refused)?;
+		.map_err(RuntimeErrorEnum::Refused)?;
 
 	if let Some(Report) = Stored {
 		Print_Report(
@@ -378,7 +378,7 @@ pub fn Fn(
 	} else if let Some(Path) = &Output {
 		if Path.exists() {
 			let Report = Hosted::Stage::Budget::Report::Read(Path)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 
 			Print_Report(&Report, JSON, &Path.display().to_string(), DryRun);
 		} else {
@@ -660,16 +660,16 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 					"  selection-impact: mode={} full_fallback={} owners={} fact_families={} producers={} artifacts={} stages={} shards={} cross_owner={} cross_shard={} reasons={} total={}",
 					Impact.Mode,
 					Impact.Full_Fallback,
-					Impact.Owners,
-					Impact.Fact_Families,
-					Impact.Producers,
-					Impact.Artifacts,
-					Impact.Stages,
-					Impact.Shards,
-					Impact.Cross_Owner,
-					Impact.Cross_Shard,
-					Impact.Reasons,
-					Impact.Total,
+					Impact.Owners.Value(),
+					Impact.Fact_Families.Value(),
+					Impact.Producers.Value(),
+					Impact.Artifacts.Value(),
+					Impact.Stages.Value(),
+					Impact.Shards.Value(),
+					Impact.Cross_Owner.Value(),
+					Impact.Cross_Shard.Value(),
+					Impact.Reasons.Value(),
+					Impact.Total.Value(),
 				),
 			);
 		}
@@ -879,16 +879,16 @@ pub fn Pipeline_Row_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String> {
 			"  pipeline-impact: mode={} full_fallback={} owners={} fact_families={} producers={} artifacts={} stages={} shards={} cross_owner={} cross_shard={} reasons={} total={}",
 			Impact.Mode,
 			Impact.Full_Fallback,
-			Impact.Owners,
-			Impact.Fact_Families,
-			Impact.Producers,
-			Impact.Artifacts,
-			Impact.Stages,
-			Impact.Shards,
-			Impact.Cross_Owner,
-			Impact.Cross_Shard,
-			Impact.Reasons,
-			Impact.Total,
+			Impact.Owners.Value(),
+			Impact.Fact_Families.Value(),
+			Impact.Producers.Value(),
+			Impact.Artifacts.Value(),
+			Impact.Stages.Value(),
+			Impact.Shards.Value(),
+			Impact.Cross_Owner.Value(),
+			Impact.Cross_Shard.Value(),
+			Impact.Reasons.Value(),
+			Impact.Total.Value(),
 		));
 	}
 
@@ -1674,5 +1674,5 @@ fn Print_Report(
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Root;

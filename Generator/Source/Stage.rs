@@ -97,7 +97,7 @@ pub fn Attributes(
 }
 
 /// SHA-256 over the sorted key and typed value projection of derived rows.
-pub fn Digest_Derived_Rows(Rows:&[Store::Derived::Row::Type]) -> String {
+pub fn Digest_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> String {
 	let mut Entries:Vec<String> = Rows
 		.iter()
 		.map(|Row| format!("{}\t{:?}", Row.Key, Row.Values))

@@ -46,11 +46,11 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 
 	let mut Seen_Icons:BBTreeSet<&str> = BBTreeSet::new();
 
-	for Variant in ::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::IconVariant::All {
 		let Key = Variant.Key();
 
 		if !Seen_Icons.insert(Key)
-			|| ::Icon::Variant::Enum::From_Key(Key) != Some(*Variant)
+			|| ::Icon::Variant::IconVariant::From_Key(Key) != Some(*Variant)
 		{
 			return Err(format!(
 				"profile matrix: icon variant key `{Key}` is not a unique stable Icon/Variant.rs key"
@@ -126,7 +126,7 @@ pub fn Validate_Cargo_Profile(
 pub fn Fn(
 	LandRoot:&Path,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Profiles:&[Resolved],
 ) -> Result<Vec<String>, String> {
@@ -215,7 +215,7 @@ pub fn Fn(
 
 		Compare(Name, "Preset", &Profile.Preset, &Row.Preset)?;
 
-		Compare(Name, "LandRoute", &Profile.LandRoute, &Row.LandRoute)?;
+		Compare(Name, Common::Domain::Route::Environment::Route, &Profile.LandRoute, &Row.LandRoute)?;
 
 		Compare(Name, "Variant", &Profile.Variant, &Row.Variant)?;
 
@@ -325,7 +325,7 @@ pub fn Fn(
 		}
 
 		let Expected_Icon =
-			::Icon::Variant::Enum::Of_Environment(&Profile.Environment).Key();
+			::Icon::Variant::IconVariant::Of_Environment(&Profile.Environment).Key();
 
 		Compare(Name, "Icon", &Profile.Icon, Expected_Icon)?;
 

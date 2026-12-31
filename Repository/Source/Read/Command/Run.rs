@@ -45,31 +45,31 @@ pub fn Fn(
 
 	Whole:bool,
 
-	Operation:Verb::Enum,
+	Operation:Verb::CommandVerbEnum,
 
 	DryRun:bool,
 
 	Name:Option<&str>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	match Operation {
-		Verb::Enum::Save => {
+		Verb::CommandVerbEnum::Save => {
 			return crate::Upkeep::Commit::Save::Fn(Root, Whole, DryRun);
 		},
 
 		// `Init` cannot use `Tree`: that walk only follows initialised
 		// submodules, and this is the operation that makes them so.
-		Verb::Enum::Init => {
+		Verb::CommandVerbEnum::Init => {
 			return crate::Gitlink::Sync::Init::Fn(Root, DryRun);
 		},
 
 		// `Module` reads every `.gitmodules` once, so it walks the tree
 		// itself instead of rendering one block per repository.
-		Verb::Enum::Modules => {
+		Verb::CommandVerbEnum::Modules => {
 			return crate::Gitlink::Declare::Module::Fn(Root, DryRun);
 		},
 
 		// `Configure` edits every repository's remotes, one pass over the tree.
-		Verb::Enum::Configure => {
+		Verb::CommandVerbEnum::Configure => {
 			return crate::RemoteAccess::Auth::Configure::Fn(
 				Root, Whole, DryRun,
 			);
@@ -78,7 +78,7 @@ pub fn Fn(
 		// `Transport` edits every repository's remotes too, and runs
 		// bottom-up: the deepest repository first, so a tree-wide pass
 		// follows the order a gitlink chain would.
-		Verb::Enum::Transport => {
+		Verb::CommandVerbEnum::Transport => {
 			let mut Targets = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 			Targets.sort_by(|Left, Right| {
@@ -100,12 +100,12 @@ pub fn Fn(
 
 		// `Advance` pins, commits, pushes and syncs every repository,
 		// deepest first, so the chain moves one commit at a time.
-		Verb::Enum::Advance => {
+		Verb::CommandVerbEnum::Advance => {
 			return crate::Upkeep::Mirror::Advance::Fn(Root, Whole, DryRun);
 		},
 
 		// `Branch` moves every repository, so it walks the tree once.
-		Verb::Enum::Branch => {
+		Verb::CommandVerbEnum::Branch => {
 			return crate::Upkeep::Mirror::Branch::Fn(
 				Root,
 				Whole,
@@ -115,12 +115,12 @@ pub fn Fn(
 		},
 
 		// `License` renames files across every repository, one walk.
-		Verb::Enum::License => {
+		Verb::CommandVerbEnum::License => {
 			return crate::Upkeep::Settings::License::Fn(Root, Whole, DryRun);
 		},
 
 		// `Reset` moves every mirror, so it walks the tree once.
-		Verb::Enum::Reset => {
+		Verb::CommandVerbEnum::Reset => {
 			return crate::Upkeep::Commit::Reset::Fn(
 				Root,
 				Whole,
@@ -130,32 +130,32 @@ pub fn Fn(
 		},
 
 		// `Identity` caches config keys for every repository, one walk.
-		Verb::Enum::Identity => {
+		Verb::CommandVerbEnum::Identity => {
 			return crate::Read::State::Identity::Fn(Root, Whole, DryRun);
 		},
 
 		// `Setting` issues six `gh api` calls per repository.
-		Verb::Enum::Setting => {
+		Verb::CommandVerbEnum::Setting => {
 			return crate::Upkeep::Settings::Setting::Fn(Root, Whole, DryRun);
 		},
 
 		// `Merge` brings the parent's branch into every repository.
-		Verb::Enum::Merge => {
+		Verb::CommandVerbEnum::Merge => {
 			return crate::Upkeep::Mirror::Merge::Fn(Root, Whole, DryRun);
 		},
 
 		// `Rebase` brings every `Integration` up to its `Current`.
-		Verb::Enum::Rebase => {
+		Verb::CommandVerbEnum::Rebase => {
 			return crate::Upkeep::Mirror::Rebase::Fn(Root, Whole, DryRun);
 		},
 
 		// `Pin` records the moved gitlinks of this repository's own index.
-		Verb::Enum::Pin => {
+		Verb::CommandVerbEnum::Pin => {
 			return crate::Gitlink::Sync::Pin::Fn(Root, Whole, DryRun);
 		},
 
 		// `Default` sets the remote default branch of every repository.
-		Verb::Enum::Default => {
+		Verb::CommandVerbEnum::Default => {
 			return crate::Upkeep::Settings::Default::Fn(
 				Root,
 				Whole,
@@ -165,7 +165,7 @@ pub fn Fn(
 		},
 
 		// `Rename` rewrites the GitHub name of every repository.
-		Verb::Enum::Rename => {
+		Verb::CommandVerbEnum::Rename => {
 			return crate::Upkeep::Settings::Rename::Fn(Root, Whole, DryRun);
 		},
 
@@ -191,7 +191,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Pool;
 
 use crate::Read::{Command::Verb, Walk::Depth};

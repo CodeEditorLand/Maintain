@@ -2,7 +2,7 @@
 
 /// Write a receipt whose status is not a success status.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
-	let Value = Record::Receipt::Type {
+	let Value = Record::Receipt::RecordReceipt {
 		Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
 		Attempt:"attempt".to_string(),
@@ -25,11 +25,13 @@ pub(crate) fn Fn(Root:&Path, Identity:&str) {
 	Export::Fn::Fn(Root, &Value).expect("the receipt is written");
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use ::Knowledge::{
+	Export,
+	Record,
+};
+
 use ::KnowledgeCore::Reconcile;
-use Tabular::Storage::Table;
 
 use crate::Support::Projection::Fn as Projection;

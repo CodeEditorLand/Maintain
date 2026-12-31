@@ -10,13 +10,11 @@ fn Fn() {
 		"optional",
 	);
 
-	assert_eq!(Optional.Kind, Oracle::Record::MemberKind::Enum::Property);
+	assert_eq!(Optional.Kind, Oracle::Record::MemberKind::RecordMemberKind::Property);
 
 	assert_eq!(Optional.Optional, true);
 
 	assert_eq!(Optional.Type.as_deref(), Some("string"));
 }
-
-use std::path::Path;
 
 use Oracle;

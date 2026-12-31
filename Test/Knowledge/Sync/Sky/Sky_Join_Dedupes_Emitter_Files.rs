@@ -4,17 +4,17 @@
 #[test]
 fn Fn() {
 	let Emits = vec![
-		SkyChannel::Project::Emit::Struct {
+		SkyChannel::Project::Emit::ProjectEmit {
 			Name:"sky://fixture/dedupe".to_string(),
 
 			File:"A.rs".to_string(),
 		},
-		SkyChannel::Project::Emit::Struct {
+		SkyChannel::Project::Emit::ProjectEmit {
 			Name:"sky://fixture/dedupe".to_string(),
 
 			File:"A.rs".to_string(),
 		},
-		SkyChannel::Project::Emit::Struct {
+		SkyChannel::Project::Emit::ProjectEmit {
 			Name:"sky://fixture/dedupe".to_string(),
 
 			File:"B.rs".to_string(),
@@ -35,9 +35,6 @@ fn Fn() {
 	assert!(!Rows[0].ListenedFromSky);
 }
 
-use std::path::PathBuf;
+use ::DeriveChannel::Channel::Extract;
 
-use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Stub};
-use ::DeriveHandler::{Handler};
-use ::DeriveSkyChannel::{SkyChannel};
-use ::Derive::{Define};
+use ::DeriveSkyChannel::SkyChannel;

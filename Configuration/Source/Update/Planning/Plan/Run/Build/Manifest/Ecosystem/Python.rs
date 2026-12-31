@@ -3,25 +3,25 @@
 /// Plan the Python half: a `uv lock --upgrade` command or a report-only
 /// note.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	LandRoot:&Path,
 
 	Out:&mut Struct,
 ) {
-	if !Ecosystem::Keep::Fn(Kind::Enum::Python, Ecosystem) {
+	if !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Python, Ecosystem) {
 		return;
 	}
 
 	if Resolved.Python.Manager == "uv" {
-		Out.Actions.push(Action::Enum::Command {
+		Out.Actions.push(Action::ModelActionEnum::Command {
 			Args:vec!["lock".to_string(), "--upgrade".to_string()],
 			CWD:LandRoot.to_path_buf(),
-			Ecosystem:Kind::Enum::Python,
+			Ecosystem:Kind::ManifestKindEnum::Python,
 			Label:"uv lock --upgrade".to_string(),
 			Program:"uv".to_string(),
 		});
@@ -31,14 +31,14 @@ pub(crate) fn Fn(
 
 	if crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-		Kind::Enum::Python,
+		Kind::ManifestKindEnum::Python,
 	)
 	.is_empty()
 	{
 		return;
 	}
 
-	Out.Notes.push(Note::Struct {
+	Out.Notes.push(Note::ModelNote {
 		Text:concat!(
 			"python: requirements.txt has no lockfile - ",
 			"report only (set Policy.python.manager)"
@@ -49,21 +49,17 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
+use ::Manifest::Kind;
+
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::{
+		Model::{
+			Action,
+			Note,
 		},
+		PlanningPlanRow,
 	},
 };

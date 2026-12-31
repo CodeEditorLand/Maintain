@@ -38,8 +38,10 @@
 //!   `Build::Driver::Derive::Fn` emits it through `Catalog::All()` and
 //!   `Gate::Derivation::Fn` runs the gate, so the topology is integral to the
 //!   normal build.
-//! - `Tests::Projections_Match_Checked_In_Manifests_And_Aliases` is the
-//!   checked-in drift proof; it reads the repository and never repairs it.
+//! - Checked-in manifest/alias drift is enforced by `Check::Fn` and the
+//!   generated-output freshness gate; `Tests::Discovered_Crates_Expose_Internal_Members_And_Edges`
+//!   proves crate/dependency/edge discovery invariants without a source-text
+//!   drift test.
 
 pub mod Check;
 

@@ -19,7 +19,7 @@
 
 /// Render the resolved mode, the scope roots and the chain length as
 /// `mode <mode> | roots <roots> | chain <count>`.
-pub fn Fn(Resolved:&Struct) -> String {
+pub fn Fn(Resolved:&MaintainPolicy) -> String {
 	format!(
 		"mode {} | roots {} | chain {}",
 		Resolved.Mode,
@@ -28,4 +28,4 @@ pub fn Fn(Resolved:&Struct) -> String {
 	)
 }
 
-use crate::Policy::Struct;
+use crate::Policy::MaintainPolicy;

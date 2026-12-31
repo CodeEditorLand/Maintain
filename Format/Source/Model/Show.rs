@@ -40,7 +40,7 @@ mod Name;
 /// `Detailed` names every rewritten file when outcomes are present. A dry
 /// run passes `true`, and so does a run that is about to report a failure; a
 /// clean run passes `false` and omits the per-file rows.
-pub fn Fn(Report:&Report::Struct, Detailed:bool) {
+pub fn Fn(Report:&Report::ModelReportRow, Detailed:bool) {
 	for Each in crate::Model::Show::Order::Const {
 		println!(
 			"kind\t{}\t{}",
@@ -82,4 +82,7 @@ pub fn Fn(Report:&Report::Struct, Detailed:bool) {
 	}
 }
 
-use crate::{Kind, Model::Report, Target};
+use crate::{
+	Kind,
+	Model::Report,
+};

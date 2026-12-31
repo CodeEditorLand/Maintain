@@ -51,12 +51,12 @@
 /// Returns `Enum::IO` when the pinned client cannot be read, `Enum::Manifest`
 /// when a projection write fails, and `Enum::Refused` when extraction,
 /// identity or serialisation fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let File = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
-	let Text = Hosted::Scan::File::Text(&File).map_err(Enum::IO)?;
+	let Text = Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
 
-	let Record = Extract::Fn::Fn(&Extract::Request::Struct {
+	let Record = Extract::Fn::Fn(&Extract::Request::ExtractRequestRow {
 		Class:"DiskFileSystemProviderClient",
 
 		Constant:"LOCAL_FILE_SYSTEM_CHANNEL_NAME",
@@ -67,27 +67,27 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		Text:Text.as_ref(),
 	})
-	.map_err(|Each| Enum::Refused(Each.join("; ")))?;
+	.map_err(|Each| RuntimeErrorEnum::Refused(Each.join("; ")))?;
 
 	let Bytes = serde_json::to_vec(&Record)
-		.map_err(|Each| Enum::Refused(format!("operation record: {Each}")))?;
+		.map_err(|Each| RuntimeErrorEnum::Refused(format!("operation record: {Each}")))?;
 
-	let Key = ::Derive::IPC::Identity::Fn(Profile::Enum::Declared, &Record)
+	let Key = ::Derive::IPC::Identity::Fn(Profile::IdentityProfile::Declared, &Record)
 		.Text()
 		.to_string();
 
-	let Metadata = Record::Metadata::Type {
+	let Metadata = Record::Metadata::RecordMetadata {
 		Derivation:"Codegen::Engine::Contract".to_string(),
 
 		Projection:"IPC".to_string(),
 
 		Schema:Record::Schema::Const.to_string(),
 
-		Scope:Scope::Enum::Plan.Text().to_string(),
+		Scope:Scope::KnowledgeScopeEnum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes = serde_json::to_vec(&Metadata)
-		.map_err(|Each| Enum::Refused(format!("metadata record: {Each}")))?;
+		.map_err(|Each| RuntimeErrorEnum::Refused(format!("metadata record: {Each}")))?;
 
 	let Directory = LandRoot.join("Target/Knowledge/Plan");
 
@@ -127,7 +127,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		true => {
 			Some(
 				super::TypeScript::Fn::Fn(&Record)
-					.map_err(|Each| Enum::Refused(Each.join("; ")))?,
+					.map_err(|Each| RuntimeErrorEnum::Refused(Each.join("; ")))?,
 			)
 		},
 
@@ -136,7 +136,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Stored_Changed = match Plan.exists() {
 		true => {
-			let Store = ReadOnly::Type::Open(&Plan)?;
+			let Store = ReadOnly::KnowledgeReadOnly::Open(&Plan)?;
 
 			(match Store
 				.Read(Table::Structure::Record::Operation::Const, &Key)?
@@ -158,13 +158,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	};
 
 	if !DryRun && Stored_Changed {
-		std::fs::create_dir_all(&Directory).map_err(Enum::IO)?;
+		std::fs::create_dir_all(&Directory).map_err(RuntimeErrorEnum::IO)?;
 
 		// Incremental: this generator adds one operation per run, so it
 		// cannot claim to publish a complete Plan. A caller that owns the
 		// whole selection must use `Database::Replace`, which empties the
 		// named tables first.
-		Database::Type::Fn(&Plan)?.Publish(&[
+		Database::KnowledgeDatabase::Fn(&Plan)?.Publish(&[
 			(
 				Table::Foundation::Identity::Metadata::Const,
 				Table::Foundation::Identity::MetadataKey::Const,
@@ -191,7 +191,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Ticket,
 			) => {
 				let Rendered = Rendered.as_deref().ok_or_else(|| {
-					Enum::Manifest(
+					RuntimeErrorEnum::Manifest(
 						"contract: missing rendered projection".to_string(),
 					)
 				})?;
@@ -269,18 +269,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 }
 
 /// Read the formed projection bytes the write stage left at the first place.
-fn Projection_Text(Places:&[PathBuf]) -> Type<String> {
+fn Projection_Text(Places:&[PathBuf]) -> ErrorResultType<String> {
 	let First = Places.first().ok_or_else(|| {
-		Enum::Manifest("contract: no projection place".to_string())
+		RuntimeErrorEnum::Manifest("contract: no projection place".to_string())
 	})?;
 
-	std::fs::read_to_string(First).map_err(Enum::IO)
+	std::fs::read_to_string(First).map_err(RuntimeErrorEnum::IO)
 }
 
 use std::path::{Path, PathBuf};
 
 use Tabular::Storage::Table;
 use Identity::{Digest, Profile};
-use ::Derive::IPC::{Extract, Project::Operation::Struct as Operation};
+use ::Derive::IPC::{Extract, Project::Operation::ProjectOperationRow as Operation};
 use ::Knowledge::{Database, Export, ReadOnly, Record, Scope};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

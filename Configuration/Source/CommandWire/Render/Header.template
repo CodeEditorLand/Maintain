@@ -9,8 +9,9 @@
 //! - `ALL`, `COUNT`, `As_Str` and `From_Str` expose the same wires as typed
 //!   values and as exact strings.
 //! - The two `impl ... Command::Enum { fn wire }` blocks are the typed command
-//!   enum's wire mapping, generated from the descriptor rows and the typed
-//!   enum declarations.
+//!   enum's wire mapping (`crate::IPC::CommandRuntime::Command::File::Enum` and
+//!   `crate::IPC::CommandRuntime::Command::Domain::Enum`), generated from the
+//!   descriptor rows and the typed enum declarations.
 //! - The `const _: () = assert!(Valid(...));` blocks validate wire ordering,
 //!   uniqueness and non-emptiness at compile time.
 //! - `MUST NOT` be edited by hand: `Maintain CommandWire` writes this file.
@@ -18,7 +19,7 @@
 //! ## Limits
 //!
 //! - Wire metadata only: argument decoding and handler dispatch stay with the
-//!   typed `Command::Enum` decoders and the handlers.
+//!   typed `CommandRuntime` command decoders and the handlers.
 //! - A descriptor row without a typed command variant (or a typed variant with
 //!   no descriptor row) is a derivation refusal, never a silent omission.
 //!

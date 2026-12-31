@@ -2,7 +2,8 @@
 
 /// What one `.gitmodules` file's pass produced before anything is printed or
 /// written.
-pub struct Struct {
+#[derive(Clone)]
+pub struct ModelOutcomeRow {
 	/// The `.gitmodules` path.
 	pub File:PathBuf,
 
@@ -19,13 +20,32 @@ pub struct Struct {
 	pub Held:String,
 }
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
 
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report};
+/// Validates one ModelOutcomeRow row: Rendered is required.
+pub fn Validate_ModelOutcomeRow(Body:&ModelOutcomeRow) -> Result<(), String> {
+	if Body.Rendered.trim().is_empty() {
+		return Err(String::from("RepositoryModelOutcomeRow: Rendered is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical RepositoryModelOutcomeRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ModelOutcomeRowKind,
+	"RepositoryModelOutcomeRow",
+	ModelOutcomeRow,
+	Columns = ["File", "Found", "Warnings", "Rendered", "Held"],
+	Validate = Validate_ModelOutcomeRow
+);
+/// Canonical Container row for one ModelOutcomeRow.
+pub type ModelOutcomeRowContainer = Carrier::Row<ModelOutcomeRowKind>;
+
+impl ModelOutcomeRow {
+	/// Wraps this ModelOutcomeRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ModelOutcomeRowContainer {
+		ModelOutcomeRowContainer::From_Body(format!("RepositoryModelOutcomeRow:{}", self.Rendered), self.clone())
+	}
+}
+
+use std::path::PathBuf;

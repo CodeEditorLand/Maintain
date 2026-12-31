@@ -31,6 +31,16 @@ pub mod Open;
 pub mod Read;
 
 /// One open knowledge database, without the right to write.
-pub struct Type {
+pub struct KnowledgeReadOnly {
 	Inner:redb::ReadOnlyDatabase,
+}
+
+/// Canonical Container row for one Type.
+pub type TypeContainer = Carrier::Row<TypeKind>;
+
+impl KnowledgeReadOnly {
+	/// Wraps this Type row as one canonical Container row.
+	pub fn As_Container(&self) -> TypeContainer {
+		TypeContainer::From_Body(String::from("KnowledgeType"), self.clone())
+	}
 }

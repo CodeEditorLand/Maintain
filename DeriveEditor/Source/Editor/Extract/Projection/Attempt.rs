@@ -40,7 +40,7 @@ pub fn Fn(
 	// to share its name cannot shadow the type being emitted.
 	Known.insert(Owner.to_string(), Field.clone());
 
-	let mut Scope = crate::Editor::Lower::Contract::Scope::Struct {
+	let mut Scope = crate::Editor::Lower::Contract::Scope::ContractScopeRow {
 		Known,
 
 		Local:BBTreeMap::new(),
@@ -106,7 +106,7 @@ pub fn Fn(
 					match crate::Editor::Lower::Statement::Value_::Fn(Source, &Scope) {
 						Ok(Value) => {
 							match Definition.Kind {
-								crate::Editor::Project::Model::OperationKind::Enum::Static
+								crate::Editor::Project::Model::OperationKind::ModelOperationKind::Static
 									if ContainsThis(&Value) =>
 								{
 									Refusal = Some(format!(
@@ -248,7 +248,10 @@ pub fn Fn(
 	}
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 
 use crate::Editor::{
 	Extract::{
@@ -256,34 +259,23 @@ use crate::Editor::{
 			ContainsThis::Fn as ContainsThis,
 			Inferred::Fn as Inferred,
 			Mutated::Fn as Mutated,
-			Pending::Struct as Pending,
+			Pending::ProjectionPending as Pending,
 		},
 		Type::TypeOf::Fn as TypeOf,
 	},
 	Lower,
-	Parse,
 	Project::{
-		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
-		},
+		Contract::Projection::ContractProjection,
 		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
+			Expression::ExpressionExpression as Expression,
+			Instruction::ExpressionInstruction as Instruction,
 		},
 		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
+			Field::ModelField as Field,
+			Operation::ModelOperationRow as Operation,
+			OperationKind::ModelOperationKind as OperationKind,
+			Parameter::ModelParameter as Parameter,
+			Type::ProjectModelRow as Type,
 		},
 	},
 };

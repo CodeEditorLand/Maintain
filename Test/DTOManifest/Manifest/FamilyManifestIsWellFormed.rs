@@ -62,7 +62,6 @@ fn Fn() {
 	}
 }
 
-use std::path::{Path, PathBuf};
-
 use bbtree::unsync::BBTreeSet;
+
 use DeriveDTO::DTO;

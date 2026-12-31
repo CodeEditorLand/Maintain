@@ -9,10 +9,10 @@
 //!
 //! - Reads the handle only; does not re-read the database.
 
-impl Type {
+impl KnowledgeReader {
 	/// The metadata record this database was opened with.
-	pub fn Metadata(&self) -> &Metadata::Type { &self.Metadata }
+	pub fn Metadata(&self) -> &Metadata::RecordMetadata { &self.Metadata }
 }
 
 use crate::Record::Metadata;
-use super::Type;
+use super::KnowledgeReader;

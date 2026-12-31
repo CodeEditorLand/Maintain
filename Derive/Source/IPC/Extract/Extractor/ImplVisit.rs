@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::IPC::Extract::Extractor`; the parent module owns the
 //!   shared contract.
 
-impl ::DeriveEditor::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
+impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtractorRowType<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
 		let mut Channel:Option<String> = None;
 
@@ -188,23 +188,21 @@ impl ::DeriveEditor::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::{Ast::ast, GetSpan};
+use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::{
-	IPC::{
-		Extract::{
-			Constant::Fn as Constant,
-			Extractor::Struct,
-			Named::Fn as Named,
-			Slice::Fn as Slice,
-		},
-		Project::{
-			Cancellation::Struct as Cancellation,
-			Operation::Struct as Operation,
-			Outcome::Struct as Outcome,
-			Parameter::Struct as Parameter,
-			Schema::Const as Schema,
-		},
+use crate::IPC::{
+	Extract::{
+		Constant::Fn as Constant,
+		Extractor::ExtractExtractorRowType,
+		Named::Fn as Named,
+		Slice::Fn as Slice,
+	},
+	Project::{
+		Cancellation::ProjectCancellation as Cancellation,
+		Operation::ProjectOperationRow as Operation,
+		Outcome::ProjectOutcomeRow as Outcome,
+		Parameter::ProjectParameter as Parameter,
+		Schema::Const as Schema,
 	},
 };
 

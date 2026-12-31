@@ -15,11 +15,11 @@
 ///
 /// Returns `Enum::Manifest` when the table is unreadable, does not parse or
 /// has no `HANDLERS` const.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Handler>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Handler>> {
 	let Text = Read(LandRoot, HandlerRegistryPath)?;
 
 	let Rows = Table(&Text, HandlerRegistryPath, "HANDLERS")
-		.map_err(Enum::Manifest)?;
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Rows
 		.iter()
@@ -39,10 +39,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Transport::Extract::{
 	Path::HandlerRegistry::Const as HandlerRegistryPath,
-	Record::Handler::Struct as Handler,
+	Record::Handler::RecordHandlerRow as Handler,
 	Source::{Cell::Fn as Cell, Read::Fn as Read, Table::Fn as Table},
 };

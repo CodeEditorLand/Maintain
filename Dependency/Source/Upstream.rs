@@ -17,7 +17,7 @@
 
 /// The pinned upstream runtime and toolchain versions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Struct {
+pub struct DependencyUpstream {
 	/// Full lowercase commit of the upstream VS Code Editor checkout.
 	pub VSCodeRevision:&'static str,
 
@@ -38,4 +38,31 @@ pub struct Struct {
 
 	/// The Rust toolchain channel `rust-toolchain.toml` requests.
 	pub RustToolchain:&'static str,
+}
+
+/// Validates one DependencyUpstream row: VSCodeRevision is required.
+pub fn Validate_DependencyUpstream(Body:&DependencyUpstream) -> Result<(), String> {
+	if Body.VSCodeRevision.trim().is_empty() {
+		return Err(String::from("DependencyDependencyUpstream: VSCodeRevision is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyDependencyUpstream Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DependencyUpstreamKind,
+	"DependencyDependencyUpstream",
+	DependencyUpstream,
+	Columns = ["VSCodeRevision", "VSCodeVersion", "TauriVersion", "ElectronVersion", "ElectronMSBuildID", "NodeVersion", "RustToolchain"],
+	Validate = Validate_DependencyUpstream
+);
+/// Canonical Container row for one DependencyUpstream.
+pub type DependencyUpstreamContainer = Carrier::Row<DependencyUpstreamKind>;
+
+impl DependencyUpstream {
+	/// Wraps this DependencyUpstream row as one canonical Container row.
+	pub fn As_Container(&self) -> DependencyUpstreamContainer {
+		DependencyUpstreamContainer::From_Body(format!("DependencyDependencyUpstream:{}", self.VSCodeRevision), self.clone())
+	}
 }

@@ -23,12 +23,12 @@
 /// One pinned package, with the version the inventory names.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct RequirePackage {
 	/// The package name as its registry knows it.
 	pub Name:String,
 
 	/// Which installer owns this package.
-	pub Kind:Kind::Enum,
+	pub Kind:Kind::RequireKindEnum,
 
 	/// The version the installer is given.
 	pub Version:String,

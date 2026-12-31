@@ -221,7 +221,7 @@ const Configuration_Ignore_Directories:&[&str] =
 	&["node_modules", "Target", "target", ".git", "dist", "coverage", ".turbo"];
 
 /// Report internal JSON artifacts that are new, and ratchet the legacy ones.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("json-boundary");
@@ -301,7 +301,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				None => (0u8, 0, 0),
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Classified)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Classified)
 		})
 		.unwrap_or_else(|_| {
 			JSON_Files

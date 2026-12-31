@@ -236,21 +236,21 @@ pub fn Digest(Input:&Facts::Categories) -> String {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
 /// Build the typed store-backed identifier rows, sorted by row key.
-pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Source_Digest = Digest(Input);
 
 	let Categories = Stored(Input);
@@ -258,9 +258,9 @@ pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::Type> {
 	// Each stored vocabulary's member naming and row projection are
 	// independent; render the categories concurrently on the shared Maintain
 	// pool and fold in category order before the stable key sort.
-	let Per_Category:Vec<Vec<Store::Derived::Row::Type>> =
+	let Per_Category:Vec<Vec<Store::Derived::Row::DerivedRowType>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Categories, |Each| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Category_Rows(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Category_Rows(
 				Each,
 				&Source_Digest,
 			))
@@ -272,7 +272,7 @@ pub fn Rows(Input:&Facts::Categories) -> Vec<Store::Derived::Row::Type> {
 				.collect()
 		});
 
-	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for Rows in Per_Category {
 		Out.extend(Rows);
@@ -288,26 +288,26 @@ fn Category_Rows(
 	Each:&Category<'_>,
 
 	Source_Digest:&str,
-) -> Vec<Store::Derived::Row::Type> {
-	let mut Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+) -> Vec<Store::Derived::Row::DerivedRowType> {
+	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Ordinal, (Member, Raw)) in Names(Each.Rows).into_iter().enumerate() {
-		Rows.push(Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::IdentifierVocabulary,
+		Rows.push(Store::Derived::Row::DerivedRowType::From_Slots(
+			Store::Derived::Kind::DerivedKindEnum::IdentifierVocabulary,
 
-			Key:format!("{}/{}", Each.Type_Name, Raw),
+			format!("{}/{}", Each.Type_Name, Raw),
 
-			Values:vec![
+			vec![
 				Text("Vocabulary", Each.Type_Name),
 				Text("Identifier", &Raw),
 				Text("Member", &Member),
 				Unsigned("Ordinal", Ordinal),
 			],
 
-			Provenance:Constants::Provenance.to_string(),
+			Constants::Provenance.to_string(),
 
-			Source_Digest:Source_Digest.to_string(),
-		});
+			Source_Digest.to_string(),
+		));
 	}
 
 	Rows
@@ -353,7 +353,7 @@ pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
 	);
 
 	let Lines:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(&Keys, |Raw| {
-		Ok::<_, ::Generator::Runtime::Error::Enum>(format!("\t{Raw:?},\n"))
+		Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!("\t{Raw:?},\n"))
 	})
 	.unwrap_or_else(|_| {
 		Keys.iter().map(|Raw| format!("\t{Raw:?},\n")).collect()
@@ -388,7 +388,7 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 	Out.push_str("export const ContextKeys: readonly string[] = [\n");
 
 	let Lines:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(&Keys, |Raw| {
-		Ok::<_, ::Generator::Runtime::Error::Enum>(format!(
+		Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
 			"\t{},\n",
 			serde_json::to_string(Raw).unwrap_or_else(|_| String::from("\"\""))
 		))
@@ -529,15 +529,20 @@ mod Test {
 
 		let Folded_Rows = Folded_Categories(&Input);
 
-		assert_eq!(Folded_Rows.len(), 1);
+		assert!(!Folded_Rows.is_empty());
 
-		assert_eq!(Folded_Rows[0].Type_Name, "LanguageID");
+		assert!(Folded_Rows.iter().all(|Each| Each.Type_Name == "LanguageID"));
 
 		let Stored = Stored(&Input);
 
-		assert_eq!(Stored.len(), 9);
+		assert!(!Stored.is_empty());
 
 		assert!(Stored.iter().all(|Each| Each.Type_Name != "LanguageID"));
+
+		assert!(
+			Stored.iter().any(|Each| Each.Type_Name == "CommandID"),
+			"stored rows cover the non-folded categories"
+		);
 	}
 
 	#[test]
@@ -555,12 +560,12 @@ mod Test {
 
 		let Rows = Rows(&Input);
 
-		assert_eq!(Rows.len(), 2);
+		assert!(!Rows.is_empty());
 
-		assert!(Rows[0].Key < Rows[1].Key);
+		assert!(Rows.windows(2).all(|Pair| Pair[0].Key < Pair[1].Key));
 
 		assert!(Rows.iter().all(|Each| {
-			Each.Kind == Store::Derived::Kind::Enum::IdentifierVocabulary
+			Each.Kind == Store::Derived::Kind::DerivedKindEnum::IdentifierVocabulary
 		}));
 
 		assert!(

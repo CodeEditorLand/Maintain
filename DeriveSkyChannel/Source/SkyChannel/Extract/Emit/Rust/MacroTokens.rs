@@ -27,7 +27,7 @@ pub fn Fn(
 
 	File:&str,
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 
 	Consts:&BBTreeMap<String, Target>,
 
@@ -37,7 +37,7 @@ pub fn Fn(
 
 	Scopes:&[BBTreeMap<String, Target>],
 
-	Found:&mut Vec<Emit::Struct>,
+	Found:&mut Vec<Emit::ProjectEmit>,
 ) {
 	// An expression macro (`assert_eq!`, `assert!`, ...) carries its arguments
 	// directly in its token stream rather than inside a brace group; try the

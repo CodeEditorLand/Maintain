@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(
 		Render::Fn(
-			Render::Projection::Enum::Qualified(Address()),
+			Render::Projection::RenderProjection::Qualified(Address()),
 			&Each.Identity,
 			&Each.Build
 		),

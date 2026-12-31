@@ -9,22 +9,22 @@
 //! - One leaf of `ConfigurationCore::Output::Format`; the parent module owns the
 //!   shared contract.
 
-impl std::fmt::Display for crate::Output::Format::Enum {
+impl std::fmt::Display for crate::Output::Format::OutputFormat {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
-			crate::Output::Format::Enum::Table => {
+			crate::Output::Format::OutputFormat::Table => {
 				write!(Formatter, "table")
 			},
 
-			crate::Output::Format::Enum::JSON => {
+			crate::Output::Format::OutputFormat::JSON => {
 				write!(Formatter, "json")
 			},
 
-			crate::Output::Format::Enum::Environment => {
+			crate::Output::Format::OutputFormat::Environment => {
 				write!(Formatter, "env")
 			},
 		}
 	}
 }
 
-use super::Enum;
+use super::OutputFormat;

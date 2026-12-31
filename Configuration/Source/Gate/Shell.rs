@@ -59,4 +59,4 @@ pub fn Fn(LandRoot:&Path) -> Vec<Outcome> {
 
 use std::path::Path;
 
-use crate::Gate::Outcome::Struct as Outcome;
+use crate::Gate::Outcome::GateOutcomeRow as Outcome;

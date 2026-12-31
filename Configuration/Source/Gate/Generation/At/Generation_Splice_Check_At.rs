@@ -43,7 +43,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 pub fn Check(
 	LandRoot:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
 	const Patterns:[&str; 4] =
 		["format!(", ".push_str(", ".replace(", ".find("];
@@ -157,4 +157,4 @@ pub fn Check(
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;

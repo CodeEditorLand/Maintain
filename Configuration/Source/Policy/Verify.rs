@@ -19,7 +19,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Verify")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyVerify {
 	/// The command a writing verb runs, or empty to disable verification.
 	#[serde(default)]
 	pub Command:String,

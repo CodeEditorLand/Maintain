@@ -23,7 +23,7 @@
 //!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance banner.
 
 /// Render the resolved identity as Rust constants.
-pub fn Fn(Identity:&Struct) -> String {
+pub fn Fn(Identity:&IdentityTyped) -> String {
 	let mut Out = String::from(
 		"//! # ProductIdentity: generated product identity constants\n//!\n//! Projected from `Element/Sky/Public/product.json` by `Maintain Codegen Identity`;\n//! consume through `Common::Generated::ProductIdentity`. Do not edit by hand.\n\n",
 	);
@@ -228,4 +228,4 @@ pub fn Fn(Identity:&Struct) -> String {
 
 use std::fmt::Write as _;
 
-use super::super::Typed::Struct;
+use super::super::Typed::IdentityTyped;

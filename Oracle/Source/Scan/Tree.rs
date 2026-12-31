@@ -164,8 +164,8 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Origin::Source::Trait as Source,
-	Record::Report::Struct as Report,
-	Scan::{Corpus::Struct as Corpus, Skip::Struct as Skip},
+	Origin::Source::OriginSourceTrait as Source,
+	Record::Report::RecordReportRow as Report,
+	Scan::{Corpus::ScanCorpus as Corpus, Skip::ScanSkip as Skip},
 	Support::LanguageOf::Fn as LanguageOf,
 };

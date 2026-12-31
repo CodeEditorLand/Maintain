@@ -10,10 +10,10 @@
 # Usage:
 #     Maintain Console --Run                 # build and start Collector + Viewer
 #     open http://127.0.0.1:4400          # custom Topcoat live viewer
-#     docker compose -f Land/Container/Console.yaml logs -f Collector
+#     docker compose -f Land/TelemetryStack/Console.yaml logs -f Collector
 #
 # Tear down:
-#     docker compose -f Land/Container/Console.yaml down
+#     docker compose -f Land/TelemetryStack/Console.yaml down
 # ===========================================================================
 
 services:
@@ -36,7 +36,7 @@ services:
             # The context is the Land root: ConsoleViewer's Cargo.toml has a
             # path dependency on the vendored bbtree crate under Dependency/.
             context: ..
-            dockerfile: Container/ConsoleViewer.Dockerfile
+            dockerfile: TelemetryStack/ConsoleViewer.Dockerfile
         image: land-console-viewer:local
         container_name: Land-Console-Viewer
         restart: unless-stopped

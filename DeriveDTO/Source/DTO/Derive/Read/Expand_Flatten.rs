@@ -62,22 +62,17 @@ pub fn Fn(Families:&mut [Family_Model]) {
 }
 
 use syn::{
-	Attribute,
 	Fields,
-	GenericArgument,
 	Item,
-	Lit,
-	LitStr,
-	PathArguments,
 	Type,
 	parse::Parser as _,
 };
 
 use crate::DTO::{
-	Manifest::Family::Struct as Family,
+	Manifest::Family::ManifestFamilyRow as Family,
 	Model::{
-		Family_Model::Struct as Family_Model,
-		Field_Model::Struct as Field_Model,
-		Ts_Shape::Enum as Ts_Shape,
+		Family_Model::ModelFamily_Model as Family_Model,
+		Field_Model::ModelField_Model as Field_Model,
+		Ts_Shape::ModelTs_Shape as Ts_Shape,
 	},
 };

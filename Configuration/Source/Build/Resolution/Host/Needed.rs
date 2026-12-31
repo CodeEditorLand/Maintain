@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 
 	To:&str,
 
-	Preset:&crate::Build::Resolution::Route::Table::Preset::Struct,
+	Preset:&crate::Build::Resolution::Route::Table::Preset::TablePreset,
 ) -> bool {
 	if To.starts_with("Cocoon/") || From.contains("/Cocoon/") {
 		return Preset.ExtensionHost == "CocoonNode"
@@ -37,14 +37,7 @@ pub(crate) fn Fn(
 	true
 }
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
 use crate::Build::Resolution::Host::{
-	Resolution::Struct as Resolution,
-	Resolve::Fn as Resolve,
-	Resource_Key::Fn as Resource_Key,
-	Server_Entry::Fn as Server_Entry,
-	Workbench_Route::Fn as Workbench_Route,
+	Resolution::HostResolution as Resolution,
 };
 use self::Fn as Needed;

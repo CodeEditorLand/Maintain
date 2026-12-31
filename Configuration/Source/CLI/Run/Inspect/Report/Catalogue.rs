@@ -11,31 +11,31 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Print every Division/Operation address in the Composite catalogue.
-pub fn Fn() -> Type<()> {
+pub fn Fn() -> ErrorResultType<()> {
 	Composite::Vocabulary::Catalogue::Validate::Fn()
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Addresses =
 		Composite::Vocabulary::Catalogue::Lookup::All_Addresses::Fn();
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Kind,
+		Evidential::Record::Word::Enum::RecordWord::Kind,
 		&[
 			"Catalogue",
 			&Composite::Vocabulary::Catalogue::Lookup::Count::Fn().to_string(),
 		],
 	);
 
-	for Each in Composite::Vocabulary::Catalogue::Division::Enum::All() {
+	for Each in Composite::Vocabulary::Catalogue::Division::CatalogueDivision::All() {
 		::Runtime::Report::Line::Fn(
-			Evidential::Record::Word::Enum::Enum::Note,
+			Evidential::Record::Word::Enum::RecordWord::Note,
 			&[Each.Number(), Each.Name(), &Each.Operations().len().to_string()],
 		);
 	}
 
 	for Each in &Addresses {
 		::Runtime::Report::Line::Fn(
-			Evidential::Record::Word::Enum::Enum::Note,
+			Evidential::Record::Word::Enum::RecordWord::Note,
 			&[Each],
 		);
 	}
@@ -43,4 +43,4 @@ pub fn Fn() -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

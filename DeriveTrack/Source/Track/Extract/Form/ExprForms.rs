@@ -12,7 +12,7 @@
 
 /// The predicate forms one expression states, when the predicate is not a
 /// match.
-pub fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
+pub fn Fn(Expression:&Expr) -> Vec<Predicate::ProjectPredicateEnum> {
 	match Expression {
 		Expr::Paren(Each) => {
 			crate::Track::Extract::Form::ExprForms::Fn(&Each.expr)
@@ -37,7 +37,7 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 						Literal(&Each.right),
 					) {
 						(true, Some(Text)) => {
-							vec![Predicate::Enum::Exact(Text)]
+							vec![Predicate::ProjectPredicateEnum::Exact(Text)]
 						},
 
 						_ => {
@@ -46,11 +46,11 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 								Literal(&Each.left),
 							) {
 								(true, Some(Text)) => {
-									vec![Predicate::Enum::Exact(Text)]
+									vec![Predicate::ProjectPredicateEnum::Exact(Text)]
 								},
 
 								_ => {
-									vec![Predicate::Enum::Other(Text(
+									vec![Predicate::ProjectPredicateEnum::Other(Text(
 										Expression,
 									))]
 								},
@@ -59,7 +59,7 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 					}
 				},
 
-				_ => vec![Predicate::Enum::Other(Text(Expression))],
+				_ => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
 			}
 		},
 
@@ -67,25 +67,25 @@ pub fn Fn(Expression:&Expr) -> Vec<Predicate::Enum> {
 			match (Each.method.to_string().as_str(), Each.args.first()) {
 				("starts_with", Some(Value)) => {
 					match Literal(Value) {
-						Some(Text) => vec![Predicate::Enum::Prefix(Text)],
+						Some(Text) => vec![Predicate::ProjectPredicateEnum::Prefix(Text)],
 
-						None => vec![Predicate::Enum::Other(Text(Expression))],
+						None => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
 					}
 				},
 
 				("ends_with", Some(Value)) => {
 					match Literal(Value) {
-						Some(Text) => vec![Predicate::Enum::Suffix(Text)],
+						Some(Text) => vec![Predicate::ProjectPredicateEnum::Suffix(Text)],
 
-						None => vec![Predicate::Enum::Other(Text(Expression))],
+						None => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
 					}
 				},
 
-				_ => vec![Predicate::Enum::Other(Text(Expression))],
+				_ => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
 			}
 		},
 
-		_ => vec![Predicate::Enum::Other(Text(Expression))],
+		_ => vec![Predicate::ProjectPredicateEnum::Other(Text(Expression))],
 	}
 }
 

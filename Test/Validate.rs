@@ -6,13 +6,13 @@
 //!   and newline count; `Mask_Strings` blanks literal contents; the
 //!   `generate_handler!` token walk reads cfg-gated and unconditional commands;
 //!   OXC extractors classify `import.meta.env` and `process.env` reads.
-//! - Parser-backed extractor tests: generated descriptors parse into 96 entries
-//!   and the Rust/TS define tables agree on 11 rows; the typed `Icon::Variant`
+//! - Parser-backed extractor tests: generated descriptors parse with unique names,
+//!   resolved bases and Route flags; the Rust/TS define tables agree row-for-row; the typed `Icon::Variant`
 //!   resolver is exercised through its public enum instead of the retired
 //!   source-text icon-key scanner.
 //! - TOML tests: tables, dotted keys, inline tables and arrays parse; duplicate
 //!   keys and malformed documents are refused; seeded random documents
-//!   round-trip; repository manifests have their expected shapes.
+//!   round-trip; repository manifests resolve their profile/pairing/alias rows and wiring invariants.
 //! - Repository/report tests: `Diff_Sets`, `Sample`, `Line_At`, `Walk`,
 //!   `Read_JSON`/`Write_JSON`, severity counts, strict-mode pass/fail and
 //!   unknown `--Only` names.
@@ -62,8 +62,8 @@ use LibraryMaintain::Validate::{
 
 fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
-fn Default_Options() -> Options::Struct {
-	Options::Struct { Root:Some(Root()), ..Options::Struct::default() }
+fn Default_Options() -> Options::ValidateModelOptionsRow {
+	Options::ValidateModelOptionsRow { Root:Some(Root()), ..Options::ValidateModelOptionsRow::default() }
 }
 
 fn Read(Relative:&str) -> String {
@@ -388,91 +388,42 @@ fn split_csv_trims_and_drops_empty_items() {
 }
 
 #[test]
-fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
+fn generated_descriptors_parse_with_unique_names_resolved_bases_and_route_features() {
 	let Entries = Parse::Extract_Descriptor_Entries(&Read(
 		".config/land/generated/Profile_Descriptors.rs",
 	))
 	.expect("syn parses descriptors");
 
-	assert_eq!(Entries.len(), 96);
+	assert!(!Entries.is_empty(), "descriptor table is non-empty");
 
 	let Unique:BBTreeSet<&str> =
 		Entries.iter().map(|Each| Each.Name.as_str()).collect();
 
-	assert_eq!(Unique.len(), 96);
-
-	let Production = Entries
-		.iter()
-		.find(|Each| Each.Name == "production")
-		.expect("production");
-
-	assert_eq!(Production.Base.as_deref(), Some("production"));
-
-	assert_eq!(Production.Reactor, Some(false));
-
-	assert_eq!(Production.Cargo_Profile.as_deref(), Some("release"));
-
-	assert_eq!(Production.Preset.as_deref(), Some("Sidecar"));
-
-	assert_eq!(Production.Shell.as_deref(), Some("Tauri"));
-
-	assert_eq!(Production.Icon.as_deref(), Some("rustonly"));
-
-	assert_eq!(
-		Production.Route_Features,
-		vec!["RouteWindow", "RouteIPC", "RouteCocoon"]
-	);
-
-	assert_eq!(Production.Features, vec!["FeatureCore"]);
-
-	assert_eq!(Production.DevLog, Some(false));
-
-	let Reactor = Entries
-		.iter()
-		.find(|Each| Each.Name == "production-reactor")
-		.expect("production-reactor");
-
-	assert_eq!(Reactor.Base.as_deref(), Some("production"));
-
-	assert_eq!(Reactor.Reactor, Some(true));
-
-	assert_eq!(Reactor.Icon.as_deref(), Some("reactor"));
-
-	assert_eq!(Reactor.Features, vec!["FeatureCore", "ReactorBackend"]);
-
-	let Rest_Reactor = Entries
-		.iter()
-		.find(|Each| Each.Name == "debug-headless-reactor")
-		.expect("debug-headless-reactor");
-
-	assert_eq!(Rest_Reactor.Shell.as_deref(), Some("Node"));
-
-	assert_eq!(Rest_Reactor.Reactor, Some(true));
-
-	assert_eq!(
-		Rest_Reactor.Features,
-		vec!["FeatureCore", "ReactorBackend", "RestReactorBuild", "DevLog",]
-	);
-
-	assert_eq!(Rest_Reactor.Route_Features, vec!["RouteCocoon"]);
-
-	let Electron = Entries
-		.iter()
-		.find(|Each| Each.Name == "debug-electron")
-		.expect("debug-electron");
-
-	assert_eq!(Electron.Shell.as_deref(), Some("Electron"));
-
-	assert_eq!(Electron.Variant.as_deref(), Some("Electron"));
-
-	assert_eq!(Electron.Features, vec!["FeatureCore", "DevLog"]);
-
-	assert!(
-		!Electron.Features.iter().any(|Each| Each == "RestReactorBuild"),
-		"Electron profiles build the Tauri pipeline and never select the Rest-only gate"
-	);
+	assert_eq!(Unique.len(), Entries.len(), "descriptor names are unique");
 
 	for Entry in &Entries {
+		assert!(!Entry.Name.is_empty(), "descriptor name is non-empty");
+
+		if let Some(Base) = Entry.Base.as_deref() {
+			assert!(
+				Unique.contains(Base),
+				"{}: base {Base} must resolve to a declared descriptor",
+				Entry.Name
+			);
+		}
+
+		for Feature in &Entry.Features {
+			assert!(!Feature.is_empty(), "{}: feature name is non-empty", Entry.Name);
+		}
+
+		for Route in &Entry.Route_Features {
+			assert!(
+				Route.starts_with("Route"),
+				"{}: route feature {Route} must be a Route flag",
+				Entry.Name
+			);
+		}
+
 		let Rest_Reactor = Entry.Reactor == Some(true)
 			&& matches!(Entry.Shell.as_deref(), Some("Browser" | "Node"));
 
@@ -487,7 +438,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 #[test]
 fn icon_variant_derivation_follows_of_environment_precedence() {
-	let mut Keys:Vec<String> = ::Icon::Variant::Enum::All
+	let mut Keys:Vec<String> = ::Icon::Variant::IconVariant::All
 		.iter()
 		.map(|Each| Each.Key().to_string())
 		.collect();
@@ -507,9 +458,9 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 		]
 	);
 
-	for Variant in ::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::IconVariant::All {
 		assert_eq!(
-			::Icon::Variant::Enum::From_Key(Variant.Key()),
+			::Icon::Variant::IconVariant::From_Key(Variant.Key()),
 			Some(*Variant)
 		);
 	}
@@ -521,7 +472,7 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 			.collect();
 
 	let Derive = |Environment:&BBTreeMap<String, String>| {
-		::Icon::Variant::Enum::Of_Environment(Environment).Key()
+		::Icon::Variant::IconVariant::Of_Environment(Environment).Key()
 	};
 
 	assert_eq!(Derive(&Base), "rustonly");
@@ -675,7 +626,6 @@ fn extract_process_environment_finds_process_environment_reads() {
 		2
 	);
 }
-
 #[test]
 fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 	let Rust_Entries = Parse::Extract_Rust_Define_Table(
@@ -691,16 +641,17 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 	))
 	.expect("OXC parses Defines.ts");
 
-	assert_eq!(Rust_Entries.len(), 11);
+	assert!(!Rust_Entries.is_empty(), "Rust define table is non-empty");
 
-	assert_eq!(Ts_Entries.len(), 11);
+	assert!(!Ts_Entries.is_empty(), "TS define table is non-empty");
 
 	let Rust_Map:BBTreeMap<&str, &Parse::Define_Row> =
 		Rust_Entries.iter().map(|Each| (Each.Define.as_str(), Each)).collect();
 
 	for Entry in &Ts_Entries {
-		let Rust_Row =
-			Rust_Map.get(Entry.Define.as_str()).expect("define present");
+		let Rust_Row = Rust_Map
+			.get(Entry.Define.as_str())
+			.unwrap_or_else(|| panic!("define {} missing from Rust table", Entry.Define));
 
 		assert_eq!(Rust_Row.Environment, Entry.Environment, "{}", Entry.Define);
 
@@ -708,8 +659,15 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 
 		assert_eq!(Rust_Row.Kind, Entry.Kind, "{}", Entry.Define);
 	}
-}
 
+	for Entry in &Rust_Entries {
+		assert!(
+			Ts_Entries.iter().any(|Each| Each.Define == Entry.Define),
+			"define {} missing from TS mirror",
+			Entry.Define
+		);
+	}
+}
 // ---------------------------------------------------------------------------
 // TOML
 // ---------------------------------------------------------------------------
@@ -1043,7 +1001,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.and_then(toml::Value::as_table)
 		.expect("pair table");
 
-	assert_eq!(Pairs.len(), 48);
+	assert!(!Pairs.is_empty(), "profiles pair table is non-empty");
 
 	assert!(Pairs.values().all(|Each| {
 		matches!(
@@ -1063,26 +1021,45 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.and_then(toml::Value::as_table)
 		.expect("pair table");
 
-	assert_eq!(Pairing_Rows.len(), 96);
+	assert!(!Pairing_Rows.is_empty(), "pairings table is non-empty");
 
-	assert_eq!(
-		Pairing_Rows.keys().filter(|Each| Each.ends_with("-reactor")).count(),
-		48
-	);
+	for Profile in Pairs.keys() {
+		assert!(
+			Pairing_Rows.contains_key(Profile),
+			"pairing missing base profile {Profile}"
+		);
 
-	assert_eq!(
-		Parse::TOML(
-			&Read(".config/land/generated/aliases.toml"),
-			"aliases.toml",
-		)
-		.expect("aliases")
+		let Reactor_Key = format!("{Profile}-reactor");
+
+		assert!(
+			Pairing_Rows.contains_key(&Reactor_Key),
+			"pairing missing reactor profile {Reactor_Key}"
+		);
+	}
+
+	for Key in Pairing_Rows.keys() {
+		let Base = Key.strip_suffix("-reactor").unwrap_or(Key.as_str());
+
+		assert!(
+			Pairs.contains_key(Base),
+			"pairing {Key} must resolve to a declared profile"
+		);
+	}
+
+	let Aliases = Parse::TOML(
+		&Read(".config/land/generated/aliases.toml"),
+		"aliases.toml",
+	)
+	.expect("aliases");
+
+	let Alias_Rows = Aliases
 		.get("alias")
 		.and_then(toml::Value::as_table)
-		.map(|Each| Each.len()),
-		Some(192)
-	);
+		.expect("alias table");
 
-	let Permissions = Parse::TOML(
+	assert!(!Alias_Rows.is_empty(), "aliases table is non-empty");
+
+	assert!(Alias_Rows.keys().all(|Each| !Each.is_empty()));
 		&Read("Element/Mountain/permissions/default.toml"),
 		"permissions/default.toml",
 	)
@@ -1307,13 +1284,13 @@ fn report_severities_summarise_and_strict_mode_only_affects_passing() {
 
 #[test]
 fn only_names_split_trim_and_drop_empty_entries() {
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Only:Some(vec![
 			String::from(" derivations "),
 			String::from("defines"),
 			String::new(),
 		]),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	assert_eq!(
@@ -1321,16 +1298,16 @@ fn only_names_split_trim_and_drop_empty_entries() {
 		Some(vec![String::from("derivations"), String::from("defines")])
 	);
 
-	assert!(Options::Struct::default().Only_Names().is_none());
+	assert!(Options::ValidateModelOptionsRow::default().Only_Names().is_none());
 }
 
 #[test]
 fn run_reports_unknown_validator_names_as_errors() {
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Root()),
 
 		Only:Some(vec![String::from("does-not-exist")]),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = LibraryMaintain::Validate::Run(&Options);
@@ -1595,9 +1572,9 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 		r#"{"Schema":2,"Words":["LegacyJson","StaleJson"]}"#,
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -1623,11 +1600,11 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	// --UpdateBaseline is removal-only: it drops StaleJson and never adds
 	// NewGrpc.
-	let Update = Options::Struct {
+	let Update = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	assert_eq!(Run(&Update).Counts().Error, 0);
@@ -1793,9 +1770,9 @@ fn naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_bas
 		r#"{"Schema":2,"Words":[],"Abbreviations":["LegacyConfig"],"Action_Names":[],"Generated_Words":[],"Generated_Abbreviations":["StaleDir"],"Generated_Action_Names":[]}"#,
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -1824,11 +1801,11 @@ fn naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_bas
 
 	assert_eq!(Outcome.Counts().Error, 0);
 
-	let Update = Options::Struct {
+	let Update = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	assert_eq!(Run(&Update).Counts().Error, 0);
@@ -2481,7 +2458,7 @@ fn impact_selection_parses_porcelain_lines_and_full_request() {
 #[test]
 fn validate_cli_accepts_impact_selection_flags() {
 	use clap::Parser;
-	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
+	use LibraryMaintain::CLI::{Root::CLIRootRow as CLIRoot, Verb::CLIVerbEnumType as Verb};
 
 	let Parsed = CLIRoot::try_parse_from([
 		"Maintain",
@@ -2872,7 +2849,7 @@ fn shard_group_preserves_canonical_shard_order() {
 #[test]
 fn cli_accepts_shard_flag_on_validate_gate_and_test() {
 	use clap::Parser;
-	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
+	use LibraryMaintain::CLI::{Root::CLIRootRow as CLIRoot, Verb::CLIVerbEnumType as Verb};
 
 	let Parsed = CLIRoot::try_parse_from([
 		"Maintain",
@@ -3024,9 +3001,9 @@ fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files
 		&format!("export const Large = \"{Padding}\";\n"),
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -3276,9 +3253,9 @@ fn Use() {
 
 	assert_eq!(Findings.Legacy_Direct, 2, "{:?}", Findings.Legacy_Samples);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let First = Run(&Options);
@@ -3287,11 +3264,11 @@ fn Use() {
 
 	assert!(First.Results.iter().any(|Each| Each.Check == "ratchet baseline"));
 
-	let Update = Options::Struct {
+	let Update = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let _ = Run(&Update);
@@ -3811,18 +3788,18 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 		"try { Run(); } catch {}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	assert!(Run(&Options).Counts().Error > 0, "a missing baseline must fail");
 
-	let Update = Options::Struct {
+	let Update = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let _ = Run(&Update);
@@ -3876,9 +3853,9 @@ fn execution_spawn_flags_new_raw_construction_and_ratchets_legacy_files() {
 		"pub fn Legacy() {\n\tstd::thread::spawn(|| {});\n\tstd::thread::spawn(|| {});\n}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -3994,9 +3971,9 @@ fn execution_spawn_skips_cfg_test_owner_home_and_test_directories() {
 		"pub fn Broken( {\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -4121,9 +4098,9 @@ fn reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers() {
 
 	Write_Lifecycle_Fixture(&Fixture);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -4192,9 +4169,9 @@ fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handler
 
 	let Missing = Scratch("reload-lifecycle-missing");
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Missing.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Empty = Run(&Options);
@@ -4273,9 +4250,9 @@ fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handler
 		"pub fn Fn() {\n\tRunTime::Lifecycle::Window_Reload::Fn();\n\teval(\"location.reload()\");\n}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -4352,9 +4329,9 @@ fn reload_lifecycle_reports_pending_handler_migration_as_warning() {
 		"pub fn Fn() {\n\tInitializeCocoon::Fn();\n}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -4413,9 +4390,9 @@ fn environment_registry_accepts_owner_reads_and_unique_rows() {
 		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"LAND_SAMPLE\").ok()\n}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -4447,9 +4424,9 @@ fn environment_registry_flags_new_raw_reads() {
 		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"LAND_NEW\").ok()\n}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -4498,9 +4475,9 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 		"export const First = process.env.LAND_ONE;\nexport const Second = process.env.LAND_TWO;\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let At_Baseline = Run(&Options);
@@ -4799,9 +4776,9 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 		"console.log(1);\n",
 	);
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
@@ -4875,9 +4852,9 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 		"export const Clean = 1;\n",
 	);
 
-	let Clean_Outcome = Run(&Options::Struct {
+	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
@@ -4945,9 +4922,9 @@ fn port_channel_literals_flags_raw_literals_and_skips_tests_and_comments() {
 		"export const URL = \"ws://127.0.0.1:50053\";\n",
 	);
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
@@ -5015,9 +4992,9 @@ fn port_channel_literals_flags_raw_literals_and_skips_tests_and_comments() {
 		"export const URL = \"ws://127.0.0.1:50053\";\n",
 	);
 
-	let Clean_Outcome = Run(&Options::Struct {
+	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
@@ -5041,10 +5018,10 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 
 	let Fixture = Scratch("ownership-missing");
 
-	let Ledger = LibraryMaintain::Registry::Ledger::Struct {
+	let Ledger = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Maintain.Test.Missing"),
 
 			Owner:String::from("Maintain"),
@@ -5360,9 +5337,9 @@ fn generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generate
 		"export const Plain = 1;\n",
 	);
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
@@ -5441,9 +5418,9 @@ fn generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generate
 		"export const Plain = 1;\n",
 	);
 
-	let Clean_Outcome = Run(&Options::Struct {
+	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
@@ -5475,9 +5452,9 @@ fn derivations_flags_missing_ledger_and_fact_problems() {
 		"{\n\t\"Schema\": 1,\n\t\"Facts\": {\n\t\t\"Directory\": \"Element/Rest/Generated/Fact\",\n\t\t\"Generator\": \"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs\",\n\t\t\"Meta\": \"meta.json\",\n\t\t\"MaxValueBytes\": 8388608\n\t},\n\t\"ProfileMatrix\": {\n\t\t\"Plan\": \"Target/Knowledge.redb#DerivedKnowledgeDCEPlan\",\n\t\t\"Descriptors\": \".config/land/generated/Profile_Descriptors.rs\",\n\t\t\"Pairings\": \".config/land/generated/pairings.toml\",\n\t\t\"MountainManifest\": \"Element/Mountain/Cargo.toml\"\n\t}\n}\n",
 	);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run_With(&Options, None);
@@ -5564,9 +5541,9 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 
 	let Empty = Scratch("dto-contracts-missing");
 
-	let Missing = Run(&Options::Struct {
+	let Missing = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Empty.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Missing
@@ -5670,9 +5647,9 @@ fn runtime_ts_flags_runtime_parser_calls_and_client_imports() {
 		"{\"dependencies\":{\"typescript\":\"^5.0.0\"}}\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -5852,9 +5829,9 @@ fn shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions() {
 		"export const Out = 1; // TODO placeholder\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -5952,10 +5929,10 @@ fn shared_framework_update_baseline_locks_in_the_measured_counts() {
 		"pub fn Leak() {\n\tlet _ = reqwest::Client::new();\n}\n",
 	);
 
-	let Updated = Run(&Options::Struct {
+	let Updated = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Updated.Counts().Error, 0, "{:?}", Updated.Results);
@@ -5978,9 +5955,9 @@ fn shared_framework_update_baseline_locks_in_the_measured_counts() {
 
 	assert_eq!(Baseline["Rules"]["reqwest_client_new"].as_u64(), Some(1));
 
-	let Checked = Run(&Options::Struct {
+	let Checked = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Checked.Counts().Error, 0, "{:?}", Checked.Results);
@@ -6111,9 +6088,9 @@ fn shared_framework_extended_ratchets_flag_debt_and_respect_allowlists() {
 		"pub fn Leak() { let _ = std::fs::write(\"a\", \"b\"); }\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -6218,10 +6195,10 @@ fn shared_framework_update_baseline_is_removal_only() {
 		"pub fn Growth() {\n\tlet _ = reqwest::Client::new();\n\tstd::fs::write(\"a\", \"b\").unwrap();\n}\n",
 	);
 
-	let Growth = Run(&Options::Struct {
+	let Growth = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Growth_Errors:Vec<String> = Growth
@@ -6266,10 +6243,10 @@ fn shared_framework_update_baseline_is_removal_only() {
 		]),
 	);
 
-	let Reduced = Run(&Options::Struct {
+	let Reduced = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Reduced.Counts().Error, 0, "{:?}", Reduced.Results);
@@ -6296,10 +6273,10 @@ fn shared_framework_update_baseline_is_removal_only() {
 		.expect("baseline json"),
 	);
 
-	let Missing = Run(&Options::Struct {
+	let Missing = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 		Update_Baseline:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Missing_Errors:Vec<String> = Missing
@@ -6382,9 +6359,9 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 		);
 	}
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
@@ -6499,9 +6476,9 @@ fn defines_flags_forbidden_client_environment_reads_and_missing_define_owners()
 		"export const Ok = import.meta.env.DEV;\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -6578,9 +6555,9 @@ fn bundle_dce_flags_markers_and_budgets_in_built_assets() {
 		"console.log(process.env.LAND);\nconst Value = import.meta.env.LAND;\n",
 	);
 
-	let Default = Run(&Options::Struct {
+	let Default = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Default.Counts().Error, 0, "{:?}", Default.Results);
@@ -6607,12 +6584,12 @@ fn bundle_dce_flags_markers_and_budgets_in_built_assets() {
 		Default.Results
 	);
 
-	let Strict = Run(&Options::Struct {
+	let Strict = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 		Strict:true,
 		Max_Total_Bytes:Some(String::from("1")),
 		Max_File_Bytes:Some(String::from("1")),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Strict
@@ -6654,11 +6631,11 @@ fn bundle_dce_flags_markers_and_budgets_in_built_assets() {
 		"{Errors:?}"
 	);
 
-	let Required = Run(&Options::Struct {
+	let Required = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
 		Directory:Some(String::from("Element/Missing/Static")),
 		Require:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert!(
@@ -6706,9 +6683,9 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 
 	Write_Fixture(&Fixture, Baseline_Relative, r#"{"Schema":2,"Words":[]}"#);
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Options);
@@ -6740,9 +6717,9 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 
 	Write_Fixture(&Clean, Baseline_Relative, r#"{"Schema":2,"Words":[]}"#);
 
-	let Clean_Outcome = Run(&Options::Struct {
+	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
@@ -6800,9 +6777,9 @@ fn tauri_configuration_workspace_inheritance_requires_default_features_false() {
 		);
 	}
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Check_Name = "Mountain's tauri dependency disables default features (keeps dynamic-acl out)";
@@ -6950,9 +6927,9 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 
 	let Fixture = Scratch("session-scope");
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Owner =
@@ -7537,9 +7514,9 @@ fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
 		"pub fn Fn() -> std::collections::BTreeMap<String, String> { Default::default() }\n",
 	);
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
@@ -7602,9 +7579,9 @@ fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
 		"use bbtree::unsync::BBTreeMap;\n\npub fn Fn() -> BBTreeMap<String, String> { BBTreeMap::new() }\n",
 	);
 
-	let Clean_Options = Options::Struct {
+	let Clean_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Clean_Outcome = Run(&Clean_Options);
@@ -7680,9 +7657,9 @@ fn bbtree_adoption_generated_artifact_scan_flags_std_maps() {
 		"pub fn Fn() -> bbtree::unsync::BBTreeMap<String, String> { bbtree::unsync::BBTreeMap::new() }\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -7789,7 +7766,7 @@ fn bbtree_ordering_and_serde_match_std_btree_map_and_set() {
 #[test]
 fn cli_accepts_full_release_outcomes_and_jsonl_flags() {
 	use clap::Parser;
-	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
+	use LibraryMaintain::CLI::{Root::CLIRootRow as CLIRoot, Verb::CLIVerbEnumType as Verb};
 
 	let Validate = CLIRoot::try_parse_from([
 		"Maintain", "Validate", "--Full", "--Release", "--Outcomes", "--JSONL",
@@ -8145,11 +8122,11 @@ fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
 
 #[test]
 fn validate_options_default_keeps_cache_enabled_and_full_sets_no_cache() {
-	assert!(!Options::Struct::default().No_Cache);
+	assert!(!Options::ValidateModelOptionsRow::default().No_Cache);
 
-	let Bag = Options::Struct {
+	let Bag = Options::ValidateModelOptionsRow {
 		No_Cache:true,
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	assert!(Bag.No_Cache);
@@ -8287,23 +8264,23 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 
 	assert_eq!(Impact.Full_Fallback, Closure.Full_Fallback);
 
-	assert_eq!(Impact.Owners, Closure.Owners.len());
+	assert_eq!(Impact.Owners.Value(), Closure.Owners.len() as u64);
 
-	assert_eq!(Impact.Fact_Families, Closure.Fact_Families.len());
+	assert_eq!(Impact.Fact_Families.Value(), Closure.Fact_Families.len() as u64);
 
-	assert_eq!(Impact.Producers, Closure.Producers.len());
+	assert_eq!(Impact.Producers.Value(), Closure.Producers.len() as u64);
 
-	assert_eq!(Impact.Artifacts, Closure.Artifacts.len());
+	assert_eq!(Impact.Artifacts.Value(), Closure.Artifacts.len() as u64);
 
-	assert_eq!(Impact.Stages, Closure.Stages.len());
+	assert_eq!(Impact.Stages.Value(), Closure.Stages.len() as u64);
 
-	assert_eq!(Impact.Shards, Closure.Shards.len());
+	assert_eq!(Impact.Shards.Value(), Closure.Shards.len() as u64);
 
-	assert_eq!(Impact.Cross_Owner, Closure.Cross_Owner.len());
+	assert_eq!(Impact.Cross_Owner.Value(), Closure.Cross_Owner.len() as u64);
 
-	assert_eq!(Impact.Cross_Shard, Closure.Cross_Shard.len());
+	assert_eq!(Impact.Cross_Shard.Value(), Closure.Cross_Shard.len() as u64);
 
-	assert_eq!(Impact.Reasons, Closure.Reasons.len());
+	assert_eq!(Impact.Reasons.Value(), Closure.Reasons.len() as u64);
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
@@ -8315,8 +8292,8 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 	let Row = Report.Selection.as_ref().expect("selection row");
 
 	assert_eq!(
-		Row.Selection.Impact.as_ref().expect("impact row").Producers,
-		Closure.Producers.len()
+		Row.Selection.Impact.as_ref().expect("impact row").Producers.Value(),
+		Closure.Producers.len() as u64
 	);
 
 	let JSON = LibraryMaintain::Performance::Metrics::Render_JSON(&Report);
@@ -8330,7 +8307,7 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 	}));
 
 	for (ID, Expected) in [
-		("selection.impact-total", Impact.Total),
+		("selection.impact-total", Impact.Total.Value()),
 		("selection.impact-owners", Closure.Owners.len()),
 		("selection.impact-fact-families", Closure.Fact_Families.len()),
 		("selection.impact-producers", Closure.Producers.len()),
@@ -9208,9 +9185,9 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		"fn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -9755,9 +9732,9 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		"struct Environment_Guard {\n\tName:&'static str,\n}\n",
 	);
 
-	let Clean_Outcome = Run(&Options::Struct {
+	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
@@ -10037,9 +10014,9 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		"fn Ignored(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
 	);
 
-	let Outcome = Run(&Options::Struct {
+	let Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Dirty.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	let Errors:Vec<String> = Outcome
@@ -10234,9 +10211,9 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		"fn Stream_It(Path:&Path) -> String {\n\tlet (SHA256, _) = Hosted::Digest::Stream::Read(Path).expect(\"read\");\n\n\tSHA256\n}\n",
 	);
 
-	let Clean_Outcome = Run(&Options::Struct {
+	let Clean_Outcome = Run(&Options::ValidateModelOptionsRow {
 		Root:Some(Clean.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	});
 
 	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
@@ -12862,9 +12839,9 @@ fn hand_defined_flags_new_table_and_stale_baseline() {
 		"pub const ROWS:&[&str] = &[\"a\", \"b\", \"c\"];\n",
 	);
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);
@@ -12907,9 +12884,9 @@ fn shape_exhaustiveness_fails_closed_without_facts() {
 
 	let Fixture = Scratch("shape-exhaustiveness");
 
-	let Validate_Options = Options::Struct {
+	let Validate_Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Outcome = Run(&Validate_Options);

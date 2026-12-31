@@ -17,11 +17,11 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Emitted:&[ChannelRow::Struct],
-) -> Type<super::super::super::Artefact::Struct> {
+	Emitted:&[ChannelRow::ProjectChannelRow],
+) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let Rows = super::Rows::Fn(LandRoot, Emitted)?;
 
-	Ok(super::super::super::Artefact::Struct {
+	Ok(super::super::super::Artefact::SyncArtefact {
 		Path:LandRoot.join(super::Constants::Destination::Const),
 		Text:super::Render::Fn(&Rows)?,
 	})
@@ -30,4 +30,4 @@ pub fn Fn(
 use std::path::Path;
 
 use ::DeriveSkyChannel::SkyChannel::Project::Channel as ChannelRow;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

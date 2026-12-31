@@ -9,7 +9,7 @@ pub(crate) fn Fn(
 	Why:&str,
 
 	Installers:&BBTreeMap<String, String>,
-) -> Status::Struct {
+) -> Status::RequireStatusRow {
 	let Program = crate::Update::Inventory::Tool::Check::Head::Fn(Args);
 
 	let Rest:Vec<&str> =
@@ -23,7 +23,7 @@ pub(crate) fn Fn(
 		false => String::new(),
 	};
 
-	Status::Struct {
+	Status::RequireStatusRow {
 		Install:crate::Update::Inventory::Tool::Install::Preset::Fn(Installers)
 			.to_string(),
 
@@ -37,10 +37,12 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::path::Path;
-
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use ::Runtime::Command;
+
+use crate::Update::Inventory::Require::{
+	Kind,
+	Status,
+	InventoryRequire,
+};

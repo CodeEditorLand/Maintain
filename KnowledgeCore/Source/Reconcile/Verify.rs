@@ -5,7 +5,7 @@ pub(in crate::Reconcile) fn Fn(
 	LandRoot:&Path,
 
 	Bytes:&[u8],
-) -> Type<Verdict> {
+) -> ErrorResultType<Verdict> {
 	let Artifact = super::Field::Fn(Bytes, "Artifact")?;
 
 	let Attempt = super::Field::Fn(Bytes, "Attempt")?;
@@ -29,7 +29,7 @@ pub(in crate::Reconcile) fn Fn(
 #[cfg(test)]
 mod Tests {
 	use super::Fn;
-	use super::super::Verdict::Enum as Verdict;
+	use super::super::Verdict::ReconcileVerdictEnum as Verdict;
 
 	#[test]
 	fn streams_large_artifact_digest_and_reports_match_drift_unreadable() {
@@ -77,6 +77,6 @@ mod Tests {
 }
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use super::Verdict::Enum as Verdict;
+use super::Verdict::ReconcileVerdictEnum as Verdict;

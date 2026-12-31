@@ -125,7 +125,7 @@ pub const Baseline_Relative:&str =
 
 /// First-party roots scanned by the naming ratchet.
 const Roots:&[&str] =
-	&["Element", "Substrate", "Container", "Script", "Require"];
+	&["Element", "Substrate", "TelemetryStack", "Script", "Require"];
 
 /// Source suffixes whose identifiers are scanned.
 const Extensions:&[&str] = &[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"];
@@ -941,7 +941,7 @@ pub fn Scan(Root:&Path) -> Counts {
 	// the bounded samples and occurrence totals match a sequential pass.
 	let Source_Outcomes:Vec<Counts> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Source_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Source_File(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Source_File(
 				Relative, File,
 			))
 		})
@@ -1001,7 +1001,7 @@ pub fn Scan(Root:&Path) -> Counts {
 
 	let Generated_Outcomes:Vec<Counts> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Generated_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Generated_File(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Generated_File(
 				Relative, File,
 			))
 		})
@@ -1249,7 +1249,7 @@ fn Report_New<F:Fn(&str) -> String>(
 }
 
 /// Run the acronym, full-word and action naming ratchet; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("acronym-naming");

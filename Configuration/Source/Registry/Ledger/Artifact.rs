@@ -12,7 +12,7 @@
 
 /// One declared generated-artifact family of the generation-ledger view.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct LedgerArtifactRow {
 	/// Stable artifact-family id (`<Domain>.<Surface>.<Name>`).
 	pub ID:String,
 
@@ -53,4 +53,49 @@ pub struct Struct {
 
 	/// Gate or validator that owns this family's semantic freshness.
 	pub Gate:String,
+}
+
+/// Validates one declared artifact-family row: ID and Domain are required.
+pub fn Validate_Artifact(Body:&LedgerArtifactRow) -> Result<(), String> {
+	if Body.ID.trim().is_empty() || Body.Domain.trim().is_empty() {
+		return Err(format!(
+			"ledger artifact `{}`: ID and Domain are required",
+			Body.ID
+		));
+	}
+
+	Ok(())
+}
+
+/// Canonical ledger-artifact Container kind (`Body = Struct`).
+Common::Define_Notice_Kind!(
+	LedgerArtifactKind,
+	"LedgerArtifact",
+	LedgerArtifactRow,
+	Columns = [
+		"ID",
+		"Domain",
+		"Producer",
+		"Source",
+		"Version",
+		"Schema",
+		"Certificate",
+		"Inputs",
+		"Outputs",
+		"Regen",
+		"Policy",
+		"CertificatePolicy",
+		"Gate",
+	],
+	Validate = Validate_Artifact
+);
+
+/// Canonical Container row for one declared artifact family.
+pub type ArtifactRow = Common::Notice::Row<LedgerArtifactKind>;
+
+impl LedgerArtifactRow {
+	/// Wraps this artifact body as one canonical Container row.
+	pub fn As_Container(&self) -> ArtifactRow {
+		ArtifactRow::From_Body(format!("Artifact/{}", self.ID), self.clone())
+	}
 }

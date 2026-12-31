@@ -2,11 +2,11 @@
 
 /// Plan the registry pin or the range expansion one entry needs.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::Struct,
+	Target:&::Manifest::ManifestManifest,
 
-	Entry:&Cargo::Entry::Struct,
+	Entry:&Cargo::Entry::CargoEntryRow,
 
 	Version:&str,
 
@@ -40,8 +40,8 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	Out.Actions.push(Action::Enum::Write {
-		Ecosystem:Kind::Enum::Cargo,
+	Out.Actions.push(Action::ModelActionEnum::Write {
+		Ecosystem:Kind::ManifestKindEnum::Cargo,
 		Exact:false,
 		File:Target.Path.clone(),
 		From:Version.to_string(),
@@ -55,20 +55,19 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
+
+use ::Manifest::{
+	Bare,
+	Cargo,
+	Kind,
+};
+
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::{
+		Model::Action,
+		PlanningPlanRow,
 	},
 };

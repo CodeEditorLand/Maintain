@@ -152,3 +152,138 @@ pub struct Output {
 	/// Every error row's message, in check order.
 	pub Problems:Vec<String>,
 }
+
+/// Validates one Field row: Name is required.
+pub fn Validate_Field(Body:&Field) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("CodegenContractField: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenContractField Container kind (`Body = Field`).
+Carrier::Define_Container_Kind!(
+	FieldKind,
+	"CodegenContractField",
+	Field,
+	Columns = ["Name", "Type", "Optional", "Nullable", "Alias", "Doc"],
+	Validate = Validate_Field
+);
+/// Canonical Container row for one Field.
+pub type FieldContainer = Carrier::Row<FieldKind>;
+
+impl Field {
+	/// Wraps this Field row as one canonical Container row.
+	pub fn As_Container(&self) -> FieldContainer {
+		FieldContainer::From_Body(format!("CodegenContractField:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one Pin row: Name is required.
+pub fn Validate_Pin(Body:&Pin) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("CodegenContractPin: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenContractPin Container kind (`Body = Pin`).
+Carrier::Define_Container_Kind!(
+	PinKind,
+	"CodegenContractPin",
+	Pin,
+	Columns = ["Kind", "File", "Name", "Anchor"],
+	Validate = Validate_Pin
+);
+/// Canonical Container row for one Pin.
+pub type PinContainer = Carrier::Row<PinKind>;
+
+impl Pin {
+	/// Wraps this Pin row as one canonical Container row.
+	pub fn As_Container(&self) -> PinContainer {
+		PinContainer::From_Body(format!("CodegenContractPin:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one Type_Def row: Name is required.
+pub fn Validate_Type_Def(Body:&Type_Def) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("CodegenContractType_Def: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenContractType_Def Container kind (`Body = Type_Def`).
+Carrier::Define_Container_Kind!(
+	Type_DefKind,
+	"CodegenContractType_Def",
+	Type_Def,
+	Columns = ["Name", "Contract", "Kind", "Doc", "Pins", "Fields", "Items"],
+	Validate = Validate_Type_Def
+);
+/// Canonical Container row for one Type_Def.
+pub type Type_DefContainer = Carrier::Row<Type_DefKind>;
+
+impl Type_Def {
+	/// Wraps this Type_Def row as one canonical Container row.
+	pub fn As_Container(&self) -> Type_DefContainer {
+		Type_DefContainer::From_Body(format!("CodegenContractType_Def:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one Outputs row: TypeScript is required.
+pub fn Validate_Outputs(Body:&Outputs) -> Result<(), String> {
+	if Body.TypeScript.trim().is_empty() {
+		return Err(String::from("CodegenContractOutputs: TypeScript is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenContractOutputs Container kind (`Body = Outputs`).
+Carrier::Define_Container_Kind!(
+	OutputsKind,
+	"CodegenContractOutputs",
+	Outputs,
+	Columns = ["TypeScript", "Rust"],
+	Validate = Validate_Outputs
+);
+/// Canonical Container row for one Outputs.
+pub type OutputsContainer = Carrier::Row<OutputsKind>;
+
+impl Outputs {
+	/// Wraps this Outputs row as one canonical Container row.
+	pub fn As_Container(&self) -> OutputsContainer {
+		OutputsContainer::From_Body(format!("CodegenContractOutputs:{}", self.TypeScript), self.clone())
+	}
+}
+
+/// Validates one Output row: Schema is required.
+pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("CodegenContractOutput: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenContractOutput Container kind (`Body = Output`).
+Carrier::Define_Container_Kind!(
+	OutputKind,
+	"CodegenContractOutput",
+	Output,
+	Columns = ["Schema", "Source_Digest", "Types", "TypeScript_Path", "Rust_Path", "Checks", "Problems"],
+	Validate = Validate_Output
+);
+/// Canonical Container row for one Output.
+pub type OutputContainer = Carrier::Row<OutputKind>;
+
+impl Output {
+	/// Wraps this Output row as one canonical Container row.
+	pub fn As_Container(&self) -> OutputContainer {
+		OutputContainer::From_Body(format!("CodegenContractOutput:{}", self.Schema), self.clone())
+	}
+}

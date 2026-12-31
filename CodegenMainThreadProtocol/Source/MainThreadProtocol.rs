@@ -123,19 +123,19 @@ mod Constants {
 ///
 /// Returns `Enum::Manifest` when facts cannot be read, the typed policy cannot
 /// be derived, or the rendered table or write is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"main-thread protocol: facts not read: {Why}"
 			))
 		})?;
 
 	let FactsText = serde_json::to_string(&Facts).map_err(|Why| {
-		Enum::Manifest(format!("main-thread protocol: facts invalid: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("main-thread protocol: facts invalid: {Why}"))
 	})?;
 
 	let mut Digest_Input = FactsText.into_bytes();
@@ -151,7 +151,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	// only the TypeScript text render.
 	let Derived =
 		Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
-			.map_err(Enum::Manifest)?;
+			.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Emitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
 		LandRoot,
@@ -165,7 +165,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	if !DryRun {
 		Publish(&Store_Path, &Derived.Store_Rows).map_err(|Why| {
-			Enum::Manifest(format!("main-thread protocol derived store: {Why}"))
+			RuntimeErrorEnum::Manifest(format!("main-thread protocol derived store: {Why}"))
 		})?;
 	}
 
@@ -754,7 +754,7 @@ struct Derived {
 
 	Authored_Ownership_Count:usize,
 
-	Store_Rows:Vec<Store::Derived::Row::Type>,
+	Store_Rows:Vec<Store::Derived::Row::DerivedRowType>,
 }
 
 fn Derived_Rows(
@@ -762,7 +762,7 @@ fn Derived_Rows(
 
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Authored:&Policy::Type,
+	Authored:&Policy::MainThreadProtocolPolicy,
 
 	Source_Digest:&str,
 ) -> Result<Derived, String> {
@@ -1174,7 +1174,7 @@ fn Derived_Rows(
 	// --- rows ------------------------------------------------------------
 	let mut Rows:BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut Store_Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Store_Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
 		let Customer = StockCustomers.get(Shape).and_then(|Customers| {
@@ -1903,7 +1903,7 @@ fn Render(Derived:&Derived) -> String {
 	let RowsBody = ::Runtime::Pool::Ordered::Fn::Fn(&Row_Entries, |Entry| {
 		let (_, Row) = *Entry;
 
-		Ok::<String, ::Generator::Runtime::Error::Enum>(format!(
+		Ok::<String, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
 			"\t{},",
 			Method_Row_Positional(&Pool, Row)
 		))
@@ -2021,7 +2021,7 @@ fn Render(Derived:&Derived) -> String {
 		::Runtime::Pool::Ordered::Fn::Fn(&Contract_Entries, |Entry| {
 			let (Key, Value) = *Entry;
 
-			Ok::<String, ::Generator::Runtime::Error::Enum>(format!(
+			Ok::<String, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
 				"\t{},",
 				Raw_Contract_Positional(&Pool, Key, Value)
 			))
@@ -2402,9 +2402,9 @@ fn Render(Derived:&Derived) -> String {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 fn Parameter_Text(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String {
@@ -2418,7 +2418,7 @@ fn Parameter_Text(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String {
 
 	Text.push(':');
 
-	Text.push_str(Type);
+	Text.push_str(ErrorResultType);
 
 	if Optional {
 		Text.push('?');
@@ -2496,7 +2496,7 @@ pub fn Derived_Row(
 	Contract:&Value,
 
 	Source_Digest:&str,
-) -> Store::Derived::Row::Type {
+) -> Store::Derived::Row::DerivedRowType {
 	let ParameterShape:Vec<String> = Parameters
 		.iter()
 		.map(|Parameter| {
@@ -2524,75 +2524,75 @@ pub fn Derived_Row(
 		vec![Channel.to_string()]
 	};
 
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::MainThreadProtocol,
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 
 		Key:Key.to_string(),
 
 		Values:vec![
 			Column(
 				"Direction",
-				Store::Derived::Value::Enum::Text(
+				Store::Derived::Value::DerivedValueEnum::Text(
 					Constants::Direction.to_string(),
 				),
 			),
 			Column(
 				"Request",
-				Store::Derived::Value::Enum::Text(Wire.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(Wire.to_string()),
 			),
 			Column(
 				"Response",
-				Store::Derived::Value::Enum::Text(ReturnType.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(ReturnType.to_string()),
 			),
 			Column(
 				"ParameterShape",
-				Store::Derived::Value::Enum::TextList(ParameterShape),
+				Store::Derived::Value::DerivedValueEnum::TextList(ParameterShape),
 			),
 			Column(
 				"Owner",
-				Store::Derived::Value::Enum::Text(Owner.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(Owner.to_string()),
 			),
 			Column(
 				"Policy",
-				Store::Derived::Value::Enum::Text(Reason.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(Reason.to_string()),
 			),
 			Column(
 				"Async",
-				Store::Derived::Value::Enum::Flag(Is_Async(
+				Store::Derived::Value::DerivedValueEnum::Flag(Is_Async(
 					ReturnType,
 					ReturnOptionalThenable,
 				)),
 			),
-			Column("Channels", Store::Derived::Value::Enum::TextList(Channels)),
+			Column("Channels", Store::Derived::Value::DerivedValueEnum::TextList(Channels)),
 			Column(
 				"Shape",
-				Store::Derived::Value::Enum::Text(Shape.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(Shape.to_string()),
 			),
 			Column(
 				"Method",
-				Store::Derived::Value::Enum::Text(Method.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(Method.to_string()),
 			),
-			Column("Wire", Store::Derived::Value::Enum::Text(Wire.to_string())),
+			Column("Wire", Store::Derived::Value::DerivedValueEnum::Text(Wire.to_string())),
 			Column(
 				"TypeNames",
-				Store::Derived::Value::Enum::TextList(Fact.ParamTypes.clone()),
+				Store::Derived::Value::DerivedValueEnum::TextList(Fact.ParamTypes.clone()),
 			),
 			Column(
 				"ReturnVoid",
-				Store::Derived::Value::Enum::Flag(Fact.ReturnVoid),
+				Store::Derived::Value::DerivedValueEnum::Flag(Fact.ReturnVoid),
 			),
-			Column("Event", Store::Derived::Value::Enum::Flag(Fact.Event)),
+			Column("Event", Store::Derived::Value::DerivedValueEnum::Flag(Fact.Event)),
 			Column(
 				"Register",
-				Store::Derived::Value::Enum::Flag(Fact.Register),
+				Store::Derived::Value::DerivedValueEnum::Flag(Fact.Register),
 			),
 			Column(
 				"Payload",
-				Store::Derived::Value::Enum::Text(Payload_Text(Payload)),
+				Store::Derived::Value::DerivedValueEnum::Text(Payload_Text(Payload)),
 			),
 			Column(
 				"RawRelay",
-				Store::Derived::Value::Enum::Flag(
+				Store::Derived::Value::DerivedValueEnum::Flag(
 					Contract
 						.get("RawRelay")
 						.and_then(Value::as_bool)
@@ -2601,7 +2601,7 @@ pub fn Derived_Row(
 			),
 			Column(
 				"MountainForward",
-				Store::Derived::Value::Enum::Flag(
+				Store::Derived::Value::DerivedValueEnum::Flag(
 					Contract
 						.get("MountainForward")
 						.and_then(Value::as_bool)
@@ -2610,18 +2610,18 @@ pub fn Derived_Row(
 			),
 			Column(
 				"StockReply",
-				Store::Derived::Value::Enum::Text(Str(Contract, "StockReply")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "StockReply")),
 			),
 			Column(
 				"MountainReply",
-				Store::Derived::Value::Enum::Text(Str(
+				Store::Derived::Value::DerivedValueEnum::Text(Str(
 					Contract,
 					"MountainReply",
 				)),
 			),
 			Column(
 				"RequiresReplyRouting",
-				Store::Derived::Value::Enum::Flag(
+				Store::Derived::Value::DerivedValueEnum::Flag(
 					Contract
 						.get("RequiresReplyRouting")
 						.and_then(Value::as_bool)
@@ -2630,40 +2630,40 @@ pub fn Derived_Row(
 			),
 			Column(
 				"EventForwarding",
-				Store::Derived::Value::Enum::Text(Str(
+				Store::Derived::Value::DerivedValueEnum::Text(Str(
 					Contract,
 					"EventForwarding",
 				)),
 			),
 			Column(
 				"Refresh",
-				Store::Derived::Value::Enum::Text(Refresh_Text(
+				Store::Derived::Value::DerivedValueEnum::Text(Refresh_Text(
 					Contract.get("Refresh"),
 				)),
 			),
 			Column(
 				"SideEffect",
-				Store::Derived::Value::Enum::Text(Str(Contract, "SideEffect")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "SideEffect")),
 			),
 			Column(
 				"ProviderIDOwner",
-				Store::Derived::Value::Enum::Text(Provider_Text(
+				Store::Derived::Value::DerivedValueEnum::Text(Provider_Text(
 					Contract.get("ProviderIDOwner"),
 				)),
 			),
 			Column(
 				"ObjectKey",
-				Store::Derived::Value::Enum::Text(Str(Contract, "ObjectKey")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "ObjectKey")),
 			),
 			Column(
 				"Guard",
-				Store::Derived::Value::Enum::Text(Guard_Text(
+				Store::Derived::Value::DerivedValueEnum::Text(Guard_Text(
 					Contract.get("Guard"),
 				)),
 			),
 			Column(
 				"Origin",
-				Store::Derived::Value::Enum::Text(Str(Contract, "Origin")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "Origin")),
 			),
 		],
 
@@ -2717,7 +2717,7 @@ fn Guard_Text(Guard:Option<&Value>) -> String {
 pub fn Publish_To(
 	StorePath:&Path,
 
-	Rows:&[Store::Derived::Row::Type],
+	Rows:&[Store::Derived::Row::DerivedRowType],
 ) -> Result<usize, String> {
 	Store::Derived::Publish::Fn(StorePath, Rows)
 }
@@ -2726,7 +2726,7 @@ pub fn Publish_To(
 pub fn Publish(
 	StorePath:&Path,
 
-	Rows:&[Store::Derived::Row::Type],
+	Rows:&[Store::Derived::Row::DerivedRowType],
 ) -> Result<usize, String> {
 	Publish_To(StorePath, Rows)
 }
@@ -3588,7 +3588,7 @@ mod Tests {
 
 		Row.Validate().expect("valid MainThreadProtocol row");
 
-		assert_eq!(Row.Kind, Store::Derived::Kind::Enum::MainThreadProtocol);
+		assert_eq!(Row.Kind, Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol);
 
 		assert_eq!(Row.Key, "MainThreadSampleShape/$sample");
 
@@ -3603,24 +3603,24 @@ mod Tests {
 
 		assert_eq!(
 			Column("Direction"),
-			Some(Store::Derived::Value::Enum::Text(
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
 				"ExtHostToMainThread".into()
 			))
 		);
 
 		assert_eq!(
 			Column("Request"),
-			Some(Store::Derived::Value::Enum::Text("sample".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("sample".into()))
 		);
 
 		assert_eq!(
 			Column("Response"),
-			Some(Store::Derived::Value::Enum::Text("Promise<number>".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("Promise<number>".into()))
 		);
 
 		assert_eq!(
 			Column("ParameterShape"),
-			Some(Store::Derived::Value::Enum::TextList(vec![
+			Some(Store::Derived::Value::DerivedValueEnum::TextList(vec![
 				"...values:string[]".into(),
 				"count:number?".into(),
 			]))
@@ -3628,54 +3628,54 @@ mod Tests {
 
 		assert_eq!(
 			Column("Owner"),
-			Some(Store::Derived::Value::Enum::Text("StockRenderer".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("StockRenderer".into()))
 		);
 
 		assert_eq!(
 			Column("Async"),
-			Some(Store::Derived::Value::Enum::Flag(true))
+			Some(Store::Derived::Value::DerivedValueEnum::Flag(true))
 		);
 
 		assert_eq!(
 			Column("Channels"),
-			Some(Store::Derived::Value::Enum::TextList(vec![
+			Some(Store::Derived::Value::DerivedValueEnum::TextList(vec![
 				"MainThreadSample".into()
 			]))
 		);
 
 		assert_eq!(
 			Column("Payload"),
-			Some(Store::Derived::Value::Enum::Text("Object:Count=1".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("Object:Count=1".into()))
 		);
 
 		assert_eq!(
 			Column("RawRelay"),
-			Some(Store::Derived::Value::Enum::Flag(true))
+			Some(Store::Derived::Value::DerivedValueEnum::Flag(true))
 		);
 
 		assert_eq!(
 			Column("MountainForward"),
-			Some(Store::Derived::Value::Enum::Flag(false))
+			Some(Store::Derived::Value::DerivedValueEnum::Flag(false))
 		);
 
 		assert_eq!(
 			Column("StockReply"),
-			Some(Store::Derived::Value::Enum::Text("AwaitRenderer".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("AwaitRenderer".into()))
 		);
 
 		assert_eq!(
 			Column("MountainReply"),
-			Some(Store::Derived::Value::Enum::Text("None".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text("None".into()))
 		);
 
 		assert_eq!(
 			Column("RequiresReplyRouting"),
-			Some(Store::Derived::Value::Enum::Flag(true))
+			Some(Store::Derived::Value::DerivedValueEnum::Flag(true))
 		);
 
 		assert_eq!(
 			Column("Guard"),
-			Some(Store::Derived::Value::Enum::Text(
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
 				"NativeExtensionHostRPC|Stock".into()
 			))
 		);
@@ -4048,4 +4048,4 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

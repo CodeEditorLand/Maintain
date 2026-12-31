@@ -47,7 +47,7 @@ pub mod Verify;
 /// The complete, resolved dependency policy of Land.
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct MaintainPolicy {
 	/// The schema the file declares for an editor.
 	#[serde(rename = "$schema", default)]
 	pub Schema:Option<String>,
@@ -62,29 +62,29 @@ pub struct Struct {
 
 	/// Which authority decides a version: the manifests, the committed tree
 	/// or the registry.
-	pub Mode:Mode::Enum,
+	pub Mode:Mode::PolicyModeEnum,
 
 	/// Where Land looks for manifests.
-	pub Scope:Scope::Struct,
+	pub Scope:Scope::PolicyScopeRow,
 
 	/// Which writes Land refuses unless the policy allows them.
-	pub Dangerous:Dangerous::Struct,
+	pub Dangerous:Dangerous::PolicyDangerous,
 
 	/// How Cargo versions are written.
-	pub Cargo:Cargo::Struct,
+	pub Cargo:Cargo::PolicyCargo,
 
 	/// How npm versions are written.
 	#[serde(rename = "npm")]
-	pub NPM:NPM::Struct,
+	pub NPM:NPM::PolicyNPM,
 
 	/// How Python requirements are treated.
-	pub Python:Python::Struct,
+	pub Python:Python::PolicyPython,
 
 	/// What runs after a write.
-	pub Verify:Verify::Struct,
+	pub Verify:Verify::PolicyVerify,
 
 	/// Where each chained dependency's version comes from.
-	pub Registry:Registry::Struct,
+	pub Registry:Registry::PolicyRegistry,
 }
 
 use serde::{Deserialize, Serialize};

@@ -25,10 +25,28 @@
 	version = crate::CLI::Version::Identity,
 	about = "Feature: resolve a mechanism request into a Cargo feature list"
 )]
-pub struct Struct {
+pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Verb::CLIVerbEnum>,
+}
+
+
+/// Canonical IntakeCLIRootRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	CLIRootRowKind,
+	"IntakeCLIRootRow",
+	CLIRootRow,
+	Columns = ["Verb"]
+);
+/// Canonical Container row for one CLIRootRow.
+pub type CLIRootRowContainer = Carrier::Row<CLIRootRowKind>;
+
+impl CLIRootRow {
+	/// Wraps this CLIRootRow row as one canonical Container row.
+	pub fn As_Container(&self) -> CLIRootRowContainer {
+		CLIRootRowContainer::From_Body(String::from("IntakeCLIRootRow"), self.clone())
+	}
 }
 
 use clap::Parser;

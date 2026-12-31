@@ -14,6 +14,4 @@ fn Fn() {
 	assert_eq!(Outcome.Gate, "0 diagnostics");
 }
 
-use std::path::PathBuf;
-
 use LibraryMaintain::Build::Driver::Infer;

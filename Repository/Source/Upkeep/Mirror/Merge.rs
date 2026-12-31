@@ -40,7 +40,7 @@ pub mod Signature;
 ///
 /// Returns `Enum::Git` when the repository scope cannot be resolved or when a
 /// signature, index, tree or commit operation fails.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["merge"]);
@@ -138,7 +138,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 		let Annotated =
 			Handle.find_annotated_commit(Wanted).map_err(|Cause| {
-				Enum::Git(format!("annotate {}: {}", Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!("annotate {}: {}", Target.Name, Cause))
 			})?;
 
 		match Handle.merge(&[&Annotated], None, None) {
@@ -158,7 +158,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}
 
 		let mut Mut = Handle.index().map_err(|Cause| {
-			Enum::Git(format!("index {}: {}", Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("index {}: {}", Target.Name, Cause))
 		})?;
 
 		// `-X theirs`: libgit2 exposes no merge file favour in this binding,
@@ -210,17 +210,17 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}
 
 		let Tree = Mut.write_tree_to(&Handle).map_err(|Cause| {
-			Enum::Git(format!("write-tree {}: {}", Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("write-tree {}: {}", Target.Name, Cause))
 		})?;
 
 		let Signature = Signature::Fn(&Handle, Target)?;
 
 		let Object = Handle.find_tree(Tree).map_err(|Cause| {
-			Enum::Git(format!("tree {}: {}", Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("tree {}: {}", Target.Name, Cause))
 		})?;
 
 		let Theirs = Handle.find_commit(Wanted).map_err(|Cause| {
-			Enum::Git(format!("commit {}: {}", Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("commit {}: {}", Target.Name, Cause))
 		})?;
 
 		Handle
@@ -233,7 +233,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 				&[&Head, &Theirs],
 			)
 			.map_err(|Cause| {
-				Enum::Git(format!("commit {}: {}", Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!("commit {}: {}", Target.Name, Cause))
 			})?;
 
 		let mut Options = git2::build::CheckoutBuilder::new();
@@ -262,6 +262,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;

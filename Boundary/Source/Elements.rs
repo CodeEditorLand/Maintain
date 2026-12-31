@@ -31,7 +31,7 @@ pub mod ElementSummary;
 ///
 /// Returns an error when an Element README or Cargo manifest cannot be read or
 /// parsed.
-pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
+pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::ElementsElementSummary>, String> {
 	let mut Out = Vec::new();
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
@@ -156,7 +156,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		Facades.sort();
 
-		Out.push(ElementSummary::Struct {
+		Out.push(ElementSummary::ElementsElementSummary {
 			Declared,
 			Facades,
 			Forbidden_Deps,

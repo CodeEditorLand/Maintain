@@ -5,6 +5,4 @@ pub(crate) fn Fn() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-use std::path::{Path, PathBuf};
-
-use DeriveDTO::DTO;
+use std::path::PathBuf;

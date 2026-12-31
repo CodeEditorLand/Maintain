@@ -18,7 +18,7 @@ pub fn Fn(
 	LandRoot:&Path,
 
 	Keys:&[String],
-) -> Type<BBTreeMap<String, Vec<String>>> {
+) -> ErrorResultType<BBTreeMap<String, Vec<String>>> {
 	let Root = LandRoot.join(Mountain);
 
 	let mut Files:Vec<PathBuf> = Vec::new();
@@ -30,7 +30,7 @@ pub fn Fn(
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for File in Files {
-		let Text = Hosted::Scan::File::Text(&File).map_err(Enum::IO)?;
+		let Text = Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
 
 		if !Markers.iter().any(|Each| Text.contains(*Each)) {
 			continue;
@@ -61,7 +61,7 @@ pub fn Fn(
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Reverse::Sender::Scan::{
 	Markers::Const as Markers,

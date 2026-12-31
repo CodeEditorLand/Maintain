@@ -9,7 +9,7 @@ pub(crate) fn Fn(
 	Args:&[String],
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	println!("{}\t{}", Program, Borrowed.join(" "));
@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 				0 => Ok(()),
 
 				_ => {
-					Err(Enum::Command(format!(
+					Err(RuntimeErrorEnum::Command(format!(
 						"{}: {}",
 						Program,
 						Done.Stderr.trim()
@@ -35,10 +35,11 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::Path;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command;

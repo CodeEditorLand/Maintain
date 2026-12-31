@@ -1,7 +1,7 @@
 //! # Test::GenerationEffect::Support::Scratch: A unique scratch directory for one test, removed when the value drops.
 
 /// A unique scratch directory for one test, removed when the value drops.
-pub(crate) struct Struct {
+pub(crate) struct SupportScratch {
 	/// The scratch root.
 	Root:PathBuf,
 }

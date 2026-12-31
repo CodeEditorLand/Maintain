@@ -11,7 +11,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Enumeration, "Unknown").Kind,
-		Oracle::Record::MemberKind::Enum::EnumMember
+		Oracle::Record::MemberKind::RecordMemberKind::EnumMember
 	);
 
 	assert_eq!(
@@ -24,7 +24,5 @@ fn Fn() {
 		Some("1")
 	);
 }
-
-use std::path::Path;
 
 use Oracle;

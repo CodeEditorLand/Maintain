@@ -4,7 +4,7 @@
 //!
 //! - `Wire`: the `sky://` wire an expression resolves to, when it resolves.
 
-impl Struct<'_> {
+impl SkyChannelRequestCollector<'_> {
 	/// The `sky://` wire an expression resolves to, when it resolves.
 	pub fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
 		match Expression {
@@ -59,4 +59,4 @@ impl Struct<'_> {
 	}
 }
 
-use super::Struct::Struct;
+use super::Struct::SkyChannelRequestCollector;

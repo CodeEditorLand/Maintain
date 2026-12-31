@@ -10,14 +10,14 @@
 //!   `Optional`).
 
 /// Resolve the typed identity from one product document.
-pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
+pub fn Fn(Data:&serde_json::Value) -> ErrorResultType<IdentityTyped> {
 	let Object = M!(Take_Some_Or(Data.as_object(), Object, {
-		return Err(Enum::Manifest(
+		return Err(RuntimeErrorEnum::Manifest(
 			"product.json is not an object".to_string(),
 		));
 	}));
 
-	Ok(Struct {
+	Ok(IdentityTyped {
 		ApplicationName:super::Required::Fn(Object, "applicationName")?,
 		Commit:super::Required::Fn(Object, "commit")?,
 		Configuration:Data.clone(),
@@ -46,6 +46,6 @@ pub fn Fn(Data:&serde_json::Value) -> Type<Struct> {
 	})
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use super::super::Typed::Struct;
+use super::super::Typed::IdentityTyped;

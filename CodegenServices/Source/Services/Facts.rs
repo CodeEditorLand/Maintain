@@ -18,7 +18,7 @@
 /// Returns `Enum::Manifest` when a fact tree cannot be parsed.
 pub fn Fn(
 	LandRoot:&Path,
-) -> Type<(
+) -> ErrorResultType<(
 	Vec<Store::Contract::Service::Type>,
 	Vec<Store::Contract::Schema::Type>,
 )> {
@@ -31,16 +31,16 @@ pub fn Fn(
 			"services",
 			Store::Contract::Service::Read,
 		)
-		.map_err(Enum::Manifest)?,
+		.map_err(RuntimeErrorEnum::Manifest)?,
 		::Generator::Fact::Read::Fn(
 			&StorePath,
 			"schemas",
 			Store::Contract::Schema::Read,
 		)
-		.map_err(Enum::Manifest)?,
+		.map_err(RuntimeErrorEnum::Manifest)?,
 	))
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

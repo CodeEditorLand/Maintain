@@ -27,7 +27,7 @@ pub fn Fn(
 			{
 				let Callee = Value_(&Call.callee, Scope)?;
 
-				return Ok(crate::Editor::Project::Expression::Expression::Enum::Invoke {
+				return Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Invoke {
 				Argument:Argument_(Call, Scope)?,
 
 				Callee:Box::new(Callee),
@@ -64,7 +64,7 @@ pub fn Fn(
 
 					match Scope.Operation.contains_key(&Property) {
 						true => {
-							Ok(crate::Editor::Project::Expression::Expression::Enum::Call {
+							Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Call {
 								Argument,
 								Method:Property,
 								Target,
@@ -101,7 +101,10 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Expression::Promote::Fn as Promote,
 		Operator::{
 			Argument_::Fn as Argument_,
@@ -110,15 +113,5 @@ use crate::Editor::{
 		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Project::Expression::Expression::ExpressionExpression,
 };

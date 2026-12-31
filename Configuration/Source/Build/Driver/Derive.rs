@@ -39,15 +39,15 @@
 ///
 /// Returns `Enum::Refused` naming the first stage refusal (including every
 /// failed gate outcome).
-pub fn Fn(LandRoot:&Path) -> Type<()> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
 	crate::Build::Pipeline::Run(
 		LandRoot,
 		crate::Build::Pipeline::Selection::Build,
 	)
 	.map(|_| ())
-	.map_err(::Generator::Runtime::Error::Enum::Refused)
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

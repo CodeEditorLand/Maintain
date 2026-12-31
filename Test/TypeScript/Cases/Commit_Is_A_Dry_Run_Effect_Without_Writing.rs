@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let mut Each = Struct::Read("export const A = 1;\n").expect("reads");
+	let mut Each = TypeScriptMachine::Read("export const A = 1;\n").expect("reads");
 
 	Each.Compose("A", Value::Number(2.0)).expect("compose");
 
@@ -24,6 +24,6 @@ fn Fn() {
 }
 
 use Syntactic::TypeScript::{
-	Machine::{Contract::State::Enum as State, Struct},
-	Model::Value::Enum as Value,
+	Machine::{Contract::State::ContractStateEnum as State, TypeScriptMachine},
+	Model::Value::ModelValueEnum as Value,
 };

@@ -61,7 +61,7 @@ pub fn Fn(
 
 	let mut State = String::from("Idle");
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	let mut Proposed:Vec<String> = Vec::new();
 

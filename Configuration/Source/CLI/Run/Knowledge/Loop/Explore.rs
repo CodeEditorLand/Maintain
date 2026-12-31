@@ -12,7 +12,7 @@
 
 /// Run one loop round: compute the input digest and state hash, append a Round
 /// row.
-pub fn Fn(Store:Option<String>) -> Type<()> {
+pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -23,7 +23,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	});
 
 	let Row = Store::Flow::Round::Advance::Fn(std::path::Path::new(&Store))
-		.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!(
 		"round {} input={} state={} settled={}",
@@ -33,5 +33,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

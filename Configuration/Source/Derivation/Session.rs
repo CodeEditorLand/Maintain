@@ -508,23 +508,23 @@ fn Map_Snapshot(
 		Max_In_Flight:Source.max_in_flight,
 
 		Counters:Counters {
-			Submitted:Source.counters.submitted,
+			Submitted:Source.counters.submitted.Value(),
 
-			Coalesced:Source.counters.coalesced,
+			Coalesced:Source.counters.coalesced.Value(),
 
-			Completed:Source.counters.completed,
+			Completed:Source.counters.completed.Value(),
 
-			Failed:Source.counters.failed,
+			Failed:Source.counters.failed.Value(),
 
-			Cancelled:Source.counters.cancelled,
+			Cancelled:Source.counters.cancelled.Value(),
 
-			Timed_Out:Source.counters.timed_out,
+			Timed_Out:Source.counters.timed_out.Value(),
 
-			Rejected:Source.counters.rejected,
+			Rejected:Source.counters.rejected.Value(),
 
-			Stale:Source.counters.stale,
+			Stale:Source.counters.stale.Value(),
 
-			Invalidated:Source.counters.invalidated,
+			Invalidated:Source.counters.invalidated.Value(),
 		},
 
 		Ledger:Source
@@ -718,7 +718,7 @@ impl Handle {
 			.submit(Key, move |_Token:CancelToken| {
 				async move {
 					let Task = Hosted::Execution::Spawn::Blocking(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						move || Run_Work(&Engine, &ID, &Root, Kind),
 					)
 					.await;

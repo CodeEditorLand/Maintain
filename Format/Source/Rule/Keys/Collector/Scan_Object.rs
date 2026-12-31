@@ -9,7 +9,7 @@
 //! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the
 //!   shared contract.
 
-impl<'a> Struct<'a> {
+impl<'a> KeysCollector<'a> {
 	/// Split one brace group's tokens into `key: value` entries.
 	pub(super) fn Scan_Object(&mut self, Tokens:&proc_macro2::TokenStream) {
 		let mut Groups:Vec<Vec<TokenTree>> = vec![Vec::new()];
@@ -30,7 +30,7 @@ impl<'a> Struct<'a> {
 			}
 		}
 
-		let mut Entries:Vec<Entry::Struct> = Vec::new();
+		let mut Entries:Vec<Entry::KeysEntryRow> = Vec::new();
 
 		for Each in Groups {
 			match Each.is_empty() {
@@ -82,7 +82,7 @@ impl<'a> Struct<'a> {
 				self.Source,
 			) {
 				Some((Start, End)) => {
-					Entries.push(Entry::Struct {
+					Entries.push(Entry::KeysEntryRow {
 						Comment:None,
 
 						End,
@@ -109,4 +109,4 @@ impl<'a> Struct<'a> {
 
 use Style::Keys::{Collect::Literal_Key, Container, Entry};
 
-use super::Struct;
+use super::KeysCollector;

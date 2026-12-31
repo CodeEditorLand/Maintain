@@ -34,7 +34,7 @@ pub fn Fn(
 	NoServices:bool,
 
 	Out:Option<std::path::PathBuf>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -52,12 +52,12 @@ pub fn Fn(
 	match Check {
 		true => {
 			::Facts::Ensure::Check(&Root)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 		},
 
 		false => {
 			::Facts::Ensure::Auto(&Root)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 		},
 	}
 
@@ -68,7 +68,7 @@ pub fn Fn(
 	};
 
 	let Result = crate::KnowledgeDCE::Run::Fn(&Root, &Options)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Freshness = match Check {
 		true => crate::KnowledgeDCE::Check::Fn(&Root, &Result),
@@ -275,5 +275,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

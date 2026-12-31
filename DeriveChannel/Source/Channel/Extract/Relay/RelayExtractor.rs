@@ -10,9 +10,9 @@
 //!   shared contract.
 
 /// The relay selection pass.
-pub struct Struct<'a> {
+pub struct RelayRelayExtractor<'a> {
 	/// The event table that turns a variant name into its wire string.
-	pub Events:&'a [Event::Struct],
+	pub Events:&'a [Event::ProjectEventRow],
 }
 
 #[path = "RelayExtractor/ImplVisit.rs"]

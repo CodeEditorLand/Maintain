@@ -240,11 +240,11 @@ pub fn Fn(
 
 	DryRun:bool,
 
-	Render:impl FnOnce() -> crate::Runtime::Error::Result::Type<Vec<u8>>,
-) -> crate::Runtime::Error::Result::Type<super::Struct::Struct> {
+	Render:impl FnOnce() -> crate::Runtime::Error::Result::ErrorResultType<Vec<u8>>,
+) -> crate::Runtime::Error::Result::ErrorResultType<super::Struct::EngineEmit> {
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => {
-			Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:false })
+			Ok(super::Struct::EngineEmit { Path:At.to_path_buf(), Changed:false })
 		},
 
 		Decision::Miss(Ticket) => {
@@ -283,7 +283,7 @@ pub fn Verbatim(
 	Label:&str,
 
 	Render:impl FnOnce() -> String,
-) -> crate::Runtime::Error::Result::Type<bool> {
+) -> crate::Runtime::Error::Result::ErrorResultType<bool> {
 	match Begin(LandRoot, At, Producer, Renderer, Material) {
 		Decision::Hit => Ok(false),
 
@@ -297,7 +297,7 @@ pub fn Verbatim(
 
 			let Changed =
 				Hosted::File::WriteChanged::Fn(At, &Text).map_err(|Why| {
-					crate::Runtime::Error::Enum::Manifest(format!(
+					crate::Runtime::Error::RuntimeErrorEnum::Manifest(format!(
 						"{Label}: {Why}"
 					))
 				})?;

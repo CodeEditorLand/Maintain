@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 # The shared availability vocabulary the feature model re-exports.
 Common = { workspace = true }
 # The shared truthy-value parser the tier feature lookup reads.

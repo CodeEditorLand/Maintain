@@ -24,7 +24,7 @@
 
 /// One submodule a repository declares.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct DeclareSubmodule {
 	/// The section name the declaration uses.
 	pub Name:String,
 
@@ -39,6 +39,34 @@ pub struct Struct {
 
 	/// Whether the submodule has a repository of its own on disk.
 	pub Initialised:bool,
+}
+
+
+/// Validates one DeclareSubmodule row: Name is required.
+pub fn Validate_DeclareSubmodule(Body:&DeclareSubmodule) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("RepositoryDeclareSubmodule: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical RepositoryDeclareSubmodule Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DeclareSubmoduleKind,
+	"RepositoryDeclareSubmodule",
+	DeclareSubmodule,
+	Columns = ["Name", "Path", "URL", "Ignored", "Initialised"],
+	Validate = Validate_DeclareSubmodule
+);
+/// Canonical Container row for one DeclareSubmodule.
+pub type DeclareSubmoduleContainer = Carrier::Row<DeclareSubmoduleKind>;
+
+impl DeclareSubmodule {
+	/// Wraps this DeclareSubmodule row as one canonical Container row.
+	pub fn As_Container(&self) -> DeclareSubmoduleContainer {
+		DeclareSubmoduleContainer::From_Body(format!("RepositoryDeclareSubmodule:{}", self.Name), self.clone())
+	}
 }
 
 use std::path::PathBuf;

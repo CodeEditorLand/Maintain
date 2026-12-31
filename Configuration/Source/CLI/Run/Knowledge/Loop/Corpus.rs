@@ -19,7 +19,7 @@ pub fn Fn(
 	Split:Option<u32>,
 
 	Store:Option<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -58,7 +58,7 @@ pub fn Fn(
 	match Split {
 		Some(Units) => {
 			let Text = ::Mine::Split::Fn(Path, Units, &Dir)
-				.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 			println!("{Text}");
 
@@ -99,5 +99,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

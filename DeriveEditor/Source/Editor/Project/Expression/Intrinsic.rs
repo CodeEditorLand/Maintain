@@ -11,7 +11,7 @@
 
 /// A qualified intrinsic the consumer has a lowering for.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum ExpressionIntrinsic {
 	/// `Math.max(a, b)`
 	Max,
 

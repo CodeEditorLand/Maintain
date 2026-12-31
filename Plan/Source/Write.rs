@@ -20,17 +20,17 @@ pub fn Fn(
 
 	Variant:&str,
 
-	mut Inputs:Vec<Input::Struct>,
+	mut Inputs:Vec<Input::PlanInputRow>,
 
-	mut Selection:Vec<Selection::Struct>,
-) -> Result<Type::Struct, Fault::Enum> {
+	mut Selection:Vec<Selection::PlanSelection>,
+) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum> {
 	Inputs.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Selection.sort_by(|A, B| A.ID.cmp(&B.ID));
 
 	Selection.dedup_by(|A, B| A.ID == B.ID);
 
-	let Plan = Type::Struct {
+	let Plan = Type::PlanPlanRow {
 		Inputs,
 
 		Schema:Schema::Const.to_string(),
@@ -42,11 +42,11 @@ pub fn Fn(
 
 	let Rendered = Hosted::Line::End::Fn(
 		&serde_json::to_string_pretty(&Plan)
-			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?,
+			.map_err(|Each| Fault::PlanFaultEnum::Write(format!("{Each}")))?,
 	);
 
 	Hosted::File::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
-		Fault::Enum::Write(format!("{}: {Each}", Path.display()))
+		Fault::PlanFaultEnum::Write(format!("{}: {Each}", Path.display()))
 	})?;
 
 	Ok(Plan)

@@ -1,7 +1,7 @@
 //! # Script::Build::Marker::Directory::Write: Write the profile marker.
 
 /// Write the profile marker.
-pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
+pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> ErrorResultType<()> {
 	println!("marker\twrite\t{}", At.display());
 
 	match DryRun {
@@ -9,7 +9,7 @@ pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 
 		false => {
 			Hosted::File::WriteChanged::Fn(At, Text)
-				.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+				.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(At);
 
@@ -18,6 +18,9 @@ pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 	}
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

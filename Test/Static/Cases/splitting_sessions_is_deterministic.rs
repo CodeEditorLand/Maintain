@@ -96,4 +96,4 @@ fn Fn() {
 	assert!(Evaluated.contains("chain=ok"), "{Evaluated}");
 }
 
-use crate::Support::Fixture::Struct as Fixture;
+use crate::Support::Fixture::SupportFixtureRow as Fixture;

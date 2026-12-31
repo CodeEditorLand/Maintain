@@ -13,20 +13,20 @@
 
 /// Build or verify the rustdoc tree of every Element.
 pub fn Fn(
-	Operation:Option<::DocumentationCore::Verb::Enum>,
+	Operation:Option<::DocumentationCore::Verb::DocumentationVerb>,
 
 	Only:Vec<String>,
 
 	DryRun:bool,
 	Full:bool,
 	Release:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Operation = M!(Take_Some_Or(
 		Operation,
 		Chosen,
-		::DocumentationCore::Verb::Enum::Render
+		::DocumentationCore::Verb::DocumentationVerb::Render
 	));
 
 	crate::Documentation::Run::Fn(
@@ -38,5 +38,5 @@ pub fn Fn(
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

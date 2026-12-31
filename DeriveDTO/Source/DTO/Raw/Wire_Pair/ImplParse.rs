@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveDTO::DTO::Raw::Wire_Pair`; the parent module owns the
 //!   shared contract.
 
-impl syn::parse::Parse for Struct {
+impl syn::parse::Parse for RawWire_Pair {
 	fn parse(Input:syn::parse::ParseStream) -> syn::Result<Self> {
 		Ok(Self {
 			Variant:Input.parse()?,
@@ -22,16 +22,6 @@ impl syn::parse::Parse for Struct {
 	}
 }
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+use syn::parse::Parser;
 
-use crate::DTO::Raw::Wire_Pair::Struct;
+use crate::DTO::Raw::Wire_Pair::RawWire_Pair;

@@ -42,26 +42,24 @@
 pub(in crate::Process) fn Fn(
 	FilePath:&Path,
 
-	Options:&crate::Struct,
-) -> ::Generator::Runtime::Error::Result::Type<(
-	crate::Stats::Struct,
+	Options:&crate::CLIEliminateCLIEliminate,
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
+	crate::Stats::CLIEliminateStatsRow,
 	Option<String>,
 )> {
-	let Rules = Eliminate::Contract::Options::Struct {
-		InlineComments:Options.InlineComments,
+	let mut Rules = Eliminate::Contract::Options::New::Of(Options.MaxSize);
 
-		MaxSize:Options.MaxSize,
-	};
+	Rules.Body.InlineComments = Options.InlineComments;
 
 	let Source = Hosted::Scan::File::Text(FilePath)?;
 
 	let (Transformed, Inlined) = match matches!(
 		Eliminate::Contract::Language::Of::Fn(FilePath),
 		Some(
-			Eliminate::Contract::Language::Enum::TS
-				| Eliminate::Contract::Language::Enum::TSX
-				| Eliminate::Contract::Language::Enum::JS
-				| Eliminate::Contract::Language::Enum::JSX
+			Eliminate::Contract::Language::ContractLanguage::TS
+				| Eliminate::Contract::Language::ContractLanguage::TSX
+				| Eliminate::Contract::Language::ContractLanguage::JS
+				| Eliminate::Contract::Language::ContractLanguage::JSX
 		)
 	) {
 		true => {
@@ -78,11 +76,11 @@ pub(in crate::Process) fn Fn(
 			Eliminate::Transform::Apply::Preserve::Counted::Fn(&Source, &Rules)
 				.map_err(|Cause| {
 					match Cause {
-						Eliminate::Contract::Error::Enum::Parse {
+						Eliminate::Contract::Error::ContractErrorEnum::Parse {
 							Source,
 							..
 						} => {
-							Eliminate::Contract::Error::Enum::Parse {
+							Eliminate::Contract::Error::ContractErrorEnum::Parse {
 								Path:FilePath.display().to_string(),
 
 								Source,
@@ -97,7 +95,7 @@ pub(in crate::Process) fn Fn(
 	};
 
 	let Rewritten = M!(Let_Some(Transformed, Rewritten, {
-		return Ok((crate::Stats::Struct::default(), None));
+		return Ok((crate::Stats::CLIEliminateStatsRow::default(), None));
 	}));
 
 	let Rewritten = match Options.Reformat {
@@ -112,7 +110,7 @@ pub(in crate::Process) fn Fn(
 		false => Rewritten,
 	};
 
-	let Contribution = crate::Stats::Struct {
+	let Contribution = crate::Stats::CLIEliminateStatsRow {
 		// The caller counts the file as processed whether or not it changed;
 		// this value is what the transform itself contributed.
 		BindingsInlined:Inlined,
@@ -140,4 +138,4 @@ pub(in crate::Process) fn Fn(
 	Ok((Contribution, None))
 }
 
-use std::{fs, path::Path};
+use std::path::Path;

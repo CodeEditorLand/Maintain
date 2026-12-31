@@ -15,7 +15,7 @@ pub fn Fn(
 	Service:&str,
 
 	DryRun:bool,
-) -> ::Generator::Runtime::Error::Result::Type<()> {
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -26,14 +26,14 @@ pub fn Fn(
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Substitute")
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::Enum::Refused(String::from(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 				"substitute plan refused: port `Procedure/Substitute` is not \
 				 declared",
 			))
 		})?;
 
 	let Plan = Store::Workflow::Procedure::Plan::Fn(&Port, &Profile, Service)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	if DryRun {
 		println!(
@@ -62,7 +62,7 @@ pub fn Fn(
 		Store::Contract::Service::Read,
 	)
 	.map_err(|Cause| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"substitute {Service}: services unreadable: {Cause}"
 		))
 	})?;
@@ -73,7 +73,7 @@ pub fn Fn(
 			.find(|Each| format!("{}@{}", Each.ID, Each.Module) == Service),
 		Row,
 		{
-			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"substitute {Service}: service is not declared in the store"
 			)));
 		}
@@ -81,7 +81,7 @@ pub fn Fn(
 
 	let Boundaries =
 		Store::Interface::Boundary::Read(&Knowledge).map_err(|Cause| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"substitute {Service}: boundaries unreadable: {Cause}"
 			))
 		})?;
@@ -98,7 +98,7 @@ pub fn Fn(
 		Store::Projection::Consumer::Read,
 	)
 	.map_err(|Cause| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"substitute {Service}: consumers unreadable: {Cause}"
 		))
 	})?;
@@ -140,7 +140,7 @@ pub fn Fn(
 		&Steps,
 		Outcome,
 		Knowledge.is_file(),
-		&crate::Build::Driver::Procedure::Settle::Struct {
+		&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
 			Name:"substitute",
 
 			Procedure:"Procedure/Substitute",
@@ -156,33 +156,22 @@ pub fn Fn(
 	Ok(())
 }
 
-use std::path::PathBuf;
-
 use bbtree::unsync::BBTreeMap;
 
 use crate::Build::Driver::{
-	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Procedure::{
+		Outcome::ProcedureOutcomeRow as Outcome,
+	},
 	Substitute::{
 		Contract::{
-			Context::Struct as Context,
-			Modifiers::Const as Modifiers,
-			Producer::Const as Producer,
+			Context::ContractContextRowType as Context,
 		},
 		Hook::{
 			Contract::Fn as Contract,
-			Lower::Fn as Lower,
-			Resolve::Fn as Resolve,
 			Settle::Fn as Settle,
-			Verify::Fn as Verify,
-			Wire::Fn as Wire,
 		},
-		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
-		Render::{
-			Ident::Fn as Ident,
-			Member_Name::Fn as Member_Name,
-			Rust_Type::Fn as Rust_Type,
-			Visible::Fn as Visible,
-			Write_Contract::Fn as Write_Contract,
+		Pipeline::{
+			Run::Fn as Run,
 		},
 	},
 };

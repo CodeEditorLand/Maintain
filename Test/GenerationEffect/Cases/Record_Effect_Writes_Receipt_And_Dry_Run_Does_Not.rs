@@ -6,7 +6,7 @@ fn Fn() {
 
 	let Store = Scratch.Store();
 
-	let Effect = Effect::Enum::Record {
+	let Effect = Effect::GenerationEffect::Record {
 		Receipt:String::from("Element/Out.ts:unchanged"),
 
 		Produced_By:String::from("Test"),
@@ -54,4 +54,4 @@ fn Fn() {
 use ::Generator::Codegen::Engine::Emit;
 use Store::{Build::Generation::Effect, Workflow::Receipt};
 
-use crate::Support::Scratch::Struct as Scratch;
+use crate::Support::Scratch::SupportScratch as Scratch;

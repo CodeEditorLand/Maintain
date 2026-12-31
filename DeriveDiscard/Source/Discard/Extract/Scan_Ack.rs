@@ -16,7 +16,7 @@ pub fn Fn(
 
 	File:&str,
 
-	Found:&mut Vec<crate::Discard::Project::Record::Struct>,
+	Found:&mut Vec<crate::Discard::Project::Record::ProjectRecordRow>,
 ) {
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
@@ -29,7 +29,7 @@ pub fn Fn(
 					List.get(Index + 1)
 				{
 					if let Some(Reason) = First_Literal(Group.stream()) {
-						Found.push(crate::Discard::Project::Record::Struct {
+						Found.push(crate::Discard::Project::Record::ProjectRecordRow {
 							Reason,
 
 							File:File.to_string(),

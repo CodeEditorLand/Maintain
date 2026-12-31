@@ -2,30 +2,30 @@
 
 /// Build one profile.
 pub(crate) fn Fn(
-	Argument:&Struct,
+	Argument:&BuildArgumentRow,
 
 	Name:&str,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	With_Supplied_Environment(Argument, Name, Config, DryRun, &[])
 }
 
 /// Build one profile with an explicit variant shell environment
 /// (`--Variant/--Flavor`) supplied by the shell-variant resolver.
 pub(crate) fn With_Supplied_Environment(
-	Argument:&Struct,
+	Argument:&BuildArgumentRow,
 
 	Name:&str,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	DryRun:bool,
 
 	Supplied:&[(String, String)],
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	// `Build::Resolution::Plan` is the one resolver: it follows the profile
 	// alias, selects the `-reactor` variation, resolves the Route row, the
 	// Decision row, the canonical features, Air features, icon and output
@@ -37,7 +37,7 @@ pub(crate) fn With_Supplied_Environment(
 			|| Argument.BuiltRoot.is_some()
 			|| Argument.ExePath.is_some())
 	{
-		return Err(Enum::Refused(String::from(
+		return Err(RuntimeErrorEnum::Refused(String::from(
 			"--PackageRoot, --BuiltRoot and --ExePath require --Package",
 		)));
 	}
@@ -160,7 +160,7 @@ pub(crate) fn With_Supplied_Environment(
 
 	let Node_Triple =
 		::BuildTarget::Detect::Fn().map_err(|Cause| {
-			Enum::Refused(format!("cannot detect target triple: {Cause}"))
+			RuntimeErrorEnum::Refused(format!("cannot detect target triple: {Cause}"))
 		})?;
 
 	match ::BuildTarget::Node::Resolve::Fn(
@@ -175,7 +175,7 @@ pub(crate) fn With_Supplied_Environment(
 		Err(Cause) => {
 			if !(Web_Shell || Server_Shell) || Requested_Node_Version.is_some()
 			{
-				return Err(Enum::Refused(Cause));
+				return Err(RuntimeErrorEnum::Refused(Cause));
 			}
 		},
 	}
@@ -206,7 +206,7 @@ pub(crate) fn With_Supplied_Environment(
 			}
 		}
 	} else if Argument.TestRoots.is_some() {
-		return Err(Enum::Refused(String::from(
+		return Err(RuntimeErrorEnum::Refused(String::from(
 			"--TestRoots requires --Test: upstream test staging is opt-in and \
 			 never enabled by the roots flag alone",
 		)));
@@ -217,7 +217,7 @@ pub(crate) fn With_Supplied_Environment(
 		Plan.Release,
 		&mut EnvironmentVariables,
 	)
-	.map_err(Enum::Refused)?;
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	// A capability tier or build flag can select code that is compiled only
 	// behind a Cargo feature (`TierWebSocket=Mist` -> `MistWebSocket`,
@@ -314,7 +314,7 @@ pub(crate) fn With_Supplied_Environment(
 				},
 
 				Err(Cause) => {
-					return Err(Enum::Refused(format!(
+					return Err(RuntimeErrorEnum::Refused(format!(
 						"profile {Resolved}: {Cause}"
 					)));
 				},
@@ -416,7 +416,7 @@ pub(crate) fn With_Supplied_Environment(
 	match (DryRun, &Wanted) {
 		(false, Some(Row)) => {
 			let Root = std::env::current_dir().map_err(|Cause| {
-				Enum::Command(format!("current directory: {Cause}"))
+				RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 			})?;
 
 			let Knowledge =
@@ -425,14 +425,14 @@ pub(crate) fn With_Supplied_Environment(
 			if !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
 				Store::Contract::Constraint::Write(&Knowledge, &[Row.clone()])
 					.map_err(|Cause| {
-						Enum::Refused(format!(
+						RuntimeErrorEnum::Refused(format!(
 							"constraint for profile {Resolved}: {Cause}"
 						))
 					})?;
 
 				Store::Flow::Reducer::Run::Fn(&Knowledge, "Selection::Derive")
 					.map_err(|Cause| {
-						Enum::Refused(format!(
+						RuntimeErrorEnum::Refused(format!(
 							"selection for profile {Resolved}: {Cause}"
 						))
 					})?;
@@ -471,7 +471,7 @@ pub(crate) fn With_Supplied_Environment(
 	match &Wanted {
 		Some(Row) => {
 			let Root = std::env::current_dir().map_err(|Cause| {
-				Enum::Command(format!("current directory: {Cause}"))
+				RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 			})?;
 
 			let Knowledge =
@@ -483,7 +483,7 @@ pub(crate) fn With_Supplied_Environment(
 				&Store::Contract::Capability::Defaults(),
 			)
 			.map_err(|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"selection for profile {Resolved}: {Cause}"
 				))
 			})?;
@@ -492,7 +492,7 @@ pub(crate) fn With_Supplied_Environment(
 				.into_iter()
 				.find(|Each| Each.ID == "Procedure/Export")
 				.ok_or_else(|| {
-					Enum::Refused(format!(
+					RuntimeErrorEnum::Refused(format!(
 						"export plan refused: port `Procedure/Export` is not \
 						 declared"
 					))
@@ -511,13 +511,13 @@ pub(crate) fn With_Supplied_Environment(
 				&Input,
 			)
 			.map_err(|Cause| {
-				Enum::Refused(format!("export {Resolved}: {Cause}"))
+				RuntimeErrorEnum::Refused(format!("export {Resolved}: {Cause}"))
 			})?;
 
 			let Resolved_Plan = Context.Plan.clone();
 
 			let Context =
-				crate::Build::Driver::Export::Contract::Context::Struct {
+				crate::Build::Driver::Export::Contract::Context::ContractContextRowType {
 					BuildArgs:Argument.BuildArgs.clone(),
 
 					Config:Config.clone(),
@@ -555,7 +555,7 @@ pub(crate) fn With_Supplied_Environment(
 				&Steps,
 				Outcome,
 				!crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge),
-				&crate::Build::Driver::Procedure::Settle::Struct {
+				&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
 					Name:"export",
 
 					Procedure:"Procedure/Export",
@@ -588,7 +588,7 @@ pub(crate) fn With_Supplied_Environment(
 				&EnvironmentVariables,
 				&Package_Request,
 			)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 		}
 
 		return Ok(());
@@ -625,7 +625,7 @@ pub(crate) fn With_Supplied_Environment(
 		crate::Build::Order::Pipeline::Legacy,
 		None,
 	)
-	.map_err(|Why| Enum::Refused(format!("build order: {Why}")))?;
+	.map_err(|Why| RuntimeErrorEnum::Refused(format!("build order: {Why}")))?;
 
 	for Stage in Stages {
 		match Stage.ID.as_str() {
@@ -650,12 +650,12 @@ pub(crate) fn With_Supplied_Environment(
 						&EnvironmentVariables,
 						&Package_Request,
 					)
-					.map_err(Enum::Refused)?;
+					.map_err(RuntimeErrorEnum::Refused)?;
 				}
 			},
 
 			Other => {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"unknown legacy build stage `{Other}`"
 				)));
 			},
@@ -665,46 +665,34 @@ pub(crate) fn With_Supplied_Environment(
 	Ok(())
 }
 
-use std::path::PathBuf;
-
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
-			Compile_Wind::Fn as Compile_Wind,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
-			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
-		},
 		Environment::{
 			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
 			Relevant::Fn as Relevant,
-			Web::Fn as Web,
 		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
+		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
 		Resolve::{
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
 			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
 		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
+		Size::{
+			Size::Fn as Size,
+		},
 		Stage::{
 			Execute::Fn as Execute,
 			Prepare::Fn as Prepare,
 			Server::Fn as Server,
-			Stage_Sidecar::Fn as Stage_Sidecar,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Build::{
+		Argument::BuildArgumentRow,
+	},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as Build;

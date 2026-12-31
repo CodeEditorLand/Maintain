@@ -10,7 +10,7 @@
 //!   the shared contract.
 
 /// The build command a profile kind runs.
-pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
+pub fn Fn(Name:&str, Config:&Configuration::MaintainConfigurationRow) -> String {
 	// Determine the command from the profile kind.
 	let CommandKey = if crate::Configuration::Profile::Kind::Is_Production(Name)
 		|| Name.starts_with("web")
@@ -48,6 +48,7 @@ pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::{Configuration, Configuration::Profile::Struct as Profile};
+use crate::{
+	Configuration,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
+};

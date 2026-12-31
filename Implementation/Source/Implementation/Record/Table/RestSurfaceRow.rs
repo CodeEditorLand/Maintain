@@ -10,8 +10,8 @@
 //!   shared contract.
 
 /// The Rest surface fact row.
-#[derive(Deserialize)]
-pub struct Struct {
+#[derive(Deserialize, Clone)]
+pub struct TableRestSurfaceRow {
 	/// The surface id.
 	pub ID:String,
 
@@ -26,6 +26,34 @@ pub struct Struct {
 
 	/// The derivation.
 	pub Derivation:String,
+}
+
+
+/// Validates one TableRestSurfaceRow row: ID is required.
+pub fn Validate_TableRestSurfaceRow(Body:&TableRestSurfaceRow) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ImplementationTableRestSurfaceRow: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ImplementationTableRestSurfaceRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	TableRestSurfaceRowKind,
+	"ImplementationTableRestSurfaceRow",
+	TableRestSurfaceRow,
+	Columns = ["ID", "Plane", "Mechanism", "Status", "Derivation"],
+	Validate = Validate_TableRestSurfaceRow
+);
+/// Canonical Container row for one TableRestSurfaceRow.
+pub type TableRestSurfaceRowContainer = Carrier::Row<TableRestSurfaceRowKind>;
+
+impl TableRestSurfaceRow {
+	/// Wraps this TableRestSurfaceRow row as one canonical Container row.
+	pub fn As_Container(&self) -> TableRestSurfaceRowContainer {
+		TableRestSurfaceRowContainer::From_Body(format!("ImplementationTableRestSurfaceRow:{}", self.ID), self.clone())
+	}
 }
 
 use serde::Deserialize;

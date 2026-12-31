@@ -50,7 +50,7 @@
 //! accessor projections.
 
 /// Emit the generated Rust and TypeScript environment accessors.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Rust_At = LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs");
 
 	let TypeScript_At = LandRoot
@@ -143,4 +143,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

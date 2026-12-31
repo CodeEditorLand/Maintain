@@ -154,7 +154,7 @@ fn Is_Astro(Path:&std::path::Path) -> bool {
 }
 
 /// Run the compile-time define checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("defines");
@@ -604,7 +604,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		::Runtime::Pool::Ordered::Fn::Fn(
 			&Env_Candidates,
 			|(Forbid, Relative, File)| {
-				Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Env(
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Env(
 					Relative, *Forbid, File,
 				))
 			},
@@ -760,7 +760,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Tier_Scans:Vec<(usize, Vec<String>, Vec<(String, String)>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Tier_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Tiers(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Tiers(
 				Relative, File,
 			))
 		})

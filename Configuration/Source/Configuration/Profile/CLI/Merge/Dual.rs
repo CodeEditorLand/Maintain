@@ -13,7 +13,7 @@
 pub fn Fn(
 	Entry:&Profile,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	MergeEnvironment:bool,
 
@@ -71,6 +71,8 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::{Configuration, Configuration::Profile::Struct as Profile};
+use crate::{
+	Configuration,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
+};

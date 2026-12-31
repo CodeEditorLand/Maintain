@@ -28,16 +28,16 @@ pub fn Fn(
 
 	Local:&str,
 ) -> Result<Vec<String>, Vec<String>> {
-	crate::Editor::Parse::Fn::Fn(Text, Path, Struct { Local:Local.to_string() })
+	crate::Editor::Parse::Fn::Fn(Text, Path, ImportUsage { Local:Local.to_string() })
 }
 
 /// The namespace-usage visitor request.
-struct Struct {
+struct ImportUsage {
 	/// The local namespace binding name to look for.
 	Local:String,
 }
 
-impl crate::Editor::Parse::Visit::Trait<Vec<String>> for Struct {
+impl crate::Editor::Parse::Visit::ParseVisit<Vec<String>> for ImportUsage {
 	fn Fn(
 		&self,
 

@@ -9,9 +9,4 @@ pub(crate) fn Fn(Identity:&str) -> Vec<u8> {
 	.expect("the record is serialisable")
 }
 
-use std::path::{Path, PathBuf};
-
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
 use ::KnowledgeCore::Reconcile;
-use Tabular::Storage::Table;

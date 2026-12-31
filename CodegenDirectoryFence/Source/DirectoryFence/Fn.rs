@@ -28,7 +28,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a target cannot be compared or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Jobs:Vec<::CodegenOutput::Output::Batch::Job> = super::Constants::Targets::Const
 		.iter()
 		.map(|Target| ::CodegenOutput::Output::Batch::Job {
@@ -49,4 +49,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

@@ -1,7 +1,5 @@
 //! # Build::Transaction::Lock::Test: the lock tests
 
-use std::io::{Read, Seek};
-
 #[test]
 fn SecondAcquireIsRefusedUntilTheFirstGuardDrops() {
 	let Root = std::env::temp_dir()

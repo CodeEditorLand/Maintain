@@ -4,13 +4,13 @@
 /// `Sorted`.
 #[test]
 fn Fn() {
-	let Second = Schema::Type::Current;
+	let Second = Schema::IdentitySchema::Current;
 
 	assert_eq!(
 		Domain::Name::Fn(
-			Domain::Question::Enum::Build,
-			&Schema::Type::Fn(1).expect("schema 1 is defined"),
-			Profile::Enum::Declared
+			Domain::Question::DomainQuestion::Build,
+			&Schema::IdentitySchema::Fn(1).expect("schema 1 is defined"),
+			Profile::IdentityProfile::Declared
 		)
 		.Text(),
 		"Land.Identity.Build.v1"
@@ -18,9 +18,9 @@ fn Fn() {
 
 	assert_eq!(
 		Domain::Name::Fn(
-			Domain::Question::Enum::Build,
+			Domain::Question::DomainQuestion::Build,
 			&Second,
-			Profile::Enum::Declared
+			Profile::IdentityProfile::Declared
 		)
 		.Text(),
 		"Land.Identity.Build.v2.Declared"
@@ -28,9 +28,9 @@ fn Fn() {
 
 	assert_eq!(
 		Domain::Name::Fn(
-			Domain::Question::Enum::Build,
+			Domain::Question::DomainQuestion::Build,
 			&Second,
-			Profile::Enum::Sorted
+			Profile::IdentityProfile::Sorted
 		)
 		.Text(),
 		"Land.Identity.Build.v2.Sorted"

@@ -10,28 +10,28 @@ fn Fn() {
 
 	for Each in Vectors.Cases {
 		assert_eq!(
-			Canonical::Fn::Fn(Profile::Enum::Declared, &Each.Identity),
+			Canonical::Fn::Fn(Profile::IdentityProfile::Declared, &Each.Identity),
 			Each.Canonical.Declared,
 			"Identity canonical bytes of {}",
 			Each.Name
 		);
 
 		assert_eq!(
-			Canonical::Fn::Fn(Profile::Enum::Sorted, &Each.Identity),
+			Canonical::Fn::Fn(Profile::IdentityProfile::Sorted, &Each.Identity),
 			Each.Canonical.Sorted,
 			"Sorted canonical bytes of {}",
 			Each.Name
 		);
 
 		assert_eq!(
-			Fingerprint::Under::Fn(Profile::Enum::Declared, &Each.Identity),
+			Fingerprint::Under::Fn(Profile::IdentityProfile::Declared, &Each.Identity),
 			Each.Build.Declared,
 			"Identity key of {}",
 			Each.Name
 		);
 
 		assert_eq!(
-			Fingerprint::Under::Fn(Profile::Enum::Sorted, &Each.Identity),
+			Fingerprint::Under::Fn(Profile::IdentityProfile::Sorted, &Each.Identity),
 			Each.Build.Sorted,
 			"Sorted key of {}",
 			Each.Name

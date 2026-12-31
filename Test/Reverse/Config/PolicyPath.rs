@@ -4,7 +4,4 @@
 pub(crate) const Const:&str =
 	"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts";
 
-use std::path::{Path, PathBuf};
-
-use ::CodegenReverse::Reverse as ReverseCodegen;
 use DeriveReverse::Reverse;

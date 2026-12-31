@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
-impl<'ast, 'a> syn::visit::Visit<'ast> for Struct<'a> {
+impl<'ast, 'a> syn::visit::Visit<'ast> for RustRustCollector<'a> {
 	/// Record a free or path call whose callee is an emitter.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let Some(Name) = match &*Node.func {
@@ -153,5 +153,5 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::SkyChannel::Extract::Emit::{
 	Call::{Emitter::Fn as Emitter, Notify::Fn as Notify},
-	Rust::{MacroTokens::Fn as MacroTokens, RustCollector::Struct},
+	Rust::{MacroTokens::Fn as MacroTokens, RustCollector::RustRustCollector},
 };

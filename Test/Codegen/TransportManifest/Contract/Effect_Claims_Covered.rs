@@ -11,9 +11,9 @@ fn Fn() {
 	let Claim_Rows =
 		Store::Upstream::EffectClaim::Read(&Store_Path).expect("effect claims rows");
 
-	let Claims:Vec<Relay::Record::Claim::Struct> = Claim_Rows
+	let Claims:Vec<Relay::Record::Claim::RecordClaim> = Claim_Rows
 		.iter()
-		.map(|Row| Relay::Record::Claim::Struct {
+		.map(|Row| Relay::Record::Claim::RecordClaim {
 			Domain:Row.Domain.clone(),
 
 			Pattern:Row.Method.clone(),
@@ -38,8 +38,8 @@ fn Fn() {
 	let Classified:BBTreeSet<&str> = Model
 		.Classified
 		.iter()
-		.filter(|Each| Each.Source == "EffectClaim")
-		.map(|Each| Each.ID.as_str())
+		.filter(|Each| Each.Body.Source == "EffectClaim")
+		.map(|Each| Each.Body.ID.as_str())
 		.collect();
 
 	let mut Matched = 0usize;
@@ -79,22 +79,13 @@ fn Fn() {
 	);
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 use bbtree::unsync::BBTreeSet;
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
+
+use Common::Transport::Manifest::Entry::Kind;
+
+use ::Derive::Relay;
+
+use ::DeriveTransport::{
+	Transport,
+	Transport::Project,
 };
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

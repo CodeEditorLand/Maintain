@@ -4,7 +4,7 @@
 pub fn Fn(
 	Handle:&git2::Repository,
 
-	Target:&crate::Struct,
+	Target:&crate::RepositoryRepository,
 
 	Tip:git2::Oid,
 ) -> Result<(), String> {
@@ -47,9 +47,3 @@ pub fn Fn(
 
 	Ok(())
 }
-
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report;

@@ -2,10 +2,10 @@
 
 /// The one command that asks Cargo to move every dependency.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::Struct,
-) -> Action::Enum {
+	Target:&::Manifest::ManifestManifest,
+) -> Action::ModelActionEnum {
 	let mut Args:Vec<String> = vec!["upgrade".to_string()];
 
 	if Resolved.Cargo.Incompatible {
@@ -24,36 +24,30 @@ pub(crate) fn Fn(
 		Args.push(Name.clone());
 	}
 
-	Action::Enum::Command {
+	Action::ModelActionEnum::Command {
 		Label:format!("cargo {}", Args.join(" ")),
 
 		Args,
 
 		CWD:Target.Directory.clone(),
 
-		Ecosystem:Kind::Enum::Cargo,
+		Ecosystem:Kind::ManifestKindEnum::Cargo,
 
 		Program:"cargo".to_string(),
 	}
 }
 
-use std::path::Path;
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Manifest::{
+	Cargo,
+	Kind,
+};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::{
+		Model::Action,
+		PlanningPlanRow,
 	},
 };

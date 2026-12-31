@@ -47,11 +47,11 @@ pub fn Fn(
 	Properties:&[String],
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Event = match Event {
 		Some(Event) if !Event.is_empty() => Event,
 
-		_ => return Err(Enum::Refused("capture needs --event".to_string())),
+		_ => return Err(RuntimeErrorEnum::Refused("capture needs --event".to_string())),
 	};
 
 	let Environment = Product::Environment::Fn::Fn(LandRoot)?;
@@ -113,9 +113,16 @@ pub fn Fn(
 	}
 }
 
-use std::{fs, io::Read, path::Path};
+use std::{
+	io::Read,
+	path::Path,
+};
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
 use ::CodegenProduct::Product;
+
 use ::Runtime::Command;

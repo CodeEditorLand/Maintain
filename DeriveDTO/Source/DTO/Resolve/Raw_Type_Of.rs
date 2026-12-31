@@ -57,18 +57,13 @@ pub fn Fn(Type:&Type) -> Raw_Type {
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use syn::{
-	Attribute,
-	Fields,
 	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
 	PathArguments,
 	Type,
 	parse::Parser as _,
 };
 
-use crate::DTO::Raw::Raw_Type::Enum as Raw_Type;
+use crate::DTO::Raw::Raw_Type::RawRaw_Type as Raw_Type;

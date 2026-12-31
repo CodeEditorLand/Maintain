@@ -1,6 +1,6 @@
 //! # Test::TypeScriptValidation::Support::Checked::ImplKind: A minimal artifact kind whose Verify state runs the shared tsrs gate.
 
-impl Artifact::Kind::Trait for super::Struct {
+impl Artifact::Kind::ArtifactKindTrait for super::SupportChecked {
 	type Input = (String, String);
 
 	type Plan = (String, String);

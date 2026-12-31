@@ -28,21 +28,10 @@ pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
 	)
 }
 
-use crate::{
-	IPC::{
-		Extract::{
-			Constant::Fn as Constant,
-			Extractor::Struct as Extractor,
-			Request::Struct as Request,
-		},
-		Project::{
-			Cancellation::Struct as Cancellation,
-			Operation::Struct as Operation,
-			Outcome::Struct as Outcome,
-			Parameter::Struct as Parameter,
-			Schema::Const as Schema,
-		},
-	},
+use crate::IPC::Extract::{
+	Constant::Fn as Constant,
+	Extractor::ExtractExtractorRowType as Extractor,
+	Request::ExtractRequestRow as Request,
 };
 
 use ::DeriveEditor::Editor::Parse;

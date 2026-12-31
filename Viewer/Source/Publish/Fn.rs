@@ -16,19 +16,19 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let Compose_Text = Document::Fn(Compose)?;
 
-	// The compose stack builds `Container/ConsoleViewer.Dockerfile` from the
+	// The compose stack builds `TelemetryStack/ConsoleViewer.Dockerfile` from the
 	// Land root context, so the image file sits beside the crate rather than
 	// inside it.
-	let Dockerfile_Path = LandRoot.join("Container/ConsoleViewer.Dockerfile");
+	let Dockerfile_Path = LandRoot.join("TelemetryStack/ConsoleViewer.Dockerfile");
 
 	// A Dockerfile-specific ignore sits beside the Dockerfile and applies to
 	// the Land-root build context the compose stack names.
 	let Ignore_Path =
-		LandRoot.join("Container/ConsoleViewer.Dockerfile.dockerignore");
+		LandRoot.join("TelemetryStack/ConsoleViewer.Dockerfile.dockerignore");
 
-	let Compose_Path = LandRoot.join("Container/Console.yaml");
+	let Compose_Path = LandRoot.join("TelemetryStack/Console.yaml");
 
-	let Collector_Path = LandRoot.join("Container/ConsoleCollector.yaml");
+	let Collector_Path = LandRoot.join("TelemetryStack/ConsoleCollector.yaml");
 
 	let Dockerfile_Changed = Project::Fn(&Dockerfile_Path, &Dockerfile_Text)?;
 
@@ -79,7 +79,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::{Project, Report};
 
 use crate::Document;

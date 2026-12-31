@@ -20,7 +20,7 @@
 /// One program the update pass needs, and how it is proven present.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct RequireBinary {
 	/// The name a maintainer knows the program by.
 	pub Name:String,
 

@@ -11,29 +11,29 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse an assembly file and print its digest.
-pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
+pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 	match Path {
 		Some(Path) => {
 			let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
-			let Parsed = Composite::Material::Assembly::Struct::Parse(&Text)
+			let Parsed = Composite::Material::Assembly::MaterialAssembly::Parse(&Text)
 				.ok_or_else(|| {
-					::Generator::Runtime::Error::Enum::Refused(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 						"assembly text did not parse".to_string(),
 					)
 				})?;
 
 			Parsed
 				.Check()
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Done,
+				Evidential::Record::Word::Enum::RecordWord::Done,
 				&[&Path.display().to_string(), &Parsed.Digest()],
 			);
 
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Note,
+				Evidential::Record::Word::Enum::RecordWord::Note,
 				&[
 					"Declaration",
 					&Parsed.Materials.len().to_string(),
@@ -48,17 +48,17 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			Declaration
 				.Check()
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			let Graph = ::MaintainDeclaration::Assembly::Graph()
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-			let Root = Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+			let Root = Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
 				Declaration.Name.clone(),
 			);
 
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Kind,
+				Evidential::Record::Word::Enum::RecordWord::Kind,
 				&[
 					"Assembly",
 					&Declaration.Name,
@@ -70,7 +70,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 			);
 
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Note,
+				Evidential::Record::Word::Enum::RecordWord::Note,
 				&[
 					"Declaration",
 					&Declaration.Materials.len().to_string(),
@@ -84,4 +84,4 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

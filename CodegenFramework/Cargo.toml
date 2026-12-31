@@ -1,0 +1,32 @@
+# CodegenFramework - the framework register documentation generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenFramework - the framework register documentation generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenFramework"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenFramework"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Carrier = { workspace = true }
+Common = { workspace = true }
+Generator = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---

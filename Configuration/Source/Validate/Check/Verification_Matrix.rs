@@ -21,7 +21,7 @@
 
 /// Run the verification matrix validator.
 pub fn Run(
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
 	let mut Report =
 		::ValidateModel::Report::Report::New("verification-matrix");

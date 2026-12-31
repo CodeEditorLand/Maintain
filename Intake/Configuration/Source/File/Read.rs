@@ -18,4 +18,4 @@ pub(crate) fn Fn(Key:&str) -> Result<String> {
 	}
 }
 
-use crate::Contract::Result::Type as Result;
+use crate::Contract::Result::ContractResultType as Result;

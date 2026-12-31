@@ -1,6 +1,6 @@
 //! # Test::GenerationEffect::Support::Scratch::New: Create an empty scratch root.
 
-impl super::Struct {
+impl super::SupportScratch {
 	/// Create an empty scratch root.
 	pub(crate) fn New(Name:&str) -> Self {
 		let Root =

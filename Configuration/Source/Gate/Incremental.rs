@@ -52,6 +52,11 @@
 //!
 //! ## Limits
 //!
+//! - Mechanism-only exception: `Run_Result` is the incremental runner's selection/outcome
+//!   bundle, not a parallel row type; its `Outcomes` are canonical
+//!   `Gate::Outcome::GateOutcome` Containers (`Container<GateOutcomeKind>`) and `Plan` is the
+//!   canonical `Validate::Select::Plan`; caching, selection and bounded concurrency are shared
+//!   operational primitives around those Container rows.
 //! - `--Plan` printing and `--Changed` git discovery stay in `Validate::Select`
 //!   / `Validate::Command`; this module consumes a built plan or a request and
 //!   never runs git itself except through `Select::Build` for `Changed: true`.
@@ -62,7 +67,7 @@
 /// One incremental Gate run: outcomes plus the deterministic selection plan.
 pub struct Run_Result {
 	/// Gate outcome rows in execution order.
-	pub Outcomes:Vec<crate::Gate::Outcome::Struct>,
+	pub Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow>,
 
 	/// The change-impact plan the outcomes were selected from.
 	pub Plan:crate::Validate::Select::Plan,
@@ -88,7 +93,7 @@ pub fn Run_With_Plan(
 	Plan:&crate::Validate::Select::Plan,
 
 	Cached:bool,
-) -> Vec<crate::Gate::Outcome::Struct> {
+) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	match Plan.Mode {
 		crate::Validate::Select::Mode::Unchanged => Vec::new(),
 
@@ -114,7 +119,7 @@ pub fn Run_With_Plan(
 /// full/release Gate report never presents a previous cycle's prune.
 pub fn Run_Full_Uncached(
 	Root:&std::path::Path,
-) -> Vec<crate::Gate::Outcome::Struct> {
+) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	crate::Validate::Incremental::Clear_Last_Prune();
 
 	let (Outcomes, Measured) = Hosted::Stage::Measure(|| {
@@ -170,7 +175,7 @@ pub fn Run_All(
 	Root:&std::path::Path,
 
 	Cached:bool,
-) -> Vec<crate::Gate::Outcome::Struct> {
+) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	let mut Gate_Names:Vec<String> = Vec::new();
 
 	for Check in crate::Gate::Checks::All() {
@@ -194,7 +199,7 @@ pub fn Run_Selected_Names(
 	Validator_Names:&[String],
 
 	Cached:bool,
-) -> Vec<crate::Gate::Outcome::Struct> {
+) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	let Session = crate::Validate::Incremental::Session::New(Root);
 
 	#[derive(Clone, Copy)]
@@ -230,13 +235,13 @@ pub fn Run_Selected_Names(
 	// registry order; a cache or body failure stays that check's own outcome.
 	let Bypass = crate::Validate::Incremental::Bypass_Active();
 
-	let Settled:Vec<crate::Gate::Outcome::Struct> =
+	let Settled:Vec<crate::Gate::Outcome::GateOutcomeRow> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Work, |Each| {
 			// Inherit an outer full/release bypass on this pool worker; the
 			// thread-local scope is not propagated by the pool itself.
 			let _Bypass = crate::Validate::Incremental::Bypass_Scope::Inherit(Bypass);
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(match *Each {
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(match *Each {
 				Selected::Check(Check) => {
 					Run_Check(Root, &Session, Check, Cached)
 				},
@@ -262,11 +267,11 @@ pub fn Run_Selected_Names(
 				.collect()
 		});
 
-	let mut Outcomes:Vec<crate::Gate::Outcome::Struct> = Settled;
+	let mut Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow> = Settled;
 
 	for Name in Gate_Names {
 		if !Known_Gates.iter().any(|Each| Each == Name) {
-			Outcomes.push(crate::Gate::Outcome::Struct::New(
+			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow::New(
 				&format!("UnknownGate:{Name}"),
 				Err(format!(
 					"selected gate `{Name}` is not a Gate::Checks row or derivation gate"
@@ -399,7 +404,7 @@ fn Run_Check(
 	Check:&crate::Gate::Checks::Check,
 
 	Cached:bool,
-) -> crate::Gate::Outcome::Struct {
+) -> crate::Gate::Outcome::GateOutcomeRow {
 	let mut Inputs = Augmented_Inputs(crate::Gate::Checks::Inputs(Check.Name));
 
 	if matches!(Check.Name, "GenerationProvenanceCheck" | "TypeScriptValidity")
@@ -438,7 +443,7 @@ fn Run_Derivation(
 	Gate:&crate::Registry::Gate,
 
 	Cached:bool,
-) -> crate::Gate::Outcome::Struct {
+) -> crate::Gate::Outcome::GateOutcomeRow {
 	let Inputs = Augmented_Inputs(Gate.Inputs);
 
 	Run_Body(
@@ -485,7 +490,7 @@ fn Run_Body(
 	Run:fn(&std::path::Path) -> Result<(), String>,
 
 	Cached:bool,
-) -> crate::Gate::Outcome::Struct {
+) -> crate::Gate::Outcome::GateOutcomeRow {
 	let (Verdict, Measured) = Hosted::Stage::Measure(|| {
 		let Configuration = [
 			("stage", "maintain-gate"),
@@ -550,7 +555,7 @@ fn Run_Body(
 		Detail,
 	);
 
-	crate::Gate::Outcome::Struct::New(Name, Verdict.Result)
+	crate::Gate::Outcome::GateOutcomeRow::New(Name, Verdict.Result)
 }
 
 /// Run selected validators through the shared validation cache and collapse
@@ -559,13 +564,13 @@ pub fn Run_Validators(
 	Root:&std::path::Path,
 
 	Validator_Names:&[String],
-) -> crate::Gate::Outcome::Struct {
-	let Options = ::ValidateModel::Options::Struct {
+) -> crate::Gate::Outcome::GateOutcomeRow {
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
 		Root:Some(Root.to_path_buf()),
 
 		Only:Some(Validator_Names.to_vec()),
 
-		..::ValidateModel::Options::Struct::default()
+		..::ValidateModel::Options::ValidateModelOptionsRow::default()
 	};
 
 	let Report = crate::Validate::Run_Gated(&Options);
@@ -578,7 +583,7 @@ pub fn Run_Validators(
 		.collect();
 
 	if Errors.is_empty() {
-		return crate::Gate::Outcome::Struct::New(
+		return crate::Gate::Outcome::GateOutcomeRow::New(
 			"ValidationHarnessCheck",
 			Ok(()),
 		);
@@ -600,7 +605,7 @@ pub fn Run_Validators(
 		})
 		.collect();
 
-	crate::Gate::Outcome::Struct::New(
+	crate::Gate::Outcome::GateOutcomeRow::New(
 		"ValidationHarnessCheck",
 		Err(format!("validate: {Total} problem(s): {}", Shown.join("; "))),
 	)

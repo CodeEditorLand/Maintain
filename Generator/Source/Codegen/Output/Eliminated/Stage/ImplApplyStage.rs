@@ -16,8 +16,8 @@
 //!   TypeScript extensions pass through the tsrs gate and JavaScript keeps the
 //!   `Eliminate` error-count guard.
 
-impl Store::Build::Generation::Effect::Apply::Stage::Trait
-	for super::Contract::Struct
+impl Store::Build::Generation::Effect::Apply::Stage::ApplyStageTrait
+	for super::Contract::StageContract
 {
 	fn Write(
 		&self,

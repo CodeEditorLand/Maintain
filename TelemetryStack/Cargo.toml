@@ -1,0 +1,31 @@
+# TelemetryStack - The development telemetry stack leaf crate: compose stack command and verb execution.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "TelemetryStack - The development telemetry stack leaf crate: compose stack command and verb execution."
+edition.workspace = true
+license.workspace = true
+name = "TelemetryStack"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "TelemetryStack"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+clap = { workspace = true }

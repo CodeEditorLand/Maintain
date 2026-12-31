@@ -18,13 +18,13 @@ pub fn Fn(
 	Projection:&str,
 
 	Status:&str,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	Export::Fn::Fn(
 		LandRoot,
-		&Record::Receipt::Type {
+		&Record::Receipt::RecordReceipt {
 			Artifact:"Target/Knowledge/Plan/IPCStat.ts".to_string(),
 
-			Attempt:Digest::Type::Fn(Projection.as_bytes()).Text().to_string(),
+			Attempt:Digest::IdentityDigest::Fn(Projection.as_bytes()).Text().to_string(),
 
 			Bytes:Projection.len() as u64,
 
@@ -48,6 +48,6 @@ pub fn Fn(
 use std::path::Path;
 
 use Identity::Digest;
-use ::Derive::IPC::Project::Operation::Struct as Operation;
+use ::Derive::IPC::Project::Operation::ProjectOperationRow as Operation;
 use ::Knowledge::{Export, Record};
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

@@ -9,10 +9,10 @@ pub(crate) fn Fn(
 
 	Level:&str,
 
-	Binary:Option<&::ConfigurationCore::Binary::Struct>,
+	Binary:Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Settings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.Linux.as_ref());
@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 		.and_then(|Each| Each.GPGKey.as_deref())
 		.filter(|Each| !Each.trim().is_empty())
 		.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.sign.linux.gpg_key is not set; gpg signing needs a key id",
 			))
 		})?;
@@ -35,7 +35,7 @@ pub(crate) fn Fn(
 				.filter(|Each| !Each.is_empty());
 
 			Some(Value.ok_or_else(|| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"binary.sign.linux.gpg_passphrase_env names `{Name}` but \
 					 that environment variable is unset or empty"
 				))
@@ -118,10 +118,14 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::{
+	Path,
+	PathBuf,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
 use ::Runtime::Command;

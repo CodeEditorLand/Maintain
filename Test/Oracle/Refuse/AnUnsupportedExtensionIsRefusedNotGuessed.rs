@@ -16,6 +16,4 @@ fn Fn() {
 	}
 }
 
-use std::path::Path;
-
 use Oracle;

@@ -13,6 +13,34 @@
 //!   static host accepts GET and HEAD without a body and closes the connection
 //!   after one response.
 
+
+/// Validates one Request row: Method is required.
+pub fn Validate_Request(Body:&Request) -> Result<(), String> {
+	if Body.Method.trim().is_empty() {
+		return Err(String::from("ServeRequest: Method is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ServeRequest Container kind (`Body = Request`).
+Carrier::Define_Container_Kind!(
+	RequestKind,
+	"ServeRequest",
+	Request,
+	Columns = ["Method", "Target"],
+	Validate = Validate_Request
+);
+/// Canonical Container row for one Request.
+pub type RequestContainer = Carrier::Row<RequestKind>;
+
+impl Request {
+	/// Wraps this Request row as one canonical Container row.
+	pub fn As_Container(&self) -> RequestContainer {
+		RequestContainer::From_Body(format!("ServeRequest:{}", self.Method), self.clone())
+	}
+}
+
 use std::{io::Read, net::TcpStream};
 
 /// The method and request target of one HTTP request.

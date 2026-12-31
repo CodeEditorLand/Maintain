@@ -58,7 +58,7 @@ graph TB
         Transfer["Transfer / Test"]
         Codegen["Codegen / Template / Documentation / Derive"]
         Knowledge["Knowledge / Plan / Receipt / Reconcile"]
-        Build["Build / Run / Infer / Substitute / Container"]
+        Build["Build / Run / Infer / Substitute / TelemetryStack"]
         Gates["Gate / Assembly / Census / Catalogue"]
     end
 
@@ -119,7 +119,7 @@ docs are the architecture.
 | `Element/Maintain/LanguageAssociations/Source/` | Pure language-association tables, normalization and canonical fact inputs (`Model`, `Compute`, `Facts`) in the `LanguageAssociations` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters |
 | `Element/Maintain/AssetTables/Source/` | Pure static-asset MIME and shipped-theme tables, projection and canonical inputs (`Model`, `Compute`, `Facts`) in the `AssetTables` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters |
 | `Element/Maintain/ContributionGraph/Source/` | Pure contribution-graph model and canonical inputs (`Model`, `Facts`) in the `ContributionGraph` leaf crate; Maintain keeps `Compute`, `DCE`, `Derive`, `Gate`, `Generated`, `Liveness`, `Render`, `Tests` adapters |
-| `Element/Maintain/VerificationMatrix/Source/` | Pure verification-matrix schema, authored rows, projection and rendering (`Model`, `Registry`, `Evaluate`, `Render`) in the `VerificationMatrix` leaf crate; Maintain keeps the tree-checking `Gate` and `Tests` adapters |
+| `Element/Maintain/VerificationMatrix/Source/` | Pure verification-matrix schema, authored rows, projection and rendering (`Model`, `Registry`, `Evaluate`, `Render`) in the `VerificationMatrix` leaf crate; Maintain keeps the tree-checking `Gate` and `Tests` adapters. Rows include `contract.container-row-algebra`, `contract.container-measurement`, `contract.container-placeholder`, `contract.container-ownership`, `contract.container-catalog`, `contract.ontology-classification` and the converted Surface/TypeShape/Closure behavior anchors |
 | `Element/Maintain/FeatureMatrix/Source/` | Pure feature-matrix view contract, Cargo manifest reader and knowledge fact reader (`Contract`, `Cargo`, `Facts`) in the `FeatureMatrix` leaf crate; Maintain keeps `Derive`, `Matrix`, `Validate` adapters |
 | `Element/Maintain/WorkspaceTopology/Source/` | Pure workspace-topology leaf crate: authored topology (`Owner`), collection (`Collect`), schema and model (`Contract`, `Model`), manifest splice (`Splice`), rendering and emission (`Render`, `Emit`), drift gate (`Check`) and derivation adapter (`Domain`) |
 | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`            | Configuration-driven build and dev run                                                                                                |
@@ -142,7 +142,7 @@ docs are the architecture.
 | `Element/Maintain/BuildError/Source/` | Pure build error `Enum` (`thiserror`) in the `BuildError` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Element/Maintain/BuildArgument/Source/` | Environment-driven build switches clap parser (`Struct`) in the `BuildArgument` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Configuration/Source/Gate.rs`                                            | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks                                               |
-| `Element/Maintain/Container/Source/`                                      | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`) in the `Container` leaf crate                                     |
+| `Element/Maintain/TelemetryStack/Source/`                                 | Telemetry compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`) in the `TelemetryStack` leaf crate (renamed from `Container`) |
 | `Element/Maintain/Icon/Source/`                                           | App icon set generation from the shared or Reactor SVG template in the `Icon` leaf crate                                              |
 | `Element/Maintain/Boundary/Source/`                                       | Maintenance-plane boundary gate in the `Boundary` leaf crate                                                                          |
 | `Element/Maintain/CLIEliminate/Source/`                                   | Eliminate argument set and filesystem layer (`Format`, `Process`, `Run`, `Stats`) in the `CLIEliminate` leaf crate                           |
@@ -169,7 +169,7 @@ docs are the architecture.
    `Claim`, `Publish`, `Ask`, `Duplicates`, `Tick`, `Dispatch`, `Resolve`,
    `Plan`, `Receipt`, `Verify`, `Reconcile`, `Console`, `Explore`, `Review`,
    `Mine`, `Eval`, `Triage`, `Ignore`, `Promote`, `Corpus`.
-6. **Build and run** - `Build`, `Run`, `Infer`, `Substitute`, `Container`.
+6. **Build and run** - `Build`, `Run`, `Infer`, `Substitute`, `TelemetryStack`.
 7. **Script and release** - `Script`, `Release`.
 8. **Environment passthrough** - passes every word after `--` to the
    environment-driven build command.
@@ -314,6 +314,7 @@ appends every `Registry::Derivation_Gates()` row; the CLI adds the shell
 decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
 
 - `Catalogue` and `CatalogueCount` (the `Composite` catalogue has 48 addresses)
+- Container/Carrier/Ontology validation lives in `Validate/Check/Container_Measurement.rs`, `Container_Placeholder.rs`, `Container_Ownership.rs`, `Container_Catalog.rs`, `Ontology_Classification.rs` and the shared `Container_Scan.rs` helper, registered as validators `container-measurement`, `container-placeholder`, `container-ownership`, `container-catalog` and `ontology-classification` with VerificationMatrix rows and negative controls
 - `AssemblyDeclaration`, `AssemblyGraph`, `ConnectiveFold`, `FactoryManifest`,
   `CfgRoundTrip`, `ProviderQualified`, `ReportMessage`, `PulseRing`,
   `ErrorDeclarations`, the round-trip checks, `StoreDigest`, `StoreEmit` and

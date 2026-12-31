@@ -43,7 +43,7 @@ const Route_Dispatch_Relative:&str = "Element/Wind/Source/Service/TauriMainProce
 fn Digest(Text:&str) -> String { ::Generator::KnowledgeDCE::JSON::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("knowledge-dce");
@@ -68,7 +68,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Some(Snapshot) => {
 			match crate::KnowledgeDCE::Rows::Read_Kind_From(
 				Snapshot,
-				Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+				Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
 			) {
 				Ok(Rows) => Rows,
 
@@ -136,7 +136,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Some(Snapshot) => {
 			match crate::KnowledgeDCE::Rows::Read_Kind_From(
 				Snapshot,
-				Store::Derived::Kind::Enum::KnowledgeDCEState,
+				Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
 			) {
 				Ok(Some(Rows)) => Some(Rows),
 

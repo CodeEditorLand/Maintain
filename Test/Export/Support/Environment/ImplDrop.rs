@@ -1,6 +1,6 @@
 //! # Test::Export::Support::Environment::ImplDrop: Restores one process environment variable when dropped.
 
-impl Drop for super::Struct {
+impl Drop for super::SupportEnvironment {
 	fn drop(&mut self) {
 		match &self.Previous {
 			Some(Value) => unsafe {

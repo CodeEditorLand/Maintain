@@ -9,7 +9,7 @@ fn Fn() {
 		.expect("the minimal case");
 
 	let Rendered =
-		Render::Fn(Render::Projection::Enum::JSON, &Each.Identity, &Each.Build);
+		Render::Fn(Render::Projection::RenderProjection::JSON, &Each.Identity, &Each.Build);
 
 	let Parsed:serde_json::Value =
 		serde_json::from_str(&Rendered).expect("the envelope parses");

@@ -39,7 +39,7 @@
 
 /// The one resolved plan row a build runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct ContractDecisionRow {
 	/// The resolved profile name.
 	pub Profile:String,
 
@@ -93,7 +93,9 @@ pub mod Normalize_Variant;
 pub mod Variant_Plan;
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	Result::ErrorResultType,
+};
 
 use crate::Build::Contract::Decision::{
 	Environment_Pairs::Fn as Environment_Pairs,

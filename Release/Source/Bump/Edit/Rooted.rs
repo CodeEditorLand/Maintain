@@ -1,7 +1,7 @@
 //! # Release::Bump::Edit::Rooted: Stamp the workspace version, creating the table when the root has none.
 
 /// Stamp the workspace version, creating the table when the root has none.
-pub fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
+pub fn Fn(Document:&mut DocumentMut, Target:&str) -> ErrorResultType<()> {
 	let Root = Document.as_table_mut();
 
 	if !Root.contains_key("workspace") {
@@ -12,7 +12,7 @@ pub fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 		Some(Item::Table(Each)) => Each,
 
 		_ => {
-			return Err(Enum::Manifest(
+			return Err(RuntimeErrorEnum::Manifest(
 				"[workspace] is not a table".to_string(),
 			));
 		},
@@ -26,7 +26,7 @@ pub fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 		Some(Item::Table(Each)) => Each,
 
 		_ => {
-			return Err(Enum::Manifest(
+			return Err(RuntimeErrorEnum::Manifest(
 				"[workspace.package] is not a table".to_string(),
 			));
 		},
@@ -36,13 +36,15 @@ pub fn Fn(Document:&mut DocumentMut, Target:&str) -> Type<()> {
 	Ok(())
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use toml_edit::{
+	DocumentMut,
+	Item,
+	Table,
+	Value,
+	value,
 };
 
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
-
-use crate::Member::Struct;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

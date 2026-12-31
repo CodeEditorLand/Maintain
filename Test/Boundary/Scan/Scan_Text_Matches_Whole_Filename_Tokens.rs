@@ -13,6 +13,4 @@ fn Fn() {
 	);
 }
 
-use std::path::{Path, PathBuf};
-
 use ::Boundary;

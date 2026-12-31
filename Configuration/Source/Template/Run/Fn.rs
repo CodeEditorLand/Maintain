@@ -14,8 +14,9 @@
 //!   write-if-changed when not `DryRun` and records the verified file digest.
 //!   Index and card cache decisions publish into
 //!   `Performance::Metrics::Documentation`.
-//! - Folded projections (`NPMrc`, `Profiles`, `CargoConfig`, `TsconfigCheck`)
-//!   always run; each owns its per-output semantic-digest reuse.
+//! - Folded projections (`NPMrc`, `Profiles`, `CargoConfig`, `TsconfigCheck`,
+//!   `Format::Exclusion`) always run; each owns its per-output semantic-digest
+//!   reuse.
 
 /// Feed, project and save the Element index and every folded projection;
 /// answer whether anything changed.
@@ -25,7 +26,7 @@
 /// Returns `Enum::Refused` when a template render, the index layout or
 /// `Runtime::Project::Fn` fails, and `Enum::IO` when the existing index cannot
 /// be read for a reason other than absence.
-pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> ErrorResultType<bool> {
 	let Target = match Out {
 		Some(Each) => Each.to_path_buf(),
 
@@ -77,7 +78,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			let Url = format!("{}/{Name}", super::Repository::Const);
 
-			let Model = Model::Struct {
+			let Model = Model::TemplateCoreModelRow {
 				Element:(*Name).to_string(),
 
 				Emoji:Emoji.to_string(),
@@ -115,7 +116,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 				None => {
 					let Text =
-						Registry::Render(Name, &Model).map_err(Enum::Refused)?;
+						Registry::Render(Name, &Model).map_err(RuntimeErrorEnum::Refused)?;
 
 					if !DryRun {
 						::TemplateCore::Stage::Card_Store(
@@ -143,17 +144,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 		let Text = Eliminate::Stage::Emit::Form::Fn(
 			&Target,
-			&Index::Fn::Fn(&Cards).map_err(Enum::Refused)?,
+			&Index::Fn::Fn(&Cards).map_err(RuntimeErrorEnum::Refused)?,
 			"Maintain Template",
 		)
-		.map_err(|Each| Enum::Refused(Each.to_string()))?;
+		.map_err(|Each| RuntimeErrorEnum::Refused(Each.to_string()))?;
 
 		Changed = match Hosted::File::Same::Text(&Target, &Text) {
 			Ok(Same) => !Same,
 
 			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => true,
 
-			Err(Cause) => return Err(Enum::IO(Cause)),
+			Err(Cause) => return Err(RuntimeErrorEnum::IO(Cause)),
 		};
 
 		Report::Line::Fn(
@@ -172,7 +173,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			(false, true) => {
 				Hosted::File::WriteChanged::Fn(&Target, &Text)
-					.map_err(|Each| Enum::IO(std::io::Error::other(Each)))?;
+					.map_err(|Each| RuntimeErrorEnum::IO(std::io::Error::other(Each)))?;
 
 				let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
 
@@ -209,7 +210,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 	// refresh every stale artefact.
 	if Out.is_none() {
 		let Each = ::TemplateCore::NPMrc::Write::Fn(LandRoot, DryRun)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		Report::Detail::Fn(
 			Word::Note,
@@ -219,7 +220,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		Changed = Changed || Each;
 
 		let Each = crate::Template::Profiles::Project::Fn(LandRoot, DryRun)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		Report::Detail::Fn(
 			Word::Note,
@@ -230,7 +231,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 		let Each =
 			::TemplateCore::CargoConfig::Project::Write::Fn(LandRoot, DryRun)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 
 		Report::Detail::Fn(
 			Word::Note,
@@ -240,11 +241,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		Changed = Changed || Each;
 
 		let Each = ::TemplateCore::TsconfigCheck::Write::Fn(LandRoot, DryRun)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		Report::Detail::Fn(
 			Word::Note,
 			&["tsconfig-check", if Each { "projected" } else { "unchanged" }],
+		);
+
+		Changed = Changed || Each;
+
+		let Each = ::Format::Exclusion::Project::Fn(LandRoot, DryRun)
+			.map_err(RuntimeErrorEnum::Refused)?;
+
+		Report::Detail::Fn(
+			Word::Note,
+			&["exclusions", if Each { "projected" } else { "unchanged" }],
 		);
 
 		Changed = Changed || Each;
@@ -336,8 +347,8 @@ fn Template_File(LandRoot:&Path, Name:&str) -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;
 
 use crate::Template::Registry;

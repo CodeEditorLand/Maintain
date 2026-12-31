@@ -294,6 +294,38 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 
 	assert_eq!(First, Committed);
 
+	assert_eq!(
+		CommandWire::Render::Declared_Counts(&Committed),
+		Output
+			.Tables
+			.iter()
+			.map(|Each| Each.Row_Count)
+			.collect::<Vec<_>>(),
+		"committed command-wire module declares the derived row counts"
+	);
+
+	assert!(
+		CommandWire::Render::Drift(&Output, &Committed).is_ok(),
+		"committed command-wire module matches the derived tables"
+	);
+
+	let Drifted = Committed.replacen(
+		&format!(
+			"pub const COUNT:usize = {}usize;",
+			Output.Tables[1].Row_Count
+		),
+		&format!(
+			"pub const COUNT:usize = {}usize;",
+			Output.Tables[1].Row_Count + 1
+		),
+		1,
+	);
+
+	assert!(
+		CommandWire::Render::Drift(&Output, &Drifted).is_err(),
+		"a committed generated row-count drift must be refused"
+	);
+
 	for Needle in [
 		"pub enum FileCommand {",
 		"pub enum DomainCommand {",
@@ -305,8 +337,8 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 		"const DOMAIN_WIRES:&[&str] = &[",
 		"const _: () = assert!(Valid(FILE_ROWS));",
 		"const _: () = assert!(Valid(DOMAIN_ROWS));",
-		"impl crate::IPC::ReactorCommands::Command::Enum {",
-		"impl crate::IPC::ReactorDomainCommands::Command::Enum {",
+		"impl crate::IPC::CommandRuntime::Command::File::Enum {",
+		"impl crate::IPC::CommandRuntime::Command::Domain::Enum {",
 		"Self::ReadFile { .. } => FileCommand::ReadFile.As_Str(),",
 		"Self::SCMGetSourceControls => DomainCommand::SCMGetSourceControls.As_Str(),",
 		"Self::StorageGet { .. } => DomainCommand::StorageGet.As_Str(),",

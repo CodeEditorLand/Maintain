@@ -46,7 +46,7 @@ pub fn Fn(
 }
 
 use crate::Reverse::Sender::{
-	Patterns::Struct as Patterns,
+	Patterns::SenderPatterns as Patterns,
 	Resolve::{
 		Normalize::Fn as Normalize,
 		Resolve_Format::Fn as Resolve_Format,

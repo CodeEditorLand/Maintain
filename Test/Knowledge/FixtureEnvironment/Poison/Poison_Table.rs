@@ -34,6 +34,4 @@ fn Fn() {
 	}
 }
 
-use std::path::PathBuf;
-
 use ::Fixture::Environment;

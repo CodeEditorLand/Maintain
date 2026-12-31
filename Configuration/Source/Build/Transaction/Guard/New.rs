@@ -1,13 +1,13 @@
 //! # Build::Transaction::Guard::New: Back up `OriginalPath` and prepare to restore it.
 
-impl Struct {
+impl TransactionGuard {
 	/// Back up `OriginalPath` and prepare to restore it.
 	///
 	/// # Errors
 	///
 	/// Returns `Enum::Exists` when the backup path already exists and an `Enum`
 	/// conversion when copying the original fails.
-	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, Enum> {
+	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, BuildError> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
 			M!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
@@ -22,7 +22,7 @@ impl Struct {
 					"Backup file already exists.",
 				);
 
-				return Err(Enum::Exists(BackupPath));
+				return Err(BuildError::Exists(BackupPath));
 			},
 
 			false => {},
@@ -61,15 +61,18 @@ impl Struct {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::BuildError::Enum;
+use ::BuildError::BuildError;
 
 use crate::Build::{
 	Transaction::Guard::BackupSuffix::Const as BackupSuffix,
 };
-use super::Struct;
+use super::TransactionGuard;

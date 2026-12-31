@@ -58,15 +58,15 @@ pub fn Fn(
 	JSON:bool,
 
 	JSONL:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	if DryRun {
-		for Stage in super::Stage::Enum::All() {
+		for Stage in super::Stage::RegenerateStageEnum::All() {
 			println!(
 				"regenerate: [{}/{}] {}",
 				Stage.Order(),
-				super::Stage::Enum::All().len(),
+				super::Stage::RegenerateStageEnum::All().len(),
 				Stage.Label()
 			);
 
@@ -95,7 +95,7 @@ pub fn Fn(
 			crate::Build::Pipeline::Selection::Regenerate,
 		),
 	}
-	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	if Force {
 		crate::Documentation::Run::Verify(&Root, &[], true)?;
@@ -215,4 +215,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

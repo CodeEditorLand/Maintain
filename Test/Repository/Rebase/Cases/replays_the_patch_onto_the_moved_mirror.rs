@@ -72,8 +72,3 @@ fn Fn() {
 		"the work tree was not checked out onto the patch"
 	);
 }
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};

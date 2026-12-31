@@ -4,7 +4,7 @@
 pub fn Ensure(
 	LandRoot:&std::path::Path,
 
-	Variant:crate::Variant::Enum,
+	Variant:crate::Variant::IconVariant,
 
 	Output:&std::path::Path,
 

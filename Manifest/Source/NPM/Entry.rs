@@ -28,7 +28,7 @@ pub mod List;
 
 /// One dependency declaration of a `package.json`.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct NPMEntryRow {
 	/// The dependency block the entry sits in.
 	pub Group:String,
 
@@ -37,4 +37,31 @@ pub struct Struct {
 
 	/// The specifier string the declaration names.
 	pub Version:String,
+}
+
+/// Validates one NPMEntryRow row: Name is required.
+pub fn Validate_NPMEntryRow(Body:&NPMEntryRow) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("ManifestNPMEntryRow: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ManifestNPMEntryRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	NPMEntryRowKind,
+	"ManifestNPMEntryRow",
+	NPMEntryRow,
+	Columns = ["Group", "Name", "Version"],
+	Validate = Validate_NPMEntryRow
+);
+/// Canonical Container row for one NPMEntryRow.
+pub type NPMEntryRowContainer = Carrier::Row<NPMEntryRowKind>;
+
+impl NPMEntryRow {
+	/// Wraps this NPMEntryRow row as one canonical Container row.
+	pub fn As_Container(&self) -> NPMEntryRowContainer {
+		NPMEntryRowContainer::From_Body(format!("ManifestNPMEntryRow:{}", self.Name), self.clone())
+	}
 }

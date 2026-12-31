@@ -5,24 +5,13 @@
 fn Fn() {
 	let Each = crate::Support::Captured::Fn();
 
-	assert!(matches!(Each.Composition, Coverage::Enum::Unresolved));
+	assert!(matches!(Each.Composition, Coverage::IdentityCoverageEnum::Unresolved));
 
 	assert!(Each.Composition.Digest().is_none());
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
-	Configuration,
 	Coverage,
-	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
 };

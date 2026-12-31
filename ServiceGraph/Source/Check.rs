@@ -23,7 +23,7 @@ pub fn Run(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
 
 	match crate::Validate::Fn(
 		Root,
-		&crate::Options::Struct::default(),
+		&crate::Options::ServiceGraphOptionsRow::default(),
 	) {
 		Ok(Result) => {
 			let Errors = Result

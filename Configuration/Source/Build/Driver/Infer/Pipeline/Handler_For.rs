@@ -22,12 +22,9 @@ pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
 	}
 }
 
-use std::path::PathBuf;
-
 use crate::Build::Driver::{
 	Infer::{
-		Contract::Context::Struct as Context,
-		Fn as CLI,
+		Contract::Context::ContractContextRowType as Context,
 		Hook::{
 			Extract::Fn as Extract,
 			Lower::Fn as Lower,
@@ -37,12 +34,9 @@ use crate::Build::Driver::{
 			Settle::Fn as Settle,
 			Verify::Fn as Verify,
 		},
-		Pipeline::Run::Fn as Run,
-		Support::{
-			Run_Rest::Fn as Run_Rest,
-			Upstream_Revision::Fn as Upstream_Revision,
-		},
 	},
-	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Procedure::{
+		Handler::ProcedureHandlerType as Handler,
+	},
 };
 use self::Fn as Handler_For;

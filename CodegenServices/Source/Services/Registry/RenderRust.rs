@@ -223,6 +223,34 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 	(Pool.len() - 1) as u16
 }
 
+
+/// Validates one Entry row: Key is required.
+pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenServicesEntry: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenServicesEntry Container kind (`Body = Entry`).
+Carrier::Define_Container_Kind!(
+	EntryKind,
+	"CodegenServicesEntry",
+	Entry,
+	Columns = ["Key", "Identifier", "ServiceID", "Symbol", "Module"],
+	Validate = Validate_Entry
+);
+/// Canonical Container row for one Entry.
+pub type EntryContainer = Carrier::Row<EntryKind>;
+
+impl Entry {
+	/// Wraps this Entry row as one canonical Container row.
+	pub fn As_Container(&self) -> EntryContainer {
+		EntryContainer::From_Body(format!("CodegenServicesEntry:{}", self.Key), self.clone())
+	}
+}
+
 use std::fmt::Write as _;
 
-use super::Row::Struct as Row;
+use super::Row::RegistryRowRow as Row;

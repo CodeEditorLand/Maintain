@@ -18,7 +18,7 @@
 pub fn Fn(
 	LandRoot:&Path,
 	Only:&[String],
-) -> Type<Vec<crate::Scope::Struct>> {
+) -> ErrorResultType<Vec<crate::Scope::DocumentationScope>> {
 	let ElementRoot = LandRoot.join("Element");
 
 	// Preserve the missing/unreadable Element directory error; the listing
@@ -34,14 +34,14 @@ pub fn Fn(
 
 	Names.sort();
 
-	let mut Targets:Vec<crate::Scope::Struct> = Vec::new();
+	let mut Targets:Vec<crate::Scope::DocumentationScope> = Vec::new();
 
 	for Name in Names {
 		let Directory = ElementRoot.join(&Name);
 
 		match crate::Scope::Covers::Fn(&Directory) {
 			true => {
-				Targets.push(crate::Scope::Struct {
+				Targets.push(crate::Scope::DocumentationScope {
 					Name,
 					Directory,
 				})
@@ -53,7 +53,7 @@ pub fn Fn(
 
 	match LandRoot.join(Tree::Path).is_dir() {
 		true => {
-			Targets.push(crate::Scope::Struct {
+			Targets.push(crate::Scope::DocumentationScope {
 				Name:"aggregate".to_string(),
 
 				Directory:LandRoot.to_path_buf(),
@@ -67,7 +67,7 @@ pub fn Fn(
 		true => Ok(Targets),
 
 		false => {
-			let mut Chosen:Vec<crate::Scope::Struct> =
+			let mut Chosen:Vec<crate::Scope::DocumentationScope> =
 				Vec::new();
 
 			for Name in Only {
@@ -75,7 +75,7 @@ pub fn Fn(
 					Some(Target) => Chosen.push(Target.clone()),
 
 					None => {
-						return Err(Enum::Refused(format!(
+						return Err(RuntimeErrorEnum::Refused(format!(
 							"documentation: no tree named {}",
 							Name
 						)));
@@ -88,8 +88,11 @@ pub fn Fn(
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Tree;

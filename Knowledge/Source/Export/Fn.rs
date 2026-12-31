@@ -26,38 +26,47 @@
 ///
 /// Returns `Enum::Refused` when the receipt or metadata cannot be serialised,
 /// and propagates database open, read and write errors.
-pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::Type) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, Value:&Record::Receipt::RecordReceipt) -> ErrorResultType<bool> {
 	let Directory = LandRoot.join("Target/Knowledge/Export");
 
 	let Export = Directory.join("IPC.redb");
 
-	let Bytes = serde_json::to_vec(Value)
-		.map_err(|Each| Enum::Refused(format!("receipt record: {Each}")))?;
-
 	let Key =
-		super::super::Identity::Receipt::Fn(Profile::Enum::Declared, Value)
+		super::super::Identity::Receipt::Fn(Profile::IdentityProfile::Declared, Value)
 			.Text()
 			.to_string();
 
-	let Metadata = Record::Metadata::Type {
+	let Value_JSON = serde_json::to_value(Value)
+		.map_err(|Each| RuntimeErrorEnum::Refused(format!("receipt record: {Each}")))?;
+
+	let Bytes = Tabular::Record::Codec::Encode_Value(&Key, &Value_JSON)
+		.map_err(|Each| RuntimeErrorEnum::Refused(format!("receipt record: {Each}")))?;
+
+	let Metadata = Record::Metadata::RecordMetadata {
 		Derivation:"Codegen::Engine::Contract".to_string(),
 
 		Projection:"IPC".to_string(),
 
 		Schema:Record::Schema::Const.to_string(),
 
-		Scope:Scope::Enum::Export.Text().to_string(),
+		Scope:Scope::KnowledgeScopeEnum::Export.Text().to_string(),
 	};
 
-	let MetadataBytes = serde_json::to_vec(&Metadata)
-		.map_err(|Each| Enum::Refused(format!("metadata record: {Each}")))?;
+	let Metadata_JSON = serde_json::to_value(&Metadata)
+		.map_err(|Each| RuntimeErrorEnum::Refused(format!("metadata record: {Each}")))?;
+
+	let MetadataBytes = Tabular::Record::Codec::Encode_Value(
+		Table::Foundation::Identity::MetadataKey::Const,
+		&Metadata_JSON,
+	)
+	.map_err(|Each| RuntimeErrorEnum::Refused(format!("metadata record: {Each}")))?;
 
 	// The existence check opens a read-only handle. It must be released before
 	// the write opens the same file read-write, or redb refuses the second open
 	// and no second receipt can ever be written.
 	let Changed = match Export.exists() {
 		true => {
-			let Store = ReadOnly::Type::Open(&Export)?;
+			let Store = ReadOnly::KnowledgeReadOnly::Open(&Export)?;
 
 			let Changed = match Store
 				.Read(Table::Structure::Record::Receipt::Const, &Key)?
@@ -90,6 +99,6 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 use Identity::Profile;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::super::{Database, ReadOnly, Record, Scope};

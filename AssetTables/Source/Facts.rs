@@ -382,7 +382,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	let mut Assets:Vec<AssetRow> = Vec::new();
 
 	// Icon art sources: one declared asset per distinct variant source file.
-	for Variant in ::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::IconVariant::All {
 		Push_Asset(
 			&mut Assets,
 			Root,

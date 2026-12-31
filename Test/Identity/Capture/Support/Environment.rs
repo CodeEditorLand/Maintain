@@ -23,19 +23,4 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 	Some(Value.to_string())
 }
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
+use Identity::Capture;

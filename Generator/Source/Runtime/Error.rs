@@ -26,7 +26,7 @@
 
 /// Every way a maintenance verb can fail.
 #[derive(Debug, Error)]
-pub enum Enum {
+pub enum RuntimeErrorEnum {
 	/// The policy file is missing, unreadable or contradicts the schema.
 	#[error("policy: {0}")]
 	Policy(String),
@@ -70,7 +70,7 @@ pub mod Result {
 	//!   failure variant.
 
 	/// The result every maintenance verb returns.
-	pub type Type<T> = std::result::Result<T, super::Enum>;
+	pub type ErrorResultType<T> = std::result::Result<T, super::RuntimeErrorEnum>;
 }
 
 use std::io;

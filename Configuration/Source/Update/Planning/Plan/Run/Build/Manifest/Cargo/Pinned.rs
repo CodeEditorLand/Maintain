@@ -2,18 +2,18 @@
 
 /// Plan only the writes Land performs itself, and refuse under `outdated`.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	LandRoot:&Path,
 
-	mut Out:Struct,
-) -> Type<Struct> {
-	if Resolved.Mode == Mode::Enum::Outdated {
-		return Err(Enum::Refused(
+	mut Out:PlanningPlanRow,
+) -> ErrorResultType<PlanningPlanRow> {
+	if Resolved.Mode == Mode::PolicyModeEnum::Outdated {
+		return Err(RuntimeErrorEnum::Refused(
 			"pin: mode outdated writes nothing - the committed tree wins"
 				.to_string(),
 		));
@@ -37,21 +37,21 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
+use ::Manifest::{
+	Cargo,
+	Kind,
+	Lock,
+};
+
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
+		Planning::Plan::PlanningPlanRow,
 	},
 };

@@ -8,7 +8,6 @@ pub fn Fn() -> bool {
 		.is_some_and(|Value| Value == "1")
 }
 
-use std::path::Path;
-
 use self::Fn as Legacy;
+
 use crate::Fact::Read::Fn as Read;

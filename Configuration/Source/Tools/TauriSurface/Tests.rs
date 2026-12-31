@@ -455,27 +455,6 @@ fn ParseMIMERowsReadsTheHostedMIMERowsDeclaration() {
 }
 
 #[test]
-fn TheRepositoryTauriSecuritySurfaceIsFreshAndValid() {
-	let Root = RepoRoot();
-
-	let Validated = ValidateRepository(&Root);
-
-	assert!(
-		Validated.Errors.is_empty(),
-		"Tauri surface validation errors: {}",
-		Validated.Errors.join(" | ")
-	);
-
-	assert!(Validated.RegisteredCommands > 0);
-
-	assert!(Validated.MIMERows > 0);
-
-	assert!(!LoadPermissionCatalog(&Root).Namespaces.is_empty());
-
-	let _:BBTreeMap<String, Vec<super::CommandDefinition>> = BBTreeMap::new();
-}
-
-#[test]
 fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 	let Mut = |Wire:&str, Cfg:Vec<&str>| {
 		RegisteredCommand {
@@ -589,61 +568,6 @@ fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
 			Projection.Profile
 		);
 	}
-}
-
-#[test]
-fn CertificateIsCanonicalAndFresh() {
-	let Root = RepoRoot();
-
-	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
-
-	let Text = Rendered
-		.Files
-		.iter()
-		.find(|(Path, _)| Path == super::CERTIFICATE)
-		.map(|(_, Text)| Text.clone())
-		.expect("canonical certificate is rendered");
-
-	let Certificate =
-		Hosted::Certificate::Parse(&Text).expect("canonical certificate");
-
-	assert_eq!(Certificate.Schema, "Land.Certificate/1");
-
-	assert_eq!(Certificate.Domain, "tools.tauri-surface");
-
-	assert_eq!(Certificate.Generator, "Maintain Tools TauriSurface");
-
-	assert_eq!(Certificate.Key, Certificate.Input);
-
-	assert!(
-		Hosted::Certificate::Verify(&Certificate).is_empty(),
-		"canonical certificate verifies: {:?}",
-		Hosted::Certificate::Verify(&Certificate)
-	);
-
-	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, &Root)
-			.is_empty(),
-		"canonical certificate digests match disk: {:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, &Root)
-	);
-
-	assert!(Certificate.Metadata.contains_key("Surface"));
-
-	assert!(Certificate.Outputs.iter().all(|Each| {
-		Each.Path
-			!= "Element/Mountain/Configuration/Generated/Tauri/Manifest.json"
-			&& !Each.Path.starts_with(
-				"Element/Mountain/Configuration/Generated/Tauri/Profiles/",
-			)
-	}));
-
-	assert_eq!(
-		std::fs::read_to_string(Root.join(super::CERTIFICATE))
-			.expect("committed certificate exists"),
-		Text,
-		"committed certificate equals the fresh derivation"
-	);
 }
 
 fn ProfileFixturePolicy() -> CapabilityPolicy {

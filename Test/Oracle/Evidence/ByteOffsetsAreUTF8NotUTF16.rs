@@ -22,6 +22,4 @@ fn Fn() {
 	assert_eq!(Ping.Evidence.StartLine, 3);
 }
 
-use std::path::Path;
-
 use Oracle;

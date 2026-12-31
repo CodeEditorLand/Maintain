@@ -32,7 +32,7 @@ pub fn Ready(Store:&Path) -> Result<(Vec<String>, Vec<String>), String> {
 	for Each in &Claim {
 		let Outcome = Store::Runtime::Poll::Fn(
 			Store,
-			&[Store::Runtime::Poll::Need::Struct {
+			&[Store::Runtime::Poll::Need::PollNeed {
 				From:&Each.From,
 
 				Kind:&Each.Kind,

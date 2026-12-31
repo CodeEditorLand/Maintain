@@ -31,7 +31,7 @@ mod Support;
 ///
 /// Returns the discovery error, and `Enum::Manifest` when a manifest cannot be
 /// read or parsed; the pool reports the first such error in discovery order.
-pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::MaintainPolicy) -> ErrorResultType<()> {
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	let Inherited =
@@ -43,7 +43,7 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	// order, which is the file a sequential pass would have named.
 	let Rows = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Found,
-		|Each:&::Manifest::Struct| {
+		|Each:&::Manifest::ManifestManifest| {
 			crate::Inventory::Manifest::Support::Row::Identity::Fn(
 				Each,
 				Inherited.as_deref(),
@@ -70,8 +70,11 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	Ok(())
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use ::Manifest::Kind;

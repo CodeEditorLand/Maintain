@@ -168,7 +168,7 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 		None => (None, Vec::new()),
 	};
 
-	let Scan_Options = Hosted::Scan::Options::Struct {
+	let Scan_Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 
 		Suffixes:match Options.Extensions {

@@ -20,7 +20,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a profile or overlay names an unknown preset.
-pub fn Fn() -> Type<Vec<RouteRow>> {
+pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 	let mut Out:Vec<RouteRow> = Vec::new();
 
 	for &(Name, _Shell, _Workbench, _ExtensionHost, Transport, _Compile) in
@@ -72,18 +72,18 @@ pub fn Fn() -> Type<Vec<RouteRow>> {
 	Ok(Out)
 }
 
-fn Preset_Transport(Preset:&str) -> Type<&'static str> {
+fn Preset_Transport(Preset:&str) -> ErrorResultType<&'static str> {
 	Common::Domain::Route::Presets::Const
 		.iter()
 		.find(|Row| Row.0 == Preset)
 		.map(|Row| Row.4)
 		.ok_or_else(|| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"transport: Common Domain Route row references unknown preset `{Preset}`"
 			))
 		})
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::Transport::Extract::Record::RouteRow::Struct as RouteRow;
+use crate::Transport::Extract::Record::RouteRow::RecordRouteRow as RouteRow;

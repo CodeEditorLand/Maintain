@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 	LandRoot:&std::path::Path,
 
 	Environment:&BBTreeMap<String, String>,
-) -> Type<Option<::Icon::Set::Struct>> {
+) -> ErrorResultType<Option<::Icon::Set::IconSet>> {
 	let Variant =
 		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
 			Environment,
@@ -23,12 +23,12 @@ pub(crate) fn Fn(
 		&Prefix,
 		::Icon::Set::Mode::Write,
 	)
-	.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
+	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("icon: {Cause}")))?;
 
 	// The workbench titlebar and the other product-logo consumers use the same
 	// resolved variant icon Tauri's window, bundle and tray receive.
 	let Workbench = ::Icon::Workbench::Publish(LandRoot, Variant)
-		.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
+		.map_err(|Cause| RuntimeErrorEnum::Refused(format!("icon: {Cause}")))?;
 
 	println!(
 		"Icon: {} ({}) -> {}",
@@ -45,4 +45,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

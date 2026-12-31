@@ -21,6 +21,7 @@ proc-macro = true
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 # The shared process-environment owner for proc-macro manifest-root resolution.
 Hosted = { workspace = true }
 

@@ -27,6 +27,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Import>, Vec<String>> {
 }
 
 use crate::Editor::Extract::Import::{
-	Import::Struct as Import,
-	Imports::Struct as Imports,
+	Import::ImportImport as Import,
+	Imports::ImportImports as Imports,
 };

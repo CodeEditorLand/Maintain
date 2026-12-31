@@ -1,7 +1,8 @@
 //! # Repository::Upkeep::Mirror::Rebase::Model::Distance: How far one repository's two branches sit apart, and the commits they name.
 
 /// How far one repository's two branches sit apart, and the commits they name.
-pub struct Struct {
+#[derive(Clone)]
+pub struct ModelDistance {
 	/// Commits `Patch` carries that `Mirror` does not.
 	pub Ahead:usize,
 
@@ -15,8 +16,20 @@ pub struct Struct {
 	pub Onto:git2::Oid,
 }
 
-use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report;
+/// Canonical RepositoryModelDistance Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ModelDistanceKind,
+	"RepositoryModelDistance",
+	ModelDistance,
+	Columns = ["Ahead", "Behind", "From", "Onto"]
+);
+/// Canonical Container row for one ModelDistance.
+pub type ModelDistanceContainer = Carrier::Row<ModelDistanceKind>;
+
+impl ModelDistance {
+	/// Wraps this ModelDistance row as one canonical Container row.
+	pub fn As_Container(&self) -> ModelDistanceContainer {
+		ModelDistanceContainer::From_Body(format!("RepositoryModelDistance:{}", self.Ahead), self.clone())
+	}
+}

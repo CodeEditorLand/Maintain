@@ -36,7 +36,8 @@ pub struct Pair {
 }
 
 /// The derived language-feature surface arm tables.
-pub struct Struct {
+#[derive(Clone)]
+pub struct LanguageFeatureSurfaceDerive {
 	/// `ProviderType::Enum` variants in declaration order.
 	pub Variants:Vec<String>,
 
@@ -66,8 +67,8 @@ pub fn Fn(
 
 	Protocol:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Authored:&Policy::Type,
-) -> Result<Struct, String> {
+	Authored:&Policy::LanguageFeatureSurfacePolicy,
+) -> Result<LanguageFeatureSurfaceDerive, String> {
 	let Variants = Parse_Variants(Provider_Type_Text)?;
 
 	let Interface = Schema
@@ -245,11 +246,11 @@ pub fn Fn(
 		Registrations.push(Pair { Key:Variant.clone(), Value:Wire });
 	}
 
-	Ok(Struct { Variants, Surfaces, Provides, Prepares, Registrations })
+	Ok(LanguageFeatureSurfaceDerive { Variants, Surfaces, Provides, Prepares, Registrations })
 }
 
 fn Validate_Policy(
-	Authored:&Policy::Type,
+	Authored:&Policy::LanguageFeatureSurfacePolicy,
 
 	Variants:&[String],
 ) -> Result<(), String> {
@@ -565,6 +566,51 @@ fn Register_Token(Method:&str) -> String {
 	let Core = Core.strip_suffix("Support").unwrap_or(Core);
 
 	Snake_Case(Core)
+}
+
+
+/// Validates one Pair row: Key is required.
+pub fn Validate_Pair(Body:&Pair) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenLanguageFeatureSurfacePair: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenLanguageFeatureSurfacePair Container kind (`Body = Pair`).
+Carrier::Define_Container_Kind!(
+	PairKind,
+	"CodegenLanguageFeatureSurfacePair",
+	Pair,
+	Columns = ["Key", "Value"],
+	Validate = Validate_Pair
+);
+/// Canonical Container row for one Pair.
+pub type PairContainer = Carrier::Row<PairKind>;
+
+impl Pair {
+	/// Wraps this Pair row as one canonical Container row.
+	pub fn As_Container(&self) -> PairContainer {
+		PairContainer::From_Body(format!("CodegenLanguageFeatureSurfacePair:{}", self.Key), self.clone())
+	}
+}
+
+/// Canonical CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	LanguageFeatureSurfaceDeriveKind,
+	"CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive",
+	LanguageFeatureSurfaceDerive,
+	Columns = ["Variants", "Surfaces", "Provides", "Prepares", "Registrations"]
+);
+/// Canonical Container row for one LanguageFeatureSurfaceDerive.
+pub type LanguageFeatureSurfaceDeriveContainer = Carrier::Row<LanguageFeatureSurfaceDeriveKind>;
+
+impl LanguageFeatureSurfaceDerive {
+	/// Wraps this LanguageFeatureSurfaceDerive row as one canonical Container row.
+	pub fn As_Container(&self) -> LanguageFeatureSurfaceDeriveContainer {
+		LanguageFeatureSurfaceDeriveContainer::From_Body(String::from("CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive"), self.clone())
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

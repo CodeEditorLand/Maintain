@@ -11,7 +11,7 @@
 
 /// The digest of what the projection declares, with bodies excluded.
 pub fn Fn(Type:&[Type]) -> u64 {
-	let mut Written = Hosted::Text::Builder::Struct::New();
+	let mut Written = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for Each in Type {
 		Written.Text(&Each.Name);
@@ -62,22 +62,9 @@ pub fn Fn(Type:&[Type]) -> u64 {
 	Digest(Written.Finish().as_bytes())
 }
 
-use ::DeriveEditor::Editor::{
-	Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
+use ::DeriveEditor::Editor::Project::{
+	Contract::Fingerprint::ContractFingerprint,
+	Model::Type::ProjectModelRow as Type,
 };
 
-use crate::{
-	Run::Fingerprint::Digest::Fn as Digest,
-};
+use crate::Run::Fingerprint::Digest::Fn;

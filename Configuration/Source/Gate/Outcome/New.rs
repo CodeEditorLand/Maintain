@@ -8,7 +8,7 @@
 //!
 //! - One leaf of `Gate::Outcome`; the parent module owns the shared contract.
 
-impl Struct {
+impl GateOutcomeRow {
 	/// Build one outcome from a result.
 	pub fn New(Name:&str, Result:Result<(), String>) -> Self {
 		match Result {
@@ -29,4 +29,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::GateOutcomeRow;

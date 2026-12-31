@@ -27,8 +27,8 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Request:super::Request::Struct<'_>,
-) -> Type<super::super::Artefact::Struct> {
+	Request:super::Request::MirrorRequestRow<'_>,
+) -> ErrorResultType<super::super::Artefact::SyncArtefact> {
 	let Pairs = super::Pairs::Fn(
 		LandRoot,
 		Request.Source,
@@ -40,7 +40,7 @@ pub fn Fn(
 	let Rendered =
 		super::Render::Fn(Request.Source, &Pairs, Request.Tail, Request.Tag)?;
 
-	Ok(super::super::Artefact::Struct {
+	Ok(super::super::Artefact::SyncArtefact {
 		Path:LandRoot.join(Request.Destination),
 
 		Text:Rendered,
@@ -49,4 +49,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

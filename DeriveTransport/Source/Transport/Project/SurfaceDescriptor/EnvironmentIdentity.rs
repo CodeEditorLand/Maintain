@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(Provenance) -> Vec<Common::Notice::NoticeBody>` projects two descriptor
+//! - `Rows(Provenance) -> Vec<Common::Surface::Descriptor::Struct>` projects two descriptor
 //!   families from their single generated/typed owners:
 //!   - `ProductIdentity` (`State` / `StateSnapshot`, shape `ProductIdentity`,
 //!     one row per `Common::Generated::ProductIdentity::Identity_Fields` field)
@@ -26,8 +26,8 @@
 //!   projections and `Store::Derived::SurfaceDescriptor` rows.
 
 /// Derive ProductIdentity and build-only EnvironmentInput descriptor rows.
-pub fn Rows(Provenance:&str) -> Vec<Common::Notice::NoticeBody> {
-	let mut Rows:Vec<Common::Notice::NoticeBody> = Vec::new();
+pub fn Rows(Provenance:&str) -> Vec<Common::Surface::Descriptor::Struct> {
+	let mut Rows:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	for Field in Common::Generated::ProductIdentity::Identity_Fields {
 		let mut Out = Base(

@@ -182,4 +182,4 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 use proc_macro::TokenStream;
 use quote::quote;
 
-use super::TemplateDecl::Struct as TemplateDecl;
+use super::TemplateDecl::TemplateTemplateDecl as TemplateDecl;

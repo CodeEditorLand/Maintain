@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveEditor::Editor::Extract::Import::Exports`; the parent module
 //!   owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Export> for Struct {
+impl crate::Editor::Parse::Visit::ParseVisit<Export> for ImportExports {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Export, Vec<String>> {
 		// Every top-level class or enum declared in the module, exported or
 		// not, so an out-of-line export (`class Name {}` then
@@ -207,7 +207,7 @@ fn Push(Out:&mut Export, Name:&str) {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::Extract::Import::{
-	Export::Struct as Export,
-	Exports::Struct,
-	Reexport::Struct as Reexport,
+	Export::ImportExport as Export,
+	Exports::ImportExports,
+	Reexport::ImportReexport as Reexport,
 };

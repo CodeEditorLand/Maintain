@@ -12,7 +12,7 @@ fn Fn() {
 		r#"{"Digest":"","Coverage":"Maybe"}"#,
 	] {
 		assert!(
-			serde_json::from_str::<Coverage::Enum>(Each).is_err(),
+			serde_json::from_str::<Coverage::IdentityCoverageEnum>(Each).is_err(),
 			"{Each} is refused"
 		);
 	}
@@ -22,12 +22,12 @@ fn Fn() {
 		r#"{"Digest":"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36","Coverage":"NotApplicable"}"#,
 	] {
 		assert!(
-			serde_json::from_str::<Coverage::Enum>(Each).is_err(),
+			serde_json::from_str::<Coverage::IdentityCoverageEnum>(Each).is_err(),
 			"{Each} is refused"
 		);
 	}
 
-	assert!(serde_json::from_str::<Coverage::Enum>(
+	assert!(serde_json::from_str::<Coverage::IdentityCoverageEnum>(
 		r#"{"Digest":"bc1fafb66b38e7099166b200aed76d483b6c1f7460c06d7402380aa24b768e36","Coverage":"Complete"}"#,
 	)
 	.expect("a complete coverage with a digest parses").Digest().is_some());
@@ -37,7 +37,7 @@ fn Fn() {
 		r#"{"Digest":"","Coverage":"NotApplicable"}"#,
 	] {
 		assert!(
-			serde_json::from_str::<Coverage::Enum>(Each).is_ok(),
+			serde_json::from_str::<Coverage::IdentityCoverageEnum>(Each).is_ok(),
 			"{Each} parses"
 		);
 	}

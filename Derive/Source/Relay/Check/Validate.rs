@@ -13,12 +13,12 @@
 /// Validate every table key against the generated `MainThreadProtocol`
 /// inventory and every value against the wire vocabulary.
 pub fn Fn(
-	Table:&Table::Struct,
+	Table:&Table::RecordTable,
 
-	Context:&MainContext::Struct,
+	Context:&MainContext::SourceMainContext,
 
-	Vocabulary:&Vocabulary::Struct,
-) -> Report::Struct {
+	Vocabulary:&Vocabulary::CheckVocabulary,
+) -> Report::CheckReportRow {
 	let mut Resolved:Vec<String> = Vec::new();
 
 	let mut Unresolved:Vec<String> = Vec::new();
@@ -50,7 +50,7 @@ pub fn Fn(
 		}
 	}
 
-	Report::Struct { Dangling, Evidence, Resolved, Unresolved }
+	Report::CheckReportRow { Dangling, Evidence, Resolved, Unresolved }
 }
 
 use crate::Relay::{

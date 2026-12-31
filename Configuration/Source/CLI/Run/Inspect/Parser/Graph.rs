@@ -11,32 +11,32 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse a graph file, validate it and print its digest.
-pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
+pub fn Fn(Path:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 	let Parsed = match Path {
 		Some(Path) => {
 			let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
 			let Parsed =
-				Compositional::Graph::Structure::Connective::Struct::Parse(
+				Compositional::Graph::Structure::Connective::StructureConnective::Parse(
 					&Text,
 				)
 				.map_err(|Why| {
-					::Generator::Runtime::Error::Enum::Refused(Why.Text())
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.Text())
 				})?;
 
 			M!(Guard(
 				Parsed.Check_Digest(),
-				::Generator::Runtime::Error::Enum::Refused(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 					"graph digest does not match its text".to_string()
 				)
 			));
 
 			Parsed
 				.Validate()
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Done,
+				Evidential::Record::Word::Enum::RecordWord::Done,
 				&[&Path.display().to_string(), &Parsed.Digest],
 			);
 
@@ -45,10 +45,10 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 		None => {
 			let Out = ::MaintainDeclaration::Assembly::Graph()
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Done,
+				Evidential::Record::Word::Enum::RecordWord::Done,
 				&["Maintain", &Out.Digest],
 			);
 
@@ -57,7 +57,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 	};
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Kind,
+		Evidential::Record::Word::Enum::RecordWord::Kind,
 		&[
 			"Graph",
 			&Parsed.Nodes.len().to_string(),
@@ -77,7 +77,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		);
 
 		::Runtime::Report::Line::Fn(
-			Evidential::Record::Word::Enum::Enum::Note,
+			Evidential::Record::Word::Enum::RecordWord::Note,
 			&[&format!("{Each:?}"), &Degree],
 		);
 	}
@@ -97,16 +97,16 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		.join(", ");
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Note,
+		Evidential::Record::Word::Enum::RecordWord::Note,
 		&["Roots", &Roots],
 	);
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Note,
+		Evidential::Record::Word::Enum::RecordWord::Note,
 		&["Leaves", &Leaves],
 	);
 
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

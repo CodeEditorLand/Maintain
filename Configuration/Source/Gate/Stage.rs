@@ -55,6 +55,11 @@
 //!
 //! ## Limits
 //!
+//! - Mechanism-only exception: `Stage` is the content-addressed cache codec and
+//!   `Decision` is its probe result, not a parallel row type. Every cached row is the
+//!   canonical `Gate::Outcome::GateOutcome` Container (`Container<GateOutcomeKind>`);
+//!   `Outcome_Containers`/`Validate_Outcomes` project and validate those Containers, and
+//!   encoding/decoding/recording refuse an invalid outcome body.
 //! - The marker and outcome object are advisory; a missing or corrupt object
 //!   always misses and reruns the body. Failed outcomes are never recorded, so
 //!   a failing gate reruns instead of replaying a failure.
@@ -81,6 +86,27 @@ pub fn Generator() -> String { format!("Maintain.Gate@{}:{}", Version, Schema) }
 /// Canonical outcome row selector of one gate stage slot.
 pub fn Outcome_At(Name:&str) -> String { format!("gate:{Name}#Outcome") }
 
+/// Canonical GateOutcome Container rows for one ordered outcome list.
+pub fn Outcome_Containers(
+	Outcomes:&[crate::Gate::Outcome::GateOutcomeRow],
+) -> Vec<crate::Gate::Outcome::GateOutcome> {
+	Outcomes
+		.iter()
+		.map(|Each| Each.As_Container(&Each.Name))
+		.collect()
+}
+
+/// Validates every outcome row through its canonical GateOutcome Container.
+pub fn Validate_Outcomes(
+	Outcomes:&[crate::Gate::Outcome::GateOutcomeRow],
+) -> Result<(), String> {
+	for Container in Outcome_Containers(Outcomes) {
+		Container.Validate()?;
+	}
+
+	Ok(())
+}
+
 /// Append one length-prefixed text field (`<len>:<text>\n`).
 fn Push_Field(Out:&mut Vec<u8>, Value:&str) {
 	Out.extend_from_slice(Value.len().to_string().as_bytes());
@@ -93,7 +119,7 @@ fn Push_Field(Out:&mut Vec<u8>, Value:&str) {
 }
 
 /// Canonical bytes of one ordered outcome row list.
-pub fn Encode_Outcomes(Outcomes:&[crate::Gate::Outcome::Struct]) -> Vec<u8> {
+pub fn Encode_Outcomes(Outcomes:&[crate::Gate::Outcome::GateOutcomeRow]) -> Vec<u8> {
 	let mut Out:Vec<u8> = Vec::new();
 
 	Out.extend_from_slice(Schema.as_bytes());
@@ -159,7 +185,7 @@ fn Take_Field<'a>(Bytes:&'a [u8], At:&mut usize) -> Option<&'a str> {
 /// or trailing-byte payload.
 pub fn Decode_Outcomes(
 	Bytes:&[u8],
-) -> Option<Vec<crate::Gate::Outcome::Struct>> {
+) -> Option<Vec<crate::Gate::Outcome::GateOutcomeRow>> {
 	let mut At = 0usize;
 
 	if Take_Line(Bytes, &mut At)? != Schema {
@@ -183,14 +209,14 @@ pub fn Decode_Outcomes(
 
 		let Detail = Take_Field(Bytes, &mut At)?.to_string();
 
-		Out.push(crate::Gate::Outcome::Struct { Name, Passed, Detail });
+		Out.push(crate::Gate::Outcome::GateOutcomeRow { Name, Passed, Detail });
 	}
 
-	(At == Bytes.len()).then_some(Out)
+	(At == Bytes.len() && Validate_Outcomes(&Out).is_ok()).then_some(Out)
 }
 
 /// SHA-256 of the canonical encoded outcome rows.
-pub fn Digest_Outcomes(Outcomes:&[crate::Gate::Outcome::Struct]) -> String {
+pub fn Digest_Outcomes(Outcomes:&[crate::Gate::Outcome::GateOutcomeRow]) -> String {
 	Hosted::Digest::Bytes::Fn(&Encode_Outcomes(Outcomes))
 }
 
@@ -215,7 +241,7 @@ pub fn Identity(
 /// Result of one gate outcome cache probe.
 pub enum Decision {
 	/// Recorded outcomes were verified from the content-addressed object.
-	Hit { Outcomes:Vec<crate::Gate::Outcome::Struct>, Output_Digest:String },
+	Hit { Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow>, Output_Digest:String },
 
 	/// The gate body must run; `Cache` and `Why` describe the decision.
 	Miss { Cache:Hosted::Stage::Cache_Status, Why:Hosted::Stage::Why_Rebuilt },
@@ -338,13 +364,13 @@ pub fn Record(
 
 	Configuration_Digest:&str,
 
-	Outcomes:&[crate::Gate::Outcome::Struct],
+	Outcomes:&[crate::Gate::Outcome::GateOutcomeRow],
 ) -> bool {
 	if crate::Validate::Incremental::Bypass_Active() {
 		return false;
 	}
 
-	if Outcomes.is_empty() {
+	if Outcomes.is_empty() || Validate_Outcomes(Outcomes).is_err() {
 		return false;
 	}
 
@@ -393,14 +419,14 @@ pub fn Run<F>(
 
 	Body:F,
 ) -> (
-	Vec<crate::Gate::Outcome::Struct>,
+	Vec<crate::Gate::Outcome::GateOutcomeRow>,
 	Hosted::Stage::Cache_Status,
 	Hosted::Stage::Why_Rebuilt,
 	Option<String>,
 	Option<String>,
 )
 where
-	F: FnOnce() -> Vec<crate::Gate::Outcome::Struct>, {
+	F: FnOnce() -> Vec<crate::Gate::Outcome::GateOutcomeRow>, {
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	match Probe(&Manager, Name, Input_Digest, Configuration_Digest) {

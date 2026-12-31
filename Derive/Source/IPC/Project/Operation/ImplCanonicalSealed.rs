@@ -9,6 +9,6 @@
 //!
 //! - A marker implementation only.
 
-impl Identity::Canonical::sealed::Sealed for Struct {}
+impl Identity::Canonical::sealed::Sealed for ProjectOperationRow {}
 
-use super::Struct;
+use super::ProjectOperationRow;

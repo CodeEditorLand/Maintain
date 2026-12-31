@@ -24,20 +24,16 @@ pub(crate) fn Fn(
 	};
 
 	for One in Store::Foundation::Family::All::Fn() {
-		let Mode = match One.Key_Mode {
-			Tabular::Record::Descriptor::Key_Mode::Enum::Full => "Full",
+		let Mode = One.Key_Mode().As_Str();
 
-			Tabular::Record::Descriptor::Key_Mode::Enum::Summary => "Summary",
-
-			Tabular::Record::Descriptor::Key_Mode::Enum::None => "None",
-		};
+		let Name = One.Name();
 
 		println!(
 			"{} title={} rows={} keys={Mode}",
-			One.Name,
-			One.Title,
+			Name,
+			One.Title(),
 			match &Snapshot {
-				Some(Snapshot) => Snapshot.Count(One.Name)?,
+				Some(Snapshot) => Snapshot.Count(&Name)?,
 
 				None => 0,
 			}

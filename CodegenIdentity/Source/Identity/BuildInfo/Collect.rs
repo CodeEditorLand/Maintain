@@ -10,8 +10,8 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Identity:&super::super::Typed::Struct,
-) -> Type<::Identity::BuildInfo::Struct> {
+	Identity:&super::super::Typed::IdentityTyped,
+) -> ErrorResultType<::Identity::BuildInfo::BuildInfoModelRow> {
 	let Values = ::CodegenProduct::Product::Environment::Fn::Fn(LandRoot)?;
 
 	let Pick = |Key:&str| -> Option<String> {
@@ -42,7 +42,7 @@ pub fn Fn(
 		})
 		.unwrap_or_default();
 
-	::Identity::BuildInfo::Collect::Fn(&::Identity::BuildInfo::Input::Struct {
+	::Identity::BuildInfo::Collect::Fn(&::Identity::BuildInfo::Input::BuildInfoInputRow {
 		Product:Identity.NameShort.clone(),
 
 		Version:Identity.Version.clone(),
@@ -62,7 +62,7 @@ pub fn Fn(
 
 		Features,
 	})
-	.map_err(Enum::Manifest)
+	.map_err(RuntimeErrorEnum::Manifest)
 }
 
 /// Resolve the typed build info directly from a parsed `product.json`
@@ -77,7 +77,7 @@ pub fn From_Product(
 	LandRoot:&Path,
 
 	Data:&serde_json::Value,
-) -> Type<::Identity::BuildInfo::Struct> {
+) -> ErrorResultType<::Identity::BuildInfo::BuildInfoModelRow> {
 	let Typed = super::super::Decode::Resolve::Fn(Data)?;
 
 	Fn(LandRoot, &Typed)
@@ -85,4 +85,4 @@ pub fn From_Product(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

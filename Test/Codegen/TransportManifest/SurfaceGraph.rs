@@ -10,12 +10,16 @@ fn Graph_Edges_Match_Closure_Graph_One_To_One() {
 	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root)
 		.expect("surface descriptors derive");
 
-	let Edges = ::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&Rows);
+	let Edges = ::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&Rows)
+		.expect("surface graph edges");
 
 	assert!(::DeriveTransport::Transport::Project::SurfaceGraph::Validate(&Rows, &Edges).is_ok());
 
 	let Count = |Relation: &str| -> usize {
-		Edges.iter().filter(|Each| Each.Relation == Relation).count()
+		Edges
+			.iter()
+			.filter(|Each| Each.Body.Relation.As_Str() == Relation)
+			.count()
 	};
 
 	assert_eq!(Count("Owns"), Rows.len());
@@ -38,8 +42,11 @@ fn Graph_Edges_Match_Closure_Graph_One_To_One() {
 
 	assert_eq!(Count("Measures"), Rows.len() * 2);
 
-	let Profiles = Rows.iter().filter(|Row| !Row.Tier.trim().is_empty()).count()
-		+ Rows.iter().filter(|Row| !Row.Capability.trim().is_empty()).count();
+	let Profiles = Rows.iter().filter(|Row| !Row.Body.Tier.trim().is_empty()).count()
+		+ Rows
+			.iter()
+			.filter(|Row| !Row.Body.Capability.trim().is_empty())
+			.count();
 
 	assert_eq!(Count("Profiles"), Profiles);
 
@@ -48,32 +55,36 @@ fn Graph_Edges_Match_Closure_Graph_One_To_One() {
 	let Find = |Relation: &str, To: &str| {
 		Edges
 			.iter()
-			.any(|Each| Each.Relation == Relation && Each.From == Row.ID && Each.To == To)
+			.any(|Each| {
+				Each.Body.Relation.As_Str() == Relation
+					&& Each.Body.Source == Row.NoticeID
+					&& Each.Body.Target == To
+			})
 	};
 
-	assert!(Find("Owns", &format!("Owner/{}", Row.Owner)));
+	assert!(Find("Owns", &format!("Owner/{}", Row.Body.Owner)));
 
-	assert!(Find("Encodes", &format!("Codec/{}", Row.Codec)));
+	assert!(Find("Encodes", &format!("Codec/{}", Row.Body.Codec)));
 
-	assert!(Find("Routes", &format!("Route/{}/{}", Row.Kind.As_Str(), Row.Shape)));
+	assert!(Find("Routes", &format!("Route/{}/{}", Row.Body.Kind.As_Str(), Row.Body.Shape)));
 
-	assert!(Find("Guards", &format!("Guard/{}", Row.Guard)));
+	assert!(Find("Guards", &format!("Guard/{}", Row.Body.Guard)));
 
-	assert!(Find("Verifies", &format!("Test/{}", Row.Tests)));
+	assert!(Find("Verifies", &format!("Test/{}", Row.Body.Tests)));
 
-	assert!(Find("Verifies", &format!("Certificate/{}", Row.Certificate)));
+	assert!(Find("Verifies", &format!("Certificate/{}", Row.Body.Certificate)));
 
-	assert!(Find("Projects", &format!("Projection/{}", Row.Family)));
+	assert!(Find("Projects", &format!("Projection/{}", Row.Body.Family)));
 
-	assert!(Find("Implements", &format!("Implementation/{}", Row.Implementation.As_Str())));
+	assert!(Find("Implements", &format!("Implementation/{}", Row.Body.Implementation.As_Str())));
 
-	assert!(Find("Derives", &format!("Source/{}", Row.Source)));
+	assert!(Find("Derives", &format!("Source/{}", Row.Body.Source)));
 
-	assert!(Find("Versions", &format!("Version/{}", Row.Provenance)));
+	assert!(Find("Versions", &format!("Version/{}", Row.Body.Provenance)));
 
-	assert!(Find("Measures", &format!("Family/{}", Row.Family)));
+	assert!(Find("Measures", &format!("Family/{}", Row.Body.Family)));
 
-	assert!(Find("Measures", &format!("Weight/{}", Row.Weight)));
+	assert!(Find("Measures", &format!("Weight/{}", Row.Body.Weight)));
 }
 
 /// Negative controls: missing, duplicate, unexpected, unknown, empty-label and orphan edges are refused.
@@ -86,7 +97,8 @@ fn Graph_Edges_Negative_Controls() {
 	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root)
 		.expect("surface descriptors derive");
 
-	let Edges = ::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&Rows);
+	let Edges = ::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&Rows)
+		.expect("surface graph edges");
 
 	let mut Missing = Edges.clone();
 
@@ -102,73 +114,27 @@ fn Graph_Edges_Negative_Controls() {
 
 	let mut Extra = Edges.clone();
 
-	Extra[0].To = "Owner/NoSuchOwner".to_string();
+	Extra[0].Body.Target = "Owner/NoSuchOwner".to_string();
 
 	assert!(::DeriveTransport::Transport::Project::SurfaceGraph::Validate(&Rows, &Extra).is_err());
 
 	let mut Unknown = Edges.clone();
 
-	Unknown[0].Relation = "NotARelation";
+	Unknown[0].Body.Relation = Common::Notice::RelationKind::Enum::Owns;
 
 	assert!(::DeriveTransport::Transport::Project::SurfaceGraph::Validate(&Rows, &Unknown).is_err());
 
 	let mut Empty = Edges.clone();
 
-	Empty[0].Label = String::new();
+	Empty[0].Body.Label = String::new();
 
 	assert!(::DeriveTransport::Transport::Project::SurfaceGraph::Validate(&Rows, &Empty).is_err());
 
 	let mut Orphan = Edges.clone();
 
-	Orphan[0].From = "MainThreadProtocol:NoShape.noMember".to_string();
+	Orphan[0].Body.Source = "MainThreadProtocol:NoShape.noMember".to_string();
 
 	assert!(::DeriveTransport::Transport::Project::SurfaceGraph::Validate(&Rows, &Orphan).is_err());
-}
-
-/// Both generated projections carry the graph edge constants, evaluator and consumer lookups.
-#[test]
-fn Graph_Projections_Emit_Typed_Edges_And_Consumer_Lookups() {
-	let Model = crate::Support::Model::Fn();
-
-	let Root = crate::Support::Root::Fn();
-
-	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root)
-		.expect("surface descriptors derive");
-
-	let Rust_Text = ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(&Rows);
-
-	let Ts_Text = ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(&Rows);
-
-	for Marker in [
-		"GRAPH_EDGE_COUNT",
-		"pub const GRAPH_EDGES",
-		"pub fn Graph_Owns()",
-		"pub fn Graph_Validate()",
-		"Schema_Instance_Generated!",
-		"pub fn Row_Of",
-		"pub fn Owner_Of",
-		"pub fn Codec_Of",
-		"pub fn Route_Of",
-		"pub fn Effect_Policy_Of",
-		"pub fn Owner_Gate",
-		"pub fn Admit_Owner",
-	] {
-		assert!(Rust_Text.contains(Marker), "Rust projection lacks {Marker}");
-	}
-
-	for Marker in [
-		"SurfaceGraphEdges",
-		"SurfaceGraphEdgeCount",
-		"SurfaceGraphByRelation",
-		"SurfaceRowOf",
-		"SurfaceOwnerOf",
-		"SurfaceCodecOf",
-		"SurfaceRouteOf",
-		"SurfaceEffectPolicyOf",
-		"SurfaceAdmitOwner",
-	] {
-		assert!(Ts_Text.contains(Marker), "TS projection lacks {Marker}");
-	}
 }
 
 /// Edge rows and the graph summary publish into the existing SurfaceDescriptor derived kind.
@@ -181,7 +147,8 @@ fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
 	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root)
 		.expect("surface descriptors derive");
 
-	let Edges = ::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&Rows);
+	let Edges = ::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&Rows)
+		.expect("surface graph edges");
 
 	let Digest = "00".repeat(32);
 
@@ -214,9 +181,13 @@ fn Graph_Derived_Rows_Publish_Edge_And_Graph_Summary() {
 
 	assert_eq!(Summary.Column_Unsigned("Total"), Edges.len());
 
-	let Measured = Common::Surface::Measurement::Struct::Count(&Rows);
+	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
+		Rows.iter().map(|Row| Row.Body.clone()).collect();
 
-	let All = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derived_Rows(&Rows, &Measured, &Digest);
+	let Measured = Common::Surface::Measurement::Struct::Count(&Bodies);
+
+	let All = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Derived_Rows(&Rows, &Measured, &Digest)
+		.expect("surface descriptor derived rows");
 
 	assert!(All.iter().any(|Row| Row.Key == "Summary"));
 

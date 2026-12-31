@@ -7,7 +7,7 @@
 /// Returns `Enum::Git` when the handle, index, tree, commit or reference
 /// fails, and `Enum::IO` when the index copy cannot be written. A push
 /// refusal is warned, not returned.
-pub fn Fn(Target:&crate::Struct) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Paths = crate::Upkeep::Commit::Save::Record::Changed::Fn(&Handle)?;
@@ -115,9 +115,11 @@ pub fn Fn(Target:&crate::Struct) -> Type<String> {
 	))
 }
 
-use std::{env, fs, path::Path};
+use Evidential::Record::Word::Enum::RecordWord as Word;
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
 use ::Runtime::Report;

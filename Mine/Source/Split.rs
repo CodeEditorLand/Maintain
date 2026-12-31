@@ -37,9 +37,9 @@ pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
 
 	let _ = Hosted::File::Ensure::Fn(Dir);
 
-	let mut Train = Hosted::Text::Builder::Struct::New();
+	let mut Train = Hosted::Text::Builder::TextBuilderRow::New();
 
-	let mut Eval = Hosted::Text::Builder::Struct::New();
+	let mut Eval = Hosted::Text::Builder::TextBuilderRow::New();
 
 	let mut Train_Count = 0usize;
 

@@ -32,4 +32,4 @@ fn Fn() {
 
 use ::Generator::Codegen::Engine::Emit;
 
-use crate::Support::{Scratch::Struct as Scratch, Write_At::Fn as Write_At};
+use crate::Support::{Scratch::SupportScratch as Scratch, Write_At::Fn as Write_At};

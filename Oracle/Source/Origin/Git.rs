@@ -19,10 +19,20 @@ pub mod Open;
 /// fact. `Working` exists for a developer scan; `Git` exists for a
 /// construction, where reading whatever happens to be on disk would make the
 /// observation depend on state the pin does not name.
-pub struct Struct {
+pub struct OriginGit {
 	Repository:git2::Repository,
 
 	Revision:String,
 
 	Tree:git2::Oid,
+}
+
+/// Canonical Container row for one OriginGit.
+pub type OriginGitContainer = Carrier::Row<OriginGitKind>;
+
+impl OriginGit {
+	/// Wraps this OriginGit row as one canonical Container row.
+	pub fn As_Container(&self) -> OriginGitContainer {
+		OriginGitContainer::From_Body(format!("OracleOriginGit:{}", self.Revision), self.clone())
+	}
 }

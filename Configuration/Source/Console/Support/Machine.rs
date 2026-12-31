@@ -54,7 +54,7 @@ pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	Ok(())
 }
 
-use std::{
-	io::{BufRead, Write},
-	path::PathBuf,
+use std::io::{
+	BufRead,
+	Write,
 };

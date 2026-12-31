@@ -38,7 +38,7 @@ pub fn Fn(
 
 	for Each in &mut Out {
 		match Each {
-			crate::Editor::Project::Expression::Instruction::Enum::Let {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Let {
 				Name,
 
 				Mutable,
@@ -54,24 +54,21 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::BBTreeSet;
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
 		Binding::Assigned_::Fn as Assigned_,
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Statement::One::Fn as One,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Expression::ExpressionExpression as Expression,
+		Instruction::ExpressionInstruction as Instruction,
 	},
 };

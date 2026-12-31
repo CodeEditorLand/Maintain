@@ -26,7 +26,7 @@
 /// # Errors
 ///
 /// Returns the error from `Open::Fn` or `Tree::Fn`.
-pub fn Fn(Root:&Path, Tree:bool) -> Type<Vec<crate::Struct>> {
+pub fn Fn(Root:&Path, Tree:bool) -> ErrorResultType<Vec<crate::RepositoryRepository>> {
 	match Tree {
 		true => crate::Read::Walk::Tree::Fn(Root),
 
@@ -36,4 +36,4 @@ pub fn Fn(Root:&Path, Tree:bool) -> Type<Vec<crate::Struct>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

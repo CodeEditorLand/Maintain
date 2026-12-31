@@ -7,8 +7,8 @@ fn Fn() {
 	let Base = Record();
 
 	assert_ne!(
-		Fingerprint::Fn(&Identity::Struct {
-			Configuration:Coverage::Enum::Partial(
+		Fingerprint::Fn(&Identity::IdentityIdentity {
+			Configuration:Coverage::IdentityCoverageEnum::Partial(
 				Base.Configuration
 					.Digest()
 					.expect("a complete configuration carries a digest")

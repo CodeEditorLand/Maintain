@@ -6,7 +6,7 @@
 //!   transport manifest from the existing source tables, reusing their row
 //!   types and readers instead of a parallel hand list:
 //!   - `Common::IPC::Channel::Enum::All()` (their priority lane and
-//!     `Channel::Route`/`ChannelStub::Table` policy) and
+//!     `Channel::Route` policy) and
 //!     `Common::IPC::SkyEvent::Enum::All()`; the counts come from the owner
 //!     tables, never a hand pin;
 //!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn`
@@ -41,7 +41,7 @@
 //!   classified, never emitted as an empty channel.
 //! - `Classified`: every source row that is not a manifest row: derived
 //!   protocol gaps/empty shapes, Common Domain Route rows, ChannelServer pairs
-//!   with no IPC prefix, ChannelStub rows, Rest channels without a
+//!   with no IPC prefix, Rest channels without a
 //!   ChannelServer route, proxies without a reverse route, surface/command
 //!   inventory facts, MainThreadProtocol rows without a channel/dispatch row,
 //!   and effect claims that name no manifest row (pattern claims classified by

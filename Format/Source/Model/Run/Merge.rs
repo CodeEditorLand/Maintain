@@ -10,8 +10,8 @@
 //!   contract.
 
 /// Combine two outcomes of the same file: changed if either changed.
-pub fn Fn(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
-	Outcome::Struct {
+pub fn Fn(A:Outcome::FormatOutcomeRow, B:Outcome::FormatOutcomeRow) -> Outcome::FormatOutcomeRow {
+	Outcome::FormatOutcomeRow {
 		Changed:A.Changed || B.Changed,
 
 		Kind:B.Kind,
@@ -22,17 +22,9 @@ pub fn Fn(A:Outcome::Struct, B:Outcome::Struct) -> Outcome::Struct {
 	}
 }
 
-use std::path::{Path, PathBuf};
-
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Pool;
+use std::path::Path;
 
 use crate::{
-	Context::Tree,
 	Kind,
-	Model::{Report, Show},
 	Outcome,
-	Program::{Python, Rust, Shell, TypeScript},
-	Rule::{Blank, Keys, LineEnding, Markdown},
-	Target,
 };

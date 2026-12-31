@@ -49,5 +49,5 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Registration::Extract::{
 	Call::{Callee::Fn as Callee, Member::Fn as Member, Record::Fn as Record},
-	Found::Struct as Found,
+	Found::ExtractFoundRow as Found,
 };

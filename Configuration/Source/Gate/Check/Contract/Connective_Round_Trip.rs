@@ -13,19 +13,19 @@
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 pub fn Fn() -> Result<(), String> {
-	let Assembly = Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+	let Assembly = Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
 		"Gate".to_string(),
 	);
 
-	let Material = Compositional::Graph::Vocabulary::Node::Enum::Material(
+	let Material = Compositional::Graph::Vocabulary::Node::VocabularyNode::Material(
 		"Check".to_string(),
 	);
 
 	let Graph = Graph_Type::Fold(
 		vec![Assembly.clone(), Material.clone()],
-		vec![Compositional::Graph::Structure::Connection::Struct::New(
+		vec![Compositional::Graph::Structure::Connection::StructureConnection::New(
 			Assembly.clone(),
-			Compositional::Graph::Vocabulary::Edge::Enum::Uses,
+			Compositional::Graph::Vocabulary::Edge::VocabularyEdge::Uses,
 			Material.clone(),
 		)],
 	)
@@ -63,6 +63,6 @@ pub fn Fn() -> Result<(), String> {
 	}
 }
 
-use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
+use Compositional::Graph::Structure::Connective::StructureConnective as Graph_Type;
 
 use ::MaintainDeclaration::Assembly;

@@ -11,7 +11,7 @@
 
 /// The TypeScript shape of one resolved Rust type.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum ModelTs_Shape {
 	/// `string`.
 	String,
 
@@ -28,13 +28,13 @@ pub enum Enum {
 	Null,
 
 	/// `T[]`.
-	Array(Box<Enum>),
+	Array(Box<ModelTs_Shape>),
 
 	/// `[A, B]`.
-	Tuple(Vec<Enum>),
+	Tuple(Vec<ModelTs_Shape>),
 
 	/// `Record<string, T>`.
-	Record(Box<Enum>),
+	Record(Box<ModelTs_Shape>),
 
 	/// A named DTO item in a family.
 	Named {
@@ -46,10 +46,10 @@ pub enum Enum {
 	},
 
 	/// `A | B`.
-	Union(Vec<Enum>),
+	Union(Vec<ModelTs_Shape>),
 
 	/// `T | null`.
-	Nullable(Box<Enum>),
+	Nullable(Box<ModelTs_Shape>),
 }
 
-use crate::DTO::Manifest::Family::Struct as Family;
+use crate::DTO::Manifest::Family::ManifestFamilyRow as Family;

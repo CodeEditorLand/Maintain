@@ -404,6 +404,77 @@ pub struct Summary {
 	pub Failed:usize,
 }
 
+/// Canonical Container kind for one incremental test request (`Body = Request`).
+Common::Notice::Define_Notice_Kind!(TestImpactRequestKind, "TestImpactRequest", Request);
+
+/// Canonical Container row for one incremental test request.
+pub type TestImpactRequest = Common::Notice::Row<TestImpactRequestKind>;
+
+/// Canonical Container kind for one selected test suite (`Body = Suite`).
+Common::Notice::Define_Notice_Kind!(TestImpactSuiteKind, "TestImpactSuite", Suite);
+
+/// Canonical Container row for one selected test suite.
+pub type TestImpactSuite = Common::Notice::Row<TestImpactSuiteKind>;
+
+/// Canonical Container kind for one deterministic test-impact plan (`Body = Plan`).
+Common::Notice::Define_Notice_Kind!(TestImpactPlanKind, "TestImpactPlan", Plan);
+
+/// Canonical Container row for one deterministic test-impact plan.
+pub type TestImpactPlan = Common::Notice::Row<TestImpactPlanKind>;
+
+/// Canonical Container kind for one incremental test run summary (`Body = Summary`).
+Common::Notice::Define_Notice_Kind!(TestImpactSummaryKind, "TestImpactSummary", Summary);
+
+/// Canonical Container row for one incremental test run summary.
+pub type TestImpactSummary = Common::Notice::Row<TestImpactSummaryKind>;
+
+impl Summary {
+	/// Projects the run counters into the canonical Container measurement (`1 Container = 1 C`).
+	pub fn Measure(&self) -> Common::Notice::ContainerMeasure {
+		let Selected = Common::Notice::ContainerCount::New(self.Selected as u64);
+
+		let Passed = Common::Notice::ContainerCount::New(self.Passed as u64);
+
+		let Failed = Common::Notice::ContainerCount::New(self.Failed as u64);
+
+		let mut Measure = Common::Notice::ContainerMeasure::New();
+
+		Measure.Unit = Common::Notice::ContainerUnit;
+
+		Measure.Count = Selected;
+
+		Measure.Coverage = Common::Notice::ContainerRatio::Coverage(Passed, Selected);
+
+		Measure.Fulfillment = Common::Notice::ContainerRatio::Fulfillment(Passed, Selected);
+
+		Measure.Support_Score = Common::Notice::ContainerScore::New(
+			if Selected.0 == 0 {
+				0.0
+			} else {
+				(Passed.0 as f64 / Selected.0 as f64) * 100.0
+			},
+			Common::Notice::ContainerWeight::New(Selected.0),
+		);
+
+		Measure.Disabled = Failed;
+
+		Measure
+	}
+}
+
+impl Plan {
+	/// Wraps this plan body as the canonical `TestImpactPlan` Container row.
+	pub fn As_Container(&self, ID:&str) -> TestImpactPlan {
+		TestImpactPlan::From_Body(ID.to_string(), self.clone())
+	}
+}
+
+impl Summary {
+	/// Wraps this summary body as the canonical `TestImpactSummary` Container row.
+	pub fn As_Container(&self, ID:&str) -> TestImpactSummary {
+		TestImpactSummary::From_Body(ID.to_string(), *self)
+	}
+}
 /// Build the deterministic incremental test plan for `Request` against `Root`.
 ///
 /// # Errors
@@ -1558,45 +1629,3 @@ mod Tests {
 		let Beta = Root.join("Element/Beta");
 
 		let Gamma = Root.join("Element/Gamma");
-
-		std::fs::create_dir_all(&Alpha).expect("alpha dir");
-
-		std::fs::create_dir_all(&Beta).expect("beta dir");
-
-		std::fs::create_dir_all(&Gamma).expect("gamma dir");
-
-		let Padding = "x".repeat(200_000);
-
-		std::fs::write(
-			Alpha.join("package.json"),
-			format!(
-				"{{\"scripts\":{{\"test\":\"vitest run\"}},\"pad\":\"{Padding}\"}}"
-			),
-		)
-		.expect("alpha manifest");
-
-		std::fs::write(
-			Beta.join("package.json"),
-			format!("{{\"pad\":\"{Padding}\"}}"),
-		)
-		.expect("beta manifest");
-
-		std::fs::write(Gamma.join("package.json"), [0xffu8, b'{'])
-			.expect("gamma manifest");
-
-		assert_eq!(
-			vec![String::from("Element/Alpha")],
-			Full_Vitest_Packages(&Root)
-		);
-
-		let _ = std::fs::remove_dir_all(&Root);
-	}
-}
-
-use std::io::BufRead;
-
-use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::Validate::{Incremental, Select};

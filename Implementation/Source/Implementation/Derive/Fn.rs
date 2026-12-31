@@ -23,7 +23,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let Surface_Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::Surface,
+		Store::Derived::Kind::DerivedKindEnum::Surface,
 	)
 	.map_err(|Why| format!("implementation: derived Surface rows: {Why}"))?;
 
@@ -65,7 +65,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let Protocol_Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::Protocol,
+		Store::Derived::Kind::DerivedKindEnum::Protocol,
 	)
 	.map_err(|Why| format!("implementation: derived Protocol rows: {Why}"))?;
 
@@ -3049,7 +3049,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	})
 }
 
-fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
+fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Result<String, String> {
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
 		return Err(format!(
 			"implementation: derived row `{}` has no `{Name}` column",
@@ -3058,7 +3058,7 @@ fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
 	};
 
 	match &Column.Value {
-		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
+		Store::Derived::Value::DerivedValueEnum::Text(Text) => Ok(Text.clone()),
 
 		_ => {
 			Err(format!(
@@ -3069,11 +3069,11 @@ fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
 	}
 }
 
-fn Cells(Row:&Store::Derived::Row::Type) -> BBTreeMap<String, String> {
+fn Cells(Row:&Store::Derived::Row::DerivedRowType) -> BBTreeMap<String, String> {
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Column in &Row.Values {
-		if let Store::Derived::Value::Enum::Text(Text) = &Column.Value {
+		if let Store::Derived::Value::DerivedValueEnum::Text(Text) = &Column.Value {
 			Out.insert(Column.Name.clone(), Text.clone());
 		}
 	}
@@ -3097,23 +3097,23 @@ use crate::{
 	Read::{JSON::Fn as JSON, Quoted::Fn as Quoted, Section::Fn as Section},
 	Record::{
 		Document::{
-			Ledger::Struct as Ledger,
-			ModuleTree::Struct as ModuleTree,
-			Source::Struct as Source,
+			Ledger::DocumentLedger as Ledger,
+			ModuleTree::DocumentModuleTree as ModuleTree,
+			Source::DocumentSourceRow as Source,
 		},
 		State::{
-			Candidate::Struct as Candidate,
-			Completed::Struct as Completed,
-			Counts::Struct as Counts,
-			Flight::Struct as Flight,
-			Row::Struct as Row,
-			StateRow::Struct as StateRow,
-			Transition::Struct as Transition,
-			Verification::Struct as Verification,
+			Candidate::StateCandidate as Candidate,
+			Completed::StateCompleted as Completed,
+			Counts::StateCountsRow as Counts,
+			Flight::StateFlight as Flight,
+			Row::StateRowRow as Row,
+			StateRow::StateStateRowRow as StateRow,
+			Transition::StateTransition as Transition,
+			Verification::StateVerification as Verification,
 		},
 		Table::{
-			RestProxyRow::Struct as RestProxyRow,
-			RestSurfaceRow::Struct as RestSurfaceRow,
+			RestProxyRow::TableRestProxyRow as RestProxyRow,
+			RestSurfaceRow::TableRestSurfaceRow as RestSurfaceRow,
 		},
 	},
 	Surface::{

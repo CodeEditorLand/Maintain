@@ -168,36 +168,36 @@ impl Method_Row {
 ///
 /// Returns `Enum::Manifest` when facts, protocol rows or policy cannot be
 /// read, parsed or derived, or when the rendered module or write is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"sky bridge adapters: facts not read: {Why}"
 			))
 		})?;
 
 	let Handle = std::fs::File::open(LandRoot.join(Constants::Policy))
 		.map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"sky bridge adapters: policy not read: {Why}"
 			))
 		})?;
 
 	let Policy:Value =
 		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"sky bridge adapters: policy invalid JSON: {Why}"
 			))
 		})?;
 
 	let ProtocolRows = Read_Protocol_Rows(&Store_Path)
-		.map_err(|Why| Enum::Manifest(format!("sky bridge adapters: {Why}")))?;
+		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("sky bridge adapters: {Why}")))?;
 
 	let Facts_Text = serde_json::to_string(&Facts).map_err(|Why| {
-		Enum::Manifest(format!("sky bridge adapters: facts invalid: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("sky bridge adapters: facts invalid: {Why}"))
 	})?;
 
 	let Protocol_Debug = format!("{ProtocolRows:?}");
@@ -252,7 +252,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		true => Vec::new(),
 
 		false => Render(&Facts, &Policy, &ProtocolRows, &Wanted)
-			.map_err(Enum::Manifest)?,
+			.map_err(RuntimeErrorEnum::Manifest)?,
 	};
 
 	let Rendered:BBTreeMap<String, String> = Modules.into_iter().collect();
@@ -270,7 +270,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Ticket,
 			) => {
 				let Text = Rendered.get(Relative).ok_or_else(|| {
-					Enum::Manifest(format!(
+					RuntimeErrorEnum::Manifest(format!(
 						"sky bridge adapters: rendered module {Relative} missing"
 					))
 				})?;
@@ -314,7 +314,7 @@ fn Read_Protocol_Rows(
 ) -> Result<BBTreeMap<String, Protocol_Row>, String> {
 	let Derived = Store::Derived::Read::Fn(
 		Store_Path,
-		Store::Derived::Kind::Enum::MainThreadProtocol,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
 		format!("MainThreadProtocol derived rows not read: {Why}")
@@ -373,20 +373,20 @@ fn Read_Protocol_Rows(
 	Ok(Rows)
 }
 
-fn Row_Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+fn Row_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
-			Store::Derived::Value::Enum::Text(Value) => Some(Value.clone()),
+			Store::Derived::Value::DerivedValueEnum::Text(Value) => Some(Value.clone()),
 
 			_ => None,
 		}
 	})
 }
 
-fn Row_Flag(Row:&Store::Derived::Row::Type, Name:&str) -> Option<bool> {
+fn Row_Flag(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<bool> {
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
-			Store::Derived::Value::Enum::Flag(Value) => Some(*Value),
+			Store::Derived::Value::DerivedValueEnum::Flag(Value) => Some(*Value),
 
 			_ => None,
 		}
@@ -1769,4 +1769,4 @@ use std::{fmt::Write as _, path::Path};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::{Map, Value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -17,12 +17,12 @@
 pub fn From_Plan(
 	Context:&crate::Build::Resolution::Plan::Context,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Indent:&str,
 
 	Check_Workbench:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Entry = &Context.Entry;
 
 	println!(
@@ -136,6 +136,6 @@ pub fn From_Plan(
 }
 
 use colored::Colorize;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Configuration;

@@ -65,7 +65,7 @@ fn Tree_Scope(Tree:&str) -> (PathBuf, &'static [&'static str]) {
 
 /// Recursively list files under `Directory` whose name ends with an extension.
 fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 		Suffixes:Extensions,
 		Skip_Directories:&[],
@@ -138,7 +138,7 @@ fn Stage_Key(
 
 /// The compact per-sides prune view of one validated service graph.
 fn Compact(
-	Validation:&::ServiceGraph::Result::Struct,
+	Validation:&::ServiceGraph::Result::ServiceGraphResultRow,
 
 	Decisions:&super::Decide::Decisions,
 
@@ -195,7 +195,7 @@ fn Compact(
 	let mut BySides:Vec<(String, Value)> = Vec::new();
 
 	for SideKey in &SideKeys {
-		let Profile = ::ServiceGraph::Profile::Struct {
+		let Profile = ::ServiceGraph::Profile::ServiceGraphProfile {
 			ReachableSides:{
 				let Eliminated:Vec<String> = match SideKey.is_empty() {
 					true => Vec::new(),
@@ -338,7 +338,7 @@ pub fn Analyze(
 		}
 	}
 
-	let Options = ::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::ServiceGraphOptionsRow {
 		Witness:false,
 		..Default::default()
 	};

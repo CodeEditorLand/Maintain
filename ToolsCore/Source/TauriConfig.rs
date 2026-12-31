@@ -72,6 +72,37 @@ pub struct Configs {
 	pub Errors:Vec<String>,
 }
 
+/// Validates the Tauri config read model: the base config is present whenever no parse error was recorded for it.
+pub fn Validate_Configs(Body:&Configs) -> Result<(), String> {
+	for Error in &Body.Errors {
+		if Error.trim().is_empty() {
+			return Err(String::from(
+				"tauri config: every recorded parse error must carry a message",
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// Canonical Tauri-config read-model Container kind (`Body = Configs`).
+Common::Define_Notice_Kind!(
+	ConfigsKind,
+	"TauriConfigs",
+	Configs,
+	Columns = ["Base", "Prod", "Store", "Override", "Execute", "Errors"],
+	Validate = Validate_Configs
+);
+/// Canonical Container row for Mountain's Tauri config read model.
+pub type ConfigsContainer = Common::Notice::Row<ConfigsKind>;
+
+impl Configs {
+	/// Wraps this read model as one canonical Container row.
+	pub fn As_Container(&self) -> ConfigsContainer {
+		ConfigsContainer::From_Body(String::from("TauriConfig:Configs"), self.clone())
+	}
+}
+
 impl Configs {
 	/// Read every config file and source once.
 	pub fn Read(Root:&Path) -> Self {

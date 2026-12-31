@@ -28,19 +28,19 @@ pub fn Ensure(LandRoot:&Path) -> Result<usize, String> {
 	for Each in &Schema.API { if !Each.Namespace.is_empty() && !Each.Name.is_empty() { Surfaces.insert(format!("VSCodeAPI/{}/{}", Each.Namespace, Each.Name)); } }
 	let Provenance = "Maintain.DeriveTransport.SurfaceRows";
 	let Digest = Hosted::Digest::Bytes::Fn(format!("surface-rows:{}", Surfaces.len()).as_bytes());
-	let mut Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 	for Surface in &Surfaces {
 		let Tile = format!("Surface/{Surface}");
-		Rows.push(Store::Derived::Row::Type { Kind:Store::Derived::Kind::Enum::Surface, Key:format!("Generated/{Surface}"), Values:vec![
+		Rows.push(Store::Derived::Row::DerivedRowType { Kind:Store::Derived::Kind::DerivedKindEnum::Surface, Key:format!("Generated/{Surface}"), Values:vec![
 			Text("Match", "Exact"), Text("Provider", "Passthrough"), Text("RowKind", "Generated"), Text("State", "ProductTile"), Text("Surface", Surface), Text("Tile", &Tile),
 		], Provenance:Provenance.to_string(), Source_Digest:Digest.clone() });
 	}
-	Rows.push(Store::Derived::Row::Type { Kind:Store::Derived::Kind::Enum::Surface, Key:String::from("Summary"), Values:vec![
+	Rows.push(Store::Derived::Row::DerivedRowType { Kind:Store::Derived::Kind::DerivedKindEnum::Surface, Key:String::from("Summary"), Values:vec![
 		Unsigned("GeneratedCount", Surfaces.len() as u64), Text("GeneratedDigest", &Digest), Text("RowKind", "Summary"), Unsigned("NativeCount", 0), Unsigned("OverrideCount", 0),
 	], Provenance:Provenance.to_string(), Source_Digest:Digest });
 	Store::Derived::Publish::Fn(&Store_Path, &Rows).map_err(|Why| format!("surface-rows: publish: {Why}"))?;
 	Ok(Surfaces.len())
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type { Store::Derived::Column::Type { Name:Name.to_string(), Value:Store::Derived::Value::Enum::Text(Value.to_string()) } }
-fn Unsigned(Name:&str, Value:u64) -> Store::Derived::Column::Type { Store::Derived::Column::Type { Name:Name.to_string(), Value:Store::Derived::Value::Enum::Unsigned(Value) } }
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn { Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()) } }
+fn Unsigned(Name:&str, Value:u64) -> Store::Derived::Column::DerivedColumn { Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value) } }

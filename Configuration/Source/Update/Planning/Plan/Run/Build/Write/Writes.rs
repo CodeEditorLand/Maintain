@@ -2,28 +2,28 @@
 
 /// Plan every write Land performs itself.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
 	Locked:&BBTreeMap<String, String>,
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	Out:&mut Struct,
 ) {
-	let Rewrite = Resolved.Mode == Mode::Enum::Latest;
+	let Rewrite = Resolved.Mode == Mode::PolicyModeEnum::Latest;
 
 	crate::Update::Planning::Plan::Run::Build::Write::CargoSide::Fn(
 		Resolved, Targets, Locked, Ecosystem, Rewrite, Out,
 	);
 
-	if !Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem) {
+	if !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem) {
 		return;
 	}
 
 	if !Rewrite {
-		Out.Notes.push(Note::Struct {
+		Out.Notes.push(Note::ModelNote {
 			Text:concat!(
 				"mode defined: npm is untouched - ",
 				"`--mode latest` is the only path to a rewrite"
@@ -36,29 +36,28 @@ pub(crate) fn Fn(
 
 	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-		Kind::Enum::NPM,
+		Kind::ManifestKindEnum::NPM,
 	) {
 		crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::NPMWrites::Fn(Resolved, Target, Out);
 	}
 }
 
-use std::path::Path;
-
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
+
+use ::Manifest::{
+	Kind,
+	NPM,
+};
+
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
+		Planning::Plan::{
+			Model::Note,
+			PlanningPlanRow,
 		},
 	},
 };

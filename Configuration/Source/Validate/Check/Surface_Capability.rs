@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Derives the canonical `Common::Notice::NoticeBody` rows through
-//!   `DeriveTransport::Transport::Fn` and
-//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`.
+//! - Derives the canonical `Common::Notice::SurfaceDescriptor` (`Notice<SurfaceKind>`)
+//!   rows through `DeriveTransport::Transport::Fn` and
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` and inspects
+//!   their `Body: Common::Surface::Descriptor::Struct` rows.
 //! - For every `Common::IPC::Channel::Route::Tier` prefix and its FeatureCore
 //!   capability: requires one capability `Service` row, at least one attributed
 //!   IPC wire row, and for every IPC/handler wire governed by that prefix:
@@ -30,7 +31,7 @@
 use ::ValidateModel::{Options, Report};
 
 /// Runs the routed capability-attribution checks over the derived SurfaceDescriptor rows.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("surface-capability");
@@ -45,11 +46,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	let Rows = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
-		&Model,
-		&Root,
-	) {
-		Ok(Rows) => Rows,
+	let Rows:Vec<Common::Surface::Descriptor::Struct> =
+		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, &Root) {
+			Ok(Rows) => Rows.into_iter().map(|Row| Row.Body).collect(),
 
 		Err(Why) => {
 			Out.Error("derive", &Why);
@@ -107,7 +106,7 @@ fn Surface_Matches_Capability(Member:&str, Capability:&str) -> bool {
 
 /// Checks one routed capability against the derived rows.
 pub fn Check_Capability(
-	Rows:&[Common::Notice::NoticeBody],
+	Rows:&[Common::Surface::Descriptor::Struct],
 	Capability:&str,
 ) -> Vec<String> {
 	let mut Errors:Vec<String> = Vec::new();
@@ -292,7 +291,7 @@ pub fn Check_Capability(
 			));
 		}
 
-		if !Common::Surface::Closure::Conform::Is_Derived_Source(&Row.Source) {
+		if !Common::Surface::Validate::Conform::Is_Derived_Source(&Row.Source) {
 			Errors.push(format!(
 				"surface-capability: row `{}` source `{}` is not derived",
 				Row.Member, Row.Source
@@ -310,7 +309,7 @@ pub fn Check_Capability(
 }
 
 /// Checks every route-tier routed capability.
-pub fn Check_Rows(Rows:&[Common::Notice::NoticeBody]) -> Vec<String> {
+pub fn Check_Rows(Rows:&[Common::Surface::Descriptor::Struct]) -> Vec<String> {
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Seen:std::collections::BTreeSet<&'static str> =
@@ -344,8 +343,8 @@ mod Test {
 		Member:&str,
 		Family:&str,
 		Tier:&str,
-	) -> Common::Notice::NoticeBody {
-		Common::Notice::NoticeBody {
+	) -> Common::Surface::Descriptor::Struct {
+		Common::Surface::Descriptor::Struct {
 			ID:format!("{Shape}:{Shape}.{Member}"),
 			Kind:Common::Surface::Kind::Enum::HostBoundaryIPC,
 			Pattern:Common::Surface::Pattern::Enum::RequestResponse,

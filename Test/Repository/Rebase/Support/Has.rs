@@ -17,7 +17,4 @@ pub(crate) fn Fn(
 		.is_ok()
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;

@@ -73,7 +73,7 @@ pub const Non_Product_Cargo_Features:&[(&str, &str)] = &[
 pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Boundary/Source",
-	"Element/Maintain/Container/Source",
+	"Element/Maintain/TelemetryStack/Source",
 	"Element/Maintain/DecisionPolicy/Source",
 	"Element/Maintain/Dependency/Source",
 	"Element/Maintain/Facts/Source",
@@ -121,6 +121,7 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/CodegenEndpoint/Source",
 	"Element/Maintain/CodegenEnvironmentDescriptor/Source",
 	"Element/Maintain/CodegenEnvironmentRegistry/Source",
+	"Element/Maintain/CodegenFramework/Source",
 	"Element/Maintain/CodegenIdentity/Source",
 	"Element/Maintain/CodegenLanguageFeatureSurface/Source",
 	"Element/Maintain/CodegenMainThreadProtocol/Source",
@@ -311,5 +312,4 @@ pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
 
 	Out
 }
-
 

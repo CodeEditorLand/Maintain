@@ -22,7 +22,7 @@ pub fn Fn(
 	Variant:String,
 
 	Store:Option<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -33,13 +33,13 @@ pub fn Fn(
 	});
 
 	let Element = Element.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Publish needs --Element <name>",
 		))
 	})?;
 
 	let At = At.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Publish needs --At <address>",
 		))
 	})?;
@@ -52,7 +52,7 @@ pub fn Fn(
 		&Variant,
 		0,
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!(
 		"published {} {} at {} digest {}",
@@ -62,5 +62,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

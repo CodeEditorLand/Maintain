@@ -11,15 +11,15 @@
 
 /// Fold the emitter and listener rows into one row per channel.
 pub fn Fn(
-	Emits:&[Emit::Struct],
+	Emits:&[Emit::ProjectEmit],
 
-	Listens:&[Listen::Struct],
-) -> Vec<Channel::Struct> {
-	let mut Found:BBTreeMap<String, Channel::Struct> = BBTreeMap::new();
+	Listens:&[Listen::ProjectListen],
+) -> Vec<Channel::ProjectChannelRow> {
+	let mut Found:BBTreeMap<String, Channel::ProjectChannelRow> = BBTreeMap::new();
 
 	for Each in Emits {
 		let Row = Found.entry(Each.Name.clone()).or_insert_with(|| {
-			Channel::Struct {
+			Channel::ProjectChannelRow {
 				EmittedFrom:Vec::new(),
 
 				ListenedFromSky:false,
@@ -39,7 +39,7 @@ pub fn Fn(
 		Found
 			.entry(Each.Name.clone())
 			.or_insert_with(|| {
-				Channel::Struct {
+				Channel::ProjectChannelRow {
 					EmittedFrom:Vec::new(),
 
 					ListenedFromSky:false,

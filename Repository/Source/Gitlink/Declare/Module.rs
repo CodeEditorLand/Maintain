@@ -49,7 +49,7 @@ pub mod Traverse;
 ///
 /// Returns `Enum::IO` when a file cannot be read or written, or
 /// `Enum::Manifest` when a file cannot be parsed.
-pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Gitlink::Declare::Module::Traverse::Walk::Fn(Root);
 
 	// Every file is its own read, parse, index reconcile and render, so the
@@ -57,13 +57,13 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 	// so a reader sees the same output as a sequential pass.
 	let Outcomes = Pool::Ordered::Fn::Fn(
 		&Tree,
-		|Target:&PathBuf| -> Type<Model::Outcome::Struct> {
+		|Target:&PathBuf| -> ErrorResultType<Model::Outcome::ModelOutcomeRow> {
 			let File = Target.join(".gitmodules");
 
 			// Every `.gitmodules` in this tree is ours to shape: vendored
 			// repositories declare the same sections and keys, so skipping them
 			// would leave one tree in two formats.
-			let Held = fs::read_to_string(&File).map_err(Enum::IO)?;
+			let Held = fs::read_to_string(&File).map_err(RuntimeErrorEnum::IO)?;
 
 			let mut Document =
 				crate::Gitlink::Declare::Module::Format::Parse::Fn(&Held)?;
@@ -74,7 +74,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 					&mut Document,
 				)?;
 
-			Ok(Model::Outcome::Struct {
+			Ok(Model::Outcome::ModelOutcomeRow {
 				File,
 				Found,
 				Held,
@@ -135,7 +135,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		}
 
 		Hosted::File::WriteChanged::Fn(&File, &Outcome.Rendered)
-			.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?;
+			.map_err(|Cause| RuntimeErrorEnum::IO(std::io::Error::other(Cause)))?;
 	}
 
 	Report::Detail(
@@ -154,12 +154,21 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 }
 
 use std::{
-	collections::VecDeque,
 	fs,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
+use ::Runtime::{
+	Pool,
+	Report,
+};

@@ -10,7 +10,7 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-impl Struct {
+impl RecordClient {
 	/// The path a content-addressed record lives at.
 	///
 	/// # Errors
@@ -50,5 +50,5 @@ impl Struct {
 
 use std::path::PathBuf;
 
-use crate::Contract::Result::Type as Result;
-use super::Struct;
+use crate::Contract::Result::ContractResultType as Result;
+use super::RecordClient;

@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 	let One = Store::Runtime::Junction::Fn(Knowledge, &Need)
 		.map_err(|Cause| format!("{Cause}"))?;
 
-	if One.State != Store::Runtime::Junction::State::Enum::Closed {
+	if One.State != Store::Runtime::Junction::State::JunctionStateEnum::Closed {
 		return Err(format!(
 			"Rest/Tree not closed after {After}: {}",
 			One.Sentence()

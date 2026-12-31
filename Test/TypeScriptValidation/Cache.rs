@@ -47,11 +47,11 @@ use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 
 use LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Cache;
 
-fn Generation_Ledger(Output:&str) -> LibraryMaintain::Registry::Ledger::Struct {
-	LibraryMaintain::Registry::Ledger::Struct {
+fn Generation_Ledger(Output:&str) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Test.TypeScript"),
 
 			Owner:String::from("Test"),

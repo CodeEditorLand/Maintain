@@ -27,21 +27,21 @@ pub mod Run;
 
 /// Everything one update run decided, in the order it decided it.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct PlanningPlanRow {
 	/// Which authority the plan was built under.
-	pub Mode:Mode::Enum,
+	pub Mode:Mode::PolicyModeEnum,
 
 	/// The one line the verb prints above the actions.
 	pub Summary:String,
 
 	/// Every command and write, in the order they run.
-	pub Actions:Vec<Action::Enum>,
+	pub Actions:Vec<Action::ModelActionEnum>,
 
 	/// Every entry the pass saw and left alone, with the reason.
-	pub Refusals:Vec<Refusal::Struct>,
+	pub Refusals:Vec<Refusal::ModelRefusal>,
 
 	/// Everything a reader is owed that is not an action.
-	pub Notes:Vec<Note::Struct>,
+	pub Notes:Vec<Note::ModelNote>,
 }
 
 use crate::{

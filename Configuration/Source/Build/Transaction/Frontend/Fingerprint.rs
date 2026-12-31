@@ -16,7 +16,7 @@ pub(crate) const GENERATOR:&str = "Maintain.Frontend.Pages@1";
 fn Env_Names() -> Vec<&'static str> {
 	let mut Names:Vec<&'static str> = vec![
 		"Variant",
-		"LandRoute",
+		Common::Domain::Route::Environment::Route,
 		"Pack",
 		"ProductFlavor",
 		"__LAND_DEFINES__",

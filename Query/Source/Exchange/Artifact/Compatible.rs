@@ -16,4 +16,4 @@ pub(in crate::Exchange) fn Fn(Producer:&Context, Consumer:&Context) -> bool {
 		&& Producer.Features == Consumer.Features
 }
 
-use Intake::Record::Context::Struct as Context;
+use Intake::Record::Context::RecordContextRow as Context;

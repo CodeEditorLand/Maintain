@@ -55,10 +55,13 @@ pub fn Fn(Sheet:&Sheet, Params:&FormalParameters) -> Vec<Parameter> {
 	Out
 }
 
-use Syntactic::TypeScript::Oxc::{Ast::ast::FormalParameters, GetSpan};
+use Syntactic::TypeScript::Oxc::Ast::ast::FormalParameters;
 
 use crate::{
-	Module::Sheet::Struct as Sheet,
-	Record::Parameter::Struct as Parameter,
-	Support::{PatternName::Fn as PatternName, Slice::Fn as Slice},
+	Module::Sheet::ModuleSheet as Sheet,
+	Record::Parameter::RecordParameter as Parameter,
+	Support::{
+		PatternName::Fn as PatternName,
+		Slice::Fn as Slice,
+	},
 };

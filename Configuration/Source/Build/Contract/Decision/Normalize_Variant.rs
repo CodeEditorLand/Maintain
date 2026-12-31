@@ -1,7 +1,7 @@
 //! # Build::Contract::Decision::Normalize_Variant: Validate and normalise an explicit `LandBundleVariant` override.
 
 /// Validate and normalise an explicit `LandBundleVariant` override.
-pub(crate) fn Fn(Value:&str) -> Type<String> {
+pub(crate) fn Fn(Value:&str) -> ErrorResultType<String> {
 	match Value.to_ascii_lowercase().as_str() {
 		"electron" => Ok(String::from("electron")),
 
@@ -12,7 +12,7 @@ pub(crate) fn Fn(Value:&str) -> Type<String> {
 		"sessions" => Ok(String::from("sessions")),
 
 		Other => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"LandBundleVariant `{Other}` is not `electron`, `browser`, \
 			 `workbench` or `sessions`"
 			)))
@@ -20,14 +20,9 @@ pub(crate) fn Fn(Value:&str) -> Type<String> {
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::Build::Contract::Decision::{
-	Environment_Pairs::Fn as Environment_Pairs,
-	Normalize_Mode::Fn as Normalize_Mode,
-	Resolve::Fn as Resolve,
-	Struct,
-	Summary::Fn as Summary,
-	Variant_Plan::Fn as Variant_Plan,
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
+
 use self::Fn as Normalize_Variant;

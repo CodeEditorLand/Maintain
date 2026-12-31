@@ -93,7 +93,7 @@ pub mod Decode;
 /// `Enum::IO` when an artefact, signature or manifest cannot be read or
 /// written; and `Enum::Command` when `pnpm tauri signer sign` cannot start or
 /// exits non-zero.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Level = crate::Script::Release::Updater::Command::Setting::Fn(
 		"BundleLevel",
 		"debug",
@@ -109,7 +109,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		.and_then(|Each| Each.Binary.as_ref())
 		.and_then(|Each| Each.Updater.as_ref())
 		.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.updater is not configured; set enabled, endpoints and \
 				 pubkey in .vscode/land-config.json",
 			))
@@ -117,7 +117,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	M!(Guard(
 		Updater.Enabled == Some(true),
-		Enum::Refused(String::from(
+		RuntimeErrorEnum::Refused(String::from(
 			"binary.updater is not enabled; set enabled: true to generate the \
 			 updater manifest"
 		))
@@ -126,7 +126,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Pubkey =
 		crate::Script::Release::Updater::Command::NonEmpty::Fn(&Updater.Pubkey)
 			.ok_or_else(|| {
-				Enum::Refused(String::from(
+				RuntimeErrorEnum::Refused(String::from(
 					"binary.updater.pubkey is not set; generate a key pair with \
 			 `pnpm tauri signer generate` and set the public key",
 				))
@@ -135,7 +135,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Base = Hosted::Environment::Read::String("LAND_UPDATER_BASE_URL")
 		.filter(|Each| !Each.trim().is_empty())
 		.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"LAND_UPDATER_BASE_URL is not set; it names the base URL the \
 				 manifest's download links point at (remote upload is owned by \
 				 the release pipeline)",
@@ -154,7 +154,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		crate::Script::Release::Updater::Bundle::Artefacts::Fn(&Bundle)?;
 
 	if Artefacts.is_empty() {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"no updater artefact found under {}; run a bundle build with \
 			 updater artifacts enabled",
 			Bundle.display()
@@ -169,7 +169,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			.is_some();
 
 	let Triple =
-		::BuildTarget::Detect::Fn().map_err(Enum::Refused)?;
+		::BuildTarget::Detect::Fn().map_err(RuntimeErrorEnum::Refused)?;
 
 	let Target =
 		crate::Script::Release::Updater::Bundle::Platform::Fn(&Triple)?;
@@ -182,7 +182,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 		if !SignaturePath.is_file() {
 			if !Key {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"{} has no .sig and neither TAURI_SIGNING_PRIVATE_KEY nor \
 					 TAURI_SIGNING_PRIVATE_KEY_PATH is set; cannot sign the \
 					 updater artefact",
@@ -212,14 +212,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 			false => {
 				Hosted::Scan::File::Text(&SignaturePath)
-					.map_err(Enum::IO)?
+					.map_err(RuntimeErrorEnum::IO)?
 					.trim()
 					.to_string()
 			},
 		};
 
 		if Signature.is_empty() && !DryRun {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"signature file is empty: {}",
 				SignaturePath.display()
 			)));
@@ -275,7 +275,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			&ManifestPath,
 			Hosted::Line::End::Fn(
 				&serde_json::to_string_pretty(&Manifest).map_err(|Cause| {
-					Enum::Refused(format!(
+					RuntimeErrorEnum::Refused(format!(
 						"updater manifest could not be serialized: {Cause}"
 					))
 				})?,
@@ -300,7 +300,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 					let Signature = Hosted::Scan::File::Text(&SignaturePath)
 						.map_err(|Cause| {
-							Enum::Refused(format!(
+							RuntimeErrorEnum::Refused(format!(
 								"{} has no readable .sig before publication \
 								 ({}): {Cause}",
 								Artefact.display(),
@@ -311,7 +311,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 					let Signature = Signature.trim();
 
 					if Signature.is_empty() {
-						return Err(Enum::Refused(format!(
+						return Err(RuntimeErrorEnum::Refused(format!(
 							"signature file is empty: {}",
 							SignaturePath.display()
 						)));
@@ -359,4 +359,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

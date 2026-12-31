@@ -15,7 +15,7 @@
 ///
 /// Returns `Enum::IO` when a `.rs` file cannot be read and `Enum::Manifest`
 /// when a scan pattern does not compile.
-pub fn Fn(LandRoot:&Path) -> Type<Found> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Found> {
 	let Root = LandRoot.join(Mountain);
 
 	let Patterns = Patterns::Fn()?;
@@ -29,7 +29,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 	let mut Out = Found { Keys:BBTreeMap::new(), Kinds:BBTreeMap::new() };
 
 	for File in Files {
-		let Raw = Hosted::Scan::File::Text(&File).map_err(Enum::IO)?;
+		let Raw = Hosted::Scan::File::Text(&File).map_err(RuntimeErrorEnum::IO)?;
 
 		if !Patterns.Prefilter.is_match(&Raw) {
 			continue;
@@ -174,11 +174,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Reverse::Sender::{
-	Found::Struct as Found,
-	Patterns::Struct as Patterns,
+	Found::SenderFound as Found,
+	Patterns::SenderPatterns as Patterns,
 	Resolve::{
 		Add::Fn as Add,
 		Resolve_Method_Expr::Fn as Resolve_Method_Expr,

@@ -24,7 +24,7 @@
 //! appends, and `drop` is the trait method's mandatory spelling.
 
 /// The backup of one file, restored when the guard is dropped.
-pub struct Struct {
+pub struct TransactionGuard {
 	/// The path to the file that will be modified.
 	Path:PathBuf,
 
@@ -53,12 +53,14 @@ pub mod Disarm;
 
 pub mod Drop;
 
-use std::{fs, path::PathBuf};
+use std::{
+	fs,
+	path::PathBuf,
+};
 
-use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
-use ::BuildError::Enum;
+use ::BuildError::BuildError;
 
 use crate::Build::{
 	Transaction::Guard::BackupSuffix::Const as BackupSuffix,

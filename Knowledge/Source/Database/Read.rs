@@ -9,7 +9,7 @@
 //!
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
-impl Type {
+impl KnowledgeDatabase {
 	/// Read one canonical record, or `None` when the key is absent.
 	///
 	/// # Errors
@@ -22,19 +22,19 @@ impl Type {
 		Table:TableDefinition<'static, &'static str, &'static [u8]>,
 
 		Key:&str,
-	) -> Result::Type<Option<Vec<u8>>> {
+	) -> Result::ErrorResultType<Option<Vec<u8>>> {
 		let Transaction = self
 			.Inner
 			.begin_read()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		let Each = Transaction
 			.open_table(Table)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		match Each
 			.get(Key)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?
 		{
 			Some(Guard) => Ok(Some(Guard.value().to_vec())),
 
@@ -44,6 +44,6 @@ impl Type {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-use ::Generator::Runtime::Error::{Enum, Result};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
-use super::Type;
+use super::KnowledgeDatabase;

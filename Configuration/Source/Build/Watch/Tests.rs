@@ -413,7 +413,7 @@ fn RunWithExecutesOnlyPlannedStagesUnderTheLock() {
 			Verification_Outcomes =
 				Selection.Validators.len() + Selection.Gates.len();
 
-			vec![crate::Gate::Outcome::Struct {
+			vec![crate::Gate::Outcome::GateOutcomeRow {
 				Name:String::from("gate"),
 
 				Passed:true,
@@ -628,7 +628,10 @@ fn WatchPlanClosureShardsIncludeCrossShardDependents() {
 
 use std::{
 	cell::Cell,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
 use super::*;

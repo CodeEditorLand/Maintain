@@ -1,8 +1,14 @@
 //! # Build::Package::Probe::Tests: negative-control packages for the hardened probe
 
 use std::{
-	path::{Path, PathBuf},
-	time::{SystemTime, UNIX_EPOCH},
+	path::{
+		Path,
+		PathBuf,
+	},
+	time::{
+		SystemTime,
+		UNIX_EPOCH,
+	},
 };
 
 use serde_json::json;
@@ -11,7 +17,12 @@ use super::Probe_Package;
 use crate::Build::Package::{
 	Checksum,
 	Emit,
-	Schema::{Executable_Facts, Node_Facts, Package_Manifest, Package_Source},
+	Schema::{
+		Executable_Facts,
+		Node_Facts,
+		Package_Manifest,
+		Package_Source,
+	},
 	Verify,
 };
 

@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::Diff::Extract::Read::Extractor`; the parent module
 //!   owns the shared contract.
 
-impl ::DeriveEditor::Editor::Parse::Visit::Trait<Found> for Struct {
+impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Found> for ReadExtractorRow {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
 
@@ -26,8 +26,8 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::{
 	Diff::Extract::{
-		Contract::Found::Struct as Found,
-		Read::{Extractor::Struct, Statement::Fn as Statement},
+		Contract::Found::ContractFound as Found,
+		Read::{Extractor::ReadExtractorRow, Statement::Fn as Statement},
 	},
 };
 

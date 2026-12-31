@@ -41,7 +41,7 @@ mod Chunk;
 ///
 /// Returns `Err` when `prettier` cannot be started or the pool fails; a
 /// non-zero exit code is printed, not returned.
-pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
 	let Root = LandRoot.to_path_buf();
 
 	Pool::Blocking::Async::Fn(
@@ -51,7 +51,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> Type<()> {
 
 			Eliminated
 		},
-		Arc::new(move |Each:&Vec<PathBuf>| -> Type<()> {
+		Arc::new(move |Each:&Vec<PathBuf>| -> ErrorResultType<()> {
 			let mut Args:Vec<String> = vec![
 				"--write".to_string(),
 				"--ignore-path".to_string(),
@@ -89,5 +89,5 @@ use std::{
 	sync::Arc,
 };
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::{Command, Pool};

@@ -23,7 +23,7 @@
 mod Owned;
 
 /// The pass that owns `At`, or none when no formatter claims it.
-pub fn Fn(At:&Path) -> Option<Kind::Enum> {
+pub fn Fn(At:&Path) -> Option<Kind::FormatKindEnum> {
 	let Extension = {
 		let Extension = At.extension()?;
 

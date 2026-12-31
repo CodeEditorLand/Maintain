@@ -11,7 +11,7 @@
 /// A realization selected for one downstream consumer.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Struct {
+pub struct RecordConsumerProjection {
 	/// The protocol schema identity.
 	pub Schema:String,
 
@@ -46,6 +46,34 @@ pub struct Struct {
 	pub Stage:String,
 }
 
+
+/// Validates one RecordConsumerProjection row: Schema is required.
+pub fn Validate_RecordConsumerProjection(Body:&RecordConsumerProjection) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("IntakeRecordConsumerProjection: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical IntakeRecordConsumerProjection Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RecordConsumerProjectionKind,
+	"IntakeRecordConsumerProjection",
+	RecordConsumerProjection,
+	Columns = ["Schema", "Consumer", "RequireHash", "Receipt", "Map", "Producer", "Revision", "Demand", "ArtifactHash", "Surface", "Stage"],
+	Validate = Validate_RecordConsumerProjection
+);
+/// Canonical Container row for one RecordConsumerProjection.
+pub type RecordConsumerProjectionContainer = Carrier::Row<RecordConsumerProjectionKind>;
+
+impl RecordConsumerProjection {
+	/// Wraps this RecordConsumerProjection row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordConsumerProjectionContainer {
+		RecordConsumerProjectionContainer::From_Body(format!("IntakeRecordConsumerProjection:{}", self.Schema), self.clone())
+	}
+}
+
 use serde::{Deserialize, Serialize};
 
-use crate::Record::Context::Struct as Context;
+use crate::Record::Context::RecordContextRow as Context;

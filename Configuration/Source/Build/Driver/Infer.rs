@@ -44,7 +44,7 @@
 /// Returns `Generator::Runtime::Error::Enum::Refused` when the port is absent,
 /// the plan cannot be derived, the fold refuses, or a store write, settle,
 /// receipt, reduction or key refresh fails.
-pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
+pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -55,7 +55,7 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Infer")
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::Enum::Refused(String::from(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 				"infer plan refused: port `Procedure/Infer` is not declared",
 			))
 		})?;
@@ -63,7 +63,7 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Input = String::from("working-tree");
 
 	let Plan = Store::Workflow::Procedure::Plan::Fn(&Port, &Profile, &Input)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	if DryRun {
 		println!(
@@ -105,7 +105,7 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
 		&Steps,
 		Outcome,
 		Knowledge.is_file(),
-		&crate::Build::Driver::Procedure::Settle::Struct {
+		&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
 			Name:"infer",
 
 			Procedure:"Procedure/Infer",
@@ -129,26 +129,20 @@ pub mod Support;
 
 pub mod Pipeline;
 
-use std::path::PathBuf;
-
 use crate::Build::Driver::{
 	Infer::{
-		Contract::Context::Struct as Context,
+		Contract::Context::ContractContextRowType as Context,
 		Hook::{
-			Extract::Fn as Extract,
-			Lower::Fn as Lower,
-			Parse::Fn as Parse,
-			Project::Fn as Project,
-			Scan::Fn as Scan,
 			Settle::Fn as Settle,
-			Verify::Fn as Verify,
 		},
-		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
-		Support::{
-			Run_Rest::Fn as Run_Rest,
-			Upstream_Revision::Fn as Upstream_Revision,
+		Pipeline::{
+			Handler_For::Fn as Handler_For,
+			Run::Fn as Run,
 		},
 	},
-	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Procedure::{
+		Handler::ProcedureHandlerType as Handler,
+		Outcome::ProcedureOutcomeRow as Outcome,
+	},
 };
 use self::Fn as CLI;

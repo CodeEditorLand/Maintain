@@ -34,17 +34,7 @@ pub fn Fn(Name:&str, Rule:Option<&str>) -> String {
 	}
 }
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+use syn::parse::Parser;
 
 use crate::DTO::Wire::Name::{
 	Lower_First::Fn as Lower_First,

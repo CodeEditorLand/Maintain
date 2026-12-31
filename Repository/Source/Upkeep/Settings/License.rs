@@ -41,7 +41,7 @@ pub mod Wanted;
 ///
 /// Returns an error when the repository scope or worker pool cannot run, or
 /// when a rename fails with an I/O error.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["license", "rename"]);
@@ -83,7 +83,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 #[cfg(test)]
 mod Tests {
 	/// A repository with a nested `license.txt`, and the target `Rename` takes.
-	fn Repository(Label:&str) -> (PathBuf, crate::Struct) {
+	fn Repository(Label:&str) -> (PathBuf, crate::RepositoryRepository) {
 		let Root = TestSupport::Scratch::Dir::Fn("maintain_license_test", Label);
 
 		fs::create_dir_all(Root.join("Nested")).expect("Nested");
@@ -93,7 +93,7 @@ mod Tests {
 		fs::write(Root.join("Nested").join("license.txt"), b"")
 			.expect("license.txt");
 
-		(Root.clone(), crate::Struct { Name:"Test".to_string(), Path:Root })
+		(Root.clone(), crate::RepositoryRepository { Name:"Test".to_string(), Path:Root })
 	}
 
 	/// Renames a nested `license.txt` to `LICENSE` and reports one moved file.
@@ -166,6 +166,14 @@ mod Tests {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report, Walk::Entry::Struct as Entry};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
+use ::Runtime::{
+	Pool,
+	Report,
+};

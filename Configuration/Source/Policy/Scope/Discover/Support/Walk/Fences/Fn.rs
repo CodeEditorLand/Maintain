@@ -9,10 +9,10 @@
 //! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the
 //!   shared contract.
 
-impl Struct {
+impl WalkFences {
 	/// The fences `Resolved` states.
 	pub(in crate::Policy::Scope::Discover) fn Fn(
-		Resolved:&crate::Policy::Struct,
+		Resolved:&crate::Policy::MaintainPolicy,
 	) -> Self {
 		Self {
 			Dangerous:Resolved.Dangerous.Dependents,
@@ -24,10 +24,6 @@ impl Struct {
 	}
 }
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
+use prun::Crawl::Request::Respect;
 
-use super::Struct;
+use super::WalkFences;

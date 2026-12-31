@@ -93,7 +93,7 @@ fn Fingerprint_Path(
 impl DerivationDomain for Domain {
 	type Input = Input;
 
-	type Output = ::ServiceGraph::Result::Struct;
+	type Output = ::ServiceGraph::Result::ServiceGraphResultRow;
 
 	const ID:&'static str = "Maintain.ServiceGraph";
 

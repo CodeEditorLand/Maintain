@@ -9,11 +9,15 @@
 //!   `Model::Import_Decl` rows to the OXC AST and renders with `oxc_codegen`;
 //!   the shared write stage or `Eliminated::Fn` gates the emitted `.ts` once at
 //!   its real path.
-//! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
-//!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
-//!   rows; cross-family imports use relative `./<Family>.js` specifiers, and
-//!   the generator never prints TypeScript type, member or import text
-//!   (mechanism: `Machine::Render_Module`).
+//! - `MUST` build every Sky declaration as typed model rows: record structs
+//!   become the canonical Container row triple (`<Name>Body` interface,
+//!   `<Name>Kind extends Kind` interface with Body/Name/Facets slots and
+//!   `<Name> = Container<<Name>Kind>` alias) through typed `Type_Decl` rows
+//!   with typed `Type_Member` fields and `Type` leaves, plus typed
+//!   `Import_Decl` rows (the canonical Container owner import and relative
+//!   `./<Family>.js` cross-family specifiers); the generator never prints
+//!   TypeScript type, member or import text (mechanism:
+//!   `Machine::Render_Module`).
 //! - Refuses a machine refusal as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -25,7 +29,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the TypeScript machine refuses the module.
-pub fn Fn(Family:&Family_Model) -> Type<String> {
+pub fn Fn(Family:&Family_Model) -> ErrorResultType<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
 		 Element/Maintain/DeriveDTO/Source/DTO/Manifest.\n// Do not \
@@ -34,33 +38,54 @@ pub fn Fn(Family:&Family_Model) -> Type<String> {
 
 	let mut Imports:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
+	let Has_Row = Family.Items.iter().any(|Item| {
+		matches!(Item.Kind, ::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct)
+			&& Item.Inner.is_none()
+	});
+
+	if Has_Row {
+		Sections.push(Section::Import(New_Import_Decl(Import_Decl_Body {
+			Names:vec![
+				String::from("Container"),
+				String::from("Kind"),
+				String::from("NoFacets"),
+			],
+			From:String::from(
+				"@codeeditorland/common/Target/Function/Container.js",
+			),
+			Type_Only:true,
+		})));
+	}
+
 	for (Other, Name) in &Family.Imports {
 		Imports.entry(Other.clone()).or_default().insert(Name.clone());
 	}
 
 	for (Other, Names) in Imports {
-		Sections.push(Section::Import(Import_Decl {
+		Sections.push(Section::Import(New_Import_Decl(Import_Decl_Body {
 			Names:Names.into_iter().collect(),
 			From:format!("./{Other}.js"),
 			Type_Only:true,
-		}));
+		})));
 	}
 
 	for Item in &Family.Items {
-		Sections.push(Section::Type(super::TypeScript::Decl::Fn(Item)));
+		for Declaration in super::TypeScript::Decl::Fn(Item) {
+			Sections.push(Section::Type(Declaration));
+		}
 	}
 
-	Machine::Entry::Render_Module::Fn(&Module { Sections })
-		.map_err(Enum::Manifest)
+	Machine::Entry::Render_Module::Fn(&New_Module(Module_Body { Sections }))
+		.map_err(RuntimeErrorEnum::Manifest)
 }
 
 #[cfg(test)]
 mod Tests {
 	#[test]
 	fn CrossFamilyImportsUseRelativeJavaScriptSpecifiers() {
-		let Family = ::DeriveDTO::DTO::Model::Family_Model::Struct {
+		let Family = ::DeriveDTO::DTO::Model::Family_Model::ModelFamily_Model {
 			Name:String::from("Document"),
-			Outputs: ::DeriveDTO::DTO::Manifest::Outputs::Struct {
+			Outputs: ::DeriveDTO::DTO::Manifest::Outputs::ManifestOutputs {
 				Sky:"Element/Sky/Source/Generated/DTO/Document.d.ts",
 				Mountain:"Element/Mountain/Configuration/Generated/DTO/Document.rs",
 			},
@@ -85,13 +110,30 @@ mod Tests {
 	}
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
+
 use Syntactic::TypeScript::{
 	Machine,
 	Model::{
-		Declare::Import_Decl::Struct as Import_Decl,
-		Module::{Section::Enum as Section, Struct as Module},
+		Declare::Import_Decl::{
+			Body as Import_Decl_Body,
+			New as New_Import_Decl,
+			DeclareImport_Decl as Import_Decl,
+		},
+		Module::{
+			Body as Module_Body,
+			New as New_Module,
+			Section::ModuleSection as Section,
+		},
 	},
 };
-use ::DeriveDTO::DTO::Model::Family_Model::Struct as Family_Model;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use ::DeriveDTO::DTO::Model::Family_Model::ModelFamily_Model as Family_Model;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

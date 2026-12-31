@@ -12,14 +12,7 @@ pub fn Fn() -> String {
 		.unwrap_or_default()
 }
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
 use crate::Build::Resolution::Host::{
-	Needed::Fn as Needed,
-	Resolution::Struct as Resolution,
-	Resolve::Fn as Resolve,
-	Resource_Key::Fn as Resource_Key,
-	Workbench_Route::Fn as Workbench_Route,
+	Resolution::HostResolution as Resolution,
 };
 use self::Fn as Server_Entry;

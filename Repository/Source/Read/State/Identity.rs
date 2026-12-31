@@ -66,7 +66,7 @@ pub mod Split {
 ///
 /// Returns an error when the repository scope cannot be resolved or when a
 /// config value cannot be written.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Repository, &["identity", "cache"]);
@@ -160,7 +160,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					false => {
 						Mut.set_str(&Key, &Value).map_err(|Cause| {
-							Enum::Git(format!(
+							RuntimeErrorEnum::Git(format!(
 								"config {} {}: {}",
 								Key, Target.Name, Cause
 							))
@@ -188,6 +188,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;

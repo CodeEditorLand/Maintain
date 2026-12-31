@@ -10,7 +10,7 @@
 //! - Publication is the unit; two records written separately can be observed
 //!   between the two commits.
 
-impl Type {
+impl KnowledgeDatabase {
 	/// Write a record set and commit once, so a reader sees all of it or none.
 	///
 	/// Publication is the unit: two records written separately can be observed
@@ -28,28 +28,28 @@ impl Type {
 			&str,
 			&[u8],
 		)],
-	) -> Result::Type<()> {
+	) -> Result::ErrorResultType<()> {
 		let Transaction = self
 			.Inner
 			.begin_write()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		{
 			for (Table, Key, Value) in Entries {
 				let mut Each = Transaction
 					.open_table(*Table)
-					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 				Each.insert(*Key, *Value)
-					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 			}
 		}
 
-		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
+		Transaction.commit().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
 	}
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-use ::Generator::Runtime::Error::{Enum, Result};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
-use super::Type;
+use super::KnowledgeDatabase;

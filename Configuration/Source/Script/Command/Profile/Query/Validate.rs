@@ -1,9 +1,9 @@
 //! # Script::Command::Profile::Query::Validate: Validate one build profile.
 
 /// Validate one build profile.
-pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> ErrorResultType<()> {
 	let Name = M!(Take_Some_Or(Name, Name, {
-		return Err(Enum::Refused(
+		return Err(RuntimeErrorEnum::Refused(
 			"profile name required for validate".to_string(),
 		));
 	}));
@@ -33,7 +33,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 				.join(" ")
 		);
 
-		return Err(Enum::Refused(format!("unknown profile: {}", Name)));
+		return Err(RuntimeErrorEnum::Refused(format!("unknown profile: {}", Name)));
 	}
 
 	println!("Profile '{}' is valid", Name);
@@ -45,6 +45,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::{Configuration, Script::Contract::Action};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

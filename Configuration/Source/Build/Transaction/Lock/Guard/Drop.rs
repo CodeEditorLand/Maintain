@@ -1,6 +1,6 @@
 //! # Build::Transaction::Lock::Guard::Drop: remove the lock file when the guard leaves scope
 
-impl Drop for Struct {
+impl Drop for LockGuardRow {
 	fn drop(&mut self) {
 		let _ = std::fs::remove_file(&self.Path);
 
@@ -11,11 +11,9 @@ impl Drop for Struct {
 }
 
 use std::{
-	fs::{File, OpenOptions, TryLockError},
-	io::{Read, Seek, SeekFrom, Write},
-	path::{Path, PathBuf},
+	path::{
+		Path,
+	},
 };
 
-use ::Generator::Runtime::Error::Enum;
-
-use super::Struct;
+use super::LockGuardRow;

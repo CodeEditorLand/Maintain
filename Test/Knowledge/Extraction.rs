@@ -49,7 +49,7 @@ fn Stat() {
 	let Text =
 		std::fs::read_to_string(&Path).expect("the pinned client is readable");
 
-	let Record = Extract::Fn::Fn(&Extract::Request::Struct {
+	let Record = Extract::Fn::Fn(&Extract::Request::ExtractRequestRow {
 		Class:"DiskFileSystemProviderClient",
 
 		Constant:"LOCAL_FILE_SYSTEM_CHANNEL_NAME",

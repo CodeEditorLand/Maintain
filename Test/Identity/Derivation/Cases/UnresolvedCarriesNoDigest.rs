@@ -8,7 +8,7 @@ fn Fn() {
 		.find(|Each| Each.Name == "Unresolved")
 		.expect("the unresolved case");
 
-	assert!(matches!(Each.Identity.Composition, Coverage::Enum::Unresolved));
+	assert!(matches!(Each.Identity.Composition, Coverage::IdentityCoverageEnum::Unresolved));
 
 	assert!(Each.Identity.Composition.Digest().is_none());
 }

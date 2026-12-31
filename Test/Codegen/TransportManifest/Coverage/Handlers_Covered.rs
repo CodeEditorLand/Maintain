@@ -16,34 +16,23 @@ fn Fn() {
 		.Entries
 		.iter()
 		.filter(|Each| {
-			Each.Handler.Module != Policy::Handler::Unhandled::Const
-				&& Each.Handler.Module != Policy::Handler::ReverseModule::Const
-				&& Each.Handler.Module != Policy::Handler::SurfaceModule::Const
-				&& Each.Handler.Module != Policy::Handler::SkyEventModule::Const
+			Each.Body.Handler.Module != Policy::Handler::Unhandled::Const
+				&& Each.Body.Handler.Module != Policy::Handler::ReverseModule::Const
+				&& Each.Body.Handler.Module != Policy::Handler::SurfaceModule::Const
+				&& Each.Body.Handler.Module != Policy::Handler::SkyEventModule::Const
 		})
-		.map(|Each| Each.Handler.Wire.clone())
+		.map(|Each| Each.Body.Handler.Wire.clone())
 		.collect();
 
 	crate::Support::Coverage::Fn(&Expected, &Actual, "HandlerRegistry rows")
 		.expect("every HandlerRegistry row is referenced by a manifest entry");
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 use bbtree::unsync::BBTreeSet;
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
+
+use Common::Transport::Manifest::Entry::Kind;
+
+use ::DeriveTransport::{
+	Transport,
+	Transport::Policy,
 };
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

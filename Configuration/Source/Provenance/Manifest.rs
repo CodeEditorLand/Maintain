@@ -36,7 +36,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-use ::Generator::Provenance::Model::Manifest::Struct as Manifest;
+use ::Generator::Provenance::Model::Manifest::ModelManifest as Manifest;
 
 fn Entry(
 	Root:&Path,
@@ -60,11 +60,11 @@ fn Entry(
 	Outputs:&[String],
 
 	Session:&::Generator::Provenance::Digest::Session<'_>,
-) -> ::Generator::Provenance::Model::Entry::Struct {
+) -> ::Generator::Provenance::Model::Entry::ModelEntryRow {
 	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	let mut Recorded_Inputs:Vec<
-		::Generator::Provenance::Model::Digest_Row::Struct,
+		::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 	> = Vec::new();
 
 	for Input in Inputs {
@@ -76,7 +76,7 @@ fn Entry(
 	}
 
 	let mut Recorded_Outputs:Vec<
-		::Generator::Provenance::Model::Digest_Row::Struct,
+		::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 	> = Vec::new();
 
 	let mut Seen_Outputs:BBTreeSet<&str> = BBTreeSet::new();
@@ -123,7 +123,7 @@ fn Entry(
 		}
 	}
 
-	::Generator::Provenance::Model::Entry::Struct {
+	::Generator::Provenance::Model::Entry::ModelEntryRow {
 		ID:ID.to_string(),
 
 		Producer:Producer.to_string(),
@@ -162,7 +162,7 @@ pub fn Build(Root:&Path) -> Result<Manifest, String> {
 pub fn Build_From(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Manifest, String> {
 	let Snapshot = match Uses_Derived(Ledger) {
 		true => ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root),
@@ -185,7 +185,7 @@ pub fn Build_From(
 		.filter(|Row| Row.Status != "Retired")
 		.collect();
 
-	let Generators:Vec<::Generator::Provenance::Model::Entry::Struct> =
+	let Generators:Vec<::Generator::Provenance::Model::Entry::ModelEntryRow> =
 		::Runtime::Pool::Ordered::Each::Fn(&Active, |Row| {
 			Ok::<_, String>(Entry(
 				Root,
@@ -202,7 +202,7 @@ pub fn Build_From(
 			))
 		})?;
 
-	let Artifacts:Vec<::Generator::Provenance::Model::Entry::Struct> =
+	let Artifacts:Vec<::Generator::Provenance::Model::Entry::ModelEntryRow> =
 		::Runtime::Pool::Ordered::Each::Fn(&Ledger.Artifacts, |Row| {
 			Ok::<_, String>(Entry(
 				Root,
@@ -230,7 +230,7 @@ pub fn Build_From(
 	})
 }
 
-fn Uses_Derived(Ledger:&crate::Registry::Ledger::Struct) -> bool {
+fn Uses_Derived(Ledger:&crate::Registry::Ledger::RegistryLedgerRow) -> bool {
 	Ledger
 		.Generators
 		.iter()
@@ -261,21 +261,21 @@ pub fn JSON(Manifest:&Manifest) -> Result<String, String> {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Unsigned_Column(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+fn Unsigned_Column(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
 fn Encode_Digest_Row(
-	Row:&::Generator::Provenance::Model::Digest_Row::Struct,
+	Row:&::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 ) -> String {
 	format!(
 		"{}\t{}\t{}\t{}\t{}",
@@ -285,14 +285,14 @@ fn Encode_Digest_Row(
 
 fn Decode_Digest_Row(
 	Text:&str,
-) -> Option<::Generator::Provenance::Model::Digest_Row::Struct> {
+) -> Option<::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow> {
 	let Parts:Vec<&str> = Text.split('\t').collect();
 
 	if Parts.len() != 5 {
 		return None;
 	}
 
-	Some(::Generator::Provenance::Model::Digest_Row::Struct {
+	Some(::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow {
 		Path:Parts[0].to_string(),
 		Kind:Parts[1].to_string(),
 		SHA256:Parts[2].to_string(),
@@ -306,10 +306,10 @@ fn Entry_Row(
 
 	Order:usize,
 
-	Entry:&::Generator::Provenance::Model::Entry::Struct,
-) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::ProvenanceLedger,
+	Entry:&::Generator::Provenance::Model::Entry::ModelEntryRow,
+) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 
 		Key:format!("{Section}/{}", Entry.ID),
 
@@ -329,13 +329,13 @@ fn Entry_Row(
 			Text_Column("Policy", &Entry.Policy),
 			Column(
 				"Inputs",
-				Store::Derived::Value::Enum::TextList(
+				Store::Derived::Value::DerivedValueEnum::TextList(
 					Entry.Inputs.iter().map(Encode_Digest_Row).collect(),
 				),
 			),
 			Column(
 				"Outputs",
-				Store::Derived::Value::Enum::TextList(
+				Store::Derived::Value::DerivedValueEnum::TextList(
 					Entry.Outputs.iter().map(Encode_Digest_Row).collect(),
 				),
 			),
@@ -348,10 +348,10 @@ fn Entry_Row(
 }
 
 /// Build the typed `Derived::ProvenanceLedger` rows for one manifest.
-pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
-	let mut Out:Vec<Store::Derived::Row::Type> =
-		vec![Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::ProvenanceLedger,
+pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::DerivedRowType> {
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> =
+		vec![Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 
 			Key:String::from("Manifest"),
 
@@ -381,10 +381,10 @@ pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
 }
 
 fn Entry_From_Row(
-	Row:&Store::Derived::Row::Type,
-) -> Option<::Generator::Provenance::Model::Entry::Struct> {
+	Row:&Store::Derived::Row::DerivedRowType,
+) -> Option<::Generator::Provenance::Model::Entry::ModelEntryRow> {
 	let Decode = |Name:&str| -> Option<
-		Vec<::Generator::Provenance::Model::Digest_Row::Struct>,
+		Vec<::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow>,
 	> {
 		Row.Column_List(Name)
 			.iter()
@@ -392,7 +392,7 @@ fn Entry_From_Row(
 			.collect()
 	};
 
-	Some(::Generator::Provenance::Model::Entry::Struct {
+	Some(::Generator::Provenance::Model::Entry::ModelEntryRow {
 		ID:Row.Column_Text("ID"),
 		Producer:Row.Column_Text("Producer"),
 		Version:Row.Column_Text("Version"),
@@ -410,17 +410,17 @@ fn Entry_From_Row(
 }
 
 /// Rebuild a manifest from its typed rows.
-pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
-	let mut Header:Option<Store::Derived::Row::Type> = None;
+pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Option<Manifest> {
+	let mut Header:Option<Store::Derived::Row::DerivedRowType> = None;
 
 	let mut Generators:Vec<(
 		usize,
-		::Generator::Provenance::Model::Entry::Struct,
+		::Generator::Provenance::Model::Entry::ModelEntryRow,
 	)> = Vec::new();
 
 	let mut Artifacts:Vec<(
 		usize,
-		::Generator::Provenance::Model::Entry::Struct,
+		::Generator::Provenance::Model::Entry::ModelEntryRow,
 	)> = Vec::new();
 
 	for Row in Rows {
@@ -466,7 +466,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> { Read_With(Root, None) }
 pub fn Read_With(
 	Root:&Path,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Result<Manifest, String> {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -474,7 +474,7 @@ pub fn Read_With(
 	let Rows = match Snapshot {
 		Some(Snapshot) => {
 			Snapshot
-				.Read(Store::Derived::Kind::Enum::ProvenanceLedger)
+				.Read(Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger)
 				.map_err(|Why| {
 					format!(
 						"provenance manifest {}: {Why}; regenerate with: {}",
@@ -489,7 +489,7 @@ pub fn Read_With(
 				true => {
 					Store::Derived::Read::Fn(
 						&Store_Path,
-						Store::Derived::Kind::Enum::ProvenanceLedger,
+						Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 					)
 					.map_err(|Why| {
 						format!(
@@ -540,7 +540,7 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 		true => {
 			Store::Derived::Read::Fn(
 				&Store_Path,
-				Store::Derived::Kind::Enum::ProvenanceLedger,
+				Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 			)
 			.ok()
 		},

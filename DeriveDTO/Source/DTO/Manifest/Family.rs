@@ -12,7 +12,7 @@
 
 /// One Common DTO family in the typed family table.
 #[derive(Debug, Clone, Copy)]
-pub struct Struct {
+pub struct ManifestFamilyRow {
 	/// Struct module name (`Workspace`, `LanguageFeature`, ...).
 	pub Name:&'static str,
 
@@ -27,18 +27,18 @@ pub struct Struct {
 }
 
 /// Every Common DTO family in manifest order.
-pub const Const:&[Struct] = &[
-	Struct {
+pub const Const:&[ManifestFamilyRow] = &[
+	ManifestFamilyRow {
 		Name:"Authentication",
 
 		Source:"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
 
 		Structs:&[
-			"Account::AuthenticationAccount::Struct",
-			"Session::AuthenticationSession::Struct",
-			"Account::AuthenticationProviderOptions::Struct",
-			"Session::AuthenticationSessionOptions::Struct",
-			"Session::AuthenticationSessionChangeEvent::Struct",
+			"Account::AuthenticationAccount::AccountAuthenticationAccount",
+			"Session::AuthenticationSession::SessionAuthenticationSession",
+			"Account::AuthenticationProviderOptions::AccountAuthenticationProviderOptions",
+			"Session::AuthenticationSessionOptions::SessionAuthenticationSessionOptions",
+			"Session::AuthenticationSessionChangeEvent::SessionAuthenticationSessionChangeEvent",
 		],
 
 		Outputs:Outputs {
@@ -47,34 +47,34 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Authentication.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Chat",
 
 		Source:"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
 
 		Structs:&[
-			"Session::ChatSessionStatus::Enum",
-			"Session::ChatCopyKind::Enum",
-			"Session::ChatParticipant::Struct",
-			"Session::ChatSessionItem::Struct",
-			"Session::ChatSession::Struct",
-			"Session::ChatRequest::Struct",
-			"Session::ChatResponse::Struct",
-			"Session::ChatDebugEvent::Struct",
-			"Resource::ChatResource::Struct",
-			"Resource::ChatCustomAgent::Struct",
-			"Resource::ChatInstruction::Struct",
-			"Resource::ChatSkill::Struct",
-			"Resource::ChatSlashCommand::Struct",
-			"Resource::ChatHook::Struct",
-			"Resource::ChatPlugin::Struct",
-			"Quota::ChatQuotaSnapshot::Struct",
-			"Quota::ChatRateLimitSnapshot::Struct",
-			"Quota::ChatQuotaSnapshots::Struct",
-			"Resource::ChatStatusItem::Struct",
-			"Quota::RemoteAgentHost::Struct",
-			"Quota::ChatMappedEditsRequest::Struct",
-			"Quota::ChatMappedEditsResult::Struct",
+			"Session::ChatSessionStatus::SessionChatSessionStatus",
+			"Session::ChatCopyKind::SessionChatCopyKind",
+			"Session::ChatParticipant::SessionChatParticipant",
+			"Session::ChatSessionItem::SessionChatSessionItem",
+			"Session::ChatSession::SessionChatSession",
+			"Session::ChatRequest::SessionChatRequest",
+			"Session::ChatResponse::SessionChatResponse",
+			"Session::ChatDebugEvent::SessionChatDebugEvent",
+			"Resource::ChatResource::ResourceChatResource",
+			"Resource::ChatCustomAgent::ResourceChatCustomAgent",
+			"Resource::ChatInstruction::ResourceChatInstruction",
+			"Resource::ChatSkill::ResourceChatSkill",
+			"Resource::ChatSlashCommand::ResourceChatSlashCommand",
+			"Resource::ChatHook::ResourceChatHook",
+			"Resource::ChatPlugin::ResourceChatPlugin",
+			"Quota::ChatQuotaSnapshot::QuotaChatQuotaSnapshot",
+			"Quota::ChatRateLimitSnapshot::QuotaChatRateLimitSnapshot",
+			"Quota::ChatQuotaSnapshots::QuotaChatQuotaSnapshots",
+			"Resource::ChatStatusItem::ResourceChatStatusItem",
+			"Quota::RemoteAgentHost::QuotaRemoteAgentHost",
+			"Quota::ChatMappedEditsRequest::QuotaChatMappedEditsRequest",
+			"Quota::ChatMappedEditsResult::QuotaChatMappedEditsResult",
 		],
 
 		Outputs:Outputs {
@@ -83,21 +83,21 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Chat.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Comments",
 
 		Source:"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
 
 		Structs:&[
-			"Thread::CommentMode::Enum",
-			"Thread::CommentThreadState::Enum",
-			"Thread::CommentThreadCollapsibleState::Enum",
-			"Thread::CommentThreadApplicability::Enum",
-			"Content::CommentAuthorInformation::Struct",
-			"Content::Comment::Struct",
-			"Thread::CommentThread::Struct",
-			"Thread::CommentThreadUpdate::Struct",
-			"Thread::CommentThreadChangeEvent::Struct",
+			"Thread::CommentMode::ThreadCommentMode",
+			"Thread::CommentThreadState::ThreadCommentThreadState",
+			"Thread::CommentThreadCollapsibleState::ThreadCommentThreadCollapsibleState",
+			"Thread::CommentThreadApplicability::ThreadCommentThreadApplicability",
+			"Content::CommentAuthorInformation::ContentCommentAuthorInformation",
+			"Content::Comment::ContentComment",
+			"Thread::CommentThread::ThreadCommentThread",
+			"Thread::CommentThreadUpdate::ThreadCommentThreadUpdate",
+			"Thread::CommentThreadChangeEvent::ThreadCommentThreadChangeEvent",
 		],
 
 		Outputs:Outputs {
@@ -106,19 +106,19 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Comments.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Configuration",
 
 		Source:"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
 
 		Structs:&[
-			"Initialization::Struct",
-			"InspectResult::Struct",
-			"Overrides::Struct",
-			"ProviderScope::Enum",
-			"Scope::Enum",
+			"Initialization::DTOInitialization",
+			"InspectResult::DTOInspectResult",
+			"Overrides::DTOOverrides",
+			"ProviderScope::DTOProviderScope",
+			"Scope::DTOScopeEnum",
 			"Target::Enum",
-			"Update::Struct",
+			"Update::DTOUpdateRow",
 		],
 
 		Outputs:Outputs {
@@ -127,29 +127,29 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Configuration.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Debug",
 
 		Source:"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
 
 		Structs:&[
-			"Session::DebugConfigurationProviderTriggerKind::Enum",
-			"Session::DebugSession::Struct",
-			"Breakpoint::Breakpoint::Struct",
-			"Breakpoint::SourceBreakpoint::Struct",
-			"Breakpoint::FunctionBreakpoint::Struct",
-			"Adapter::DebugAdapterExecutable::Struct",
-			"Adapter::DebugAdapterServer::Struct",
-			"Adapter::DebugAdapterNamedPipeServer::Struct",
-			"Adapter::DebugAdapterDescriptor::Enum",
-			"Inspect::DebugStackFrame::Struct",
-			"Inspect::DebugThread::Struct",
-			"Inspect::DebugScope::Struct",
-			"Inspect::DebugVariable::Struct",
-			"Session::DebugSessionCustomEvent::Struct",
-			"Session::DebugSessionOptions::Struct",
-			"Session::DebugConsoleMessage::Struct",
-			"Breakpoint::BreakpointEntry::Struct",
+			"Session::DebugConfigurationProviderTriggerKind::SessionDebugConfigurationProviderTriggerKind",
+			"Session::DebugSession::SessionDebugSession",
+			"Breakpoint::Breakpoint::BreakpointBreakpoint",
+			"Breakpoint::SourceBreakpoint::BreakpointSourceBreakpoint",
+			"Breakpoint::FunctionBreakpoint::BreakpointFunctionBreakpoint",
+			"Adapter::DebugAdapterExecutable::AdapterDebugAdapterExecutable",
+			"Adapter::DebugAdapterServer::AdapterDebugAdapterServer",
+			"Adapter::DebugAdapterNamedPipeServer::AdapterDebugAdapterNamedPipeServer",
+			"Adapter::DebugAdapterDescriptor::AdapterDebugAdapterDescriptor",
+			"Inspect::DebugStackFrame::InspectDebugStackFrame",
+			"Inspect::DebugThread::InspectDebugThread",
+			"Inspect::DebugScope::InspectDebugScope",
+			"Inspect::DebugVariable::InspectDebugVariable",
+			"Session::DebugSessionCustomEvent::SessionDebugSessionCustomEvent",
+			"Session::DebugSessionOptions::SessionDebugSessionOptions",
+			"Session::DebugConsoleMessage::SessionDebugConsoleMessage",
+			"Breakpoint::BreakpointEntry::BreakpointBreakpointEntry",
 		],
 
 		Outputs:Outputs {
@@ -158,7 +158,7 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Debug.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Decoration",
 
 		Source:"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
@@ -171,15 +171,15 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Decoration.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Diagnostic",
 
 		Source:"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
 
 		Structs:&[
-			"DiagnosticChangeEvent::Struct",
-			"DiagnosticCollection::Struct",
-			"MarkerData::Struct",
+			"DiagnosticChangeEvent::DTODiagnosticChangeEvent",
+			"DiagnosticCollection::DTODiagnosticCollection",
+			"MarkerData::DTOMarkerData",
 		],
 
 		Outputs:Outputs {
@@ -188,12 +188,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Diagnostic.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Document",
 
 		Source:"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
 
-		Structs:&["ModelContentChange::Struct", "TextDocumentInfo::Struct"],
+		Structs:&["ModelContentChange::DTOModelContentChange", "TextDocumentInfo::DTOTextDocumentInfo"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/Document.d.ts",
@@ -201,12 +201,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Document.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"DTO",
 
 		Source:"Element/Common/Configuration/Source/Runtime/DTO.rs",
 
-		Structs:&["Struct"],
+		Structs:&["RuntimeDTO"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/DTO.d.ts",
@@ -214,7 +214,7 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/DTO.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"FileSystem",
 
 		Source:"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
@@ -222,9 +222,9 @@ pub const Const:&[Struct] = &[
 		Structs:&[
 			"Stat::Mapping::Loss",
 			"Stat::Mapping::Field",
-			"Stat::Struct",
-			"Type::Bits::Record::Struct",
-			"Type::Enum",
+			"Stat::DTOStat",
+			"Type::Bits::Record::BitsRecordRow",
+			"Type::ContractDTOEnum",
 		],
 
 		Outputs:Outputs {
@@ -233,14 +233,14 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/FileSystem.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"IPC",
 
 		Source:"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
 
 		Structs:&[
-			"HealthStatus::SeverityLevel::Enum",
-			"MessageType::MessagePriority::Enum",
+			"HealthStatus::SeverityLevel::HealthStatusSeverityLevel",
+			"MessageType::MessagePriority::MessageTypeMessagePriority",
 			"Target::Enum",
 		],
 
@@ -250,7 +250,7 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/IPC.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"LanguageFeature",
 
 		Source:"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
@@ -258,7 +258,7 @@ pub const Const:&[Struct] = &[
 		Structs:&[
 			"Completion::CompletionContext::Struct",
 			"Completion::CompletionContext::TriggerKind::Enum",
-			"Completion::CompletionItem::Struct",
+			"Completion::CompletionItem::CompletionCompletionItem",
 			"Completion::CompletionList::Struct",
 			"Span::HoverResult::Struct",
 			"Span::MarkdownString::Struct",
@@ -280,22 +280,22 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/LanguageFeature.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"LanguageModel",
 
 		Source:"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
 
 		Structs:&[
-			"Chat::LanguageModelChatMessageRole::Enum",
-			"Chat::LanguageModelChatMessage::Struct",
-			"Chat::LanguageModelChatTool::Struct",
-			"Chat::LanguageModelToolCall::Struct",
-			"Chat::LanguageModelToolResult::Struct",
-			"Tool::MCPStdioServerDefinition::Struct",
-			"Tool::MCPHTTPServerDefinition::Struct",
-			"Tool::LanguageModelToolInformation::Struct",
-			"Tool::LanguageModelToolDefinition::Struct",
-			"Tool::LanguageModelProxy::Struct",
+			"Chat::LanguageModelChatMessageRole::ChatLanguageModelChatMessageRole",
+			"Chat::LanguageModelChatMessage::ChatLanguageModelChatMessage",
+			"Chat::LanguageModelChatTool::ChatLanguageModelChatTool",
+			"Chat::LanguageModelToolCall::ChatLanguageModelToolCall",
+			"Chat::LanguageModelToolResult::ChatLanguageModelToolResult",
+			"Tool::MCPStdioServerDefinition::ToolMCPStdioServerDefinition",
+			"Tool::MCPHTTPServerDefinition::ToolMCPHTTPServerDefinition",
+			"Tool::LanguageModelToolInformation::ToolLanguageModelToolInformation",
+			"Tool::LanguageModelToolDefinition::ToolLanguageModelToolDefinition",
+			"Tool::LanguageModelProxy::ToolLanguageModelProxy",
 		],
 
 		Outputs:Outputs {
@@ -304,12 +304,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/LanguageModel.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Localization",
 
 		Source:"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
 
-		Structs:&["Bundle::Struct", "Locale::Struct"],
+		Structs:&["Bundle::DTOBundle", "Locale::DTOLocale"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/Localization.d.ts",
@@ -317,22 +317,22 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Localization.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Notebook",
 
 		Source:"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
 
 		Structs:&[
-			"Cell::NotebookCellKind::Enum",
-			"Cell::NotebookCellExecutionState::Enum",
-			"Document::NotebookControllerAffinity::Enum",
-			"Document::NotebookRange::Struct",
-			"Cell::NotebookCellData::Struct",
-			"Document::NotebookData::Struct",
-			"Cell::NotebookCellOutput::Struct",
-			"Cell::NotebookCellOutputItem::Struct",
-			"Cell::NotebookCell::Struct",
-			"Document::NotebookDocument::Struct",
+			"Cell::NotebookCellKind::CellNotebookCellKind",
+			"Cell::NotebookCellExecutionState::CellNotebookCellExecutionState",
+			"Document::NotebookControllerAffinity::DocumentNotebookControllerAffinity",
+			"Document::NotebookRange::DocumentNotebookRange",
+			"Cell::NotebookCellData::CellNotebookCellData",
+			"Document::NotebookData::DocumentNotebookData",
+			"Cell::NotebookCellOutput::CellNotebookCellOutput",
+			"Cell::NotebookCellOutputItem::CellNotebookCellOutputItem",
+			"Cell::NotebookCell::CellNotebookCell",
+			"Document::NotebookDocument::DocumentNotebookDocument",
 		],
 
 		Outputs:Outputs {
@@ -341,12 +341,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Notebook.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Progress",
 
 		Source:"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
 
-		Structs:&["ProgressLocation::Enum", "ProgressOptions::Struct"],
+		Structs:&["ProgressLocation::DTOProgressLocation", "ProgressOptions::DTOProgressOptions"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/Progress.d.ts",
@@ -354,21 +354,21 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Progress.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"SourceControlManagement",
 
 		Source:"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
 
 		Structs:&[
-			"Create::Struct",
-			"Group::Struct",
-			"GroupUpdate::Struct",
-			"InputBox::Struct",
-			"Provider::Struct",
-			"QuickDiff::QuickDiffProvider::Struct",
-			"QuickDiff::QuickDiffState::Struct",
-			"Resource::Struct",
-			"Update::Struct",
+			"Create::DTOCreate",
+			"Group::DTOGroup",
+			"GroupUpdate::DTOGroupUpdate",
+			"InputBox::DTOInputBoxRow",
+			"Provider::DTOProviderRow",
+			"QuickDiff::QuickDiffProvider::QuickDiffQuickDiffProvider",
+			"QuickDiff::QuickDiffState::QuickDiffQuickDiffState",
+			"Resource::DTOResource",
+			"Update::DTOUpdateRowType",
 		],
 
 		Outputs:Outputs {
@@ -377,12 +377,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/SourceControlManagement.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"StatusBar",
 
 		Source:"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
 
-		Structs:&["Struct"],
+		Structs:&["StatusBarDTORow"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/StatusBar.d.ts",
@@ -390,12 +390,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/StatusBar.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Storage",
 
 		Source:"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
 
-		Structs:&["StorageChangeEvent::Struct", "StorageEntry::Struct"],
+		Structs:&["StorageChangeEvent::DTOStorageChangeEvent", "StorageEntry::DTOStorageEntry"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/Storage.d.ts",
@@ -403,20 +403,20 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Storage.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Tasks",
 
 		Source:"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
 
 		Structs:&[
-			"Option::TaskScope::Enum",
-			"Option::TaskRevealKind::Enum",
-			"Option::TaskPanelKind::Enum",
-			"Option::TaskRunOn::Enum",
-			"Option::TaskPresentationOptions::Struct",
-			"Execution::Task::Struct",
-			"Execution::TaskExecution::Struct",
-			"Execution::TaskProcess::Struct",
+			"Option::TaskScope::OptionTaskScope",
+			"Option::TaskRevealKind::OptionTaskRevealKind",
+			"Option::TaskPanelKind::OptionTaskPanelKind",
+			"Option::TaskRunOn::OptionTaskRunOn",
+			"Option::TaskPresentationOptions::OptionTaskPresentationOptions",
+			"Execution::Task::ExecutionTaskRow",
+			"Execution::TaskExecution::ExecutionTaskExecution",
+			"Execution::TaskProcess::ExecutionTaskProcess",
 		],
 
 		Outputs:Outputs {
@@ -425,21 +425,21 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Tasks.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Testing",
 
 		Source:"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
 
 		Structs:&[
-			"Item::TestRunProfileKind::Enum",
-			"Item::TestResultState::Enum",
-			"Item::TestItem::Struct",
-			"Item::TestRunRequest::Struct",
-			"Item::TestMessage::Struct",
-			"Item::TestMessageStackFrame::Struct",
-			"Item::TestCoverageCount::Struct",
-			"Run::TestRun::Struct",
-			"Run::TestResult::Struct",
+			"Item::TestRunProfileKind::ItemTestRunProfileKind",
+			"Item::TestResultState::ItemTestResultState",
+			"Item::TestItem::ItemTestItem",
+			"Item::TestRunRequest::ItemTestRunRequest",
+			"Item::TestMessage::ItemTestMessage",
+			"Item::TestMessageStackFrame::ItemTestMessageStackFrame",
+			"Item::TestCoverageCount::ItemTestCoverageCount",
+			"Run::TestRun::RunTestRun",
+			"Run::TestResult::RunTestResult",
 		],
 
 		Outputs:Outputs {
@@ -448,12 +448,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Testing.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"TreeView",
 
 		Source:"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
 
-		Structs:&["Item::Struct", "Options::Struct"],
+		Structs:&["Item::DTOItemRow", "Options::DTOOptionsRow"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/TreeView.d.ts",
@@ -461,7 +461,7 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/TreeView.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"UserInterface",
 
 		Source:"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
@@ -484,12 +484,12 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/UserInterface.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Webview",
 
 		Source:"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
 
-		Structs:&["Struct"],
+		Structs:&["WebviewDTORow"],
 
 		Outputs:Outputs {
 			Sky:"Element/Sky/Source/Generated/DTO/Webview.d.ts",
@@ -497,33 +497,33 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Webview.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Window",
 
 		Source:"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
 
 		Structs:&[
-			"Tab::TabInputKind::Enum",
-			"State::ColorThemeKind::Enum",
-			"Editor::TextEditorSelectionChangeKind::Enum",
-			"Editor::TextEditorRevealType::Enum",
-			"Tab::Tab::Struct",
-			"Tab::TabGroup::Struct",
-			"Tab::TabGroups::Struct",
-			"Editor::TextEditor::Struct",
-			"State::WindowState::Struct",
-			"State::ColorTheme::Struct",
-			"Session::BrowserTab::Struct",
-			"Session::QuickPickSession::Struct",
-			"Session::InputBoxSession::Struct",
-			"Link::LinkPresentationStatus::Struct",
-			"Link::LinkPresentationChanges::Struct",
-			"Link::LinkPresentationData::Struct",
-			"Link::LinkPresentationRule::Struct",
-			"Share::ShareProvider::Struct",
-			"Share::ShareableItem::Struct",
-			"Share::ProfileContentHandler::Struct",
-			"State::WindowStateSnapshot::Struct",
+			"Tab::TabInputKind::TabTabInputKind",
+			"State::ColorThemeKind::StateColorThemeKind",
+			"Editor::TextEditorSelectionChangeKind::EditorTextEditorSelectionChangeKind",
+			"Editor::TextEditorRevealType::EditorTextEditorRevealType",
+			"Tab::Tab::TabTab",
+			"Tab::TabGroup::TabTabGroup",
+			"Tab::TabGroups::TabTabGroups",
+			"Editor::TextEditor::EditorTextEditor",
+			"State::WindowState::StateWindowState",
+			"State::ColorTheme::StateColorTheme",
+			"Session::BrowserTab::SessionBrowserTab",
+			"Session::QuickPickSession::SessionQuickPickSession",
+			"Session::InputBoxSession::SessionInputBoxSession",
+			"Link::LinkPresentationStatus::LinkLinkPresentationStatus",
+			"Link::LinkPresentationChanges::LinkLinkPresentationChanges",
+			"Link::LinkPresentationData::LinkLinkPresentationData",
+			"Link::LinkPresentationRule::LinkLinkPresentationRule",
+			"Share::ShareProvider::ShareShareProvider",
+			"Share::ShareableItem::ShareShareableItem",
+			"Share::ProfileContentHandler::ShareProfileContentHandler",
+			"State::WindowStateSnapshot::StateWindowStateSnapshot",
 		],
 
 		Outputs:Outputs {
@@ -532,42 +532,42 @@ pub const Const:&[Struct] = &[
 			Mountain:"Element/Mountain/Configuration/Generated/DTO/Window.rs",
 		},
 	},
-	Struct {
+	ManifestFamilyRow {
 		Name:"Workspace",
 
 		Source:"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
 
 		Structs:&[
-			"Folder::WorkspaceFolder::Struct",
-			"Folder::WorkspaceFoldersChangeEvent::Struct",
-			"FileEvent::FileCreateEvent::Struct",
-			"FileEvent::FileDeleteEvent::Struct",
-			"FileEvent::FileRenamePair::Struct",
-			"FileEvent::FileRenameEvent::Struct",
-			"TextDiff::TextDiffOptions::Struct",
-			"TextDiff::TextDiffInnerChange::Struct",
-			"TextDiff::TextDiffChange::Struct",
-			"TextDiff::TextDiffMove::Struct",
-			"TextDiff::TextDiffComplete::Struct",
-			"TextDiff::TextDiffResponse::Struct",
+			"Folder::WorkspaceFolder::FolderWorkspaceFolder",
+			"Folder::WorkspaceFoldersChangeEvent::FolderWorkspaceFoldersChangeEvent",
+			"FileEvent::FileCreateEvent::FileEventFileCreateEvent",
+			"FileEvent::FileDeleteEvent::FileEventFileDeleteEvent",
+			"FileEvent::FileRenamePair::FileEventFileRenamePair",
+			"FileEvent::FileRenameEvent::FileEventFileRenameEvent",
+			"TextDiff::TextDiffOptions::TextDiffTextDiffOptions",
+			"TextDiff::TextDiffInnerChange::TextDiffTextDiffInnerChange",
+			"TextDiff::TextDiffChange::TextDiffTextDiffChange",
+			"TextDiff::TextDiffMove::TextDiffTextDiffMove",
+			"TextDiff::TextDiffComplete::TextDiffTextDiffComplete",
+			"TextDiff::TextDiffResponse::TextDiffTextDiffResponse",
 			"Search::FileSearch::FindFiles2Options::Struct",
 			"Search::FileSearch::ExcludeSettingOptions::Enum",
-			"Folder::WorkspaceEditUndoStep::Struct",
-			"Folder::RemoteExecServer::Struct",
+			"Folder::WorkspaceEditUndoStep::FolderWorkspaceEditUndoStep",
+			"Folder::RemoteExecServer::FolderRemoteExecServer",
 			"Search::Shared::SearchOptions::Struct",
 			"Search::FileSearch::FileSearchQuery::Struct",
 			"Search::FileSearch::FileSearchOptions::Struct",
 			"Search::TextSearch::TextSearchQuery::Struct",
 			"Search::TextSearch::TextSearchPreviewOptions::Struct",
 			"Search::TextSearch::TextSearchOptions::Struct",
-			"Match::TextSearchRequestOptions::Struct",
+			"Match::TextSearchRequestOptions::MatchTextSearchRequestOptions",
 			"Search::TextSearch::TextSearchResult::Struct",
 			"Search::TextSearch::TextSearchComplete::Struct",
-			"Match::ColumnRange::Struct",
-			"Match::CaptureGroup::Struct",
-			"Match::TextMatch::Struct",
-			"Match::FileMatch::Struct",
-			"Folder::WorkspaceFolderRef::Struct",
+			"Match::ColumnRange::MatchColumnRange",
+			"Match::CaptureGroup::MatchCaptureGroup",
+			"Match::TextMatch::MatchTextMatch",
+			"Match::FileMatch::MatchFileMatch",
+			"Folder::WorkspaceFolderRef::FolderWorkspaceFolderRef",
 		],
 
 		Outputs:Outputs {
@@ -578,4 +578,32 @@ pub const Const:&[Struct] = &[
 	},
 ];
 
-use crate::DTO::Manifest::Outputs::Struct as Outputs;
+
+/// Validates one ManifestFamilyRow row: Name is required.
+pub fn Validate_ManifestFamilyRow(Body:&ManifestFamilyRow) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DeriveDTOManifestFamilyRow: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveDTOManifestFamilyRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ManifestFamilyRowKind,
+	"DeriveDTOManifestFamilyRow",
+	ManifestFamilyRow,
+	Columns = ["Name", "Source", "Structs", "Outputs"],
+	Validate = Validate_ManifestFamilyRow
+);
+/// Canonical Container row for one ManifestFamilyRow.
+pub type ManifestFamilyRowContainer = Carrier::Row<ManifestFamilyRowKind>;
+
+impl ManifestFamilyRow {
+	/// Wraps this ManifestFamilyRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ManifestFamilyRowContainer {
+		ManifestFamilyRowContainer::From_Body(format!("DeriveDTOManifestFamilyRow:{}", self.Name), self.clone())
+	}
+}
+
+use crate::DTO::Manifest::Outputs::ManifestOutputs as Outputs;

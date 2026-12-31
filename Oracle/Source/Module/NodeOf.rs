@@ -52,4 +52,4 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	Statement,
 };
 
-use crate::Module::Node::Enum as Node;
+use crate::Module::Node::ModuleNode as Node;

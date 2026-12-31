@@ -52,7 +52,7 @@ pub mod Repository;
 
 /// One tree copied into another, and what would change.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct TransferTransfer {
 	/// The tree the files are read from.
 	pub Source:PathBuf,
 
@@ -60,7 +60,25 @@ pub struct Struct {
 	pub Destination:PathBuf,
 
 	/// Every file the source holds, sorted by its relative path.
-	pub Files:Vec<File::Struct>,
+	pub Files:Vec<File::TransferFile>,
+}
+
+
+/// Canonical TransferTransferTransfer Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	TransferTransferKind,
+	"TransferTransferTransfer",
+	TransferTransfer,
+	Columns = ["Source", "Destination", "Files"]
+);
+/// Canonical Container row for one TransferTransfer.
+pub type TransferTransferContainer = Carrier::Row<TransferTransferKind>;
+
+impl TransferTransfer {
+	/// Wraps this TransferTransfer row as one canonical Container row.
+	pub fn As_Container(&self) -> TransferTransferContainer {
+		TransferTransferContainer::From_Body(String::from("TransferTransferTransfer"), self.clone())
+	}
 }
 
 use std::path::PathBuf;

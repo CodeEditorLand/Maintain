@@ -26,8 +26,10 @@ pub(crate) fn Fn(
 			};
 
 			for One in Store::Foundation::Family::All::Fn() {
+				let Name = One.Name();
+
 				let Rows = match &Snapshot {
-					Some(Snapshot) => Snapshot.Count(One.Name)?,
+					Some(Snapshot) => Snapshot.Count(&Name)?,
 
 					None => 0,
 				};
@@ -37,12 +39,12 @@ pub(crate) fn Fn(
 				}
 
 				let Digest = match &Snapshot {
-					Some(Snapshot) => Snapshot.Digest(One.Name)?,
+					Some(Snapshot) => Snapshot.Digest(&Name)?,
 
 					None => String::new(),
 				};
 
-				println!("{} rows={Rows} digest={Digest}", One.Name);
+				println!("{Name} rows={Rows} digest={Digest}");
 			}
 		},
 

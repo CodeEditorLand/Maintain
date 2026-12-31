@@ -104,7 +104,7 @@ fn Read_TOML(
 }
 
 /// Run the Tauri configuration checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("tauri-config");
@@ -288,7 +288,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(_) => Vec::new(),
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Plugins)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Plugins)
 		})
 		.unwrap_or_else(|_| {
 			Rust_Files

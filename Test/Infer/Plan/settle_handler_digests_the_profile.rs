@@ -18,6 +18,4 @@ fn Fn() {
 	assert_eq!(Outcome.Gate, "Every_Settled_Step_Has_A_Receipt");
 }
 
-use std::path::PathBuf;
-
 use LibraryMaintain::Build::Driver::Infer;

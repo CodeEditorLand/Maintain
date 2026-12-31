@@ -1,7 +1,7 @@
 //! # Release::Bump::Edit::Commit: Write the document back, and report whether the text changed.
 
 /// Write the document back, and report whether the text changed.
-pub fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
+pub fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> ErrorResultType<bool> {
 	let Next = Document.to_string();
 
 	if Next == Before {
@@ -9,16 +9,21 @@ pub fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
 	}
 
 	Hosted::File::WriteChanged::Fn(At, &Next).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	Ok(true)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
+use toml_edit::{
+	DocumentMut,
+	Value,
+	value,
+};
 
-use crate::Member::Struct;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

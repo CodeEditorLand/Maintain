@@ -649,6 +649,34 @@ mod Tests {
 	}
 }
 
+
+/// Validates one Options row: Extension_Mode is required.
+pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+	if Body.Extension_Mode.trim().is_empty() {
+		return Err(String::from("ScenarioOptions: Extension_Mode is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioOptions Container kind (`Body = Options`).
+Carrier::Define_Container_Kind!(
+	OptionsKind,
+	"ScenarioOptions",
+	Options,
+	Columns = ["Package_Directory", "Extension_Source", "Extension_Mode", "Runs_Directory", "Generated_At", "Log_Options"],
+	Validate = Validate_Options
+);
+/// Canonical Container row for one Options.
+pub type OptionsContainer = Carrier::Row<OptionsKind>;
+
+impl Options {
+	/// Wraps this Options row as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(format!("ScenarioOptions:{}", self.Extension_Mode), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;

@@ -17,7 +17,7 @@
 //!   defaults.
 
 /// Resolve the feature flags one profile contributes.
-pub fn Fn(Config:&Struct, Name:&str) -> BBTreeMap<String, bool> {
+pub fn Fn(Config:&MaintainConfigurationRow, Name:&str) -> BBTreeMap<String, bool> {
 	let mut Flags:BBTreeMap<String, bool> = match &Config.Features {
 		Some(Declared) => Declared
 			.iter()
@@ -38,4 +38,4 @@ pub fn Fn(Config:&Struct, Name:&str) -> BBTreeMap<String, bool> {
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Configuration::Struct;
+use crate::Configuration::MaintainConfigurationRow;

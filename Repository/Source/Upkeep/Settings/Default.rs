@@ -29,7 +29,7 @@
 ///
 /// Returns an error from `Scope::Fn`; per-repository `gh` failures are reported
 /// as warnings.
-pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Branch, &["default", Name]);
@@ -116,6 +116,8 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Report;

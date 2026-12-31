@@ -10,11 +10,11 @@
 //! - One leaf of `Oracle::Scan::Corpus`; the parent module owns the shared
 //!   contract.
 
-impl Struct {
+impl ScanCorpus {
 	/// The number of proxy bindings the scan observed.
 	pub fn Proxies(&self) -> usize {
 		self.Modules.iter().map(|Each| Each.Proxies.len()).sum()
 	}
 }
 
-use super::Struct;
+use super::ScanCorpus;

@@ -28,7 +28,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Cargo")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyCargo {
 	/// Whether a pass may move across an incompatible version bound.
 	#[serde(default)]
 	pub Incompatible:bool,

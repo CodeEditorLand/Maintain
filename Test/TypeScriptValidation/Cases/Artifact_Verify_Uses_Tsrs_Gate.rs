@@ -4,7 +4,7 @@
 fn Fn() {
 	let At = "Element/Generated/ArtifactCheck.ts".to_string();
 
-	let mut Valid = Artifact::Machine::Struct::New(Checked, "");
+	let mut Valid = Artifact::Machine::ArtifactMachine::New(Checked, "");
 
 	Valid
 		.Plan(&(At.clone(), "export const Value: number = 1;\n".to_string()))
@@ -16,7 +16,7 @@ fn Fn() {
 
 	Valid.Verify().expect("well-typed artifact verifies");
 
-	let mut Invalid = Artifact::Machine::Struct::New(Checked, "");
+	let mut Invalid = Artifact::Machine::ArtifactMachine::New(Checked, "");
 
 	Invalid
 		.Plan(&(
@@ -41,4 +41,4 @@ fn Fn() {
 
 use Store::Build::Generation::Artifact;
 
-use crate::Support::Checked::Struct as Checked;
+use crate::Support::Checked::SupportChecked as Checked;

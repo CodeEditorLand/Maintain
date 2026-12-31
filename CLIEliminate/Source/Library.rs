@@ -61,7 +61,7 @@ pub mod Stats;
 		"(non-mutated, non-closure-captured)"
 	)
 )]
-pub struct Struct {
+pub struct CLIEliminateCLIEliminate {
 	/// The file or directory to process.
 	#[arg(long = "Path", short = 'p', default_value = ".", alias = "path")]
 	pub Path:std::path::PathBuf,

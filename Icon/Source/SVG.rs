@@ -14,7 +14,7 @@ pub struct Recipe {
 
 impl Recipe {
 	/// The default recipe: the variant's accent, mark fill and mark opacity.
-	pub fn Of_Variant(Variant:crate::Variant::Enum) -> Self {
+	pub fn Of_Variant(Variant:crate::Variant::IconVariant) -> Self {
 		Self {
 			Accent:Variant.Accent().to_string(),
 
@@ -38,7 +38,7 @@ impl Recipe {
 pub fn Render(
 	Source:&str,
 
-	Variant:crate::Variant::Enum,
+	Variant:crate::Variant::IconVariant,
 ) -> Result<String, String> {
 	Render_With(Source, Variant, &Recipe::Of_Variant(Variant))
 }
@@ -48,7 +48,7 @@ pub fn Render(
 pub fn Render_With(
 	Source:&str,
 
-	Variant:crate::Variant::Enum,
+	Variant:crate::Variant::IconVariant,
 
 	Recipe:&Recipe,
 ) -> Result<String, String> {
@@ -83,7 +83,7 @@ pub fn Render_With(
 fn Render_Node(
 	Node:roxmltree::Node<'_, '_>,
 
-	Variant:crate::Variant::Enum,
+	Variant:crate::Variant::IconVariant,
 
 	Recipe:&Recipe,
 ) -> Result<String, String> {
@@ -109,7 +109,7 @@ fn Render_Node(
 
 			let mut Has_Stroke = false;
 
-			let mut Attributes:Vec<Hosted::HTML::Attribute::Struct> =
+			let mut Attributes:Vec<Hosted::HTML::Attribute::HTMLAttribute> =
 				Vec::new();
 
 			for Attribute in Node.attributes() {
@@ -194,7 +194,7 @@ fn Render_Node(
 		},
 
 		roxmltree::NodeType::Comment => {
-			let mut Out = Hosted::Text::Builder::Struct::New();
+			let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 			Out.Text("<!--").Text(Node.text().unwrap_or("")).Text("-->");
 
@@ -205,7 +205,7 @@ fn Render_Node(
 	}
 }
 
-fn When_Matches(When:&str, Variant:crate::Variant::Enum) -> bool {
+fn When_Matches(When:&str, Variant:crate::Variant::IconVariant) -> bool {
 	for Part in When.split(',') {
 		let Part = Part.trim();
 
@@ -227,4 +227,31 @@ fn When_Matches(When:&str, Variant:crate::Variant::Enum) -> bool {
 	}
 
 	false
+}
+
+/// Validates one Recipe row: Accent is required.
+pub fn Validate_Recipe(Body:&Recipe) -> Result<(), String> {
+	if Body.Accent.trim().is_empty() {
+		return Err(String::from("IconRecipe: Accent is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical IconRecipe Container kind (`Body = Recipe`).
+Carrier::Define_Container_Kind!(
+	RecipeKind,
+	"IconRecipe",
+	Recipe,
+	Columns = ["Accent", "Accent_Opacity", "Mark_Fill", "Mark_Opacity"],
+	Validate = Validate_Recipe
+);
+/// Canonical Container row for one Recipe.
+pub type RecipeContainer = Carrier::Row<RecipeKind>;
+
+impl Recipe {
+	/// Wraps this Recipe row as one canonical Container row.
+	pub fn As_Container(&self) -> RecipeContainer {
+		RecipeContainer::From_Body(format!("IconRecipe:{}", self.Accent), self.clone())
+	}
 }

@@ -42,6 +42,6 @@ pub fn Fn<'Each>(
 }
 
 use crate::DTO::{
-	Manifest::Family::Struct as Family,
-	Model::{Item_Model::Struct as Item_Model, Project::Struct as Project},
+	Manifest::Family::ManifestFamilyRow as Family,
+	Model::{Item_Model::ModelItem_Model as Item_Model, Project::ModelProject as Project},
 };

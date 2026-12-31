@@ -9,14 +9,14 @@
 //!
 //! - Formats only; carries no context beyond the stored reason.
 
-impl fmt::Display for Enum {
+impl fmt::Display for ResolveFaultEnum {
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Enum::Missing(At) => write!(Form, "fact absent: `{At}`"),
+			ResolveFaultEnum::Missing(At) => write!(Form, "fact absent: `{At}`"),
 
-			Enum::Read(Why) => write!(Form, "fact unreadable: {Why}"),
+			ResolveFaultEnum::Read(Why) => write!(Form, "fact unreadable: {Why}"),
 
-			Enum::Schema(Found) => {
+			ResolveFaultEnum::Schema(Found) => {
 				write!(Form, "fact declares `{Found}`, not `{}`", Schema::Const)
 			},
 		}
@@ -25,4 +25,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::{super::Schema, Enum};
+use super::{super::Schema, ResolveFaultEnum};

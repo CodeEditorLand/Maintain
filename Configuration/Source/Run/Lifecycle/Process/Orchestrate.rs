@@ -69,7 +69,7 @@ pub mod Setup;
 /// problem or when the Route record or the Tauri config override cannot be
 /// resolved, `Enum::ProcessStart` when the command is empty or cannot be
 /// spawned, and `Enum::ProcessExit` when the child exits non-zero.
-pub fn Fn(Argument:&Argument) -> Type<()> {
+pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	let mut EnvironmentVariables = Resolve::Fn(
 		&Profile {
 			Description:None,
@@ -102,13 +102,13 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
 	// route environment the build does.
 	let LandRoot = ::Runtime::Root::Fn::Fn()
-		.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+		.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("route: {Cause}")))?;
 
 	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		&LandRoot,
 		&Argument.Profile,
 	)
-	.map_err(|Cause| Enum::InvalidConfig(format!("route: {Cause}")))?;
+	.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("route: {Cause}")))?;
 
 	if let Some(Row) = &Route {
 		for (Key, Value) in
@@ -150,7 +150,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 				Report::Warn("environment", Word::Fail, &Message);
 			}
 
-			return Err(Enum::InvalidConfig(
+			return Err(RunErrorRunError::InvalidConfig(
 				"Environment validation failed".to_string(),
 			));
 		},
@@ -164,7 +164,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| {
-		Enum::InvalidConfig(format!("bundle decision: {Cause}"))
+		RunErrorRunError::InvalidConfig(format!("bundle decision: {Cause}"))
 	})?;
 
 	for (Key, Value) in
@@ -181,7 +181,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 		Decision.Release,
 		&mut EnvironmentVariables,
 	)
-	.map_err(|Cause| Enum::InvalidConfig(format!("test build: {Cause}")))?;
+	.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("test build: {Cause}")))?;
 
 	let Config = RunConfig::New(Argument, EnvironmentVariables.clone());
 
@@ -225,7 +225,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 			&EnvironmentVariables,
 		),
 	)
-	.map_err(|Cause| Enum::InvalidConfig(format!("workbench icon: {Cause}")))?;
+	.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("workbench icon: {Cause}")))?;
 
 	// Tauri reads the authored `tauri.conf.json`. Pass the same per-host
 	// `--config` override `Build` passes, so a dev route that falls back to the
@@ -239,7 +239,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 				&LandRoot,
 				&EnvironmentVariables,
 			)
-			.map_err(|Cause| Enum::InvalidConfig(format!("{Cause}")))?,
+			.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("{Cause}")))?,
 		);
 
 		// `pnpm tauri dev` reads `--features` from the command line, not the
@@ -278,19 +278,26 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 use std::process::Stdio;
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Runtime::Report;
 
-use ::RunError::{Enum, Result::Type};
+use ::RunError::{
+	RunErrorRunError,
+	Result::RunErrorResultType,
+};
 
 use ::RunMerge::Validate;
 
 use ::RunResolve as Resolve;
 
-use ::RunProfileModel::Entry::Struct as Profile;
+use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;
 
-use ::RunLog::{Line::{Complete, Start}, Status::{HotReload, Watch}};
+use ::RunLog::Status::{
+	HotReload,
+	Watch,
+};
 
-use ::RunConfig::Struct as RunConfig;
+use ::RunConfig::RunConfiguration as RunConfig;
 
-use ::RunArgument::Struct as Argument;
+use ::RunArgument::RunArgumentRunArgument as Argument;

@@ -15,9 +15,27 @@
 
 /// Whether one call site carries a cancellation token.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ProjectCancellation {
 	/// Whether a parameter's type names a cancellation token.
 	pub ExplicitToken:bool,
+}
+
+
+/// Canonical DeriveProjectCancellation Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectCancellationKind,
+	"DeriveProjectCancellation",
+	ProjectCancellation,
+	Columns = ["ExplicitToken"]
+);
+/// Canonical Container row for one ProjectCancellation.
+pub type ProjectCancellationContainer = Carrier::Row<ProjectCancellationKind>;
+
+impl ProjectCancellation {
+	/// Wraps this ProjectCancellation row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectCancellationContainer {
+		ProjectCancellationContainer::From_Body(format!("DeriveProjectCancellation:{}", self.ExplicitToken), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

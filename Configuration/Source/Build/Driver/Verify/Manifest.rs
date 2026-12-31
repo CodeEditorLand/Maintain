@@ -2,7 +2,7 @@
 
 /// The verification manifest document.
 #[derive(Debug, Serialize)]
-pub(crate) struct Struct<'a> {
+pub(crate) struct VerifyManifestRow<'a> {
 	/// The manifest body.
 	#[serde(flatten)]
 	pub(super) Body:Body<'a>,
@@ -11,19 +11,9 @@ pub(crate) struct Struct<'a> {
 	pub(super) Digest:String,
 }
 
-use std::{fs, path::Path};
-
 use serde::Serialize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Driver::Verify::{
-	Allow_Noop::Fn as Allow_Noop,
-	Body::Struct as Body,
-	Destination::Const as Destination,
-	Discard::Const as Discard,
-	Fn,
-	IPC::Struct as IPC,
-	Producer::Const as Producer,
-	Resources::Struct as Resources,
+	Body::VerifyBodyRow as Body,
 };
-use self::Struct as Manifest;
+use self::VerifyManifestRow as Manifest;

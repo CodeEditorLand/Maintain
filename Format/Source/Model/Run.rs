@@ -50,15 +50,21 @@ mod Collect;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Only:Option<Vec<Kind::Enum>>,
+	Only:Option<Vec<Kind::FormatKindEnum>>,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
+	// Refresh the exclusion mirrors before the walk reads `.prettierignore`
+	// and the formatter programs read `rustfmt.toml`; on a dry run this only
+	// compares and writes nothing.
+	let _ = crate::Exclusion::Project::Fn(LandRoot, DryRun)
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+
 	let mut Targets = Tree::Fn(LandRoot)?;
 
 	crate::Model::Run::Filter::Fn(&mut Targets, Only.as_deref());
 
-	let mut Report = Report::Struct { Outcomes:Vec::new(), Targets };
+	let mut Report = Report::ModelReportRow { Outcomes:Vec::new(), Targets };
 
 	match DryRun {
 		true => {
@@ -98,17 +104,16 @@ pub fn Fn(
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Pool;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
 	Context::Tree,
 	Kind,
-	Model::{Report, Show},
-	Outcome,
-	Program::{Python, Rust, Shell, TypeScript},
-	Rule::{Blank, Keys, LineEnding, Markdown},
-	Target,
+	Model::{
+		Report,
+		Show,
+	},
+	Rule::Markdown,
 };

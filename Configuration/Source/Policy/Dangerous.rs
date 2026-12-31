@@ -24,7 +24,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Dangerous")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyDangerous {
 	/// Whether a write may touch a dependent of a protected root.
 	#[serde(default)]
 	pub Dependents:bool,

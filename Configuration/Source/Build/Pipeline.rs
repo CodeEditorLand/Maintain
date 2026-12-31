@@ -205,287 +205,402 @@ const Regenerate_Stages:&[Stage] = &[
 	Stage::Manual,
 ];
 
+/// One semantic build stage descriptor row: the single authored table for
+/// every Stage accessor (ID, Label, Owner, Command, Green, Red, Dependencies,
+/// Inputs, Outputs, Owner_Inputs). One row per stage in declaration order; the
+/// accessors only read this table, so adding a stage is one row plus one
+/// Stage variant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StageDescriptor {
+	/// The stage this row describes.
+	pub Stage:Stage,
+	/// Stable kebab semantic identifier, also the checkpoint slot key.
+	pub ID:&'static str,
+	/// The human-readable stage label.
+	pub Label:&'static str,
+	/// The source owner that implements the stage.
+	pub Owner:&'static str,
+	/// The exact standalone command (or in-process owner call) for this stage.
+	pub Command:&'static str,
+	/// What a green result proves.
+	pub Green:&'static str,
+	/// What a red result names.
+	pub Red:&'static str,
+	/// The semantic stages that must run before this one.
+	pub Dependencies:&'static [Stage],
+	/// Declared root-relative input selectors for affected-stage selection.
+	pub Inputs:&'static [&'static str],
+	/// Declared root-relative output selectors for affected-stage selection.
+	pub Outputs:&'static [&'static str],
+	/// Source paths whose content forms the stage owner's semantic identity.
+	pub Owner_Inputs:&'static [&'static str],
+}
+
+/// The one authored semantic stage descriptor table, in declaration order.
+const Stage_Descriptors:&[StageDescriptor] = &[
+	StageDescriptor {
+		Stage:Stage::RestInspectFact,
+		ID:"rest-inspect-fact",
+		Label:"Rest Inspect Fact",
+		Owner:"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
+		Command:"Element/Rest/Target/debug/Rest.exe Fact (working directory Element/Rest)",
+		Green:"exit 0; typed rows are published to Target/Knowledge.redb and Maintain Facts reports current",
+		Red:"missing Rest binary, non-zero Rest Fact exit, or stale rows after the scan",
+		Dependencies:&[],
+		Inputs:&[
+			"Dependency/Microsoft/Dependency/Editor/**",
+			"Element/Rest/Configuration/Source/Fact/**",
+			"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/**",
+		],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&[
+			"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
+			"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/Stage.rs",
+			"Element/Rest/Configuration/Source/Fact",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::OrderCheck,
+		ID:"order-check",
+		Label:"Maintain Build Order",
+		Owner:"Element/Maintain/Configuration/Source/Build/Order.rs",
+		Command:"in-process: Build::Order::Check(<Root>)",
+		Green:"producer and stage dependencies are acyclic and no blocking ownership finding remains",
+		Red:"a producer or stage dependency cycle or an unowned generated input",
+		Dependencies:&[],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/**",
+			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Element/Maintain/Configuration/Source/Build/Order.rs",
+			"Element/Maintain/Configuration/Source/Build/Order/**",
+			"Element/Maintain/Configuration/Source/Ownership/**",
+		],
+		Outputs:&[],
+		Owner_Inputs:&[
+			"Element/Maintain/Configuration/Source/Build/Order.rs",
+			"Element/Maintain/Configuration/Source/Build/Order",
+			"Element/Maintain/Configuration/Source/Ownership",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::Facts,
+		ID:"facts",
+		Label:"Maintain Facts",
+		Owner:"Element/Maintain/Facts/Source/Ensure.rs",
+		Command:"in-process: Facts::Ensure::Auto_Gated(<Root>)",
+		Green:"the Rest fact snapshot is current (auto-regenerated when stale)",
+		Red:"stale facts after the ensure, missing Rest binary or failed Rest Fact run",
+		Dependencies:&[Stage::OrderCheck],
+		Inputs:&[
+			"Dependency/Microsoft/Dependency/Editor/**",
+			"Element/Rest/Configuration/Source/Fact/**",
+			"Element/Maintain/Facts/Source/**",
+		],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&[
+			"Element/Maintain/Facts/Source/Ensure.rs",
+			"Element/Maintain/Facts/Source/Rest.rs",
+			"Element/Maintain/Facts/Source/Check.rs",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::Codegen,
+		ID:"codegen",
+		Label:"Maintain Codegen",
+		Owner:"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
+		Command:"Target/debug/Maintain.exe Codegen <Operation> for every Codegen::Engine::All::Operations::Const entry, in order (no Codegen All spelling exists)",
+		Green:"every generator exits 0 and Maintain Codegen <Operation> --Check reports no difference",
+		Red:"any generator refusal or Codegen --Check difference",
+		Dependencies:&[Stage::Facts],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Codegen/**",
+			"Element/Maintain/Generator/Source/**",
+			"Element/Common/Configuration/Source/**",
+			"Element/Mountain/Configuration/Source/**",
+			"Target/Knowledge.redb",
+		],
+		Outputs:&[
+			"Element/**/Generated/**",
+			"Element/**/Source/Generated/**",
+			".config/land/generated/**",
+			"Target/Knowledge.redb",
+		],
+		Owner_Inputs:&[
+			"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
+			"Element/Maintain/Configuration/Source/Codegen/Engine/All/Operations.rs",
+			"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::Derivations,
+		ID:"derivations",
+		Label:"Maintain Derivations",
+		Owner:"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
+		Command:"Target/debug/Maintain.exe Derivations Emit",
+		Green:"every domain emits or is current and Derivations Check prints derivations: current",
+		Red:"any domain Emit failure or stale/missing artifact",
+		Dependencies:&[Stage::Codegen],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Derivation/**",
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/**",
+			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Target/Knowledge.redb",
+		],
+		Outputs:&[
+			"Element/**/Generated/**",
+			"Element/**/Source/Generated/**",
+			".config/land/generated/**",
+			"Target/Knowledge.redb",
+		],
+		Owner_Inputs:&[
+			"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
+			"Element/Maintain/Configuration/Source/Build/Order.rs",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::StateAuthorityPublish,
+		ID:"state-authority-publish",
+		Label:"Maintain State Authority",
+		Owner:"Element/Maintain/StateAuthority/Source/Library.rs",
+		Command:"in-process: StateAuthority::Publish(<Root>)",
+		Green:"the DerivedStateAuthority rows are published and current",
+		Red:"StateAuthority derivation or publish failure",
+		Dependencies:&[Stage::Derivations],
+		Inputs:&[
+			"Element/Maintain/StateAuthority/Source/Library.rs",
+			"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
+			"Element/Sky/Source/Function/Sky/Bridge/**",
+			"Element/Wind/Source/IPC/SkyEvent.ts",
+			"Target/Knowledge.redb",
+		],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&["Element/Maintain/StateAuthority/Source/Library.rs"],
+	},
+	StageDescriptor {
+		Stage:Stage::Provenance,
+		ID:"provenance",
+		Label:"Maintain Provenance",
+		Owner:"Element/Maintain/Configuration/Source/Provenance/Run.rs",
+		Command:"Target/debug/Maintain.exe Provenance",
+		Green:"exit 0; the provenance ledger is written and Provenance --Check has no findings",
+		Red:"provenance write or derivation failure",
+		Dependencies:&[Stage::Derivations, Stage::StateAuthorityPublish],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Provenance/**",
+			"Element/Maintain/Generator/Source/Provenance/**",
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/**",
+			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Target/Knowledge.redb",
+		],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&[
+			"Element/Maintain/Configuration/Source/Provenance/Run.rs",
+			"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
+			"Element/Maintain/Configuration/Source/Provenance/Manifest.rs",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::RegistryProjectionPublish,
+		ID:"registry-projection-publish",
+		Label:"Maintain Registry Projection",
+		Owner:"Element/Maintain/Configuration/Source/Registry/Projection.rs",
+		Command:"in-process: Registry::Projection::Publish(<Root>)",
+		Green:"the DerivedGenerationRegistry rows are published and current",
+		Red:"Registry projection publish failure",
+		Dependencies:&[Stage::Provenance],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry/**",
+			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+		],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&["Element/Maintain/Configuration/Source/Registry/Projection.rs"],
+	},
+	StageDescriptor {
+		Stage:Stage::Integrality,
+		ID:"integrality",
+		Label:"Maintain Build Integrality",
+		Owner:"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+		Command:"in-process: Build::Driver::Integrality::Fn(<Root>)",
+		Green:"every registered generator, catalog domain, gate row and validator is reachable from the normal build graph",
+		Red:"one or more missing reachability links, named in the refusal",
+		Dependencies:&[Stage::RegistryProjectionPublish],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+			"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
+			"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+			"Element/Maintain/Configuration/Source/Validate/**",
+			"Element/Maintain/ValidateModel/Source/**",
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+		],
+		Outputs:&[],
+		Owner_Inputs:&["Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"],
+	},
+	StageDescriptor {
+		Stage:Stage::StoreCompact,
+		ID:"store-compact",
+		Label:"Maintain Store Compact",
+		Owner:"Substrate/Store/Source/Derived/Compact.rs",
+		Command:"in-process: Store::Derived::Compact::Fn(<Root>/Target/Knowledge.redb)",
+		Green:"the Knowledge store is compacted (or absent: no-op) before Gate::Fn",
+		Red:"compaction refusal for an existing Knowledge store",
+		Dependencies:&[Stage::Provenance, Stage::RegistryProjectionPublish],
+		Inputs:&["Target/Knowledge.redb"],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&["Substrate/Store/Source/Derived/Compact.rs"],
+	},
+	StageDescriptor {
+		Stage:Stage::Gate,
+		ID:"gate",
+		Label:"Maintain Gate",
+		Owner:"Element/Maintain/Configuration/Source/Gate.rs",
+		Command:"Target/debug/Maintain.exe Gate",
+		Green:"pre-Gate settle compacts Target/Knowledge.redb through Store::Derived::Compact::Fn (absent store is a no-op), then every Gate::Fn outcome has Passed=true",
+		Red:"compaction refusal or any failed Gate outcome; the refusal names every failed outcome",
+		Dependencies:&[Stage::StoreCompact, Stage::Integrality, Stage::Provenance],
+		Inputs:&[
+			"Element/Maintain/Configuration/Source/Gate.rs",
+			"Element/Maintain/Configuration/Source/Gate/**",
+			"Element/Maintain/Configuration/Source/Validate/**",
+			"Element/Maintain/ValidateModel/Source/**",
+			"Element/Maintain/Configuration/Source/Provenance/**",
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+			"Target/Knowledge.redb",
+		],
+		Outputs:&[],
+		Owner_Inputs:&[
+			"Element/Maintain/Configuration/Source/Gate.rs",
+			"Element/Maintain/Configuration/Source/Gate",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::Implementation,
+		ID:"implementation",
+		Label:"Maintain Implementation",
+		Owner:"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
+		Command:"Target/debug/Maintain.exe Implementation",
+		Green:"exit 0; the implementation ledger is written and Implementation --Check reports current",
+		Red:"implementation derivation or write failure",
+		Dependencies:&[Stage::Gate],
+		Inputs:&["Element/Maintain/Implementation/**", "Target/Knowledge.redb"],
+		Outputs:&["Target/Knowledge.redb"],
+		Owner_Inputs:&[
+			"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
+			"Element/Maintain/Implementation/Source/Implementation/Declared.rs",
+		],
+	},
+	StageDescriptor {
+		Stage:Stage::Manual,
+		ID:"manual",
+		Label:"Maintain Manual",
+		Owner:"Element/Maintain/Manual/Source/Run.rs",
+		Command:"Target/debug/Maintain.exe Manual",
+		Green:"exit 0; the generated manual is written and Manual --Check reports current",
+		Red:"manual render/write failure or Manual --Check difference",
+		Dependencies:&[Stage::Implementation],
+		Inputs:&[
+			"Element/Maintain/Manual/Source/**",
+			"Element/Maintain/Configuration/Source/Manual/**",
+			".config/land/profiles.toml",
+			".vscode/land-config.json",
+		],
+		Outputs:&["Documentation/Manual/**"],
+		Owner_Inputs:&[
+			"Element/Maintain/Manual/Source/Run.rs",
+			"Element/Maintain/Manual/Source",
+			"Element/Maintain/Configuration/Source/Manual/Catalog.rs",
+			"Element/Maintain/Configuration/Source/Manual/Run.rs",
+		],
+	},
+];
+
+/// Typed Container body row for one semantic build stage descriptor.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StageRow {
+	/// Stable kebab semantic identifier.
+	pub ID:String,
+	/// Human-readable stage label.
+	pub Label:String,
+	/// Source owner that implements the stage.
+	pub Owner:String,
+	/// Exact standalone command or in-process owner call.
+	pub Command:String,
+	/// What a green result proves.
+	pub Green:String,
+	/// What a red result names.
+	pub Red:String,
+	/// One-based position in the semantic stage declaration order.
+	pub Order:u8,
+	/// Semantic stages that must run before this stage.
+	pub Dependencies:Vec<String>,
+	/// Declared root-relative input selectors.
+	pub Inputs:Vec<String>,
+	/// Declared root-relative output selectors.
+	pub Outputs:Vec<String>,
+	/// Source paths forming the stage owner's semantic identity.
+	pub Owner_Inputs:Vec<String>,
+	/// Readable semantic generator identity.
+	pub Generator:String,
+}
+
+Common::Notice::Define_Notice_Kind!(BuildStageKind, "BuildStage", StageRow);
+
 impl Stage {
 	/// Every semantic stage in declaration order.
 	pub const fn All() -> &'static [Stage] { All_Stages }
 
-	/// Resolve one semantic stage id (`Stage::ID()`) to its DAG node.
+	/// Every semantic stage descriptor row in declaration order.
+	pub const fn Descriptors() -> &'static [StageDescriptor] { Stage_Descriptors }
+
+	/// The one descriptor row for this stage.
+	pub fn Descriptor(&self) -> &'static StageDescriptor {
+		match self {
+			Self::RestInspectFact => &Stage_Descriptors[0],
+			Self::OrderCheck => &Stage_Descriptors[1],
+			Self::Facts => &Stage_Descriptors[2],
+			Self::Codegen => &Stage_Descriptors[3],
+			Self::Derivations => &Stage_Descriptors[4],
+			Self::StateAuthorityPublish => &Stage_Descriptors[5],
+			Self::Provenance => &Stage_Descriptors[6],
+			Self::RegistryProjectionPublish => &Stage_Descriptors[7],
+			Self::Integrality => &Stage_Descriptors[8],
+			Self::StoreCompact => &Stage_Descriptors[9],
+			Self::Gate => &Stage_Descriptors[10],
+			Self::Implementation => &Stage_Descriptors[11],
+			Self::Manual => &Stage_Descriptors[12],
+		}
+	}
+
+	/// Resolve one semantic stage id (Stage::ID()) to its DAG node.
 	pub fn From_ID(ID:&str) -> Option<Self> {
 		All_Stages.iter().copied().find(|Each| Each.ID() == ID)
 	}
 
 	/// Stable kebab semantic identifier, also the checkpoint slot key.
-	pub const fn ID(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => "rest-inspect-fact",
-
-			Self::OrderCheck => "order-check",
-
-			Self::Facts => "facts",
-
-			Self::Codegen => "codegen",
-
-			Self::Derivations => "derivations",
-
-			Self::StateAuthorityPublish => "state-authority-publish",
-
-			Self::Provenance => "provenance",
-
-			Self::RegistryProjectionPublish => "registry-projection-publish",
-
-			Self::Integrality => "integrality",
-
-			Self::StoreCompact => "store-compact",
-
-			Self::Gate => "gate",
-
-			Self::Implementation => "implementation",
-
-			Self::Manual => "manual",
-		}
-	}
+	pub fn ID(&self) -> &'static str { self.Descriptor().ID }
 
 	/// Semantic checkpoint slot key in the shared verification ledger.
-	pub const fn Checkpoint_Key(&self) -> &'static str { self.ID() }
+	pub fn Checkpoint_Key(&self) -> &'static str { self.ID() }
 
 	/// The human-readable stage label.
-	pub const fn Label(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => "Rest Inspect Fact",
-
-			Self::OrderCheck => "Maintain Build Order",
-
-			Self::Facts => "Maintain Facts",
-
-			Self::Codegen => "Maintain Codegen",
-
-			Self::Derivations => "Maintain Derivations",
-
-			Self::StateAuthorityPublish => "Maintain State Authority",
-
-			Self::Provenance => "Maintain Provenance",
-
-			Self::RegistryProjectionPublish => "Maintain Registry Projection",
-
-			Self::Integrality => "Maintain Build Integrality",
-
-			Self::StoreCompact => "Maintain Store Compact",
-
-			Self::Gate => "Maintain Gate",
-
-			Self::Implementation => "Maintain Implementation",
-
-			Self::Manual => "Maintain Manual",
-		}
-	}
+	pub fn Label(&self) -> &'static str { self.Descriptor().Label }
 
 	/// The source owner that implements the stage.
-	pub const fn Owner(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs"
-			},
-
-			Self::OrderCheck => {
-				"Element/Maintain/Configuration/Source/Build/Order.rs"
-			},
-
-			Self::Facts => {
-				"Element/Maintain/Facts/Source/Ensure.rs"
-			},
-
-			Self::Codegen => {
-				"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs"
-			},
-
-			Self::Derivations => {
-				"Element/Maintain/Configuration/Source/Derivation/Catalog.rs"
-			},
-
-			Self::StateAuthorityPublish => {
-				"Element/Maintain/StateAuthority/Source/Library.rs"
-			},
-
-			Self::Provenance => {
-				"Element/Maintain/Configuration/Source/Provenance/Run.rs"
-			},
-
-			Self::RegistryProjectionPublish => {
-				"Element/Maintain/Configuration/Source/Registry/Projection.rs"
-			},
-
-			Self::Integrality => {
-				"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"
-			},
-
-			Self::StoreCompact => "Substrate/Store/Source/Derived/Compact.rs",
-
-			Self::Gate => "Element/Maintain/Configuration/Source/Gate.rs",
-
-			Self::Implementation => {
-				"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs"
-			},
-
-			Self::Manual => {
-				"Element/Maintain/Manual/Source/Run.rs"
-			},
-		}
-	}
+	pub fn Owner(&self) -> &'static str { self.Descriptor().Owner }
 
 	/// The exact standalone command (or in-process owner call) for this stage.
-	pub const fn Command(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"Element/Rest/Target/debug/Rest.exe Fact (working directory Element/Rest)"
-			},
-
-			Self::OrderCheck => "in-process: Build::Order::Check(<Root>)",
-
-			Self::Facts => "in-process: Facts::Ensure::Auto_Gated(<Root>)",
-
-			Self::Codegen => {
-				"Target/debug/Maintain.exe Codegen <Operation> for every Codegen::Engine::All::Operations::Const entry, in order (no Codegen All spelling exists)"
-			},
-
-			Self::Derivations => "Target/debug/Maintain.exe Derivations Emit",
-
-			Self::StateAuthorityPublish => {
-				"in-process: StateAuthority::Publish(<Root>)"
-			},
-
-			Self::Provenance => "Target/debug/Maintain.exe Provenance",
-
-			Self::RegistryProjectionPublish => {
-				"in-process: Registry::Projection::Publish(<Root>)"
-			},
-
-			Self::Integrality => {
-				"in-process: Build::Driver::Integrality::Fn(<Root>)"
-			},
-
-			Self::StoreCompact => {
-				"in-process: Store::Derived::Compact::Fn(<Root>/Target/Knowledge.redb)"
-			},
-
-			Self::Gate => "Target/debug/Maintain.exe Gate",
-
-			Self::Implementation => "Target/debug/Maintain.exe Implementation",
-
-			Self::Manual => "Target/debug/Maintain.exe Manual",
-		}
-	}
+	pub fn Command(&self) -> &'static str { self.Descriptor().Command }
 
 	/// What a green result proves.
-	pub const fn Green(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"exit 0; typed rows are published to Target/Knowledge.redb and Maintain Facts reports current"
-			},
-
-			Self::OrderCheck => {
-				"producer and stage dependencies are acyclic and no blocking ownership finding remains"
-			},
-
-			Self::Facts => {
-				"the Rest fact snapshot is current (auto-regenerated when stale)"
-			},
-
-			Self::Codegen => {
-				"every generator exits 0 and Maintain Codegen <Operation> --Check reports no difference"
-			},
-
-			Self::Derivations => {
-				"every domain emits or is current and Derivations Check prints derivations: current"
-			},
-
-			Self::StateAuthorityPublish => {
-				"the DerivedStateAuthority rows are published and current"
-			},
-
-			Self::Provenance => {
-				"exit 0; the provenance ledger is written and Provenance --Check has no findings"
-			},
-
-			Self::RegistryProjectionPublish => {
-				"the DerivedGenerationRegistry rows are published and current"
-			},
-
-			Self::Integrality => {
-				"every registered generator, catalog domain, gate row and validator is reachable from the normal build graph"
-			},
-
-			Self::StoreCompact => {
-				"the Knowledge store is compacted (or absent: no-op) before Gate::Fn"
-			},
-
-			Self::Gate => {
-				"pre-Gate settle compacts Target/Knowledge.redb through Store::Derived::Compact::Fn (absent store is a no-op), then every Gate::Fn outcome has Passed=true"
-			},
-
-			Self::Implementation => {
-				"exit 0; the implementation ledger is written and Implementation --Check reports current"
-			},
-
-			Self::Manual => {
-				"exit 0; the generated manual is written and Manual --Check reports current"
-			},
-		}
-	}
+	pub fn Green(&self) -> &'static str { self.Descriptor().Green }
 
 	/// What a red result names.
-	pub const fn Red(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"missing Rest binary, non-zero Rest Fact exit, or stale rows after the scan"
-			},
-
-			Self::OrderCheck => {
-				"a producer or stage dependency cycle or an unowned generated input"
-			},
-
-			Self::Facts => {
-				"stale facts after the ensure, missing Rest binary or failed Rest Fact run"
-			},
-
-			Self::Codegen => {
-				"any generator refusal or Codegen --Check difference"
-			},
-
-			Self::Derivations => {
-				"any domain Emit failure or stale/missing artifact"
-			},
-
-			Self::StateAuthorityPublish => {
-				"StateAuthority derivation or publish failure"
-			},
-
-			Self::Provenance => "provenance write or derivation failure",
-
-			Self::RegistryProjectionPublish => {
-				"Registry projection publish failure"
-			},
-
-			Self::Integrality => {
-				"one or more missing reachability links, named in the refusal"
-			},
-
-			Self::StoreCompact => {
-				"compaction refusal for an existing Knowledge store"
-			},
-
-			Self::Gate => {
-				"compaction refusal or any failed Gate outcome; the refusal names every failed outcome"
-			},
-
-			Self::Implementation => {
-				"implementation derivation or write failure"
-			},
-
-			Self::Manual => {
-				"manual render/write failure or Manual --Check difference"
-			},
-		}
-	}
+	pub fn Red(&self) -> &'static str { self.Descriptor().Red }
 
 	/// One-based position in the semantic stage declaration order.
 	pub fn Order(&self) -> u8 {
@@ -497,282 +612,23 @@ impl Stage {
 	}
 
 	/// The semantic stages that must run before this one.
-	pub const fn Dependencies(&self) -> &'static [Stage] {
-		match self {
-			Self::RestInspectFact => &[],
-
-			Self::OrderCheck => &[],
-
-			Self::Facts => &[Stage::OrderCheck],
-
-			Self::Codegen => &[Stage::Facts],
-
-			Self::Derivations => &[Stage::Codegen],
-
-			Self::StateAuthorityPublish => &[Stage::Derivations],
-
-			Self::Provenance => {
-				&[Stage::Derivations, Stage::StateAuthorityPublish]
-			},
-
-			Self::RegistryProjectionPublish => &[Stage::Provenance],
-
-			Self::Integrality => &[Stage::RegistryProjectionPublish],
-
-			Self::StoreCompact => {
-				&[Stage::Provenance, Stage::RegistryProjectionPublish]
-			},
-
-			Self::Gate => {
-				&[Stage::StoreCompact, Stage::Integrality, Stage::Provenance]
-			},
-
-			Self::Implementation => &[Stage::Gate],
-
-			Self::Manual => &[Stage::Implementation],
-		}
+	pub fn Dependencies(&self) -> &'static [Stage] {
+		self.Descriptor().Dependencies
 	}
 
 	/// Declared root-relative input selectors for affected-stage selection.
-	pub const fn Inputs(&self) -> &'static [&'static str] {
-		match self {
-			Self::RestInspectFact => {
-				&[
-					"Dependency/Microsoft/Dependency/Editor/**",
-					"Element/Rest/Configuration/Source/Fact/**",
-					"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/**",
-				]
-			},
-
-			Self::OrderCheck => {
-				&[
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Registry/**",
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-					"Element/Maintain/Configuration/Source/Build/Order.rs",
-					"Element/Maintain/Configuration/Source/Build/Order/**",
-					"Element/Maintain/Configuration/Source/Ownership/**",
-				]
-			},
-
-			Self::Facts => {
-				&[
-					"Dependency/Microsoft/Dependency/Editor/**",
-					"Element/Rest/Configuration/Source/Fact/**",
-					"Element/Maintain/Facts/Source/**",
-				]
-			},
-
-			Self::Codegen => {
-				&[
-					"Element/Maintain/Configuration/Source/Codegen/**",
-					"Element/Maintain/Generator/Source/**",
-					"Element/Common/Configuration/Source/**",
-					"Element/Mountain/Configuration/Source/**",
-					"Target/Knowledge.redb",
-				]
-			},
-
-			Self::Derivations => {
-				&[
-					"Element/Maintain/Configuration/Source/Derivation/**",
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Registry/**",
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-					"Target/Knowledge.redb",
-				]
-			},
-
-			Self::StateAuthorityPublish => {
-				&[
-					"Element/Maintain/StateAuthority/Source/Library.rs",
-					"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
-					"Element/Sky/Source/Function/Sky/Bridge/**",
-					"Element/Wind/Source/IPC/SkyEvent.ts",
-					"Target/Knowledge.redb",
-				]
-			},
-
-			Self::Provenance => {
-				&[
-					"Element/Maintain/Configuration/Source/Provenance/**",
-					"Element/Maintain/Generator/Source/Provenance/**",
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Registry/**",
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-					"Target/Knowledge.redb",
-				]
-			},
-
-			Self::RegistryProjectionPublish => {
-				&[
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Configuration/Source/Registry/**",
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-				]
-			},
-
-			Self::Integrality => {
-				&[
-					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-					"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
-					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
-					"Element/Maintain/Configuration/Source/Validate/**",
-					"Element/Maintain/ValidateModel/Source/**",
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-				]
-			},
-
-			Self::StoreCompact => &["Target/Knowledge.redb"],
-
-			Self::Gate => {
-				&[
-					"Element/Maintain/Configuration/Source/Gate.rs",
-					"Element/Maintain/Configuration/Source/Gate/**",
-					"Element/Maintain/Configuration/Source/Validate/**",
-					"Element/Maintain/ValidateModel/Source/**",
-					"Element/Maintain/Configuration/Source/Provenance/**",
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-					"Target/Knowledge.redb",
-				]
-			},
-
-			Self::Implementation => {
-				&["Element/Maintain/Implementation/**", "Target/Knowledge.redb"]
-			},
-
-			Self::Manual => {
-				&[
-					"Element/Maintain/Manual/Source/**",
-					"Element/Maintain/Configuration/Source/Manual/**",
-					".config/land/profiles.toml",
-					".vscode/land-config.json",
-				]
-			},
-		}
+	pub fn Inputs(&self) -> &'static [&'static str] {
+		self.Descriptor().Inputs
 	}
 
 	/// Declared root-relative output selectors for affected-stage selection.
-	pub const fn Outputs(&self) -> &'static [&'static str] {
-		match self {
-			Self::RestInspectFact
-			| Self::Facts
-			| Self::StateAuthorityPublish
-			| Self::Provenance
-			| Self::RegistryProjectionPublish
-			| Self::StoreCompact
-			| Self::Implementation => &["Target/Knowledge.redb"],
-
-			Self::OrderCheck | Self::Integrality | Self::Gate => &[],
-
-			Self::Codegen | Self::Derivations => {
-				&[
-					"Element/**/Generated/**",
-					"Element/**/Source/Generated/**",
-					".config/land/generated/**",
-					"Target/Knowledge.redb",
-				]
-			},
-
-			Self::Manual => &["Documentation/Manual/**"],
-		}
+	pub fn Outputs(&self) -> &'static [&'static str] {
+		self.Descriptor().Outputs
 	}
 
 	/// Source paths whose content forms the stage owner's semantic identity.
-	pub const fn Owner_Inputs(&self) -> &'static [&'static str] {
-		match self {
-			Self::RestInspectFact => {
-				&[
-					"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs",
-					"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/Stage.rs",
-					"Element/Rest/Configuration/Source/Fact",
-				]
-			},
-
-			Self::OrderCheck => {
-				&[
-					"Element/Maintain/Configuration/Source/Build/Order.rs",
-					"Element/Maintain/Configuration/Source/Build/Order",
-					"Element/Maintain/Configuration/Source/Ownership",
-				]
-			},
-
-			Self::Facts => {
-				&[
-					"Element/Maintain/Facts/Source/Ensure.rs",
-					"Element/Maintain/Facts/Source/Rest.rs",
-					"Element/Maintain/Facts/Source/Check.rs",
-				]
-			},
-
-			Self::Codegen => {
-				&[
-					"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
-					"Element/Maintain/Configuration/Source/Codegen/Engine/All/Operations.rs",
-					"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
-				]
-			},
-
-			Self::Derivations => {
-				&[
-					"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
-					"Element/Maintain/Configuration/Source/Build/Order.rs",
-				]
-			},
-
-			Self::StateAuthorityPublish => {
-				&["Element/Maintain/StateAuthority/Source/Library.rs"]
-			},
-
-			Self::Provenance => {
-				&[
-					"Element/Maintain/Configuration/Source/Provenance/Run.rs",
-					"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
-					"Element/Maintain/Configuration/Source/Provenance/Manifest.rs",
-				]
-			},
-
-			Self::RegistryProjectionPublish => {
-				&[
-					"Element/Maintain/Configuration/Source/Registry/Projection.rs",
-				]
-			},
-
-			Self::Integrality => {
-				&[
-					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
-				]
-			},
-
-			Self::StoreCompact => {
-				&["Substrate/Store/Source/Derived/Compact.rs"]
-			},
-
-			Self::Gate => {
-				&[
-					"Element/Maintain/Configuration/Source/Gate.rs",
-					"Element/Maintain/Configuration/Source/Gate",
-				]
-			},
-
-			Self::Implementation => {
-				&[
-					"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs",
-					"Element/Maintain/Implementation/Source/Implementation/Declared.rs",
-				]
-			},
-
-			Self::Manual => {
-				&[
-					"Element/Maintain/Manual/Source/Run.rs",
-					"Element/Maintain/Manual/Source",
-					"Element/Maintain/Configuration/Source/Manual/Catalog.rs",
-					"Element/Maintain/Configuration/Source/Manual/Run.rs",
-				]
-			},
-		}
+	pub fn Owner_Inputs(&self) -> &'static [&'static str] {
+		self.Descriptor().Owner_Inputs
 	}
 
 	/// Readable semantic generator identity (never a binary stamp).
@@ -797,6 +653,184 @@ impl Stage {
 			_ => format!("Maintain.Pipeline.{}@1", self.ID()),
 		}
 	}
+
+	/// Canonical Container row projection of this stage descriptor
+	/// (Container<BuildStageKind>): the typed, procedurally feedable form of
+	/// the descriptor for generators, gates and projections.
+	pub fn Container(&self) -> Common::Notice::Container<BuildStageKind> {
+		let Descriptor = self.Descriptor();
+
+		let Row = StageRow {
+			ID:Descriptor.ID.to_string(),
+			Label:Descriptor.Label.to_string(),
+			Owner:Descriptor.Owner.to_string(),
+			Command:Descriptor.Command.to_string(),
+			Green:Descriptor.Green.to_string(),
+			Red:Descriptor.Red.to_string(),
+			Order:self.Order(),
+			Dependencies:Descriptor
+				.Dependencies
+				.iter()
+				.map(|Each| Each.ID().to_string())
+				.collect(),
+			Inputs:Descriptor.Inputs.iter().map(|Each| Each.to_string()).collect(),
+			Outputs:Descriptor.Outputs.iter().map(|Each| Each.to_string()).collect(),
+			Owner_Inputs:Descriptor
+				.Owner_Inputs
+				.iter()
+				.map(|Each| Each.to_string())
+				.collect(),
+			Generator:self.Generator(),
+		};
+
+		Common::Notice::Container::<BuildStageKind>::From_Body(
+			format!("build.stage.{}", Descriptor.ID),
+			Row,
+		)
+	}
+
+	/// Every semantic stage as a canonical Container row in declaration order.
+	pub fn Containers() -> Vec<Common::Notice::Container<BuildStageKind>> {
+		All_Stages.iter().map(|Each| Each.Container()).collect()
+	}
+}
+
+
+/// Validates the semantic stage descriptor table: one row per Stage in
+/// declaration order, unique non-empty ID/Label/Owner/Command/Green/Red, unique
+/// non-empty Inputs/Outputs/Owner_Inputs selectors, every Dependency a declared
+/// stage with no self-dependency and no cycle, and every Container projection
+/// valid through the Kind validation hook.
+///
+/// # Errors
+///
+/// Returns the first violated descriptor invariant.
+pub fn Validate_Descriptors() -> Result<(), String> {
+	let Descriptors = Stage_Descriptors;
+
+	if Descriptors.len() != All_Stages.len() {
+		return Err(format!(
+			"stage descriptors: {} rows for {} stages",
+			Descriptors.len(),
+			All_Stages.len()
+		));
+	}
+
+	for (Index, Descriptor) in Descriptors.iter().enumerate() {
+		if Descriptor.Stage != All_Stages[Index] {
+			return Err(format!(
+				"stage descriptors: row {Index} is {} but stage order is {}",
+				Descriptor.Stage.ID(),
+				All_Stages[Index].ID()
+			));
+		}
+
+		if Descriptor.ID.is_empty() || Descriptor.Label.is_empty() || Descriptor.Owner.is_empty() || Descriptor.Command.is_empty() || Descriptor.Green.is_empty() || Descriptor.Red.is_empty() {
+			return Err(format!("stage descriptors: {} has an empty field", Descriptor.ID));
+		}
+
+		if Descriptor.ID != Descriptor.Stage.ID() {
+			return Err(format!(
+				"stage descriptors: {} row id differs from its stage id {}",
+				Descriptor.ID,
+				Descriptor.Stage.ID()
+			));
+		}
+
+		for (Field, Value) in [
+			("ID", Descriptor.ID),
+			("Label", Descriptor.Label),
+			("Owner", Descriptor.Owner),
+		] {
+			if Descriptors.iter().skip(Index + 1).any(|Each| match Field {
+				"ID" => Each.ID == Value,
+				"Label" => Each.Label == Value,
+				_ => Each.Owner == Value,
+			}) {
+				return Err(format!(
+					"stage descriptors: duplicate {Field} {Value}"
+				));
+			}
+		}
+
+		for (Label, List) in [
+			("Inputs", Descriptor.Inputs),
+			("Outputs", Descriptor.Outputs),
+			("Owner_Inputs", Descriptor.Owner_Inputs),
+		] {
+			for (At, Selector) in List.iter().enumerate() {
+				if Selector.is_empty() {
+					return Err(format!(
+						"stage descriptors: {} {Label} selector {At} is empty",
+						Descriptor.ID
+					));
+				}
+
+				if List.iter().skip(At + 1).any(|Each| Each == Selector) {
+					return Err(format!(
+						"stage descriptors: {} repeats {Label} selector {Selector}",
+						Descriptor.ID
+					));
+				}
+			}
+		}
+
+		for Dependency in Descriptor.Dependencies {
+			if !All_Stages.contains(Dependency) {
+				return Err(format!(
+					"stage descriptors: {} depends on undeclared stage {}",
+					Descriptor.ID,
+					Dependency.ID()
+				));
+			}
+
+			if Dependency == &Descriptor.Stage {
+				return Err(format!(
+					"stage descriptors: {} depends on itself",
+					Descriptor.ID
+				));
+			}
+		}
+	}
+
+	let mut Done:Vec<Stage> = Vec::new();
+
+	for Stage in All_Stages {
+		let mut Visiting:Vec<Stage> = Vec::new();
+
+		Visit_Stage(*Stage, &mut Visiting, &mut Done)?;
+	}
+
+	for Container in Stage::Containers() {
+		Container
+			.Validate()
+			.map_err(|Cause| format!("stage container {}: {Cause}", Container.Id()))?;
+	}
+
+	Ok(())
+}
+
+/// Depth-first dependency cycle check over the semantic stage table.
+fn Visit_Stage(Stage:Stage, Visiting:&mut Vec<Stage>, Done:&mut Vec<Stage>) -> Result<(), String> {
+	if Done.contains(&Stage) {
+		return Ok(());
+	}
+
+	if Visiting.contains(&Stage) {
+		return Err(format!("stage descriptors: dependency cycle at {}", Stage.ID()));
+	}
+
+	Visiting.push(Stage);
+
+	for Dependency in Stage.Dependencies() {
+		Visit_Stage(*Dependency, Visiting, Done)?;
+	}
+
+	Visiting.pop();
+
+	Done.push(Stage);
+
+	Ok(())
 }
 
 /// One CLI surface over the shared stage DAG.
@@ -1344,18 +1378,18 @@ fn Run_Mode(
 
 	let mut Outcomes:Vec<Stage_Outcome> = Vec::new();
 
-	let mut Last_Group:Option<crate::Regenerate::Stage::Enum> = None;
+	let mut Last_Group:Option<crate::Regenerate::Stage::RegenerateStageEnum> = None;
 
 	for Node in Ordered {
 		if Selection_Kind == Selection::Regenerate {
 			if let Some(Group) =
-				crate::Regenerate::Stage::Enum::For_Pipeline_Stage(Node)
+				crate::Regenerate::Stage::RegenerateStageEnum::For_Pipeline_Stage(Node)
 			{
 				if Last_Group != Some(Group) {
 					println!(
 						"regenerate: [{}/{}] {}",
 						Group.Order(),
-						crate::Regenerate::Stage::Enum::All().len(),
+						crate::Regenerate::Stage::RegenerateStageEnum::All().len(),
 						Group.Label()
 					);
 
@@ -1375,7 +1409,7 @@ fn Run_Mode(
 	if Selection_Kind == Selection::Regenerate {
 		println!(
 			"regenerate: all {} stages passed",
-			crate::Regenerate::Stage::Enum::All().len()
+			crate::Regenerate::Stage::RegenerateStageEnum::All().len()
 		);
 	}
 
@@ -1692,9 +1726,9 @@ where
 	}
 }
 
-fn Reason(Why:Generator::Runtime::Error::Enum) -> String {
+fn Reason(Why:Generator::Runtime::Error::RuntimeErrorEnum) -> String {
 	match Why {
-		::Generator::Runtime::Error::Enum::Refused(Text) => Text,
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Text) => Text,
 
 		Other => Other.to_string(),
 	}
@@ -1752,6 +1786,7 @@ fn Selector_Matches(Selector:&str, Path:&str) -> bool {
 
 fn Derivation_Selected(Entry:&crate::Derivation::Catalog::Entry) -> bool {
 	Entry.ID != "Maintain.Provenance"
+
 		&& (Entry.Ledger.Policy != "BuildOnly"
 			|| Entry
 				.Ledger
@@ -1770,7 +1805,8 @@ fn Gate_Row_Inputs_Digest(Root:&Path, Name:&str, Fallback:&[&str]) -> String {
 
 		if !Declared.is_empty() {
 			return ::Generator::Provenance::Digest::Declared_Inputs_Digest(
-				Root, &Declared,
+				Root,
+				&Declared,
 			);
 		}
 	}
@@ -1791,7 +1827,8 @@ fn Ledger_Inputs_Digest(Root:&Path, ID:&str, Fallback:&[&str]) -> String {
 	for Row in ::GeneratorRegistry::Generators() {
 		if Row.ID == ID {
 			return ::Generator::Provenance::Digest::Declared_Inputs_Digest(
-				Root, Row.Inputs,
+				Root,
+				Row.Inputs,
 			);
 		}
 	}
@@ -1856,12 +1893,14 @@ fn Codegen_Inputs_Digest(Root:&Path) -> String {
 						Generator.Inputs,
 					);
 
-				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
-					Root,
-					Generator.Outputs,
-				);
+				let Outputs =
+					::Generator::Provenance::Digest::Declared_Outputs(
+						Root,
+						Generator.Outputs,
+					);
 
-				let Output = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+				let Output =
+					Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 				Digest = format!(
 					"{}@{}:{}:{}",
@@ -1892,17 +1931,7 @@ fn Derivations_Inputs_Digest(Root:&Path) -> String {
 			Entry.Ledger.Inputs,
 		);
 
-		let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
-			Root,
-			Entry.Ledger.Outputs,
-		);
-
-		let Output = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
-
-		Parts.push(format!(
-			"{}@{}\t{}\t{}",
-			Entry.ID, Entry.Version, Input, Output
-		));
+		Parts.push(format!("{}@{}\t{}", Entry.ID, Entry.Version, Input));
 	}
 
 	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
@@ -1912,9 +1941,9 @@ fn Derivations_Inputs_Digest(Root:&Path) -> String {
 
 fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<::StateAuthority::Domain>(
-			&::StateAuthority::Input::New(Root),
-		)
+		.Key_Of::<crate::StateAuthority::Domain>(&crate::StateAuthority::Input::New(
+			Root,
+		))
 		.ok()?;
 
 	let Output = Ledger_Outputs_Digest(
@@ -1922,7 +1951,7 @@ fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 		"Maintain.StateAuthority",
 		&[
 			"Target/Knowledge.redb#DerivedStateAuthority",
-			::StateAuthority::TS_Artifact,
+			crate::StateAuthority::TS_Artifact,
 		],
 	);
 
@@ -1930,7 +1959,9 @@ fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 }
 
 fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
-	let Input = crate::Provenance::Domain::Input { Root:Root.to_path_buf() };
+	let Input = crate::Provenance::Domain::Input {
+		Root:Root.to_path_buf(),
+	};
 
 	let Key = Hosted::Derivation::Machine::New()
 		.Key_Of::<crate::Provenance::Domain::Domain>(&Input)
@@ -1954,10 +1985,10 @@ fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
 fn Manual_Inputs_Digest(Root:&Path) -> Option<String> {
 	let Catalog = crate::Manual::Catalog::Fn(Root).ok()?;
 
-	let Catalog_JSON = ::Manual::JSON::Fn(&Catalog).ok()?;
+	let Catalog_JSON = crate::Manual::JSON::Fn(&Catalog).ok()?;
 
 	let Input =
-		::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON).ok()?;
+		crate::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON).ok()?;
 
 	let Output = Declared_Output_State(Root, &[::Manual::Paths::Root]);
 
@@ -2080,8 +2111,8 @@ fn Stage_Digests(
 }
 
 fn Execute_Stage(
-	Root:&Path,
 	Node:Stage,
+	Root:&Path,
 	Mode:&str,
 ) -> Result<Stage_Result, String> {
 	match Node {
@@ -2145,6 +2176,7 @@ fn Execute_Stage(
 								"derived\t{}\tchanged\t{}",
 								Entry.ID,
 								Each.Path.display()
+
 							);
 						}
 					}
@@ -2155,7 +2187,7 @@ fn Execute_Stage(
 		},
 
 		Stage::StateAuthorityPublish => {
-			let Changed = ::StateAuthority::Publish(Root)
+			let Changed = crate::StateAuthority::Publish(Root)
 				.map_err(|Why| format!("Maintain.StateAuthority: {Why}"))?;
 
 			Ok(Stage_Result::New(Changed > 0, "state authority published"))
@@ -2207,8 +2239,7 @@ fn Execute_Stage(
 
 			for Outcome in crate::Gate::Fn() {
 				if !Outcome.Passed {
-					Failed
-						.push(format!("{}: {}", Outcome.Name, Outcome.Detail));
+					Failed.push(format!("{}: {}", Outcome.Name, Outcome.Detail));
 				}
 			}
 

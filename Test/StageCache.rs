@@ -210,7 +210,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -505,7 +505,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	let Published = Store::Derived::Read::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::GenerationRegistry,
+		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 	)
 	.expect("published registry rows");
 
@@ -538,7 +538,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("published registry rows"),
 		Expected
@@ -578,7 +578,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("restored registry rows"),
 		Expected
@@ -612,7 +612,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("republished registry rows"),
 		Expected
@@ -620,15 +620,15 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	// Output changed with the recorded section object intact: the changed
 	// rows are restored from the verified section object and hit.
-	let Other = vec![Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::GenerationRegistry,
+	let Other = vec![Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 
 		Key:String::from("Header"),
 
-		Values:vec![Store::Derived::Column::Type {
+		Values:vec![Store::Derived::Column::DerivedColumn {
 			Name:String::from("Kind"),
 
-			Value:Store::Derived::Value::Enum::Text(String::from("Header")),
+			Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("Header")),
 		}],
 
 		Provenance:String::from("test"),
@@ -638,7 +638,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::GenerationRegistry,
+		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		&Other,
 	)
 	.expect("replace registry rows");
@@ -663,7 +663,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("restored changed registry rows"),
 		Expected
@@ -681,7 +681,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::GenerationRegistry,
+		Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		&Other,
 	)
 	.expect("replace registry rows again");
@@ -706,7 +706,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("restored registry rows"),
 		Expected
@@ -739,7 +739,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store_Path(&Disabled.Root),
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 		)
 		.expect("disabled published rows"),
 		Expected
@@ -765,14 +765,14 @@ fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::MainThreadProtocol,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 		&[MainThread_Row()],
 	)
 	.expect("seed MainThreadProtocol rows");
 
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::StateAuthority,
+		Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 		&[StateAuthority_Row("Authority")],
 	)
 	.expect("seed StateAuthority rows");
@@ -823,24 +823,24 @@ fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 	Identity
 }
 
-fn MainThread_Row() -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::MainThreadProtocol,
+fn MainThread_Row() -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 
 		Key:String::from("Fixture/Method"),
 
 		Values:vec![
-			Store::Derived::Column::Type {
+			Store::Derived::Column::DerivedColumn {
 				Name:String::from("Owner"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from(
+				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from(
 					"StockRenderer",
 				)),
 			},
-			Store::Derived::Column::Type {
+			Store::Derived::Column::DerivedColumn {
 				Name:String::from("Method"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from(
+				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from(
 					"$fixture",
 				)),
 			},
@@ -852,16 +852,16 @@ fn MainThread_Row() -> Store::Derived::Row::Type {
 	}
 }
 
-fn StateAuthority_Row(Key:&str) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::StateAuthority,
+fn StateAuthority_Row(Key:&str) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
 		Key:Key.to_string(),
 
-		Values:vec![Store::Derived::Column::Type {
+		Values:vec![Store::Derived::Column::DerivedColumn {
 			Name:String::from("Authority"),
 
-			Value:Store::Derived::Value::Enum::Text(String::from("Fixture")),
+			Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("Fixture")),
 		}],
 
 		Provenance:String::from("test"),
@@ -902,7 +902,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 		)
 		.expect("state authority rows"),
 		vec![StateAuthority_Row("Authority")]
@@ -954,7 +954,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	// output stale.
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::StateAuthority,
+		Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 		&[StateAuthority_Row("Other")],
 	)
 	.expect("change StateAuthority rows");
@@ -1038,7 +1038,7 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&[Implementation_Row()],
 	)
 	.expect("seed implementation output");
@@ -1149,16 +1149,16 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	);
 }
 
-fn Implementation_Row() -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::ImplementationState,
+fn Implementation_Row() -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
 		Key:String::from("Meta/Schema"),
 
-		Values:vec![Store::Derived::Column::Type {
+		Values:vec![Store::Derived::Column::DerivedColumn {
 			Name:String::from("Section"),
 
-			Value:Store::Derived::Value::Enum::Text(String::from("Meta")),
+			Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("Meta")),
 		}],
 
 		Provenance:String::from(
@@ -2390,7 +2390,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 	// the run hits without rewriting the manifest.
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::ProvenanceLedger,
+		Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 		&[],
 	)
 	.expect("clear provenance ledger section");
@@ -2412,7 +2412,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 	assert!(
 		!Store::Derived::Read::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::ProvenanceLedger,
+			Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 		)
 		.expect("restored provenance rows")
 		.is_empty()
@@ -2431,7 +2431,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	Store::Derived::Replace::Fn(
 		&Store,
-		Store::Derived::Kind::Enum::ProvenanceLedger,
+		Store::Derived::Kind::DerivedKindEnum::ProvenanceLedger,
 		&[],
 	)
 	.expect("clear provenance ledger section");
@@ -2490,14 +2490,14 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	let Outcomes = || {
 		vec![
-			LibraryMaintain::Gate::Outcome::Struct {
+			LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name:String::from("Alpha"),
 
 				Passed:true,
 
 				Detail:String::from("ok"),
 			},
-			LibraryMaintain::Gate::Outcome::Struct {
+			LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name:String::from("Beta"),
 
 				Passed:true,
@@ -2508,7 +2508,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 	};
 
 	// Canonical outcome codec round-trips tabs, newlines and length fields.
-	let Edge = vec![LibraryMaintain::Gate::Outcome::Struct {
+	let Edge = vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 		Name:String::from("Edge"),
 
 		Passed:false,
@@ -2648,7 +2648,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 		"input-1",
 		&Config,
 		|| {
-			vec![LibraryMaintain::Gate::Outcome::Struct {
+			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name:String::from("Broken"),
 
 				Passed:false,
@@ -2711,7 +2711,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -2849,7 +2849,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DirectoryFence;
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -3021,7 +3021,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	let _Environment = Environment::Cache::Fn(Root, true);
 
-	let Operation = LibraryMaintain::Codegen::Engine::Verb::Enum::Endpoint;
+	let Operation = LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::Endpoint;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/Endpoint.rs",
@@ -3157,7 +3157,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::DiagnosticRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::DiagnosticRegistry;
 
 	let Outputs = [
 		"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",
@@ -3286,7 +3286,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	let _Environment = Environment::Cache::Fn(Root, true);
 
-	let Operation = LibraryMaintain::Codegen::Engine::Verb::Enum::PathLayout;
+	let Operation = LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::PathLayout;
 
 	let Relative = "Element/Common/TypeScript/Generated/PathLayout.ts";
 
@@ -3390,7 +3390,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentDescriptor;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::EnvironmentDescriptor;
 
 	let Relative =
 		"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts";
@@ -3498,7 +3498,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::TerminalRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::TerminalRegistry;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
@@ -3628,7 +3628,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::EnvironmentRegistry;
 
 	let Directory = "Element/Common/TypeScript/Generated/EnvironmentRegistry";
 
@@ -3783,7 +3783,7 @@ fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	let _Environment = Environment::Cache::Fn(Root, true);
 
-	let Operation = LibraryMaintain::Codegen::Engine::Verb::Enum::Tier;
+	let Operation = LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::Tier;
 
 	let Relative = "Element/Wind/Source/Utility/Tier.ts";
 
@@ -3887,7 +3887,7 @@ fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
-		LibraryMaintain::Codegen::Engine::Verb::Enum::URISchemeRegistry;
+		LibraryMaintain::Codegen::Engine::Verb::EngineVerbEnum::URISchemeRegistry;
 
 	let Outputs = [
 		"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",

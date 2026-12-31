@@ -12,23 +12,23 @@
 /// The comparison one binary operator names.
 pub fn Fn(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
 	match Operator {
-		ast::BinaryOperator::LessThan => Ok(crate::Editor::Project::Expression::Comparison::Enum::LessThan),
+		ast::BinaryOperator::LessThan => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::LessThan),
 
-		ast::BinaryOperator::LessEqualThan => Ok(crate::Editor::Project::Expression::Comparison::Enum::LessThanOrEqual),
+		ast::BinaryOperator::LessEqualThan => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::LessThanOrEqual),
 
-		ast::BinaryOperator::GreaterThan => Ok(crate::Editor::Project::Expression::Comparison::Enum::GreaterThan),
+		ast::BinaryOperator::GreaterThan => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::GreaterThan),
 
 		ast::BinaryOperator::GreaterEqualThan => {
-			Ok(crate::Editor::Project::Expression::Comparison::Enum::GreaterThanOrEqual)
+			Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::GreaterThanOrEqual)
 		},
 
-		ast::BinaryOperator::StrictEquality => Ok(crate::Editor::Project::Expression::Comparison::Enum::StrictEqual),
+		ast::BinaryOperator::StrictEquality => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::StrictEqual),
 
-		ast::BinaryOperator::StrictInequality => Ok(crate::Editor::Project::Expression::Comparison::Enum::StrictNotEqual),
+		ast::BinaryOperator::StrictInequality => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::StrictNotEqual),
 
-		ast::BinaryOperator::Equality => Ok(crate::Editor::Project::Expression::Comparison::Enum::Equal),
+		ast::BinaryOperator::Equality => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::Equal),
 
-		ast::BinaryOperator::Inequality => Ok(crate::Editor::Project::Expression::Comparison::Enum::NotEqual),
+		ast::BinaryOperator::Inequality => Ok(crate::Editor::Project::Expression::Comparison::ExpressionComparison::NotEqual),
 
 		_ => {
 			Err(Refusal::New(
@@ -42,16 +42,9 @@ pub fn Fn(Operator:ast::BinaryOperator) -> Result<Comparison, Refusal> {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
-	Lower::Contract::Refusal::Struct as Refusal,
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Lower::Contract::Refusal::ContractRefusal as Refusal,
+	Project::Expression::{
+		Comparison::ExpressionComparison as Comparison,
+		Expression::ExpressionExpression as Expression,
 	},
 };

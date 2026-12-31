@@ -12,16 +12,16 @@ pub fn Fn(
 	Files:&[String],
 
 	Group:usize,
-) -> Type<git2::Oid> {
+) -> ErrorResultType<git2::Oid> {
 	let Head = crate::Upkeep::Commit::Save::Group::HeadTree::Fn(Handle).ok();
 
 	let Real = Handle
 		.index()
-		.map_err(|Cause| Enum::Git(format!("index: {}", Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Git(format!("index: {}", Cause)))?;
 
 	let Source = Real
 		.path()
-		.ok_or_else(|| Enum::Git("the index has no path".to_string()))?;
+		.ok_or_else(|| RuntimeErrorEnum::Git("the index has no path".to_string()))?;
 
 	let Copy = env::temp_dir().join(format!(
 		"maintain-save-{}-{}.index",
@@ -29,7 +29,7 @@ pub fn Fn(
 		Group
 	));
 
-	fs::copy(Source, &Copy).map_err(Enum::IO)?;
+	fs::copy(Source, &Copy).map_err(RuntimeErrorEnum::IO)?;
 
 	let Written = crate::Upkeep::Commit::Save::Write::TreeOf::Fn(
 		&Copy,
@@ -44,9 +44,12 @@ pub fn Fn(
 	Written
 }
 
-use std::{env, fs, path::Path};
+use std::{
+	env,
+	fs,
+};
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Report;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

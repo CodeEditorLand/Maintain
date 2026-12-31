@@ -9,12 +9,12 @@
 //! - One leaf of `DeriveReverse::Reverse::Sender::Patterns`; the parent module owns
 //!   the shared contract.
 
-impl Struct {
+impl SenderPatterns {
 	/// Compile the scan patterns.
-	pub fn Fn() -> Type<Self> {
-		let Build = |Source:&str| -> Type<Regex> {
+	pub fn Fn() -> ErrorResultType<Self> {
+		let Build = |Source:&str| -> ErrorResultType<Regex> {
 			Hosted::Regex::Compile::Fn(Source)
-				.map_err(|Why| Enum::Manifest(format!("reverse sender: {Why}")))
+				.map_err(|Why| RuntimeErrorEnum::Manifest(format!("reverse sender: {Why}")))
 		};
 
 		Ok(Self {
@@ -56,6 +56,6 @@ impl Struct {
 }
 
 use regex::Regex;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::Reverse::Sender::Patterns::Struct;
+use crate::Reverse::Sender::Patterns::SenderPatterns;

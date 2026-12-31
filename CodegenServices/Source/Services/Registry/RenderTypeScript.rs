@@ -176,4 +176,4 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 
 use std::fmt::Write as _;
 
-use super::Row::Struct as Row;
+use super::Row::RegistryRowRow as Row;

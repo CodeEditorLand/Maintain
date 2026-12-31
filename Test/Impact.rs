@@ -945,34 +945,34 @@ fn impact_closure_json_matches_report_selection_projections() {
 			&Closure,
 		);
 
-	assert_eq!(Counts.Owners, Closure.Owners.len());
+	assert_eq!(Counts.Owners.Value(), Closure.Owners.len() as u64);
 
-	assert_eq!(Counts.Fact_Families, Closure.Fact_Families.len());
+	assert_eq!(Counts.Fact_Families.Value(), Closure.Fact_Families.len() as u64);
 
-	assert_eq!(Counts.Producers, Closure.Producers.len());
+	assert_eq!(Counts.Producers.Value(), Closure.Producers.len() as u64);
 
-	assert_eq!(Counts.Artifacts, Closure.Artifacts.len());
+	assert_eq!(Counts.Artifacts.Value(), Closure.Artifacts.len() as u64);
 
-	assert_eq!(Counts.Stages, Closure.Stages.len());
+	assert_eq!(Counts.Stages.Value(), Closure.Stages.len() as u64);
 
-	assert_eq!(Counts.Shards, Closure.Shards.len());
+	assert_eq!(Counts.Shards.Value(), Closure.Shards.len() as u64);
 
-	assert_eq!(Counts.Cross_Owner, Closure.Cross_Owner.len());
+	assert_eq!(Counts.Cross_Owner.Value(), Closure.Cross_Owner.len() as u64);
 
-	assert_eq!(Counts.Cross_Shard, Closure.Cross_Shard.len());
+	assert_eq!(Counts.Cross_Shard.Value(), Closure.Cross_Shard.len() as u64);
 
-	assert_eq!(Counts.Reasons, Closure.Reasons.len());
+	assert_eq!(Counts.Reasons.Value(), Closure.Reasons.len() as u64);
 
 	assert_eq!(
-		Counts.Total,
-		Closure.Owners.len()
+		Counts.Total.Value(),
+		(Closure.Owners.len()
 			+ Closure.Fact_Families.len()
 			+ Closure.Producers.len()
 			+ Closure.Artifacts.len()
 			+ Closure.Stages.len()
 			+ Closure.Shards.len()
 			+ Closure.Cross_Owner.len()
-			+ Closure.Cross_Shard.len()
+			+ Closure.Cross_Shard.len()) as u64
 	);
 
 	assert_eq!(Counts.Mode, Closure.Mode.Label());
@@ -985,7 +985,7 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	let Selection_Impact = Selection.Impact.as_ref().expect("selection impact");
 
-	assert_eq!(Selection_Impact.Producers, Closure.Producers.len());
+	assert_eq!(Selection_Impact.Producers.Value(), Closure.Producers.len() as u64);
 
 	assert_eq!(Selection_Impact.Total, Counts.Total);
 

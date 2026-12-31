@@ -10,7 +10,7 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-impl Struct {
+impl RecordClient {
 	/// Read a `Require` document and declare it as a build input.
 	///
 	/// # Errors
@@ -18,7 +18,7 @@ impl Struct {
 	/// Returns `Err` when the watch cannot be emitted, the file cannot be
 	/// read, or its length exceeds `RequireLimit`.
 	pub fn ReadRequire(Path:&Path) -> Result<String> {
-		Compositional::Build::Build::Struct::Emit_Watch(
+		Compositional::Build::Build::BuildBuild::Emit_Watch(
 			&Path.display().to_string(),
 		)?;
 
@@ -51,5 +51,5 @@ impl Struct {
 
 use std::{fs, path::Path};
 
-use crate::Contract::Result::Type as Result;
-use super::Struct;
+use crate::Contract::Result::ContractResultType as Result;
+use super::RecordClient;

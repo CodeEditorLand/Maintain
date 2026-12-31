@@ -32,4 +32,4 @@ pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
 
 use std::path::PathBuf;
 
-use crate::Contract::Result::Type as Result;
+use crate::Contract::Result::ContractResultType as Result;

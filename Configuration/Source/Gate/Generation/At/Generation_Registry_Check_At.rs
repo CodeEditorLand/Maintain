@@ -18,7 +18,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 pub fn Check(
 	LandRoot:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
 	if Ledger.Schema != "Land.Generation/1" {
 		return Err(format!(
@@ -27,7 +27,7 @@ pub fn Check(
 		));
 	}
 
-	let mut Owners:BBTreeMap<&str, &crate::Registry::Ledger::Owner::Struct> =
+	let mut Owners:BBTreeMap<&str, &crate::Registry::Ledger::Owner::LedgerOwnerRow> =
 		BBTreeMap::new();
 
 	for Owner in &Ledger.Owners {
@@ -176,7 +176,7 @@ pub fn Check(
 			return Err(format!("generator `{}` is discovered twice", Each.ID));
 		}
 
-		let Rows:Vec<&crate::Registry::Ledger::Row::Struct> =
+		let Rows:Vec<&crate::Registry::Ledger::Row::LedgerRowRow> =
 			Ledger.Generators.iter().filter(|Row| Row.ID == Each.ID).collect();
 
 		if Rows.len() != 1 {
@@ -355,6 +355,9 @@ pub fn Check(
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};

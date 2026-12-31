@@ -22,7 +22,7 @@ pub fn Fn(
 	DryRun:bool,
 
 	Apply:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	::Release::Plan::Fn(
@@ -35,5 +35,5 @@ pub fn Fn(
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

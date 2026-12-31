@@ -10,7 +10,7 @@ fn Fn() {
 
 	let Target = At.display().to_string();
 
-	let mut Each = Artifact::Machine::Struct::New(Echo, "");
+	let mut Each = Artifact::Machine::ArtifactMachine::New(Echo, "");
 
 	Each.Plan(&Target).expect("plan");
 
@@ -35,7 +35,7 @@ fn Fn() {
 
 	let Current = std::fs::read_to_string(&At).expect("read");
 
-	let mut Again = Artifact::Machine::Struct::New(Echo, &Current);
+	let mut Again = Artifact::Machine::ArtifactMachine::New(Echo, &Current);
 
 	Again.Plan(&Target).expect("plan");
 
@@ -65,4 +65,4 @@ fn Fn() {
 use ::Generator::Codegen::Engine::Emit;
 use Store::{Build::Generation::Artifact, Workflow::Receipt};
 
-use crate::Support::{Echo::Struct as Echo, Scratch::Struct as Scratch};
+use crate::Support::{Echo::SupportEchoRow as Echo, Scratch::SupportScratch as Scratch};

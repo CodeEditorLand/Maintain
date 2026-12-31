@@ -10,10 +10,10 @@
 //!   shared contract.
 
 /// The predicate forms one `Matches` body states.
-pub fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
+pub fn Fn(Statements:&[Stmt]) -> Vec<Predicate::ProjectPredicateEnum> {
 	match Find(Statements) {
 		Some(Value) => {
-			let mut Forms:Vec<Predicate::Enum> = Vec::new();
+			let mut Forms:Vec<Predicate::ProjectPredicateEnum> = Vec::new();
 
 			for Arm in &Value.arms {
 				match &*Arm.body {
@@ -25,7 +25,7 @@ pub fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 										Forms.extend(
 											Patterns(&Arm.pat)
 												.into_iter()
-												.map(Predicate::Enum::Exact),
+												.map(Predicate::ProjectPredicateEnum::Exact),
 										)
 									},
 
@@ -48,7 +48,7 @@ pub fn Fn(Statements:&[Stmt]) -> Vec<Predicate::Enum> {
 			match Statements.last() {
 				Some(Stmt::Expr(Value, _)) => ExprForms(Value),
 
-				_ => vec![Predicate::Enum::Other("no predicate".to_string())],
+				_ => vec![Predicate::ProjectPredicateEnum::Other("no predicate".to_string())],
 			}
 		},
 	}

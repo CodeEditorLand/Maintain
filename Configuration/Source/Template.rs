@@ -28,6 +28,8 @@
 
 pub mod Docs;
 
+pub mod EnvironmentLayerDescriptor;
+
 pub mod Profiles;
 
 pub mod Registry;

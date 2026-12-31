@@ -70,6 +70,78 @@
 //!   Eliminated form stage or the folded contract schema/renderer can change
 //!   the emitted bytes; the engine key only sees inputs and this version.
 
+
+/// Canonical CodegenDTOInput Container kind (`Body = Input`).
+Carrier::Define_Container_Kind!(
+	InputKind,
+	"CodegenDTOInput",
+	Input,
+	Columns = ["Root", "Record"]
+);
+/// Canonical Container row for one Input.
+pub type InputContainer = Carrier::Row<InputKind>;
+
+impl Input {
+	/// Wraps this Input row as one canonical Container row.
+	pub fn As_Container(&self) -> InputContainer {
+		InputContainer::From_Body(format!("CodegenDTOInput:{}", self.Record), self.clone())
+	}
+}
+
+/// Validates one Rendered row: Relative is required.
+pub fn Validate_Rendered(Body:&Rendered) -> Result<(), String> {
+	if Body.Relative.trim().is_empty() {
+		return Err(String::from("CodegenDTORendered: Relative is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenDTORendered Container kind (`Body = Rendered`).
+Carrier::Define_Container_Kind!(
+	RenderedKind,
+	"CodegenDTORendered",
+	Rendered,
+	Columns = ["Relative", "Text"],
+	Validate = Validate_Rendered
+);
+/// Canonical Container row for one Rendered.
+pub type RenderedContainer = Carrier::Row<RenderedKind>;
+
+impl Rendered {
+	/// Wraps this Rendered row as one canonical Container row.
+	pub fn As_Container(&self) -> RenderedContainer {
+		RenderedContainer::From_Body(format!("CodegenDTORendered:{}", self.Relative), self.clone())
+	}
+}
+
+/// Validates one Output row: Certificate is required.
+pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+	if Body.Certificate.trim().is_empty() {
+		return Err(String::from("CodegenDTOOutput: Certificate is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenDTOOutput Container kind (`Body = Output`).
+Carrier::Define_Container_Kind!(
+	OutputKind,
+	"CodegenDTOOutput",
+	Output,
+	Columns = ["Families", "Items", "Contract_Types", "Contract_Contracts", "Contract_Checks", "Artifacts", "Certificate"],
+	Validate = Validate_Output
+);
+/// Canonical Container row for one Output.
+pub type OutputContainer = Carrier::Row<OutputKind>;
+
+impl Output {
+	/// Wraps this Output row as one canonical Container row.
+	pub fn As_Container(&self) -> OutputContainer {
+		OutputContainer::From_Body(format!("CodegenDTOOutput:{}", self.Certificate), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
@@ -767,4 +839,4 @@ impl DerivationDomain for Domain {
 	}
 }
 
-use ::DeriveDTO::DTO::Model::Family_Model::Struct as Family_Model;
+use ::DeriveDTO::DTO::Model::Family_Model::ModelFamily_Model as Family_Model;

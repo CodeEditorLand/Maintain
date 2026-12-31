@@ -8,7 +8,7 @@
 
 /// Map a library failure into the CLI's runtime error.
 pub(super) fn Fn(
-	Cause:Eliminate::Contract::Error::Enum,
-) -> ::Generator::Runtime::Error::Enum {
-	::Generator::Runtime::Error::Enum::Refused(Cause.to_string())
+	Cause:Eliminate::Contract::Error::ContractErrorEnum,
+) -> ::Generator::Runtime::Error::RuntimeErrorEnum {
+	::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Cause.to_string())
 }

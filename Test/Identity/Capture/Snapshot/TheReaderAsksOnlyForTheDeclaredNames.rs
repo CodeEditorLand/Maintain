@@ -9,8 +9,8 @@ fn Fn() {
 	let Asked:RefCell<Vec<String>> = RefCell::new(Vec::new());
 
 	let _ = Configuration::Read::Fn(
-		Schema::Type::Current,
-		Profile::Enum::Declared,
+		Schema::IdentitySchema::Current,
+		Profile::IdentityProfile::Declared,
 		&Inventory,
 		|Name| {
 			Asked.borrow_mut().push(Name.to_string());
@@ -39,14 +39,8 @@ use std::cell::RefCell;
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
 	Inventory,
 	Profile,
 	Schema,
 	Snapshot,
-	Struct,
 };

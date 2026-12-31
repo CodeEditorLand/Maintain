@@ -45,41 +45,41 @@ fn Gate_Key(Key:&str) -> String { format!("Gate/{Key}") }
 
 fn Projection_Key(Key:&str) -> String { format!("Projection/{Key}") }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::Text(Value.to_string()),
+		Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
 
-fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::Flag(Value),
+		Value:Store::Derived::Value::DerivedValueEnum::Flag(Value),
 	}
 }
 
-fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
 
-		Value:Store::Derived::Value::Enum::TextList(Values),
+		Value:Store::Derived::Value::DerivedValueEnum::TextList(Values),
 	}
 }
 
 fn Row(
 	Key:String,
 
-	Values:Vec<Store::Derived::Column::Type>,
+	Values:Vec<Store::Derived::Column::DerivedColumn>,
 
 	Provenance:&str,
 
 	Digest:&str,
-) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::FeatureGraph,
+) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 
 		Key,
 
@@ -96,16 +96,16 @@ fn Edge_Key(Kind:&str, From:&str, To:&str) -> String {
 }
 
 /// Project the canonical feature graph into flat `FeatureGraph` derived rows.
-pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = format!("{}@{}", Contract::DomainID, Contract::Version);
 
 	let Digest = Core.Digest.as_str();
 
-	let mut Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Push = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
+	let mut Push = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
 		if Seen.insert(Key.clone()) {
 			Rows.push(Row(Key, Values, Provenance.as_str(), Digest));
 		}
@@ -428,12 +428,12 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::Type> {
 }
 
 fn Column_Text<'a>(
-	Row:&'a Store::Derived::Row::Type,
+	Row:&'a Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
 ) -> Option<&'a str> {
 	match Row.Column(Name) {
-		Some(Store::Derived::Value::Enum::Text(Value)) => Some(Value.as_str()),
+		Some(Store::Derived::Value::DerivedValueEnum::Text(Value)) => Some(Value.as_str()),
 		_ => None,
 	}
 }

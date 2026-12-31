@@ -15,12 +15,40 @@
 
 /// One route prefix and its tier capability.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ProjectTier {
 	/// The route prefix the Mountain dispatcher gates on.
 	pub Prefix:String,
 
 	/// The tier capability name (`Auth`, `Debug`, ...).
 	pub Capability:String,
+}
+
+
+/// Validates one ProjectTier row: Prefix is required.
+pub fn Validate_ProjectTier(Body:&ProjectTier) -> Result<(), String> {
+	if Body.Prefix.trim().is_empty() {
+		return Err(String::from("DeriveChannelProjectTier: Prefix is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveChannelProjectTier Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectTierKind,
+	"DeriveChannelProjectTier",
+	ProjectTier,
+	Columns = ["Prefix", "Capability"],
+	Validate = Validate_ProjectTier
+);
+/// Canonical Container row for one ProjectTier.
+pub type ProjectTierContainer = Carrier::Row<ProjectTierKind>;
+
+impl ProjectTier {
+	/// Wraps this ProjectTier row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectTierContainer {
+		ProjectTierContainer::From_Body(format!("DeriveChannelProjectTier:{}", self.Prefix), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

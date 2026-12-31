@@ -18,7 +18,7 @@
 /// Returns `Err` when `Text` does not parse, the `Rows` const is missing, a
 /// legacy row is not a three-string tuple, or the compact `STRINGS`/`ROW_*`
 /// tables are missing, malformed or out of range.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
+pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::RecordClaim>, Vec<String>> {
 	let File = syn::parse_file(Text)
 		.map_err(|Cause| vec![format!("{Path}: {Cause}")])?;
 
@@ -51,7 +51,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 	};
 
 	if let Some(Array) = Legacy {
-		let mut Out:Vec<Claim::Struct> = Vec::new();
+		let mut Out:Vec<Claim::RecordClaim> = Vec::new();
 
 		for Element in &Array.elems {
 			let syn::Expr::Tuple(Tuple) = Element else {
@@ -91,7 +91,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 				)]);
 			}
 
-			Out.push(Claim::Struct {
+			Out.push(Claim::RecordClaim {
 				Domain:Parts[0].clone(),
 
 				Kind:Parts[2].clone(),
@@ -133,7 +133,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 		return Err(Compact_Error());
 	}
 
-	let mut Out:Vec<Claim::Struct> = Vec::with_capacity(Domains.len());
+	let mut Out:Vec<Claim::RecordClaim> = Vec::with_capacity(Domains.len());
 
 	for Index in 0..Domains.len() {
 		let Domain = Strings
@@ -151,7 +151,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Claim::Struct>, Vec<String>> {
 			.cloned()
 			.ok_or_else(Compact_Error)?;
 
-		Out.push(Claim::Struct { Domain, Kind, Pattern });
+		Out.push(Claim::RecordClaim { Domain, Kind, Pattern });
 	}
 
 	Ok(Out)

@@ -30,32 +30,32 @@ pub const Schema:&str = "Land.DependencyManifest/1";
 
 /// The one typed upstream and dependency pin manifest.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct DependencyManifest {
 	/// The schema tag.
 	pub Schema:&'static str,
 
 	/// The pinned upstream runtime and toolchain versions.
-	pub Upstream:Upstream::Struct,
+	pub Upstream:Upstream::DependencyUpstream,
 
 	/// The pinned Cargo crate versions projected from the root `Cargo.toml`.
-	pub Crates:Vec<Crate_Pin::Struct>,
+	pub Crates:Vec<Crate_Pin::CratePin>,
 
 	/// The pinned upstream product extensions.
-	pub Extensions:&'static [Extension::Struct],
+	pub Extensions:&'static [Extension::DependencyExtension],
 
 	/// The root gitlink pins.
-	pub Gitlinks:&'static [Gitlink::Struct],
+	pub Gitlinks:&'static [Gitlink::DependencyGitlink],
 
 	/// The package-manager pins.
-	pub Package_Manager:Package_Manager::Struct,
+	pub Package_Manager:Package_Manager::DependencyPackageManager,
 }
 
 /// The authored non-Cargo manifest; `Load` adds the projected crate pins.
-pub fn Static() -> Struct {
-	Struct {
+pub fn Static() -> DependencyManifest {
+	DependencyManifest {
 		Schema,
 
-		Upstream:Upstream::Struct {
+		Upstream:Upstream::DependencyUpstream {
 			VSCodeRevision:"c3f5c41d66ddea451fbce015b1e5c5e0fd31ac99",
 
 			VSCodeVersion:"1.152.0",
@@ -77,7 +77,7 @@ pub fn Static() -> Struct {
 
 		Gitlinks:crate::Gitlink::ROWS,
 
-		Package_Manager:Package_Manager::Struct {
+		Package_Manager:Package_Manager::DependencyPackageManager {
 			PnpmVersion:"12.30.1",
 
 			PnpmIntegrity:"sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
@@ -99,8 +99,8 @@ pub fn Static() -> Struct {
 /// # Errors
 ///
 /// Returns the root manifest read/parse error.
-pub fn Load(Root:&Path) -> Result<Struct, String> {
-	Ok(Struct {
+pub fn Load(Root:&Path) -> Result<DependencyManifest, String> {
+	Ok(DependencyManifest {
 		Crates:crate::Project::Cargo_Pins(Root)?,
 
 		..Static()
@@ -120,7 +120,7 @@ fn Is_Hex(Value:&str, Length:usize) -> bool {
 /// # Errors
 ///
 /// Returns the first malformed or inconsistent field.
-pub fn Validate(Manifest:&Struct) -> Result<(), String> {
+pub fn Validate(Manifest:&DependencyManifest) -> Result<(), String> {
 	if Manifest.Schema != Schema {
 		return Err(format!(
 			"schema is `{}`, expected `{Schema}`",
@@ -283,7 +283,7 @@ pub fn Validate(Manifest:&Struct) -> Result<(), String> {
 }
 
 /// Render the canonical key/value text whose SHA-256 is the manifest digest.
-pub fn Render(Manifest:&Struct) -> String {
+pub fn Render(Manifest:&DependencyManifest) -> String {
 	let mut Lines:Vec<String> = Vec::new();
 
 	Lines.push(format!("Schema={}", Manifest.Schema));
@@ -386,6 +386,34 @@ pub fn Render(Manifest:&Struct) -> String {
 #[cfg(test)]
 mod Tests {
 
+
+/// Validates one DependencyManifest row: Schema is required.
+pub fn Validate_DependencyManifest(Body:&DependencyManifest) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("DependencyDependencyManifest: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyDependencyManifest Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DependencyManifestKind,
+	"DependencyDependencyManifest",
+	DependencyManifest,
+	Columns = ["Schema", "Upstream", "Crates", "Extensions", "Gitlinks", "Package_Manager"],
+	Validate = Validate_DependencyManifest
+);
+/// Canonical Container row for one DependencyManifest.
+pub type DependencyManifestContainer = Carrier::Row<DependencyManifestKind>;
+
+impl DependencyManifest {
+	/// Wraps this DependencyManifest row as one canonical Container row.
+	pub fn As_Container(&self) -> DependencyManifestContainer {
+		DependencyManifestContainer::From_Body(format!("DependencyDependencyManifest:{}", self.Schema), self.clone())
+	}
+}
+
 use bbtree::unsync::BBTreeSet;
 
 	use super::*;
@@ -403,8 +431,8 @@ use bbtree::unsync::BBTreeSet;
 
 	#[test]
 	fn a_duplicate_crate_pin_is_refused() {
-		let Duplicate:Vec<Crate_Pin::Struct> = vec![
-			Crate_Pin::Struct {
+		let Duplicate:Vec<Crate_Pin::CratePin> = vec![
+			Crate_Pin::CratePin {
 				Name:String::from("tauri"),
 
 				Version:String::from("2.13.1"),
@@ -412,7 +440,7 @@ use bbtree::unsync::BBTreeSet;
 				Section:Crate_Pin::Section::Workspace,
 			},
 
-			Crate_Pin::Struct {
+			Crate_Pin::CratePin {
 				Name:String::from("tauri"),
 
 				Version:String::from("2.13.1"),
@@ -421,15 +449,15 @@ use bbtree::unsync::BBTreeSet;
 			},
 		];
 
-		let Mutated = Struct { Crates:Duplicate, ..Static() };
+		let Mutated = DependencyManifest { Crates:Duplicate, ..Static() };
 
 		assert!(Validate(&Mutated).is_err());
 	}
 
 	#[test]
 	fn a_short_revision_is_refused() {
-		let Mutated = Struct {
-			Upstream:Upstream::Struct {
+		let Mutated = DependencyManifest {
+			Upstream:Upstream::DependencyUpstream {
 				VSCodeRevision:"abc",
 
 				..Static().Upstream

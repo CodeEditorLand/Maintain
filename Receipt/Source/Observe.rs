@@ -34,18 +34,18 @@ pub fn Fn(
 	Tree:&Path,
 
 	Facts:&Path,
-) -> Result<Type::Struct, Fault::Enum> {
+) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
 	let Facts = ::Resolve::Load::Fn(Facts)
-		.map_err(|Each| Fault::Enum::Tree(format!("{Each}")))?;
+		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
 	let mut Observed = {
-		let Eliminated:Vec<Observed::Struct> = Facts
+		let Eliminated:Vec<Observed::ReceiptObserved> = Facts
 			.Services
 			.par_iter()
 			.map(|Each| {
 				let At = Tree.join(&Each.Module);
 
-				Observed::Struct {
+				Observed::ReceiptObserved {
 					Digest:match Hosted::Digest::Stream::Read(&At) {
 						Ok((Digest, _)) => Digest,
 
@@ -64,7 +64,7 @@ pub fn Fn(
 
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	let Receipt = Type::Struct {
+	let Receipt = Type::ReceiptReceipt {
 		Observed,
 
 		Schema:Schema::Const.to_string(),

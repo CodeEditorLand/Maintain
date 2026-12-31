@@ -7,17 +7,17 @@ pub(crate) fn Fn(
 	Directory:&Path,
 
 	DryRun:bool,
-) -> Type<(usize, usize)> {
+) -> ErrorResultType<(Common::Notice::ContainerCount, Common::Notice::ContainerCount)> {
 	if !Directory.is_dir() {
 		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
 
-		return Ok((0, 0));
+		return Ok((Common::Notice::ContainerCount::Zero(), Common::Notice::ContainerCount::Zero()));
 	}
 
 	if DryRun {
 		println!("  plan\tinspect\t{}", Directory.display());
 
-		return Ok((0, 0));
+		return Ok((Common::Notice::ContainerCount::Zero(), Common::Notice::ContainerCount::Zero()));
 	}
 
 	let Found = ::Runtime::Walk::Fn::Fn(
@@ -38,14 +38,14 @@ pub(crate) fn Fn(
 	// on the pool and the offenders are collected in walk order.
 	let Clean = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Found.Paths,
-		|At:&PathBuf| -> Type<bool> {
-			let Bytes = fs::read(At).map_err(Enum::IO)?;
+		|At:&PathBuf| -> ErrorResultType<bool> {
+			let Bytes = fs::read(At).map_err(RuntimeErrorEnum::IO)?;
 
 			Ok(crate::Test::Telemetry::Match::Hits::Fn(&Bytes).is_empty())
 		},
 	)?;
 
-	let Files = Found.Paths.len();
+	let Files = Common::Notice::ContainerCount::New(Found.Paths.len() as u64);
 
 	let Offenders:Vec<PathBuf> = Found
 		.Paths
@@ -62,9 +62,9 @@ pub(crate) fn Fn(
 
 	match Offenders.is_empty() {
 		true => {
-			println!("  pass\t{}\t{}\tfiles", Name, Files);
+			println!("  pass\t{}\t{}\tfiles", Name, Files.Value());
 
-			Ok((1, 0))
+			Ok((Common::Notice::ContainerCount::One(), Common::Notice::ContainerCount::Zero()))
 		},
 
 		false => {
@@ -78,7 +78,7 @@ pub(crate) fn Fn(
 				}
 			}
 
-			Ok((1, 1))
+			Ok((Common::Notice::ContainerCount::One(), Common::Notice::ContainerCount::One()))
 		},
 	}
 }
@@ -88,5 +88,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

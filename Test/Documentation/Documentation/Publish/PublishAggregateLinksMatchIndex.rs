@@ -66,8 +66,15 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::DocumentationCore::{Scope, Tree};
-use LibraryMaintain::Documentation::{Publish, Render};
+use ::DocumentationCore::{
+	Scope,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::{
+	Publish,
+	Render,
+};

@@ -24,7 +24,7 @@
 
 /// One Plan-versus-Export comparison.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Type {
+pub struct RecordReconciliation {
 	/// The Plan that was read.
 	pub Plan:String,
 
@@ -69,6 +69,34 @@ pub struct Type {
 	/// Receipts whose artifact could not be read, so neither correctness nor
 	/// drift was established.
 	pub Unverified:Vec<String>,
+}
+
+
+/// Validates one Type row: Plan is required.
+pub fn Validate_Type(Body:&RecordReconciliation) -> Result<(), String> {
+	if Body.Plan.trim().is_empty() {
+		return Err(String::from("KnowledgeType: Plan is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical KnowledgeType Container kind (`Body = Type`).
+Carrier::Define_Container_Kind!(
+	TypeKind,
+	"KnowledgeType",
+	RecordReconciliation,
+	Columns = ["Plan", "Export", "Projection", "Operation", "Receipt", "Missing", "Stale", "Failed", "Superseded", "Foreign", "Legacy", "Drifted", "Unverified"],
+	Validate = Validate_Type
+);
+/// Canonical Container row for one Type.
+pub type TypeContainer = Carrier::Row<TypeKind>;
+
+impl RecordReconciliation {
+	/// Wraps this Type row as one canonical Container row.
+	pub fn As_Container(&self) -> TypeContainer {
+		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Plan), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

@@ -21,7 +21,7 @@
 ///
 /// Returns `Fault::Enum::Missing` when either root is not a directory, and
 /// `Fault::Enum::Read` when a directory or file cannot be read.
-pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
+pub fn Fn(A:&Path, B:&Path) -> Result<Report::ReplayReportRow, Fault::VerifyFaultEnum> {
 	let Left = Collect::Fn(A)?;
 
 	let Right = Collect::Fn(B)?;
@@ -39,10 +39,10 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 	// file.
 	let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
 
-	let Checked:Vec<Option<Divergence::Struct>> =
+	let Checked:Vec<Option<Divergence::ReplayDivergence>> =
 		::Runtime::Pool::Ordered::Each::Fn(
 			&Ordered,
-			|Key:&String| -> Result<Option<Divergence::Struct>, Fault::Enum> {
+			|Key:&String| -> Result<Option<Divergence::ReplayDivergence>, Fault::VerifyFaultEnum> {
 				let L = Left.get(Key);
 
 				let R = Right.get(Key);
@@ -59,7 +59,7 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 					true => Ok(None),
 
 					false => {
-						Ok(Some(Divergence::Struct {
+						Ok(Some(Divergence::ReplayDivergence {
 							A:Show::Fn(&First),
 
 							B:Show::Fn(&Second),
@@ -89,7 +89,7 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 		Divergences.push(Divergence);
 	}
 
-	Ok(Report::Struct {
+	Ok(Report::ReplayReportRow {
 		Compared:Keys.len(),
 
 		Identical:Divergences.is_empty(),

@@ -34,6 +34,6 @@ pub fn Fn(Value:&ast::Statement<'_>, Out:&mut Found) {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Diff::Extract::{
-	Contract::Found::Struct as Found,
+	Contract::Found::ContractFound as Found,
 	Read::Declarations::Fn as Declarations,
 };

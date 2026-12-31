@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the workspace handlers: `Build`, `Clean`, `Container`, `Debug`,
-//!   `Dev`, `Legacy`, `List`, `Policy` and `Scopes`.
+//! - Declares the workspace handlers: `Build`, `Clean`, `Debug`, `Dev`,
+//!   `Legacy`, `List`, `Policy`, `Scopes` and `TelemetryStack`.
 //!
 //! ## Limits
 //!
@@ -13,8 +13,6 @@
 pub mod Build;
 
 pub mod Clean;
-
-pub mod Container;
 
 pub mod Debug;
 
@@ -27,3 +25,5 @@ pub mod List;
 pub mod Policy;
 
 pub mod Scopes;
+
+pub mod TelemetryStack;

@@ -52,7 +52,7 @@ pub mod NPM;
 
 /// One manifest the policy lets the pass see.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ManifestManifest {
 	/// The absolute path of the manifest file.
 	pub Path:PathBuf,
 
@@ -63,10 +63,38 @@ pub struct Struct {
 	pub Scope:String,
 
 	/// Which ecosystem owns the file.
-	pub Kind:Kind::Enum,
+	pub Kind:Kind::ManifestKindEnum,
 
 	/// Whether the file sits inside the vendored fork tree.
 	pub Dependent:bool,
+}
+
+
+/// Validates one ManifestManifest row: Scope is required.
+pub fn Validate_ManifestManifest(Body:&ManifestManifest) -> Result<(), String> {
+	if Body.Scope.trim().is_empty() {
+		return Err(String::from("ManifestManifestManifest: Scope is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ManifestManifestManifest Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ManifestManifestKind,
+	"ManifestManifestManifest",
+	ManifestManifest,
+	Columns = ["Path", "Directory", "Scope", "Kind", "Dependent"],
+	Validate = Validate_ManifestManifest
+);
+/// Canonical Container row for one ManifestManifest.
+pub type ManifestManifestContainer = Carrier::Row<ManifestManifestKind>;
+
+impl ManifestManifest {
+	/// Wraps this ManifestManifest row as one canonical Container row.
+	pub fn As_Container(&self) -> ManifestManifestContainer {
+		ManifestManifestContainer::From_Body(format!("ManifestManifestManifest:{}", self.Scope), self.clone())
+	}
 }
 
 use std::path::PathBuf;

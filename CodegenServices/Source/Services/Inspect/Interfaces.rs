@@ -29,4 +29,4 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	}
 }
 
-use Syntactic::TypeScript::Model::Declare::Kind::Enum as Kind;
+use Syntactic::TypeScript::Model::Declare::Kind::DeclareKindEnum as Kind;

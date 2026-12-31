@@ -43,25 +43,25 @@ fn root() -> std::path::PathBuf {
 
 #[test]
 fn flavours_select_distinct_icon_variants() {
-	let rust = Variant::Enum::Of_Flavors(&[String::from("RustOnly")]);
+	let rust = Variant::IconVariant::Of_Flavors(&[String::from("RustOnly")]);
 
-	let node = Variant::Enum::Of_Flavors(&[String::from("NodeFirst")]);
+	let node = Variant::IconVariant::Of_Flavors(&[String::from("NodeFirst")]);
 
-	assert_eq!(rust, Variant::Enum::RustOnly);
+	assert_eq!(rust, Variant::IconVariant::RustOnly);
 
-	assert_eq!(node, Variant::Enum::NodeFirst);
+	assert_eq!(node, Variant::IconVariant::NodeFirst);
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&[String::from("Full")]),
-		Variant::Enum::Full
+		Variant::IconVariant::Of_Flavors(&[String::from("Full")]),
+		Variant::IconVariant::Full
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&[
+		Variant::IconVariant::Of_Flavors(&[
 			String::from("Full"),
 			String::from("Bundled"),
 		]),
-		Variant::Enum::Bundled
+		Variant::IconVariant::Bundled
 	);
 
 	assert_ne!(rust, node);
@@ -71,12 +71,12 @@ fn flavours_select_distinct_icon_variants() {
 fn one_svg_renders_the_variant_accent() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
-	let rust = SVG::Render(&text, Variant::Enum::RustOnly).expect("rust SVG");
+	let rust = SVG::Render(&text, Variant::IconVariant::RustOnly).expect("rust SVG");
 
 	assert!(rust.contains("#CE422B"));
 
 	assert!(
-		SVG::Render(&text, Variant::Enum::NodeFirst)
+		SVG::Render(&text, Variant::IconVariant::NodeFirst)
 			.expect("node SVG")
 			.contains("#68A063")
 	);
@@ -93,15 +93,15 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 	environment.insert(String::from("LandPreset"), String::from("Minimal"));
 
 	assert_eq!(
-		Variant::Enum::Of_Environment(&environment),
-		Variant::Enum::Embedded
+		Variant::IconVariant::Of_Environment(&environment),
+		Variant::IconVariant::Embedded
 	);
 
 	environment.insert(String::from("LandPreset"), String::from("Embedded"));
 
 	assert_eq!(
-		Variant::Enum::Of_Environment(&environment),
-		Variant::Enum::Embedded
+		Variant::IconVariant::Of_Environment(&environment),
+		Variant::IconVariant::Embedded
 	);
 
 	environment.insert(String::from("LandPreset"), String::from("Bundled"));
@@ -109,8 +109,8 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 	environment.insert(String::from("Pack"), String::from("workbench"));
 
 	assert_eq!(
-		Variant::Enum::Of_Environment(&environment),
-		Variant::Enum::Bundled
+		Variant::IconVariant::Of_Environment(&environment),
+		Variant::IconVariant::Bundled
 	);
 }
 
@@ -119,10 +119,10 @@ fn embedded_mark_is_dark() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
 	let embedded =
-		SVG::Render(&text, Variant::Enum::Embedded).expect("embedded SVG");
+		SVG::Render(&text, Variant::IconVariant::Embedded).expect("embedded SVG");
 
 	let bundled =
-		SVG::Render(&text, Variant::Enum::Bundled).expect("bundled SVG");
+		SVG::Render(&text, Variant::IconVariant::Bundled).expect("bundled SVG");
 
 	assert!(embedded.contains("fill=\"#111111\""));
 
@@ -143,7 +143,7 @@ fn generation_is_deterministic_and_variant_specific() {
 
 	let first = Set::Generate(
 		&source(),
-		Variant::Enum::RustOnly,
+		Variant::IconVariant::RustOnly,
 		&rust,
 		"Target/Icon/rustonly",
 		Set::Mode::Write,
@@ -166,7 +166,7 @@ fn generation_is_deterministic_and_variant_specific() {
 	assert!(
 		Set::Generate(
 			&source(),
-			Variant::Enum::RustOnly,
+			Variant::IconVariant::RustOnly,
 			&rust,
 			"Target/Icon/rustonly",
 			Set::Mode::Write,
@@ -179,7 +179,7 @@ fn generation_is_deterministic_and_variant_specific() {
 	assert!(
 		Set::Generate(
 			&source(),
-			Variant::Enum::RustOnly,
+			Variant::IconVariant::RustOnly,
 			&rust,
 			"Target/Icon/rustonly",
 			Set::Mode::Check,
@@ -191,7 +191,7 @@ fn generation_is_deterministic_and_variant_specific() {
 
 	let _ = Set::Generate(
 		&source(),
-		Variant::Enum::NodeFirst,
+		Variant::IconVariant::NodeFirst,
 		&node,
 		"Target/Icon/nodefirst",
 		Set::Mode::Write,
@@ -211,25 +211,25 @@ fn generation_is_deterministic_and_variant_specific() {
 #[test]
 fn reactor_flavours_and_features_select_the_reactor_icon() {
 	assert_eq!(
-		Variant::Enum::From_Key("Reactor"),
-		Some(Variant::Enum::Reactor)
+		Variant::IconVariant::From_Key("Reactor"),
+		Some(Variant::IconVariant::Reactor)
 	);
 
-	assert_eq!(Variant::Enum::Reactor.Key(), "reactor");
+	assert_eq!(Variant::IconVariant::Reactor.Key(), "reactor");
 
-	assert_eq!(Variant::Enum::Reactor.Label(), "Reactor");
+	assert_eq!(Variant::IconVariant::Reactor.Label(), "Reactor");
 
-	assert_eq!(Variant::Enum::Reactor.Accent(), "#06B6D4");
+	assert_eq!(Variant::IconVariant::Reactor.Accent(), "#06B6D4");
 
-	assert_eq!(Variant::Enum::Reactor.Source_File(), "app-icon-reactor.svg");
+	assert_eq!(Variant::IconVariant::Reactor.Source_File(), "app-icon-reactor.svg");
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&[
+		Variant::IconVariant::Of_Flavors(&[
 			String::from("Full"),
 			String::from("Reactor"),
 			String::from("Bundled"),
 		]),
-		Variant::Enum::Reactor
+		Variant::IconVariant::Reactor
 	);
 
 	for features in [
@@ -242,14 +242,14 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 		"ProactorOperations",
 	] {
 		assert_eq!(
-			Variant::Enum::Of_Features(features),
-			Some(Variant::Enum::Reactor),
+			Variant::IconVariant::Of_Features(features),
+			Some(Variant::IconVariant::Reactor),
 			"{features} selects Reactor"
 		);
 	}
 
 	assert_eq!(
-		Variant::Enum::Of_Features("RouteWindow,DevLog"),
+		Variant::IconVariant::Of_Features("RouteWindow,DevLog"),
 		None,
 		"unrelated features do not select Reactor"
 	);
@@ -262,8 +262,8 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 	environment.insert(String::from("IconVariant"), String::from("bundled"));
 
 	assert_eq!(
-		Variant::Enum::Of_Environment(&environment),
-		Variant::Enum::Reactor,
+		Variant::IconVariant::Of_Environment(&environment),
+		Variant::IconVariant::Reactor,
 		"Reactor features win over a tier or packaging icon"
 	);
 
@@ -272,8 +272,8 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 	environment.insert(String::from("IconVariant"), String::from("Reactor"));
 
 	assert_eq!(
-		Variant::Enum::Of_Environment(&environment),
-		Variant::Enum::Reactor
+		Variant::IconVariant::Of_Environment(&environment),
+		Variant::IconVariant::Reactor
 	);
 
 	environment.clear();
@@ -283,8 +283,8 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 	environment.insert(String::from("Pack"), String::from("workbench"));
 
 	assert_eq!(
-		Variant::Enum::Of_Environment(&environment),
-		Variant::Enum::Bundled,
+		Variant::IconVariant::Of_Environment(&environment),
+		Variant::IconVariant::Bundled,
 		"the cache/timing switch alone does not relabel the build"
 	);
 }
@@ -296,7 +296,7 @@ fn reactor_svg_renders_the_reticle_and_mark_roles() {
 
 	assert!(text.contains("data-icon-role=\"accent-stroke\""));
 
-	let svg = SVG::Render(&text, Variant::Enum::Reactor).expect("reactor SVG");
+	let svg = SVG::Render(&text, Variant::IconVariant::Reactor).expect("reactor SVG");
 
 	assert_eq!(text.matches("<path").count(), 3, "exactly three arcs");
 
@@ -363,35 +363,35 @@ fn reactor_composes_with_every_base_variant() {
 		&["Full", "Reactor", "Bundled"][..],
 	] {
 		assert_eq!(
-			Variant::Enum::Of_Flavors(&flavors(combo)),
-			Variant::Enum::Reactor,
+			Variant::IconVariant::Of_Flavors(&flavors(combo)),
+			Variant::IconVariant::Reactor,
 			"{combo:?} resolves Reactor"
 		);
 	}
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&flavors(&[])),
-		Variant::Enum::Default
+		Variant::IconVariant::Of_Flavors(&flavors(&[])),
+		Variant::IconVariant::Default
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&flavors(&["RustOnly"])),
-		Variant::Enum::RustOnly
+		Variant::IconVariant::Of_Flavors(&flavors(&["RustOnly"])),
+		Variant::IconVariant::RustOnly
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&flavors(&["NodeFirst"])),
-		Variant::Enum::NodeFirst
+		Variant::IconVariant::Of_Flavors(&flavors(&["NodeFirst"])),
+		Variant::IconVariant::NodeFirst
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&flavors(&["Full"])),
-		Variant::Enum::Full
+		Variant::IconVariant::Of_Flavors(&flavors(&["Full"])),
+		Variant::IconVariant::Full
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Flavors(&flavors(&["Full", "Bundled"])),
-		Variant::Enum::Bundled
+		Variant::IconVariant::Of_Flavors(&flavors(&["Full", "Bundled"])),
+		Variant::IconVariant::Bundled
 	);
 
 	let mut environment = BBTreeMap::new();
@@ -416,8 +416,8 @@ fn reactor_composes_with_every_base_variant() {
 		);
 
 		assert_eq!(
-			Variant::Enum::Of_Environment(&environment),
-			Variant::Enum::Reactor,
+			Variant::IconVariant::Of_Environment(&environment),
+			Variant::IconVariant::Reactor,
 			"{key}={value} with Reactor features resolves Reactor"
 		);
 	}
@@ -435,8 +435,8 @@ fn reactor_composes_with_every_base_variant() {
 		);
 
 		assert_eq!(
-			Variant::Enum::Of_Environment(&environment),
-			Variant::Enum::Reactor,
+			Variant::IconVariant::Of_Environment(&environment),
+			Variant::IconVariant::Reactor,
 			"IconVariant={key} with a Reactor gate still resolves Reactor"
 		);
 	}
@@ -451,7 +451,7 @@ fn reactor_generation_uses_the_reticle_source() {
 
 	let report = ::Icon::Fn::Ensure(
 		&root(),
-		Variant::Enum::Reactor,
+		Variant::IconVariant::Reactor,
 		&reactor,
 		"Target/Icon/reactor",
 		Set::Mode::Write,
@@ -464,7 +464,7 @@ fn reactor_generation_uses_the_reticle_source() {
 
 	Set::Generate(
 		&source(),
-		Variant::Enum::Reactor,
+		Variant::IconVariant::Reactor,
 		&wrong_source,
 		"Target/Icon/reactor",
 		Set::Mode::Write,
@@ -486,14 +486,14 @@ fn reactor_generation_uses_the_reticle_source() {
 fn workbench_icon_uses_the_variant_recipe() {
 	let root = root();
 
-	let rust = ::Icon::Workbench::Render(&root, Variant::Enum::RustOnly)
+	let rust = ::Icon::Workbench::Render(&root, Variant::IconVariant::RustOnly)
 		.expect("rust workbench SVG");
 
 	assert!(rust.contains("#CE422B"));
 
 	assert!(!rust.contains("data-icon-role"));
 
-	let reactor = ::Icon::Workbench::Render(&root, Variant::Enum::Reactor)
+	let reactor = ::Icon::Workbench::Render(&root, Variant::IconVariant::Reactor)
 		.expect("reactor workbench SVG");
 
 	assert!(reactor.contains("#06B6D4"));
@@ -508,7 +508,7 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 	let root = root();
 
 	assert!(
-		::Icon::Workbench::Render(&root, Variant::Enum::RustOnly,)
+		::Icon::Workbench::Render(&root, Variant::IconVariant::RustOnly,)
 			.expect("rust workbench SVG")
 			.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""),
 		"the standalone product logo is a namespaced SVG document"
@@ -516,7 +516,7 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	let dark = ::Icon::Workbench::Render_Titlebar(
 		&root,
-		Variant::Enum::RustOnly,
+		Variant::IconVariant::RustOnly,
 		::Icon::Workbench::Theme::Dark,
 	)
 	.expect("dark titlebar SVG");
@@ -539,7 +539,7 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	let light = ::Icon::Workbench::Render_Titlebar(
 		&root,
-		Variant::Enum::RustOnly,
+		Variant::IconVariant::RustOnly,
 		::Icon::Workbench::Theme::Light,
 	)
 	.expect("light titlebar SVG");
@@ -558,7 +558,7 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	let default_light = ::Icon::Workbench::Render_Titlebar(
 		&root,
-		Variant::Enum::Default,
+		Variant::IconVariant::Default,
 		::Icon::Workbench::Theme::Light,
 	)
 	.expect("default light titlebar SVG");
@@ -572,7 +572,7 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	let reactor = ::Icon::Workbench::Render_Titlebar(
 		&root,
-		Variant::Enum::Reactor,
+		Variant::IconVariant::Reactor,
 		::Icon::Workbench::Theme::Dark,
 	)
 	.expect("reactor titlebar SVG");
@@ -635,11 +635,11 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	)
 	.expect("sessions bundle upstream");
 
-	let expected = ::Icon::Workbench::Render(&sandbox, Variant::Enum::RustOnly)
+	let expected = ::Icon::Workbench::Render(&sandbox, Variant::IconVariant::RustOnly)
 		.expect("rust workbench SVG");
 
 	assert_eq!(
-		::Icon::Workbench::Publish(&sandbox, Variant::Enum::RustOnly,)
+		::Icon::Workbench::Publish(&sandbox, Variant::IconVariant::RustOnly,)
 			.expect("publish workbench icon")
 			.len(),
 		12,
@@ -681,7 +681,7 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	] {
 		let Expected = ::Icon::Workbench::Render_Titlebar(
 			&sandbox,
-			Variant::Enum::RustOnly,
+			Variant::IconVariant::RustOnly,
 			Theme,
 		)
 		.expect("titlebar SVG");
@@ -706,7 +706,7 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	}
 
 	assert!(
-		::Icon::Workbench::Publish(&sandbox, Variant::Enum::RustOnly,)
+		::Icon::Workbench::Publish(&sandbox, Variant::IconVariant::RustOnly,)
 			.expect("repeat publish")
 			.is_empty(),
 		"a repeat publish is a write-if-changed no-op"
@@ -721,33 +721,33 @@ fn generated_profile_descriptors_supply_the_icon_variant() {
 
 	assert_eq!(
 		Profile_Descriptor::Icon_Of_Profile("debug-embedded")
-			.and_then(Variant::Enum::From_Key),
-		Some(Variant::Enum::Embedded),
+			.and_then(Variant::IconVariant::From_Key),
+		Some(Variant::IconVariant::Embedded),
 		"a Minimal/Embedded profile descriptor owns the embedded icon"
 	);
 
 	assert_eq!(
 		Profile_Descriptor::Icon_Of_Profile("debug-bundled-reactor")
-			.and_then(Variant::Enum::From_Key),
-		Some(Variant::Enum::Reactor),
+			.and_then(Variant::IconVariant::From_Key),
+		Some(Variant::IconVariant::Reactor),
 		"a -reactor profile descriptor owns the reactor icon"
 	);
 
 	assert_eq!(
 		Profile_Descriptor::Icon_Of_Profile("web-browser")
-			.and_then(Variant::Enum::From_Key),
-		Some(Variant::Enum::Default)
+			.and_then(Variant::IconVariant::From_Key),
+		Some(Variant::IconVariant::Default)
 	);
 
 	assert_eq!(
 		Profile_Descriptor::Icon_Of_Profile("no-such-profile")
-			.and_then(Variant::Enum::From_Key),
+			.and_then(Variant::IconVariant::From_Key),
 		None
 	);
 
 	for Descriptor in Profile_Descriptor::All() {
 		let Icon = Profile_Descriptor::Icon_Of_Profile(Descriptor.Name)
-			.and_then(Variant::Enum::From_Key)
+			.and_then(Variant::IconVariant::From_Key)
 			.unwrap_or_else(|| {
 				panic!("profile {} has no icon", Descriptor.Name)
 			});
@@ -778,7 +778,7 @@ fn generated_profile_descriptors_supply_the_icon_variant() {
 		Environment.insert(String::from("Pack"), Descriptor.Pack.to_string());
 
 		assert_eq!(
-			Variant::Enum::Of_Environment(&Environment),
+			Variant::IconVariant::Of_Environment(&Environment),
 			Icon,
 			"profile {} environment resolution agrees with its descriptor",
 			Descriptor.Name

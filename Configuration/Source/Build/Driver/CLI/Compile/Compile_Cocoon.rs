@@ -11,12 +11,12 @@ pub(crate) fn Fn(
 	Environment:&BBTreeMap<String, String>,
 
 	Release:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Preset_Name = Environment
 		.get("LandPreset")
 		.cloned()
 		.filter(|Each| !Each.trim().is_empty())
-		.unwrap_or_else(|| String::from("Sidecar"));
+		.unwrap_or_else(|| String::from(Common::Domain::Route::Environment::Default));
 
 	if !matches!(
 		crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
@@ -24,7 +24,7 @@ pub(crate) fn Fn(
 			&Preset_Name
 		)?
 		.ok_or_else(|| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"cocoon: no route preset `{Preset_Name}` for the extension host"
 			))
 		})?
@@ -40,7 +40,7 @@ pub(crate) fn Fn(
 	let Script = CocoonDirectory.join("Source/prepublishOnly.sh");
 
 	if !Script.is_file() {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"cocoon: missing {}",
 			Script.display()
 		)));
@@ -90,11 +90,11 @@ pub(crate) fn Fn(
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Cause| {
-			Enum::Command(format!("cocoon prepublishOnly: {Cause}"))
+			RuntimeErrorEnum::Command(format!("cocoon prepublishOnly: {Cause}"))
 		})?;
 
 	if !Outcome.Success {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"cocoon prepublishOnly failed: exit code {:?}",
 			Outcome.ExitCode
 		)));
@@ -103,47 +103,17 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::path::PathBuf;
-
 use bbtree::unsync::BBTreeMap;
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Wind::Fn as Compile_Wind,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
-			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
-		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
-		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
-		Stage::{
-			Execute::Fn as Execute,
-			Prepare::Fn as Prepare,
-			Server::Fn as Server,
-			Stage_Sidecar::Fn as Stage_Sidecar,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
-	Configuration,
-	Configuration::Profile::Struct as Profile,
 };
 use self::Fn as Compile_Cocoon;

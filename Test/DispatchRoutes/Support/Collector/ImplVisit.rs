@@ -1,6 +1,6 @@
 //! # Test::DispatchRoutes::Support::Collector::ImplVisit: Visit one AST and collect paths and match-arm literal patterns.
 
-impl<'ast> Visit<'ast> for super::Struct {
+impl<'ast> Visit<'ast> for super::SupportCollectorRow {
 	fn visit_macro(&mut self, Node:&'ast Macro) {
 		let Segments = &Node.path.segments;
 

@@ -63,6 +63,8 @@ pub mod Facts;
 
 pub mod KnowledgeDCE;
 
+pub mod Projection;
+
 pub mod Provenance;
 
 pub mod Render;

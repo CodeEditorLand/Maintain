@@ -194,7 +194,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		}
 
 		pub fn Help() -> String {
-			let mut Out = Hosted::Text::Builder::Struct::New();
+			let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 			Out.Line("commands:");
 
@@ -210,4 +210,4 @@ use proc_macro::TokenStream;
 use quote::quote;
 use syn::Ident;
 
-use super::{ClosedDecl::Struct as ClosedDecl, Pascal::Fn as Pascal};
+use super::{ClosedDecl::ClosedClosedDecl as ClosedDecl, Pascal::Fn as Pascal};

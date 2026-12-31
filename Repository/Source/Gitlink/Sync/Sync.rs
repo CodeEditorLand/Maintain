@@ -30,14 +30,14 @@
 ///
 /// Returns `Enum::Git` when the submodule list, repository handle or config
 /// cannot be read, or when a `submodule.<Name>.url` key cannot be written.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	let Declared = crate::Gitlink::Declare::Submodules::Fn(Target)?;
 
 	if Declared.is_empty() {
 		return Ok("no submodules".to_string());
 	}
 
-	let Named:Vec<&crate::Gitlink::Declare::Submodule::Struct> =
+	let Named:Vec<&crate::Gitlink::Declare::Submodule::DeclareSubmodule> =
 		Declared.iter().filter(|Each| !Each.URL.is_empty()).collect();
 
 	if Named.is_empty() {
@@ -51,7 +51,7 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let mut Settings = Handle.config().map_err(|Cause| {
-		Enum::Git(format!("config {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("config {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	let Count = Named.len();
@@ -61,10 +61,10 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 
 		Settings
 			.set_str(&Key, &Each.URL)
-			.map_err(|Cause| Enum::Git(format!("set {}: {}", Key, Cause)))
+			.map_err(|Cause| RuntimeErrorEnum::Git(format!("set {}: {}", Key, Cause)))
 	})?;
 
 	Ok(format!("wrote {} submodule URLs", Count))
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

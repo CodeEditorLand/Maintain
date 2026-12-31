@@ -70,6 +70,7 @@ CodegenEndpoint = { workspace = true }
 CodegenEngine = { workspace = true }
 CodegenEnvironmentDescriptor = { workspace = true }
 CodegenEnvironmentRegistry = { workspace = true }
+CodegenFramework = { workspace = true }
 CodegenIdentity = { workspace = true }
 CodegenLanguageFeatureSurface = { workspace = true }
 CodegenMainThreadProtocol = { workspace = true }
@@ -78,6 +79,7 @@ CodegenPathLayout = { workspace = true }
 CodegenProduct = { workspace = true }
 CodegenProtocol = { workspace = true }
 CodegenReverse = { workspace = true }
+CodegenRoute = { workspace = true }
 CodegenServices = { workspace = true }
 CodegenSkyBridgeAdapters = { workspace = true }
 CodegenSync = { workspace = true }
@@ -97,7 +99,6 @@ ContributionGraph = { workspace = true }
 # Console flips it on live.
 Console = { workspace = true }
 Constructive = { workspace = true }
-Container = { workspace = true }
 DecisionPolicy = { workspace = true }
 Dependency = { workspace = true }
 Derive = { workspace = true }
@@ -190,6 +191,7 @@ Serve = { workspace = true }
 ServiceGraph = { workspace = true }
 Spatial = { workspace = true }
 StateAuthority = { workspace = true }
+TelemetryStack = { workspace = true }
 TemplateCore = { workspace = true }
 ToolsCore = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every

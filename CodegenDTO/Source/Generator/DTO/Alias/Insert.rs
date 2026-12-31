@@ -14,4 +14,4 @@ pub fn Fn(Node:&mut Struct, Path:&[String], Name:&str, Target:&str) {
 	}
 }
 
-use super::Node::Struct;
+use super::Node::AliasNode;

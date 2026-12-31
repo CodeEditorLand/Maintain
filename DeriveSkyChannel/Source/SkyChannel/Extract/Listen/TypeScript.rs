@@ -19,14 +19,14 @@ pub fn Fn(
 
 	Path:&str,
 
-	Events:&[Event::Struct],
-) -> Result<Vec<Listen::Struct>, Vec<String>> {
+	Events:&[Event::ProjectEventRow],
+) -> Result<Vec<Listen::ProjectListen>, Vec<String>> {
 	Parse::Fn::Fn(Text, Path, TypeScriptExtractor { Events, File:Path })
 }
 
 use crate::{
 	SkyChannel::{
-		Extract::Listen::TypeScriptExtractor::Struct as TypeScriptExtractor,
+		Extract::Listen::TypeScriptExtractor::ListenTypeScriptExtractor as TypeScriptExtractor,
 		Project::Listen,
 	},
 };

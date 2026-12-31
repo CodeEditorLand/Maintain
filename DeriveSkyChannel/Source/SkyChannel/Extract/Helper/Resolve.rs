@@ -12,7 +12,7 @@
 
 /// Add one emit row per helper reference whose module path suffix matches an
 /// emitting file's module path.
-pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
+pub fn Fn(Emits:&[Emit::ProjectEmit], Helpers:&[Helper]) -> Vec<Emit::ProjectEmit> {
 	let mut Files:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for Each in Emits {
@@ -25,7 +25,7 @@ pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
 		}
 	}
 
-	let mut Resolved:Vec<Emit::Struct> = Emits.to_vec();
+	let mut Resolved:Vec<Emit::ProjectEmit> = Emits.to_vec();
 
 	for Each in Helpers {
 		let mut Best = 0usize;
@@ -53,7 +53,7 @@ pub fn Fn(Emits:&[Emit::Struct], Helpers:&[Helper]) -> Vec<Emit::Struct> {
 		for Key in Matched {
 			if let Some(Wires) = Files.get(Key) {
 				for Wire in Wires {
-					Resolved.push(Emit::Struct {
+					Resolved.push(Emit::ProjectEmit {
 						File:Each.File.clone(),
 
 						Name:Wire.clone(),
@@ -71,7 +71,7 @@ use bbtree::unsync::BBTreeMap;
 use crate::SkyChannel::{
 	Extract::Helper::{
 		Common_Suffix::Fn as Common_Suffix,
-		Helper::Struct as Helper,
+		Helper::HelperHelper as Helper,
 		Module_Key::Fn as Module_Key,
 	},
 	Project::Emit,

@@ -103,6 +103,4 @@ fn Fn() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-use std::path::{Path, PathBuf};
-
 use ::Boundary;

@@ -31,7 +31,7 @@ fn Fn() {
 		})
 		.expect("a live generated code or markdown output exists");
 
-	let Broken = LibraryMaintain::Registry::Ledger::Row::Struct {
+	let Broken = LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 		Producer:String::from("Synthetic Producer"),
 
 		Outputs:vec![Output],
@@ -39,7 +39,7 @@ fn Fn() {
 		..Generator_Row
 	};
 
-	let Mutated = LibraryMaintain::Registry::Ledger::Struct {
+	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Generators:vec![Broken],
 
 		..Default::default()
@@ -58,7 +58,7 @@ fn Fn() {
 		"unexpected refusal: {Error}"
 	);
 
-	let Restored = LibraryMaintain::Registry::Ledger::Struct {
+	let Restored = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Generators:vec![Generator_Row],
 
 		..Default::default()

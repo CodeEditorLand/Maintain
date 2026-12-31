@@ -11,21 +11,21 @@
 //!   the shared contract.
 
 impl
-	::DeriveEditor::Editor::Parse::Visit::Trait<
-		crate::Command::Project::Extraction::Struct,
-	> for Struct
+	::DeriveEditor::Editor::Parse::Visit::ParseVisit<
+		crate::Command::Project::Extraction::ProjectExtraction,
+	> for ExtractExtractorRowType
 {
 	fn Fn(
 		&self,
 
 		Program:&ast::Program<'_>,
-	) -> Result<crate::Command::Project::Extraction::Struct, Vec<String>> {
+	) -> Result<crate::Command::Project::Extraction::ProjectExtraction, Vec<String>> {
 		let mut Registration:Vec<
-			crate::Command::Project::Registration::Struct,
+			crate::Command::Project::Registration::ProjectRegistration,
 		> = Vec::new();
 
 		let mut Contribution:Vec<
-			crate::Command::Project::Contribution::Struct,
+			crate::Command::Project::Contribution::ProjectContribution,
 		> = Vec::new();
 
 		let mut Unresolved:Vec<String> = Vec::new();
@@ -54,7 +54,7 @@ impl
 						("CommandsRegistry", "registerCommand") => {
 							match Call.arguments.first().and_then(Text) {
 								Some(Command) => {
-									Registration.push(crate::Command::Project::Registration::Struct {
+									Registration.push(crate::Command::Project::Registration::ProjectRegistration {
 										Command:Command.to_string(),
 
 										Detail:None,
@@ -79,7 +79,7 @@ impl
 								Call.arguments.get(1).and_then(Text),
 							) {
 								(Some(Command), Some(Target)) => {
-									Registration.push(crate::Command::Project::Registration::Struct {
+									Registration.push(crate::Command::Project::Registration::ProjectRegistration {
 										Command:Command.to_string(),
 
 										Detail:Some(Target.to_string()),
@@ -146,7 +146,7 @@ impl
 								_ => None,
 							} {
 								Some(Command) => {
-									Contribution.push(crate::Command::Project::Contribution::Struct {
+									Contribution.push(crate::Command::Project::Contribution::ProjectContribution {
 										Command,
 
 										Group,
@@ -172,7 +172,7 @@ impl
 			}
 		}
 
-		Ok(crate::Command::Project::Extraction::Struct {
+		Ok(crate::Command::Project::Extraction::ProjectExtraction {
 			Contribution,
 			Registration,
 			Unresolved,
@@ -185,7 +185,7 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 use crate::{
 	Command::{
 		Extract::{
-			Extractor::Struct,
+			Extractor::ExtractExtractorRowType,
 			Ident::Fn as Ident,
 			Property::Fn as Property,
 			Text::Fn as Text,

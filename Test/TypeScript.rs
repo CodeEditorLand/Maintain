@@ -6,7 +6,7 @@
 //!   one declaration initialiser through OXC and leaves the header and every
 //!   other declaration byte-identical.
 //! - `Refuses_A_Symbol_Collision`: a patch whose name is already an interface
-//!   is refused by `Model::Source::Struct::Check`.
+//!   is refused by `Model::Source::Check::Fn`.
 //! - `Refuses_A_Schema_Collision`: an array whose object elements disagree on
 //!   their key set is refused before rendering.
 //! - `Refuses_A_Transition_Out_Of_Order`: `Render` before `Validate` is

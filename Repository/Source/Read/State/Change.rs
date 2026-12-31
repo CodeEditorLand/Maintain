@@ -35,7 +35,7 @@ pub mod Kind {
 
 	/// Which kind of difference a path carries.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-	pub enum Enum {
+	pub enum ChangeKindEnum {
 		/// Staged for the first time.
 		Added,
 
@@ -58,12 +58,30 @@ pub mod Kind {
 
 /// One path a repository reports as different.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct StateChange {
 	/// The path, relative to the work tree.
 	pub Path:PathBuf,
 
 	/// Which kind of difference the path carries.
-	pub Kind:Kind::Enum,
+	pub Kind:Kind::ChangeKindEnum,
+}
+
+
+/// Canonical RepositoryStateChange Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	StateChangeKind,
+	"RepositoryStateChange",
+	StateChange,
+	Columns = ["Path", "Kind"]
+);
+/// Canonical Container row for one StateChange.
+pub type StateChangeContainer = Carrier::Row<StateChangeKind>;
+
+impl StateChange {
+	/// Wraps this StateChange row as one canonical Container row.
+	pub fn As_Container(&self) -> StateChangeContainer {
+		StateChangeContainer::From_Body(String::from("RepositoryStateChange"), self.clone())
+	}
 }
 
 use std::path::PathBuf;

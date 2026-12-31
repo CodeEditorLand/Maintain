@@ -17,6 +17,34 @@
 //!   apply it to the returned schema again. The canonical write path remains
 //!   `Maintain Codegen DTO`.
 
+
+/// Validates one Report row: Digest is required.
+pub fn Validate_Report(Body:&Report) -> Result<(), String> {
+	if Body.Digest.trim().is_empty() {
+		return Err(String::from("CodegenContractReport: Digest is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenContractReport Container kind (`Body = Report`).
+Carrier::Define_Container_Kind!(
+	ReportKind,
+	"CodegenContractReport",
+	Report,
+	Columns = ["Types", "Pins", "Families", "Checks", "Problems", "Digest"],
+	Validate = Validate_Report
+);
+/// Canonical Container row for one Report.
+pub type ReportContainer = Carrier::Row<ReportKind>;
+
+impl Report {
+	/// Wraps this Report row as one canonical Container row.
+	pub fn As_Container(&self) -> ReportContainer {
+		ReportContainer::From_Body(format!("CodegenContractReport:{}", self.Digest), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use ::Generator::Validate::CheckRow;

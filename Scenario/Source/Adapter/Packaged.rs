@@ -75,6 +75,7 @@ pub struct Request {
 }
 
 /// One launched packaged app owned by the scenario run.
+#[derive(Clone)]
 pub struct Launched {
 	/// Owned process identifier.
 	pub PID:u32,
@@ -296,6 +297,51 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 
 		Owned,
 	})
+}
+
+
+/// Validates one Request row: Name is required.
+pub fn Validate_Request(Body:&Request) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("ScenarioRequest: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioRequest Container kind (`Body = Request`).
+Carrier::Define_Container_Kind!(
+	RequestKind,
+	"ScenarioRequest",
+	Request,
+	Columns = ["Name", "Package_Directory", "Workspace", "Extension_Root", "Extension_Mode", "Host", "CDP_Port", "REPL_Port", "Stdout_Log", "Stderr_Log", "Ready_Timeout", "Grace"],
+	Validate = Validate_Request
+);
+/// Canonical Container row for one Request.
+pub type RequestContainer = Carrier::Row<RequestKind>;
+
+impl Request {
+	/// Wraps this Request row as one canonical Container row.
+	pub fn As_Container(&self) -> RequestContainer {
+		RequestContainer::From_Body(format!("ScenarioRequest:{}", self.Name), self.clone())
+	}
+}
+
+/// Canonical ScenarioLaunched Container kind (`Body = Launched`).
+Carrier::Define_Container_Kind!(
+	LaunchedKind,
+	"ScenarioLaunched",
+	Launched,
+	Columns = ["PID", "Package_Directory", "Executable_Path", "Executable_SHA256", "Workspace", "Extension_Root", "CDP_Port", "REPL_Port", "Launch_Executed", "Environment", "Validation", "Port_Lease", "Owned"]
+);
+/// Canonical Container row for one Launched.
+pub type LaunchedContainer = Carrier::Row<LaunchedKind>;
+
+impl Launched {
+	/// Wraps this Launched row as one canonical Container row.
+	pub fn As_Container(&self) -> LaunchedContainer {
+		LaunchedContainer::From_Body(format!("ScenarioLaunched:{}", self.PID), self.clone())
+	}
 }
 
 use std::{

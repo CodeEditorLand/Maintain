@@ -29,9 +29,9 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Operation:Verb::Enum,
+	Operation:Verb::ContractVerbEnumType,
 
-	Chosen:Option<Action::Enum>,
+	Chosen:Option<Action::ContractActionEnum>,
 
 	Name:Option<&str>,
 
@@ -40,36 +40,36 @@ pub fn Fn(
 	Property:&[String],
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	match Operation {
-		Verb::Enum::Profile => {
+		Verb::ContractVerbEnumType::Profile => {
 			Profile::Fn(
 				LandRoot,
-				M!(Take_Some_Or(Chosen, Picked, Action::Enum::List)),
+				M!(Take_Some_Or(Chosen, Picked, Action::ContractActionEnum::List)),
 				Name,
 				DryRun,
 			)
 		},
 
-		Verb::Enum::Environment => Environment::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Environment => Environment::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Marker => Marker::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Marker => Marker::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Clean => Clean::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Clean => Clean::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Capture => Capture::Fn(LandRoot, Event, Property, DryRun),
+		Verb::ContractVerbEnumType::Capture => Capture::Fn(LandRoot, Event, Property, DryRun),
 
-		Verb::Enum::Sign => Sign::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Sign => Sign::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Notarize => Notarize::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Notarize => Notarize::Fn(LandRoot, DryRun),
 
-		Verb::Enum::Updater => Updater::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Updater => Updater::Fn(LandRoot, DryRun),
 	}
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Script::{
 	Build::{Capture, Clean, Environment, Marker},

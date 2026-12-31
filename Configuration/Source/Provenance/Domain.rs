@@ -50,7 +50,7 @@ pub struct Input {
 impl Domain_Trait for Domain {
 	type Input = Input;
 
-	type Output = ::Generator::Provenance::Model::Manifest::Struct;
+	type Output = ::Generator::Provenance::Model::Manifest::ModelManifest;
 
 	const ID:&'static str = ::Generator::Provenance::Contract::Domain_ID;
 

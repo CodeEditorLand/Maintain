@@ -38,7 +38,7 @@ fn Fn() {
 	assert!(
 		Targets.iter().any(|Each| {
 			crate::Support::Relative::Fn(&Root, &Each.Path) == "Model/Handwritten.md"
-				&& Each.Kind == Kind::Enum::Markdown
+				&& Each.Kind == Kind::FormatKindEnum::Markdown
 		}),
 		"a hand-written Markdown file in a `Model` directory is still a target"
 	);

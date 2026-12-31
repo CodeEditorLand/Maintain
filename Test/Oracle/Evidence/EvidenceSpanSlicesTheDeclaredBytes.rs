@@ -36,6 +36,4 @@ fn Fn() {
 	assert_eq!(Evidence.SpanSHA256.len(), 64);
 }
 
-use std::path::Path;
-
 use Oracle;

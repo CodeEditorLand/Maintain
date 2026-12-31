@@ -1,7 +1,7 @@
 //! # Script::Build::Capture::Encode::Post: Post one payload with `curl`, through the one command seam.
 
 /// Post one payload with `curl`, through the one command seam.
-pub(crate) fn Fn(LandRoot:&Path, URL:&str, Payload:&str) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path, URL:&str, Payload:&str) -> ErrorResultType<()> {
 	let Done = Command::Run::Fn(
 		"curl",
 		&[
@@ -21,13 +21,18 @@ pub(crate) fn Fn(LandRoot:&Path, URL:&str, Payload:&str) -> Type<()> {
 	match Done.Code {
 		0 => Ok(()),
 
-		_ => Err(Enum::Command(format!("curl: {}", Done.Stderr.trim()))),
+		_ => Err(RuntimeErrorEnum::Command(format!("curl: {}", Done.Stderr.trim()))),
 	}
 }
 
-use std::{fs, io::Read, path::Path};
+use std::{
+	io::Read,
+	path::Path,
+};
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::CodegenProduct::Product;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
 use ::Runtime::Command;

@@ -1959,6 +1959,78 @@ pub fn JSON_Schema() -> String {
 	Text
 }
 
+
+/// Validates one Evidence row: ID is required.
+pub fn Validate_Evidence(Body:&Evidence) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioEvidence: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioEvidence Container kind (`Body = Evidence`).
+Carrier::Define_Container_Kind!(
+	EvidenceKind,
+	"ScenarioEvidence",
+	Evidence,
+	Columns = ["ID", "Kind", "Path", "Expected", "Actual", "Pass", "Message"],
+	Validate = Validate_Evidence
+);
+/// Canonical Container row for one Evidence.
+pub type EvidenceContainer = Carrier::Row<EvidenceKind>;
+
+impl Evidence {
+	/// Wraps this Evidence row as one canonical Container row.
+	pub fn As_Container(&self) -> EvidenceContainer {
+		EvidenceContainer::From_Body(format!("ScenarioEvidence:{}", self.ID), self.clone())
+	}
+}
+
+/// Canonical ScenarioOutcome_Summary Container kind (`Body = Outcome_Summary`).
+Carrier::Define_Container_Kind!(
+	Outcome_SummaryKind,
+	"ScenarioOutcome_Summary",
+	Outcome_Summary,
+	Columns = ["Total", "Passed", "Failed"]
+);
+/// Canonical Container row for one Outcome_Summary.
+pub type Outcome_SummaryContainer = Carrier::Row<Outcome_SummaryKind>;
+
+impl Outcome_Summary {
+	/// Wraps this Outcome_Summary row as one canonical Container row.
+	pub fn As_Container(&self) -> Outcome_SummaryContainer {
+		Outcome_SummaryContainer::From_Body(format!("ScenarioOutcome_Summary:{}", self.Total), self.clone())
+	}
+}
+
+/// Validates one Outcome row: Schema is required.
+pub fn Validate_Outcome(Body:&Outcome) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("ScenarioOutcome: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioOutcome Container kind (`Body = Outcome`).
+Carrier::Define_Container_Kind!(
+	OutcomeKind,
+	"ScenarioOutcome",
+	Outcome,
+	Columns = ["Schema", "Scenario_ID", "Step_ID", "Observation", "Generated_At", "Results", "Summary", "Verdict"],
+	Validate = Validate_Outcome
+);
+/// Canonical Container row for one Outcome.
+pub type OutcomeContainer = Carrier::Row<OutcomeKind>;
+
+impl Outcome {
+	/// Wraps this Outcome row as one canonical Container row.
+	pub fn As_Container(&self) -> OutcomeContainer {
+		OutcomeContainer::From_Body(format!("ScenarioOutcome:{}", self.Schema), self.clone())
+	}
+}
+
 use std::fmt::Write as _;
 
 use bbtree::unsync::BBTreeMap;

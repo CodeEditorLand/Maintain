@@ -21,7 +21,7 @@ pub fn Fn(
 	Source:&Path,
 
 	Text:&str,
-) -> ::Generator::Runtime::Error::Result::Type<Vec<String>> {
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<Vec<String>> {
 	let Identity = Record(LandRoot, Source);
 
 	let Dir = Source.parent().unwrap_or(LandRoot);
@@ -30,7 +30,7 @@ pub fn Fn(
 
 	for Each in ::DeriveEditor::Editor::Extract::Import::Read::Fn(Text, &Identity)
 		.map_err(|Errors| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: {Identity} did not parse:\n{}",
 				Errors.join("\n")
 			))
@@ -50,7 +50,7 @@ pub fn Fn(
 		let File = M!(Take_Some_Or(Candidate, File, continue));
 
 		let Declared = Hosted::Scan::File::Text(&File).map_err(|Error| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
 				File.display()
 			))
@@ -62,7 +62,7 @@ pub fn Fn(
 			&Declared, &Relative, &Each.Name,
 		)
 		.map_err(|Errors| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: {Relative} did not parse:\n{}",
 				Errors.join("\n")
 			))
@@ -76,24 +76,8 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ::DeriveEditor::Editor::{
-	Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
-};
+use ::DeriveEditor::Editor::Extract;
 
-use crate::{
-	Run::Entry::Record::Fn as Record,
-};
+use crate::Run::Entry::Record::Fn;

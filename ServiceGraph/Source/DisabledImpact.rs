@@ -14,10 +14,10 @@
 /// Services left without registrant by disabling `Modules` while outside
 /// consumers remain.
 pub fn Fn(
-	Graph:&crate::Graph::Struct,
+	Graph:&crate::Graph::ServiceGraphGraphRow,
 
 	Modules:&[String],
-) -> Vec<crate::DisabledImpactEntry::Struct> {
+) -> Vec<crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry> {
 	let Disabled:BBTreeSet<String> = Modules
 		.iter()
 		.map(|Each| crate::NormalizeModule::Fn(Each))
@@ -74,7 +74,7 @@ pub fn Fn(
 			continue;
 		}
 
-		Impact.push(crate::DisabledImpactEntry::Struct {
+		Impact.push(crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry {
 			service:Service,
 
 			registrants:DisabledRegistrants.into_iter().collect(),

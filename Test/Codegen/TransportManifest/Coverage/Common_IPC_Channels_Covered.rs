@@ -27,15 +27,15 @@ fn Fn() {
 		let Entry = Model
 			.Entries
 			.iter()
-			.find(|Each| Each.ID == format!("IPC/{Wire}"))
+			.find(|Each| Each.NoticeID == format!("IPC/{Wire}"))
 			.unwrap_or_else(|| panic!("no IPC entry for {Wire}"));
 
-		assert_eq!(Entry.Kind, Kind::ChannelCall, "{Wire} kind");
+		assert_eq!(Entry.Body.Kind, Kind::ChannelCall, "{Wire} kind");
 
-		assert_eq!(Entry.Priority, Variant.Priority(), "{Wire} priority");
+		assert_eq!(Entry.Body.Priority, Variant.Priority(), "{Wire} priority");
 
 		assert_eq!(
-			Entry.ChannelID.as_ref().map(|Each| Each.AsStr().to_string()),
+			Entry.Body.ChannelID.as_ref().map(|Each| Each.AsStr().to_string()),
 			Some(format!("IPC/{Prefix}")),
 			"{Wire} channel id"
 		);
@@ -44,9 +44,9 @@ fn Fn() {
 			Model
 				.Channels
 				.iter()
-				.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
+				.find(|Each| Each.NoticeID == format!("IPC/{Prefix}"))
 				.unwrap_or_else(|| panic!("no IPC channel for {Prefix}"))
-				.Methods
+				.Body.Methods
 				.iter()
 				.any(|Each| Each == Method),
 			"{Wire} method {Method} missing from IPC/{Prefix}"
@@ -61,31 +61,18 @@ fn Fn() {
 	let Actual:BBTreeSet<String> = Model
 		.Entries
 		.iter()
-		.filter(|Each| Each.ID.starts_with("IPC/"))
-		.map(|Each| Each.ID.clone())
+		.filter(|Each| Each.NoticeID.starts_with("IPC/"))
+		.map(|Each| Each.NoticeID.clone())
 		.collect();
 
 	crate::Support::Coverage::Fn(&Expected, &Actual, "IPC manifest entries")
 		.expect("every Common IPC wire has exactly one manifest entry");
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 use bbtree::unsync::BBTreeSet;
 
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};
+use Common::Transport::Manifest::Entry::Kind;
+
+use LibraryMaintain::Codegen::Engine::All;
+
+use ::DeriveTransport::Transport;

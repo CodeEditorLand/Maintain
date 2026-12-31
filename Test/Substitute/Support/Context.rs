@@ -2,14 +2,14 @@
 
 /// The fixture context handed to the handlers: node and browser/common
 /// consumers for `terminalService@vs/terminal.ts`.
-pub(crate) fn Fn() -> Substitute::Contract::Context::Struct {
+pub(crate) fn Fn() -> Substitute::Contract::Context::ContractContextRowType {
 	let mut Consumers = BBTreeMap::new();
 
 	Consumers.insert(String::from("node"), 2usize);
 
 	Consumers.insert(String::from("browser/common"), 1usize);
 
-	Substitute::Contract::Context::Struct {
+	Substitute::Contract::Context::ContractContextRowType {
 		Consumers,
 
 		Dependents:3,

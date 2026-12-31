@@ -43,6 +43,6 @@ use bbtree::unsync::BBTreeSet;
 use syn::visit::Visit;
 
 use crate::Support::{
-	Collector::Struct as Collector,
-	Extracted::Struct as Extracted,
+	Collector::SupportCollectorRow as Collector,
+	Extracted::SupportExtracted as Extracted,
 };

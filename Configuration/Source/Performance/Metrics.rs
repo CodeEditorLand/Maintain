@@ -216,57 +216,57 @@ pub struct Stage_Row {
 	pub Why:Vec<Why_Row>,
 }
 
-/// Cache-decision counts shared by every stage-savings projection.
+/// Cache-decision counts shared by every stage-savings projection (every count is a ContainerCount; 1 stage run = 1 C).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stage_Cache_Counts {
 	/// Stage runs whose cache outcome was `Hit`.
-	pub Hits:u64,
+	pub Hits:ContainerCount,
 
 	/// Stage runs whose cache outcome was `Repair`.
-	pub Repairs:u64,
+	pub Repairs:ContainerCount,
 
 	/// Stage runs whose cache outcome was `Miss`.
-	pub Misses:u64,
+	pub Misses:ContainerCount,
 
 	/// Stage runs whose cache outcome was `Skip`.
-	pub Skips:u64,
+	pub Skips:ContainerCount,
 
 	/// Stage runs whose cache outcome was `Uncached`.
-	pub Uncached:u64,
+	pub Uncached:ContainerCount,
 
 	/// Stage runs that did not complete successfully.
-	pub Failed:u64,
+	pub Failed:ContainerCount,
 }
 
 impl Stage_Cache_Counts {
 	/// Count one cache decision.
 	pub fn Observe(&mut self, Cache:Hosted::Stage::Cache_Status) {
 		match Cache {
-			Hosted::Stage::Cache_Status::Hit => self.Hits += 1,
+			Hosted::Stage::Cache_Status::Hit => self.Hits += ContainerCount::One(),
 
-			Hosted::Stage::Cache_Status::Repair => self.Repairs += 1,
+			Hosted::Stage::Cache_Status::Repair => self.Repairs += ContainerCount::One(),
 
-			Hosted::Stage::Cache_Status::Miss => self.Misses += 1,
+			Hosted::Stage::Cache_Status::Miss => self.Misses += ContainerCount::One(),
 
-			Hosted::Stage::Cache_Status::Skip => self.Skips += 1,
+			Hosted::Stage::Cache_Status::Skip => self.Skips += ContainerCount::One(),
 
-			Hosted::Stage::Cache_Status::Uncached => self.Uncached += 1,
+			Hosted::Stage::Cache_Status::Uncached => self.Uncached += ContainerCount::One(),
 		}
 	}
 
 	/// Add one aggregated stage row's counts.
 	pub fn Add_Row(&mut self, Row:&Stage_Row) {
-		self.Hits += Row.Hits;
+		self.Hits += ContainerCount::New(Row.Hits);
 
-		self.Repairs += Row.Repairs;
+		self.Repairs += ContainerCount::New(Row.Repairs);
 
-		self.Misses += Row.Misses;
+		self.Misses += ContainerCount::New(Row.Misses);
 
-		self.Skips += Row.Skips;
+		self.Skips += ContainerCount::New(Row.Skips);
 
-		self.Uncached += Row.Uncached;
+		self.Uncached += ContainerCount::New(Row.Uncached);
 
-		self.Failed += Row.Failed;
+		self.Failed += ContainerCount::New(Row.Failed);
 	}
 }
 
@@ -341,11 +341,11 @@ impl Pipeline_Savings {
 			Ran,
 			Resumed,
 			Failed,
-			Hits:Counts.Hits,
-			Misses:Counts.Misses,
-			Repairs:Counts.Repairs,
-			Skips:Counts.Skips,
-			Uncached:Counts.Uncached,
+			Hits:Counts.Hits.Value(),
+			Misses:Counts.Misses.Value(),
+			Repairs:Counts.Repairs.Value(),
+			Skips:Counts.Skips.Value(),
+			Uncached:Counts.Uncached.Value(),
 		}
 	}
 }
@@ -665,7 +665,7 @@ pub struct Fact_Row {
 	pub Merge_Ms:u64,
 }
 
-/// Impact closure counts projected from `Validate::Impact::Closure`.
+/// Impact closure counts projected from `Validate::Impact::Closure` (every count is a ContainerCount; 1 entry = 1 C).
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Impact_Selection {
 	/// Impact closure mode label (`full`, `selected`, `fallback`, `unchanged`).
@@ -674,38 +674,40 @@ pub struct Impact_Selection {
 	/// Whether the selection owner fell back to the full matrix.
 	pub Full_Fallback:bool,
 
-	pub Owners:usize,
-	pub Fact_Families:usize,
-	pub Producers:usize,
-	pub Artifacts:usize,
-	pub Stages:usize,
-	pub Shards:usize,
-	pub Cross_Owner:usize,
-	pub Cross_Shard:usize,
-	pub Reasons:usize,
+	pub Owners:ContainerCount,
+	pub Fact_Families:ContainerCount,
+	pub Producers:ContainerCount,
+	pub Artifacts:ContainerCount,
+	pub Stages:ContainerCount,
+	pub Shards:ContainerCount,
+	pub Cross_Owner:ContainerCount,
+	pub Cross_Shard:ContainerCount,
+	pub Reasons:ContainerCount,
 
 	/// Sum of every closure count except `Reasons`.
-	pub Total:usize,
+	pub Total:ContainerCount,
 }
 
 impl Impact_Selection {
 	/// Project the counts of one Impact closure.
 	pub fn From_Closure(Closure:&crate::Validate::Impact::Closure) -> Self {
-		let Owners = Closure.Owners.len();
+		let Owners = ContainerCount::New(Closure.Owners.len() as u64);
 
-		let Fact_Families = Closure.Fact_Families.len();
+		let Fact_Families = ContainerCount::New(Closure.Fact_Families.len() as u64);
 
-		let Producers = Closure.Producers.len();
+		let Producers = ContainerCount::New(Closure.Producers.len() as u64);
 
-		let Artifacts = Closure.Artifacts.len();
+		let Artifacts = ContainerCount::New(Closure.Artifacts.len() as u64);
 
-		let Stages = Closure.Stages.len();
+		let Stages = ContainerCount::New(Closure.Stages.len() as u64);
 
-		let Shards = Closure.Shards.len();
+		let Shards = ContainerCount::New(Closure.Shards.len() as u64);
 
-		let Cross_Owner = Closure.Cross_Owner.len();
+		let Cross_Owner = ContainerCount::New(Closure.Cross_Owner.len() as u64);
 
-		let Cross_Shard = Closure.Cross_Shard.len();
+		let Cross_Shard = ContainerCount::New(Closure.Cross_Shard.len() as u64);
+
+		let Reasons = ContainerCount::New(Closure.Reasons.len() as u64);
 
 		let Total = Owners
 			+ Fact_Families
@@ -737,7 +739,7 @@ impl Impact_Selection {
 
 			Cross_Shard,
 
-			Reasons:Closure.Reasons.len(),
+			Reasons,
 
 			Total,
 		}
@@ -1295,7 +1297,7 @@ pub struct Sample {
 	/// Per-shard fact-cache metrics observed in this process; absent in explicit
 	/// test samples so their rows stay empty and deterministic.
 	pub Shards:Option<Vec<Hosted::Cache::Metrics::Shard_Snapshot>>,
-	pub Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+	pub Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
 	/// Rest Fact side-pass cache metrics from the shared process-local holder.
 	pub Side_Pass:Option<Rest::CLI::Run::Inspect::Fact::SidePassCache::Summary>,
 	pub Scan:Option<Hosted::Scan::Metrics::Snapshot>,
@@ -1367,7 +1369,7 @@ pub fn Build(Sample:&Sample) -> Report {
 		Entry.Counts.Observe(Record.Cache);
 
 		if !Record.Success {
-			Entry.Counts.Failed += 1;
+			Entry.Counts.Failed += ContainerCount::One();
 		}
 
 		if Record.Changed {
@@ -1415,7 +1417,7 @@ pub fn Build(Sample:&Sample) -> Report {
 
 		Runs += Each.Runs;
 
-		Failed += Each.Counts.Failed;
+		Failed += Each.Counts.Failed.Value();
 
 		let Why:Vec<Why_Row> = Each
 			.Why
@@ -1434,17 +1436,17 @@ pub fn Build(Sample:&Sample) -> Report {
 
 			Runs:Each.Runs,
 
-			Hits:Each.Counts.Hits,
+			Hits:Each.Counts.Hits.Value(),
 
-			Repairs:Each.Counts.Repairs,
+			Repairs:Each.Counts.Repairs.Value(),
 
-			Misses:Each.Counts.Misses,
+			Misses:Each.Counts.Misses.Value(),
 
-			Skips:Each.Counts.Skips,
+			Skips:Each.Counts.Skips.Value(),
 
-			Uncached:Each.Counts.Uncached,
+			Uncached:Each.Counts.Uncached.Value(),
 
-			Failed:Each.Counts.Failed,
+			Failed:Each.Counts.Failed.Value(),
 
 			Changed:Each.Changed,
 
@@ -2206,8 +2208,8 @@ impl From<&Hosted::Scan::Metrics::Snapshot> for Scan_Row {
 	}
 }
 
-impl From<&Hosted::FactScan::Stats::Struct> for Fact_Row {
-	fn from(Value:&Hosted::FactScan::Stats::Struct) -> Self {
+impl From<&Hosted::FactScan::Stats::FactScanStatsRow> for Fact_Row {
+	fn from(Value:&Hosted::FactScan::Stats::FactScanStatsRow) -> Self {
 		Fact_Row {
 			Files:Value.Files,
 			Scanned:Value.Scanned,
@@ -2282,7 +2284,7 @@ pub fn Load_Traces(Paths:&[std::path::PathBuf]) -> Result<Vec<Hosted::Stage::Rec
 pub fn Process_Sample(
 	Selection:Option<Selection>,
 
-	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+	Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
 ) -> Sample {
 	let Fact_Scan =
 		Fact_Scan.or_else(|| Hosted::FactScan::Metrics::Shared().Snapshot());
@@ -2458,7 +2460,7 @@ pub fn Emit_Process(
 
 	Selection:Option<Selection>,
 
-	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+	Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
 ) -> Result<Report, String> {
 	Emit_Process_With_Bypass(Root, Selection, Fact_Scan, false)
 }
@@ -2471,7 +2473,7 @@ pub fn Emit_Process_With_Bypass(
 
 	Selection:Option<Selection>,
 
-	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+	Fact_Scan:Option<Hosted::FactScan::Stats::FactScanStatsRow>,
 
 	Bypass:bool,
 ) -> Result<Report, String> {
@@ -3104,16 +3106,16 @@ pub fn Run_Savings(Report:&Report, Prefix:&str) -> serde_json::Value {
 	}
 
 	serde_json::json!({
-		"failed":Counts.Failed,
+		"failed":Counts.Failed.Value(),
 		"hit_wall_millis":Hit_Wall,
-		"hits":Counts.Hits,
-		"misses":Counts.Misses,
+		"hits":Counts.Hits.Value(),
+		"misses":Counts.Misses.Value(),
 		"prefix":Prefix,
 		"rebuild_wall_millis":Rebuild_Wall,
-		"repairs":Counts.Repairs,
+		"repairs":Counts.Repairs.Value(),
 		"runs":Runs,
-		"skips":Counts.Skips,
-		"uncached":Counts.Uncached,
+		"skips":Counts.Skips.Value(),
+		"uncached":Counts.Uncached.Value(),
 	})
 }
 
@@ -3186,15 +3188,15 @@ pub fn Savings_Summary(
 	{
 		Some(Impact) => format!(
 			" impact_total={} impact_owners={} impact_fact_families={} impact_producers={} impact_artifacts={} impact_stages={} impact_shards={} impact_cross_owner={} impact_cross_shard={}",
-			Impact.Total,
-			Impact.Owners,
-			Impact.Fact_Families,
-			Impact.Producers,
-			Impact.Artifacts,
-			Impact.Stages,
-			Impact.Shards,
-			Impact.Cross_Owner,
-			Impact.Cross_Shard,
+			Impact.Total.Value(),
+			Impact.Owners.Value(),
+			Impact.Fact_Families.Value(),
+			Impact.Producers.Value(),
+			Impact.Artifacts.Value(),
+			Impact.Stages.Value(),
+			Impact.Shards.Value(),
+			Impact.Cross_Owner.Value(),
+			Impact.Cross_Shard.Value(),
 		),
 
 		None => String::new(),
@@ -3930,7 +3932,7 @@ mod Test {
 
 		assert!(super::Process_Sample(None, None).Fact_Scan.is_none());
 
-		Metrics.Record(&Hosted::FactScan::Stats::Struct {
+		Metrics.Record(&Hosted::FactScan::Stats::FactScanStatsRow {
 			Files:5,
 			Index_Misses:4,
 			Garbage_Collected:2,
@@ -3956,7 +3958,7 @@ mod Test {
 
 		let Override = super::Process_Sample(
 			None,
-			Some(Hosted::FactScan::Stats::Struct {
+			Some(Hosted::FactScan::Stats::FactScanStatsRow {
 				Files:9,
 				..Default::default()
 			}),
@@ -4264,9 +4266,9 @@ mod Test {
 
 		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Mode.as_str()), Some("full"));
 
-		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Stages), Some(1));
+		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Stages.Value()), Some(1));
 
-		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Owners), Some(1));
+		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Owners.Value()), Some(1));
 
 		assert_eq!(Row.Shard_Provenance.as_ref(), Some(&Shard));
 
@@ -4418,9 +4420,9 @@ mod Test {
 
 		Counts.Add_Row(&Report.Stages[0]);
 
-		assert_eq!(Counts.Hits, 2);
+		assert_eq!(Counts.Hits.Value(), 2);
 
-		assert_eq!(Counts.Misses, 2);
+		assert_eq!(Counts.Misses.Value(), 2);
 
 		let Line = super::JSONL_Line("stage", serde_json::json!({"stage":"x"}))
 			.expect("jsonl line");
@@ -4612,7 +4614,7 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 
 	let Manager = Hosted::Cache::Manager::Manager::New(
 		&Stage,
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	);
 
 	let First = Hosted::Cache::Key::Key::Of(
@@ -4725,7 +4727,7 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 		let Manager = Hosted::Cache::Manager::Manager::New(
 			&Directory,
-			Hosted::Cache::Policy::Struct::Persistent(),
+			Hosted::Cache::Policy::CachePolicyRow::Persistent(),
 		);
 
 		let Key = Hosted::Cache::Key::Key::Of(
@@ -4992,3 +4994,5 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use Common::Notice::ContainerCount;

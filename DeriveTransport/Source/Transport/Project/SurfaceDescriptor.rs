@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Model, LandRoot) -> Result<Vec<Common::Notice::NoticeBody>, String>` projects
-//!   one `Common::Notice::NoticeBody` (SurfaceDescriptor/SurfaceUnit)
+//! - `Fn(Model, LandRoot) -> Result<Vec<Common::Notice::SurfaceDescriptor>, String>` projects
+//!   one canonical `Common::Notice::SurfaceDescriptor` (`Container<SurfaceKind>` /
+//!   `Row<SurfaceKind>`: `NoticeID` identity + `Body: Surface::Descriptor::Struct`)
 //!   row per typed VS Code surface member from the existing owners:
 //!   transport manifest entries and channels, derived `MainThreadProtocol`
 //!   rows, EffectClaims rows, derived `Surface` rows, `ProviderRegistration`
@@ -54,7 +55,7 @@
 //! - Every row's `Provenance` carries the stored upstream fact identity
 //!   (`upstream=<version>@<digest>` from `Store::Upstream::FactSnapshot`) when
 //!   known; version overlays are classified by
-//!   `Rest::Fact::Upstream::Compatibility` (universal `Common::Surface::Graph`
+//!   `Rest::Fact::Upstream::Compatibility` (universal `Common::Surface::Gap::Graph`
 //!   nodes/edges), never a hand-maintained version table.
 
 use std::path::Path;
@@ -71,13 +72,13 @@ pub mod EnvironmentIdentity;
 
 /// Derive one SurfaceDescriptor row per typed VS Code surface member.
 pub fn Fn(
-	Model:&super::Model::Struct,
+	Model:&super::Model::ProjectModelRow,
 	LandRoot:&Path,
-) -> Result<Vec<Common::Notice::NoticeBody>, String> {
+) -> Result<Vec<Common::Notice::SurfaceDescriptor>, String> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let mut Rows:Vec<Common::Notice::NoticeBody> = Vec::new();
+	let mut Rows:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	let Wire_Owners = Wire_Owner_Map(LandRoot);
 
@@ -103,79 +104,81 @@ pub fn Fn(
 	for EntryRow in &Model.Entries {
 		if !["IPC/", "Handler/", "SkyEvent/", "Reverse/", "Protocol/Dispatch/"]
 			.iter()
-			.any(|Prefix| EntryRow.ID.starts_with(Prefix))
+			.any(|Prefix| EntryRow.NoticeID.starts_with(Prefix))
 		{
 			return Err(format!(
 				"surface-descriptor: unclassified route `{}`: no origin family (expected IPC/, Handler/, SkyEvent/, Reverse/ or Protocol/Dispatch/)",
-				EntryRow.ID
+				EntryRow.NoticeID
 			));
 		}
 
-		let (KindValue, PatternValue) = Entry_Kind(&EntryRow.ID, EntryRow.Kind);
+		let (KindValue, PatternValue) = Entry_Kind(&EntryRow.NoticeID, EntryRow.Body.Kind);
 
-		let (Shape, Member) = match EntryRow.ID.starts_with("SkyEvent/") {
+		let (Shape, Member) = match EntryRow.NoticeID.starts_with("SkyEvent/") {
 			true => (
 				String::from("SkyEvent"),
-				EntryRow.Handler.Wire.clone(),
+				EntryRow.Body.Handler.Wire.clone(),
 			),
 
-			false => Split_ID(&EntryRow.ID),
+			false => Split_ID(&EntryRow.NoticeID),
 		};
 
 		let mut Row = Base(KindValue, PatternValue, &Shape, &Member, &Provenance);
 
-		Row.TypeSignature = match EntryRow.ID.starts_with("SkyEvent/") {
-			true => format!("SkyEvent<{}>", EntryRow.Handler.Wire),
+		Row.TypeSignature = match EntryRow.NoticeID.starts_with("SkyEvent/") {
+			true => format!("SkyEvent<{}>", EntryRow.Body.Handler.Wire),
 
 			false => format!(
 				"{}.{}({}) -> {}",
 				Shape,
 				Member,
-				EntryRow.Handler.Wire,
-				Reply_Class(EntryRow.Kind)
+				EntryRow.Body.Handler.Wire,
+				Reply_Class(EntryRow.Body.Kind)
 			),
 		};
 
 		Row.Handle = EntryRow
+			.Body
 			.Proxy
 			.as_ref()
 			.map(|Each| Each.ID.clone())
 			.unwrap_or_else(|| String::from("None"));
 
 		Row.Key = EntryRow
+			.Body
 			.Proxy
 			.as_ref()
 			.map(|Each| Each.Interface.clone())
 			.unwrap_or_else(|| String::from("string"));
 
-		Row.Direction = match EntryRow.Direction {
+		Row.Direction = match EntryRow.Body.Direction {
 			Common::Transport::Manifest::Entry::Direction::ClientToHost => "ClientToHost",
 			Common::Transport::Manifest::Entry::Direction::HostToClient => "HostToClient",
 			Common::Transport::Manifest::Entry::Direction::Bidirectional => "Bidirectional",
 		}
 		.to_string();
 
-		Row.Request = EntryRow.Shape.Name.clone();
+		Row.Request = EntryRow.Body.Shape.Name.clone();
 
-		Row.Response = Reply_Class(EntryRow.Kind).to_string();
+		Row.Response = Reply_Class(EntryRow.Body.Kind).to_string();
 
-		Row.Event = match EntryRow.Kind {
+		Row.Event = match EntryRow.Body.Kind {
 			Common::Transport::Manifest::Entry::Kind::Event
 			| Common::Transport::Manifest::Entry::Kind::ChannelEvent => "Event".to_string(),
 			_ => "None".to_string(),
 		};
 
-		Row.Codec = Codec_Of_Wire(EntryRow.Wire).to_string();
+		Row.Codec = Codec_Of_Wire(EntryRow.Body.Wire).to_string();
 
-		Row.Owner = EntryRow.Owner.AsStr().to_string();
+		Row.Owner = EntryRow.Body.Owner.AsStr().to_string();
 
-		Row.ReplyPolicy = match EntryRow.Kind {
+		Row.ReplyPolicy = match EntryRow.Body.Kind {
 			Common::Transport::Manifest::Entry::Kind::Request
 			| Common::Transport::Manifest::Entry::Kind::ChannelCall => "Reply".to_string(),
 			_ => "NoReply".to_string(),
 		};
 
-		Row.EffectPolicy = match EntryRow.EffectClaim.is_some() {
+		Row.EffectPolicy = match EntryRow.Body.EffectClaim.is_some() {
 			true => "EffectClaims".to_string(),
 			false => "None".to_string(),
 		};
@@ -195,7 +198,7 @@ pub fn Fn(
 		// default and implementation policy are derived from FeatureCore::Service.
 		let mut Capability_Attributed = false;
 
-		if let Some(Capability) = Tier_Capability_Of(EntryRow.Wire) {
+		if let Some(Capability) = Tier_Capability_Of(EntryRow.Body.Wire) {
 			if let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) {
 				Capability_Attributed = true;
 
@@ -212,9 +215,9 @@ pub fn Fn(
 			}
 		}
 
-		Row.Family = match EntryRow.ID.starts_with("IPC/") {
+		Row.Family = match EntryRow.NoticeID.starts_with("IPC/") {
 			true => "IPC",
-			false => Shape_Prefix(&EntryRow.ID),
+			false => Shape_Prefix(&EntryRow.NoticeID),
 		}
 		.to_string();
 
@@ -240,7 +243,7 @@ pub fn Fn(
 		if Capability_Attributed
 			&& KindValue == Kind::Enum::WorkbenchService
 		{
-			if let Some(Capability) = Tier_Capability_Of(EntryRow.Wire) {
+			if let Some(Capability) = Tier_Capability_Of(EntryRow.Body.Wire) {
 				if let Some(Cap) =
 					::FeatureCore::Registry::Find_Capability(Capability)
 				{
@@ -265,10 +268,10 @@ pub fn Fn(
 			}
 		}
 
-		if EntryRow.ID.starts_with("IPC/") {
-			Covered_Wires.insert(EntryRow.Handler.Wire.clone());
+		if EntryRow.NoticeID.starts_with("IPC/") {
+			Covered_Wires.insert(EntryRow.Body.Handler.Wire.clone());
 
-			if let Some((Class, Detail)) = Wire_Owners.get(EntryRow.Handler.Wire.as_str()) {
+			if let Some((Class, Detail)) = Wire_Owners.get(EntryRow.Body.Handler.Wire.as_str()) {
 				match Class.as_str() {
 					"MountainHandler" | "MountainPrefixArm" => {
 						Row.Owner = String::from("Mountain");
@@ -384,7 +387,7 @@ pub fn Fn(
 
 	// --- Transport channels: stream units ---
 	for Channel in &Model.Channels {
-		let ID = Channel.ID.AsStr();
+		let ID = Channel.NoticeID.as_str();
 
 		let KindValue = match ID.starts_with("IPC/") {
 			true => Kind::Enum::HostBoundaryIPC,
@@ -408,7 +411,7 @@ pub fn Fn(
 
 		Row.Event = "ChannelEvent".to_string();
 
-		Row.Codec = Codec_Of_Wire(Channel.Wire).to_string();
+		Row.Codec = Codec_Of_Wire(Channel.Body.Wire).to_string();
 
 		Row.Owner = Tier_Of_Kind(KindValue).to_string();
 
@@ -442,7 +445,7 @@ pub fn Fn(
 	// --- Derived MainThreadProtocol rows: one per protocol method/event ---
 	let Protocol_Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::MainThreadProtocol,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| format!("surface-descriptor: MainThreadProtocol rows: {Why}"))?;
 
@@ -602,7 +605,7 @@ pub fn Fn(
 	// --- Derived Surface rows: workbench/UI surfaces and Native handlers ---
 	let Surface_Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::Surface,
+		Store::Derived::Kind::DerivedKindEnum::Surface,
 	)
 	.map_err(|Why| format!("surface-descriptor: Surface rows: {Why}"))?;
 
@@ -1766,7 +1769,7 @@ pub fn Fn(
 	// --- FeatureCore graph nodes: capabilities, features, profiles, gates and projections ---
 	let Feature_Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::FeatureGraph,
+		Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 	)
 	.map_err(|Why| format!("surface-descriptor: FeatureGraph rows: {Why}"))?;
 
@@ -2350,6 +2353,13 @@ pub fn Fn(
 
 	Validate::Rows(&Rows)?;
 
+	let Rows:Vec<Common::Notice::SurfaceDescriptor> = Rows
+		.into_iter()
+		.map(|Body| Common::Notice::SurfaceDescriptor::From_Body(Body.ID.clone(), Body))
+		.collect();
+	for Row in &Rows {
+		Validate::Notice_Row(Row)?;
+	}
 	Ok(Rows)
 }
 
@@ -2488,7 +2498,7 @@ fn Language_Feature_Provider_Rows(
 	Store_Path:&Path,
 
 	LandRoot:&Path,
-) -> Result<Vec<Common::Notice::NoticeBody>, String> {
+) -> Result<Vec<Common::Surface::Descriptor::Struct>, String> {
 	let Protocol = Store::Upstream::VSCodeProtocol::Read(Store_Path).map_err(|Why| {
 		format!("surface-descriptor: language-feature protocol facts: {Why}")
 	})?;
@@ -2560,7 +2570,7 @@ fn Language_Feature_Provider_Rows(
 
 	let Tests = "Element/Maintain/Test/Codegen/TransportManifest";
 
-	let mut Out:Vec<Common::Notice::NoticeBody> = Vec::new();
+	let mut Out:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	for Variant in &Variants {
 		let Provides = Provide_For.get(Variant).cloned().unwrap_or_default();
@@ -2892,13 +2902,13 @@ fn Base(
 	Shape:&str,
 	Member:&str,
 	Provenance:&str,
-) -> Common::Notice::NoticeBody {
+) -> Common::Surface::Descriptor::Struct {
 	let Codec = match Pattern_Value {
 		Pattern::Enum::LocalOnly | Pattern::Enum::Derivation => "None",
 		_ => "Hosted::Boundary",
 	};
 
-	Common::Notice::NoticeBody {
+	Common::Surface::Descriptor::Struct {
 		ID:Validate::Key(Surface_Kind, Shape, Member),
 		Kind:Surface_Kind,
 		Pattern:Pattern_Value,
@@ -3031,15 +3041,15 @@ fn Tier_Of_Kind(Surface_Kind:Kind::Enum) -> &'static str {
 }
 
 /// Whether a derived row has a non-empty text column.
-fn Cell_Text(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
+fn Cell_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> bool {
 	!Cell_Text_Value(Row, Name).is_empty()
 }
 
 /// Read one text column of a derived row, or the empty string.
-fn Cell_Text_Value(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+fn Cell_Text_Value(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
 		Some(Column) => match &Column.Value {
-			Store::Derived::Value::Enum::Text(Text) => Text.clone(),
+			Store::Derived::Value::DerivedValueEnum::Text(Text) => Text.clone(),
 			_ => String::new(),
 		},
 		None => String::new(),
@@ -3047,10 +3057,10 @@ fn Cell_Text_Value(Row:&Store::Derived::Row::Type, Name:&str) -> String {
 }
 
 /// Read one flag column of a derived row.
-fn Cell_Flag(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
+fn Cell_Flag(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> bool {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
 		Some(Column) => match &Column.Value {
-			Store::Derived::Value::Enum::Flag(Flag) => *Flag,
+			Store::Derived::Value::DerivedValueEnum::Flag(Flag) => *Flag,
 			_ => false,
 		},
 		None => false,
@@ -3058,10 +3068,10 @@ fn Cell_Flag(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
 }
 
 /// Read one text-list column of a derived row.
-fn Cell_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
+fn Cell_List(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Vec<String> {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
 		Some(Column) => match &Column.Value {
-			Store::Derived::Value::Enum::TextList(Items) => Items.clone(),
+			Store::Derived::Value::DerivedValueEnum::TextList(Items) => Items.clone(),
 			_ => Vec::new(),
 		},
 		None => Vec::new(),
@@ -3072,96 +3082,96 @@ fn Cell_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
 /// plus one `Summary` measurement row and the universal Graph edge rows
 /// (`RowKind = "Edge"`) plus one `GraphSummary` row.
 pub fn Derived_Rows(
-	Rows:&[Common::Notice::NoticeBody],
+	Rows:&[Common::Notice::SurfaceDescriptor],
 	Measured:&Measurement::Struct,
 	Source_Digest:&str,
-) -> Vec<Store::Derived::Row::Type> {
+) -> Result<Vec<Store::Derived::Row::DerivedRowType>, String> {
 	let Provenance = "Maintain.Codegen.Transport@SurfaceDescriptor/1";
 
-	let mut Out:Vec<Store::Derived::Row::Type> = Vec::with_capacity(Rows.len() + 1);
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::with_capacity(Rows.len() + 1);
 
 	for Row in Rows {
+		let Body = &Row.Body;
 		let Values = vec![
-			Text_Column("Capability", &Row.Capability),
-			Text_Column("Certificate", &Row.Certificate),
-			Text_Column("Codec", &Row.Codec),
-			Text_Column("Direction", &Row.Direction),
-			Text_Column("EffectPolicy", &Row.EffectPolicy),
-			Text_Column("Event", &Row.Event),
-			Text_Column("Family", &Row.Family),
-			Text_Column("Guard", &Row.Guard),
-			Text_Column("Handle", &Row.Handle),
-			Text_Column("ID", &Row.ID),
-			Text_Column("Implementation", Row.Implementation.As_Str()),
-			Text_Column("Key", &Row.Key),
-			Text_Column("Kind", Row.Kind.As_Str()),
-			Text_Column("Match", &Row.Match),
-			Text_Column("Member", &Row.Member),
-			Text_Column("Owner", &Row.Owner),
-			Text_Column("Pattern", Row.Pattern.As_Str()),
-			Text_Column("Provider", &Row.Provider),
-			Text_Column("Provenance", &Row.Provenance),
-			Text_Column("ReplyPolicy", &Row.ReplyPolicy),
-			Text_Column("Request", &Row.Request),
-			Text_Column("Response", &Row.Response),
+			Text_Column("Capability", &Body.Capability),
+			Text_Column("Certificate", &Body.Certificate),
+			Text_Column("Codec", &Body.Codec),
+			Text_Column("Direction", &Body.Direction),
+			Text_Column("EffectPolicy", &Body.EffectPolicy),
+			Text_Column("Event", &Body.Event),
+			Text_Column("Family", &Body.Family),
+			Text_Column("Guard", &Body.Guard),
+			Text_Column("Handle", &Body.Handle),
+			Text_Column("ID", &Row.NoticeID),
+			Text_Column("Implementation", Body.Implementation.As_Str()),
+			Text_Column("Key", &Body.Key),
+			Text_Column("Kind", Body.Kind.As_Str()),
+			Text_Column("Match", &Body.Match),
+			Text_Column("Member", &Body.Member),
+			Text_Column("Owner", &Body.Owner),
+			Text_Column("Pattern", Body.Pattern.As_Str()),
+			Text_Column("Provider", &Body.Provider),
+			Text_Column("Provenance", &Body.Provenance),
+			Text_Column("ReplyPolicy", &Body.ReplyPolicy),
+			Text_Column("Request", &Body.Request),
+			Text_Column("Response", &Body.Response),
 			Text_Column("RowKind", "Descriptor"),
-			Text_Column("RowState", &Row.RowState),
-			Text_Column("SessionScope", &Row.SessionScope),
-			Text_Column("Shape", &Row.Shape),
-			Text_Column("Source", &Row.Source),
-			Text_Column("State", Row.State.As_Str()),
-			Text_Column("Stream", &Row.Stream),
-			Text_Column("Tests", &Row.Tests),
-			Text_Column("Tier", &Row.Tier),
-			Text_Column("Tile", &Row.Tile),
-			Text_Column("TypeSignature", &Row.TypeSignature),
-			Text_Column("Verification", Row.Verification.As_Str()),
-			Unsigned_Column("Weight", u64::from(Row.Weight)),
+			Text_Column("RowState", &Body.RowState),
+			Text_Column("SessionScope", &Body.SessionScope),
+			Text_Column("Shape", &Body.Shape),
+			Text_Column("Source", &Body.Source),
+			Text_Column("State", Body.State.As_Str()),
+			Text_Column("Stream", &Body.Stream),
+			Text_Column("Tests", &Body.Tests),
+			Text_Column("Tier", &Body.Tier),
+			Text_Column("Tile", &Body.Tile),
+			Text_Column("TypeSignature", &Body.TypeSignature),
+			Text_Column("Verification", Body.Verification.As_Str()),
+			Unsigned_Column("Weight", u64::from(Body.Weight)),
 		];
 
-		Out.push(Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::SurfaceDescriptor,
-			Key:Row.ID.clone(),
+		Out.push(Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::Container,
+			Key:Row.NoticeID.clone(),
 			Values,
 			Provenance:Provenance.to_string(),
 			Source_Digest:Source_Digest.to_string(),
 		});
 	}
 
-	Out.push(Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::SurfaceDescriptor,
+	Out.push(Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::Container,
 		Key:String::from("Summary"),
 		Values:vec![
-			Unsigned_Column("Disabled", Measured.Disabled as u64),
+			Unsigned_Column("Disabled", Measured.Disabled.Value()),
 			Unsigned_Column("MissingOrStub", Measured.Missing_Or_Stub as u64),
 			Text_Column("RowKind", "Summary"),
-			Text_Column("SupportScore", &format!("{:.2}", Measured.Support_Score)),
+			Text_Column("SupportScore", &format!("{:.2}", Measured.Support_Score.Value())),
 			Unsigned_Column("Total", Measured.Total as u64),
-			Unsigned_Column("Weight", Measured.Weight),
+			Unsigned_Column("Weight", Measured.Weight.Value()),
 		],
 		Provenance:Provenance.to_string(),
 		Source_Digest:Source_Digest.to_string(),
 	});
 
-	Out.extend(super::SurfaceGraph::Derived_Rows(
-		&super::SurfaceGraph::Edges(Rows),
-		Source_Digest,
-	));
+	let Edges = super::SurfaceGraph::Edges(Rows)?;
 
-	Out
+	Out.extend(super::SurfaceGraph::Derived_Rows(&Edges, Source_Digest));
+
+	Ok(Out)
 }
 
-fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
-		Value:Store::Derived::Value::Enum::Text(Value.to_string()),
+		Value:Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
 	}
 }
 
-fn Unsigned_Column(Name:&str, Value:u64) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type {
+fn Unsigned_Column(Name:&str, Value:u64) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn {
 		Name:Name.to_string(),
-		Value:Store::Derived::Value::Enum::Unsigned(Value),
+		Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Value),
 	}
 }
 
@@ -3201,41 +3211,42 @@ const COLUMN_NAMES:&[&str] = &[
 	"RowState",
 ];
 
-fn Field<'a>(Row:&'a Common::Notice::NoticeBody, Name:&str) -> &'a str {
+fn Field<'a>(Row:&'a Common::Notice::SurfaceDescriptor, Name:&str) -> &'a str {
+	let Body = &Row.Body;
 	match Name {
-		"ID" => &Row.ID,
-		"Kind" => Row.Kind.As_Str(),
-		"Pattern" => Row.Pattern.As_Str(),
-		"Shape" => &Row.Shape,
-		"Member" => &Row.Member,
-		"TypeSignature" => &Row.TypeSignature,
-		"Direction" => &Row.Direction,
-		"Request" => &Row.Request,
-		"Response" => &Row.Response,
-		"Event" => &Row.Event,
-		"Stream" => &Row.Stream,
-		"Handle" => &Row.Handle,
-		"Key" => &Row.Key,
-		"Codec" => &Row.Codec,
-		"Owner" => &Row.Owner,
-		"ReplyPolicy" => &Row.ReplyPolicy,
-		"EffectPolicy" => &Row.EffectPolicy,
-		"Guard" => &Row.Guard,
-		"SessionScope" => &Row.SessionScope,
-		"Capability" => &Row.Capability,
-		"Tier" => &Row.Tier,
-		"Provenance" => &Row.Provenance,
-		"Certificate" => &Row.Certificate,
-		"Tests" => &Row.Tests,
-		"Family" => &Row.Family,
-		"Source" => &Row.Source,
-		"State" => Row.State.As_Str(),
-		"Implementation" => Row.Implementation.As_Str(),
-		"Verification" => Row.Verification.As_Str(),
-		"Tile" => &Row.Tile,
-		"Match" => &Row.Match,
-		"Provider" => &Row.Provider,
-		"RowState" => &Row.RowState,
+		"ID" => &Row.NoticeID,
+		"Kind" => Body.Kind.As_Str(),
+		"Pattern" => Body.Pattern.As_Str(),
+		"Shape" => &Body.Shape,
+		"Member" => &Body.Member,
+		"TypeSignature" => &Body.TypeSignature,
+		"Direction" => &Body.Direction,
+		"Request" => &Body.Request,
+		"Response" => &Body.Response,
+		"Event" => &Body.Event,
+		"Stream" => &Body.Stream,
+		"Handle" => &Body.Handle,
+		"Key" => &Body.Key,
+		"Codec" => &Body.Codec,
+		"Owner" => &Body.Owner,
+		"ReplyPolicy" => &Body.ReplyPolicy,
+		"EffectPolicy" => &Body.EffectPolicy,
+		"Guard" => &Body.Guard,
+		"SessionScope" => &Body.SessionScope,
+		"Capability" => &Body.Capability,
+		"Tier" => &Body.Tier,
+		"Provenance" => &Body.Provenance,
+		"Certificate" => &Body.Certificate,
+		"Tests" => &Body.Tests,
+		"Family" => &Body.Family,
+		"Source" => &Body.Source,
+		"State" => Body.State.As_Str(),
+		"Implementation" => Body.Implementation.As_Str(),
+		"Verification" => Body.Verification.As_Str(),
+		"Tile" => &Body.Tile,
+		"Match" => &Body.Match,
+		"Provider" => &Body.Provider,
+		"RowState" => &Body.RowState,
 		_ => "",
 	}
 }
@@ -3243,63 +3254,31 @@ fn Field<'a>(Row:&'a Common::Notice::NoticeBody, Name:&str) -> &'a str {
 fn Column_Identifier(Name:&str) -> String { Name.to_uppercase() }
 
 /// Render the typed Rust SurfaceDescriptor projection.
-pub fn RenderRust(Rows:&[Common::Notice::NoticeBody]) -> String {
-	let mut Strings:Vec<String> = vec![String::new()];
-
-	let mut Seen:std::collections::BTreeMap<String, u16> = std::collections::BTreeMap::new();
-
-	Seen.insert(String::new(), 0);
-
-	let mut Intern = |Text:&str| -> u16 {
-		if let Some(Index) = Seen.get(Text) {
-			return *Index;
-		}
-
-		let Index = Strings.len() as u16;
-
-		Strings.push(Text.to_string());
-
-		Seen.insert(Text.to_string(), Index);
-
-		Index
-	};
+pub fn RenderRust(Rows:&[Common::Notice::SurfaceDescriptor]) -> Result<String, String> {
+	let mut Pool = Generator::Projection::Pool::New();
 
 	let mut Columns:Vec<Vec<u16>> = Vec::new();
 
 	for Name in COLUMN_NAMES {
-		let mut Column:Vec<u16> = Vec::with_capacity(Rows.len());
-
-		for Row in Rows {
-			Column.push(Intern(Field(Row, Name)));
-		}
-
-		Columns.push(Column);
+		Columns.push(Pool.Column(Rows.iter().map(|Row| Field(Row, Name).to_string())));
 	}
 
 	let mut Out = String::new();
 
 	Out.push_str("// Generated by Maintain Codegen Transport; do not edit.\n");
-	Out.push_str("// Canonical SurfaceDescriptor projection (Common::Notice::NoticeBody).\n\n");
+	Out.push_str("// Canonical SurfaceDescriptor projection (Common::Notice::SurfaceDescriptor = Container<SurfaceKind>).\n\n");
 	Out.push_str(&format!("/// Number of generated SurfaceDescriptor rows.\npub const ROW_COUNT:usize = {}usize;\n\n", Rows.len()));
-	Out.push_str("const STRINGS:&[&str] = &[\n");
-	for Text in &Strings {
-		Out.push_str(&format!("\t{},\n", Rust_String(Text)));
-	}
-	Out.push_str("];\n\n");
+	Out.push_str(&Pool.Render_Const_Pool());
 	for (Position, Name) in COLUMN_NAMES.iter().enumerate() {
-		Out.push_str(&format!("const {}:&[u16] = &[\n\t", Column_Identifier(Name)));
-		for Index in &Columns[Position] {
-			Out.push_str(&format!("{Index},"));
-		}
-		Out.push_str("\n];\n\n");
+		Out.push_str(&Generator::Projection::Pool::Render_Const_Column(Name, &Columns[Position]));
 	}
 	Out.push_str("const WEIGHT:&[u32] = &[\n\t");
 	for Row in Rows {
-		Out.push_str(&format!("{},", Row.Weight));
+		Out.push_str(&format!("{},", Row.Body.Weight));
 	}
 	Out.push_str("\n];\n\n");
 	Out.push_str("fn Text(Index:u16) -> String { STRINGS[usize::from(Index)].to_string() }\n\n");
-	Out.push_str("/// Every generated SurfaceDescriptor row.\npub fn Rows() -> Vec<Common::Notice::NoticeBody> {\n\tlet mut Out:Vec<Common::Notice::NoticeBody> = Vec::with_capacity(ROW_COUNT);\n\tfor Index in 0..ROW_COUNT {\n\t\tOut.push(Common::Notice::NoticeBody {\n");
+	Out.push_str("/// Every generated SurfaceDescriptor row (canonical Container<SurfaceKind>).\npub fn Rows() -> Vec<Common::Notice::SurfaceDescriptor> {\n\tlet mut Out:Vec<Common::Notice::SurfaceDescriptor> = Vec::with_capacity(ROW_COUNT);\n\tfor Index in 0..ROW_COUNT {\n\t\tlet Body = Common::Surface::Descriptor::Struct {\n");
 	for Name in COLUMN_NAMES {
 		let Identifier = Column_Identifier(Name);
 		let Value = match *Name {
@@ -3312,26 +3291,23 @@ pub fn RenderRust(Rows:&[Common::Notice::NoticeBody]) -> String {
 		};
 		Out.push_str(&format!("\t\t\t{Name}:{Value},\n"));
 	}
-	Out.push_str("\t\t\tWeight:WEIGHT[Index],\n\t\t});\n\t}\n\tOut\n}\n\n");
-	Out.push_str("/// Measurement over the generated rows.\npub fn Measurement() -> Common::Surface::Measurement::Struct { Common::Surface::Measurement::Struct::Count(&Rows()) }\n\n");
-	Out.push_str("/// Every generated row of one surface kind.\npub fn By_Kind(Kind:Common::Surface::Kind::Enum) -> Vec<Common::Notice::NoticeBody> { Rows().into_iter().filter(|Row| Row.Kind == Kind).collect() }\n\n");
-	Out.push_str("/// Every generated row of one measurement family.\npub fn By_Family(Family:&str) -> Vec<Common::Notice::NoticeBody> { Rows().into_iter().filter(|Row| Row.Family == Family).collect() }\n\n");
-	let mut Schema_Columns = String::new();
+	Out.push_str("\t\t\tWeight:WEIGHT[Index],\n\t\t};\n\t\tOut.push(Common::Notice::SurfaceDescriptor::From_Body(Body.ID.clone(), Body));\n\t}\n\tOut\n}\n\n");
+	Out.push_str("/// Descriptor bodies of the generated rows.\npub fn Bodies() -> Vec<Common::Surface::Descriptor::Struct> { Rows().into_iter().map(|Row| Row.Body).collect() }\n\n");
+	Out.push_str("/// Measurement over the generated rows.\npub fn Measurement() -> Common::Surface::Measurement::Struct { Common::Surface::Measurement::Struct::Count(&Bodies()) }\n\n");
+	Out.push_str("/// Every generated row of one surface kind.\npub fn By_Kind(Kind:Common::Surface::Kind::Enum) -> Vec<Common::Notice::SurfaceDescriptor> { Rows().into_iter().filter(|Row| Row.Body.Kind == Kind).collect() }\n\n");
+	Out.push_str("/// Every generated row of one measurement family.\npub fn By_Family(Family:&str) -> Vec<Common::Notice::SurfaceDescriptor> { Rows().into_iter().filter(|Row| Row.Body.Family == Family).collect() }\n\n");
+	Out.push_str("/// Canonical row alias: one generated SurfaceDescriptor is a Container<SurfaceKind> / Row<SurfaceKind>.\npub type GeneratedSurfaceRow = Common::Notice::SurfaceDescriptor;\n\n");
+	Out.push_str("/// Canonical container alias: Container<SurfaceKind> = Row<SurfaceKind> = Notice<SurfaceKind>.\npub type GeneratedSurfaceContainer = Common::Notice::Container<Common::Notice::SurfaceKind>;\n\n");
+	Out.push_str("/// Every generated SurfaceDescriptor row through the canonical Surface_Rows name.\npub fn Surface_Rows() -> Vec<Common::Notice::SurfaceDescriptor> { Rows() }\n\n");
+	Out.push_str("/// Generated SurfaceDescriptor row count.\npub fn Surface_Row_Count() -> usize { ROW_COUNT }\n\n");
 
-	for Name in COLUMN_NAMES {
-		Schema_Columns.push_str(&format!("\"{Name}\", "));
-	}
+	let Edges = super::SurfaceGraph::Edges(Rows)?;
 
-	Out.push_str(&format!(
-		"/// Generated schema marker for the canonical SurfaceDescriptor rows.\nCommon::Schema_Instance_Generated!(GeneratedSurfaceSchema, Common::Notice::NoticeBody, Common::Surface::Graph::NodeKind::Enum::SurfaceBoundary, \"SurfaceDescriptor\", &[{}], Rows, Row_Count);\n\n",
-		Schema_Columns.trim_end_matches(", ")
-	));
+	Out.push_str(&super::SurfaceGraph::RenderRust(&Edges));
 
-	Out.push_str(&super::SurfaceGraph::RenderRust(&super::SurfaceGraph::Edges(Rows)));
+	Out.push_str("// Notice aliases: every generated row/edge is a Container/Notice/Link/Channel alias.\npub use Common::Notice::{Container, Edge, Link, Notice, Row, SurfaceDescriptor, SurfaceKind};\npub type NoticeSurfaceDescriptor = Common::Notice::SurfaceDescriptor;\npub type NoticeSurfaceRow = Common::Notice::SurfaceDescriptor;\npub type NoticeSurfaceContainer = Common::Notice::Container<Common::Notice::SurfaceKind>;\npub type NoticeChannel = Common::Notice::NoticeChannel;\npub type NoticeChannelNotice = Common::Notice::ChannelNotice;\npub use Common::Notice::{Channel, ChannelKind, ChannelID, ChannelKey, ChannelSubject, Route, Table, Dispatch, Policy, Filter, Subscriber, Direction, Scope, Correlation, Sequence, Retention, Backpressure, Ack, Reply, Wire, Codec, Event, Message};\n");
 
-	Out.push_str("// Notice aliases: every generated row/edge is a Notice/Channel alias (task-196).\npub type NoticeSurfaceDescriptor = Common::Notice::SurfaceDescriptor;\npub type NoticeSurfaceRow = Common::Notice::SurfaceDescriptor;\npub type NoticeChannel = Common::Notice::NoticeChannel;\npub type NoticeChannelNotice = Common::Notice::ChannelNotice;\npub use Common::Notice::{Channel, ChannelKind, ChannelId, ChannelKey, ChannelSubject, Route, Table, Dispatch, Policy, Filter, Subscriber, Direction, Scope, Correlation, Sequence, Retention, Backpressure, Ack, Reply, Wire, Codec, Event, Message};\n");
-
-	Out
+	Ok(Out)
 }
 
 /// Decode the generated `NATIVE_HOST_METHODS` table from `HandlerRegistry.rs`
@@ -3526,49 +3502,40 @@ fn Wire_Owner_Map(LandRoot:&Path) -> std::collections::BTreeMap<String, (String,
 	Out
 }
 
-fn Rust_String(Text:&str) -> String { format!("{:?}", Text) }
-
-fn TS_String(Text:&str) -> String {
-	let mut Out = String::from("\"");
-
-	for Character in Text.chars() {
-		match Character {
-			'\\' => Out.push_str("\\\\"),
-			'"' => Out.push_str("\\\""),
-			'\n' => Out.push_str("\\n"),
-			'\r' => Out.push_str("\\r"),
-			'\t' => Out.push_str("\\t"),
-			_ => Out.push(Character),
-		}
-	}
-
-	Out.push('"');
-
-	Out
-}
-
 /// Render the typed TypeScript SurfaceDescriptor projection.
-pub fn RenderTs(Rows:&[Common::Notice::NoticeBody]) -> String {
+pub fn RenderTs(Rows:&[Common::Notice::SurfaceDescriptor]) -> Result<String, String> {
 	let mut Out = String::new();
 
 	Out.push_str("// Generated by Maintain Codegen Transport; do not edit.\n");
-	Out.push_str("// Canonical SurfaceDescriptor projection (one row per typed VS Code surface member).\n\n");
-	Out.push_str("export interface SurfaceDescriptorRow {\n");
+	Out.push_str("// Canonical SurfaceDescriptor projection: Container<SurfaceKind> (NoticeID + Body).\n\n");
+	Out.push_str("import { CreateContainer, type Container, type ContainerSlots, type Kind, type NoFacets, type NoticeID } from '@codeeditorland/common/Target/Function/Container.js';\n\n");
+	Out.push_str("export interface SurfaceDescriptorBody {\n");
 	for Name in COLUMN_NAMES {
 		Out.push_str(&format!("\treadonly {Name}: string;\n"));
 	}
 	Out.push_str("\treadonly Weight: number;\n}\n\n");
+	Out.push_str("export interface SurfaceDescriptorKind extends Kind {\n\treadonly Body: SurfaceDescriptorBody;\n\treadonly Name: 'SurfaceDescriptor';\n\treadonly Facets: NoFacets;\n}\n\n");
+	Out.push_str("export type SurfaceDescriptor = Container<SurfaceDescriptorKind>;\n");
+	Out.push_str("export type SurfaceDescriptorRow = SurfaceDescriptor;\n\n");
+	Out.push_str("export const CreateSurfaceDescriptor = (NoticeID: NoticeID, Body: SurfaceDescriptorBody, Slots: ContainerSlots<SurfaceDescriptorKind> = {}): SurfaceDescriptor => CreateContainer<SurfaceDescriptorKind>(NoticeID, Body, Slots);\n\n");
 	Out.push_str("export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n");
 	for Row in Rows {
-		Out.push_str("\t{\n");
+		Out.push_str("\tCreateSurfaceDescriptor(\n\t\t");
+		Out.push_str(&TS_String(&Row.NoticeID));
+		Out.push_str(",\n\t\t{\n");
 		for Name in COLUMN_NAMES {
-			Out.push_str(&format!("\t\t{Name}: {},\n", TS_String(Field(Row, Name))));
+			Out.push_str(&format!("\t\t\t{Name}: {},\n", TS_String(Field(Row, Name))));
 		}
-		Out.push_str(&format!("\t\tWeight: {},\n\t}},\n", Row.Weight));
+		Out.push_str(&format!("\t\t\tWeight: {},\n\t\t}},\n\t),\n", Row.Body.Weight));
 	}
 	Out.push_str("];\n\n");
 	Out.push_str(&format!("export const SurfaceDescriptorCount = {};\n", Rows.len()));
-	Out.push_str(&super::SurfaceGraph::RenderTs(&super::SurfaceGraph::Edges(Rows)));
-	Out.push_str("// Notice aliases: generated rows/edges are Notice/Channel aliases (task-196).\nexport type NoticeSurfaceDescriptor = SurfaceDescriptorRow;\nexport type NoticeSurfaceRow = SurfaceDescriptorRow;\nexport type NoticeGraphEdge = SurfaceGraphEdgeRow;\nexport type ChannelKind = string;\nexport type ChannelId = string;\nexport type ChannelKey = string;\nexport type Route = string;\nexport type Table = string;\nexport type Dispatch = string;\nexport type Policy = string;\nexport type Filter = string;\nexport type Subscriber = string;\nexport type Direction = string;\nexport type Scope = string;\nexport type Correlation = string;\nexport type Sequence = number;\nexport type Retention = string;\nexport type Backpressure = string;\nexport type Ack = string;\nexport type Reply = string;\nexport type Wire = string;\nexport type Codec = string;\nexport type Event = string;\nexport type Message = string;\nexport interface NoticeChannel { readonly ChannelKind: ChannelKind; readonly ChannelId: ChannelId; readonly Route: Route; readonly Table: Table; readonly Dispatch: Dispatch; readonly Policy: Policy; readonly Filter: Filter; readonly Subscriber: Subscriber; readonly Direction: Direction; readonly Scope: Scope; readonly Correlation: Correlation; readonly Sequence: Sequence; readonly Retention: Retention; readonly Backpressure: Backpressure; readonly Ack: Ack; readonly Reply: Reply; readonly Wire: Wire; readonly Codec: Codec; readonly Event: Event; readonly Message: Message; }\n");
-	Out
+	Out.push_str("export type SurfaceDescriptorNotice = SurfaceDescriptorRow;\nexport type SurfaceDescriptorContainer = SurfaceDescriptorRow;\n\n");
+	let Edges = super::SurfaceGraph::Edges(Rows)?;
+
+	Out.push_str(&super::SurfaceGraph::RenderTs(&Edges));
+	Out.push_str("// Notice aliases: generated rows/edges are Notice/Channel aliases (task-196).\nexport type NoticeSurfaceDescriptor = SurfaceDescriptorRow;\nexport type NoticeSurfaceRow = SurfaceDescriptorRow;\nexport type NoticeSurfaceContainer = SurfaceDescriptorRow;\nexport type NoticeGraphEdge = SurfaceGraphEdgeRow;\nexport type ChannelKind = string;\nexport type ChannelID = string;\nexport type ChannelKey = string;\nexport type Route = string;\nexport type Table = string;\nexport type Dispatch = string;\nexport type Policy = string;\nexport type Filter = string;\nexport type Subscriber = string;\nexport type Direction = string;\nexport type Scope = string;\nexport type Correlation = string;\nexport type Sequence = number;\nexport type Retention = string;\nexport type Backpressure = string;\nexport type Ack = string;\nexport type Reply = string;\nexport type Wire = string;\nexport type Codec = string;\nexport type Event = string;\nexport type Message = string;\nexport interface NoticeChannel { readonly ChannelKind: ChannelKind; readonly ChannelID: ChannelID; readonly Route: Route; readonly Table: Table; readonly Dispatch: Dispatch; readonly Policy: Policy; readonly Filter: Filter; readonly Subscriber: Subscriber; readonly Direction: Direction; readonly Scope: Scope; readonly Correlation: Correlation; readonly Sequence: Sequence; readonly Retention: Retention; readonly Backpressure: Backpressure; readonly Ack: Ack; readonly Reply: Reply; readonly Wire: Wire; readonly Codec: Codec; readonly Event: Event; readonly Message: Message; }\n");
+	Ok(Out)
 }
+
+use Generator::Projection::TS_String;

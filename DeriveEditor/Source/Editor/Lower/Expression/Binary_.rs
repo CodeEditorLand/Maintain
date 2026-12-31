@@ -27,7 +27,7 @@ pub fn Fn(
 				_ => false,
 			} {
 				true => {
-					Ok(crate::Editor::Project::Expression::Expression::Enum::Int32Coerce {
+					Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Int32Coerce {
 						Value:Box::new(Value_(&Binary.left, Scope)?),
 					})
 				},
@@ -68,7 +68,7 @@ pub fn Fn(
 			if Binary.operator == ast::BinaryOperator::Addition
 				&& (LeftType == "String" || RightType == "String")
 			{
-				return Ok(crate::Editor::Project::Expression::Expression::Enum::Concat {
+				return Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Concat {
 					Left:Box::new(Left),
 
 					Right:Box::new(Right),
@@ -78,23 +78,23 @@ pub fn Fn(
 			let Operator =
 				match (Binary.operator, Combine(&LeftType, &RightType)?) {
 					(ast::BinaryOperator::Addition, "U32") => {
-						crate::Editor::Project::Expression::Arithmetic::Enum::SaturatingAdd
+						crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::SaturatingAdd
 					},
 
-					(ast::BinaryOperator::Addition, _) => crate::Editor::Project::Expression::Arithmetic::Enum::Add,
+					(ast::BinaryOperator::Addition, _) => crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::Add,
 
 					(ast::BinaryOperator::Subtraction, "U32") => {
-						crate::Editor::Project::Expression::Arithmetic::Enum::SaturatingSubtract
+						crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::SaturatingSubtract
 					},
 
 					(ast::BinaryOperator::Subtraction, _) => {
-						crate::Editor::Project::Expression::Arithmetic::Enum::Subtract
+						crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::Subtract
 					},
 
-					(..) => crate::Editor::Project::Expression::Arithmetic::Enum::Multiply,
+					(..) => crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::Multiply,
 				};
 
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Arithmetic {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Arithmetic {
 				Left:Box::new(Left),
 
 				Operator,
@@ -111,7 +111,7 @@ pub fn Fn(
 		},
 
 		Other => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Compare {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Compare {
 				Left:Box::new(Value_(&Binary.left, Scope)?),
 
 				Operator:Compare(Other)?,
@@ -126,20 +126,16 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Expression::Combine::Fn as Combine,
 		Operator::Compare::Fn as Compare,
 		Statement::Value_::Fn as Value_,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Arithmetic::ExpressionArithmetic as Arithmetic,
+		Expression::ExpressionExpression as Expression,
 	},
 };

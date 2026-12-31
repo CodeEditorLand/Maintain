@@ -15,7 +15,7 @@ fn Fn() {
 
 	assert_eq!(Build.len(), 64);
 
-	let Record:Struct = serde_json::from_value(Envelope["Identity"].clone())
+	let Record:IdentityIdentity = serde_json::from_value(Envelope["Identity"].clone())
 		.expect("the record round-trips");
 
 	assert_eq!(Identity::Fingerprint::Fn(&Record).Text(), Build);
@@ -26,19 +26,8 @@ fn Fn() {
 	);
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
 	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
+	IdentityIdentity,
 };

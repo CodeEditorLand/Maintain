@@ -45,7 +45,7 @@ pub mod Rewrite;
 /// # Errors
 ///
 /// Returns an error when the repository scope cannot be resolved.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(
@@ -221,6 +221,6 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Report;

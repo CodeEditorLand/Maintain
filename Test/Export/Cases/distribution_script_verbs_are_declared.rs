@@ -131,9 +131,9 @@ fn Fn() {
 
 	use clap::ValueEnum;
 	use LibraryMaintain::Script::{
-		Contract::Verb::Enum as Verb,
+		Contract::Verb::ContractVerbEnumType as Verb,
 		Release::Updater,
 	};
 }
 
-use crate::Support::Environment::Struct as Environment;
+use crate::Support::Environment::SupportEnvironment as Environment;

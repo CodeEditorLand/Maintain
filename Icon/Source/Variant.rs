@@ -2,7 +2,7 @@
 
 /// The icon variants the product exposes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Enum {
+pub enum IconVariant {
 	Default,
 
 	RustOnly,
@@ -18,7 +18,7 @@ pub enum Enum {
 	Reactor,
 }
 
-impl Enum {
+impl IconVariant {
 	/// Every exposed icon variant, in report order.
 	pub const All:&[Self] = &[
 		Self::Default,

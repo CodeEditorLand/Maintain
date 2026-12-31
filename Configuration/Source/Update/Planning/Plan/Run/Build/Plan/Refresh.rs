@@ -2,46 +2,40 @@
 
 /// Plan the lock file refresh the `defined` mode allows.
 pub(crate) fn Fn(
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	Out:&mut Struct,
 ) {
-	if !Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
+	if !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem) {
 		return;
 	}
 
 	for Target in
 		crate::Update::Planning::Plan::Run::Build::Util::Owners::Fn(Targets)
 	{
-		Out.Actions.push(Action::Enum::Command {
+		Out.Actions.push(Action::ModelActionEnum::Command {
 			Args:vec!["update".to_string()],
 			CWD:Target.Directory.clone(),
-			Ecosystem:Kind::Enum::Cargo,
+			Ecosystem:Kind::ManifestKindEnum::Cargo,
 			Label:"cargo update (within declared ranges)".to_string(),
 			Program:"cargo".to_string(),
 		});
 	}
 }
 
-use std::path::Path;
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Manifest::{
+	Cargo,
+	Kind,
+};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::{
+		Model::Action,
+		PlanningPlanRow,
 	},
 };

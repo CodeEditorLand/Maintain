@@ -41,32 +41,32 @@ pub mod Tables;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Chosen:Action::Enum,
+	Chosen:Action::ContractActionEnum,
 
 	Name:Option<&str>,
 
 	_DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	match Chosen {
-		Action::Enum::List => {
+		Action::ContractActionEnum::List => {
 			crate::Script::Command::Profile::Query::List::Fn(LandRoot)
 		},
 
-		Action::Enum::Show => {
+		Action::ContractActionEnum::Show => {
 			crate::Script::Command::Profile::Query::Show::Fn(LandRoot, Name)
 		},
 
-		Action::Enum::Validate => {
+		Action::ContractActionEnum::Validate => {
 			crate::Script::Command::Profile::Query::Validate::Fn(LandRoot, Name)
 		},
 
-		Action::Enum::Workbenches => {
+		Action::ContractActionEnum::Workbenches => {
 			crate::Script::Command::Profile::Tables::Workbenches::Fn();
 
 			Ok(())
 		},
 
-		Action::Enum::Features => {
+		Action::ContractActionEnum::Features => {
 			crate::Script::Command::Profile::Tables::Features::Fn();
 
 			Ok(())
@@ -76,6 +76,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::{Configuration, Script::Contract::Action};

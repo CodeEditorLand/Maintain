@@ -16,7 +16,7 @@
 
 /// One emitted route.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ProjectRoute {
 	/// The variant the emitter names.
 	pub Variant:String,
 
@@ -25,6 +25,34 @@ pub struct Struct {
 
 	/// The function that emits it.
 	pub Function:String,
+}
+
+
+/// Validates one ProjectRoute row: Variant is required.
+pub fn Validate_ProjectRoute(Body:&ProjectRoute) -> Result<(), String> {
+	if Body.Variant.trim().is_empty() {
+		return Err(String::from("DeriveChannelProjectRoute: Variant is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveChannelProjectRoute Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectRouteKind,
+	"DeriveChannelProjectRoute",
+	ProjectRoute,
+	Columns = ["Variant", "Wire", "Function"],
+	Validate = Validate_ProjectRoute
+);
+/// Canonical Container row for one ProjectRoute.
+pub type ProjectRouteContainer = Carrier::Row<ProjectRouteKind>;
+
+impl ProjectRoute {
+	/// Wraps this ProjectRoute row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectRouteContainer {
+		ProjectRouteContainer::From_Body(format!("DeriveChannelProjectRoute:{}", self.Variant), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

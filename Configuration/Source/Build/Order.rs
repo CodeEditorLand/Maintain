@@ -728,7 +728,7 @@ pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
 
 /// Run the build-order validator and classify findings by blocking status.
 pub fn Validate(
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 
@@ -1436,6 +1436,9 @@ mod Tests;
 
 use std::path::Path;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 
 use crate::Ownership::Model;

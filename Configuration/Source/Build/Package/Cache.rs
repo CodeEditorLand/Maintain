@@ -757,6 +757,9 @@ pub fn Reset_Prune_State() {
 	Clear_Last_Prune();
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
 use bbtree::unsync::BBTreeSet;

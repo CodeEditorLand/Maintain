@@ -32,7 +32,7 @@ fn Fn() {
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Run::Fn as Run,
-	Model::{Type::Enum as Type, Value::Enum as Value},
+	Model::{Type::TypeScriptModelEnum as Type, Value::ModelValueEnum as Value},
 };
 
 use crate::Support::Row::Fn as Row;

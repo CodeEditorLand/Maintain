@@ -26,7 +26,7 @@
 /// Render the typed ExtHost protocol projection.
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
-pub fn Fn(Protocol:&Projection) -> Type<String> {
+pub fn Fn(Protocol:&Projection) -> ErrorResultType<String> {
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -59,7 +59,7 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 
 	let Proxy_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Proxy_Indexed,
-		|Entry:&(usize, usize)| -> Type<String> {
+		|Entry:&(usize, usize)| -> ErrorResultType<String> {
 			let (ID, Interface) = *Entry;
 
 			Ok(format!("\t[{ID}, {Interface}],"))
@@ -68,7 +68,7 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 
 	let Shape_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Shape_Indexed,
-		|Entry:&(usize, Vec<usize>)| -> Type<String> {
+		|Entry:&(usize, Vec<usize>)| -> ErrorResultType<String> {
 			let (Name, Methods) = Entry;
 
 			let mut Parts:Vec<String> = Vec::with_capacity(Methods.len() + 1);
@@ -177,5 +177,5 @@ fn Quote(Text:&str) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::DeriveReverse::Reverse::Project::Protocol::Struct::Struct as Projection;
-use ::Generator::Runtime::Error::Result::Type;
+use ::DeriveReverse::Reverse::Project::Protocol::Struct::ProjectProtocol as Projection;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

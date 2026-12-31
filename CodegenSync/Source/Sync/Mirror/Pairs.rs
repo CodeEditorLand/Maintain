@@ -31,7 +31,7 @@ pub fn Fn(
 	Kind:&str,
 
 	Aliases:&[(&str, &str)],
-) -> Type<Vec<(String, String)>> {
+) -> ErrorResultType<Vec<(String, String)>> {
 	let Events = super::Rows::Fn(LandRoot, Source, Macro, Kind)?;
 
 	let mut Pairs:Vec<(String, String)> = Events
@@ -53,4 +53,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

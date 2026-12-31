@@ -28,7 +28,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let Stored = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 	)
 	.map_err(|Why| {
 		format!("Maintain Implementation: implementation-state rows: {Why}")

@@ -39,20 +39,20 @@
 ///
 /// Returns `Enum::Manifest` when facts or the ProviderType source cannot be
 /// read, the policy or facts are refused, or the write is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Schema =
 		Store::Upstream::VSCodeSchema::Read(&Store_Path).map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"language-feature surface: schema facts not read: {Why}"
 			))
 		})?;
 
 	let Protocol =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"language-feature surface: protocol facts not read: {Why}"
 			))
 		})?;
@@ -60,19 +60,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Provider_Type_Text =
 		Hosted::File::Read::Fn(&LandRoot.join(Constants::ProviderType_Source))
 			.map_err(|Why| {
-				Enum::Manifest(format!(
+				RuntimeErrorEnum::Manifest(format!(
 					"language-feature surface: ProviderType source not read: {Why}"
 				))
 			})?;
 
 	let Schema_Text = serde_json::to_string(&Schema).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"language-feature surface: schema facts invalid: {Why}"
 		))
 	})?;
 
 	let Protocol_Text = serde_json::to_string(&Protocol).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"language-feature surface: protocol facts invalid: {Why}"
 		))
 	})?;
@@ -95,7 +95,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Protocol,
 		&Policy::Authored,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Schema_Digest = Hosted::Digest::Bytes::Fn(Schema_Text.as_bytes());
 
@@ -130,7 +130,7 @@ use std::path::Path;
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };
 
 use super::{Constants, Policy};

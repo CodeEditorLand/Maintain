@@ -21,6 +21,6 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Binding>, Vec<String>> {
 }
 
 use crate::Editor::Extract::Import::{
-	Binding::Struct as Binding,
-	Bindings::Struct as Bindings,
+	Binding::ImportBinding as Binding,
+	Bindings::ImportBindings as Bindings,
 };

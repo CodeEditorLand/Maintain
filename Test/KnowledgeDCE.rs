@@ -583,9 +583,9 @@ use LibraryMaintain::Validate::Check;
 
 	std::fs::create_dir_all(&Fixture).expect("fixture root");
 
-	let Options = Options::Struct {
+	let Options = Options::ValidateModelOptionsRow {
 		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
+		..Options::ValidateModelOptionsRow::default()
 	};
 
 	let Empty = Check::Knowledge_DCE_Parity::Run(&Options);

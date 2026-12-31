@@ -5,18 +5,20 @@
 fn Fn() {
 	let Each = crate::Support::Record::Fn();
 
-	let mut First = Database::Store::Struct::default();
+	let mut First = Database::Store::DatabaseStoreRow::default();
 
-	let mut Second = Database::Store::Struct::default();
+	let mut Second = Database::Store::DatabaseStoreRow::default();
 
-	let One = Input::Struct::new(&First, Each.clone());
+	let One = Input::QueryInputRow::new(&First, Each.clone());
 
-	let Other = Input::Struct::new(&Second, Each.clone());
+	let Other = Input::QueryInputRow::new(&Second, Each.clone());
 
 	assert_eq!(Build::Fn(&First, One), Build::Fn(&Second, Other));
 }
 
-use ::Query::Setter;
-use ::Query::{Build, Input};
-use LibraryMaintain::Identity::{Capture, Fingerprint};
+use ::Query::{
+	Build,
+	Input,
+};
+
 use Store::Inventory::Query::Database;

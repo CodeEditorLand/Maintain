@@ -9,7 +9,7 @@
 //!
 //! - Reads the report only; does not rescan.
 
-impl Struct {
+impl ReportSummaryRow {
 	/// Whether every Maintain boundary condition holds.
 	pub fn Passed(&self) -> bool {
 		self.Forbidden_Refs.is_empty()
@@ -19,4 +19,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ReportSummaryRow;

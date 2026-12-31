@@ -9,7 +9,7 @@
 //!
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
-impl Type {
+impl KnowledgeReadOnly {
 	/// Read every record in one table, as key and bytes.
 	///
 	/// A reconciliation needs the whole table: the keys are content digests, so
@@ -23,24 +23,24 @@ impl Type {
 		&self,
 
 		Table:TableDefinition<'static, &'static str, &'static [u8]>,
-	) -> Result::Type<Vec<(String, Vec<u8>)>> {
+	) -> Result::ErrorResultType<Vec<(String, Vec<u8>)>> {
 		let Transaction = self
 			.Inner
 			.begin_read()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		let Each = Transaction
 			.open_table(Table)
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		let Range =
-			Each.iter().map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			Each.iter().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		let mut Pairs:Vec<(String, Vec<u8>)> = Vec::new();
 
 		for Entry in Range {
 			let (Key, Value) =
-				Entry.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+				Entry.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 			Pairs.push((Key.value().to_string(), Value.value().to_vec()));
 		}
@@ -50,6 +50,6 @@ impl Type {
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-use ::Generator::Runtime::Error::{Enum, Result};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
-use super::Type;
+use super::KnowledgeReadOnly;

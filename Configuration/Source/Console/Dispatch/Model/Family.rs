@@ -25,36 +25,28 @@ pub(crate) fn Fn(
 
 	match Store::Foundation::Family::All::Fn()
 		.iter()
-		.find(|Each| Each.Name == &Name[..])
+		.find(|Each| Each.Name() == *Name)
 	{
 		Some(One) => {
-			let Mode = match One.Key_Mode {
-				Tabular::Record::Descriptor::Key_Mode::Enum::Full => "Full",
-
-				Tabular::Record::Descriptor::Key_Mode::Enum::Summary => {
-					"Summary"
-				},
-
-				Tabular::Record::Descriptor::Key_Mode::Enum::None => "None",
-			};
+			let Mode = One.Key_Mode().As_Str();
 
 			println!(
 				"family {} schema={} title={} check={} keys={Mode} \
 				 rows={}",
-				One.Name,
-				One.Schema,
-				One.Title,
-				One.Check,
-				(One.Count)(&Path).unwrap_or(0)
+				One.Name(),
+				One.Schema(),
+				One.Title(),
+				One.Check(),
+				(One.Hooks.Count)(&Path).unwrap_or(0)
 			);
 
-			println!("  subject: {}", One.Subject);
+			println!("  subject: {}", One.Subject());
 
-			println!("  field: {}", One.Field.join(", "));
+			println!("  field: {}", One.Field().join(", "));
 
-			println!("  reads: {}", One.Reads.join(", "));
+			println!("  reads: {}", One.Reads().join(", "));
 
-			println!("  message: {}", One.Message);
+			println!("  message: {}", One.Message());
 		},
 
 		None => println!("family: '{Name}' is unknown"),

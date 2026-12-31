@@ -172,24 +172,21 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{
-		Class,
-		ClassElement,
-		Expression,
-		MethodDefinitionKind,
-		PropertyKey,
-	},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	Class,
+	ClassElement,
+	Expression,
+	MethodDefinitionKind,
+	PropertyKey,
 };
 
 use crate::{
 	Build::Parameters::Fn as Parameters,
-	Module::Sheet::Struct as Sheet,
+	Module::Sheet::ModuleSheet as Sheet,
 	Record::{
-		Coverage::Enum as Coverage,
-		Member::Struct as Member,
-		MemberKind::Enum as MemberKind,
+		Coverage::RecordCoverageEnum as Coverage,
+		Member::RecordMember as Member,
+		MemberKind::RecordMemberKind as MemberKind,
 	},
 	Support::Slice::Fn as Slice,
 };

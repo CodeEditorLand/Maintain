@@ -21,7 +21,7 @@
 
 /// The development-run subcommands.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum ContractVerbEnumType {
 	/// Execute a development run with the specified profile.
 	#[command(name = "Run")]
 	Run {
@@ -74,7 +74,7 @@ pub enum Enum {
 			default_value = "Table",
 			alias = "format"
 		)]
-		Format:Format::Enum,
+		Format:Format::OutputFormat,
 	},
 }
 

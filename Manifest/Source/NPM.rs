@@ -31,14 +31,14 @@ pub mod Write;
 /// # Errors
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
-pub fn Fn(At:&Path) -> Type<Option<File::Struct>> {
+pub fn Fn(At:&Path) -> ErrorResultType<Option<File::NPMFileRow>> {
 	let Text = fs::read_to_string(At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	match serde_json::from_str::<serde_json::Value>(&Text) {
 		Ok(Data) => {
-			Ok(Some(File::Struct { Data, Path:At.to_path_buf(), Text }))
+			Ok(Some(File::NPMFileRow { Data, Path:At.to_path_buf(), Text }))
 		},
 
 		Err(_) => Ok(None),
@@ -47,4 +47,4 @@ pub fn Fn(At:&Path) -> Type<Option<File::Struct>> {
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -86,7 +86,7 @@ fn Fn() {
 			.expect("Grove is a domain")
 			.Predicate
 			.iter()
-			.any(|Each| matches!(Each, Predicate::Enum::Prefix(_))),
+			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Prefix(_))),
 		"a claims-table predicate is not a literal Prefix"
 	);
 
@@ -99,24 +99,19 @@ fn Fn() {
 	assert!(
 		Shim.Predicate
 			.iter()
-			.any(|Each| matches!(Each, Predicate::Enum::Other(_))),
+			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Other(_))),
 		"Gate::Enabled::Fn() is an unclassified predicate and becomes Other"
 	);
 
 	assert!(
 		Shim.Predicate
 			.iter()
-			.all(|Each| !matches!(Each, Predicate::Enum::Prefix(_))),
+			.all(|Each| !matches!(Each, Predicate::ProjectPredicateEnum::Prefix(_))),
 		"an unclassified form is never guessed as a prefix"
 	);
 }
 
-use std::path::PathBuf;
-
-use ::DeriveChannel::{Channel::Extract as ChannelExtract, Stub::Extract as StubExtract};
-use ::DeriveHandler::{Handler::Extract as HandlerExtract};
-use ::DeriveSkyChannel::{SkyChannel::Extract as SkyChannelExtract};
-use ::Derive::{Command::Extract as CommandExtract, Define::Extract as DefineExtract, Diff::Extract as DiffExtract, Registration::Extract as RegistrationExtract};
-use ::DeriveDiscard::{Discard::Extract as DiscardExtract};
-use ::DeriveRuntime::{Runtime::{Extract as RuntimeExtract, Resolve}};
-use ::DeriveTrack::{Track::{Extract as TrackExtract, Project::Predicate}};
+use ::DeriveTrack::Track::{
+	Extract as TrackExtract,
+	Project::Predicate,
+};

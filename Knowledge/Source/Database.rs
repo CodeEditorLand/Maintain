@@ -46,6 +46,16 @@ pub mod Replace;
 pub mod Write;
 
 /// One open knowledge database.
-pub struct Type {
+pub struct KnowledgeDatabase {
 	Inner:redb::Database,
+}
+
+/// Canonical Container row for one Type.
+pub type TypeContainer = Carrier::Row<TypeKind>;
+
+impl KnowledgeDatabase {
+	/// Wraps this Type row as one canonical Container row.
+	pub fn As_Container(&self) -> TypeContainer {
+		TypeContainer::From_Body(String::from("KnowledgeType"), self.clone())
+	}
 }

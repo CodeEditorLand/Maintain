@@ -18,7 +18,7 @@
 
 /// The macOS signing settings.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct SignMacOSRow {
 	/// The signing identity the build uses.
 	#[serde(rename = "identity")]
 	pub Identity:Option<String>,
@@ -34,6 +34,24 @@ pub struct Struct {
 	/// Whether the build asks Gatekeeper to assess the product.
 	#[serde(rename = "gatekeeper_assess")]
 	pub GatekeeperAssess:Option<bool>,
+}
+
+
+/// Canonical ConfigurationCoreSignMacOSRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	SignMacOSRowKind,
+	"ConfigurationCoreSignMacOSRow",
+	SignMacOSRow,
+	Columns = ["Identity", "Entitlements", "HardenedRuntime", "GatekeeperAssess"]
+);
+/// Canonical Container row for one SignMacOSRow.
+pub type SignMacOSRowContainer = Carrier::Row<SignMacOSRowKind>;
+
+impl SignMacOSRow {
+	/// Wraps this SignMacOSRow row as one canonical Container row.
+	pub fn As_Container(&self) -> SignMacOSRowContainer {
+		SignMacOSRowContainer::From_Body(String::from("ConfigurationCoreSignMacOSRow"), self.clone())
+	}
 }
 
 use serde::Deserialize;

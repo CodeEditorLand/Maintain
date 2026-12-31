@@ -230,8 +230,11 @@ pub fn Fn(Text:&str, Path:&str, Revision:&str) -> Result<Report, String> {
 
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
-	Ast::ast::{Class, Statement, TSInterfaceDeclaration},
-	GetSpan,
+	Ast::ast::{
+		Class,
+		Statement,
+		TSInterfaceDeclaration,
+	},
 };
 
 use crate::{
@@ -240,22 +243,25 @@ use crate::{
 		NameOfExport::Fn as NameOfExport,
 		Parameters::Fn as Parameters,
 	},
-	Contract::{Observed::Const as Observed, Schema::Const as Schema},
+	Contract::{
+		Observed::Const as Observed,
+		Schema::Const as Schema,
+	},
 	Module::{
 		Declarations::Fn as Declarations,
-		Node::Enum as Node,
+		Node::ModuleNode as Node,
 		NodeOf::Fn as NodeOf,
-		Sheet::Struct as Sheet,
+		Sheet::ModuleSheet as Sheet,
 		VariableOf::Fn as VariableOf,
 		Variables::Fn as Variables,
 	},
 	Record::{
-		Coverage::Enum as Coverage,
-		Declaration::Struct as Declaration,
-		Kind::Enum as Kind,
-		Member::Struct as Member,
-		MemberKind::Enum as MemberKind,
-		Report::Struct as Report,
+		Coverage::RecordCoverageEnum as Coverage,
+		Declaration::RecordDeclaration as Declaration,
+		Kind::RecordKindEnum as Kind,
+		Member::RecordMember as Member,
+		MemberKind::RecordMemberKind as MemberKind,
+		Report::RecordReportRow as Report,
 	},
 	Support::{
 		Hash::Fn as Hash,

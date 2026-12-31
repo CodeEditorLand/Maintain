@@ -11,7 +11,7 @@
 
 /// One implementation-state row.
 #[derive(Clone, Serialize)]
-pub struct Struct {
+pub struct StateRowRow {
 	/// Stable row identifier.
 	pub ID:String,
 
@@ -44,6 +44,34 @@ pub struct Struct {
 
 	/// The active change id, empty when none.
 	pub Task:String,
+}
+
+
+/// Validates one StateRowRow row: ID is required.
+pub fn Validate_StateRowRow(Body:&StateRowRow) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ImplementationStateRowRow: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ImplementationStateRowRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	StateRowRowKind,
+	"ImplementationStateRowRow",
+	StateRowRow,
+	Columns = ["ID", "Kind", "State", "Stage", "Provider", "Owner", "Path", "Evidence", "InFlight", "Task"],
+	Validate = Validate_StateRowRow
+);
+/// Canonical Container row for one StateRowRow.
+pub type StateRowRowContainer = Carrier::Row<StateRowRowKind>;
+
+impl StateRowRow {
+	/// Wraps this StateRowRow row as one canonical Container row.
+	pub fn As_Container(&self) -> StateRowRowContainer {
+		StateRowRowContainer::From_Body(format!("ImplementationStateRowRow:{}", self.ID), self.clone())
+	}
 }
 
 use serde::Serialize;

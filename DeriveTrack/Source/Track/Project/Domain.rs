@@ -18,7 +18,7 @@
 
 /// One domain in the dispatcher.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ProjectDomain {
 	/// The domain's module name.
 	pub Name:String,
 
@@ -26,10 +26,38 @@ pub struct Struct {
 	pub Order:u32,
 
 	/// The forms its `Matches` accepts.
-	pub Predicate:Vec<Predicate::Enum>,
+	pub Predicate:Vec<Predicate::ProjectPredicateEnum>,
 
 	/// The operations its `CreateEffect` implements.
 	pub Operation:Vec<String>,
+}
+
+
+/// Validates one ProjectDomain row: Name is required.
+pub fn Validate_ProjectDomain(Body:&ProjectDomain) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DeriveTrackProjectDomain: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveTrackProjectDomain Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectDomainKind,
+	"DeriveTrackProjectDomain",
+	ProjectDomain,
+	Columns = ["Name", "Order", "Predicate", "Operation"],
+	Validate = Validate_ProjectDomain
+);
+/// Canonical Container row for one ProjectDomain.
+pub type ProjectDomainContainer = Carrier::Row<ProjectDomainKind>;
+
+impl ProjectDomain {
+	/// Wraps this ProjectDomain row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectDomainContainer {
+		ProjectDomainContainer::From_Body(format!("DeriveTrackProjectDomain:{}", self.Name), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

@@ -28,4 +28,4 @@ pub fn Fn(Value:f64) -> Result<i64, Refusal> {
 	}
 }
 
-use crate::Editor::Lower::Contract::Refusal::Struct as Refusal;
+use crate::Editor::Lower::Contract::Refusal::ContractRefusal as Refusal;

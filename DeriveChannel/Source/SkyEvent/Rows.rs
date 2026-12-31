@@ -24,16 +24,16 @@ pub fn Fn(
 	Macro:&str,
 
 	Kind:&str,
-) -> Type<Vec<Event::Struct>> {
+) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
 	let At = LandRoot.join(Source);
 
-	let Text = ::Hosted::File::Read::Fn(&At).map_err(Enum::Manifest)?;
+	let Text = ::Hosted::File::Read::Fn(&At).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Events = crate::Channel::Extract::Fn::Fn(&Text, Source, Macro)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	if Events.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"{}: no {} rows found",
 			At.display(),
 			Kind
@@ -45,6 +45,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Channel::Project::Event;

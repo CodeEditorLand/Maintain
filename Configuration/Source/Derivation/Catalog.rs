@@ -208,7 +208,7 @@ fn Behaviors() -> Vec<Behavior> {
 					&::ServiceGraph::Derive::Input {
 						Root:Root.to_path_buf(),
 
-						Options: ::ServiceGraph::Options::Struct::default(),
+						Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 					},
 				)
 			},
@@ -220,7 +220,7 @@ fn Behaviors() -> Vec<Behavior> {
 					&::ServiceGraph::Derive::Input {
 						Root:Root.to_path_buf(),
 
-						Options: ::ServiceGraph::Options::Struct::default(),
+						Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 					},
 				)
 			},
@@ -368,27 +368,27 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"tools.build-config",
 
-			Domain_ID:|| crate::Tools::Derive::BuildConfigDomain::ID,
+			Domain_ID:|| crate::Tools::Derive::BuildConfigurationDomain::ID,
 
-			Version:|| crate::Tools::Derive::BuildConfigDomain::VERSION,
+			Version:|| crate::Tools::Derive::BuildConfigurationDomain::VERSION,
 
 			Run:Run_BuildConfig,
 
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::Tools::Derive::BuildConfigDomain>(
+				Emit_Domain::<crate::Tools::Derive::BuildConfigurationDomain>(
 					Root,
 					Machine,
-					&crate::Tools::Derive::BuildConfigInput {
+					&crate::Tools::Derive::BuildConfigurationInput {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<crate::Tools::Derive::BuildConfigDomain>(
+				Check_Domain::<crate::Tools::Derive::BuildConfigurationDomain>(
 					Root,
 					Machine,
-					&crate::Tools::Derive::BuildConfigInput {
+					&crate::Tools::Derive::BuildConfigurationInput {
 						Root:Root.to_path_buf(),
 					},
 				)
@@ -926,6 +926,46 @@ fn Behaviors() -> Vec<Behavior> {
 				)
 			},
 		},
+		Behavior {
+			ID:"Maintain.SelfSolution",
+
+			Domain_ID:|| crate::Derivation::SelfSolution::Domain_ID,
+
+			Version:|| crate::Derivation::SelfSolution::Domain_Version,
+
+			Run:Run_SelfSolution,
+
+			Emit:|Machine, Root| {
+				let Emitted =
+					Emit_Domain::<crate::Derivation::SelfSolution::Domain>(
+						Root,
+						Machine,
+						&crate::Derivation::SelfSolution::Input {
+							Root:Root.to_path_buf(),
+						},
+					)?;
+
+				let Outcome =
+					Machine.Derive::<crate::Derivation::SelfSolution::Domain>(
+						&crate::Derivation::SelfSolution::Input {
+							Root:Root.to_path_buf(),
+						},
+					)?;
+
+				crate::Derivation::SelfSolution::Publish(
+					&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+					&Outcome.Value,
+				)
+				.map_err(|Why| Error::Fn("Maintain.SelfSolution", Why))?;
+
+				Ok(Emitted)
+			},
+
+			// Build-only certificate under Target/SelfSolution: nothing is
+			// checked in, so the generic repository freshness check is a no-op
+			// and Machine::Check still works for a concrete input.
+			Check:|_Machine, _Root| Ok(Vec::new()),
+		},
 	]
 }
 
@@ -957,7 +997,7 @@ fn Run_ServiceGraph(
 	let Outcome = Machine.Derive::<crate::Derivation::ServiceGraph::Domain>(
 		&::ServiceGraph::Derive::Input {
 			Root:Root.to_path_buf(),
-			Options: ::ServiceGraph::Options::Struct::default(),
+			Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 		},
 	)?;
 
@@ -1026,8 +1066,8 @@ fn Run_TauriSurface(
 }
 
 fn Run_BuildConfig(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::Tools::Derive::BuildConfigDomain>(
-		&crate::Tools::Derive::BuildConfigInput { Root:Root.to_path_buf() },
+	let Outcome = Machine.Derive::<crate::Tools::Derive::BuildConfigurationDomain>(
+		&crate::Tools::Derive::BuildConfigurationInput { Root:Root.to_path_buf() },
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -1141,6 +1181,14 @@ fn Run_TestBuildContract(
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::TestBuild::Domain>(
 		&crate::Derivation::TestBuild::Input { Root:Root.to_path_buf() },
+	)?;
+
+	Ok(Outcome.Certificate)
+}
+
+fn Run_SelfSolution(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::Derivation::SelfSolution::Domain>(
+		&crate::Derivation::SelfSolution::Input { Root:Root.to_path_buf() },
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -1639,7 +1687,7 @@ pub fn Run_All(
 
 	let Settled:Vec<(&'static str, Result<Certificate, Error>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Entries, |Entry| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>((
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((
 				Entry.ID,
 				(Entry.Run)(Machine, Root),
 			))
@@ -1694,7 +1742,7 @@ pub fn Check_All(
 		::Runtime::Pool::Ordered::Fn::Fn(&Entries, |Entry| {
 			let _Read_Only = ::Facts::Read_Only::Enter();
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>((
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((
 				Entry.ID,
 				(Entry.Check)(Machine, Root),
 			))

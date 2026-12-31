@@ -10,7 +10,7 @@
 //!   contract.
 
 /// Mirror `RelayMethod`'s fallback for one surface and method.
-pub fn Fn(Table:&Table::Struct, Surface:&str, Method:&str) -> String {
+pub fn Fn(Table:&Table::RecordTable, Surface:&str, Method:&str) -> String {
 	let Shape = match Surface.strip_prefix("ExtHostRPC/") {
 		Some(Rest) => Rest,
 

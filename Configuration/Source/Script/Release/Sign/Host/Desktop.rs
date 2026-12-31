@@ -15,7 +15,7 @@ pub(crate) fn Fn(
 	HardenedRuntime:bool,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let At =
 		PathBuf::from(M!(Hosted::Environment::Read::String("HOME") |> Default))
 			.join("Desktop")
@@ -29,7 +29,7 @@ pub(crate) fn Fn(
 
 			Err(Cause) => {
 				if Cause.kind() != std::io::ErrorKind::NotFound {
-					return Err(Enum::IO(Cause));
+					return Err(RuntimeErrorEnum::IO(Cause));
 				}
 			},
 		}
@@ -61,8 +61,13 @@ pub(crate) fn Fn(
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

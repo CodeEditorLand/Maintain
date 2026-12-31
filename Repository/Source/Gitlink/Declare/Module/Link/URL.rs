@@ -19,13 +19,4 @@ pub fn Fn(Handle:&git2::Repository, At:&Path, Path:&str) -> Option<String> {
 	crate::RemoteAccess::Access::Remote::URL::Fn(&Child, "Source")
 }
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
-};
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report};
+use std::path::Path;

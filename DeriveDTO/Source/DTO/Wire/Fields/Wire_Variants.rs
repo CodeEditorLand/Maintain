@@ -15,15 +15,9 @@ pub fn Fn(Item:&Item_Model) -> Vec<String> {
 }
 
 use syn::{
-	Attribute,
 	Fields,
-	GenericArgument,
 	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
 	parse::Parser as _,
 };
 
-use crate::DTO::Model::Item_Model::Struct as Item_Model;
+use crate::DTO::Model::Item_Model::ModelItem_Model as Item_Model;

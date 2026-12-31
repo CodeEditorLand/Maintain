@@ -31,13 +31,13 @@ pub fn Fn(
 	Dependency:&[String],
 
 	DryRun:bool,
-) -> ::Generator::Runtime::Error::Result::Type<()> {
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let SourcePath = Resolve(LandRoot, Source);
 
 	let OutPath = Resolve(LandRoot, Out);
 
 	let Text = Hosted::Scan::File::Text(&SourcePath).map_err(|Error| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Derive: cannot read `{}`: {Error}",
 			SourcePath.display()
 		))
@@ -83,7 +83,7 @@ pub fn Fn(
 		let Path = Resolve(LandRoot, &Written);
 
 		let Text = Hosted::Scan::File::Text(&Path).map_err(|Error| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
 				Path.display()
 			))
@@ -94,7 +94,7 @@ pub fn Fn(
 		let Identity = Record(LandRoot, &Path);
 
 		let Dep = ::DeriveEditor::Editor::Extract::Projection::Fn::Fn(
-			&::DeriveEditor::Editor::Extract::Contract::Request::Struct {
+			&::DeriveEditor::Editor::Extract::Contract::Request::ContractRequestRow {
 				Known:&Known,
 
 				Path:&Identity,
@@ -111,7 +111,7 @@ pub fn Fn(
 			},
 		)
 		.map_err(|Errors| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: {Identity} did not parse:\n{}",
 				Errors.join("\n")
 			))
@@ -133,7 +133,7 @@ pub fn Fn(
 	}
 
 	let mut Projection = ::DeriveEditor::Editor::Extract::Projection::Fn::Fn(
-		&::DeriveEditor::Editor::Extract::Contract::Request::Struct {
+		&::DeriveEditor::Editor::Extract::Contract::Request::ContractRequestRow {
 			Known:&Known,
 
 			Path:&Identity,
@@ -146,7 +146,7 @@ pub fn Fn(
 		},
 	)
 	.map_err(|Errors| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Derive: {Identity} did not parse:\n{}",
 			Errors.join("\n")
 		))
@@ -227,7 +227,7 @@ pub fn Fn(
 	// and a build file read alike.
 	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Projection)
 		.map_err(|Error| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"Derive: cannot serialise the projection: {Error}"
 			))
 		})?;
@@ -248,7 +248,7 @@ pub fn Fn(
 			match OutPath.parent() {
 				Some(Parent) => {
 					std::fs::create_dir_all(Parent).map_err(|Error| {
-						::Generator::Runtime::Error::Enum::Refused(format!(
+						::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 							"Derive: cannot create `{}`: {Error}",
 							Parent.display()
 						))
@@ -261,7 +261,7 @@ pub fn Fn(
 			Eliminate::Stage::Emit::Write(&OutPath, &Text, "Maintain Derive")
 				.map(|_| ())
 				.map_err(|Error| {
-					::Generator::Runtime::Error::Enum::Refused(format!(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 						"Derive: cannot write `{}`: {Error}",
 						OutPath.display()
 					))
@@ -274,38 +274,31 @@ pub fn Fn(
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use ::DeriveEditor::Editor::{
 	Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
+	Project::{
+		Contract::{
+			Fingerprint::ContractFingerprint as Fingerprint,
+			SourceIdentity::ContractSourceIdentity as SourceIdentity,
 		},
+		Model::Type::ProjectModelRow as Type,
+	},
 };
 
-use crate::{
-	Run::{
-		Analyse::Closure::Fn as Closure,
-		Entry::{
-			Imported::Fn as Imported,
-			Record::Fn as Record,
-			Resolve::Fn as Resolve,
-			Split::Fn as Split,
-		},
-		Fingerprint::{
-			Behaviour::Fn as Behaviour,
-			Comments::Fn as Comments,
-			Contract::Fn as Contract,
-			Digest::Fn as Digest,
-		},
+use crate::Run::{
+	Analyse::Closure::Fn as Closure,
+	Entry::{
+		Imported::Fn as Imported,
+		Record::Fn as Record,
+		Resolve::Fn as Resolve,
+		Split::Fn as Split,
+	},
+	Fingerprint::{
+		Behaviour::Fn as Behaviour,
+		Comments::Fn as Comments,
+		Contract::Fn as Contract,
+		Digest::Fn as Digest,
 	},
 };

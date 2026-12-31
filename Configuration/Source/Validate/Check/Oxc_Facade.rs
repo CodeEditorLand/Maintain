@@ -360,7 +360,7 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Outcome)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Outcome)
 		})
 		.unwrap_or_else(|_| {
 			Candidates
@@ -455,7 +455,7 @@ fn Baseline_Number(
 }
 
 /// Run the OXC facade import ratchet; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("oxc-facade");

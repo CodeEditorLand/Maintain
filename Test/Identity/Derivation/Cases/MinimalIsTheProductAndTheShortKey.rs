@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(
 		Render::Fn(
-			Render::Projection::Enum::Minimal,
+			Render::Projection::RenderProjection::Minimal,
 			&Each.Identity,
 			&Each.Build
 		),

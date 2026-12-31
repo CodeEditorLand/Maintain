@@ -1125,7 +1125,7 @@ pub fn Read_Report(
 /// The run-affecting options of one validation run, as canonical
 /// `(name, value)` configuration pairs.
 pub fn Validator_Configuration(
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> Vec<(&'static str, String)> {
 	vec![
 		("strict", Options.Strict.to_string()),
@@ -1148,7 +1148,7 @@ pub fn Run_Validator(
 
 	Checker:&crate::Validate::Registry::Checker,
 
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
 	if Options.Update_Baseline || Options.No_Cache || Bypass_Active() || !Hosted::Cache::Enabled::Fn() {
 		let _Bypass = match Options.No_Cache && !Bypass_Active() {

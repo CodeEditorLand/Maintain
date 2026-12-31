@@ -20,7 +20,7 @@
 
 /// One script operation the `Script` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum Enum {
+pub enum ContractVerbEnumType {
 	/// List, show or validate the build profiles.
 	#[value(name = "Profile")]
 	Profile,

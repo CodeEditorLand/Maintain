@@ -11,7 +11,7 @@ fn Fn() {
 	let Handler =
 		Infer::Pipeline::Handler_For::Fn("lower").expect("lower handler");
 
-	let Fixture = Infer::Contract::Context::Struct {
+	let Fixture = Infer::Contract::Context::ContractContextRowType {
 		Environment:Vec::new(),
 
 		Knowledge:Knowledge.clone(),
@@ -53,7 +53,5 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
-
-use std::path::PathBuf;
 
 use LibraryMaintain::Build::Driver::Infer;

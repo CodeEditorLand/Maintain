@@ -11,7 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Build Sky and publish its Pages artefact: ask, poll, build, publish.
-pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
+pub fn Fn(Variant:String, Store:Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -26,12 +26,12 @@ pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
 		std::path::Path::new(&Store),
 		&Variant,
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!("{Summary}");
 
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

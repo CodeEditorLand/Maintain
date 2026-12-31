@@ -125,3 +125,57 @@ pub fn Render(Value:&Document) -> String {
 
 	Lines.join("\n")
 }
+
+/// Validates one Entry row: Title is required.
+pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
+	if Body.Title.trim().is_empty() {
+		return Err(String::from("ScenarioEntry: Title is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioEntry Container kind (`Body = Entry`).
+Carrier::Define_Container_Kind!(
+	EntryKind,
+	"ScenarioEntry",
+	Entry,
+	Columns = ["Title", "Status", "Duration_Milliseconds", "Detail", "Error"],
+	Validate = Validate_Entry
+);
+/// Canonical Container row for one Entry.
+pub type EntryContainer = Carrier::Row<EntryKind>;
+
+impl Entry {
+	/// Wraps this Entry row as one canonical Container row.
+	pub fn As_Container(&self) -> EntryContainer {
+		EntryContainer::From_Body(format!("ScenarioEntry:{}", self.Title), self.clone())
+	}
+}
+
+/// Validates one Document row: ID is required.
+pub fn Validate_Document(Body:&Document) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioDocument: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioDocument Container kind (`Body = Document`).
+Carrier::Define_Container_Kind!(
+	DocumentKind,
+	"ScenarioDocument",
+	Document,
+	Columns = ["Title", "ID", "Adapter", "Generated_At", "Verdict", "Passed", "Total", "Failed", "Errored", "Skipped", "Results"],
+	Validate = Validate_Document
+);
+/// Canonical Container row for one Document.
+pub type DocumentContainer = Carrier::Row<DocumentKind>;
+
+impl Document {
+	/// Wraps this Document row as one canonical Container row.
+	pub fn As_Container(&self) -> DocumentContainer {
+		DocumentContainer::From_Body(format!("ScenarioDocument:{}", self.ID), self.clone())
+	}
+}

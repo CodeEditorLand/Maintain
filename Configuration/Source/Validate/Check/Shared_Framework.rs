@@ -381,7 +381,7 @@ pub const Ratchet_Rules:&[Ratchet_Rule] = &[
 ];
 
 /// Production Rust roots scanned by the ratchets.
-const Rust_Roots:&[&str] = &["Element", "Substrate", "Container"];
+const Rust_Roots:&[&str] = &["Element", "Substrate", "TelemetryStack"];
 
 /// Directories never scanned as production Rust.
 const Rust_Ignore_Directories:&[&str] = &[
@@ -623,7 +623,7 @@ fn Find_Fcd(Text:&str) -> Option<usize> {
 const Fcd_Roots:&[&str] = &[
 	"Element",
 	"Substrate",
-	"Container",
+	"TelemetryStack",
 	"Script",
 	"Documentation",
 	"Model",
@@ -959,7 +959,7 @@ fn Merge_Ratchet_Local(
 }
 
 /// Run the shared-framework checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("shared-framework");
@@ -1374,7 +1374,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// order below so five-sample caps and rule totals match a sequential pass.
 	let Rust_Scans:Vec<Option<Ratchet_Local>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Rust_Ratchet(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Rust_Ratchet(
 				Relative,
 				File,
 				&Rust_Rules,
@@ -1449,7 +1449,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		::Runtime::Pool::Ordered::Fn::Fn(
 			&TypeScript_Candidates,
 			|(Relative, File)| {
-				Ok::<_, ::Generator::Runtime::Error::Enum>(
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
 					Scan_TypeScript_Ratchet(Relative, File, &TypeScript_Rules),
 				)
 			},

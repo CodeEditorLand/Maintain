@@ -17,8 +17,8 @@ pub fn Fn(
 	Claims:&[(String, String, String)],
 ) -> Option<EffectClaimRef> {
 	for (Domain, Method, _) in Claims {
-		if Matches(Method, &Entry.Handler.Wire)
-			|| Matches(Method, &Entry.Shape.Name)
+		if Matches(Method, &Entry.Body.Handler.Wire)
+			|| Matches(Method, &Entry.Body.Shape.Name)
 		{
 			return Some(EffectClaimRef::New(Domain.clone(), Method.clone()));
 		}

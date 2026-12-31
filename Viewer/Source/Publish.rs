@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path) -> Result<(), String>`: render the Dockerfile and
-//!   compose documents, write `Container/ConsoleViewer.Dockerfile`,
-//!   `Container/ConsoleViewer.Dockerfile.dockerignore`,
-//!   `Container/Console.yaml` and `Container/ConsoleCollector.yaml`, and report
+//!   compose documents, write `TelemetryStack/ConsoleViewer.Dockerfile`,
+//!   `TelemetryStack/ConsoleViewer.Dockerfile.dockerignore`,
+//!   `TelemetryStack/Console.yaml` and `TelemetryStack/ConsoleCollector.yaml`, and report
 //!   each as `Write` or `Skipped`.
 //! - `Run::Fn(LandRoot:&Path) -> Result<(), String>`: project the files, build
 //!   `Assets::Tag::Const`, remove any existing `Assets::Name::Const` container,

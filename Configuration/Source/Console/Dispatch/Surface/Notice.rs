@@ -31,10 +31,10 @@ pub(crate) fn Fn(
 			None => {},
 		}
 
-		let Borrowed:Vec<Store::Runtime::Poll::Need::Struct> = Need
+		let Borrowed:Vec<Store::Runtime::Poll::Need::PollNeed> = Need
 			.iter()
 			.map(|(From, Kind, Variant)| {
-				Store::Runtime::Poll::Need::Struct {
+				Store::Runtime::Poll::Need::PollNeed {
 					From:From.as_str(),
 
 					Kind:Kind.as_str(),

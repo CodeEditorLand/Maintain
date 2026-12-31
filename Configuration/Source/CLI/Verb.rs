@@ -26,7 +26,7 @@
 
 /// The maintenance verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum CLIVerbEnumType {
 	/// Print the resolved policy: mode, scope roots and chain length.
 	#[command(name = "Policy")]
 	Policy,
@@ -209,7 +209,7 @@ pub enum Enum {
 	Repository {
 		/// The repository operation to run.
 		#[arg(value_enum)]
-		Operation:Repository::Read::Command::Verb::Enum,
+		Operation:Repository::Read::Command::Verb::CommandVerbEnum,
 
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -229,15 +229,15 @@ pub enum Enum {
 	Update {
 		/// The update operation to run, or `Apply` when it is omitted.
 		#[arg(value_enum)]
-		Operation:Option<crate::Update::Contract::Verb::Enum>,
+		Operation:Option<crate::Update::Contract::Verb::ContractVerbEnumType>,
 
 		/// Which authority wins when the manifests disagree.
 		#[arg(long = "Mode", value_enum, alias = "mode")]
-		Mode:Option<crate::Policy::Mode::Enum>,
+		Mode:Option<crate::Policy::Mode::PolicyModeEnum>,
 
 		/// Which ecosystem the plan covers, or all of them.
 		#[arg(long = "Ecosystem", value_enum, alias = "ecosystem")]
-		Ecosystem:Option<::Manifest::Kind::Enum>,
+		Ecosystem:Option<::Manifest::Kind::ManifestKindEnum>,
 
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -262,11 +262,16 @@ pub enum Enum {
 			value_delimiter = ',',
 			alias = "only"
 		)]
-		Only:Option<Vec<::Format::Kind::Enum>>,
+		Only:Option<Vec<::Format::Kind::FormatKindEnum>>,
 
 		/// Print the per-pass target counts and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
+
+		/// Verify the generated exclusion mirrors and change nothing; refuse stale
+		/// `.prettierignore`, `rustfmt.toml` or `.vscode/settings.json` mirrors.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
 	},
 
 	/// Generate the app icon set for one build variant from its Land-local SVG.
@@ -305,7 +310,7 @@ pub enum Enum {
 	Codegen {
 		/// The generator to run.
 		#[arg(value_enum)]
-		Operation:crate::Codegen::Engine::Verb::Enum,
+		Operation:crate::Codegen::Engine::Verb::EngineVerbEnum,
 
 		/// Print what the generator would write and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -321,7 +326,7 @@ pub enum Enum {
 	Documentation {
 		/// The documentation operation to run, or `Render` when it is omitted.
 		#[arg(value_enum)]
-		Operation:Option<::DocumentationCore::Verb::Enum>,
+		Operation:Option<::DocumentationCore::Verb::DocumentationVerb>,
 
 		/// Restrict the pass to these trees; every tree when omitted.
 		#[arg(long = "Only", value_delimiter = ',', alias = "only")]
@@ -447,11 +452,11 @@ pub enum Enum {
 	Script {
 		/// The script to run.
 		#[arg(value_enum)]
-		Operation:crate::Script::Contract::Verb::Enum,
+		Operation:crate::Script::Contract::Verb::ContractVerbEnumType,
 
 		/// The `Profile` action to run, or `List` when it is omitted.
 		#[arg(value_enum)]
-		Action:Option<crate::Script::Contract::Action::Enum>,
+		Action:Option<crate::Script::Contract::Action::ContractActionEnum>,
 
 		/// The profile name `Show` and `Validate` read.
 		#[arg(long = "Name", alias = "name")]
@@ -678,7 +683,7 @@ pub enum Enum {
 		/// `Emit` writes the projections; `Check` verifies without writing.
 		#[command(subcommand)]
 		Operation:
-			Option<crate::CLI::Run::Generate::ContributionGraph::Verb::Enum>,
+			Option<crate::CLI::Run::Generate::ContributionGraph::Verb::ContributionGraphVerbEnum>,
 	},
 
 	/// List, emit or check every domain registered in the derivation catalog.
@@ -687,7 +692,7 @@ pub enum Enum {
 		/// `List` (default) prints the registry; `Emit` writes artifacts
 		/// write-if-changed; `Check` reports stale or missing artifacts.
 		#[command(subcommand)]
-		Operation:Option<crate::CLI::Run::Generate::Derivations::Verb::Enum>,
+		Operation:Option<crate::CLI::Run::Generate::Derivations::Verb::DerivationsVerbEnum>,
 	},
 
 	/// Write or verify the generated-artifact provenance manifest.
@@ -1123,7 +1128,7 @@ pub enum Enum {
 	Build {
 		/// The build arguments, in the order the build parser declares them.
 		#[command(flatten)]
-		Argument:crate::CLI::Build::Argument::Struct,
+		Argument:crate::CLI::Build::Argument::BuildArgumentRow,
 	},
 
 	/// Run the inference procedure (`Procedure/Infer`), or print its plan.
@@ -1152,7 +1157,7 @@ pub enum Enum {
 	Run {
 		/// The run arguments, in the order the run parser declares them.
 		#[command(flatten)]
-		Argument:crate::CLI::Run::Contract::Argument::Struct,
+		Argument:crate::CLI::Run::Contract::Argument::ContractArgumentRow,
 	},
 
 	/// Run the Rest live provider: watch the workspace, rebuild changed owners
@@ -1196,15 +1201,15 @@ pub enum Enum {
 	Eliminate {
 		/// The eliminate arguments, in the order the parser declares them.
 		#[command(flatten)]
-		Argument: ::CLIEliminate::Struct,
+		Argument: ::CLIEliminate::CLIEliminateCLIEliminate,
 	},
 
-	/// Bring up, tear down or inspect the development container stacks.
-	#[command(name = "Container")]
-	Container {
+	/// Bring up, tear down or inspect the development telemetry stacks.
+	#[command(name = "TelemetryStack")]
+	TelemetryStack {
 		/// The stack operation to run.
 		#[arg(value_enum)]
-		Operation: ::Container::Verb::Enum,
+		Operation: ::TelemetryStack::Verb::TelemetryStackVerbEnum,
 	},
 
 	/// Derive or check the fact-derived key tables.

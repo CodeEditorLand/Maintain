@@ -18,7 +18,7 @@
 //!   library/validator seam and are not called here.
 
 /// Derive or check the fact-derived key tables.
-pub fn Fn(Check:bool) -> Type<()> {
+pub fn Fn(Check:bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -27,7 +27,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 		<::DeriveFactKeys::FactKeys::Domain::Domain as Hosted::Derivation::Domain>::ID;
 
 	let Missing = || {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"derivation `{ID}` is not registered"
 		))
 	};
@@ -35,7 +35,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		::Facts::Ensure::Check(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		// Keep the shared machine's facts prelude read-only for the whole
 		// check: a fact change between the ensure above and the derivation
@@ -46,7 +46,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 			crate::Derivation::Catalog::Check_One(ID, Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
 				})?;
 
 		if !Stale.is_empty() {
@@ -60,7 +60,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 				})
 				.collect();
 
-			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
 				Names.len(),
 				Names.join(", ")
@@ -75,12 +75,12 @@ pub fn Fn(Check:bool) -> Type<()> {
 	// A plain generator run refreshes stale facts through the existing Rest
 	// generator before deriving.
 	::Facts::Ensure::Auto(&LandRoot)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(Missing)?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -90,5 +90,5 @@ pub fn Fn(Check:bool) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

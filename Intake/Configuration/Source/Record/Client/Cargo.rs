@@ -10,7 +10,7 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-impl Struct {
+impl RecordClient {
 	/// Read the construction configuration from the environment.
 	///
 	/// `Ok(None)` means the caller explicitly chose `Frozen`: no exchange runs
@@ -26,7 +26,7 @@ impl Struct {
 	/// 40-character commit ID.
 	pub fn Cargo() -> Result<Option<Self>> {
 		for Key in crate::Contract::Tracked::Const {
-			Compositional::Build::Build::Struct::Emit_Watch_Env(Key)?;
+			Compositional::Build::Build::BuildBuild::Emit_Watch_Env(Key)?;
 		}
 
 		match Hosted::Environment::Read::String("LAND_QUERY_MODE").as_deref() {
@@ -78,12 +78,12 @@ impl Struct {
 			},
 		}
 
-		Compositional::Build::Build::Struct::Emit_Watch(
+		Compositional::Build::Build::BuildBuild::Emit_Watch(
 			&Tool.display().to_string(),
 		)?;
 
 		Ok(Some(Self {
-			Context:crate::Record::Context::Struct::Cargo()?,
+			Context:crate::Record::Context::RecordContextRow::Cargo()?,
 
 			Editor,
 
@@ -96,5 +96,5 @@ impl Struct {
 	}
 }
 
-use crate::Contract::Result::Type as Result;
-use super::Struct;
+use crate::Contract::Result::ContractResultType as Result;
+use super::RecordClient;

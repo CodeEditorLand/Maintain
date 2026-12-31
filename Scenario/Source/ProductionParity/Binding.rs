@@ -238,4 +238,39 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	Gate { Pass, Failed, Checks, Value }
 }
 
+
+/// Canonical ScenarioRequest Container kind (`Body = Request`).
+Carrier::Define_Container_Kind!(
+	RequestKind,
+	"ScenarioRequest",
+	Request,
+	Columns = ["Expected_SHA256", "Expected_PID", "Expected_Extension_Root", "Require_Prettier", "Require_Launch", "Process_ID"]
+);
+/// Canonical Container row for one Request.
+pub type RequestContainer = Carrier::Row<RequestKind>;
+
+impl Request {
+	/// Wraps this Request row as one canonical Container row.
+	pub fn As_Container(&self) -> RequestContainer {
+		RequestContainer::From_Body(format!("ScenarioRequest:{}", self.Require_Prettier), self.clone())
+	}
+}
+
+/// Canonical ScenarioGate Container kind (`Body = Gate`).
+Carrier::Define_Container_Kind!(
+	GateKind,
+	"ScenarioGate",
+	Gate,
+	Columns = ["Pass", "Failed", "Checks", "Value"]
+);
+/// Canonical Container row for one Gate.
+pub type GateContainer = Carrier::Row<GateKind>;
+
+impl Gate {
+	/// Wraps this Gate row as one canonical Container row.
+	pub fn As_Container(&self) -> GateContainer {
+		GateContainer::From_Body(format!("ScenarioGate:{}", self.Pass), self.clone())
+	}
+}
+
 use serde_json::Value;

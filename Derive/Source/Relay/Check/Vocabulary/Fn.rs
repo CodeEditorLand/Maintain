@@ -13,13 +13,13 @@
 pub fn Fn(
 	Channel:BBTreeSet<String>,
 
-	Claims:Vec<Claim::Struct>,
+	Claims:Vec<Claim::RecordClaim>,
 
 	Routes:BBTreeSet<String>,
-) -> Struct {
-	Struct { Channel, Claims, Routes }
+) -> CheckVocabulary {
+	CheckVocabulary { Channel, Claims, Routes }
 }
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Relay::{Check::Vocabulary::Struct, Record::Claim};
+use crate::Relay::{Check::Vocabulary::CheckVocabulary, Record::Claim};

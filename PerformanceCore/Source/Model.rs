@@ -162,7 +162,7 @@ impl OTLP_Point {
 		match self {
 			OTLP_Point::Session_Start => {
 				Common::Generated::TelemetrySchema::SessionStartName(
-					Common::Telemetry::Tier::Enum::Mountain.AsStr(),
+					Common::Telemetry::Tier::TelemetryTier::Mountain.AsStr(),
 				)
 			},
 
@@ -278,4 +278,31 @@ pub struct Benchmark {
 
 	/// Typed value the row extracts from its source.
 	pub Extract:Extract,
+}
+
+/// Validates one Benchmark row: ID is required.
+pub fn Validate_Benchmark(Body:&Benchmark) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("PerformanceCoreBenchmark: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical PerformanceCoreBenchmark Container kind (`Body = Benchmark`).
+Carrier::Define_Container_Kind!(
+	BenchmarkKind,
+	"PerformanceCoreBenchmark",
+	Benchmark,
+	Columns = ["ID", "Dimension", "Title", "Description", "Unit", "Regression_Basis_Points", "Improvement_Basis_Points", "Minimum_Samples", "Source", "Extract"],
+	Validate = Validate_Benchmark
+);
+/// Canonical Container row for one Benchmark.
+pub type BenchmarkContainer = Carrier::Row<BenchmarkKind>;
+
+impl Benchmark {
+	/// Wraps this Benchmark row as one canonical Container row.
+	pub fn As_Container(&self) -> BenchmarkContainer {
+		BenchmarkContainer::From_Body(format!("PerformanceCoreBenchmark:{}", self.ID), self.clone())
+	}
 }

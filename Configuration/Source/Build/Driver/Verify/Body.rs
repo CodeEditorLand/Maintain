@@ -2,7 +2,7 @@
 
 /// The verification manifest body (everything the digest covers).
 #[derive(Debug, Serialize)]
-pub(crate) struct Struct<'a> {
+pub(crate) struct VerifyBodyRow<'a> {
 	/// The generator that wrote this file.
 	pub(super) Producer:&'static str,
 
@@ -19,7 +19,7 @@ pub(crate) struct Struct<'a> {
 	pub(super) Product:&'a str,
 
 	/// The typed build version metadata.
-	pub(super) BuildInfo:&'a Identity::BuildInfo::Struct,
+	pub(super) BuildInfo:&'a Identity::BuildInfo::BuildInfoModelRow,
 
 	/// The route banner the app log must carry.
 	pub(super) RouteBanner:String,
@@ -37,19 +37,11 @@ pub(crate) struct Struct<'a> {
 	pub(super) IPC:IPC<'a>,
 }
 
-use std::{fs, path::Path};
-
 use serde::Serialize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Driver::Verify::{
-	Allow_Noop::Fn as Allow_Noop,
-	Destination::Const as Destination,
-	Discard::Const as Discard,
-	Fn,
-	IPC::Struct as IPC,
-	Manifest::Struct as Manifest,
+	IPC::VerifyIPC as IPC,
 	Producer::Const as Producer,
-	Resources::Struct as Resources,
+	Resources::VerifyResources as Resources,
 };
-use self::Struct as Body;
+use self::VerifyBodyRow as Body;

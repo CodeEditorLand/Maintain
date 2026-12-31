@@ -41,10 +41,10 @@
 //!   probe reports `Output_Missing`.
 
 /// Project one derived ledger into typed `Derived::ImplementationState` rows.
-pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
-	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
-		Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::ImplementationState,
+pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::DerivedRowType> {
+	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
+		Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
 			Key,
 
@@ -58,7 +58,7 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 		}
 	};
 
-	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	Out.push(Row(
 		String::from("Meta/Schema"),
@@ -346,7 +346,7 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 
 			let Outcome = Store::Derived::Replace::Fn(
 				&Store_Path,
-				Store::Derived::Kind::Enum::ImplementationState,
+				Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 				&Rows,
 			);
 
@@ -429,30 +429,30 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
-fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Flag(Value))
+fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Flag(Value))
 }
 
-fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::TextList(Value.to_vec()))
+fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::TextList(Value.to_vec()))
 }
 
 use std::path::Path;
 
 use crate::Record::{
-	Document::Ledger::Struct as Ledger,
-	State::Flight::Struct as Flight,
+	Document::Ledger::DocumentLedger as Ledger,
+	State::Flight::StateFlight as Flight,
 };

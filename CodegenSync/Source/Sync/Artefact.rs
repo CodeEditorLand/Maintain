@@ -7,7 +7,7 @@
 
 /// One rendered artefact before the write decision.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct SyncArtefact {
 	/// The destination the generator would write.
 	pub Path:PathBuf,
 

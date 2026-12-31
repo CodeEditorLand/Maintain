@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 CodegenContract = { workspace = true }
 CodegenDTOModel = { workspace = true }
 CodegenOutput = { workspace = true }

@@ -6,7 +6,7 @@
 ///
 /// Returns `Enum::Manifest` when the generated `DiscardVocabulary.rs` table is
 /// missing or unreadable, does not parse or has no `REASONS` const.
-pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
+pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<String>> {
 	let At = LandRoot.join(Discard);
 
 	let Text =
@@ -15,7 +15,7 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 	let Rows = ::DeriveTransport::Transport::Extract::Source::Table::Fn(
 		&Text, Discard, "REASONS",
 	)
-	.map_err(|Cause| Enum::Manifest(format!("{}: {Cause}", At.display())))?;
+	.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {Cause}", At.display())))?;
 
 	let mut Reasons:Vec<String> =
 		Rows.iter().filter_map(|Each| Each.get("Reason").cloned()).collect();
@@ -29,19 +29,15 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 
 use std::path::Path;
 
-use serde::Serialize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::{
 	Driver::Verify::{
-		Body::Struct as Body,
-		Destination::Const as Destination,
 		Discard::Const as Discard,
-		IPC::Struct as IPC,
-		Manifest::Struct as Manifest,
-		Producer::Const as Producer,
-		Resources::Struct as Resources,
+		Manifest::VerifyManifestRow as Manifest,
 	},
-	Resolution::Route::Table::Route_Row::Struct,
 };
 use self::Fn as Allow_Noop;

@@ -19,10 +19,10 @@
 //!   `Operation` owns that.
 
 /// The logical identity of one operation record.
-pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
+pub fn Fn(Profile:Profile::IdentityProfile, Value:&Operation) -> Digest::IdentityDigest {
 	let Name = Domain::Name::Fn(
-		Domain::Question::Enum::Knowledge,
-		&Schema::Type::Current,
+		Domain::Question::DomainQuestion::Knowledge,
+		&Schema::IdentitySchema::Current,
 		Profile,
 	);
 
@@ -31,4 +31,4 @@ pub fn Fn(Profile:Profile::Enum, Value:&Operation) -> Digest::Type {
 
 use Identity::{Digest, Domain, Profile, Schema, Seal};
 
-use crate::IPC::Project::Operation::Struct as Operation;
+use crate::IPC::Project::Operation::ProjectOperationRow as Operation;

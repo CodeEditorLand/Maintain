@@ -20,6 +20,4 @@ fn Fn() {
 	assert_eq!(Report.Imports[1].TypeOnly, true);
 }
 
-use std::path::Path;
-
 use Oracle;

@@ -42,7 +42,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Report;
-
-use ::DocumentationCore::{Policy, Scope, Tree};
+use ::DocumentationCore::{
+	Scope,
+	Tree,
+};

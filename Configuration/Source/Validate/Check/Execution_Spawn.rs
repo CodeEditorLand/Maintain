@@ -121,7 +121,7 @@ const Path_Patterns:&[&str] = &[
 const Legacy:&[(&str, usize, &str)] = &[];
 
 /// Report new raw execution construction and ratchet legacy ones.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("execution-spawn");
@@ -172,7 +172,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// the exact order a sequential pass produced.
 	let Outcomes:Vec<Scanned> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(_, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_File(File))
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_File(File))
 		})
 		.unwrap_or_else(|_| {
 			Candidates.iter().map(|(_, File)| Scan_File(File)).collect()
@@ -562,10 +562,10 @@ mod Test {
 	fn Parallel_Scan_Matches_Sequential_Report_Order() {
 		let Root = Scratch("parallel");
 
-		let Options = Options::Struct {
+		let Options = Options::ValidateModelOptionsRow {
 			Root:Some(Root.clone()),
 
-			..Options::Struct::default()
+			..Options::ValidateModelOptionsRow::default()
 		};
 
 		let Sequential = Run(&Options);

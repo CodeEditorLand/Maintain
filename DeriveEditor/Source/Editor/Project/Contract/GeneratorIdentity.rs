@@ -13,7 +13,7 @@
 
 /// The identity of the program that wrote a projection.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct Struct {
+pub struct ContractGeneratorIdentity {
 	/// The producer's crate name.
 	pub Name:String,
 
@@ -36,5 +36,33 @@ pub mod Current;
 
 #[path = "GeneratorIdentity/ImplDefault.rs"]
 pub mod ImplDefault;
+
+
+/// Validates one ContractGeneratorIdentity row: Name is required.
+pub fn Validate_ContractGeneratorIdentity(Body:&ContractGeneratorIdentity) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DeriveEditorContractGeneratorIdentity: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorContractGeneratorIdentity Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ContractGeneratorIdentityKind,
+	"DeriveEditorContractGeneratorIdentity",
+	ContractGeneratorIdentity,
+	Columns = ["Name", "Version", "Build"],
+	Validate = Validate_ContractGeneratorIdentity
+);
+/// Canonical Container row for one ContractGeneratorIdentity.
+pub type ContractGeneratorIdentityContainer = Carrier::Row<ContractGeneratorIdentityKind>;
+
+impl ContractGeneratorIdentity {
+	/// Wraps this ContractGeneratorIdentity row as one canonical Container row.
+	pub fn As_Container(&self) -> ContractGeneratorIdentityContainer {
+		ContractGeneratorIdentityContainer::From_Body(format!("DeriveEditorContractGeneratorIdentity:{}", self.Name), self.clone())
+	}
+}
 
 use serde::{Deserialize, Serialize};

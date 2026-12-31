@@ -11,6 +11,4 @@ fn Fn() {
 	assert!(Detail.contains("16 Elements audited"), "{Detail}");
 }
 
-use std::path::{Path, PathBuf};
-
 use ::Boundary;

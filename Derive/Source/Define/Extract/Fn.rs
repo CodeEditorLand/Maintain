@@ -19,7 +19,7 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&str,
-) -> Result<Vec<crate::Define::Project::Row::Struct>, Vec<String>> {
+) -> Result<Vec<crate::Define::Project::Row::ProjectRowRow>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));

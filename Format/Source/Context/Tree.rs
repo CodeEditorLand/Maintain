@@ -3,19 +3,22 @@
 //! ## Contract
 //!
 //! - `Fn(&Path) -> Type<Vec<Target::Struct>>`: walk `LandRoot` with ignore
-//!   files read, prune `Prune::Const` names, `Suffix::Const` suffixes and
-//!   `Dependency/<Vendor>/Dependency/<Fork>` paths, skip generated files, add
+//!   files read, prune `Exclusion::Prune::Fn` names, `Exclusion::Suffix::Fn`
+//!   suffixes and `Exclusion::Vendored::Fn` `Dependency/<Vendor>/Dependency/<Fork>`
+//!   paths, skip generated files, add
 //!   each file's `Dispatch` pass, a `Markdown` pass for Markdown files, and
 //!   `Dos2Unix`, then sort by path.
 //! - `MUST` exclude a file whose head carries the generator stamp from every
 //!   pass, including `Dos2Unix` (mechanism: `Generated::Fn` early return).
 //! - `MUST` prune `node_modules`, `Target`, `Generated`, `bin`, `dist`, `.git`
-//!   and the other `Prune::Const` names at any depth (mechanism: `Keep::Fn`
-//!   tests the last path segment).
+//!   and the other `Exclusion::Prune::Fn` names at any depth (mechanism:
+//!   `Keep::Fn` tests the last path segment against the one exclusion
+//!   descriptor).
 //! - `MUST` read the tree's ignore files and walk dotfiles (mechanism:
-//!   `Request.Respect = Respect::Ignore`; no dotfile entry in `Prune::Const`).
+//!   `Request.Respect = Respect::Ignore`; no dotfile entry in `Exclusion::Prune`).
 //! - Refuses a `Policy::Fallback` exclude list and a `Model` rule (mechanism:
-//!   `Prune::Const`, `Suffix::Const`, `Vendored::Fn` and `Generated` decide).
+//!   `Exclusion::Prune`, `Exclusion::Suffix`, `Exclusion::Vendored` and
+//!   `Generated` decide).
 //!
 //! ## Limits
 //!
@@ -33,22 +36,13 @@
 //! Because: the pass formats what is on disk, not what a repository has
 //! recorded, and pruning at descent avoids paying for ignored subtrees.
 //!
-//! Implementation detail: `Prune::Const`, `Suffix::Const`, `Keep::Fn`,
-//! `Suffixed::Fn` and `Vendored::Fn` are the walk's fences, private helpers of
-//! `Fn`.
-
-mod Prune;
-
-mod Suffix;
+//! Implementation detail: `Keep::Fn` is the walk's one fence; its name, suffix
+//! and vendored predicates delegate to `Format::Exclusion`.
 
 mod Keep;
 
-mod Suffixed;
-
-mod Vendored;
-
 /// Every file of the tree rooted at `LandRoot`, with its pass, by path.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 	let Base = LandRoot.to_path_buf();
 
 	let mut Request = Request::Fn(Base.clone());
@@ -76,7 +70,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	// below keeps a Markdown file's two passes in the order they were pushed.
 	let PerFile:Vec<Vec<Target::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Walk.Paths,
-		|At:&std::path::PathBuf| -> Type<Vec<Target::Struct>> {
+		|At:&std::path::PathBuf| -> ErrorResultType<Vec<Target::Struct>> {
 			let mut Out:Vec<Target::Struct> = Vec::new();
 
 			// A file that says it is generated is not a target of any pass,
@@ -96,14 +90,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 					});
 
 					match Pass {
-						Kind::Enum::Prettier => {
+						Kind::FormatKindEnum::Prettier => {
 							match (At)
 								.extension()
 								.and_then(|Each| Each.to_str())
 							{
 								Some("md") | Some("markdown") => {
 									Out.push(Target::Struct {
-										Kind:Kind::Enum::Markdown,
+										Kind:Kind::FormatKindEnum::Markdown,
 										Path:At.to_path_buf(),
 									});
 								},
@@ -120,7 +114,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 			}
 
 			Out.push(Target::Struct {
-				Kind:Kind::Enum::Dos2Unix,
+				Kind:Kind::FormatKindEnum::Dos2Unix,
 				Path:At.to_path_buf(),
 			});
 
@@ -135,17 +129,23 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	Ok(Found)
 }
 
-use std::path::{Component, Path};
+use std::path::Path;
 
 use prun::Crawl::{
-	self,
 	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+	Request::{
+		Respect,
+		Struct as Request,
+	},
 };
-use ::Generator::Runtime::Error::Result::Type;
+
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
-	Context::{Dispatch, Generated},
+	Context::{
+		Dispatch,
+		Generated,
+	},
 	Kind,
 	Target,
 };

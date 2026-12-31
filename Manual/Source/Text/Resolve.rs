@@ -15,7 +15,7 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<String, String> {
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	let mut Rest = Source;
 

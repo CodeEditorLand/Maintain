@@ -9,16 +9,16 @@
 //!
 //! - Formats only; carries no context beyond the stored reason.
 
-impl fmt::Display for Enum {
+impl fmt::Display for VerifyFaultEnum {
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Enum::Missing(At) => write!(Form, "tree absent: `{At}`"),
+			VerifyFaultEnum::Missing(At) => write!(Form, "tree absent: `{At}`"),
 
-			Enum::Read(Why) => write!(Form, "read failed: {Why}"),
+			VerifyFaultEnum::Read(Why) => write!(Form, "read failed: {Why}"),
 		}
 	}
 }
 
 use std::fmt;
 
-use super::Enum;
+use super::VerifyFaultEnum;

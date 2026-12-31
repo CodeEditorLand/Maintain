@@ -16,19 +16,7 @@ fn Fn() {
 	assert!(Text.chars().all(|Each| Each.is_ascii_hexdigit()));
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
 };

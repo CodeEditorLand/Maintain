@@ -26,7 +26,7 @@ pub mod Flags;
 
 /// One declared feature flag.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct ConfigurationCoreFeature {
 	/// The prose that describes the feature.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,
@@ -38,6 +38,24 @@ pub struct Struct {
 	/// The features this one requires.
 	#[serde(rename = "depends_on")]
 	pub DependsOn:Option<Vec<String>>,
+}
+
+
+/// Canonical ConfigurationCoreConfigurationCoreFeature Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ConfigurationCoreFeatureKind,
+	"ConfigurationCoreConfigurationCoreFeature",
+	ConfigurationCoreFeature,
+	Columns = ["Description", "Default", "DependsOn"]
+);
+/// Canonical Container row for one ConfigurationCoreFeature.
+pub type ConfigurationCoreFeatureContainer = Carrier::Row<ConfigurationCoreFeatureKind>;
+
+impl ConfigurationCoreFeature {
+	/// Wraps this ConfigurationCoreFeature row as one canonical Container row.
+	pub fn As_Container(&self) -> ConfigurationCoreFeatureContainer {
+		ConfigurationCoreFeatureContainer::From_Body(String::from("ConfigurationCoreConfigurationCoreFeature"), self.clone())
+	}
 }
 
 use serde::Deserialize;

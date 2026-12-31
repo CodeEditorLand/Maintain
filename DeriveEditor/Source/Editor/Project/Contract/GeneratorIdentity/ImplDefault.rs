@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveEditor::Editor::Project::Contract::GeneratorIdentity`; the
 //!   parent module owns the shared contract.
 
-impl Default for Struct {
+impl Default for ContractGeneratorIdentity {
 	/// A plan that predates this field names no generator, and says so.
 	fn default() -> Self {
 		Self {
@@ -23,4 +23,4 @@ impl Default for Struct {
 	}
 }
 
-use crate::Editor::Project::Contract::GeneratorIdentity::Struct;
+use crate::Editor::Project::Contract::GeneratorIdentity::ContractGeneratorIdentity;

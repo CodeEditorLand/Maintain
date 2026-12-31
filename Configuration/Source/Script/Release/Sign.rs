@@ -100,7 +100,7 @@ pub mod Verify;
 /// `Enum::IO` when a copy, strip or sign step cannot touch the filesystem; and
 /// `Enum::Command` when `xattr`, `codesign`, `spctl`, `signtool` or `gpg`
 /// exits non-zero.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Mountain = LandRoot.join(
 		crate::Script::Release::Sign::Support::Command::Setting::Fn(
 			"MountainDir",
@@ -144,7 +144,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		},
 
 		Other => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"signing is not implemented on {Other}; the supported hosts are \
 				 macOS (codesign), Windows (signtool) and Linux (gpg)"
 			)))
@@ -152,10 +152,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	}
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::Path;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command;

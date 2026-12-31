@@ -51,17 +51,17 @@ pub fn Fn(Sheet:&Sheet, Enum:&TSEnumDeclaration) -> Vec<Member> {
 	Members
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{TSEnumDeclaration, TSEnumMemberName},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	TSEnumDeclaration,
+	TSEnumMemberName,
 };
 
 use crate::{
-	Module::Sheet::Struct as Sheet,
+	Module::Sheet::ModuleSheet as Sheet,
 	Record::{
-		Coverage::Enum as Coverage,
-		Member::Struct as Member,
-		MemberKind::Enum as MemberKind,
+		Coverage::RecordCoverageEnum as Coverage,
+		Member::RecordMember as Member,
+		MemberKind::RecordMemberKind as MemberKind,
 	},
 	Support::Slice::Fn as Slice,
 };

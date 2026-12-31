@@ -10,7 +10,7 @@
 
 /// What kind of member a declaration carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-pub enum Enum {
+pub enum RecordMemberKind {
 	/// A method or function signature.
 	Method,
 

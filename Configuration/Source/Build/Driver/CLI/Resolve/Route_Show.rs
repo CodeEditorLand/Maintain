@@ -6,10 +6,10 @@
 pub(crate) fn Fn(
 	Name:&str,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Overrides:&[(String, String)],
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
@@ -51,12 +51,12 @@ pub(crate) fn Fn(
 pub(crate) fn Resolve(
 	Name:&str,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Overrides:&[(String, String)],
 
-	Format:&::ConfigurationCore::Output::Format::Enum,
-) -> Type<()> {
+	Format:&::ConfigurationCore::Output::Format::OutputFormat,
+) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
@@ -68,21 +68,21 @@ pub(crate) fn Resolve(
 	)?;
 
 	match Format {
-		::ConfigurationCore::Output::Format::Enum::Table => {
+		::ConfigurationCore::Output::Format::OutputFormat::Table => {
 			Print_Table(&Context, "  ");
 
 			Ok(())
 		},
 
-		::ConfigurationCore::Output::Format::Enum::JSON => {
-			let Text = Render_JSON(&Context).map_err(Enum::Manifest)?;
+		::ConfigurationCore::Output::Format::OutputFormat::JSON => {
+			let Text = Render_JSON(&Context).map_err(RuntimeErrorEnum::Manifest)?;
 
 			println!("{Text}");
 
 			Ok(())
 		},
 
-		::ConfigurationCore::Output::Format::Enum::Environment => {
+		::ConfigurationCore::Output::Format::OutputFormat::Environment => {
 			print!("{}", Render_Environment(&Context));
 
 			Ok(())
@@ -95,7 +95,7 @@ pub(crate) fn Resolve(
 fn Print_Declared(
 	Entry:&Profile,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Indent:&str,
 
@@ -353,7 +353,7 @@ fn Render_Environment(Context:&Plan_Context) -> String {
 	}
 
 	let Model =
-		crate::Configuration::Profile::CLI::Inspect::Resolve::Model::Struct {
+		crate::Configuration::Profile::CLI::Inspect::Resolve::Model::ResolveModelRow {
 			Name:Context.Plan.Profile.clone(),
 
 			Route:Context
@@ -486,11 +486,13 @@ mod Tests {
 }
 
 use bbtree::unsync::BBTreeMap;
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::Resolution::Plan::Context as Plan_Context,
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

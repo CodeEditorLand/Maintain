@@ -51,5 +51,5 @@ pub fn Fn(Left:&str, Right:&str) -> Result<&'static str, Refusal> {
 
 use crate::Editor::Lower::Contract::{
 	Number::Const as Number,
-	Refusal::Struct as Refusal,
+	Refusal::ContractRefusal as Refusal,
 };

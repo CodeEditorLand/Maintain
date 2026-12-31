@@ -16,6 +16,4 @@ fn Fn() {
 	.expect("source poison");
 }
 
-use std::path::PathBuf;
-
 use ::Fixture::Environment;

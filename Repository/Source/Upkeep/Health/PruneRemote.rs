@@ -26,11 +26,11 @@
 ///
 /// Returns `Enum::Git` when the repository cannot be opened or its remote list
 /// cannot be read.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
-		Enum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	let Names:Vec<String> = Declared
@@ -68,4 +68,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	Ok(Done.join("; "))
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

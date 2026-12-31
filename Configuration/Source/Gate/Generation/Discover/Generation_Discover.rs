@@ -20,15 +20,15 @@
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
-	Vec<crate::Gate::Generation::Discover::Generation_Discovered::Struct>,
+	Vec<crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered>,
 	String,
 > {
 	let mut Out:Vec<
-		crate::Gate::Generation::Discover::Generation_Discovered::Struct,
+		crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered,
 	> = Vec::new();
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
-	for &(Name, _Operation) in crate::Codegen::Engine::All::Operations::Const {
+	for &(Name, _Operation) in crate::Codegen::Engine::All::Operations::Const.iter() {
 		let Producer = match Name {
 			"Contract" => String::from("Maintain"),
 
@@ -36,7 +36,7 @@ pub fn Fn(
 		};
 
 		Out.push(
-			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+			crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
 				ID:format!("Maintain.Codegen.{Name}"),
 				Producer,
 				Source:Codegen_Source(LandRoot, Name)?,
@@ -50,7 +50,7 @@ pub fn Fn(
 
 	if Implementation.is_file() {
 		Out.push(
-			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+			crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
 				ID:String::from("Maintain.Derive.Implementation"),
 				Producer:String::from("Maintain Implementation"),
 				Source:String::from(
@@ -192,7 +192,7 @@ pub fn Fn(
 		}
 
 		Out.push(
-			crate::Gate::Generation::Discover::Generation_Discovered::Struct {
+			crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered {
 				ID:ID.to_string(),
 				Producer:Producer.to_string(),
 				Source:Source.to_string(),
@@ -204,60 +204,22 @@ pub fn Fn(
 }
 
 /// Resolve the actual source file of one `Codegen::Engine::All::Operations`
-/// generator. The ledger records the concrete leaf that owns the generator
-/// (a `Generator/<Name>.rs`, `Generator/<Name>/Fn.rs`, `Output/<Name>.rs`,
-/// `Engine/<Name>.rs` or `Codegen/<Name>.rs`); discovery must name that same
-/// file, never a path that does not exist.
+/// generator from the single `GeneratorRegistry::Generators()` ledger row that
+/// owns its `Verb` link; discovery names that exact `Source` file and never a
+/// hand-maintained Codegen* base-directory list.
 fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
-	for Base in [
-		"Element/Maintain/CodegenDiagnosticRegistry/Source",
-		"Element/Maintain/CodegenDirectoryFence/Source",
-		"Element/Maintain/CodegenEndpoint/Source",
-		"Element/Maintain/CodegenEnvironmentDescriptor/Source",
-		"Element/Maintain/CodegenEnvironmentRegistry/Source",
-		"Element/Maintain/CodegenIdentity/Source",
-		"Element/Maintain/CodegenLanguageFeatureSurface/Source",
-		"Element/Maintain/CodegenMainThreadProtocol/Source",
-		"Element/Maintain/CodegenObjectOwnership/Source",
-		"Element/Maintain/CodegenPathLayout/Source",
-		"Element/Maintain/CodegenProtocol/Source",
-		"Element/Maintain/CodegenReverse/Source",
-		"Element/Maintain/CodegenServices/Source",
-		"Element/Maintain/CodegenSkyBridgeAdapters/Source",
-		"Element/Maintain/CodegenTransport/Source",
-		"Element/Maintain/CodegenTerminalRegistry/Source",
-		"Element/Maintain/CodegenURISchemeRegistry/Source",
-		"Element/Maintain/CodegenValueConverters/Source",
-		"Element/Maintain/CodegenOutput/Source",
-		"Element/Maintain/CodegenEngine/Source",
-		"Element/Maintain/CodegenContract/Source",
-		"Element/Maintain/CodegenDTO/Source",
-		"Element/Maintain/CodegenDTOModel/Source",
-		"Element/Maintain/CodegenTier/Source",
-		"Element/Maintain/CodegenTransport/Source",
-		"Element/Maintain/CodegenProduct/Source",
-		"Element/Maintain/CodegenSync/Source",
-	] {
-		for Relative in [
-			format!("Generator/{Name}/Fn.rs"),
-			format!("Generator/{Name}/Run.rs"),
-			format!("Generator/{Name}.rs"),
-			format!("Output/{Name}.rs"),
-			format!("Output/{Name}/Fn.rs"),
-			format!("Engine/{Name}.rs"),
-			format!("{Name}.rs"),
-		] {
-			let Candidate = format!("{Base}/{Relative}");
+	let Row = ::GeneratorRegistry::Find_Generator_By_Verb(Name).ok_or_else(|| {
+		format!("codegen generator `{Name}` has no GeneratorRegistry::Generators row")
+	})?;
 
-			if LandRoot.join(&Candidate).is_file() {
-				return Ok(Candidate);
-			}
-		}
+	if !LandRoot.join(Row.Source).is_file() {
+		return Err(format!(
+			"codegen generator `{Name}` source `{}` does not exist",
+			Row.Source
+		));
 	}
 
-	Err(format!(
-		"codegen generator `{Name}` has no source file under the Codegen* leaf crates"
-	))
+	Ok(Row.Source.to_string())
 }
 
 /// Name the pipeline emitter a source line calls, when it calls one. A line
@@ -301,6 +263,6 @@ fn Emitter_Name(Line:&str) -> Option<&str> {
 	Some(Name)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;

@@ -11,8 +11,8 @@
 //!   contract.
 
 /// The disagreement between what each domain claims and what it implements.
-pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
-	let mut Selections:Vec<Selection::Struct> = Vec::new();
+pub fn Fn(Domains:&[Domain::ProjectDomain]) -> Vec<Selection::ProjectSelection> {
+	let mut Selections:Vec<Selection::ProjectSelection> = Vec::new();
 
 	for Domain in Domains {
 		let Claimed:Vec<String> = Domain
@@ -20,7 +20,7 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 			.iter()
 			.filter_map(|Each| {
 				match Each {
-					Predicate::Enum::Exact(Text) => Some(Text.clone()),
+					Predicate::ProjectPredicateEnum::Exact(Text) => Some(Text.clone()),
 
 					_ => None,
 				}
@@ -43,7 +43,7 @@ pub fn Fn(Domains:&[Domain::Struct]) -> Vec<Selection::Struct> {
 			.cloned()
 			.collect();
 
-		Selections.push(Selection::Struct {
+		Selections.push(Selection::ProjectSelection {
 			Claimed,
 
 			Domain:Domain.Name.clone(),

@@ -23,7 +23,7 @@ pub fn Fn(
 	Shapes:&[&str],
 
 	Proxies:&[&str],
-) -> Type<Vec<String>> {
+) -> ErrorResultType<Vec<String>> {
 	let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Shape, Proxy) in Shapes.iter().zip(Proxies.iter()) {
@@ -34,7 +34,7 @@ pub fn Fn(
 			Some(Each) => Each,
 
 			None => {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"reverse: `{Key}` has no signature for `{Shape}.{Proxy}`; add it to RouteKindOverrides"
 				)));
 			},
@@ -46,7 +46,7 @@ pub fn Fn(
 	}
 
 	if Kinds.len() > 1 {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: `{Key}` targets mix notification and request signatures; add it to RouteKindOverrides"
 		)));
 	}
@@ -55,6 +55,6 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeSet;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::Reverse::Protocol::Struct::Struct as Protocol;
+use crate::Reverse::Protocol::Struct::ReverseProtocolRow as Protocol;

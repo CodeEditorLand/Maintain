@@ -27,8 +27,8 @@
 pub fn Fn(
 	Root:&std::path::Path,
 
-	Options:&crate::Options::Struct,
-) -> Result<crate::Graph::Struct, String> {
+	Options:&crate::Options::ServiceGraphOptionsRow,
+) -> Result<crate::Graph::ServiceGraphGraphRow, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
 	let VsRoot = Root.join(
@@ -211,7 +211,7 @@ pub fn Fn(
 			.push(Registration.clone());
 	}
 
-	Ok(crate::Graph::Struct {
+	Ok(crate::Graph::ServiceGraphGraphRow {
 		Root:Root.to_path_buf(),
 
 		VsRoot,

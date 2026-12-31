@@ -35,7 +35,7 @@ pub fn Fn(
 			// panic, so it needs no refusal.
 			match (Name.as_str(), Scope.TypeOf(&Target).as_deref()) {
 				("length", Some(Type)) if Type.starts_with("Vec<") => {
-					return Ok(crate::Editor::Project::Expression::Expression::Enum::Length { Target:Box::new(Target) });
+					return Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Length { Target:Box::new(Target) });
 				},
 
 				_ => {},
@@ -46,10 +46,10 @@ pub fn Fn(
 			// the consumer's `unwrap` is guarded by that short-circuit.
 			match Scope.TypeOf(&Target).as_deref() {
 				Some(Type) if Type.starts_with("Option:") => {
-					Ok(crate::Editor::Project::Expression::Expression::Enum::Narrowed { Name, Value:Box::new(Target) })
+					Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Narrowed { Name, Value:Box::new(Target) })
 				},
 
-				_ => Ok(crate::Editor::Project::Expression::Expression::Enum::Member { Name, Target:Box::new(Target) }),
+				_ => Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Member { Name, Target:Box::new(Target) }),
 			}
 		},
 
@@ -60,14 +60,14 @@ pub fn Fn(
 			// the vocabulary already spells that as `Null`.
 			match Name {
 				"undefined" => return Ok(
-					crate::Editor::Project::Expression::Expression::Enum::Null,
+					crate::Editor::Project::Expression::Expression::ExpressionExpression::Null,
 				),
 
 				_ => {},
 			}
 
 			match Scope.Known(Name) {
-				true => Ok(crate::Editor::Project::Expression::Expression::Enum::Local { Name:Name.to_string() }),
+				true => Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Local { Name:Name.to_string() }),
 
 				false => {
 					Err(Refusal::New(format!(
@@ -79,27 +79,27 @@ pub fn Fn(
 		},
 
 		ast::Expression::ThisExpression(_) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::This)
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::This)
 		},
 
 		ast::Expression::BooleanLiteral(Value) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Boolean {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Boolean {
 				Value:Value.value,
 			})
 		},
 
 		ast::Expression::NullLiteral(_) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Null)
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Null)
 		},
 
 		ast::Expression::NumericLiteral(Value) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Number {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Number {
 				Value:Integer(Value.value)?,
 			})
 		},
 
 		ast::Expression::StringLiteral(Value) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Text {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
 				Value:M!(Value.value.as_str() |> Map(|Each| Each.to_string()) |> Default),
 			})
 		},
@@ -109,7 +109,7 @@ pub fn Fn(
 		ast::Expression::BinaryExpression(Binary) => Binary_(Binary, Scope),
 
 		ast::Expression::LogicalExpression(Logical) => {
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Logic {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Logic {
 				Left:Box::new(Fn(&Logical.left, Scope)?),
 
 				Operator:Logic_(Logical.operator)?,
@@ -213,7 +213,7 @@ pub fn Fn(
 				},
 			};
 
-			Ok(crate::Editor::Project::Expression::Expression::Enum::Lambda {
+			Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Lambda {
 				Body:Box::new(Body),
 				Parameter,
 				Type,
@@ -245,8 +245,8 @@ use crate::Editor::{
 	Lower::{
 		Contract::{
 			Number::Const as Number,
-			Refusal::Struct as Refusal,
-			Scope::Struct as Scope,
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
 		},
 		Expression::{
 			Binary_::Fn as Binary_,
@@ -261,15 +261,8 @@ use crate::Editor::{
 			Logic_::Fn as Logic_,
 		},
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Expression::ExpressionExpression as Expression,
+		Logic::ExpressionLogic as Logic,
 	},
 };

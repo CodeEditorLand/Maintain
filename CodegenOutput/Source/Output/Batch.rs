@@ -50,7 +50,7 @@ pub struct Job<'a> {
 	pub Material:String,
 
 	/// Pure render closure returning the bytes for a cache miss.
-	pub Render:Box<dyn Fn() -> Type<Vec<u8>> + Sync + 'a>,
+	pub Render:Box<dyn Fn() -> ErrorResultType<Vec<u8>> + Sync + 'a>,
 }
 
 /// One verbatim output artifact rendered only on a pre-render cache miss.
@@ -87,7 +87,7 @@ pub fn Bytes<'a>(
 	DryRun:bool,
 
 	Jobs:Vec<Job<'a>>,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	Ok(Bytes_Emits(LandRoot, DryRun, Jobs)?
 		.iter()
 		.any(|Each| Each.Changed))
@@ -105,7 +105,7 @@ pub fn Bytes_Emits<'a>(
 	DryRun:bool,
 
 	Jobs:Vec<Job<'a>>,
-) -> Type<Vec<::Generator::Codegen::Engine::Emit::Struct::Struct>> {
+) -> ErrorResultType<Vec<::Generator::Codegen::Engine::Emit::Struct::EngineEmit>> {
 	let mut Tickets:Vec<Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>> =
 		Vec::with_capacity(Jobs.len());
 
@@ -133,7 +133,7 @@ pub fn Bytes_Emits<'a>(
 
 	let Rendered:Vec<Vec<u8>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Misses, |Index| {
-			let Render:&(dyn Fn() -> Type<Vec<u8>> + Sync) =
+			let Render:&(dyn Fn() -> ErrorResultType<Vec<u8>> + Sync) =
 				&*Jobs[*Index].Render;
 
 			Render()
@@ -141,12 +141,12 @@ pub fn Bytes_Emits<'a>(
 
 	let mut Rendered = Rendered.into_iter();
 
-	let mut Emits:Vec<::Generator::Codegen::Engine::Emit::Struct::Struct> =
+	let mut Emits:Vec<::Generator::Codegen::Engine::Emit::Struct::EngineEmit> =
 		Vec::with_capacity(Jobs.len());
 
 	for (Index, Each) in Jobs.iter().enumerate() {
 		let Some(Ticket) = Tickets[Index].as_ref() else {
-			Emits.push(::Generator::Codegen::Engine::Emit::Struct::Struct {
+			Emits.push(::Generator::Codegen::Engine::Emit::Struct::EngineEmit {
 				Path: Each.At.clone(),
 				Changed: false,
 			});
@@ -155,7 +155,7 @@ pub fn Bytes_Emits<'a>(
 		};
 
 		let Some(Bytes) = Rendered.next() else {
-			return Err(Enum::Manifest(String::from(
+			return Err(RuntimeErrorEnum::Manifest(String::from(
 				"codegen batch: rendered output count mismatch",
 			)));
 		};
@@ -188,7 +188,7 @@ pub fn Verbatim<'a>(
 	DryRun:bool,
 
 	Jobs:Vec<Verbatim_Job<'a>>,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	let mut Tickets:Vec<Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>> =
 		Vec::with_capacity(Jobs.len());
 
@@ -231,7 +231,7 @@ pub fn Verbatim<'a>(
 		};
 
 		let Some(Text) = Rendered.next() else {
-			return Err(Enum::Manifest(String::from(
+			return Err(RuntimeErrorEnum::Manifest(String::from(
 				"codegen batch: rendered output count mismatch",
 			)));
 		};
@@ -245,7 +245,7 @@ pub fn Verbatim<'a>(
 
 		let Wrote = Hosted::File::WriteChanged::Fn(&Each.At, &Text)
 			.map_err(|Why| {
-				Enum::Manifest(format!("{}: {Why}", Each.Label))
+				RuntimeErrorEnum::Manifest(format!("{}: {Why}", Each.Label))
 			})?;
 
 		Ticket.Record(false);
@@ -262,7 +262,7 @@ mod Test {
 
 	use std::sync::atomic::{AtomicUsize, Ordering};
 
-	use ::Generator::Runtime::Error::Enum;
+	use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
 	fn Scratch(Label:&str) -> std::path::PathBuf {
 		static NEXT:AtomicUsize = AtomicUsize::new(0);
@@ -344,7 +344,7 @@ mod Test {
 					Renderer: "Test::Batch::Bad/1",
 					Material: String::from("material-bad"),
 					Render: Box::new(|| {
-						Err(Enum::Refused(String::from("first render error")))
+						Err(RuntimeErrorEnum::Refused(String::from("first render error")))
 					}),
 				},
 				Job {
@@ -353,7 +353,7 @@ mod Test {
 					Renderer: "Test::Batch::Later/1",
 					Material: String::from("material-later"),
 					Render: Box::new(|| {
-						Err(Enum::Refused(String::from("later render error")))
+						Err(RuntimeErrorEnum::Refused(String::from("later render error")))
 					}),
 				},
 			],
@@ -430,4 +430,4 @@ mod Test {
 
 use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveEditor::Editor::Extract::Projection::Extractor`; the parent
 //!   module owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
+impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Class:Option<&ast::Class<'_>> = None;
 
@@ -68,7 +68,7 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 						ast::Declaration::TSEnumDeclaration(Declaration) => {
 							match Declaration.id.name.as_str() == self.Type {
-								true => Enum = Some(&**Declaration),
+								true => ExpressionExpression = Some(&**Declaration),
 
 								false => {
 									Note.push(format!(
@@ -241,7 +241,7 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 						}
 
 						if let Some(Found) = LocalEnum.get(Local) {
-							Enum = Some(*Found);
+							ExpressionExpression = Some(*Found);
 						}
 					}
 				},
@@ -252,20 +252,20 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 		// A default export written out of line (`export default Name;`) selects
 		// the locally declared class or enum it names.
-		if Class.is_none() && Enum.is_none() {
+		if Class.is_none() && ExpressionExpression.is_none() {
 			if let Some(Name) = &Default {
 				if Name.as_str() == self.Type {
 					if let Some(Found) = LocalClass.get(Name.as_str()) {
 						Class = Some(*Found);
 					} else if let Some(Found) = LocalEnum.get(Name.as_str()) {
-						Enum = Some(*Found);
+						ExpressionExpression = Some(*Found);
 					}
 				}
 			}
 		}
 
 		let Declaration = M!(Take_Some_Or(Class, Each, {
-			match Enum {
+			match ExpressionExpression {
 				// An enum is projected as its variants and nothing else: it
 				// has no fields, no operations and no construction. Its
 				// numbering is kept exactly as the source states it,
@@ -570,9 +570,9 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 						Body:Function.body.as_deref(),
 
 						Kind:match Method.r#static {
-							true => crate::Editor::Project::Model::OperationKind::Enum::Static,
+							true => crate::Editor::Project::Model::OperationKind::ModelOperationKind::Static,
 
-							false => crate::Editor::Project::Model::OperationKind::Enum::Instance,
+							false => crate::Editor::Project::Model::OperationKind::ModelOperationKind::Instance,
 						},
 
 						Name,
@@ -672,9 +672,9 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 		// target for pass two; one that does not is already accounted for.
 		for (Index, Definition) in Pending.iter().enumerate() {
 			match Definition.Kind {
-				crate::Editor::Project::Model::OperationKind::Enum::Static => {},
+				crate::Editor::Project::Model::OperationKind::ModelOperationKind::Static => {},
 
-				crate::Editor::Project::Model::OperationKind::Enum::Instance => continue,
+				crate::Editor::Project::Model::OperationKind::ModelOperationKind::Instance => continue,
 			}
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
@@ -720,9 +720,9 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 		// known, so a forward to an unrealised static is refused by name.
 		for (Index, Definition) in Pending.iter().enumerate() {
 			match Definition.Kind {
-				crate::Editor::Project::Model::OperationKind::Enum::Instance => {},
+				crate::Editor::Project::Model::OperationKind::ModelOperationKind::Instance => {},
 
-				crate::Editor::Project::Model::OperationKind::Enum::Static => continue,
+				crate::Editor::Project::Model::OperationKind::ModelOperationKind::Static => continue,
 			}
 
 			let (Parameter, Body, Unsupported, Return) = Attempt(
@@ -783,7 +783,7 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 									&& matches!(
 										Each.Kind,
 
-										crate::Editor::Project::Model::OperationKind::Enum::Instance
+										crate::Editor::Project::Model::OperationKind::ModelOperationKind::Instance
 									)
 									&& !Operations
 										.iter()
@@ -795,7 +795,7 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 
 									Delegate:Some(Base.clone()),
 
-									Kind:crate::Editor::Project::Model::OperationKind::Enum::Instance,
+									Kind:crate::Editor::Project::Model::OperationKind::ModelOperationKind::Instance,
 
 									Name:Each.Name.clone(),
 
@@ -857,17 +857,24 @@ impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {
 	}
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
+
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Extract::{
-		Contract::{Found::Struct as Found, Site::Enum as Site},
+		Contract::{
+			Found::ContractFound as Found,
+			Site::ContractSite as Site,
+		},
 		Projection::{
 			Attempt::Fn as Attempt,
-			Extractor::Struct,
-			Pending::Struct as Pending,
-			PendingParameter::Struct as PendingParameter,
+			Extractor::ProjectionExtractor,
+			Pending::ProjectionPending as Pending,
+			PendingParameter::ProjectionPendingParameter as PendingParameter,
 		},
 		Type::{
 			Decorator::Fn as Decorator,
@@ -875,30 +882,24 @@ use crate::Editor::{
 			TypeName::Fn as TypeName,
 		},
 	},
-	Lower,
 	Parse,
 	Project::{
 		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
+			Diagnostic::ContractDiagnostic as Diagnostic,
+			Fingerprint::ContractFingerprint as Fingerprint,
+			Module::ContractModule as Module,
+			Projection::ContractProjection as Projection,
+			Span::ContractSpan as Span,
 		},
-		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-		},
+		Expression::Expression::ExpressionExpression,
 		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
+			Field::ModelField as Field,
+			Operation::ModelOperationRow as Operation,
+			OperationKind::ModelOperationKind as OperationKind,
+			Parameter::ModelParameter as Parameter,
+			Service::ModelService as Service,
+			Type::ProjectModelRow as Type,
+			Variant::ModelVariant as Variant,
 		},
 	},
 };

@@ -28,6 +28,6 @@ fn Fn() {
 	let _ = fs::remove_dir_all(&Path);
 }
 
-use std::{fs, path::PathBuf};
+use std::fs;
 
 use ::Census;

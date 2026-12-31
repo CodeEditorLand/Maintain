@@ -123,5 +123,5 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };

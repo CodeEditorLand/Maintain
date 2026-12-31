@@ -21,9 +21,9 @@
 
 /// Write one version into one entry, or refuse when the line disagrees.
 pub fn Fn(
-	File:&mut File::Struct,
+	File:&mut File::CargoFile,
 
-	Entry:&Entry::Struct,
+	Entry:&Entry::CargoEntryRow,
 
 	Version:&str,
 

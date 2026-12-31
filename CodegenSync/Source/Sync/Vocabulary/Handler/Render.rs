@@ -14,7 +14,7 @@
 
 /// Render the handler registry as a typed Rust table, followed by the derived
 /// per-wire owner classification and stock main-process channel mapping tables.
-pub fn Fn(Found:&[Record::Struct], Owners:&super::super::WireOwner::Rows) -> Type<String> {
+pub fn Fn(Found:&[Record::ProjectHandlerRow], Owners:&super::super::WireOwner::Rows) -> ErrorResultType<String> {
 	let mut Text = String::new();
 
 	Text.push_str(
@@ -125,7 +125,110 @@ pub fn Fn(Found:&[Record::Struct], Owners:&super::super::WireOwner::Rows) -> Typ
 
 	Text.push_str(&super::super::WireOwner::Render::Fn(Owners));
 
+	Text.push_str(&Containers());
+
 	Ok(Text)
+}
+
+/// Render the canonical Container projection of the handler registry rows.
+fn Containers() -> String {
+	let mut Text = String::new();
+
+	Text.push_str(r##"
+/// Canonical Container projection of every handler registry row.
+pub mod Containers {
+	use Common::Notice::{
+		AbilityFields, Channel, ContainerMeasure, ContextFields, LayoutFields, Link,
+		LinkFields, NoFacets, Notice, NoticeStatus, OriginFields, Routes, RuleFields,
+		ShapeFields, StoreFields, ViewFields, WireFields,
+	};
+
+	/// Typed Body of one handler registry Container row.
+	#[derive(Debug, Clone, PartialEq, Eq, Default)]
+	pub struct Body {
+		pub FunctionName:String,
+		pub WireName:String,
+		pub File:String,
+		pub Module:String,
+	}
+
+	/// Container subject Kind of one handler registry row.
+	#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+	pub struct HandlerRegistrySubject;
+
+	impl Common::Notice::Kind for HandlerRegistrySubject {
+		type Body = Body;
+		type Status = NoticeStatus::Enum;
+		type Authority = String;
+		type Rule = RuleFields;
+		type Origin = OriginFields;
+		type Measure = ContainerMeasure;
+		type Context = ContextFields;
+		type Link = LinkFields;
+		type Ability = AbilityFields;
+		type View = ViewFields;
+		type Store = StoreFields;
+		type Layout = LayoutFields;
+		type Wire = WireFields;
+		type Shape = ShapeFields;
+		type Channel = Channel;
+		type Facets = NoFacets;
+		const Name:&'static str = "HandlerRegistry";
+	}
+
+	/// One handler registry Container row: `Notice<HandlerRegistrySubject>`.
+	pub type HandlerNotice = Notice<HandlerRegistrySubject>;
+
+	/// Every handler registry row as a canonical Container row.
+	pub fn Rows() -> Vec<HandlerNotice> {
+		super::HANDLERS
+			.iter()
+			.map(|Each| {
+				HandlerNotice::From_Parts(
+					format!("Handler:{}", Each.WireName),
+					Body {
+						FunctionName:Each.FunctionName.to_string(),
+						WireName:Each.WireName.to_string(),
+						File:Each.File.to_string(),
+						Module:Each.Module.to_string(),
+					},
+					NoticeStatus::Enum::Declared,
+					String::from("HandlerRegistry"),
+					RuleFields::default(),
+					OriginFields {
+						Generator:String::from("Maintain.Codegen.Sync"),
+						Upstream_Version:String::from("handler-registry/1"),
+						Upstream_Digest:String::new(),
+						Certificate:String::new(),
+						Source:String::from("Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs"),
+					},
+					ContainerMeasure::default(),
+					ContextFields::default(),
+					LinkFields::default(),
+					AbilityFields::default(),
+					ViewFields::default(),
+					StoreFields::default(),
+					LayoutFields::default(),
+					WireFields::default(),
+					ShapeFields::default(),
+					Channel::default(),
+					NoFacets,
+				)
+			})
+			.collect()
+	}
+
+	/// Every `Routes` Link from a handler row to its channel wire identity.
+	pub fn Routes_Links() -> Vec<Link<Routes>> {
+		Rows()
+			.iter()
+			.map(|Row| Link::<Routes>::New(Row.NoticeID.clone(), format!("Channel:{}", Row.Body.WireName), String::from("wire")))
+			.collect()
+	}
+}
+"##);
+
+	Text
 }
 
 /// Quote and escape one Rust string literal.
@@ -147,4 +250,4 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 use std::fmt::Write as _;
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

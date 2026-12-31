@@ -10,7 +10,7 @@
 
 /// What kind of declaration a top-level statement is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-pub enum Enum {
+pub enum RecordKindEnum {
 	/// An interface declaration.
 	Interface,
 

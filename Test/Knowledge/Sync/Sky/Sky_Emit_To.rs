@@ -25,9 +25,6 @@ fn Fn() {
 	assert_eq!(Names, vec!["sky://fixture/emit-to", "sky://fixture/ufcs"]);
 }
 
-use std::path::PathBuf;
+use ::DeriveChannel::Channel::Extract;
 
-use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Stub};
-use ::DeriveHandler::{Handler};
-use ::DeriveSkyChannel::{SkyChannel};
-use ::Derive::{Define};
+use ::DeriveSkyChannel::SkyChannel;

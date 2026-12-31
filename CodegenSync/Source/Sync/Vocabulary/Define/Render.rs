@@ -12,8 +12,8 @@
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
-pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
-	let mut Sorted:Vec<&Row::Struct> = Rows.iter().collect();
+pub fn Fn(Rows:&[Row::ProjectRowRow]) -> ErrorResultType<String> {
+	let mut Sorted:Vec<&Row::ProjectRowRow> = Rows.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.Define.cmp(&Right.Define));
 
@@ -46,14 +46,14 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 		.replace("__SOURCE__", ::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Rendered = Render::Fn(&Skeleton, &Patches)
-		.map_err(|Each| Enum::Manifest(format!("Defines: {Each}")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(format!("Defines: {Each}")))?;
 
 	Ok(Rendered)
 }
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Render,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };
 use ::Derive::Define::Project::Row;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -1,6 +1,6 @@
 //! # Query::Demand::Session::Read: read one pinned blob by its tree locator
 
-impl super::Struct {
+impl super::DemandSession {
 	/// Read one pinned blob by its tree locator.
 	///
 	/// # Errors
@@ -83,4 +83,4 @@ impl super::Struct {
 
 use std::path::{Component, Path};
 
-use super::super::Contract::Result::Type as Result;
+use super::super::Contract::Result::ContractResultType as Result;

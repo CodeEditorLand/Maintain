@@ -92,7 +92,7 @@ scripts.
 | `BuildManifest`                                           | Pure build manifest `[package]` version reader (`Struct`, `Version`, `Meta`) in the `BuildManifest` leaf crate; Maintain `Build` keeps argument parsing and build execution | `Element/Maintain/BuildManifest/Source/` |
 | `BuildError`                                              | Pure build error `Enum` (`thiserror`) in the `BuildError` leaf crate; Maintain `Build` keeps argument parsing and build execution | `Element/Maintain/BuildError/Source/` |
 | `BuildArgument`                                           | Environment-driven build switches clap parser (`Struct`) in the `BuildArgument` leaf crate; Maintain `Build` keeps argument parsing and build execution | `Element/Maintain/BuildArgument/Source/` |
-| `Container` / `Icon`                                       | Development container stacks and app icon sets                                                                                                                                                                                                                                                                                                                                                                        | `Element/Maintain/Container/Source/`, `Element/Maintain/Icon/Source/`                                                                                                                                                 |
+| `TelemetryStack` / `Icon`                                  | Telemetry stack compose commands (renamed from `Container`) and app icon sets                                                                                                                                                                                                                                                                                                                                         | `Element/Maintain/TelemetryStack/Source/`, `Element/Maintain/Icon/Source/`                                                                                                                                           |
 | `Knowledge` / `KnowledgeCore` / `Plan` / `Receipt` / `Reconcile` / `Console` | Knowledge store Build adapters (`Pages`, `Placement`) plus pure knowledge records/operations in `KnowledgeCore`, plans, receipts, reconciliation, live Console | `Configuration/Source/Knowledge.rs`, `Element/Maintain/KnowledgeCore/Source/`, `Element/Maintain/Knowledge/Source/`, `Element/Maintain/Plan/Source/`, `Element/Maintain/Receipt/Source/`, `Element/Maintain/Reconcile/Source/`, `Configuration/Source/Console.rs` |
 | `LanguageAssociations`                                    | Pure language-association tables, normalization and canonical fact inputs (`Model`, `Compute`, `Facts`) in the `LanguageAssociations` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters | `Element/Maintain/LanguageAssociations/Source/` |
 | `AssetTables`                                             | Pure static-asset MIME and shipped-theme tables, projection and canonical inputs (`Model`, `Compute`, `Facts`) in the `AssetTables` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters | `Element/Maintain/AssetTables/Source/` |
@@ -119,7 +119,7 @@ graph TB
         GEN["Generate<br/>Codegen · Documentation · Template · Derive · Icon · TypeCheck · Parse · Eliminate"]
         INSPECT["Inspect<br/>Graph · Assembly · Manifest · Cell · Provider · Material · Declare · Activation · ReceiptFile · Invocation · Gate · Census · Catalogue"]
         KNOW["Knowledge and planning<br/>Knowledge · Place · Pages · Workaround · Claim · Publish · Ask · Duplicates · Tick · Dispatch · Resolve · Plan · Receipt · Verify · Reconcile · Console · Explore · Review · Mine · Eval · Triage · Ignore · Promote · Corpus"]
-        BUILD["Build and run<br/>Build · Run · Infer · Substitute · Container"]
+        BUILD["Build and run<br/>Build · Run · Infer · Substitute · TelemetryStack"]
     end
 
     ROOT --> VERB
@@ -154,7 +154,7 @@ enum exhaustively and hands each arm to its handler.
 | Generate                        | `Codegen`, `Documentation`, `Template`, `Derive`, `Icon`, `TypeCheck`, `Parse`, `Eliminate`                                                                                                                                                            |
 | Inspect and gates               | `Graph`, `Assembly`, `Manifest`, `Cell`, `Provider`, `Material`, `Declare`, `Activation`, `ReceiptFile`, `Invocation`, `Gate`, `Census`, `Catalogue`                                                                                                   |
 | Knowledge, planning and Console | `Knowledge`, `Place`, `Pages`, `Workaround`, `Claim`, `Publish`, `Ask`, `Duplicates`, `Tick`, `Dispatch`, `Resolve`, `Plan`, `Receipt`, `Verify`, `Reconcile`, `Console`, `Explore`, `Review`, `Mine`, `Eval`, `Triage`, `Ignore`, `Promote`, `Corpus` |
-| Build and run                   | `Build`, `Run`, `Infer`, `Substitute`, `Container`                                                                                                                                                                                                     |
+| Build and run                   | `Build`, `Run`, `Infer`, `Substitute`, `TelemetryStack`                                                                                                                                                                                               |
 | Script and release              | `Script`, `Release`                                                                                                                                                                                                                                    |
 | Environment passthrough         | Passes every word after `--` to the environment-driven build command                                                                                                                                                                                   |
 
@@ -190,7 +190,7 @@ enum exhaustively and hands each arm to its handler.
 - **Build and run** - `Build` runs the configuration-driven build with
   `--Profile <name>` or one shell variant with `--Variant <name>`; `Run` starts
   the development server and resolves profiles; `Infer` and `Substitute` run the
-  inference and substitution procedures; `Container` brings the Jaeger and
+  inference and substitution procedures; `TelemetryStack` brings the Jaeger and
   Console compose stacks up or down.
 - **Inspect and gates** - `Graph`, `Assembly`, `Manifest`, `Cell`, `Provider`,
   `Material`, `Declare`, `Activation`, `ReceiptFile` and `Invocation` parse,

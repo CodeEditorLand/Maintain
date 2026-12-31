@@ -13,7 +13,7 @@
 pub fn Fn(
 	Title:&str,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Verbose:bool,
 
@@ -22,7 +22,7 @@ pub fn Fn(
 	Verbose_Indent:&str,
 
 	Bundlers:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	println!("\n{Title}");
 
 	println!("{}\n", "=".repeat(50));
@@ -188,6 +188,10 @@ pub fn Fn(
 }
 
 use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::{Configuration, Configuration::Profile::Struct as Profile};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
+use crate::{
+	Configuration,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
+};

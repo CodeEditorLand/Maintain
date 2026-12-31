@@ -1,7 +1,7 @@
 //! # Repository::Upkeep::Commit::Save::Write::One: Save one repository: one commit per directory, then push, then pull.
 
 /// Save one repository: one commit per directory, then push, then pull.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<()> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<()> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	if Handle.index().map(|Index| Index.has_conflicts()).unwrap_or(false) {
@@ -83,9 +83,10 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-use std::{env, fs, path::Path};
+use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Report;

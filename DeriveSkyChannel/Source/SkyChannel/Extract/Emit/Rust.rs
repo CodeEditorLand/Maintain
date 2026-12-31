@@ -19,8 +19,8 @@ pub fn Fn(
 
 	Path:&str,
 
-	Events:&[Event::Struct],
-) -> Result<Vec<Emit::Struct>, Vec<String>> {
+	Events:&[Event::ProjectEventRow],
+) -> Result<Vec<Emit::ProjectEmit>, Vec<String>> {
 	// Legacy unreachable handlers are retained as reference only; they are not
 	// live provenance for a channel.
 	if Legacy(Text) {
@@ -58,7 +58,7 @@ pub fn Fn(
 	// emit happens in the relay layer.
 	if let Some(Enum::Wire(Wire)) = Consts.get("EVENT") {
 		if Wire.starts_with("sky://") {
-			Collector.Found.push(Emit::Struct {
+			Collector.Found.push(Emit::ProjectEmit {
 				File:Path.to_string(),
 
 				Name:Wire.clone(),
@@ -88,7 +88,7 @@ use crate::{
 				Collect_Tuples::Fn as Collect_Tuples,
 			},
 			Legacy::Fn as Legacy,
-			Rust::RustCollector::Struct as RustCollector_Row,
+			Rust::RustCollector::RustRustCollector as RustCollector_Row,
 			Suffix::Collect_Suffixes::Fn as Collect_Suffixes,
 			Target::Enum,
 		},

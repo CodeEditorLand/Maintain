@@ -7,7 +7,7 @@
 
 /// One documented `export const` declaration section.
 pub fn Fn(Comment:&str, Name:&str, Type:Option<&str>, Value:Value) -> Section {
-	Section::Declaration(Patch {
+	Section::Declaration(New_Patch(Patch_Body {
 		Name:Name.to_string(),
 		Value,
 		Kind:Kind::Const,
@@ -15,11 +15,16 @@ pub fn Fn(Comment:&str, Name:&str, Type:Option<&str>, Value:Value) -> Section {
 		Doc:Some(format!("/** {Comment} */")),
 		Type:Type.map(|Each| Each.to_string()),
 		Members:Vec::new(),
-	})
+	}))
 }
 
 use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
+	Declare::{
+		Kind::DeclareKindEnum as Kind,
+		Patch::{
+			Body as Patch_Body,
+			New as New_Patch,
+		},
+	},
+	Value::ModelValueEnum as Value,
 };

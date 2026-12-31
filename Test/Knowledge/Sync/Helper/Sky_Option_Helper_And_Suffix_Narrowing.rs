@@ -6,17 +6,17 @@
 #[test]
 fn Fn() {
 	let Events = vec![
-		DeriveChannel::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::ProjectEventRow {
 			Variant:"WebviewSetTitle".to_string(),
 
 			Wire:"sky://webview/setTitle".to_string(),
 		},
-		DeriveChannel::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::ProjectEventRow {
 			Variant:"WebviewSetHTML".to_string(),
 
 			Wire:"sky://webview/set-html".to_string(),
 		},
-		DeriveChannel::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::ProjectEventRow {
 			Variant:"WebviewFindInFrame".to_string(),
 
 			Wire:"sky://webview/findInFrame".to_string(),
@@ -69,9 +69,6 @@ fn Fn() {
 	assert_eq!(Names, vec!["sky://webview/setTitle", "sky://webview/set-html"]);
 }
 
-use std::path::PathBuf;
+use ::DeriveChannel::Channel::Extract;
 
-use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Stub};
-use ::DeriveHandler::{Handler};
-use ::DeriveSkyChannel::{SkyChannel};
-use ::Derive::{Define};
+use ::DeriveSkyChannel::SkyChannel;

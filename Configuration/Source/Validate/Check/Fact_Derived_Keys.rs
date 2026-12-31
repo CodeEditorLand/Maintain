@@ -48,7 +48,7 @@ const Consumers:&[&str] = &[
 ];
 
 /// Run the fact-derived key freshness and consumer checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("fact-keys");

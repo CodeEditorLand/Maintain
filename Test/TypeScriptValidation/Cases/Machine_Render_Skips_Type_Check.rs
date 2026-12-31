@@ -13,8 +13,8 @@ fn Fn() {
 		"the rendered patch is returned: {Rendered}"
 	);
 
-	let Rendered_Module = Machine::Entry::Render_Module::Fn(&Module {
-		Sections:vec![Section::Declaration(Patch {
+	let Rendered_Module = Machine::Entry::Render_Module::Fn(&New_Module(
+		Module_Body { Sections:vec![Section::Declaration(New_Patch(Patch_Body {
 			Name:"Bad".to_string(),
 			Value:Value::String("not a number".to_string()),
 			Kind:Kind::Const,
@@ -22,8 +22,8 @@ fn Fn() {
 			Doc:None,
 			Type:Some("number".to_string()),
 			Members:Vec::new(),
-		})],
-	})
+		}))] },
+	))
 	.expect("the render-only module entry does not type-check");
 
 	assert!(
@@ -36,8 +36,18 @@ fn Fn() {
 use Syntactic::TypeScript::{
 	Machine,
 	Model::{
-		Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-		Module::{Section::Enum as Section, Struct as Module},
-		Value::Enum as Value,
+		Declare::{
+			Kind::DeclareKindEnum as Kind,
+			Patch::{
+				Body as Patch_Body,
+				New as New_Patch,
+			},
+		},
+		Module::{
+			Body as Module_Body,
+			New as New_Module,
+			Section::ModuleSection as Section,
+		},
+		Value::ModelValueEnum as Value,
 	},
 };

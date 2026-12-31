@@ -16,7 +16,7 @@
 
 /// One update operation the `Update` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum Enum {
+pub enum ContractVerbEnumType {
 	/// Print the plan and change nothing.
 	#[value(name = "Plan")]
 	Plan,

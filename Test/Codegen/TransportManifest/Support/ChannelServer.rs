@@ -1,26 +1,14 @@
-//! # Test::Codegen::TransportManifest::Support::ChannelServer: The 76 ChannelServer pairs.
+//! # Test::Codegen::TransportManifest::Support::ChannelServer: The ChannelServer pairs.
 
-/// The 76 ChannelServer pairs.
+/// The ChannelServer pairs.
 pub(crate) fn Fn() -> Vec<(String, String)> {
 	Extract::Entry::ChannelServer::Fn(&crate::Support::Root::Fn())
 		.expect("channel server pairs")
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
+use Common::Transport::Manifest::Entry::Kind;
 
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
+use ::DeriveTransport::{
+	Transport,
+	Transport::Extract,
 };
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

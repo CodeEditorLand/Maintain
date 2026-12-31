@@ -39,7 +39,7 @@ use bbtree::unsync::BBTreeSet;
 use ::ValidateModel::{Options, Report};
 
 /// Runs the per-object ownership validation checks.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("object-ownership");

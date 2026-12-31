@@ -80,7 +80,10 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 		let Variants = Facts::Parse_Variants(
 			&Command_Source,
-			&format!("{Name}/Command.rs"),
+			[
+				"CommandRuntime/Command/File.rs",
+				"CommandRuntime/Command/Domain.rs",
+			][Index],
 		)?;
 
 		let mut By_Wire:BBTreeMap<String, &Facts::Variant> = BBTreeMap::new();

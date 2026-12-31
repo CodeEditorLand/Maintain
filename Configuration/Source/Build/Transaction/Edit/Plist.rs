@@ -31,13 +31,13 @@ pub fn Fn(
 	File:&Path,
 
 	EnvironmentVariables:&BBTreeMap<String, String>,
-) -> Result<bool, Enum> {
+) -> Result<bool, BuildError> {
 	let Handle = std::fs::File::open(File)?;
 
 	let mut Root:Value = plist::from_reader(Handle)?;
 
 	let Dict = Root.as_dictionary_mut().ok_or_else(|| {
-		Enum::IO(std::io::Error::new(
+		BuildError::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
 			"Root plist is not a dictionary",
 		))
@@ -143,11 +143,14 @@ mod Tests {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use plist::{Dictionary, Value, XmlWriteOptions};
-use Evidential::Record::Word::Enum::Enum as Word;
+use plist::{
+	Dictionary,
+	Value,
+};
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::BuildError::Enum;
+use ::BuildError::BuildError;
 
 use crate::Build::{
 	Transaction::Edit::Plist::{

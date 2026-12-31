@@ -1,5 +1,7 @@
 //! # BuildError: every way a build fails
 //!
+//! Classification (Container/Carrier/Ontology): closed error taxonomy — a typed Atom enum with no Container identity/status/provenance.
+//!
 //! ## Contract
 //!
 //! - `Enum`: closed `thiserror` enum of build failures: disk I/O, TOML edit and
@@ -38,7 +40,7 @@
 
 /// Every way a build transaction can fail.
 #[derive(Error, Debug)]
-pub enum Enum {
+pub enum BuildError {
 	/// An operating-system error.
 	#[error("IO: {0}")]
 	IO(#[from] io::Error),
@@ -100,6 +102,9 @@ pub enum Enum {
 	Target(String),
 }
 
-use std::{io, path::PathBuf};
+use std::{
+	io,
+	path::PathBuf,
+};
 
 use thiserror::Error;

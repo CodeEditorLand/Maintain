@@ -2,7 +2,7 @@
 
 /// The interned source one lowering reads.
 #[salsa::input]
-pub(in crate::Demand) struct Struct {
+pub(in crate::Demand) struct EvaluationSourceInput {
 	/// The repository-relative locator of the source file.
 	Locator:String,
 

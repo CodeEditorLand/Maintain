@@ -9,7 +9,7 @@
 /// directory names a start, or when the walk reaches the file-system root
 /// without `Marker`; returns `Enum::IO` when the start cannot be
 /// canonicalized.
-pub fn Fn() -> Type<PathBuf> {
+pub fn Fn() -> ErrorResultType<PathBuf> {
 	// The caller says where to look, or the process does. `CARGO_MANIFEST_DIR`
 	// is deliberately not consulted: it is set only for a child cargo launches,
 	// it encodes this crate's depth in the tree (`../..`), and it makes the
@@ -21,10 +21,10 @@ pub fn Fn() -> Type<PathBuf> {
 		.map(PathBuf::from)
 		.or_else(|| std::env::current_dir().ok())
 		.ok_or_else(|| {
-			Enum::Refused("no starting directory is known".to_string())
+			RuntimeErrorEnum::Refused("no starting directory is known".to_string())
 		})?;
 
-	let mut Candidate = dunce::canonicalize(&Start).map_err(Enum::IO)?;
+	let mut Candidate = dunce::canonicalize(&Start).map_err(RuntimeErrorEnum::IO)?;
 
 	loop {
 		if Candidate.join(super::Marker::Const).is_file() {
@@ -35,7 +35,7 @@ pub fn Fn() -> Type<PathBuf> {
 			Some(Parent) => Candidate = Parent.to_path_buf(),
 
 			None => {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"no {} above {}",
 					super::Marker::Const,
 					Start.display()
@@ -47,4 +47,4 @@ pub fn Fn() -> Type<PathBuf> {
 
 use std::path::PathBuf;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -25,8 +25,8 @@
 //!   Exchange reads these rows because it must not import Maintain.
 
 /// Build the typed `DerivedGenerationRegistry` rows from the registry tables.
-pub fn Rows() -> Vec<Store::Derived::Row::Type> {
-	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	Out.push(Row(
 		"Header",
@@ -159,17 +159,17 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 }
 
 /// Rebuild the generation-ledger view from published rows.
-pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
-	let mut Out = super::Ledger::Struct::default();
+pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> super::Ledger::RegistryLedgerRow {
+	let mut Out = super::Ledger::RegistryLedgerRow::default();
 
-	let mut Generators:Vec<(usize, super::Ledger::Row::Struct)> = Vec::new();
+	let mut Generators:Vec<(usize, super::Ledger::Row::LedgerRowRow)> = Vec::new();
 
-	let mut Artifacts:Vec<(usize, super::Ledger::Artifact::Struct)> =
+	let mut Artifacts:Vec<(usize, super::Ledger::Artifact::LedgerArtifactRow)> =
 		Vec::new();
 
-	let mut Owners:Vec<(usize, super::Ledger::Owner::Struct)> = Vec::new();
+	let mut Owners:Vec<(usize, super::Ledger::Owner::LedgerOwnerRow)> = Vec::new();
 
-	let mut Findings:Vec<(usize, super::Ledger::Finding::Struct)> = Vec::new();
+	let mut Findings:Vec<(usize, super::Ledger::Finding::LedgerFindingRow)> = Vec::new();
 
 	let mut Overlaps:Vec<(usize, String)> = Vec::new();
 
@@ -182,7 +182,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 			"Owner" => {
 				Owners.push((
 					Each.Column_Unsigned("Order"),
-					super::Ledger::Owner::Struct {
+					super::Ledger::Owner::LedgerOwnerRow {
 						Name:Each.Column_Text("Name"),
 
 						Root:Each.Column_Text("Root"),
@@ -195,7 +195,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 			"Generator" => {
 				Generators.push((
 					Each.Column_Unsigned("Order"),
-					super::Ledger::Row::Struct {
+					super::Ledger::Row::LedgerRowRow {
 						ID:Each.Column_Text("ID"),
 
 						Owner:Each.Column_Text("Owner"),
@@ -236,7 +236,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 			"Artifact" => {
 				Artifacts.push((
 					Each.Column_Unsigned("Order"),
-					super::Ledger::Artifact::Struct {
+					super::Ledger::Artifact::LedgerArtifactRow {
 						ID:Each.Column_Text("ID"),
 
 						Domain:Each.Column_Text("Domain"),
@@ -269,7 +269,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 			"Finding" => {
 				Findings.push((
 					Each.Column_Unsigned("Order"),
-					super::Ledger::Finding::Struct {
+					super::Ledger::Finding::LedgerFindingRow {
 						ID:Each.Column_Text("ID"),
 
 						Mode:Each.Column_Text("Mode"),
@@ -398,7 +398,7 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 				true => {
 					Store::Derived::Read::Fn(
 						&Store_Path,
-						Store::Derived::Kind::Enum::GenerationRegistry,
+						Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 					)
 					.ok()
 				},
@@ -509,23 +509,23 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
+fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
 }
 
-fn List(Name:&str, Values:&[&'static str]) -> Store::Derived::Column::Type {
+fn List(Name:&str, Values:&[&'static str]) -> Store::Derived::Column::DerivedColumn {
 	Column(
 		Name,
-		Store::Derived::Value::Enum::TextList(
+		Store::Derived::Value::DerivedValueEnum::TextList(
 			Values.iter().map(|Each| (*Each).to_string()).collect(),
 		),
 	)
@@ -534,10 +534,10 @@ fn List(Name:&str, Values:&[&'static str]) -> Store::Derived::Column::Type {
 fn Row(
 	Key:&str,
 
-	Values:Vec<Store::Derived::Column::Type>,
-) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::GenerationRegistry,
+	Values:Vec<Store::Derived::Column::DerivedColumn>,
+) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 
 		Key:Key.to_string(),
 
@@ -620,7 +620,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-				Store::Derived::Kind::Enum::GenerationRegistry,
+				Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 			)
 			.expect("cold rows"),
 			Expected
@@ -634,7 +634,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Second_Store,
-				Store::Derived::Kind::Enum::GenerationRegistry,
+				Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 			)
 			.expect("cross-root restored rows"),
 			Expected
@@ -644,7 +644,7 @@ mod Test {
 		// reports no change.
 		Store::Derived::Replace::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 			&[],
 		)
 		.expect("clear rows");
@@ -654,7 +654,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-				Store::Derived::Kind::Enum::GenerationRegistry,
+				Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 			)
 			.expect("restored rows"),
 			Expected
@@ -686,7 +686,7 @@ mod Test {
 
 		Store::Derived::Replace::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::GenerationRegistry,
+			Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 			&[],
 		)
 		.expect("clear rows again");
@@ -696,7 +696,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-				Store::Derived::Kind::Enum::GenerationRegistry,
+				Store::Derived::Kind::DerivedKindEnum::GenerationRegistry,
 			)
 			.expect("republished rows"),
 			Expected

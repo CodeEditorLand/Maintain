@@ -10,7 +10,7 @@
 //! - One leaf of `Oracle::Origin::Working`; the parent module owns the shared
 //!   contract.
 
-impl Source for Struct {
+impl Source for OriginWorking {
 	fn Revision(&self) -> &str { &self.Label }
 
 	fn Origin(&self) -> String { self.Root.display().to_string() }
@@ -69,5 +69,5 @@ impl Source for Struct {
 
 use walkdir::WalkDir;
 
-use crate::Origin::Source::Trait as Source;
-use super::Struct;
+use crate::Origin::Source::OriginSourceTrait as Source;
+use super::OriginWorking;

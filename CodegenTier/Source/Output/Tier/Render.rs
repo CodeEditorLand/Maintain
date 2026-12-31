@@ -23,13 +23,13 @@
 ///
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values.
-pub fn Fn(Element:&str) -> Type<String> {
+pub fn Fn(Element:&str) -> ErrorResultType<String> {
 	let Capabilities = super::Table::Capabilities::All();
 
 	for Each in &Capabilities {
 		M!(Guard(
 			Each.Values.contains(&Each.Default),
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"tier {} default `{}` is not one of its values",
 				Each.Name, Each.Default
 			))
@@ -41,13 +41,13 @@ pub fn Fn(Element:&str) -> Type<String> {
 	let (Head, Rest) = super::Constants::Skeleton::Const
 		.split_once(super::Constants::ResolutionMarker::Const)
 		.ok_or_else(|| {
-			Enum::Manifest("tier skeleton has no resolution marker".to_string())
+			RuntimeErrorEnum::Manifest("tier skeleton has no resolution marker".to_string())
 		})?;
 
 	let (Middle, Tail) = Rest
 		.split_once(super::Constants::TierSentinel::Const)
 		.ok_or_else(|| {
-			Enum::Manifest("tier skeleton has no Tier declaration".to_string())
+			RuntimeErrorEnum::Manifest("tier skeleton has no Tier declaration".to_string())
 		})?;
 
 	let mut Sections:Vec<Section> = Vec::new();
@@ -61,7 +61,7 @@ pub fn Fn(Element:&str) -> Type<String> {
 			.map(|Value| Value::String(Value.to_string()))
 			.collect();
 
-		Sections.push(Section::Declaration(Patch {
+		Sections.push(Section::Declaration(New_Patch(Patch_Body {
 			Name:format!("Tier{}Value", Each.Name),
 			Value:Value::Union(Values),
 			Kind:Kind::TypeAlias,
@@ -69,10 +69,10 @@ pub fn Fn(Element:&str) -> Type<String> {
 			Doc:None,
 			Type:None,
 			Members:Vec::new(),
-		}));
+		})));
 	}
 
-	let mut Between = Hosted::Text::Builder::Struct::New();
+	let mut Between = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Between
 		.Text("\n\n")
@@ -94,7 +94,7 @@ pub fn Fn(Element:&str) -> Type<String> {
 
 	Sections.push(Section::Text(Between.Finish()));
 
-	Sections.push(Section::Declaration(Patch {
+	Sections.push(Section::Declaration(New_Patch(Patch_Body {
 		Name:"Tier".to_string(),
 		Value:Value::AsConst(Box::new(Value::Object_Spaced({
 			let Eliminated:Vec<(String, Value)> =
@@ -144,22 +144,36 @@ pub fn Fn(Element:&str) -> Type<String> {
 		Doc:None,
 		Type:None,
 		Members:Vec::new(),
-	}));
+	})));
 
 	Sections.push(Section::Text(Tail.to_string()));
 
 	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
-			Sections,
-		})
-		.map_err(Enum::Manifest)?;
+		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&New_Module(
+			Module_Body { Sections },
+		))
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Rendered)
 }
 
 use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
+	Declare::{
+		Kind::DeclareKindEnum as Kind,
+		Patch::{
+			Body as Patch_Body,
+			New as New_Patch,
+		},
+	},
+	Module::{
+		Body as Module_Body,
+		New as New_Module,
+		Section::ModuleSection as Section,
+	},
+	Value::ModelValueEnum as Value,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

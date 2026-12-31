@@ -40,7 +40,7 @@
 /// Returns `Enum::Refused` when another live build holds the lock (the message
 /// names the owner pid and the lock path) or when the lock file cannot be
 /// opened or locked.
-pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
+pub fn Fn(LandRoot:&Path) -> Result<Guard::LockGuardRow, RuntimeErrorEnum> {
 	let Target =
 		LandRoot.join(Common::Profile::Layout::Build::TargetDirectory::Const);
 
@@ -53,7 +53,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 		.truncate(false)
 		.open(&Lock)
 		.map_err(|Cause| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"cannot open the build lock {}: {}",
 				Lock.display(),
 				Cause
@@ -72,7 +72,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 
 			let Shared = Shared_Lease(LandRoot)?;
 
-			Ok(Guard::Struct {
+			Ok(Guard::LockGuardRow {
 				Path:Lock,
 
 				_File:File,
@@ -90,7 +90,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 
 			let Owner = Owner.trim().to_string();
 
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"another Maintain Build (pid {}) holds the build lock {}; wait for \
 				 it to finish",
 				(match Owner.is_empty() {
@@ -103,7 +103,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 		},
 
 		Err(TryLockError::Error(Cause)) => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"cannot lock the build lock {}: {}",
 				Lock.display(),
 				Cause
@@ -117,7 +117,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Guard::Struct, Enum> {
 /// Contention is `Err(Enum::Refused)` naming the owner pid and lock path; an
 /// unusable shared base is `Ok(None)` so the per-tree lock still guards the
 /// build and cache I/O stays best effort.
-fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, Enum> {
+fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, RuntimeErrorEnum> {
 	let Dir = Hosted::Cache::Shared::Root(LandRoot);
 
 	if std::fs::create_dir_all(&Dir).is_err() {
@@ -158,7 +158,7 @@ fn Shared_Lease(LandRoot:&Path) -> Result<Option<(PathBuf, File)>, Enum> {
 
 			let Owner = Owner.trim().to_string();
 
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"another Maintain Build (pid {}) holds the shared build lease {}; wait for it to finish",
 				(match Owner.is_empty() {
 					true => String::from("unknown"),
@@ -179,9 +179,18 @@ pub mod Guard;
 mod Test;
 
 use std::{
-	fs::{File, OpenOptions, TryLockError},
-	io::{Read, Seek, SeekFrom, Write},
-	path::{Path, PathBuf},
+	fs::{
+		File,
+		OpenOptions,
+		TryLockError,
+	},
+	io::{
+		SeekFrom,
+	},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
-use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::RuntimeErrorEnum;

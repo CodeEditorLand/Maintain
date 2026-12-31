@@ -11,10 +11,10 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Print the resolved policy: mode, scope roots and chain length.
-pub fn Fn() -> Type<()> {
+pub fn Fn() -> ErrorResultType<()> {
 	println!("{}", crate::Policy::Describe::Fn(&crate::Policy::Defaults::Fn()));
 
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

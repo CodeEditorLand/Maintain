@@ -110,4 +110,32 @@ pub fn Parse_File(Path:&Path) -> Option<Header> {
 	Parse_Line(First)
 }
 
+
+/// Validates one Header row: First_Line is required.
+pub fn Validate_Header(Body:&Header) -> Result<(), String> {
+	if Body.First_Line.trim().is_empty() {
+		return Err(String::from("ScenarioHeader: First_Line is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioHeader Container kind (`Body = Header`).
+Carrier::Define_Container_Kind!(
+	HeaderKind,
+	"ScenarioHeader",
+	Header,
+	Columns = ["First_Line", "Parent_PID", "PID", "Run_ID", "Started_At"],
+	Validate = Validate_Header
+);
+/// Canonical Container row for one Header.
+pub type HeaderContainer = Carrier::Row<HeaderKind>;
+
+impl Header {
+	/// Wraps this Header row as one canonical Container row.
+	pub fn As_Container(&self) -> HeaderContainer {
+		HeaderContainer::From_Body(format!("ScenarioHeader:{}", self.First_Line), self.clone())
+	}
+}
+
 use std::path::Path;

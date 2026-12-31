@@ -23,7 +23,8 @@ pub mod RecordPath;
 pub mod Store;
 
 /// A configured development-mode exchange client.
-pub struct Struct {
+#[derive(Clone)]
+pub struct RecordClient {
 	/// The Maintain executable to spawn.
 	Tool:PathBuf,
 
@@ -40,6 +41,24 @@ pub struct Struct {
 	pub Context:Context,
 }
 
+
+/// Canonical IntakeRecordClient Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RecordClientKind,
+	"IntakeRecordClient",
+	RecordClient,
+	Columns = ["Tool", "Editor", "Pin", "Store", "Context"]
+);
+/// Canonical Container row for one RecordClient.
+pub type RecordClientContainer = Carrier::Row<RecordClientKind>;
+
+impl RecordClient {
+	/// Wraps this RecordClient row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordClientContainer {
+		RecordClientContainer::From_Body(String::from("IntakeRecordClient"), self.clone())
+	}
+}
+
 use std::path::PathBuf;
 
-use crate::Record::Context::Struct as Context;
+use crate::Record::Context::RecordContextRow as Context;

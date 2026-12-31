@@ -44,17 +44,17 @@
 ///
 /// Returns `Enum::Manifest` when facts cannot be read, the policy or facts are
 /// refused, or a write or publish is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Facts =
 		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
-			Enum::Manifest(format!("protocol: facts not read: {Why}"))
+			RuntimeErrorEnum::Manifest(format!("protocol: facts not read: {Why}"))
 		})?;
 
 	let Facts_Text = serde_json::to_string(&Facts).map_err(|Why| {
-		Enum::Manifest(format!("protocol: facts invalid: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("protocol: facts invalid: {Why}"))
 	})?;
 
 	let mut Digest_Input = Facts_Text.as_bytes().to_vec();
@@ -64,7 +64,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
 	let Rows = super::Rows::Derive(&Facts, &Policy::Authored)
-		.map_err(Enum::Manifest)?;
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Facts_Digest = Hosted::Digest::Bytes::Fn(Facts_Text.as_bytes());
 
@@ -122,7 +122,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		let Derived = super::Derived::Rows(&Rows, &Source_Digest);
 
 		Store::Derived::Publish::Fn(&Store_Path, &Derived).map_err(|Why| {
-			Enum::Manifest(format!("protocol derived store: {Why}"))
+			RuntimeErrorEnum::Manifest(format!("protocol derived store: {Why}"))
 		})?;
 	}
 
@@ -133,7 +133,7 @@ use std::path::Path;
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };
 
 use super::{Constants, Policy};

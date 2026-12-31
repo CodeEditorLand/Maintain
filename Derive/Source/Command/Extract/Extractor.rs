@@ -10,7 +10,7 @@
 //!   contract.
 
 /// The selection pass.
-pub struct Struct;
+pub struct ExtractExtractorRowType;
 
 #[path = "Extractor/ImplVisit.rs"]
 pub mod ImplVisit;

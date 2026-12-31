@@ -2,15 +2,15 @@
 
 /// Read the authored `Common::IPC::SkyEvent::DomMirrors` table from the Common
 /// source and return `wire -> cel:* DOM event name`.
-pub fn Fn(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 	let At = LandRoot.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 	);
 
-	let Text = ::Hosted::File::Read::Fn(&At).map_err(Enum::Manifest)?;
+	let Text = ::Hosted::File::Read::Fn(&At).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let File = syn::parse_file(&Text).map_err(|Why| {
-		Enum::Manifest(format!("dom-mirror: {}: {Why}", At.display()))
+		RuntimeErrorEnum::Manifest(format!("dom-mirror: {}: {Why}", At.display()))
 	})?;
 
 	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
@@ -63,4 +63,4 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -319,7 +319,7 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 	let Input = ServiceGraphDerivation::Input {
 		Root:Root.clone(),
 
-		Options: ::ServiceGraph::Options::Struct::default(),
+		Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 	};
 
 	let Direct = ::ServiceGraph::Derive::Fn(&Input)
@@ -400,7 +400,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 	let Input = ServiceGraphDerivation::Input {
 		Root:Root.clone(),
 
-		Options: ::ServiceGraph::Options::Struct::default(),
+		Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 	};
 
 	let CacheDir = TestSupport::Scratch::Dir::Fn(
@@ -501,8 +501,8 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 	let Root = root();
 
 	let Build = Machine::New()
-		.Derive::<LibraryMaintain::Tools::Derive::BuildConfigDomain>(
-			&LibraryMaintain::Tools::Derive::BuildConfigInput {
+		.Derive::<LibraryMaintain::Tools::Derive::BuildConfigurationDomain>(
+			&LibraryMaintain::Tools::Derive::BuildConfigurationInput {
 				Root:Root.clone(),
 			},
 		)
@@ -668,7 +668,7 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	let Stored_Rows = ::Store::Derived::Read::Fn(
 		&Store_Path,
-		::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		::Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 	)
 	.unwrap_or_else(|Why| {
 		panic!(
@@ -938,25 +938,25 @@ fn Conformance_Manifest() -> serde_json::Value {
 fn Row_Column(
 	Name:&str,
 
-	Value:Derived::Value::Enum,
-) -> ::Store::Derived::Column::Type {
-	::Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Derived::Value::DerivedValueEnum,
+) -> ::Store::Derived::Column::DerivedColumn {
+	::Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Row_Text(Name:&str, Value:&str) -> ::Store::Derived::Column::Type {
-	Row_Column(Name, ::Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Row_Text(Name:&str, Value:&str) -> ::Store::Derived::Column::DerivedColumn {
+	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
-fn Row_Unsigned(Name:&str, Value:u64) -> ::Store::Derived::Column::Type {
-	Row_Column(Name, ::Store::Derived::Value::Enum::Unsigned(Value))
+fn Row_Unsigned(Name:&str, Value:u64) -> ::Store::Derived::Column::DerivedColumn {
+	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::Unsigned(Value))
 }
 
-fn Row_Flag(Name:&str, Value:bool) -> ::Store::Derived::Column::Type {
-	Row_Column(Name, ::Store::Derived::Value::Enum::Flag(Value))
+fn Row_Flag(Name:&str, Value:bool) -> ::Store::Derived::Column::DerivedColumn {
+	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::Flag(Value))
 }
 
-fn Row_List(Name:&str, Values:Vec<String>) -> ::Store::Derived::Column::Type {
-	Row_Column(Name, ::Store::Derived::Value::Enum::TextList(Values))
+fn Row_List(Name:&str, Values:Vec<String>) -> ::Store::Derived::Column::DerivedColumn {
+	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::TextList(Values))
 }
 
 fn Manifest_Strings(Value:&serde_json::Value) -> Vec<String> {
@@ -970,8 +970,8 @@ fn Manifest_Strings(Value:&serde_json::Value) -> Vec<String> {
 
 fn Conformance_Rows(
 	Manifest:&serde_json::Value,
-) -> Vec<::Store::Derived::Row::Type> {
-	let mut Rows:Vec<::Store::Derived::Row::Type> = Vec::new();
+) -> Vec<::Store::Derived::Row::DerivedRowType> {
+	let mut Rows:Vec<::Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for Entry in
 		Manifest["certificates"].as_array().expect("certificates array")
@@ -980,8 +980,8 @@ fn Conformance_Rows(
 
 		let Family = Entry["family"].as_str().expect("family").to_string();
 
-		Rows.push(::Store::Derived::Row::Type {
-			Kind:Derived::Kind::Enum::ReactorConformanceCertificate,
+		Rows.push(::Store::Derived::Row::DerivedRowType {
+			Kind:Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
 			Key:format!("Certificate/{Surface}\u{1f}{Family}"),
 
@@ -1026,8 +1026,8 @@ fn Conformance_Rows(
 
 	let Counts = &Manifest["counts"];
 
-	Rows.push(::Store::Derived::Row::Type {
-		Kind:Derived::Kind::Enum::ReactorConformanceCertificate,
+	Rows.push(::Store::Derived::Row::DerivedRowType {
+		Kind:Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
 		Key:String::from(LibraryMaintain::Derivation::Conformance::Summary_Key),
 

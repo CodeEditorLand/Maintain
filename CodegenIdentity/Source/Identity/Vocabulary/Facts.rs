@@ -445,6 +445,149 @@ mod Tests {
 	}
 }
 
+
+/// Validates one KeyRow row: Key is required.
+pub fn Validate_KeyRow(Body:&KeyRow) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenIdentityKeyRow: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenIdentityKeyRow Container kind (`Body = KeyRow`).
+Carrier::Define_Container_Kind!(
+	KeyRowKind,
+	"CodegenIdentityKeyRow",
+	KeyRow,
+	Columns = ["Key"],
+	Validate = Validate_KeyRow
+);
+/// Canonical Container row for one KeyRow.
+pub type KeyRowContainer = Carrier::Row<KeyRowKind>;
+
+impl KeyRow {
+	/// Wraps this KeyRow row as one canonical Container row.
+	pub fn As_Container(&self) -> KeyRowContainer {
+		KeyRowContainer::From_Body(format!("CodegenIdentityKeyRow:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one IDRow row: ID is required.
+pub fn Validate_IDRow(Body:&IDRow) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("CodegenIdentityIDRow: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenIdentityIDRow Container kind (`Body = IDRow`).
+Carrier::Define_Container_Kind!(
+	IDRowKind,
+	"CodegenIdentityIDRow",
+	IDRow,
+	Columns = ["ID"],
+	Validate = Validate_IDRow
+);
+/// Canonical Container row for one IDRow.
+pub type IDRowContainer = Carrier::Row<IDRowKind>;
+
+impl IDRow {
+	/// Wraps this IDRow row as one canonical Container row.
+	pub fn As_Container(&self) -> IDRowContainer {
+		IDRowContainer::From_Body(format!("CodegenIdentityIDRow:{}", self.ID), self.clone())
+	}
+}
+
+/// Canonical CodegenIdentityExtensionRow Container kind (`Body = ExtensionRow`).
+Carrier::Define_Container_Kind!(
+	ExtensionRowKind,
+	"CodegenIdentityExtensionRow",
+	ExtensionRow,
+	Columns = ["Configurations", "Views", "ViewContainers", "Languages"]
+);
+/// Canonical Container row for one ExtensionRow.
+pub type ExtensionRowContainer = Carrier::Row<ExtensionRowKind>;
+
+impl ExtensionRow {
+	/// Wraps this ExtensionRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ExtensionRowContainer {
+		ExtensionRowContainer::From_Body(String::from("CodegenIdentityExtensionRow"), self.clone())
+	}
+}
+
+/// Validates one ContributionFact row: Schema is required.
+pub fn Validate_ContributionFact(Body:&ContributionFact) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("CodegenIdentityContributionFact: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenIdentityContributionFact Container kind (`Body = ContributionFact`).
+Carrier::Define_Container_Kind!(
+	ContributionFactKind,
+	"CodegenIdentityContributionFact",
+	ContributionFact,
+	Columns = ["Schema", "ConfigurationKeys", "Views", "ViewContainers", "ContextKeys", "Extensions"],
+	Validate = Validate_ContributionFact
+);
+/// Canonical Container row for one ContributionFact.
+pub type ContributionFactContainer = Carrier::Row<ContributionFactKind>;
+
+impl ContributionFact {
+	/// Wraps this ContributionFact row as one canonical Container row.
+	pub fn As_Container(&self) -> ContributionFactContainer {
+		ContributionFactContainer::From_Body(format!("CodegenIdentityContributionFact:{}", self.Schema), self.clone())
+	}
+}
+
+/// Validates one SupplementalFact row: Schema is required.
+pub fn Validate_SupplementalFact(Body:&SupplementalFact) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("CodegenIdentitySupplementalFact: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenIdentitySupplementalFact Container kind (`Body = SupplementalFact`).
+Carrier::Define_Container_Kind!(
+	SupplementalFactKind,
+	"CodegenIdentitySupplementalFact",
+	SupplementalFact,
+	Columns = ["Schema", "Languages"],
+	Validate = Validate_SupplementalFact
+);
+/// Canonical Container row for one SupplementalFact.
+pub type SupplementalFactContainer = Carrier::Row<SupplementalFactKind>;
+
+impl SupplementalFact {
+	/// Wraps this SupplementalFact row as one canonical Container row.
+	pub fn As_Container(&self) -> SupplementalFactContainer {
+		SupplementalFactContainer::From_Body(format!("CodegenIdentitySupplementalFact:{}", self.Schema), self.clone())
+	}
+}
+
+/// Canonical CodegenIdentityCategories Container kind (`Body = Categories`).
+Carrier::Define_Container_Kind!(
+	CategoriesKind,
+	"CodegenIdentityCategories",
+	Categories,
+	Columns = ["CommandID", "MenuCommandID", "MenuGroupID", "KeybindingCommandID", "ViewID", "ViewContainerID", "LanguageID", "ConfigurationKey", "ContextKey", "StatusBarCommandID"]
+);
+/// Canonical Container row for one Categories.
+pub type CategoriesContainer = Carrier::Row<CategoriesKind>;
+
+impl Categories {
+	/// Wraps this Categories row as one canonical Container row.
+	pub fn As_Container(&self) -> CategoriesContainer {
+		CategoriesContainer::From_Body(String::from("CodegenIdentityCategories"), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;

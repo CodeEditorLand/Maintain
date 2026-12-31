@@ -16,7 +16,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let Text = Declaration.Normalise().Text();
 
-	let Parsed = Composite::Material::Assembly::Struct::Parse(&Text)
+	let Parsed = Composite::Material::Assembly::MaterialAssembly::Parse(&Text)
 		.ok_or_else(|| String::from("assembly text did not parse"))?;
 
 	match Parsed == Declaration.Normalise()

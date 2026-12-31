@@ -7,46 +7,46 @@ fn Fn() {
 
 	let Key = Fingerprint::Fn(&Base);
 
-	let Mutations:[(&str, Identity::Struct); 7] = [
+	let Mutations:[(&str, Identity::IdentityIdentity); 7] = [
 		(
 			"Schema",
-			Identity::Struct {
-				Schema:Schema::Type::Fn(1).expect("schema 1 is defined"),
+			Identity::IdentityIdentity {
+				Schema:Schema::IdentitySchema::Fn(1).expect("schema 1 is defined"),
 				..Base.clone()
 			},
 		),
 		(
 			"Product",
-			Identity::Struct { Product:"FIDDEE".to_string(), ..Base.clone() },
+			Identity::IdentityIdentity { Product:"FIDDEE".to_string(), ..Base.clone() },
 		),
 		(
 			"Version",
-			Identity::Struct { Version:"0.0.2".to_string(), ..Base.clone() },
+			Identity::IdentityIdentity { Version:"0.0.2".to_string(), ..Base.clone() },
 		),
 		(
 			"Revision",
-			Identity::Struct {
+			Identity::IdentityIdentity {
 				Revision:Complete("revision-moved"),
 				..Base.clone()
 			},
 		),
 		(
 			"Dependency",
-			Identity::Struct {
+			Identity::IdentityIdentity {
 				Dependency:Complete("dependency-moved"),
 				..Base.clone()
 			},
 		),
 		(
 			"Composition",
-			Identity::Struct {
+			Identity::IdentityIdentity {
 				Composition:Complete("composition-moved"),
 				..Base.clone()
 			},
 		),
 		(
 			"Configuration",
-			Identity::Struct {
+			Identity::IdentityIdentity {
 				Configuration:Complete("configuration-moved"),
 				..Base.clone()
 			},

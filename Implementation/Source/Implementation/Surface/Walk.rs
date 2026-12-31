@@ -21,7 +21,7 @@ pub fn Fn(
 
 	Out:&mut Vec<String>,
 ) -> Result<(), String> {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["rs"],
 
 		Suffixes:&[],

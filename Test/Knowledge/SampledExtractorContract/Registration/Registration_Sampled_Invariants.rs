@@ -78,7 +78,3 @@ fn Fn() {
 		"Unsupported":Unsupported,
 	}));
 }
-
-use std::path::PathBuf;
-
-use ::Derive::{Command::Extract as CommandExtract, Registration::Extract as RegistrationExtract};

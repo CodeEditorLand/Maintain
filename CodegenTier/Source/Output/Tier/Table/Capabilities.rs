@@ -13,14 +13,14 @@
 //! - Ordering, defaults and allowed values are owned by
 //!   `FeatureCore::Registry`; add or change a capability there, never here.
 
-use super::Capability::Struct;
+use super::Capability::TableCapability;
 
 /// The declared capabilities, in registry order, as the tier mirror's rows.
-pub fn All() -> Vec<Struct> {
+pub fn All() -> Vec<TableCapability> {
 	::FeatureCore::Registry::Capabilities()
 		.iter()
 		.map(|Row| {
-			Struct { Default:Row.Default, Name:Row.Name, Values:Row.Values }
+			TableCapability { Default:Row.Default, Name:Row.Name, Values:Row.Values }
 		})
 		.collect()
 }

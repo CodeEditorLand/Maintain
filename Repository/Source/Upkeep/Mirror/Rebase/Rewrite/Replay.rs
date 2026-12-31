@@ -4,7 +4,7 @@
 pub fn Fn(
 	Handle:&git2::Repository,
 
-	Target:&crate::Struct,
+	Target:&crate::RepositoryRepository,
 
 	From:git2::Oid,
 
@@ -89,9 +89,3 @@ pub fn Fn(
 
 	crate::Upkeep::Mirror::Rebase::Rewrite::Move::Fn(Handle, Target, Base)
 }
-
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report;

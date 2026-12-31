@@ -21,7 +21,7 @@
 /// Parse the environment-driven arguments and run one build.
 pub fn Fn() {
 	// Parse command-line arguments and environment variables.
-	let Argument = Struct::parse();
+	let Argument = BuildArgument::parse();
 
 	// Execute the build orchestration process.
 	match Process(&Argument) {
@@ -54,11 +54,10 @@ mod Tests {
 	use super::*;
 }
 
-use clap::Parser;
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::BuildArgument::Struct;
+use ::BuildArgument::BuildArgument;
 
 use crate::Build::{
 	Transaction::Process::Fn as Process,

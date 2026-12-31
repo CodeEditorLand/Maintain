@@ -10,7 +10,7 @@
 //!   the shared contract.
 
 /// One member, collected before anything is lowered.
-pub struct Struct<'a> {
+pub struct ProjectionPending<'a> {
 	/// The member name, in upstream spelling.
 	pub Name:String,
 
@@ -40,31 +40,15 @@ pub struct Struct<'a> {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
-	Extract::Projection::PendingParameter::Struct as PendingParameter,
-	Lower,
-	Parse,
+	Extract::Projection::PendingParameter::ProjectionPendingParameter as PendingParameter,
 	Project::{
 		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
-		},
-		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
+			Projection::ContractProjection as Projection,
+			Span::ContractSpan as Span,
 		},
 		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
+			OperationKind::ModelOperationKind as OperationKind,
+			Parameter::ModelParameter as Parameter,
 		},
 	},
 };

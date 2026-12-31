@@ -36,7 +36,7 @@ pub fn Fn(
 	DryRun:bool,
 
 	Store:Option<&Path>,
-) -> Type<super::Struct::Struct> {
+) -> ErrorResultType<super::Struct::EngineEmit> {
 	Bytes::Fn(At, Text.as_bytes().to_vec(), Producer, DryRun, Store)
 }
 
@@ -76,4 +76,4 @@ pub fn Certificate_JSON(
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -5,9 +5,6 @@ pub(crate) fn Fn(Root:&Path) -> String {
 	Reconcile::Projection::Fn(Root).expect("the projection is computable")
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
 use ::KnowledgeCore::Reconcile;
-use Tabular::Storage::Table;

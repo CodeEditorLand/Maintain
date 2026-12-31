@@ -1,9 +1,9 @@
 //! # Script::Release::Updater::Bundle::Version: The product version declared by the Tauri configuration.
 
 /// The product version declared by the Tauri configuration.
-pub(crate) fn Fn(Path:&Path) -> Type<String> {
+pub(crate) fn Fn(Path:&Path) -> ErrorResultType<String> {
 	let Handle = std::fs::File::open(Path).map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"tauri configuration unreadable at {}: {Cause}",
 			Path.display()
 		))
@@ -13,7 +13,7 @@ pub(crate) fn Fn(Path:&Path) -> Type<String> {
 		std::io::BufReader::new(Handle),
 	)
 	.map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"tauri configuration is not JSON at {}: {Cause}",
 			Path.display()
 		))
@@ -24,7 +24,7 @@ pub(crate) fn Fn(Path:&Path) -> Type<String> {
 		.filter(|Each| !Each.is_empty())
 		.map(|Each| Each.to_string())
 		.ok_or_else(|| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"tauri configuration has no version at {}",
 				Path.display()
 			))
@@ -76,7 +76,10 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
-use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use std::path::Path;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

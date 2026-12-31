@@ -5,7 +5,7 @@
 fn Fn() {
 	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-absent", "tree");
 
-	let Fixture = Infer::Contract::Context::Struct {
+	let Fixture = Infer::Contract::Context::ContractContextRowType {
 		Environment:Vec::new(),
 
 		Knowledge:Root.join("Knowledge.redb"),
@@ -32,7 +32,5 @@ fn Fn() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
-
-use std::path::PathBuf;
 
 use LibraryMaintain::Build::Driver::Infer;

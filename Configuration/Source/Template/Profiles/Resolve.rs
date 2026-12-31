@@ -67,7 +67,7 @@ pub struct Resolved {
 pub fn All(
 	LandRoot:&Path,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Pairings:&BBTreeMap<String, Pairing>,
 ) -> Result<Vec<Resolved>, String> {
@@ -109,7 +109,7 @@ pub fn All(
 fn One(
 	LandRoot:&Path,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Row:&Route_Row,
 
@@ -228,12 +228,12 @@ fn One(
 	if Reactor {
 		let Joined = Features.join(",");
 
-		let IconVariant = ::Icon::Variant::Enum::Of_Features(&Joined)
-			.unwrap_or(::Icon::Variant::Enum::Default);
+		let IconVariant = ::Icon::Variant::IconVariant::Of_Features(&Joined)
+			.unwrap_or(::Icon::Variant::IconVariant::Default);
 
 		Environment.insert(String::from("CargoFeatures"), Joined);
 
-		if IconVariant != ::Icon::Variant::Enum::Default {
+		if IconVariant != ::Icon::Variant::IconVariant::Default {
 			Environment.insert(
 				String::from("IconVariant"),
 				IconVariant.Key().to_string(),
@@ -269,7 +269,7 @@ fn One(
 	// profiles are experimental/unavailable: no runnable Grove host is
 	// launched (Cocoon refuses the row with `Cocoon:Hosting:WASM:Unsupported`).
 	Environment.insert(
-		String::from("LandExtensionHost"),
+		String::from(Common::Domain::Route::Environment::ExtensionHost),
 		Preset_Row.ExtensionHost.clone(),
 	);
 
@@ -282,24 +282,24 @@ fn One(
 	// `Headless` and `ServerNode`. Without these fields a `debug-vine-grpc`
 	// build resolved `Transport=TauriIPC` and never selected the gRPC
 	// renderer bridge.
-	Environment.insert(String::from("LandShell"), Preset_Row.Shell.clone());
+	Environment.insert(String::from(Common::Domain::Route::Environment::Shell), Preset_Row.Shell.clone());
 
 	Environment
-		.insert(String::from("LandWorkbench"), Preset_Row.Workbench.clone());
+		.insert(String::from(Common::Domain::Route::Environment::Workbench), Preset_Row.Workbench.clone());
 
 	Environment
-		.insert(String::from("LandTransport"), Preset_Row.Transport.clone());
+		.insert(String::from(Common::Domain::Route::Environment::Transport), Preset_Row.Transport.clone());
 
-	Environment.insert(String::from("LandCompile"), Preset_Row.Compile.clone());
+	Environment.insert(String::from(Common::Domain::Route::Environment::Compile), Preset_Row.Compile.clone());
 
-	Environment.insert(String::from("LandProfile"), Row.Profile.clone());
+	Environment.insert(String::from(Common::Domain::Route::Environment::Profile), Row.Profile.clone());
 
 	let Route_Feature_List =
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
 			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
 	let Icon =
-		::Icon::Variant::Enum::Of_Environment(&Environment).Key().to_string();
+		::Icon::Variant::IconVariant::Of_Environment(&Environment).Key().to_string();
 
 	Ok(Resolved {
 		Name:match Reactor {
@@ -356,6 +356,34 @@ fn One(
 	})
 }
 
+
+/// Validates one Resolved row: Name is required.
+pub fn Validate_Resolved(Body:&Resolved) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("ConfigurationResolved: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationResolved Container kind (`Body = Resolved`).
+Common::Define_Notice_Kind!(
+	ResolvedKind,
+	"ConfigurationResolved",
+	Resolved,
+	Columns = ["Name", "Base", "Reactor", "Cargo_Profile", "Preset", "Shell", "Workbench", "ExtensionHost", "Transport", "Preset_Compile", "LandRoute", "Variant", "Pack", "Boot", "Product", "Flavor", "Icon", "Route_Features", "DevLog", "Features", "Alias_Package", "Alias_Features", "Environment"],
+	Validate = Validate_Resolved
+);
+/// Canonical Container row for one Resolved.
+pub type ResolvedContainer = Common::Notice::Row<ResolvedKind>;
+
+impl Resolved {
+	/// Wraps this Resolved row as one canonical Container row.
+	pub fn As_Container(&self) -> ResolvedContainer {
+		ResolvedContainer::From_Body(format!("ConfigurationResolved:{}", self.Name), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
@@ -377,13 +405,13 @@ use crate::{
 				Features as Route_Features,
 			},
 			Profile::All_Profiles::Fn as All_Profiles,
-			Table::Route_Row::Struct as Route_Row,
+			Table::Route_Row::TableRoute_Row as Route_Row,
 		},
 	},
 	Configuration,
 	Configuration::Profile::{
 		CLI::Merge::Dual::Fn as Dual,
-		Struct as Profile_Entry,
+		ConfigurationProfileRow as Profile_Entry,
 	},
 };
 use super::Source::{Pairing, SourcePath};

@@ -111,7 +111,7 @@ const Ignore_Directories:&[&str] = &[
 ];
 
 /// Report whole-file reads that feed pure hash, compare or copy paths.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("whole-file-read");

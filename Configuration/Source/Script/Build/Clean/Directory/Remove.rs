@@ -1,7 +1,7 @@
 //! # Script::Build::Clean::Directory::Remove: Remove one directory, when it is present.
 
 /// Remove one directory, when it is present.
-pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
+pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
 	if !At.is_dir() {
 		return Ok(());
 	}
@@ -11,14 +11,16 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 	match DryRun {
 		true => Ok(()),
 
-		false => fs::remove_dir_all(At).map_err(Enum::IO),
+		false => fs::remove_dir_all(At).map_err(RuntimeErrorEnum::IO),
 	}
 }
 
 use std::{
 	fs,
-	path::{Component, Path, PathBuf},
+	path::Path,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

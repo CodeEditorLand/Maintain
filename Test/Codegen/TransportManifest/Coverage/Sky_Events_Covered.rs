@@ -21,12 +21,12 @@ fn Fn() {
 		let Entry = Model
 			.Entries
 			.iter()
-			.find(|Each| Each.ID == format!("SkyEvent/{Wire}"))
+			.find(|Each| Each.NoticeID == format!("SkyEvent/{Wire}"))
 			.unwrap_or_else(|| panic!("no SkyEvent entry for {Wire}"));
 
-		assert_eq!(Entry.Kind, Kind::Event, "{Wire} kind");
+		assert_eq!(Entry.Body.Kind, Kind::Event, "{Wire} kind");
 
-		assert_eq!(Entry.Handler.Function, Variant.Name(), "{Wire} variant");
+		assert_eq!(Entry.Body.Handler.Function, Variant.Name(), "{Wire} variant");
 	}
 
 	let Expected:BBTreeSet<String> = Events
@@ -37,31 +37,21 @@ fn Fn() {
 	let Actual:BBTreeSet<String> = Model
 		.Entries
 		.iter()
-		.filter(|Each| Each.ID.starts_with("SkyEvent/"))
-		.map(|Each| Each.ID.clone())
+		.filter(|Each| Each.NoticeID.starts_with("SkyEvent/"))
+		.map(|Each| Each.NoticeID.clone())
 		.collect();
 
 	crate::Support::Coverage::Fn(&Expected, &Actual, "SkyEvent manifest entries")
 		.expect("every Common Sky event wire has exactly one manifest entry");
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 use bbtree::unsync::BBTreeSet;
 
 use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
+	IPC::SkyEvent,
+	Transport::Manifest::Entry::Kind,
 };
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};
+
+use LibraryMaintain::Codegen::Engine::All;
+
+use ::DeriveTransport::Transport;

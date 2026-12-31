@@ -259,6 +259,33 @@ impl Drop for Lease {
 	fn drop(&mut self) { let _ = self.Release(); }
 }
 
+/// Validates one Options row: Name is required.
+pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("ScenarioOptions: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioOptions Container kind (`Body = Options`).
+Carrier::Define_Container_Kind!(
+	OptionsKind,
+	"ScenarioOptions",
+	Options,
+	Columns = ["Name", "Modified_File", "Untracked_File", "Modified_Content", "Untracked_Content"],
+	Validate = Validate_Options
+);
+/// Canonical Container row for one Options.
+pub type OptionsContainer = Carrier::Row<OptionsKind>;
+
+impl Options {
+	/// Wraps this Options row as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(format!("ScenarioOptions:{}", self.Name), self.clone())
+	}
+}
+
 use std::{
 	path::{Component, Path, PathBuf},
 	time::Duration,

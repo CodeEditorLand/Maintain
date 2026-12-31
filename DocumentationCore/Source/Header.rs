@@ -23,11 +23,11 @@
 //!   root.
 
 /// Write `doc/_headers` into one tree when its bytes differ.
-pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Directory:&Path) -> ErrorResultType<()> {
 	let Wanted = match Policy::Fn(LandRoot) {
 		Ok(Wanted) => Wanted,
 
-		Err(Cause) => return Err(Enum::Refused(Cause)),
+		Err(Cause) => return Err(RuntimeErrorEnum::Refused(Cause)),
 	};
 
 	let File = Directory.join(Tree::Path).join("doc").join("_headers");
@@ -36,7 +36,7 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 		true => {},
 
 		false => {
-			return Err(Enum::IO(std::io::Error::new(
+			return Err(RuntimeErrorEnum::IO(std::io::Error::new(
 				std::io::ErrorKind::NotFound,
 				format!("missing directory for {}", File.display()),
 			)));
@@ -44,7 +44,7 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 	}
 
 	Hosted::File::WriteChanged::Fn(&File, &Wanted)
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+		.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[File]);
 
@@ -53,6 +53,6 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::{Policy, Tree};

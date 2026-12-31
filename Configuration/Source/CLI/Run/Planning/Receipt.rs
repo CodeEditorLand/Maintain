@@ -23,9 +23,9 @@ pub fn Fn(
 	Out:Option<String>,
 
 	Show:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Out = Out.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Receipt needs --Out <receipt.json>",
 		))
 	})?;
@@ -33,7 +33,7 @@ pub fn Fn(
 	if Show {
 		let Receipt = ::Receipt::Show::Fn(std::path::Path::new(&Out))
 			.map_err(|Each| {
-				::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+				::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}"))
 			})?;
 
 		println!(
@@ -49,7 +49,7 @@ pub fn Fn(
 	}
 
 	let Tree = Tree.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Receipt needs --Tree <path>",
 		))
 	})?;
@@ -76,7 +76,7 @@ pub fn Fn(
 		},
 	}
 	.map_err(|Each| {
-		::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+		::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}"))
 	})?;
 
 	println!(
@@ -90,4 +90,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

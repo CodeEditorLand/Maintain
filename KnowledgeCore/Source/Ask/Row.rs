@@ -12,9 +12,9 @@
 
 /// Re-shape one store row into the record the CLI prints, setting `Round` to 0.
 pub(in crate::Ask) fn Fn(
-	Each:&Store::Runtime::Publish::Published::Struct,
-) -> Record::Artefact::Type {
-	Record::Artefact::Type {
+	Each:&Store::Runtime::Publish::Published::PublishPublished,
+) -> Record::Artefact::RecordArtefact {
+	Record::Artefact::RecordArtefact {
 		At:Each.At.clone(),
 
 		Digest:Each.Digest.clone(),

@@ -10,7 +10,8 @@
 //!   contract.
 
 /// One parsed wire pair of the `DefineTargets!` macro.
-pub struct Struct {
+#[derive(Clone)]
+pub struct RawWire_Pair {
 	pub Variant:syn::Ident,
 
 	Arrow:syn::Token![=>],
@@ -21,14 +22,25 @@ pub struct Struct {
 #[path = "Wire_Pair/ImplParse.rs"]
 pub mod ImplParse;
 
+
+/// Canonical DeriveDTORawWire_Pair Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RawWire_PairKind,
+	"DeriveDTORawWire_Pair",
+	RawWire_Pair,
+	Columns = ["Variant", "Arrow", "Wire"]
+);
+/// Canonical Container row for one RawWire_Pair.
+pub type RawWire_PairContainer = Carrier::Row<RawWire_PairKind>;
+
+impl RawWire_Pair {
+	/// Wraps this RawWire_Pair row as one canonical Container row.
+	pub fn As_Container(&self) -> RawWire_PairContainer {
+		RawWire_PairContainer::From_Body(String::from("DeriveDTORawWire_Pair"), self.clone())
+	}
+}
+
 use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
 	LitStr,
-	PathArguments,
-	Type,
 	parse::Parser as _,
 };

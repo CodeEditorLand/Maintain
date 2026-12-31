@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 Derive = { workspace = true }
 DeriveChannel = { workspace = true }
 DeriveDTO = { workspace = true }

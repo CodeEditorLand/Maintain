@@ -15,9 +15,9 @@
 //! - Pure environment read; never writes or resolves a profile.
 
 /// Resolve the icon variant for one build environment.
-pub fn Fn(Environment:&BBTreeMap<String, String>) -> ::Icon::Variant::Enum {
+pub fn Fn(Environment:&BBTreeMap<String, String>) -> ::Icon::Variant::IconVariant {
 	match Environment.get("IconVariant") {
-		Some(_) => ::Icon::Variant::Enum::Of_Environment(Environment),
+		Some(_) => ::Icon::Variant::IconVariant::Of_Environment(Environment),
 
 		None => {
 			Environment
@@ -25,9 +25,9 @@ pub fn Fn(Environment:&BBTreeMap<String, String>) -> ::Icon::Variant::Enum {
 				.and_then(|Name| {
 					crate::Build::Resolution::Profile_Descriptor::Icon_Of_Profile(Name)
 				})
-				.and_then(::Icon::Variant::Enum::From_Key)
+				.and_then(::Icon::Variant::IconVariant::From_Key)
 				.unwrap_or_else(|| {
-					::Icon::Variant::Enum::Of_Environment(Environment)
+					::Icon::Variant::IconVariant::Of_Environment(Environment)
 				})
 		},
 	}

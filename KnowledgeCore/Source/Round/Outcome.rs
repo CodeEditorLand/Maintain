@@ -19,7 +19,7 @@ pub mod ImplDisplay;
 
 /// How one run ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct RoundOutcomeRow {
 	/// Rounds that actually ran.
 	pub Rounds:u64,
 
@@ -31,4 +31,31 @@ pub struct Struct {
 
 	/// The state hash the run ended on.
 	pub State:String,
+}
+
+/// Validates one RoundOutcomeRow row: State is required.
+pub fn Validate_RoundOutcomeRow(Body:&RoundOutcomeRow) -> Result<(), String> {
+	if Body.State.trim().is_empty() {
+		return Err(String::from("KnowledgeCoreRoundOutcomeRow: State is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical KnowledgeCoreRoundOutcomeRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RoundOutcomeRowKind,
+	"KnowledgeCoreRoundOutcomeRow",
+	RoundOutcomeRow,
+	Columns = ["Rounds", "Converged", "Oscillated", "State"],
+	Validate = Validate_RoundOutcomeRow
+);
+/// Canonical Container row for one RoundOutcomeRow.
+pub type RoundOutcomeRowContainer = Carrier::Row<RoundOutcomeRowKind>;
+
+impl RoundOutcomeRow {
+	/// Wraps this RoundOutcomeRow row as one canonical Container row.
+	pub fn As_Container(&self) -> RoundOutcomeRowContainer {
+		RoundOutcomeRowContainer::From_Body(format!("KnowledgeCoreRoundOutcomeRow:{}", self.State), self.clone())
+	}
 }

@@ -12,7 +12,7 @@
 
 /// Inputs to the static service-graph analysis.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ServiceGraphOptionsRow {
 	/// Emit the `Disable::Witness` impact warnings.
 	pub Witness:bool,
 
@@ -35,7 +35,7 @@ pub struct Struct {
 	pub IncludeUnknown:bool,
 }
 
-impl Default for Struct {
+impl Default for ServiceGraphOptionsRow {
 	fn default() -> Self {
 		Self {
 			Witness:true,
@@ -52,5 +52,22 @@ impl Default for Struct {
 
 			IncludeUnknown:false,
 		}
+	}
+}
+
+/// Canonical ServiceGraphServiceGraphOptionsRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ServiceGraphOptionsRowKind,
+	"ServiceGraphServiceGraphOptionsRow",
+	ServiceGraphOptionsRow,
+	Columns = ["Witness", "EditorSource", "BagDeclaration", "AccessorSource", "ReaderDirectories", "MountainSource", "IncludeUnknown"]
+);
+/// Canonical Container row for one ServiceGraphOptionsRow.
+pub type ServiceGraphOptionsRowContainer = Carrier::Row<ServiceGraphOptionsRowKind>;
+
+impl ServiceGraphOptionsRow {
+	/// Wraps this ServiceGraphOptionsRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ServiceGraphOptionsRowContainer {
+		ServiceGraphOptionsRowContainer::From_Body(format!("ServiceGraphServiceGraphOptionsRow:{}", self.Witness), self.clone())
 	}
 }

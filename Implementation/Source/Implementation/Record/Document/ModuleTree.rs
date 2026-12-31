@@ -11,7 +11,7 @@
 
 /// One derived module tree and its surface coverage.
 #[derive(Clone, Serialize)]
-pub struct Struct {
+pub struct DocumentModuleTree {
 	/// The module name.
 	pub Module:String,
 
@@ -32,6 +32,34 @@ pub struct Struct {
 
 	/// The static note for the tree.
 	pub Note:String,
+}
+
+
+/// Validates one DocumentModuleTree row: Family is required.
+pub fn Validate_DocumentModuleTree(Body:&DocumentModuleTree) -> Result<(), String> {
+	if Body.Family.trim().is_empty() {
+		return Err(String::from("ImplementationDocumentModuleTree: Family is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ImplementationDocumentModuleTree Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DocumentModuleTreeKind,
+	"ImplementationDocumentModuleTree",
+	DocumentModuleTree,
+	Columns = ["Module", "Directory", "Family", "Implemented", "Missing", "SurfaceRows", "Note"],
+	Validate = Validate_DocumentModuleTree
+);
+/// Canonical Container row for one DocumentModuleTree.
+pub type DocumentModuleTreeContainer = Carrier::Row<DocumentModuleTreeKind>;
+
+impl DocumentModuleTree {
+	/// Wraps this DocumentModuleTree row as one canonical Container row.
+	pub fn As_Container(&self) -> DocumentModuleTreeContainer {
+		DocumentModuleTreeContainer::From_Body(format!("ImplementationDocumentModuleTree:{}", self.Family), self.clone())
+	}
 }
 
 use serde::Serialize;

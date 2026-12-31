@@ -24,7 +24,7 @@ pub fn Fn(
 	Dependency:Vec<String>,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	::DeriveRun::Run::Entry::Fn::Fn(
@@ -32,11 +32,11 @@ pub fn Fn(
 		&Source,
 		&Out,
 		Revision.as_deref(),
-		&Type,
+		&ErrorResultType,
 		&Dependency,
 		DryRun,
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

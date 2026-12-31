@@ -206,3 +206,30 @@ fn Parse_Hex(Byte:u8) -> Option<u8> {
 		_ => None,
 	}
 }
+
+/// Validates one Candidate row: Relative is required.
+pub fn Validate_Candidate(Body:&Candidate) -> Result<(), String> {
+	if Body.Relative.trim().is_empty() {
+		return Err(String::from("ServeCandidate: Relative is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ServeCandidate Container kind (`Body = Candidate`).
+Carrier::Define_Container_Kind!(
+	CandidateKind,
+	"ServeCandidate",
+	Candidate,
+	Columns = ["Base", "Relative"],
+	Validate = Validate_Candidate
+);
+/// Canonical Container row for one Candidate.
+pub type CandidateContainer = Carrier::Row<CandidateKind>;
+
+impl Candidate {
+	/// Wraps this Candidate row as one canonical Container row.
+	pub fn As_Container(&self) -> CandidateContainer {
+		CandidateContainer::From_Body(format!("ServeCandidate:{}", self.Relative), self.clone())
+	}
+}

@@ -11,15 +11,15 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Rank the node-side services a fact declares: the substitution queue.
-pub fn Fn(Facts:Option<String>) -> Type<()> {
+pub fn Fn(Facts:Option<String>) -> ErrorResultType<()> {
 	let Facts = Facts.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Resolve needs --Facts <services.json>",
 		))
 	})?;
 
 	let Queue = ::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
-		|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+		|Each| ::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}")),
 	)?;
 
 	println!("resolved {} candidate(s) on the node side", Queue.len());
@@ -37,4 +37,4 @@ pub fn Fn(Facts:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

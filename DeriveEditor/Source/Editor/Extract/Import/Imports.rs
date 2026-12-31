@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// The import scan.
-pub struct Struct;
+pub struct ImportImports;
 
 #[path = "Imports/ImplVisit.rs"]
 pub mod ImplVisit;

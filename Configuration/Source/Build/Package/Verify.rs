@@ -546,7 +546,10 @@ fn Known_Hash(
 
 use std::path::Path;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 
 use super::Schema::{
 	File_Stamp,

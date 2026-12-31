@@ -5,6 +5,9 @@
 //! - `registry-rows`: row names and generated accessor symbols must be unique;
 //!   an `Enum` row with a non-empty default must list that default in
 //!   `Allowed`. One `Pass` row or one `Error` per violation.
+//! - `vocabulary-rows`: the one environment vocabulary (`Hosted::Environment::Vocabulary`)
+//!   validates: external inventory rows and derived overlay keys are unique identifiers with
+//!   owners/descriptions and no derived key collides with a registry or external row.
 //! - `no-raw-environment-reads`: maps the report of the one raw-read ratchet
 //!   owner `Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan`
 //!   into `ValidateModel::Report` rows: every new raw environment read beyond the
@@ -48,7 +51,7 @@
 
 /// Report the environment registry row invariants and the delegated raw-read
 /// ratchet rows.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("environment-registry");
@@ -95,6 +98,28 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for Each in &Registry_Errors {
 			Out.Error("registry-rows", Each);
 		}
+	}
+
+	match Hosted::Environment::Vocabulary::Validate() {
+		Ok(()) => {
+			Out.Pass(
+				"vocabulary-rows",
+
+				&format!(
+					"{} external inventory rows and {} derived overlay keys classified against {} registry rows",
+
+					Hosted::Environment::Vocabulary::External_Rows().len(),
+
+					Hosted::Environment::Vocabulary::Derived_Rows().len(),
+
+					Hosted::Environment::Registry::Rows().len()
+				),
+			);
+		},
+
+		Err(Each) => {
+			Out.Error("vocabulary-rows", &Each);
+		},
 	}
 
 	let Raw =

@@ -44,7 +44,7 @@
 /// `Enum::Target` when the target triple cannot be detected, `Enum::Shell` for
 /// a non-zero build status, `Enum::Exists` for an existing backup, and an
 /// `Enum` conversion for IO, parse and edit failures.
-pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
+pub fn Fn(Argument:&BuildArgument) -> Result<(), BuildError> {
 	Report::Line(Word::Note, &["Starting build orchestration..."]);
 
 	// Tier fan-out observability.
@@ -77,7 +77,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		true => {},
 
 		false => {
-			return Err(Enum::Missing(ProjectDir));
+			return Err(BuildError::Missing(ProjectDir));
 		},
 	}
 
@@ -97,7 +97,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 		true => {},
 
 		false => {
-			return Err(Enum::Config);
+			return Err(BuildError::Config);
 		},
 	}
 
@@ -106,7 +106,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	// unspecified one selects the highest installed SideCar major numerically.
 	let Root = std::env::current_dir()?;
 
-	let Triple = Detect::Fn().map_err(Enum::Target)?;
+	let Triple = Detect::Fn().map_err(BuildError::Target)?;
 
 	let SelectedNodeVersion =
 		::BuildTarget::Node::Resolve::Fn(
@@ -114,7 +114,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			&Triple,
 			Argument.NodeVersion.as_deref(),
 		)
-		.map_err(Enum::Sidecar)?;
+		.map_err(BuildError::Sidecar)?;
 
 	// Create guards for file backup and restoration.
 	let CargoGuard = Guard::New(CargoPath.clone(), "Cargo.toml".to_string())?;
@@ -355,7 +355,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	let VersionText = Hosted::Scan::File::Text(&CargoPath)?;
 
 	let AppVersion =
-		toml::from_str::<Manifest::Struct>(&VersionText)?.Version().to_string();
+		toml::from_str::<Manifest::BuildManifest>(&VersionText)?.Version().to_string();
 
 	// Stage the resolved Node.js sidecar.
 	let SidecarPath = {
@@ -454,7 +454,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	// Execute the build command.
 	match Argument.Command.is_empty() {
 		true => {
-			return Err(Enum::NoCommand);
+			return Err(BuildError::NoCommand);
 		},
 
 		false => {},
@@ -550,7 +550,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 				false => {},
 			}
 
-			return Err(Enum::Shell(Status));
+			return Err(BuildError::Shell(Status));
 		},
 	}
 
@@ -614,10 +614,13 @@ use std::{
 	env,
 	fs,
 	path::PathBuf,
-	process::{Command as ProcessCommand, Stdio},
+	process::{
+		Command as ProcessCommand,
+		Stdio,
+	},
 };
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
 use ::BuildTarget::Detect;
@@ -626,17 +629,20 @@ use ::BuildEnvironment::Cocoon::Const as CocoonTierDefineEnvironmentVariable;
 
 use ::BuildEnvironment as Environment;
 
-use ::BuildError::Enum;
+use ::BuildError::BuildError;
 
 use ::BuildManifest as Manifest;
 
-use ::BuildArgument::Struct;
+use ::BuildArgument::BuildArgument;
 
 use crate::Build::{
-	Resolution::Text::{Pascal, Word as TextWord},
+	Resolution::Text::{
+		Pascal,
+		Word as TextWord,
+	},
 	Transaction::{
 		Edit,
-		Guard::Struct as Guard,
+		Guard::TransactionGuard as Guard,
 		Process::{
 			CargoFile::Const as CargoFile,
 			ExternalBinNode::Fn as ExternalBinNode,

@@ -12,7 +12,7 @@
 
 /// Round-trip a build record through text and require equal text and digest.
 pub fn Fn() -> Result<(), String> {
-	let mut Build = Compositional::Build::Build::Struct::New();
+	let mut Build = Compositional::Build::Build::BuildBuild::New();
 
 	Build
 		.Watch("Cargo.toml")
@@ -25,7 +25,7 @@ pub fn Fn() -> Result<(), String> {
 
 	Build.Validate()?;
 
-	let Parsed = Compositional::Build::Build::Struct::Parse(&Build.Text())
+	let Parsed = Compositional::Build::Build::BuildBuild::Parse(&Build.Text())
 		.map_err(|Why| Why)?;
 
 	match Parsed.Text() == Build.Text() && Parsed.Digest() == Build.Digest() {

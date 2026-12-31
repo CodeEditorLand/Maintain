@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Derives the canonical `Common::Notice::NoticeBody` rows through
+//! - Derives the canonical `Common::Surface::Descriptor::Struct` rows through
 //!   `DeriveTransport::Transport::Fn` and
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`, then checks
 //!   every canonical VS Code shape family has a descriptor row (fail closed):
@@ -24,7 +24,7 @@
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` must
 //!   equal `RenderRust`/`RenderTs` of the derived rows when present; missing
 //!   files are an `Info` pending generation. Published
-//!   `Store::Derived::SurfaceDescriptor` rows must match the derived row ids and
+//!   `Store::Derived::Container` rows must match the derived row ids and
 //!   carry the `Summary` measurement row when present.
 //! - `MUST` be read-only; the validator never writes or regenerates.
 //!
@@ -36,7 +36,7 @@
 //!   projections fold them into `SurfaceDescriptor` (task-53/task-60/task-70).
 
 /// Report VS Code shape exhaustiveness and functionality-preservation faults.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("shape-exhaustiveness");
@@ -53,7 +53,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	let Rows = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+	let Notice_Rows = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
 		&Model,
 
 		&Root,
@@ -67,7 +67,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	match Common::Surface::Closure::Conform::Rows(&Rows) {
+	let Rows:Vec<Common::Surface::Descriptor::Struct> =
+		Notice_Rows.iter().map(|Row| Row.Body.clone()).collect();
+
+	match Common::Surface::Validate::Conform::Rows(&Rows) {
 		Ok(()) => Out.Pass(
 			"conformance",
 
@@ -95,7 +98,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	match Store::Derived::Read::Fn(
 		&Store_Path,
 
-		Store::Derived::Kind::Enum::MainThreadProtocol,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	) {
 		Ok(Protocol) => {
 			let mut Required:Vec<String> = Vec::new();
@@ -158,7 +161,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Missing_Entries = 0usize;
 
 	for Entry in &Model.Entries {
-		let (Shape, Member) = Split_ID(&Entry.ID);
+		let (Shape, Member) = Split_ID(&Entry.NoticeID);
 
 		if !Rows.iter().any(|Row| Row.Shape == Shape && Row.Member == Member) {
 			Missing_Entries += 1;
@@ -167,7 +170,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Out.Error(
 					"transport-entry",
 
-					&format!("transport manifest entry `{}` has no SurfaceDescriptor row (`{Shape}.{Member}`)", Entry.ID),
+					&format!("transport manifest entry `{}` has no SurfaceDescriptor row (`{Shape}.{Member}`)", Entry.NoticeID),
 				);
 			}
 		}
@@ -194,7 +197,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Missing_Channels = 0usize;
 
 	for Channel in &Model.Channels {
-		let ID = Channel.ID.AsStr().to_string();
+		let ID = Channel.NoticeID.clone();
 
 		if !Rows.iter().any(|Row| Row.Shape == "Channel" && Row.Member == ID) {
 			Missing_Channels += 1;
@@ -369,7 +372,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	// --- FeatureGraph build/profile/feature/capability rows ---
-	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::Enum::FeatureGraph) {
+	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::FeatureGraph) {
 		Ok(Graph_Rows) => {
 			let mut Required:Vec<String> = Vec::new();
 
@@ -471,7 +474,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	// --- Derived workbench/UI Surface rows ---
-	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::Enum::Surface) {
+	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::Surface) {
 		Ok(Surface_Rows) => {
 			let mut Expected = 0usize;
 
@@ -813,7 +816,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if !Type_Rows.is_empty() {
 				let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
 
-				let mut Catalog = Common::SurfaceTaxonomy::ShapeCatalog::New();
+				let mut Catalog = Common::Surface::TypeShape::ShapeFactCatalog::New();
 
 				let mut Mapped = 0usize;
 
@@ -821,16 +824,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					Kinds.insert(Row.Kind.clone());
 
 					if let Some(Kind) = Declaration_Kind(&Row.Kind) {
-						Catalog.Push(Common::SurfaceTaxonomy::Fact::Extract::Declaration(
+						Catalog.Push(Common::Surface::TypeShape::Extract::Declaration(
 							&Row.Name,
 
 							Kind,
 
 							&Row.Name,
 
-							"Common::SurfaceTaxonomy::TypeShape",
+							"Common::Surface::TypeShape",
 
-							"Common::SurfaceTaxonomy",
+							"Common::Surface",
 
 							1,
 						));
@@ -841,18 +844,18 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Taxonomy_Valid = Mapped == Type_Rows.len()
 					&& Catalog.Len() == Type_Rows.len()
-					&& Common::SurfaceTaxonomy::Validate::Catalog(
+					&& Common::Surface::Validate::Catalog(
 						&Catalog,
 
-						&[Common::SurfaceTaxonomy::ShapeCategory::Enum::Declaration],
+						&[Common::Surface::TypeShape::ShapeCategory::Enum::Declaration],
 					)
 					.is_ok();
 
 				let Descriptor_Represented = Rows.iter().any(|Row| {
 					Row.Source == "Store::Upstream::VSCodeType"
 						|| Row.Source == "Store::Upstream::VSCodeDTS"
-						|| Row.Source == "Common::SurfaceTaxonomy::TypeShape"
-						|| Row.Source == "Common::SurfaceTaxonomy::Fact"
+						|| Row.Source == "Common::Surface::TypeShape"
+						|| Row.Source == "Common::Surface::TypeShape"
 				});
 
 				if !Taxonomy_Valid && !Descriptor_Represented {
@@ -860,7 +863,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						"unrepresented-shape",
 
 						&format!(
-							"{} vscode.d.ts declared schema rows (kinds: {}) have no Common::SurfaceTaxonomy::TypeShape NodeKind::Type catalog facts or SurfaceDescriptor rows; fold the normalized TypeShape declarations into the taxonomy/SurfaceDescriptor (task-56/task-68/task-70)",
+							"{} vscode.d.ts declared schema rows (kinds: {}) have no Common::Surface::TypeShape NodeKind::Type catalog facts or SurfaceDescriptor rows; fold the normalized TypeShape declarations into the taxonomy/SurfaceDescriptor (task-56/task-68/task-70)",
 							Type_Rows.len(),
 							Kinds.iter().cloned().collect::<Vec<_>>().join(", ")
 						),
@@ -874,7 +877,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 							Type_Rows.len(),
 							Kinds.len(),
 							match Taxonomy_Valid {
-								true => "Common::SurfaceTaxonomy::TypeShape NodeKind::Type catalog",
+								true => "Common::Surface::TypeShape NodeKind::Type catalog",
 
 								false => "SurfaceDescriptor rows",
 							}
@@ -901,7 +904,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Out.Error(
 					"unrepresented-shape",
 
-					&format!("vscode.d.ts inventory reports {Total} exported declarations but no VSCodeDTSSurface descriptor rows or Common::SurfaceTaxonomy::TypeShape catalog facts exist"),
+					&format!("vscode.d.ts inventory reports {Total} exported declarations but no VSCodeDTSSurface descriptor rows or Common::Surface::TypeShape catalog facts exist"),
 				);
 			} else if Total > 0 {
 				Out.Pass(
@@ -982,14 +985,34 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Ts_Path = "Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts";
 
-	let Rust_Text = ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(&Rows);
+	let Rust_Text = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(&Notice_Rows) {
+		Ok(Text) => Some(Text),
 
-	let Ts_Text = ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(&Rows);
+		Err(Why) => {
+			Out.Error("projection-render", &Why);
 
-	for (Path, Expected) in [(Rust_Path, Rust_Text.as_str()), (Ts_Path, Ts_Text.as_str())] {
+			None
+		},
+	};
+
+	let Ts_Text = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(&Notice_Rows) {
+		Ok(Text) => Some(Text),
+
+		Err(Why) => {
+			Out.Error("projection-render", &Why);
+
+			None
+		},
+	};
+
+	for (Path, Expected) in [(Rust_Path, Rust_Text.as_deref()), (Ts_Path, Ts_Text.as_deref())] {
+		let Some(Expected) = Expected else {
+			continue;
+		};
+
 		match Hosted::Scan::File::Text(&Root.join(Path)) {
 			Ok(Text) => {
-				if &*Text != Expected {
+				if Text != Expected {
 					Out.Error(
 						"projection-stale",
 
@@ -1013,7 +1036,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	// --- Published redb row parity ---
-	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::Enum::SurfaceDescriptor) {
+	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::Container) {
 		Ok(Stored) if !Stored.is_empty() => {
 			let mut Stored_Ids:BBTreeSet<String> = BBTreeSet::new();
 
@@ -1043,7 +1066,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						Out.Error(
 							"redb-parity",
 
-							&format!("derived row `{}` is missing from Store::Derived::SurfaceDescriptor", Row.ID),
+							&format!("derived row `{}` is missing from Store::Derived::Container", Row.ID),
 						);
 					}
 				}
@@ -1064,7 +1087,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			}
 
 			if !Has_Summary {
-				Out.Error("redb-parity", "Store::Derived::SurfaceDescriptor has no Summary measurement row");
+				Out.Error("redb-parity", "Store::Derived::Container has no Summary measurement row");
 			}
 
 			if Missing == 0 && Extra == 0 && Has_Summary {
@@ -1077,7 +1100,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Out.Error(
 					"redb-parity",
 
-					&format!("Store::Derived::SurfaceDescriptor differs from the fresh derivation: {Missing} missing, {Extra} extra"),
+					&format!("Store::Derived::Container differs from the fresh derivation: {Missing} missing, {Extra} extra"),
 				);
 			}
 		},
@@ -1085,13 +1108,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Ok(_) => Out.Info(
 			"redb-pending",
 
-			"Store::Derived::SurfaceDescriptor is empty; run `cargo run -q -p Maintain -- Codegen Transport`",
+			"Store::Derived::Container is empty; run `cargo run -q -p Maintain -- Codegen Transport`",
 		),
 
 		Err(Why) => Out.Info(
 			"redb-pending",
 
-			&format!("Store::Derived::SurfaceDescriptor unavailable: {Why}"),
+			&format!("Store::Derived::Container unavailable: {Why}"),
 		),
 	}
 
@@ -1101,8 +1124,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 /// Map a declared schema kind spelling to the normalized taxonomy declaration kind.
 fn Declaration_Kind(
 	Raw:&str,
-) -> Option<Common::SurfaceTaxonomy::TypeShape::DeclarationKind::Enum> {
-	use Common::SurfaceTaxonomy::TypeShape::DeclarationKind::Enum;
+) -> Option<Common::Surface::TypeShape::DeclarationKind::Enum> {
+	use Common::Surface::TypeShape::DeclarationKind::Enum;
 
 	match Raw.trim().to_ascii_lowercase().as_str() {
 		"interface" => Some(Enum::Interface),
@@ -1146,12 +1169,12 @@ fn Split_ID(ID:&str) -> (String, String) {
 }
 
 /// Read one text column of a derived row, or the empty string.
-fn Cell_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+fn Cell_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.map(|Column| match &Column.Value {
-			Store::Derived::Value::Enum::Text(Text) => Text.clone(),
+			Store::Derived::Value::DerivedValueEnum::Text(Text) => Text.clone(),
 
 			_ => String::new(),
 		})

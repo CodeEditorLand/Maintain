@@ -10,14 +10,14 @@
 //!   contract.
 
 /// Hand each file to the program that owns its language.
-pub fn Fn(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
-	let Shells = crate::Model::Run::Collect::Fn(Targets, Kind::Enum::Shell);
+pub fn Fn(LandRoot:&Path, Targets:&[Target::Struct]) -> ErrorResultType<()> {
+	let Shells = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Shell);
 
-	let Scripts = crate::Model::Run::Collect::Fn(Targets, Kind::Enum::Prettier);
+	let Scripts = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Prettier);
 
-	let Pythons = crate::Model::Run::Collect::Fn(Targets, Kind::Enum::Python);
+	let Pythons = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Python);
 
-	let Crates = crate::Model::Run::Collect::Fn(Targets, Kind::Enum::Rust);
+	let Crates = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Rust);
 
 	Shell::Fn(LandRoot, &Shells)?;
 
@@ -28,17 +28,17 @@ pub fn Fn(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
 	Rust::Fn(LandRoot, &Crates)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Pool;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
-	Context::Tree,
 	Kind,
-	Model::{Report, Show},
-	Outcome,
-	Program::{Python, Rust, Shell, TypeScript},
-	Rule::{Blank, Keys, LineEnding, Markdown},
+	Program::{
+		Python,
+		Rust,
+		Shell,
+		TypeScript,
+	},
 	Target,
 };

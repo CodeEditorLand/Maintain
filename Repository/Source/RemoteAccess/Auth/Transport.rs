@@ -67,14 +67,14 @@ pub mod Promisor {
 	///
 	/// Returns `Enum::Git` when the repository configuration cannot be opened
 	/// or its entries cannot be listed.
-	pub fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
+	pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<Vec<String>> {
 		let Settings = Handle
 			.config()
-			.map_err(|Cause| Enum::Git(format!("config: {}", Cause)))?;
+			.map_err(|Cause| RuntimeErrorEnum::Git(format!("config: {}", Cause)))?;
 
 		let mut Entries = Settings
 			.entries(None)
-			.map_err(|Cause| Enum::Git(format!("entries: {}", Cause)))?;
+			.map_err(|Cause| RuntimeErrorEnum::Git(format!("entries: {}", Cause)))?;
 
 		let mut Found:BBTreeSet<String> = BBTreeSet::new();
 
@@ -104,7 +104,7 @@ pub mod Promisor {
 	}
 
 	use bbtree::unsync::BBTreeSet;
-	use ::Generator::Runtime::Error::{Enum, Result::Type};
+	use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 }
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
@@ -114,11 +114,11 @@ pub mod Promisor {
 /// Returns `Enum::Git` when the handle, remote list, configuration write or
 /// promisor scan fails, and `Enum::Command` when `git` cannot be started for
 /// the section rename.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let Declared = Handle.remotes().map_err(|Cause| {
-		Enum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("remotes {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	let Names:Vec<String> = Declared
@@ -169,7 +169,7 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 									Handle
 										.remote_set_url(&Name, &Wanted)
 										.map_err(|Cause| {
-											Enum::Git(format!(
+											RuntimeErrorEnum::Git(format!(
 												"set-url {} {}: {}",
 												Target.Name, Name, Cause
 											))
@@ -206,7 +206,7 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 											Some(&Wanted),
 										)
 										.map_err(|Cause| {
-											Enum::Git(format!(
+											RuntimeErrorEnum::Git(format!(
 												"set-pushurl {} {}: {}",
 												Target.Name, Name, Cause
 											))
@@ -287,4 +287,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

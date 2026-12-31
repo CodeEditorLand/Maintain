@@ -1661,7 +1661,7 @@ fn Scratch(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 	)
 }
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicUsize, Ordering},
+use std::sync::atomic::{
+	AtomicUsize,
+	Ordering,
 };

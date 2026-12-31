@@ -18,7 +18,7 @@ fn Fn() {
 		Record.Revision.Digest().expect("a revision digest"),
 		&Identity::Snapshot::Digest::Fn(
 			Record.Schema,
-			Profile::Enum::Declared,
+			Profile::IdentityProfile::Declared,
 			&Snapshot
 		)
 	);
@@ -27,7 +27,7 @@ fn Fn() {
 		Record.Configuration.Digest().expect("a configuration digest"),
 		&Identity::Configuration::Digest::Fn(
 			Record.Schema,
-			Profile::Enum::Declared,
+			Profile::IdentityProfile::Declared,
 			&Configuration
 		)
 	);
@@ -35,21 +35,14 @@ fn Fn() {
 	assert_eq!(Evidence.Lock, Inventory.Lock);
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
-	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
 	Inventory,
 	Profile,
 	Schema,
 	Snapshot,
-	Struct,
 };
 
 use crate::Support::Environment::Fn as Environment;

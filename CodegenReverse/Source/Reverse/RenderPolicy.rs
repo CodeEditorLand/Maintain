@@ -24,7 +24,7 @@
 /// Returns `Enum::Manifest` when the policy text does not parse, does not
 /// carry a `RouteFacts` declaration with an initialiser, or the rewritten
 /// module does not round-trip.
-pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
+pub fn Fn(Rows:&[Route], Current:&str) -> ErrorResultType<String> {
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -44,7 +44,7 @@ pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
 
 	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
-		|Entry:&(&str, u8, usize, usize)| -> Type<String> {
+		|Entry:&(&str, u8, usize, usize)| -> ErrorResultType<String> {
 			let (Key, Kind, Shape, Proxy) = *Entry;
 
 			Ok(format!(
@@ -71,7 +71,7 @@ pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
 		"ReversePolicy.ts",
 		|Program, Edits| {
 			let Span = Find_RouteFacts(Program).ok_or_else(|| {
-				Syntactic::TypeScript::Rewrite::Fault::Enum::Missing(
+				Syntactic::TypeScript::Rewrite::Fault::RewriteFaultEnum::Missing(
 					"RouteFacts initializer".to_string(),
 				)
 			})?;
@@ -79,7 +79,7 @@ pub fn Fn(Rows:&[Route], Current:&str) -> Type<String> {
 			Edits.Replace(Span, Initializer.clone())
 		},
 	)
-	.map_err(|Each| Enum::Manifest(format!("reverse: {Each}")))?;
+	.map_err(|Each| RuntimeErrorEnum::Manifest(format!("reverse: {Each}")))?;
 
 	Ok(Rewritten)
 }
@@ -158,6 +158,10 @@ fn Quote(Text:&str) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-use Syntactic::TypeScript::Oxc::GetSpan;
-use ::DeriveReverse::Reverse::Project::Route::Struct::Struct as Route;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+
+use ::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute as Route;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

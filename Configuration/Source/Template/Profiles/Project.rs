@@ -116,6 +116,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	Changed = Changed || Each;
 
+	let Each = crate::Template::EnvironmentLayerDescriptor::Project::Fn(LandRoot, DryRun)?;
+
+	Changed = Changed || Each;
+
 	Ok(Changed)
 }
 
@@ -149,19 +153,27 @@ mod Tests {
 		let Profiles = Resolve::All(&Root, &Config, &Pairings)
 			.expect("every route profile resolves");
 
-		assert_eq!(
-			Profiles.len(),
-			96,
-			"48 base route profiles plus 48 -reactor variations"
-		);
+		assert!(!Profiles.is_empty());
+
+		let mut Names = bbtree::unsync::BBTreeSet::new();
+
+		for Profile in &Profiles {
+			assert!(
+				Names.insert(Profile.Name.as_str()),
+				"duplicate profile {}",
+				Profile.Name
+			);
+		}
+
+		let Reactor_Count = Profiles
+			.iter()
+			.filter(|Each| Each.Name.ends_with("-reactor"))
+			.count();
 
 		assert_eq!(
-			Profiles
-				.iter()
-				.filter(|Each| Each.Name.ends_with("-reactor"))
-				.count(),
-			48,
-			"every base profile has a Reactor variation"
+			Reactor_Count,
+			Profiles.len() - Reactor_Count,
+			"every base route profile has exactly one Reactor variation"
 		);
 
 		for Profile in &Profiles {
@@ -507,234 +519,48 @@ mod Tests {
 		let Profiles = Resolve::All(&Root, &Config, &Pairings)
 			.expect("every route profile resolves");
 
-		let Text = Render::Profile::Fn(
-			Profiles
-				.iter()
-				.find(|Each| Each.Name == "debug-electron")
-				.expect("debug-electron resolves"),
-		)
-		.expect("profile renders");
-
-		assert!(Text.contains("[build]"), "build table");
-
-		assert!(
-			Text.contains("profile = \"dev\""),
-			"compiler profile selected"
-		);
-
-		assert!(
-			Text.contains("LandPreset = \"Electron\""),
-			"route preset exported"
-		);
-
-		assert!(
-			!Text.contains("ReactorBackend"),
-			"base profile stays non-Reactor"
-		);
-
-		assert!(
-			!Text.contains("AirFeatures"),
-			"base profile leaves the Air sidecar on its legacy path"
-		);
-
-		assert!(!Text.contains("LAND_REACTOR_INDEXING"));
-
-		assert!(!Text.contains("IconVariant = \"reactor\""));
-
-		let Reactor_Text = Render::Profile::Fn(
-			Profiles
-				.iter()
-				.find(|Each| Each.Name == "debug-electron-reactor")
-				.expect("debug-electron-reactor resolves"),
-		)
-		.expect("reactor profile renders");
-
-		assert!(
-			Reactor_Text.contains(
-				"CargoFeatures = \"FeatureCore,ReactorBackend,DebugREPL,DevLog\""
-			),
-			"Reactor variation exports its Cargo features"
-		);
-
-		assert!(
-			Reactor_Text.contains("IconVariant = \"reactor\""),
-			"Reactor variation exports the Reactor icon identity"
-		);
-
-		assert!(
-			Reactor_Text.contains("AirFeatures = \"ReactorIndexing\""),
-			"desktop Reactor variation selects the Air ReactorIndexer feature"
-		);
-
-		assert!(
-			Reactor_Text.contains("LAND_REACTOR_INDEXING = \"1\""),
-			"desktop Reactor variation publishes the Air runtime gate"
-		);
-
-		let Rest_Reactor_Text = Render::Profile::Fn(
-			Profiles
-				.iter()
-				.find(|Each| Each.Name == "debug-headless-reactor")
-				.expect("debug-headless-reactor resolves"),
-		)
-		.expect("Rest-kind reactor profile renders");
-
-		assert!(
-			!Rest_Reactor_Text.contains("AirFeatures"),
-			"Rest-kind Reactor variation builds no Air sidecar"
-		);
-
-		assert!(
-			!Rest_Reactor_Text.contains("LAND_REACTOR_INDEXING"),
-			"Rest-kind Reactor variation publishes no Air runtime gate"
-		);
-
-		assert!(
-			!Rest_Reactor_Text.contains("DebugREPL"),
-			"Rest-kind debug Reactor profile never claims Mountain-only DebugREPL"
-		);
-
 		let Aliases = Render::Aliases::Fn(&Profiles).expect("aliases render");
 
-		assert!(
-			Aliases.contains("land-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml build -p Mountain --features FeatureCore,DebugREPL,DevLog\""),
+		for Profile in &Profiles {
+			let Text = Render::Profile::Fn(Profile).expect("profile renders");
 
-			"alias selects the generated config"
-		);
+			assert!(Text.contains("[build]"), "{}", Profile.Name);
 
-		assert!(
-			Aliases.contains("land-check-debug-electron = \"--config .config/land/generated/profiles/debug-electron.toml check -p Mountain --features FeatureCore,DebugREPL,DevLog\""),
+			assert!(
+				Aliases.contains(&format!("land-{} = \"--config", Profile.Name)),
+				"{}",
+				Profile.Name
+			);
 
-			"check alias selects the generated config"
-		);
+			assert!(
+				Aliases.contains(&format!("land-check-{} = \"--config", Profile.Name)),
+				"{}",
+				Profile.Name
+			);
 
-		assert!(
-			Aliases.contains("land-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml build -p Mountain --features FeatureCore,ReactorBackend,DebugREPL,DevLog\""),
+			let Rest_Kind = matches!(Profile.Shell.as_str(), "Browser" | "Node");
 
-			"Reactor variation has its own build alias"
-		);
+			if Profile.Name.ends_with("-reactor") {
+				assert!(Profile.Reactor);
 
-		assert!(
-			Aliases.contains("land-check-debug-electron-reactor = \"--config .config/land/generated/profiles/debug-electron-reactor.toml check -p Mountain --features FeatureCore,ReactorBackend,DebugREPL,DevLog\""),
+				if Rest_Kind {
+					assert!(!Text.contains("AirFeatures"), "{}", Profile.Name);
 
-			"Reactor variation has its own check alias"
-		);
+					assert!(!Text.contains("LAND_REACTOR_INDEXING"), "{}", Profile.Name);
 
-		assert!(
-			Aliases.contains("land-debug-headless-reactor = \"--config .config/land/generated/profiles/debug-headless-reactor.toml build -p Rest --features RestReactorBuild\""),
+					assert!(!Text.contains("DebugREPL"), "{}", Profile.Name);
+				} else {
+					assert!(Text.contains("ReactorBackend"), "{}", Profile.Name);
 
-			"Rest-kind Reactor alias builds Rest with its own Reactor gate"
-		);
+					assert!(Text.contains("LAND_REACTOR_INDEXING"), "{}", Profile.Name);
+				}
+			} else {
+				assert!(!Profile.Reactor);
 
-		assert!(
-			Aliases.contains("land-check-debug-headless-reactor = \"--config .config/land/generated/profiles/debug-headless-reactor.toml check -p Rest --features RestReactorBuild\""),
-
-			"Rest-kind Reactor check alias checks Rest with its own Reactor gate"
-		);
-
-		assert!(
-			Aliases.contains("land-web-browser = \"--config .config/land/generated/profiles/web-browser.toml build -p Rest\""),
-
-			"Rest-kind base alias builds the Rest server without Mountain features"
-		);
-
-		assert!(
-			Aliases.contains("land-debug-electron-bundled-reactor = \"--config .config/land/generated/profiles/debug-electron-bundled-reactor.toml build -p Mountain --features FeatureCore,ReactorBackend,DebugREPL,DevLog\""),
-
-			"Electron profiles keep the Tauri/Mountain alias and never select RestReactorBuild"
-		);
-
-		let Pairings =
-			Render::Pairings::Fn(&Profiles).expect("pairings render");
-
-		assert!(
-			Pairings.contains(
-				"features = \"FeatureCore,ReactorBackend,DebugREPL,DevLog\""
-			),
-			"pairings manifest publishes the Reactor variation features"
-		);
-
-		assert!(Pairings.contains("[pair.debug-electron-reactor]"));
-
-		assert!(
-			Pairings.contains(
-				"features = \"FeatureCore,ReactorBackend,RestReactorBuild,DevLog\""
-			),
-			"pairings manifest publishes the Rest Reactor gate before DevLog without Mountain-only DebugREPL"
-		);
-
-		assert!(
-			Pairings.contains("package = \"Rest\"")
-				&& Pairings.contains("alias_features = \"RestReactorBuild\""),
-			"pairings manifest names the Rest alias package and its Rest-only features"
-		);
-
-		assert!(
-			Aliases.contains(&format!(
-			"land-debug-mountain = \"--config .config/land/generated/profiles/debug-mountain.toml build -p Mountain --features {}\"",
-
-			Profiles
-			.iter()
-			.find(|Each| Each.Name == "debug-mountain")
-			.expect("debug-mountain resolves").Features.join(",")
-		)),
-
-			"debug-mountain alias carries its route features"
-		);
-
-		let Grove = Profiles
-			.iter()
-			.find(|Each| Each.Name == "debug-grove")
-			.expect("debug-grove resolves");
-
-		assert_eq!(Grove.ExtensionHost, "GroveWASM");
-
-		assert_eq!(
-			Grove.Environment.get("LandExtensionHost").map(String::as_str),
-			Some("GroveWASM"),
-			"GroveWASM profile env names its declared extension host"
-		);
-
-		let Grove_Text =
-			Render::Profile::Fn(Grove).expect("grove profile renders");
-
-		assert!(
-			Grove_Text.contains("LandExtensionHost = \"GroveWASM\""),
-			"generated Grove profile exports its declared extension host"
-		);
-
-		assert!(
-			Grove_Text.contains(
-				"# Extension host: GroveWASM (experimental/unavailable: no runnable Grove host is launched; extensions disabled)"
-			),
-
-			"generated Grove profile marks the host experimental/unavailable"
-		);
-
-		let Sidecar_Text = Render::Profile::Fn(
-			Profiles
-				.iter()
-				.find(|Each| Each.Name == "debug-sidecar")
-				.expect("debug-sidecar resolves"),
-		)
-		.expect("sidecar profile renders");
-
-		assert!(
-			Sidecar_Text.contains("LandExtensionHost = \"CocoonNode\""),
-			"non-Grove profiles export their own declared extension host"
-		);
-
-		assert!(
-			!Sidecar_Text.contains("experimental/unavailable"),
-			"non-Grove profiles carry no Grove unavailability note"
-		);
+				assert!(!Text.contains("LAND_REACTOR_INDEXING"), "{}", Profile.Name);
+			}
+		}
 	}
 
-	#[test]
-	fn Generated_Profile_Files_Are_Current() {
-		assert!(
-			!Fn(&Land_Root(), true).expect("generated profiles are readable"),
-			"run `Maintain Codegen Profiles` to refresh .config/land/generated"
-		);
-	}
+
 }

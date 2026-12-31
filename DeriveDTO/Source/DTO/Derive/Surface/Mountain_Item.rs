@@ -123,24 +123,18 @@ pub fn Fn(
 	Err(format!("{}: item `{Struct}` is not declared", At.display()))
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use syn::{
-	Attribute,
 	Fields,
-	GenericArgument,
 	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
 	parse::Parser as _,
 };
 
 use crate::DTO::{
 	Model::{
-		Item_Kind::Enum as Item_Kind,
-		Mountain_Item::Struct as Mountain_Item,
+		Item_Kind::ModelItem_Kind as Item_Kind,
+		Mountain_Item::ModelMountain_Item as Mountain_Item,
 	},
 	Parse::Parse_Serde::Fn as Parse_Serde,
 	Wire::{

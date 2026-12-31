@@ -298,12 +298,12 @@ fn Snapshots(
 	Out
 }
 
-fn Fixture() -> Facts::Struct {
+fn Fixture() -> Facts::FeatureConformanceFactsRow {
 	let Features = Features();
 
 	let Capabilities = Capabilities();
 
-	Facts::Struct {
+	Facts::FeatureConformanceFactsRow {
 		Snapshots:Snapshots(&Features, &Capabilities),
 
 		Features,
@@ -316,7 +316,7 @@ fn Fixture() -> Facts::Struct {
 	}
 }
 
-fn Accepted(Facts:&mut Facts::Struct) -> Matrix {
+fn Accepted(Facts:&mut Facts::FeatureConformanceFactsRow) -> Matrix {
 	let First = Compute::Fn(Facts).expect("first derive");
 
 	let Ratchet = Baseline::Build(&First).expect("baseline build");
@@ -404,15 +404,25 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 		Matrix.Invariants
 	);
 
-	assert_eq!(Matrix.Counts.Profiles, 96);
+	let Plans = Plan::All().len();
 
-	assert_eq!(Matrix.Counts.Features, 6);
+	let Flavors = FlavorEnum::All().len();
 
-	assert_eq!(Matrix.Counts.Capabilities, 2);
+	assert_eq!(Matrix.Counts.Profiles, Facts.Snapshots.len());
 
-	assert_eq!(Matrix.Counts.Cells, (6 + 2) * 16);
+	assert_eq!(Matrix.Counts.Features, Facts.Features.len());
 
-	assert_eq!(Matrix.Counts.Assignments, 96 * (6 + 2));
+	assert_eq!(Matrix.Counts.Capabilities, Facts.Capabilities.len());
+
+	assert_eq!(
+		Matrix.Counts.Cells,
+		(Facts.Features.len() + Facts.Capabilities.len()) * Plans * Flavors
+	);
+
+	assert_eq!(
+		Matrix.Counts.Assignments,
+		Facts.Snapshots.len() * (Facts.Features.len() + Facts.Capabilities.len())
+	);
 
 	assert_eq!(Matrix.Counts.Unclassified, 0);
 
@@ -427,7 +437,9 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 		.filter(|Each| Each.Plan == Plan::Reactor)
 		.count();
 
-	assert_eq!((Legacy, Reactor), (48, 48));
+	assert_eq!(Legacy, Reactor, "both plans cover every profile");
+
+	assert_eq!(Legacy + Reactor, Facts.Snapshots.len());
 
 	for Flavor in FlavorEnum::All() {
 		for Plan in Plan::All() {
@@ -896,7 +908,11 @@ fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
 		})
 		.collect();
 
-	assert_eq!(Dropped_Rows.len(), 16, "one dropped row per plan x flavor");
+	assert_eq!(
+		Dropped_Rows.len(),
+		Plan::All().len() * FlavorEnum::All().len(),
+		"one dropped row per plan x flavor"
+	);
 
 	assert!(!Matrix.Ok());
 
@@ -1038,7 +1054,7 @@ fn Reactor_Parity_Drop_Fails() {
 	let Parity:Vec<&super::Model::ParityRow> =
 		Matrix.Parity.iter().filter(|Each| Each.ID == "DevLog").collect();
 
-	assert_eq!(Parity.len(), 8);
+	assert_eq!(Parity.len(), FlavorEnum::All().len(), "one parity row per flavor");
 
 	assert!(
 		Parity

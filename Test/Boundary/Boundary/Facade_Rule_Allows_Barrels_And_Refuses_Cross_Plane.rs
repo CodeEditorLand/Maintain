@@ -186,6 +186,4 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-use std::path::{Path, PathBuf};
-
 use ::Boundary;

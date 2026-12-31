@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 # The store layout constant and the typed Rest fact readers the ledger reads.
 Common = { workspace = true }
 # The typed Channel, Reverse, DTO, Transport and Implementation::Path owners the ledger projects.

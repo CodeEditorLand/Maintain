@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// Collect every string literal of one expression.
-pub struct Struct(pub BBTreeSet<String>);
+pub struct RoutesLiterals(pub BBTreeSet<String>);
 
 #[path = "Literals/ImplVisit.rs"]
 pub mod ImplVisit;

@@ -25,19 +25,10 @@ fn Fn() {
 	assert_eq!(Release.Revision.Digest(), Debug.Revision.Digest());
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
-	Dependency,
 	Digest,
-	Error,
 	Fingerprint,
-	Inventory,
 	Profile,
-	Schema,
-	Snapshot,
-	Struct,
 };

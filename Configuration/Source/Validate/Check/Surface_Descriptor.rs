@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Derives the canonical `Common::Notice::NoticeBody` rows through
+//! - Derives the canonical `Common::Notice::SurfaceDescriptor` (`Notice<SurfaceKind>`) rows through
 //!   `DeriveTransport::Transport::Fn` and
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` and validates
-//!   every row through `Common::Surface::Validate::Rows`.
+//!   every row body through `Common::Surface::Validate::Rows`.
 //! - Reports the measurement summary (counts by kind/pattern/family/owner/state/
 //!   implementation/verification, weighted support score, Disabled separate
 //!   from Missing/Stub) and requires every source family to have rows.
@@ -33,7 +33,7 @@
 use ::ValidateModel::{Options, Report};
 
 /// Runs the canonical SurfaceDescriptor validation checks.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("surface-descriptor");
@@ -61,7 +61,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	match Common::Surface::Validate::Rows(&Rows) {
+	match Common::Surface::Validate::Rows(&Bodies) {
 		Ok(()) => Out.Pass(
 			"descriptor-rows",
 			&format!("{} SurfaceDescriptor rows validate", Rows.len()),
@@ -70,7 +70,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => Out.Error("descriptor-rows", &Why),
 	}
 
-	let Measured = Common::Surface::Measurement::Struct::Count(&Rows);
+	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
+		Rows.iter().map(|Row| Row.Body.clone()).collect();
+
+	let Measured = Common::Surface::Measurement::Struct::Count(&Bodies);
 
 	Out.Pass("measurement", &Measured.Summary());
 
@@ -138,7 +141,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Some(Row) = Rows
 			.iter()
-			.find(|Row| Row.Family == "Service" && Row.Member == Capability.Name)
+			.find(|Row| Row.Body.Family == "Service" && Row.Body.Member == Capability.Name)
 		else {
 			Out.Error(
 				"service-coverage",
@@ -151,32 +154,32 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		};
 
-		if Row.Owner != Expected_Owner {
+		if Row.Body.Owner != Expected_Owner {
 			Out.Error(
 				"service-owner",
 				&format!(
 					"surface-descriptor: capability `{}` Service row owner `{}` disagrees with FeatureCore::Service owner `{Expected_Owner}`",
-					Capability.Name, Row.Owner
+					Capability.Name, Row.Body.Owner
 				),
 			);
 		}
 
-		if Row.Tier != Expected_Tier {
+		if Row.Body.Tier != Expected_Tier {
 			Out.Error(
 				"service-tier",
 				&format!(
 					"surface-descriptor: capability `{}` Service row tier `{}` disagrees with derived tier default `{Expected_Tier}`",
-					Capability.Name, Row.Tier
+					Capability.Name, Row.Body.Tier
 				),
 			);
 		}
 
-		if Row.Capability != Capability.Name {
+		if Row.Body.Capability != Capability.Name {
 			Out.Error(
 				"service-capability",
 				&format!(
 					"surface-descriptor: capability `{}` Service row carries capability `{}`",
-					Capability.Name, Row.Capability
+					Capability.Name, Row.Body.Capability
 				),
 			);
 		}
@@ -186,24 +189,24 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Capability.TierGate.Key()
 		);
 
-		if Row.Guard != Expected_Guard {
+		if Row.Body.Guard != Expected_Guard {
 			Out.Error(
 				"service-guard",
 				&format!(
 					"surface-descriptor: capability `{}` Service row guard `{}` disagrees with descriptor policy `{Expected_Guard}`",
-					Capability.Name, Row.Guard
+					Capability.Name, Row.Body.Guard
 				),
 			);
 		}
 
 		if Expected_Host == ::FeatureCore::Service::Host_Rust
-			&& !::FeatureCore::Service::Is_Rust_Owner(&Row.Owner)
+			&& !::FeatureCore::Service::Is_Rust_Owner(&Row.Body.Owner)
 		{
 			Out.Error(
 				"service-host-owner",
 				&format!(
 					"surface-descriptor: RustHost capability `{}` names non-Rust owner `{}`; a native host boundary must have one Rust host owner",
-					Capability.Name, Row.Owner
+					Capability.Name, Row.Body.Owner
 				),
 			);
 		}
@@ -211,7 +214,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	if Rows
 		.iter()
-		.filter(|Row| Row.Family == "Service")
+		.filter(|Row| Row.Body.Family == "Service")
 		.count()
 		== 0
 	{
@@ -224,7 +227,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	for RPC in ["CheckForUpdates", "DownloadUpdate", "ApplyUpdate"] {
 		if !Rows
 			.iter()
-			.any(|Row| Row.Shape == "AirService" && Row.Member == RPC)
+			.any(|Row| Row.Body.Shape == "AirService" && Row.Body.Member == RPC)
 		{
 			Out.Error(
 				"airservice-coverage",
@@ -246,7 +249,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	] {
 		if !Rows
 			.iter()
-			.any(|Row| Row.Shape == "IPC" && Row.Member == Wire)
+			.any(|Row| Row.Body.Shape == "IPC" && Row.Body.Member == Wire)
 		{
 			Out.Error(
 				"update-wire-coverage",
@@ -265,10 +268,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		match Rows
 			.iter()
-			.find(|Row| Row.Shape == "OperationClass" && Row.Member == Class.Class)
+			.find(|Row| Row.Body.Shape == "OperationClass" && Row.Body.Member == Class.Class)
 		{
 			Some(Row) => {
-				if Row.Family != "Policy" || Row.EffectPolicy != Expected_Effect {
+				if Row.Body.Family != "Policy" || Row.Body.EffectPolicy != Expected_Effect {
 					Out.Error(
 						"policy-parity",
 						&format!(
@@ -329,7 +332,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 	}
 
-	match Common::Surface::Closure::Conform::Rows(&Rows) {
+	match Common::Surface::Validate::Conform::Rows(&Bodies) {
 		Ok(()) => Out.Pass(
 			"closure-conformance",
 			"every SurfaceDescriptor row is derived-source conformant with concrete test/certificate anchors and explicit disable decisions",
@@ -340,10 +343,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Required:Vec<(Common::Surface::Kind::Enum, &str, &str)> = Rows
 		.iter()
-		.map(|Row| (Row.Kind, Row.Shape.as_str(), Row.Member.as_str()))
+		.map(|Row| (Row.Body.Kind, Row.Body.Shape.as_str(), Row.Body.Member.as_str()))
 		.collect();
 
-	match Common::Surface::Closure::Conform::Coverage(&Rows, &Required) {
+	match Common::Surface::Validate::Conform::Coverage(&Bodies, &Required) {
 		Ok(()) => Out.Pass(
 			"closure-coverage",
 			&format!("{} derived boundary members each have exactly one conformant row", Required.len()),
@@ -352,15 +355,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => Out.Error("closure-coverage", &Why),
 	}
 
-	let Gaps = Common::Surface::Closure::Plan::Collect(&Rows);
+	let Gaps = Common::Surface::Gap::Collect(&Bodies);
 
-	let ClosureReport = Common::Surface::Closure::Report::Struct::Of(&Rows);
+	let ClosureReport = Common::Surface::Report::SurfaceReportRow::Of(&Bodies);
 
 	Out.Pass("closure-report", &ClosureReport.Summary());
 
-	match Common::Surface::Closure::Graph::Build(&Rows) {
+	match Common::Surface::Gap::Graph::Build(&Bodies) {
 		Ok(ClosureGraph) => {
-			match Common::Surface::Closure::Graph::Evaluate(&ClosureGraph) {
+			match Common::Surface::Gap::Graph::Evaluate(&ClosureGraph) {
 				Ok(Evaluation) => Out.Pass(
 					"closure-graph",
 					&format!(
@@ -379,86 +382,65 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	match ::DeriveTransport::Transport::Project::TypeShape::Fn(&Root) {
-		Ok(Catalog) => {
-			match Catalog.Validate() {
-				Ok(()) => Out.Pass(
-					"type-shape-catalog",
-					&format!("{} TypeShape self-description rows validate", Catalog.Count()),
-				),
-
-				Err(Why) => Out.Error("type-shape-catalog", &Why),
-			}
-
-			match Catalog.Coverage() {
-				Ok(()) => Out.Pass(
-					"type-shape-coverage",
-					"every CoreType framework type is described by a derived TypeShape row",
-				),
-
-				Err(Why) => Out.Error("type-shape-coverage", &Why),
-			}
-
-			let SelfRows = Catalog.Describe();
-
-			match Common::Surface::Validate::Rows(&SelfRows) {
-				Ok(()) => Out.Pass(
-					"type-shape-describe",
-					&format!("{} TypeShape rows project to valid SurfaceDescriptor rows", SelfRows.len()),
-				),
-
-				Err(Why) => Out.Error("type-shape-describe", &Why),
-			}
-
-			match Common::Surface::Closure::Conform::Rows(&SelfRows) {
-				Ok(()) => Out.Pass(
-					"type-shape-conformance",
-					"TypeShape self-description rows are derived-source conformant",
-				),
-
-				Err(Why) => Out.Error("type-shape-conformance", &Why),
-			}
-
-			Out.Pass("type-shape-measurement", &Catalog.Measure().Summary());
-
-			let SelfGaps = Catalog.Gaps();
-
-			if SelfGaps.is_empty() {
-				Out.Pass(
-					"type-shape-closure",
-					"framework self-description closes with zero open gaps",
-				);
-			} else {
-				Out.Error(
-					"type-shape-closure",
-					&format!("framework self-description has {} open gaps", SelfGaps.len()),
-				);
-			}
-
-			let CountMarker = format!("pub const COUNT:usize = {};", Catalog.Count());
-
-			let _ = CountMarker;
-
-			for (Path, Fresh) in [(
-				"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
-				Catalog.Render_Rust(),
-			)] {
-				match Hosted::Scan::File::Text(&Root.join(Path)) {
-					Ok(Text) if Text == Fresh => Out.Pass(
-						"type-shape-projection",
-						&format!("{Path} equals the fresh TypeShapeCatalog projection"),
-					),
-
-					Ok(_) => Out.Error(
-						"type-shape-projection",
-						&format!("{Path} differs from the fresh TypeShapeCatalog projection; run `cargo run -q -p Maintain -- Codegen Transport`"),
-					),
-
-					Err(Error) => Out.Error("type-shape-projection", &format!("{Path}: {Error}")),
+		Ok(Registry) => {
+			for Descriptor in Registry.Descriptors() {
+				if let Err(Why) = Common::Notice::Validation::Validate_Descriptor(Descriptor) {
+					Out.Error("type-descriptor-catalog", &Why);
 				}
+			}
+
+			if Out.Counts().Error == 0 {
+				Out.Pass(
+					"type-descriptor-catalog",
+					&format!(
+						"{} TypeDescriptor rows validate through the canonical Ontology owner",
+						Registry.Len()
+					),
+				);
+			}
+
+			let Graph = Registry.Graph();
+
+			match Common::Notice::Validation::Validate_Graph_Body(&Graph.Body) {
+				Ok(()) => Out.Pass(
+					"type-graph",
+					&format!(
+						"TypeGraph over {} TypeDescriptor rows has {} typed relations",
+						Graph.Body.Descriptors.len(),
+						Graph.Body.Relations.len()
+					),
+				),
+
+				Err(Why) => Out.Error("type-graph", &Why),
+			}
+
+			match ::DeriveTransport::Transport::Project::TypeShape::Render_Rust(&Root) {
+				Ok(Fresh) => {
+					let Path = "Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs";
+
+					match Hosted::Scan::File::Text(&Root.join(Path)) {
+						Ok(Text) if Text == Fresh => Out.Pass(
+							"type-descriptor-projection",
+							&format!("{Path} equals the fresh TypeDescriptorCatalog projection"),
+						),
+
+						Ok(_) => Out.Error(
+							"type-descriptor-projection",
+							&format!("{Path} differs from the fresh TypeDescriptorCatalog projection; run `cargo run -q -p Maintain -- Codegen Transport`"),
+						),
+
+						Err(Error) => Out.Error(
+							"type-descriptor-projection",
+							&format!("{Path}: {Error}"),
+						),
+					}
+				}
+
+				Err(Why) => Out.Error("type-descriptor-projection", &Why),
 			}
 		}
 
-		Err(Why) => Out.Error("type-shape-catalog", &Why),
+		Err(Why) => Out.Error("type-descriptor-catalog", &Why),
 	}
 
 	for (Path, Marker) in [
@@ -499,7 +481,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let Schema_Columns = <Common::Surface::Schema::SurfaceSchema as Common::Surface::Schema::Schema>::Columns();
+	match Common::Surface::Validate::Families() {
+		Ok(()) => Out.Pass(
+			"family-contract",
+			"Surface closed families are exhaustive and round-trip",
+		),
 
-	if Schema_Columns.len() == 29 {
-		Out.Pass("schema-contract", "SurfaceSchema declares 29 typed descriptor columns");
+		Err(Why) => Out.Error("family-contract", &Why),
+	}
+
+	Out
+}

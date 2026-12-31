@@ -1,8 +1,14 @@
 //! # Build::Package::Tests: unit fixtures for the package source, copy, stage and emitter
 
 use std::{
-	path::{Path, PathBuf},
-	time::{SystemTime, UNIX_EPOCH},
+	path::{
+		Path,
+		PathBuf,
+	},
+	time::{
+		SystemTime,
+		UNIX_EPOCH,
+	},
 };
 
 use bbtree::unsync::BBTreeMap;
@@ -68,8 +74,8 @@ fn Write_File(Base:&Path, Relative:&str, Bytes:&[u8]) {
 
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
-fn Empty_Configuration() -> crate::Configuration::Struct {
-	crate::Configuration::Struct {
+fn Empty_Configuration() -> crate::Configuration::MaintainConfigurationRow {
+	crate::Configuration::MaintainConfigurationRow {
 		Binary:None,
 
 		BuildCommands:None,
@@ -208,7 +214,7 @@ fn Tauri_Stage_Source(
 	Temp:&Temp,
 
 	Name:&str,
-) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
+) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow) {
 	let Land = Temp.Path.join("land");
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
@@ -347,7 +353,7 @@ fn Rest_Stage_Source(
 	Temp:&Temp,
 
 	Name:&str,
-) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
+) -> (Package_Source, crate::Build::Resolution::Plan::ResolutionPlanRow) {
 	let Land = Temp.Path.join("land");
 
 	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode");
@@ -2060,7 +2066,7 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 	)]));
 
 	assert!(Cache::Cross_Owner_Changed(&[String::from(
-		"Element/Maintain/BuildTarget/Source/Detect.rs"
+		"Element/Maintain/Configuration/Source/Build/Contract/Target.rs"
 	)]));
 
 	assert!(Cache::Cross_Owner_Changed(&[String::from(

@@ -8,8 +8,8 @@ pub fn Fn(
 
 	DryRun:bool,
 
-	Tally:&mut super::Counts::Struct,
-) -> Type<()> {
+	Tally:&mut super::Counts::InitCountsRow,
+) -> ErrorResultType<()> {
 	if Depth > super::Cap::Const || !At.is_dir() {
 		return Ok(());
 	}
@@ -20,7 +20,7 @@ pub fn Fn(
 		M!(Take_Ok_Or(git2::Repository::open(At), Found, _, return Ok(())));
 
 	let Declared = Handle.submodules().map_err(|Cause| {
-		Enum::Git(format!("submodules {}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Git(format!("submodules {}: {}", At.display(), Cause))
 	})?;
 
 	// Names first: `update` needs an owned `Submodule`, and the iterator
@@ -101,6 +101,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;

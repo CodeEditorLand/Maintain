@@ -29,6 +29,4 @@ fn Fn() {
 	}
 }
 
-use std::path::PathBuf;
-
 use LibraryMaintain::Build::Driver::Infer;

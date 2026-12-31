@@ -1,10 +1,10 @@
 # The ConsoleViewer image. `Maintain Console --Publish` projects this document into
-# Container/ConsoleViewer.Dockerfile, which is the file the compose stack builds;
+# TelemetryStack/ConsoleViewer.Dockerfile, which is the file the compose stack builds;
 # edit it here.
 #
-# The build context is the Land root (Container/Console.yaml's `context: ..`):
+# The build context is the Land root (TelemetryStack/Console.yaml's `context: ..`):
 # the crate has a path dependency on the vendored bbtree crate, which a context
-# of Container/ConsoleViewer alone cannot reach.
+# of TelemetryStack/ConsoleViewer alone cannot reach.
 
 # Both stages are the same Debian release on purpose: the binary is linked
 # against the build image's glibc, and a runtime stage one release behind fails
@@ -13,18 +13,25 @@ FROM rust:1-slim-trixie AS build
 
 WORKDIR /src
 
-COPY Container/ConsoleViewer/Cargo.toml ./Container/ConsoleViewer/Cargo.toml
+COPY TelemetryStack/ConsoleViewer/Cargo.toml ./TelemetryStack/ConsoleViewer/Cargo.toml
 
-COPY Container/ConsoleViewer/Source ./Container/ConsoleViewer/Source
+COPY TelemetryStack/ConsoleViewer/Source ./TelemetryStack/ConsoleViewer/Source
 
-# The one path dependency: `Container/ConsoleViewer/Cargo.toml` names
+# The Carrier path dependency (`../../Substrate/Carrier`) travels with its
+# source; its manifest is standalone (no Land workspace inheritance), so only
+# its own files and the vendored bbtree path dependency are needed here.
+COPY Substrate/Carrier/Cargo.toml ./Substrate/Carrier/Cargo.toml
+
+COPY Substrate/Carrier/Source ./Substrate/Carrier/Source
+
+# The one path dependency: `TelemetryStack/ConsoleViewer/Cargo.toml` names
 # `../../Dependency/Development/Dependency/bbtree/bbtree`. The crate's manifest
 # reads `../README.md`, so its sibling README travels with it.
 COPY Dependency/Development/Dependency/bbtree/README.md ./Dependency/Development/Dependency/bbtree/README.md
 
 COPY Dependency/Development/Dependency/bbtree/bbtree ./Dependency/Development/Dependency/bbtree/bbtree
 
-WORKDIR /src/Container/ConsoleViewer
+WORKDIR /src/TelemetryStack/ConsoleViewer
 
 # This crate is its own workspace and commits no Cargo.lock, so the build
 # resolves its dependency graph once. Commit a lockfile and restore `--locked`
@@ -42,9 +49,9 @@ RUN useradd --create-home --uid 10001 viewer
 WORKDIR /app
 
 # `AssetBundle::load` reads `assets` beside the executable.
-COPY --from=build /src/Container/ConsoleViewer/target/release/ConsoleViewer ./ConsoleViewer
+COPY --from=build /src/TelemetryStack/ConsoleViewer/target/release/ConsoleViewer ./ConsoleViewer
 
-COPY --from=build /src/Container/ConsoleViewer/target/release/assets ./assets
+COPY --from=build /src/TelemetryStack/ConsoleViewer/target/release/assets ./assets
 
 USER viewer
 

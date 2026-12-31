@@ -21,7 +21,7 @@ pub fn Fn(
 	Proxies:&[Store::Contract::Proxy::Type],
 
 	Schemas:&[Store::Contract::Schema::Type],
-) -> Result<Struct, Vec<String>> {
+) -> Result<ReverseProtocolRow, Vec<String>> {
 	let mut Interfaces:BBTreeMap<&str, &Store::Contract::Schema::Type> =
 		BBTreeMap::new();
 
@@ -31,7 +31,7 @@ pub fn Fn(
 		}
 	}
 
-	let mut Out = Struct {
+	let mut Out = ReverseProtocolRow {
 		Shapes:BBTreeSet::new(),
 
 		Members:BBTreeMap::new(),
@@ -104,4 +104,4 @@ pub fn Fn(
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Reverse::Protocol::Struct::Struct;
+use crate::Reverse::Protocol::Struct::ReverseProtocolRow;

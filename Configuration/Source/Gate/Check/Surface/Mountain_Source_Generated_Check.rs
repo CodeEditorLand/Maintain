@@ -170,7 +170,7 @@ pub fn Fn() -> Result<(), String> {
 			.map_err(|Cause| format!("temp reducer {ID}: {Cause}"))?;
 	}
 
-	let mut Directives = Compositional::Build::Build::Struct::New();
+	let mut Directives = Compositional::Build::Build::BuildBuild::New();
 
 	// `Settle_Registries` writes the expanded form under `OUT_DIR/Expanded`,
 	// which the build script sets; point it at the temp dir for the gate.
@@ -284,10 +284,12 @@ pub fn Fn() -> Result<(), String> {
 	}
 }
 
-use std::path::{Path, PathBuf};
-
 use Store::{
-	Build::{Check, Freeze, Lock},
+	Build::{
+		Check,
+		Freeze,
+		Lock,
+	},
 	Contract::{
 		Capability,
 		Channel,
@@ -301,11 +303,31 @@ use Store::{
 		Selection,
 		Service,
 	},
-	Flow::{Connection, Hook, Rail, Reducer},
-	Interface::{Boundary, Extension, ExtensionPoint, Host},
-	Inventory::{Keybinding, Menu},
-	Knowledge::{Concept, Mined},
-	Lifecycle::{Event, StateFamily, Terminal},
+	Flow::{
+		Connection,
+		Hook,
+		Rail,
+		Reducer,
+	},
+	Interface::{
+		Boundary,
+		Extension,
+		ExtensionPoint,
+		Host,
+	},
+	Inventory::{
+		Keybinding,
+		Menu,
+	},
+	Knowledge::{
+		Concept,
+		Mined,
+	},
+	Lifecycle::{
+		Event,
+		StateFamily,
+		Terminal,
+	},
 	Projection::{
 		Column,
 		Consumer,

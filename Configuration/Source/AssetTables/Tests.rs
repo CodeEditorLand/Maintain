@@ -710,7 +710,7 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 fn Projects_Icon_Variants_And_Asset_Graph() {
 	let Computed = Output();
 
-	assert_eq!(Computed.Icons.len(), ::Icon::Variant::Enum::All.len());
+	assert_eq!(Computed.Icons.len(), ::Icon::Variant::IconVariant::All.len());
 
 	assert_eq!(Computed.Counts.Icons, Computed.Icons.len());
 
@@ -718,7 +718,7 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 
 	assert_eq!(Computed.Counts.Gallery, Computed.Gallery.len());
 
-	for Variant in ::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::IconVariant::All {
 		let Row = Computed
 			.Icons
 			.iter()
@@ -1115,4 +1115,45 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Validate_Hooks_Refuse_Empty_And_Unknown_Theme_Kind() {
+	let Computed = Output();
+
+	assert!(::AssetTables::Model::Validate_Output(&Computed).is_ok());
+
+	let mut Wrong = Computed.clone();
+
+	Wrong.Counts.Themes += 1;
+
+	assert!(::AssetTables::Model::Validate_Output(&Wrong).is_err());
+
+	let mut Bad = Computed.clone();
+
+	let Theme = Bad.Themes.first_mut().expect("fixture must produce at least one theme row");
+
+	Theme.Kind = String::from("bogus");
+
+	assert!(::AssetTables::Model::Validate_Theme_Row(Theme).is_err());
+
+	Theme.Kind = String::from("theme");
+
+	Theme.ID = String::new();
+
+	assert!(::AssetTables::Model::Validate_Theme_Row(Theme).is_err());
+
+	let mut Bad = Computed.clone();
+
+	Bad.Findings.push(::AssetTables::Model::Finding {
+		Severity: String::from("Error"),
+
+		Code: String::new(),
+
+		Message: String::from("message"),
+
+		Subject: None,
+	});
+
+	assert!(::AssetTables::Model::Validate_Finding(Bad.Findings.last().unwrap()).is_err());
 }

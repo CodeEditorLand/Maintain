@@ -7,7 +7,7 @@
 //!   `Channel_Tuple_And_Test_Module_Calls_Are_Not_Read`,
 //!   `Define_Pinned_DefineRs`, `Diff_Pinned_LinesDiffComputers`,
 //!   `Discard_Pinned_ProgressReport`, `Handler_Pinned_TextfileRead`,
-//!   `Stub_Pinned_ChannelStub`, `Track_Pinned_Dispatcher`.
+//!   `Track_Pinned_Dispatcher`.
 //!
 //! ## Limits
 //!
@@ -33,9 +33,6 @@ pub mod Discard_Pinned_ProgressReport;
 
 #[path = "Extractor/Handler_Pinned_TextfileRead.rs"]
 pub mod Handler_Pinned_TextfileRead;
-
-#[path = "Extractor/Stub_Pinned_ChannelStub.rs"]
-pub mod Stub_Pinned_ChannelStub;
 
 #[path = "Extractor/Track_Pinned_Dispatcher.rs"]
 pub mod Track_Pinned_Dispatcher;

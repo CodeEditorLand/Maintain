@@ -18,7 +18,7 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&str,
-) -> Result<Vec<crate::Discard::Project::Record::Struct>, Vec<String>> {
+) -> Result<Vec<crate::Discard::Project::Record::ProjectRecordRow>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -37,6 +37,6 @@ pub fn Fn(
 }
 
 use crate::Discard::{
-	Extract::Collector::Struct as Collector,
+	Extract::Collector::ExtractCollector as Collector,
 	Project::Record,
 };

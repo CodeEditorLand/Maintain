@@ -102,4 +102,4 @@ fn Walk(Path:&std::path::Path, Out:&mut Map) {
 	}
 }
 
-use super::{Skip, Stamp::Struct as Stamp};
+use super::{Skip, Stamp::RunWatcherStamp as Stamp};

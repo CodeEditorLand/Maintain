@@ -5,9 +5,9 @@
 fn Fn() {
 	let Each = crate::Support::Record::Fn();
 
-	let mut Database = Database::Store::Struct::default();
+	let mut Database = Database::Store::DatabaseStoreRow::default();
 
-	let Input = Input::Struct::new(&Database, Each);
+	let Input = Input::QueryInputRow::new(&Database, Each);
 
 	assert_eq!(
 		Build::Fn(&Database, Input).clone(),
@@ -15,7 +15,9 @@ fn Fn() {
 	);
 }
 
-use ::Query::Setter;
-use ::Query::{Build, Input};
-use LibraryMaintain::Identity::{Capture, Fingerprint};
+use ::Query::{
+	Build,
+	Input,
+};
+
 use Store::Inventory::Query::Database;

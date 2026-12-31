@@ -33,8 +33,8 @@
 pub fn Fn(
 	Root:&std::path::Path,
 
-	Options:&crate::Options::Struct,
-) -> Result<crate::Result::Struct, String> {
+	Options:&crate::Options::ServiceGraphOptionsRow,
+) -> Result<crate::Result::ServiceGraphResultRow, String> {
 	let Graph = crate::BuildWorkbenchGraph::Fn(Root, Options)?;
 
 	let Analysis = crate::AnalyzeWorkbenchGraph::Fn(&Graph);
@@ -296,7 +296,7 @@ pub fn Fn(
 	let StateConsumerFiles:BBTreeSet<&String> =
 		Tauri.Consumers.values().flat_map(|Files| Files.iter()).collect();
 
-	let Summary = crate::Summary::Struct {
+	let Summary = crate::Summary::ServiceGraphSummaryRow {
 		facts:crate::Summary::FactsSummary {
 			services:Graph.Services.len(),
 
@@ -384,7 +384,7 @@ pub fn Fn(
 		},
 	};
 
-	Ok(crate::Result::Struct {
+	Ok(crate::Result::ServiceGraphResultRow {
 		Findings,
 
 		Summary,
@@ -399,7 +399,7 @@ pub fn Fn(
 	})
 }
 
-fn Readers(Bag:&crate::Bag::Struct, Key:&str) -> String {
+fn Readers(Bag:&crate::Bag::ServiceGraphBag, Key:&str) -> String {
 	Bag.Readers
 		.get(Key)
 		.map(|Files| Files.iter().cloned().collect::<Vec<_>>().join(", "))

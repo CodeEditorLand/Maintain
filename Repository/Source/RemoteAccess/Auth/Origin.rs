@@ -23,7 +23,7 @@
 ///
 /// Returns `Enum::Git` when the repository cannot be opened or the rename
 /// fails.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	match (
@@ -44,7 +44,7 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 					let Problems = Handle
 						.remote_rename("origin", "Source")
 						.map_err(|Cause| {
-							Enum::Git(format!(
+							RuntimeErrorEnum::Git(format!(
 								"rename origin {}: {}",
 								Target.Name, Cause
 							))
@@ -74,4 +74,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -11,14 +11,14 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Run the environment-driven legacy build path.
-pub fn Fn(Command:Vec<String>) -> Type<()> {
+pub fn Fn(Command:Vec<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let (Program, Args) = match Command.split_first() {
 		Some((Program, Args)) => (Program, Args),
 
 		None => {
-			return Err(::Generator::Runtime::Error::Enum::Refused(
+			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 				"legacy: name a command after `--`".to_string(),
 			));
 		},
@@ -34,7 +34,7 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 		0 => Ok(()),
 
 		Code => {
-			Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"legacy: {} exited {}",
 				Program, Code
 			)))
@@ -42,5 +42,5 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

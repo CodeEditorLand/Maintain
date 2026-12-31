@@ -5,7 +5,7 @@
 fn Fn() {
 	let Each = crate::Support::Captured::Fn();
 
-	assert!(matches!(Each.Configuration, Coverage::Enum::Partial(_)));
+	assert!(matches!(Each.Configuration, Coverage::IdentityCoverageEnum::Partial(_)));
 
 	assert_eq!(
 		Each.Configuration
@@ -17,19 +17,9 @@ fn Fn() {
 	);
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
 	Coverage,
-	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
 };

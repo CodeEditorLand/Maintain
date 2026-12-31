@@ -30,10 +30,10 @@ pub fn Fn(
 	Path:&str,
 ) -> Result<
 	(
-		Vec<Alias::Struct>,
-		Vec<Predicate::Struct>,
-		Vec<Tier::Struct>,
-		Vec<Swallow::Struct>,
+		Vec<Alias::ProjectAlias>,
+		Vec<Predicate::ProjectPredicateRow>,
+		Vec<Tier::ProjectTier>,
+		Vec<Swallow::ProjectSwallow>,
 	),
 	Vec<String>,
 > {

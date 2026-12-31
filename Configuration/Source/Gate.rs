@@ -111,7 +111,7 @@ pub mod Complete_Inputs;
 /// outcome rows without running the checks; a miss runs
 /// `Gate::Incremental::Run_All` over `Gate::Checks` and the derivation gates
 /// and records the outcome rows only when every row passed.
-pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
+pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Ok(Root) = ::Runtime::Root::Fn::Fn() else {

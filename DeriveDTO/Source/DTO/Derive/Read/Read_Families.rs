@@ -69,5 +69,5 @@ use bbtree::unsync::BBTreeSet;
 
 use crate::DTO::Manifest::{
 	Family::Const as Family_Table,
-	Family_Manifest::{Schema, Struct as Family_Manifest},
+	Family_Manifest::{Schema, ManifestFamily_Manifest as Family_Manifest},
 };

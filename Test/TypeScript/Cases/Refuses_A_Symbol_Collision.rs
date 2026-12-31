@@ -1,4 +1,4 @@
-//! # Test::TypeScript::Cases::Refuses_A_Symbol_Collision: A patch whose name is already an interface is refused by `Model::Source::Struct::Check`.
+//! # Test::TypeScript::Cases::Refuses_A_Symbol_Collision: A patch whose name is already an interface is refused by `Model::Source::Check::Fn`.
 
 #[test]
 fn Fn() {
@@ -15,5 +15,5 @@ fn Fn() {
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };

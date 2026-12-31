@@ -17,19 +17,19 @@ pub fn Fn(
 	Out:Option<std::path::PathBuf>,
 
 	ByCrate:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Root = M!(Take_Some_Or(Tree, Path, {
 		std::env::current_dir()
-			.map_err(::Generator::Runtime::Error::Enum::IO)?
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?
 	}));
 
 	if ByCrate {
 	let Rows = ::Census::By_Crate::Fn(&Root)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		for (Name, Each) in &Rows {
 			::Runtime::Report::Line::Fn(
-				Evidential::Record::Word::Enum::Enum::Note,
+				Evidential::Record::Word::Enum::RecordWord::Note,
 				&[
 					Name,
 					&Each.Files.to_string(),
@@ -43,10 +43,10 @@ pub fn Fn(
 	}
 
 	let Counts = ::Census::Fn::Fn(&Root)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Kind,
+		Evidential::Record::Word::Enum::RecordWord::Kind,
 		&[
 			"Census",
 			&Counts.Files.to_string(),
@@ -66,7 +66,7 @@ pub fn Fn(
 	];
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Note,
+		Evidential::Record::Word::Enum::RecordWord::Note,
 		&Panic,
 	);
 
@@ -79,7 +79,7 @@ pub fn Fn(
 	];
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Kind,
+		Evidential::Record::Word::Enum::RecordWord::Kind,
 		&Central,
 	);
 
@@ -90,7 +90,7 @@ pub fn Fn(
 				&format!(
 					"{}\n{}\n{}\n",
 					Evidential::Record::Text::Fn(
-						Evidential::Record::Word::Enum::Enum::Kind,
+						Evidential::Record::Word::Enum::RecordWord::Kind,
 						&[
 							"Census",
 							&Counts.Files.to_string(),
@@ -99,17 +99,17 @@ pub fn Fn(
 						],
 					),
 					Evidential::Record::Text::Fn(
-						Evidential::Record::Word::Enum::Enum::Note,
+						Evidential::Record::Word::Enum::RecordWord::Note,
 						&Panic
 					),
 					Evidential::Record::Text::Fn(
-						Evidential::Record::Word::Enum::Enum::Kind,
+						Evidential::Record::Word::Enum::RecordWord::Kind,
 						&Central
 					)
 				),
 			)
 			.map_err(|Cause| {
-				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(
+				::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(
 					Cause,
 				))
 			})?;
@@ -123,4 +123,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

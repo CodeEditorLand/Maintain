@@ -41,7 +41,4 @@ fn Fn() {
 	}
 }
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Build::Driver::Substitute;

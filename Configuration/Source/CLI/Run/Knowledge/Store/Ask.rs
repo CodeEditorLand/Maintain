@@ -19,7 +19,7 @@ pub fn Fn(
 	Digest:bool,
 
 	Store:Option<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -38,7 +38,7 @@ pub fn Fn(
 			(Some(Element), Some(Kind)) => (Element, Kind),
 
 			_ => {
-				return Err(::Generator::Runtime::Error::Enum::Refused(
+				return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 					"--Digest names one artefact: pass --Element \
 						 and --Kind"
 						.to_string(),
@@ -53,7 +53,7 @@ pub fn Fn(
 				Element,
 				Kind,
 			)
-			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?
 			.Digest
 		);
 
@@ -64,7 +64,7 @@ pub fn Fn(
 		std::path::Path::new(&Store),
 		Element.as_deref(),
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	let Artefacts:Vec<_> = Artefacts
 		.into_iter()
@@ -89,5 +89,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

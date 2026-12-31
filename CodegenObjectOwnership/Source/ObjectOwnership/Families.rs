@@ -19,6 +19,7 @@
 //! - Does not validate runtime registries; `ObjectOwnership::Verify_Runtime_Registries` does.
 
 /// The derived rows and provenance.
+#[derive(Clone)]
 pub struct Derived {
 	pub Ownership:Vec<Common::ObjectOwnership::Row::Row>,
 	pub Providers:Vec<Common::Provider::Registration::Row>,
@@ -751,6 +752,34 @@ fn Render_Provider_Table(Rows:&[Common::Provider::Registration::Row], Provenance
 	}
 	Out.push_str("];\n");
 	Out
+}
+
+
+/// Validates one Derived row: Provenance is required.
+pub fn Validate_Derived(Body:&Derived) -> Result<(), String> {
+	if Body.Provenance.trim().is_empty() {
+		return Err(String::from("CodegenObjectOwnershipDerived: Provenance is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenObjectOwnershipDerived Container kind (`Body = Derived`).
+Carrier::Define_Container_Kind!(
+	DerivedKind,
+	"CodegenObjectOwnershipDerived",
+	Derived,
+	Columns = ["Ownership", "Providers", "Provenance"],
+	Validate = Validate_Derived
+);
+/// Canonical Container row for one Derived.
+pub type DerivedContainer = Carrier::Row<DerivedKind>;
+
+impl Derived {
+	/// Wraps this Derived row as one canonical Container row.
+	pub fn As_Container(&self) -> DerivedContainer {
+		DerivedContainer::From_Body(format!("CodegenObjectOwnershipDerived:{}", self.Provenance), self.clone())
+	}
 }
 
 use std::path::Path;

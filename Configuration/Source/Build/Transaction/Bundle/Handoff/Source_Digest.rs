@@ -1,13 +1,13 @@
 //! # Build::Transaction::Bundle::Handoff::Source_Digest: Digest the compiled Rest inputs: `out`, extensions, product and manifest.
 
 /// Digest the compiled Rest inputs: `out`, extensions, product and manifest.
-pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
+pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
 	let Rest = LandRoot.join("Element/Rest/Target/Microsoft/VSCode");
 
 	let Out = Rest.join("out");
 
 	if !Out.is_dir() {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"Rest compiled tree absent at {}: run Rest server before \
 			 WorkbenchBundle",
 			Out.display()
@@ -16,7 +16,7 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
 
 	let mut Parts:Vec<String> =
 		vec![Store::Runtime::Publish::Digest::Fn(&Out).map_err(|Cause| {
-			Enum::Refused(format!("Rest out digest: {Cause}"))
+			RuntimeErrorEnum::Refused(format!("Rest out digest: {Cause}"))
 		})?];
 
 	for Name in
@@ -26,7 +26,7 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
 
 		if At.is_file() {
 			Parts.push(Store::Runtime::Publish::Digest::Fn(&At).map_err(
-				|Cause| Enum::Refused(format!("Rest {Name} digest: {Cause}")),
+				|Cause| RuntimeErrorEnum::Refused(format!("Rest {Name} digest: {Cause}")),
 			)?);
 		}
 	}
@@ -35,33 +35,26 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
 
 	if Extensions.is_dir() {
 		Parts.push(Store::Runtime::Publish::Digest::Fn(&Extensions).map_err(
-			|Cause| Enum::Refused(format!("Rest extensions digest: {Cause}")),
+			|Cause| RuntimeErrorEnum::Refused(format!("Rest extensions digest: {Cause}")),
 		)?);
 	}
 
 	Ok(Kernel::Identity::DigestOf::Fn(&Parts.join("|")))
 }
 
-use std::path::{Component, Path, PathBuf};
+use std::path::{
+	Path,
+};
 
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::{
-	Contract::Decision,
 	Transaction::Bundle::{
 		Contract::{
-			Handoff::Struct as Handoff,
-			ManifestSchema::Const as MANIFEST_SCHEMA,
-			Request::Struct as Request,
-			RequestSchema::Const as REQUEST_SCHEMA,
-		},
-		Handoff::{
-			Cache_Key::Fn as Cache_Key,
-			Ensure::Fn as Ensure,
-			Safe_Relative::Fn as Safe_Relative,
-			Safe_URL_Path::Fn as Safe_URL_Path,
-			Validate_Manifest::Fn as Validate_Manifest,
+			Handoff::ContractHandoff as Handoff,
 		},
 	},
 };

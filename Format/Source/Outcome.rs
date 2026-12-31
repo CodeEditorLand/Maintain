@@ -30,18 +30,36 @@ pub mod Skipped;
 
 /// The record of one pass over one file.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct FormatOutcomeRow {
 	/// The file the pass read.
 	pub Path:PathBuf,
 
 	/// The pass that read it.
-	pub Kind:crate::Kind::Enum,
+	pub Kind:crate::Kind::FormatKindEnum,
 
 	/// Whether the pass rewrote the file.
 	pub Changed:bool,
 
 	/// Whether the pass left the file alone because it is not its text.
 	pub Skipped:bool,
+}
+
+
+/// Canonical FormatFormatOutcomeRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	FormatOutcomeRowKind,
+	"FormatFormatOutcomeRow",
+	FormatOutcomeRow,
+	Columns = ["Path", "Kind", "Changed", "Skipped"]
+);
+/// Canonical Container row for one FormatOutcomeRow.
+pub type FormatOutcomeRowContainer = Carrier::Row<FormatOutcomeRowKind>;
+
+impl FormatOutcomeRow {
+	/// Wraps this FormatOutcomeRow row as one canonical Container row.
+	pub fn As_Container(&self) -> FormatOutcomeRowContainer {
+		FormatOutcomeRowContainer::From_Body(format!("FormatFormatOutcomeRow:{}", self.Changed), self.clone())
+	}
 }
 
 use std::path::PathBuf;

@@ -5,10 +5,10 @@
 pub(in crate::Exchange) fn Fn<T:serde::de::DeserializeOwned + Serialize>(
 	Store:&Path,
 
-	ScopeName:Scope::Enum,
+	ScopeName:Scope::KnowledgeScopeEnum,
 
 	Identity:&str,
-) -> Type<T> {
+) -> ErrorResultType<T> {
 	let Path = File(Store, ScopeName.Text(), Identity)?;
 
 	let Database = Reader::Fn::Fn(&Path, ScopeName)?;
@@ -64,7 +64,7 @@ use std::path::Path;
 use serde::Serialize;
 use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
 use Intake::Contract::Schema::Const as Schema;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Knowledge::{Reader, Scope};
 
 use super::{

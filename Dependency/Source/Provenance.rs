@@ -40,7 +40,7 @@ pub struct Target {
 
 /// The typed provenance of the manifest and its projected targets.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct DependencyProvenance {
 	/// The schema tag.
 	pub Schema:&'static str,
 
@@ -81,7 +81,7 @@ pub const TARGETS:&[(&str, &str)] = &[
 ];
 
 /// Digest the manifest and every projected target under `Root`.
-pub fn Fn(Root:&Path) -> Struct {
+pub fn Fn(Root:&Path) -> DependencyProvenance {
 	let Manifest = Manifest::Load(Root).unwrap_or_else(|_| Manifest::Static());
 
 	let Digest = Hosted::Digest::Bytes::Fn(Manifest::Render(&Manifest).as_bytes());
@@ -108,12 +108,67 @@ pub fn Fn(Root:&Path) -> Struct {
 		});
 	}
 
-	Struct {
+	DependencyProvenance {
 		Schema,
 
 		Manifest:Digest,
 
 		Targets,
+	}
+}
+
+
+/// Validates one Target row: Name is required.
+pub fn Validate_Target(Body:&Target) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyTarget: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyTarget Container kind (`Body = Target`).
+Carrier::Define_Container_Kind!(
+	TargetKind,
+	"DependencyTarget",
+	Target,
+	Columns = ["Name", "Path", "SHA256", "Bytes"],
+	Validate = Validate_Target
+);
+/// Canonical Container row for one Target.
+pub type TargetContainer = Carrier::Row<TargetKind>;
+
+impl Target {
+	/// Wraps this Target row as one canonical Container row.
+	pub fn As_Container(&self) -> TargetContainer {
+		TargetContainer::From_Body(format!("DependencyTarget:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one DependencyProvenance row: Schema is required.
+pub fn Validate_DependencyProvenance(Body:&DependencyProvenance) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("DependencyDependencyProvenance: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyDependencyProvenance Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DependencyProvenanceKind,
+	"DependencyDependencyProvenance",
+	DependencyProvenance,
+	Columns = ["Schema", "Manifest", "Targets"],
+	Validate = Validate_DependencyProvenance
+);
+/// Canonical Container row for one DependencyProvenance.
+pub type DependencyProvenanceContainer = Carrier::Row<DependencyProvenanceKind>;
+
+impl DependencyProvenance {
+	/// Wraps this DependencyProvenance row as one canonical Container row.
+	pub fn As_Container(&self) -> DependencyProvenanceContainer {
+		DependencyProvenanceContainer::From_Body(format!("DependencyDependencyProvenance:{}", self.Schema), self.clone())
 	}
 }
 

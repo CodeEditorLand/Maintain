@@ -27,8 +27,8 @@
 ///
 /// Returns `Enum::Git` when `Status::Fn` or `Submodules::Fn` cannot read the
 /// repository.
-pub fn Fn(Out:&mut String, Target:&crate::Struct) -> Type<()> {
-	let Summary = crate::Read::State::Report::Struct {
+pub fn Fn(Out:&mut String, Target:&crate::RepositoryRepository) -> ErrorResultType<()> {
+	let Summary = crate::Read::State::Report::StateReportRow {
 		Changes:crate::Read::State::Status::Fn(Target)?,
 
 		Repository:Target.clone(),
@@ -68,6 +68,6 @@ pub fn Fn(Out:&mut String, Target:&crate::Struct) -> Type<()> {
 
 use std::fmt::Write as _;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Read::Command::Run::Word::{Label, State};

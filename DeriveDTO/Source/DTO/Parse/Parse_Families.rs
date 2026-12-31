@@ -63,16 +63,19 @@ pub fn Fn(
 	Ok(Out)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
 use crate::DTO::{
 	Manifest::{
-		Family::Struct as Family,
-		Family_Manifest::Struct as Family_Manifest,
-		Outputs::Struct as Outputs,
+		Family::ManifestFamilyRow as Family,
+		Family_Manifest::ManifestFamily_Manifest as Family_Manifest,
+		Outputs::ManifestOutputs as Outputs,
 	},
 	Parse::Parse_File::Fn as Parse_File,
-	Raw::{Raw_Family::Struct as Raw_Family, Raw_Item::Struct as Raw_Item},
+	Raw::{
+		Raw_Family::RawRaw_Family as Raw_Family,
+		Raw_Item::RawRaw_Item as Raw_Item,
+	},
 };

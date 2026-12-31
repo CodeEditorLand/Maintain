@@ -301,4 +301,31 @@ impl Drop for Owned {
 /// Whether a process is currently alive, through the shared owner.
 pub fn Is_Alive(PID:u32) -> bool { Hosted::Platform::Process::Is_Alive(PID) }
 
+/// Validates one Completed row: Status is required.
+pub fn Validate_Completed(Body:&Completed) -> Result<(), String> {
+	if Body.Status.trim().is_empty() {
+		return Err(String::from("ScenarioCompleted: Status is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioCompleted Container kind (`Body = Completed`).
+Carrier::Define_Container_Kind!(
+	CompletedKind,
+	"ScenarioCompleted",
+	Completed,
+	Columns = ["Status", "Exit_Code", "Success", "Stdout", "Stderr", "Elapsed_Milliseconds"],
+	Validate = Validate_Completed
+);
+/// Canonical Container row for one Completed.
+pub type CompletedContainer = Carrier::Row<CompletedKind>;
+
+impl Completed {
+	/// Wraps this Completed row as one canonical Container row.
+	pub fn As_Container(&self) -> CompletedContainer {
+		CompletedContainer::From_Body(format!("ScenarioCompleted:{}", self.Status), self.clone())
+	}
+}
+
 use std::{path::Path, time::Duration};

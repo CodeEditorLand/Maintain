@@ -1,6 +1,6 @@
 //! # Query::Demand::Session::Open: open the pinned repository
 
-impl super::Struct {
+impl super::DemandSession {
 	/// Open the pinned repository. Nothing is read until a demand asks.
 	///
 	/// # Errors
@@ -54,4 +54,4 @@ use std::{cell::RefCell, path::Path};
 use bbtree::unsync::BBTreeMap;
 use git2::{Oid, Repository};
 
-use super::super::Contract::Result::Type as Result;
+use super::super::Contract::Result::ContractResultType as Result;

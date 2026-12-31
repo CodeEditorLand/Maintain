@@ -23,7 +23,7 @@ pub fn Fn(
 	All:bool,
 
 	Store:Option<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -37,7 +37,7 @@ pub fn Fn(
 		let Count = ::KnowledgeCore::Claim::Declare_All::Declare_All(
 			std::path::Path::new(&Store),
 		)
-		.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 		println!("claims	{Count} declared");
 
@@ -45,13 +45,13 @@ pub fn Fn(
 	}
 
 	let Element = Element.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Claim needs --Element <name>",
 		))
 	})?;
 
 	let From = From.ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Claim needs --From <producer>",
 		))
 	})?;
@@ -63,7 +63,7 @@ pub fn Fn(
 		&Kind,
 		&Variant,
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!(
 		"claimed {} needs {} from {}",
@@ -73,5 +73,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

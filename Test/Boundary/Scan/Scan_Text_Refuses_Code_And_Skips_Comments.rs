@@ -12,6 +12,6 @@ fn Fn() {
 	assert_eq!(Hits[0].0, 2);
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use ::Boundary;

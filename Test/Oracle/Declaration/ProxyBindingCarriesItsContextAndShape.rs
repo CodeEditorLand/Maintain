@@ -16,6 +16,4 @@ fn Fn() {
 	assert_eq!(Report.Proxies[0].Shape, "HoverShape");
 }
 
-use std::path::Path;
-
 use Oracle;

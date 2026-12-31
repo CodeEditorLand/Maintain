@@ -14,7 +14,7 @@
 /// The sets grow as `Block` walks its statements, so a local is visible only
 /// after the statement that binds it and only inside its own block.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ContractScopeRow {
 	/// The operation's own parameters, by name.
 	pub Parameter:BBTreeMap<String, String>,
 
@@ -52,4 +52,32 @@ pub mod Name;
 #[path = "Scope/TypeOf.rs"]
 pub mod TypeOf;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+/// Validates one ContractScopeRow row: Owner is required.
+pub fn Validate_ContractScopeRow(Body:&ContractScopeRow) -> Result<(), String> {
+	if Body.Owner.trim().is_empty() {
+		return Err(String::from("DeriveEditorContractScopeRow: Owner is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorContractScopeRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ContractScopeRowKind,
+	"DeriveEditorContractScopeRow",
+	ContractScopeRow,
+	Columns = ["Parameter", "Operation", "Signature", "Local", "Known", "Owner", "Return"],
+	Validate = Validate_ContractScopeRow
+);
+/// Canonical Container row for one ContractScopeRow.
+pub type ContractScopeRowContainer = Carrier::Row<ContractScopeRowKind>;
+
+impl ContractScopeRow {
+	/// Wraps this ContractScopeRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ContractScopeRowContainer {
+		ContractScopeRowContainer::From_Body(format!("DeriveEditorContractScopeRow:{}", self.Owner), self.clone())
+	}
+}
+
+use bbtree::unsync::BBTreeMap;

@@ -71,7 +71,7 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&Other_Rows,
 	)
 	.expect("change implementation output");
@@ -112,7 +112,7 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&Rows,
 	)
 	.expect("seed implementation output");
@@ -149,16 +149,16 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 	Store_Path
 }
 
-fn Implementation_Row(Key:&str) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::ImplementationState,
+fn Implementation_Row(Key:&str) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
 		Key:Key.to_string(),
 
-		Values:vec![Store::Derived::Column::Type {
+		Values:vec![Store::Derived::Column::DerivedColumn {
 			Name:String::from("Section"),
 
-			Value:Store::Derived::Value::Enum::Text(String::from("Meta")),
+			Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("Meta")),
 		}],
 
 		Provenance:String::from(

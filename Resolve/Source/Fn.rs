@@ -18,15 +18,15 @@
 /// # Errors
 ///
 /// Returns any `Fault::Enum` from `Load::Fn`.
-pub fn Fn(Path:&Path) -> Result<Vec<Candidate::Struct>, Fault::Enum> {
+pub fn Fn(Path:&Path) -> Result<Vec<Candidate::ResolveCandidate>, Fault::ResolveFaultEnum> {
 	let Fact = super::Load::Fn(Path)?;
 
-	let mut Out:Vec<Candidate::Struct> = Fact
+	let mut Out:Vec<Candidate::ResolveCandidate> = Fact
 		.Services
 		.into_iter()
 		.filter(|Each| Each.Side == "node")
 		.map(|Each| {
-			Candidate::Struct {
+			Candidate::ResolveCandidate {
 				Dependents:Each.Dependents,
 
 				ID:Each.ID,

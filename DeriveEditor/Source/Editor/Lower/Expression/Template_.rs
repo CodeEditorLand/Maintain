@@ -22,7 +22,7 @@ pub fn Fn(
 	let mut Part:Vec<Expression> = Vec::new();
 
 	for (Index, Each) in Template.quasis.iter().enumerate() {
-		Part.push(crate::Editor::Project::Expression::Expression::Enum::Text {
+		Part.push(crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
 			Value:Each
 				.value
 				.cooked
@@ -47,13 +47,13 @@ pub fn Fn(
 	let mut Out = M!(Take_Some_Or(
 		Into.next(),
 		First,
-		crate::Editor::Project::Expression::Expression::Enum::Text {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
 			Value:String::new()
 		}
 	));
 
 	for Each in Into {
-		Out = crate::Editor::Project::Expression::Expression::Enum::Concat {
+		Out = crate::Editor::Project::Expression::Expression::ExpressionExpression::Concat {
 			Left:Box::new(Out),
 
 			Right:Box::new(Each),
@@ -67,18 +67,11 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Project::Expression::Expression::ExpressionExpression,
 };

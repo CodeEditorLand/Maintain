@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 	let _ = write!(
 		Canonical,
 		"LandRoute={}\n",
-		Environment.get("LandRoute").map(String::as_str).unwrap_or("")
+		Environment.get(Common::Domain::Route::Environment::Route).map(String::as_str).unwrap_or("")
 	);
 
 	let _ = write!(Canonical, "Shell={ShellPage}\n");
@@ -57,40 +57,13 @@ pub(crate) fn Fn(
 
 use std::{
 	fmt::Write as _,
-	path::{Path, PathBuf},
 };
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Resolution::Variant::{
-	Flavor::{
-		Default_Flavor::Fn as Default_Flavor,
-		Exclusive::Const as Exclusive,
-		Find_Shell::Fn as Find_Shell,
-		Flavors::Const as Flavors,
-		Looks_Like_Flavor::Fn as Looks_Like_Flavor,
-		Parse_Flavor::Fn as Parse_Flavor,
-		Validate_Flavor::Fn as Validate_Flavor,
-	},
-	Overlay::{Apply_Overlay::Fn as Apply_Overlay, Unquote::Fn as Unquote},
 	Resolution::{
-		Default_Profile::Fn as Default_Profile,
-		Print::Fn as Print,
-		Resolution::Struct as Resolution,
-		Resolve::Fn as Resolve,
-	},
-	Route::{
-		Canonical_Route::Fn as Canonical_Route,
-		Presets::Const as Presets,
-		Route_Env::Fn as Route_Env,
-		Route_Of::Fn as Route_Of,
-		Shells::Fn as Shells,
-	},
-	Shell::{
-		Apply_Shell::Fn as Apply_Shell,
-		Shell_Page::Fn as Shell_Page,
-		Workbench_Entry::Fn as Workbench_Entry,
+		Resolution::ResolutionResolutionRow as Resolution,
 	},
 };
 use self::Fn as Digest_Of;

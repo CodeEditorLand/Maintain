@@ -19,13 +19,13 @@
 ///
 /// Returns `Err` when `Root` does not exist or a directory below it cannot
 /// be read.
-pub fn Fn(Root:&Path) -> Result<Struct, String> {
+pub fn Fn(Root:&Path) -> Result<CensusReportRow, String> {
 	M!(Guard(
 		Root.exists(),
 		format!("census root `{}` does not exist", Root.display())
 	));
 
-	let mut Out = Struct::default();
+	let mut Out = CensusReportRow::default();
 
 	super::Walk::Fn(Root, &mut Out)?;
 
@@ -34,4 +34,4 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 
 use std::path::Path;
 
-use super::Report::Struct;
+use super::Report::CensusReportRow;

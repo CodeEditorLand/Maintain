@@ -2,30 +2,18 @@
 
 /// Every manifest of one ecosystem, in discovery order.
 pub(crate) fn Fn(
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Kind::Enum,
-) -> Vec<&::Manifest::Struct> {
+	Ecosystem:Kind::ManifestKindEnum,
+) -> Vec<&::Manifest::ManifestManifest> {
 	Targets.iter().filter(|Target| Target.Kind == Ecosystem).collect()
 }
 
-use std::path::Path;
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Manifest::Kind;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
-	},
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::PlanningPlanRow,
 };

@@ -38,7 +38,7 @@ pub mod Walk;
 /// # Errors
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	if !Hosted::Environment::Read::String("Clean")
 		.is_some_and(|Each| Hosted::Text::Truthy::Fn(&Each))
 	{
@@ -82,10 +82,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-use std::{
-	fs,
-	path::{Component, Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

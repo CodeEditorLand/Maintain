@@ -37,7 +37,7 @@ pub mod Render;
 /// Returns `Enum::Refused` when the environment cannot be resolved,
 /// `Enum::Manifest` when the `define` blob or the product merge cannot be
 /// serialised or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Environment = Product::Environment::Fn::Fn(LandRoot)?;
 
 	println!("environment\tproduction\t{}", Product::Production::Fn());
@@ -71,6 +71,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
 use ::CodegenProduct::Product;

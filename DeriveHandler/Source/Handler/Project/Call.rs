@@ -21,7 +21,7 @@
 
 /// One dispatch arm call to a handler export.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ProjectCall {
 	/// The wire string the arm pattern or guard names.
 	pub Wire:String,
 
@@ -33,6 +33,34 @@ pub struct Struct {
 
 	/// The source file path relative to the Land root.
 	pub File:String,
+}
+
+
+/// Validates one ProjectCall row: File is required.
+pub fn Validate_ProjectCall(Body:&ProjectCall) -> Result<(), String> {
+	if Body.File.trim().is_empty() {
+		return Err(String::from("DeriveHandlerProjectCall: File is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveHandlerProjectCall Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectCallKind,
+	"DeriveHandlerProjectCall",
+	ProjectCall,
+	Columns = ["Wire", "Module", "Function", "File"],
+	Validate = Validate_ProjectCall
+);
+/// Canonical Container row for one ProjectCall.
+pub type ProjectCallContainer = Carrier::Row<ProjectCallKind>;
+
+impl ProjectCall {
+	/// Wraps this ProjectCall row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectCallContainer {
+		ProjectCallContainer::From_Body(format!("DeriveHandlerProjectCall:{}", self.File), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

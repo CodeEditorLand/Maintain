@@ -1,7 +1,7 @@
 //! # Release::Plan::Show: render one release plan as the lines the verb prints
 
 /// Render one release plan as the lines the verb prints.
-pub fn Fn(Plan:&Struct) {
+pub fn Fn(Plan:&ReleaseRelease) {
 	println!("release\t{}", Plan.Version);
 
 	for Each in &Plan.Crates {
@@ -25,4 +25,4 @@ pub fn Fn(Plan:&Struct) {
 	);
 }
 
-use crate::Struct;
+use crate::ReleaseRelease;

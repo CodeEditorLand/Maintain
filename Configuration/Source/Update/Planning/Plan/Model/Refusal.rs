@@ -17,7 +17,7 @@
 
 /// One entry the pass saw and did not touch, with the reason.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ModelRefusal {
 	/// The manifest the entry sits in.
 	pub File:PathBuf,
 

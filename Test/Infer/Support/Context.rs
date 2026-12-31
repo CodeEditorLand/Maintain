@@ -1,8 +1,8 @@
 //! # Test::Infer::Support::Context: The fixture context the handlers digest.
 
 /// The fixture context the handlers digest.
-pub(crate) fn Fn() -> Infer::Contract::Context::Struct {
-	Infer::Contract::Context::Struct {
+pub(crate) fn Fn() -> Infer::Contract::Context::ContractContextRowType {
+	Infer::Contract::Context::ContractContextRowType {
 		Environment:Vec::new(),
 
 		Knowledge:PathBuf::from("Knowledge.redb"),

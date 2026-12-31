@@ -22,14 +22,14 @@
 pub fn Fn(
 	Handle:&git2::Repository,
 
-	Target:&crate::Struct,
-) -> Type<git2::Signature<'static>> {
+	Target:&crate::RepositoryRepository,
+) -> ErrorResultType<git2::Signature<'static>> {
 	Handle
 		.signature()
 		.or_else(|_| git2::Signature::now("Maintain", "Maintain@Editor.Land"))
 		.map_err(|Cause| {
-			Enum::Git(format!("signature {}: {}", Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("signature {}: {}", Target.Name, Cause))
 		})
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

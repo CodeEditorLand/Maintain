@@ -32,7 +32,7 @@
 
 /// Every way a development run can fail.
 #[derive(Debug, Error)]
-pub enum Enum {
+pub enum RunErrorRunError {
 	/// The configuration file is missing or unreadable.
 	#[error("Configuration file not found or unreadable: {0}")]
 	ConfigNotFound(PathBuf),
@@ -115,7 +115,7 @@ pub mod Result {
 	//!   variant.
 
 	/// The result every fallible run step returns.
-	pub type Type<T> = std::result::Result<T, super::Enum>;
+	pub type RunErrorResultType<T> = std::result::Result<T, super::RunErrorRunError>;
 }
 
 use std::{io, path::PathBuf};

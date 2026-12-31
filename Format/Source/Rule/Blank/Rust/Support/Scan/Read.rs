@@ -13,13 +13,13 @@
 pub fn Fn(
 	Line:&str,
 
-	Mid:crate::Rule::Blank::Rust::Support::Scan::Mid::Struct,
-) -> (Scan::Struct, crate::Rule::Blank::Rust::Support::Scan::Mid::Struct) {
+	Mid:crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid,
+) -> (Scan::BlankScan, crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid) {
 	let Chars:Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
 
-	let mut Scanned = Scan::Struct { Block:Mid.Block, ..Default::default() };
+	let mut Scanned = Scan::BlankScan { Block:Mid.Block, ..Default::default() };
 
 	let mut Position = 0usize;
 
@@ -266,7 +266,7 @@ pub fn Fn(
 
 	(
 		Scanned,
-		crate::Rule::Blank::Rust::Support::Scan::Mid::Struct {
+		crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid {
 			Block,
 			Depth,
 			Double:InDouble,
@@ -283,7 +283,7 @@ mod Tests {
 	#[test]
 	fn TracksNestedBlockCommentDepth() {
 		let (_, After_Open) =
-			Fn("\t/* outer", super::super::Mid::Struct::default());
+			Fn("\t/* outer", super::super::Mid::ScanMid::default());
 
 		assert!(After_Open.Block);
 
@@ -322,10 +322,4 @@ mod Tests {
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
-
-use crate::{
-	Outcome,
-	Rule::Blank::{Insert, Scan, State, Step},
-	Target,
-};
+use crate::Rule::Blank::Scan;

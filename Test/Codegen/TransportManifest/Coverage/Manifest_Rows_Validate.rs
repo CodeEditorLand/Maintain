@@ -25,31 +25,56 @@ fn Fn() {
 	let mut IDs:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Model.Entries {
-		assert!(IDs.insert(Each.ID.as_str()), "duplicate entry id {}", Each.ID);
+		assert!(
+			!Each.NoticeID.is_empty(),
+			"entry row NoticeID is non-empty"
+		);
+
+		assert!(
+			IDs.insert(Each.NoticeID.as_str()),
+			"duplicate entry id {}",
+			Each.NoticeID
+		);
 	}
 
 	let mut Channel_IDs:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Model.Channels {
 		assert!(
-			Channel_IDs.insert(Each.ID.AsStr()),
+			!Each.NoticeID.is_empty(),
+			"channel row NoticeID is non-empty"
+		);
+
+		assert!(
+			Channel_IDs.insert(Each.NoticeID.as_str()),
 			"duplicate channel id {}",
-			Each.ID
+			Each.NoticeID
 		);
 	}
 
 	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
 
+	let mut Classified_IDs:BBTreeSet<String> = BBTreeSet::new();
+
 	for Each in &Model.Classified {
+		assert!(!Each.NoticeID.is_empty(), "classification NoticeID is non-empty");
+
 		assert!(
-			Classified
-				.insert(format!("{}|{}|{}", Each.Source, Each.ID, Each.Reason)),
+			Classified_IDs.insert(Each.NoticeID.clone()),
+			"duplicate classification id {}",
+			Each.NoticeID
+		);
+
+		assert!(
+			Classified.insert(format!(
+				"{}|{}|{}",
+				Each.Body.Source, Each.Body.ID, Each.Body.Reason
+			)),
 			"duplicate classification {} {}",
-			Each.Source,
-			Each.ID
+			Each.Body.Source,
+			Each.Body.ID
 		);
 	}
-}
 
 use std::{
 	path::{Path, PathBuf},

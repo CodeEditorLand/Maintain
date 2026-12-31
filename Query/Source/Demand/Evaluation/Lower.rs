@@ -27,7 +27,7 @@
 /// projection.
 #[salsa::tracked]
 pub(in crate::Demand) fn Fn(
-	Database:&dyn Store::Inventory::Query::Database::Trait::Trait,
+	Database:&dyn Store::Inventory::Query::Database::Trait::QueryDatabase,
 
 	Input:SourceInput,
 ) -> String {
@@ -80,7 +80,7 @@ pub(in crate::Demand) fn Fn(
 			}
 
 			let Dep = match Extract::Projection::Fn::Fn(
-				&Extract::Contract::Request::Struct {
+				&Extract::Contract::Request::ContractRequestRow {
 					Known:&Known,
 
 					Path:&Each.Path,
@@ -120,7 +120,7 @@ pub(in crate::Demand) fn Fn(
 	}
 
 	let mut Projection =
-		match Extract::Projection::Fn::Fn(&Extract::Contract::Request::Struct {
+		match Extract::Projection::Fn::Fn(&Extract::Contract::Request::ContractRequestRow {
 			Known:&Known,
 
 			Path:&Locator,
@@ -193,10 +193,10 @@ use ::DeriveEditor::{Editor::{
 		Extract,
 		Project::{
 			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
+				Fingerprint::ContractFingerprint as Fingerprint,
+				SourceIdentity::ContractSourceIdentity as SourceIdentity,
 			},
-			Model::Type::Struct as Type,
+			Model::Type::ProjectModelRow as Type,
 		},
 	}};
 use ::DeriveRun::{Run::{
@@ -211,7 +211,7 @@ use ::DeriveRun::{Run::{
 
 use super::{
 	Dependency::Struct as Dependency,
-	Lowered::Enum as Lowered,
+	Lowered::EvaluationLowered as Lowered,
 	Refused::Fn as Refused,
-	SourceInput::Struct as SourceInput,
+	SourceInput::EvaluationSourceInput as SourceInput,
 };

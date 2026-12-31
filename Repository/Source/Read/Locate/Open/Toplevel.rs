@@ -21,14 +21,14 @@
 ///
 /// Returns `Enum::Refused` for a bare repository and `Enum::IO` when the
 /// work tree cannot be canonicalised.
-pub fn Fn(Handle:&git2::Repository) -> Type<crate::Struct> {
+pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<crate::RepositoryRepository> {
 	let Work = Handle.workdir().ok_or_else(|| {
-		Enum::Refused("a bare repository has no work tree".to_string())
+		RuntimeErrorEnum::Refused("a bare repository has no work tree".to_string())
 	})?;
 
-	let Root = Work.canonicalize().map_err(Enum::IO)?;
+	let Root = Work.canonicalize().map_err(RuntimeErrorEnum::IO)?;
 
-	Ok(crate::Struct { Name:super::Name::Fn(&Root), Path:Root })
+	Ok(crate::RepositoryRepository { Name:super::Name::Fn(&Root), Path:Root })
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -10,7 +10,7 @@
 //! - One leaf of `Intake::Record::Context`; the parent module owns the shared
 //!   contract.
 
-impl Struct {
+impl RecordContextRow {
 	/// The context Cargo is currently building in.
 	///
 	/// # Errors
@@ -39,5 +39,5 @@ impl Struct {
 	}
 }
 
-use crate::Contract::Result::Type as Result;
-use super::Struct;
+use crate::Contract::Result::ContractResultType as Result;
+use super::RecordContextRow;

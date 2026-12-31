@@ -12,7 +12,7 @@
 /// Collect every type one expression constructs or names.
 pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 	match Expression {
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Construct {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Construct {
 			Type,
 
 			Argument,
@@ -24,30 +24,30 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 			}
 		},
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Member {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Member {
 			Target,
 			..
 		} => Fn(Target, Into),
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Arithmetic {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Arithmetic {
 			Left,
 
 			Right,
 			..
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Compare {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Compare {
 			Left,
 
 			Right,
 			..
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Logic {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Logic {
 			Left,
 
 			Right,
 			..
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Concat {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Concat {
 			Left,
 
 			Right,
@@ -57,15 +57,15 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 			Fn(Right, Into);
 		},
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Call {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Call {
 			Argument,
 			..
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Method {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Method {
 			Argument,
 			..
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Intrinsic {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Intrinsic {
 			Argument,
 			..
 		} => {
@@ -74,26 +74,26 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 			}
 		},
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Int32Coerce {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Int32Coerce {
 			Value,
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Not { Value }
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::IsNone {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Not { Value }
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::IsNone {
 			Value,
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Some {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Some {
 			Value,
 		}
-		| ::DeriveEditor::Editor::Project::Expression::Expression::Enum::Narrowed {
+		| ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Narrowed {
 			Value,
 			..
 		} => Fn(Value, Into),
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Length {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Length {
 			Target,
 		} => Fn(Target, Into),
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Invoke {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Invoke {
 			Callee,
 
 			Argument,
@@ -105,7 +105,7 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 			}
 		},
 
-		::DeriveEditor::Editor::Project::Expression::Expression::Enum::Record {
+		::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression::Record {
 			Field,
 		} => {
 			for Each in Field {
@@ -117,22 +117,9 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 	}
 }
 
-use ::DeriveEditor::Editor::{
-	Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
+use ::DeriveEditor::Editor::Project::{
+	Expression::Expression::ExpressionExpression,
+	Model::Type::ProjectModelRow as Type,
 };
 
-use crate::{
-	Run::Entry::Record::Fn as Record,
-};
+use crate::Run::Entry::Record::Fn;

@@ -2,7 +2,7 @@
 
 /// Apply one write, or record why it could not land.
 pub(crate) fn Fn(
-	Ecosystem:&Kind::Enum,
+	Ecosystem:&Kind::ManifestKindEnum,
 
 	File:&Path,
 
@@ -14,10 +14,10 @@ pub(crate) fn Fn(
 
 	Exact:bool,
 
-	Out:&mut Outcome::Struct,
-) -> Type<()> {
+	Out:&mut Outcome::RunOutcomeRowType,
+) -> ErrorResultType<()> {
 	match Ecosystem {
-		Kind::Enum::Cargo => {
+		Kind::ManifestKindEnum::Cargo => {
 			let mut Manifest = M!(Take_Ok(Cargo::Fn(File), Manifest, _, {
 				Out.Skipped.push(format!(
 					"{}: not readable as a Cargo manifest",
@@ -67,7 +67,7 @@ pub(crate) fn Fn(
 			Ok(())
 		},
 
-		Kind::Enum::NPM => {
+		Kind::ManifestKindEnum::NPM => {
 			let mut Package = M!(Take_Some_Or(NPM::Fn(File)?, Package, {
 				Out.Skipped
 					.push(format!("{}: not parseable as JSON", File.display()));
@@ -97,7 +97,7 @@ pub(crate) fn Fn(
 			Ok(())
 		},
 
-		Kind::Enum::Python => {
+		Kind::ManifestKindEnum::Python => {
 			Out.Skipped.push(format!(
 				"{}: python has no version writer - report only",
 				File.display()
@@ -110,10 +110,15 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Command::Output;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::Manifest::{Cargo, Kind, NPM};
-use crate::{
-	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
+use ::Manifest::{
+	Cargo,
+	Kind,
+	NPM,
+};
+
+use crate::Update::Planning::Plan::{
+	Run::Outcome,
+	PlanningPlanRow,
 };

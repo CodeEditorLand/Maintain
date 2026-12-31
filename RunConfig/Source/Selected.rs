@@ -1,6 +1,6 @@
 //! # RunConfig::Selected: the workbench the explicit flag names
 
-impl Struct {
+impl RunConfiguration {
 	/// The workbench the explicit flag names, or the first one enabled.
 	pub fn Selected(&self) -> Option<String> {
 		match self.Workbench.clone() {
@@ -32,4 +32,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::RunConfiguration;

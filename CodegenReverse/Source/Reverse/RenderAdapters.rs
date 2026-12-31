@@ -81,7 +81,7 @@ pub const Adapter_Entries:[(&str, &str); 51] = [
 /// Render the typed reverse route adapter projection.
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
-pub fn Fn(Rows:&[Route]) -> Type<String> {
+pub fn Fn(Rows:&[Route]) -> ErrorResultType<String> {
 	let mut Pool:Vec<String> = Vec::new();
 
 	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -147,7 +147,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 	let Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Indexed,
-		|Entry:&(usize, u8, usize, usize, usize, usize, usize, usize, u8)| -> Type<String> {
+		|Entry:&(usize, u8, usize, usize, usize, usize, usize, usize, u8)| -> ErrorResultType<String> {
 			let (
 				Key,
 				Kind,
@@ -302,5 +302,5 @@ fn Quote(Text:&str) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::DeriveReverse::Reverse::Project::Route::Struct::Struct as Route;
-use ::Generator::Runtime::Error::Result::Type;
+use ::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute as Route;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

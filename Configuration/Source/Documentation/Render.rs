@@ -219,10 +219,13 @@ pub fn Repair(
 		),
 	}
 }
+
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report::{self, Phase};
 
-use ::DocumentationCore::{Header, Scope, Tree};
+use ::Generator::Runtime::Error::Result::Type;
+
+use ::Runtime::Report::Phase;
+
+use ::DocumentationCore::Scope;

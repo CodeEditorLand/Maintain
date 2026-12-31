@@ -54,11 +54,11 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 
 		Records.push((
 			Record.Key().to_string(),
-			M!(serde_json::to_vec(&Record) |> Text)?,
+			M!(Store::Foundation::Family::Codec::Encode(&Record.Key(), &Record) |> Text)?,
 		));
 	}
 
-	let Metadata = Record::Metadata::Type {
+	let Metadata = Record::Metadata::RecordMetadata {
 		Derivation:format!("ingest:{}", Facts.display()),
 
 		Projection:String::from("services"),
@@ -68,18 +68,21 @@ pub fn Fn(Store:&Path, Facts:&Path) -> Result<usize, String> {
 		Scope:super::Scope::Const.to_string(),
 	};
 
-	let MetadataBytes = M!(serde_json::to_vec(&Metadata) |> Text)?;
+	let MetadataKey = Tabular::Storage::Table::Metadata_For::Fn("services");
+
+	let Metadata_JSON = M!(serde_json::to_value(&Metadata) |> Text)?;
+
+	let MetadataBytes =
+		M!(Store::Foundation::Metadata::Encode(&MetadataKey, &Metadata_JSON) |> Text)?;
 
 	// Open when the store exists, create it when it does not: `create` would
 	// truncate a store that already holds something.
 	let Database = M!(Take_Ok_Or(
-		Database::Type::Open(Store),
+		Database::KnowledgeDatabase::Open(Store),
 		Each,
 		_,
-		M!(Database::Type::Fn(Store) |> Text)?
+		M!(Database::KnowledgeDatabase::Fn(Store) |> Text)?
 	));
-
-	let MetadataKey = Tabular::Storage::Table::Metadata_For::Fn("services");
 
 	// Borrow keys and bytes straight from `Records`: `Replace` writes them
 	// before `Records` or `MetadataKey` are dropped, so no second copy is

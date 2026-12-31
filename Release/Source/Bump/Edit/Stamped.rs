@@ -19,13 +19,10 @@ pub fn Fn(Document:&mut DocumentMut, Target:&str) -> Option<String> {
 	Some(Current)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use toml_edit::{
+	DocumentMut,
+	Item,
+	Table,
+	Value,
+	value,
 };
-
-use toml_edit::{DocumentMut, Item, Table, Value, value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
-
-use crate::Member::Struct;

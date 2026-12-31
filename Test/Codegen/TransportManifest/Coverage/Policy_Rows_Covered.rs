@@ -7,9 +7,9 @@
 fn Fn() {
 	let Rows = crate::Support::DescriptorRows::Fn();
 
-	let Swallow:Vec<&Common::Notice::NoticeBody> = Rows
+	let Swallow:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
-		.filter(|Row| Row.Family == "SwallowPolicy")
+		.filter(|Row| Row.Body.Family == "SwallowPolicy")
 		.collect();
 
 	let mut Expected_Swallow:bbtree::unsync::BBTreeSet<String> =
@@ -29,7 +29,7 @@ fn Fn() {
 
 	let Actual_Swallow:bbtree::unsync::BBTreeSet<String> = Swallow
 		.iter()
-		.map(|Row| format!("{}|{}", Row.Member, Row.Guard))
+		.map(|Row| format!("{}|{}", Row.Body.Member, Row.Body.Guard))
 		.collect();
 
 	assert_eq!(
@@ -46,17 +46,17 @@ fn Fn() {
 	.expect("SwallowPolicy rows match Common Route::Swallow");
 
 	for Row in &Swallow {
-		assert_eq!(Row.Shape, "Swallow", "SwallowPolicy shape");
-		assert_eq!(Row.EffectPolicy, "SwallowPolicy", "SwallowPolicy family field");
+		assert_eq!(Row.Body.Shape, "Swallow", "SwallowPolicy shape");
+		assert_eq!(Row.Body.EffectPolicy, "SwallowPolicy", "SwallowPolicy family field");
 		assert!(
-			Row.TypeSignature.starts_with(&format!("Swallow<{}>:", Row.Member)),
+			Row.Body.TypeSignature.starts_with(&format!("Swallow<{}>:", Row.Body.Member)),
 			"SwallowPolicy type signature names its pattern and kind"
 		);
 	}
 
-	let SkyEvent:Vec<&Common::Notice::NoticeBody> = Rows
+	let SkyEvent:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
-		.filter(|Row| Row.Family == "SkyEvent")
+		.filter(|Row| Row.Body.Family == "SkyEvent")
 		.collect();
 
 	let Expected_Sky:bbtree::unsync::BBTreeSet<String> = Common::IPC::SkyEvent::Enum::All()
@@ -66,7 +66,7 @@ fn Fn() {
 
 	let Actual_Sky:bbtree::unsync::BBTreeSet<String> = SkyEvent
 		.iter()
-		.map(|Row| Row.Member.clone())
+		.map(|Row| Row.Body.Member.clone())
 		.collect();
 
 	assert_eq!(
@@ -79,26 +79,26 @@ fn Fn() {
 		.expect("SkyEvent rows match Common SkyEvent wires");
 
 	for Row in &SkyEvent {
-		assert_eq!(Row.Shape, "SkyEvent", "SkyEvent shape");
-		assert_eq!(Row.Pattern, Common::Surface::Pattern::Enum::Event, "SkyEvent pattern");
-		assert_eq!(Row.TypeSignature, format!("SkyEvent<{}>", Row.Member));
+		assert_eq!(Row.Body.Shape, "SkyEvent", "SkyEvent shape");
+		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::Event, "SkyEvent pattern");
+		assert_eq!(Row.Body.TypeSignature, format!("SkyEvent<{}>", Row.Body.Member));
 	}
 
-	let Disable:Vec<&Common::Notice::NoticeBody> = Rows
+	let Disable:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
-		.filter(|Row| Row.Family == "DisablePolicy")
+		.filter(|Row| Row.Body.Family == "DisablePolicy")
 		.collect();
 
-	let Witness:Vec<&Common::Notice::NoticeBody> = Disable
+	let Witness:Vec<&Common::Notice::SurfaceDescriptor> = Disable
 		.iter()
 		.copied()
-		.filter(|Row| Row.Shape == "DisableWitness")
+		.filter(|Row| Row.Body.Shape == "DisableWitness")
 		.collect();
 
-	let Retained:Vec<&Common::Notice::NoticeBody> = Disable
+	let Retained:Vec<&Common::Notice::SurfaceDescriptor> = Disable
 		.iter()
 		.copied()
-		.filter(|Row| Row.Shape == "DisableRetained")
+		.filter(|Row| Row.Body.Shape == "DisableRetained")
 		.collect();
 
 	assert_eq!(
@@ -122,38 +122,38 @@ fn Fn() {
 
 	for Row in &Disable {
 		assert_eq!(
-			Row.Implementation,
+			Row.Body.Implementation,
 			Common::Surface::State::Implementation::Enum::Disabled,
 			"disable decisions are explicitly Disabled"
 		);
 		assert_eq!(
-			Row.State,
+			Row.Body.State,
 			Common::Surface::State::Lifecycle::Enum::Owned,
 			"disable decisions are Owned"
 		);
 		assert_eq!(
-			Row.Verification,
+			Row.Body.Verification,
 			Common::Surface::State::Verification::Enum::None,
 			"disable decisions are not Verified"
 		);
-		assert_eq!(Row.Owner, "Rest", "disable decision owner");
-		assert_eq!(Row.Source, "Common::Disable::Policy", "disable decision source");
+		assert_eq!(Row.Body.Owner, "Rest", "disable decision owner");
+		assert_eq!(Row.Body.Source, "Common::Disable::Policy", "disable decision source");
 	}
 
-	let Reverse:Vec<&Common::Notice::NoticeBody> = Rows
+	let Reverse:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
-		.filter(|Row| Row.Family == "Reverse")
+		.filter(|Row| Row.Body.Family == "Reverse")
 		.collect();
 
 	assert!(!Reverse.is_empty(), "Reverse descriptor rows are present");
 
 	for Row in &Reverse {
 		assert!(
-			Row.Handle != "None" && !Row.Handle.is_empty(),
+			Row.Body.Handle != "None" && !Row.Body.Handle.is_empty(),
 			"Reverse descriptor row carries the proxy ID in Handle"
 		);
 		assert!(
-			!Row.Key.is_empty(),
+			!Row.Body.Key.is_empty(),
 			"Reverse descriptor row carries the proxy interface in Key"
 		);
 	}

@@ -1,0 +1,30 @@
+# CodegenRoute - the route projection generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenRoute - the route projection generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenRoute"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenRoute"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+
+# --- External crates ---

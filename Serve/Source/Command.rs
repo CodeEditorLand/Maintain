@@ -25,7 +25,7 @@ pub fn Fn(
 	Port:Option<u16>,
 
 	Arguments:Vec<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Parsed = ParseArgument::Fn(&Arguments);
 
 	let Host = Host.unwrap_or(Parsed.Host);
@@ -33,7 +33,7 @@ pub fn Fn(
 	let Port = Port.unwrap_or(Parsed.Port);
 
 	if Port == 0 {
-		return Err(Enum::Refused(String::from(
+		return Err(RuntimeErrorEnum::Refused(String::from(
 			"Serve --Port must be 1..65535",
 		)));
 	}
@@ -43,7 +43,7 @@ pub fn Fn(
 
 		None => {
 			std::env::current_dir().map_err(|Cause| {
-				Enum::Command(format!("current directory: {Cause}"))
+				RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 			})?
 		},
 	};
@@ -51,7 +51,7 @@ pub fn Fn(
 	let Root = Resolve::Make_Absolute(&Root);
 
 	Server::Fn(&Root, &Host, Port).map_err(|Cause| {
-		Enum::Command(format!(
+		RuntimeErrorEnum::Command(format!(
 			"Serve {Host}:{Port} from {}: {Cause}",
 			Root.display()
 		))
@@ -60,4 +60,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

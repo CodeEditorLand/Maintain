@@ -23,11 +23,14 @@ pub fn Fn(
 	Path:&str,
 
 	Wires:&Wires,
-) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>> {
+) -> Result<Vec<crate::Handler::Project::Handler::ProjectHandlerRow>, Vec<String>> {
 	Read(Text, Path, Some(Wires))
 }
 
 use crate::Handler::{
-	Extract::{Read::Read::Fn as Read, Record::Wires::Struct as Wires},
-	Project::{Handler, Wire},
+	Extract::{
+		Read::Read::Fn as Read,
+		Record::Wires::RecordWires as Wires,
+	},
+	Project::Handler,
 };

@@ -60,5 +60,5 @@ fn Fn() {
 use ::Generator::Codegen::Engine::Table;
 use Syntactic::TypeScript::{
 	Machine::Entry::Run::Fn as Run,
-	Model::{Type::Enum as Type, Value::Enum as Value},
+	Model::{Type::TypeScriptModelEnum as Type, Value::ModelValueEnum as Value},
 };

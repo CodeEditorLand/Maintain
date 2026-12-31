@@ -23,8 +23,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
-//!   the test remains the cross-check.
+//! - The Common source-text mirror tests were pruned: this generator plus the
+//!   generated-output freshness gate enforce the mirror from the one table.
 //! - Does not type-check the rendered TypeScript; the shared write stage gates
 //!   each changed `.ts` output once at its real path.
 
@@ -35,7 +35,7 @@
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, the alias table is missing, a declared startup variant is absent
 /// or duplicated, or the rendered TypeScript does not parse.
-pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::Output::ChannelOutputRow> {
 	let AliasesText = super::super::super::Read::Fn(
 		&LandRoot.join(super::Constants::Aliases::Const),
 	)?;
@@ -45,7 +45,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 		super::Constants::Aliases::Const,
 		"Const",
 	)
-	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+	.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
 		.iter()
@@ -67,7 +67,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 			::DeriveChannel::Channel::Project::Name::Fn(Variant, &Aliases);
 
 		if StartupPairs.iter().any(|(Name, _)| Name == &TypeScriptName) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"Channel: startup variant `{Variant}` is listed twice"
 			)));
 		}
@@ -77,7 +77,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 			.find(|(Name, _)| Name == &TypeScriptName)
 			.map(|(_, Wire)| Wire.clone())
 			.ok_or_else(|| {
-				Enum::Manifest(format!(
+				RuntimeErrorEnum::Manifest(format!(
 					"Channel: startup variant `{Variant}` is not in the channel table"
 				))
 			})?;
@@ -101,20 +101,20 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	let MainText =
 		super::Render::Main(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
-	Ok(super::Output::Struct {
-		Main:super::super::super::Artefact::Struct {
+	Ok(super::Output::ChannelOutputRow {
+		Main:super::super::super::Artefact::SyncArtefact {
 			Path:LandRoot.join(super::Constants::Destination::Const),
 
 			Text:MainText,
 		},
 
-		Compact:super::super::super::Artefact::Struct {
+		Compact:super::super::super::Artefact::SyncArtefact {
 			Path:LandRoot.join(super::Constants::Compact::Const),
 
 			Text:CompactText,
 		},
 
-		Table:super::super::super::Artefact::Struct {
+		Table:super::super::super::Artefact::SyncArtefact {
 			Path:LandRoot.join(super::Constants::Table::Const),
 
 			Text:TableText,
@@ -124,4 +124,4 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

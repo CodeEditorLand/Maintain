@@ -33,7 +33,7 @@ pub fn Fn(
 	LandRoot:&Path,
 
 	Environment:&BBTreeMap<String, String>,
-) -> Type<BBTreeMap<String, String>> {
+) -> ErrorResultType<BBTreeMap<String, String>> {
 	let Resolved = ::CodegenProduct::Product::Environment::WithProduction::Fn(
 		LandRoot,
 		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
@@ -68,4 +68,4 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

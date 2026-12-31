@@ -10,4 +10,7 @@ pub fn Fn(Root:&Path, Triple:&str, Version:&str) -> PathBuf {
 		.join(if cfg!(windows) { "node.exe" } else { "bin/node" })
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};

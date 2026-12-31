@@ -3,7 +3,7 @@
 #[test]
 fn Fn() {
 	let mut Each =
-		Struct::Read(
+		TypeScriptMachine::Read(
 			"interface Row { Name: string }\n\nexport const Rows = [] as const satisfies readonly Row[];\n",
 		)
 			.expect("reads");
@@ -25,8 +25,8 @@ fn Fn() {
 }
 
 use Syntactic::TypeScript::{
-	Machine::Struct,
-	Model::{Type::Enum as Type, Value::Enum as Value},
+	Machine::TypeScriptMachine,
+	Model::{Type::TypeScriptModelEnum as Type, Value::ModelValueEnum as Value},
 };
 
 use crate::Support::Row::Fn as Row;

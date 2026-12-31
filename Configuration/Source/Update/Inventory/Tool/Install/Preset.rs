@@ -11,10 +11,6 @@ pub(crate) fn Fn(Installers:&BBTreeMap<String, String>) -> &str {
 	}
 }
 
-use std::path::Path;
-
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use crate::Update::Inventory::Require::Kind;

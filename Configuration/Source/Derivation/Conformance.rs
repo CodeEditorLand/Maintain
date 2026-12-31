@@ -271,10 +271,10 @@ struct Evidence {
 }
 
 fn Column<'a>(
-	Row:&'a Store::Derived::Row::Type,
+	Row:&'a Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
-) -> Result<&'a Store::Derived::Value::Enum, String> {
+) -> Result<&'a Store::Derived::Value::DerivedValueEnum, String> {
 	Row.Column(Name).ok_or_else(|| {
 		format!(
 			"typed conformance row `{}` has no column `{Name}`",
@@ -284,12 +284,12 @@ fn Column<'a>(
 }
 
 fn Text_Column(
-	Row:&Store::Derived::Row::Type,
+	Row:&Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
 ) -> Result<String, String> {
 	match Column(Row, Name)? {
-		Store::Derived::Value::Enum::Text(Value) => Ok(Value.clone()),
+		Store::Derived::Value::DerivedValueEnum::Text(Value) => Ok(Value.clone()),
 
 		Other => {
 			Err(format!(
@@ -301,12 +301,12 @@ fn Text_Column(
 }
 
 fn Unsigned_Column(
-	Row:&Store::Derived::Row::Type,
+	Row:&Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
 ) -> Result<usize, String> {
 	match Column(Row, Name)? {
-		Store::Derived::Value::Enum::Unsigned(Value) => {
+		Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => {
 			usize::try_from(*Value).map_err(|_| {
 				format!(
 					"typed conformance row `{}` column `{Name}` value {Value} \
@@ -327,12 +327,12 @@ fn Unsigned_Column(
 }
 
 fn Flag_Column(
-	Row:&Store::Derived::Row::Type,
+	Row:&Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
 ) -> Result<bool, String> {
 	match Column(Row, Name)? {
-		Store::Derived::Value::Enum::Flag(Value) => Ok(*Value),
+		Store::Derived::Value::DerivedValueEnum::Flag(Value) => Ok(*Value),
 
 		Other => {
 			Err(format!(
@@ -344,12 +344,12 @@ fn Flag_Column(
 }
 
 fn List_Column(
-	Row:&Store::Derived::Row::Type,
+	Row:&Store::Derived::Row::DerivedRowType,
 
 	Name:&str,
 ) -> Result<Vec<String>, String> {
 	match Column(Row, Name)? {
-		Store::Derived::Value::Enum::TextList(Value) => Ok(Value.clone()),
+		Store::Derived::Value::DerivedValueEnum::TextList(Value) => Ok(Value.clone()),
 
 		Other => {
 			Err(format!(
@@ -367,7 +367,7 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 
 	let Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 	)
 	.map_err(|Why| {
 		format!(

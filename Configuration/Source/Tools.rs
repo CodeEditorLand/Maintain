@@ -47,7 +47,7 @@ pub enum Verb {
 	TauriSurface {
 		/// The surface operation to run.
 		#[command(subcommand)]
-		Operation:crate::Tools::TauriSurface::Verb::Enum,
+		Operation:crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum,
 	},
 
 	/// Check embedded Tauri runtime scripts: tracking, placeholders, OXC parse.
@@ -101,7 +101,7 @@ pub enum Verb {
 /// Validators with findings exit the process with status 1 (matching the
 /// removed scripts). Target cache cleanup is only reachable through `Maintain
 /// Clean`.
-pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
+pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	match Operation {
@@ -111,23 +111,23 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 			// is read-only and refuses stale facts with the regeneration
 			// instruction.
 			match &Operation {
-				crate::Tools::TauriSurface::Verb::Enum::Generate {
+				crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum::Generate {
 					Check: true,
 				} => {
 					::Facts::Ensure::Check(&Root)
-						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 				},
 
-				crate::Tools::TauriSurface::Verb::Enum::Generate {
+				crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum::Generate {
 					Check: false,
 				} => {
 					::Facts::Ensure::Auto(&Root)
-						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 				},
 
 				_ => {
 					::Facts::Ensure::Check(&Root)
-						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+						.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 				},
 			}
 

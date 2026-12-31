@@ -11,7 +11,7 @@
 
 /// One mapped Mountain serde item with its Rust and wire names.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ModelMountain_Item {
 	/// `Struct` or `Enum`.
 	pub Kind:Item_Kind,
 
@@ -28,8 +28,26 @@ pub struct Struct {
 	pub Wire_Variants:Vec<String>,
 }
 
+
+/// Canonical DeriveDTOModelMountain_Item Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ModelMountain_ItemKind,
+	"DeriveDTOModelMountain_Item",
+	ModelMountain_Item,
+	Columns = ["Kind", "Rust_Fields", "Wire_Fields", "Rust_Variants", "Wire_Variants"]
+);
+/// Canonical Container row for one ModelMountain_Item.
+pub type ModelMountain_ItemContainer = Carrier::Row<ModelMountain_ItemKind>;
+
+impl ModelMountain_Item {
+	/// Wraps this ModelMountain_Item row as one canonical Container row.
+	pub fn As_Container(&self) -> ModelMountain_ItemContainer {
+		ModelMountain_ItemContainer::From_Body(String::from("DeriveDTOModelMountain_Item"), self.clone())
+	}
+}
+
 use crate::DTO::{
-	Model::Item_Kind::Enum as Item_Kind,
+	Model::Item_Kind::ModelItem_Kind as Item_Kind,
 	Wire::Fields::{
 		Rust_Fields::Fn as Rust_Fields,
 		Rust_Variants::Fn as Rust_Variants,

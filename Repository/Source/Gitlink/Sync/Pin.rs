@@ -119,7 +119,7 @@ pub mod Link;
 ///
 /// Returns `Enum::Git` when the scope or a submodule list cannot be read, or
 /// when an index cannot be read, written or updated.
-pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> ErrorResultType<()> {
 	// Each repository in the scope writes only its own index; the sort below
 	// decides the order.
 	let mut Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
@@ -160,7 +160,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}
 
 		let mut Index = Handle.index().map_err(|Cause| {
-			Enum::Git(format!("index {}: {}", Each.Name, Cause))
+			RuntimeErrorEnum::Git(format!("index {}: {}", Each.Name, Cause))
 		})?;
 
 		for Sub in Declared.iter().filter(|Sub| Sub.Initialised) {
@@ -295,7 +295,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					uid:0,
 				})
 				.map_err(|Cause| {
-					Enum::Git(format!("add {}: {}", Sub.Path.display(), Cause))
+					RuntimeErrorEnum::Git(format!("add {}: {}", Sub.Path.display(), Cause))
 				})?;
 
 			Pinned += 1;
@@ -316,7 +316,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		}
 
 		Index.write().map_err(|Cause| {
-			Enum::Git(format!("write index {}: {}", Each.Name, Cause))
+			RuntimeErrorEnum::Git(format!("write index {}: {}", Each.Name, Cause))
 		})?;
 	}
 
@@ -341,8 +341,8 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;
 
 use crate::Read::Walk::Depth;

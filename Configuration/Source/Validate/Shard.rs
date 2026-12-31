@@ -149,13 +149,13 @@ pub fn Of_Path(Path:&str) -> Vec<String> {
 
 			"Derived" => {
 				return vec![
-					Store::Shard::Enum::Enum::Derived.Name().to_string(),
+					Store::Shard::Enum::StoreShardEnum::Derived.Name().to_string(),
 				];
 			},
 
 			"Cache" => {
 				return vec![
-					Store::Shard::Enum::Enum::Upstream.Name().to_string(),
+					Store::Shard::Enum::StoreShardEnum::Upstream.Name().to_string(),
 				];
 			},
 

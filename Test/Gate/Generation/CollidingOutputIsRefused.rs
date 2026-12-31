@@ -9,7 +9,7 @@ fn Fn() {
 	let Output = String::from("Element/Synthetic/Output.rs");
 
 	let Rows = vec![
-		LibraryMaintain::Registry::Ledger::Row::Struct {
+		LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Synthetic.Generator.A"),
 
 			Status:String::from("Registered"),
@@ -18,7 +18,7 @@ fn Fn() {
 
 			..Default::default()
 		},
-		LibraryMaintain::Registry::Ledger::Row::Struct {
+		LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Synthetic.Generator.B"),
 
 			Status:String::from("Registered"),
@@ -29,7 +29,7 @@ fn Fn() {
 		},
 	];
 
-	let Colliding = LibraryMaintain::Registry::Ledger::Struct {
+	let Colliding = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
 		Generators:Rows.clone(),
@@ -50,7 +50,7 @@ fn Fn() {
 		"unexpected refusal: {Error}"
 	);
 
-	let Allowlisted = LibraryMaintain::Registry::Ledger::Struct {
+	let Allowlisted = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Overlaps:vec![Output],
 		..Colliding
 	};

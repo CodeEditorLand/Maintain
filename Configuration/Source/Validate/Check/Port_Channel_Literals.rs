@@ -172,7 +172,7 @@ const Legacy:&[(&str, usize, &str)] = &[
 ];
 
 /// Report new raw port/channel literals and ratchet legacy ones.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("port-channel-literals");
@@ -243,7 +243,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Hits)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Hits)
 		})
 		.unwrap_or_else(|_| {
 			Candidates

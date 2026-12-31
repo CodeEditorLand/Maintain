@@ -27,7 +27,7 @@
 ///
 /// Returns the knowledge reconcile failure when either database cannot be
 /// read or compared.
-pub fn Fn(LandRoot:&Path) -> Type<bool> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<bool> {
 	let Report = ::KnowledgeCore::Reconcile::Fn::Fn(LandRoot)?;
 
 	println!(
@@ -58,4 +58,4 @@ pub fn Fn(LandRoot:&Path) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

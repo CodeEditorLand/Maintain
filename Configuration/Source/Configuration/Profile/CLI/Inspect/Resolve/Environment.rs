@@ -17,7 +17,7 @@
 use bbtree::unsync::BBTreeMap;
 
 /// Render the resolved environment as sorted shell assignments.
-pub fn Fn(Model:&super::Model::Struct) -> String {
+pub fn Fn(Model:&super::Model::ResolveModelRow) -> String {
 	let mut Out = String::new();
 
 	for (Key, Value) in &Model.Environment {
@@ -77,7 +77,7 @@ mod Tests {
 	#[test]
 	fn RendersSortedQuotedAssignments() {
 		assert_eq!(
-			Fn(&super::super::Model::Struct {
+			Fn(&super::super::Model::ResolveModelRow {
 				Name:String::from("debug"),
 
 				Route:None,

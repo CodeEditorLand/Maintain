@@ -9,10 +9,10 @@ pub(crate) fn Fn(
 
 	Level:&str,
 
-	Binary:Option<&::ConfigurationCore::Binary::Struct>,
+	Binary:Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Settings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.Windows.as_ref());
@@ -32,7 +32,7 @@ pub(crate) fn Fn(
 		.map(str::to_string);
 
 	if Certificate.is_none() && Thumbprint.is_none() {
-		return Err(Enum::Refused(String::from(
+		return Err(RuntimeErrorEnum::Refused(String::from(
 			"binary.sign.windows.certificate and binary.sign.windows.thumbprint \
 			 are both unset; signtool signing needs a certificate file or a \
 			 certificate-store thumbprint",
@@ -42,7 +42,7 @@ pub(crate) fn Fn(
 	if let Some(Certificate) = &Certificate {
 		M!(Guard(
 			Certificate.is_file(),
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"binary.sign.windows.certificate does not exist: {}",
 				Certificate.display()
 			))
@@ -60,7 +60,7 @@ pub(crate) fn Fn(
 			.filter(|Each| !Each.is_empty()),
 	) {
 		if !Allowed.iter().any(|Each| Each.as_str() == Server) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"binary.sign.windows.timestamp_server `{Server}` is not in \
 				 tsa_can_only_access_urls"
 			)));
@@ -153,10 +153,11 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
+use std::path::Path;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command;

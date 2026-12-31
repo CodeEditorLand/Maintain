@@ -46,16 +46,16 @@ pub mod Summary;
 /// # Errors
 ///
 /// Returns an error when `Cargo.toml` cannot be read or parsed.
-pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
+pub fn Fn(LandRoot:&Path) -> Result<Summary::ReportSummaryRow, String> {
 	let Root = Crate_Root::Fn(LandRoot);
 
 	let ManifestPath = Root.join("Cargo.toml");
 
 	let Manifest = M!((Hosted::Scan::File::Text(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
-	let mut Summary = Summary::Struct {
+	let mut Summary = Summary::ReportSummaryRow {
 		Forbidden_Deps:Deps_Of::Fn(&Manifest),
-		..Summary::Struct::default()
+		..Summary::ReportSummaryRow::default()
 	};
 
 	Named_Files::Fn(
@@ -109,6 +109,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("CodegenEndpoint/Source"),
 		Root.join("CodegenEnvironmentDescriptor/Source"),
 		Root.join("CodegenEnvironmentRegistry/Source"),
+		Root.join("CodegenFramework/Source"),
 		Root.join("CodegenIdentity/Source"),
 		Root.join("CodegenLanguageFeatureSurface/Source"),
 		Root.join("CodegenMainThreadProtocol/Source"),

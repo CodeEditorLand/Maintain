@@ -28,12 +28,12 @@
 /// Returns `Enum::Refused` when `Requirement` does not begin with a `u32`
 /// major version.
 pub fn Fn(
-	Entries:&[Entry::Struct],
+	Entries:&[Entry::ProjectEntryRow],
 
 	Requirement:&str,
 
 	Arch:&str,
-) -> Type<Resolution::Struct> {
+) -> ErrorResultType<Resolution::ProjectResolution> {
 	let Requirement = Requirement.trim_start_matches('v').to_string();
 
 	let Major = match Requirement
@@ -44,7 +44,7 @@ pub fn Fn(
 		Some(Each) => Each,
 
 		None => {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"`{Requirement}` does not begin with a major version"
 			)));
 		},
@@ -55,7 +55,7 @@ pub fn Fn(
 		.find(|Each| Each.Arch == Arch && Each.Major == Major)
 		.map(|Each| Each.Version.clone());
 
-	Ok(Resolution::Struct {
+	Ok(Resolution::ProjectResolution {
 		Satisfied:Actual.as_deref() == Some(Requirement.as_str()),
 
 		Actual,
@@ -66,6 +66,6 @@ pub fn Fn(
 	})
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::Project::{Entry, Resolution};

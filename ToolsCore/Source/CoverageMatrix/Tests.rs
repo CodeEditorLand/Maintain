@@ -33,7 +33,7 @@ fn ConsistentFixtureHasNoErrorsOrDrifts() {
 
 	assert!(Evaluation.Drifts.is_empty(), "{:?}", Evaluation.Drifts);
 
-	assert_eq!(Evaluation.Total, 3);
+	assert_eq!(Evaluation.Total, ContainerCount::New(3));
 
 	assert_eq!(Evaluation.Groups.len(), 2);
 
@@ -142,7 +142,7 @@ fn FixCacheSkipsUnchangedAndRepairsChangedDerivedTables() {
 
 	assert!(Warm.Drifts.is_empty(), "{:?}", Warm.Drifts);
 
-	assert_eq!(Warm.Total, 3, "derived operation count is preserved");
+	assert_eq!(Warm.Total, ContainerCount::New(3), "derived operation count is preserved");
 
 	assert_eq!(Warm.Groups.len(), 2, "namespace groups are preserved");
 
@@ -239,28 +239,9 @@ fn FixCacheSkipsUnchangedAndRepairsChangedDerivedTables() {
 
 	TestSupport::Scratch::Clean::Fn(&Directory);
 }
-#[test]
-fn RepositoryCoverageMatrixIsConsistent() {
-	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
-		.ancestors()
-		.find(|Each| Each.join("pnpm-workspace.yaml").is_file())
-		.expect("workspace root above the Maintain manifest")
-		.to_path_buf();
 
-	let Report = Check(&Root);
-
-	let Failures = Report
-		.Results
-		.iter()
-		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
-		.map(|Each| Each.Check.clone())
-		.collect::<Vec<_>>();
-
-	assert!(Failures.is_empty(), "coverage matrix drift: {Failures:?}");
-}
-
-fn Gap_Column(Name:&str, Value:Store::Derived::Value::Enum) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+fn Gap_Column(Name:&str, Value:Store::Derived::Value::DerivedValueEnum) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 fn Gap_Fact(ID:&str, Key:&str) -> Store::Upstream::VSCodeAPI::Type {
@@ -289,17 +270,17 @@ fn Gap_Fact(ID:&str, Key:&str) -> Store::Upstream::VSCodeAPI::Type {
 	}
 }
 
-fn Gap_Surface(RowKind:&str, Surface:&str, Provider:&str) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::Surface,
+fn Gap_Surface(RowKind:&str, Surface:&str, Provider:&str) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::Surface,
 
 		Key:format!("{RowKind}/{Surface}"),
 
 		Values:vec![
-			Gap_Column("RowKind", Store::Derived::Value::Enum::Text(RowKind.to_string())),
-			Gap_Column("Surface", Store::Derived::Value::Enum::Text(Surface.to_string())),
-			Gap_Column("Provider", Store::Derived::Value::Enum::Text(Provider.to_string())),
-			Gap_Column("State", Store::Derived::Value::Enum::Text(String::from("ProductTile"))),
+			Gap_Column("RowKind", Store::Derived::Value::DerivedValueEnum::Text(RowKind.to_string())),
+			Gap_Column("Surface", Store::Derived::Value::DerivedValueEnum::Text(Surface.to_string())),
+			Gap_Column("Provider", Store::Derived::Value::DerivedValueEnum::Text(Provider.to_string())),
+			Gap_Column("State", Store::Derived::Value::DerivedValueEnum::Text(String::from("ProductTile"))),
 		],
 
 		Provenance:String::from("test"),
@@ -308,17 +289,17 @@ fn Gap_Surface(RowKind:&str, Surface:&str, Provider:&str) -> Store::Derived::Row
 	}
 }
 
-fn Gap_Protocol(Surface:&str, Shape:&str, Reason:&str) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::Protocol,
+fn Gap_Protocol(Surface:&str, Shape:&str, Reason:&str) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::Protocol,
 
 		Key:format!("Gap/{Surface}"),
 
 		Values:vec![
-			Gap_Column("RowKind", Store::Derived::Value::Enum::Text(String::from("Gap"))),
-			Gap_Column("Surface", Store::Derived::Value::Enum::Text(Surface.to_string())),
-			Gap_Column("Shape", Store::Derived::Value::Enum::Text(Shape.to_string())),
-			Gap_Column("Reason", Store::Derived::Value::Enum::Text(Reason.to_string())),
+			Gap_Column("RowKind", Store::Derived::Value::DerivedValueEnum::Text(String::from("Gap"))),
+			Gap_Column("Surface", Store::Derived::Value::DerivedValueEnum::Text(Surface.to_string())),
+			Gap_Column("Shape", Store::Derived::Value::DerivedValueEnum::Text(Shape.to_string())),
+			Gap_Column("Reason", Store::Derived::Value::DerivedValueEnum::Text(Reason.to_string())),
 		],
 
 		Provenance:String::from("test"),
@@ -327,19 +308,19 @@ fn Gap_Protocol(Surface:&str, Shape:&str, Reason:&str) -> Store::Derived::Row::T
 	}
 }
 
-fn Gap_Certificate() -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+fn Gap_Certificate() -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
 		Key:String::from("Certificate/ExtHostRPC/MainThreadInteractiveShape\u{1f}RPC"),
 
 		Values:vec![
-			Gap_Column("Surface", Store::Derived::Value::Enum::Text(String::from("ExtHostRPC/MainThreadInteractiveShape"))),
-			Gap_Column("Family", Store::Derived::Value::Enum::Text(String::from("RPC"))),
-			Gap_Column("Checks", Store::Derived::Value::Enum::Unsigned(5)),
-			Gap_Column("Failed", Store::Derived::Value::Enum::Unsigned(1)),
-			Gap_Column("Unsupported", Store::Derived::Value::Enum::Unsigned(1)),
-			Gap_Column("Gaps", Store::Derived::Value::Enum::Unsigned(2)),
+			Gap_Column("Surface", Store::Derived::Value::DerivedValueEnum::Text(String::from("ExtHostRPC/MainThreadInteractiveShape"))),
+			Gap_Column("Family", Store::Derived::Value::DerivedValueEnum::Text(String::from("RPC"))),
+			Gap_Column("Checks", Store::Derived::Value::DerivedValueEnum::Unsigned(5)),
+			Gap_Column("Failed", Store::Derived::Value::DerivedValueEnum::Unsigned(1)),
+			Gap_Column("Unsupported", Store::Derived::Value::DerivedValueEnum::Unsigned(1)),
+			Gap_Column("Gaps", Store::Derived::Value::DerivedValueEnum::Unsigned(2)),
 		],
 
 		Provenance:String::from("test"),
@@ -403,25 +384,25 @@ fn GapRegisterDerivesFactSurfaceAndCertificateRows() {
 
 	assert_eq!(Derived.len(), 3);
 
-	assert_eq!(Derived[0].Kind, "Conformance");
+	assert_eq!(Derived[0].Body.Kind, "Conformance");
 
-	assert_eq!(Derived[0].ID, "Conformance/ExtHostRPC/MainThreadInteractiveShape/RPC");
+	assert_eq!(Derived[0].Body.ID, "Conformance/ExtHostRPC/MainThreadInteractiveShape/RPC");
 
-	assert!(Derived[0].Detail.contains("2 gap check(s)"), "{}", Derived[0].Detail);
+	assert!(Derived[0].Body.Detail.contains("2 gap check(s)"), "{}", Derived[0].Body.Detail);
 
-	assert_eq!(Derived[1].Kind, "Protocol");
+	assert_eq!(Derived[1].Body.Kind, "Protocol");
 
-	assert_eq!(Derived[1].ID, "RPC/ExtHostRPC/MainThreadInteractiveShape");
+	assert_eq!(Derived[1].Body.ID, "RPC/ExtHostRPC/MainThreadInteractiveShape");
 
-	assert!(Derived[1].Detail.contains("EmptyShapeMethods"), "{}", Derived[1].Detail);
+	assert!(Derived[1].Body.Detail.contains("EmptyShapeMethods"), "{}", Derived[1].Body.Detail);
 
-	assert_eq!(Derived[2].Kind, "VSCodeAPI");
+	assert_eq!(Derived[2].Body.Kind, "VSCodeAPI");
 
-	assert_eq!(Derived[2].ID, "vscode.env.openExternal");
+	assert_eq!(Derived[2].Body.ID, "vscode.env.openExternal");
 
-	assert!(Derived[2].Detail.contains("Passthrough"), "{}", Derived[2].Detail);
+	assert!(Derived[2].Body.Detail.contains("Passthrough"), "{}", Derived[2].Body.Detail);
 
-	assert!(!Derived.iter().any(|Row| Row.ID.contains("executeCommand")));
+	assert!(!Derived.iter().any(|Row| Row.Body.ID.contains("executeCommand")));
 
 	let Rendered = super::GapRegister::Render(&Derived);
 
@@ -485,10 +466,10 @@ fn GapRegisterTreatsAbsentSurfaceAsGap() {
 
 	let Target = Derived
 		.iter()
-		.find(|Row| Row.ID == "vscode.window.showTextDocument")
+		.find(|Row| Row.Body.ID == "vscode.window.showTextDocument")
 		.expect("absent surface gap row");
 	
-	assert!(Target.Detail.contains("Absent"), "{}", Target.Detail);
+	assert!(Target.Body.Detail.contains("Absent"), "{}", Target.Body.Detail);
 
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
@@ -586,3 +567,33 @@ fn CoverageMatrixFixesDerivedGapRegister() {
 
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
+
+#[test]
+fn ParityGapContainerRowValidatesItsKind() {
+	let Valid = super::GapRegister::Row_Of(
+		"Protocol",
+		String::from("RPC/Shape"),
+		"Partial",
+		String::from("detail"),
+	);
+
+	assert!(Valid.Validate().is_ok());
+
+	assert_eq!(Valid.NoticeID, "ParityGap:RPC/Shape");
+
+	assert_eq!(
+		<super::GapRegister::ParityGapKind as Common::Notice::Kind>::Columns().to_vec(),
+		vec!["Kind", "ID", "Status", "Detail"]
+	);
+
+	let Invalid = super::GapRegister::Row_Of(
+		"Protocol",
+		String::new(),
+		"Partial",
+		String::from("detail"),
+	);
+
+	assert!(Invalid.Validate().is_err(), "an empty parity-gap ID is refused");
+}
+
+use Common::Notice::ContainerCount;

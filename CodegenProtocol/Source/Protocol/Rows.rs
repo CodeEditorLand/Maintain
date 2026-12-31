@@ -28,7 +28,8 @@
 //!   `MainThread*Shape` methods; gap rows add no handlers or methods.
 
 /// The derived ExtHostRPC row set and its digests.
-pub struct Struct {
+#[derive(Clone)]
+pub struct ProtocolRows {
 	/// The `ExtHostRPC/<Shape>` handler rows, sorted by `Surface`.
 	pub Handlers:Vec<HandlerRow>,
 
@@ -46,6 +47,7 @@ pub struct Struct {
 }
 
 /// The four deterministic table digests.
+#[derive(Clone)]
 pub struct Digests {
 	/// Digest over the handler rows.
 	pub Handler:String,
@@ -70,8 +72,8 @@ pub struct Digests {
 pub fn Derive(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Authored:&Policy::Type,
-) -> Result<Struct, String> {
+	Authored:&Policy::ProtocolPolicy,
+) -> Result<ProtocolRows, String> {
 	Validate_Policy(Authored)?;
 
 	let mut Upstream_Shapes:BBTreeSet<String> = BBTreeSet::new();
@@ -250,10 +252,10 @@ pub fn Derive(
 		Gap:Digest_Gaps(&Gaps),
 	};
 
-	Ok(Struct { Handlers, Methods, Dispatch, Gaps, Digests })
+	Ok(ProtocolRows { Handlers, Methods, Dispatch, Gaps, Digests })
 }
 
-fn Validate_Policy(Authored:&Policy::Type) -> Result<(), String> {
+fn Validate_Policy(Authored:&Policy::ProtocolPolicy) -> Result<(), String> {
 	for (Name, Value) in [
 		("DefaultProvider", Authored.DefaultProvider),
 		("DefaultMatch", Authored.DefaultMatch),
@@ -361,6 +363,51 @@ pub fn Digest_Gaps(Rows:&[GapRow]) -> String {
 			.map(|Row| format!("{}|{}|{}", Row.Surface, Row.Shape, Row.Reason))
 			.collect(),
 	)
+}
+
+
+/// Canonical CodegenProtocolProtocolRows Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProtocolRowsKind,
+	"CodegenProtocolProtocolRows",
+	ProtocolRows,
+	Columns = ["Handlers", "Methods", "Dispatch", "Gaps", "Digests"]
+);
+/// Canonical Container row for one ProtocolRows.
+pub type ProtocolRowsContainer = Carrier::Row<ProtocolRowsKind>;
+
+impl ProtocolRows {
+	/// Wraps this ProtocolRows row as one canonical Container row.
+	pub fn As_Container(&self) -> ProtocolRowsContainer {
+		ProtocolRowsContainer::From_Body(String::from("CodegenProtocolProtocolRows"), self.clone())
+	}
+}
+
+/// Validates one Digests row: Method is required.
+pub fn Validate_Digests(Body:&Digests) -> Result<(), String> {
+	if Body.Method.trim().is_empty() {
+		return Err(String::from("CodegenProtocolDigests: Method is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenProtocolDigests Container kind (`Body = Digests`).
+Carrier::Define_Container_Kind!(
+	DigestsKind,
+	"CodegenProtocolDigests",
+	Digests,
+	Columns = ["Handler", "Method", "Dispatch", "Gap"],
+	Validate = Validate_Digests
+);
+/// Canonical Container row for one Digests.
+pub type DigestsContainer = Carrier::Row<DigestsKind>;
+
+impl Digests {
+	/// Wraps this Digests row as one canonical Container row.
+	pub fn As_Container(&self) -> DigestsContainer {
+		DigestsContainer::From_Body(format!("CodegenProtocolDigests:{}", self.Method), self.clone())
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

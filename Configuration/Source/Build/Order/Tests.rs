@@ -718,4 +718,8 @@ fn Build_Order_Source_Change_Affects_Order_Check_And_Dependents() {
 }
 
 use super::*;
-use crate::Ownership::Model::{Artifact, Map, Producer};
+use crate::Ownership::Model::{
+	Artifact,
+	Map,
+	Producer,
+};

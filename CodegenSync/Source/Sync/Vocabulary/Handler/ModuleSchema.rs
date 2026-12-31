@@ -1,15 +1,14 @@
-//! # CodegenSync::Sync::Vocabulary::Handler::ModuleSchema: derived handler-module rows as a Schema + Instance specialization
+//! # CodegenSync::Sync::Vocabulary::Handler::ModuleSchema: derived handler-module rows as Container/Notice rows
 //!
 //! ## Contract
 //!
 //! - `Row`: typed module row (Module, Wire, Role, Evidence, Owner).
-//! - `HandlerModuleSchema`: schema marker implementing
-//!   `Common::Surface::Graph::Kind` (`NodeKind::Operation`) and
-//!   `Common::Surface::Schema::Schema` with declared columns and `Validate`.
+//! - `HandlerModuleSchema`: canonical `Common::Notice::Kind` subject with typed
+//!   body `Row`, declared columns and `Validate`.
 //! - `Rows(Handlers, Evidence) -> Vec<Row>`: one row per derived ARRT handler
 //!   module (module path, wire, role `Handler`, evidence/source and owner
-//!   `Mountain`); `Instances` wraps them as `Instance<HandlerModuleSchema>`.
-//! - Refuses an incomplete row (mechanism: `Schema::Validate`).
+//!   `Mountain`); `Instances` wraps them as `Common::Notice::Row<HandlerModuleSchema>`.
+//! - Refuses an incomplete row (mechanism: `Notice::Kind::Validate`).
 //!
 //! ## Limits
 //!
@@ -36,44 +35,30 @@ pub struct Row {
 	pub Owner:String,
 }
 
-/// Schema marker for derived handler-module rows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct HandlerModuleSchema;
-
-impl Common::Surface::Graph::Kind for HandlerModuleSchema {
-	type Row = Row;
-
-	const Kind:Common::Surface::Graph::NodeKind::Enum =
-		Common::Surface::Graph::NodeKind::Enum::Operation;
-}
-
-impl Common::Surface::Schema::Schema for HandlerModuleSchema {
-	type Policy = Common::Surface::Schema::Policy::Struct;
-
-	type Provenance = Common::Surface::Schema::Provenance::Struct;
-
-	const Name:&'static str = "HandlerModule";
-
-	fn Columns() -> &'static [&'static str] {
-		&["Module", "Wire", "Role", "Evidence", "Owner"]
+/// Validates one derived handler-module row.
+fn Validate_Row(Row:&Row) -> Result<(), String> {
+	if Row.Module.trim().is_empty()
+		|| Row.Wire.trim().is_empty()
+		|| Row.Role.trim().is_empty()
+		|| Row.Evidence.trim().is_empty()
+		|| Row.Owner.trim().is_empty()
+	{
+		return Err(format!(
+			"handler-module `{}`: Module, Wire, Role, Evidence and Owner are required",
+			Row.Module
+		));
 	}
 
-	fn Validate(Row:&Self::Row) -> Result<(), String> {
-		if Row.Module.trim().is_empty()
-			|| Row.Wire.trim().is_empty()
-			|| Row.Role.trim().is_empty()
-			|| Row.Evidence.trim().is_empty()
-			|| Row.Owner.trim().is_empty()
-		{
-			return Err(format!(
-				"handler-module `{}`: Module, Wire, Role, Evidence and Owner are required",
-				Row.Module
-			));
-		}
-
-		Ok(())
-	}
+	Ok(())
 }
+
+Common::Define_Notice_Kind!(
+	HandlerModuleSchema,
+	"HandlerModule",
+	Row,
+	Columns = ["Module", "Wire", "Role", "Evidence", "Owner"],
+	Validate = Validate_Row
+);
 
 /// One derived row per handler record that carries an ARRT module path.
 pub fn Rows(Handlers:&[Record::Struct], Evidence:&str) -> Vec<Row> {
@@ -90,20 +75,20 @@ pub fn Rows(Handlers:&[Record::Struct], Evidence:&str) -> Vec<Row> {
 		.collect()
 }
 
-/// Validate every derived module row through the schema hook.
+/// Validate every derived module row through the Notice kind hook.
 pub fn Validate_Rows(Rows:&[Row]) -> Result<(), String> {
 	for Row in Rows {
-		<HandlerModuleSchema as Common::Surface::Schema::Schema>::Validate(Row)?;
+		<HandlerModuleSchema as Common::Notice::Kind>::Validate(Row)?;
 	}
 
 	Ok(())
 }
 
-/// Wrap every row as the one generic `Instance<HandlerModuleSchema>`.
-pub fn Instances(Rows:&[Row]) -> Vec<Common::Surface::Schema::Instance<HandlerModuleSchema>> {
+/// Wrap every row as the one canonical `Common::Notice::Row<HandlerModuleSchema>`.
+pub fn Instances(Rows:&[Row]) -> Vec<Common::Notice::Row<HandlerModuleSchema>> {
 	Rows.iter()
 		.map(|Each| {
-			Common::Surface::Schema::Instance::New(
+			Common::Notice::Row::<HandlerModuleSchema>::From_Body(
 				format!("HandlerModule:{}", Each.Module),
 				Each.clone(),
 			)
@@ -111,4 +96,4 @@ pub fn Instances(Rows:&[Row]) -> Vec<Common::Surface::Schema::Instance<HandlerMo
 		.collect()
 }
 
-use ::DeriveHandler::Handler::Project::Handler::Struct as Record;
+use ::DeriveHandler::Handler::Project::Handler::ProjectHandlerRow as Record;

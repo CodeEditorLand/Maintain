@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveEditor::Editor::Extract::Import::Probe`; the parent module
 //!   owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<bool> for Struct<'_> {
+impl crate::Editor::Parse::Visit::ParseVisit<bool> for ImportProbe<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<bool, Vec<String>> {
 		for Each in &Program.body {
 			match &(match &(match Each {
@@ -40,4 +40,4 @@ impl crate::Editor::Parse::Visit::Trait<bool> for Struct<'_> {
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Editor::Extract::Import::Probe::Struct;
+use crate::Editor::Extract::Import::Probe::ImportProbe;

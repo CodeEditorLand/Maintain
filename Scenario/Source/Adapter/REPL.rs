@@ -415,6 +415,33 @@ impl Client {
 	}
 }
 
+/// Validates one Reply row: Raw is required.
+pub fn Validate_Reply(Body:&Reply) -> Result<(), String> {
+	if Body.Raw.trim().is_empty() {
+		return Err(String::from("ScenarioReply: Raw is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioReply Container kind (`Body = Reply`).
+Carrier::Define_Container_Kind!(
+	ReplyKind,
+	"ScenarioReply",
+	Reply,
+	Columns = ["OK", "Value", "Error", "Raw", "Elapsed_Milliseconds", "Serialized", "Via", "Note"],
+	Validate = Validate_Reply
+);
+/// Canonical Container row for one Reply.
+pub type ReplyContainer = Carrier::Row<ReplyKind>;
+
+impl Reply {
+	/// Wraps this Reply row as one canonical Container row.
+	pub fn As_Container(&self) -> ReplyContainer {
+		ReplyContainer::From_Body(format!("ScenarioReply:{}", self.Raw), self.clone())
+	}
+}
+
 use std::{
 	io::{Read, Write},
 	net::{TcpStream, ToSocketAddrs},

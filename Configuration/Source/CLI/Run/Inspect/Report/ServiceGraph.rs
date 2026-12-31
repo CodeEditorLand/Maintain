@@ -24,11 +24,11 @@ pub fn Fn(
 	NoWitness:bool,
 
 	Root:Option<std::path::PathBuf>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = match Root {
 		Some(Root) => {
 			dunce::canonicalize(&Root)
-				.map_err(::Generator::Runtime::Error::Enum::IO)?
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?
 		},
 
 		None => Root::Fn::Fn()?,
@@ -37,16 +37,16 @@ pub fn Fn(
 	// `ServiceGraph` is a read-only report/check: verify facts and refuse stale
 	// ones with the regeneration instruction; never write or run Rest here.
 	::Facts::Ensure::Check(&LandRoot)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-	let Options = ::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::ServiceGraphOptionsRow {
 		Witness:!NoWitness,
 
-		..::ServiceGraph::Options::Struct::default()
+		..::ServiceGraph::Options::ServiceGraphOptionsRow::default()
 	};
 
 	let Result = ::ServiceGraph::Validate::Fn(&LandRoot, &Options)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Errors:Vec<&::ServiceGraph::Model::Finding> = Result
 		.Findings
@@ -64,13 +64,13 @@ pub fn Fn(
 		::ServiceGraph::Report::JSON::Fn(&Result, &Disabled, &Sides);
 
 	let Rendered = serde_json::to_string_pretty(&Report).map_err(|Why| {
-		::Generator::Runtime::Error::Enum::Refused(format!("report: {Why}"))
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!("report: {Why}"))
 	})?;
 
 	if let Some(Out) = &Out {
 		Hosted::File::WriteChanged::Fn(Out, &format!("{Rendered}\n")).map_err(
 			|Cause| {
-				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(
+				::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(
 					Cause,
 				))
 			},
@@ -193,7 +193,7 @@ pub fn Fn(
 		}
 
 		if !Sides.is_empty() {
-			let Profile = ::ServiceGraph::Profile::Struct {
+			let Profile = ::ServiceGraph::Profile::ServiceGraphProfile {
 				ReachableSides:Sides.clone(),
 
 				DisabledModules:Disabled.clone(),
@@ -220,7 +220,7 @@ pub fn Fn(
 		true => Ok(()),
 
 		false => {
-			Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"service graph: {} error(s), {} warning(s)",
 				Errors.len(),
 				Warnings.len()
@@ -229,5 +229,5 @@ pub fn Fn(
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

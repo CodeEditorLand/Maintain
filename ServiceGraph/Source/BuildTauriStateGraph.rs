@@ -25,8 +25,8 @@
 pub fn Fn(
 	Root:&std::path::Path,
 
-	Options:&crate::Options::Struct,
-) -> Result<crate::Tauri::Struct, String> {
+	Options:&crate::Options::ServiceGraphOptionsRow,
+) -> Result<crate::Tauri::ServiceGraphTauri, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
 	let SourceRoot = Root.join(
@@ -188,7 +188,7 @@ pub fn Fn(
 		.cloned()
 		.collect();
 
-	Ok(crate::Tauri::Struct {
+	Ok(crate::Tauri::ServiceGraphTauri {
 		Consumers,
 
 		Providers:ProvidersWithTypes,
@@ -307,7 +307,7 @@ impl<'a> TauriAnalysis<'a> {
 
 		let File = syn::parse_file(&Text).ok()?;
 
-		let Source = crate::RustSource::Struct::New(&Text);
+		let Source = crate::RustSource::ServiceGraphRustSource::New(&Text);
 
 		if TypeName == "Type" {
 			for Item in File.items {
@@ -380,7 +380,7 @@ impl<'a> TauriAnalysis<'a> {
 		let File = syn::parse_file(&Text).ok()?;
 
 		let mut Finder = LetFinder {
-			Source:crate::RustSource::Struct::New(&Text),
+			Source:crate::RustSource::ServiceGraphRustSource::New(&Text),
 
 			Variable:Variable.to_string(),
 
@@ -594,7 +594,7 @@ impl<'a> TauriAnalysis<'a> {
 }
 
 struct LetFinder<'a> {
-	Source:crate::RustSource::Struct<'a>,
+	Source:crate::RustSource::ServiceGraphRustSource<'a>,
 
 	Variable:String,
 

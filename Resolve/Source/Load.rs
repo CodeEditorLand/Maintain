@@ -23,20 +23,20 @@
 /// Returns `Fault::Enum::Missing` when `Path` is not a file,
 /// `Fault::Enum::Read` when it cannot be read or parsed, and
 /// `Fault::Enum::Schema` when the declared schema is not `Schema::Const`.
-pub fn Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum> {
-	M!(Guard(Path.is_file(), Fault::Enum::Missing(Path.display().to_string())));
+pub fn Fn(Path:&Path) -> Result<Fact::ResolveFact, Fault::ResolveFaultEnum> {
+	M!(Guard(Path.is_file(), Fault::ResolveFaultEnum::Missing(Path.display().to_string())));
 
 	let Handle = std::fs::File::open(Path).map_err(|Each| {
-		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+		Fault::ResolveFaultEnum::Read(format!("{}: {Each}", Path.display()))
 	})?;
 
-	let Fact:Fact::Struct =
+	let Fact:Fact::ResolveFact =
 		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Each| {
-			Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+			Fault::ResolveFaultEnum::Read(format!("{}: {Each}", Path.display()))
 		})?;
 
 	if Fact.Schema != Schema::Const {
-		return Err(Fault::Enum::Schema(Fact.Schema));
+		return Err(Fault::ResolveFaultEnum::Schema(Fact.Schema));
 	}
 
 	Ok(Fact)

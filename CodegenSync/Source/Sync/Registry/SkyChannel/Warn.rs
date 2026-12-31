@@ -6,13 +6,13 @@
 //!   listener, or a listener and no emitter, without dropping it.
 
 /// Print the channels one side uses without the other.
-pub fn Fn(Found:&[Channel::Struct]) {
-	let EmitterOnly:Vec<&Channel::Struct> = Found
+pub fn Fn(Found:&[Channel::ProjectChannelRow]) {
+	let EmitterOnly:Vec<&Channel::ProjectChannelRow> = Found
 		.iter()
 		.filter(|Each| !Each.EmittedFrom.is_empty() && !Each.ListenedFromSky)
 		.collect();
 
-	let ListenerOnly:Vec<&Channel::Struct> = Found
+	let ListenerOnly:Vec<&Channel::ProjectChannelRow> = Found
 		.iter()
 		.filter(|Each| Each.EmittedFrom.is_empty() && Each.ListenedFromSky)
 		.collect();

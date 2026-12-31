@@ -10,11 +10,11 @@
 //! - One leaf of `Intake::Record::Client`; the parent module owns the shared
 //!   contract.
 
-impl Struct {
+impl RecordClient {
 	/// The knowledge root the exchange publishes into.
 	pub fn Store(&self) -> &Path { &self.Store }
 }
 
 use std::path::Path;
 
-use super::Struct;
+use super::RecordClient;

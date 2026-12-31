@@ -25,10 +25,10 @@
 pub fn Fn(
 	Key:&str,
 
-	Policy:&Policy::Struct::Struct,
+	Policy:&Policy::Struct::ProjectPolicy,
 
 	Facts:&Protocol,
-) -> Type<(String, String, bool)> {
+) -> ErrorResultType<(String, String, bool)> {
 	if let (Some(Shapes), Some(Proxies)) =
 		(Policy.DynamicShape.get(Key), Policy.DynamicProxy.get(Key))
 	{
@@ -36,7 +36,7 @@ pub fn Fn(
 			|| Proxies.is_empty()
 			|| Shapes.len() != Proxies.len()
 		{
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: `{Key}` dynamic shape/proxy targets are inconsistent"
 			)));
 		}
@@ -47,7 +47,7 @@ pub fn Fn(
 	if Policy.DynamicShape.contains_key(Key)
 		|| Policy.DynamicProxy.contains_key(Key)
 	{
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: `{Key}` names only one of DynamicShapeTargets/DynamicProxyTargets"
 		)));
 	}
@@ -61,7 +61,7 @@ pub fn Fn(
 			return Ok((Owners[0].clone(), Key.to_string(), false));
 		}
 
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: `{Key}` matches methods on multiple ExtHost shapes ({}); add it to RouteBindings",
 			Owners.join(", ")
 		)));
@@ -78,16 +78,16 @@ pub fn Fn(
 	}
 
 	if Facts.MainThread.contains(Key) {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: `{Key}` names a MainThread*Shape method; reverse targets must be ExtHost* proxies"
 		)));
 	}
 
-	Err(Enum::Manifest(format!(
+	Err(RuntimeErrorEnum::Manifest(format!(
 		"reverse: cannot derive a target for `{Key}`; add it to RouteBindings"
 	)))
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::Reverse::{Project::Policy, Protocol::Struct::Struct as Protocol};
+use crate::Reverse::{Project::Policy, Protocol::Struct::ReverseProtocolRow as Protocol};

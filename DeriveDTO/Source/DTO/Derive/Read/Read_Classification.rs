@@ -28,7 +28,7 @@ use std::path::Path;
 
 use crate::DTO::Manifest::{
 	Allow::Const as Allow_Table,
-	Classification::{Schema, Struct as Classification},
+	Classification::{Schema, ManifestClassification as Classification},
 	Mapped::Const as Mapped_Table,
 	Pending::Const as Pending_Table,
 };

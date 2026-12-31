@@ -15,10 +15,10 @@
 
 /// Per-profile reachability over a validation result.
 pub fn Fn(
-	Validation:&crate::Result::Struct,
+	Validation:&crate::Result::ServiceGraphResultRow,
 
-	Profile:&crate::Profile::Struct,
-) -> crate::ProfileResult::Struct {
+	Profile:&crate::Profile::ServiceGraphProfile,
+) -> crate::ProfileResult::ServiceGraphProfileResult {
 	let Sides:Vec<String> = Profile
 		.ReachableSides
 		.iter()
@@ -61,7 +61,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	crate::ProfileResult::Struct {
+	crate::ProfileResult::ServiceGraphProfileResult {
 		reachableSides:Sides,
 
 		pruneCandidates:PruneCandidates,

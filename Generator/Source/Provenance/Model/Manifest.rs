@@ -2,7 +2,7 @@
 
 /// The computed provenance manifest (`Land.Provenance/1`).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct ModelManifest {
 	/// Manifest schema tag.
 	pub Schema:String,
 
@@ -20,8 +20,8 @@ pub struct Struct {
 	pub Ledger:String,
 
 	/// One entry per non-retired generator row, in ledger order.
-	pub Generators:Vec<super::Entry::Struct>,
+	pub Generators:Vec<super::Entry::ModelEntryRow>,
 
 	/// One entry per declared artifact family, in ledger order.
-	pub Artifacts:Vec<super::Entry::Struct>,
+	pub Artifacts:Vec<super::Entry::ModelEntryRow>,
 }

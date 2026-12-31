@@ -6,7 +6,8 @@
 //!   `Store::Upstream::VSCodeAPI` fact and the Maintain derived
 //!   `Store::Derived` `Surface`, `Protocol` and
 //!   `ReactorConformanceCertificate` rows from `Target/Knowledge.redb` and
-//!   projects typed gap rows:
+//!   projects typed parity-gap Container rows (`Row = Common::Notice::Row<ParityGapKind>`,
+//!   body `GapRow` with Kind/ID/Status/Detail, validated through the Kind hook):
 //!   - a declared upstream API whose effective surface provider is
 //!     `Passthrough`, `Unknown`, `Missing`, `None` or absent;
 //!   - a `Protocol` gap row (`RowKind = Gap`);
@@ -27,9 +28,9 @@
 //! - Uses the existing `Surface`, `Protocol` and `ReactorConformanceCertificate`
 //!   owners; no parallel extraction or stored gap table.
 
-/// One derived parity gap row.
-#[derive(Debug)]
-pub(super) struct Row {
+/// One derived parity gap row body (the Container body of `ParityGapKind`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub(super) struct GapRow {
 	pub Kind:String,
 
 	pub ID:String,
@@ -39,7 +40,7 @@ pub(super) struct Row {
 	pub Detail:String,
 }
 
-impl Row {
+impl GapRow {
 	/// The three Markdown cells of this row.
 	pub(super) fn Cells(&self) -> Vec<String> {
 		vec![
@@ -48,6 +49,41 @@ impl Row {
 			self.Detail.clone(),
 		]
 	}
+}
+
+/// Validates one parity-gap row: every slot is required.
+pub(super) fn Validate_Gap_Row(Row:&GapRow) -> Result<(), String> {
+	if Row.Kind.trim().is_empty()
+		|| Row.ID.trim().is_empty()
+		|| Row.Status.trim().is_empty()
+		|| Row.Detail.trim().is_empty()
+	{
+		return Err(format!(
+			"parity-gap `{}`: Kind, ID, Status and Detail are required",
+			Row.ID
+		));
+	}
+
+	Ok(())
+}
+
+Common::Define_Notice_Kind!(
+	ParityGapKind,
+	"ParityGap",
+	GapRow,
+	Columns = ["Kind", "ID", "Status", "Detail"],
+	Validate = Validate_Gap_Row
+);
+
+/// Canonical Container row for one derived parity gap.
+pub(super) type Row = Common::Notice::Row<ParityGapKind>;
+
+/// Builds one canonical parity-gap Container row with a stable identity.
+pub(super) fn Row_Of(Kind:&str, ID:String, Status:&str, Detail:String) -> Row {
+	Row::From_Body(
+		format!("ParityGap:{ID}"),
+		GapRow { Kind:Kind.to_string(), ID, Status:Status.to_string(), Detail },
+	)
 }
 
 /// Derive the parity gap register from the knowledge store.
@@ -70,15 +106,15 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 		.map_err(|Why| format!("derived rows: {Why}"))?;
 
 	let Surface_Rows = Derived
-		.Read(Store::Derived::Kind::Enum::Surface)
+		.Read(Store::Derived::Kind::DerivedKindEnum::Surface)
 		.map_err(|Why| format!("derived Surface rows: {Why}"))?;
 
 	let Protocol_Rows = Derived
-		.Read(Store::Derived::Kind::Enum::Protocol)
+		.Read(Store::Derived::Kind::DerivedKindEnum::Protocol)
 		.map_err(|Why| format!("derived Protocol rows: {Why}"))?;
 
 	let Certificate_Rows = Derived
-		.Read(Store::Derived::Kind::Enum::ReactorConformanceCertificate)
+		.Read(Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate)
 		.map_err(|Why| format!("derived ReactorConformanceCertificate rows: {Why}"))?;
 
 	if Surface_Rows.is_empty() {
@@ -156,17 +192,14 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		Protocol_Gaps.insert(Surface.clone());
 
-		Rows.push(Row {
-			Kind:String::from("Protocol"),
-
-			ID:format!("RPC/{Surface}"),
-
-			Status:String::from("Partial"),
-
-			Detail:format!(
+		Rows.push(Row_Of(
+			"Protocol",
+			format!("RPC/{Surface}"),
+			"Partial",
+			format!(
 				"protocol gap `{Reason}` for shape `{Shape}` on surface `{Surface}`; evidence: `Derived.Protocol`"
 			),
-		});
+		));
 	}
 
 	for Surface in &Protocol_Gaps {
@@ -193,17 +226,14 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 			continue;
 		}
 
-		Rows.push(Row {
-			Kind:String::from("VSCodeAPI"),
-
-			ID:format!("vscode.{Key}"),
-
-			Status:String::from("Partial"),
-
-			Detail:format!(
+		Rows.push(Row_Of(
+			"VSCodeAPI",
+			format!("vscode.{Key}"),
+			"Partial",
+			format!(
 				"upstream VSCodeAPI fact `{Key}` maps to surface `{Surface}`, whose effective provider is `{Provider}`; evidence: `Upstream.VSCodeAPI` + `Derived.Surface`"
 			),
-		});
+		));
 	}
 
 	for Row in &Certificate_Rows {
@@ -227,31 +257,32 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		let Unsupported = Unsigned(Row, "Unsupported").unwrap_or(0);
 
-		Rows.push(Row {
-			Kind:String::from("Conformance"),
-
-			ID:format!("Conformance/{Surface}/{Family}"),
-
-			Status:String::from("Partial"),
-
-			Detail:format!(
+		Rows.push(Row_Of(
+			"Conformance",
+			format!("Conformance/{Surface}/{Family}"),
+			"Partial",
+			format!(
 				"reactor conformance certificate `{Family}` for `{Surface}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
 			),
-		});
+		));
+	}
+
+	for Each in &Rows {
+		Each.Validate()?;
 	}
 
 	Rows.sort_by(|Left, Right| {
-		Left.Kind.cmp(&Right.Kind).then_with(|| Left.ID.cmp(&Right.ID))
+		Left.Body.Kind.cmp(&Right.Body.Kind).then_with(|| Left.Body.ID.cmp(&Right.Body.ID))
 	});
 
-	Rows.dedup_by(|Left, Right| Left.ID == Right.ID);
+	Rows.dedup_by(|Left, Right| Left.Body.ID == Right.Body.ID);
 
 	Ok(Some(Rows))
 }
 
 /// Render the derived rows as Markdown table cells.
 pub(super) fn Render(Rows:&[Row]) -> Vec<Vec<String>> {
-	Rows.iter().map(Row::Cells).collect()
+	Rows.iter().map(|Each| Each.Body.Cells()).collect()
 }
 
 /// Compare the table rows read from the matrix with the derived rows.
@@ -323,9 +354,9 @@ pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
 	let mut Rows:Vec<(String, Vec<u8>)> = Vec::new();
 
 	for Kind in [
-		Store::Derived::Kind::Enum::Surface,
-		Store::Derived::Kind::Enum::Protocol,
-		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		Store::Derived::Kind::DerivedKindEnum::Surface,
+		Store::Derived::Kind::DerivedKindEnum::Protocol,
+		Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 	] {
 		let Kind_Rows = Derived.Read(Kind).ok()?;
 
@@ -352,34 +383,34 @@ fn Is_Gap_Provider(Provider:&str) -> bool {
 	)
 }
 
-fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
 	Row.Values.iter().find_map(|Column| {
 		if Column.Name != Name {
 			return None;
 		}
 
 		match &Column.Value {
-			Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
+			Store::Derived::Value::DerivedValueEnum::Text(Text) => Some(Text.clone()),
 
-			Store::Derived::Value::Enum::Unsigned(Number) => {
+			Store::Derived::Value::DerivedValueEnum::Unsigned(Number) => {
 				Some(Number.to_string())
 			},
 
-			Store::Derived::Value::Enum::Flag(Flag) => Some(Flag.to_string()),
+			Store::Derived::Value::DerivedValueEnum::Flag(Flag) => Some(Flag.to_string()),
 
-			Store::Derived::Value::Enum::TextList(_) => None,
+			Store::Derived::Value::DerivedValueEnum::TextList(_) => None,
 		}
 	})
 }
 
-fn Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> Option<usize> {
+fn Unsigned(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<usize> {
 	Row.Values.iter().find_map(|Column| {
 		if Column.Name != Name {
 			return None;
 		}
 
 		match &Column.Value {
-			Store::Derived::Value::Enum::Unsigned(Number) => {
+			Store::Derived::Value::DerivedValueEnum::Unsigned(Number) => {
 				Some(*Number as usize)
 			},
 

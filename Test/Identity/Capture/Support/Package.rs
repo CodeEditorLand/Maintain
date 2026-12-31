@@ -5,19 +5,4 @@ pub(crate) fn Fn() -> std::path::PathBuf {
 	std::env::current_dir().expect("the test has a working directory")
 }
 
-use std::cell::RefCell;
-
-use Identity::{
-	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
-};
+use Identity::Capture;

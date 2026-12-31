@@ -548,7 +548,7 @@ fn Select_Starts(
 	let mut Starts:Vec<u64> = match Point {
 		::PerformanceCore::Model::OTLP_Point::Session_Start => {
 			let Name = Common::Generated::TelemetrySchema::SessionStartName(
-				Common::Telemetry::Tier::Enum::Mountain.AsStr(),
+				Common::Telemetry::Tier::TelemetryTier::Mountain.AsStr(),
 			);
 
 			Spans

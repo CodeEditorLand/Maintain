@@ -35,7 +35,7 @@ pub fn Fn(At:&Path) -> bool {
 	true
 }
 
-use std::{
-	fs,
-	path::{Component, Path},
+use std::path::{
+	Component,
+	Path,
 };

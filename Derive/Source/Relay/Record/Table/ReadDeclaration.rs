@@ -18,7 +18,7 @@ pub fn Fn(
 
 	Path:&str,
 
-	Entry:&mut Vec<Entry::Struct>,
+	Entry:&mut Vec<Entry::RecordEntryRow>,
 
 	Legacy:&mut BBTreeMap<String, String>,
 
@@ -45,7 +45,7 @@ pub fn Fn(
 			},
 
 			"MainThreadLegacyWireRows" => {
-				let mut Rows:Vec<Entry::Struct> = Vec::new();
+				let mut Rows:Vec<Entry::RecordEntryRow> = Vec::new();
 
 				ReadTable(Declarator, Path, Name, &mut Rows)?;
 
@@ -74,5 +74,5 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Relay::Record::{
 	Entry,
-	Table::{ReadSet::Fn as ReadSet, ReadTable::Fn as ReadTable, Struct},
+	Table::{ReadSet::Fn as ReadSet, ReadTable::Fn as ReadTable, RecordTable},
 };

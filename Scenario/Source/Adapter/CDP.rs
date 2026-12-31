@@ -635,6 +635,148 @@ impl Client {
 	}
 }
 
+/// Validates one Target row: ID is required.
+pub fn Validate_Target(Body:&Target) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ScenarioTarget: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioTarget Container kind (`Body = Target`).
+Carrier::Define_Container_Kind!(
+	TargetKind,
+	"ScenarioTarget",
+	Target,
+	Columns = ["ID", "Type", "Title", "URL", "WebSocket_Debugger_URL"],
+	Validate = Validate_Target
+);
+/// Canonical Container row for one Target.
+pub type TargetContainer = Carrier::Row<TargetKind>;
+
+impl Target {
+	/// Wraps this Target row as one canonical Container row.
+	pub fn As_Container(&self) -> TargetContainer {
+		TargetContainer::From_Body(format!("ScenarioTarget:{}", self.ID), self.clone())
+	}
+}
+
+/// Validates one Console_Entry row: Type is required.
+pub fn Validate_Console_Entry(Body:&Console_Entry) -> Result<(), String> {
+	if Body.Type.trim().is_empty() {
+		return Err(String::from("ScenarioConsole_Entry: Type is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioConsole_Entry Container kind (`Body = Console_Entry`).
+Carrier::Define_Container_Kind!(
+	Console_EntryKind,
+	"ScenarioConsole_Entry",
+	Console_Entry,
+	Columns = ["Type", "Text", "Timestamp"],
+	Validate = Validate_Console_Entry
+);
+/// Canonical Container row for one Console_Entry.
+pub type Console_EntryContainer = Carrier::Row<Console_EntryKind>;
+
+impl Console_Entry {
+	/// Wraps this Console_Entry row as one canonical Container row.
+	pub fn As_Container(&self) -> Console_EntryContainer {
+		Console_EntryContainer::From_Body(format!("ScenarioConsole_Entry:{}", self.Type), self.clone())
+	}
+}
+
+/// Validates one Exception_Entry row: Text is required.
+pub fn Validate_Exception_Entry(Body:&Exception_Entry) -> Result<(), String> {
+	if Body.Text.trim().is_empty() {
+		return Err(String::from("ScenarioException_Entry: Text is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioException_Entry Container kind (`Body = Exception_Entry`).
+Carrier::Define_Container_Kind!(
+	Exception_EntryKind,
+	"ScenarioException_Entry",
+	Exception_Entry,
+	Columns = ["Text", "URL"],
+	Validate = Validate_Exception_Entry
+);
+/// Canonical Container row for one Exception_Entry.
+pub type Exception_EntryContainer = Carrier::Row<Exception_EntryKind>;
+
+impl Exception_Entry {
+	/// Wraps this Exception_Entry row as one canonical Container row.
+	pub fn As_Container(&self) -> Exception_EntryContainer {
+		Exception_EntryContainer::From_Body(format!("ScenarioException_Entry:{}", self.Text), self.clone())
+	}
+}
+
+/// Validates one Log_Entry row: Source is required.
+pub fn Validate_Log_Entry(Body:&Log_Entry) -> Result<(), String> {
+	if Body.Source.trim().is_empty() {
+		return Err(String::from("ScenarioLog_Entry: Source is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
+Carrier::Define_Container_Kind!(
+	Log_EntryKind,
+	"ScenarioLog_Entry",
+	Log_Entry,
+	Columns = ["Level", "Source", "Text", "URL"],
+	Validate = Validate_Log_Entry
+);
+/// Canonical Container row for one Log_Entry.
+pub type Log_EntryContainer = Carrier::Row<Log_EntryKind>;
+
+impl Log_Entry {
+	/// Wraps this Log_Entry row as one canonical Container row.
+	pub fn As_Container(&self) -> Log_EntryContainer {
+		Log_EntryContainer::From_Body(format!("ScenarioLog_Entry:{}", self.Source), self.clone())
+	}
+}
+
+/// Canonical ScenarioEvents Container kind (`Body = Events`).
+Carrier::Define_Container_Kind!(
+	EventsKind,
+	"ScenarioEvents",
+	Events,
+	Columns = ["Console", "Exceptions", "Log"]
+);
+/// Canonical Container row for one Events.
+pub type EventsContainer = Carrier::Row<EventsKind>;
+
+impl Events {
+	/// Wraps this Events row as one canonical Container row.
+	pub fn As_Container(&self) -> EventsContainer {
+		EventsContainer::From_Body(String::from("ScenarioEvents"), self.clone())
+	}
+}
+
+/// Canonical ScenarioEvaluation Container kind (`Body = Evaluation`).
+Carrier::Define_Container_Kind!(
+	EvaluationKind,
+	"ScenarioEvaluation",
+	Evaluation,
+	Columns = ["OK", "Value", "Type", "Error"]
+);
+/// Canonical Container row for one Evaluation.
+pub type EvaluationContainer = Carrier::Row<EvaluationKind>;
+
+impl Evaluation {
+	/// Wraps this Evaluation row as one canonical Container row.
+	pub fn As_Container(&self) -> EvaluationContainer {
+		EvaluationContainer::From_Body(format!("ScenarioEvaluation:{}", self.OK), self.clone())
+	}
+}
+
 use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};

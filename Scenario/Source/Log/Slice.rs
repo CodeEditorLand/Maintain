@@ -214,4 +214,32 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 	}
 }
 
+
+/// Validates one Slice row: Path is required.
+pub fn Validate_Slice(Body:&Slice) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ScenarioSlice: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioSlice Container kind (`Body = Slice`).
+Carrier::Define_Container_Kind!(
+	SliceKind,
+	"ScenarioSlice",
+	Slice,
+	Columns = ["Path", "Exists", "Rotated", "Start_Offset", "End_Offset", "Bytes_Read", "Text", "Error"],
+	Validate = Validate_Slice
+);
+/// Canonical Container row for one Slice.
+pub type SliceContainer = Carrier::Row<SliceKind>;
+
+impl Slice {
+	/// Wraps this Slice row as one canonical Container row.
+	pub fn As_Container(&self) -> SliceContainer {
+		SliceContainer::From_Body(format!("ScenarioSlice:{}", self.Path), self.clone())
+	}
+}
+
 use std::path::Path;

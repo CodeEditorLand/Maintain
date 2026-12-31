@@ -55,6 +55,4 @@ fn Fn() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-use std::path::PathBuf;
-
 use LibraryMaintain::Build::Driver::Infer;

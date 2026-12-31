@@ -9,22 +9,22 @@ fn Fn() {
 		"redb",
 	);
 
-	let Store = Database::Type::Fn(&Root).expect("the database is created");
+	let Store = Database::KnowledgeDatabase::Fn(&Root).expect("the database is created");
 
-	let Each = Record::Metadata::Type {
+	let Each = Record::Metadata::RecordMetadata {
 		Derivation:"Test".to_string(),
 
 		Projection:"Test".to_string(),
 
 		Schema:"Land.Knowledge.Metadata/0".to_string(),
 
-		Scope:Scope::Enum::Map.Text().to_string(),
+		Scope:Scope::KnowledgeScopeEnum::Map.Text().to_string(),
 	};
 
 	let Bytes = serde_json::to_vec(&Each).expect("the record is serialisable");
 
 	assert_eq!(
-		::Knowledge::Identity::Fn::Fn(Profile::Enum::Declared, &Each)
+		::Knowledge::Identity::Fn::Fn(Profile::IdentityProfile::Declared, &Each)
 			.Text()
 			.to_string()
 			.len(),
@@ -42,7 +42,7 @@ fn Fn() {
 
 	drop(Store);
 
-	let Store = Database::Type::Open(&Root).expect("the database reopens");
+	let Store = Database::KnowledgeDatabase::Open(&Root).expect("the database reopens");
 
 	assert_eq!(
 		Store
@@ -60,7 +60,7 @@ fn Fn() {
 	drop(Store);
 
 	assert_eq!(
-		Reader::Fn::Fn(&Root, Scope::Enum::Map)
+		Reader::Fn::Fn(&Root, Scope::KnowledgeScopeEnum::Map)
 			.expect("the database is a Map")
 			.Metadata()
 			.Derivation,

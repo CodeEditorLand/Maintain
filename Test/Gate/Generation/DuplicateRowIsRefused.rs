@@ -7,7 +7,7 @@ fn Fn() {
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
 
-	let Mutated = LibraryMaintain::Registry::Ledger::Struct {
+	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Generators:{
 			let mut Generators = Ledger.Generators.clone();
 

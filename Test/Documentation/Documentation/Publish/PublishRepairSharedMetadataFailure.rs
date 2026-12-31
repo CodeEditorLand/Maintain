@@ -220,11 +220,23 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	Enum,
+	Result::Type,
+};
 
 use LibraryMaintain::Documentation::Render::Crate;
-use ::DocumentationCore::{Header, Scope, Tree};
-use LibraryMaintain::Documentation::{Publish, Render};
+
+use ::DocumentationCore::{
+	Header,
+	Scope,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::{
+	Publish,
+	Render,
+};

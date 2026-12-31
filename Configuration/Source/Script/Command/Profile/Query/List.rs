@@ -1,7 +1,7 @@
 //! # Script::Command::Profile::Query::List: List every build profile the configuration declares.
 
 /// List every build profile the configuration declares.
-pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
 	let Config = crate::Script::Command::Profile::Source::Load::Fn(LandRoot)?;
 
 	let mut Names:Vec<&String> = Config.Profiles.keys().collect();
@@ -30,6 +30,4 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::{Configuration, Script::Contract::Action};
+use ::Generator::Runtime::Error::Result::ErrorResultType;

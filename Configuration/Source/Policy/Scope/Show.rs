@@ -32,10 +32,10 @@ mod Label;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Only:Option<Kind::Enum>,
-) -> Type<()> {
+	Only:Option<Kind::ManifestKindEnum>,
+) -> ErrorResultType<()> {
 	let Found = crate::Update::Contract::Ecosystem::Fn(
 		&crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?,
 		Only,
@@ -57,6 +57,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Manifest::Kind;

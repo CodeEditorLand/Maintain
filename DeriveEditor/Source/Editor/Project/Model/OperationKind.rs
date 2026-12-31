@@ -12,7 +12,7 @@
 
 /// Whether an operation is reached through the type or through an instance.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum ModelOperationKind {
 	/// A static member: reached as `Type::name`.
 	Static,
 

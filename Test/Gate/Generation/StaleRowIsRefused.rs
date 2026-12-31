@@ -14,7 +14,7 @@ fn Fn() {
 		.cloned()
 		.expect("Maintain.Codegen.Reverse ledger row");
 
-	let Mutated = LibraryMaintain::Registry::Ledger::Struct {
+	let Mutated = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Generators:{
 			let mut Generators = Ledger.Generators.clone();
 

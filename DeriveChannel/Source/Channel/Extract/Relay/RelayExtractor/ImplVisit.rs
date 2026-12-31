@@ -10,13 +10,13 @@
 //! - One leaf of `DeriveChannel::Channel::Extract::Relay::RelayExtractor`; the parent
 //!   module owns the shared contract.
 
-impl ::DeriveEditor::Editor::Parse::Visit::Trait<Vec<Relay::Struct>> for Struct<'_> {
+impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Vec<Relay::ProjectRelay>> for RelayRelayExtractor<'_> {
 	fn Fn(
 		&self,
 
 		Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
-	) -> Result<Vec<Relay::Struct>, Vec<String>> {
-		let mut Pairs:Vec<Relay::Struct> = Vec::new();
+	) -> Result<Vec<Relay::ProjectRelay>, Vec<String>> {
+		let mut Pairs:Vec<Relay::ProjectRelay> = Vec::new();
 
 		for Each in &Program.body {
 			match Each {
@@ -51,6 +51,6 @@ impl ::DeriveEditor::Editor::Parse::Visit::Trait<Vec<Relay::Struct>> for Struct<
 }
 
 use crate::Channel::{
-	Extract::Relay::{Collect::Fn as Collect, RelayExtractor::Struct},
+	Extract::Relay::{Collect::Fn as Collect, RelayExtractor::RelayRelayExtractor},
 	Project::Relay,
 };

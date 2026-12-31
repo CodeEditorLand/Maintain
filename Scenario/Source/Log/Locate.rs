@@ -806,6 +806,183 @@ fn Read_JSON(Path:&Path) -> Option<Value> {
 	serde_json::from_reader(std::io::BufReader::new(Handle)).ok()
 }
 
+
+/// Canonical ScenarioOptions Container kind (`Body = Options`).
+Carrier::Define_Container_Kind!(
+	OptionsKind,
+	"ScenarioOptions",
+	Options,
+	Columns = ["Explicit_Path", "Logs_Directory"]
+);
+/// Canonical Container row for one Options.
+pub type OptionsContainer = Carrier::Row<OptionsKind>;
+
+impl Options {
+	/// Wraps this Options row as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(String::from("ScenarioOptions"), self.clone())
+	}
+}
+
+/// Canonical ScenarioEnvironment Container kind (`Body = Environment`).
+Carrier::Define_Container_Kind!(
+	EnvironmentKind,
+	"ScenarioEnvironment",
+	Environment,
+	Columns = ["App_Data", "Local_App_Data", "Temporary", "User_Profile", "Land_Logs_Directory"]
+);
+/// Canonical Container row for one Environment.
+pub type EnvironmentContainer = Carrier::Row<EnvironmentKind>;
+
+impl Environment {
+	/// Wraps this Environment row as one canonical Container row.
+	pub fn As_Container(&self) -> EnvironmentContainer {
+		EnvironmentContainer::From_Body(String::from("ScenarioEnvironment"), self.clone())
+	}
+}
+
+/// Validates one Cocoon_Candidate row: Path is required.
+pub fn Validate_Cocoon_Candidate(Body:&Cocoon_Candidate) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ScenarioCocoon_Candidate: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioCocoon_Candidate Container kind (`Body = Cocoon_Candidate`).
+Carrier::Define_Container_Kind!(
+	Cocoon_CandidateKind,
+	"ScenarioCocoon_Candidate",
+	Cocoon_Candidate,
+	Columns = ["Path", "Size", "Modified_Milliseconds", "Modified_At"],
+	Validate = Validate_Cocoon_Candidate
+);
+/// Canonical Container row for one Cocoon_Candidate.
+pub type Cocoon_CandidateContainer = Carrier::Row<Cocoon_CandidateKind>;
+
+impl Cocoon_Candidate {
+	/// Wraps this Cocoon_Candidate row as one canonical Container row.
+	pub fn As_Container(&self) -> Cocoon_CandidateContainer {
+		Cocoon_CandidateContainer::From_Body(format!("ScenarioCocoon_Candidate:{}", self.Path), self.clone())
+	}
+}
+
+/// Canonical ScenarioCocoon_Init Container kind (`Body = Cocoon_Init`).
+Carrier::Define_Container_Kind!(
+	Cocoon_InitKind,
+	"ScenarioCocoon_Init",
+	Cocoon_Init,
+	Columns = ["Candidates", "Existing", "Selected"]
+);
+/// Canonical Container row for one Cocoon_Init.
+pub type Cocoon_InitContainer = Carrier::Row<Cocoon_InitKind>;
+
+impl Cocoon_Init {
+	/// Wraps this Cocoon_Init row as one canonical Container row.
+	pub fn As_Container(&self) -> Cocoon_InitContainer {
+		Cocoon_InitContainer::From_Body(String::from("ScenarioCocoon_Init"), self.clone())
+	}
+}
+
+/// Validates one Pointer row: Log_Path is required.
+pub fn Validate_Pointer(Body:&Pointer) -> Result<(), String> {
+	if Body.Log_Path.trim().is_empty() {
+		return Err(String::from("ScenarioPointer: Log_Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioPointer Container kind (`Body = Pointer`).
+Carrier::Define_Container_Kind!(
+	PointerKind,
+	"ScenarioPointer",
+	Pointer,
+	Columns = ["Base_Logs_Directory", "Directory", "Header", "Local_Timestamp", "Log_Path", "Metadata_Path", "Parent_Process_ID", "Pointer_Path", "Process_ID", "Run_ID", "Schema", "Started_At"],
+	Validate = Validate_Pointer
+);
+/// Canonical Container row for one Pointer.
+pub type PointerContainer = Carrier::Row<PointerKind>;
+
+impl Pointer {
+	/// Wraps this Pointer row as one canonical Container row.
+	pub fn As_Container(&self) -> PointerContainer {
+		PointerContainer::From_Body(format!("ScenarioPointer:{}", self.Log_Path), self.clone())
+	}
+}
+
+/// Validates one Header_Value row: First_Line is required.
+pub fn Validate_Header_Value(Body:&Header_Value) -> Result<(), String> {
+	if Body.First_Line.trim().is_empty() {
+		return Err(String::from("ScenarioHeader_Value: First_Line is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioHeader_Value Container kind (`Body = Header_Value`).
+Carrier::Define_Container_Kind!(
+	Header_ValueKind,
+	"ScenarioHeader_Value",
+	Header_Value,
+	Columns = ["First_Line", "Parent_PID", "PID", "Run_ID", "Started_At"],
+	Validate = Validate_Header_Value
+);
+/// Canonical Container row for one Header_Value.
+pub type Header_ValueContainer = Carrier::Row<Header_ValueKind>;
+
+impl Header_Value {
+	/// Wraps this Header_Value row as one canonical Container row.
+	pub fn As_Container(&self) -> Header_ValueContainer {
+		Header_ValueContainer::From_Body(format!("ScenarioHeader_Value:{}", self.First_Line), self.clone())
+	}
+}
+
+/// Validates one Log_Entry row: Path is required.
+pub fn Validate_Log_Entry(Body:&Log_Entry) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ScenarioLog_Entry: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
+Carrier::Define_Container_Kind!(
+	Log_EntryKind,
+	"ScenarioLog_Entry",
+	Log_Entry,
+	Columns = ["Modified_At", "Modified_Milliseconds", "Path", "Run_Metadata", "Run_Scoped", "Size", "Source", "Pointer"],
+	Validate = Validate_Log_Entry
+);
+/// Canonical Container row for one Log_Entry.
+pub type Log_EntryContainer = Carrier::Row<Log_EntryKind>;
+
+impl Log_Entry {
+	/// Wraps this Log_Entry row as one canonical Container row.
+	pub fn As_Container(&self) -> Log_EntryContainer {
+		Log_EntryContainer::From_Body(format!("ScenarioLog_Entry:{}", self.Path), self.clone())
+	}
+}
+
+/// Canonical ScenarioLocated Container kind (`Body = Located`).
+Carrier::Define_Container_Kind!(
+	LocatedKind,
+	"ScenarioLocated",
+	Located,
+	Columns = ["Candidates", "Existing", "Logs_Directories", "Pointer", "Run_Scoped", "Selected", "Source"]
+);
+/// Canonical Container row for one Located.
+pub type LocatedContainer = Carrier::Row<LocatedKind>;
+
+impl Located {
+	/// Wraps this Located row as one canonical Container row.
+	pub fn As_Container(&self) -> LocatedContainer {
+		LocatedContainer::From_Body(format!("ScenarioLocated:{}", self.Run_Scoped), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;

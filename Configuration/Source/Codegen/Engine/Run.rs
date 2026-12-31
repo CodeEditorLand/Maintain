@@ -63,12 +63,12 @@
 /// Returns the selected generator's error when it cannot read, render or
 /// write its artefact, or `Enum::Refused` when the operation has no
 /// `Registry::Codegen_Verbs` row.
-pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, Operation:Verb::EngineVerbEnum, DryRun:bool) -> ErrorResultType<bool> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Some(Row) = crate::Registry::Find_Codegen(Operation) else {
 				return (
-					Err(Enum::Refused(format!(
+					Err(RuntimeErrorEnum::Refused(format!(
 						"codegen operation `{Operation:?}` is not registered \
 						 in Registry::Codegen_Verbs"
 					))),
@@ -284,7 +284,7 @@ fn Remove_Stale(
 	Previous:Option<Hosted::Stage::Cache::Marker>,
 
 	DryRun:bool,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	let Some(Previous) = Previous else {
 		return Ok(false);
 	};
@@ -311,13 +311,13 @@ fn Remove_Stale(
 			continue;
 		}
 
-		let Effect = Effect::Enum::Delete { Path:At.display().to_string() };
+		let Effect = Effect::GenerationEffect::Delete { Path:At.display().to_string() };
 
 		let Outcome = ::Generator::Codegen::Engine::Emit::Apply::Fn(
 			&Effect, DryRun, None,
 		)
 		.map_err(|Why| {
-			Enum::Manifest(format!("stale output `{}`: {Why}", Old.At))
+			RuntimeErrorEnum::Manifest(format!("stale output `{}`: {Why}", Old.At))
 		})?;
 
 		Changed |= Outcome.Changed;
@@ -366,6 +366,6 @@ fn Declared_Output(Relative:&str) -> bool {
 use std::path::Path;
 
 use Store::Build::Generation::Effect;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::Verb;

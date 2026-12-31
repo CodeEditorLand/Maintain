@@ -14,10 +14,10 @@ pub fn Fn(
 	Expression:&syn::Expr,
 
 	Path:&str,
-) -> Result<Vec<Tier::Struct>, Vec<String>> {
+) -> Result<Vec<Tier::ProjectTier>, Vec<String>> {
 	let Rows = ::Derive::Table::Row::Fn(Expression, Path, "tier", 2)?;
 
-	let mut Out:Vec<Tier::Struct> = Vec::new();
+	let mut Out:Vec<Tier::ProjectTier> = Vec::new();
 
 	for Texts in Rows {
 		let [Prefix, Capability] = Texts.as_slice() else {
@@ -26,7 +26,7 @@ pub fn Fn(
 			)]);
 		};
 
-		Out.push(Tier::Struct {
+		Out.push(Tier::ProjectTier {
 			Prefix:Prefix.clone(),
 
 			Capability:Capability.clone(),

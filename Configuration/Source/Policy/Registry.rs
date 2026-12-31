@@ -31,7 +31,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Registry")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyRegistry {
 	/// The workspace package that names the protocol Land targets.
 	#[serde(default)]
 	pub ProtoOrdinate:String,

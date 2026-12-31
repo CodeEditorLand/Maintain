@@ -73,7 +73,7 @@
 ///
 /// Returns `Enum::Manifest` when a source cannot be read or parsed or the event
 /// table is empty.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Channel::ProjectChannelRow>> {
 	// The listener scan matches the TypeScript property the code writes, so
 	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
 	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
@@ -97,36 +97,36 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 	// merged below in walk order, so each channel's emitter list keeps the
 	// order the sequential scan produced.
 	let MountainFound:Vec<(
-		Vec<Emit::Struct>,
-		Vec<crate::SkyChannel::Extract::Helper::Helper::Struct>,
+		Vec<Emit::ProjectEmit>,
+		Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper>,
 	)> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&MountainPaths,
-		|At:&PathBuf| -> Type<(
-			Vec<Emit::Struct>,
-			Vec<crate::SkyChannel::Extract::Helper::Helper::Struct>,
+		|At:&PathBuf| -> ErrorResultType<(
+			Vec<Emit::ProjectEmit>,
+			Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper>,
 		)> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
-				Some(Eliminate::Contract::Language::Enum::Rust)
+				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok((Vec::new(), Vec::new()));
 			}
 
-			let Text = ::Hosted::File::Read::Fn(At).map_err(Enum::Manifest)?;
+			let Text = ::Hosted::File::Read::Fn(At).map_err(RuntimeErrorEnum::Manifest)?;
 
 			let Relative = ::Spatial::Path::Relative_Or::Fn(LandRoot, At);
 
 			let mut Emits = crate::SkyChannel::Extract::Emit::Rust::Fn(
 				&Text, &Relative, &Raw,
 			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 			// `SendUserInterfaceRequest(Environment, EventName, Payload)` is
 			// Mountain's shared request/reply emitter; its channel argument is
 			// not named like an `Emit*` call, so record those sites here.
 			Emits.extend(
 				super::Support::RequestEmits::Fn(&Text, &Relative, &Raw)
-					.map_err(|Each| Enum::Manifest(Each))?,
+					.map_err(|Each| RuntimeErrorEnum::Manifest(Each))?,
 			);
 
 			Ok((
@@ -134,7 +134,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 				crate::SkyChannel::Extract::Helper::Helpers::Fn(
 					&Text, &Relative,
 				)
-				.map_err(|Each| Enum::Manifest(Each.join("; ")))?,
+				.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?,
 			))
 		},
 	)?;
@@ -143,9 +143,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 		&LandRoot.join(super::Constants::Sky::Const),
 	);
 
-	let SkyFound:Vec<Vec<Listen::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let SkyFound:Vec<Vec<Listen::ProjectListen>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&SkyPaths,
-		move |At:&PathBuf| -> Type<Vec<Listen::Struct>> {
+		move |At:&PathBuf| -> ErrorResultType<Vec<Listen::ProjectListen>> {
 			match At.extension().and_then(|Each| Each.to_str()) {
 				Some("ts") | Some("tsx") => {},
 
@@ -153,24 +153,24 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 			}
 
 			crate::SkyChannel::Extract::Listen::TypeScript::Fn(
-				&::Hosted::File::Read::Fn(At).map_err(Enum::Manifest)?,
+				&::Hosted::File::Read::Fn(At).map_err(RuntimeErrorEnum::Manifest)?,
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
 				&Spelled,
 			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
 		},
 	)?;
 
-	let Emits:Vec<Emit::Struct> =
+	let Emits:Vec<Emit::ProjectEmit> =
 		MountainFound.iter().flat_map(|(Each, _)| Each.clone()).collect();
 
-	let Helpers:Vec<crate::SkyChannel::Extract::Helper::Helper::Struct> =
+	let Helpers:Vec<crate::SkyChannel::Extract::Helper::Helper::HelperHelper> =
 		MountainFound.into_iter().flat_map(|(_, Each)| Each).collect();
 
 	let Emits =
 		crate::SkyChannel::Extract::Helper::Resolve::Fn(&Emits, &Helpers);
 
-	let Listens:Vec<Listen::Struct> = SkyFound.into_iter().flatten().collect();
+	let Listens:Vec<Listen::ProjectListen> = SkyFound.into_iter().flatten().collect();
 
 	let mut Channels = crate::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
 
@@ -186,6 +186,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 
 use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::SkyChannel::Project::{Channel, Emit, Listen};

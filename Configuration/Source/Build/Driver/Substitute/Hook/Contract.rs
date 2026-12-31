@@ -48,7 +48,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		let Members_Count:usize =
 			Own.iter().map(|Each| Each.Members.len()).sum();
 
-		let mut Header = Hosted::Text::Builder::Struct::New();
+		let mut Header = Hosted::Text::Builder::TextBuilderRow::New();
 
 		Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
@@ -199,7 +199,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Schemas = Schema_IDs.len();
 
-	let mut Header = Hosted::Text::Builder::Struct::New();
+	let mut Header = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Header.Line(&Hosted::Provenance::Line::Fn(Producer));
 
@@ -335,31 +335,23 @@ mod Tests {
 	}
 }
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
 use proc_macro2::TokenStream;
-use quote::{format_ident, quote};
+use quote::{
+	format_ident,
+	quote,
+};
 
 use crate::Build::Driver::{
-	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Procedure::{
+		Outcome::ProcedureOutcomeRow as Outcome,
+	},
 	Substitute::{
 		Contract::{
-			Context::Struct as Context,
-			Modifiers::Const as Modifiers,
+			Context::ContractContextRowType as Context,
 			Producer::Const as Producer,
 		},
 		Hook::{
 			Lower::Fn as Lower,
-			Resolve::Fn as Resolve,
-			Settle::Fn as Settle,
-			Verify::Fn as Verify,
-			Wire::Fn as Wire,
-		},
-		Pipeline::{
-			CLI::Fn as CLI,
-			Handler_For::Fn as Handler_For,
-			Run::Fn as Run,
 		},
 		Render::{
 			Ident::Fn as Ident,

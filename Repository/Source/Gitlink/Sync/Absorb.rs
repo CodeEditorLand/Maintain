@@ -80,7 +80,7 @@ pub mod Relative {
 /// Returns `Enum::IO` when a directory move or pointer write fails, `Enum::Git`
 /// when the store config cannot be opened or written, and an error from
 /// `Submodules::Fn` or `Handle::Fn`.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	let Declared = crate::Gitlink::Declare::Submodules::Fn(Target)?;
 
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
@@ -118,13 +118,13 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 
 		match Store.parent() {
 			Some(Above) => {
-				fs::create_dir_all(Above).map_err(Enum::IO)?;
+				fs::create_dir_all(Above).map_err(RuntimeErrorEnum::IO)?;
 			},
 
 			None => {},
 		}
 
-		fs::rename(&Embedded, &Store).map_err(Enum::IO)?;
+		fs::rename(&Embedded, &Store).map_err(RuntimeErrorEnum::IO)?;
 
 		// The pointer is relative, so a parent tree that is moved or cloned
 		// keeps working; it is written after the move, because until the store
@@ -132,14 +132,14 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 		let Pointer = Relative::Fn(&Work, &Store);
 
 		fs::write(&Embedded, format!("gitdir: {}\n", Pointer.display()))
-			.map_err(Enum::IO)?;
+			.map_err(RuntimeErrorEnum::IO)?;
 
 		// A moved store no longer sits inside its own work tree, so the path
 		// back has to be stated or every command run there reads the module
 		// directory as bare.
 		let mut Settings =
 			git2::Config::open(&Store.join("config")).map_err(|Cause| {
-				Enum::Git(format!("config {}: {}", Store.display(), Cause))
+				RuntimeErrorEnum::Git(format!("config {}: {}", Store.display(), Cause))
 			})?;
 
 		Settings
@@ -147,7 +147,7 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 				"core.worktree",
 				&Relative::Fn(&Store, &Work).display().to_string(),
 			)
-			.map_err(|Cause| Enum::Git(format!("core.worktree: {}", Cause)))?;
+			.map_err(|Cause| RuntimeErrorEnum::Git(format!("core.worktree: {}", Cause)))?;
 	}
 
 	Ok(match DryRun {
@@ -169,4 +169,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 
 use std::fs;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

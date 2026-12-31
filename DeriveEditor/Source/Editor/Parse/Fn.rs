@@ -42,4 +42,4 @@ pub fn Fn<Out, Visitor:Visit<Out>>(
 
 use Syntactic::TypeScript::Oxc::{Allocator, Parser::ParserReturn};
 
-use crate::Editor::Parse::Visit::Trait as Visit;
+use crate::Editor::Parse::Visit::ParseVisit as Visit;

@@ -272,11 +272,17 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 
 use std::path::Path;
 
-use serde::{Deserialize, Serialize};
+use serde::{
+	Deserialize,
+	Serialize,
+};
 
 use super::{
-	Checksum,
-	Schema::{Manifest_File, Verify_Report, Verify_Schema_ID},
+	Schema::{
+		Manifest_File,
+		Verify_Report,
+		Verify_Schema_ID,
+	},
 	Verify,
 };
 

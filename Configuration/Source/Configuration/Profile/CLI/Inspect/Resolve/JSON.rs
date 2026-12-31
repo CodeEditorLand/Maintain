@@ -17,7 +17,7 @@
 /// # Errors
 ///
 /// Returns a message when the document cannot be serialized.
-pub fn Fn(Model:&super::Model::Struct) -> Result<String, String> {
+pub fn Fn(Model:&super::Model::ResolveModelRow) -> Result<String, String> {
 	M!((serde_json::to_string_pretty(&Document {
 		Profile:&Model.Name,
 
@@ -59,7 +59,7 @@ mod Tests {
 	/// The JSON document carries every key, sorted maps and null optionals.
 	#[test]
 	fn RendersOneObjectWithSortedMaps() {
-		let Model = super::super::Model::Struct {
+		let Model = super::super::Model::ResolveModelRow {
 			Name:String::from("debug"),
 
 			Route:None,

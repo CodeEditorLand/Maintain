@@ -11,7 +11,7 @@
 
 /// One active change and the paths it owns.
 #[derive(Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct StateFlight {
 	/// The active change id.
 	pub Task:String,
 
@@ -26,6 +26,34 @@ pub struct Struct {
 
 	/// The ledger areas the task affects.
 	pub Affects:Vec<String>,
+}
+
+
+/// Validates one StateFlight row: Task is required.
+pub fn Validate_StateFlight(Body:&StateFlight) -> Result<(), String> {
+	if Body.Task.trim().is_empty() {
+		return Err(String::from("ImplementationStateFlight: Task is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ImplementationStateFlight Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	StateFlightKind,
+	"ImplementationStateFlight",
+	StateFlight,
+	Columns = ["Task", "Agent", "State", "Scope", "Affects"],
+	Validate = Validate_StateFlight
+);
+/// Canonical Container row for one StateFlight.
+pub type StateFlightContainer = Carrier::Row<StateFlightKind>;
+
+impl StateFlight {
+	/// Wraps this StateFlight row as one canonical Container row.
+	pub fn As_Container(&self) -> StateFlightContainer {
+		StateFlightContainer::From_Body(format!("ImplementationStateFlight:{}", self.Task), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

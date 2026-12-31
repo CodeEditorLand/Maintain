@@ -284,10 +284,19 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use ::DocumentationCore::{Header, Policy, Scope, Tree};
-use LibraryMaintain::Documentation::{Publish, Render};
+use ::DocumentationCore::{
+	Header,
+	Policy,
+	Scope,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::{
+	Publish,
+	Render,
+};

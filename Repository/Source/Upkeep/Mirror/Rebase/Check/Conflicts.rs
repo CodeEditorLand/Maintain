@@ -4,9 +4,3 @@
 pub fn Fn(Index:&git2::Index) -> usize {
 	Index.conflicts().map(|Each| Each.flatten().count()).unwrap_or(0)
 }
-
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report;

@@ -18,9 +18,9 @@ pub fn Fn(
 	Scope:&Scope,
 ) -> Result<Expression, Refusal> {
 	let Intrinsic = match Method {
-		"max" => crate::Editor::Project::Expression::Intrinsic::Enum::Max,
+		"max" => crate::Editor::Project::Expression::Intrinsic::ExpressionIntrinsic::Max,
 
-		"min" => crate::Editor::Project::Expression::Intrinsic::Enum::Min,
+		"min" => crate::Editor::Project::Expression::Intrinsic::ExpressionIntrinsic::Min,
 
 		Other => {
 			return Err(Refusal::New(format!(
@@ -34,7 +34,7 @@ pub fn Fn(
 
 	match Argument.len() == 2 {
 		true => Ok(
-			crate::Editor::Project::Expression::Expression::Enum::Intrinsic {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Intrinsic {
 				Argument,
 				Intrinsic,
 			},
@@ -53,18 +53,14 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Operator::Argument_::Fn as Argument_,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Expression::ExpressionExpression as Expression,
+		Intrinsic::ExpressionIntrinsic as Intrinsic,
 	},
 };

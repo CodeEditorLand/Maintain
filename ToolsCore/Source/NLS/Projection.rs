@@ -48,6 +48,142 @@
 //! from the pinned inputs into typed projections that consumers compile, while
 //! `Maintain Build` regenerates and `Validate --Only nls` checks them.
 
+
+/// Validates one PackageRow row: Key is required.
+pub fn Validate_PackageRow(Body:&PackageRow) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("ToolsCorePackageRow: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ToolsCorePackageRow Container kind (`Body = PackageRow`).
+Carrier::Define_Container_Kind!(
+	PackageRowKind,
+	"ToolsCorePackageRow",
+	PackageRow,
+	Columns = ["Extension", "Locale", "Key", "Message", "Comment"],
+	Validate = Validate_PackageRow
+);
+/// Canonical Container row for one PackageRow.
+pub type PackageRowContainer = Carrier::Row<PackageRowKind>;
+
+impl PackageRow {
+	/// Wraps this PackageRow row as one canonical Container row.
+	pub fn As_Container(&self) -> PackageRowContainer {
+		PackageRowContainer::From_Body(format!("ToolsCorePackageRow:{}", self.Key), self.clone())
+	}
+}
+
+/// Validates one LocaleRow row: ID is required.
+pub fn Validate_LocaleRow(Body:&LocaleRow) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ToolsCoreLocaleRow: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ToolsCoreLocaleRow Container kind (`Body = LocaleRow`).
+Carrier::Define_Container_Kind!(
+	LocaleRowKind,
+	"ToolsCoreLocaleRow",
+	LocaleRow,
+	Columns = ["ID", "Folder", "Translation", "Default"],
+	Validate = Validate_LocaleRow
+);
+/// Canonical Container row for one LocaleRow.
+pub type LocaleRowContainer = Carrier::Row<LocaleRowKind>;
+
+impl LocaleRow {
+	/// Wraps this LocaleRow row as one canonical Container row.
+	pub fn As_Container(&self) -> LocaleRowContainer {
+		LocaleRowContainer::From_Body(format!("ToolsCoreLocaleRow:{}", self.ID), self.clone())
+	}
+}
+
+/// Validates one LabelRow row: Label is required.
+pub fn Validate_LabelRow(Body:&LabelRow) -> Result<(), String> {
+	if Body.Label.trim().is_empty() {
+		return Err(String::from("ToolsCoreLabelRow: Label is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ToolsCoreLabelRow Container kind (`Body = LabelRow`).
+Carrier::Define_Container_Kind!(
+	LabelRowKind,
+	"ToolsCoreLabelRow",
+	LabelRow,
+	Columns = ["Alias", "Label"],
+	Validate = Validate_LabelRow
+);
+/// Canonical Container row for one LabelRow.
+pub type LabelRowContainer = Carrier::Row<LabelRowKind>;
+
+impl LabelRow {
+	/// Wraps this LabelRow row as one canonical Container row.
+	pub fn As_Container(&self) -> LabelRowContainer {
+		LabelRowContainer::From_Body(format!("ToolsCoreLabelRow:{}", self.Label), self.clone())
+	}
+}
+
+/// Validates one OutputFile row: Path is required.
+pub fn Validate_OutputFile(Body:&OutputFile) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ToolsCoreOutputFile: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ToolsCoreOutputFile Container kind (`Body = OutputFile`).
+Carrier::Define_Container_Kind!(
+	OutputFileKind,
+	"ToolsCoreOutputFile",
+	OutputFile,
+	Columns = ["Path", "Text"],
+	Validate = Validate_OutputFile
+);
+/// Canonical Container row for one OutputFile.
+pub type OutputFileContainer = Carrier::Row<OutputFileKind>;
+
+impl OutputFile {
+	/// Wraps this OutputFile row as one canonical Container row.
+	pub fn As_Container(&self) -> OutputFileContainer {
+		OutputFileContainer::From_Body(format!("ToolsCoreOutputFile:{}", self.Path), self.clone())
+	}
+}
+
+/// Validates one Output row: Digest is required.
+pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+	if Body.Digest.trim().is_empty() {
+		return Err(String::from("ToolsCoreOutput: Digest is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ToolsCoreOutput Container kind (`Body = Output`).
+Carrier::Define_Container_Kind!(
+	OutputKind,
+	"ToolsCoreOutput",
+	Output,
+	Columns = ["Packages", "Locales", "Labels", "Digest", "Files"],
+	Validate = Validate_Output
+);
+/// Canonical Container row for one Output.
+pub type OutputContainer = Carrier::Row<OutputKind>;
+
+impl Output {
+	/// Wraps this Output row as one canonical Container row.
+	pub fn As_Container(&self) -> OutputContainer {
+		OutputContainer::From_Body(format!("ToolsCoreOutput:{}", self.Digest), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 /// Generator identity recorded in the provenance banner.
@@ -460,7 +596,7 @@ fn Collect_Locale_Rows(Root:&Path) -> Result<Vec<LocaleRow>, String> {
 		return Err(Diagnostics
 			.iter()
 			.map(|Each| {
-				format!("{}:{}: {}", Each.Start, Each.End, Each.Message)
+				format!("{}:{}: {}", Each.Body.Start, Each.Body.End, Each.Body.Message)
 			})
 			.collect::<Vec<_>>()
 			.join("; "));

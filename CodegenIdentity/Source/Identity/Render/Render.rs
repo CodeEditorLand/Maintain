@@ -18,7 +18,7 @@
 //! - Does not write or compare the modules; `Fn::Fn` owns the write decision.
 
 /// Render the main typed identity module from one resolved identity.
-pub fn Fn(Identity:&Struct) -> Type<String> {
+pub fn Fn(Identity:&IdentityTyped) -> ErrorResultType<String> {
 	let mut Sections:Vec<Section> =
 		vec![Section::Text(super::super::Constants::Head::Const.to_string())];
 
@@ -38,16 +38,16 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 	Sections.push(Section::Text("\n".to_string()));
 
 	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
-			Sections,
-		})
-		.map_err(Enum::Manifest)?;
+		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&New_Module(
+			Module_Body { Sections },
+		))
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Rendered)
 }
 
 /// Render the compact scalar constants module re-exported by the main module.
-pub fn Constants(Identity:&Struct) -> Type<String> {
+pub fn Constants(Identity:&IdentityTyped) -> ErrorResultType<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(
 		"/**\n * # ProductIdentity/Constants: generated product identity scalar constants\n *\n * Projected from `Element/Sky/Public/product.json` by `Maintain Codegen Identity`.\n * Do not edit by hand. The main `ProductIdentity.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only consumers\n * import this compact module directly.\n */\n\n".to_string(),
 	)];
@@ -174,18 +174,26 @@ pub fn Constants(Identity:&Struct) -> Type<String> {
 	Sections.push(Section::Text("\n".to_string()));
 
 	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
-			Sections,
-		})
-		.map_err(Enum::Manifest)?;
+		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&New_Module(
+			Module_Body { Sections },
+		))
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Rendered)
 }
 
 use Syntactic::TypeScript::Model::{
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
+	Module::{
+		Body as Module_Body,
+		New as New_Module,
+		Section::ModuleSection as Section,
+	},
+	Value::ModelValueEnum as Value,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use super::super::Typed::Struct;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
+use super::super::Typed::IdentityTyped;

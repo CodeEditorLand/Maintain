@@ -11,7 +11,7 @@
 
 /// The derived transport manifest.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ProjectModelRow {
 	/// Every manifest entry row, in declaration order.
 	pub Entries:Vec<Entry>,
 
@@ -24,4 +24,4 @@ pub struct Struct {
 
 use Common::Transport::Manifest::Entry::{Channel, Entry};
 
-use crate::Transport::Project::Classified::Struct as Classified;
+use crate::Transport::Project::Classified::Row as Classified;

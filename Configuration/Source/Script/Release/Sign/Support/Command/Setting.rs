@@ -9,10 +9,4 @@ pub(crate) fn Fn(Key:&str, Fallback:&str) -> String {
 	}
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command;

@@ -12,7 +12,7 @@
 
 /// Read one domain's `Matches.rs` and `CreateEffect.rs` leaves and the two
 /// `Fn` functions a domain must carry.
-pub fn Fn(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
+pub fn Fn(Base:&Path, Name:&str) -> Result<Domain::ProjectDomain, Vec<String>> {
 	let Matches = Read(&Base.join(Name).join("Matches.rs"))?;
 
 	let Predicate = match Function(&Matches, "Fn") {
@@ -37,7 +37,7 @@ pub fn Fn(Base:&Path, Name:&str) -> Result<Domain::Struct, Vec<String>> {
 		},
 	};
 
-	Ok(Domain::Struct {
+	Ok(Domain::ProjectDomain {
 		Name:Name.to_string(),
 
 		// Replaced by the caller with the module's position in the plan.

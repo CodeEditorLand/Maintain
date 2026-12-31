@@ -19,13 +19,15 @@ pub fn Fn(Path:&std::path::Path) -> Result<(), String> {
 	};
 
 	for One in Store::Foundation::Family::All::Fn() {
+		let Name = One.Name();
+
 		let Count = match &Snapshot {
-			Some(Snapshot) => Snapshot.Count(One.Name)?,
+			Some(Snapshot) => Snapshot.Count(&Name)?,
 
 			None => 0,
 		};
 
-		Parts.push(format!("{} {}", One.Name, Count));
+		Parts.push(format!("{Name} {Count}"));
 	}
 
 	println!("{}", Parts.join(" "));

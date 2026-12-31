@@ -368,7 +368,9 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 
 	assert!(Page.contains("ReactorBackend"));
 
-	assert!(Page.contains("FileProactor"));
+	assert!(Page.contains("CommandRuntime/Proactor"));
+
+	assert!(Page.contains("IPC::CommandRuntime"));
 
 	assert!(Page.contains("spawn_proactor"));
 

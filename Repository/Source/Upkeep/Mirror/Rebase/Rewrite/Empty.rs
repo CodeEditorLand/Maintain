@@ -9,9 +9,3 @@ pub fn Fn(Handle:&git2::Repository) -> Result<git2::Tree<'_>, String> {
 
 	M!(Handle.find_tree(Written) |> Context("empty tree"))
 }
-
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report;

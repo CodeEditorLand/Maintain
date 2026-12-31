@@ -14,11 +14,11 @@ pub fn Fn(
 	Target:&Target::Struct,
 
 	Transform:fn(&str, &Path) -> String,
-) -> Type<Outcome::Struct> {
+) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	match crate::Rule::Keys::Keep::Fn(&Target.Path) {
 		true => {},
 
-		false => return Ok(Outcome::Struct::Skipped(Target)),
+		false => return Ok(Outcome::FormatOutcomeRow::Skipped(Target)),
 	}
 
 	let Bytes = fs::read(&Target.Path)?;
@@ -26,24 +26,24 @@ pub fn Fn(
 	let Text = match std::str::from_utf8(&Bytes) {
 		Ok(Each) => Each,
 
-		Err(_) => return Ok(Outcome::Struct::Skipped(Target)),
+		Err(_) => return Ok(Outcome::FormatOutcomeRow::Skipped(Target)),
 	};
 
 	let Done = Transform(Text, &Target.Path);
 
 	match Done == Text {
-		true => Ok(Outcome::Struct::Unchanged(Target)),
+		true => Ok(Outcome::FormatOutcomeRow::Unchanged(Target)),
 
 		false => {
 			crate::Write::Fn(&Target.Path, Done.as_bytes())?;
 
-			Ok(Outcome::Struct::Changed(Target))
+			Ok(Outcome::FormatOutcomeRow::Changed(Target))
 		},
 	}
 }
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{Outcome, Target};

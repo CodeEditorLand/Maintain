@@ -202,7 +202,7 @@ pub fn Directory_Files(
 ) -> Result<Vec<String>, String> {
 	let Directory = Join(Root, Relative);
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 		Suffixes:&[],
 		Skip_Directories:&[],

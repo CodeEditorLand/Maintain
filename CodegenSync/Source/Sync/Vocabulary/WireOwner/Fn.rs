@@ -22,10 +22,10 @@
 /// Returns `Enum::Manifest` when the dispatcher or vocabulary cannot be read
 /// or parsed, when a wire has no typed owner, or when a Rest stock channel has
 /// no Land mapping and no typed disable row.
-pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
+pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::ProjectHandlerRow]) -> ErrorResultType<super::Rows> {
 	let Invoke_Text = std::fs::read_to_string(LandRoot.join(super::Constants::Invoke))
 		.map_err(|Why| {
-			Enum::Manifest(format!(
+			RuntimeErrorEnum::Manifest(format!(
 				"wire-owner: cannot read `{}`: {Why}",
 				super::Constants::Invoke
 			))
@@ -34,7 +34,7 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
 	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
 			Vocabulary_Path.display()
 		))
@@ -67,7 +67,7 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 	}
 
 	if !Unimplemented.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} IPC wire(s) have no typed owner: {}",
 			Unimplemented.len(),
 			Unimplemented.join(", ")
@@ -99,7 +99,7 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 /// Returns `Enum::Manifest` when the schemas fact or router cannot be read,
 /// when the upstream nativeHost interface is absent, or when an upstream
 /// method has no `NativeHost::Router` arm.
-pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
+pub fn Native_Host_Methods(LandRoot:&Path) -> ErrorResultType<Vec<super::NativeHostRow>> {
 	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Schemas = ::Generator::Fact::Read::Fn(
@@ -108,7 +108,7 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
 		Store::Contract::Schema::Read,
 	)
 	.map_err(|Why| {
-		Enum::Manifest(format!("wire-owner: Rest schemas fact: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("wire-owner: Rest schemas fact: {Why}"))
 	})?;
 
 	let mut Pending:Vec<String> =
@@ -145,14 +145,14 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
 	}
 
 	if !Found_Interface {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: Rest schemas fact has no `{}` interface row; run `Rest Inspect Fact`",
 			super::Constants::NativeHostInterface
 		)));
 	}
 
 	if Methods.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: `{}` declares no method members in the Rest schemas fact",
 			super::Constants::NativeHostInterface
 		)));
@@ -161,7 +161,7 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
 	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
 	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
 			Vocabulary_Path.display()
 		))
@@ -173,7 +173,7 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
 		LandRoot.join(super::Constants::NativeHostRouter),
 	)
 	.map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
 			super::Constants::NativeHostRouter
 		))
@@ -206,7 +206,7 @@ pub fn Native_Host_Methods(LandRoot:&Path) -> Type<Vec<super::NativeHostRow>> {
 	}
 
 	if !Unimplemented.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} upstream nativeHost method(s) have no owner: {}",
 			Unimplemented.len(),
 			Unimplemented.join(", ")
@@ -230,9 +230,9 @@ fn Routed_Wires(
 	Text:&str,
 
 	Vocabulary:&BBTreeMap<String, String>,
-) -> Type<BBTreeSet<String>> {
+) -> ErrorResultType<BBTreeSet<String>> {
 	let Stream:proc_macro2::TokenStream = Text.parse().map_err(|Why| {
-		Enum::Manifest(format!("wire-owner: nativeHost router tokens: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("wire-owner: nativeHost router tokens: {Why}"))
 	})?;
 
 	let mut Macros:Vec<proc_macro2::Group> = Vec::new();
@@ -350,7 +350,7 @@ fn Pattern_Wires(
 /// Returns `Enum::Manifest` when the channels fact cannot be read, when a
 /// disable row names an unknown reason, or when a stock channel has no Land
 /// wire domain, alias or typed disable row.
-pub fn Stock_Rows(LandRoot:&Path) -> Type<Vec<super::StockRow>> {
+pub fn Stock_Rows(LandRoot:&Path) -> ErrorResultType<Vec<super::StockRow>> {
 	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Channels = ::Generator::Fact::Read::Fn(
@@ -359,7 +359,7 @@ pub fn Stock_Rows(LandRoot:&Path) -> Type<Vec<super::StockRow>> {
 		Store::Contract::Channel::Read,
 	)
 	.map_err(|Why| {
-		Enum::Manifest(format!("wire-owner: Rest channels fact: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("wire-owner: Rest channels fact: {Why}"))
 	})?;
 
 	let mut Domains:BBTreeSet<String> = BBTreeSet::new();
@@ -417,7 +417,7 @@ pub fn Stock_Rows(LandRoot:&Path) -> Type<Vec<super::StockRow>> {
 			.find(|(Channel, _)| *Channel == Name.as_str())
 		{
 			if !super::DISABLE_REASONS.contains(Reason) {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"wire-owner: stock channel `{Name}` names unknown disable reason `{Reason}`"
 				)));
 			}
@@ -436,7 +436,7 @@ pub fn Stock_Rows(LandRoot:&Path) -> Type<Vec<super::StockRow>> {
 	}
 
 	if !Unmapped.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: {} stock channel(s) have no Land wire mapping and no typed disable row in Common::IPC::Channel::Route::StockChannel: {}",
 			Unmapped.len(),
 			Unmapped.join(", ")
@@ -454,11 +454,11 @@ pub fn Stock_Rows(LandRoot:&Path) -> Type<Vec<super::StockRow>> {
 /// Returns `Enum::Manifest` when a source or the derived Protocol rows cannot be
 /// read, when a state-changing arm pattern cannot be resolved, or when the
 /// derived set is empty.
-pub fn State_Changing_Notifications(LandRoot:&Path) -> Type<Vec<super::NotificationRow>> {
+pub fn State_Changing_Notifications(LandRoot:&Path) -> ErrorResultType<Vec<super::NotificationRow>> {
 	let Dispatcher_Path = LandRoot.join(super::Constants::GenericNotificationDispatcher);
 
 	let Dispatcher_Text = std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
 			Dispatcher_Path.display()
 		))
@@ -467,7 +467,7 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> Type<Vec<super::Notificat
 	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
 
 	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
 			Vocabulary_Path.display()
 		))
@@ -486,7 +486,7 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> Type<Vec<super::Notificat
 	let Effect_Path = LandRoot.join(super::Constants::SecretsEffect);
 
 	let Effect_Text = std::fs::read_to_string(&Effect_Path).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: cannot read `{}`: {Why}",
 			Effect_Path.display()
 		))
@@ -503,13 +503,13 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> Type<Vec<super::Notificat
 	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Protocol_Rows =
-		Store::Derived::Read::Fn(&Knowledge, Store::Derived::Kind::Enum::Protocol)
+		Store::Derived::Read::Fn(&Knowledge, Store::Derived::Kind::DerivedKindEnum::Protocol)
 			.map_err(|Why| {
-				Enum::Manifest(format!("wire-owner: derived Protocol rows: {Why}"))
+				RuntimeErrorEnum::Manifest(format!("wire-owner: derived Protocol rows: {Why}"))
 			})?;
 
 	if Protocol_Rows.is_empty() {
-		return Err(Enum::Manifest(String::from(
+		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"wire-owner: derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`",
 		)));
 	}
@@ -551,7 +551,7 @@ pub fn State_Changing_Notifications(LandRoot:&Path) -> Type<Vec<super::Notificat
 	}
 
 	if Rows.is_empty() {
-		return Err(Enum::Manifest(String::from(
+		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"wire-owner: state-changing notification set is empty",
 		)));
 	}
@@ -614,9 +614,9 @@ fn Collect_Notification_Methods(
 	Mechanism:&BBTreeMap<String, String>,
 
 	Out:&mut Vec<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let File = syn::parse_file(Text).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"wire-owner: GenericNotification dispatcher: {Why}"
 		))
 	})?;
@@ -628,7 +628,7 @@ fn Collect_Notification_Methods(
 	Visitor.visit_file(&File);
 
 	if Visitor.Out.len() == Before || Visitor.Out.iter().any(|Each| Each == "<unresolved>") {
-		return Err(Enum::Manifest(String::from(
+		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"wire-owner: GenericNotification dispatcher has a state-changing arm with no resolvable method name",
 		)));
 	}
@@ -638,9 +638,9 @@ fn Collect_Notification_Methods(
 	Ok(())
 }
 
-fn Collect_Effect_Mutators(Text:&str, Out:&mut Vec<String>) -> Type<()> {
+fn Collect_Effect_Mutators(Text:&str, Out:&mut Vec<String>) -> ErrorResultType<()> {
 	let File = syn::parse_file(Text).map_err(|Why| {
-		Enum::Manifest(format!("wire-owner: Secrets effect: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("wire-owner: Secrets effect: {Why}"))
 	})?;
 
 	let mut Visitor = Effect_Visitor { Out };
@@ -648,7 +648,7 @@ fn Collect_Effect_Mutators(Text:&str, Out:&mut Vec<String>) -> Type<()> {
 	Visitor.visit_file(&File);
 
 	if Visitor.Out.is_empty() {
-		return Err(Enum::Manifest(String::from(
+		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"wire-owner: Secrets effect has no set/delete arm",
 		)));
 	}
@@ -692,10 +692,10 @@ fn Pattern_Names(Pattern:&syn::Pat, Mechanism:&BBTreeMap<String, String>) -> Vec
 	Out
 }
 
-fn Cell_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+fn Cell_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 	match Row.Values.iter().find(|Each| Each.Name == Name) {
 		Some(Column) => match &Column.Value {
-			Store::Derived::Value::Enum::Text(Text) => Text.clone(),
+			Store::Derived::Value::DerivedValueEnum::Text(Text) => Text.clone(),
 
 			_ => String::new(),
 		},
@@ -851,9 +851,9 @@ fn Tier_Defaults() -> BBTreeMap<String, String> {
 }
 
 /// Parse every `Compositional::Trigger!` `Rows` arm in source order.
-fn Arms(Text:&str, Vocabulary:&BBTreeMap<String, String>) -> Type<Vec<Arm>> {
+fn Arms(Text:&str, Vocabulary:&BBTreeMap<String, String>) -> ErrorResultType<Vec<Arm>> {
 	let Stream:proc_macro2::TokenStream = Text.parse().map_err(|Why| {
-		Enum::Manifest(format!("wire-owner: dispatcher tokens: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("wire-owner: dispatcher tokens: {Why}"))
 	})?;
 
 	let mut Triggers:Vec<proc_macro2::Group> = Vec::new();
@@ -1259,5 +1259,5 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use quote::ToTokens;

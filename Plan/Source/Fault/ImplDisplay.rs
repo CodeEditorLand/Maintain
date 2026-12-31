@@ -9,14 +9,14 @@
 //!
 //! - Formats only; carries no context beyond the stored reason.
 
-impl fmt::Display for Enum {
+impl fmt::Display for PlanFaultEnum {
 	fn fmt(&self, Form:&mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
-			Enum::Write(Why) => write!(Form, "plan unwritable: {Why}"),
+			PlanFaultEnum::Write(Why) => write!(Form, "plan unwritable: {Why}"),
 
-			Enum::Read(Why) => write!(Form, "plan unreadable: {Why}"),
+			PlanFaultEnum::Read(Why) => write!(Form, "plan unreadable: {Why}"),
 
-			Enum::Schema(Found) => {
+			PlanFaultEnum::Schema(Found) => {
 				write!(Form, "plan declares `{Found}`, not `{}`", Schema::Const)
 			},
 		}
@@ -25,4 +25,4 @@ impl fmt::Display for Enum {
 
 use std::fmt;
 
-use super::{super::Schema, Enum};
+use super::{super::Schema, PlanFaultEnum};

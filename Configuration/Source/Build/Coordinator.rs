@@ -144,17 +144,18 @@ use std::{
 	sync::{
 		Arc,
 		Mutex,
-		atomic::{AtomicBool, Ordering},
+		atomic::{
+			AtomicBool,
+			Ordering,
+		},
 	},
 	time::Duration,
 };
 
-use bbtree::unsync::BBTreeMap;
 use ::Reactor::{
 	Actor::{
 		Outbox,
 		Proactor as ProactorTrait,
-		Reactor as ReactorTrait,
 		ReactorHandle,
 		spawn,
 	},
@@ -165,11 +166,8 @@ use ::Reactor::{
 	RequestKey,
 	Ring,
 	SubmitError,
-	spawn_operations,
 };
 use tokio::sync::oneshot;
-
-use crate::Build::Driver::Procedure::Outcome::Struct as Procedure_Outcome;
 
 /// The typed kind of one build stage in a coordinator plan. This is the
 /// opt-in Reactor coordinator's lifecycle vocabulary, not a `Build::Order`
@@ -1475,7 +1473,7 @@ impl Owner {
 
 		let Future = async move {
 			let Task = Hosted::Execution::Spawn::Blocking(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				move || {
 					if Invocation.Mode == Run_Mode::Check {
 						let _Read_Only = ::Facts::Read_Only::Enter();
@@ -2139,7 +2137,7 @@ impl Owner {
 
 		if let (Some(Operations), Some(Op)) = (self.Operations.clone(), Op) {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let _ = Operations.cancel(Op).await;
 				},
@@ -2166,7 +2164,7 @@ impl Owner {
 
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let Won = Operations.cancel(Op).await;
 	
@@ -2192,7 +2190,7 @@ impl Owner {
 
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let Count = Operations.cancel_all().await;
 	
@@ -2309,7 +2307,7 @@ impl Drop for Handle_Inner {
 
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -2539,7 +2537,7 @@ fn Launch(
 					// bounded fallback: each in-flight operation settles
 					// exactly once.
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Retry.send(Pending).await;
 						},
@@ -2587,7 +2585,7 @@ fn Launch(
 pub fn Run_Export(
 	Plan:&[Store::Workflow::Step::Type],
 
-	Context:&crate::Build::Driver::Export::Contract::Context::Struct,
+	Context:&crate::Build::Driver::Export::Contract::Context::ContractContextRowType,
 ) -> Option<(Vec<Store::Workflow::Step::Type>, Result<(), String>)> {
 	if Hosted::Execution::Runtime::Available() {
 		return None;
@@ -2828,18 +2826,18 @@ pub fn Run_Export(
 pub fn Run_Legacy(
 	Root:&std::path::Path,
 
-	Plan_Value:&crate::Build::Resolution::Plan::Struct,
+	Plan_Value:&crate::Build::Resolution::Plan::ResolutionPlanRow,
 
 	Profile:&str,
 
-	Config:&crate::Configuration::Struct,
+	Config:&crate::Configuration::MaintainConfigurationRow,
 
 	Environment:&BBTreeMap<String, String>,
 
 	BuildArgs:&[String],
 
 	Request:&crate::Build::Package::Stage::Request,
-) -> Option<::Generator::Runtime::Error::Result::Type<()>> {
+) -> Option<::Generator::Runtime::Error::Result::ErrorResultType<()>> {
 	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
@@ -2861,7 +2859,7 @@ pub fn Run_Legacy(
 		Ok(Stages) => Stages,
 
 		Err(Why) => {
-			return Some(Err(::Generator::Runtime::Error::Enum::Refused(
+			return Some(Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 				format!("build order: {Why}"),
 			)));
 		},
@@ -2893,7 +2891,7 @@ pub fn Run_Legacy(
 
 	let Request = Request.clone();
 
-	let Slot:Arc<Mutex<Option<::Generator::Runtime::Error::Enum>>> =
+	let Slot:Arc<Mutex<Option<::Generator::Runtime::Error::RuntimeErrorEnum>>> =
 		Arc::new(Mutex::new(None));
 
 	let Slot_For_Runner = Arc::clone(&Slot);
@@ -2995,7 +2993,7 @@ pub fn Run_Legacy(
 				Slot.lock().unwrap_or_else(|Each| Each.into_inner()).take();
 
 			Some(Err(Stored.unwrap_or_else(|| {
-				::Generator::Runtime::Error::Enum::Refused(Why.Message)
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.Message)
 			})))
 		},
 	}

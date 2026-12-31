@@ -171,7 +171,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&Rows,
 	)
 	.expect("seed implementation output");
@@ -297,7 +297,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&Other_Rows,
 	)
 	.expect("change implementation output");
@@ -383,7 +383,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&[Implementation_Row("Meta/Schema")],
 	)
 	.expect("seed implementation output");
@@ -675,7 +675,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	Store::Derived::Replace::Fn(
 		&First_Store,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&Rows,
 	)
 	.expect("seed first section");
@@ -734,7 +734,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Second_Store,
-			Store::Derived::Kind::Enum::ImplementationState,
+			Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		)
 		.expect("restored rows"),
 		Rows
@@ -743,7 +743,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 	// Clearing the section again restores from the verified object.
 	Store::Derived::Replace::Fn(
 		&Second_Store,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&[],
 	)
 	.expect("clear section");
@@ -753,7 +753,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Second_Store,
-			Store::Derived::Kind::Enum::ImplementationState,
+			Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		)
 		.expect("restored rows again"),
 		Rows
@@ -770,7 +770,7 @@ fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
 
 	Store::Derived::Replace::Fn(
 		&Second_Store,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&[],
 	)
 	.expect("clear section again");
@@ -789,7 +789,7 @@ fn Seed_Implementation_Hit(
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
+		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 		&[Implementation_Row("Meta/Schema")],
 	)
 	.expect("seed implementation output");
@@ -815,16 +815,16 @@ fn Seed_Implementation_Hit(
 	(Identity, Marker, Store_Path)
 }
 
-fn Implementation_Row(Key:&str) -> Store::Derived::Row::Type {
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::ImplementationState,
+fn Implementation_Row(Key:&str) -> Store::Derived::Row::DerivedRowType {
+	Store::Derived::Row::DerivedRowType {
+		Kind:Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
 		Key:Key.to_string(),
 
-		Values:vec![Store::Derived::Column::Type {
+		Values:vec![Store::Derived::Column::DerivedColumn {
 			Name:String::from("Section"),
 
-			Value:Store::Derived::Value::Enum::Text(String::from("Meta")),
+			Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("Meta")),
 		}],
 
 		Provenance:String::from(
@@ -858,6 +858,6 @@ use bbtree::unsync::BBTreeSet;
 use crate::{
 	Declared,
 	Parse::{ArmLiterals::Fn as ArmLiterals, UsizeConst::Fn as UsizeConst},
-	Record::State::Flight::Struct as Flight,
+	Record::State::Flight::StateFlight as Flight,
 	Surface::Roots::Fn as Roots,
 };

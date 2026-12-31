@@ -42,12 +42,12 @@ pub fn Fn(
 	Arguments:&BBTreeMap<String, String>,
 
 	Bypass_Cache:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	if Scenario_Schema {
 		let Text = Schema::JSON();
 
 		if let Some(At) = Output {
-			Hosted::File::WriteAtomic::Fn(At, &Text).map_err(Enum::Refused)?;
+			Hosted::File::WriteAtomic::Fn(At, &Text).map_err(RuntimeErrorEnum::Refused)?;
 		}
 
 		print!("{Text}");
@@ -56,7 +56,7 @@ pub fn Fn(
 	}
 
 	let Some(ID) = Scenario else {
-		return Err(Enum::Refused(String::from(
+		return Err(RuntimeErrorEnum::Refused(String::from(
 			"Test --Scenario needs a built-in scenario ID or a TOML scenario path",
 		)));
 	};
@@ -68,12 +68,12 @@ pub fn Fn(
 		Arguments,
 		Bypass_Cache,
 	)
-	.map_err(Enum::Refused)?;
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	print!("{}", Report::Markdown(&Result.Report));
 
 	if let Some(At) = Output {
-		Report::Write(&Result.Report, At).map_err(Enum::Refused)?;
+		Report::Write(&Result.Report, At).map_err(RuntimeErrorEnum::Refused)?;
 
 		if let Some(Parity) = Result.Artifacts.get("parity_report") {
 			if !Arguments.contains_key("parity_output") {
@@ -81,13 +81,13 @@ pub fn Fn(
 
 				let mut Text =
 					serde_json::to_string_pretty(Parity).map_err(|Error| {
-						Enum::Refused(format!("parity report JSON: {Error}"))
+						RuntimeErrorEnum::Refused(format!("parity report JSON: {Error}"))
 					})?;
 
 				Text.push('\n');
 
 				Hosted::File::WriteAtomic::Fn(&Parity_Path, &Text)
-					.map_err(Enum::Refused)?;
+					.map_err(RuntimeErrorEnum::Refused)?;
 			}
 		}
 
@@ -96,20 +96,20 @@ pub fn Fn(
 
 			let mut Text =
 				serde_json::to_string_pretty(Outcomes).map_err(|Error| {
-					Enum::Refused(format!("outcome JSON: {Error}"))
+					RuntimeErrorEnum::Refused(format!("outcome JSON: {Error}"))
 				})?;
 
 			Text.push('\n');
 
 			Hosted::File::WriteAtomic::Fn(&Outcomes_Path, &Text)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 		}
 	}
 
 	if Result.Report.Verdict == Verdict::Pass {
 		Ok(())
 	} else {
-		Err(Enum::Refused(format!(
+		Err(RuntimeErrorEnum::Refused(format!(
 			"scenario {} failed: {} failed, {} errored of {} steps",
 			Result
 				.Report
@@ -127,6 +127,6 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::{Report, Report::Verdict, Runner, Schema};

@@ -71,7 +71,7 @@ fn Dispatcher() {
 		!Keybinding
 			.Predicate
 			.iter()
-			.any(|Each| matches!(Each, Predicate::Enum::Exact(_))),
+			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Exact(_))),
 		"the claims table is not a literal Exact predicate"
 	);
 
@@ -79,7 +79,7 @@ fn Dispatcher() {
 		Keybinding
 			.Predicate
 			.iter()
-			.any(|Each| matches!(Each, Predicate::Enum::Other(_))),
+			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Other(_))),
 		"the claims-table lookup is classified as Other"
 	);
 

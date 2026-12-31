@@ -1,8 +1,8 @@
-//! # DeriveChannel: the Channel/SkyChannel/SkyEvent/Handler/Stub/Provider derivation cluster
+//! # DeriveChannel: the Channel/SkyChannel/SkyEvent/Handler/Provider derivation cluster
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts Channel, SkyChannel, SkyEvent, Handler, Stub, Provider as modules;
+//! - Declares the self-contained Derive contexts Channel, SkyChannel, SkyEvent, Handler, Provider as modules;
 //!   callers reach them through the external crate path `::DeriveChannel::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
@@ -34,7 +34,5 @@ pub mod Lexeme;
 pub mod Channel;
 
 pub mod SkyEvent;
-
-pub mod Stub;
 
 pub mod Provider;

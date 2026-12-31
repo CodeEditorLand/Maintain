@@ -10,15 +10,15 @@
 //!   the shared contract.
 
 /// The OXC visitor that collects listener uses.
-pub struct Struct<'a> {
+pub struct ListenTypeScriptCollector<'a> {
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
-	pub Events:&'a [Event::Struct],
+	pub Events:&'a [Event::ProjectEventRow],
 
 	/// The repository-relative file the uses were read from.
 	pub File:&'a str,
 
 	/// The listener uses found, in source order.
-	pub Found:Vec<Listen::Struct>,
+	pub Found:Vec<Listen::ProjectListen>,
 }
 
 #[path = "TypeScriptCollector/ImplVisit.rs"]

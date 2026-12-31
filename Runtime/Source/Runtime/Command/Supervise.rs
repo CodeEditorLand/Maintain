@@ -55,12 +55,12 @@ pub fn Fn<F>(
 
 	Generation:&AtomicU64,
 
-	Policy:&Policy::Struct,
+	Policy:&Policy::SupervisePolicy,
 ) -> Result<Hosted::Process::Outcome, Hosted::Process::Error>
 where
 	F: FnMut() -> Result<Hosted::Process::Child, Hosted::Process::Error>, {
 	let mut State =
-		Decision::Struct::New(Policy, Generation.load(Ordering::SeqCst));
+		Decision::SuperviseDecisionRow::New(Policy, Generation.load(Ordering::SeqCst));
 
 	let Clock = Hosted::Time::System_Clock::New();
 
@@ -151,6 +151,6 @@ use std::{
 	time::Duration,
 };
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 
 use crate::Report;

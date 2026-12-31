@@ -9,7 +9,7 @@
 //! - One leaf of `Policy::Scope::Discover::Fences`; the parent module owns the
 //!   shared contract.
 
-impl Struct {
+impl WalkFences {
 	/// Whether the walk may enter one directory.
 	///
 	/// A refused directory is never opened, so this is the only place a
@@ -80,7 +80,7 @@ impl Struct {
 use prun::Crawl::{
 	self,
 	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+	Request::Respect,
 };
 
-use super::Struct;
+use super::WalkFences;

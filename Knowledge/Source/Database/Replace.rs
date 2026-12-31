@@ -9,7 +9,7 @@
 //!
 //! - Does not validate the entries; callers supply canonical bytes.
 
-impl Type {
+impl KnowledgeDatabase {
 	/// Publish a **complete** record set: every table named here is emptied
 	/// before the new records are written, in the same transaction.
 	///
@@ -32,37 +32,37 @@ impl Type {
 			&str,
 			&[u8],
 		)],
-	) -> Result::Type<()> {
+	) -> Result::ErrorResultType<()> {
 		let Transaction = self
 			.Inner
 			.begin_write()
-			.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+			.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 		{
 			for One in Table {
 				let mut Each = Transaction
 					.open_table(*One)
-					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 				Each.retain(|_, _| false)
-					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 			}
 
 			for (Table, Key, Value) in Entries {
 				let mut Each = Transaction
 					.open_table(*Table)
-					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 
 				Each.insert(*Key, *Value)
-					.map_err(|Each| Enum::Knowledge(format!("{Each}")))?;
+					.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?;
 			}
 		}
 
-		Transaction.commit().map_err(|Each| Enum::Knowledge(format!("{Each}")))
+		Transaction.commit().map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))
 	}
 }
 
 use redb::{ReadableDatabase, ReadableTable, TableDefinition};
-use ::Generator::Runtime::Error::{Enum, Result};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
-use super::Type;
+use super::KnowledgeDatabase;

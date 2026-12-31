@@ -31,13 +31,13 @@ mod Keep;
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
+pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Option<Outcome::FormatOutcomeRow>> {
 	if !crate::Rule::Blank::TypeScript::Owned::Fn(&Target.Path) {
 		return Ok(None);
 	}
 
 	if !crate::Rule::Blank::TypeScript::Keep::Fn(&Target.Path) {
-		return Ok(Some(Outcome::Struct::Skipped(Target)));
+		return Ok(Some(Outcome::FormatOutcomeRow::Skipped(Target)));
 	}
 
 	let Bytes = fs::read(&Target.Path)?;
@@ -46,25 +46,28 @@ pub fn Fn(Target:&Target::Struct) -> Type<Option<Outcome::Struct>> {
 		std::str::from_utf8(&Bytes),
 		Text,
 		_,
-		return Ok(Some(Outcome::Struct::Skipped(Target)))
+		return Ok(Some(Outcome::FormatOutcomeRow::Skipped(Target)))
 	));
 
 	let Done = Style::Blank::TypeScript::Transform::Fn(Text);
 
 	if Done == Text {
-		return Ok(Some(Outcome::Struct::Unchanged(Target)));
+		return Ok(Some(Outcome::FormatOutcomeRow::Unchanged(Target)));
 	}
 
 	crate::Write::Fn(&Target.Path, Done.as_bytes())?;
 
-	Ok(Some(Outcome::Struct::Changed(Target)))
+	Ok(Some(Outcome::FormatOutcomeRow::Changed(Target)))
 }
 
 use std::{
 	fs,
-	path::{Component, Path},
+	path::Path,
 };
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use crate::{Outcome, Target};
+use crate::{
+	Outcome,
+	Target,
+};

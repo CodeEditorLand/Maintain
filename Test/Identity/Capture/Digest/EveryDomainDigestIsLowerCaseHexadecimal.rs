@@ -10,23 +10,13 @@ fn Fn() {
 
 		assert_eq!(Text, Text.to_lowercase());
 
-		assert!(Digest::Type::Parse(Text).is_some());
+		assert!(Digest::IdentityDigest::Parse(Text).is_some());
 	}
 }
-
-use std::cell::RefCell;
 
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
 	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
 };

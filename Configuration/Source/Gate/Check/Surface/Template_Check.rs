@@ -5,8 +5,11 @@
 //! - `Fn`: run the one template projection (`Template::Run::Fn`) in its dry-run
 //!   form and refuse when any projected artefact (Element index, `.npmrc`,
 //!   `.config/land/generated/profiles/*.toml`, `pairings.toml`, `aliases.toml`,
-//!   Cargo config, tsconfig check) differs from what its authored source would
-//!   render.
+//!   Cargo config, tsconfig check, the layered `.env.Land*` files and their
+//!   `.Sample` fallbacks, the land-config environment inventory, prefixes and
+//!   profile aliases, and the `.prettierignore`, `rustfmt.toml` and
+//!   `.vscode/settings.json` exclusion mirrors) differs from what its authored
+//!   source would render.
 //! - `Input_Digest(LandRoot)`: complete semantic digest of every Template::Run
 //!   read — template sources (`Element/*/Source/Template.rs`,
 //!   `Element/*/Template.rs`), Element index (`Element/README.md`,
@@ -47,6 +50,14 @@ const Inputs:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs",
 	"Element/Maintain/Configuration/Source/Template",
 	"Element/Maintain/Configuration/Source/Template.rs",
+	".env.Land*",
+	"Element/Maintain/Format/Source/Exclusion",
+	"Element/Maintain/Format/Source/Exclusion.rs",
+	".prettierignore",
+	"rustfmt.toml",
+	".vscode/settings.json",
+	".gitignore",
+	"turbo.json",
 	"Element/Maintain/Configuration/Source/Registry.rs",
 	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 	"Element/Maintain/Configuration/Source/Configuration",
@@ -199,8 +210,12 @@ pub fn Fn() -> Result<(), String> {
 				"generated template projections differ from their authored \
 				 sources (Element index, .npmrc, \
 				 .config/land/generated/{profiles,pairings.toml,aliases.toml}, \
-				 Cargo config, tsconfig check): run `Maintain Template` to \
-				 regenerate, then `Maintain Template --Check` to confirm"
+				 Cargo config, tsconfig check, .env.Land* layers and .Sample \
+				 fallbacks, land-config environment inventory/prefixes/aliases, \
+				 exclusion mirrors .prettierignore/rustfmt.toml/settings.json, \
+				 .gitignore env ignores, turbo.json coverage): \
+				 run `Maintain Template` to regenerate, then `Maintain Template \
+				 --Check` to confirm"
 			))
 		},
 

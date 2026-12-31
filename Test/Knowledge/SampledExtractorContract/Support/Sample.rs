@@ -12,5 +12,3 @@ pub(crate) fn Fn(
 }
 
 use std::path::PathBuf;
-
-use ::Derive::{Command::Extract as CommandExtract, Registration::Extract as RegistrationExtract};

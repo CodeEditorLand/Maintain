@@ -202,7 +202,7 @@ const Ignore_Directories:&[&str] = &[
 ];
 
 /// Report unregistered module-level session maps and ratchet legacy ones.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("session-scope");
@@ -261,7 +261,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// scanned counts, legacy ratchets and new-hit rows keep the sequential order.
 	let TS_Scans:Vec<Option<(Vec<String>, Option<(usize, usize)>)>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&TS_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Collect_TS(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Collect_TS(
 				File, Relative,
 			))
 		})
@@ -308,7 +308,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// on the shared Maintain pool and fold in walk order below.
 	let Rust_Scans:Vec<Option<Vec<String>>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Collect_Rust(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Collect_Rust(
 				File, Relative,
 			))
 		})

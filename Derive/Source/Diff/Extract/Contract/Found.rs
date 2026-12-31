@@ -10,13 +10,32 @@
 //!   shared contract.
 
 /// What one pass produced.
-pub struct Struct {
+#[derive(Clone)]
+pub struct ContractFound {
 	/// The realizations it understood.
-	pub Records:Vec<Realization::Struct>,
+	pub Records:Vec<Realization::ProjectRealization>,
 
 	/// Every plain object-property member of the factory object, readable or
 	/// not.
 	pub Candidate:u32,
 }
 
-use crate::Diff::Project::{Realization, Receipt};
+
+/// Canonical DeriveContractFound Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ContractFoundKind,
+	"DeriveContractFound",
+	ContractFound,
+	Columns = ["Records", "Candidate"]
+);
+/// Canonical Container row for one ContractFound.
+pub type ContractFoundContainer = Carrier::Row<ContractFoundKind>;
+
+impl ContractFound {
+	/// Wraps this ContractFound row as one canonical Container row.
+	pub fn As_Container(&self) -> ContractFoundContainer {
+		ContractFoundContainer::From_Body(format!("DeriveContractFound:{}", self.Candidate), self.clone())
+	}
+}
+
+use crate::Diff::Project::Realization;

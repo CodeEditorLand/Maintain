@@ -15,14 +15,14 @@ pub fn Fn(
 	Environment:&BBTreeMap<String, String>,
 
 	WorkbenchRoute:&str,
-) -> Type<Resolution> {
+) -> ErrorResultType<Resolution> {
 	let (Host, EmbeddedAssets) = Host_And_Embedded(Environment);
 
 	let HostRow = Store::Interface::Host::Defaults()
 		.into_iter()
 		.find(|Each| Each.ID == Host)
 		.ok_or_else(|| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"no Host row `{Host}` in Store::Interface::Host"
 			))
 		})?;
@@ -190,13 +190,14 @@ pub fn Host_And_Embedded_Of_Process() -> (String, bool) {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::Resolution::Host::{
 	Needed::Fn as Needed,
-	Resolution::Struct as Resolution,
+	Resolution::HostResolution as Resolution,
 	Resource_Key::Fn as Resource_Key,
-	Server_Entry::Fn as Server_Entry,
-	Workbench_Route::Fn as Workbench_Route,
 };
 use self::Fn as Resolve;

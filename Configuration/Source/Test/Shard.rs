@@ -50,6 +50,10 @@
 //!
 //! ## Limits
 //!
+//! - Mechanism-only exception: `Test::Shard` owns bounded lane partitioning and the
+//!   `Cached` ContainerCount measurement, not a parallel row type; selected suites,
+//!   plans and summaries are the canonical `Test::Impact` Container rows
+//!   (`TestImpactSuite`/`TestImpactPlan`/`TestImpactSummary`) and `Summary::Measure`.
 //! - Child process output from concurrent shard groups can interleave on the
 //!   terminal; this module's own status lines are printed in canonical order.
 //! - A failure in one shard does not cancel another shard already running in
@@ -241,7 +245,7 @@ pub fn Run(
 
 	let mut Pre_Lines:Vec<String> = Vec::new();
 
-	let mut Cached = 0usize;
+	let mut Cached = Common::Notice::ContainerCount::Zero();
 
 	for (Index, Suite) in Plan.Suites.iter().enumerate() {
 		let Cacheable = Plan.Mode == Impact::Mode::Selected
@@ -272,7 +276,7 @@ pub fn Run(
 
 						Pre_Lines.push(format!("  cached\t{}", Suite.Name));
 
-						Cached += 1;
+						Cached += Common::Notice::ContainerCount::One();
 
 						continue;
 					}
@@ -354,7 +358,7 @@ pub fn Run(
 
 			Arc::new(
 				move |Items:&Vec<(usize, Impact::Suite)>|
-				 -> Type<
+				 -> ErrorResultType<
 					Vec<(usize, Result<(), String>, Hosted::Stage::Measured)>,
 				> {
 					let mut Results:Vec<(
@@ -394,7 +398,7 @@ pub fn Run(
 	let mut Total = Impact::Summary {
 		Selected:Plan.Suites.len(),
 
-		Cached,
+		Cached:Cached.Value() as usize,
 
 		..Impact::Summary::default()
 	};
@@ -593,6 +597,6 @@ mod Tests {
 use std::{path::Path, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{Test::Impact, Validate, Validate::Incremental};

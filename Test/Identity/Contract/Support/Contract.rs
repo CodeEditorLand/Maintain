@@ -2,7 +2,7 @@
 
 /// One recorded foreign contract.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct SupportContractRow {
 	/// The vector's name, used only in a failure message.
 	pub(crate) Name:String,
 
@@ -13,7 +13,7 @@ pub(crate) struct Struct {
 	pub(crate) Value:serde_json::Value,
 
 	/// The recorded digest.
-	pub(crate) Digest:Identity::Digest::Type,
+	pub(crate) Digest:Identity::Digest::IdentityDigest,
 }
 
 use serde::Deserialize;

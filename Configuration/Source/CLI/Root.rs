@@ -27,10 +27,10 @@
 	version = crate::CLI::Version::Identity::Const,
 	about = "Land maintenance: the policy, the repositories and the manifests"
 )]
-pub struct Struct {
+pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Verb::CLIVerbEnumType>,
 }
 
 use clap::Parser;

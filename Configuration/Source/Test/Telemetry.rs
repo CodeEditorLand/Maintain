@@ -36,7 +36,7 @@ pub mod Scan;
 ///
 /// Returns `Enum::IO` when a chosen file cannot be read, and `Enum::Refused`
 /// when any scanned output contains a forbidden name.
-pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()> {
 	let Chosen:Vec<String> = match Targets.is_empty() {
 		true => {
 			["mountain", "cocoon", "sky", "worker"]
@@ -53,9 +53,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 		 |land:"
 	);
 
-	let mut Checked = 0usize;
+	let mut Checked = Common::Notice::ContainerCount::Zero();
 
-	let mut Failed = 0usize;
+	let mut Failed = Common::Notice::ContainerCount::Zero();
 
 	for Target in &Chosen {
 		match Target.as_str() {
@@ -73,13 +73,13 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 					match crate::Test::Telemetry::Scan::Probe::Fn(&At, DryRun)?
 					{
 						Some(Hits) => {
-							Checked += 1;
+							Checked += Common::Notice::ContainerCount::One();
 
 							match Hits.is_empty() {
 								true => println!("  pass\t{}", Name),
 
 								false => {
-									Failed += 1;
+									Failed += Common::Notice::ContainerCount::One();
 
 									println!(
 										"  fail\t{}\t{} symbols",
@@ -133,24 +133,27 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> Type<()> {
 		}
 	}
 
-	println!("summary\t{}\tchecked\t{}\tfailed", Checked, Failed);
+	println!(
+		"summary\t{}\tchecked\t{}\tfailed",
+		Checked.Value(),
+		Failed.Value()
+	);
 
-	match Failed {
-		0 => Ok(()),
+	match Failed == Common::Notice::ContainerCount::Zero() {
+		true => Ok(()),
 
-		_ => {
-			Err(Enum::Refused(format!(
+		false => {
+			Err(RuntimeErrorEnum::Refused(format!(
 				"{} output(s) contain forbidden telemetry",
-				Failed
+				Failed.Value()
 			)))
 		},
 	}
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

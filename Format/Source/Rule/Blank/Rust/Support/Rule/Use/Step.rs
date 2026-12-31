@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// Track whether `Line` is inside a `use` block.
-pub fn Fn(State:&mut State::Struct, Line:&str) {
+pub fn Fn(State:&mut State::BlankStateRow, Line:&str) {
 	if crate::Rule::Blank::Rust::Support::Rule::Use::Open::Fn(Line) {
 		State.InImport = true;
 	}

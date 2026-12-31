@@ -9,7 +9,7 @@
 //!
 //! - Propagates the read error from `ReadOnly::Type::Read`.
 
-impl Type {
+impl KnowledgeReader {
 	/// Read one canonical record through the read-only handle.
 	///
 	/// # Errors
@@ -21,9 +21,9 @@ impl Type {
 		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
 
 		Key:&str,
-	) -> ::Generator::Runtime::Error::Result::Type<Option<Vec<u8>>> {
+	) -> ::Generator::Runtime::Error::Result::ErrorResultType<Option<Vec<u8>>> {
 		self.Store.Read(Table, Key)
 	}
 }
 
-use super::Type;
+use super::KnowledgeReader;

@@ -40,7 +40,7 @@ pub(crate) fn Fn(
 	Environment:&BBTreeMap<String, String>,
 
 	Release:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let WindDirectory = Root.join("Element/Wind");
 
 	// Same child `PATH` rule as Cocoon: host separator and the resolved shell
@@ -84,11 +84,11 @@ pub(crate) fn Fn(
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Cause| {
-			Enum::Command(format!("wind prepublishOnly: {Cause}"))
+			RuntimeErrorEnum::Command(format!("wind prepublishOnly: {Cause}"))
 		})?;
 
 	if !Outcome.Success {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"wind prepublishOnly failed: exit code {:?}",
 			Outcome.ExitCode
 		)));
@@ -299,7 +299,7 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 
 	Entries.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Stream = Hosted::Digest::Fnv64::Struct::New();
+	let mut Stream = Hosted::Digest::Fnv64::Fnv64ValueRow::New();
 
 	Stream.Update(b"land.wind-input/1\n");
 
@@ -370,44 +370,25 @@ pub(crate) fn Fingerprint_Of(
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 use ::Runtime::Command::Stream;
 
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
 			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
 			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
 		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
-		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
-		Stage::{
-			Execute::Fn as Execute,
-			Prepare::Fn as Prepare,
-			Server::Fn as Server,
-			Stage_Sidecar::Fn as Stage_Sidecar,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Build::{
+		Argument::BuildArgumentRow,
+	},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
 };
 use self::Fn as Compile_Wind;

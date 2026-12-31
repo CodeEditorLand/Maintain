@@ -1,7 +1,7 @@
 //! # Script::Release::Updater::Bundle::Artefacts: The host's updater artefacts below one bundle root, sorted.
 
 /// The host's updater artefacts below one bundle root, sorted.
-pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
+pub(crate) fn Fn(Bundle:&Path) -> ErrorResultType<Vec<PathBuf>> {
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	for (Subdirectory, Extensions) in [
@@ -21,11 +21,11 @@ pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
 				continue;
 			},
 
-			Err(Cause) => return Err(Enum::IO(Cause)),
+			Err(Cause) => return Err(RuntimeErrorEnum::IO(Cause)),
 		};
 
 		for Each in Entries {
-			let Entry = Each.map_err(Enum::IO)?;
+			let Entry = Each.map_err(RuntimeErrorEnum::IO)?;
 
 			let At = Entry.path();
 
@@ -65,8 +65,13 @@ pub(crate) fn Fn(Bundle:&Path) -> Type<Vec<PathBuf>> {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

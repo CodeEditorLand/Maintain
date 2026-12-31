@@ -20,23 +20,23 @@
 ///
 /// Returns `Enum::Manifest` naming the invalid effect, parse or stage refusal.
 pub fn Fn(
-	Effect:&Effect::Enum,
+	Effect:&Effect::GenerationEffect,
 
 	DryRun:bool,
 
 	Store:Option<&Path>,
-) -> Type<Effect::Apply::Outcome::Struct> {
+) -> ErrorResultType<Effect::Apply::Outcome::ApplyOutcomeRow> {
 	Effect::Apply::Fn(
 		Effect,
 		DryRun,
 		Store,
-		&crate::Codegen::Output::Eliminated::Stage::Contract::Struct,
+		&crate::Codegen::Output::Eliminated::Stage::Contract::StageContract,
 	)
-	.map_err(|Why| Enum::Manifest(format!("generation effect: {Why}")))
+	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("generation effect: {Why}")))
 }
 
 use std::path::Path;
 
 use Store::Build::Generation::Effect;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

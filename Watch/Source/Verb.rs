@@ -11,23 +11,26 @@ pub fn Fn(
 	Port:u16,
 
 	Variant:&str,
-) -> Result<Rest::CLI::Parser::Verb::Enum, String> {
+) -> Result<Rest::CLI::Parser::Verb::ParserVerbEnum, String> {
 	let Port = Port.to_string();
 
+	let Args = Rest::CLI::Parser::Registry::Command(
+		Rest::CLI::Parser::Registry::Watch,
+		&[
+			(Rest::CLI::Parser::Registry::Live.Name, None),
+			(Rest::CLI::Parser::Registry::Port.Name, Some(Port.as_str())),
+			(Rest::CLI::Parser::Registry::Variant.Name, Some(Variant)),
+		],
+	)?;
+
 	let Parsed =
-		<Rest::CLI::Parser::Root::Struct as clap::Parser>::try_parse_from([
-			String::from("Rest"),
-			String::from(Rest::CLI::Parser::Registry::Watch),
-			format!("--{}", Rest::CLI::Parser::Registry::Live.Name),
-			format!("--{}", Rest::CLI::Parser::Registry::Port.Name),
-			Port,
-			format!("--{}", Rest::CLI::Parser::Registry::Variant.Name),
-			Variant.to_string(),
-		])
+		<Rest::CLI::Parser::Root::ParserRootRow as clap::Parser>::try_parse_from(
+			std::iter::once(String::from("Rest")).chain(Args),
+		)
 		.map_err(|Cause| Cause.to_string())?;
 
 	match Parsed.Verb {
-		Some(Verb @ Rest::CLI::Parser::Verb::Enum::Watch { .. }) => Ok(Verb),
+		Some(Verb @ Rest::CLI::Parser::Verb::ParserVerbEnum::Watch { .. }) => Ok(Verb),
 
 		_ => {
 			Err(String::from(

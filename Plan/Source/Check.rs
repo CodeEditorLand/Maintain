@@ -16,18 +16,18 @@
 ///
 /// Returns `Fault::Enum::Read` when the file cannot be read or parsed, and
 /// `Fault::Enum::Schema` when the declared schema is not `Schema::Const`.
-pub fn Fn(Path:&Path) -> Result<Type::Struct, Fault::Enum> {
+pub fn Fn(Path:&Path) -> Result<Type::PlanPlanRow, Fault::PlanFaultEnum> {
 	let Handle = std::fs::File::open(Path).map_err(|Each| {
-		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+		Fault::PlanFaultEnum::Read(format!("{}: {Each}", Path.display()))
 	})?;
 
-	let Plan:Type::Struct =
+	let Plan:Type::PlanPlanRow =
 		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Each| {
-			Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+			Fault::PlanFaultEnum::Read(format!("{}: {Each}", Path.display()))
 		})?;
 
 	if Plan.Schema != Schema::Const {
-		return Err(Fault::Enum::Schema(Plan.Schema));
+		return Err(Fault::PlanFaultEnum::Schema(Plan.Schema));
 	}
 
 	Ok(Plan)

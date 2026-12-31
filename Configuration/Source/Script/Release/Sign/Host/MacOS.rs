@@ -9,10 +9,10 @@ pub(crate) fn Fn(
 
 	Level:&str,
 
-	Binary:Option<&::ConfigurationCore::Binary::Struct>,
+	Binary:Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let SignSettings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.MacOS.as_ref());
@@ -44,19 +44,19 @@ pub(crate) fn Fn(
 
 	M!(Guard(
 		Entitlements.is_file(),
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"Entitlements.plist not found at {}",
 			Entitlements.display()
 		))
 	));
 
-	let Entitlements_File = fs::File::open(&Entitlements).map_err(Enum::IO)?;
+	let Entitlements_File = fs::File::open(&Entitlements).map_err(RuntimeErrorEnum::IO)?;
 
 	match plist::from_reader::<_, plist::Value>(Entitlements_File) {
 		Ok(_) => {},
 
 		Err(Cause) => {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"{} failed to parse: {}",
 				Entitlements.display(),
 				Cause
@@ -144,8 +144,10 @@ pub(crate) fn Fn(
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

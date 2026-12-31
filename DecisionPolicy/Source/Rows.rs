@@ -18,55 +18,55 @@
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 /// Build the typed `Derived::DecisionPolicy` rows for the redb store.
-pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 	Output
 		.Decisions
 		.iter()
 		.map(|(Map_Key, Row)| {
-			Store::Derived::Row::Type {
-				Kind:Store::Derived::Kind::Enum::DecisionPolicy,
+			Store::Derived::Row::DerivedRowType::From_Slots(
+				Store::Derived::Kind::DerivedKindEnum::DecisionPolicy,
 
-				Key:Map_Key.clone(),
+				Map_Key.clone(),
 
-				Values:vec![
+				vec![
 					Column(
 						"Key",
-						Store::Derived::Value::Enum::Text(Row.Key.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(Row.Key.clone()),
 					),
 					Column(
 						"Kind",
-						Store::Derived::Value::Enum::Text(Row.Kind.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(Row.Kind.clone()),
 					),
 					Column(
 						"Provenance",
-						Store::Derived::Value::Enum::Text(
+						Store::Derived::Value::DerivedValueEnum::Text(
 							Row.Provenance.clone(),
 						),
 					),
 					Column(
 						"Reason",
-						Store::Derived::Value::Enum::Text(Row.Reason.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(Row.Reason.clone()),
 					),
 					Column(
 						"Value",
-						Store::Derived::Value::Enum::Text(Row.Value.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(Row.Value.clone()),
 					),
 				],
 
-				Provenance:format!(
+				format!(
 					"{}@{}",
 					super::Model::Domain,
 					super::Model::Schema
 				),
 
-				Source_Digest:Output.Digest.clone(),
-			}
+				Output.Digest.clone(),
+			)
 		})
 		.collect()
 }

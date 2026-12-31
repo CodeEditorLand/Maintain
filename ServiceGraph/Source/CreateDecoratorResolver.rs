@@ -23,8 +23,8 @@ pub fn Fn<'a>(
 	RefinedByModule:&'a BBTreeMap<String, BBTreeMap<String, String>>,
 
 	VsRoot:&'a str,
-) -> crate::Resolver::Struct<'a> {
-	crate::Resolver::Struct {
+) -> crate::Resolver::ServiceGraphResolver<'a> {
+	crate::Resolver::ServiceGraphResolver {
 		ByModule,
 
 		BySymbol,

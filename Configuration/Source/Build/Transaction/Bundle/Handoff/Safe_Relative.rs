@@ -18,26 +18,15 @@ pub(crate) fn Fn(Relative:&str) -> bool {
 	Path.components().all(|Each| matches!(Each, Component::Normal(_)))
 }
 
-use std::path::{Component, Path, PathBuf};
-
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use std::path::{
+	Component,
+	Path,
+};
 
 use crate::Build::{
-	Contract::Decision,
 	Transaction::Bundle::{
 		Contract::{
-			Handoff::Struct as Handoff,
-			ManifestSchema::Const as MANIFEST_SCHEMA,
-			Request::Struct as Request,
-			RequestSchema::Const as REQUEST_SCHEMA,
-		},
-		Handoff::{
-			Cache_Key::Fn as Cache_Key,
-			Ensure::Fn as Ensure,
-			Safe_URL_Path::Fn as Safe_URL_Path,
-			Source_Digest::Fn as Source_Digest,
-			Validate_Manifest::Fn as Validate_Manifest,
+			Handoff::ContractHandoff as Handoff,
 		},
 	},
 };

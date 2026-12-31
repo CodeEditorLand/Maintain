@@ -14,7 +14,7 @@
 pub const Domain_ID:&str = "Maintain.Codegen.DTO";
 
 /// Semantic version recorded in the certificate; bump when output can change.
-pub const Domain_Version:&str = "dto/7";
+pub const Domain_Version:&str = "dto/8";
 
 /// Producer stamped into the generated banners and the certificate.
 pub const Producer:&str = "Maintain Codegen DTO";

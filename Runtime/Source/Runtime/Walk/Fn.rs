@@ -9,10 +9,10 @@
 /// # Panics
 ///
 /// Resumes a worker thread's panic in the caller.
-pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
+pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::WalkFound
 where
-	F: Fn(&Entry::Struct) -> bool + Sync,
-	V: Fn(&Entry::Struct) -> bool + Sync, {
+	F: Fn(&Entry::WalkEntryRow) -> bool + Sync,
+	V: Fn(&Entry::WalkEntryRow) -> bool + Sync, {
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let Started = Clock.Uptime();
@@ -40,7 +40,7 @@ where
 		Deques.push(Local);
 	}
 
-	let Shared = Shared::Struct {
+	let Shared = Shared::WalkShared {
 		Fence:&Fence,
 
 		Injector:&Injector,
@@ -86,7 +86,7 @@ where
 
 	Paths.dedup();
 
-	Found::Struct {
+	Found::WalkFound {
 		Elapsed:Clock.Uptime().saturating_sub(Started),
 
 		Paths,
@@ -97,9 +97,20 @@ where
 
 use std::{
 	path::PathBuf,
-	sync::atomic::{AtomicUsize, Ordering},
+	sync::atomic::{
+		AtomicUsize,
+		Ordering,
+	},
 };
 
-use crossbeam_deque::{Injector, Steal, Stealer, Worker};
+use crossbeam_deque::{
+	Injector,
+	Stealer,
+	Worker,
+};
 
-use super::{Entry, Found, Shared};
+use super::{
+	Entry,
+	Found,
+	Shared,
+};

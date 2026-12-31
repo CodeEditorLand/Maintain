@@ -10,9 +10,10 @@
 //!   contract.
 
 /// The extracted table and fallback sets.
-pub struct Struct {
+#[derive(Clone)]
+pub struct RecordTable {
 	/// Every `MainThreadMethodTable` row in declaration order.
-	pub Entry:Vec<Entry::Struct>,
+	pub Entry:Vec<Entry::RecordEntryRow>,
 
 	/// The explicit generated legacy wire rows (`MainThreadLegacyWireRows`).
 	pub Legacy:BBTreeMap<String, String>,
@@ -38,6 +39,24 @@ pub mod ReadSet;
 
 #[path = "Table/ReadTable.rs"]
 pub mod ReadTable;
+
+
+/// Canonical DeriveRecordTable Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	RecordTableKind,
+	"DeriveRecordTable",
+	RecordTable,
+	Columns = ["Entry", "Legacy", "SCMSurfaces", "Ambiguous"]
+);
+/// Canonical Container row for one RecordTable.
+pub type RecordTableContainer = Carrier::Row<RecordTableKind>;
+
+impl RecordTable {
+	/// Wraps this RecordTable row as one canonical Container row.
+	pub fn As_Container(&self) -> RecordTableContainer {
+		RecordTableContainer::From_Body(String::from("DeriveRecordTable"), self.clone())
+	}
+}
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 

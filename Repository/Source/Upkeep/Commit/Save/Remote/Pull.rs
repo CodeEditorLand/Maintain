@@ -85,9 +85,6 @@ pub fn Fn(Handle:&git2::Repository, Remote:&str, Branch:&str) {
 	}
 }
 
-use std::{env, fs, path::Path};
+use Evidential::Record::Word::Enum::RecordWord as Word;
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;

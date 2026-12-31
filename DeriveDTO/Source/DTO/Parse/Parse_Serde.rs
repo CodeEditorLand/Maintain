@@ -97,18 +97,11 @@ pub fn Fn(Attrs:&[Attribute]) -> Serde_Info {
 	Info
 }
 
-use std::path::{Path, PathBuf};
-
 use syn::{
 	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
 	Lit,
 	LitStr,
-	PathArguments,
-	Type,
 	parse::Parser as _,
 };
 
-use crate::DTO::Raw::Serde_Info::Struct as Serde_Info;
+use crate::DTO::Raw::Serde_Info::RawSerde_Info as Serde_Info;

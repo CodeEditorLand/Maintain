@@ -457,7 +457,7 @@ pub fn Validate_File(Path:&Path) -> Result<Summary, Vec<String>> {
 }
 
 /// Run the test-applicability static check; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("test-applicability");

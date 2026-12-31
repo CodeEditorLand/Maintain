@@ -1,7 +1,7 @@
 //! # Update::Inventory::Tool::Inventory::Read: Read one inventory file, or an empty inventory when it is absent.
 
 /// Read one inventory file, or an empty inventory when it is absent.
-pub(crate) fn Fn(At:&Path) -> Type<Struct> {
+pub(crate) fn Fn(At:&Path) -> ErrorResultType<InventoryRequire> {
 	serde_json::from_str(&M!(Take_Ok(
 		Hosted::Scan::File::Text(At),
 		Text,
@@ -14,17 +14,21 @@ pub(crate) fn Fn(At:&Path) -> Type<Struct> {
 					);
 				},
 
-				_ => return Err(Enum::IO(Cause)),
+				_ => return Err(RuntimeErrorEnum::IO(Cause)),
 			}
 		}
 	)))
-	.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
+	.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use crate::Update::Inventory::Require::{
+	Kind,
+	InventoryRequire,
+};

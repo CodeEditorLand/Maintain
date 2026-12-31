@@ -27,7 +27,7 @@
 ///
 /// Returns an error from `Runtime::Command::Run::Fn` when
 /// `git commit-graph write` fails.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	if DryRun {
 		return Ok("would run git commit-graph write --reachable".to_string());
 	}
@@ -41,4 +41,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	Ok(crate::Read::Command::Outcome::Fn("commit-graph write", &Done))
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

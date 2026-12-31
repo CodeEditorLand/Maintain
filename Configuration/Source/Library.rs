@@ -72,6 +72,8 @@ pub mod FeatureConformance;
 
 pub mod FeatureMatrix;
 
+pub mod Functionality;
+
 pub mod Inventory;
 
 pub mod Knowledge;
@@ -93,6 +95,8 @@ pub mod Provenance;
 pub mod Regenerate;
 
 pub mod Registry;
+
+pub mod Rename;
 
 pub mod Run;
 

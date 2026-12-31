@@ -19,7 +19,7 @@ pub fn Fn(
 
 	Tuples:&BBTreeMap<String, Enum>,
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 ) -> Option<Enum> {
 	match Expression {
 		syn::Expr::Lit(_) => ::Derive::Table::Str::Fn(Expression).map(Enum::Wire),

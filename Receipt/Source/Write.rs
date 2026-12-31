@@ -35,27 +35,27 @@ pub fn Fn(
 	Tree:&Path,
 
 	Verdict:&str,
-) -> Result<Type::Struct, Fault::Enum> {
+) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
 	let Files = Replay::Collect::Fn(Tree)
-		.map_err(|Each| Fault::Enum::Tree(format!("{Each}")))?;
+		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
 	// Every file's bytes and digest are its own, so the reads run on the pool.
 	// The receipt's order comes from the sort below, not from the iteration, so
 	// a parallel pass and a sequential one write the same document.
-	let Done:Vec<Result<Observed::Struct, Fault::Enum>> = Files
+	let Done:Vec<Result<Observed::ReceiptObserved, Fault::ReceiptFaultEnum>> = Files
 		.into_iter()
 		.collect::<Vec<_>>()
 		.into_par_iter()
-		.map(|(ID, At)| -> Result<Observed::Struct, Fault::Enum> {
+		.map(|(ID, At)| -> Result<Observed::ReceiptObserved, Fault::ReceiptFaultEnum> {
 			let (Digest, _) = Hosted::Digest::Stream::Read(&At).map_err(|Each| {
-				Fault::Enum::Tree(format!("{}: {Each}", At.display()))
+				Fault::ReceiptFaultEnum::Tree(format!("{}: {Each}", At.display()))
 			})?;
 
-			Ok(Observed::Struct { Digest, ID })
+			Ok(Observed::ReceiptObserved { Digest, ID })
 		})
 		.collect();
 
-	let mut Observed:Vec<Observed::Struct> = Vec::with_capacity(Done.len());
+	let mut Observed:Vec<Observed::ReceiptObserved> = Vec::with_capacity(Done.len());
 
 	for Each in Done {
 		Observed.push(Each?);
@@ -63,7 +63,7 @@ pub fn Fn(
 
 	Observed.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	let Receipt = Type::Struct {
+	let Receipt = Type::ReceiptReceipt {
 		Observed,
 
 		Schema:Schema::Const.to_string(),

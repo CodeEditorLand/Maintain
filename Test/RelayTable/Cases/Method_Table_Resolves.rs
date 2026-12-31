@@ -39,9 +39,9 @@ fn Fn() {
 	let Claim_Rows = Store::Upstream::EffectClaim::Read(&Store_Path)
 		.expect("Target/Knowledge.redb EffectClaim rows read");
 
-	let Claims:Vec<Relay::Record::Claim::Struct> = Claim_Rows
+	let Claims:Vec<Relay::Record::Claim::RecordClaim> = Claim_Rows
 		.iter()
-		.map(|Row| Relay::Record::Claim::Struct {
+		.map(|Row| Relay::Record::Claim::RecordClaim {
 			Domain:Row.Domain.clone(),
 
 			Pattern:Row.Method.clone(),
@@ -273,7 +273,5 @@ fn Fn() {
 		);
 	}
 }
-
-use std::path::{Path, PathBuf};
 
 use Derive::Relay;

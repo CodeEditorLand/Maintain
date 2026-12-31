@@ -8,8 +8,11 @@
 //!   route table, `.vscode/land-config.json`, and `.env.Land*` sources.
 //! - `Render` renders one self-contained Cargo config per route profile, a
 //!   pairing manifest, and the Cargo `[alias]` table.
-//! - `Project` writes those artefacts under `.config/land/generated/` and
-//!   removes stale generated profile files.
+//! - `Project` writes those artefacts under `.config/land/generated/`, removes
+//!   stale generated profile files, and folds `Template::EnvironmentLayerDescriptor`
+//!   so the layered `.env.Land*` files, their `.Sample` fallbacks and the
+//!   land-config environment inventory and route aliases are projected from the
+//!   same command.
 //! - `Maintain Codegen Profiles` writes them; `--Check` detects drift.
 //! - `Maintain Template --Check` includes the same projection in its check.
 //!

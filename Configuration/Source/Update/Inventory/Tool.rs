@@ -44,7 +44,7 @@ pub mod Install;
 pub mod Inventory;
 
 /// The `Tools` operation: install what was asked for, then report.
-pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> ErrorResultType<()> {
 	let Require =
 		crate::Update::Inventory::Tool::Inventory::Load::Fn(LandRoot)?;
 
@@ -89,14 +89,20 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> Type<()> {
 	match Missing {
 		0 => Ok(()),
 
-		Count => Err(Enum::Refused(format!("{} tool(s) missing", Count))),
+		Count => Err(RuntimeErrorEnum::Refused(format!("{} tool(s) missing", Count))),
 	}
 }
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use ::Runtime::{
+	Command,
+	Pool,
+};
+
+use crate::Update::Inventory::Require::Kind;

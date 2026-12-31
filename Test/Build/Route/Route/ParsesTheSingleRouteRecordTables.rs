@@ -7,7 +7,11 @@ fn Fn() {
 
 	assert_eq!(Tables.Presets.len(), 23, "23 presets");
 
-	assert_eq!(Tables.Profiles.len(), 39, "39 profiles (Mountain Route.rs)");
+	assert_eq!(
+		Tables.Profiles.len(),
+		Common::Domain::Route::Profiles::Const.len(),
+		"profiles equal the canonical Common Domain Route Profiles table"
+	);
 
 	assert_eq!(Tables.Overlays.len(), 13, "13 overlays");
 
@@ -26,22 +30,7 @@ fn Fn() {
 	);
 }
 
-use std::path::{Path, PathBuf};
-
 use LibraryMaintain::Build::Resolution::Route::{
-	Output::Environment_Pairs::Fn as Environment_Pairs,
-	Overlay::{
-		All_Overlays::Fn as All_Overlays,
-		For_Overlay::Fn as For_Overlay,
-	},
 	Parse::Tables::Fn as Tables,
-	Preset::{
-		Preset_Wind_Route::Fn as Preset_Wind_Route,
-		Route_Of::Fn as Route_Of,
-		Shells::Fn as Shells,
-	},
-	Profile::{
-		All_Profiles::Fn as All_Profiles,
-		For_Profile::Fn as For_Profile,
-	},
+	Preset::Preset_Wind_Route::Fn,
 };

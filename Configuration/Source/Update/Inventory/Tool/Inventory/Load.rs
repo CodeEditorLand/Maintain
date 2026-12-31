@@ -1,7 +1,7 @@
 //! # Update::Inventory::Tool::Inventory::Load: Read both inventory files under `Require/` into one requirement.
 
 /// Read both inventory files under `Require/` into one requirement.
-pub(crate) fn Fn(LandRoot:&Path) -> Type<Struct> {
+pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<InventoryRequire> {
 	let Base = LandRoot.join("Require");
 
 	let Binaries = crate::Update::Inventory::Tool::Inventory::Read::Fn(
@@ -12,13 +12,14 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Struct> {
 		&Base.join("Packages.json"),
 	)?;
 
-	Ok(Struct { Binaries:Binaries.Binaries, Packages:Packages.Packages })
+	Ok(InventoryRequire { Binaries:Binaries.Binaries, Packages:Packages.Packages })
 }
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use crate::Update::Inventory::Require::{
+	Kind,
+	InventoryRequire,
+};

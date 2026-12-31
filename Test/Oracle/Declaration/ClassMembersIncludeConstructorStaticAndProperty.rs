@@ -10,12 +10,12 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "constructor").Kind,
-		Oracle::Record::MemberKind::Enum::Constructor
+		Oracle::Record::MemberKind::RecordMemberKind::Constructor
 	);
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "create").Kind,
-		Oracle::Record::MemberKind::Enum::Method
+		Oracle::Record::MemberKind::RecordMemberKind::Method
 	);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "create").Static, true);
@@ -27,7 +27,7 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Member::Fn(Client, "channel").Kind,
-		Oracle::Record::MemberKind::Enum::Property
+		Oracle::Record::MemberKind::RecordMemberKind::Property
 	);
 
 	assert_eq!(crate::Support::Member::Fn(Client, "channel").Static, false);
@@ -45,7 +45,5 @@ fn Fn() {
 
 	assert_eq!(Stat.Type.as_deref(), Some("Promise<number>"));
 }
-
-use std::path::Path;
 
 use Oracle;

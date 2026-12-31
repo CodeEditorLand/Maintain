@@ -2,12 +2,12 @@
 
 /// Dispatch one run subcommand.
 pub(crate) fn Fn(
-	Argument:&Struct,
+	Argument:&ContractArgumentRow,
 
 	Command:&Verb,
 
-	Config:&Configuration::Struct,
-) -> Type<()> {
+	Config:&Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<()> {
 	match Command {
 		Verb::Run { Profile, HotReload, DryRun } => {
 			crate::Run::Setup::CLI::Launch::Run::Fn(
@@ -76,14 +76,15 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::path::PathBuf;
-
 use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
-	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Run::Contract::{
+		Argument::ContractArgumentRow,
+		Verb::ContractVerbEnumType as Verb,
+	},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

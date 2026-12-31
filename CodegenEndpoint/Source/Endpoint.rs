@@ -31,11 +31,11 @@
 //!   `Common::Endpoint::Resolve` owns runtime override resolution.
 
 /// Emit the Rust and TypeScript endpoint constants.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Rows = Common::Endpoint::Table::Rows;
 
 	Common::Endpoint::Validate::Fn(Rows).map_err(|Cause| {
-		Enum::Manifest(format!("Endpoint table: {Cause:?}"))
+		RuntimeErrorEnum::Manifest(format!("Endpoint table: {Cause:?}"))
 	})?;
 
 	let Producer = "Maintain Codegen Endpoint";
@@ -136,8 +136,20 @@ fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
 
 fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	let mut Out = String::from(
-		"/**\n * # Endpoint: generated fixed-endpoint table and resolvers\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. The scalar endpoint constants live in `Endpoint/Constants.ts`\n * and are re-exported here for existing consumers.\n */\n\nexport * from \"./Endpoint/Constants.js\";\n\nexport interface EndpointRow {\n\treadonly Service: string;\n\n\treadonly DefaultPort: number;\n\n\treadonly Host: string;\n\n\treadonly EnvironmentOverride: string;\n\n\treadonly Aliases: readonly string[];\n\n\treadonly Protocol: string;\n\n\treadonly Owner: string;\n}\n\nexport const Endpoints: readonly EndpointRow[] = [\n",
+		"/**\n * # Endpoint: generated fixed-endpoint Container rows and resolvers\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. Canonical `Container<EndpointKind>` rows: NoticeID + Body.\n * The scalar endpoint constants live in `Endpoint/Constants.ts` and are\n * re-exported here for existing consumers.\n */\n\nexport * from \"./Endpoint/Constants.js\";\n\n",
 	);
+
+	Out.push_str(::Generator::Projection::TS_Container_Import);
+
+	Out.push_str("export interface EndpointBody {\n\treadonly Service: string;\n\n\treadonly DefaultPort: number;\n\n\treadonly Host: string;\n\n\treadonly EnvironmentOverride: string;\n\n\treadonly Aliases: readonly string[];\n\n\treadonly Protocol: string;\n\n\treadonly Owner: string;\n}\n\n");
+
+	Out.push_str("export interface EndpointKind extends Kind {\n\treadonly Body: EndpointBody;\n\treadonly Name: \"Endpoint\";\n\treadonly Facets: NoFacets;\n}\n\n");
+
+	Out.push_str("export type Endpoint = Container<EndpointKind>;\nexport type EndpointRow = Endpoint;\n\n");
+
+	Out.push_str("export const CreateEndpoint = (NoticeID: NoticeID, Body: EndpointBody, Slots: ContainerSlots<EndpointKind> = {}): Endpoint => CreateContainer<EndpointKind>(NoticeID, Body, Slots);\n\n");
+
+	Out.push_str("export const Endpoints: readonly EndpointRow[] = [\n");
 
 	for Each in Rows {
 		let Aliases = Each
@@ -149,7 +161,8 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 
 		let _ = write!(
 			Out,
-			"\t{{ Service: {:?}, DefaultPort: {}, Host: {:?}, EnvironmentOverride: {:?}, Aliases: [{}], Protocol: {:?}, Owner: {:?} }},\n",
+			"\tCreateEndpoint({:?}, {{ Service: {:?}, DefaultPort: {}, Host: {:?}, EnvironmentOverride: {:?}, Aliases: [{}], Protocol: {:?}, Owner: {:?} }}),\n",
+			format!("Endpoint:{}", Each.Service),
 			Each.Service,
 			Each.DefaultPort,
 			Each.Host,
@@ -162,7 +175,7 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 
 	Out.push_str("];\n\n");
 
-	Out.push_str("const Find = (Service: string): EndpointRow => {\n\tconst Row = Endpoints.find((Each) => Each.Service === Service);\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Endpoint:Unknown:${Service}`);\n\t}\n\n\treturn Row;\n};\n\nexport const EndpointDefaultPort = (Service: string): number =>\n\tFind(Service).DefaultPort;\n\nexport const EndpointEnvironmentOverride = (Service: string): string =>\n\tFind(Service).EnvironmentOverride;\n");
+	Out.push_str("const Find = (Service: string): EndpointRow => {\n\tconst Row = Endpoints.find((Each) => Each.Body.Service === Service);\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Endpoint:Unknown:${Service}`);\n\t}\n\n\treturn Row;\n};\n\nexport const EndpointDefaultPort = (Service: string): number =>\n\tFind(Service).Body.DefaultPort;\n\nexport const EndpointEnvironmentOverride = (Service: string): string =>\n\tFind(Service).Body.EnvironmentOverride;\n");
 
 	Out
 }
@@ -198,5 +211,5 @@ use std::{fmt::Write as _, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };

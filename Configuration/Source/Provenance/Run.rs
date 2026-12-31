@@ -40,7 +40,7 @@
 use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::Certificate;
-use ::Generator::Provenance::Model::Manifest::Struct as Manifest;
+use ::Generator::Provenance::Model::Manifest::ModelManifest as Manifest;
 
 use super::Check::Finding;
 

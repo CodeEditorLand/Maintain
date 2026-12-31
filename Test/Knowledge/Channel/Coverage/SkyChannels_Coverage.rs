@@ -156,10 +156,7 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-use ::CodegenSync::Sync::Registry::{
-	Channel as ChannelMirror,
-	SkyEvent as SkyEventMirror,
-};
-use ::DeriveChannel::{Channel::Extract};
-use ::DeriveHandler::{Handler::Extract as HandlerExtract};
-use ::DeriveSkyChannel::{SkyChannel::Extract as SkyChannelExtract};
+
+use ::DeriveChannel::Channel::Extract;
+
+use ::DeriveSkyChannel::SkyChannel::Extract;

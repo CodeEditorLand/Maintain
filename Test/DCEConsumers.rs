@@ -130,7 +130,7 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 
 #[test]
 fn disabled_impact_registrants_are_withheld_by_rest_retained() {
-	let Options = ::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::ServiceGraphOptionsRow {
 		Witness:false,
 		..Default::default()
 	};

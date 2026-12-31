@@ -3,11 +3,11 @@
 //
 // ## Contract
 //
-// - `ILanguageFeaturesService(<ProviderType::Enum>) -> Option<&'static str>`:
+// - `ILanguageFeaturesService(<ProviderType::DTOProviderType>) -> Option<&'static str>`:
 //   the exact `VSCodeAPI/languages/<method>` surface for each mapped
 //   `ProviderType` variant, derived from the `ILanguageFeaturesService` schema
 //   field's `languages.register*` method.
-// - `Provide_Method(<ProviderType::Enum>) -> Option<&'static str>`: the exact
+// - `Provide_Method(<ProviderType::DTOProviderType>) -> Option<&'static str>`: the exact
 //   `ExtHostLanguageFeaturesShape` `$provide*` method for the primary provider
 //   call.
 // - `Prepare_Method(<&str>) -> Option<&'static str>`: the exact

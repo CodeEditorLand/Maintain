@@ -31,22 +31,12 @@ pub fn Fn(Type:&[Type]) -> u64 {
 	}
 }
 
-use ::DeriveEditor::Editor::{
-	Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
+use ::DeriveEditor::Editor::Project::{
+	Contract::{
+		Fingerprint::ContractFingerprint as Fingerprint,
+		Span::ContractSpan as Span,
+	},
+	Model::Type::ProjectModelRow as Type,
 };
 
-use crate::{
-	Run::Fingerprint::Digest::Fn as Digest,
-};
+use crate::Run::Fingerprint::Digest::Fn;

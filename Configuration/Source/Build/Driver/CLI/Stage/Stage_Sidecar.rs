@@ -8,10 +8,10 @@ pub(crate) fn Fn(
 	Root:&std::path::Path,
 
 	Environment:&BBTreeMap<String, String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Triple =
 		::BuildTarget::Detect::Fn().map_err(|Cause| {
-			Enum::Refused(format!("cannot detect target triple: {Cause}"))
+			RuntimeErrorEnum::Refused(format!("cannot detect target triple: {Cause}"))
 		})?;
 
 	let Version = ::BuildTarget::Node::Resolve::Fn(
@@ -19,14 +19,14 @@ pub(crate) fn Fn(
 		&Triple,
 		Environment.get("NODE_VERSION").map(String::as_str),
 	)
-	.map_err(Enum::Refused)?;
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	let Source = ::BuildTarget::Node::Executable::Fn(
 		Root, &Triple, &Version,
 	);
 
 	if !Source.is_file() {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"Node sidecar {Version} is not provisioned at {}; populate \
 			 Element/SideCar/{Triple}/NODE/{Version} before building",
 			Source.display()
@@ -36,7 +36,7 @@ pub(crate) fn Fn(
 	let Directory = Root.join("Element/Mountain/Binary");
 
 	std::fs::create_dir_all(&Directory).map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"cannot create sidecar staging directory {}: {Cause}",
 			Directory.display()
 		))
@@ -57,7 +57,7 @@ pub(crate) fn Fn(
 
 		if Stale.is_file() {
 			std::fs::remove_file(&Stale).map_err(|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"cannot remove stale bundled sidecar {}: {Cause}",
 					Stale.display()
 				))
@@ -66,7 +66,7 @@ pub(crate) fn Fn(
 	}
 
 	std::fs::copy(&Source, &Destination).map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"cannot stage Node sidecar {} to {}: {Cause}",
 			Source.display(),
 			Destination.display()
@@ -77,7 +77,7 @@ pub(crate) fn Fn(
 	{
 		let mut Permission = std::fs::metadata(&Destination)
 			.map_err(|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"cannot read staged sidecar {}: {Cause}",
 					Destination.display()
 				))
@@ -88,7 +88,7 @@ pub(crate) fn Fn(
 
 		std::fs::set_permissions(&Destination, Permission).map_err(
 			|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"cannot mark staged sidecar executable {}: {Cause}",
 					Destination.display()
 				))
@@ -103,47 +103,17 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::path::PathBuf;
-
 use bbtree::unsync::BBTreeMap;
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
-			Compile_Wind::Fn as Compile_Wind,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
-			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
-		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
-		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
-		Stage::{
-			Execute::Fn as Execute,
-			Prepare::Fn as Prepare,
-			Server::Fn as Server,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
-	Configuration,
-	Configuration::Profile::Struct as Profile,
 };
 use self::Fn as Stage_Sidecar;

@@ -10,6 +10,9 @@
 //!   `Hosted::Provenance::Emit` are verified in one place. The shared
 //!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
 //!   generator-owned certificate input rows.
+//! - `Check` also refuses generated-vs-authored row-count drift: the committed
+//!   module's declared `COUNT` values must equal the derived table row counts
+//!   (stale domain output with extra rows fails the gate instead of persisting).
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
 //!
@@ -49,6 +52,15 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		.map_err(|Why| Why.to_string())?;
 
 	Invariants(&Outcome.Value)?;
+
+	let Committed_Path = Root.join(Render::Rust_Path);
+
+	if Committed_Path.is_file() {
+		let Committed = Hosted::Scan::File::Text(&Committed_Path)
+			.map_err(|Why| format!("{}: {Why}", Committed_Path.display()))?;
+
+		Render::Drift(&Outcome.Value, &Committed)?;
+	}
 
 	let Input = Input::New(Root);
 

@@ -14,10 +14,10 @@ pub fn Fn(
 	Expression:&syn::Expr,
 
 	Path:&str,
-) -> Result<Vec<crate::Define::Project::Row::Struct>, Vec<String>> {
+) -> Result<Vec<crate::Define::Project::Row::ProjectRowRow>, Vec<String>> {
 	let Array = crate::Table::Array::Fn(Expression, Path)?;
 
-	let mut Out:Vec<crate::Define::Project::Row::Struct> = Vec::new();
+	let mut Out:Vec<crate::Define::Project::Row::ProjectRowRow> = Vec::new();
 
 	for Each in &Array.elems {
 		let Fields = match Each {
@@ -44,7 +44,7 @@ pub fn Fn(
 
 		match Texts.as_slice() {
 			[Define, Env, Default, Kind] => {
-				Out.push(crate::Define::Project::Row::Struct {
+				Out.push(crate::Define::Project::Row::ProjectRowRow {
 					Define:Define.clone(),
 
 					Env:Env.clone(),

@@ -18,11 +18,11 @@ pub fn Fn<Item, Out, Work>(
 	Work:Arc<Work>,
 
 	Workers:usize,
-) -> Type<Vec<Out>>
+) -> ErrorResultType<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
 	Out: Send + 'static,
-	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
+	Work: Fn(&Item) -> ErrorResultType<Out> + Send + Sync + 'static, {
 	if Items.is_empty() {
 		return Ok(Vec::new());
 	}
@@ -31,14 +31,14 @@ where
 
 	let Runtime =
 		M!(Let_Some(super::super::Capacity::Runtime::Fn(), Runtime, {
-			return Err(Enum::Refused(
+			return Err(RuntimeErrorEnum::Refused(
 				"pool: tokio runtime unavailable".to_string(),
 			));
 		}));
 
 	let Lanes = Hosted::Execution::Handle::Handle::New([1, 1, Workers]);
 
-	let Lane = Hosted::Execution::Lane::Enum::Background;
+	let Lane = Hosted::Execution::Lane::ExecutionLane::Background;
 
 	Hosted::Execution::Runtime::Block_On_Owned(Runtime, async move {
 		let mut Handles = Vec::with_capacity(Items.len());
@@ -53,7 +53,7 @@ where
 
 		let mut Done:Vec<Out> = Vec::with_capacity(Handles.len());
 
-		let mut Failure:Option<Enum> = None;
+		let mut Failure:Option<RuntimeErrorEnum> = None;
 
 		for Handle in Handles {
 			match Handle.await {
@@ -67,7 +67,7 @@ where
 
 				Err(_) => {
 					if Failure.is_none() {
-						Failure = Some(Enum::Refused(
+						Failure = Some(RuntimeErrorEnum::Refused(
 							"pool: a worker panicked".to_string(),
 						));
 					}
@@ -85,4 +85,4 @@ where
 
 use std::sync::Arc;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

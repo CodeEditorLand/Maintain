@@ -1435,11 +1435,11 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 			Impact:Some(Metrics::Impact_Selection {
 				Mode:String::from("selected"),
 
-				Owners:1,
+				Owners:Common::Notice::ContainerCount::New(1),
 
-				Producers:2,
+				Producers:Common::Notice::ContainerCount::New(2),
 
-				Total:5,
+				Total:Common::Notice::ContainerCount::New(5),
 
 				..Default::default()
 			}),
@@ -1477,11 +1477,11 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 			Impact:Some(Metrics::Impact_Selection {
 				Mode:String::from("selected"),
 
-				Owners:1,
+				Owners:Common::Notice::ContainerCount::New(1),
 
-				Producers:4,
+				Producers:Common::Notice::ContainerCount::New(4),
 
-				Total:5,
+				Total:Common::Notice::ContainerCount::New(5),
 
 				..Default::default()
 			}),
@@ -4096,11 +4096,11 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 			Impact:Some(Metrics::Impact_Selection {
 				Mode:String::from("selected"),
 
-				Owners:1,
+				Owners:Common::Notice::ContainerCount::New(1),
 
-				Producers:2,
+				Producers:Common::Notice::ContainerCount::New(2),
 
-				Total:3,
+				Total:Common::Notice::ContainerCount::New(3),
 
 				..Default::default()
 			}),
@@ -4163,11 +4163,11 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 		Impact:Some(Metrics::Impact_Selection {
 			Mode:String::from("full"),
 
-			Owners:1,
+			Owners:Common::Notice::ContainerCount::New(1),
 
-			Stages:1,
+			Stages:Common::Notice::ContainerCount::New(1),
 
-			Total:2,
+			Total:Common::Notice::ContainerCount::New(2),
 
 			..Default::default()
 		}),

@@ -7,7 +7,7 @@
 /// Returns `Enum::Refused` when either database is missing, a record does not
 /// decode or lacks a string field, and propagates `Reader` errors for a wrong
 /// scope or unreadable database.
-pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Record::Reconciliation::RecordReconciliation> {
 	let PlanPath = LandRoot.join("Target/Knowledge/Plan/IPC.redb");
 
 	let ExportPath = LandRoot.join("Target/Knowledge/Export/IPC.redb");
@@ -17,7 +17,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 			true => {},
 
 			false => {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"{}: missing; generate the Plan and the Export first",
 					Each.display()
 				)));
@@ -35,9 +35,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		.unwrap_or("")
 		.to_string();
 
-	let Plan = Reader::Fn::Fn(&PlanPath, Scope::Enum::Plan)?;
+	let Plan = Reader::Fn::Fn(&PlanPath, Scope::KnowledgeScopeEnum::Plan)?;
 
-	let Export = Reader::Fn::Fn(&ExportPath, Scope::Enum::Export)?;
+	let Export = Reader::Fn::Fn(&ExportPath, Scope::KnowledgeScopeEnum::Export)?;
 
 	let Operation = Plan.Each(OperationTable)?;
 
@@ -144,7 +144,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Record::Reconciliation::Type> {
 		.filter(|Each| Carried.contains(Each.as_str()))
 		.partition(|Each| Satisfied.contains(Each));
 
-	Ok(Record::Reconciliation::Type {
+	Ok(Record::Reconciliation::RecordReconciliation {
 		Drifted,
 
 		Export:ExportPath.display().to_string(),
@@ -180,7 +180,7 @@ use Tabular::Storage::Table::Structure::Record::{
 	Operation::Const as OperationTable,
 	Receipt::Const as ReceiptTable,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Knowledge::{Reader, Record, Scope};
 
-use super::Verdict::Enum as Verdict;
+use super::Verdict::ReconcileVerdictEnum as Verdict;

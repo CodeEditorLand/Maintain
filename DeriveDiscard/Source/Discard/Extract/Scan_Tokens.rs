@@ -15,7 +15,7 @@ pub fn Fn(
 
 	File:&str,
 
-	Found:&mut Vec<crate::Discard::Project::Record::Struct>,
+	Found:&mut Vec<crate::Discard::Project::Record::ProjectRecordRow>,
 ) {
 	let List:Vec<proc_macro2::TokenTree> = Tokens.clone().into_iter().collect();
 

@@ -7,7 +7,7 @@
 //!   inner `//!` docs or `#![...]` attributes because `Library/Generated.rs`
 //!   pulls the artifact in with `include!`) with the three `#[cfg(feature =
 //!   "Surface_Generated")]` functions: the artifact function
-//!   (`ProviderType::Enum -> Option<&'static str>` surface), `Provide_Method`
+//!   (`ProviderType::DTOProviderType -> Option<&'static str>` surface), `Provide_Method`
 //!   and `Prepare_Method`.
 //! - `MUST` render every arm from the one `Derive::Struct` passed in.
 //!
@@ -22,7 +22,7 @@
 //!   `Generator::Codegen::Engine::Emit::Skip`.
 
 /// Render the `ProviderType` language-feature surface map.
-pub fn Map(Derived:&Derive::Struct) -> String {
+pub fn Map(Derived:&Derive::LanguageFeatureSurfaceDerive) -> String {
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!(
 		"LanguageFeatureSurface.md"
 	));
@@ -36,7 +36,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 			let Surface = &Pair.Value;
 
 			quote::quote! {
-				ProviderType::Enum::#Variant => Some(#Surface)
+				ProviderType::DTOProviderType::#Variant => Some(#Surface)
 			}
 		})
 		.collect();
@@ -50,7 +50,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 			let Method = &Pair.Value;
 
 			quote::quote! {
-				ProviderType::Enum::#Variant => Some(#Method)
+				ProviderType::DTOProviderType::#Variant => Some(#Method)
 			}
 		})
 		.collect();
@@ -78,7 +78,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 			let Wire = &Pair.Value;
 
 			quote::quote! {
-				(#Wire, ProviderType::Enum::#Variant)
+				(#Wire, ProviderType::DTOProviderType::#Variant)
 			}
 		})
 		.collect();
@@ -88,7 +88,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 	Hosted::Code::Pretty::Fn(
 		quote::quote! {
 			#[cfg(feature = "Surface_Generated")]
-			pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
+			pub fn #Function(feature_type:ProviderType::DTOProviderType) -> Option<&'static str> {
 				match feature_type {
 					#(#Arms,)*
 					_ => None,
@@ -96,7 +96,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 			}
 
 			#[cfg(feature = "Surface_Generated")]
-			pub fn Provide_Method(feature_type:ProviderType::Enum) -> Option<&'static str> {
+			pub fn Provide_Method(feature_type:ProviderType::DTOProviderType) -> Option<&'static str> {
 				match feature_type {
 					#(#Provide_Arms,)*
 					_ => None,
@@ -112,7 +112,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 			}
 
 			#[doc = "Legacy snake-case provider registration wires `(wire, kind)`, derived from the ProviderType surface and the owned legacy wire policy; compiled in every build (not gated by `Surface_Generated`)."]
-			pub const Const:&[(&str, ProviderType::Enum)] = &[
+			pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[
 				#(#Registration_Arms,)*
 			];
 		},

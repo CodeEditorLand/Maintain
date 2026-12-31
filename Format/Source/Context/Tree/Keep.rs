@@ -26,21 +26,19 @@ pub fn Fn(Base:&Path, At:&Path) -> bool {
 		})
 		.collect();
 
-	if crate::Context::Tree::Prune::Const.contains(
-		&(match Parts.last() {
-			Some(Last) => Last.as_str(),
+	if crate::Exclusion::Prune::Fn(match Parts.last() {
+		Some(Last) => Last.as_str(),
 
-			None => return true,
-		}),
-	) {
+		None => return true,
+	}) {
 		return false;
 	}
 
-	if crate::Context::Tree::Suffixed::Fn(&Parts) {
+	if crate::Exclusion::Suffix::Fn(&Parts) {
 		return false;
 	}
 
-	!crate::Context::Tree::Vendored::Fn(&Parts)
+	!crate::Exclusion::Vendored::Fn(&Parts)
 }
 
 use std::path::{Component, Path};

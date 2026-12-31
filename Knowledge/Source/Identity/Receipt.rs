@@ -13,10 +13,10 @@
 //! - Does not validate record contents beyond what `Seal::Fn` canonicalises.
 
 /// The logical identity of one receipt record.
-pub fn Fn(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
+pub fn Fn(Profile:Profile::IdentityProfile, Value:&Receipt::RecordReceipt) -> Digest::IdentityDigest {
 	let Name = Domain::Name::Fn(
-		Domain::Question::Enum::Knowledge,
-		&Schema::Type::Current,
+		Domain::Question::DomainQuestion::Knowledge,
+		&Schema::IdentitySchema::Current,
 		Profile,
 	);
 

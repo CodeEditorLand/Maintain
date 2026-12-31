@@ -54,19 +54,10 @@ pub fn Fn(
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+
+use syn::parse::Parser;
 
 use crate::DTO::Parse::Normalize_Use::Fn as Normalize_Use;

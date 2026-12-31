@@ -191,7 +191,7 @@ fn Check_Names(
 }
 
 /// Run the DTO manifest checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dto-contracts");
@@ -438,7 +438,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					let Where = format!("{}.{}", Family.Name, Item.Name);
 
 					match Item.Kind {
-						::DeriveDTO::DTO::Model::Item_Kind::Enum::Struct => {
+						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => {
 							Fields += Item.Fields.len();
 
 							let Entries:Vec<(String, String, Vec<String>)> =
@@ -463,7 +463,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 							Check_Names(&Where, &Entries, &mut Problems);
 						},
 
-						::DeriveDTO::DTO::Model::Item_Kind::Enum::Enum => {
+						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => {
 							Variants += Item.Variants.len();
 
 							Check_Names(

@@ -34,7 +34,7 @@ pub mod Display;
 )]
 #[schemars(rename = "Mode")]
 #[serde(rename_all = "lowercase")]
-pub enum Enum {
+pub enum PolicyModeEnum {
 	/// The manifests win; the pass refreshes the lock file within the
 	/// declared ranges and rewrites nothing.
 	#[value(name = "Defined")]

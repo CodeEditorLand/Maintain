@@ -12,7 +12,7 @@
 /// One lowered step of an operation body.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
-pub enum Enum {
+pub enum ExpressionInstruction {
 	/// Return one expression.
 	Return {
 		/// The returned expression.
@@ -68,10 +68,10 @@ pub enum Enum {
 		Condition:Expression,
 
 		/// The steps taken when the condition holds.
-		Then:Vec<Enum>,
+		Then:Vec<ExpressionInstruction>,
 
 		/// The steps taken when it does not.
-		Otherwise:Vec<Enum>,
+		Otherwise:Vec<ExpressionInstruction>,
 	},
 
 	/// Append one value to an array: `target.push(value)`.
@@ -98,13 +98,13 @@ pub enum Enum {
 		Condition:Expression,
 
 		/// The steps of one iteration.
-		Body:Vec<Enum>,
+		Body:Vec<ExpressionInstruction>,
 	},
 }
 
 use serde::{Deserialize, Serialize};
 
 use crate::Editor::Project::{
-	Expression::Expression::Enum as Expression,
-	Model::Type::Struct as Type,
+	Expression::Expression::ExpressionExpression as Expression,
+	Model::Type::ProjectModelRow as Type,
 };

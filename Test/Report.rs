@@ -44,10 +44,10 @@ fn Report_Capture_Drains() {
 
 	assert_eq!(Drained.len(), 1);
 
-	assert_eq!(Drained[0].Word, Word::Note);
+	assert_eq!(Drained[0].Body.Word, Word::Note);
 
-	assert_eq!(Drained[0].Field, vec!["one".to_string()]);
+	assert_eq!(Drained[0].Body.Fields, vec!["one".to_string()]);
 }
 
 use Runtime::Report;
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;

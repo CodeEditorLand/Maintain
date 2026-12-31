@@ -466,3 +466,44 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn Validate_Hooks_Refuse_Empty_And_Inconsistent_Rows() {
+	let Computed = Output();
+
+	assert!(::LanguageAssociations::Model::Validate_Output(&Computed).is_ok());
+
+	let mut Wrong_Counts = Computed.clone();
+
+	Wrong_Counts.Counts.Extensions += 1;
+
+	assert!(::LanguageAssociations::Model::Validate_Output(&Wrong_Counts).is_err());
+
+	let mut Unsorted = Computed.clone();
+
+	Unsorted.LanguageIDs = vec![String::from("yaml"), String::from("acme")];
+
+	Unsorted.Counts.Languages = 2;
+
+	assert!(::LanguageAssociations::Model::Validate_Output(&Unsorted).is_err());
+
+	let mut Bad = Computed.clone();
+
+	Bad.Extensions[0].Extension = String::new();
+
+	assert!(::LanguageAssociations::Model::Validate_Extension_Row(&Bad.Extensions[0]).is_err());
+
+	let mut Bad = Computed.clone();
+
+	Bad.Findings.push(::LanguageAssociations::Model::Finding {
+		Severity: String::from("Error"),
+
+		Code: String::new(),
+
+		Message: String::from("message"),
+
+		Subject: None,
+	});
+
+	assert!(::LanguageAssociations::Model::Validate_Finding(Bad.Findings.last().unwrap()).is_err());
+}

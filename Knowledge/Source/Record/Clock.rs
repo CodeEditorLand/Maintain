@@ -32,7 +32,7 @@ pub mod Schema;
 
 /// One round of the automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Type {
+pub struct RecordClock {
 	/// The record schema this module writes.
 	pub Schema:String,
 
@@ -48,6 +48,34 @@ pub struct Type {
 
 	/// How many rounds ran before the state stopped moving.
 	pub Settled:u64,
+}
+
+
+/// Validates one Type row: Schema is required.
+pub fn Validate_Type(Body:&RecordClock) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("KnowledgeType: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical KnowledgeType Container kind (`Body = Type`).
+Carrier::Define_Container_Kind!(
+	TypeKind,
+	"KnowledgeType",
+	RecordClock,
+	Columns = ["Schema", "Round", "Input", "State", "Settled"],
+	Validate = Validate_Type
+);
+/// Canonical Container row for one Type.
+pub type TypeContainer = Carrier::Row<TypeKind>;
+
+impl RecordClock {
+	/// Wraps this Type row as one canonical Container row.
+	pub fn As_Container(&self) -> TypeContainer {
+		TypeContainer::From_Body(format!("KnowledgeType:{}", self.Schema), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

@@ -13,15 +13,15 @@
 pub(crate) fn Fn(
 	Path:&Path,
 
-	Receipt:&Type::Struct,
-) -> Result<Type::Struct, Fault::Enum> {
+	Receipt:&Type::ReceiptReceipt,
+) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
 	let Rendered = Hosted::Line::End::Fn(
 		&serde_json::to_string_pretty(Receipt)
-			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?,
+			.map_err(|Each| Fault::ReceiptFaultEnum::Write(format!("{Each}")))?,
 	);
 
 	Hosted::File::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
-		Fault::Enum::Write(format!("{}: {Each}", Path.display()))
+		Fault::ReceiptFaultEnum::Write(format!("{}: {Each}", Path.display()))
 	})?;
 
 	Ok(Receipt.clone())

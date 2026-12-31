@@ -60,6 +60,9 @@
 //!
 //! ## Limits
 //!
+//! - Mechanism-only exception: `Test::Cache` owns only bounded prune/invalidation predicates and
+//!   the deferred-maintenance scope depth, not a measurement or row type; the prune report and
+//!   ledger rows are canonical `Validate::Incremental`/`Hosted::Stage::Cache` Containers.
 //! - Removed test suites are detected by missing test files for path-named
 //!   slots (`ts:`, `vitest:`, `rust-lib:`); removed manifest scenarios are
 //!   detected by `Scenario::Cache::Active_Names` (built-ins plus repository

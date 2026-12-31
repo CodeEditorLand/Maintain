@@ -863,7 +863,7 @@ pub fn DeriveAmbiguousNames(
 /// `ChannelRouteMap` routes the `$scm:` prefix), so every `$` method of a
 /// listed shape is relayed as `$scm:<bare>` regardless of which Mountain
 /// handler currently names that wire.
-pub fn DeriveSCMSurfaces(Policy:&ProtocolPolicy::Type) -> BBTreeSet<String> {
+pub fn DeriveSCMSurfaces(Policy:&ProtocolPolicy::MainThreadProtocolPolicy) -> BBTreeSet<String> {
 	Policy
 		.WireDerivation
 		.SCMSurfaces
@@ -1293,7 +1293,7 @@ pub fn Infer(
 
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&ProtocolPolicy::Type,
+	Policy:&ProtocolPolicy::MainThreadProtocolPolicy,
 ) -> Result<Inference, String> {
 	let Index = ReadMountain(LandRoot)?;
 
@@ -1304,7 +1304,7 @@ pub fn Infer(
 pub fn InferWithIndex(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&ProtocolPolicy::Type,
+	Policy:&ProtocolPolicy::MainThreadProtocolPolicy,
 
 	Index:&MountainIndex,
 ) -> Result<Inference, String> {
@@ -1774,7 +1774,7 @@ pub fn InferWithIndex(
 fn Validate_Ownership_Policy(
 	Upstream:&BBTreeMap<String, (String, String, Method_Fact)>,
 
-	Policy:&ProtocolPolicy::Type,
+	Policy:&ProtocolPolicy::MainThreadProtocolPolicy,
 
 	Result:&mut Inference,
 ) {
@@ -2053,8 +2053,8 @@ mod Tests {
 		ParseMountainSources(&Texts)
 	}
 
-	fn EmptyPolicy() -> ProtocolPolicy::Type {
-		ProtocolPolicy::Type {
+	fn EmptyPolicy() -> ProtocolPolicy::MainThreadProtocolPolicy {
+		ProtocolPolicy::MainThreadProtocolPolicy {
 			WireDerivation:ProtocolPolicy::WireDerivation {
 				SCMSurfaces:&[],
 
@@ -2260,7 +2260,7 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = ProtocolPolicy::Type {
+		let Policy = ProtocolPolicy::MainThreadProtocolPolicy {
 			WireDerivation:ProtocolPolicy::WireDerivation {
 				WireOverrides:&[ProtocolPolicy::WireOverride {
 					Key:"MainThreadExampleShape/$show",
@@ -2300,7 +2300,7 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = ProtocolPolicy::Type {
+		let Policy = ProtocolPolicy::MainThreadProtocolPolicy {
 			WireDerivation:ProtocolPolicy::WireDerivation {
 				WireOverrides:&[ProtocolPolicy::WireOverride {
 					Key:"MainThreadExampleShape/$show",
@@ -2368,7 +2368,7 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = ProtocolPolicy::Type {
+		let Policy = ProtocolPolicy::MainThreadProtocolPolicy {
 			PayloadShapes:&[ProtocolPolicy::PayloadShape {
 				Method:"$delete",
 
@@ -2393,6 +2393,69 @@ mod Tests {
 				.expect_err("out-of-range payload must fail")
 				.contains("references argument 5")
 		);
+	}
+}
+
+
+/// Validates one Exception row: Key is required.
+pub fn Validate_Exception(Body:&Exception) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("CodegenMainThreadProtocolException: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenMainThreadProtocolException Container kind (`Body = Exception`).
+Carrier::Define_Container_Kind!(
+	ExceptionKind,
+	"CodegenMainThreadProtocolException",
+	Exception,
+	Columns = ["Key", "Kind", "Value", "Reason", "Provenance"],
+	Validate = Validate_Exception
+);
+/// Canonical Container row for one Exception.
+pub type ExceptionContainer = Carrier::Row<ExceptionKind>;
+
+impl Exception {
+	/// Wraps this Exception row as one canonical Container row.
+	pub fn As_Container(&self) -> ExceptionContainer {
+		ExceptionContainer::From_Body(format!("CodegenMainThreadProtocolException:{}", self.Key), self.clone())
+	}
+}
+
+/// Canonical CodegenMainThreadProtocolInference Container kind (`Body = Inference`).
+Carrier::Define_Container_Kind!(
+	InferenceKind,
+	"CodegenMainThreadProtocolInference",
+	Inference,
+	Columns = ["WireByKey", "WireOrigins", "AmbiguousNames", "SCMSurfaces", "PayloadByKey", "PayloadByMethod", "PayloadOrigins", "LegacyPayloadAliases", "Exceptions", "Errors", "Findings", "InferredWireCount", "AuthoredWireCount", "InferredPayloadCount", "AuthoredPayloadCount", "LegacyAliasCount", "AuthoredOwnershipCount"]
+);
+/// Canonical Container row for one Inference.
+pub type InferenceContainer = Carrier::Row<InferenceKind>;
+
+impl Inference {
+	/// Wraps this Inference row as one canonical Container row.
+	pub fn As_Container(&self) -> InferenceContainer {
+		InferenceContainer::From_Body(format!("CodegenMainThreadProtocolInference:{}", self.InferredWireCount), self.clone())
+	}
+}
+
+
+/// Canonical CodegenMainThreadProtocolMountainIndex Container kind (`Body = MountainIndex`).
+Carrier::Define_Container_Kind!(
+	MountainIndexKind,
+	"CodegenMainThreadProtocolMountainIndex",
+	MountainIndex,
+	Columns = ["Files", "Literals", "Arms", "Comments", "RouteGroups", "RouteAliases", "FieldReads"]
+);
+/// Canonical Container row for one MountainIndex.
+pub type MountainIndexContainer = Carrier::Row<MountainIndexKind>;
+
+impl MountainIndex {
+	/// Wraps this MountainIndex row as one canonical Container row.
+	pub fn As_Container(&self) -> MountainIndexContainer {
+		MountainIndexContainer::From_Body(String::from("CodegenMainThreadProtocolMountainIndex"), self.clone())
 	}
 }
 

@@ -11,11 +11,11 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Print the branch state every integration decision reads.
-pub fn Fn(Apply:bool) -> Type<()> {
+pub fn Fn(Apply:bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	::Repository::Integration::Fn::Fn(&LandRoot, Apply)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

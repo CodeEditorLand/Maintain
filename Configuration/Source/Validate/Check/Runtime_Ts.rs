@@ -138,7 +138,7 @@ fn Is_Runtime_Test_Rs(Name:&str) -> bool {
 }
 
 /// Run the runtime TypeScript checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("runtime-ts");
@@ -424,7 +424,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Err(_) => None,
 		};
 
-		Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+		Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
 	})
 	.unwrap_or_else(|_| {
 		Runtime_Candidates
@@ -600,7 +600,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
 		})
 		.unwrap_or_else(|_| {
 			Client_Candidates

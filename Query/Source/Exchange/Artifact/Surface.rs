@@ -1,7 +1,7 @@
 //! # Query::Exchange::Artifact::Surface: the public surface of generated Rust
 
 /// The public surface of generated Rust. Syntactic only, never a qualification.
-pub(in crate::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
+pub(in crate::Exchange) fn Fn(Text:&str) -> ErrorResultType<Vec<String>> {
 	let File = syn::parse_file(Text).map_err(Error)?;
 
 	let mut Out:Vec<String> = Vec::new();
@@ -132,6 +132,6 @@ pub(in crate::Exchange) fn Fn(Text:&str) -> Type<Vec<String>> {
 }
 
 use quote::ToTokens;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::super::Contract::Error::Fn as Error;

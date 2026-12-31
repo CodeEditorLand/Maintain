@@ -33,6 +33,51 @@
 //!   the projection is an `Error` and the remaining targets are still checked.
 //! - The manifest cannot rewrite the targets; it reports the exact mismatch.
 
+
+/// Validates one Finding row: Check is required.
+pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
+	if Body.Check.trim().is_empty() {
+		return Err(String::from("DependencyFinding: Check is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyFinding Container kind (`Body = Finding`).
+Carrier::Define_Container_Kind!(
+	FindingKind,
+	"DependencyFinding",
+	Finding,
+	Columns = ["Severity", "Check", "Detail"],
+	Validate = Validate_Finding
+);
+/// Canonical Container row for one Finding.
+pub type FindingContainer = Carrier::Row<FindingKind>;
+
+impl Finding {
+	/// Wraps this Finding row as one canonical Container row.
+	pub fn As_Container(&self) -> FindingContainer {
+		FindingContainer::From_Body(format!("DependencyFinding:{}", self.Check), self.clone())
+	}
+}
+
+/// Canonical DependencySummary Container kind (`Body = Summary`).
+Carrier::Define_Container_Kind!(
+	SummaryKind,
+	"DependencySummary",
+	Summary,
+	Columns = ["Crate_Pins", "Extensions", "Gitlinks", "Findings"]
+);
+/// Canonical Container row for one Summary.
+pub type SummaryContainer = Carrier::Row<SummaryKind>;
+
+impl Summary {
+	/// Wraps this Summary row as one canonical Container row.
+	pub fn As_Container(&self) -> SummaryContainer {
+		SummaryContainer::From_Body(format!("DependencySummary:{}", self.Crate_Pins), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
@@ -135,8 +180,8 @@ pub fn Fn(Root:&Path) -> Summary {
 }
 
 fn Compare_Package(
-	Manifest:&Manifest::Struct,
-	Projection:&Project::Struct,
+	Manifest:&Manifest::DependencyManifest,
+	Projection:&Project::DependencyProject,
 	Findings:&mut Vec<Finding>,
 ) {
 	let Package = match &Projection.Package {
@@ -258,8 +303,8 @@ fn Compare_Package(
 }
 
 fn Compare_Pnpm(
-	Manifest:&Manifest::Struct,
-	Projection:&Project::Struct,
+	Manifest:&Manifest::DependencyManifest,
+	Projection:&Project::DependencyProject,
 	Findings:&mut Vec<Finding>,
 ) {
 	let Pnpm = match &Projection.Pnpm {
@@ -404,8 +449,8 @@ fn Compare_Pnpm(
 }
 
 fn Compare_Product(
-	Manifest:&Manifest::Struct,
-	Projection:&Project::Struct,
+	Manifest:&Manifest::DependencyManifest,
+	Projection:&Project::DependencyProject,
 	Findings:&mut Vec<Finding>,
 ) {
 	let Product = match &Projection.Product {
@@ -477,8 +522,8 @@ fn Compare_Product(
 }
 
 fn Compare_Upstream(
-	Manifest:&Manifest::Struct,
-	Projection:&Project::Struct,
+	Manifest:&Manifest::DependencyManifest,
+	Projection:&Project::DependencyProject,
 	Findings:&mut Vec<Finding>,
 ) {
 	let Upstream = match &Projection.Upstream {
@@ -598,8 +643,8 @@ fn Compare_Upstream(
 }
 
 fn Compare_Gitlinks(
-	Manifest:&Manifest::Struct,
-	Projection:&Project::Struct,
+	Manifest:&Manifest::DependencyManifest,
+	Projection:&Project::DependencyProject,
 	Findings:&mut Vec<Finding>,
 ) {
 	let Gitlinks = match &Projection.Gitlinks {

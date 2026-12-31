@@ -8,7 +8,7 @@ fn Fn() {
 
 	std::fs::write(&At, "x").expect("seed");
 
-	let Effect = Effect::Enum::Delete { Path:At.display().to_string() };
+	let Effect = Effect::GenerationEffect::Delete { Path:At.display().to_string() };
 
 	let Dry = Emit::Apply::Fn(&Effect, true, None).expect("dry delete");
 
@@ -31,4 +31,4 @@ fn Fn() {
 use ::Generator::Codegen::Engine::Emit;
 use Store::Build::Generation::Effect;
 
-use crate::Support::Scratch::Struct as Scratch;
+use crate::Support::Scratch::SupportScratch as Scratch;

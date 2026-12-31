@@ -1,5 +1,7 @@
 //! # BuildArgument: the environment-driven argument set
 //!
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor — the clap argument row is a typed input value (Atom), not a Container row.
+//!
 //! ## Contract
 //!
 //! - `Struct`: clap `Parser` for every environment-driven build switch; each
@@ -53,7 +55,7 @@
 	version,
 	about = "Prepares, builds, and restores project configurations."
 )]
-pub struct Struct {
+pub struct BuildArgument {
 	/// The project directory that holds the manifests.
 	#[arg(long = "Directory", env = DirEnvironmentVariable, default_value = DirectoryDefault, alias = "directory")]
 	pub Directory:String,

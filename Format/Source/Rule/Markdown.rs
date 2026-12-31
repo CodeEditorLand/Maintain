@@ -25,30 +25,30 @@
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
+pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	let Bytes = fs::read(&Target.Path)?;
 
 	let Text = match std::str::from_utf8(&Bytes) {
 		Ok(Text) => Text,
 
-		Err(_) => return Ok(Outcome::Struct::Skipped(Target)),
+		Err(_) => return Ok(Outcome::FormatOutcomeRow::Skipped(Target)),
 	};
 
 	let Normalised = Hosted::Markdown::Table::Format::Fn(Text);
 
 	if Normalised == Text {
-		return Ok(Outcome::Struct::Unchanged(Target));
+		return Ok(Outcome::FormatOutcomeRow::Unchanged(Target));
 	}
 
 	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(
-		|Why| ::Generator::Runtime::Error::Enum::IO(std::io::Error::other(Why)),
+		|Why| ::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(Why)),
 	)?;
 
-	Ok(Outcome::Struct::Changed(Target))
+	Ok(Outcome::FormatOutcomeRow::Changed(Target))
 }
 
 use std::fs;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{Outcome, Target};

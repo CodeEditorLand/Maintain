@@ -29,11 +29,11 @@
 //!   and the generated TypeScript helpers own lookup and policy checks.
 
 /// Emit the Rust and TypeScript URI-scheme registry projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Rows = Common::URI::Scheme::Table::Rows;
 
 	Common::URI::Scheme::Validate::Table(Rows).map_err(|Cause| {
-		Enum::Manifest(format!("URI-scheme table: {Cause:?}"))
+		RuntimeErrorEnum::Manifest(format!("URI-scheme table: {Cause:?}"))
 	})?;
 
 	let Producer = "Maintain Codegen URISchemeRegistry";
@@ -421,7 +421,7 @@ fn Render_TypeScript_Constants(
 		if Each.Match == Common::URI::Scheme::Row::Match::Exact
 			&& Each.Capabilities.iter().any(|Capability| {
 				*Capability
-					== Common::URI::Scheme::Capability::Enum::ExternalOpen
+					== Common::URI::Scheme::Capability::SchemeCapabilityEnum::ExternalOpen
 			}) {
 			let _ = write!(Out, "\t{:?},\n", Each.Scheme);
 		}
@@ -463,5 +463,5 @@ use std::{fmt::Write as _, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };

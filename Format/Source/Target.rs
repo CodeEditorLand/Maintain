@@ -25,7 +25,25 @@ pub struct Struct {
 	pub Path:PathBuf,
 
 	/// The pass that owns it.
-	pub Kind:crate::Kind::Enum,
+	pub Kind:crate::Kind::FormatKindEnum,
+}
+
+
+/// Canonical FormatTarget Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	TargetKind,
+	"FormatTarget",
+	Struct,
+	Columns = ["Path", "Kind"]
+);
+/// Canonical Container row for one Target.
+pub type TargetContainer = Carrier::Row<TargetKind>;
+
+impl Struct {
+	/// Wraps this Target row as one canonical Container row.
+	pub fn As_Container(&self) -> TargetContainer {
+		TargetContainer::From_Body(String::from("FormatTarget"), self.clone())
+	}
 }
 
 use std::path::PathBuf;

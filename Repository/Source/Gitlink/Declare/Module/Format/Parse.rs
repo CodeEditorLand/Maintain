@@ -6,8 +6,8 @@
 ///
 /// Returns `Enum::Manifest` for an unterminated section, a line outside a
 /// section, or a line that is not a `key = value` pair.
-pub fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
-	let mut Out = super::super::Model::Document::Struct {
+pub fn Fn(Text:&str) -> ErrorResultType<super::super::Model::Document::ModelDocument> {
+	let mut Out = super::super::Model::Document::ModelDocument {
 		Prelude:Vec::new(),
 
 		Sections:Vec::new(),
@@ -36,14 +36,14 @@ pub fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 					Some(Found) => Found.to_string(),
 
 					None => {
-						return Err(Enum::Manifest(format!(
+						return Err(RuntimeErrorEnum::Manifest(format!(
 							"gitmodules: unterminated section '{}'",
 							Trimmed
 						)));
 					},
 				};
 
-				Out.Sections.push(super::super::Model::Section::Struct {
+				Out.Sections.push(super::super::Model::Section::ModelSection {
 					Comments:Vec::new(),
 
 					Keys:Vec::new(),
@@ -58,7 +58,7 @@ pub fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 		}
 
 		let Current = M!(Let_Some(Out.Sections.last_mut(), Current, {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"gitmodules: '{}' outside a section",
 				Trimmed
 			)));
@@ -70,7 +70,7 @@ pub fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 			},
 
 			None => {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"gitmodules: '{}' is not a key",
 					Trimmed
 				)));
@@ -83,13 +83,7 @@ pub fn Fn(Text:&str) -> Type<super::super::Model::Document::Struct> {
 	Ok(Out)
 }
 
-use std::{
-	collections::VecDeque,
-	fs,
-	path::{Path, PathBuf},
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
-
-use bbtree::unsync::BBTreeSet;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Pool, Report};

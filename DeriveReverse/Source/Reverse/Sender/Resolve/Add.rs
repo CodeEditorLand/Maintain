@@ -29,4 +29,4 @@ pub fn Fn(Out:&mut Found, Method:&str, File:&str, Kind:Option<&str>) {
 	}
 }
 
-use crate::Reverse::Sender::Found::Struct as Found;
+use crate::Reverse::Sender::Found::SenderFound as Found;

@@ -26,20 +26,10 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Editor::{
-	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
-		Statement::Value_::Fn as Value_,
+use crate::Editor::Lower::{
+	Contract::{
+		Refusal::ContractRefusal as Refusal,
+		Scope::ContractScopeRow as Scope,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Statement::Value_::Fn as Value_,
 };

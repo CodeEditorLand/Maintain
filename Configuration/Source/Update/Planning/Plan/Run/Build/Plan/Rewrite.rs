@@ -2,15 +2,15 @@
 
 /// Plan every command the `latest` mode runs.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	Out:&mut Struct,
 ) {
-	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem) {
+	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem) {
 		for Target in
 			crate::Update::Planning::Plan::Run::Build::Util::Owners::Fn(Targets)
 		{
@@ -22,23 +22,23 @@ pub(crate) fn Fn(
 
 			// `cargo upgrade` rewrites the manifest only. Without this
 			// the lock file stays stale and a `--locked` build fails.
-			Out.Actions.push(Action::Enum::Command {
+			Out.Actions.push(Action::ModelActionEnum::Command {
 				Args:vec!["update".to_string()],
 				CWD:Target.Directory.clone(),
-				Ecosystem:Kind::Enum::Cargo,
+				Ecosystem:Kind::ManifestKindEnum::Cargo,
 				Label:"cargo update (lockfile)".to_string(),
 				Program:"cargo".to_string(),
 			});
 		}
 	}
 
-	if !Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem) {
+	if !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem) {
 		return;
 	}
 
 	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-		Kind::Enum::NPM,
+		Kind::ManifestKindEnum::NPM,
 	) {
 		let Parsed = matches!(NPM::Fn(&Target.Path), Ok(Some(_)));
 
@@ -60,21 +60,21 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
+use ::Manifest::{
+	Cargo,
+	Kind,
+	NPM,
+};
+
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::{
+		Plan::{
+			Model::Action,
+			PlanningPlanRow,
 		},
+		Refuse,
 	},
 };

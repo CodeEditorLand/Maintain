@@ -10,9 +10,9 @@
 //! - One leaf of `Derive::Relay::Record::Table::Extractor`; the parent module
 //!   owns the shared contract.
 
-impl ::DeriveEditor::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
-	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
-		let mut Entry:Vec<Entry::Struct> = Vec::new();
+impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<RecordTable> for Extractor<'_> {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<RecordTable, Vec<String>> {
+		let mut Entry:Vec<Entry::RecordEntryRow> = Vec::new();
 
 		let mut Legacy:BBTreeMap<String, String> = BBTreeMap::new();
 
@@ -61,7 +61,7 @@ impl ::DeriveEditor::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 			)]);
 		}
 
-		Ok(Struct { Ambiguous, Entry, Legacy, SCMSurfaces })
+		Ok(RecordTable { Ambiguous, Entry, Legacy, SCMSurfaces })
 	}
 }
 
@@ -72,9 +72,9 @@ use crate::{
 	Relay::Record::{
 		Entry,
 		Table::{
-			Extractor::Struct as Extractor,
+			Extractor::TableExtractorRow as Extractor,
 			ReadDeclaration::Fn as ReadDeclaration,
-			Struct,
+			RecordTable,
 		},
 	},
 };

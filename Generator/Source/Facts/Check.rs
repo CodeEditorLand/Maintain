@@ -326,7 +326,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 	let Expected =
 		match Store::Foundation::Family::Read_Metadata::Fn(Store, Key) {
 			Ok(Some(Bytes)) => {
-				match serde_json::from_slice::<serde_json::Value>(&Bytes) {
+				match Store::Foundation::Metadata::Decode(&Bytes) {
 					Ok(Value) => Value,
 
 					Err(Why) => {
@@ -433,12 +433,12 @@ pub fn Store_Digest(Root:&Path) -> String {
 	let mut Parts:Vec<String> = Vec::new();
 
 	for One in Store::Foundation::Family::All::Fn() {
-		let Some(Projection) = One.Projection else {
+		let Some(Projection) = One.Projection() else {
 			continue;
 		};
 
 		let Digest = Snapshot
-			.Stored_Digest(Projection)
+			.Stored_Digest(&Projection)
 			.ok()
 			.flatten()
 			.unwrap_or_default();

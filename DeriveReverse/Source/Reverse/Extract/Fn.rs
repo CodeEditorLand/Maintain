@@ -15,7 +15,7 @@
 ///
 /// Returns `Err` when a named value is missing, is not valid JSON for its
 /// expected type, or contains an empty or duplicate entry.
-pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
+pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::ProjectPolicy, Vec<String>> {
 	let mut RouteKeys:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let KeyGroups:Vec<KeyGroup> = Parse(Text, "RouteKeyGroups")
@@ -43,7 +43,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		}
 	}
 
-	let mut RouteBindings:BBTreeMap<String, Policy::Binding::Struct> =
+	let mut RouteBindings:BBTreeMap<String, Policy::Binding::PolicyBinding> =
 		BBTreeMap::new();
 
 	let BindingGroups:Vec<BindingGroup> = Parse(Text, "RouteBindings")
@@ -66,7 +66,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 				)]);
 			}
 
-			let Entry = Policy::Binding::Struct {
+			let Entry = Policy::Binding::PolicyBinding {
 				Shape:Row.Shape,
 
 				Proxy:Row.Proxy,
@@ -83,7 +83,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		}
 	}
 
-	let mut RouteKinds:BBTreeMap<String, Policy::Kind::Struct> =
+	let mut RouteKinds:BBTreeMap<String, Policy::Kind::PolicyKindRow> =
 		BBTreeMap::new();
 
 	let KindGroups:Vec<KindGroup> = Parse(Text, "RouteKindOverrides")
@@ -112,7 +112,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 				}
 			}
 
-			let Entry = Policy::Kind::Struct {
+			let Entry = Policy::Kind::PolicyKindRow {
 				Kinds:Row.Kinds,
 
 				Reason:Group.Reason.clone(),
@@ -168,7 +168,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Policy::Struct::Struct, Vec<String>> {
 		}
 	}
 
-	Ok(Policy::Struct::Struct {
+	Ok(Policy::Struct::ProjectPolicy {
 		RouteKeys,
 
 		RouteBindings,
@@ -198,10 +198,10 @@ use crate::Reverse::{
 	Extract::{
 		Parse::Fn as Parse,
 		Row::{
-			BindingGroup::Struct as BindingGroup,
-			KeyGroup::Struct as KeyGroup,
-			KindGroup::Struct as KindGroup,
-			LegacyGroup::Struct as LegacyGroup,
+			BindingGroup::RowBindingGroup as BindingGroup,
+			KeyGroup::RowKeyGroup as KeyGroup,
+			KindGroup::RowKindGroup as KindGroup,
+			LegacyGroup::RowLegacyGroup as LegacyGroup,
 		},
 	},
 	Project::Policy,

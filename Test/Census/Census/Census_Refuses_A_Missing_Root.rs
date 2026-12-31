@@ -13,6 +13,4 @@ fn Fn() {
 	);
 }
 
-use std::{fs, path::PathBuf};
-
 use ::Census;

@@ -17,7 +17,7 @@
 //! - A non-zero exit is reported as its exit code (`-1` when the child died by
 //!   signal) instead of the platform `ExitStatus` display text.
 
-impl Struct {
+impl RecordClient {
 	/// Send one request to the host tool and return its reply.
 	///
 	/// # Errors
@@ -103,7 +103,7 @@ impl Struct {
 }
 
 use crate::{
-	Contract::{Limit::Const as Limit, Result::Type as Result},
-	Record::{Reply::Enum as Reply, Request::Enum as Request},
+	Contract::{Limit::Const as Limit, Result::ContractResultType as Result},
+	Record::{Reply::RecordReply as Reply, Request::RecordRequestEnum as Request},
 };
-use super::Struct;
+use super::RecordClient;

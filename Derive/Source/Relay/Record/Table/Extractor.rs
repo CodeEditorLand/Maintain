@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// The selection pass.
-pub struct Struct<'a> {
+pub struct TableExtractorRow<'a> {
 	/// The repository-relative path, for refusal messages.
 	pub Path:&'a str,
 }

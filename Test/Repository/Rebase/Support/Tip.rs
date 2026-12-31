@@ -10,8 +10,3 @@ pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) -> git2::Oid {
 		.expect("commit")
 		.id()
 }
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};

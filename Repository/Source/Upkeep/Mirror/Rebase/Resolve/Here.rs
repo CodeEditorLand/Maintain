@@ -7,9 +7,3 @@ pub fn Fn(Handle:&git2::Repository) -> Option<String> {
 		.ok()
 		.and_then(|Each| Each.shorthand().ok().map(str::to_string))
 }
-
-use std::path::Path;
-
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Report;

@@ -36,7 +36,7 @@
 ///
 /// Returns `Enum::Manifest` when the DTO domain cannot be derived, rendered,
 /// type-checked, compared or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Input =
 		crate::Derivation::DTO::Input::New(LandRoot).With_Record(!DryRun);
 
@@ -61,7 +61,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Pruned = Prune_Directories(LandRoot, &Emission.Emitted, DryRun)?;
 
 	::CodegenContract::Contract::Derived::Publish(LandRoot)
-		.map_err(|Why| Enum::Manifest(format!("dto derived store: {Why}")))?;
+		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("dto derived store: {Why}")))?;
 
 	Ok(Emission.Emitted.iter().any(|Each| Each.Changed) || Pruned)
 }
@@ -74,7 +74,7 @@ fn Prune_Directories(
 	Emitted:&[Hosted::Derivation::Emitted],
 
 	DryRun:bool,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	let mut Changed = false;
 
 	for Directory in [
@@ -105,10 +105,10 @@ fn Prune_Directories(
 	Ok(Changed)
 }
 
-fn Refusal(Each:Hosted::Derivation::Error) -> Enum {
-	Enum::Manifest(format!("dto: {Each}"))
+fn Refusal(Each:Hosted::Derivation::Error) -> RuntimeErrorEnum {
+	RuntimeErrorEnum::Manifest(format!("dto: {Each}"))
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

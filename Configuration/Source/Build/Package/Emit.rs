@@ -63,10 +63,10 @@ pub fn Build_Info_For(
 
 	Source:&Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::Struct,
+	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
 
 	Created_At:&str,
-) -> Option<Identity::BuildInfo::Struct> {
+) -> Option<Identity::BuildInfo::BuildInfoModelRow> {
 	let Document = ::CodegenProduct::Product::Read::Fn(Land_Root).ok()?;
 
 	let Text = |Key:&str| -> Option<String> {
@@ -83,7 +83,7 @@ pub fn Build_Info_For(
 		Source.Commit.clone()
 	};
 
-	let Input = Identity::BuildInfo::Input::Struct {
+	let Input = Identity::BuildInfo::Input::BuildInfoInputRow {
 		Product:Text("nameShort")?,
 
 		Version:Text("version")?,
@@ -109,7 +109,7 @@ pub fn Build_Info_For(
 pub fn Build_Manifest(
 	Source:&Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::Struct,
+	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
 
 	Created_At:&str,
 ) -> Result<Package_Manifest, String> {
@@ -121,7 +121,7 @@ pub fn Build_Manifest(
 pub(super) fn Build_Manifest_With(
 	Source:&Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::Struct,
+	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
 
 	Created_At:&str,
 
@@ -475,7 +475,10 @@ fn Known_Digest(
 	crate::Build::Package::Checksum::Hash_File(&App_Root.join(Relative))
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
 use bbtree::unsync::BBTreeMap;
 

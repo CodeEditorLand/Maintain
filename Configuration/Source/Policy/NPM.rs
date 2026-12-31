@@ -26,7 +26,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "NPM")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyNPM {
 	/// The dependency blocks of a `package.json` the pass visits.
 	#[serde(default)]
 	pub DepGroups:Vec<String>,

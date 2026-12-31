@@ -27,7 +27,7 @@
 //!   run.
 
 /// Run the MainThread policy inference/validation check.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("main-thread-policy");

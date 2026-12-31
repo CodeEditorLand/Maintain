@@ -1,8 +1,8 @@
 //! # Test::Identity::Contract::Support::Record: A schema-2 record, so a test can seal one record under two profiles.
 
 /// A schema-2 record, so a test can seal one record under two profiles.
-pub(crate) fn Fn() -> Identity::Struct {
-	Identity::Struct {
+pub(crate) fn Fn() -> Identity::IdentityIdentity {
+	Identity::IdentityIdentity {
 		Composition:crate::Support::Complete::Fn("composition"),
 
 		Configuration:crate::Support::Complete::Fn("configuration"),
@@ -13,7 +13,7 @@ pub(crate) fn Fn() -> Identity::Struct {
 
 		Revision:crate::Support::Complete::Fn("revision"),
 
-		Schema:Schema::Type::Current,
+		Schema:Schema::IdentitySchema::Current,
 
 		Version:"0.0.1".to_string(),
 	}

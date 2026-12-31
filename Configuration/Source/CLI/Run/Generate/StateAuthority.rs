@@ -23,7 +23,7 @@
 //! - Emit is a write path (artifacts only change when bytes differ).
 
 /// Derive or check the generated state-authority matrix.
-pub fn Fn(Check:bool) -> Type<()> {
+pub fn Fn(Check:bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -33,10 +33,10 @@ pub fn Fn(Check:bool) -> Type<()> {
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		::Facts::Ensure::Check(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		::StateAuthority::Check(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		println!("state authority: current");
 
@@ -46,16 +46,16 @@ pub fn Fn(Check:bool) -> Type<()> {
 	// A plain generator run refreshes stale facts through the existing Rest
 	// generator before deriving.
 	::Facts::Ensure::Auto(&LandRoot)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"derivation `{ID}` is not registered"
 			))
 		})?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -68,5 +68,5 @@ pub fn Fn(Check:bool) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

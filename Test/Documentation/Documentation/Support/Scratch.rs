@@ -11,8 +11,10 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 };
 
-use ::DocumentationCore::{Header, Scope, Tree};
-use LibraryMaintain::Documentation::{Verify};
+use ::DocumentationCore::Tree;

@@ -6,7 +6,7 @@ pub(in crate::CargoConfig) fn Fn() -> Result<String, String> {
 
 	let TailDocument = super::Parse::Fn(Tail::Const, "CargoConfig/Tail.toml")?;
 
-	let mut Rendered = Hosted::Text::Builder::Struct::New();
+	let mut Rendered = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Rendered.Text(&HeadDocument.to_string());
 

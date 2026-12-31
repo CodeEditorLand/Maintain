@@ -3,7 +3,7 @@
 /// A downstream Element's stored selection.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(in crate::Exchange) struct Struct {
+pub(in crate::Exchange) struct ArtifactConsumerRequire {
 	/// The consumer Require version; only `1` is accepted.
 	pub Version:u32,
 

@@ -107,4 +107,4 @@ pub(crate) fn Fn(
 
 use std::{fs, path::Path};
 
-use crate::Contract::Result::Type as Result;
+use crate::Contract::Result::ContractResultType as Result;

@@ -8,7 +8,7 @@
 
 /// The typed identity constants a product document yields.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct IdentityTyped {
 	/// The short display name.
 	pub NameShort:String,
 
@@ -56,4 +56,31 @@ pub struct Struct {
 
 	/// The complete product configuration object.
 	pub Configuration:serde_json::Value,
+}
+
+/// Validates one IdentityTyped row: NameShort is required.
+pub fn Validate_IdentityTyped(Body:&IdentityTyped) -> Result<(), String> {
+	if Body.NameShort.trim().is_empty() {
+		return Err(String::from("CodegenIdentityIdentityTyped: NameShort is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenIdentityIdentityTyped Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	IdentityTypedKind,
+	"CodegenIdentityIdentityTyped",
+	IdentityTyped,
+	Columns = ["NameShort", "NameLong", "ApplicationName", "DataFolderName", "Version", "Commit", "Quality", "URLProtocol", "ServerApplicationName", "EmbedderIdentifier", "DarwinBundleIdentifier", "LicenseURL", "ReportIssueURL", "ServerDataFolderName", "ExtensionsGallery", "Configuration"],
+	Validate = Validate_IdentityTyped
+);
+/// Canonical Container row for one IdentityTyped.
+pub type IdentityTypedContainer = Carrier::Row<IdentityTypedKind>;
+
+impl IdentityTyped {
+	/// Wraps this IdentityTyped row as one canonical Container row.
+	pub fn As_Container(&self) -> IdentityTypedContainer {
+		IdentityTypedContainer::From_Body(format!("CodegenIdentityIdentityTyped:{}", self.NameShort), self.clone())
+	}
 }

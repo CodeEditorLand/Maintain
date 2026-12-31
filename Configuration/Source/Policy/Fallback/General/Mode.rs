@@ -15,6 +15,6 @@
 //! value Land has always used.
 
 /// The pass that runs when the file names no mode.
-pub const Const:Enum = Enum::Defined;
+pub const Const:PolicyModeEnum = PolicyModeEnum::Defined;
 
-use crate::Policy::Mode::Enum;
+use crate::Policy::Mode::PolicyModeEnum;

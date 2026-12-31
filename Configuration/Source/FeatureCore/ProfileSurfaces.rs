@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Capability_Name(Row, Capabilities) -> Option<&'static str>`: maps one
-//!   canonical `Common::Notice::NoticeBody` row to the FeatureCore
+//!   canonical `Common::Surface::Descriptor::Struct` body row (carried by the
+//!   `Common::Notice::SurfaceDescriptor` Container row) to the FeatureCore
 //!   capability that parameterizes it: the row's `Capability` label without the
 //!   `Tier` prefix when it names a registry capability, else the row's
 //!   `Family` or `Shape` when it names a capability; `None` means the row is
@@ -16,12 +17,12 @@
 //!   the `Maintain.FeatureCore` derivation so its artifacts and certificate
 //!   come from the same core rows without re-resolving profiles). Both read
 //!   `Build::Resolution::Profile_Descriptor::All`, derive the canonical
-//!   SurfaceDescriptor rows through `DeriveTransport::Transport::Fn` +
-//!   `Project::SurfaceDescriptor::Fn`, projects them through the shared
-//!   `Common::Surface::Closure::Project::Rows` selector (canonical order,
+//!   SurfaceDescriptor Container rows through `DeriveTransport::Transport::Fn` +
+//!   `Project::SurfaceDescriptor::Fn`, projects their body rows through the
+//!   shared `Common::Surface::Project::Rows` selector (canonical order,
 //!   validated), aggregates closure progress with
-//!   `Common::Surface::Closure::Report::Struct::Of`, validates conformance with
-//!   `Common::Surface::Closure::Conform::Rows`, and computes:
+//!   `Common::Surface::Report::Struct::Of`, validates conformance with
+//!   `Common::Surface::Validate::Conform::Rows`, and computes:
 //!   - one `ProfileRow` per generated profile: identity (base/reactor/preset/
 //!     shell/workbench/extension host/transport/variant/flavor), every
 //!     capability's resolved value plus effective host/owner
@@ -45,7 +46,7 @@
 //!   `Implementation::Disabled` decision, and no row is Stub/Missing),
 //!   `variant-coverage` (every variant/shell/workbench/preset group has at
 //!   least one profile and every profile enables at least one feature),
-//!   `closure-conformance` (the shared Closure conformance accepts every
+//!   `closure-conformance` (the shared Surface validation accepts every
 //!   canonical row).
 //! - `Validate(Matrix)`: returns one joined message listing every finding.
 //! - `Summary(Matrix)`: portable one-line report for the gate check and
@@ -181,7 +182,7 @@ pub struct Matrix {
 /// Maps one canonical descriptor row to the capability name that parameterizes
 /// it, or `None` when the row is profile-independent.
 pub fn Match_Capability<'a>(
-	Row:&Common::Notice::NoticeBody,
+	Row:&Common::Surface::Descriptor::Struct,
 
 	Names:&[&'a str],
 ) -> Option<&'a str> {
@@ -207,7 +208,7 @@ pub fn Match_Capability<'a>(
 /// Maps one canonical descriptor row to the FeatureCore capability that
 /// parameterizes it, or `None` when the row is profile-independent.
 pub fn Capability_Name<'a>(
-	Row:&Common::Notice::NoticeBody,
+	Row:&Common::Surface::Descriptor::Struct,
 
 	Capabilities:&'a [CapabilityRow],
 ) -> Option<&'a str> {
@@ -272,18 +273,21 @@ fn Build_Matrix(
 	)
 	.map_err(|Why| format!("profile-surfaces: surface descriptor rows: {Why}"))?;
 
-	let Selector = Common::Surface::Closure::Project::Selector {
+	let Descriptor_Rows:Vec<Common::Surface::Descriptor::Struct> =
+		Rows.into_iter().map(|Row| Row.Body).collect();
+
+	let Selector = Common::Surface::Project::Selector {
 		Include_Disabled:true,
 
-		..Common::Surface::Closure::Project::Selector::default()
+		..Common::Surface::Project::Selector::default()
 	};
 
-	let Projected = Common::Surface::Closure::Project::Rows(&Rows, &Selector)
+	let Projected = Common::Surface::Project::Rows(&Descriptor_Rows, &Selector)
 		.map_err(|Why| format!("profile-surfaces: canonical rows: {Why}"))?;
 
-	let Report = Common::Surface::Closure::Report::Struct::Of(&Projected);
+	let Report = Common::Surface::Report::SurfaceReportRow::Of(&Projected);
 
-	let Closure_Check = Common::Surface::Closure::Conform::Rows(&Projected);
+	let Closure_Check = Common::Surface::Validate::Conform::Rows(&Projected);
 
 	let Capability_Names:Vec<&str> =
 		Capabilities.iter().map(|Each| Each.Name.as_str()).collect();

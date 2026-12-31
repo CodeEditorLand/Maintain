@@ -1,188 +1,75 @@
-//! # Build::Resolution::Route::Parse::Tables: Parse the Route record tables from
+//! # Build::Resolution::Route::Parse::Tables: Project the Route record tables from the one Common owner
 
-/// Parse the Route record tables from the authored table files under
-/// `Element/Common/Configuration/Source/Domain/Route/` (`Presets.rs`,
-/// `Profiles.rs`, `Overlays.rs`), the one owner Mountain and Vine
-/// re-export.
+/// Project the Route record tables from the one authored owner
+/// (`Common::Domain::Route::{Presets,Profiles,Overlays}::Const`).
+///
+/// The tables are typed compile-time constants; nothing is parsed from Rust
+/// source text at runtime. `Tables` stays the build-side projection shape the
+/// route mappers consume.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Refused` when a file is unreadable or a table is missing,
-/// unclosed or malformed.
-pub fn Fn(LandRoot:&Path) -> Type<Tables> {
-	let Directory = LandRoot.join(RECORD);
+/// Returns `Enum::Refused` only when a table row carries an empty name.
+pub fn Fn(_LandRoot:&Path) -> ErrorResultType<Tables> {
+	let Presets = Common::Domain::Route::Presets::Const
+		.iter()
+		.map(|Each| Preset {
+			Name:Each.0.to_string(),
 
-	let PresetsAt = Directory.join("Presets.rs");
+			Shell:Each.1.to_string(),
 
-	let ProfilesAt = Directory.join("Profiles.rs");
+			Workbench:Each.2.to_string(),
 
-	let OverlaysAt = Directory.join("Overlays.rs");
+			ExtensionHost:Each.3.to_string(),
 
-	let Read = |At:&Path| -> Type<String> {
-		Hosted::Scan::File::Text(At)
-			.map(|Text| Text.to_string())
-			.map_err(|Cause| {
-			Enum::Refused(format!(
-				"Route record table {} unreadable: {Cause}",
-				At.display()
-			))
+			Transport:Each.4.to_string(),
+
+			Compile:Each.5.to_string(),
 		})
-	};
+		.collect::<Vec<_>>();
 
-	let PresetsSource = Read(&PresetsAt)?;
+	let Profiles = Common::Domain::Route::Profiles::Const
+		.iter()
+		.map(|Each| Profile {
+			Name:Each.0.to_string(),
 
-	let ProfilesSource = Read(&ProfilesAt)?;
+			Preset:Each.1.to_string(),
+		})
+		.collect::<Vec<_>>();
 
-	let OverlaysSource = Read(&OverlaysAt)?;
+	let Overlays = Common::Domain::Route::Overlays::Const
+		.iter()
+		.map(|Each| Overlay {
+			Name:Each.Name.to_string(),
 
-	Ok(Tables {
-		Presets:{
-			let Eliminated:Vec<Preset> = Entries(&Strip_Comments(&Block(
-				&PresetsSource,
-				"Const",
-				&PresetsAt,
-			)?))
-			.into_iter()
-			.map(|Entry| {
-				let Parts = Strings(&Entry);
+			Preset:Each.Preset.map(str::to_string),
+		})
+		.collect::<Vec<_>>();
 
-				if Parts.len() != 6 {
-					return Err(Enum::Refused(format!(
-						"{}: PRESETS entry expects 6 strings, got {Parts:?}",
-						PresetsAt.display()
-					)));
-				}
+	if Presets.iter().any(|Each| Each.Name.is_empty())
+		|| Profiles.iter().any(|Each| Each.Name.is_empty())
+		|| Overlays.iter().any(|Each| Each.Name.is_empty())
+	{
+		return Err(RuntimeErrorEnum::Refused(format!(
+			"{}: Route record carries an empty table name",
+			RECORD
+		)));
+	}
 
-				Ok(Preset {
-					Name:Parts[0].clone(),
-
-					Shell:Parts[1].clone(),
-
-					Workbench:Parts[2].clone(),
-
-					ExtensionHost:Parts[3].clone(),
-
-					Transport:Parts[4].clone(),
-
-					Compile:Parts[5].clone(),
-				})
-			})
-			.collect::<Result<Vec<_>, _>>()?;
-
-			Eliminated
-		},
-		Profiles:{
-			let Eliminated:Vec<Profile> = Entries(&Strip_Comments(&Block(
-				&ProfilesSource,
-				"Const",
-				&ProfilesAt,
-			)?))
-			.into_iter()
-			.map(|Entry| {
-				let Parts = Strings(&Entry);
-
-				if Parts.len() != 2 {
-					return Err(Enum::Refused(format!(
-						"{}: PROFILES entry expects 2 strings, got {Parts:?}",
-						ProfilesAt.display()
-					)));
-				}
-
-				Ok(Profile { Name:Parts[0].clone(), Preset:Parts[1].clone() })
-			})
-			.collect::<Result<Vec<_>, _>>()?;
-
-			Eliminated
-		},
-		Overlays:{
-			let Eliminated:Vec<Overlay> = Entries(&Strip_Comments(&Block(
-				&OverlaysSource,
-				"Const",
-				&OverlaysAt,
-			)?))
-			.into_iter()
-			.map(|Entry| {
-				let Parts = Strings(&Entry);
-
-				match Parts.len() {
-					2 => {
-						Ok(Overlay {
-							Name:Parts[0].clone(),
-
-							Preset:Some(Parts[1].clone()),
-						})
-					},
-
-					1 => Ok(Overlay { Name:Parts[0].clone(), Preset:None }),
-
-					_ => {
-						Err(Enum::Refused(format!(
-							"{}: OVERLAYS entry expects 1 or 2 strings, got {Parts:?}",
-							OverlaysAt.display()
-						)))
-					},
-				}
-			})
-			.collect::<Result<Vec<_>, _>>()?;
-
-			Eliminated
-		},
-	})
+	Ok(Tables { Presets, Profiles, Overlays })
 }
 
-use std::{path::Path, sync::OnceLock};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::Build::Resolution::Route::{
-	Output::{
-		Environment_Pairs::Fn as Environment_Pairs,
-		Summary::Fn as Summary,
-	},
-	Overlay::{
-		All_Overlays::Fn as All_Overlays,
-		For_Overlay::Fn as For_Overlay,
-		Resolve_Overlay::Fn as Resolve_Overlay,
-	},
-	Parse::{
-		Block::Fn as Block,
-		EXTRA_PROFILES::Const as EXTRA_PROFILES,
-		Entries::Fn as Entries,
-		RECORD::Const as RECORD,
-		Strings::Fn as Strings,
-		Strip_Comments::Fn as Strip_Comments,
-	},
-	Preset::{
-		Preset_Row::Fn as Preset_Row,
-		Preset_Wind_Route::Fn as Preset_Wind_Route,
-		Presets::Const as Presets,
-		Rest_Of::Fn as Rest_Of,
-		Route_Of::Fn as Route_Of,
-		Shell_Routes::Fn as Shell_Routes,
-		Shells::Fn as Shells,
-	},
-	Profile::{
-		All_Profiles::Fn as All_Profiles,
-		For_Profile::Fn as For_Profile,
-		Is_Bundled_Profile::Fn as Is_Bundled_Profile,
-		Row_Of::Fn as Row_Of,
-	},
-	Shell::{
-		AUTHORED_ROUTES::Const as AUTHORED_ROUTES,
-		AUTHORED_SHELLS::Const as AUTHORED_SHELLS,
-		ROUTE_SHELL_FACT_PATHS::Const as ROUTE_SHELL_FACT_PATHS,
-		Route_Shell_Fact::Fn as Route_Shell_Fact,
-		Route_Shell_Fact_Cache::Static as ROUTE_SHELL_FACT,
-		SHELL_ROUTES::Static as SHELL_ROUTES,
-		SHELLS::Static as SHELLS,
-	},
-	Table::{
-		Overlay::Struct as Overlay,
-		Overlay_Row::Struct as Overlay_Row,
-		Preset::Struct as Preset,
-		Profile::Struct as Profile,
-		Route_Row::Struct as Route_Row,
-		Tables::Struct as Tables,
-	},
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
 };
-use self::Fn as Tables;
+
+use super::RECORD::Const as RECORD;
+use crate::Build::Resolution::Route::Table::{
+	Overlay::TableOverlayRow as Overlay,
+	Preset::TablePreset as Preset,
+	Profile::TableProfile as Profile,
+	Tables::TableTables as Tables,
+};

@@ -6,14 +6,14 @@
 fn Fn() {
 	let Each = crate::Support::Record::Fn();
 
-	let mut Database = Database::Store::Struct::default();
+	let mut Database = Database::Store::DatabaseStoreRow::default();
 
-	let Input = Input::Struct::new(&Database, Each.clone());
+	let Input = Input::QueryInputRow::new(&Database, Each.clone());
 
 	let Before = Build::Fn(&Database, Input).clone();
 
 	let Moved =
-		Identity::Struct { Version:"0.0.2".to_string(), ..Each.clone() };
+		Identity::IdentityIdentity { Version:"0.0.2".to_string(), ..Each.clone() };
 
 	Input.set_Record(&mut Database).to(Moved.clone());
 
@@ -24,7 +24,11 @@ fn Fn() {
 	assert_eq!(After.clone(), Fingerprint::Fn(&Moved));
 }
 
-use ::Query::Setter;
-use ::Query::{Build, Input};
-use LibraryMaintain::Identity::{Capture, Fingerprint};
+use ::Query::{
+	Build,
+	Input,
+};
+
+use LibraryMaintain::Identity::Fingerprint;
+
 use Store::Inventory::Query::Database;

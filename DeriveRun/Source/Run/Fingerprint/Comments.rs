@@ -19,7 +19,7 @@ pub fn Fn(Text:&str) -> String {
 
 	let Tree = Parsed.syntax_node();
 
-	let mut Out = Hosted::Text::Builder::Struct::New();
+	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
 	for Each in Tree.descendants_with_tokens() {
 		let Some(Token) = Each.into_token() else {

@@ -19,7 +19,7 @@
 
 /// The CLI settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct ConfigurationCoreCLI {
 	/// The profile used when none is named.
 	#[serde(rename = "default_profile")]
 	pub DefaultProfile:Option<String>,
@@ -47,6 +47,24 @@ pub struct Struct {
 	/// The profile aliases, by the name a maintainer types.
 	#[serde(rename = "profile_aliases")]
 	pub ProfileAliases:BBTreeMap<String, String>,
+}
+
+
+/// Canonical ConfigurationCoreConfigurationCoreCLI Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ConfigurationCoreCLIKind,
+	"ConfigurationCoreConfigurationCoreCLI",
+	ConfigurationCoreCLI,
+	Columns = ["DefaultProfile", "ConfigFile", "LogFormat", "Colors", "Progress", "DryRunDefault", "ProfileAliases"]
+);
+/// Canonical Container row for one ConfigurationCoreCLI.
+pub type ConfigurationCoreCLIContainer = Carrier::Row<ConfigurationCoreCLIKind>;
+
+impl ConfigurationCoreCLI {
+	/// Wraps this ConfigurationCoreCLI row as one canonical Container row.
+	pub fn As_Container(&self) -> ConfigurationCoreCLIContainer {
+		ConfigurationCoreCLIContainer::From_Body(String::from("ConfigurationCoreConfigurationCoreCLI"), self.clone())
+	}
 }
 
 use bbtree::unsync::BBTreeMap;

@@ -3,6 +3,4 @@
 /// The repository root of the Maintain package.
 pub(crate) fn Fn() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
-use std::path::{Path, PathBuf};
-
-use Derive::Relay;
+use std::path::PathBuf;

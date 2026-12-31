@@ -18,7 +18,4 @@ pub fn Fn(At:&Path) -> bool {
 	}
 }
 
-use std::{
-	fs,
-	path::{Component, Path},
-};
+use std::path::Path;

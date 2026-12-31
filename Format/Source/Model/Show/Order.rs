@@ -10,13 +10,13 @@
 //!   contract.
 
 /// The order the per-pass counts print in.
-pub const Const:[Kind::Enum; 6] = [
-	Kind::Enum::Dos2Unix,
-	Kind::Enum::Shell,
-	Kind::Enum::Markdown,
-	Kind::Enum::Prettier,
-	Kind::Enum::Python,
-	Kind::Enum::Rust,
+pub const Const:[Kind::FormatKindEnum; 6] = [
+	Kind::FormatKindEnum::Dos2Unix,
+	Kind::FormatKindEnum::Shell,
+	Kind::FormatKindEnum::Markdown,
+	Kind::FormatKindEnum::Prettier,
+	Kind::FormatKindEnum::Python,
+	Kind::FormatKindEnum::Rust,
 ];
 
-use crate::{Kind, Model::Report, Target};
+use crate::Kind;

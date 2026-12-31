@@ -44,13 +44,13 @@ pub fn Store_Path(Root:&Path) -> PathBuf {
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
-fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
-	Column(Name, Store::Derived::Value::Enum::Text(Value.to_string()))
+fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
+	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
 }
 
 fn Escape(Segment:&str) -> String {
@@ -62,7 +62,7 @@ fn Unescape(Segment:&str) -> String {
 }
 
 fn Flatten(
-	Kind:Store::Derived::Kind::Enum,
+	Kind:Store::Derived::Kind::DerivedKindEnum,
 
 	Provenance:&str,
 
@@ -74,20 +74,20 @@ fn Flatten(
 
 	Value:&Value,
 
-	Out:&mut Vec<Store::Derived::Row::Type>,
+	Out:&mut Vec<Store::Derived::Row::DerivedRowType>,
 ) {
-	let Row = |Values:Vec<Store::Derived::Column::Type>| {
-		Store::Derived::Row::Type {
+	let Row = |Values:Vec<Store::Derived::Column::DerivedColumn>| {
+		Store::Derived::Row::DerivedRowType::From_Slots(
 			Kind,
 
-			Key:Path.to_string(),
+			Path.to_string(),
 
 			Values,
 
-			Provenance:Provenance.to_string(),
+			Provenance.to_string(),
 
-			Source_Digest:Source_Digest.to_string(),
-		}
+			Source_Digest.to_string(),
+		)
 	};
 
 	let Base =
@@ -150,7 +150,7 @@ fn Flatten(
 			Values.push(Text_Column("Kind", "Flag"));
 
 			Values
-				.push(Column("Flag", Store::Derived::Value::Enum::Flag(*Flag)));
+				.push(Column("Flag", Store::Derived::Value::DerivedValueEnum::Flag(*Flag)));
 
 			Out.push(Row(Values));
 		},
@@ -164,7 +164,7 @@ fn Flatten(
 
 					Values.push(Column(
 						"Number",
-						Store::Derived::Value::Enum::Unsigned(Unsigned),
+						Store::Derived::Value::DerivedValueEnum::Unsigned(Unsigned),
 					));
 				},
 
@@ -189,15 +189,15 @@ fn Flatten(
 }
 
 fn Rows_Of(
-	Kind:Store::Derived::Kind::Enum,
+	Kind:Store::Derived::Kind::DerivedKindEnum,
 
 	Provenance:&str,
 
 	Source_Digest:&str,
 
 	Root_Value:&Value,
-) -> Vec<Store::Derived::Row::Type> {
-	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
+) -> Vec<Store::Derived::Row::DerivedRowType> {
+	let mut Out:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	Flatten(Kind, Provenance, Source_Digest, "Root", "$", Root_Value, &mut Out);
 
@@ -209,9 +209,9 @@ pub fn Plan_Rows(
 	Plan:&Value,
 
 	Plan_Digest:&str,
-) -> Vec<Store::Derived::Row::Type> {
+) -> Vec<Store::Derived::Row::DerivedRowType> {
 	Rows_Of(
-		Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+		Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
 		"Maintain.KnowledgeDCE@knowledge-dce/5",
 		Plan_Digest,
 		Plan,
@@ -223,18 +223,18 @@ pub fn State_Rows(
 	State:&Value,
 
 	Plan_Digest:&str,
-) -> Vec<Store::Derived::Row::Type> {
+) -> Vec<Store::Derived::Row::DerivedRowType> {
 	Rows_Of(
-		Store::Derived::Kind::Enum::KnowledgeDCEState,
+		Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
 		"Maintain.KnowledgeDCE@knowledge-dce/5",
 		Plan_Digest,
 		State,
 	)
 }
 
-fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
+fn Value_Of(Row:&Store::Derived::Row::DerivedRowType) -> Option<Value> {
 	let Kind = match Row.Column("Kind") {
-		Some(Store::Derived::Value::Enum::Text(Kind)) => Kind.as_str(),
+		Some(Store::Derived::Value::DerivedValueEnum::Text(Kind)) => Kind.as_str(),
 
 		_ => return None,
 	};
@@ -242,7 +242,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 	match Kind {
 		"Text" => {
 			match Row.Column("Text") {
-				Some(Store::Derived::Value::Enum::Text(Text)) => {
+				Some(Store::Derived::Value::DerivedValueEnum::Text(Text)) => {
 					Some(Value::String(Text.clone()))
 				},
 
@@ -252,7 +252,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 
 		"Flag" => {
 			match Row.Column("Flag") {
-				Some(Store::Derived::Value::Enum::Flag(Flag)) => {
+				Some(Store::Derived::Value::DerivedValueEnum::Flag(Flag)) => {
 					Some(Value::Bool(*Flag))
 				},
 
@@ -262,7 +262,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 
 		"Number" => {
 			match Row.Column("Number") {
-				Some(Store::Derived::Value::Enum::Unsigned(Number_Value)) => {
+				Some(Store::Derived::Value::DerivedValueEnum::Unsigned(Number_Value)) => {
 					Some(Value::Number(Number::from(*Number_Value)))
 				},
 
@@ -272,7 +272,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 
 		"NumberText" => {
 			match Row.Column("Text") {
-				Some(Store::Derived::Value::Enum::Text(Text)) => {
+				Some(Store::Derived::Value::DerivedValueEnum::Text(Text)) => {
 					Text.parse::<i64>()
 						.ok()
 						.map(|Number_Value| {
@@ -296,7 +296,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 }
 
 /// Rebuild one typed `serde_json::Value` from flattened rows.
-pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
+pub fn Value_From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Option<Value> {
 	enum Node {
 		Object(BBTreeMap<String, String>),
 
@@ -309,7 +309,7 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 
 	for Row in Rows {
 		let Kind = match Row.Column("Kind") {
-			Some(Store::Derived::Value::Enum::Text(Text)) => Text.as_str(),
+			Some(Store::Derived::Value::DerivedValueEnum::Text(Text)) => Text.as_str(),
 
 			_ => return None,
 		};
@@ -395,8 +395,8 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 pub fn Read_Kind(
 	Root:&Path,
 
-	Kind:Store::Derived::Kind::Enum,
-) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	Kind:Store::Derived::Kind::DerivedKindEnum,
+) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
 	match Open_Snapshot(Root)? {
 		Some(Snapshot) => Read_Kind_From(&Snapshot, Kind),
 
@@ -408,7 +408,7 @@ pub fn Read_Kind(
 /// `None` when the store file is absent.
 pub fn Open_Snapshot(
 	Root:&Path,
-) -> Result<Option<Store::Derived::Read::Snapshot::Type>, String> {
+) -> Result<Option<Store::Derived::Read::Snapshot::ReadSnapshotType>, String> {
 	let Store_Path = Store_Path(Root);
 
 	if !Store_Path.is_file() {
@@ -420,10 +420,10 @@ pub fn Open_Snapshot(
 
 /// Read one derived kind from an open snapshot; `None` when the kind is empty.
 pub fn Read_Kind_From(
-	Snapshot:&Store::Derived::Read::Snapshot::Type,
+	Snapshot:&Store::Derived::Read::Snapshot::ReadSnapshotType,
 
-	Kind:Store::Derived::Kind::Enum,
-) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	Kind:Store::Derived::Kind::DerivedKindEnum,
+) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
 	let Rows = Snapshot.Read(Kind)?;
 
 	if Rows.is_empty() {
@@ -436,15 +436,15 @@ pub fn Read_Kind_From(
 /// Read the stored plan rows.
 pub fn Read_Plan_Rows(
 	Root:&Path,
-) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
-	Read_Kind(Root, Store::Derived::Kind::Enum::KnowledgeDCEPlan)
+) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
+	Read_Kind(Root, Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan)
 }
 
 /// Read the stored state rows.
 pub fn Read_State_Rows(
 	Root:&Path,
-) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
-	Read_Kind(Root, Store::Derived::Kind::Enum::KnowledgeDCEState)
+) -> Result<Option<Vec<Store::Derived::Row::DerivedRowType>>, String> {
+	Read_Kind(Root, Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState)
 }
 
 /// Read and rebuild the stored DCE plan; `None` when absent.

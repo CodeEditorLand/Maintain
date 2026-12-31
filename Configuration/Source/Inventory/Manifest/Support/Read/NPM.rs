@@ -10,7 +10,7 @@
 //!   contract.
 
 /// The name and version one `package.json` declares.
-pub fn Fn(At:&Path) -> Type<(Option<String>, Option<String>)> {
+pub fn Fn(At:&Path) -> ErrorResultType<(Option<String>, Option<String>)> {
 	let File = ::Manifest::NPM::Fn(At)?;
 
 	let File = M!(Take_Some_Or(File, Each, return Ok((None, None))));
@@ -25,8 +25,8 @@ pub fn Fn(At:&Path) -> Type<(Option<String>, Option<String>)> {
 	))
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Manifest::Kind;

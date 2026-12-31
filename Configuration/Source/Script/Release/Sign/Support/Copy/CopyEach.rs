@@ -1,12 +1,12 @@
 //! # Script::Release::Sign::Support::Copy::CopyEach: Copy one path, recursing when it is a directory.
 
 /// Copy one path, recursing when it is a directory.
-pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
-	if fs::metadata(From).map_err(Enum::IO)?.is_dir() {
+pub(crate) fn Fn(From:&Path, To:&Path) -> ErrorResultType<()> {
+	if fs::metadata(From).map_err(RuntimeErrorEnum::IO)?.is_dir() {
 		fs::create_dir_all(To)?;
 
-		for Each in fs::read_dir(From).map_err(Enum::IO)? {
-			let Entry = Each.map_err(Enum::IO)?;
+		for Each in fs::read_dir(From).map_err(RuntimeErrorEnum::IO)? {
+			let Entry = Each.map_err(RuntimeErrorEnum::IO)?;
 
 			crate::Script::Release::Sign::Support::Copy::CopyEach::Fn(
 				&Entry.path(),
@@ -17,13 +17,15 @@ pub(crate) fn Fn(From:&Path, To:&Path) -> Type<()> {
 		return Ok(());
 	}
 
-	fs::copy(From, To).map(|_| ()).map_err(Enum::IO)
+	fs::copy(From, To).map(|_| ()).map_err(RuntimeErrorEnum::IO)
 }
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

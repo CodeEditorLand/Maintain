@@ -13,7 +13,7 @@
 //! - Reads the toolchain once per call; no toolchain selection.
 
 /// The active rustdoc version line.
-pub fn Fn() -> Type<String> {
+pub fn Fn() -> ErrorResultType<String> {
 	let Line = Hosted::Environment::Toolchain::Resolve::Version_Line(
 		Hosted::Environment::Toolchain::Tool::Tool::Rustdoc,
 	)
@@ -23,11 +23,11 @@ pub fn Fn() -> Type<String> {
 
 	match Active.is_empty() {
 		true => {
-			Err(Enum::Refused("rustdoc: not on the search path".to_string()))
+			Err(RuntimeErrorEnum::Refused("rustdoc: not on the search path".to_string()))
 		},
 
 		false => Ok(Active),
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

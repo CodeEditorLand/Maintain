@@ -145,8 +145,15 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::DocumentationCore::{Header, Tree};
-use LibraryMaintain::Documentation::{Publish, Run};
+use ::DocumentationCore::{
+	Header,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::{
+	Publish,
+	Run,
+};

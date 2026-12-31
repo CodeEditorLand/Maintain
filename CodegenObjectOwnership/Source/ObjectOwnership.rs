@@ -41,22 +41,22 @@
 //!   `Element/Common/TypeScript/Function/ObjectOwnershipRegistry.ts`.
 
 /// Emit the Rust and TypeScript per-object ownership projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Derived = Families::Fn(&Store_Path).map_err(Enum::Manifest)?;
+	let Derived = Families::Fn(&Store_Path).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Rows:&[Common::ObjectOwnership::Row::Row] = &Derived.Ownership;
 
 	Common::ObjectOwnership::Validate::Table(Rows).map_err(|Cause| {
-		Enum::Manifest(format!("object-ownership table: {Cause}"))
+		RuntimeErrorEnum::Manifest(format!("object-ownership table: {Cause}"))
 	})?;
 
 	Verify_Runtime_Registries(LandRoot, Rows)?;
 
 	let Tables_Changed = Families::Emit(LandRoot, &Derived, DryRun)
-		.map_err(Enum::Manifest)?;
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Rust_At = LandRoot.join(
 		"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
@@ -104,13 +104,13 @@ pub fn Verify_Runtime_Registries(
 	LandRoot:&Path,
 
 	Rows:&[Common::ObjectOwnership::Row::Row],
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
 			let At = LandRoot.join(Registry.Path);
 
 			let Handle = std::fs::File::open(&At).map_err(|Error| {
-				Enum::Manifest(format!(
+				RuntimeErrorEnum::Manifest(format!(
 					"object-ownership runtime registry {}: {Error}",
 					Registry.Path
 				))
@@ -120,7 +120,7 @@ pub fn Verify_Runtime_Registries(
 
 			for Line in std::io::BufReader::new(Handle).lines() {
 				let Line = Line.map_err(|Error| {
-					Enum::Manifest(format!(
+					RuntimeErrorEnum::Manifest(format!(
 						"object-ownership runtime registry {}: {Error}",
 						Registry.Path
 					))
@@ -132,7 +132,7 @@ pub fn Verify_Runtime_Registries(
 			}
 
 			if !Found {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"object-ownership runtime registry {} does not contain symbol `{}`",
 					Registry.Path, Registry.Symbol
 				)));
@@ -150,4 +150,4 @@ use std::io::BufRead;
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

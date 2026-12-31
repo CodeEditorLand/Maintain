@@ -5,7 +5,7 @@
 fn Fn() {
 	let Plan = crate::Support::Planned::Fn();
 
-	let Fixture = Infer::Contract::Context::Struct {
+	let Fixture = Infer::Contract::Context::ContractContextRowType {
 		Rest:String::from("/usr/bin/true"),
 		..crate::Support::Context::Fn()
 	};
@@ -39,7 +39,5 @@ fn Fn() {
 		"Refused"
 	);
 }
-
-use std::path::PathBuf;
 
 use LibraryMaintain::Build::Driver::Infer;

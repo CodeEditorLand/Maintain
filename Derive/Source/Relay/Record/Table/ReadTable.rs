@@ -19,7 +19,7 @@ pub fn Fn(
 
 	Name:&str,
 
-	Entry:&mut Vec<Entry::Struct>,
+	Entry:&mut Vec<Entry::RecordEntryRow>,
 ) -> Result<(), Vec<String>> {
 	let Some(Init) = &Declarator.init else {
 		return Err(vec![format!("{Path}: `{Name}` is not an object literal")]);
@@ -80,7 +80,7 @@ pub fn Fn(
 
 		let Method = Method.to_string();
 
-		Entry.push(Entry::Struct { Key, Method, Shape, Wire });
+		Entry.push(Entry::RecordEntryRow { Key, Method, Shape, Wire });
 	}
 
 	Ok(())
@@ -88,4 +88,4 @@ pub fn Fn(
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Relay::Record::{Entry, Table::Struct, Unwrap::Fn as Unwrap};
+use crate::Relay::Record::{Entry, Table::RecordTable, Unwrap::Fn as Unwrap};

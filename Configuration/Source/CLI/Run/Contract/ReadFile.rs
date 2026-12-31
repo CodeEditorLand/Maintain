@@ -9,6 +9,6 @@
 /// Read a UTF-8 text file, mapping the IO failure into the runtime error.
 pub(in crate::CLI::Run) fn Fn(
 	Path:&std::path::Path,
-) -> Result<String, ::Generator::Runtime::Error::Enum> {
-	std::fs::read_to_string(Path).map_err(::Generator::Runtime::Error::Enum::IO)
+) -> Result<String, ::Generator::Runtime::Error::RuntimeErrorEnum> {
+	std::fs::read_to_string(Path).map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)
 }

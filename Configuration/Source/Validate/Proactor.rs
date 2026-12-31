@@ -157,7 +157,7 @@ impl Lane {
 
 /// A validation job body: run one named validator with the given options.
 pub type Runner = Arc<
-	dyn Fn(&str, &::ValidateModel::Options::Struct) -> Result<Report, String>
+	dyn Fn(&str, &::ValidateModel::Options::ValidateModelOptionsRow) -> Result<Report, String>
 		+ Send
 		+ Sync
 		+ 'static,
@@ -174,7 +174,7 @@ pub fn Registry_Runner() -> Runner { Arc::new(Run_Registry) }
 pub fn Run_Registry(
 	Name:&str,
 
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> Result<Report, String> {
 	let Checker = crate::Validate::Registry::Find(Name)
 		.ok_or_else(|| format!("unknown validator `{Name}`"))?;
@@ -502,7 +502,7 @@ pub enum Command {
 
 		Root:PathBuf,
 
-		Options: ::ValidateModel::Options::Struct,
+		Options: ::ValidateModel::Options::ValidateModelOptionsRow,
 
 		Options_Key:String,
 
@@ -563,7 +563,7 @@ fn Slot_Lock(
 ///
 /// `JSON`, `Quiet` and `Only` change only printing or selection, not what a
 /// validator computes; `Root` is a separate part of the flight key.
-pub fn Fingerprint(Options:&::ValidateModel::Options::Struct) -> String {
+pub fn Fingerprint(Options:&::ValidateModel::Options::ValidateModelOptionsRow) -> String {
 	format!(
 		"strict={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
 		Options.Strict,
@@ -821,7 +821,7 @@ impl Owner {
 
 		Root:PathBuf,
 
-		Options: ::ValidateModel::Options::Struct,
+		Options: ::ValidateModel::Options::ValidateModelOptionsRow,
 
 		Options_Key:String,
 
@@ -897,7 +897,7 @@ impl Owner {
 		let Handle = match Operations.try_submit_timeout(
 			async move {
 				let Task = Hosted::Execution::Spawn::Blocking(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					move || {
 						// Every validation job runs read-only: enter the
 						// thread-local facts guard on the blocking worker
@@ -1018,7 +1018,7 @@ impl Owner {
 
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = Operations.cancel(Flight.Op).await;
 					},
@@ -1085,7 +1085,7 @@ impl ReactorTrait for Owner {
 
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Reply.send(Operations.cancel(Op).await);
 						},
@@ -1104,7 +1104,7 @@ impl ReactorTrait for Owner {
 
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Reply.send(Operations.cancel_all().await);
 						},
@@ -1173,7 +1173,7 @@ impl Drop for Handle_Inner {
 
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -1208,7 +1208,7 @@ impl Handle {
 
 		Name:impl Into<String>,
 
-		Options:&::ValidateModel::Options::Struct,
+		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Result<Report, String> {
 		self.Validator_In(Lane::Normal, Name, Options).await
 	}
@@ -1227,7 +1227,7 @@ impl Handle {
 
 		Name:impl Into<String>,
 
-		Options:&::ValidateModel::Options::Struct,
+		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Result<Report, String> {
 		let Name = Name.into();
 
@@ -1262,7 +1262,7 @@ impl Handle {
 	pub async fn Run(
 		&self,
 
-		Options:&::ValidateModel::Options::Struct,
+		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Report {
 		self.Run_In(Lane::Normal, Options).await
 	}
@@ -1273,7 +1273,7 @@ impl Handle {
 
 		Lane:Lane,
 
-		Options:&::ValidateModel::Options::Struct,
+		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Report {
 		let Only = Options.Only_Names();
 
@@ -1428,7 +1428,7 @@ pub fn Requested() -> bool {
 /// Falls back to `Validate::Run` when already inside a Tokio runtime (a
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
-pub fn Run(Bag:&::ValidateModel::Options::Struct) -> Report {
+pub fn Run(Bag:&::ValidateModel::Options::ValidateModelOptionsRow) -> Report {
 	if Hosted::Execution::Runtime::Available() {
 		return crate::Validate::Run(Bag);
 	}
@@ -1530,7 +1530,7 @@ fn Launch(
 					// bounded fallback: each in-flight operation settles
 					// exactly once.
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Retry.send(Pending).await;
 						},
@@ -1572,12 +1572,12 @@ mod Tests {
 	use super::*;
 	use ::ValidateModel::Options as Validator_Options;
 
-	fn Bag() -> Validator_Options::Struct {
-		Validator_Options::Struct {
+	fn Bag() -> Validator_Options::ValidateModelOptionsRow {
+		Validator_Options::ValidateModelOptionsRow {
 			Root:Some(
 				std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
 			),
-			..Validator_Options::Struct::default()
+			..Validator_Options::ValidateModelOptionsRow::default()
 		}
 	}
 
@@ -1593,7 +1593,7 @@ mod Tests {
 		Arc::new(
 			|Name:&str,
 
-			 _Options:&Validator_Options::Struct|
+			 _Options:&Validator_Options::ValidateModelOptionsRow|
 			 -> Result<Report, String> { Ok(Pass_Report(Name)) },
 		)
 	}
@@ -1795,7 +1795,7 @@ mod Tests {
 		let Runner:Runner = Arc::new(
 			move |Name:&str,
 
-			      _Options:&Validator_Options::Struct|
+			      _Options:&Validator_Options::ValidateModelOptionsRow|
 			      -> Result<Report, String> {
 				if Name == "slow" {
 					Held.Wait();
@@ -1894,7 +1894,7 @@ mod Tests {
 		let Runner:Runner = Arc::new(
 			move |Name:&str,
 
-			      _Options:&Validator_Options::Struct|
+			      _Options:&Validator_Options::ValidateModelOptionsRow|
 			      -> Result<Report, String> {
 				if Name == "slow" {
 					Held.Wait();
@@ -2012,7 +2012,7 @@ mod Tests {
 		let Runner:Runner = Arc::new(
 			move |Name:&str,
 
-			      _Options:&Validator_Options::Struct|
+			      _Options:&Validator_Options::ValidateModelOptionsRow|
 			      -> Result<Report, String> {
 				Held.Wait();
 
@@ -2107,7 +2107,7 @@ mod Tests {
 		let Runner:Runner = Arc::new(
 			|Name:&str,
 
-			 _Options:&Validator_Options::Struct|
+			 _Options:&Validator_Options::ValidateModelOptionsRow|
 			 -> Result<Report, String> {
 				if !::Facts::Read_Only::Active() {
 					return Err(String::from(
@@ -2138,7 +2138,7 @@ mod Tests {
 		let Runner:Runner = Arc::new(
 			|Name:&str,
 
-			 _Options:&Validator_Options::Struct|
+			 _Options:&Validator_Options::ValidateModelOptionsRow|
 			 -> Result<Report, String> {
 				let mut Report = Report_Model::Report::New(Name);
 
@@ -2189,7 +2189,7 @@ mod Tests {
 	async fn Suite_Reports_Unknown_Only_Names_Like_Sync_Run() {
 		let Handle = Start_With(Options::default(), Pass_Runner(), |_| {});
 
-		let Bag = Validator_Options::Struct {
+		let Bag = Validator_Options::ValidateModelOptionsRow {
 			Root:Some(
 				std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
 			),
@@ -2198,7 +2198,7 @@ mod Tests {
 				String::from("profiles"),
 				String::from("does-not-exist"),
 			]),
-			..Validator_Options::Struct::default()
+			..Validator_Options::ValidateModelOptionsRow::default()
 		};
 
 		let Report = Handle.Run(&Bag).await;

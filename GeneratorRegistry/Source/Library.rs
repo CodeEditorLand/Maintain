@@ -414,6 +414,10 @@ pub fn Splice_Allow() -> &'static [&'static str] {
 		"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
 		// PathLayout: `format!` in the table-validation refusal message only.
 		"Element/Maintain/CodegenPathLayout/Source/PathLayout.rs",
+		// Route: `format!` in the route-table refusal message only.
+		"Element/Maintain/CodegenRoute/Source/Route.rs",
+		// Framework: `format!` in the framework-register refusal message only.
+		"Element/Maintain/CodegenFramework/Source/Framework.rs",
 	]
 }
 
@@ -606,7 +610,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Secrets/CreateEffect.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
 				"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
 				"Element/Mountain/Configuration/Source",
@@ -615,7 +618,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Maintain/CodegenSync/Source/Sync/SkyChannels.ts",
 				"Element/Maintain/CodegenSync/Source/Sync/ChannelEvent.ts",
 				"Element/Maintain/DeriveChannel/Source/Sync/ChannelRouteMap.ts",
-				"Element/Maintain/CodegenSync/Source/Sync/ChannelStubMap.ts",
 				"Element/Maintain/CodegenSync/Source/Sync/Defines.ts",
 			],
 
@@ -630,12 +632,11 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
 				"Element/Wind/Source/Configuration/Defines.ts",
 				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.rs",
-				"Element/Wind/Source/IPC/ChannelStubMap.ts",
 			],
 
 			Renderer:"tsrs",
 
-			Effect:"Render and write the nine IPC and registry artefacts (the channel mirror emits Channel.ts, Channel.Constants.ts and Channel.Table.ts) when their bytes differ",
+			Effect:"Render and write the eight IPC and registry artefacts (the channel mirror emits Channel.ts, Channel.Constants.ts and Channel.Table.ts) when their bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -898,7 +899,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Lifecycle.Event",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Predicate.rs",
 				"Target/Knowledge.redb#DerivedProtocol",
@@ -916,7 +916,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 				"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
-				"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
+				"Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs",
 			],
 
 			Renderer:"tsrs",
@@ -1606,7 +1606,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel",
-				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
@@ -2469,9 +2468,181 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"EnvironmentDescriptor",
 		},
+		Generator {
+			ID:"Maintain.Codegen.Route",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen Route",
+
+			Source:"Element/Maintain/CodegenRoute/Source/Route.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.Route/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen Route",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Common::Domain::Route::{Routes,Profiles,Overlays,Dimension} validated by Routes::Validate/Overlays::Validate/Dimension::Validate and RouteShell::Table::Validate, rendered through Common::Domain::Route::Project::{RoutePolicies,RouteCatalog,RoutePresets,Profiles,ProfileRoutes,Overlays,Dimension_TypeScript} and Common::Domain::RouteShell::Project::{ShellTable,ShellVariants}",
+
+			Inputs:&[
+				"Element/Common/Configuration/Source/Domain/Route",
+				"Element/Common/Configuration/Source/Domain/RouteShell",
+			],
+
+			Outputs:&[
+				"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
+				"Element/Sky/Source/Shell/RouteShell/Value/ShellTable.ts",
+				"Element/Wind/Source/Configuration/Route/Dimension/ExtensionHostValue.ts",
+				"Element/Wind/Source/Configuration/Route/Dimension/ShellValue.ts",
+				"Element/Wind/Source/Configuration/Route/Dimension/TransportValue.ts",
+				"Element/Wind/Source/Configuration/Route/Dimension/WorkbenchValue.ts",
+				"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
+				"Element/Wind/Source/Configuration/Route/Value/ProfileRoutes.ts",
+				"Element/Wind/Source/Configuration/Route/Value/Profiles.ts",
+				"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts",
+				"Element/Wind/Source/Configuration/Route/Value/ShellVariants.ts",
+				"Element/Wind/Source/Configuration/RouteCatalog/Value/RouteCatalog.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the Cocoon route-policy table and Wind route catalog and presets from the Common route table when their bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"Route",
+		},
+		Generator {
+			ID:"Maintain.Codegen.Framework",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen Framework",
+
+			Source:"Element/Maintain/CodegenFramework/Source/Framework.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.Framework/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen Framework",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Carrier::Ontology::Framework::Seed_Descriptors validated by Validate_Register and rendered through CodegenFramework::Framework::Render",
+
+			Inputs:&[
+				"Substrate/Carrier/Source/Ontology/Framework.rs",
+				"Element/Maintain/CodegenFramework/Source",
+			],
+
+			Outputs:&["Documentation/GitHub/FrameworkRegister.md"],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the human-readable framework register document from the Carrier framework descriptor rows when its bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"Framework",
+		},
+		Generator {
+			ID:"Maintain.Codegen.Alembic",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen Alembic",
+
+			Source:"Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.Alembic/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen Alembic",
+
+			Policy:"Mixed",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Carrier::AlembicModel::Seed_Register validated by CodegenFramework::AlembicRegister::Validate_Register and rendered through CodegenFramework::AlembicRegister::{Render_Register,Render_TypeScript_Interface,Render_TypeScript_Function}; published as Store::Derived::Kind::{AlembicFlow,AlembicBenchmarkReport} rows",
+
+			Inputs:&[
+				"Substrate/Carrier/Source/AlembicModel.rs",
+				"Element/Maintain/CodegenFramework/Source",
+			],
+
+			Outputs:&[
+				"Documentation/GitHub/AlembicRegister.md",
+				"Element/Common/TypeScript/Interface/Alembic.ts",
+				"Element/Common/TypeScript/Function/Alembic.ts",
+				"Target/Knowledge.redb#DerivedAlembicFlow",
+				"Target/Knowledge.redb#DerivedAlembicBenchmarkReport",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the Alembic Register document and TypeScript mirror from the Carrier Alembic rows when their bytes differ and publish the derived alembic flow and benchmark report rows",
+
+			Gate:"CodegenCheck",
+
+			Verb:"Alembic",
+		},
 	];
 
 	ROWS
+}
+
+/// The canonical source directories of every registered generator, derived from
+/// the `Source` parent directory of each `Generators()` row in committed order.
+pub fn Generator_Source_Directories() -> Vec<&'static str> {
+	let mut Out:Vec<&'static str> = Vec::new();
+
+	for Row in Generators() {
+		let Directory = match Row.Source.rsplit_once('/') { Some((Parent, _)) => Parent, None => Row.Source };
+
+		if !Directory.is_empty() && !Out.contains(&Directory) { Out.push(Directory); }
+	}
+
+	Out
+}
+
+/// The canonical source directories of every registered derivation and other
+/// artifact, derived from the ledger `Source` parent directory in committed order.
+pub fn Derivation_Source_Directories() -> Vec<&'static str> {
+	let mut Out:Vec<&'static str> = Vec::new();
+
+	for Source in Derivations().iter().map(|Row| Row.Ledger.Source).chain(Other_Artifacts().iter().map(|Row| Row.Ledger.Source)) {
+		let Directory = match Source.rsplit_once('/') { Some((Parent, _)) => Parent, None => Source };
+
+		if !Directory.is_empty() && !Out.contains(&Directory) { Out.push(Directory); }
+	}
+
+	Out
+}
+
+/// Finds the registered generator row owning one codegen verb spelling.
+pub fn Find_Generator_By_Verb(Verb:&'static str) -> Option<&'static Generator> {
+	Generators().iter().find(|Each| Each.Verb == Verb)
 }
 
 /// Every catalog derivation in `Catalog::All` order.
@@ -3328,7 +3499,7 @@ pub fn Derivations() -> &'static [Derivation] {
 		Derivation {
 			ID:"Maintain.Codegen.DTO",
 
-			Version:"dto/7",
+			Version:"dto/8",
 
 			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources, plus the folded cross-language contract codecs (shared module, compact codec runtime module, one module per contract family and compatibility barrel) and DTO certificate",
 
@@ -3372,8 +3543,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
+					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
 				],
 
 				Outputs:&[],
@@ -3418,10 +3589,10 @@ pub fn Derivations() -> &'static [Derivation] {
 				Inputs:&[
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Command.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Command.rs",
-					"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+					"Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/File.rs",
+					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
+					"Element/Mountain/Configuration/Source/IPC/CommandRuntime/Command/Domain.rs",
+					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				],
 
@@ -3711,6 +3882,57 @@ pub fn Derivations() -> &'static [Derivation] {
 				Gate:"WorkspaceTopologyCheck",
 			},
 		},
+		Derivation {
+			ID:"Maintain.SelfSolution",
+
+			Version:"self-solution/1",
+
+			Description:"Canonical self-solution fixed-point/parity/conformance certificate over the Carrier Ontology SelfSolution register",
+
+			Verb:"Derivations",
+
+			Section:Section::Artifacts,
+
+			Artifact_Order:Some(26),
+
+			Ledger:Ledger_Row {
+				ID:"Maintain.SelfSolution",
+
+				Domain:"Maintain",
+
+				Producer:"Maintain SelfSolution",
+
+				Source:"Element/Maintain/Configuration/Source/Derivation/SelfSolution.rs",
+
+				Version:"self-solution/1",
+
+				Schema:"Land.Certificate/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Substrate/Carrier/Source/Ontology/SelfSolution.rs",
+					"Substrate/Carrier/Source/Ontology/SelfSolution/*.rs",
+					"Substrate/Carrier/Source/Ontology.rs",
+					"Substrate/Carrier/Source/ConnectorModel.rs",
+					"Element/Common/TypeScript/Interface/Ontology/SelfSolution.ts",
+					"Element/Maintain/Configuration/Source/Validate/Check/Self_Solution.rs",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Self_Solution_Check.rs",
+				],
+
+				Outputs:&[
+					"Target/SelfSolution/SelfSolution.certificate.json",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only Maintain.SelfSolution",
+
+				Policy:"BuildOnly",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"SelfSolutionCheck",
+			},
+		},
 	];
 
 	static RESOLVED:std::sync::OnceLock<Vec<Derivation>> =
@@ -3797,6 +4019,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					".config/land/profiles.toml",
 					"Element/Maintain/Configuration/Source/Template",
 					"Element/Maintain/TemplateCore/Source",
+					".vscode/land-config.json",
 				],
 
 				Outputs:&[
@@ -3807,6 +4030,12 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					".npmrc",
 					".cargo/config.toml",
 					"Element/README.md",
+					".env.Land*",
+					".vscode/land-config.json",
+					".gitignore",
+					".prettierignore",
+					"rustfmt.toml",
+					".vscode/settings.json",
 				],
 
 				Regen:"cargo run -q -p Maintain -- Template",
@@ -4207,4 +4436,260 @@ pub fn CLI_Verbs() -> Vec<CLI_Verb> {
 	}
 
 	Out
+}
+
+/// Validates one owner row: Name and Root are required.
+pub fn Validate_Owner(Body:&Owner) -> Result<(), String> {
+	if Body.Name.trim().is_empty() || Body.Root.trim().is_empty() {
+		return Err(format!(
+			"generator-registry owner `{}`: Name and Root are required",
+			Body.Name
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one ledger finding row: ID, Detail and Mode=Report are required.
+pub fn Validate_Ledger_Finding(Body:&Ledger_Finding) -> Result<(), String> {
+	if Body.ID.trim().is_empty()
+		|| Body.Detail.trim().is_empty()
+		|| Body.Mode != "Report"
+	{
+		return Err(format!(
+			"generator-registry finding `{}`: ID, Detail and Mode=Report are required",
+			Body.ID
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one ledger row: identity, domain, producer, source, version and schema are required.
+pub fn Validate_Ledger_Row(Body:&Ledger_Row) -> Result<(), String> {
+	if Body.ID.trim().is_empty()
+		|| Body.Domain.trim().is_empty()
+		|| Body.Producer.trim().is_empty()
+		|| Body.Source.trim().is_empty()
+		|| Body.Version.trim().is_empty()
+		|| Body.Schema.trim().is_empty()
+	{
+		return Err(format!(
+			"generator-registry ledger row `{}`: ID, Domain, Producer, Source, Version and Schema are required",
+			Body.ID
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one generator row: identity, owner, producer, source, version, schema, policy, status and model are required.
+pub fn Validate_Generator(Body:&Generator) -> Result<(), String> {
+	if Body.ID.trim().is_empty()
+		|| Body.Owner.trim().is_empty()
+		|| Body.Producer.trim().is_empty()
+		|| Body.Source.trim().is_empty()
+		|| Body.Version.trim().is_empty()
+		|| Body.Schema.trim().is_empty()
+		|| Body.Policy.trim().is_empty()
+		|| Body.Status.trim().is_empty()
+		|| Body.Model.trim().is_empty()
+	{
+		return Err(format!(
+			"generator-registry generator `{}`: ID, Owner, Producer, Source, Version, Schema, Policy, Status and Model are required",
+			Body.ID
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one derivation row: ID, Version and Description are required.
+pub fn Validate_Derivation(Body:&Derivation) -> Result<(), String> {
+	if Body.ID.trim().is_empty()
+		|| Body.Version.trim().is_empty()
+		|| Body.Description.trim().is_empty()
+	{
+		return Err(format!(
+			"generator-registry derivation `{}`: ID, Version and Description are required",
+			Body.ID
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one declared extra artifact: its ledger row is required.
+pub fn Validate_Extra_Artifact(Body:&Extra_Artifact) -> Result<(), String> {
+	Validate_Ledger_Row(&Body.Ledger)
+}
+
+/// Validates one input declaration: Value is required.
+pub fn Validate_Input_Declaration(Body:&Input_Declaration) -> Result<(), String> {
+	if Body.Value.trim().is_empty() {
+		return Err(String::from(
+			"generator-registry input declaration: Value is required",
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one CLI verb row: Name and Description are required.
+pub fn Validate_CLI_Verb(Body:&CLI_Verb) -> Result<(), String> {
+	if Body.Name.trim().is_empty() || Body.Description.trim().is_empty() {
+		return Err(format!(
+			"generator-registry CLI verb `{}`: Name and Description are required",
+			Body.Name
+		));
+	}
+
+	Ok(())
+}
+
+/// Canonical owner-row Container kind (`Body = Owner`).
+Carrier::Define_Container_Kind!(
+	OwnerKind,
+	"GeneratorRegistryOwner",
+	Owner,
+	Columns = ["Name", "Root", "Provides"],
+	Validate = Validate_Owner
+);
+/// Canonical Container row for one owner row.
+pub type OwnerRow = Carrier::Row<OwnerKind>;
+
+/// Canonical ledger-finding-row Container kind (`Body = Ledger_Finding`).
+Carrier::Define_Container_Kind!(
+	LedgerFindingKind,
+	"GeneratorRegistryFinding",
+	Ledger_Finding,
+	Columns = ["ID", "Detail", "Mode", "Writers"],
+	Validate = Validate_Ledger_Finding
+);
+/// Canonical Container row for one ledger finding row.
+pub type FindingRow = Carrier::Row<LedgerFindingKind>;
+
+/// Canonical ledger-row Container kind (`Body = Ledger_Row`).
+Carrier::Define_Container_Kind!(
+	LedgerRowKind,
+	"GeneratorRegistryLedgerRow",
+	Ledger_Row,
+	Columns = ["ID", "Domain", "Producer", "Source", "Version", "Schema", "Certificate", "Certificate_Policy", "Inputs", "Outputs", "Regen", "Policy", "Gate"],
+	Validate = Validate_Ledger_Row
+);
+/// Canonical Container row for one ledger row.
+pub type LedgerRow = Carrier::Row<LedgerRowKind>;
+
+/// Canonical generator-row Container kind (`Body = Generator`).
+Carrier::Define_Container_Kind!(
+	GeneratorKind,
+	"GeneratorRegistryGenerator",
+	Generator,
+	Columns = ["ID", "Owner", "Producer", "Source", "Version", "Schema", "Certificate", "Certificate_Policy", "Regen", "Policy", "Status", "Model", "Inputs", "Outputs", "Renderer", "Effect", "Gate", "Verb"],
+	Validate = Validate_Generator
+);
+/// Canonical Container row for one generator row.
+pub type GeneratorRow = Carrier::Row<GeneratorKind>;
+
+/// Canonical derivation-row Container kind (`Body = Derivation`).
+Carrier::Define_Container_Kind!(
+	DerivationKind,
+	"GeneratorRegistryDerivation",
+	Derivation,
+	Columns = ["ID", "Version", "Description", "Verb", "Section", "Artifact_Order", "Ledger"],
+	Validate = Validate_Derivation
+);
+/// Canonical Container row for one derivation row.
+pub type DerivationRow = Carrier::Row<DerivationKind>;
+
+/// Canonical extra-artifact-row Container kind (`Body = Extra_Artifact`).
+Carrier::Define_Container_Kind!(
+	ExtraArtifactKind,
+	"GeneratorRegistryExtraArtifact",
+	Extra_Artifact,
+	Columns = ["Order", "Ledger"],
+	Validate = Validate_Extra_Artifact
+);
+/// Canonical Container row for one extra artifact row.
+pub type ExtraArtifactRow = Carrier::Row<ExtraArtifactKind>;
+
+/// Canonical input-declaration Container kind (`Body = Input_Declaration`).
+Carrier::Define_Container_Kind!(
+	InputDeclarationKind,
+	"GeneratorRegistryInputDeclaration",
+	Input_Declaration,
+	Columns = ["Kind", "Value"],
+	Validate = Validate_Input_Declaration
+);
+/// Canonical Container row for one input declaration.
+pub type InputDeclarationRow = Carrier::Row<InputDeclarationKind>;
+
+/// Canonical CLI-verb-row Container kind (`Body = CLI_Verb`).
+Carrier::Define_Container_Kind!(
+	CLIVerbKind,
+	"GeneratorRegistryCLIVerb",
+	CLI_Verb,
+	Columns = ["Name", "Description", "Kind"],
+	Validate = Validate_CLI_Verb
+);
+/// Canonical Container row for one registry CLI verb.
+pub type CLIVerbRow = Carrier::Row<CLIVerbKind>;
+
+impl Owner {
+	/// Wraps this owner row as one canonical Container row.
+	pub fn As_Container(&self) -> OwnerRow {
+		OwnerRow::From_Body(format!("Owner/{}", self.Name), *self)
+	}
+}
+
+impl Ledger_Finding {
+	/// Wraps this ledger finding row as one canonical Container row.
+	pub fn As_Container(&self) -> FindingRow {
+		FindingRow::From_Body(format!("Finding/{}", self.ID), *self)
+	}
+}
+
+impl Ledger_Row {
+	/// Wraps this ledger row as one canonical Container row.
+	pub fn As_Container(&self) -> LedgerRow {
+		LedgerRow::From_Body(format!("Ledger/{}", self.ID), *self)
+	}
+}
+
+impl Generator {
+	/// Wraps this generator row as one canonical Container row.
+	pub fn As_Container(&self) -> GeneratorRow {
+		GeneratorRow::From_Body(format!("Generator/{}", self.ID), *self)
+	}
+}
+
+impl Derivation {
+	/// Wraps this derivation row as one canonical Container row.
+	pub fn As_Container(&self) -> DerivationRow {
+		DerivationRow::From_Body(format!("Derivation/{}", self.ID), *self)
+	}
+}
+
+impl Extra_Artifact {
+	/// Wraps this extra artifact row as one canonical Container row.
+	pub fn As_Container(&self) -> ExtraArtifactRow {
+		ExtraArtifactRow::From_Body(format!("Artifact/{}", self.Ledger.ID), *self)
+	}
+}
+
+impl Input_Declaration {
+	/// Wraps this input declaration as one canonical Container row.
+	pub fn As_Container(&self) -> InputDeclarationRow {
+		InputDeclarationRow::From_Body(
+			format!("Input:{}:{}", self.Kind.Label(), self.Value),
+			*self,
+		)
+	}
+}
+
+impl CLI_Verb {
+	/// Wraps this CLI verb row as one canonical Container row.
+	pub fn As_Container(&self) -> CLIVerbRow {
+		CLIVerbRow::From_Body(format!("CLIVerb/{}", self.Name), *self)
+	}
 }

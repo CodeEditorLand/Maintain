@@ -38,7 +38,7 @@ pub fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 		},
 	};
 
-	Out.Records.push(Service::Struct {
+	Out.Records.push(Service::ProjectService {
 		Implementation,
 
 		Kind:Kind.to_string(),
@@ -52,6 +52,6 @@ pub fn Fn(Each:&ast::CallExpression<'_>, Out:&mut Found, Kind:&str) {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Registration::{
-	Extract::{Call::Name::Fn as Name, Found::Struct as Found},
+	Extract::{Call::Name::Fn as Name, Found::ExtractFoundRow as Found},
 	Project::Service,
 };

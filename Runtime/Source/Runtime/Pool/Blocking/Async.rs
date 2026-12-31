@@ -9,16 +9,16 @@
 ///
 /// Returns the error from `Work`, or `Enum::Refused` when the tokio runtime is
 /// unavailable or an item is not run.
-pub fn Fn<Item, Out, Work>(Items:Vec<Item>, Work:Arc<Work>) -> Type<Vec<Out>>
+pub fn Fn<Item, Out, Work>(Items:Vec<Item>, Work:Arc<Work>) -> ErrorResultType<Vec<Out>>
 where
 	Item: Send + Sync + Clone + 'static,
 	Out: Send + 'static,
-	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
+	Work: Fn(&Item) -> ErrorResultType<Out> + Send + Sync + 'static, {
 	Within::Fn(Items, Work, Workers::Fn())
 }
 
 use std::sync::Arc;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::{super::Capacity::Workers, Within};

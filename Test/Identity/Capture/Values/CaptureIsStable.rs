@@ -17,19 +17,10 @@ fn Fn() {
 	assert_eq!(Fingerprint::Fn(&First), Fingerprint::Fn(&Second));
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
 	Dependency,
 	Digest,
-	Error,
 	Fingerprint,
-	Inventory,
-	Profile,
-	Schema,
-	Snapshot,
-	Struct,
 };

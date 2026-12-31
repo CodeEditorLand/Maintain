@@ -2,7 +2,7 @@
 
 /// Write a receipt that names a different projection.
 pub(crate) fn Fn(Root:&Path, Identity:&str) {
-	let Value = Record::Receipt::Type {
+	let Value = Record::Receipt::RecordReceipt {
 		Artifact:Artifact.to_string(),
 
 		Attempt:WriteArtifact(Root),
@@ -25,14 +25,19 @@ pub(crate) fn Fn(Root:&Path, Identity:&str) {
 	Export::Fn::Fn(Root, &Value).expect("the receipt is written");
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use ::Knowledge::{
+	Export,
+	Record,
+};
+
 use ::KnowledgeCore::Reconcile;
-use Tabular::Storage::Table;
 
 use crate::{
-	Config::{Artifact::Const as Artifact, Body::Const as Body},
+	Config::{
+		Artifact::Const as Artifact,
+		Body::Const as Body,
+	},
 	Support::WriteArtifact::Fn as WriteArtifact,
 };

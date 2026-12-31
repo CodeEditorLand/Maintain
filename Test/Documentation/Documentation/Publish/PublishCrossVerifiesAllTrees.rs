@@ -181,8 +181,17 @@ fn Fn() {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::DocumentationCore::{Header, Scope, Tree};
-use LibraryMaintain::Documentation::{Publish, Render, Run};
+use ::DocumentationCore::{
+	Header,
+	Scope,
+	Tree,
+};
+
+use LibraryMaintain::Documentation::{
+	Publish,
+	Render,
+	Run,
+};

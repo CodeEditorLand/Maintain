@@ -90,8 +90,8 @@ fn Make_Service(
 	}
 }
 
-fn Empty_Graph() -> ServiceGraph::Graph::Struct {
-	ServiceGraph::Graph::Struct {
+fn Empty_Graph() -> ServiceGraph::Graph::ServiceGraphGraphRow {
+	ServiceGraph::Graph::ServiceGraphGraphRow {
 		Root:std::path::PathBuf::from("."),
 
 		VsRoot:std::path::PathBuf::from("."),
@@ -118,8 +118,8 @@ fn Empty_Graph() -> ServiceGraph::Graph::Struct {
 	}
 }
 
-fn Empty_Summary() -> ServiceGraph::Summary::Struct {
-	ServiceGraph::Summary::Struct {
+fn Empty_Summary() -> ServiceGraph::Summary::ServiceGraphSummaryRow {
+	ServiceGraph::Summary::ServiceGraphSummaryRow {
 		facts:ServiceGraph::Summary::FactsSummary {
 			services:0,
 			uniqueServiceIDs:0,
@@ -168,10 +168,10 @@ fn Empty_Summary() -> ServiceGraph::Summary::Struct {
 }
 
 fn Result_With(
-	Analysis:ServiceGraph::Analysis::Struct,
-	Graph:ServiceGraph::Graph::Struct,
-) -> ServiceGraph::Result::Struct {
-	ServiceGraph::Result::Struct {
+	Analysis:ServiceGraph::Analysis::ServiceGraphAnalysis,
+	Graph:ServiceGraph::Graph::ServiceGraphGraphRow,
+) -> ServiceGraph::Result::ServiceGraphResultRow {
+	ServiceGraph::Result::ServiceGraphResultRow {
 		Findings:Vec::new(),
 
 		Summary:Empty_Summary(),
@@ -180,7 +180,7 @@ fn Result_With(
 
 		Analysis,
 
-		Bag:ServiceGraph::Bag::Struct {
+		Bag:ServiceGraph::Bag::ServiceGraphBag {
 			Declared:BBTreeSet::new(),
 			AccessorKeys:BBTreeSet::new(),
 			Readers:BBTreeMap::new(),
@@ -192,7 +192,7 @@ fn Result_With(
 			UnusedDeclared:Vec::new(),
 		},
 
-		Tauri:ServiceGraph::Tauri::Struct {
+		Tauri:ServiceGraph::Tauri::ServiceGraphTauri {
 			Consumers:BBTreeMap::new(),
 			Providers:Vec::new(),
 			MissingProviders:Vec::new(),
@@ -632,7 +632,7 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 				),
 			],
 		),
-		vec![ServiceGraph::DisabledImpactEntry::Struct {
+		vec![ServiceGraph::DisabledImpactEntry::ServiceGraphDisabledImpactEntry {
 			service:String::from("workbenchIssueService"),
 
 			registrants:vec![String::from(
@@ -786,9 +786,9 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 	)
 	.expect("writes command fixture");
 
-	let Options = ServiceGraph::Options::Struct {
+	let Options = ServiceGraph::Options::ServiceGraphOptionsRow {
 		MountainSource:Some(String::from(".")),
-		..ServiceGraph::Options::Struct::default()
+		..ServiceGraph::Options::ServiceGraphOptionsRow::default()
 	};
 
 	let Graph = ServiceGraph::BuildTauriStateGraph::Fn(&Root, &Options)
@@ -824,7 +824,7 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 #[test]
 fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 	let Result = Result_With(
-		ServiceGraph::Analysis::Struct {
+		ServiceGraph::Analysis::ServiceGraphAnalysis {
 			Unused:vec![
 				ServiceGraph::Model::UnusedService {
 					id:String::from("browserOnly"),
@@ -893,9 +893,9 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 	let Browser = ServiceGraph::ProfileReachability::Fn(
 		&Result,
-		&ServiceGraph::Profile::Struct {
+		&ServiceGraph::Profile::ServiceGraphProfile {
 			ReachableSides:vec![String::from("browser")],
-			..ServiceGraph::Profile::Struct::default()
+			..ServiceGraph::Profile::ServiceGraphProfile::default()
 		},
 	);
 
@@ -915,7 +915,7 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 	assert_eq!(
 		ServiceGraph::ProfileReachability::Fn(
 			&Result,
-			&ServiceGraph::Profile::Struct {
+			&ServiceGraph::Profile::ServiceGraphProfile {
 				ReachableSides:vec![String::from("node")],
 				DisabledModules:Vec::new(),
 				IncludeUnknown:true,
@@ -934,7 +934,7 @@ fn Validate_Land_Root_Reports_Summary() {
 	let Root = Runtime::Root::Fn::Fn()
 		.expect("Land root is above the test working directory");
 
-	let Options = ServiceGraph::Options::Struct::default();
+	let Options = ServiceGraph::Options::ServiceGraphOptionsRow::default();
 
 	let Result = ServiceGraph::Validate::Fn(&Root, &Options)
 		.expect("static service-graph analysis runs");

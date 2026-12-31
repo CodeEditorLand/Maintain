@@ -45,7 +45,7 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 pub fn Build_From(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<super::Model::Map, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
@@ -162,7 +162,7 @@ pub fn Build_From(
 
 /// Convert the ledger's generator and artifact rows into producer rows.
 fn Collect_Producers(
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Vec<super::Model::Producer> {
 	let mut Producers:Vec<super::Model::Producer> = Vec::new();
 
@@ -527,7 +527,7 @@ fn Generated_Files(Directory:&Path, Skip_Test:bool) -> Vec<PathBuf> {
 
 	let Skip_File = |Name:&str| Is_Transient_File(Name);
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 
 		Suffixes:&[],

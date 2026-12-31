@@ -8,32 +8,32 @@ fn Fn() {
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "HoverShape").Kind,
-		Oracle::Record::Kind::Enum::Interface
+		Oracle::Record::Kind::RecordKindEnum::Interface
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "BaseShape").Kind,
-		Oracle::Record::Kind::Enum::Interface
+		Oracle::Record::Kind::RecordKindEnum::Interface
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "Client").Kind,
-		Oracle::Record::Kind::Enum::Class
+		Oracle::Record::Kind::RecordKindEnum::Class
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "FileType").Kind,
-		Oracle::Record::Kind::Enum::Enum
+		Oracle::Record::Kind::RecordKindEnum::Enum
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "Position").Kind,
-		Oracle::Record::Kind::Enum::TypeAlias
+		Oracle::Record::Kind::RecordKindEnum::TypeAlias
 	);
 
 	assert_eq!(
 		crate::Support::Named::Fn(&Report, "MainContext").Kind,
-		Oracle::Record::Kind::Enum::Variable
+		Oracle::Record::Kind::RecordKindEnum::Variable
 	);
 
 	assert_eq!(Report.Schema, "Maintain.Oracle/2");
@@ -44,7 +44,5 @@ fn Fn() {
 
 	assert_eq!(Report.SourceSHA256.len(), 64);
 }
-
-use std::path::Path;
 
 use Oracle;

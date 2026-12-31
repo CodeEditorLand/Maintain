@@ -24,7 +24,7 @@
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Python")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyPython {
 	/// The manager that owns the requirements; `uv` writes, any other value
 	/// is report-only.
 	#[serde(default)]

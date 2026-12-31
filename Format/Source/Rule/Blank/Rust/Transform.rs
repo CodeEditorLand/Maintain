@@ -15,10 +15,10 @@ pub fn Fn(Source:&str) -> String {
 
 	let mut Out:Vec<&str> = Vec::with_capacity(Lines.len() * 2);
 
-	let mut State = State::Struct::default();
+	let mut State = State::BlankStateRow::default();
 
 	let mut Mid =
-		crate::Rule::Blank::Rust::Support::Scan::Mid::Struct::default();
+		crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid::default();
 
 	let mut Attribute = false;
 
@@ -120,10 +120,9 @@ pub fn Fn(Source:&str) -> String {
 	Out.join("\n")
 }
 
-use ::Generator::Runtime::Error::Result::Type;
-
-use crate::{
-	Outcome,
-	Rule::Blank::{Insert, Scan, State, Step},
-	Target,
+use crate::Rule::Blank::{
+	Insert,
+	Scan,
+	State,
+	Step,
 };

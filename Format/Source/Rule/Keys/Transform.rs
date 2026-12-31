@@ -18,7 +18,7 @@ pub fn Fn(Source:&str, _Path:&Path) -> String {
 	};
 
 	let mut Collector =
-		crate::Rule::Keys::Collector::Struct { Containers:Vec::new(), Source };
+		crate::Rule::Keys::Collector::KeysCollector { Containers:Vec::new(), Source };
 
 	syn::visit::Visit::visit_file(&mut Collector, &Parsed);
 
@@ -94,4 +94,4 @@ typeRoots\": [\"./node_modules/@types\", \"./node_modules\"],\n\t\t\t\"types\": 
 	use super::*;
 }
 
-use std::{fs, path::Path};
+use std::path::Path;

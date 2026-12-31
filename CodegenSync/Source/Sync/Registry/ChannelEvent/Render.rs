@@ -14,7 +14,7 @@
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the derived rows as TypeScript.
-pub fn Fn(Rows:&[Row]) -> Type<String> {
+pub fn Fn(Rows:&[Row]) -> ErrorResultType<String> {
 	let mut Order:Vec<&str> = Vec::new();
 
 	for Each in Rows {
@@ -57,15 +57,15 @@ pub fn Fn(Rows:&[Row]) -> Type<String> {
 	)];
 
 	let Rendered = Render::Fn(super::Constants::Template::Const, &Patches)
-		.map_err(|Each| Enum::Manifest(format!("ChannelEvent: {Each}")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(format!("ChannelEvent: {Each}")))?;
 
 	Ok(Rendered)
 }
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Render,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use super::Row::Struct as Row;
+use super::Row::ChannelEventRowRow as Row;

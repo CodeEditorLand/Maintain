@@ -29,12 +29,12 @@
 ///
 /// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
 /// `Enum::ConfigParse` when its text is not valid JSON.
-pub fn Fn(ConfigPath:&Path) -> Type<BBTreeMap<String, Profile>> {
+pub fn Fn(ConfigPath:&Path) -> RunErrorResultType<BBTreeMap<String, Profile>> {
 	let Content = Hosted::Scan::File::Text(ConfigPath)
-		.map_err(|_Cause| Enum::ConfigNotFound(ConfigPath.to_path_buf()))?;
+		.map_err(|_Cause| RunErrorRunError::ConfigNotFound(ConfigPath.to_path_buf()))?;
 
 	let Config:serde_json::Value = serde_json::from_str(&Content)
-		.map_err(|Cause| Enum::ConfigParse(Cause.to_string()))?;
+		.map_err(|Cause| RunErrorRunError::ConfigParse(Cause.to_string()))?;
 
 	let mut Profiles = BBTreeMap::new();
 
@@ -61,7 +61,7 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use ::RunError::{Enum, Result::Type};
+use ::RunError::{RunErrorRunError, Result::RunErrorResultType};
 
-use ::RunProfileModel::Entry::Struct as Profile;
+use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;
 

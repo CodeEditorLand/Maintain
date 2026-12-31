@@ -37,7 +37,7 @@ pub mod Open;
 pub mod Read;
 
 /// One pinned upstream repository and its memoized lowerings.
-pub struct Struct {
+pub struct DemandSession {
 	/// The opened upstream repository.
 	Repository:Repository,
 
@@ -45,10 +45,10 @@ pub struct Struct {
 	Revision:Oid,
 
 	/// The Salsa database that memoises lowerings.
-	Store:Store::Inventory::Query::Database::Store::Struct,
+	Store:Store::Inventory::Query::Database::Store::DatabaseStoreRow,
 
 	/// The interned source inputs, keyed by `(scope, type)`.
-	Inputs:RefCell<BBTreeMap<(String, String), SourceInput::Struct>>,
+	Inputs:RefCell<BBTreeMap<(String, String), SourceInput::EvaluationSourceInput>>,
 }
 
 use std::cell::RefCell;

@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(
 		Render::Fn(
-			Render::Projection::Enum::Filesystem(Address()),
+			Render::Projection::RenderProjection::Filesystem(Address()),
 			&Each.Identity,
 			&Each.Build
 		),

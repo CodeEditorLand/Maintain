@@ -18,7 +18,7 @@ pub fn Fn(
 
 	File:&str,
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 
 	Consts:&BBTreeMap<String, Target>,
 
@@ -28,7 +28,7 @@ pub fn Fn(
 
 	Scopes:&[BBTreeMap<String, Target>],
 
-	Found:&mut Vec<Emit::Struct>,
+	Found:&mut Vec<Emit::ProjectEmit>,
 ) -> bool {
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
 	{
@@ -120,7 +120,7 @@ use bbtree::unsync::BBTreeMap;
 use crate::{
 	SkyChannel::{
 		Extract::Emit::{
-			Rust::RustCollector::Struct as RustCollector,
+			Rust::RustCollector::RustRustCollector as RustCollector,
 			Target::Enum as Target,
 		},
 		Project::Emit,

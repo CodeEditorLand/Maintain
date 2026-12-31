@@ -30,11 +30,4 @@ pub fn Fn(
 	(Elements, Alone)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::{
-	Command::Run,
-	Pool,
-	Report::{self, Phase},
-};
-
-use ::DocumentationCore::{Header, Scope, Tree};
+use ::DocumentationCore::Scope;

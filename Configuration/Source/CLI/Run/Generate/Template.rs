@@ -21,7 +21,7 @@
 //!   `--Check` exit status stay in `Fn`.
 
 /// Render every Element's exported template into its Markdown index.
-pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> Type<()> {
+pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Changed = Run(&LandRoot, DryRun, Check, Out.as_deref())?;
@@ -51,7 +51,7 @@ fn Run(
 	Check:bool,
 
 	Out:Option<&Path>,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	crate::Template::Run::Fn::Fn(LandRoot, DryRun || Check, Out)
 }
 
@@ -61,5 +61,5 @@ mod Test;
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

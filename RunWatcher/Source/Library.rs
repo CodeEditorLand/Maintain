@@ -82,7 +82,7 @@ pub struct Attachment {
 	pub Generation:Generation,
 
 	/// The running watcher thread; dropping it stops and joins the thread.
-	Handle:Option<Handle::Struct>,
+	Handle:Option<Handle::RunWatcherHandle>,
 }
 
 /// Start a background watcher over `WatchDirs` with the default period.
@@ -94,7 +94,7 @@ pub fn Fn(
 	WatchDirs:&[String],
 
 	Callback:impl Fn() + Send + 'static,
-) -> Type<()> {
+) -> RunErrorResultType<()> {
 	match WatchDirs.is_empty() {
 		true => {
 			Report::Detail(
@@ -133,14 +133,14 @@ pub fn Start(
 	Callback:impl Fn() + Send + 'static,
 
 	Every:std::time::Duration,
-) -> Type<Handle::Struct> {
+) -> RunErrorResultType<Handle::RunWatcherHandle> {
 	let Paths:Vec<String> = WatchDirs.to_vec();
 
 	let Stop = Arc::new(AtomicBool::new(false));
 
 	let Signal = Arc::clone(&Stop);
 
-	Ok(Handle::Struct::New(
+	Ok(Handle::RunWatcherHandle::New(
 		Stop,
 		Hosted::Execution::Spawn::Thread(
 			"maintain-hot-reload-watcher",
@@ -150,7 +150,7 @@ pub fn Start(
 			move || Loop(&Paths, Callback, Every, &Signal),
 		)
 		.map_err(|Cause| {
-			Enum::ProcessStart(format!(
+			RunErrorRunError::ProcessStart(format!(
 				"Failed to start hot-reload watcher: {Cause}"
 			))
 		})?,
@@ -169,7 +169,7 @@ pub fn Start(
 /// # Errors
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
-pub fn Attach(Root:&std::path::Path) -> Type<Attachment> {
+pub fn Attach(Root:&std::path::Path) -> RunErrorResultType<Attachment> {
 	let Dirs = Candidates(Root);
 
 	let Signal = Root.join("Target/Run/reload.signal");
@@ -313,7 +313,7 @@ use std::sync::{
 	atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::RunError::{Enum, Result::Type};
+use ::RunError::{RunErrorRunError, Result::RunErrorResultType};

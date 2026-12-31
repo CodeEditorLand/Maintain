@@ -15,6 +15,4 @@ fn Fn() {
 	.expect("store poison");
 }
 
-use std::path::PathBuf;
-
 use ::Fixture::Environment;

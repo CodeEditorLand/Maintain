@@ -106,9 +106,11 @@ fn Fn() {
 	);
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
-use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Stub};
-use ::DeriveHandler::{Handler};
-use ::DeriveSkyChannel::{SkyChannel};
-use ::Derive::{Define};
+use ::DeriveChannel::Channel::Extract;
+
+use ::DeriveSkyChannel::SkyChannel;

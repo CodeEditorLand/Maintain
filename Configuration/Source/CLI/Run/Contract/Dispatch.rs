@@ -47,7 +47,7 @@
 ///
 /// Returns `Generator::Runtime::Error::Enum` from the selected context, a
 /// missing required flag, or a refused gate, replay or digest check.
-pub fn Fn(Verb:Option<Enum>) -> Type<()> {
+pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
 			Hosted::Execution::Topology::Topology::Maintain().Rayon,
@@ -55,63 +55,63 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	}
 
 	match Verb {
-		Some(Enum::Explore { Store }) => Explore::Fn(Store),
+		Some(CLIVerbEnumType::Explore { Store }) => Explore::Fn(Store),
 
-		Some(Enum::Dispatch { Cap, Store }) => Dispatch::Fn(Cap, Store),
+		Some(CLIVerbEnumType::Dispatch { Cap, Store }) => Dispatch::Fn(Cap, Store),
 
-		Some(Enum::Review { Store }) => Review::Fn(Store),
+		Some(CLIVerbEnumType::Review { Store }) => Review::Fn(Store),
 
-		Some(Enum::Triage { Why, Store }) => Triage::Fn(Why, Store),
+		Some(CLIVerbEnumType::Triage { Why, Store }) => Triage::Fn(Why, Store),
 
-		Some(Enum::Eval { Out, Store }) => Eval::Fn(Out, Store),
+		Some(CLIVerbEnumType::Eval { Out, Store }) => Eval::Fn(Out, Store),
 
-		Some(Enum::Ignore { Motif, Why, Store }) => {
+		Some(CLIVerbEnumType::Ignore { Motif, Why, Store }) => {
 			Ignore::Fn(Motif, Why, Store)
 		},
 
-		Some(Enum::Promote { ID, Store }) => Promote::Fn(ID, Store),
+		Some(CLIVerbEnumType::Promote { ID, Store }) => Promote::Fn(ID, Store),
 
-		Some(Enum::Mine { Ledger, DryRun, Store }) => {
+		Some(CLIVerbEnumType::Mine { Ledger, DryRun, Store }) => {
 			Mine::Fn(Ledger, DryRun, Store)
 		},
 
-		Some(Enum::Corpus { Session, Out, Split, Store }) => {
+		Some(CLIVerbEnumType::Corpus { Session, Out, Split, Store }) => {
 			Corpus::Fn(Session, Out, Split, Store)
 		},
 
-		Some(Enum::Place { Store }) => Place::Fn(Store),
+		Some(CLIVerbEnumType::Place { Store }) => Place::Fn(Store),
 
-		Some(Enum::Pages { Variant, Store }) => Pages::Fn(Variant, Store),
+		Some(CLIVerbEnumType::Pages { Variant, Store }) => Pages::Fn(Variant, Store),
 
-		Some(Enum::Workaround { Store }) => Workaround::Fn(Store),
+		Some(CLIVerbEnumType::Workaround { Store }) => Workaround::Fn(Store),
 
-		Some(Enum::Claim { Element, From, Kind, Variant, All, Store }) => {
+		Some(CLIVerbEnumType::Claim { Element, From, Kind, Variant, All, Store }) => {
 			Claim::Fn(Element, From, Kind, Variant, All, Store)
 		},
 
-		Some(Enum::Parse { At }) => Parse::Fn(At),
+		Some(CLIVerbEnumType::Parse { At }) => Parse::Fn(At),
 
-		Some(Enum::TypeCheck { Path, Fast, SkipLibCheck }) => {
+		Some(CLIVerbEnumType::TypeCheck { Path, Fast, SkipLibCheck }) => {
 			TypeCheck::Fn(Path, Fast, SkipLibCheck)
 		},
 
-		Some(Enum::Duplicates { Store }) => Duplicates::Fn(Store),
+		Some(CLIVerbEnumType::Duplicates { Store }) => Duplicates::Fn(Store),
 
-		Some(Enum::Publish { Element, Kind, At, Variant, Store }) => {
+		Some(CLIVerbEnumType::Publish { Element, Kind, At, Variant, Store }) => {
 			Publish::Fn(Element, Kind, At, Variant, Store)
 		},
 
-		Some(Enum::Ask { Element, Kind, Digest, Store }) => {
+		Some(CLIVerbEnumType::Ask { Element, Kind, Digest, Store }) => {
 			Ask::Fn(Element, Kind, Digest, Store)
 		},
 
-		Some(Enum::Tick { Facts, Store }) => Tick::Fn(Facts, Store),
+		Some(CLIVerbEnumType::Tick { Facts, Store }) => Tick::Fn(Facts, Store),
 
-		Some(Enum::Knowledge { Ingest, Store, Show }) => {
+		Some(CLIVerbEnumType::Knowledge { Ingest, Store, Show }) => {
 			Knowledge::Fn(Ingest, Store, Show)
 		},
 
-		Some(Enum::KnowledgeDCE {
+		Some(CLIVerbEnumType::KnowledgeDCE {
 			Root,
 			Check,
 			JSON,
@@ -125,37 +125,37 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			)
 		},
 
-		Some(Enum::Provenance { Root, Check, JSON }) => {
+		Some(CLIVerbEnumType::Provenance { Root, Check, JSON }) => {
 			Provenance::Fn(Root, Check, JSON)
 		},
 
-		Some(Enum::Resolve { Facts }) => Resolve::Fn(Facts),
+		Some(CLIVerbEnumType::Resolve { Facts }) => Resolve::Fn(Facts),
 
-		Some(Enum::Plan { Variant, Facts, Out, Check }) => {
+		Some(CLIVerbEnumType::Plan { Variant, Facts, Out, Check }) => {
 			Plan::Fn(Variant, Facts, Out, Check)
 		},
 
-		Some(Enum::Receipt { Subject, Variant, Tree, Facts, Out, Show }) => {
+		Some(CLIVerbEnumType::Receipt { Subject, Variant, Tree, Facts, Out, Show }) => {
 			Receipt::Fn(Subject, Variant, Tree, Facts, Out, Show)
 		},
 
-		Some(Enum::Verify { A, B }) => Verify::Fn(A, B),
+		Some(CLIVerbEnumType::Verify { A, B }) => Verify::Fn(A, B),
 
-		Some(Enum::Reconcile { Plan, Receipt }) => Reconcile::Fn(Plan, Receipt),
+		Some(CLIVerbEnumType::Reconcile { Plan, Receipt }) => Reconcile::Fn(Plan, Receipt),
 
-		Some(Enum::Policy) => Policy::Fn(),
+		Some(CLIVerbEnumType::Policy) => Policy::Fn(),
 
-		Some(Enum::Scopes) => Scopes::Fn(),
+		Some(CLIVerbEnumType::Scopes) => Scopes::Fn(),
 
-		Some(Enum::Invocation { Path }) => Invocation::Fn(Path),
+		Some(CLIVerbEnumType::Invocation { Path }) => Invocation::Fn(Path),
 
-		Some(Enum::ReceiptFile { Path }) => ReceiptFile::Fn(Path),
+		Some(CLIVerbEnumType::ReceiptFile { Path }) => ReceiptFile::Fn(Path),
 
-		Some(Enum::Activation { Path }) => Activation::Fn(Path),
+		Some(CLIVerbEnumType::Activation { Path }) => Activation::Fn(Path),
 
-		Some(Enum::Declare { Path, All }) => Declare::Fn(Path, All),
+		Some(CLIVerbEnumType::Declare { Path, All }) => Declare::Fn(Path, All),
 
-		Some(Enum::Gate {
+		Some(CLIVerbEnumType::Gate {
 			Out,
 			Changed,
 			Affected,
@@ -183,31 +183,31 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			JSONL,
 		),
 
-		Some(Enum::Census { Tree, Out, ByCrate }) => {
+		Some(CLIVerbEnumType::Census { Tree, Out, ByCrate }) => {
 			Census::Fn(Tree, Out, ByCrate)
 		},
 
-		Some(Enum::Catalogue) => Catalogue::Fn(),
+		Some(CLIVerbEnumType::Catalogue) => Catalogue::Fn(),
 
-		Some(Enum::Manifest { Path }) => Manifest::Fn(Path),
+		Some(CLIVerbEnumType::Manifest { Path }) => Manifest::Fn(Path),
 
-		Some(Enum::Cell { Path }) => Cell::Fn(Path),
+		Some(CLIVerbEnumType::Cell { Path }) => Cell::Fn(Path),
 
-		Some(Enum::Provider { Path }) => Provider::Fn(Path),
+		Some(CLIVerbEnumType::Provider { Path }) => Provider::Fn(Path),
 
-		Some(Enum::Material { Path }) => Material::Fn(Path),
+		Some(CLIVerbEnumType::Material { Path }) => Material::Fn(Path),
 
-		Some(Enum::Assembly { Path }) => Assembly::Fn(Path),
+		Some(CLIVerbEnumType::Assembly { Path }) => Assembly::Fn(Path),
 
-		Some(Enum::Graph { Path }) => Graph::Fn(Path),
+		Some(CLIVerbEnumType::Graph { Path }) => Graph::Fn(Path),
 
-		Some(Enum::Dev) => Dev::Fn(),
+		Some(CLIVerbEnumType::Dev) => Dev::Fn(),
 
-		Some(Enum::Repository { Operation, DryRun, Name, Tree }) => {
+		Some(CLIVerbEnumType::Repository { Operation, DryRun, Name, Tree }) => {
 			Repository::Fn(Operation, DryRun, Name, Tree)
 		},
 
-		Some(Enum::Update {
+		Some(CLIVerbEnumType::Update {
 			Operation,
 			Mode,
 			Ecosystem,
@@ -216,9 +216,11 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Install,
 		}) => Update::Fn(Operation, Mode, Ecosystem, DryRun, Dangerous, Install),
 
-		Some(Enum::Format { Only, DryRun }) => Format::Fn(Only, DryRun),
+		Some(CLIVerbEnumType::Format { Only, DryRun, Check }) => {
+			Format::Fn(Only, DryRun, Check)
+		},
 
-		Some(Enum::Icon {
+		Some(CLIVerbEnumType::Icon {
 			Variant,
 			Flavor,
 			Profile,
@@ -227,38 +229,38 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Check,
 		}) => Icon::Fn(Variant, Flavor, Profile, Output, DryRun, Check),
 
-		Some(Enum::Codegen { Operation, DryRun, Check }) => {
+		Some(CLIVerbEnumType::Codegen { Operation, DryRun, Check }) => {
 			Codegen::Fn(Operation, DryRun, Check)
 		},
 
-		Some(Enum::Implementation { DryRun, Check }) => {
+		Some(CLIVerbEnumType::Implementation { DryRun, Check }) => {
 			Implementation::Fn(DryRun, Check)
 		},
 
-		Some(Enum::Documentation { Operation, Only, DryRun, Full, Release }) => {
+		Some(CLIVerbEnumType::Documentation { Operation, Only, DryRun, Full, Release }) => {
 			Documentation::Fn(Operation, Only, DryRun, Full, Release)
 		},
 
-		Some(Enum::Template { DryRun, Check, Out }) => {
+		Some(CLIVerbEnumType::Template { DryRun, Check, Out }) => {
 			Template::Fn(DryRun, Check, Out)
 		},
 
-		Some(Enum::Manual { DryRun, Check }) => Manual::Fn(DryRun, Check),
+		Some(CLIVerbEnumType::Manual { DryRun, Check }) => Manual::Fn(DryRun, Check),
 
-		Some(Enum::Regenerate { DryRun, Full, Release, Outcomes, JSON, JSONL }) => {
+		Some(CLIVerbEnumType::Regenerate { DryRun, Full, Release, Outcomes, JSON, JSONL }) => {
 			Regenerate::Run::Fn(DryRun, Full, Release, Outcomes, JSON, JSONL)
 		},
 
-		Some(Enum::Derive {
+		Some(CLIVerbEnumType::Derive {
 			Source,
 			Out,
 			Revision,
-			Type,
+			ErrorResultType,
 			Dependency,
 			DryRun,
-		}) => Derive::Fn(Source, Out, Revision, Type, Dependency, DryRun),
+		}) => Derive::Fn(Source, Out, Revision, ErrorResultType, Dependency, DryRun),
 
-		Some(Enum::Script {
+		Some(CLIVerbEnumType::Script {
 			Operation,
 			Action,
 			Name,
@@ -267,15 +269,15 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			DryRun,
 		}) => Script::Fn(Operation, Action, Name, Event, Property, DryRun),
 
-		Some(Enum::Release { Version, From, To, DryRun, Apply }) => {
+		Some(CLIVerbEnumType::Release { Version, From, To, DryRun, Apply }) => {
 			Release::Fn(Version, From, To, DryRun, Apply)
 		},
 
-		Some(Enum::Integration { Apply }) => Integration::Fn(Apply),
+		Some(CLIVerbEnumType::Integration { Apply }) => Integration::Fn(Apply),
 
-		Some(Enum::List { Fork, Org, DryRun }) => List::Fn(Fork, Org, DryRun),
+		Some(CLIVerbEnumType::List { Fork, Org, DryRun }) => List::Fn(Fork, Org, DryRun),
 
-		Some(Enum::Test {
+		Some(CLIVerbEnumType::Test {
 			Check,
 			DryRun,
 			Telemetry,
@@ -313,7 +315,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			)
 		},
 
-		Some(Enum::Transfer {
+		Some(CLIVerbEnumType::Transfer {
 			Source,
 			Destination,
 			Repository,
@@ -333,69 +335,69 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			)
 		},
 
-		Some(Enum::Console { Store, Publish, Run }) => {
+		Some(CLIVerbEnumType::Console { Store, Publish, Run }) => {
 			Console::Fn(Store, Publish, Run)
 		},
 
-		Some(Enum::Debug) => Debug::Fn(),
+		Some(CLIVerbEnumType::Debug) => Debug::Fn(),
 
-		Some(Enum::Build { Argument }) => Build::Fn(Argument),
+		Some(CLIVerbEnumType::Build { Argument }) => Build::Fn(Argument),
 
-		Some(Enum::Infer { DryRun }) => crate::Build::Driver::Infer::Fn(DryRun),
+		Some(CLIVerbEnumType::Infer { DryRun }) => crate::Build::Driver::Infer::Fn(DryRun),
 
-		Some(Enum::Substitute { Service, DryRun }) => {
+		Some(CLIVerbEnumType::Substitute { Service, DryRun }) => {
 			Substitute::Fn(Service, DryRun)
 		},
 
-		Some(Enum::Run { Argument }) => Run::Fn(Argument),
+		Some(CLIVerbEnumType::Run { Argument }) => Run::Fn(Argument),
 
-		Some(Enum::Watch { Port, Variant }) => Watch::Fn(Port, Variant),
+		Some(CLIVerbEnumType::Watch { Port, Variant }) => Watch::Fn(Port, Variant),
 
-		Some(Enum::Serve { Root, Host, Port, Arguments }) => {
+		Some(CLIVerbEnumType::Serve { Root, Host, Port, Arguments }) => {
 			Serve::Fn(Root, Host, Port, Arguments)
 		},
 
-		Some(Enum::Eliminate { Argument }) => Eliminate::Fn(Argument),
+		Some(CLIVerbEnumType::Eliminate { Argument }) => Eliminate::Fn(Argument),
 
-		Some(Enum::Container { Operation }) => Container::Fn(Operation),
+		Some(CLIVerbEnumType::TelemetryStack { Operation }) => TelemetryStack::Fn(Operation),
 
-		Some(Enum::FactKeys { Check }) => FactKeys::Fn(Check),
+		Some(CLIVerbEnumType::FactKeys { Check }) => FactKeys::Fn(Check),
 
-		Some(Enum::LanguageAssociations { Check }) => {
+		Some(CLIVerbEnumType::LanguageAssociations { Check }) => {
 			LanguageAssociations::Fn(Check)
 		},
 
-		Some(Enum::AssetTables { Check }) => AssetTables::Fn(Check),
+		Some(CLIVerbEnumType::AssetTables { Check }) => AssetTables::Fn(Check),
 
-		Some(Enum::CommandWire { Check }) => CommandWire::Fn(Check),
+		Some(CLIVerbEnumType::CommandWire { Check }) => CommandWire::Fn(Check),
 
-		Some(Enum::Ownership { Check, AcceptSizeBaseline }) => {
+		Some(CLIVerbEnumType::Ownership { Check, AcceptSizeBaseline }) => {
 			Ownership::Fn(Check, AcceptSizeBaseline)
 		},
 
-		Some(Enum::WorkspaceTopology { Check }) => WorkspaceTopology::Fn(Check),
+		Some(CLIVerbEnumType::WorkspaceTopology { Check }) => WorkspaceTopology::Fn(Check),
 
-		Some(Enum::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
+		Some(CLIVerbEnumType::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
 
-		Some(Enum::StateAuthority { Check }) => StateAuthority::Fn(Check),
+		Some(CLIVerbEnumType::StateAuthority { Check }) => StateAuthority::Fn(Check),
 
-		Some(Enum::Facts { Check }) => Facts::Fn(Check),
+		Some(CLIVerbEnumType::Facts { Check }) => Facts::Fn(Check),
 
-		Some(Enum::ContributionGraph { Operation }) => {
+		Some(CLIVerbEnumType::ContributionGraph { Operation }) => {
 			ContributionGraph::Fn(Operation)
 		},
 
-		Some(Enum::Derivations { Operation }) => Derivations::Fn(Operation),
+		Some(CLIVerbEnumType::Derivations { Operation }) => Derivations::Fn(Operation),
 
-		Some(Enum::FeatureMatrix { Check }) => FeatureMatrix::Fn(Check),
+		Some(CLIVerbEnumType::FeatureMatrix { Check }) => FeatureMatrix::Fn(Check),
 
-		Some(Enum::FeatureCore { Check }) => FeatureCore::Fn(Check),
+		Some(CLIVerbEnumType::FeatureCore { Check }) => FeatureCore::Fn(Check),
 
-		Some(Enum::FeatureConformance { Check, AcceptBaseline }) => {
+		Some(CLIVerbEnumType::FeatureConformance { Check, AcceptBaseline }) => {
 			FeatureConformance::Fn(Check, AcceptBaseline)
 		},
 
-		Some(Enum::ServiceGraph {
+		Some(CLIVerbEnumType::ServiceGraph {
 			JSON,
 			Out,
 			Disabled,
@@ -404,9 +406,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Root,
 		}) => ServiceGraph::Fn(JSON, Out, Disabled, Sides, NoWitness, Root),
 
-		Some(Enum::Tools { Operation }) => crate::Tools::Fn(Operation),
+		Some(CLIVerbEnumType::Tools { Operation }) => crate::Tools::Fn(Operation),
 
-		Some(Enum::Clean {
+		Some(CLIVerbEnumType::Clean {
 			Operation,
 			Apply,
 			Force,
@@ -444,7 +446,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			})
 		},
 
-		Some(Enum::Validate {
+		Some(CLIVerbEnumType::Validate {
 			Only,
 			Strict,
 			JSON,
@@ -490,9 +492,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			)
 		},
 
-		Some(Enum::Legacy { Command }) => Legacy::Fn(Command),
+		Some(CLIVerbEnumType::Legacy { Command }) => Legacy::Fn(Command),
 
-		Some(Enum::Performance {
+		Some(CLIVerbEnumType::Performance {
 			Sample,
 			Baseline,
 			Output,
@@ -524,7 +526,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
 	CLI::{
@@ -614,16 +616,16 @@ use crate::{
 			Workspace::{
 				Build,
 				Clean,
-				Container,
 				Debug,
 				Dev,
 				Legacy,
 				List,
 				Policy,
 				Scopes,
+				TelemetryStack,
 			},
 		},
-		Verb::Enum,
+		Verb::CLIVerbEnumType,
 	},
 	Regenerate,
 };

@@ -29,7 +29,7 @@
 /// Returns `Generator::Runtime::Error::Enum::Refused` when the Land root cannot
 /// be resolved, the Tokio runtime cannot start, the Rest `Watch --Live` verb
 /// cannot be parsed, or the watcher returns an error.
-pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
+pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let From_Env = Hosted::Environment::Read::String("LiveReloadPort");
@@ -43,13 +43,13 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 	super::Apply::Fn(&super::Environment::Fn(&Root, Port, &Variant));
 
 	let Verb = super::Verb::Fn(Port, &Variant)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Runtime = Hosted::Execution::Runtime::Build(
 		Hosted::Execution::Topology::Topology::Maintain().Tokio,
 	)
 	.map_err(|Cause| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"watch runtime: {Cause}"
 		))
 	})?;
@@ -59,8 +59,8 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 		Rest::CLI::Run::Fn::Fn(Some(Verb)),
 	)
 	.map_err(|Cause| {
-		::Generator::Runtime::Error::Enum::Refused(format!("watch: {Cause}"))
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!("watch: {Cause}"))
 	})
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

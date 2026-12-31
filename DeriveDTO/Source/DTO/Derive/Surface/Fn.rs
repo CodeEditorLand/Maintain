@@ -178,17 +178,16 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 	Ok(Project { Families, Classification })
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
+
 use syn::{
-	Attribute,
 	Fields,
-	GenericArgument,
 	Item,
-	Lit,
-	LitStr,
-	PathArguments,
 	Type,
 	parse::Parser as _,
 };
@@ -201,19 +200,19 @@ use crate::DTO::{
 		Read_Families::Fn as Read_Families,
 	},
 	Manifest::{
-		Classification::Struct as Classification,
-		Family::Struct as Family,
-		Outputs::Struct as Outputs,
+		Classification::ManifestClassification as Classification,
+		Family::ManifestFamilyRow as Family,
+		Outputs::ManifestOutputs as Outputs,
 	},
 	Model::{
-		Family_Model::Struct as Family_Model,
-		Field_Model::Struct as Field_Model,
-		Item_Model::Struct as Item_Model,
-		Project::Struct as Project,
-		Variant_Model::Struct as Variant_Model,
+		Family_Model::ModelFamily_Model as Family_Model,
+		Field_Model::ModelField_Model as Field_Model,
+		Item_Model::ModelItem_Model as Item_Model,
+		Project::ModelProject as Project,
+		Variant_Model::ModelVariant_Model as Variant_Model,
 	},
 	Parse::Parse_Families::Fn as Parse_Families,
-	Raw::Raw_Family::Struct as Raw_Family,
+	Raw::Raw_Family::RawRaw_Family as Raw_Family,
 	Resolve::{
 		Find_Manifest_Item::Fn as Find_Manifest_Item,
 		Resolve_Type::Fn as Resolve_Type,

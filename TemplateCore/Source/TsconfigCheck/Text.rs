@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Name, Model) -> Result<String, String>`: fills the shared
-//!   `Source.json.template` through `Hosted::Template::Placeholder::Fn` (one
+//!   `Source.json.template` through `Hosted::Template::Substitute::Fn` (one
 //!   deterministic pass, unknown or malformed placeholders refused) with
 //!   `Hosted::Template::Escape::Fn` JSON-body escaping for `RootDir`, then
 //!   validates the result as JSON and renders it through Topcoat.
@@ -68,13 +68,13 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 	}
 
 	let RootDir = Hosted::Template::Escape::Fn(
-		&Hosted::Template::Mode::Enum::JSON,
+		&Hosted::Template::Mode::TemplateModeEnum::JSON,
 		Model.RootDir,
 	);
 
 	let IncludeText = format!("[{}]", Include.join(", "));
 
-	let Rendered = Hosted::Template::Placeholder::Fn(
+	let Rendered = Hosted::Template::Substitute::Fn(
 		Source,
 		&[
 			("DeclarationBlock", Declaration.as_str()),
@@ -92,4 +92,4 @@ pub fn Fn(Name:&str, Model:&Model) -> Result<String, String> {
 	super::super::Render::Fn(super::Template::Fn(Rendered))
 }
 
-use super::{Model::Struct as Model, Source::Const as Source};
+use super::{Model::TsconfigCheckModelRow as Model, Source::Const as Source};

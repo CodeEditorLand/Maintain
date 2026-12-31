@@ -27,7 +27,7 @@
 
 /// The build command template declared for one profile.
 pub fn Fn(
-	Configuration:&crate::Configuration::Struct,
+	Configuration:&crate::Configuration::MaintainConfigurationRow,
 
 	Name:&str,
 ) -> Option<String> {

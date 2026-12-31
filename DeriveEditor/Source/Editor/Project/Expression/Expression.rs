@@ -16,11 +16,11 @@
 /// `Unsupported` reason on its member instead.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "Kind")]
-pub enum Enum {
+pub enum ExpressionExpression {
 	/// Read a field from a value: `target.name`.
 	Member {
 		/// The value the field is read from.
-		Target:Box<Enum>,
+		Target:Box<ExpressionExpression>,
 
 		/// The field name, in upstream spelling.
 		Name:String,
@@ -63,10 +63,10 @@ pub enum Enum {
 	/// join without the projection inventing a conversion per operand.
 	Concat {
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Build a record from named fields.
@@ -86,10 +86,10 @@ pub enum Enum {
 		Operator:Arithmetic,
 
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Coerce a number to a signed 32-bit integer: `value | 0`.
@@ -99,13 +99,13 @@ pub enum Enum {
 	/// `as i32` rather than reimplementing the coercion.
 	Int32Coerce {
 		/// The coerced value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// `!value` over a boolean.
 	Not {
 		/// The negated value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// `!value` over a value that may be absent: `value.is_none()`.
@@ -115,13 +115,13 @@ pub enum Enum {
 	/// confused in the consumer.
 	IsNone {
 		/// The tested value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// `Some(value)`, when a non-optional value reaches an optional parameter.
 	Some {
 		/// The wrapped value.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 	},
 
 	/// Read a field through a presence check: `value.as_ref().unwrap().name`.
@@ -131,7 +131,7 @@ pub enum Enum {
 	/// same `&&` chain.
 	Narrowed {
 		/// The optional value being narrowed.
-		Value:Box<Enum>,
+		Value:Box<ExpressionExpression>,
 
 		/// The field read after the check.
 		Name:String,
@@ -144,7 +144,7 @@ pub enum Enum {
 	/// the projected type says so.
 	Length {
 		/// The array whose count is read.
-		Target:Box<Enum>,
+		Target:Box<ExpressionExpression>,
 	},
 
 	/// Invoke a value: `callee(argument, ..)`.
@@ -155,10 +155,10 @@ pub enum Enum {
 	/// exist.
 	Invoke {
 		/// The value being called.
-		Callee:Box<Enum>,
+		Callee:Box<ExpressionExpression>,
 
 		/// The arguments, in source order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// A closure value: `(v) => body`.
@@ -175,7 +175,7 @@ pub enum Enum {
 		Type:Option<String>,
 
 		/// The body, lowered with the parameter in scope.
-		Body:Box<Enum>,
+		Body:Box<ExpressionExpression>,
 	},
 
 	/// Compare two expressions.
@@ -184,10 +184,10 @@ pub enum Enum {
 		Operator:Comparison,
 
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Combine two booleans.
@@ -196,10 +196,10 @@ pub enum Enum {
 		Operator:Logic,
 
 		/// The left operand.
-		Left:Box<Enum>,
+		Left:Box<ExpressionExpression>,
 
 		/// The right operand.
-		Right:Box<Enum>,
+		Right:Box<ExpressionExpression>,
 	},
 
 	/// Invoke one realised operation of this projection.
@@ -211,7 +211,7 @@ pub enum Enum {
 		Method:String,
 
 		/// The arguments, in source order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Invoke a realised instance operation on the receiver: `this.name(..)`.
@@ -220,7 +220,7 @@ pub enum Enum {
 		Name:String,
 
 		/// The arguments, in source order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Call one qualified intrinsic the vocabulary names.
@@ -229,7 +229,7 @@ pub enum Enum {
 		Intrinsic:Intrinsic,
 
 		/// The arguments, in source order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 
 	/// Construct a carried type from its fields: `new Type(..)`.
@@ -243,7 +243,7 @@ pub enum Enum {
 		Type:String,
 
 		/// The field values, in the projected field order.
-		Argument:Vec<Enum>,
+		Argument:Vec<ExpressionExpression>,
 	},
 }
 
@@ -251,15 +251,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::Editor::Project::{
 	Expression::{
-		Arithmetic::Enum as Arithmetic,
-		Comparison::Enum as Comparison,
-		Intrinsic::Enum as Intrinsic,
-		Logic::Enum as Logic,
+		Arithmetic::ExpressionArithmetic as Arithmetic,
+		Comparison::ExpressionComparison as Comparison,
+		Intrinsic::ExpressionIntrinsic as Intrinsic,
+		Logic::ExpressionLogic as Logic,
 	},
 	Model::{
-		Field::Struct as Field,
-		Parameter::Struct as Parameter,
-		RecordField::Struct as RecordField,
-		Type::Struct as Type,
+		Field::ModelField as Field,
+		Parameter::ModelParameter as Parameter,
+		RecordField::ModelRecordField as RecordField,
+		Type::ProjectModelRow as Type,
 	},
 };

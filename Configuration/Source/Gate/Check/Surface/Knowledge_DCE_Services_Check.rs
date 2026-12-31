@@ -38,7 +38,7 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Options = ::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::ServiceGraphOptionsRow {
 		Witness:false,
 		..Default::default()
 	};

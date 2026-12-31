@@ -22,4 +22,4 @@ pub(crate) fn Fn() -> (Context, PathBuf) {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;
+use LibraryMaintain::Build::Driver::Export::Contract::Context::ContractContextRowType as Context;

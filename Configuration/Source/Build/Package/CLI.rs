@@ -36,7 +36,7 @@
 pub mod Verb {
 	/// One package-manifest operation.
 	#[derive(clap::Subcommand, Debug, Clone)]
-	pub enum Enum {
+	pub enum CLIVerbEnumType {
 		/// Materialize, emit and verify one portable package for a profile.
 		#[command(name = "Stage")]
 		Stage {
@@ -120,12 +120,12 @@ pub mod Verb {
 
 /// Dispatch one `Build Package` subcommand.
 pub fn Run(
-	Command:&Verb::Enum,
+	Command:&Verb::CLIVerbEnumType,
 
-	Config:&crate::Configuration::Struct,
-) -> Type<()> {
+	Config:&crate::Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<()> {
 	match Command {
-		Verb::Enum::Stage {
+		Verb::CLIVerbEnumType::Stage {
 			Profile,
 
 			Package_Root,
@@ -150,7 +150,7 @@ pub fn Run(
 				Config,
 			)
 			.map_err(|Why| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"resolve build plan for '{Profile}': {Why}"
 				))
 			})?;
@@ -171,7 +171,7 @@ pub fn Run(
 				&Context.Environment,
 				&Request,
 			)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 			let Manifest = &Outcome.Manifest;
 
@@ -214,14 +214,14 @@ pub fn Run(
 			Ok(())
 		},
 
-		Verb::Enum::Verify { Package_Root, JSON } => {
+		Verb::CLIVerbEnumType::Verify { Package_Root, JSON } => {
 			let Report =
 				crate::Build::Package::Verify::Verify_Package(Package_Root);
 
 			if *JSON {
 				let Text =
 					serde_json::to_string_pretty(&Report).map_err(|Why| {
-						Enum::Refused(format!("render verify report: {Why}"))
+						RuntimeErrorEnum::Refused(format!("render verify report: {Why}"))
 					})?;
 
 				println!("{Text}");
@@ -272,7 +272,7 @@ pub fn Run(
 				true => Ok(()),
 
 				false => {
-					Err(Enum::Refused(format!(
+					Err(RuntimeErrorEnum::Refused(format!(
 						"package verification failed with {} error(s) for {}",
 						Report.Errors.len(),
 						Report.Package_Root
@@ -281,10 +281,10 @@ pub fn Run(
 			}
 		},
 
-		Verb::Enum::Probe { Package_Root, Verify_Report, JSON } => {
+		Verb::CLIVerbEnumType::Probe { Package_Root, Verify_Report, JSON } => {
 			let Text =
 				Hosted::Scan::File::Text(Verify_Report).map_err(|Why| {
-					Enum::Refused(format!(
+					RuntimeErrorEnum::Refused(format!(
 						"read verify report {}: {Why}",
 						Verify_Report.display()
 					))
@@ -298,7 +298,7 @@ pub fn Run(
 			if *JSON {
 				let Text =
 					serde_json::to_string_pretty(&Outcome).map_err(|Why| {
-						Enum::Refused(format!("render probe report: {Why}"))
+						RuntimeErrorEnum::Refused(format!("render probe report: {Why}"))
 					})?;
 
 				println!("{Text}");
@@ -333,7 +333,7 @@ pub fn Run(
 				true => Ok(()),
 
 				false => {
-					Err(Enum::Refused(format!(
+					Err(RuntimeErrorEnum::Refused(format!(
 						"package probe failed with {} finding(s) for {}",
 						Outcome.Findings.len(),
 						Outcome.Package_Root
@@ -342,23 +342,23 @@ pub fn Run(
 			}
 		},
 
-		Verb::Enum::Ledger { Root, Out, Verify, JSON } => {
+		Verb::CLIVerbEnumType::Ledger { Root, Out, Verify, JSON } => {
 			let Projection =
 				crate::Build::Package::Ledger::Project_Ledger(Root, *Verify)
-					.map_err(Enum::Refused)?;
+					.map_err(RuntimeErrorEnum::Refused)?;
 
 			if let Some(Path_Out) = Out {
 				crate::Build::Package::Ledger::Write_Ledger(
 					Path_Out,
 					&Projection,
 				)
-				.map_err(Enum::Refused)?;
+				.map_err(RuntimeErrorEnum::Refused)?;
 			}
 
 			if *JSON {
 				let Text = serde_json::to_string_pretty(&Projection).map_err(
 					|Why| {
-						Enum::Refused(format!("render package ledger: {Why}"))
+						RuntimeErrorEnum::Refused(format!("render package ledger: {Why}"))
 					},
 				)?;
 
@@ -394,8 +394,17 @@ pub fn Run(
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
-use super::Schema::{Manifest_File, Sums_File};
+use super::Schema::{
+	Manifest_File,
+	Sums_File,
+};

@@ -10,11 +10,11 @@
 //! - One leaf of `DeriveDiscard::Discard::Extract::Collector`; the parent module owns
 //!   the shared contract.
 
-impl<'ast> syn::visit::Visit<'ast> for Struct {
+impl<'ast> syn::visit::Visit<'ast> for ExtractCollector {
 	/// Record one `Discard::Ack(Reason::New("..."))` call expression.
 	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
 		if let Some(Reason) = Reason_Of(Node) {
-			self.Found.push(crate::Discard::Project::Record::Struct {
+			self.Found.push(crate::Discard::Project::Record::ProjectRecordRow {
 				Reason,
 				File:self.File.clone(),
 			});
@@ -47,7 +47,7 @@ impl<'ast> syn::visit::Visit<'ast> for Struct {
 
 use crate::Discard::{
 	Extract::{
-		Collector::Struct,
+		Collector::ExtractCollector,
 		Reason_Of::Fn as Reason_Of,
 		Scan_Tokens::Fn as Scan_Tokens,
 	},

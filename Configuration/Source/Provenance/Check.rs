@@ -858,9 +858,9 @@ fn Certificate_Check_Identity(
 pub fn Context_Digest(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> String {
 	let Shard_Roots = super::Shard::Roots(Root).unwrap_or_default();
 
@@ -873,9 +873,9 @@ pub fn Context_Digest(
 pub fn Context_Digest_With(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 
 	Shard_Roots:&[(String, String)],
 ) -> String {
@@ -1007,7 +1007,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 pub fn Fn_From(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<Finding>, String> {
 	let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
 
@@ -1019,7 +1019,7 @@ pub fn Fn_From(
 pub fn Fn_With(
 	Root:&Path,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Result<Vec<Finding>, String> {
 	Fn_From_With(Root, &crate::Registry::Ledger::Fn(), Snapshot)
 }
@@ -1029,9 +1029,9 @@ pub fn Fn_With(
 pub fn Fn_From_With(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Result<Vec<Finding>, String> {
 	Ok(Fn_From_With_Shards(Root, Ledger, Snapshot, None)?.0)
 }
@@ -1043,9 +1043,9 @@ pub fn Fn_From_With(
 pub fn Fn_From_With_Shards(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 
 	Shards:Option<Vec<super::Shard::Shard_Result>>,
 ) -> Result<(Vec<Finding>, Vec<super::Shard::Shard_Result>), String> {
@@ -1224,7 +1224,7 @@ pub fn Fn_From_With_Shards(
 					&Shard_Roots,
 				);
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>((Local, Parsed))
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((Local, Parsed))
 		})
 		.unwrap_or_else(|_| {
 			Rows.iter()
@@ -1296,7 +1296,7 @@ pub fn Fn_From_With_Shards(
 
 	let mut Recorded:BBTreeMap<
 		String,
-		&::Generator::Provenance::Model::Entry::Struct,
+		&::Generator::Provenance::Model::Entry::ModelEntryRow,
 	> = BBTreeMap::new();
 
 	for Entry in Manifest.Generators.iter().chain(Manifest.Artifacts.iter()) {
@@ -1346,7 +1346,7 @@ pub fn Fn_From_With_Shards(
 				&mut Local,
 			);
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Local)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Local)
 		})
 		.unwrap_or_else(|_| {
 			Specs
@@ -1388,7 +1388,7 @@ fn Check_Recorded(
 
 	Spec:&Spec,
 
-	Recorded:&BBTreeMap<String, &::Generator::Provenance::Model::Entry::Struct>,
+	Recorded:&BBTreeMap<String, &::Generator::Provenance::Model::Entry::ModelEntryRow>,
 
 	Certificates:&BBTreeMap<String, Hosted::Derivation::Certificate>,
 
@@ -1465,7 +1465,7 @@ fn Check_Recorded(
 
 	let Recorded_Inputs:BBTreeMap<
 		&str,
-		&::Generator::Provenance::Model::Digest_Row::Struct,
+		&::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 	> = Entry.Inputs.iter().map(|Each| (Each.Path.as_str(), Each)).collect();
 
 	let Declared_Inputs:BBTreeMap<&str, ()> = Spec
@@ -1480,7 +1480,7 @@ fn Check_Recorded(
 	// bytes, policy) equal, so only a changed section runs the per-row
 	// stale/missing/extra comparison.
 	let Current_Input_Rows:Vec<
-		::Generator::Provenance::Model::Digest_Row::Struct,
+		::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 	> = Declared_Inputs.keys().map(|Path| Session.Input(*Path)).collect();
 
 	let Unchanged_Inputs = Declared_Inputs.len() == Recorded_Inputs.len()
@@ -1573,7 +1573,7 @@ fn Check_Recorded(
 
 	let Recorded_Outputs:BBTreeMap<
 		&str,
-		&::Generator::Provenance::Model::Digest_Row::Struct,
+		&::Generator::Provenance::Model::Digest_Row::ModelDigest_RowRow,
 	> = Entry.Outputs.iter().map(|Each| (Each.Path.as_str(), Each)).collect();
 
 	let Declared_Outputs:BBTreeMap<&str, ()> =
@@ -1681,16 +1681,31 @@ fn Check_Recorded(
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Coverage {
 	/// Rows covered by a declared canonical certificate.
-	pub Certificate:usize,
+	pub Certificate:ContainerCount,
 
 	/// Rows with outputs covered by a named gate/validator and no certificate.
-	pub Gate:usize,
+	pub Gate:ContainerCount,
 
 	/// Rows that emit no artifact (`DirectiveOnly`).
-	pub Directive:usize,
+	pub Directive:ContainerCount,
 
 	/// Rows with outputs and neither a certificate nor a gate.
 	pub Uncovered:Vec<Finding>,
+}
+impl Coverage {
+	/// Container single-unit measurement of ledger coverage: covered rows over all classified rows.
+	pub fn Measure(&self) -> ContainerMeasure {
+		let Covered = self.Certificate + self.Gate + self.Directive;
+
+		let Total = Covered + ContainerCount::New(self.Uncovered.len() as u64);
+
+		ContainerMeasure {
+			Count:Total,
+			Coverage:ContainerRatio::Coverage(Covered, Total),
+			Fulfillment:ContainerRatio::Fulfillment(Covered, Total),
+			..ContainerMeasure::default()
+		}
+	}
 }
 
 /// Classify every non-retired ledger row as certificate-covered, gate-covered,
@@ -1707,7 +1722,7 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 pub fn Coverage_From(
 	_Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Coverage, String> {
 	let mut Report = Coverage::default();
 
@@ -1739,7 +1754,7 @@ pub fn Coverage_From(
 
 		if Outputs.is_empty() {
 			if Certificate_Policy == "DirectiveOnly" {
-				Report.Directive += 1;
+				Report.Directive += ContainerCount::One();
 			} else {
 				Report.Uncovered.push(Finding(
 					ID,
@@ -1779,9 +1794,9 @@ pub fn Coverage_From(
 				Regen,
 			));
 		} else if Certificate_Policy == "Canonical" {
-			Report.Certificate += 1;
+			Report.Certificate += ContainerCount::One();
 		} else {
-			Report.Gate += 1;
+			Report.Gate += ContainerCount::One();
 		}
 	};
 
@@ -1918,13 +1933,13 @@ mod Test {
 		}
 	}
 
-	fn Ledger() -> crate::Registry::Ledger::Struct {
-		crate::Registry::Ledger::Struct {
+	fn Ledger() -> crate::Registry::Ledger::RegistryLedgerRow {
+		crate::Registry::Ledger::RegistryLedgerRow {
 			Schema:String::from("Land.Generation/1"),
 
 			Owners:Vec::new(),
 
-			Generators:vec![crate::Registry::Ledger::Row::Struct {
+			Generators:vec![crate::Registry::Ledger::Row::LedgerRowRow {
 				ID:String::from("Maintain.Test"),
 
 				Owner:String::from("Maintain"),
@@ -2044,3 +2059,5 @@ mod Test {
 		assert_ne!(First, Context_Digest(Root, &Declared, None));
 	}
 }
+
+use Common::Notice::{ContainerCount, ContainerMeasure, ContainerRatio};

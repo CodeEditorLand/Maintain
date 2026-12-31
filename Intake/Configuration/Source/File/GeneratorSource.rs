@@ -25,7 +25,7 @@ pub fn Fn(Root:&Path) -> Result<String> {
 	for Each in ["Cargo.toml", "Configuration/Source"] {
 		let Path = Root.join(Each);
 
-		Compositional::Build::Build::Struct::Emit_Watch(
+		Compositional::Build::Build::BuildBuild::Emit_Watch(
 			&Path.display().to_string(),
 		)?;
 
@@ -39,4 +39,4 @@ pub fn Fn(Root:&Path) -> Result<String> {
 
 use std::path::Path;
 
-use crate::Contract::Result::Type as Result;
+use crate::Contract::Result::ContractResultType as Result;

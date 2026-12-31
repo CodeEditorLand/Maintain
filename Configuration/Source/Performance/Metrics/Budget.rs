@@ -381,39 +381,39 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 		},
 
 		"selection.impact-total" => {
-			Some(Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Total as u64)
+			Some(Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Total.Value())
 		},
 
 		"selection.impact-owners" => {
-			Some(Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Owners as u64)
+			Some(Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Owners.Value())
 		},
 
 		"selection.impact-fact-families" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Fact_Families as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Fact_Families.Value(),
 		),
 
 		"selection.impact-producers" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Producers as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Producers.Value(),
 		),
 
 		"selection.impact-artifacts" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Artifacts as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Artifacts.Value(),
 		),
 
 		"selection.impact-stages" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Stages as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Stages.Value(),
 		),
 
 		"selection.impact-shards" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Shards as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Shards.Value(),
 		),
 
 		"selection.impact-cross-owner" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Cross_Owner as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Cross_Owner.Value(),
 		),
 
 		"selection.impact-cross-shard" => Some(
-			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Cross_Shard as u64,
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Cross_Shard.Value(),
 		),
 
 		"test.miss-count" => {
@@ -974,7 +974,7 @@ mod Test {
 				..Default::default()
 			}),
 
-			Fact_Scan:Some(Hosted::FactScan::Stats::Struct {
+			Fact_Scan:Some(Hosted::FactScan::Stats::FactScanStatsRow {
 				Index_Misses:4,
 				Cache_Errors:1,
 				Bytes_Read:500,
@@ -1369,11 +1369,11 @@ mod Test {
 				Impact:Some(crate::Performance::Metrics::Impact_Selection {
 					Mode:String::from("selected"),
 
-					Owners:1,
+					Owners:Common::Notice::ContainerCount::New(1),
 
-					Producers:2,
+					Producers:Common::Notice::ContainerCount::New(2),
 
-					Total:5,
+					Total:Common::Notice::ContainerCount::New(5),
 
 					..Default::default()
 				}),
@@ -1421,11 +1421,11 @@ mod Test {
 				Impact:Some(crate::Performance::Metrics::Impact_Selection {
 					Mode:String::from("selected"),
 
-					Owners:1,
+					Owners:Common::Notice::ContainerCount::New(1),
 
-					Producers:4,
+					Producers:Common::Notice::ContainerCount::New(4),
 
-					Total:5,
+					Total:Common::Notice::ContainerCount::New(5),
 
 					..Default::default()
 				}),

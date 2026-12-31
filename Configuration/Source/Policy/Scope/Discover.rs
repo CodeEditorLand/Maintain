@@ -44,10 +44,10 @@ mod Support;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Resolved:&crate::Policy::Struct,
-) -> Type<Vec<Struct>> {
+	Resolved:&crate::Policy::MaintainPolicy,
+) -> ErrorResultType<Vec<ManifestManifest>> {
 	let Fences =
-		crate::Policy::Scope::Discover::Support::Walk::Fences::Struct::Fn(
+		crate::Policy::Scope::Discover::Support::Walk::Fences::WalkFences::Fn(
 			Resolved,
 		);
 
@@ -73,10 +73,10 @@ pub fn Fn(
 		},
 	);
 
-	let mut Found:Vec<Struct> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let mut Found:Vec<ManifestManifest> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Walked.Paths,
 		|At:&std::path::PathBuf| {
-			Ok::<Option<Struct>, ::Generator::Runtime::Error::Enum>(
+			Ok::<Option<ManifestManifest>, ::Generator::Runtime::Error::RuntimeErrorEnum>(
 				crate::Policy::Scope::Discover::Support::Walk::Record::Fn(
 					LandRoot, At,
 				),
@@ -92,13 +92,19 @@ pub fn Fn(
 	Ok(Found)
 }
 
-use std::path::{Component, Path};
+use std::path::Path;
 
 use prun::Crawl::{
-	self,
 	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+	Request::{
+		Respect,
+		Struct as Request,
+	},
 };
-use ::Generator::Runtime::Error::Result::Type;
 
-use ::Manifest::{Kind, Struct};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
+use ::Manifest::{
+	Kind,
+	ManifestManifest,
+};

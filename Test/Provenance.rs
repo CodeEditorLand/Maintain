@@ -155,7 +155,7 @@ fn Write(Path:&Path, Text:&str) {
 	TestSupport::Scratch::Write::Fn(Parent, &Name, Text);
 }
 
-fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::Struct {
+fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 	Write(&Root.join("Element/Test/Source.rs"), "// test source\n");
 
 	Write(&Root.join("Element/Test/Input.txt"), "input-v1\n");
@@ -166,10 +166,10 @@ fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::Struct {
 		 pub const VALUE:&str = \"v1\";\n",
 	);
 
-	LibraryMaintain::Registry::Ledger::Struct {
+	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
-		Owners:vec![LibraryMaintain::Registry::Ledger::Owner::Struct {
+		Owners:vec![LibraryMaintain::Registry::Ledger::Owner::LedgerOwnerRow {
 			Name:String::from("Test"),
 
 			Root:String::from("Element/Test"),
@@ -177,7 +177,7 @@ fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::Struct {
 			Provides:vec![String::from("Test")],
 		}],
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Test.Generator"),
 
 			Owner:String::from("Test"),
@@ -858,8 +858,8 @@ fn ProvenanceDomainIsCatalogued() {
 }
 
 fn Rewrite_Ledger(
-	Ledger:&mut LibraryMaintain::Registry::Ledger::Struct,
-	Mutate:impl FnOnce(&mut LibraryMaintain::Registry::Ledger::Struct),
+	Ledger:&mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow,
+	Mutate:impl FnOnce(&mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow),
 ) {
 	Mutate(Ledger);
 }
@@ -873,18 +873,18 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 	let Coverage =
 		Provenance::Check::Coverage_From(&Root, &Ledger).expect("coverage");
 
-	assert_eq!(Coverage.Certificate, 0);
+	assert_eq!(Coverage.Certificate.Value(), 0);
 
-	assert_eq!(Coverage.Gate, 1);
+	assert_eq!(Coverage.Gate.Value(), 1);
 
-	assert_eq!(Coverage.Directive, 0);
+	assert_eq!(Coverage.Directive.Value(), 0);
 
 	assert!(Coverage.Uncovered.is_empty());
 
 	// A directive-only row emits nothing and needs no certificate or gate.
 	Rewrite_Ledger(&mut Ledger, |Ledger| {
 		Ledger.Artifacts =
-			vec![LibraryMaintain::Registry::Ledger::Artifact::Struct {
+			vec![LibraryMaintain::Registry::Ledger::Artifact::LedgerArtifactRow {
 				ID:String::from("Test.Directive"),
 
 				Domain:String::from("Test"),
@@ -914,14 +914,14 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 	let Coverage =
 		Provenance::Check::Coverage_From(&Root, &Ledger).expect("coverage");
 
-	assert_eq!(Coverage.Directive, 1);
+	assert_eq!(Coverage.Directive.Value(), 1);
 
 	assert!(Coverage.Uncovered.is_empty());
 
 	// A row that emits outputs with neither certificate nor gate is uncovered.
 	Rewrite_Ledger(&mut Ledger, |Ledger| {
 		Ledger.Artifacts =
-			vec![LibraryMaintain::Registry::Ledger::Artifact::Struct {
+			vec![LibraryMaintain::Registry::Ledger::Artifact::LedgerArtifactRow {
 				ID:String::from("Test.Uncovered"),
 
 				Domain:String::from("Test"),
@@ -1002,9 +1002,9 @@ fn CertificateCoveredRowCountsAsCertificateCovered() {
 	let Coverage =
 		Provenance::Check::Coverage_From(&Root, &Ledger).expect("coverage");
 
-	assert_eq!(Coverage.Certificate, 1);
+	assert_eq!(Coverage.Certificate.Value(), 1);
 
-	assert_eq!(Coverage.Gate, 0);
+	assert_eq!(Coverage.Gate.Value(), 0);
 
 	assert!(Coverage.Uncovered.is_empty());
 
@@ -1156,7 +1156,7 @@ fn LedgerRowsAreCertificateOrGateCovered() {
 		Coverage.Uncovered
 	);
 
-	assert!(Coverage.Certificate + Coverage.Gate + Coverage.Directive > 0);
+	assert!(Coverage.Certificate.Value() + Coverage.Gate.Value() + Coverage.Directive.Value() > 0);
 }
 
 #[test]
@@ -2349,7 +2349,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	// Reseal: the prior failure was never recorded, so the changed shard
 	// recomputes, passes, and only then becomes reusable.
 	assert!(
-		Store::Shard::Seal::Fn(&Store_Path, Store::Shard::Enum::Enum::Contract)
+		Store::Shard::Seal::Fn(&Store_Path, Store::Shard::Enum::StoreShardEnum::Contract)
 			.expect("reseal contract")
 	);
 

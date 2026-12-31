@@ -25,4 +25,4 @@ pub fn Fn(Path:&Path, Bytes:&[u8]) -> Result<()> {
 
 use std::path::Path;
 
-use crate::Contract::Result::Type as Result;
+use crate::Contract::Result::ContractResultType as Result;

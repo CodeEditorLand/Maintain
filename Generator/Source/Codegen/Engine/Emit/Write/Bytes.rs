@@ -32,8 +32,8 @@ pub fn Fn(
 	DryRun:bool,
 
 	Store:Option<&Path>,
-) -> Type<super::super::Struct::Struct> {
-	let Effect = Effect::Enum::Write {
+) -> ErrorResultType<super::super::Struct::EngineEmit> {
+	let Effect = Effect::GenerationEffect::Write {
 		Path:At.display().to_string(),
 
 		Bytes,
@@ -43,7 +43,7 @@ pub fn Fn(
 
 	let Outcome = super::super::Apply::Fn(&Effect, DryRun, Store)?;
 
-	Ok(super::super::Struct::Struct {
+	Ok(super::super::Struct::EngineEmit {
 		Path:At.to_path_buf(),
 		Changed:Outcome.Changed,
 	})
@@ -53,4 +53,4 @@ use std::path::Path;
 
 use Store::Build::Generation::Effect;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

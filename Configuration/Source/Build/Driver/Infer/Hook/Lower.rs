@@ -62,26 +62,18 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-use std::path::PathBuf;
-
 use crate::Build::Driver::{
 	Infer::{
-		Contract::Context::Struct as Context,
-		Fn as CLI,
-		Hook::{
-			Extract::Fn as Extract,
-			Parse::Fn as Parse,
-			Project::Fn as Project,
-			Scan::Fn as Scan,
-			Settle::Fn as Settle,
-			Verify::Fn as Verify,
+		Contract::Context::ContractContextRowType as Context,
+		Pipeline::{
+			Run::Fn as Run,
 		},
-		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
 		Support::{
-			Run_Rest::Fn as Run_Rest,
 			Upstream_Revision::Fn as Upstream_Revision,
 		},
 	},
-	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
+	Procedure::{
+		Outcome::ProcedureOutcomeRow as Outcome,
+	},
 };
 use self::Fn as Lower;

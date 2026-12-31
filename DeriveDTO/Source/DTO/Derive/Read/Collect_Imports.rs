@@ -32,22 +32,11 @@ pub fn Fn(Shape:&Ts_Shape, Own:&str, Out:&mut BBTreeSet<(String, String)>) {
 	}
 }
 
-use std::path::{Path, PathBuf};
-
 use bbtree::unsync::BBTreeSet;
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+
+use syn::parse::Parser;
 
 use crate::DTO::{
-	Manifest::Family::Struct as Family,
-	Model::Ts_Shape::Enum as Ts_Shape,
+	Manifest::Family::ManifestFamilyRow as Family,
+	Model::Ts_Shape::ModelTs_Shape as Ts_Shape,
 };

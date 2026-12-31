@@ -21,7 +21,7 @@ pub fn Fn(
 	Path:&str,
 
 	Macro:&str,
-) -> Result<Vec<Event::Struct>, Vec<String>> {
+) -> Result<Vec<Event::ProjectEventRow>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -41,7 +41,7 @@ pub fn Fn(
 						))
 						.Pair
 						.into_iter()
-						.map(|(Variant, Wire)| Event::Struct { Variant, Wire })
+						.map(|(Variant, Wire)| Event::ProjectEventRow { Variant, Wire })
 						.collect());
 					},
 
@@ -56,4 +56,4 @@ pub fn Fn(
 	Err(vec![format!("{Path}: no `{Macro}` invocation")])
 }
 
-use crate::Channel::{Extract::Table::Struct as Table, Project::Event};
+use crate::Channel::{Extract::Table::ExtractTable as Table, Project::Event};

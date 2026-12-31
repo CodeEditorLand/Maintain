@@ -104,7 +104,7 @@ const Ignore_Directories:&[&str] = &[
 
 /// Report new raw JSON parse tokens in protocol handlers and ratchet legacy
 /// ones.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("boundary-tokens");
@@ -230,7 +230,7 @@ fn Collect(
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Outcome)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Outcome)
 		})
 		.unwrap_or_else(|_| {
 			Candidates

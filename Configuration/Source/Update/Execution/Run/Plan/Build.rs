@@ -4,12 +4,12 @@
 pub(crate) fn Fn(
 	LandRoot:&Path,
 
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
-	Intent:Intent::Enum,
-) -> Type<Plan::Struct> {
+	Intent:Intent::ModelIntent,
+) -> ErrorResultType<Plan::PlanningPlanRow> {
 	let Targets = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	Plan::Run::Build::Fn(LandRoot, Resolved, &Targets, Ecosystem, Intent)
@@ -17,14 +17,11 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Manifest::Kind;
-use crate::{
-	Update::{
-		Contract::Verb,
-		Execution::{Apply, Show},
-		Inventory::{Tool, Verify},
-		Planning::{Plan, Plan::Model::Intent},
-	},
+
+use crate::Update::Planning::{
+	Plan,
+	Plan::Model::Intent,
 };

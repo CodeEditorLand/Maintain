@@ -1,5 +1,7 @@
 //! # BuildVariable: the environment variable names the build argument set reads
 //!
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor — environment variable names are typed value Atoms, not Container rows.
+//!
 //! ## Contract
 //!
 //! - `Schema index`: declares `Build` (compiler, feature and dependency

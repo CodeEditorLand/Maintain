@@ -44,9 +44,9 @@ pub fn Fn(
 	Repos:&[String],
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	if DestinationOrg.is_empty() {
-		return Err(Enum::Refused(
+		return Err(RuntimeErrorEnum::Refused(
 			"transfer: --DestinationOrg is required".to_string(),
 		));
 	}
@@ -153,6 +153,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::{Command, Report};

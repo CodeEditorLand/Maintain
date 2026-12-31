@@ -40,10 +40,10 @@ pub mod Lookup {
 
 	/// One workbench's feature set, borrowed from the configuration.
 	pub fn Fn<'a>(
-		Configuration:&'a crate::Configuration::Struct,
+		Configuration:&'a crate::Configuration::MaintainConfigurationRow,
 
 		Name:&str,
-	) -> Option<&'a crate::Configuration::Workbench::Feature::Struct> {
+	) -> Option<&'a crate::Configuration::Workbench::Feature::WorkbenchFeatureRow> {
 		match &Configuration.Workbench {
 			Some(Block) => {
 				match &Block.Features {
@@ -62,7 +62,7 @@ pub mod Lookup {
 
 /// The feature set of one workbench type.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct WorkbenchFeatureRow {
 	/// The prose that describes the workbench.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,

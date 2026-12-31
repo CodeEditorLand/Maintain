@@ -23,8 +23,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
-//!   the test remains the cross-check.
+//! - The Common source-text mirror tests were pruned: this generator plus the
+//!   generated-output freshness gate enforce the mirror from the one table.
 //! - Does not type-check the rendered TypeScript; the shared write stage gates
 //!   each changed `.ts` output once at its real path.
 //!

@@ -18,7 +18,7 @@
 pub fn Fn(
 	Key:&str,
 
-	Policy:&Policy::Struct::Struct,
+	Policy:&Policy::Struct::ProjectPolicy,
 
 	Sender:&Sender,
 
@@ -27,7 +27,7 @@ pub fn Fn(
 	Shapes:&[&str],
 
 	Proxies:&[&str],
-) -> Type<Vec<String>> {
+) -> ErrorResultType<Vec<String>> {
 	let Kinds:Vec<String> = match Policy.RouteKinds.get(Key) {
 		Some(Override) => Override.Kinds.clone(),
 
@@ -47,14 +47,14 @@ pub fn Fn(
 	};
 
 	if Kinds.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: `{Key}` has no route kind; add it to RouteKindOverrides"
 		)));
 	}
 
 	for Kind in &Kinds {
 		if Kind != "Notification" && Kind != "Request" {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: `{Key}` has unknown kind `{Kind}`"
 			)));
 		}
@@ -69,10 +69,10 @@ pub fn Fn(
 	Ok(Sorted)
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Reverse::{
 	Project::Policy,
-	Protocol::Struct::Struct as Protocol,
-	Sender::Found::Struct as Sender,
+	Protocol::Struct::ReverseProtocolRow as Protocol,
+	Sender::Found::SenderFound as Sender,
 };

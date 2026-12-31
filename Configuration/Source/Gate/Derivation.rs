@@ -68,14 +68,14 @@
 
 /// Build the derivation-integration gate outcomes from
 /// `Registry::Derivation_Gates`.
-pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
-	let mut Out:Vec<crate::Gate::Outcome::Struct> = Vec::new();
+pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+	let mut Out:Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
 
 	let mut Root:Option<std::path::PathBuf> = None;
 
 	for Each in crate::Registry::Derivation_Gates() {
 		if !Each.Needs_Root {
-			Out.push(crate::Gate::Outcome::Struct::New(
+			Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 				Each.Name,
 				(Each.Run)(std::path::Path::new("")),
 			));
@@ -88,7 +88,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 				Ok(At) => Root = Some(At),
 
 				Err(Why) => {
-					Out.push(crate::Gate::Outcome::Struct::New(
+					Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 						"DerivationRoot",
 						Err(Why.to_string()),
 					));
@@ -98,7 +98,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 			}
 		}
 
-		Out.push(crate::Gate::Outcome::Struct::New(
+		Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 			Each.Name,
 			(Each.Run)(
 				Root.as_deref().unwrap_or_else(|| std::path::Path::new("")),
@@ -236,7 +236,7 @@ pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 pub(crate) fn Validation_Harness_Check(
 	_Root:&std::path::Path,
 ) -> Result<(), String> {
-	let Options = ::ValidateModel::Options::Struct::default();
+	let Options = ::ValidateModel::Options::ValidateModelOptionsRow::default();
 
 	let Report = crate::Validate::Run_Gated(&Options);
 

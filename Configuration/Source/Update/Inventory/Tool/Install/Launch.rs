@@ -11,7 +11,7 @@ pub(crate) fn Fn(
 	Probe:&str,
 
 	DryRun:bool,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	println!("\t$ {} {}", Program, Args.join(" "));
 
 	if DryRun {
@@ -29,8 +29,8 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use ::Runtime::Command;
+
+use crate::Update::Inventory::Require::Kind;

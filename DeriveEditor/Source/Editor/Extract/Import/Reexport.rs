@@ -12,7 +12,7 @@
 
 /// One named re-export of a module.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Struct {
+pub struct ImportReexport {
 	/// The name this module exports.
 	pub Exported:String,
 
@@ -21,4 +21,31 @@ pub struct Struct {
 
 	/// The specifier re-exported from, or `None` for a local named export.
 	pub From:Option<String>,
+}
+
+/// Validates one ImportReexport row: Exported is required.
+pub fn Validate_ImportReexport(Body:&ImportReexport) -> Result<(), String> {
+	if Body.Exported.trim().is_empty() {
+		return Err(String::from("DeriveEditorImportReexport: Exported is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorImportReexport Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ImportReexportKind,
+	"DeriveEditorImportReexport",
+	ImportReexport,
+	Columns = ["Exported", "Local", "From"],
+	Validate = Validate_ImportReexport
+);
+/// Canonical Container row for one ImportReexport.
+pub type ImportReexportContainer = Carrier::Row<ImportReexportKind>;
+
+impl ImportReexport {
+	/// Wraps this ImportReexport row as one canonical Container row.
+	pub fn As_Container(&self) -> ImportReexportContainer {
+		ImportReexportContainer::From_Body(format!("DeriveEditorImportReexport:{}", self.Exported), self.clone())
+	}
 }

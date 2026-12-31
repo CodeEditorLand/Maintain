@@ -34,10 +34,10 @@ pub mod Metadata;
 pub mod Read;
 
 /// One opened database, with the metadata that names it.
-pub struct Type {
-	Store:ReadOnly::Type,
+pub struct KnowledgeReader {
+	Store:ReadOnly::KnowledgeReadOnly,
 
-	Metadata:Record::Metadata::Type,
+	Metadata:Record::Metadata::RecordMetadata,
 }
 
 use crate::{ReadOnly, Record};

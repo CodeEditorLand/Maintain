@@ -24,7 +24,7 @@
 //! - Never runs cargo; the Rest binary must already be built.
 
 /// Verify or refresh the Rest fact tree.
-pub fn Fn(Check:bool) -> Type<()> {
+pub fn Fn(Check:bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	#[cfg(feature = "Reactor")]
@@ -36,7 +36,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	if Check {
 		::Facts::Ensure::Check(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		println!("facts: fresh");
 
@@ -44,7 +44,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	}
 
 	let Outcome = ::Facts::Ensure::Auto(&LandRoot)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	println!(
 		"facts: {}",
@@ -61,12 +61,12 @@ pub fn Fn(Check:bool) -> Type<()> {
 /// `Maintain Facts` / `Maintain Facts --Check` through one `Facts::Proactor`
 /// handle on a current-thread runtime.
 #[cfg(feature = "Reactor")]
-fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
+fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
 	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
-			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"facts proactor runtime: {Why}"
 			)));
 		},
@@ -82,7 +82,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 			Handle
 				.Check(LandRoot)
 				.await
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			println!("facts: fresh");
 
@@ -92,7 +92,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 		let Outcome = Handle
 			.Ensure(LandRoot)
 			.await
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		println!(
 			"facts: {}",
@@ -107,5 +107,5 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 	})
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

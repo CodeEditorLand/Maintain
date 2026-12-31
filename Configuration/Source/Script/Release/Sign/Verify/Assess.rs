@@ -1,7 +1,7 @@
 //! # Script::Release::Sign::Verify::Assess: The `spctl --assess` step a configured `gatekeeper_assess: true` asks for.
 
 /// The `spctl --assess` step a configured `gatekeeper_assess: true` asks for.
-pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> ErrorResultType<()> {
 	crate::Script::Release::Sign::Support::Command::Run::Fn(
 		LandRoot,
 		"spctl",
@@ -16,10 +16,8 @@ pub(crate) fn Fn(LandRoot:&Path, App:&Path, DryRun:bool) -> Type<()> {
 	)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Command;

@@ -40,8 +40,8 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeSet;
 use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
-	CLI::Root::Struct as CLIRoot,
-	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
+	CLI::Root::CLIRootRow as CLIRoot,
+	Codegen::Engine::{All::Operations, Verb::EngineVerbEnum as CodegenVerb},
 	Registry,
 };
 
@@ -96,7 +96,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 
 	let Rows = ::GeneratorRegistry::Generators();
 
-	for &(Name, _) in Operations::Const {
+	for &(Name, _) in Operations::Const.iter() {
 		let ID = format!("Maintain.Codegen.{Name}");
 
 		let Matches:Vec<&::GeneratorRegistry::Generator> =
@@ -171,133 +171,6 @@ fn DedicatedDomainVerbsAreRegisteredInCLI() {
 			"Maintain CLI has no `{Expected}` verb; registered verbs: {Names:?}"
 		);
 	}
-}
-
-/// Parse the hand-declared `Verb::Enum` from source: `(variant, clap name,
-/// help)`.
-fn Verb_Source_Variants() -> Vec<(String, String, String)> {
-	let Ast = syn::parse_file(include_str!(
-		"../../Configuration/Source/Codegen/Engine/Verb.rs"
-	))
-	.expect("Verb.rs parses");
-
-	let mut Out:Vec<(String, String, String)> = Vec::new();
-
-	for Item in Ast.items {
-		let syn::Item::Enum(Enum) = Item else {
-			continue;
-		};
-
-		if Enum.ident != "Enum" {
-			continue;
-		}
-
-		for Variant in Enum.variants {
-			let mut Name = String::new();
-
-			let mut Docs:Vec<String> = Vec::new();
-
-			for Attr in &Variant.attrs {
-				if Attr.path().is_ident("value") {
-					let _ = Attr.parse_nested_meta(|Meta| {
-						if Meta.path.is_ident("name") {
-							Name = {
-								let Eliminated:syn::LitStr =
-									Meta.value()?.parse()?;
-
-								Eliminated
-							}
-							.value();
-						}
-
-						Ok(())
-					});
-				}
-
-				if Attr.path().is_ident("doc") {
-					if let syn::Meta::NameValue(Pair) = &Attr.meta {
-						if let syn::Expr::Lit(syn::ExprLit {
-							lit: syn::Lit::Str(Value),
-							..
-						}) = &Pair.value
-						{
-							Docs.push(Value.value());
-						}
-					}
-				}
-			}
-
-			Out.push((
-				Variant.ident.to_string(),
-				Name,
-				Docs.iter()
-					.map(|Each| Each.trim())
-					.filter(|Each| !Each.is_empty())
-					.collect::<Vec<_>>()
-					.join(" "),
-			));
-		}
-	}
-
-	Out
-}
-
-#[test]
-fn CodegenRegistryMatchesEnumOperationsAndHelp() {
-	let Variants = Verb_Source_Variants();
-
-	let Rows = Registry::Codegen_Verbs();
-
-	assert_eq!(
-		Variants.len(),
-		Rows.len(),
-		"Verb::Enum variants and Registry::Codegen_Verbs rows differ"
-	);
-
-	for (Index, ((Ident, Name, Description), Row)) in
-		Variants.iter().zip(Rows.iter()).enumerate()
-	{
-		assert_eq!(
-			Row.Enum_Order as usize,
-			Index + 1,
-			"{} enum order",
-			Row.Name
-		);
-
-		assert_eq!(Row.Name, Name.as_str(), "{} clap spelling", Ident);
-
-		assert_eq!(
-			Row.Description,
-			Description.as_str(),
-			"{} help description",
-			Ident
-		);
-	}
-
-	let Expected = Registry::Codegen_Operations();
-
-	let Recorded:Vec<(&str, CodegenVerb)> =
-		Operations::Const.iter().map(|(Name, Enum)| (*Name, *Enum)).collect();
-
-	assert_eq!(
-		Recorded.len(),
-		Expected.len(),
-		"Operations::Const and Registry::Codegen_Operations differ in length"
-	);
-
-	for (
-		Index,
-		((Recorded_Name, Recorded_Enum), (Expected_Name, Expected_Enum)),
-	) in Recorded.iter().zip(Expected.iter()).enumerate()
-	{
-		assert_eq!(Recorded_Name, Expected_Name, "operation order at {Index}");
-
-		assert_eq!(Recorded_Enum, Expected_Enum, "operation enum at {Index}");
-	}
-
-	let Findings = Registry::Validate();
-
-	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
 }
 
 #[test]

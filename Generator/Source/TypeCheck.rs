@@ -47,10 +47,10 @@ pub fn Is_Script(Path:&Path) -> bool {
 	matches!(
 		Eliminate::Contract::Language::Of::Fn(Path),
 		Some(
-			Eliminate::Contract::Language::Enum::TS
-				| Eliminate::Contract::Language::Enum::TSX
-				| Eliminate::Contract::Language::Enum::JS
-				| Eliminate::Contract::Language::Enum::JSX
+			Eliminate::Contract::Language::ContractLanguage::TS
+				| Eliminate::Contract::Language::ContractLanguage::TSX
+				| Eliminate::Contract::Language::ContractLanguage::JS
+				| Eliminate::Contract::Language::ContractLanguage::JSX
 		)
 	)
 }
@@ -105,9 +105,9 @@ pub fn Gate(Label:&str, Source:&str, Path:&Path) -> Result<(), String> {
 }
 
 /// What one check reported.
-pub type Report = Syntactic::TypeScript::Validate::Report::Struct;
+pub type Report = Syntactic::TypeScript::Validate::Report::ValidateReportRow;
 
 /// One diagnostic reported by `tsrs`.
-pub type Diagnostic = Syntactic::TypeScript::Validate::Diagnostic::Struct;
+pub type Diagnostic = Syntactic::TypeScript::Validate::Diagnostic::ValidateDiagnosticRow;
 
 use std::path::Path;

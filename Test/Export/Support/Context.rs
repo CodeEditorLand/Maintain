@@ -5,7 +5,7 @@ pub(crate) fn Fn() -> Context {
 	Context {
 		BuildArgs:Vec::new(),
 
-		Config:LibraryMaintain::Configuration::Struct {
+		Config:LibraryMaintain::Configuration::MaintainConfigurationRow {
 			Binary:None,
 
 			BuildCommands:None,
@@ -68,4 +68,4 @@ pub(crate) fn Fn() -> Context {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;
+use LibraryMaintain::Build::Driver::Export::Contract::Context::ContractContextRowType as Context;

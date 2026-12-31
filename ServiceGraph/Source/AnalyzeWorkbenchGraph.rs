@@ -14,8 +14,8 @@
 
 /// Derive unused, duplicate and dynamic-only service sets from the graph.
 pub fn Fn(
-	Graph:&crate::Graph::Struct,
-) -> crate::Analysis::Struct {
+	Graph:&crate::Graph::ServiceGraphGraphRow,
+) -> crate::Analysis::ServiceGraphAnalysis {
 	let Unused = Graph
 		.Services
 		.iter()
@@ -105,7 +105,7 @@ pub fn Fn(
 		}
 	}
 
-	crate::Analysis::Struct {
+	crate::Analysis::ServiceGraphAnalysis {
 		Unused,
 
 		DynamicOnly,

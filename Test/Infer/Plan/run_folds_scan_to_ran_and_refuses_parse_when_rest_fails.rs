@@ -6,7 +6,7 @@
 fn Fn() {
 	let Plan = crate::Support::Planned::Fn();
 
-	let Fixture = Infer::Contract::Context::Struct {
+	let Fixture = Infer::Contract::Context::ContractContextRowType {
 		Rest:String::from("/usr/bin/false"),
 		..crate::Support::Context::Fn()
 	};
@@ -46,7 +46,5 @@ fn Fn() {
 		assert_eq!(Step.Outcome, "Pending", "later steps stay pending");
 	}
 }
-
-use std::path::PathBuf;
 
 use LibraryMaintain::Build::Driver::Infer;

@@ -1,5 +1,50 @@
 //! # Icon::Set: generate and publish one icon variant set
 
+
+/// Validates one IconSet row: Tray is required.
+pub fn Validate_IconSet(Body:&IconSet) -> Result<(), String> {
+	if Body.Tray.trim().is_empty() {
+		return Err(String::from("IconIconSet: Tray is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical IconIconSet Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	IconSetKind,
+	"IconIconSet",
+	IconSet,
+	Columns = ["Variant", "Directory", "Files", "Bundle", "Tray"],
+	Validate = Validate_IconSet
+);
+/// Canonical Container row for one IconSet.
+pub type IconSetContainer = Carrier::Row<IconSetKind>;
+
+impl IconSet {
+	/// Wraps this IconSet row as one canonical Container row.
+	pub fn As_Container(&self) -> IconSetContainer {
+		IconSetContainer::From_Body(format!("IconIconSet:{}", self.Tray), self.clone())
+	}
+}
+
+/// Canonical IconReport Container kind (`Body = Report`).
+Carrier::Define_Container_Kind!(
+	ReportKind,
+	"IconReport",
+	Report,
+	Columns = ["Set", "Changed"]
+);
+/// Canonical Container row for one Report.
+pub type ReportContainer = Carrier::Row<ReportKind>;
+
+impl Report {
+	/// Wraps this Report row as one canonical Container row.
+	pub fn As_Container(&self) -> ReportContainer {
+		ReportContainer::From_Body(String::from("IconReport"), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 /// How `Generate` treats the target directory.
@@ -14,8 +59,8 @@ pub enum Mode {
 
 /// The ordered files Tauri's effective configuration consumes.
 #[derive(Debug, Clone)]
-pub struct Struct {
-	pub Variant:crate::Variant::Enum,
+pub struct IconSet {
+	pub Variant:crate::Variant::IconVariant,
 
 	pub Directory:PathBuf,
 
@@ -29,7 +74,7 @@ pub struct Struct {
 /// The outcome of one generation or check.
 #[derive(Debug, Clone)]
 pub struct Report {
-	pub Set:Struct,
+	pub Set:IconSet,
 
 	pub Changed:Vec<String>,
 }
@@ -38,7 +83,7 @@ pub struct Report {
 pub fn Generate(
 	Source:&Path,
 
-	Variant:crate::Variant::Enum,
+	Variant:crate::Variant::IconVariant,
 
 	Output:&Path,
 
@@ -92,7 +137,7 @@ pub fn Generate(
 			.map(|Name| Prefixed(Prefix, Name))
 			.collect();
 
-	let Set = Struct {
+	let Set = IconSet {
 		Variant,
 
 		Directory:Output.to_path_buf(),

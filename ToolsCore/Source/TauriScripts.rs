@@ -232,7 +232,7 @@ fn ParseCheck(
 
 	let Detail = Diagnostics
 		.iter()
-		.map(|Each| format!("{}:{}: {}", Each.Start, Each.End, Each.Message))
+		.map(|Each| format!("{}:{}: {}", Each.Body.Start, Each.Body.End, Each.Body.Message))
 		.collect::<Vec<_>>()
 		.join("; ");
 
@@ -242,7 +242,7 @@ fn ParseCheck(
 /// Collect every `.js` file below `Directory` in deterministic order through
 /// the shared `Hosted::Scan::Files` walker (links followed).
 fn CollectJs(Directory:&Path, Found:&mut Vec<PathBuf>) {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["js"],
 
 		Suffixes:&[],

@@ -26,4 +26,4 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<String, String> {
 
 use std::path::Path;
 
-use crate::Record::State::Flight::Struct as Flight;
+use crate::Record::State::Flight::StateFlight as Flight;

@@ -68,16 +68,6 @@ pub fn Fn(Items:&[Raw_Item], Name:&str) -> Result<usize, String> {
 	Err(format!("manifest DTO `{Name}` resolves to no declared item"))
 }
 
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
-};
+use syn::parse::Parser;
 
-use crate::DTO::Raw::Raw_Item::Struct as Raw_Item;
+use crate::DTO::Raw::Raw_Item::RawRaw_Item as Raw_Item;

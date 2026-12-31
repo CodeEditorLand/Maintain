@@ -26,7 +26,7 @@
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
 /// is empty, or the rendered TypeScript does not parse.
-pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let At = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Text = super::super::super::Read::Fn(&At)?;
@@ -35,16 +35,16 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&Text,
 		::DeriveChannel::SkyEvent::Constants::Source::Const,
 	)
-	.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+	.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	if Rows.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"{}: no define rows found",
 			At.display()
 		)));
 	}
 
-	Ok(super::super::super::Artefact::Struct {
+	Ok(super::super::super::Artefact::SyncArtefact {
 		Path:LandRoot.join(super::Constants::Destination::Const),
 		Text:super::Render::Fn(&Rows)?,
 	})
@@ -52,5 +52,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 use std::path::Path;
 
-use ::Derive::Define::Project::Row;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

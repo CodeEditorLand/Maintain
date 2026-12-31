@@ -42,7 +42,4 @@ fn Fn() {
 	let _ = fs::remove_dir_all(&At);
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::fs;

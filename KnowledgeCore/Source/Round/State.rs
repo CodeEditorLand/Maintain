@@ -10,7 +10,7 @@ pub fn Fn(Store:&Path) -> Result<String, String> {
 		return Ok(String::from("empty"));
 	}
 
-	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = M!(ReadOnly::KnowledgeReadOnly::Open(Store) |> Text)?;
 
 	let mut Rows:BBTreeMap<String, Vec<u8>> = BBTreeMap::new();
 
@@ -45,7 +45,7 @@ pub fn Fn(Store:&Path) -> Result<String, String> {
 		Bytes.push(0);
 	}
 
-	Ok(Digest::Type::Fn(&Bytes).Text().to_string())
+	Ok(Digest::IdentityDigest::Fn(&Bytes).Text().to_string())
 }
 
 use std::path::Path;

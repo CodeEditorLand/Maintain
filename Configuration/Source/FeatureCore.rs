@@ -46,8 +46,9 @@
 //! - `ProfileSurfaces` derives the profile-parameterized Surface policy and
 //!   variant coverage matrix from the generated profile descriptors, the
 //!   resolved `FeatureSnapshot` capability maps, `ServicePlan` value-based
-//!   host/owner classification and the canonical `SurfaceDescriptor` rows
-//!   (through the shared `Surface::Closure` project/report/conform helpers):
+//!   host/owner classification and the canonical `SurfaceDescriptor`
+//!   Container rows (through the shared `Surface::Project`/`Surface::Report`/
+//!   `Surface::Validate` helpers):
 //!   every generated profile resolves every capability to a valid value and
 //!   keeps every canonical surface row with no implicit disable and no lost
 //!   functionality, and every variant/shell/workbench/preset group is covered.

@@ -48,4 +48,4 @@ pub(in crate::Process) fn Fn(
 use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
-use ::Runtime::Walk::Entry::Struct as Entry;
+use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

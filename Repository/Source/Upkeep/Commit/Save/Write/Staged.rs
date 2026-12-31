@@ -4,8 +4,8 @@
 pub fn Fn(
 	Handle:&git2::Repository,
 
-	Target:&crate::Struct,
-) -> Type<Vec<String>> {
+	Target:&crate::RepositoryRepository,
+) -> ErrorResultType<Vec<String>> {
 	let mut Options = git2::StatusOptions::new();
 
 	Options
@@ -14,7 +14,7 @@ pub fn Fn(
 		.recurse_untracked_dirs(false);
 
 	let Listed = Handle.statuses(Some(&mut Options)).map_err(|Cause| {
-		Enum::Git(format!("status {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("status {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	let Staged = git2::Status::INDEX_NEW
@@ -36,9 +36,9 @@ pub fn Fn(
 	Ok(Paths)
 }
 
-use std::{env, fs, path::Path};
+use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Report;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

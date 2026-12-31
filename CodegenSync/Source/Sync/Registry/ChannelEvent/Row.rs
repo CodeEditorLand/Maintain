@@ -5,7 +5,7 @@
 //! - `Struct`: one derived bridge row.
 
 /// One derived bridge row.
-pub struct Struct {
+pub struct ChannelEventRowRow {
 	/// The Wind channel name.
 	pub Channel:String,
 

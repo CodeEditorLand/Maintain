@@ -39,7 +39,7 @@
 pub fn Derive(
 	Root:&Path,
 
-	Plan:&crate::Build::Resolution::Plan::Struct,
+	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
 
 	Environment:&BBTreeMap<String, String>,
 
@@ -414,4 +414,8 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use super::Schema::{Executable_Facts, Node_Facts, Package_Source};
+use super::Schema::{
+	Executable_Facts,
+	Node_Facts,
+	Package_Source,
+};

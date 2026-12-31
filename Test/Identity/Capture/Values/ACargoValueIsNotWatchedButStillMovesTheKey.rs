@@ -25,8 +25,8 @@ fn Fn() {
 
 	assert_ne!(
 		Configuration::Read::Fn(
-			Schema::Type::Current,
-			Profile::Enum::Declared,
+			Schema::IdentitySchema::Current,
+			Profile::IdentityProfile::Declared,
 			&Inventory,
 			Environment,
 		)
@@ -34,8 +34,8 @@ fn Fn() {
 		.1
 		.Digest(),
 		Configuration::Read::Fn(
-			Schema::Type::Current,
-			Profile::Enum::Declared,
+			Schema::IdentitySchema::Current,
+			Profile::IdentityProfile::Declared,
 			&Inventory,
 			|Name| {
 				match Name {
@@ -51,21 +51,13 @@ fn Fn() {
 	);
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
-	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
 	Inventory,
 	Profile,
 	Schema,
-	Snapshot,
-	Struct,
 };
 
 use crate::Support::Environment::Fn as Environment;

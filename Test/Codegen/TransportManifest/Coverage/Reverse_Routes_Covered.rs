@@ -22,14 +22,14 @@ fn Fn() {
 	let Channel = Model
 		.Channels
 		.iter()
-		.find(|Each| Each.ID.AsStr() == "Reverse")
+		.find(|Each| Each.NoticeID == "Reverse")
 		.expect("Reverse channel");
 
-	assert_eq!(Channel.Kind, ChannelKind::Duplex, "reverse channel kind");
+	assert_eq!(Channel.Body.Kind, ChannelKind::Duplex, "reverse channel kind");
 
-	assert_eq!(Channel.Methods.len(), Requests, "reverse methods");
+	assert_eq!(Channel.Body.Methods.len(), Requests, "reverse methods");
 
-	assert_eq!(Channel.Events.len(), Notifications, "reverse events");
+	assert_eq!(Channel.Body.Events.len(), Notifications, "reverse events");
 
 	let Expected:BBTreeSet<String> = Rows
 		.iter()
@@ -39,8 +39,8 @@ fn Fn() {
 	let Actual:BBTreeSet<String> = Model
 		.Entries
 		.iter()
-		.filter(|Each| Each.ID.starts_with("Reverse/"))
-		.map(|Each| Each.ID.clone())
+		.filter(|Each| Each.NoticeID.starts_with("Reverse/"))
+		.map(|Each| Each.NoticeID.clone())
 		.collect();
 
 	crate::Support::Coverage::Fn(&Expected, &Actual, "reverse manifest entries")
@@ -52,24 +52,24 @@ fn Fn() {
 		let Entry = Model
 			.Entries
 			.iter()
-			.find(|Each| Each.ID == ID)
+			.find(|Each| Each.NoticeID == ID)
 			.unwrap_or_else(|| panic!("no reverse entry for {ID}"));
 
 		match Row.Kind.as_str() {
 			"Request" => {
-				assert_eq!(Entry.Kind, Kind::ChannelCall, "{ID} kind");
+				assert_eq!(Entry.Body.Kind, Kind::ChannelCall, "{ID} kind");
 
 				assert!(
-					Channel.Methods.contains(&Row.Key),
+					Channel.Body.Methods.contains(&Row.Key),
 					"{ID} not a reverse method"
 				);
 			},
 
 			"Notification" => {
-				assert_eq!(Entry.Kind, Kind::ChannelEvent, "{ID} kind");
+				assert_eq!(Entry.Body.Kind, Kind::ChannelEvent, "{ID} kind");
 
 				assert!(
-					Channel.Events.contains(&Row.Key),
+					Channel.Body.Events.contains(&Row.Key),
 					"{ID} not a reverse event"
 				);
 			},
@@ -77,36 +77,26 @@ fn Fn() {
 			Other => panic!("{ID} has unknown kind {Other}"),
 		}
 
-		assert!(Entry.Proxy.is_some(), "{ID} proxy ref");
+		assert!(Entry.Body.Proxy.is_some(), "{ID} proxy ref");
 
-		assert_eq!(Entry.Shape.Source, ShapeSource::Rest, "{ID} shape source");
+		assert_eq!(Entry.Body.Shape.Source, ShapeSource::Rest, "{ID} shape source");
 
-		assert!(!Entry.Shape.Name.is_empty(), "{ID} shape name");
+		assert!(!Entry.Body.Shape.Name.is_empty(), "{ID} shape name");
 
 		assert_eq!(
-			Entry.ChannelID.as_ref().map(|Each| Each.AsStr()),
+			Entry.Body.ChannelID.as_ref().map(|Each| Each.AsStr()),
 			Some("Reverse"),
 			"{ID} channel id"
 		);
 	}
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
+use bbtree::unsync::BBTreeSet;
+
+use Common::Transport::Manifest::Entry::{
+	ChannelKind,
+	Kind,
+	ShapeSource,
 };
 
-use bbtree::unsync::BBTreeSet;
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};
+use ::DeriveTransport::Transport;

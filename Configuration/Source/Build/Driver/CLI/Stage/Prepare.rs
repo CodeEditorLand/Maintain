@@ -32,9 +32,9 @@
 //! - Refuses a producer that runs and leaves the need waiting when the store
 //!   exists (mechanism: `Result` from `Store::Runtime::Junction::Close::Fn`);
 //!   without a store the producer runs directly.
-pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
+pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
-		Enum::Command(format!("current directory: {Cause}"))
+		RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Stage_Root =
@@ -54,13 +54,13 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 		crate::Build::Driver::CLI::Environment::Test_Build::Identity(
 			Environment,
 		)
-		.map_err(Enum::Refused)?;
+		.map_err(RuntimeErrorEnum::Refused)?;
 
 	if TestIdentity
 		!= crate::Build::Driver::CLI::Environment::Test_Build::PRODUCT_IDENTITY
 		&& Release
 	{
-		return Err(Enum::Refused(String::from(
+		return Err(RuntimeErrorEnum::Refused(String::from(
 			"LandTestMode: refused for release/production build \
 			 (NODE_ENV=production); upstream test staging is only available \
 			 for debug/test profiles",
@@ -77,9 +77,9 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 	let BundleMode =
 		Environment.get("LandBundleMode").cloned().unwrap_or_default();
 
-	let WindInputDigest = Wind_Input_Digest(&Root).map_err(Enum::Refused)?;
+	let WindInputDigest = Wind_Input_Digest(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
-	let RewriteDigest = Rest_Rewrite_Digest(&Root).map_err(Enum::Refused)?;
+	let RewriteDigest = Rest_Rewrite_Digest(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(&Stage_Root);
 
@@ -90,7 +90,7 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 		&WindInputDigest,
 		&RewriteDigest,
 	)
-	.map_err(Enum::Refused)?;
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	// Wind compile stage: a verified cache hit skips Rest Compile and tsc; a
 	// miss or verified restore runs the compiler and records its output rows.
@@ -177,7 +177,7 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 		Wind_Detail,
 	);
 
-	let (_, _, Wind_Output, _) = Wind_Result.map_err(Enum::Refused)?;
+	let (_, _, Wind_Output, _) = Wind_Result.map_err(RuntimeErrorEnum::Refused)?;
 
 	let WindOutputDigest = Wind_Output.Combined.clone();
 
@@ -204,7 +204,7 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 		&RewriteDigest,
 		Environment,
 	)
-	.map_err(Enum::Refused)?;
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	let Marker_Digest = Hosted::Digest::Bytes::Fn(MarkerValue.as_bytes());
 
@@ -248,10 +248,10 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 			if !crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge) {
 				let One = Store::Runtime::Junction::Fn(&Knowledge, &Need)
 					.map_err(|Cause| {
-						Enum::Refused(format!("poll Rest/Tree: {Cause}"))
+						RuntimeErrorEnum::Refused(format!("poll Rest/Tree: {Cause}"))
 					})?;
 
-				if One.State == Store::Runtime::Junction::State::Enum::Closed {
+				if One.State == Store::Runtime::Junction::State::JunctionStateEnum::Closed {
 					return Ok((
 						Hosted::Stage::Cache_Status::Skip,
 						Hosted::Stage::Why_Rebuilt::Current,
@@ -283,7 +283,7 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 			let Outcome = crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
 				&Knowledge, &Need, &Engine,
 			)
-			.map_err(Enum::Refused)?;
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 			if let Err(Cause) =
 				Hosted::File::WriteChanged::Fn(&Marker, &MarkerValue)
@@ -339,7 +339,7 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 		Rest_Detail,
 	);
 
-	let (Rest_Cache, _, _, _) = Rest_Result.map_err(Enum::Refused)?;
+	let (Rest_Cache, _, _, _) = Rest_Result.map_err(RuntimeErrorEnum::Refused)?;
 
 	if Rest_Cache == Hosted::Stage::Cache_Status::Hit {
 		Print_Reuse(
@@ -1087,18 +1087,20 @@ mod Tests {
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
 use bbtree::unsync::BBTreeMap;
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::Stream;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
 			Compile_Wind::{
 				Fingerprint as Wind_Fingerprint,
 				Fingerprint_Of as Wind_Fingerprint_Of,
@@ -1110,31 +1112,15 @@ use crate::{
 			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
 			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
 		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
+		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
 		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
 		Stage::{
-			Execute::Fn as Execute,
 			Server::Fn as Server,
-			Stage_Sidecar::Fn as Stage_Sidecar,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as Prepare;

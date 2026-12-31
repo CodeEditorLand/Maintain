@@ -12,7 +12,7 @@
 /// One answer to one request.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "Kind", deny_unknown_fields)]
-pub enum Enum {
+pub enum RecordReply {
 	/// The offer derived for a query.
 	Offered {
 		/// The content address of the reply record.
@@ -47,7 +47,7 @@ pub enum Enum {
 use serde::{Deserialize, Serialize};
 
 use crate::Record::{
-	ConsumerProjection::Struct as ConsumerProjection,
-	Observation::Struct as Observation,
-	Offer::Struct as Offer,
+	ConsumerProjection::RecordConsumerProjection as ConsumerProjection,
+	Observation::RecordObservation as Observation,
+	Offer::RecordOffer as Offer,
 };

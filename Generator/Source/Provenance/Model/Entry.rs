@@ -2,7 +2,7 @@
 
 /// One generator or artifact family's recorded provenance.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct ModelEntryRow {
 	/// Ledger row id.
 	pub ID:String,
 
@@ -43,8 +43,8 @@ pub struct Struct {
 	pub Policy:String,
 
 	/// Recorded source-of-truth inputs.
-	pub Inputs:Vec<super::Digest_Row::Struct>,
+	pub Inputs:Vec<super::Digest_Row::ModelDigest_RowRow>,
 
 	/// Recorded generated outputs.
-	pub Outputs:Vec<super::Digest_Row::Struct>,
+	pub Outputs:Vec<super::Digest_Row::ModelDigest_RowRow>,
 }

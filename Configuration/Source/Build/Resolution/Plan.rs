@@ -57,7 +57,7 @@ pub const Schema_ID:&str = "land.build-plan/1";
 
 /// One canonical build plan for a generated route profile.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Struct {
+pub struct ResolutionPlanRow {
 	/// The plan schema identifier.
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -161,7 +161,7 @@ pub struct Struct {
 /// driver and CLI presenters consume without resolving anything again.
 pub struct Context {
 	/// The canonical build plan for the requested profile.
-	pub Plan:Struct,
+	pub Plan:ResolutionPlanRow,
 
 	/// The configured profile entry, or the Route-record entry synthesized for
 	/// a generated route profile.
@@ -189,44 +189,14 @@ impl Context {
 	/// shell environment, `--Env`, Node runtime selection, test flags and
 	/// environment-derived tier features) stay outside this canonical set.
 	pub fn Publish(&self, Environment:&mut BBTreeMap<String, String>) {
-		if let Some(Row) = &self.Route {
-			for (Key, Value) in
-				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(
-					Row,
-				) {
-				Environment.insert(Key.to_string(), Value);
-			}
-		}
-
-		for (Key, Value) in
-			crate::Build::Contract::Decision::Environment_Pairs::Fn(
-				&self.Decision,
-			) {
-			Environment.insert(Key.to_string(), Value);
-		}
-
-		if !self.Plan.Features.is_empty() {
-			Environment.insert(
-				String::from("CargoFeatures"),
-				self.Plan.Features.join(","),
-			);
-		}
-
-		Environment.insert(String::from("IconVariant"), self.Plan.Icon.clone());
-
-		if self.Plan.Air_Features.is_empty() {
-			Environment.remove("AirFeatures");
-		} else {
-			Environment.insert(
-				String::from("AirFeatures"),
-				self.Plan.Air_Features.join(","),
-			);
-
-			Environment.insert(
-				String::from("LAND_REACTOR_INDEXING"),
-				String::from("1"),
-			);
-		}
+		Publish_Resolved(
+			&self.Route,
+			&self.Decision,
+			&self.Plan.Features,
+			&self.Plan.Icon,
+			&self.Plan.Air_Features,
+			Environment,
+		);
 	}
 }
 
@@ -242,7 +212,7 @@ pub fn Fn(
 	Name:&str,
 
 	Overrides:&[(String, String)],
-) -> Type<Struct> {
+) -> ErrorResultType<ResolutionPlanRow> {
 	let Configuration = Workspace_Configuration(LandRoot)?;
 
 	Ok(Resolve(LandRoot, Name, Overrides, &[], &Configuration)?.Plan)
@@ -262,8 +232,8 @@ pub fn With_Configuration(
 
 	Overrides:&[(String, String)],
 
-	Configuration:&Configuration::Struct,
-) -> Type<Struct> {
+	Configuration:&Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<ResolutionPlanRow> {
 	Ok(Resolve(LandRoot, Name, Overrides, &[], Configuration)?.Plan)
 }
 
@@ -289,8 +259,8 @@ pub fn Resolve(
 
 	Supplied:&[(String, String)],
 
-	Configuration:&Configuration::Struct,
-) -> Type<Context> {
+	Configuration:&Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<Context> {
 	let Suffix =
 		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix;
 
@@ -359,14 +329,14 @@ fn Resolve_Generated(
 
 	Supplied:&[(String, String)],
 
-	Configuration:&Configuration::Struct,
-) -> Type<Context> {
+	Configuration:&Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<Context> {
 	let TOML_Path = LandRoot
 		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const)
 		.join(format!("{Name}.toml"));
 
 	let TOML_Text = Hosted::Scan::File::Text(&TOML_Path).map_err(|Cause| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"build plan: read {}: {Cause}",
 			TOML_Path.display()
 		))
@@ -374,7 +344,7 @@ fn Resolve_Generated(
 
 	let TOML_Value:toml::Value =
 		toml::from_str(&TOML_Text).map_err(|Cause| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"build plan: parse {}: {Cause}",
 				TOML_Path.display()
 			))
@@ -387,7 +357,7 @@ fn Resolve_Generated(
 		.unwrap_or("");
 
 	if Build_Profile != Descriptor.Cargo_Profile {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: generated [build].profile '{Build_Profile}' \
 			 != descriptor Cargo_Profile '{}'",
 			Descriptor.Cargo_Profile
@@ -398,7 +368,7 @@ fn Resolve_Generated(
 		.get("env")
 		.and_then(toml::Value::as_table)
 		.ok_or_else(|| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: generated profile TOML has no [env] table"
 			))
 		})?;
@@ -412,7 +382,7 @@ fn Resolve_Generated(
 
 	let Snapshots =
 		crate::FeatureCore::Resolve::All(LandRoot).map_err(|Cause| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: FeatureCore snapshots: {Cause}"
 			))
 		})?;
@@ -421,7 +391,7 @@ fn Resolve_Generated(
 		.iter()
 		.find(|Each| Each.Profile == Name)
 		.ok_or_else(|| {
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: FeatureCore has no profile snapshot"
 			))
 		})?;
@@ -429,7 +399,7 @@ fn Resolve_Generated(
 	let Closure:Vec<String> = Snapshot.CargoFeatures.clone();
 
 	if Closure.is_empty() {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: FeatureCore snapshot has no CargoFeatures \
 			 closure"
 		)));
@@ -447,7 +417,7 @@ fn Resolve_Generated(
 
 	for (Key, Expected, Actual) in &Snapshot_Identity {
 		if *Expected != *Actual {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: FeatureCore snapshot {Key} '{Actual}' != \
 				 descriptor '{Expected}'"
 			)));
@@ -455,7 +425,7 @@ fn Resolve_Generated(
 	}
 
 	if Snapshot.Reactor != Descriptor.Reactor {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: FeatureCore snapshot Reactor flag disagrees \
 			 with descriptor"
 		)));
@@ -474,7 +444,7 @@ fn Resolve_Generated(
 		Descriptor.Features.iter().map(|Each| Each.to_string()).collect();
 
 	if Descriptor_Features != Canonical_Features {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: descriptor Features {Descriptor_Features:?} != \
 			 canonical composer {Canonical_Features:?}"
 		)));
@@ -489,7 +459,7 @@ fn Resolve_Generated(
 		.collect();
 
 	if !TOML_Features.is_empty() && TOML_Features != Canonical_Features {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: generated TOML CargoFeatures {TOML_Features:?} \
 			 != canonical composer {Canonical_Features:?}"
 		)));
@@ -502,7 +472,7 @@ fn Resolve_Generated(
 			.count()
 			!= 1
 	{
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: FeatureCore must be first and unique in \
 			 {Canonical_Features:?}"
 		)));
@@ -517,7 +487,7 @@ fn Resolve_Generated(
 		if Feature.as_str() != "DebugREPL"
 			&& !Closure_Set.contains(Feature.as_str())
 		{
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: feature '{Feature}' is missing from the \
 				 FeatureCore dependency closure"
 			)));
@@ -526,7 +496,7 @@ fn Resolve_Generated(
 
 	for Gate in Descriptor.Route_Features {
 		if !Closure_Set.contains(*Gate) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: route gate '{Gate}' is missing from the \
 				 FeatureCore dependency closure"
 			)));
@@ -546,7 +516,7 @@ fn Resolve_Generated(
 		!= Has(
 			crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella,
 		) {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: ReactorBackend membership disagrees with \
 			 descriptor Reactor={}",
 			Descriptor.Reactor
@@ -557,7 +527,7 @@ fn Resolve_Generated(
 		if !Has(
 			crate::Build::Resolution::Route::Output::Features::Rest_Reactor_Gate,
 		) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: Rest-kind Reactor profile lacks \
 				 RestReactorBuild"
 			)));
@@ -565,14 +535,14 @@ fn Resolve_Generated(
 	} else if Closure_Set.contains(
 		crate::Build::Resolution::Route::Output::Features::Rest_Reactor_Gate,
 	) {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: RestReactorBuild appears in the closure of a \
 			 non-Rest or non-Reactor profile"
 		)));
 	}
 
 	if Descriptor.DevLog != Closure_Set.contains("DevLog") {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: DevLog closure membership disagrees with \
 			 descriptor DevLog={}",
 			Descriptor.DevLog
@@ -580,13 +550,13 @@ fn Resolve_Generated(
 	}
 
 	if Descriptor.DevLog && !Has("DevLog") {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: debug profile lacks DevLog"
 		)));
 	}
 
 	if Has("DebugREPL") != (Descriptor.DevLog && !Rest_Kind) {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: DebugREPL must be selected only for Mountain \
 			 debug profiles (DevLog={}, Rest={Rest_Kind})",
 			Descriptor.DevLog
@@ -594,7 +564,7 @@ fn Resolve_Generated(
 	}
 
 	if Has("DebugREPL") && !Has("DevLog") {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: DebugREPL requires DevLog"
 		)));
 	}
@@ -631,7 +601,7 @@ fn Resolve_Generated(
 		);
 
 	if TOML_Air_Features != Expected_Air {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: generated TOML AirFeatures {TOML_Air_Features:?} != \
 			 canonical composer {Expected_Air:?}"
 		)));
@@ -651,7 +621,7 @@ fn Resolve_Generated(
 	Expected_Air_Sorted.sort();
 
 	if Air_Rows != Expected_Air_Sorted {
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: AirFeatures {TOML_Air_Features:?} != FeatureCore \
 			 enabled Air rows {Air_Rows:?}"
 		)));
@@ -660,7 +630,7 @@ fn Resolve_Generated(
 	if (Get("LAND_REACTOR_INDEXING").as_deref() == Some("1"))
 		!= !TOML_Air_Features.is_empty()
 	{
-		return Err(Enum::Refused(format!(
+		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: LAND_REACTOR_INDEXING does not match \
 			 AirFeatures {TOML_Air_Features:?}"
 		)));
@@ -689,23 +659,23 @@ fn Resolve_Generated(
 
 	let Identity_Pairs:[(&str, String); 13] = [
 		("LandPreset", Descriptor.Preset.to_string()),
-		("LandRoute", Descriptor.LandRoute.to_string()),
+		(Common::Domain::Route::Environment::Route, Descriptor.LandRoute.to_string()),
 		("Variant", Descriptor.Variant.to_string()),
 		("Product", Descriptor.Product.to_string()),
-		("LandShell", Descriptor.Shell.to_string()),
-		("LandWorkbench", Descriptor.Workbench.to_string()),
-		("LandCompile", Descriptor.Preset_Compile.to_string()),
-		("LandTransport", Descriptor.Transport.to_string()),
-		("LandExtensionHost", Descriptor.ExtensionHost.to_string()),
+		(Common::Domain::Route::Environment::Shell, Descriptor.Shell.to_string()),
+		(Common::Domain::Route::Environment::Workbench, Descriptor.Workbench.to_string()),
+		(Common::Domain::Route::Environment::Compile, Descriptor.Preset_Compile.to_string()),
+		(Common::Domain::Route::Environment::Transport, Descriptor.Transport.to_string()),
+		(Common::Domain::Route::Environment::ExtensionHost, Descriptor.ExtensionHost.to_string()),
 		("Pack", Descriptor.Pack.to_string()),
 		("Boot", Descriptor.Boot.to_string()),
-		("LandProfile", Descriptor.Base.to_string()),
+		(Common::Domain::Route::Environment::Profile, Descriptor.Base.to_string()),
 		("LandBundleProfile", Descriptor.Base.to_string()),
 	];
 
 	for (Key, Expected) in &Identity_Pairs {
 		if Get(Key).as_deref() != Some(Expected.as_str()) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: generated TOML {Key}={:?} != descriptor \
 				 {Expected:?}",
 				Get(Key)
@@ -715,7 +685,7 @@ fn Resolve_Generated(
 
 	if let Some(Icon_Variant) = Get("IconVariant") {
 		if Icon_Variant != Descriptor.Icon {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: generated TOML IconVariant \
 				 '{Icon_Variant}' != descriptor Icon '{}'",
 				Descriptor.Icon
@@ -751,7 +721,7 @@ fn Resolve_Generated(
 
 	for (Key, Expected) in &Decision_Pairs {
 		if Get(Key).as_deref() != Some(Expected.as_str()) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: generated TOML {Key}={:?} != \
 				 Build::Contract::Decision {Expected:?}",
 				Get(Key)
@@ -784,13 +754,13 @@ fn Resolve_Generated(
 		}
 
 		let Some(Expected) = Expected_For(Key) else {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: no canonical value for override {Key}"
 			)));
 		};
 
 		if Normalize(Key, Value) != Normalize(Key, &Expected) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: manual override {Key}={Value} conflicts with the \
 				 canonical plan for '{Name}' (expected {Key}={Expected})"
 			)));
@@ -807,7 +777,7 @@ fn Resolve_Generated(
 		};
 
 		if Normalize(Key, &Value) != Normalize(Key, &Expected) {
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: ambient environment {Key}={Value} conflicts with \
 				 the canonical plan for '{Name}' (expected {Key}={Expected})"
 			)));
@@ -815,8 +785,8 @@ fn Resolve_Generated(
 	}
 
 	let Icon =
-		::Icon::Variant::Enum::From_Key(Descriptor.Icon).ok_or_else(|| {
-			Enum::Refused(format!(
+		::Icon::Variant::IconVariant::From_Key(Descriptor.Icon).ok_or_else(|| {
+			RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: unknown descriptor icon key '{}'",
 				Descriptor.Icon
 			))
@@ -849,7 +819,7 @@ fn Resolve_Generated(
 	let Requires_Debug_REPL =
 		Features.iter().any(|Each| Each.as_str() == "DebugREPL");
 
-	let Plan = Struct {
+	let Plan = ResolutionPlanRow {
 		Schema:String::from(Schema_ID),
 
 		Profile:Name.to_string(),
@@ -947,8 +917,8 @@ fn Resolve_Custom(
 
 	Supplied:&[(String, String)],
 
-	Configuration:&Configuration::Struct,
-) -> Type<Context> {
+	Configuration:&Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<Context> {
 	let Route_Row = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		LandRoot,
 		Resolved_Base,
@@ -1038,7 +1008,7 @@ fn Resolve_Custom(
 		Requested_Reactor,
 		Supplied_Cargo.as_deref(),
 	)
-	.map_err(|Cause| Enum::Refused(format!("route features: {Cause}")))?;
+	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("route features: {Cause}")))?;
 
 	if !Features.is_empty() {
 		Environment.insert(String::from("CargoFeatures"), Features.join(","));
@@ -1068,10 +1038,10 @@ fn Resolve_Custom(
 	}
 
 	let Icon_Key =
-		::Icon::Variant::Enum::Of_Environment(&Environment).Key().to_string();
+		::Icon::Variant::IconVariant::Of_Environment(&Environment).Key().to_string();
 
-	let Icon = ::Icon::Variant::Enum::From_Key(&Icon_Key).ok_or_else(|| {
-		Enum::Refused(format!(
+	let Icon = ::Icon::Variant::IconVariant::From_Key(&Icon_Key).ok_or_else(|| {
+		RuntimeErrorEnum::Refused(format!(
 			"build plan: {Effective}: unknown icon key '{Icon_Key}'"
 		))
 	})?;
@@ -1130,7 +1100,7 @@ fn Resolve_Custom(
 	let Requires_Debug_REPL =
 		Features.iter().any(|Each| Each.as_str() == "DebugREPL");
 
-	let Plan = Struct {
+	let Plan = ResolutionPlanRow {
 		Schema:String::from(Schema_ID),
 
 		Profile:Effective.to_string(),
@@ -1197,7 +1167,7 @@ fn Resolve_Custom(
 
 /// Load the workspace configuration, or the empty configuration the build CLI
 /// uses when no default configuration file exists.
-fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
+fn Workspace_Configuration(LandRoot:&Path) -> ErrorResultType<Configuration::MaintainConfigurationRow> {
 	let At = LandRoot.join(".vscode/land-config.json");
 
 	match crate::Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
@@ -1205,7 +1175,7 @@ fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
 		Ok(Configuration) => Ok(Configuration),
 
 		Err(Cause) if !At.exists() => {
-			Ok(Configuration::Struct {
+			Ok(Configuration::MaintainConfigurationRow {
 				Version:String::new(),
 
 				Workbench:None,
@@ -1229,7 +1199,7 @@ fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
 		},
 
 		Err(Cause) => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: Land configuration: {Cause}"
 			)))
 		},
@@ -1242,12 +1212,12 @@ fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
 fn Entry_For(
 	LandRoot:&Path,
 
-	Configuration:&Configuration::Struct,
+	Configuration:&Configuration::MaintainConfigurationRow,
 
 	Resolved:&str,
 
 	Route:&Option<Route_Row>,
-) -> Type<Profile> {
+) -> ErrorResultType<Profile> {
 	match (Configuration.Profiles.get(Resolved).cloned(), Route) {
 		(Some(Found), _) => Ok(Found),
 
@@ -1276,7 +1246,7 @@ fn Entry_For(
 		},
 
 		(None, None) => {
-			Err(Enum::Refused(format!(
+			Err(RuntimeErrorEnum::Refused(format!(
 				"Profile '{Resolved}' not found. Available profiles: {}; route \
 			 profiles: {}",
 				Configuration
@@ -1305,7 +1275,7 @@ fn Entry_For(
 fn Canonical_Environment(
 	Entry:&Profile,
 
-	Configuration:&Configuration::Struct,
+	Configuration:&Configuration::MaintainConfigurationRow,
 
 	Base:&str,
 
@@ -1343,6 +1313,28 @@ fn Canonical_Environment(
 		.entry(String::from("Compiler"))
 		.or_insert_with(|| String::from("Rest"));
 
+	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
+		Base,
+		Entry.Features.is_some(),
+		&mut Environment,
+	);
+
+	Publish_Resolved(Route, Decision, Features, Icon, Air_Features, &mut Environment);
+
+	Environment
+}
+
+/// Publish the resolved Route row, Decision row, Cargo features, icon key and
+/// Air features into one build environment. The one shared projection used by
+/// both `Context::Publish` and `Canonical_Environment` so the two never drift.
+fn Publish_Resolved(
+	Route:&Option<Route_Row>,
+	Decision:&Decision_Row,
+	Features:&[String],
+	Icon:&str,
+	Air_Features:&[String],
+	Environment:&mut BBTreeMap<String, String>,
+) {
 	if let Some(Row) = Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
@@ -1350,12 +1342,6 @@ fn Canonical_Environment(
 			Environment.insert(Key.to_string(), Value);
 		}
 	}
-
-	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
-		Base,
-		Entry.Features.is_some(),
-		&mut Environment,
-	);
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Environment_Pairs::Fn(Decision)
@@ -1377,8 +1363,6 @@ fn Canonical_Environment(
 		Environment
 			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
 	}
-
-	Environment
 }
 
 /// The last value one supplied variant environment sets for `Key`.
@@ -1399,7 +1383,7 @@ fn Supplied_Value<'a>(
 /// # Errors
 ///
 /// Returns a message when the plan cannot be serialized.
-pub fn JSON(Plan:&Struct) -> Result<String, String> {
+pub fn JSON(Plan:&ResolutionPlanRow) -> Result<String, String> {
 	serde_json::to_string_pretty(Plan)
 		.map_err(|Cause| format!("build plan JSON: {Cause}"))
 }
@@ -1437,7 +1421,7 @@ const Critical_Keys:&[&str] = &[
 	"AirFeatures",
 	"IconVariant",
 	"LAND_REACTOR_INDEXING",
-	"LandProfile",
+	Common::Domain::Route::Environment::Profile,
 	"LandBundleProfile",
 	"LandBundleMode",
 	"LandBundleVariant",
@@ -1449,16 +1433,16 @@ const Critical_Keys:&[&str] = &[
 	"LandBundleShims",
 	"LandBundleOverlays",
 	"LandPreset",
-	"LandRoute",
+	Common::Domain::Route::Environment::Route,
 	"Variant",
 	"Product",
 	"Pack",
 	"Boot",
-	"LandShell",
-	"LandWorkbench",
-	"LandCompile",
-	"LandTransport",
-	"LandExtensionHost",
+	Common::Domain::Route::Environment::Shell,
+	Common::Domain::Route::Environment::Workbench,
+	Common::Domain::Route::Environment::Compile,
+	Common::Domain::Route::Environment::Transport,
+	Common::Domain::Route::Environment::ExtensionHost,
 ];
 
 #[cfg(test)]
@@ -1775,7 +1759,7 @@ mod Tests {
 
 		Configuration.Profiles.insert(
 			String::from("custom-plan-profile"),
-			crate::Configuration::Profile::Struct {
+			crate::Configuration::Profile::ConfigurationProfileRow {
 				Description:Some(String::from("custom profile")),
 
 				Workbench:Some(String::from("Mountain")),
@@ -1946,15 +1930,21 @@ mod Tests {
 
 use std::path::Path;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 use serde::Serialize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::{
 	Build::{
-		Contract::Decision::Struct as Decision_Row,
-		Resolution::Route::Table::Route_Row::Struct as Route_Row,
+		Contract::Decision::ContractDecisionRow as Decision_Row,
+		Resolution::Route::Table::Route_Row::TableRoute_Row as Route_Row,
 	},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

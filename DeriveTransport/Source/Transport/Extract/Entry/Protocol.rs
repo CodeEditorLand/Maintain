@@ -21,19 +21,19 @@
 ///
 /// Returns `Enum::Manifest` when the derived Protocol rows are absent,
 /// unreadable, malformed or carry an unknown row kind.
-pub fn Fn(LandRoot:&Path) -> Type<Protocol> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Protocol> {
 	let Store_Path = LandRoot.join(StorePath::Const);
 
 	let Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::Protocol,
+		Store::Derived::Kind::DerivedKindEnum::Protocol,
 	)
 	.map_err(|Why| {
-		Enum::Manifest(format!("transport: derived Protocol rows: {Why}"))
+		RuntimeErrorEnum::Manifest(format!("transport: derived Protocol rows: {Why}"))
 	})?;
 
 	if Rows.is_empty() {
-		return Err(Enum::Manifest(String::from(
+		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"transport: derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`",
 		)));
 	}
@@ -41,7 +41,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Protocol> {
 	let mut Out = Protocol::default();
 
 	for Row in &Rows {
-		let Row_Kind = Cell(Row, "RowKind").map_err(Enum::Manifest)?;
+		let Row_Kind = Cell(Row, "RowKind").map_err(RuntimeErrorEnum::Manifest)?;
 
 		match Row_Kind.as_str() {
 			"Handler" => {
@@ -95,7 +95,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Protocol> {
 			"Summary" => {},
 
 			Other => {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"transport: derived Protocol row `{}` has unknown RowKind `{Other}`",
 					Row.Key
 				)));
@@ -106,7 +106,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Protocol> {
 	Ok(Out)
 }
 
-fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
+fn Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Result<String, String> {
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
 		return Err(format!(
 			"derived Protocol row `{}` has no `{Name}` column",
@@ -115,7 +115,7 @@ fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
 	};
 
 	match &Column.Value {
-		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
+		Store::Derived::Value::DerivedValueEnum::Text(Text) => Ok(Text.clone()),
 
 		_ => {
 			Err(format!(
@@ -126,15 +126,15 @@ fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
 	}
 }
 
-fn Required(Row:&Store::Derived::Row::Type, Name:&str) -> Type<String> {
-	Cell(Row, Name).map_err(Enum::Manifest)
+fn Required(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorResultType<String> {
+	Cell(Row, Name).map_err(RuntimeErrorEnum::Manifest)
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Transport::{
-	Extract::Record::{Protocol::Struct as Protocol, RPCRow::Struct as RPCRow},
+	Extract::Record::{Protocol::RecordProtocol as Protocol, RPCRow::RecordRPCRow as RPCRow},
 	Path::StorePath,
 };

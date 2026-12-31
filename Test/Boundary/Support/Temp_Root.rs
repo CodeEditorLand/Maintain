@@ -5,6 +5,6 @@ pub(crate) fn Fn(Tag:&str) -> PathBuf {
 	TestSupport::Scratch::Dir::Fn("Maintain-Boundary", Tag)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use ::Boundary;

@@ -20,8 +20,3 @@ pub(crate) fn Fn(Handle:&git2::Repository, Name:&str) {
 
 	Handle.checkout_head(Some(&mut Options)).expect("checkout");
 }
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};

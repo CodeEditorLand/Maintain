@@ -43,16 +43,16 @@ pub fn Fn(
 	DryRun:bool,
 
 	Apply:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	if DryRun && Apply {
-		return Err(Enum::Refused(
+		return Err(RuntimeErrorEnum::Refused(
 			"--dry-run and --apply contradict each other".to_string(),
 		));
 	}
 
 	M!(Guard(
 		Source.is_dir(),
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"source is not a directory: {}",
 			Source.display()
 		))
@@ -85,14 +85,14 @@ pub fn Fn(
 	}
 }
 
-use std::{fs, io, path::Path};
-
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
+use std::{
+	io,
+	path::Path,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
 
-use crate::{File, Struct};
+use prun::Crawl::Request::Respect;
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

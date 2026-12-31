@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let mut Each = Struct::Read("export const A = 1;\n").expect("reads");
+	let mut Each = TypeScriptMachine::Read("export const A = 1;\n").expect("reads");
 
 	let Error = Each.Render().expect_err("Render before Validate refuses");
 
@@ -12,4 +12,4 @@ fn Fn() {
 	);
 }
 
-use Syntactic::TypeScript::Machine::Struct;
+use Syntactic::TypeScript::Machine::TypeScriptMachine;

@@ -23,7 +23,7 @@
 //!   decision.
 
 /// Render the Sky channel mirror as TypeScript.
-pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
+pub fn Fn(Found:&[Channel::ProjectChannelRow]) -> ErrorResultType<String> {
 	let mut Segments:Vec<String> = Vec::new();
 
 	let mut Segment_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -156,4 +156,4 @@ fn Quote(Text:&str) -> String {
 
 use bbtree::unsync::BBTreeMap;
 use ::DeriveSkyChannel::SkyChannel::Project::Channel;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

@@ -44,21 +44,21 @@ pub fn Fn(
 		},
 	}
 
-	Ok(vec![crate::Editor::Project::Expression::Instruction::Enum::Assign {
+	Ok(vec![crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Assign {
 		Name:Name.clone(),
 
-		Value:crate::Editor::Project::Expression::Expression::Enum::Arithmetic {
+		Value:crate::Editor::Project::Expression::Expression::ExpressionExpression::Arithmetic {
 			Operator:match Update.operator {
-				ast::UpdateOperator::Increment => crate::Editor::Project::Expression::Arithmetic::Enum::SaturatingAdd,
+				ast::UpdateOperator::Increment => crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::SaturatingAdd,
 
 				ast::UpdateOperator::Decrement => {
-					crate::Editor::Project::Expression::Arithmetic::Enum::SaturatingSubtract
+					crate::Editor::Project::Expression::Arithmetic::ExpressionArithmetic::SaturatingSubtract
 				},
 			},
 
-			Left:Box::new(crate::Editor::Project::Expression::Expression::Enum::Local { Name }),
+			Left:Box::new(crate::Editor::Project::Expression::Expression::ExpressionExpression::Local { Name }),
 
-			Right:Box::new(crate::Editor::Project::Expression::Expression::Enum::Number { Value:1 }),
+			Right:Box::new(crate::Editor::Project::Expression::Expression::ExpressionExpression::Number { Value:1 }),
 		},
 	}])
 }
@@ -69,20 +69,14 @@ use crate::Editor::{
 	Lower::{
 		Contract::{
 			Number::Const as Number,
-			Refusal::Struct as Refusal,
-			Scope::Struct as Scope,
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
 		},
 		Statement::Assign::Fn as Assign,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Arithmetic::ExpressionArithmetic as Arithmetic,
+		Expression::ExpressionExpression as Expression,
+		Instruction::ExpressionInstruction as Instruction,
 	},
 };

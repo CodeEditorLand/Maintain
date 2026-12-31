@@ -9,8 +9,8 @@
 //!
 //! - A marker implementation only.
 
-impl Canonical::sealed::Sealed for Type {}
+impl Canonical::sealed::Sealed for RecordMetadata {}
 
 use Identity::Canonical;
 
-use super::Type;
+use super::RecordMetadata;

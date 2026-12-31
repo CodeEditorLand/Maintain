@@ -31,7 +31,7 @@ pub mod Kind;
 
 /// One build or run profile.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct ConfigurationProfileRow {
 	/// The prose that describes the profile.
 	#[serde(rename = "description")]
 	pub Description:Option<String>,

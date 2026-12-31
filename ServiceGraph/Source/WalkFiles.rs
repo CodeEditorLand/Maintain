@@ -18,7 +18,7 @@ pub fn Fn(
 
 	Extensions:&[&str],
 ) -> Vec<std::path::PathBuf> {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&[],
 
 		Suffixes:Extensions,

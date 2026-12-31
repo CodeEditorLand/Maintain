@@ -14,10 +14,10 @@ pub fn Fn(
 	Expression:&syn::Expr,
 
 	Path:&str,
-) -> Result<Vec<Alias::Struct>, Vec<String>> {
+) -> Result<Vec<Alias::ProjectAlias>, Vec<String>> {
 	let Rows = ::Derive::Table::Row::Fn(Expression, Path, "alias", 2)?;
 
-	let mut Out:Vec<Alias::Struct> = Vec::new();
+	let mut Out:Vec<Alias::ProjectAlias> = Vec::new();
 
 	for Texts in Rows {
 		let [Channel, Prefix] = Texts.as_slice() else {
@@ -26,7 +26,7 @@ pub fn Fn(
 			)]);
 		};
 
-		Out.push(Alias::Struct {
+		Out.push(Alias::ProjectAlias {
 			Channel:Channel.clone(),
 
 			Prefix:Prefix.clone(),

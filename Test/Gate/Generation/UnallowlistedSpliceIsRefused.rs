@@ -21,7 +21,7 @@ fn Fn() {
 		.cloned()
 		.expect("an allowlisted source names a registered generator row");
 
-	let Unallowlisted = LibraryMaintain::Registry::Ledger::Struct {
+	let Unallowlisted = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Generators:vec![Row.clone()],
 
 		SpliceAllow:Vec::new(),
@@ -41,7 +41,7 @@ fn Fn() {
 		"unexpected refusal: {Error}"
 	);
 
-	let Allowlisted = LibraryMaintain::Registry::Ledger::Struct {
+	let Allowlisted = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Generators:vec![Row],
 
 		SpliceAllow:vec![Source],
@@ -55,7 +55,7 @@ fn Fn() {
 	)
 	.expect("an explicitly allowlisted splicing source passes");
 
-	let Unknown = LibraryMaintain::Registry::Ledger::Struct {
+	let Unknown = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		SpliceAllow:vec![String::from(
 			"Element/Maintain/Source/NotAGenerator.rs",
 		)],

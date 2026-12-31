@@ -18,14 +18,14 @@
 pub fn From_Plan(
 	Context:&crate::Build::Resolution::Plan::Context,
 
-	Config:&Configuration::Struct,
+	Config:&Configuration::MaintainConfigurationRow,
 
 	Indent:&str,
 
 	Workbench_Details:bool,
 
 	Build_Command:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Entry = &Context.Entry;
 
 	println!("\nProfile:: {}", Context.Plan.Profile.as_str().green());
@@ -128,6 +128,6 @@ pub fn From_Plan(
 }
 
 use colored::Colorize;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Configuration;

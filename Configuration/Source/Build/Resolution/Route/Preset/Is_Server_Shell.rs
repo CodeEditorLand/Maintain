@@ -13,7 +13,7 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
-pub(crate) fn Fn(LandRoot:&Path, Preset:&str) -> Type<bool> {
+pub(crate) fn Fn(LandRoot:&Path, Preset:&str) -> ErrorResultType<bool> {
 	let Some(Row) = super::Preset_Row::Fn(LandRoot, Preset)? else {
 		return Ok(false);
 	};
@@ -25,4 +25,4 @@ pub(crate) fn Fn(LandRoot:&Path, Preset:&str) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

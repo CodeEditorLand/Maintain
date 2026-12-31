@@ -12,12 +12,12 @@
 
 /// Run one code generator over the tree.
 pub fn Fn(
-	Operation:crate::Codegen::Engine::Verb::Enum,
+	Operation:crate::Codegen::Engine::Verb::EngineVerbEnum,
 
 	DryRun:bool,
 
 	Check:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	// `--Check` is read-only: it verifies facts and refuses stale ones with the
@@ -26,12 +26,12 @@ pub fn Fn(
 	match Check {
 		true => {
 			::Facts::Ensure::Check(&LandRoot)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 		},
 
 		false => {
 			::Facts::Ensure::Auto(&LandRoot)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 		},
 	}
 
@@ -46,8 +46,19 @@ pub fn Fn(
 		std::process::exit(1);
 	}
 
+	if !DryRun && !Check {
+		let Store_Path =
+			LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		Store::Knowledge::Carrier::Project::Fn(&Store_Path).map_err(|Why| {
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
+				"knowledge-carrier: project: {Why}"
+			))
+		})?;
+	}
+
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

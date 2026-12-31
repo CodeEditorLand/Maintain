@@ -1,7 +1,7 @@
 //! # Test::Reverse::Support::Check: Assert the pinned counts and row invariants.
 
 /// Assert the pinned counts and row invariants.
-pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
+pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
 	let Keys:BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Key.as_str()).collect();
 
@@ -47,8 +47,6 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 	}
 }
 
-use std::path::{Path, PathBuf};
-
 use bbtree::unsync::BBTreeSet;
-use ::CodegenReverse::Reverse as ReverseCodegen;
+
 use DeriveReverse::Reverse;

@@ -86,7 +86,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Eval`, `Triage`, `Ignore`, `Promote` and `Corpus` manage the Knowledge store,
   plans, receipts, mined motifs and recorded Console sessions. `Gate` runs the
   shared-model checks; `Assembly`, `Census` and `Catalogue` inspect the tree.
-- **Containers and tools.** `Container` brings the Jaeger telemetry and Console
+- **Containers and tools.** `TelemetryStack` brings the Jaeger telemetry and Console
   collector compose stacks up or down; `TypeCheck` type-checks TypeScript with
   the tsrs compiler library; `Parse` summarizes one source file; `Eliminate`
   inlines single-use bindings.
@@ -155,12 +155,12 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Element/Maintain/BuildManifest/Source/` | Pure build manifest `[package]` version reader (`Struct`, `Version`, `Meta`) in the `BuildManifest` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Element/Maintain/BuildError/Source/` | Pure build error `Enum` (`thiserror`) in the `BuildError` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Element/Maintain/BuildArgument/Source/` | Environment-driven build switches clap parser (`Struct`) in the `BuildArgument` leaf crate; Maintain `Build` keeps argument parsing and build execution |
-| `Element/Maintain/Container/Source/`, `Element/Maintain/Icon/Source/`     | Compose stacks in the `Container` leaf crate; icon sets in the `Icon` leaf crate                                                      |
+| `Element/Maintain/TelemetryStack/Source/`, `Element/Maintain/Icon/Source/` | Telemetry compose stacks in the `TelemetryStack` leaf crate (renamed from `Container`); icon sets in the `Icon` leaf crate             |
 | `Configuration/Source/Knowledge.rs`, `Element/Maintain/KnowledgeCore/Source/`, `Element/Maintain/Knowledge/Source/` | Maintain `Knowledge` keeps the Build-backed `Pages`/`Placement` adapters; pure records and operations (`Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Reconcile`, `Round`, `Workaround`) live in `KnowledgeCore`; database, reader and records live in the `Knowledge` leaf crate |
 | `Element/Maintain/LanguageAssociations/Source/` | Pure language-association tables, normalization and canonical fact inputs (`Model`, `Compute`, `Facts`) in the `LanguageAssociations` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters |
 | `Element/Maintain/AssetTables/Source/` | Pure static-asset MIME and shipped-theme tables, projection and canonical inputs (`Model`, `Compute`, `Facts`) in the `AssetTables` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters |
 | `Element/Maintain/ContributionGraph/Source/` | Pure contribution-graph model and canonical inputs (`Model`, `Facts`) in the `ContributionGraph` leaf crate; Maintain keeps `Compute`, `DCE`, `Derive`, `Gate`, `Generated`, `Liveness`, `Render`, `Tests` adapters |
-| `Element/Maintain/VerificationMatrix/Source/` | Pure verification-matrix schema, authored rows, projection and rendering (`Model`, `Registry`, `Evaluate`, `Render`) in the `VerificationMatrix` leaf crate; Maintain keeps the tree-checking `Gate` and `Tests` adapters |
+| `Element/Maintain/VerificationMatrix/Source/` | Pure verification-matrix schema, authored rows, projection and rendering (`Model`, `Registry`, `Evaluate`, `Render`) in the `VerificationMatrix` leaf crate; Maintain keeps the tree-checking `Gate` and `Tests` adapters. Rows include the Container/Carrier/Ontology contracts (`contract.container-row-algebra`, `contract.container-measurement`, `contract.container-placeholder`, `contract.container-ownership`, `contract.container-catalog`, `contract.ontology-classification`) and the converted Surface/TypeShape/Closure behavior anchors |
 | `Element/Maintain/FeatureMatrix/Source/` | Pure feature-matrix view contract, Cargo manifest reader and knowledge fact reader (`Contract`, `Cargo`, `Facts`) in the `FeatureMatrix` leaf crate; Maintain keeps `Derive`, `Matrix`, `Validate` adapters |
 | `Element/Maintain/WorkspaceTopology/Source/` | Pure workspace-topology leaf crate: authored topology (`Owner`), collection (`Collect`), schema and model (`Contract`, `Model`), manifest splice (`Splice`), rendering and emission (`Render`, `Emit`), drift gate (`Check`) and derivation adapter (`Domain`) |
 | `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`         | Live Console and typed code mode                                                                                                      |

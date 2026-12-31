@@ -44,7 +44,7 @@
 struct Declaration {
 	Name:&'static str,
 
-	Operation:Verb::Enum,
+	Operation:Verb::EngineVerbEnum,
 
 	Inputs:Vec<String>,
 
@@ -56,7 +56,7 @@ struct Declaration {
 }
 
 /// Partition `Operations::Const` into dependency-safe waves.
-pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
+pub fn Waves() -> Vec<Vec<(&'static str, Verb::EngineVerbEnum)>> {
 	let Declared = Declarations();
 
 	let mut Levels:Vec<usize> = vec![0; Declared.len()];
@@ -69,7 +69,7 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 		}
 	}
 
-	let mut Waves:Vec<Vec<(&'static str, Verb::Enum)>> =
+	let mut Waves:Vec<Vec<(&'static str, Verb::EngineVerbEnum)>> =
 		match Levels.iter().copied().max() {
 			Some(Maximum) => vec![Vec::new(); Maximum + 1],
 
@@ -90,13 +90,13 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 /// Returns the first failure of the earliest failing wave in that wave's input
 /// order, naming the operation through the caller's `Work` error.
 pub fn Run<Out, Work>(
-	Waves:&[Vec<(&'static str, Verb::Enum)>],
+	Waves:&[Vec<(&'static str, Verb::EngineVerbEnum)>],
 
 	Work:Work,
-) -> Type<Vec<(&'static str, Out)>>
+) -> ErrorResultType<Vec<(&'static str, Out)>>
 where
 	Out: Send,
-	Work: Fn(&'static str, Verb::Enum) -> Type<Out> + Sync, {
+	Work: Fn(&'static str, Verb::EngineVerbEnum) -> ErrorResultType<Out> + Sync, {
 	let mut Results:Vec<(&'static str, Out)> = Vec::new();
 
 	for Wave in Waves {
@@ -116,7 +116,7 @@ fn Declarations() -> Vec<Declaration> {
 
 	let mut Out:Vec<Declaration> = Vec::new();
 
-	for (Name, Operation) in super::Operations::Const {
+	for (Name, Operation) in super::Operations::Const.iter() {
 		let Row = Generators.iter().find(|Each| Each.Verb == *Name);
 
 		let (Inputs, Outputs) = match Row {
@@ -266,7 +266,7 @@ fn Clean_Output(Raw:&str) -> String {
 
 #[cfg(test)]
 mod Test {
-	use ::Generator::Runtime::Error::{Enum, Result::Type};
+	use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 	use super::{Conflicts, Declarations, Run, Waves};
 
@@ -328,7 +328,7 @@ mod Test {
 		let Names:Vec<&'static str> =
 			Waves.iter().flatten().map(|(Name, _)| *Name).collect();
 
-		let Work = |Name:&'static str, _:Verb::Enum| -> Type<usize> {
+		let Work = |Name:&'static str, _:Verb::EngineVerbEnum| -> ErrorResultType<usize> {
 			Ok(Names.iter().position(|Each| *Each == Name).unwrap_or(0))
 		};
 
@@ -350,9 +350,9 @@ mod Test {
 		let Later = Pair[1].0;
 
 		let Failed =
-			Run(&Waves, |Name:&'static str, _:Verb::Enum| -> Type<()> {
+			Run(&Waves, |Name:&'static str, _:Verb::EngineVerbEnum| -> ErrorResultType<()> {
 				if Name == Earlier || Name == Later {
-					Err(Enum::Refused(Name.to_string()))
+					Err(RuntimeErrorEnum::Refused(Name.to_string()))
 				} else {
 					Ok(())
 				}
@@ -368,6 +368,6 @@ mod Test {
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use super::super::Verb;

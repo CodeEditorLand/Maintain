@@ -11,7 +11,7 @@
 
 /// The build subcommands.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum BuildVerbEnum {
 	/// Execute a build with the specified profile.
 	#[command(name = "Build")]
 	Build {
@@ -60,7 +60,7 @@ pub enum Enum {
 			default_value = "Table",
 			alias = "format"
 		)]
-		Format:Format::Enum,
+		Format:Format::OutputFormat,
 	},
 
 	/// Print the canonical JSON build plan for one generated profile.
@@ -76,7 +76,7 @@ pub enum Enum {
 	Package {
 		/// The package-manifest operation.
 		#[command(subcommand)]
-		Command:crate::Build::Package::CLI::Verb::Enum,
+		Command:crate::Build::Package::CLI::Verb::CLIVerbEnumType,
 	},
 }
 

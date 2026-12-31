@@ -21,10 +21,10 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Identity:&super::super::Typed::Struct,
+	Identity:&super::super::Typed::IdentityTyped,
 
 	DryRun:bool,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	let Info = super::Collect::Fn(LandRoot, Identity)?;
 
 	let Producer = super::Constants::Producer::Const;
@@ -77,10 +77,10 @@ pub fn Fn(
 fn Write_Tauri(
 	LandRoot:&Path,
 
-	Info:&::Identity::BuildInfo::Struct,
+	Info:&::Identity::BuildInfo::BuildInfoModelRow,
 
 	DryRun:bool,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	// The tracked `tauri.conf.json` is a Rest fact snapshot input
 	// (`Rest::Fact::Manifest::Inputs`); this splice from the product version is
 	// its only writer. A build script must never rewrite it (the Cargo package
@@ -101,7 +101,7 @@ fn Write_Tauri(
 
 			let Next =
 				Splice_Version(&Current, &Info.Version).ok_or_else(|| {
-					Enum::Manifest(format!(
+					RuntimeErrorEnum::Manifest(format!(
 						"BuildInfo: {} has no top-level \"version\" string",
 						At.display()
 					))
@@ -161,7 +161,7 @@ use std::{fs, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };
 
 #[cfg(test)]

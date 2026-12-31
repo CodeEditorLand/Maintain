@@ -7,7 +7,6 @@ pub(crate) fn Fn(Path:&Path) -> String {
 	})
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use ::CodegenReverse::Reverse as ReverseCodegen;
 use DeriveReverse::Reverse;

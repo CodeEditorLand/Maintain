@@ -10,7 +10,7 @@
 //!   contract.
 
 /// Which ecosystem owns the manifest named by `Rel`.
-pub fn Fn(Rel:&str) -> Option<Kind::Enum> {
+pub fn Fn(Rel:&str) -> Option<Kind::ManifestKindEnum> {
 	let Name = Rel.rsplit('/').next()?;
 
 	for (Candidate, Ecosystem) in
@@ -24,6 +24,4 @@ pub fn Fn(Rel:&str) -> Option<Kind::Enum> {
 	None
 }
 
-use ::Generator::Runtime::Error::Result::Type;
-
-use ::Manifest::{Kind, Struct};
+use ::Manifest::Kind;

@@ -15,15 +15,15 @@
 ///
 /// Returns `Enum::Manifest` when the file is unreadable, does not parse or the
 /// `Const` table is missing.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<(String, String)>> {
 	let Text = Read(LandRoot, ChannelServerPath)?;
 
-	Pairs(&Text, ChannelServerPath, "Const").map_err(Enum::Manifest)
+	Pairs(&Text, ChannelServerPath, "Const").map_err(RuntimeErrorEnum::Manifest)
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Transport::Extract::{
 	Path::ChannelServer::Const as ChannelServerPath,

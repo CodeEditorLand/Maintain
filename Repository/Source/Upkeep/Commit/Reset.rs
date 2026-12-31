@@ -46,7 +46,7 @@ pub mod Write;
 ///
 /// Returns an error when the repository scope cannot be resolved, or as
 /// `Enum::Git` when a reference, HEAD or checkout write fails for a mirror.
-pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
+pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> ErrorResultType<()> {
 	let Tree = crate::Read::Locate::Scope::Fn(Root, Whole)?;
 
 	Report::Line(Word::Upstream, &["reset", Name]);
@@ -201,7 +201,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 							"Reset: keep Integration",
 						)
 						.map_err(|Cause| {
-							Enum::Git(format!(
+							RuntimeErrorEnum::Git(format!(
 								"keep Integration {}: {}",
 								Target.Name, Cause
 							))
@@ -215,11 +215,11 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Handle
 			.reference(&format!("refs/heads/{}", Name), Wanted, true, "Reset")
 			.map_err(|Cause| {
-				Enum::Git(format!("reset {} {}: {}", Name, Target.Name, Cause))
+				RuntimeErrorEnum::Git(format!("reset {} {}: {}", Name, Target.Name, Cause))
 			})?;
 
 		Handle.set_head(&format!("refs/heads/{}", Name)).map_err(|Cause| {
-			Enum::Git(format!("head {} {}: {}", Name, Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("head {} {}: {}", Name, Target.Name, Cause))
 		})?;
 
 		let mut Options = git2::build::CheckoutBuilder::new();
@@ -227,7 +227,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Options.force().remove_untracked(true).remove_ignored(true);
 
 		Handle.checkout_head(Some(&mut Options)).map_err(|Cause| {
-			Enum::Git(format!("checkout {} {}: {}", Name, Target.Name, Cause))
+			RuntimeErrorEnum::Git(format!("checkout {} {}: {}", Name, Target.Name, Cause))
 		})?;
 
 		Write::Retire::Fn(&Handle, Name);
@@ -258,6 +258,6 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;

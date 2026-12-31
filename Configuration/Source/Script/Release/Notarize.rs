@@ -69,10 +69,10 @@ pub mod Setup;
 /// is absent, no `.app` exists or `notarytool` does not accept the bundle,
 /// `Enum::IO` when the bundle cannot be read, and `Enum::Command` when `ditto`,
 /// `notarytool`, `stapler` or `spctl` cannot start or exits non-zero.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	M!(Guard(
 		cfg!(target_os = "macos"),
-		Enum::Refused(String::from(
+		RuntimeErrorEnum::Refused(String::from(
 			"notarization is a macOS-only operation; run `Maintain Script \
 			 Notarize` on macOS"
 		))
@@ -100,7 +100,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		.and_then(|Each| Each.Notarize.as_ref())
 		.and_then(|Each| Each.MacOS.as_ref())
 		.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos is not configured; set apple_id, \
 				 password_env and team_id in .vscode/land-config.json",
 			))
@@ -123,21 +123,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	// refused rather than silently falling back to Apple-ID authentication.
 	let (Credentials, Secrets):(Vec<String>, Vec<String>) = if APIKey {
 		let KeyPath = KeyPath.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos.key_path is not set; API-key \
 				 notarization needs the path of the App Store Connect .p8 key",
 			))
 		})?;
 
 		let KeyID = KeyID.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos.key_id is not set; API-key \
 				 notarization needs the App Store Connect API key identifier",
 			))
 		})?;
 
 		let Issuer = Issuer.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos.issuer is not set; API-key \
 				 notarization needs the App Store Connect API issuer identifier",
 			))
@@ -149,7 +149,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 		M!(Guard(
 			Resolved.is_file(),
-			Enum::Refused(format!(
+			RuntimeErrorEnum::Refused(format!(
 				"binary.notarize.macos.key_path does not exist: {}",
 				Resolved.display()
 			))
@@ -171,7 +171,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			&Settings.AppleID,
 		)
 		.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos.apple_id is not set; notarytool needs \
 				 the Apple ID of the notarization account",
 			))
@@ -181,7 +181,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			&Settings.TeamID,
 		)
 		.ok_or_else(|| {
-			Enum::Refused(String::from(
+			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos.team_id is not set; notarytool needs \
 				 the team identifier",
 			))
@@ -192,7 +192,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				&Settings.PasswordEnvironmentVariable,
 			)
 			.ok_or_else(|| {
-				Enum::Refused(String::from(
+				RuntimeErrorEnum::Refused(String::from(
 					"binary.notarize.macos.password_env is not set; name the \
 					 environment variable that carries the Apple ID password",
 				))
@@ -202,7 +202,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			Hosted::Environment::Read::String(PasswordEnvironmentVariable)
 				.filter(|Each| !Each.is_empty())
 				.ok_or_else(|| {
-					Enum::Refused(format!(
+					RuntimeErrorEnum::Refused(format!(
 						"binary.notarize.macos.password_env names \
 					 `{PasswordEnvironmentVariable}` but that environment \
 					 variable is unset or empty"
@@ -278,7 +278,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	if !DryRun {
 		let Value:serde_json::Value =
 			serde_json::from_str(Submit.Stdout.trim()).map_err(|Cause| {
-				Enum::Refused(format!(
+				RuntimeErrorEnum::Refused(format!(
 					"notarytool output was not JSON: {Cause}; output: {}",
 					Submit.Stdout.trim()
 				))
@@ -291,7 +291,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 			let Message = M!(Texted(Value, "message", ""));
 
-			return Err(Enum::Refused(format!(
+			return Err(RuntimeErrorEnum::Refused(format!(
 				"notarytool did not accept the bundle: status `{Status}` id \
 				 `{ID}` {Message}; run `xcrun notarytool log {ID}` for the log"
 			)));
@@ -343,10 +343,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command::{self, Output::Struct as Output};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

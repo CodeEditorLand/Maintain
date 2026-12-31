@@ -24,7 +24,7 @@
 ///
 /// Returns `Enum::Command` when the program cannot be started, when waiting
 /// for it fails, or when the deadline expires.
-pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> Type<Struct> {
+pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> ErrorResultType<CommandOutputRow> {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Specification = Hosted::Process::Specification::New(&Resolved)
@@ -56,25 +56,25 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> Type<Struct> {
 			| Hosted::Process::Error::Runtime { Message } => Message,
 		};
 
-		Enum::Command(format!("{}: {}", Resolved, Message))
+		RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Message))
 	})?;
 
 	match Outcome.Status {
 		Hosted::Process::Status::Exited => {},
 
 		Hosted::Process::Status::TimedOut => {
-			return Err(Enum::Command(format!(
+			return Err(RuntimeErrorEnum::Command(format!(
 				"{}: timed out after {}s",
 				Resolved, Seconds
 			)));
 		},
 
 		Hosted::Process::Status::Cancelled => {
-			return Err(Enum::Command(format!("{}: cancelled", Resolved)));
+			return Err(RuntimeErrorEnum::Command(format!("{}: cancelled", Resolved)));
 		},
 	}
 
-	Ok(Struct {
+	Ok(CommandOutputRow {
 		Code:Outcome.ExitCode.unwrap_or(-1),
 		Stderr:Outcome.Stderr.Text(),
 		Stdout:Outcome.Stdout.Text(),
@@ -83,6 +83,6 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Seconds:u64) -> Type<Struct> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
-use crate::Command::Output::Struct;
+use crate::Command::Output::CommandOutputRow;

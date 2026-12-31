@@ -14,7 +14,7 @@ pub mod Fn;
 pub mod Enter;
 
 /// The policy's two fences, prepared once for the whole walk.
-pub struct Struct {
+pub struct WalkFences {
 	/// The directory names the policy keeps out of the pass, at any depth.
 	Excluded:Vec<String>,
 
@@ -25,8 +25,4 @@ pub struct Struct {
 	Repos:Vec<String>,
 }
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
+use prun::Crawl::Request::Respect;

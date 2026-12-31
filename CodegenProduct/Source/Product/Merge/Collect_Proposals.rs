@@ -59,7 +59,7 @@ const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
 ///
 /// Returns `Enum::Manifest` when the upstream extensions directory cannot be
 /// read.
-pub fn Collect(LandRoot:&Path) -> Type<Value> {
+pub fn Collect(LandRoot:&Path) -> ErrorResultType<Value> {
 	let Root =
 		LandRoot.join(::Generator::Fact::Upstream_Root).join("extensions");
 
@@ -74,7 +74,7 @@ pub fn Collect(LandRoot:&Path) -> Type<Value> {
 		.collect();
 
 	let Entries = fs::read_dir(&Root).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", Root.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", Root.display(), Cause))
 	})?;
 
 	let mut Directories:Vec<(String, PathBuf)> = Vec::new();
@@ -295,7 +295,7 @@ use std::{
 };
 
 use serde_json::{Map, Value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 #[cfg(test)]
 mod Tests {

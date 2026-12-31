@@ -17,7 +17,7 @@
 
 /// The totals of one inlining pass.
 #[derive(Debug, Default)]
-pub struct Struct {
+pub struct CLIEliminateStatsRow {
 	/// Files the walk selected and processed.
 	pub FilesProcessed:usize,
 

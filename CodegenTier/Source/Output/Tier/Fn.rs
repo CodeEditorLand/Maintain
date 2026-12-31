@@ -30,7 +30,7 @@
 /// Returns `Enum::Manifest` when a capability default is not one of its
 /// values, the mirror cannot be rendered, or the mirror cannot be compared or
 /// written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Capabilities = super::Table::Capabilities::All();
 
 	let mut Parts:Vec<String> = Capabilities
@@ -74,4 +74,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

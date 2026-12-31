@@ -376,6 +376,386 @@ pub struct Output {
 	pub Digest:String,
 }
 
+/// Validates one ServiceUpstream row: Table, ID, Symbol, Module are required.
+pub fn Validate_ServiceUpstream(Body:&ServiceUpstream) -> Result<(), String> {
+	if Body.Table.trim().is_empty()
+		|| Body.ID.trim().is_empty()
+		|| Body.Symbol.trim().is_empty()
+		|| Body.Module.trim().is_empty() {
+		return Err(format!("state-authority ServiceUpstream: Table, ID, Symbol, Module are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ServiceUpstream Container kind (`Body = ServiceUpstream`).
+Common::Define_Notice_Kind!(
+	ServiceUpstreamKind,
+	"StateAuthorityServiceUpstream",
+	ServiceUpstream,
+	Columns = ["Table", "ID", "Symbol", "Module", "Line", "SourceSHA256"],
+	Validate = Validate_ServiceUpstream
+);
+/// Canonical Container row for one ServiceUpstream.
+pub type ServiceUpstreamContainer = Common::Notice::Row<ServiceUpstreamKind>;
+
+impl ServiceUpstream {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> ServiceUpstreamContainer {
+		ServiceUpstreamContainer::From_Body(format!("ServiceUpstream:{}", self.Table), self.clone())
+	}
+}
+
+/// Validates one ServiceFact row: BagKey are required.
+pub fn Validate_ServiceFact(Body:&ServiceFact) -> Result<(), String> {
+	if Body.BagKey.trim().is_empty() {
+		return Err(format!("state-authority ServiceFact: BagKey are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ServiceFact Container kind (`Body = ServiceFact`).
+Common::Define_Notice_Kind!(
+	ServiceFactKind,
+	"StateAuthorityServiceFact",
+	ServiceFact,
+	Columns = ["BagKey", "Present", "Upstream"],
+	Validate = Validate_ServiceFact
+);
+/// Canonical Container row for one ServiceFact.
+pub type ServiceFactContainer = Common::Notice::Row<ServiceFactKind>;
+
+impl ServiceFact {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> ServiceFactContainer {
+		ServiceFactContainer::From_Body(format!("ServiceFact:{}", self.BagKey), self.clone())
+	}
+}
+
+/// Validates one GateFact row: Symbol are required.
+pub fn Validate_GateFact(Body:&GateFact) -> Result<(), String> {
+	if Body.Symbol.trim().is_empty() {
+		return Err(format!("state-authority GateFact: Symbol are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical GateFact Container kind (`Body = GateFact`).
+Common::Define_Notice_Kind!(
+	GateFactKind,
+	"StateAuthorityGateFact",
+	GateFact,
+	Columns = ["Symbol", "Expression", "Present", "NativeRPC"],
+	Validate = Validate_GateFact
+);
+/// Canonical Container row for one GateFact.
+pub type GateFactContainer = Common::Notice::Row<GateFactKind>;
+
+impl GateFact {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> GateFactContainer {
+		GateFactContainer::From_Body(format!("GateFact:{}", self.Symbol), self.clone())
+	}
+}
+
+/// Validates one Projection row: Component, Path, Role are required.
+pub fn Validate_Projection(Body:&Projection) -> Result<(), String> {
+	if Body.Component.trim().is_empty()
+		|| Body.Path.trim().is_empty()
+		|| Body.Role.trim().is_empty() {
+		return Err(format!("state-authority Projection: Component, Path, Role are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical Projection Container kind (`Body = Projection`).
+Common::Define_Notice_Kind!(
+	ProjectionKind,
+	"StateAuthorityProjection",
+	Projection,
+	Columns = ["Component", "Path", "Role", "Gate", "TaskOwnerPredicate"],
+	Validate = Validate_Projection
+);
+/// Canonical Container row for one Projection.
+pub type ProjectionContainer = Common::Notice::Row<ProjectionKind>;
+
+impl Projection {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectionContainer {
+		ProjectionContainer::From_Body(format!("Projection:{}", self.Component), self.clone())
+	}
+}
+
+/// Validates one CocoonOwnership row: Source, Set are required.
+pub fn Validate_CocoonOwnership(Body:&CocoonOwnership) -> Result<(), String> {
+	if Body.Source.trim().is_empty()
+		|| Body.Set.trim().is_empty() {
+		return Err(format!("state-authority CocoonOwnership: Source, Set are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CocoonOwnership Container kind (`Body = CocoonOwnership`).
+Common::Define_Notice_Kind!(
+	CocoonOwnershipKind,
+	"StateAuthorityCocoonOwnership",
+	CocoonOwnership,
+	Columns = ["Source", "Set", "Methods", "MethodNames", "Present"],
+	Validate = Validate_CocoonOwnership
+);
+/// Canonical Container row for one CocoonOwnership.
+pub type CocoonOwnershipContainer = Common::Notice::Row<CocoonOwnershipKind>;
+
+impl CocoonOwnership {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> CocoonOwnershipContainer {
+		CocoonOwnershipContainer::From_Body(format!("CocoonOwnership:{}", self.Source), self.clone())
+	}
+}
+
+/// Validates one Mirror row: Path, Symbol, Status are required.
+pub fn Validate_Mirror(Body:&Mirror) -> Result<(), String> {
+	if Body.Path.trim().is_empty()
+		|| Body.Symbol.trim().is_empty()
+		|| Body.Status.trim().is_empty() {
+		return Err(format!("state-authority Mirror: Path, Symbol, Status are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical Mirror Container kind (`Body = Mirror`).
+Common::Define_Notice_Kind!(
+	MirrorKind,
+	"StateAuthorityMirror",
+	Mirror,
+	Columns = ["Path", "Symbol", "Status"],
+	Validate = Validate_Mirror
+);
+/// Canonical Container row for one Mirror.
+pub type MirrorContainer = Common::Notice::Row<MirrorKind>;
+
+impl Mirror {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> MirrorContainer {
+		MirrorContainer::From_Body(format!("Mirror:{}", self.Path), self.clone())
+	}
+}
+
+/// Validates one DomMirror row: Channel are required.
+pub fn Validate_DomMirror(Body:&DomMirror) -> Result<(), String> {
+	if Body.Channel.trim().is_empty() {
+		return Err(format!("state-authority DomMirror: Channel are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DomMirror Container kind (`Body = DomMirror`).
+Common::Define_Notice_Kind!(
+	DomMirrorKind,
+	"StateAuthorityDomMirror",
+	DomMirror,
+	Columns = ["Channel", "DomEvent"],
+	Validate = Validate_DomMirror
+);
+/// Canonical Container row for one DomMirror.
+pub type DomMirrorContainer = Common::Notice::Row<DomMirrorKind>;
+
+impl DomMirror {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> DomMirrorContainer {
+		DomMirrorContainer::From_Body(format!("DomMirror:{}", self.Channel), self.clone())
+	}
+}
+
+/// Validates one RemovedSymbol row: Symbol are required.
+pub fn Validate_RemovedSymbol(Body:&RemovedSymbol) -> Result<(), String> {
+	if Body.Symbol.trim().is_empty() {
+		return Err(format!("state-authority RemovedSymbol: Symbol are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical RemovedSymbol Container kind (`Body = RemovedSymbol`).
+Common::Define_Notice_Kind!(
+	RemovedSymbolKind,
+	"StateAuthorityRemovedSymbol",
+	RemovedSymbol,
+	Columns = ["Symbol", "Absent"],
+	Validate = Validate_RemovedSymbol
+);
+/// Canonical Container row for one RemovedSymbol.
+pub type RemovedSymbolContainer = Common::Notice::Row<RemovedSymbolKind>;
+
+impl RemovedSymbol {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> RemovedSymbolContainer {
+		RemovedSymbolContainer::From_Body(format!("RemovedSymbol:{}", self.Symbol), self.clone())
+	}
+}
+
+/// Validates one InstallSite row: Path, Symbol are required.
+pub fn Validate_InstallSite(Body:&InstallSite) -> Result<(), String> {
+	if Body.Path.trim().is_empty()
+		|| Body.Symbol.trim().is_empty() {
+		return Err(format!("state-authority InstallSite: Path, Symbol are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical InstallSite Container kind (`Body = InstallSite`).
+Common::Define_Notice_Kind!(
+	InstallSiteKind,
+	"StateAuthorityInstallSite",
+	InstallSite,
+	Columns = ["Path", "Symbol", "NativeGatePresent"],
+	Validate = Validate_InstallSite
+);
+/// Canonical Container row for one InstallSite.
+pub type InstallSiteContainer = Common::Notice::Row<InstallSiteKind>;
+
+impl InstallSite {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> InstallSiteContainer {
+		InstallSiteContainer::From_Body(format!("InstallSite:{}", self.Path), self.clone())
+	}
+}
+
+/// Validates one DomainRow row: Domain, Authority are required.
+pub fn Validate_DomainRow(Body:&DomainRow) -> Result<(), String> {
+	if Body.Domain.trim().is_empty()
+		|| Body.Authority.trim().is_empty() {
+		return Err(format!("state-authority DomainRow: Domain, Authority are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DomainRow Container kind (`Body = DomainRow`).
+Common::Define_Notice_Kind!(
+	DomainRowKind,
+	"StateAuthorityDomainRow",
+	DomainRow,
+	Columns = ["Domain", "Authority", "Services", "CocoonOwnership", "Projections", "Channels", "DomMirrors", "RemovedSymbols", "Mirrors", "InstallSites"],
+	Validate = Validate_DomainRow
+);
+/// Canonical Container row for one DomainRow.
+pub type DomainRowContainer = Common::Notice::Row<DomainRowKind>;
+
+impl DomainRow {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> DomainRowContainer {
+		DomainRowContainer::From_Body(format!("DomainRow:{}", self.Domain), self.clone())
+	}
+}
+
+/// Validates one DerivedFrom row: UpstreamServices, CocoonOwnershipPolicy, SkyBridgeDirectory are required.
+pub fn Validate_DerivedFrom(Body:&DerivedFrom) -> Result<(), String> {
+	if Body.UpstreamServices.trim().is_empty()
+		|| Body.CocoonOwnershipPolicy.trim().is_empty()
+		|| Body.SkyBridgeDirectory.trim().is_empty() {
+		return Err(format!("state-authority DerivedFrom: UpstreamServices, CocoonOwnershipPolicy, SkyBridgeDirectory are required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DerivedFrom Container kind (`Body = DerivedFrom`).
+Common::Define_Notice_Kind!(
+	DerivedFromKind,
+	"StateAuthorityDerivedFrom",
+	DerivedFrom,
+	Columns = ["UpstreamServices", "CocoonOwnershipPolicy", "SkyBridgeDirectory"],
+	Validate = Validate_DerivedFrom
+);
+/// Canonical Container row for one DerivedFrom.
+pub type DerivedFromContainer = Common::Notice::Row<DerivedFromKind>;
+
+impl DerivedFrom {
+	/// Wraps this row as one canonical Container row.
+	pub fn As_Container(&self) -> DerivedFromContainer {
+		DerivedFromContainer::From_Body(format!("DerivedFrom:{}", self.UpstreamServices), self.clone())
+	}
+}
+
+/// Canonical state-authority summary Container kind (`Body = Summary`).
+Common::Define_Notice_Kind!(
+	SummaryKind,
+	"StateAuthoritySummary",
+	Summary,
+	Columns = ["Domains", "Deleted", "Gated", "Pending", "ReportOnly", "UpstreamLanguageMethods", "UpstreamDiagnosticsMethods", "UpstreamDecorationMethods"]
+);
+/// Canonical Container row for the state-authority summary.
+pub type SummaryContainer = Common::Notice::Row<SummaryKind>;
+
+impl Summary {
+	/// Domain rows measured in Containers (1 domain = 1 C).
+	pub fn Measure(&self) -> Common::Notice::ContainerCount {
+		Common::Notice::ContainerCount::New(self.Domains as u64)
+	}
+
+	/// Wraps this summary as one canonical Container row.
+	pub fn As_Container(&self) -> SummaryContainer {
+		SummaryContainer::From_Body(String::from("StateAuthority:Summary"), self.clone())
+	}
+}
+
+/// Validates the state-authority output: schema/domain/version tags, summary count and digest.
+pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+	if Body.Schema != Schema {
+		return Err(format!("state-authority schema `{}`, expected `{Schema}`", Body.Schema));
+	}
+
+	if Body.Domain != Domain_ID {
+		return Err(format!("state-authority domain `{}`, expected `{Domain_ID}`", Body.Domain));
+	}
+
+	if Body.Version != Version {
+		return Err(format!("state-authority version `{}`, expected `{Version}`", Body.Version));
+	}
+
+	if Body.Digest.trim().is_empty() {
+		return Err(String::from("state-authority output: Digest is required"));
+	}
+
+	if Body.Summary.Domains != Body.Domains.len() {
+		return Err(format!("state-authority summary domains {} != domain rows {}", Body.Summary.Domains, Body.Domains.len()));
+	}
+
+	for Row in &Body.Domains {
+		if Row.Domain.trim().is_empty() || Row.Authority.trim().is_empty() {
+			return Err(format!("state-authority domain `{}`: Domain and Authority are required", Row.Domain));
+		}
+	}
+
+	Ok(())
+}
+
+/// Canonical state-authority output Container kind (`Body = Output`).
+Common::Define_Notice_Kind!(
+	OutputKind,
+	"StateAuthorityOutput",
+	Output,
+	Columns = ["Schema", "Domain", "Version", "GeneratedBy", "Regen", "DerivedFrom", "Summary", "SourceDigests", "Domains", "Digest"],
+	Validate = Validate_Output
+);
+/// Canonical Container row for the state-authority output.
+pub type OutputContainer = Common::Notice::Row<OutputKind>;
+
+impl Output {
+	/// Wraps this derivation output as one canonical Container row.
+	pub fn As_Container(&self) -> OutputContainer {
+		OutputContainer::From_Body(String::from("StateAuthority:Output"), self.clone())
+	}
+}
+
 /// Read one repository-relative source, retrying transient Windows locks.
 fn Read(Root:&std::path::Path, Relative:&str) -> Result<String, String> {
 	let At = Root.join(Relative);
@@ -787,7 +1167,7 @@ fn ServiceFacts(Services:&ServicesManifest, Keys:&[&str]) -> Vec<ServiceFact> {
 
 /// Derive the StockRenderer method list of one shape from the typed
 /// `Store::Derived::MainThreadProtocol` rows.
-fn StockMethods(Rows:&[Store::Derived::Row::Type], Shape:&str) -> Vec<String> {
+fn StockMethods(Rows:&[Store::Derived::Row::DerivedRowType], Shape:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for Row in Rows {
@@ -813,10 +1193,10 @@ fn StockMethods(Rows:&[Store::Derived::Row::Type], Shape:&str) -> Vec<String> {
 	Out
 }
 
-fn Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+fn Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
-			Store::Derived::Value::Enum::Text(Value) => Some(Value.clone()),
+			Store::Derived::Value::DerivedValueEnum::Text(Value) => Some(Value.clone()),
 
 			_ => None,
 		}
@@ -826,7 +1206,7 @@ fn Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
 /// Append the typed MainThreadProtocol rows to a derivation fingerprint.
 fn Fingerprint_Rows(
 	Fingerprint:&mut Hosted::Derivation::Fingerprint,
-	Rows:&[Store::Derived::Row::Type],
+	Rows:&[Store::Derived::Row::DerivedRowType],
 ) {
 	Fingerprint.Text(MainThreadProtocolRows);
 
@@ -843,25 +1223,25 @@ fn Fingerprint_Rows(
 			Fingerprint.Text(&Column.Name);
 
 			match &Column.Value {
-				Store::Derived::Value::Enum::Text(Value) => {
+				Store::Derived::Value::DerivedValueEnum::Text(Value) => {
 					Fingerprint.Text("Text");
 
 					Fingerprint.Text(Value);
 				},
 
-				Store::Derived::Value::Enum::Flag(Value) => {
+				Store::Derived::Value::DerivedValueEnum::Flag(Value) => {
 					Fingerprint.Text("Flag");
 
 					Fingerprint.Bool(*Value);
 				},
 
-				Store::Derived::Value::Enum::Unsigned(Value) => {
+				Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => {
 					Fingerprint.Text("Unsigned");
 
 					Fingerprint.U64(*Value);
 				},
 
-				Store::Derived::Value::Enum::TextList(Values) => {
+				Store::Derived::Value::DerivedValueEnum::TextList(Values) => {
 					Fingerprint.Text("TextList");
 
 					Fingerprint.Usize(Values.len());
@@ -966,7 +1346,7 @@ fn Mirror(Path:&str, Symbol:&str, Status:&str) -> Mirror {
 pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	let MainThread_Rows = Store::Derived::Read::Fn(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-		Store::Derived::Kind::Enum::MainThreadProtocol,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
 		format!(
@@ -1518,13 +1898,13 @@ pub fn Artifacts(
 fn Column(
 	Name:&str,
 
-	Value:Store::Derived::Value::Enum,
-) -> Store::Derived::Column::Type {
-	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+	Value:Store::Derived::Value::DerivedValueEnum,
+) -> Store::Derived::Column::DerivedColumn {
+	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
 }
 
 /// Build the typed `Derived::StateAuthority` rows for the redb store.
-pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let SourceDigests:Vec<String> = Output
 		.SourceDigests
 		.iter()
@@ -1556,11 +1936,11 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 			let Values = vec![
 				Column(
 					"Authority",
-					Store::Derived::Value::Enum::Text(Each.Authority.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(Each.Authority.clone()),
 				),
 				Column(
 					"UpstreamServices",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Services
 							.iter()
 							.filter_map(|Service| {
@@ -1576,7 +1956,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Projections",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Projections
 							.iter()
 							.map(|Projection| {
@@ -1598,13 +1978,13 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Channels",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Channels.clone(),
 					),
 				),
 				Column(
 					"DomMirrors",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.DomMirrors
 							.iter()
 							.filter_map(|Mirror| {
@@ -1617,7 +1997,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"RemovedSymbols",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.RemovedSymbols
 							.iter()
 							.map(|Symbol| Symbol.Symbol.clone())
@@ -1626,7 +2006,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Mirrors",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.Mirrors
 							.iter()
 							.map(|Mirror| {
@@ -1637,7 +2017,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"InstallSites",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						Each.InstallSites
 							.iter()
 							.map(|Site| {
@@ -1653,27 +2033,27 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				),
 				Column(
 					"Deleted",
-					Store::Derived::Value::Enum::Unsigned(Count("deleted")),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Count("deleted")),
 				),
-				Column("Gated", Store::Derived::Value::Enum::Unsigned(Gated)),
+				Column("Gated", Store::Derived::Value::DerivedValueEnum::Unsigned(Gated)),
 				Column(
 					"Pending",
-					Store::Derived::Value::Enum::Unsigned(Count("pending")),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Count("pending")),
 				),
 				Column(
 					"ReportOnly",
-					Store::Derived::Value::Enum::Unsigned(Count("report-only")),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Count("report-only")),
 				),
 				Column(
 					"SourceDigests",
-					Store::Derived::Value::Enum::TextList(
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						SourceDigests.clone(),
 					),
 				),
 			];
 
-			Store::Derived::Row::Type {
-				Kind:Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Row::DerivedRowType {
+				Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
 				Key:Each.Domain.clone(),
 
@@ -1905,7 +2285,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let MainThread_Rows = Store::Derived::Read::Fn(
 			&Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-			Store::Derived::Kind::Enum::MainThreadProtocol,
+			Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 		)
 		.map_err(|Why| Hosted::Derivation::Error::Input(Self::ID, Why))?;
 
@@ -2025,16 +2405,16 @@ mod Test {
 		Temp
 	}
 
-	fn Row() -> Store::Derived::Row::Type {
-		Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::StateAuthority,
+	fn Row() -> Store::Derived::Row::DerivedRowType {
+		Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
 			Key:String::from("Authority"),
 
-			Values:vec![Store::Derived::Column::Type {
+			Values:vec![Store::Derived::Column::DerivedColumn {
 				Name:String::from("Authority"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from(
+				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from(
 					"Fixture",
 				)),
 			}],
@@ -2062,7 +2442,7 @@ mod Test {
 
 		Store::Derived::Replace::Fn(
 			&Store_Path,
-			Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			&[Row()],
 		)
 		.expect("seed rows");
@@ -2122,7 +2502,7 @@ mod Test {
 		// object, then reports the hit with Ok(0).
 		Store::Derived::Replace::Fn(
 			&Store_Path,
-			Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			&[],
 		)
 		.expect("clear rows");
@@ -2132,7 +2512,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store_Path,
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("restored rows"),
 			vec![Row()]
@@ -2144,7 +2524,7 @@ mod Test {
 
 		Store::Derived::Replace::Fn(
 			&Store_Path,
-			Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			&[],
 		)
 		.expect("clear rows again");
@@ -2399,4 +2779,4 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::CodegenServices::Services::Record::Manifest::Struct as ServicesManifest;
+use ::CodegenServices::Services::Record::Manifest::RecordManifest as ServicesManifest;

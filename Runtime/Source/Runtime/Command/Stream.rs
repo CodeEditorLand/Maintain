@@ -105,7 +105,7 @@ pub fn Fn(
 	CWD:&Path,
 
 	Environment:&[(&str, &str)],
-) -> Type<i32> {
+) -> ErrorResultType<i32> {
 	Run_Child(Program, Args, CWD, Environment).map(|(Code, _Usage)| Code)
 }
 
@@ -119,13 +119,13 @@ fn Run_Child(
 	CWD:&Path,
 
 	Environment:&[(&str, &str)],
-) -> Type<(i32, Hosted::Platform::Process::Usage::Usage)> {
+) -> ErrorResultType<(i32, Hosted::Platform::Process::Usage::Usage)> {
 	let (Resolved, Specification) = Prepare(Program, Args, CWD, Environment);
 
 	let Cancel = Hosted::Process::Cancellation::New();
 
 	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	Ok((Outcome.ExitCode.unwrap_or(-1), Outcome.Usage))
 }
@@ -148,7 +148,7 @@ pub fn Measured(
 	CWD:&Path,
 
 	Environment:&[(&str, &str)],
-) -> Type<i32> {
+) -> ErrorResultType<i32> {
 	let (Outcome, Measured) = Hosted::Stage::Measure_Child(|| {
 		match Run_Child(Program, Args, CWD, Environment) {
 			Ok((Code, Usage)) => (Ok(Code), Usage),
@@ -207,8 +207,8 @@ pub fn Supervised(
 
 	Generation:&AtomicU64,
 
-	Policy:&crate::Command::Supervise::Policy::Struct,
-) -> Type<i32> {
+	Policy:&crate::Command::Supervise::Policy::SupervisePolicy,
+) -> ErrorResultType<i32> {
 	let ProgramOwned = Program.to_string();
 
 	let ArgsOwned:Vec<String> = M!(Texted_List(Args));
@@ -242,11 +242,11 @@ pub fn Supervised(
 	};
 
 	let Outcome = crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
-		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Command(format!("{}: {}", Resolved, Cause)))?;
 
 	Ok(Outcome.ExitCode.unwrap_or(-1))
 }
 
 use std::{path::Path, sync::atomic::AtomicU64};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -14,7 +14,7 @@
 //!   are followed.
 
 /// A decorator resolver over parsed module maps.
-pub struct Struct<'a> {
+pub struct ServiceGraphResolver<'a> {
 	pub ByModule:
 		&'a BBTreeMap<String, Vec<crate::Model::Service>>,
 
@@ -31,7 +31,7 @@ pub struct Struct<'a> {
 	pub VsRoot:&'a str,
 }
 
-impl<'a> Struct<'a> {
+impl<'a> ServiceGraphResolver<'a> {
 	/// Resolve `Symbol` as referenced from `Module`.
 	pub fn ResolveIn(
 		&self,

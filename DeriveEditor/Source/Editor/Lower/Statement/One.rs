@@ -34,7 +34,7 @@ pub fn Fn(
 			};
 
 			Ok(vec![
-				crate::Editor::Project::Expression::Instruction::Enum::Return {
+				crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Return {
 					Value:Coerce(Value, Scope),
 				},
 			])
@@ -58,7 +58,7 @@ pub fn Fn(
 			};
 
 			Ok(vec![
-				crate::Editor::Project::Expression::Instruction::Enum::While {
+				crate::Editor::Project::Expression::Instruction::ExpressionInstruction::While {
 					Condition,
 					Body,
 				},
@@ -82,7 +82,7 @@ pub fn Fn(
 						ast::Expression::StaticMemberExpression(Member) => {
 							match Member.property.name.as_str() == "push" {
 								true => {
-									return Ok(vec![crate::Editor::Project::Expression::Instruction::Enum::Push {
+									return Ok(vec![crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Push {
 										Target:Value_(&Member.object, Scope)?,
 
 										Value:match Call.arguments.first() {
@@ -133,7 +133,10 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 use crate::Editor::{
 	Lower::{
 		Binding::Bind::Fn as Bind,
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Expression::Coerce::Fn as Coerce,
 		Statement::{
 			Block::Fn as Block,
@@ -143,15 +146,8 @@ use crate::Editor::{
 			Value_::Fn as Value_,
 		},
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Project::Expression::{
+		Expression::ExpressionExpression as Expression,
+		Instruction::ExpressionInstruction as Instruction,
 	},
 };

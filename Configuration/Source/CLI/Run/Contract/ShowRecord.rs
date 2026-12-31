@@ -18,19 +18,19 @@ pub(in crate::CLI::Run) fn Fn<Item>(
 	Check:impl Fn(&Item) -> Result<(), String>,
 
 	Digest:impl Fn(&Item) -> String,
-) -> ::Generator::Runtime::Error::Result::Type<()> {
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Text = super::ReadFile::Fn(Path)?;
 
 	let Parsed = Parse(&Text).ok_or_else(|| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"{What} text did not parse"
 		))
 	})?;
 
-	Check(&Parsed).map_err(::Generator::Runtime::Error::Enum::Refused)?;
+	Check(&Parsed).map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	::Runtime::Report::Line::Fn(
-		Evidential::Record::Word::Enum::Enum::Done,
+		Evidential::Record::Word::Enum::RecordWord::Done,
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);
 

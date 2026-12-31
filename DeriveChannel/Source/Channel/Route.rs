@@ -66,11 +66,11 @@ pub mod Constants {
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, either
 /// metadata constant is empty, or the rendered TypeScript does not parse.
-pub fn Fn(LandRoot:&Path) -> Type<Artefact> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Artefact> {
 	let At = LandRoot.join(crate::SkyEvent::Constants::Source::Const);
 
 	let Text = Hosted::Scan::File::Text(&At)
-		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause)))?;
 
 	let (Aliases, Predicates, Tiers, Swallows) =
 		crate::Channel::Extract::RouteTable::Fn::Fn(
@@ -78,10 +78,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Artefact> {
 			&Text,
 			crate::SkyEvent::Constants::Source::Const,
 		)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	if Aliases.is_empty() || Predicates.is_empty() || Tiers.is_empty() || Swallows.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"{}: no route metadata rows found",
 			At.display()
 		)));
@@ -94,33 +94,33 @@ pub fn Fn(LandRoot:&Path) -> Type<Artefact> {
 }
 
 fn Render(
-	Aliases:&[crate::Channel::Project::Alias::Struct],
-	Predicates:&[crate::Channel::Project::Predicate::Struct],
-	Tiers:&[crate::Channel::Project::Tier::Struct],
-	Swallows:&[crate::Channel::Project::Swallow::Struct],
-) -> Type<String> {
-	let mut Sorted_Aliases:Vec<&crate::Channel::Project::Alias::Struct> = Aliases.iter().collect();
+	Aliases:&[crate::Channel::Project::Alias::ProjectAlias],
+	Predicates:&[crate::Channel::Project::Predicate::ProjectPredicateRow],
+	Tiers:&[crate::Channel::Project::Tier::ProjectTier],
+	Swallows:&[crate::Channel::Project::Swallow::ProjectSwallow],
+) -> ErrorResultType<String> {
+	let mut Sorted_Aliases:Vec<&crate::Channel::Project::Alias::ProjectAlias> = Aliases.iter().collect();
 	Sorted_Aliases.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 	let Alias_Members:Vec<(String, Value)> = Sorted_Aliases
 		.iter()
 		.map(|Each| (Each.Channel.clone(), Value::String(Each.Prefix.clone())))
 		.collect();
 
-	let mut Sorted_Predicates:Vec<&crate::Channel::Project::Predicate::Struct> = Predicates.iter().collect();
+	let mut Sorted_Predicates:Vec<&crate::Channel::Project::Predicate::ProjectPredicateRow> = Predicates.iter().collect();
 	Sorted_Predicates.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
 	let Prefix_Items:Vec<Value> = Sorted_Predicates
 		.iter()
 		.map(|Each| Value::String(Each.Prefix.clone()))
 		.collect();
 
-	let mut Sorted_Tiers:Vec<&crate::Channel::Project::Tier::Struct> = Tiers.iter().collect();
+	let mut Sorted_Tiers:Vec<&crate::Channel::Project::Tier::ProjectTier> = Tiers.iter().collect();
 	Sorted_Tiers.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
 	let Tier_Members:Vec<(String, Value)> = Sorted_Tiers
 		.iter()
 		.map(|Each| (Each.Prefix.clone(), Value::String(Each.Capability.clone())))
 		.collect();
 
-	let mut Sorted_Swallows:Vec<&crate::Channel::Project::Swallow::Struct> = Swallows.iter().collect();
+	let mut Sorted_Swallows:Vec<&crate::Channel::Project::Swallow::ProjectSwallow> = Swallows.iter().collect();
 	Sorted_Swallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
 	let Swallow_Items:Vec<Value> = Sorted_Swallows
 		.iter()
@@ -144,12 +144,40 @@ fn Render(
 		.replace("__SOURCE__", crate::SkyEvent::Constants::Source::Const);
 
 	let Rendered = Render::Fn(&Skeleton, &Patches)
-		.map_err(|Each| Enum::Manifest(format!("ChannelRouteMap: {Each}")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(format!("ChannelRouteMap: {Each}")))?;
 
 	Ok(Rendered)
 }
 
+
+/// Validates one Artefact row: Text is required.
+pub fn Validate_Artefact(Body:&Artefact) -> Result<(), String> {
+	if Body.Text.trim().is_empty() {
+		return Err(String::from("DeriveChannelArtefact: Text is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveChannelArtefact Container kind (`Body = Artefact`).
+Carrier::Define_Container_Kind!(
+	ArtefactKind,
+	"DeriveChannelArtefact",
+	Artefact,
+	Columns = ["Path", "Text"],
+	Validate = Validate_Artefact
+);
+/// Canonical Container row for one Artefact.
+pub type ArtefactContainer = Carrier::Row<ArtefactKind>;
+
+impl Artefact {
+	/// Wraps this Artefact row as one canonical Container row.
+	pub fn As_Container(&self) -> ArtefactContainer {
+		ArtefactContainer::From_Body(format!("DeriveChannelArtefact:{}", self.Text), self.clone())
+	}
+}
+
 use std::path::{Path, PathBuf};
 
-use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::Enum as Value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::ModelValueEnum as Value};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

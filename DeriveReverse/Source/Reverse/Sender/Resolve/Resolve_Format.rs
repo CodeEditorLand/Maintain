@@ -51,7 +51,7 @@ pub fn Fn(
 }
 
 use crate::Reverse::Sender::{
-	Patterns::Struct as Patterns,
+	Patterns::SenderPatterns as Patterns,
 	Resolve::Resolve_Prefix::Fn as Resolve_Prefix,
 	Scan::Find_Calls::Fn as Find_Calls,
 };

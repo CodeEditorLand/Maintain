@@ -163,7 +163,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use crate::Handler::{
 	Extract::{
 		Read::Normalise::Fn as Normalise,
-		Record::Wires::Struct as Wires,
+		Record::Wires::RecordWires as Wires,
 	},
 	Project::{Handler, Wire},
 };

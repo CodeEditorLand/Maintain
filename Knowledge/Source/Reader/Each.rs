@@ -9,7 +9,7 @@
 //!
 //! - Propagates the read error from `ReadOnly::Type::Each`.
 
-impl Type {
+impl KnowledgeReader {
 	/// Read every record in one table through the read-only handle.
 	///
 	/// # Errors
@@ -19,9 +19,9 @@ impl Type {
 		&self,
 
 		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
-	) -> ::Generator::Runtime::Error::Result::Type<Vec<(String, Vec<u8>)>> {
+	) -> ::Generator::Runtime::Error::Result::ErrorResultType<Vec<(String, Vec<u8>)>> {
 		self.Store.Each(Table)
 	}
 }
 
-use super::Type;
+use super::KnowledgeReader;

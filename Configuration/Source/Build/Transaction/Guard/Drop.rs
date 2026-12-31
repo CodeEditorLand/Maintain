@@ -1,6 +1,6 @@
 //! # Build::Transaction::Guard::Drop: restore the original file when the guard leaves scope
 
-impl Drop for Struct {
+impl Drop for TransactionGuard {
 	fn drop(&mut self) {
 		// Only restore if armed (build failed) and a backup is active.
 		match self.Armed && self.Active && self.Store.exists() {
@@ -54,11 +54,12 @@ impl Drop for Struct {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+	},
 };
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::BuildError::Enum;
-use super::Struct;
+use super::TransactionGuard;

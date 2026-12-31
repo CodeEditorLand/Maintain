@@ -8,22 +8,22 @@
 //!
 //! - Maps every redb failure to `Enum::Knowledge` text, losing the typed cause.
 
-impl Type {
+impl KnowledgeDatabase {
 	/// Create a database at this path.
 	///
 	/// # Errors
 	///
 	/// Returns `Enum::Knowledge` when redb cannot create the database.
-	pub fn Fn(Path:&Path) -> Result::Type<Type> {
-		Ok(Type {
+	pub fn Fn(Path:&Path) -> Result::ErrorResultType<KnowledgeDatabase> {
+		Ok(KnowledgeDatabase {
 			Inner:redb::Database::create(Path)
-				.map_err(|Each| Enum::Knowledge(format!("{Each}")))?,
+				.map_err(|Each| RuntimeErrorEnum::Knowledge(format!("{Each}")))?,
 		})
 	}
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result};
 
-use super::Type;
+use super::KnowledgeDatabase;

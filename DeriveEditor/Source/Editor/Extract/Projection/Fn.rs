@@ -27,7 +27,7 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 		Diagnostic:Found.Diagnostic,
 
 		Generator:
-			crate::Editor::Project::Contract::GeneratorIdentity::Struct::Current(
+			crate::Editor::Project::Contract::GeneratorIdentity::ContractGeneratorIdentity::Current(
 			),
 
 		Module:Found.Module,
@@ -52,34 +52,23 @@ pub fn Fn(Request:&Request<'_>) -> Result<Projection, Vec<String>> {
 
 use crate::Editor::{
 	Extract::{
-		Contract::{Found::Struct as Found, Request::Struct as Request},
-		Projection::Extractor::Struct as Extractor,
+		Contract::{
+			Found::ContractFound as Found,
+			Request::ContractRequestRow as Request,
+		},
+		Projection::Extractor::ProjectionExtractor as Extractor,
 		Type::Fingerprint::Fn as FingerprintFn,
 	},
-	Lower,
 	Parse,
 	Project::{
 		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
+			Diagnostic::ContractDiagnostic as Diagnostic,
+			Fingerprint::ContractFingerprint as Fingerprint,
+			GeneratorIdentity::ContractGeneratorIdentity as GeneratorIdentity,
+			Module::ContractModule as Module,
+			Projection::ContractProjection as Projection,
+			SourceIdentity::ContractSourceIdentity as SourceIdentity,
 		},
-		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-		},
-		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
-		},
+		Model::Type::ProjectModelRow,
 	},
 };

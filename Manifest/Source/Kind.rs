@@ -19,7 +19,7 @@
 
 /// Which ecosystem owns one manifest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum Enum {
+pub enum ManifestKindEnum {
 	/// A `Cargo.toml`, whose entries live in dependency sections.
 	#[value(name = "Cargo")]
 	Cargo,

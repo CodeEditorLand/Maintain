@@ -37,24 +37,24 @@ pub mod Short;
 ///
 /// Returns `Enum::Git` when the repository cannot be opened, a revision cannot
 /// be resolved, the revwalk fails, or a commit cannot be read.
-pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
+pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> ErrorResultType<Vec<String>> {
 	let Handle = git2::Repository::open(LandRoot).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", LandRoot.display(), Cause))
+		RuntimeErrorEnum::Git(format!("open {}: {}", LandRoot.display(), Cause))
 	})?;
 
 	let Tip = Resolve::Fn(&Handle, To)?;
 
 	let mut Walk = Handle.revwalk().map_err(|Cause| {
-		Enum::Git(format!("revwalk {}: {}", LandRoot.display(), Cause))
+		RuntimeErrorEnum::Git(format!("revwalk {}: {}", LandRoot.display(), Cause))
 	})?;
 
 	Walk.push(Tip)
-		.map_err(|Cause| Enum::Git(format!("push {}: {}", To, Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Git(format!("push {}: {}", To, Cause)))?;
 
 	match From {
 		Some(From) => {
 			Walk.hide(Resolve::Fn(&Handle, From)?).map_err(|Cause| {
-				Enum::Git(format!("hide {}: {}", From, Cause))
+				RuntimeErrorEnum::Git(format!("hide {}: {}", From, Cause))
 			})?;
 		},
 
@@ -70,7 +70,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 			Each,
 			Oid,
 			Cause,
-			return Err(Enum::Git(format!("walk: {}", Cause)))
+			return Err(RuntimeErrorEnum::Git(format!("walk: {}", Cause)))
 		));
 
 		if Found.len() >= Cap::Const {
@@ -81,7 +81,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 		let Commit = Handle
 			.find_commit(Oid)
-			.map_err(|Cause| Enum::Git(format!("commit {}: {}", Oid, Cause)))?;
+			.map_err(|Cause| RuntimeErrorEnum::Git(format!("commit {}: {}", Oid, Cause)))?;
 
 		Found.push(format!(
 			"{} {}",
@@ -99,4 +99,4 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> Type<Vec<String>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

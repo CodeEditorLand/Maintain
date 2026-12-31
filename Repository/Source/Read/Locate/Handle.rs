@@ -19,10 +19,10 @@
 /// # Errors
 ///
 /// Returns `Enum::Git` when libgit2 cannot open `Target.Path`.
-pub fn Fn(Target:&crate::Struct) -> Type<git2::Repository> {
+pub fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<git2::Repository> {
 	git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("open {}: {}", Target.Path.display(), Cause))
 	})
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

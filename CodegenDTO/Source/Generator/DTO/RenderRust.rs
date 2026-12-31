@@ -25,8 +25,8 @@
 ///
 /// Returns `Enum::Manifest` when the Common target path or the quoted tokens
 /// do not parse.
-pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
-	let mut Root = super::Alias::Node::Struct::default();
+pub fn Fn(Project:&Project, Family:&Family_Model) -> ErrorResultType<String> {
+	let mut Root = super::Alias::Node::AliasNode::default();
 
 	let mut Count = 0usize;
 
@@ -72,7 +72,7 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
 
 			let _ = write!(Message, "{Each}");
 
-			Enum::Manifest(Message)
+			RuntimeErrorEnum::Manifest(Message)
 		})?;
 
 	let mut Header = String::new();
@@ -111,7 +111,7 @@ use std::fmt::Write as _;
 
 use quote::quote;
 use ::DeriveDTO::DTO::Model::{
-	Family_Model::Struct as Family_Model,
-	Project::Struct as Project,
+	Family_Model::ModelFamily_Model as Family_Model,
+	Project::ModelProject as Project,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

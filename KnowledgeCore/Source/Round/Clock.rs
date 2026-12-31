@@ -4,16 +4,16 @@
 pub(in crate::Round) fn Fn(
 	Store:&Path,
 
-	Clock:&Record::Clock::Type,
+	Clock:&Record::Clock::RecordClock,
 ) -> Result<(), String> {
 	let Database = M!(Take_Ok_Or(
-		Database::Type::Open(Store),
+		Database::KnowledgeDatabase::Open(Store),
 		Each,
 		_,
-		M!(Database::Type::Fn(Store) |> Text)?
+		M!(Database::KnowledgeDatabase::Fn(Store) |> Text)?
 	));
 
-	let Bytes = M!(serde_json::to_vec(Clock) |> Text)?;
+	let Bytes = M!(Store::Foundation::Family::Codec::Encode(ClockKey, Clock) |> Text)?;
 
 	M!(Database.Write(ClockTable, ClockKey, Bytes.as_slice()) |> Text)
 }

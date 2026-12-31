@@ -10,7 +10,7 @@
 //!   shared contract.
 
 /// The realization selection pass.
-pub struct Struct;
+pub struct ReadExtractorRow;
 
 #[path = "Extractor/ImplVisit.rs"]
 pub mod ImplVisit;

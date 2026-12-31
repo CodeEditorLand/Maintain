@@ -38,7 +38,7 @@ pub mod Keep {
 	//!   closed set.
 
 	/// Whether a run scoped to `Scope` includes `Each`.
-	pub fn Fn(Each:Kind::Enum, Scope:Option<Kind::Enum>) -> bool {
+	pub fn Fn(Each:Kind::ManifestKindEnum, Scope:Option<Kind::ManifestKindEnum>) -> bool {
 		match Scope {
 			Some(Only) => Only == Each,
 
@@ -51,11 +51,11 @@ pub mod Keep {
 
 /// The manifests one scope covers, in discovery order.
 pub fn Fn(
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Scope:Option<Kind::Enum>,
-) -> Vec<::Manifest::Struct> {
-	let mut Out:Vec<::Manifest::Struct> = Vec::new();
+	Scope:Option<Kind::ManifestKindEnum>,
+) -> Vec<::Manifest::ManifestManifest> {
+	let mut Out:Vec<::Manifest::ManifestManifest> = Vec::new();
 
 	for Target in Targets {
 		if Keep::Fn(Target.Kind, Scope) {

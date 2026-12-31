@@ -28,26 +28,14 @@ pub(crate) fn Fn(Request:&Request) -> String {
 	Projective::File::Digest_Of::Fn(&Parts.join("|"))
 }
 
-use std::path::{Component, Path, PathBuf};
-
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
 use crate::Build::{
-	Contract::Decision,
 	Transaction::Bundle::{
 		Contract::{
-			Handoff::Struct as Handoff,
-			ManifestSchema::Const as MANIFEST_SCHEMA,
-			Request::Struct as Request,
-			RequestSchema::Const as REQUEST_SCHEMA,
+			Handoff::ContractHandoff as Handoff,
+			Request::ContractRequestRow as Request,
 		},
 		Handoff::{
-			Ensure::Fn as Ensure,
-			Safe_Relative::Fn as Safe_Relative,
-			Safe_URL_Path::Fn as Safe_URL_Path,
 			Source_Digest::Fn as Source_Digest,
-			Validate_Manifest::Fn as Validate_Manifest,
 		},
 	},
 };

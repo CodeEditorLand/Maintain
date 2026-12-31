@@ -26,7 +26,7 @@ pub mod Show;
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[schemars(rename = "Scope")]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct PolicyScopeRow {
 	/// Directories to start from, relative to the Land root.
 	#[serde(default)]
 	pub Roots:Vec<String>,

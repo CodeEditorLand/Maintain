@@ -32,9 +32,10 @@ pub enum Action {
 }
 
 /// The debounced restart state of one supervised child.
-pub struct Struct {
+#[derive(Clone)]
+pub struct SuperviseDecisionRow {
 	/// The bounds and timing this state enforces.
-	Policy:super::Policy::Struct,
+	Policy:super::Policy::SupervisePolicy,
 
 	/// The last observed change generation.
 	Seen:u64,
@@ -50,9 +51,9 @@ pub struct Struct {
 	LastRestart:Option<Duration>,
 }
 
-impl Struct {
+impl SuperviseDecisionRow {
 	/// Start from an already-observed generation with no pending change.
-	pub fn New(Policy:&super::Policy::Struct, Seen:u64) -> Self {
+	pub fn New(Policy:&super::Policy::SupervisePolicy, Seen:u64) -> Self {
 		Self {
 			Policy:Policy.clone(),
 
@@ -102,6 +103,24 @@ impl Struct {
 		self.Pending = None;
 
 		Action::Restart
+	}
+}
+
+
+/// Canonical RuntimeSuperviseDecisionRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	SuperviseDecisionRowKind,
+	"RuntimeSuperviseDecisionRow",
+	SuperviseDecisionRow,
+	Columns = ["Policy", "Seen", "Pending", "Restarts", "LastRestart"]
+);
+/// Canonical Container row for one SuperviseDecisionRow.
+pub type SuperviseDecisionRowContainer = Carrier::Row<SuperviseDecisionRowKind>;
+
+impl SuperviseDecisionRow {
+	/// Wraps this SuperviseDecisionRow row as one canonical Container row.
+	pub fn As_Container(&self) -> SuperviseDecisionRowContainer {
+		SuperviseDecisionRowContainer::From_Body(format!("RuntimeSuperviseDecisionRow:{}", self.Seen), self.clone())
 	}
 }
 

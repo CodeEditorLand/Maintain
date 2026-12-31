@@ -40,7 +40,7 @@
 //! registry projection.
 
 /// Emit the generated TypeScript diagnostic registry and its compact constants.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let At = LandRoot
 		.join("Element/Common/TypeScript/Function/DiagnosticRegistry.ts");
 
@@ -85,4 +85,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

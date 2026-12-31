@@ -10,8 +10,8 @@ pub(crate) fn Fn(
 
 	CWD:&Path,
 
-	Out:&mut Outcome::Struct,
-) -> Type<bool> {
+	Out:&mut Outcome::RunOutcomeRowType,
+) -> ErrorResultType<bool> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = ::Runtime::Command::Run::Fn(Program, &Borrowed, CWD)?;
@@ -35,10 +35,11 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Command::Output;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::Manifest::{Cargo, Kind, NPM};
-use crate::{
-	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
+use ::Manifest::Kind;
+
+use crate::Update::Planning::Plan::{
+	Run::Outcome,
+	PlanningPlanRow,
 };

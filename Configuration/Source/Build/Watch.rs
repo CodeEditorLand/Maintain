@@ -819,7 +819,7 @@ pub struct Report {
 	pub Pipeline:Option<crate::Build::Pipeline::Report>,
 
 	/// Selected gate and validator outcome rows.
-	pub Verification:Vec<crate::Gate::Outcome::Struct>,
+	pub Verification:Vec<crate::Gate::Outcome::GateOutcomeRow>,
 
 	/// Selected test-suite summary.
 	pub Tests:crate::Test::Impact::Summary,
@@ -1053,7 +1053,7 @@ pub fn Scenario_Outcomes(
 	Scenarios:&[String],
 
 	Bypass_Cache:bool,
-) -> Vec<crate::Gate::Outcome::Struct> {
+) -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
 	Scenarios
@@ -1082,7 +1082,7 @@ pub fn Scenario_Outcomes(
 				Err(Why) => Err(Why),
 			};
 
-			crate::Gate::Outcome::Struct::New(&format!("Scenario:{ID}"), Result)
+			crate::Gate::Outcome::GateOutcomeRow::New(&format!("Scenario:{ID}"), Result)
 		})
 		.collect()
 }
@@ -1309,7 +1309,7 @@ where
 		-> Result<Option<crate::Build::Pipeline::Report>, String>,
 	Verification_Run: FnOnce(
 		&crate::Validate::Select::Plan,
-	) -> Vec<crate::Gate::Outcome::Struct>,
+	) -> Vec<crate::Gate::Outcome::GateOutcomeRow>,
 	Test_Run: FnOnce(
 		&crate::Test::Impact::Plan,
 	) -> Result<crate::Test::Impact::Summary, String>, {
@@ -1587,7 +1587,10 @@ impl Loop {
 mod Tests;
 
 use std::{
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 	sync::Arc,
 	time::Duration,
 };

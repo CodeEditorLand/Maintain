@@ -20,7 +20,7 @@
 /// Returns `Enum::Manifest` when a source cannot be read or parsed, a variant
 /// is missing from the Sky event table, a channel is missing from the channel
 /// registry or its route aliases/predicates, or a wire has no Mountain emitter.
-pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
+pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::ProjectChannelRow]) -> ErrorResultType<Vec<Row>> {
 	let Events = ::DeriveChannel::SkyEvent::Spelled::Fn(LandRoot)?;
 
 	let Channels = super::super::super::Mirror::Rows::Fn(
@@ -40,7 +40,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			&Text,
 			ChannelSource::Const,
 		)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	let KnownChannel = |Name:&str| -> bool {
 		Channels.iter().any(|Each| Each.Wire.split(':').next() == Some(Name))
@@ -55,7 +55,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 
 	for Each in Bindings::Const {
 		if !KnownChannel(Each.Channel) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"{}: unknown channel `{}` for `{}::{}`",
 				ChannelSource::Const,
 				Each.Channel,
@@ -69,7 +69,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			.find(|Event| Event.Variant == Each.Variant)
 			.map(|Event| Event.Wire.clone())
 			.ok_or_else(|| {
-				Enum::Manifest(format!(
+				RuntimeErrorEnum::Manifest(format!(
 					"{}: unknown SkyEvent variant `{}` for `{}::{}`",
 					SkyEventSource::Const,
 					Each.Variant,
@@ -79,7 +79,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 			})?;
 
 		if !EmittedWire(&Wire) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"{}: no Mountain emitter for `{}` (`{}::{}`)",
 				Wire, Wire, Each.Channel, Each.Event
 			)));
@@ -102,10 +102,10 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 use std::path::Path;
 
 use ::DeriveSkyChannel::SkyChannel::Project::Channel as ChannelRow;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::{
 	Bindings,
 	Constants::{ChannelMacro, ChannelSource, SkyEventSource},
-	Row::Struct as Row,
+	Row::ChannelEventRowRow as Row,
 };

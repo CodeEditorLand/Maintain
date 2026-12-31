@@ -11,7 +11,7 @@
 
 /// One emitted reverse route row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ProjectRoute {
 	/// The Mountain/Sky wire key.
 	pub Key:String,
 
@@ -47,6 +47,34 @@ pub struct Struct {
 	/// payload codec (SCM handle, history id/parent/refs, required path).
 	#[serde(default)]
 	pub Codecs:Vec<String>,
+}
+
+
+/// Validates one ProjectRoute row: Key is required.
+pub fn Validate_ProjectRoute(Body:&ProjectRoute) -> Result<(), String> {
+	if Body.Key.trim().is_empty() {
+		return Err(String::from("DeriveReverseProjectRoute: Key is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveReverseProjectRoute Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ProjectRouteKind,
+	"DeriveReverseProjectRoute",
+	ProjectRoute,
+	Columns = ["Key", "Kind", "Shape", "Proxy", "Family", "HandlerID", "Source", "Parameters", "Codecs"],
+	Validate = Validate_ProjectRoute
+);
+/// Canonical Container row for one ProjectRoute.
+pub type ProjectRouteContainer = Carrier::Row<ProjectRouteKind>;
+
+impl ProjectRoute {
+	/// Wraps this ProjectRoute row as one canonical Container row.
+	pub fn As_Container(&self) -> ProjectRouteContainer {
+		ProjectRouteContainer::From_Body(format!("DeriveReverseProjectRoute:{}", self.Key), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};

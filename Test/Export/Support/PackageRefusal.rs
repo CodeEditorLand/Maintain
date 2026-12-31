@@ -3,7 +3,7 @@
 /// Runs the `package` handler with one distribution configuration and returns
 /// the refusal the verification produces.
 pub(crate) fn Fn(
-	Binary: ::ConfigurationCore::Binary::Struct,
+	Binary: ::ConfigurationCore::Binary::ConfigurationCoreBinary,
 ) -> String {
 	let mut Fixture = crate::Support::Context::Fn();
 

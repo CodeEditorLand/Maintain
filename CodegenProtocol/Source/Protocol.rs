@@ -176,7 +176,7 @@ mod Test {
 
 	#[test]
 	fn Applies_Policy_Overrides_And_Exclusions() {
-		let Policy = Policy::Type {
+		let Policy = Policy::ProtocolPolicy {
 			DefaultProvider:"Passthrough",
 
 			DefaultMatch:"exact",
@@ -201,7 +201,7 @@ mod Test {
 
 	#[test]
 	fn Refuses_Invalid_Policy() {
-		let Invalid = Policy::Type {
+		let Invalid = Policy::ProtocolPolicy {
 			DefaultProvider:"Bogus",
 
 			DefaultMatch:"exact",
@@ -217,7 +217,7 @@ mod Test {
 
 		assert!(Rows::Derive(&Facts(), &Invalid).is_err());
 
-		let Unknown = Policy::Type {
+		let Unknown = Policy::ProtocolPolicy {
 			DefaultProvider:"Passthrough",
 
 			DefaultMatch:"exact",
@@ -316,7 +316,7 @@ mod Test {
 		assert_eq!(Derived.len(), 3 + 3 + 1 + 1 + 1);
 
 		for Each in &Derived {
-			assert_eq!(Each.Kind, Store::Derived::Kind::Enum::Protocol);
+			assert_eq!(Each.Kind, Store::Derived::Kind::DerivedKindEnum::Protocol);
 
 			assert_eq!(Each.Provenance, "Maintain.Codegen.Protocol");
 
@@ -339,7 +339,7 @@ mod Test {
 
 		assert!(Summary.Values.iter().any(|Each| {
 			Each.Name == "HandlerCount"
-				&& Each.Value == Store::Derived::Value::Enum::Unsigned(3)
+				&& Each.Value == Store::Derived::Value::DerivedValueEnum::Unsigned(3)
 		}));
 	}
 

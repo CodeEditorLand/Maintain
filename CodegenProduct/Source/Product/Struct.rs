@@ -17,7 +17,7 @@
 
 /// The product document as text and as parsed data.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct CodegenProductProduct {
 	/// The absolute path of the file.
 	pub Path:PathBuf,
 
@@ -26,6 +26,34 @@ pub struct Struct {
 
 	/// The parsed document, which a write replaces wholesale.
 	pub Data:serde_json::Value,
+}
+
+
+/// Validates one CodegenProductProduct row: Text is required.
+pub fn Validate_CodegenProductProduct(Body:&CodegenProductProduct) -> Result<(), String> {
+	if Body.Text.trim().is_empty() {
+		return Err(String::from("CodegenProductCodegenProductProduct: Text is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenProductCodegenProductProduct Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	CodegenProductProductKind,
+	"CodegenProductCodegenProductProduct",
+	CodegenProductProduct,
+	Columns = ["Path", "Text", "Data"],
+	Validate = Validate_CodegenProductProduct
+);
+/// Canonical Container row for one CodegenProductProduct.
+pub type CodegenProductProductContainer = Carrier::Row<CodegenProductProductKind>;
+
+impl CodegenProductProduct {
+	/// Wraps this CodegenProductProduct row as one canonical Container row.
+	pub fn As_Container(&self) -> CodegenProductProductContainer {
+		CodegenProductProductContainer::From_Body(format!("CodegenProductCodegenProductProduct:{}", self.Text), self.clone())
+	}
 }
 
 use std::path::PathBuf;

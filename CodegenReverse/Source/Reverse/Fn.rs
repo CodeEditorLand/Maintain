@@ -50,7 +50,7 @@
 /// Returns `Enum::Manifest` when the rows cannot be derived, rendered or
 /// validated, or the route cannot be written, and `Enum::IO` when the authored
 /// policy cannot be written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Derived = ::DeriveReverse::Reverse::Fn::Derive(LandRoot)?;
 
 	let Rows = &Derived.Rows;
@@ -65,7 +65,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let PolicyPath = LandRoot.join(super::Constants::PolicyTarget::Const);
 
 	let Current = Hosted::Scan::File::Text(&PolicyPath).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
 			PolicyPath.display()
 		))
@@ -145,7 +145,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			};
 
 			if !DryRun && Changed {
-				std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
+				std::fs::write(&PolicyPath, &PolicyText).map_err(RuntimeErrorEnum::IO)?;
 			}
 
 			Ticket.Record(DryRun);
@@ -159,4 +159,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

@@ -203,7 +203,7 @@ const Ignore_Directories:&[&str] = &[
 
 /// Report new raw timers and numeric timeout/retry literals in readiness paths
 /// and ratchet the removal-only legacy baseline.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("readiness-literals");
@@ -263,7 +263,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
 		})
 		.unwrap_or_else(|_| {
 			Candidates

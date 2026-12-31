@@ -1,12 +1,12 @@
 //! # Repository::Upkeep::Commit::Save::Record::Changed: The gitlink paths whose index entry differs from HEAD's tree.
 
 /// The gitlink paths whose index entry differs from HEAD's tree.
-pub fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
+pub fn Fn(Handle:&git2::Repository) -> ErrorResultType<Vec<String>> {
 	let Head = Handle.head().ok().and_then(|Each| Each.peel_to_tree().ok());
 
 	let Index = Handle
 		.index()
-		.map_err(|Cause| Enum::Git(format!("index: {}", Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Git(format!("index: {}", Cause)))?;
 
 	let mut Paths = Vec::new();
 
@@ -33,9 +33,9 @@ pub fn Fn(Handle:&git2::Repository) -> Type<Vec<String>> {
 	Ok(Paths)
 }
 
-use std::{env, fs, path::Path};
+use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Report;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

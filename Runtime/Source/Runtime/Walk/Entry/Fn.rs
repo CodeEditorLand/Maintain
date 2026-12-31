@@ -1,6 +1,6 @@
 //! # Walk::Entry::Fn: build one entry from the facts a directory read already returned
 
-impl super::Struct {
+impl super::WalkEntryRow {
 	/// Build one entry from the facts a directory read already returned.
 	pub fn Fn(
 		Path:&Path,
@@ -29,5 +29,5 @@ impl super::Struct {
 
 use std::{
 	ffi::OsString,
-	path::{Path, PathBuf},
+	path::Path,
 };

@@ -15,9 +15,9 @@
 pub(crate) fn Fn(
 	Name:&str,
 	Environment:&BBTreeMap<String, String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
-		Enum::Command(format!("current directory: {Cause}"))
+		RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Release = crate::Build::Resolution::Profile_Descriptor::Is_Release(
@@ -47,7 +47,7 @@ pub(crate) fn Fn(
 			&Root, &Features,
 		)
 		.map_err(|Cause| {
-			Enum::Refused(format!("Rest features for profile {Name}: {Cause}"))
+			RuntimeErrorEnum::Refused(format!("Rest features for profile {Name}: {Cause}"))
 		})?;
 
 	// The Rest test stage is compile-time opt-in (`TestStage`, default off).
@@ -97,7 +97,7 @@ pub(crate) fn Fn(
 		&Engine,
 	)
 	.map_err(|Cause| {
-		Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
+		RuntimeErrorEnum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
 	})?;
 
 	let Marker = crate::Build::Driver::CLI::Producer::Tree_Marker::Fn(&Root);
@@ -190,14 +190,14 @@ pub(crate) fn Fn(
 
 		let SkyCode = Stream::Fn("pnpm", &SkyArgs, &Root, &SkyPairs).map_err(
 			|Cause| {
-				Enum::Command(format!(
+				RuntimeErrorEnum::Command(format!(
 					"Failed to build Sky pages for {Name}: {Cause}"
 				))
 			},
 		)?;
 
 		if SkyCode != 0 {
-			return Err(Enum::Command(format!(
+			return Err(RuntimeErrorEnum::Command(format!(
 				"Sky pages build for {Name} failed with exit code: {SkyCode}"
 			)));
 		}
@@ -231,7 +231,7 @@ pub(crate) fn Fn(
 				Path::new(&MaintainBinary),
 			)
 			.map_err(|Cause| {
-				Enum::Command(format!("Browser host for {Name}: {Cause}"))
+				RuntimeErrorEnum::Command(format!("Browser host for {Name}: {Cause}"))
 			})?
 			.display()
 		);
@@ -294,7 +294,7 @@ fn Ensure_Rest(
 	Name:&str,
 
 	Environment:&BBTreeMap<String, String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let mut Arguments:Vec<String> =
 		vec![String::from("build"), String::from("-p"), String::from("Rest")];
 
@@ -327,47 +327,28 @@ fn Ensure_Rest(
 	)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+};
 
 use bbtree::unsync::BBTreeMap;
-use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 use ::Runtime::Command::Stream;
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-			Compile_Cocoon::Fn as Compile_Cocoon,
-			Compile_Wind::Fn as Compile_Wind,
-			Rest_Rewrite_Digest::Fn as Rest_Rewrite_Digest,
-			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
-		},
-		Environment::{
-			Featureless_Defaults::Fn as Featureless_Defaults,
-			Prepare_Embedded_Frontend::Fn as Prepare_Embedded_Frontend,
-			Publish_Environment::Fn as Publish_Environment,
-			Relevant::Fn as Relevant,
-			Web::Fn as Web,
-		},
-		Producer::Rest_Producer::Struct as Rest_Producer,
+		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
 		Resolve::{
 			Build::Fn as Build,
-			Dispatch::Fn as Dispatch,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::Fn as Route_Show,
-			VariantBuild::Fn as VariantBuild,
 		},
-		Size::{Dir_Bytes::Fn as Dir_Bytes, Size::Fn as Size},
 		Stage::{
-			Execute::Fn as Execute,
 			Prepare::Fn as Prepare,
-			Stage_Sidecar::Fn as Stage_Sidecar,
-			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
 use self::Fn as Server;

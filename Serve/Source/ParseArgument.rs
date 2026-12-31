@@ -106,3 +106,30 @@ fn Parse_Port(Text:&str) -> Option<u16> {
 		false => None,
 	}
 }
+
+/// Validates one Options row: Host is required.
+pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+	if Body.Host.trim().is_empty() {
+		return Err(String::from("ServeOptions: Host is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ServeOptions Container kind (`Body = Options`).
+Carrier::Define_Container_Kind!(
+	OptionsKind,
+	"ServeOptions",
+	Options,
+	Columns = ["Host", "Port"],
+	Validate = Validate_Options
+);
+/// Canonical Container row for one Options.
+pub type OptionsContainer = Carrier::Row<OptionsKind>;
+
+impl Options {
+	/// Wraps this Options row as one canonical Container row.
+	pub fn As_Container(&self) -> OptionsContainer {
+		OptionsContainer::From_Body(format!("ServeOptions:{}", self.Host), self.clone())
+	}
+}

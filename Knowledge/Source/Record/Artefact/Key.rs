@@ -8,9 +8,9 @@
 //!
 //! - One artefact per element and kind.
 
-impl Type {
+impl RecordArtefact {
 	/// The store key: one artefact per element and kind.
 	pub fn Key(&self) -> String { format!("{}/{}", self.Element, self.Kind) }
 }
 
-use super::Type;
+use super::RecordArtefact;

@@ -14,7 +14,7 @@
 //!   are read.
 
 /// The workbench type a profile builds.
-pub fn Fn(Configuration:&crate::Configuration::Struct, Name:&str) -> String {
+pub fn Fn(Configuration:&crate::Configuration::MaintainConfigurationRow, Name:&str) -> String {
 	match Configuration.Profiles.get(Name) {
 		Some(Found) => {
 			match &Found.Workbench {

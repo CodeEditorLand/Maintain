@@ -21,7 +21,7 @@
 //! - Reads only item functions; a trait default body or a closure yields no
 //!   row.
 
-impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
+impl<'ast> syn::visit::Visit<'ast> for RecordCollector<'_> {
 	/// Record one handler export item.
 	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
 		let Name = Node.sig.ident.to_string();
@@ -29,7 +29,7 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 		if matches!(Node.vis, syn::Visibility::Public(_)) {
 			if Name.starts_with("handle_") {
 				if Node.sig.asyncness.is_some() {
-					self.Found.push(Handler::Struct {
+					self.Found.push(Handler::ProjectHandlerRow {
 						FunctionName:Name.clone(),
 
 						WireName:Wire::Fn(&Name),
@@ -58,7 +58,7 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 						return;
 					};
 
-					self.Found.push(Handler::Struct {
+					self.Found.push(Handler::ProjectHandlerRow {
 						FunctionName:Name,
 
 						WireName,
@@ -79,7 +79,7 @@ use crate::Handler::{
 	Extract::{
 		Contract::Exports::Const as Exports,
 		Read::WireOf::Fn as WireOf,
-		Record::Collector::Struct,
+		Record::Collector::RecordCollector,
 	},
 	Project::{Handler, Wire},
 };

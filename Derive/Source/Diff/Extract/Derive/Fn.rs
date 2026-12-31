@@ -19,15 +19,13 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&str,
-) -> Result<Vec<Realization::Struct>, Vec<String>> {
+) -> Result<Vec<Realization::ProjectRealization>, Vec<String>> {
 	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
-use crate::{
-	Diff::{
-		Extract::Read::Extractor::Struct as Extractor,
-		Project::{Realization, Receipt},
-	},
+use crate::Diff::{
+	Extract::Read::Extractor::ReadExtractorRow as Extractor,
+	Project::Realization,
 };
 
 use ::DeriveEditor::Editor::Parse;

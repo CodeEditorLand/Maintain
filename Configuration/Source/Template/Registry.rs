@@ -24,7 +24,7 @@
 
 Grammar::Template! {
 
-	Model: ::TemplateCore::Model::Struct,
+	Model: ::TemplateCore::Model::TemplateCoreModelRow,
 
 	Render: ::TemplateCore::Render::Fn,
 }

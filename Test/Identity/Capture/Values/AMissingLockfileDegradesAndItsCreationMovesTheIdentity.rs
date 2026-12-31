@@ -16,14 +16,14 @@ fn Fn() {
 	assert!(Absent.Absent.iter().any(|Each| Each.ends_with("Cargo.lock")));
 
 	assert!(
-		Dependency::Fn(Schema::Type::Current, Profile::Enum::Declared, &Absent)
+		Dependency::Fn(Schema::IdentitySchema::Current, Profile::IdentityProfile::Declared, &Absent)
 			.is_err()
 	);
 
 	let (Before, _) =
 		Capture::Fn(&Absent, Environment).expect("the capture still succeeds");
 
-	assert!(matches!(Before.Dependency, Coverage::Enum::Unresolved));
+	assert!(matches!(Before.Dependency, Coverage::IdentityCoverageEnum::Unresolved));
 
 	std::fs::write(&Lock, "version = 4\n").expect("the lockfile is writable");
 
@@ -45,21 +45,15 @@ fn Fn() {
 		.expect("the temporary package is removable");
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
-	Configuration,
 	Coverage,
 	Dependency,
 	Digest,
-	Error,
 	Fingerprint,
 	Inventory,
 	Profile,
 	Schema,
-	Snapshot,
-	Struct,
 };
 
 use crate::Support::Environment::Fn as Environment;

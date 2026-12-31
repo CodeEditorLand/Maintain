@@ -12,7 +12,7 @@
 
 /// One Mountain wire type still waiting for a Common DTO.
 #[derive(Debug, Clone, Copy)]
-pub struct Struct {
+pub struct ManifestPending {
 	/// Mountain source path, repo-relative.
 	pub Path:&'static str,
 
@@ -30,8 +30,8 @@ pub struct Struct {
 }
 
 /// Every Mountain wire type still waiting for a Common DTO, in manifest order.
-pub const Const:&[Struct] = &[
-	Struct {
+pub const Const:&[ManifestPending] = &[
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Editor/Keybindings/KeybindingEntry.rs",
 
 		Struct:"Struct",
@@ -42,7 +42,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Keybinding",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Language/KeybindingProvider/State/KeybindingRule.rs",
 
 		Struct:"Struct",
@@ -53,7 +53,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Keybinding",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Telemetry/TraceSpan.rs",
 
 		Struct:"Struct",
@@ -64,7 +64,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Telemetry",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Telemetry/ServiceMetrics.rs",
 
 		Struct:"Struct",
@@ -75,7 +75,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Telemetry",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Vine/VineServiceStatus.rs",
 
 		Struct:"Enum",
@@ -86,7 +86,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Vine",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Vine/VineConnectionInfo.rs",
 
 		Struct:"Struct",
@@ -97,7 +97,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Vine",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/IPC/Workspace/VineSubscribeCommand/NotificationFramePayload.rs",
 
 		Struct:"Struct",
@@ -108,7 +108,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Vine",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/RPC/Service/Commands/Command.rs",
 
 		Struct:"Struct",
@@ -119,7 +119,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Command",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Interface/UserInterfaceProvider/Types/UserInterfaceRequest.rs",
 
 		Struct:"Struct",
@@ -130,7 +130,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::UserInterface",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Messaging/Types/WebviewMessage.rs",
 
 		Struct:"Struct",
@@ -141,7 +141,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Webview",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/WebviewMessage.rs",
 
 		Struct:"Struct",
@@ -152,7 +152,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Webview",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/ConfigurationBridge/ConfigurationStatus.rs",
 
 		Struct:"Struct",
@@ -163,7 +163,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelFrame.rs",
 
 		Struct:"Struct",
@@ -174,7 +174,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/ChannelServer/Contract/ChannelReply.rs",
 
 		Struct:"Struct",
@@ -185,7 +185,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/TauriIPCMessage.rs",
 
 		Struct:"Struct",
@@ -196,7 +196,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Server/ConnectionStatus.rs",
 
 		Struct:"Struct",
@@ -207,7 +207,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/EncryptedMessage.rs",
 
 		Struct:"Struct",
@@ -218,7 +218,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceState.rs",
 
 		Struct:"Enum",
@@ -229,7 +229,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServicePerformance.rs",
 
 		Struct:"Struct",
@@ -240,7 +240,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceInfo.rs",
 
 		Struct:"Struct",
@@ -251,7 +251,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/ServiceInfo/ServiceEndpoint.rs",
 
 		Struct:"Struct",
@@ -262,7 +262,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/PerformanceMetrics/PerformanceMetrics.rs",
 
 		Struct:"Struct",
@@ -273,7 +273,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/PerformanceStats.rs",
 
 		Struct:"Struct",
@@ -284,7 +284,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/CollaborationSession.rs",
 
 		Struct:"Struct",
@@ -295,7 +295,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/AdvancedFeatures/CollaborationPermissions.rs",
 
 		Struct:"Struct",
@@ -306,7 +306,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/WindDesktopConfiguration.rs",
 
 		Struct:"Struct",
@@ -317,7 +317,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Profiles.rs",
 
 		Struct:"Struct",
@@ -328,7 +328,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/OSInfo.rs",
 
 		Struct:"Struct",
@@ -339,7 +339,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/Logger.rs",
 
 		Struct:"Struct",
@@ -350,7 +350,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToOpenOrCreate.rs",
 
 		Struct:"Struct",
@@ -361,7 +361,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FileToDiff.rs",
 
 		Struct:"Struct",
@@ -372,7 +372,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceAdapters/Types/FilesToWait.rs",
 
 		Struct:"Struct",
@@ -383,7 +383,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Document/SyncStatus.rs",
 
 		Struct:"Struct",
@@ -394,7 +394,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/UI/RealTimeUpdate.rs",
 
 		Struct:"Struct",
@@ -405,7 +405,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthMonitor.rs",
 
 		Struct:"Struct",
@@ -416,7 +416,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssueType.rs",
 
 		Struct:"Enum",
@@ -427,7 +427,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/HealthIssue.rs",
 
 		Struct:"Struct",
@@ -438,7 +438,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ConnectionStatus.rs",
 
 		Struct:"Struct",
@@ -449,7 +449,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/ComprehensiveStatusReport.rs",
 
 		Struct:"Struct",
@@ -460,7 +460,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/SeverityLevel.rs",
 
 		Struct:"Enum",
@@ -471,7 +471,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceStatus.rs",
 
 		Struct:"Enum",
@@ -482,7 +482,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceRegistry.rs",
 
 		Struct:"Struct",
@@ -493,7 +493,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceMetrics.rs",
 
 		Struct:"Struct",
@@ -504,7 +504,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Health/ServiceInfo.rs",
 
 		Struct:"Struct",
@@ -515,7 +515,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/PerformanceMetrics.rs",
 
 		Struct:"Struct",
@@ -526,7 +526,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/MessageStats.rs",
 
 		Struct:"Struct",
@@ -537,7 +537,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/StatusReporter/Report/IPCStatusReport.rs",
 
 		Struct:"Struct",
@@ -548,7 +548,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/HealthMonitor.rs",
 
 		Struct:"Struct",
@@ -559,7 +559,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/HealthStatus/HealthIssue.rs",
 
 		Struct:"Enum",
@@ -570,7 +570,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus/ConnectionState.rs",
 
 		Struct:"Enum",
@@ -581,7 +581,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/ConnectionStatus.rs",
 
 		Struct:"Struct",
@@ -592,7 +592,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand/Enum.rs",
 
 		Struct:"Enum",
@@ -603,7 +603,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCCommand.rs",
 
 		Struct:"Struct",
@@ -614,7 +614,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCMessage.rs",
 
 		Struct:"Struct",
@@ -625,7 +625,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/IPC/Common/MessageType/IPCResponse.rs",
 
 		Struct:"Struct",
@@ -636,7 +636,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::IPC",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneRecord.rs",
 
 		Struct:"Struct",
@@ -647,7 +647,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ForwardAllowList.rs",
 
 		Struct:"Struct",
@@ -658,7 +658,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/ZoneInfo.rs",
 
 		Struct:"Struct",
@@ -669,7 +669,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSResolutionResult.rs",
 
 		Struct:"Struct",
@@ -680,7 +680,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSServerInfo.rs",
 
 		Struct:"Struct",
@@ -691,7 +691,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Binary/Build/Support/DNSCommands/DTO/DNSHealthStatus.rs",
 
 		Struct:"Struct",
@@ -702,7 +702,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/History/Entry.rs",
 
 		Struct:"Struct",
@@ -713,7 +713,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Diagnostic",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/Suppression/Rule.rs",
 
 		Struct:"Struct",
@@ -724,7 +724,7 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Diagnostic",
 	},
-	Struct {
+	ManifestPending {
 		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider/TerminalDataEvent.rs",
 
 		Struct:"Struct",
@@ -736,3 +736,30 @@ pub const Const:&[Struct] = &[
 		Owner:"Common::Terminal",
 	},
 ];
+
+/// Validates one ManifestPending row: Path is required.
+pub fn Validate_ManifestPending(Body:&ManifestPending) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("DeriveDTOManifestPending: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveDTOManifestPending Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ManifestPendingKind,
+	"DeriveDTOManifestPending",
+	ManifestPending,
+	Columns = ["Path", "Struct", "Family", "Missing", "Owner"],
+	Validate = Validate_ManifestPending
+);
+/// Canonical Container row for one ManifestPending.
+pub type ManifestPendingContainer = Carrier::Row<ManifestPendingKind>;
+
+impl ManifestPending {
+	/// Wraps this ManifestPending row as one canonical Container row.
+	pub fn As_Container(&self) -> ManifestPendingContainer {
+		ManifestPendingContainer::From_Body(format!("DeriveDTOManifestPending:{}", self.Path), self.clone())
+	}
+}

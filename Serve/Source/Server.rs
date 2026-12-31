@@ -29,7 +29,7 @@ use std::{
 	sync::Arc,
 };
 
-use Hosted::Execution::{Lane::Enum as Lane, Runtime, Spawn};
+use Hosted::Execution::{Lane::ExecutionLane as Lane, Runtime, Spawn};
 
 use super::{
 	MapPath::{self, Base, Candidate},

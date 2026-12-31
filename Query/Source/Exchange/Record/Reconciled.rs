@@ -3,7 +3,7 @@
 /// The reconciled observation: what an Element actually produced.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(in crate::Exchange) struct Struct {
+pub(in crate::Exchange) struct RecordReconciled {
 	/// The schema identifier the reconciled record carries.
 	pub Schema:String,
 
@@ -30,4 +30,4 @@ pub(in crate::Exchange) struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use Intake::Record::Context::Struct as Context;
+use Intake::Record::Context::RecordContextRow as Context;

@@ -2,40 +2,103 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Item:&Item_Model) -> Type_Decl`: map one derived DTO item to a typed
-//!   declaration row.
+//! - `Fn(Item:&Item_Model) -> Vec<Type_Decl>`: map one derived DTO item to its
+//!   typed declaration rows. A record struct becomes the canonical Container
+//!   row triple: `<Name>Body` interface (serialized fields), `<Name>Kind`
+//!   interface extending `Kind` (Body/Name/Facets slots) and
+//!   `<Name> = Container<<Name>Kind>` alias. A newtype struct or enum stays a
+//!   value-alias declaration (atoms are slot payloads, not rows).
 
-/// Map one derived DTO item to a typed declaration row.
-pub fn Fn(Item:&Item_Model) -> Type_Decl {
+/// Map one derived DTO item to its typed declaration rows.
+pub fn Fn(Item:&Item_Model) -> Vec<Type_Decl> {
 	match Item.Kind {
 		Item_Kind::Struct => {
 			match &Item.Inner {
 				Some(Inner) => {
-					Type_Decl {
+					vec![New_Type_Decl(Type_Decl_Body {
 						Name:Item.Name.clone(),
 
 						Export:true,
 
 						Members:Vec::new(),
 
+						Extends:Vec::new(),
+
 						Alias:Some(super::Shape::Fn(Inner)),
-					}
+					})]
 				},
 
 				None => {
-					Type_Decl {
-						Name:Item.Name.clone(),
+					let Body_Name = format!("{}Body", Item.Name);
 
-						Export:true,
+					let Kind_Name = format!("{}Kind", Item.Name);
 
-						Members:Item
-							.Fields
-							.iter()
-							.map(super::Member::Fn)
-							.collect(),
+					vec![
+						New_Type_Decl(Type_Decl_Body {
+							Name:Body_Name.clone(),
 
-						Alias:None,
-					}
+							Export:true,
+
+							Members:Item
+								.Fields
+								.iter()
+								.map(super::Member::Fn)
+								.collect(),
+
+							Extends:Vec::new(),
+
+							Alias:None,
+						}),
+						New_Type_Decl(Type_Decl_Body {
+							Name:Kind_Name.clone(),
+
+							Export:true,
+
+							Members:vec![
+								New_Type_Member(Type_Member_Body {
+									Name:String::from("Body"),
+
+									Type:Type_Model::Named(Body_Name),
+
+									Optional:false,
+								}),
+								New_Type_Member(Type_Member_Body {
+									Name:String::from("Name"),
+
+									Type:Type_Model::Literal(Item.Name.clone()),
+
+									Optional:false,
+								}),
+								New_Type_Member(Type_Member_Body {
+									Name:String::from("Facets"),
+
+									Type:Type_Model::Named(String::from(
+										"NoFacets",
+									)),
+
+									Optional:false,
+								}),
+							],
+
+							Extends:vec![String::from("Kind")],
+
+							Alias:None,
+						}),
+						New_Type_Decl(Type_Decl_Body {
+							Name:Item.Name.clone(),
+
+							Export:true,
+
+							Members:Vec::new(),
+
+							Extends:Vec::new(),
+
+							Alias:Some(Type_Model::Generic(
+								String::from("Container"),
+								vec![Type_Model::Named(Kind_Name)],
+							)),
+						}),
+					]
 				},
 			}
 		},
@@ -56,15 +119,17 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 					})
 					.collect();
 
-				Type_Decl {
+				vec![New_Type_Decl(Type_Decl_Body {
 					Name:Item.Name.clone(),
 
 					Export:true,
 
 					Members:Vec::new(),
 
+					Extends:Vec::new(),
+
 					Alias:Some(Type_Model::Union(Items)),
-				}
+				})]
 			} else {
 				let Items:Vec<Type_Model> = Item
 					.Variants
@@ -72,25 +137,37 @@ pub fn Fn(Item:&Item_Model) -> Type_Decl {
 					.map(|Each| Type_Model::Literal(Each.Wire_Name.clone()))
 					.collect();
 
-				Type_Decl {
+				vec![New_Type_Decl(Type_Decl_Body {
 					Name:Item.Name.clone(),
 
 					Export:true,
 
 					Members:Vec::new(),
 
+					Extends:Vec::new(),
+
 					Alias:Some(Type_Model::Union(Items)),
-				}
+				})]
 			}
 		},
 	}
 }
 
 use Syntactic::TypeScript::Model::{
-	Declare::Type_Decl::Struct as Type_Decl,
-	Type::Enum as Type_Model,
+	Declare::{
+		Type_Decl::{
+			Body as Type_Decl_Body,
+			New as New_Type_Decl,
+			DeclareType_Decl as Type_Decl,
+		},
+		Type_Member::{
+			Body as Type_Member_Body,
+			New as New_Type_Member,
+		},
+	},
+	Type::TypeScriptModelEnum as Type_Model,
 };
 use ::DeriveDTO::DTO::Model::{
-	Item_Kind::Enum as Item_Kind,
-	Item_Model::Struct as Item_Model,
+	Item_Kind::ModelItem_Kind as Item_Kind,
+	Item_Model::ModelItem_Model as Item_Model,
 };

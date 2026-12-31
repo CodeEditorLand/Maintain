@@ -2,7 +2,7 @@
 
 /// What Maintain hands to Sky after a validated Rest bundle.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ContractHandoff {
 	/// The plan build id.
 	pub Build_ID:String,
 
@@ -31,27 +31,18 @@ pub struct Struct {
 	pub Cache_Key:String,
 }
 
-use std::path::{Component, Path, PathBuf};
-
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use std::path::{
+	PathBuf,
+};
 
 use crate::Build::{
-	Contract::Decision,
 	Transaction::Bundle::{
 		Contract::{
-			ManifestSchema::Const as MANIFEST_SCHEMA,
-			Request::Struct as Request,
-			RequestSchema::Const as REQUEST_SCHEMA,
+			Request::ContractRequestRow as Request,
 		},
 		Handoff::{
 			Cache_Key::Fn as Cache_Key,
-			Ensure::Fn as Ensure,
-			Safe_Relative::Fn as Safe_Relative,
-			Safe_URL_Path::Fn as Safe_URL_Path,
-			Source_Digest::Fn as Source_Digest,
-			Validate_Manifest::Fn as Validate_Manifest,
 		},
 	},
 };
-use self::Struct as Handoff;
+use self::ContractHandoff as Handoff;

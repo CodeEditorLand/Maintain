@@ -2,12 +2,12 @@
 
 /// One pair of build keys.
 #[derive(Deserialize)]
-pub(crate) struct Struct {
+pub(crate) struct SupportKeyRow {
 	/// The `Declared` profile's key.
-	pub(crate) Declared:Identity::Digest::Type,
+	pub(crate) Declared:Identity::Digest::IdentityDigest,
 
 	/// The `Sorted` profile's key.
-	pub(crate) Sorted:Identity::Digest::Type,
+	pub(crate) Sorted:Identity::Digest::IdentityDigest,
 }
 
 use serde::Deserialize;

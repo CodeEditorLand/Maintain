@@ -121,7 +121,7 @@ const Generated_Ignore_Directories:&[&str] = &[
 ];
 
 /// Scanned workspace roots.
-const Roots:&[&str] = &["Substrate", "Element", "Container"];
+const Roots:&[&str] = &["Substrate", "Element", "TelemetryStack"];
 
 /// One rejected std collection occurrence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -134,7 +134,7 @@ pub struct Hit {
 }
 
 /// Report first-party std map/set occurrences.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("bbtree-adoption");

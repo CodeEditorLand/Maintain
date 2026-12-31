@@ -10,9 +10,9 @@
 //!   the shared contract.
 
 /// The one selection pass over a parsed TypeScript module.
-pub struct Struct<'a> {
+pub struct ListenTypeScriptExtractor<'a> {
 	/// The event table that resolves a `SkyEvent.<Variant>` reference.
-	pub Events:&'a [Event::Struct],
+	pub Events:&'a [Event::ProjectEventRow],
 
 	/// The repository-relative file the uses were read from.
 	pub File:&'a str,

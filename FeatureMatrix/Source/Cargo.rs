@@ -50,6 +50,42 @@ impl Manifest {
 	}
 }
 
+/// Validates the manifest: every default member is a declared feature.
+pub fn Validate_Manifest(Body:&Manifest) -> Result<(), String> {
+	for Member in &Body.Default {
+		if !Body.Features.contains_key(Member) {
+			return Err(format!(
+				"feature-matrix manifest: default member `{Member}` is not a declared feature"
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// Canonical feature-matrix manifest Container kind (`Body = Manifest`).
+Common::Define_Notice_Kind!(
+	ManifestKind,
+	"FeatureMatrixManifest",
+	Manifest,
+	Columns = ["Features", "Default", "CfgRefs"],
+	Validate = Validate_Manifest
+);
+/// Canonical Container row for Mountain's feature manifest.
+pub type ManifestContainer = Common::Notice::Row<ManifestKind>;
+
+impl Manifest {
+	/// Declared features measured in Containers (1 feature = 1 C).
+	pub fn Feature_Count(&self) -> Common::Notice::ContainerCount {
+		Common::Notice::ContainerCount::New(self.Features.len() as u64)
+	}
+
+	/// Wraps this manifest as one canonical Container row.
+	pub fn As_Container(&self) -> ManifestContainer {
+		ManifestContainer::From_Body(String::from("FeatureMatrix:Manifest"), self.clone())
+	}
+}
+
 /// Read Mountain's `[features]` table and scan its source for cfg gates.
 ///
 /// # Errors
@@ -101,7 +137,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 fn Cfg_Refs(At:&Path) -> Result<BBTreeMap<String, usize>, String> {
 	let mut Out:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["rs"],
 		Suffixes:&[],
 		Skip_Directories:&[],

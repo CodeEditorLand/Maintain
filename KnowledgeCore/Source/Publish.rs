@@ -43,11 +43,11 @@ pub fn Fn(
 	Variant:&str,
 
 	Round:u64,
-) -> Result<Record::Artefact::Type, String> {
+) -> Result<Record::Artefact::RecordArtefact, String> {
 	let Published =
 		Store::Runtime::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
-	Ok(Record::Artefact::Type {
+	Ok(Record::Artefact::RecordArtefact {
 		At:Published.At,
 
 		Digest:Published.Digest,
@@ -66,8 +66,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use Tabular::Storage::Table;
 use Identity::Digest;
-use ::Knowledge::{Database, Record};
 
-use ::Verify::Replay;
+use ::Knowledge::Record;

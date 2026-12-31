@@ -10,8 +10,8 @@ fn Fn() {
 	let Classified:BBTreeSet<&str> = Model
 		.Classified
 		.iter()
-		.filter(|Each| Each.Source == "ChannelServer")
-		.map(|Each| Each.ID.as_str())
+		.filter(|Each| Each.Body.Source == "ChannelServer")
+		.map(|Each| Each.Body.ID.as_str())
 		.collect();
 
 	let mut Aliased = 0usize;
@@ -64,22 +64,8 @@ fn Fn() {
 		.expect("every ChannelServer pair is aliased or classified");
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 use bbtree::unsync::BBTreeSet;
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
-};
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};
+
+use Common::Transport::Manifest::Entry::Kind;
+
+use ::DeriveTransport::Transport;

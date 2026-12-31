@@ -11,6 +11,4 @@ pub(crate) fn Fn() -> Vec<Store::Workflow::Step::Type> {
 		.expect("plans the infer steps")
 }
 
-use std::path::PathBuf;
-
 use LibraryMaintain::Build::Driver::Infer;

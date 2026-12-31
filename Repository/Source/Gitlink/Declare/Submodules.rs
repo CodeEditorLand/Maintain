@@ -39,9 +39,9 @@ pub mod Load;
 /// Returns `Enum::Git` when the `.gitmodules` entries cannot be listed or
 /// iterated.
 pub fn Fn(
-	Target:&crate::Struct,
-) -> Type<Vec<crate::Gitlink::Declare::Submodule::Struct>> {
-	let mut Found:Vec<crate::Gitlink::Declare::Submodule::Struct> = Vec::new();
+	Target:&crate::RepositoryRepository,
+) -> ErrorResultType<Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule>> {
+	let mut Found:Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule> = Vec::new();
 
 	let Settings = M!(Let_Some(
 		crate::Gitlink::Declare::Submodules::Load::Read::Fn(&Target.Path),
@@ -54,7 +54,7 @@ pub fn Fn(
 	let mut Names:Vec<String> = Vec::new();
 
 	let mut Entries = Settings.entries(None).map_err(|Cause| {
-		Enum::Git(format!("submodules {}: {Cause}", Target.Path.display()))
+		RuntimeErrorEnum::Git(format!("submodules {}: {Cause}", Target.Path.display()))
 	})?;
 
 	loop {
@@ -62,7 +62,7 @@ pub fn Fn(
 			Some(Ok(Each)) => Each,
 
 			Some(Err(Cause)) => {
-				return Err(Enum::Git(format!(
+				return Err(RuntimeErrorEnum::Git(format!(
 					"submodules {}: {Cause}",
 					Target.Path.display()
 				)));
@@ -117,7 +117,7 @@ pub fn Fn(
 		// a file that points at one inside the parent's git directory.
 		let Initialised = Target.Path.join(&Path).join(".git").exists();
 
-		Found.push(crate::Gitlink::Declare::Submodule::Struct {
+		Found.push(crate::Gitlink::Declare::Submodule::DeclareSubmodule {
 			Ignored,
 
 			Initialised,
@@ -137,4 +137,4 @@ pub fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

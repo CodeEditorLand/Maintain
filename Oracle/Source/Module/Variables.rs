@@ -90,26 +90,23 @@ pub fn Fn(Sheet:&Sheet, Report:&mut Report, Statement:&VariableDeclaration) {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{
-		BindingPattern,
-		Expression,
-		ObjectPropertyKind,
-		PropertyKey,
-		VariableDeclaration,
-	},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	BindingPattern,
+	Expression,
+	ObjectPropertyKind,
+	PropertyKey,
+	VariableDeclaration,
 };
 
 use crate::{
 	Build::ProxyOf::Fn as ProxyOf,
-	Module::Sheet::Struct as Sheet,
+	Module::Sheet::ModuleSheet as Sheet,
 	Record::{
-		Coverage::Enum as Coverage,
-		Declaration::Struct as Declaration,
-		Kind::Enum as Kind,
-		Member::Struct as Member,
-		MemberKind::Enum as MemberKind,
-		Report::Struct as Report,
+		Coverage::RecordCoverageEnum as Coverage,
+		Declaration::RecordDeclaration as Declaration,
+		Kind::RecordKindEnum as Kind,
+		Member::RecordMember as Member,
+		MemberKind::RecordMemberKind as MemberKind,
+		Report::RecordReportRow as Report,
 	},
 };

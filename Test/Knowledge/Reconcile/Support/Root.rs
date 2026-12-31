@@ -5,9 +5,6 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 	TestSupport::Scratch::Dir::Fn("Maintain-Reconcile", Name)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
 use ::KnowledgeCore::Reconcile;
-use Tabular::Storage::Table;

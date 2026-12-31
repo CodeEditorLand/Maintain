@@ -414,7 +414,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 		);
 	}
 
-	let Groups = crate::Regenerate::Stage::Enum::All();
+	let Groups = crate::Regenerate::Stage::RegenerateStageEnum::All();
 
 	assert_eq!(Groups.len(), 7);
 
@@ -449,7 +449,6 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 		}
 	}
 }
-
 
 #[test]
 fn Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections() {
@@ -610,7 +609,6 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	assert!(Lines[3]["certificate_outcomes"].is_null());
 }
-
 
 #[test]
 fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
@@ -836,9 +834,9 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 
 	assert_eq!(Impact.Mode, "full");
 
-	assert_eq!(Impact.Stages, 1);
+	assert_eq!(Impact.Stages.Value(), 1);
 
-	assert_eq!(Impact.Owners, 1);
+	assert_eq!(Impact.Owners.Value(), 1);
 }
 
 struct Environment_Guard {
@@ -920,12 +918,51 @@ fn Serial() -> std::sync::MutexGuard<'static, ()> {
 
 use std::{
 	ffi::OsString,
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 	sync::{
 		Mutex,
-		atomic::{AtomicUsize, Ordering},
+		atomic::{
+			AtomicUsize,
+			Ordering,
+		},
 	},
 };
 
-use super::{Affected, Plan, Run_With, Selection, Stage, Stage_Result, Status};
+
+/// The one stage descriptor table is internally consistent and projects to
+/// valid Container rows; the consistency gate reports the same result.
+#[test]
+fn Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers() {
+	Validate_Descriptors().expect("stage descriptors validate");
+
+	let Containers = Stage::Containers();
+
+	assert_eq!(Containers.len(), Stage::All().len());
+
+	for (Index, Container) in Containers.iter().enumerate() {
+		assert_eq!(Container.Body.ID, Stage::All()[Index].ID());
+		assert_eq!(Container.Body.Order, Index as u8 + 1);
+		assert!(Container.Validate().is_ok());
+	}
+
+	let Report = crate::Validate::Check::Stage_Descriptors::Run(
+		&::ValidateModel::Options::ValidateModelOptionsRow::default(),
+	);
+
+	assert!(Report.Ok(false), "stage-descriptors validator passes");
+}
+
+use super::{
+	Validate_Descriptors,
+	Affected,
+	Plan,
+	Run_With,
+	Selection,
+	Stage,
+	Stage_Result,
+	Status,
+};
 use crate::Regenerate::Checkpoint;

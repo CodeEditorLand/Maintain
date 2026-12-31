@@ -33,7 +33,7 @@ pub struct Freshness {
 
 /// Canonical row map for one typed derived row set: row key -> encoded row
 /// bytes as lowercase hex (`Store::Derived::Codec::Encode`).
-fn Row_Map(Rows:&[Store::Derived::Row::Type]) -> BBTreeMap<String, String> {
+fn Row_Map(Rows:&[Store::Derived::Row::DerivedRowType]) -> BBTreeMap<String, String> {
 	Rows.iter()
 		.map(|Row| {
 			let Text = match Store::Derived::Codec::Encode(Row) {
@@ -73,7 +73,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 				Some(Snapshot) => {
 					super::Rows::Read_Kind_From(
 						Snapshot,
-						Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+						Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
 					)
 				},
 
@@ -115,7 +115,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 				Some(Snapshot) => {
 					super::Rows::Read_Kind_From(
 						Snapshot,
-						Store::Derived::Kind::Enum::KnowledgeDCEState,
+						Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
 					)
 				},
 

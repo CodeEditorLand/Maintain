@@ -30,16 +30,16 @@ pub fn Fn(
 	Macro:&str,
 
 	Kind:&str,
-) -> Type<Vec<Event::Struct>> {
+) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
 	let At = LandRoot.join(Source);
 
 	let Text = super::super::Read::Fn(&At)?;
 
 	let Events = ::DeriveChannel::Channel::Extract::Fn::Fn(&Text, Source, Macro)
-		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
+		.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))?;
 
 	if Events.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"{}: no {} rows found",
 			At.display(),
 			Kind
@@ -52,4 +52,4 @@ pub fn Fn(
 use std::path::Path;
 
 use ::DeriveChannel::Channel::Project::Event;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

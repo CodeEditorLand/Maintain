@@ -12,23 +12,23 @@
 
 /// Build a completed activation receipt and require it to pass its checks.
 pub fn Fn() -> Result<(), String> {
-	let Activation = Operational::Activation::Activation::Struct::New(
-		Operational::Activation::Cue::Struct::New(
+	let Activation = Operational::Activation::Activation::ActivationActivation::New(
+		Operational::Activation::Cue::ActivationCue::New(
 			"gate.cell",
-			Operational::Activation::Machine::Enum::Build,
+			Operational::Activation::Machine::ActivationMachine::Build,
 		),
-		Operational::Activation::Guard::Struct::New("allowed", true),
+		Operational::Activation::Guard::ActivationGuard::New("allowed", true),
 	);
 
 	Activation.Check()?;
 
-	let Attempt = Operational::Activation::Invocation::Struct::New(Activation);
+	let Attempt = Operational::Activation::Invocation::ActivationInvocation::New(Activation);
 
 	Attempt.Check()?;
 
-	let Receipt = Operational::Activation::Receipt::Struct::New(
+	let Receipt = Operational::Activation::Receipt::ActivationReceipt::New(
 		Attempt,
-		Operational::Activation::Outcome::Enum::Completed,
+		Operational::Activation::Outcome::ActivationOutcomeEnum::Completed,
 		"digest",
 	);
 

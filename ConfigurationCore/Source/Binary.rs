@@ -29,7 +29,7 @@ pub mod Updater;
 
 /// The naming and shipping settings of the product.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct ConfigurationCoreBinary {
 	/// The template the product name is generated from.
 	#[serde(rename = "name_template")]
 	pub NameTemplate:Option<String>,
@@ -44,15 +44,33 @@ pub struct Struct {
 
 	/// The signing settings.
 	#[serde(rename = "sign")]
-	pub Sign:Option<Sign::Struct>,
+	pub Sign:Option<Sign::BinarySign>,
 
 	/// The notarization settings.
 	#[serde(rename = "notarize")]
-	pub Notarize:Option<Notarize::Struct>,
+	pub Notarize:Option<Notarize::BinaryNotarize>,
 
 	/// The updater settings.
 	#[serde(rename = "updater")]
-	pub Updater:Option<Updater::Struct>,
+	pub Updater:Option<Updater::BinaryUpdater>,
+}
+
+
+/// Canonical ConfigurationCoreConfigurationCoreBinary Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ConfigurationCoreBinaryKind,
+	"ConfigurationCoreConfigurationCoreBinary",
+	ConfigurationCoreBinary,
+	Columns = ["NameTemplate", "IdentifierTemplate", "VersionFormat", "Sign", "Notarize", "Updater"]
+);
+/// Canonical Container row for one ConfigurationCoreBinary.
+pub type ConfigurationCoreBinaryContainer = Carrier::Row<ConfigurationCoreBinaryKind>;
+
+impl ConfigurationCoreBinary {
+	/// Wraps this ConfigurationCoreBinary row as one canonical Container row.
+	pub fn As_Container(&self) -> ConfigurationCoreBinaryContainer {
+		ConfigurationCoreBinaryContainer::From_Body(String::from("ConfigurationCoreConfigurationCoreBinary"), self.clone())
+	}
 }
 
 use serde::Deserialize;

@@ -17,11 +17,11 @@
 pub fn Fn(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
 	for Each in Instructions {
 		match Each {
-			crate::Editor::Project::Expression::Instruction::Enum::Return {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Return {
 				Value,
 			} => Into.push(Value.clone()),
 
-			crate::Editor::Project::Expression::Instruction::Enum::If {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::If {
 				Then,
 
 				Otherwise,
@@ -32,7 +32,7 @@ pub fn Fn(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
 				Fn(Otherwise, Into);
 			},
 
-			crate::Editor::Project::Expression::Instruction::Enum::While {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::While {
 				Body,
 				..
 			} => Fn(Body, Into),
@@ -42,31 +42,7 @@ pub fn Fn(Instructions:&[Instruction], Into:&mut Vec<Expression>) {
 	}
 }
 
-use crate::Editor::{
-	Lower,
-	Parse,
-	Project::{
-		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
-		},
-		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-		},
-		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
-		},
-	},
+use crate::Editor::Project::Expression::{
+	Expression::ExpressionExpression as Expression,
+	Instruction::ExpressionInstruction as Instruction,
 };

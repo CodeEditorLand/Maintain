@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveEditor::Editor::Extract::Import::Imports`; the parent module
 //!   owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
+impl crate::Editor::Parse::Visit::ParseVisit<Vec<Import>> for ImportImports {
 	fn Fn(
 		&self,
 
@@ -71,6 +71,6 @@ impl crate::Editor::Parse::Visit::Trait<Vec<Import>> for Struct {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::Extract::Import::{
-	Import::Struct as Import,
-	Imports::Struct,
+	Import::ImportImport as Import,
+	Imports::ImportImports,
 };

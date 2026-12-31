@@ -16,7 +16,7 @@ pub mod ImplDisplay;
 
 /// Why a reconciliation could not be performed.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Enum {
+pub enum ReconcileFaultEnum {
 	/// The plan could not be checked or read.
 	Plan(String),
 

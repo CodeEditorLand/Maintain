@@ -129,7 +129,7 @@ pub struct Snapshot {
 
 /// The normalized conformance facts.
 #[derive(Clone, Debug)]
-pub struct Struct {
+pub struct FeatureConformanceFactsRow {
 	pub Features:Vec<Feature>,
 
 	pub Capabilities:Vec<Capability>,
@@ -155,7 +155,7 @@ fn Strings(Values:&[String]) -> Vec<String> { Values.to_vec() }
 ///
 /// Returns a message naming the source when the canonical FeatureCore
 /// derivation or the baseline cannot be read.
-pub fn Fn(Root:&Path) -> Result<Struct, String> {
+pub fn Fn(Root:&Path) -> Result<FeatureConformanceFactsRow, String> {
 	let Core = crate::FeatureCore::Derive::Fn(Root)
 		.map_err(|Cause| format!("FeatureCore derive: {Cause}"))?;
 
@@ -173,7 +173,7 @@ pub fn From_Core(
 	Core:&::FeatureCore::Model::Core,
 
 	Root:&Path,
-) -> Result<Struct, String> {
+) -> Result<FeatureConformanceFactsRow, String> {
 	let Features:Vec<Feature> = Core
 		.Features
 		.iter()
@@ -306,7 +306,7 @@ pub fn From_Core(
 		});
 	}
 
-	Ok(Struct {
+	Ok(FeatureConformanceFactsRow {
 		Features,
 		Capabilities,
 		Snapshots,

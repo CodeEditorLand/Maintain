@@ -25,17 +25,17 @@
 /// `globset`.
 pub(super) fn Fn(
 	Pattern:&str,
-) -> ::Generator::Runtime::Error::Result::Type<GlobSet> {
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<GlobSet> {
 	let mut Builder = GlobSetBuilder::new();
 
 	Builder.add(globset::Glob::new(Pattern).map_err(|Why| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Glob pattern error: {Why}"
 		))
 	})?);
 
 	Builder.build().map_err(|Why| {
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"Glob pattern error: {Why}"
 		))
 	})

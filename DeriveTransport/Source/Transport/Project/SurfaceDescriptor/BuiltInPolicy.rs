@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rows(<Store_Path>, <LandRoot>, <Provenance>) -> Result<Vec<Common::Notice::NoticeBody>, String>`:
+//! - `Rows(<Store_Path>, <LandRoot>, <Provenance>) -> Result<Vec<Common::Surface::Descriptor::Struct>, String>`:
 //!   emits one `BuiltInShippingPolicy` descriptor row per upstream built-in
 //!   extension from `Store::Upstream::ContributionExtension` (identity, version,
 //!   enabled API proposals, extension dependencies/pack) and one row per
@@ -43,7 +43,7 @@ pub fn Rows(
 	LandRoot:&Path,
 
 	Provenance:&str,
-) -> Result<Vec<Common::Notice::NoticeBody>, String> {
+) -> Result<Vec<Common::Surface::Descriptor::Struct>, String> {
 	let Contribution = Store::Upstream::Contribution::Read(Store_Path)
 		.map_err(|Why| {
 			format!("surface-descriptor: built-in policy Contribution rows: {Why}")
@@ -57,7 +57,7 @@ pub fn Rows(
 
 	let (Pins, Auto_Updates) = Read_Product(&Product_Text);
 
-	let mut Rows:Vec<Common::Notice::NoticeBody> = Vec::new();
+	let mut Rows:Vec<Common::Surface::Descriptor::Struct> = Vec::new();
 
 	let mut Seen:Vec<String> = Vec::new();
 
@@ -160,7 +160,7 @@ fn Built_In_Row(
 	Capability:&str,
 
 	Provenance:&str,
-) -> Common::Notice::NoticeBody {
+) -> Common::Surface::Descriptor::Struct {
 	let Auto = if Auto_Update { "enabled" } else { "disabled" };
 
 	let Grant = if Withheld { "withheld" } else { "granted" };

@@ -70,16 +70,7 @@ pub fn Fn<Context>(
 	(Steps, Ok(()))
 }
 
-use std::path::Path;
-
-use ::Generator::Runtime::Error::Enum;
-
 use crate::Build::Driver::Procedure::{
-	Finish::Fn as Finish,
-	Handler::Type as Handler,
-	Outcome::Struct as Outcome,
-	Settle::Struct as Settle,
-	Settle_Outcome::Fn as Settle_Outcome,
-	Verify::Fn as Verify,
+	Handler::ProcedureHandlerType as Handler,
 };
 use self::Fn as Run;

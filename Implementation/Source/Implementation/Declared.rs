@@ -134,10 +134,6 @@ pub const Handler_Directory:&str =
 pub const Channel_Modules_Directory:&str =
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel";
 
-/// Common IPC channel-stub table modules.
-pub const Channel_Stub_Directory:&str =
-	"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub";
-
 /// Mountain source tree scanned by the typed Reverse and SkyChannel owners.
 pub const Mountain_Source_Directory:&str =
 	"Element/Mountain/Configuration/Source";
@@ -575,15 +571,6 @@ const Inputs:&[Input] = &[
 		Source_Kind:None,
 	},
 	Input {
-		ID:"Common.ChannelStub",
-
-		Path:Channel_Stub_Directory,
-
-		Kind:Kind::Directory,
-
-		Source_Kind:None,
-	},
-	Input {
 		ID:"Mountain.Source",
 
 		Path:Mountain_Source_Directory,
@@ -825,6 +812,34 @@ pub fn Identity(
 		.With_Configuration(&Configuration))
 }
 
+
+/// Validates one Input row: ID is required.
+pub fn Validate_Input(Body:&Input) -> Result<(), String> {
+	if Body.ID.trim().is_empty() {
+		return Err(String::from("ImplementationInput: ID is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ImplementationInput Container kind (`Body = Input`).
+Carrier::Define_Container_Kind!(
+	InputKind,
+	"ImplementationInput",
+	Input,
+	Columns = ["ID", "Path", "Kind", "Source_Kind"],
+	Validate = Validate_Input
+);
+/// Canonical Container row for one Input.
+pub type InputContainer = Carrier::Row<InputKind>;
+
+impl Input {
+	/// Wraps this Input row as one canonical Container row.
+	pub fn As_Container(&self) -> InputContainer {
+		InputContainer::From_Body(format!("ImplementationInput:{}", self.ID), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use ::DeriveImplementation::{Implementation::Path::{
@@ -882,5 +897,5 @@ use crate::{
 		Read::Fn as Read_Input,
 		Tree::Fn as Tree_Input,
 	},
-	Record::State::Flight::Struct as Flight,
+	Record::State::Flight::StateFlight as Flight,
 };

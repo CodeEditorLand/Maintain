@@ -11,12 +11,10 @@
 //!   contract.
 
 /// The names a manifest can have, and the ecosystem each one belongs to.
-pub const Const:[(&str, Kind::Enum); 3] = [
-	("Cargo.toml", Kind::Enum::Cargo),
-	("package.json", Kind::Enum::NPM),
-	("pyproject.toml", Kind::Enum::Python),
+pub const Const:[(&str, Kind::ManifestKindEnum); 3] = [
+	("Cargo.toml", Kind::ManifestKindEnum::Cargo),
+	("package.json", Kind::ManifestKindEnum::NPM),
+	("pyproject.toml", Kind::ManifestKindEnum::Python),
 ];
 
-use ::Generator::Runtime::Error::Result::Type;
-
-use ::Manifest::{Kind, Struct};
+use ::Manifest::Kind;

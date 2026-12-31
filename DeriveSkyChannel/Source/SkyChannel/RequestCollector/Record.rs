@@ -5,7 +5,7 @@
 //! - `Record`: record one call when its argument at `Index` resolves to a
 //!   `sky://` wire.
 
-impl Struct<'_> {
+impl SkyChannelRequestCollector<'_> {
 	/// Record one call when its argument at `Index` resolves to a `sky://`
 	/// wire.
 	pub fn Record(
@@ -29,9 +29,9 @@ impl Struct<'_> {
 			return;
 		}
 
-		self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
+		self.Found.push(Emit::ProjectEmit { File:self.File.clone(), Name:Wire });
 	}
 }
 
 use crate::SkyChannel::Project::Emit;
-use super::Struct::Struct;
+use super::Struct::SkyChannelRequestCollector;

@@ -132,7 +132,7 @@ pub(crate) fn Manager_Of(
 
 	Hosted::Cache::Manager::Manager::New(
 		Dir,
-		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	)
 }
 

@@ -27,4 +27,4 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 
 use proc_macro::TokenStream;
 
-use crate::Tree::Contract::ModuleTreeDecl::Struct as ModuleTreeDecl;
+use crate::Tree::Contract::ModuleTreeDecl::ContractModuleTreeDecl as ModuleTreeDecl;

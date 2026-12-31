@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 # The shared error enum and result alias every runtime module returns.
 Generator = { workspace = true }
 # The environment, execution, file, digest and process owners every runtime leaf delegates to.

@@ -32,60 +32,60 @@ pub mod Plan;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Operation:Verb::Enum,
+	Operation:Verb::ContractVerbEnumType,
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	DryRun:bool,
 
 	Install:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	match Operation {
-		Verb::Enum::Tools => Tool::Fn(LandRoot, Install, DryRun),
+		Verb::ContractVerbEnumType::Tools => Tool::Fn(LandRoot, Install, DryRun),
 
-		Verb::Enum::Verify => Verify::Fn(Resolved, LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Verify => Verify::Fn(Resolved, LandRoot, DryRun),
 
-		Verb::Enum::Scopes => {
+		Verb::ContractVerbEnumType::Scopes => {
 			crate::Policy::Scope::Show::Fn(LandRoot, Resolved, Ecosystem)
 		},
 
-		Verb::Enum::Plan => {
+		Verb::ContractVerbEnumType::Plan => {
 			crate::Update::Execution::Run::Plan::Print::Fn(
 				LandRoot,
 				Resolved,
 				Ecosystem,
-				Intent::Enum::Update,
+				Intent::ModelIntent::Update,
 			)
 		},
 
-		Verb::Enum::Apply => {
+		Verb::ContractVerbEnumType::Apply => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
 				Resolved,
 				Ecosystem,
-				Intent::Enum::Update,
+				Intent::ModelIntent::Update,
 				DryRun,
 			)
 		},
 
-		Verb::Enum::Install => {
+		Verb::ContractVerbEnumType::Install => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
 				Resolved,
 				Ecosystem,
-				Intent::Enum::Install,
+				Intent::ModelIntent::Install,
 				DryRun,
 			)
 		},
 
-		Verb::Enum::Pin => {
+		Verb::ContractVerbEnumType::Pin => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
 				Resolved,
 				Ecosystem,
-				Intent::Enum::Pin,
+				Intent::ModelIntent::Pin,
 				DryRun,
 			)
 		},
@@ -94,7 +94,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use ::Manifest::Kind;
 use crate::{

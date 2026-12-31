@@ -52,7 +52,7 @@
 //!   so there is no authored helper allowlist to classify here.
 
 /// Run every inventory drift check.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("inventory-drift");

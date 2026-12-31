@@ -33,7 +33,7 @@
 /// Returns a refused error when facts are stale under `--Check`, the derivation
 /// refuses, `--Check` is combined with `--AcceptSizeBaseline`, the size budget
 /// baseline cannot be measured/written, or the ownership gate reports findings.
-pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
+pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -42,7 +42,7 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 
 	if AcceptSizeBaseline {
 		if Check {
-			return Err(::Generator::Runtime::Error::Enum::Refused(
+			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
 				String::from(
 					"--AcceptSizeBaseline cannot be combined with --Check",
 				),
@@ -50,11 +50,11 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 		}
 
 		let Report = crate::Ownership::Size::Collect::Report(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		let Baseline =
 			crate::Ownership::Size::Baseline::Write(&LandRoot, &Report.Entries)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		println!(
 			"ownership size baseline: {} entries accepted",
@@ -67,10 +67,10 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		::Facts::Ensure::Check(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		crate::Ownership::Check::Fn(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		println!("ownership: current");
 
@@ -80,16 +80,16 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 	// A plain generator run refreshes stale facts through the existing Rest
 	// generator before deriving.
 	::Facts::Ensure::Auto(&LandRoot)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 				"derivation `{ID}` is not registered"
 			))
 		})?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -99,5 +99,5 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

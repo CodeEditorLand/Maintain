@@ -1,7 +1,7 @@
 //! # Build::Contract::Decision::Summary: One-line plan summary for build output.
 
 /// One-line plan summary for build output.
-pub fn Fn(Plan:&Struct) -> String {
+pub fn Fn(Plan:&ContractDecisionRow) -> String {
 	format!(
 		"profile={} route={} mode={} variant={} entry={} base={} buildID={} release={}",
 		Plan.Profile,
@@ -15,14 +15,7 @@ pub fn Fn(Plan:&Struct) -> String {
 	)
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
 use crate::Build::Contract::Decision::{
-	Environment_Pairs::Fn as Environment_Pairs,
-	Normalize_Mode::Fn as Normalize_Mode,
-	Normalize_Variant::Fn as Normalize_Variant,
-	Resolve::Fn as Resolve,
-	Struct,
-	Variant_Plan::Fn as Variant_Plan,
+	ContractDecisionRow,
 };
 use self::Fn as Summary;

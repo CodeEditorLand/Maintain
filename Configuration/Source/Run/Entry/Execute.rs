@@ -32,7 +32,7 @@ pub fn Fn() {
 }
 
 use clap::Parser;
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::RunArgument::Struct as Argument;
+use ::RunArgument::RunArgumentRunArgument as Argument;

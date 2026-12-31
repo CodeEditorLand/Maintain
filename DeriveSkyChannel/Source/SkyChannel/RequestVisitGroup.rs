@@ -12,9 +12,9 @@ pub fn Fn(
 
 	File:&str,
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 
-	Found:&mut Vec<Emit::Struct>,
+	Found:&mut Vec<Emit::ProjectEmit>,
 ) -> bool {
 	if let Ok(Block) = syn::parse2::<syn::Block>(quote::quote! { { #Stream } })
 	{
@@ -61,4 +61,4 @@ pub fn Fn(
 use crate::SkyChannel::Project::Emit;
 
 use ::DeriveChannel::Channel::Project::Event;
-use super::RequestCollector::Struct::Struct as RequestCollector;
+use super::RequestCollector::Struct::SkyChannelRequestCollector as RequestCollector;

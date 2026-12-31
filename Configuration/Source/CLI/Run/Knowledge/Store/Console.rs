@@ -13,7 +13,7 @@
 
 /// Live Console over the Knowledge store: query facts, rails, machines; insert
 /// machines; advance reducers as you develop.
-pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
+pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> ErrorResultType<()> {
 	match (Publish, Run) {
 		(true, _) | (_, true) => {
 			let LandRoot = Root::Fn::Fn()?;
@@ -23,17 +23,17 @@ pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
 
 				false => ::Viewer::Publish::Fn::Fn(&LandRoot),
 			}
-			.map_err(::Generator::Runtime::Error::Enum::Refused)
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)
 		},
 
 		(false, false) => {
 			crate::Console::Fn(Store)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			Ok(())
 		},
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

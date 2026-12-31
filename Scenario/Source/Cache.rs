@@ -335,6 +335,7 @@ pub fn Identity(
 }
 
 /// Result of probing, running and recording one scenario outcome.
+#[derive(Clone)]
 pub struct Verdict {
 	/// Scenario result (a cache hit replays a prior pass).
 	pub Result:Result<super::Runner::Run_Result, String>,
@@ -952,5 +953,22 @@ mod Test {
 		assert!(Removed("scenario:repo-scenario", &After));
 
 		TestSupport::Scratch::Clean::Fn(&Root);
+	}
+}
+
+/// Canonical ScenarioVerdict Container kind (`Body = Verdict`).
+Carrier::Define_Container_Kind!(
+	VerdictKind,
+	"ScenarioVerdict",
+	Verdict,
+	Columns = ["Result", "Cache", "Why", "Input_Digest", "Output_Digest", "Recorded"]
+);
+/// Canonical Container row for one Verdict.
+pub type VerdictContainer = Carrier::Row<VerdictKind>;
+
+impl Verdict {
+	/// Wraps this Verdict row as one canonical Container row.
+	pub fn As_Container(&self) -> VerdictContainer {
+		VerdictContainer::From_Body(format!("ScenarioVerdict:{}", self.Recorded), self.clone())
 	}
 }

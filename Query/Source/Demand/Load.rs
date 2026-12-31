@@ -35,4 +35,4 @@ pub fn Fn(Path:&Path) -> Result<Request> {
 
 use std::path::Path;
 
-use super::Contract::{Request::Struct as Request, Result::Type as Result};
+use super::Contract::{Request::ContractRequestRow as Request, Result::ContractResultType as Result};

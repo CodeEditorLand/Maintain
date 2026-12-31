@@ -9,7 +9,7 @@
 //! - One leaf of `Format::Rule::Keys::Collector`; the parent module owns the
 //!   shared contract.
 
-impl<'a, 'ast> syn::visit::Visit<'ast> for Struct<'a> {
+impl<'a, 'ast> syn::visit::Visit<'ast> for KeysCollector<'a> {
 	fn visit_expr_macro(&mut self, Node:&'ast syn::ExprMacro) {
 		let Name = Node
 			.mac
@@ -29,4 +29,4 @@ impl<'a, 'ast> syn::visit::Visit<'ast> for Struct<'a> {
 	}
 }
 
-use super::Struct;
+use super::KeysCollector;

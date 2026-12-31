@@ -1,7 +1,7 @@
 //! # Transfer::Copy::Plan::Show: Render one transfer plan as the lines the verb prints.
 
 /// Render one transfer plan as the lines the verb prints.
-pub(crate) fn Fn(Plan:&Struct) {
+pub(crate) fn Fn(Plan:&TransferTransfer) {
 	println!(
 		"transfer\t{}\t{}",
 		Plan.Source.display(),
@@ -23,14 +23,8 @@ pub(crate) fn Fn(Plan:&Struct) {
 	println!("total\t{}", Plan.Files.len());
 }
 
-use std::{fs, io, path::Path};
+use std::io;
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
+use prun::Crawl::Request::Respect;
 
-use crate::{File, Struct};
+use crate::TransferTransfer;

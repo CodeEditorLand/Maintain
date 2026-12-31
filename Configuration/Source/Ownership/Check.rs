@@ -211,7 +211,7 @@ pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 pub fn Findings_From(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<super::Model::Finding>, String> {
 	let Map = super::Collect::Build_From(Root, Ledger)?;
 
@@ -228,7 +228,7 @@ pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 pub fn Blocking_From(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<Vec<super::Model::Finding>, String> {
 	Ok(Findings_From(Root, Ledger)?
 		.into_iter()
@@ -261,7 +261,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 pub fn Fn_From(
 	Root:&Path,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
 	let Map = super::Collect::Build_From(Root, Ledger)?;
 
@@ -271,7 +271,7 @@ pub fn Fn_From(
 /// Run the ownership and size budget validators and map every failure to a
 /// report error.
 pub fn Validate(
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
 	let Ledger = crate::Registry::Ledger::Fn();
 
@@ -300,9 +300,9 @@ pub fn Validate(
 
 /// Run the ownership validator over an explicit ledger view.
 pub fn Validate_From(
-	Options:&::ValidateModel::Options::Struct,
+	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
 
-	Ledger:&crate::Registry::Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
 ) -> ::ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 
@@ -585,7 +585,7 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 			|| Name.ends_with(".spec.ts")
 	};
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["rs", "ts", "tsx", "mts", "cts"],
 
 		Suffixes:&[],

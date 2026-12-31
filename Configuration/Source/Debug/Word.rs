@@ -9,13 +9,13 @@
 //! - Covers only `cargo`, `npm` and `python`.
 
 /// The word the dump prints for one ecosystem.
-pub(in crate::Debug) fn Fn(Kind:&Kind::Enum) -> &'static str {
+pub(in crate::Debug) fn Fn(Kind:&Kind::ManifestKindEnum) -> &'static str {
 	match Kind {
-		Kind::Enum::Cargo => "cargo",
+		Kind::ManifestKindEnum::Cargo => "cargo",
 
-		Kind::Enum::NPM => "npm",
+		Kind::ManifestKindEnum::NPM => "npm",
 
-		Kind::Enum::Python => "python",
+		Kind::ManifestKindEnum::Python => "python",
 	}
 }
 

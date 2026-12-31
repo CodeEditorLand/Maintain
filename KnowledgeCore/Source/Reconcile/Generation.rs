@@ -20,12 +20,12 @@ pub fn Fn(Name:&str, Operation:&[(String, Vec<u8>)]) -> String {
 
 		Canonical.push('\n');
 
-		Canonical.push_str(&Digest::Type::Fn(Value).Text().to_string());
+		Canonical.push_str(&Digest::IdentityDigest::Fn(Value).Text().to_string());
 
 		Canonical.push('\n');
 	}
 
-	Digest::Type::Fn(Canonical.as_bytes()).Text().to_string()
+	Digest::IdentityDigest::Fn(Canonical.as_bytes()).Text().to_string()
 }
 
 use Identity::Digest;

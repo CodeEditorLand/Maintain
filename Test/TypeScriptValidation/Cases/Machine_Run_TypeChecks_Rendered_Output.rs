@@ -16,5 +16,5 @@ fn Fn() {
 
 use Syntactic::TypeScript::{
 	Machine::Entry::Run::Fn as Run,
-	Model::Value::Enum as Value,
+	Model::Value::ModelValueEnum as Value,
 };

@@ -35,16 +35,16 @@ pub mod Rule;
 /// manifest that would not parse cannot be planned against at all, so the
 /// whole file is refused under the name `*`.
 pub fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Target:&Struct,
+	Target:&ManifestManifest,
 
 	Name:&str,
 
 	Parsed:bool,
-) -> Option<Refusal::Struct> {
+) -> Option<Refusal::ModelRefusal> {
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
-		return Some(Refusal::Struct {
+		return Some(Refusal::ModelRefusal {
 			File:Target.Path.clone(),
 			Name:Name.to_string(),
 			Reason:"inside Dependency/ - needs dangerous.dependents"
@@ -53,7 +53,7 @@ pub fn Fn(
 	}
 
 	if !Parsed {
-		return Some(Refusal::Struct {
+		return Some(Refusal::ModelRefusal {
 			File:Target.Path.clone(),
 			Name:Name.to_string(),
 			Reason:crate::Update::Planning::Refuse::Rule::Unreadable::Fn(
@@ -68,7 +68,7 @@ pub fn Fn(
 		&Target.Kind,
 		Name,
 	) {
-		return Some(Refusal::Struct {
+		return Some(Refusal::ModelRefusal {
 			File:Target.Path.clone(),
 			Name:Name.to_string(),
 			Reason:format!(
@@ -83,7 +83,7 @@ pub fn Fn(
 	None
 }
 
-use ::Manifest::{Kind, Struct};
+use ::Manifest::{Kind, ManifestManifest};
 use crate::{
 	Update::Planning::Plan::Model::Refusal,
 };

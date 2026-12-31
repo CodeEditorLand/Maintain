@@ -18,7 +18,7 @@
 
 /// One declared environment variable.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct EnvironmentInfo {
 	/// The type the variable is read as.
 	#[serde(rename = "type")]
 	pub VarType:Option<String>,
@@ -42,6 +42,24 @@ pub struct Struct {
 	/// Whether the variable carries a secret.
 	#[serde(rename = "sensitive")]
 	pub Sensitive:Option<bool>,
+}
+
+
+/// Canonical ConfigurationCoreEnvironmentInfo Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	EnvironmentInfoKind,
+	"ConfigurationCoreEnvironmentInfo",
+	EnvironmentInfo,
+	Columns = ["VarType", "Description", "Values", "Default", "ConfigPath", "Sensitive"]
+);
+/// Canonical Container row for one EnvironmentInfo.
+pub type EnvironmentInfoContainer = Carrier::Row<EnvironmentInfoKind>;
+
+impl EnvironmentInfo {
+	/// Wraps this EnvironmentInfo row as one canonical Container row.
+	pub fn As_Container(&self) -> EnvironmentInfoContainer {
+		EnvironmentInfoContainer::From_Body(String::from("ConfigurationCoreEnvironmentInfo"), self.clone())
+	}
 }
 
 use serde::Deserialize;

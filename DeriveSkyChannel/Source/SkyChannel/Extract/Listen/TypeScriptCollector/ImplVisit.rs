@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptCollector`;
 //!   the parent module owns the shared contract.
 
-impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {
+impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for ListenTypeScriptCollector<'a> {
 	/// Record a `listen`/`Register` call with a `sky://` string literal.
 	fn visit_call_expression(
 		&mut self,
@@ -21,7 +21,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {
 			if Name == "listen" || Name == "Register" {
 				if let Some(Wire) = FirstArgument(&Node.arguments) {
 					if Wire.starts_with("sky://") {
-						self.Found.push(Listen::Struct {
+						self.Found.push(Listen::ProjectListen {
 							File:self.File.to_string(),
 
 							Name:Wire,
@@ -50,7 +50,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {
 					.iter()
 					.find(|Each| Each.Variant == Node.property.name.as_str())
 				{
-					self.Found.push(Listen::Struct {
+					self.Found.push(Listen::ProjectListen {
 						File:self.File.to_string(),
 
 						Name:Each.Wire.clone(),
@@ -69,7 +69,7 @@ use crate::SkyChannel::{
 	Extract::Listen::{
 		CallName::Fn as CallName,
 		FirstArgument::Fn as FirstArgument,
-		TypeScriptCollector::Struct,
+		TypeScriptCollector::ListenTypeScriptCollector,
 	},
 	Project::Listen,
 };

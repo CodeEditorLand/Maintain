@@ -2,9 +2,9 @@
 
 /// Plan every write one `package.json` needs.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::Struct,
+	Target:&::Manifest::ManifestManifest,
 
 	Out:&mut Struct,
 ) {
@@ -43,21 +43,12 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Manifest::{
+	Kind,
+	NPM,
+};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
-	},
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::PlanningPlanRow,
 };

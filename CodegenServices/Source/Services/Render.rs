@@ -21,8 +21,8 @@
 ///
 /// Returns `Enum::Manifest` when the authored `Declare` does not parse or the
 /// rendered module does not parse.
-pub fn Fn(Manifest:&Manifest) -> Type<String> {
-	let mut Head = Hosted::Text::Builder::Struct::New();
+pub fn Fn(Manifest:&Manifest) -> ErrorResultType<String> {
+	let mut Head = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Head.Text(&Manifest.Header).Text("\n\n");
 
@@ -42,7 +42,7 @@ pub fn Fn(Manifest:&Manifest) -> Type<String> {
 			false => Some(Row.Doc.clone()),
 		};
 
-		Sections.push(Section::Declaration(Patch {
+		Sections.push(Section::Declaration(New_Patch(Patch_Body {
 			Name:Row.Name.clone(),
 			Value:Value::Raw(String::new()),
 			Kind:Kind::Interface,
@@ -50,31 +50,46 @@ pub fn Fn(Manifest:&Manifest) -> Type<String> {
 			Doc,
 			Type:None,
 			Members,
-		}));
+		})));
 
 		if Row.Name == Manifest.DeclareAfter {
 			Sections.push(Section::Declaration(
 				Syntactic::TypeScript::Machine::Entry::Declare::Fn(
 					&Manifest.Declare,
 				)
-				.map_err(Enum::Manifest)?,
+				.map_err(RuntimeErrorEnum::Manifest)?,
 			));
 		}
 	}
 
 	Sections.push(Section::Text("\n".to_string()));
 
-	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
-		Sections,
-	})
-	.map_err(Enum::Manifest)
+	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&New_Module(
+		Module_Body { Sections },
+	))
+	.map_err(RuntimeErrorEnum::Manifest)
 }
 
 use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
+	Declare::{
+		Kind::DeclareKindEnum as Kind,
+		Patch::{
+			Body as Patch_Body,
+			New as New_Patch,
+			DeclarePatch as Patch,
+		},
+	},
+	Module::{
+		Body as Module_Body,
+		New as New_Module,
+		Section::ModuleSection as Section,
+	},
+	Value::ModelValueEnum as Value,
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use super::Record::Manifest::Struct as Manifest;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
+
+use super::Record::Manifest::RecordManifest as Manifest;

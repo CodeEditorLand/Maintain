@@ -37,10 +37,10 @@
 		"multiple run profiles with hot reload."
 	)
 )]
-pub struct Struct {
+pub struct ContractArgumentRow {
 	/// The run subcommand, or the profile shortcut when it is omitted.
 	#[command(subcommand)]
-	pub Command:Option<Verb::Enum>,
+	pub Command:Option<Verb::ContractVerbEnumType>,
 
 	/// The run profile to use.
 	#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]

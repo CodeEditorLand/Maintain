@@ -26,8 +26,8 @@ fn Fn() {
 	let Channels:BBTreeSet<&str> = Model
 		.Channels
 		.iter()
-		.filter(|Each| Each.ID.AsStr().starts_with("ExtHostRPC/"))
-		.map(|Each| Each.ID.AsStr())
+		.filter(|Each| Each.NoticeID.starts_with("ExtHostRPC/"))
+		.map(|Each| Each.NoticeID.as_str())
 		.collect();
 
 	let Expected_Channels:usize = Protocol
@@ -59,7 +59,7 @@ fn Fn() {
 		{
 			assert!(
 				Model.Classified.iter().any(|Each| {
-					Each.Source == "Protocol" && Each.ID == Handler.Surface
+					Each.Body.Source == "Protocol" && Each.Body.ID == Handler.Surface
 				}),
 				"empty shape {} is not classified",
 				Handler.Surface
@@ -117,7 +117,7 @@ fn Fn() {
 			Model
 				.Classified
 				.iter()
-				.any(|Each| Each.Source == "CommonRoute" && Each.ID == Row.ID),
+				.any(|Each| Each.Body.Source == "CommonRoute" && Each.Body.ID == Row.ID),
 			"route {} is not classified",
 			Row.ID
 		);
@@ -134,7 +134,7 @@ fn Fn() {
 
 	let Main_Rows = ::Store::Derived::Read::Fn(
 		&Store_Path,
-		::Store::Derived::Kind::Enum::MainThreadProtocol,
+		::Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.expect("derived MainThreadProtocol rows");
 
@@ -175,10 +175,10 @@ fn Fn() {
 	for (Shape, Methods) in &Main_Shapes {
 		let ID = format!("ExtHostRPC/{Shape}");
 
-		if !Model.Channels.iter().any(|Each| Each.ID.AsStr() == ID) {
+		if !Model.Channels.iter().any(|Each| Each.NoticeID == ID) {
 			assert!(
 				Model.Classified.iter().any(|Each| {
-					Each.Source == "MainThreadProtocol" && Each.ID == ID
+					Each.Body.Source == "MainThreadProtocol" && Each.Body.ID == ID
 				}),
 				"MainThreadProtocol shape {Shape} is neither a channel nor classified"
 			);
@@ -195,7 +195,7 @@ fn Fn() {
 	for Row in &Protocol.Dispatch {
 		assert!(
 			Model.Entries.iter().any(|Each| {
-				Each.ID == format!("Protocol/Dispatch/{}", Row.Surface)
+				Each.NoticeID == format!("Protocol/Dispatch/{}", Row.Surface)
 			}),
 			"dispatch {} has no entry",
 			Row.Surface
@@ -203,13 +203,13 @@ fn Fn() {
 	}
 }
 
-fn Cell(Row:&::Store::Derived::Row::Type, Name:&str) -> String {
+fn Cell(Row:&::Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.and_then(|Each| {
 			match &Each.Value {
-				::Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
+				::Store::Derived::Value::DerivedValueEnum::Text(Text) => Some(Text.clone()),
 
 				_ => None,
 			}
@@ -217,22 +217,14 @@ fn Cell(Row:&::Store::Derived::Row::Type, Name:&str) -> String {
 		.unwrap_or_default()
 }
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
 };
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use Common::{
-	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
-	Transport::Manifest::{
-		Entry::{ChannelKind, Kind, ShapeSource},
-		Lookup,
-		Validate,
-	},
+use Common::Transport::Manifest::Entry::Kind;
+
+use ::DeriveTransport::{
+	Transport,
+	Transport::Extract,
 };
-use Generator::Fact;
-use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenTransport::Output::Transport as TransportCodegen;
-use ::Derive::{Relay};
-use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

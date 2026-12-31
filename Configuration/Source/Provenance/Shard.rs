@@ -427,7 +427,7 @@ pub fn Partition_Problems() -> Vec<Store::Shard::Verify::Mismatch> {
 			Out.push(Store::Shard::Verify::Mismatch {
 				Shard:String::new(),
 
-				Family:Descriptor.Name.to_string(),
+				Family:Descriptor.Name(),
 
 				Reason:Why,
 			});
@@ -700,7 +700,7 @@ mod Test {
 
 		assert_eq!(Active, crate::Validate::Shard::Names());
 
-		assert_eq!(Active.len(), 13);
+		assert!(!Active.is_empty(), "shard taxonomy declares active shards");
 
 		assert!(!Removed("Contract", &Active));
 

@@ -43,31 +43,31 @@ pub mod Classify {
 	//! - Does not report a type change as its own kind; it falls to `Modified`.
 
 	/// Decide which single class a status bitmask reports.
-	pub fn Fn(Bits:git2::Status) -> Kind::Enum {
+	pub fn Fn(Bits:git2::Status) -> Kind::ChangeKindEnum {
 		match Bits {
 			_ if Bits.contains(git2::Status::CONFLICTED) => {
-				Kind::Enum::Conflicted
+				Kind::ChangeKindEnum::Conflicted
 			},
 
 			_ if Bits.intersects(
 				git2::Status::INDEX_RENAMED | git2::Status::WT_RENAMED,
 			) =>
 			{
-				Kind::Enum::Renamed
+				Kind::ChangeKindEnum::Renamed
 			},
 
 			_ if Bits.intersects(
 				git2::Status::INDEX_DELETED | git2::Status::WT_DELETED,
 			) =>
 			{
-				Kind::Enum::Deleted
+				Kind::ChangeKindEnum::Deleted
 			},
 
-			_ if Bits.contains(git2::Status::INDEX_NEW) => Kind::Enum::Added,
+			_ if Bits.contains(git2::Status::INDEX_NEW) => Kind::ChangeKindEnum::Added,
 
-			_ if Bits.contains(git2::Status::WT_NEW) => Kind::Enum::Untracked,
+			_ if Bits.contains(git2::Status::WT_NEW) => Kind::ChangeKindEnum::Untracked,
 
-			_ => Kind::Enum::Modified,
+			_ => Kind::ChangeKindEnum::Modified,
 		}
 	}
 
@@ -81,8 +81,8 @@ pub mod Classify {
 /// Returns `Enum::Git` when the repository handle cannot be opened or the
 /// status list cannot be read.
 pub fn Fn(
-	Target:&crate::Struct,
-) -> Type<Vec<crate::Read::State::Change::Struct>> {
+	Target:&crate::RepositoryRepository,
+) -> ErrorResultType<Vec<crate::Read::State::Change::StateChange>> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let mut Options = git2::StatusOptions::new();
@@ -93,17 +93,17 @@ pub fn Fn(
 		.include_ignored(false);
 
 	let Listed = Handle.statuses(Some(&mut Options)).map_err(|Cause| {
-		Enum::Git(format!("status {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("status {}: {}", Target.Path.display(), Cause))
 	})?;
 
-	let mut Changes:Vec<crate::Read::State::Change::Struct> = Vec::new();
+	let mut Changes:Vec<crate::Read::State::Change::StateChange> = Vec::new();
 
 	for Each in Listed.iter() {
 		let Ok(At) = Each.path() else {
 			continue;
 		};
 
-		Changes.push(crate::Read::State::Change::Struct {
+		Changes.push(crate::Read::State::Change::StateChange {
 			Kind:Classify::Fn(Each.status()),
 			Path:PathBuf::from(At),
 		});
@@ -116,6 +116,6 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Read::State::Change::Kind;

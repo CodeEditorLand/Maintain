@@ -1,12 +1,12 @@
 //! # Update::Inventory::Tool::Install::Install: Install
 
 pub(crate) fn Fn(
-	Package:&Package::Struct,
+	Package:&Package::RequirePackage,
 
 	LandRoot:&Path,
 
 	DryRun:bool,
-) -> Type<bool> {
+) -> ErrorResultType<bool> {
 	let Program =
 		crate::Update::Inventory::Tool::Check::Head::Fn(&Package.Probe);
 
@@ -29,7 +29,7 @@ pub(crate) fn Fn(
 	}
 
 	match Package.Kind {
-		Kind::Enum::NPMGlobal => {
+		Kind::RequireKindEnum::NPMGlobal => {
 			let Spec = format!("{}@{}", Package.Name, Package.Version);
 
 			crate::Update::Inventory::Tool::Install::Launch::Fn(
@@ -41,7 +41,7 @@ pub(crate) fn Fn(
 			)
 		},
 
-		Kind::Enum::Cargo => {
+		Kind::RequireKindEnum::Cargo => {
 			crate::Update::Inventory::Tool::Install::Launch::Fn(
 				"cargo",
 				&[
@@ -57,14 +57,21 @@ pub(crate) fn Fn(
 			)
 		},
 
-		Kind::Enum::System => Ok(false),
+		Kind::RequireKindEnum::System => Ok(false),
 	}
 }
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::{Command, Pool};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
-use crate::Update::Inventory::Require::{Kind, Package, Status, Struct};
+use ::Runtime::Command;
+
+use crate::Update::Inventory::Require::{
+	Kind,
+	Package,
+	InventoryRequire,
+};

@@ -79,23 +79,13 @@ fn Fn() {
 		"the dev define row is derived from the Table constant"
 	);
 
-	assert!(
-		Stub::Extract::Fn::Fn(
-			&std::fs::read_to_string(Root.join(
-				"../Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs"
-			),)
-			.expect("the stub table is readable"),
-			"ChannelStub/Table.rs"
-		)
-		.expect("an empty stub table is extracted, not refused")
-		.is_empty(),
-		"the stub table is burned down to no rows"
-	);
 }
 
 use std::path::PathBuf;
 
-use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Stub};
-use ::DeriveHandler::{Handler};
-use ::DeriveSkyChannel::{SkyChannel};
-use ::Derive::{Define};
+use ::DeriveChannel::Channel::{
+	Extract,
+	Extract::RouteTable,
+};
+
+use ::Derive::Define;

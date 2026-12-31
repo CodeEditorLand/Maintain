@@ -52,7 +52,7 @@
 /// Returns `Enum::IO` on a read failure, and `Enum::Manifest` when
 /// `product.json` is not an object, a required field is missing or a write is
 /// refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
 
 	let Resolved = super::Decode::Resolve::Fn(&Document.Data)?;
@@ -126,5 +126,5 @@ use std::{fs, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::{Emit, Show},
-	Runtime::Error::Result::Type,
+	Runtime::Error::Result::ErrorResultType,
 };

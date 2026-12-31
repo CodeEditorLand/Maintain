@@ -19,10 +19,10 @@
 /// Rest facts or sender scan.
 pub fn Fn(
 	LandRoot:&Path,
-) -> Type<Vec<::DeriveReverse::Reverse::Project::Route::Struct::Struct>> {
+) -> ErrorResultType<Vec<::DeriveReverse::Reverse::Project::Route::Struct::ProjectRoute>> {
 	::DeriveReverse::Reverse::Fn::Fn(LandRoot)
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

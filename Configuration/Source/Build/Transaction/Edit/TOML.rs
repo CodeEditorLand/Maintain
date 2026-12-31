@@ -24,7 +24,7 @@
 ///
 /// Returns an `Enum` conversion when the file cannot be read or written or the
 /// TOML cannot be parsed.
-pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
+pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, BuildError> {
 	let Data = Hosted::Scan::File::Text(File)?;
 
 	match Old == Current {
@@ -225,14 +225,16 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 	}
 }
 
-use std::{fs, path::Path};
+use std::{
+	path::Path,
+};
 
 use toml_edit::{
 	DocumentMut as TOMLDocument,
 	Item as TOMLItem,
 	Value as TOMLValue,
 };
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::BuildError::Enum;
+use ::BuildError::BuildError;

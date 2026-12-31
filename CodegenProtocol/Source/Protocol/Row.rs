@@ -123,3 +123,111 @@ pub fn Valid_Method(Text:&str) -> bool {
 		None => false,
 	}
 }
+
+/// Validates one HandlerRow row: Surface is required.
+pub fn Validate_HandlerRow(Body:&HandlerRow) -> Result<(), String> {
+	if Body.Surface.trim().is_empty() {
+		return Err(String::from("CodegenProtocolHandlerRow: Surface is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenProtocolHandlerRow Container kind (`Body = HandlerRow`).
+Carrier::Define_Container_Kind!(
+	HandlerRowKind,
+	"CodegenProtocolHandlerRow",
+	HandlerRow,
+	Columns = ["Surface", "Shape", "Side", "Tile", "Match", "Provider", "State"],
+	Validate = Validate_HandlerRow
+);
+/// Canonical Container row for one HandlerRow.
+pub type HandlerRowContainer = Carrier::Row<HandlerRowKind>;
+
+impl HandlerRow {
+	/// Wraps this HandlerRow row as one canonical Container row.
+	pub fn As_Container(&self) -> HandlerRowContainer {
+		HandlerRowContainer::From_Body(format!("CodegenProtocolHandlerRow:{}", self.Surface), self.clone())
+	}
+}
+
+/// Validates one MethodRow row: Method is required.
+pub fn Validate_MethodRow(Body:&MethodRow) -> Result<(), String> {
+	if Body.Method.trim().is_empty() {
+		return Err(String::from("CodegenProtocolMethodRow: Method is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenProtocolMethodRow Container kind (`Body = MethodRow`).
+Carrier::Define_Container_Kind!(
+	MethodRowKind,
+	"CodegenProtocolMethodRow",
+	MethodRow,
+	Columns = ["Surface", "Shape", "Method", "Side"],
+	Validate = Validate_MethodRow
+);
+/// Canonical Container row for one MethodRow.
+pub type MethodRowContainer = Carrier::Row<MethodRowKind>;
+
+impl MethodRow {
+	/// Wraps this MethodRow row as one canonical Container row.
+	pub fn As_Container(&self) -> MethodRowContainer {
+		MethodRowContainer::From_Body(format!("CodegenProtocolMethodRow:{}", self.Method), self.clone())
+	}
+}
+
+/// Validates one DispatchRow row: Method is required.
+pub fn Validate_DispatchRow(Body:&DispatchRow) -> Result<(), String> {
+	if Body.Method.trim().is_empty() {
+		return Err(String::from("CodegenProtocolDispatchRow: Method is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenProtocolDispatchRow Container kind (`Body = DispatchRow`).
+Carrier::Define_Container_Kind!(
+	DispatchRowKind,
+	"CodegenProtocolDispatchRow",
+	DispatchRow,
+	Columns = ["Surface", "Shape", "Method"],
+	Validate = Validate_DispatchRow
+);
+/// Canonical Container row for one DispatchRow.
+pub type DispatchRowContainer = Carrier::Row<DispatchRowKind>;
+
+impl DispatchRow {
+	/// Wraps this DispatchRow row as one canonical Container row.
+	pub fn As_Container(&self) -> DispatchRowContainer {
+		DispatchRowContainer::From_Body(format!("CodegenProtocolDispatchRow:{}", self.Method), self.clone())
+	}
+}
+
+/// Validates one GapRow row: Reason is required.
+pub fn Validate_GapRow(Body:&GapRow) -> Result<(), String> {
+	if Body.Reason.trim().is_empty() {
+		return Err(String::from("CodegenProtocolGapRow: Reason is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical CodegenProtocolGapRow Container kind (`Body = GapRow`).
+Carrier::Define_Container_Kind!(
+	GapRowKind,
+	"CodegenProtocolGapRow",
+	GapRow,
+	Columns = ["Surface", "Shape", "Reason"],
+	Validate = Validate_GapRow
+);
+/// Canonical Container row for one GapRow.
+pub type GapRowContainer = Carrier::Row<GapRowKind>;
+
+impl GapRow {
+	/// Wraps this GapRow row as one canonical Container row.
+	pub fn As_Container(&self) -> GapRowContainer {
+		GapRowContainer::From_Body(format!("CodegenProtocolGapRow:{}", self.Reason), self.clone())
+	}
+}

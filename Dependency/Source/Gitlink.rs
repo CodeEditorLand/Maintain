@@ -17,7 +17,7 @@
 
 /// One root submodule gitlink pin.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Struct {
+pub struct DependencyGitlink {
 	/// The submodule path relative to the Land root.
 	pub Path:&'static str,
 
@@ -32,8 +32,8 @@ pub struct Struct {
 }
 
 /// The root gitlinks.
-pub const ROWS:&[Struct] = &[
-	Struct {
+pub const ROWS:&[DependencyGitlink] = &[
+	DependencyGitlink {
 		Path:"Dependency",
 
 		Revision:"194f942c052e57b685ea760ece500227b91adf8f",
@@ -43,7 +43,7 @@ pub const ROWS:&[Struct] = &[
 		Branch:"Current",
 	},
 
-	Struct {
+	DependencyGitlink {
 		Path:"Element",
 
 		Revision:"caff5ada6f5e140f3e2aed9e6b5c5160036d9025",
@@ -53,7 +53,7 @@ pub const ROWS:&[Struct] = &[
 		Branch:"Current",
 	},
 
-	Struct {
+	DependencyGitlink {
 		Path:"Documentation/Rust",
 
 		Revision:"65a19bff255ddbf67a989b17d162c5a15e0df197",
@@ -63,3 +63,30 @@ pub const ROWS:&[Struct] = &[
 		Branch:"Current",
 	},
 ];
+
+/// Validates one DependencyGitlink row: Path is required.
+pub fn Validate_DependencyGitlink(Body:&DependencyGitlink) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("DependencyDependencyGitlink: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyDependencyGitlink Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DependencyGitlinkKind,
+	"DependencyDependencyGitlink",
+	DependencyGitlink,
+	Columns = ["Path", "Revision", "URL", "Branch"],
+	Validate = Validate_DependencyGitlink
+);
+/// Canonical Container row for one DependencyGitlink.
+pub type DependencyGitlinkContainer = Carrier::Row<DependencyGitlinkKind>;
+
+impl DependencyGitlink {
+	/// Wraps this DependencyGitlink row as one canonical Container row.
+	pub fn As_Container(&self) -> DependencyGitlinkContainer {
+		DependencyGitlinkContainer::From_Body(format!("DependencyDependencyGitlink:{}", self.Path), self.clone())
+	}
+}

@@ -14,12 +14,12 @@
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse.
-pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::Struct>, Vec<String>> {
+pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Call::ProjectCall>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
 
-	let mut Calls:Vec<Call::Struct> = Vec::new();
+	let mut Calls:Vec<Call::ProjectCall> = Vec::new();
 
 	for Each in &Source.items {
 		match Each {

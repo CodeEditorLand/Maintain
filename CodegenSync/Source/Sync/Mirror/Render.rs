@@ -29,17 +29,17 @@ pub fn Fn(
 	Tail:&str,
 
 	Tag:&str,
-) -> Type<String> {
+) -> ErrorResultType<String> {
 	::Generator::Codegen::Engine::Table::Render::Fn(Source, Pairs, Tail)
 		.map_err(|Each| {
 			match Each {
-				Enum::Manifest(Cause) => {
-					Enum::Manifest(format!("{Tag}: {Cause}"))
+				RuntimeErrorEnum::Manifest(Cause) => {
+					RuntimeErrorEnum::Manifest(format!("{Tag}: {Cause}"))
 				},
 
-				Other => Enum::Manifest(format!("{Tag}: {Other}")),
+				Other => RuntimeErrorEnum::Manifest(format!("{Tag}: {Other}")),
 			}
 		})
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

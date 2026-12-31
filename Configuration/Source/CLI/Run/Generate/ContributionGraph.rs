@@ -30,7 +30,7 @@
 pub mod Verb {
 	/// One contribution-graph operation.
 	#[derive(clap::Subcommand, Debug, Clone)]
-	pub enum Enum {
+	pub enum ContributionGraphVerbEnum {
 		/// Emit the generated projections, report and certificate.
 		#[command(name = "Emit")]
 		Emit,
@@ -42,20 +42,20 @@ pub mod Verb {
 }
 
 /// Derive, emit or check the VS Code contribution graph projections.
-pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
+pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	let Check = matches!(Operation, Some(Verb::Enum::Check));
+	let Check = matches!(Operation, Some(Verb::ContributionGraphVerbEnum::Check));
 
 	match Check {
 		true => ::Facts::Ensure::Check(&LandRoot),
 
 		false => ::Facts::Ensure::Auto(&LandRoot),
 	}
-	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
-	match Operation.unwrap_or(Verb::Enum::Emit) {
-		Verb::Enum::Emit => {
+	match Operation.unwrap_or(Verb::ContributionGraphVerbEnum::Emit) {
+		Verb::ContributionGraphVerbEnum::Emit => {
 			let ID = <crate::ContributionGraph::Derive::Domain as Hosted::Derivation::Domain>::ID;
 
 			let Emitted = crate::Derivation::Catalog::Emit_One(
@@ -64,12 +64,12 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 				&LandRoot,
 			)
 			.ok_or_else(|| {
-				::Generator::Runtime::Error::Enum::Refused(format!(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 					"derivation `{ID}` is not registered"
 				))
 			})?
 			.map_err(|Why| {
-				::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
 			})?;
 
 			let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -77,14 +77,14 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			println!("contribution graph: {Changed} artifact(s) changed");
 		},
 
-		Verb::Enum::Check => {
+		Verb::ContributionGraphVerbEnum::Check => {
 			// The gate derives through the shared machine; hold the facts
 			// prelude read-only so a stale fact tree refuses instead of being
 			// regenerated during a check.
 			let _Read_Only = ::Facts::Read_Only::Enter();
 
 			crate::ContributionGraph::Gate::Check(&LandRoot)
-				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 			println!("contribution graph: current");
 		},
@@ -93,5 +93,5 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

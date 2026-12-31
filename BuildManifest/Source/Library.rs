@@ -1,5 +1,7 @@
 //! # BuildManifest: the `[package]` section a build reads
 //!
+//! Classification (Container/Carrier/Ontology): typed value row (Atom body) — the `[package].version` projection carries no Container identity/status/provenance.
+//!
 //! ## Contract
 //!
 //! - `Struct`: deserialises the `[package]` section of a `Cargo.toml`.
@@ -35,10 +37,10 @@
 
 /// The `[package]` section of a `Cargo.toml`.
 #[derive(Deserialize, Debug)]
-pub struct Struct {
+pub struct BuildManifest {
 	/// The metadata within the `package` section.
 	#[serde(rename = "package")]
-	Package:Meta::Struct,
+	Package:Meta::BuildManifestMeta,
 }
 
 pub mod Version;

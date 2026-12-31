@@ -16,7 +16,4 @@ pub(crate) fn Fn() -> Vec<Store::Workflow::Step::Type> {
 	.expect("plans the substitute steps")
 }
 
-use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Build::Driver::Substitute;

@@ -2,11 +2,11 @@
 
 /// Plan the pin a chained dependency takes from the policy.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::Struct,
+	Target:&::Manifest::ManifestManifest,
 
-	Entry:&Cargo::Entry::Struct,
+	Entry:&Cargo::Entry::CargoEntryRow,
 
 	Version:&str,
 
@@ -18,7 +18,7 @@ pub(crate) fn Fn(
 		Resolved.Registry.EffectiveLatest.get(&Entry.Name),
 		Found,
 		{
-			Out.Notes.push(Note::Struct {
+			Out.Notes.push(Note::ModelNote {
 				Text:format!(
 					"{}: chain dependency with no effectiveLatest - manifest \
 					 value stands",
@@ -47,8 +47,8 @@ pub(crate) fn Fn(
 	);
 
 	if Rewrite {
-		Out.Actions.push(Action::Enum::Write {
-			Ecosystem:Kind::Enum::Cargo,
+		Out.Actions.push(Action::ModelActionEnum::Write {
+			Ecosystem:Kind::ManifestKindEnum::Cargo,
 			Exact,
 			File:Target.Path.clone(),
 			From:Version.to_string(),
@@ -61,7 +61,7 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	Out.Notes.push(Note::Struct {
+	Out.Notes.push(Note::ModelNote {
 		Text:format!(
 			"{} {} -> {} pending (update pin)",
 			Entry.Name, Version, To
@@ -71,21 +71,21 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
+use ::Manifest::{
+	Bare,
+	Cargo,
+	Kind,
+};
+
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::{
+		Model::{
+			Action,
+			Note,
 		},
+		PlanningPlanRow,
 	},
 };

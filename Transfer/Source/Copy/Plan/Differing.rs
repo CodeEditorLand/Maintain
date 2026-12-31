@@ -1,7 +1,7 @@
 //! # Transfer::Copy::Plan::Differing: How many files the destination does not already hold.
 
 /// How many files the destination does not already hold.
-pub(crate) fn Fn(Plan:&Struct) -> usize {
+pub(crate) fn Fn(Plan:&TransferTransfer) -> usize {
 	let mut Count = 0usize;
 
 	for Each in &Plan.Files {
@@ -15,14 +15,8 @@ pub(crate) fn Fn(Plan:&Struct) -> usize {
 	Count
 }
 
-use std::{fs, io, path::Path};
+use std::io;
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::{Respect, Struct as Request},
-};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Pool;
+use prun::Crawl::Request::Respect;
 
-use crate::{File, Struct};
+use crate::TransferTransfer;

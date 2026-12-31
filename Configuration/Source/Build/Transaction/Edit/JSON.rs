@@ -39,7 +39,7 @@ pub fn Fn(
 	Version:&str,
 
 	SidecarPath:Option<&str>,
-) -> Result<bool, Enum> {
+) -> Result<bool, BuildError> {
 	let mut Parsed:JSONValue =
 		if File.extension().and_then(|s| s.to_str()) == Some("json5") {
 			let Data = fs::read_to_string(File)?;
@@ -54,7 +54,7 @@ pub fn Fn(
 	let mut Modified = false;
 
 	let Root = Parsed.as_object_mut().ok_or_else(|| {
-		Enum::IO(std::io::Error::new(
+		BuildError::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
 			"JSON root is not an object",
 		))
@@ -98,7 +98,7 @@ pub fn Fn(
 				.or_insert_with(|| JSONValue::Object(Default::default()))
 				.as_object_mut()
 				.ok_or_else(|| {
-					Enum::IO(std::io::Error::new(
+					BuildError::IO(std::io::Error::new(
 						std::io::ErrorKind::InvalidData,
 						"JSON bundle is not an object",
 					))
@@ -109,7 +109,7 @@ pub fn Fn(
 				.or_insert_with(|| JSONValue::Array(Default::default()))
 				.as_array_mut()
 				.ok_or_else(|| {
-					Enum::IO(std::io::Error::new(
+					BuildError::IO(std::io::Error::new(
 						std::io::ErrorKind::InvalidData,
 						"JSON bundle.externalBin is not an array",
 					))
@@ -144,7 +144,7 @@ pub fn Fn(
 	match Modified {
 		true => {
 			let Encoded = Tabular::Record::JSON::Encode::Tabbed::Fn(&Parsed)
-				.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?;
+				.map_err(|Cause| BuildError::IO(std::io::Error::other(Cause)))?;
 
 			Hosted::File::WriteChanged::Fn(File, &Encoded)
 				.map_err(std::io::Error::other)?;
@@ -211,14 +211,16 @@ mod Tests {
 }
 pub mod DedupeJSON;
 
-use std::{fs, path::Path};
+use std::{
+	fs,
+	path::Path,
+};
 
-use serde::Serialize;
 use serde_json::Value as JSONValue;
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
 
-use ::BuildError::Enum;
+use ::BuildError::BuildError;
 
 use crate::Build::{
 	Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON,

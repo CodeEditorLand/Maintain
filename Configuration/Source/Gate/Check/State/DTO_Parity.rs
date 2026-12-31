@@ -107,7 +107,7 @@ pub fn Fn() -> Result<(), String> {
 			match Each.Mode {
 				"Alias" => {
 					match Target.Kind {
-						::DeriveDTO::DTO::Model::Item_Kind::Enum::Struct => (
+						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => (
 							Set(&::DeriveDTO::DTO::Wire::Fields::Wire_Fields::Fn(
 								Target,
 							)),
@@ -115,7 +115,7 @@ pub fn Fn() -> Result<(), String> {
 							"wire field",
 						),
 
-						::DeriveDTO::DTO::Model::Item_Kind::Enum::Enum => (
+						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => (
 							Set(
 								&::DeriveDTO::DTO::Wire::Fields::Wire_Variants::Fn(
 									Target,
@@ -129,7 +129,7 @@ pub fn Fn() -> Result<(), String> {
 
 				"Adapt" => {
 					match Target.Kind {
-						::DeriveDTO::DTO::Model::Item_Kind::Enum::Struct => (
+						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => (
 							Set(&::DeriveDTO::DTO::Wire::Fields::Rust_Fields::Fn(
 								Target,
 							)),
@@ -137,7 +137,7 @@ pub fn Fn() -> Result<(), String> {
 							"Rust field",
 						),
 
-						::DeriveDTO::DTO::Model::Item_Kind::Enum::Enum => (
+						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => (
 							Set(
 								&::DeriveDTO::DTO::Wire::Fields::Rust_Variants::Fn(
 									Target,
@@ -274,6 +274,9 @@ pub fn Fn() -> Result<(), String> {
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};

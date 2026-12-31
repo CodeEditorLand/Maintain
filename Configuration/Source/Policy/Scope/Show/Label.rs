@@ -10,16 +10,14 @@
 //!   contract.
 
 /// The word the table prints for one ecosystem.
-pub fn Fn(Kind:&Kind::Enum) -> &'static str {
+pub fn Fn(Kind:&Kind::ManifestKindEnum) -> &'static str {
 	match Kind {
-		Kind::Enum::Cargo => "cargo",
+		Kind::ManifestKindEnum::Cargo => "cargo",
 
-		Kind::Enum::NPM => "npm",
+		Kind::ManifestKindEnum::NPM => "npm",
 
-		Kind::Enum::Python => "python",
+		Kind::ManifestKindEnum::Python => "python",
 	}
 }
-
-use ::Generator::Runtime::Error::Result::Type;
 
 use ::Manifest::Kind;

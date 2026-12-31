@@ -108,7 +108,7 @@ pub mod Proactor;
 /// validator ran, removed validators and retired certificate manifest paths are
 /// pruned, and corrupt/excess rows are bounded. Full/Release (`No_Cache`) and
 /// bypass scopes never prune or record outcomes.
-pub(crate) fn Prune_Ledger(Options:&Options::Struct) {
+pub(crate) fn Prune_Ledger(Options:&Options::ValidateModelOptionsRow) {
 	if Options.No_Cache || Incremental::Bypass_Active() {
 		return;
 	}
@@ -161,7 +161,7 @@ pub(crate) fn Prune_Ledger(Options:&Options::Struct) {
 }
 
 /// Run every selected validator and return one aggregated report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Only = Options.Only_Names();
 
 	let Checkers = Registry::All();
@@ -217,7 +217,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			// thread-local scope is not propagated by the pool itself.
 			let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
 
-			Ok::<Settled, ::Generator::Runtime::Error::Enum>(Evaluate(
+			Ok::<Settled, ::Generator::Runtime::Error::RuntimeErrorEnum>(Evaluate(
 				&Session, Checker, Options,
 			))
 		})
@@ -290,7 +290,7 @@ fn Evaluate(
 
 	Checker:&Registry::Checker,
 
-	Options:&Options::Struct,
+	Options:&Options::ValidateModelOptionsRow,
 ) -> Settled {
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 		Incremental::Run_Validator(Session, Checker, Options)
@@ -318,14 +318,14 @@ fn Evaluate(
 /// Run every selected validator through the opt-in validation proactor when
 /// this build has the `Reactor` feature and `LAND_REACTOR_VALIDATE` is truthy;
 /// otherwise run the synchronous `Run` unchanged.
-pub fn Run_Gated(Options:&Options::Struct) -> Report::Report {
+pub fn Run_Gated(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	#[cfg(feature = "Reactor")]
 	{
 		if Proactor::Requested() {
 			// Carry an outer full/release bypass into proactor workers through
 			// Options.No_Cache so Run_Validator enters its own bypass scope.
 			let Propagated = (Incremental::Bypass_Active() && !Options.No_Cache)
-				.then(|| Options::Struct {
+				.then(|| Options::ValidateModelOptionsRow {
 					No_Cache:true,
 
 					..(*Options).clone()

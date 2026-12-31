@@ -1,8 +1,8 @@
 //! # BuildManifest::Version: the version the manifest states
 
-impl Struct {
+impl BuildManifest {
 	/// The version the manifest states.
 	pub fn Version(&self) -> &str { &self.Package.Version }
 }
 
-use super::Struct;
+use super::BuildManifest;

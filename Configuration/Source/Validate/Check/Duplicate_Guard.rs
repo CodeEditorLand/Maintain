@@ -44,7 +44,7 @@
 //!   and regions is resolved, but non-literal or generated includes are not).
 
 /// Report local redefinitions of shared TestSupport guards and fixture helpers.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("duplicate-guard");

@@ -63,7 +63,7 @@ fn EnvironmentPublishesTauriDevAndPutsNodeModulesBinFirstOnPath() {
 #[test]
 fn VerbIsTheLiveRestWatchWithTheResolvedPortAndVariant() {
 	match Verb::Fn(8131, "Mountain").expect("Watch --Live parses") {
-		Rest::CLI::Parser::Verb::Enum::Watch {
+		Rest::CLI::Parser::Verb::ParserVerbEnum::Watch {
 			Input,
 
 			Output,

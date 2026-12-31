@@ -1,15 +1,22 @@
 //! # Build::Transaction::Bundle::Cache::Run: skip, repair or run the workbench bundle stage
 
 use std::{
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 	sync::Arc,
 	time::Duration,
 };
 
 use bbtree::unsync::BBTreeMap;
 
-use super::{Fingerprint, Marker, Outputs};
-use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;
+use super::{
+	Fingerprint,
+	Marker,
+	Outputs,
+};
+use crate::Build::Transaction::Bundle::Contract::Request::ContractRequestRow as Request;
 
 /// Default age after which a leftover cache temp file may be pruned.
 const DEFAULT_TEMP_GRACE_SECS:u64 = 300;

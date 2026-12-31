@@ -57,11 +57,11 @@ use LibraryMaintain::Validate::{
 /// The repository root, the same locator the Deriver catalog test uses.
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
-fn Defines_Options() -> Validator_Options::Struct {
-	Validator_Options::Struct {
+fn Defines_Options() -> Validator_Options::ValidateModelOptionsRow {
+	Validator_Options::ValidateModelOptionsRow {
 		Root:Some(Root()),
 		Only:Some(vec![String::from("defines")]),
-		..Validator_Options::Struct::default()
+		..Validator_Options::ValidateModelOptionsRow::default()
 	}
 }
 
@@ -110,13 +110,13 @@ async fn Proactor_Defines_Validator_Completes_With_Typed_Report() {
 async fn Proactor_Suite_Matches_Synchronous_Run_For_Defines() {
 	let Handle = Start(Options::default(), |_| {});
 
-	let Bag = Validator_Options::Struct {
+	let Bag = Validator_Options::ValidateModelOptionsRow {
 		Root:Some(Root()),
 		Only:Some(vec![
 			String::from("defines"),
 			String::from("not-a-validator"),
 		]),
-		..Validator_Options::Struct::default()
+		..Validator_Options::ValidateModelOptionsRow::default()
 	};
 
 	let Through_Session = Handle.Run(&Bag).await;

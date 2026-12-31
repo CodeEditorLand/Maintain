@@ -5,7 +5,7 @@
 /// Land root, the Rest program, the profile environment, the loaded
 /// configuration and the build arguments.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ContractContextRowType {
 	/// The resolved profile name the plan runs for (the base route profile;
 	/// the requested variation is carried by `Plan`).
 	pub Profile:String,
@@ -14,7 +14,7 @@ pub struct Struct {
 	/// profile, including any `-reactor` variation and supplied variant
 	/// environment; the `package` hook stages exactly this plan. `None` only
 	/// in handler fixtures that never package.
-	pub Plan:Option<crate::Build::Resolution::Plan::Struct>,
+	pub Plan:Option<crate::Build::Resolution::Plan::ResolutionPlanRow>,
 
 	/// The path to the knowledge store.
 	pub Knowledge:PathBuf,
@@ -35,7 +35,7 @@ pub struct Struct {
 	pub Environment:BBTreeMap<String, String>,
 
 	/// The loaded Land configuration.
-	pub Config:crate::Configuration::Struct,
+	pub Config:crate::Configuration::MaintainConfigurationRow,
 
 	/// Arguments passed through to the build command.
 	pub BuildArgs:Vec<String>,
@@ -50,38 +50,11 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::Build::Driver::{
 	Export::{
-		Bundle::{
-			Bundle_Path::Fn as Bundle_Path,
-			Distribution_Configured::Fn as Distribution_Configured,
-			Find_App::Fn as Find_App,
-			Find_Files::Fn as Find_Files,
-			NonEmpty::Fn as NonEmpty,
-			Tier::Fn as Tier,
-		},
-		Distribution::{
-			Updater_Manifest::Fn as Updater_Manifest,
-			Verify_Command::Fn as Verify_Command,
-			Verify_Distribution::Fn as Verify_Distribution,
-		},
 		Hook::{
 			Build::Fn as Build,
-			Compile::Fn as Compile,
-			Derive::Fn as Derive,
 			Package::Fn as Package,
-			Resolve::Fn as Resolve,
-			Settle::Fn as Settle,
 			Stage::Fn as Stage,
-			Verify::Fn as Verify,
-		},
-		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
-		Store::{
-			Absent::Fn as Absent,
-			Locked::Fn as Locked,
-			Refresh_Derived::Fn as Refresh_Derived,
-			Refresh_Store::Fn as Refresh_Store,
-			Retry::Fn as Retry,
 		},
 	},
-	Procedure::{Handler::Type as Handler, Outcome::Struct as Outcome},
 };
-use self::Struct as Context;
+use self::ContractContextRowType as Context;

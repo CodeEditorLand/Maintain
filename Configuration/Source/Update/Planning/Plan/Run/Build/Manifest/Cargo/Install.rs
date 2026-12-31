@@ -2,19 +2,19 @@
 
 /// Plan the install the committed tree or the manifests decide.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	LandRoot:&Path,
 
-	mut Out:Struct,
-) -> Struct {
-	let Frozen = Resolved.Mode == Mode::Enum::Outdated;
+	mut Out:PlanningPlanRow,
+) -> PlanningPlanRow {
+	let Frozen = Resolved.Mode == Mode::PolicyModeEnum::Outdated;
 
-	if Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem) {
+	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem) {
 		let Args = match Frozen {
 			true => {
 				vec!["install".to_string(), "--frozen-lockfile".to_string()]
@@ -23,19 +23,19 @@ pub(crate) fn Fn(
 			false => vec!["install".to_string()],
 		};
 
-		Out.Actions.push(Action::Enum::Command {
+		Out.Actions.push(Action::ModelActionEnum::Command {
 			Label:format!("pnpm {}", Args.join(" ")),
 			Args,
 			CWD:LandRoot.to_path_buf(),
-			Ecosystem:Kind::Enum::NPM,
+			Ecosystem:Kind::ManifestKindEnum::NPM,
 			Program:"pnpm".to_string(),
 		});
 	}
 
-	if Ecosystem::Keep::Fn(Kind::Enum::Cargo, Ecosystem)
+	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem)
 		&& !crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 			Targets,
-			Kind::Enum::Cargo,
+			Kind::ManifestKindEnum::Cargo,
 		)
 		.is_empty()
 	{
@@ -45,11 +45,11 @@ pub(crate) fn Fn(
 			false => vec!["fetch".to_string()],
 		};
 
-		Out.Actions.push(Action::Enum::Command {
+		Out.Actions.push(Action::ModelActionEnum::Command {
 			Label:format!("cargo {}", Args.join(" ")),
 			Args,
 			CWD:LandRoot.to_path_buf(),
-			Ecosystem:Kind::Enum::Cargo,
+			Ecosystem:Kind::ManifestKindEnum::Cargo,
 			Program:"cargo".to_string(),
 		});
 	}
@@ -67,21 +67,21 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
+use ::Manifest::{
+	Cargo,
+	Kind,
+	NPM,
+};
+
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
+		Planning::Plan::{
+			Model::Action,
+			PlanningPlanRow,
 		},
 	},
 };

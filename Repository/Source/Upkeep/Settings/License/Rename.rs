@@ -2,10 +2,10 @@
 
 /// One repository's renames, as the block it contributes to the report.
 pub fn Fn(
-	Target:&crate::Struct,
+	Target:&crate::RepositoryRepository,
 
 	DryRun:bool,
-) -> Type<(String, Vec<String>, usize, usize)> {
+) -> ErrorResultType<(String, Vec<String>, usize, usize)> {
 	let mut Block = String::new();
 
 	let mut Warnings:Vec<String> = Vec::new();
@@ -68,12 +68,12 @@ pub fn Fn(
 			continue;
 		}
 
-		std::fs::rename(At, &Destination).map_err(Enum::IO)?;
+		std::fs::rename(At, &Destination).map_err(RuntimeErrorEnum::IO)?;
 	}
 
 	Ok((Block, Warnings, Moved, Refused))
 }
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

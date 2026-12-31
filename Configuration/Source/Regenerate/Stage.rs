@@ -25,7 +25,7 @@
 
 /// One stage in the ordered post-hold regeneration CLI view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
+pub enum RegenerateStageEnum {
 	/// Run `Rest Fact` and publish the typed fact rows.
 	RestInspectFact,
 
@@ -50,7 +50,7 @@ pub enum Enum {
 	MaintainManual,
 }
 
-impl Enum {
+impl RegenerateStageEnum {
 	/// Every stage in the one post-hold order.
 	pub const fn All() -> [Self; 7] {
 		[

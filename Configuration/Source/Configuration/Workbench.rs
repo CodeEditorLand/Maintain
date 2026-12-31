@@ -21,7 +21,7 @@ pub mod Feature;
 
 /// The workbench settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
-pub struct Struct {
+pub struct ConfigurationWorkbench {
 	/// The workbench type used when a profile names none.
 	#[serde(rename = "default")]
 	pub Default:Option<String>,
@@ -32,7 +32,7 @@ pub struct Struct {
 
 	/// The feature set of each workbench type.
 	#[serde(rename = "features")]
-	pub Features:Option<BBTreeMap<String, Feature::Struct>>,
+	pub Features:Option<BBTreeMap<String, Feature::WorkbenchFeatureRow>>,
 }
 
 use bbtree::unsync::BBTreeMap;

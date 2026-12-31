@@ -26,14 +26,14 @@ pub mod Status;
 /// The whole tooling inventory of Land.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Struct {
+pub struct InventoryRequire {
 	/// Every program the update pass needs before it starts.
 	#[serde(default)]
-	pub Binaries:Vec<Binary::Struct>,
+	pub Binaries:Vec<Binary::RequireBinary>,
 
 	/// Every package the availability layer needs, at its pinned version.
 	#[serde(default)]
-	pub Packages:Vec<Package::Struct>,
+	pub Packages:Vec<Package::RequirePackage>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -419,4 +419,39 @@ pub fn Compose(
 	Environment
 }
 
+
+/// Canonical ScenarioPorts Container kind (`Body = Ports`).
+Carrier::Define_Container_Kind!(
+	PortsKind,
+	"ScenarioPorts",
+	Ports,
+	Columns = ["CDP", "REPL"]
+);
+/// Canonical Container row for one Ports.
+pub type PortsContainer = Carrier::Row<PortsKind>;
+
+impl Ports {
+	/// Wraps this Ports row as one canonical Container row.
+	pub fn As_Container(&self) -> PortsContainer {
+		PortsContainer::From_Body(format!("ScenarioPorts:{}", self.CDP), self.clone())
+	}
+}
+
+/// Canonical ScenarioGate Container kind (`Body = Gate`).
+Carrier::Define_Container_Kind!(
+	GateKind,
+	"ScenarioGate",
+	Gate,
+	Columns = ["Pass", "Failed", "Checks", "Keys", "Forbidden_Keys_Present", "Unexpected_Keys"]
+);
+/// Canonical Container row for one Gate.
+pub type GateContainer = Carrier::Row<GateKind>;
+
+impl Gate {
+	/// Wraps this Gate row as one canonical Container row.
+	pub fn As_Container(&self) -> GateContainer {
+		GateContainer::From_Body(format!("ScenarioGate:{}", self.Pass), self.clone())
+	}
+}
+
 use bbtree::unsync::BBTreeMap;

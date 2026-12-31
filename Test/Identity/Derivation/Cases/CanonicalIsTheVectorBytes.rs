@@ -5,7 +5,7 @@
 fn Fn() {
 	for Each in Cases() {
 		assert_eq!(
-			Canonical::Fn::Fn(Profile::Enum::Declared, &Each.Identity),
+			Canonical::Fn::Fn(Profile::IdentityProfile::Declared, &Each.Identity),
 			Each.Canonical,
 			"canonical bytes of {}",
 			Each.Name

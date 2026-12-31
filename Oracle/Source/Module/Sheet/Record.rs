@@ -10,7 +10,7 @@
 //! - One leaf of `Oracle::Module::Sheet`; the parent module owns the shared
 //!   contract.
 
-impl Struct<'_> {
+impl ModuleSheet<'_> {
 	/// The evidence for one span of this sheet.
 	pub fn Record(&self, Span:Span) -> Evidence {
 		Evidence {
@@ -36,7 +36,7 @@ impl Struct<'_> {
 use Syntactic::TypeScript::Oxc::Span;
 
 use crate::{
-	Record::Evidence::Struct as Evidence,
+	Record::Evidence::RecordEvidence as Evidence,
 	Support::{Hash::Fn as Hash, LineOf::Fn as LineOf, Slice::Fn as Slice},
 };
-use super::Struct;
+use super::ModuleSheet;

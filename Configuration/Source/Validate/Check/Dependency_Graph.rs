@@ -1589,7 +1589,7 @@ fn Collect_Usage(
 			let mut Local_Includes:Vec<Include_Declaration> = Vec::new();
 
 			if Is_Build_Path(Relative, Build_Script) {
-				return Ok::<_, ::Generator::Runtime::Error::Enum>((
+				return Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((
 					Local_Modules,
 					Local_Includes,
 				));
@@ -2182,7 +2182,7 @@ fn Baseline_Number(
 }
 
 /// Run the dependency-graph checks; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dependency-graph");

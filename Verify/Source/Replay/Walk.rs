@@ -18,9 +18,9 @@ pub(crate) fn Fn(
 	One:&Path,
 
 	Into:&mut BBTreeMap<String, PathBuf>,
-) -> Result<(), Fault::Enum> {
+) -> Result<(), Fault::VerifyFaultEnum> {
 	for Path in
-		Hosted::Walk::FilesAnyResult::Fn(One, &[]).map_err(Fault::Enum::Read)?
+		Hosted::Walk::FilesAnyResult::Fn(One, &[]).map_err(Fault::VerifyFaultEnum::Read)?
 	{
 		let Relative = Hosted::Path::Relative_Or::Fn(Base, &Path);
 

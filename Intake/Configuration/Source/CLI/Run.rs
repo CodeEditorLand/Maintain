@@ -22,9 +22,9 @@
 /// # Errors
 ///
 /// Returns the cause when the verb is absent or the answer fails.
-pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
+pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<(), String> {
 	match Verb {
-		Some(Enum::Known) => {
+		Some(CLIVerbEnum::Known) => {
 			for Each in crate::Feature::Contract::Known::Fn() {
 				println!("{}", Each);
 			}
@@ -32,7 +32,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			Ok(())
 		},
 
-		Some(Enum::Line { Mechanism }) => {
+		Some(CLIVerbEnum::Line { Mechanism }) => {
 			let Required:Vec<&str> =
 				Mechanism.iter().map(|Each| Each.as_str()).collect();
 
@@ -41,7 +41,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 			Ok(())
 		},
 
-		Some(Enum::Manifest { Path, Mechanism }) => {
+		Some(CLIVerbEnum::Manifest { Path, Mechanism }) => {
 			let Required:Vec<&str> =
 				Mechanism.iter().map(|Each| Each.as_str()).collect();
 
@@ -62,4 +62,4 @@ pub fn Fn(Verb:Option<Enum>) -> Result<(), String> {
 	}
 }
 
-use crate::CLI::Verb::Enum;
+use crate::CLI::Verb::CLIVerbEnum;

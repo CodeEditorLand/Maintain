@@ -11,7 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Print the review worklist: proposed candidates and unclaimed mined motifs.
-pub fn Fn(Store:Option<String>) -> Type<()> {
+pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -59,5 +59,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

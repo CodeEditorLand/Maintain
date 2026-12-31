@@ -8,15 +8,15 @@ pub(in crate::Round) fn Fn(
 		return Ok(None);
 	}
 
-	let Store_ = M!(ReadOnly::Type::Open(Store) |> Text)?;
+	let Store_ = M!(ReadOnly::KnowledgeReadOnly::Open(Store) |> Text)?;
 
 	// Likewise for the clock: no table means no round has been recorded.
 	match Store_.Read(ClockTable, ClockKey).unwrap_or(None) {
 		None => Ok(None),
 
 		Some(Bytes) => {
-			let Clock:Record::Clock::Type =
-				M!(serde_json::from_slice(&Bytes) |> Text)?;
+			let Clock:Record::Clock::RecordClock =
+				M!(Store::Foundation::Family::Codec::Decode(&Bytes) |> Text)?;
 
 			Ok(Some(Clock.Input))
 		},

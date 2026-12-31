@@ -11,7 +11,7 @@
 
 /// One service, as the producer derived it.
 #[derive(Debug, Deserialize)]
-pub struct Struct {
+pub struct ResolveService {
 	/// The fact's own key, pinned to the producer's `ID` spelling.
 	#[serde(rename = "ID")]
 	pub ID:String,
@@ -35,7 +35,7 @@ pub struct Struct {
 	/// How the container resolves it. Absent means the fact cannot become a
 	/// record.
 	#[serde(default)]
-	pub Resolution:Option<Resolution::Struct>,
+	pub Resolution:Option<Resolution::ResolveResolution>,
 }
 
 use serde::Deserialize;

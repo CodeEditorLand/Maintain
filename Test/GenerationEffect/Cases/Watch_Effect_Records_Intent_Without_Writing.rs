@@ -8,7 +8,7 @@ fn Fn() {
 
 	let Path = At.display().to_string();
 
-	let Effect = Effect::Enum::Watch { Path:Path.clone() };
+	let Effect = Effect::GenerationEffect::Watch { Path:Path.clone() };
 
 	let Dry = Emit::Apply::Fn(&Effect, true, None).expect("dry watch");
 
@@ -32,4 +32,4 @@ fn Fn() {
 use ::Generator::Codegen::Engine::Emit;
 use Store::Build::Generation::Effect;
 
-use crate::Support::Scratch::Struct as Scratch;
+use crate::Support::Scratch::SupportScratch as Scratch;

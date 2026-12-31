@@ -17,11 +17,11 @@
 
 /// One command or write an update run performs, in plan order.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum ModelActionEnum {
 	/// Run one external program that resolves versions.
 	Command {
 		/// Which ecosystem the command serves.
-		Ecosystem:Kind::Enum,
+		Ecosystem:Kind::ManifestKindEnum,
 
 		/// The line the plan prints for this command.
 		Label:String,
@@ -39,7 +39,7 @@ pub enum Enum {
 	/// Write one version into one entry of one manifest.
 	Write {
 		/// Which ecosystem the write serves.
-		Ecosystem:Kind::Enum,
+		Ecosystem:Kind::ManifestKindEnum,
 
 		/// The line the plan prints for this write.
 		Label:String,

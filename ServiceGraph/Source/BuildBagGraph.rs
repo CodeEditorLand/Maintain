@@ -21,10 +21,10 @@
 pub fn Fn(
 	Root:&std::path::Path,
 
-	Graph:&crate::Graph::Struct,
+	Graph:&crate::Graph::ServiceGraphGraphRow,
 
-	Options:&crate::Options::Struct,
-) -> Result<crate::Bag::Struct, String> {
+	Options:&crate::Options::ServiceGraphOptionsRow,
+) -> Result<crate::Bag::ServiceGraphBag, String> {
 	let DeclarationPath = Root.join(
 		Options
 			.BagDeclaration
@@ -167,7 +167,7 @@ pub fn Fn(
 		.cloned()
 		.collect();
 
-	Ok(crate::Bag::Struct {
+	Ok(crate::Bag::ServiceGraphBag {
 		Declared,
 
 		AccessorKeys,

@@ -11,16 +11,16 @@ fn Fn() {
 
 	let Path = Directory.join("IPC.redb");
 
-	let Store = Database::Type::Fn(&Path).expect("the plan opens");
+	let Store = Database::KnowledgeDatabase::Fn(&Path).expect("the plan opens");
 
-	let Metadata = Record::Metadata::Type {
+	let Metadata = Record::Metadata::RecordMetadata {
 		Derivation:"Test".to_string(),
 
 		Projection:"IPC".to_string(),
 
 		Schema:Record::Schema::Const.to_string(),
 
-		Scope:Scope::Enum::Plan.Text().to_string(),
+		Scope:Scope::KnowledgeScopeEnum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes =
@@ -71,7 +71,7 @@ fn Fn() {
 	drop(Store);
 
 	assert_eq!(
-		Reader::Fn::Fn(&Path, Scope::Enum::Plan)
+		Reader::Fn::Fn(&Path, Scope::KnowledgeScopeEnum::Plan)
 			.expect("the plan reads")
 			.Each(Table::Structure::Record::Operation::Const)
 			.expect("the table reads")
@@ -83,9 +83,15 @@ fn Fn() {
 	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use ::Knowledge::{
+	Database,
+	Reader,
+	Record,
+	Scope,
+};
+
 use ::KnowledgeCore::Reconcile;
+
 use Tabular::Storage::Table;

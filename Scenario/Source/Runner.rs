@@ -267,6 +267,7 @@ impl State {
 }
 
 /// One finished scenario run.
+#[derive(Clone)]
 pub struct Run_Result {
 	/// The generic `land.scenario-runner.report/1` report.
 	pub Report:Report::Report,
@@ -3341,6 +3342,41 @@ fn Run_Steps(
 	Report::Finalize(&mut Report, Started_At.elapsed().as_millis() as u64);
 
 	Ok(Run_Result { Report, Artifacts })
+}
+
+
+/// Canonical ScenarioContext Container kind (`Body = Context`).
+Carrier::Define_Container_Kind!(
+	ContextKind,
+	"ScenarioContext",
+	Context,
+	Columns = ["Land_Root", "Run_Root", "DryRun", "Overrides"]
+);
+/// Canonical Container row for one Context.
+pub type ContextContainer = Carrier::Row<ContextKind>;
+
+impl Context {
+	/// Wraps this Context row as one canonical Container row.
+	pub fn As_Container(&self) -> ContextContainer {
+		ContextContainer::From_Body(format!("ScenarioContext:{}", self.DryRun), self.clone())
+	}
+}
+
+/// Canonical ScenarioRun_Result Container kind (`Body = Run_Result`).
+Carrier::Define_Container_Kind!(
+	Run_ResultKind,
+	"ScenarioRun_Result",
+	Run_Result,
+	Columns = ["Report", "Artifacts"]
+);
+/// Canonical Container row for one Run_Result.
+pub type Run_ResultContainer = Carrier::Row<Run_ResultKind>;
+
+impl Run_Result {
+	/// Wraps this Run_Result row as one canonical Container row.
+	pub fn As_Container(&self) -> Run_ResultContainer {
+		Run_ResultContainer::From_Body(String::from("ScenarioRun_Result"), self.clone())
+	}
 }
 
 use std::{

@@ -5,7 +5,7 @@
 #[test]
 fn Fn() {
 	let Empty = || {
-		::ConfigurationCore::Binary::Struct {
+		::ConfigurationCore::Binary::ConfigurationCoreBinary {
 			IdentifierTemplate:None,
 
 			NameTemplate:None,
@@ -21,12 +21,12 @@ fn Fn() {
 	};
 
 	assert!(
-		PackageRefusal(::ConfigurationCore::Binary::Struct {
-		Sign:Some(::ConfigurationCore::Binary::Sign::Struct {
+		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
+		Sign:Some(::ConfigurationCore::Binary::Sign::BinarySign {
 			Linux:None,
 
 			MacOS:Some(
-				::ConfigurationCore::Binary::Sign::MacOS::Struct {
+				::ConfigurationCore::Binary::Sign::MacOS::SignMacOSRow {
 					Entitlements:None,
 
 					GatekeeperAssess:None,
@@ -45,14 +45,14 @@ fn Fn() {
 	);
 
 	assert!(
-		PackageRefusal(::ConfigurationCore::Binary::Struct {
-		Sign:Some(::ConfigurationCore::Binary::Sign::Struct {
+		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
+		Sign:Some(::ConfigurationCore::Binary::Sign::BinarySign {
 			Linux:None,
 
 			MacOS:None,
 
 			Windows:Some(
-				::ConfigurationCore::Binary::Sign::Windows::Struct {
+				::ConfigurationCore::Binary::Sign::Windows::SignWindows {
 					Certificate:Some(String::from("certificate.pfx")),
 
 					TsaCanOnlyAccessURLs:None,
@@ -68,10 +68,10 @@ fn Fn() {
 	}).contains("binary.sign.windows is configured")
 	);
 
-	assert!(PackageRefusal(::ConfigurationCore::Binary::Struct {
-		Sign:Some(::ConfigurationCore::Binary::Sign::Struct {
+	assert!(PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
+		Sign:Some(::ConfigurationCore::Binary::Sign::BinarySign {
 			Linux:Some(
-				::ConfigurationCore::Binary::Sign::Linux::Struct {
+				::ConfigurationCore::Binary::Sign::Linux::SignLinux {
 					GPGKey:Some(String::from("key-id")),
 
 					GPGPassphraseEnvironmentVariable:None,
@@ -87,11 +87,11 @@ fn Fn() {
 	}).contains("binary.sign.linux.gpg_key is set"));
 
 	assert!(
-		PackageRefusal(::ConfigurationCore::Binary::Struct {
+		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
 		Notarize:Some(
-			::ConfigurationCore::Binary::Notarize::Struct {
+			::ConfigurationCore::Binary::Notarize::BinaryNotarize {
 				MacOS:Some(
-					::ConfigurationCore::Binary::Notarize::MacOS::Struct {
+					::ConfigurationCore::Binary::Notarize::MacOS::NotarizeMacOS {
 						AppleID:Some(String::from("dev@example.com")),
 
 						Issuer:None,
@@ -114,9 +114,9 @@ fn Fn() {
 	);
 
 	assert!(
-		PackageRefusal(::ConfigurationCore::Binary::Struct {
+		PackageRefusal(::ConfigurationCore::Binary::ConfigurationCoreBinary {
 			Updater:Some(
-				::ConfigurationCore::Binary::Updater::Struct {
+				::ConfigurationCore::Binary::Updater::BinaryUpdater {
 					Enabled:Some(true),
 
 					Endpoints:None,

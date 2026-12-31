@@ -10,7 +10,7 @@
 //!   the shared contract.
 
 /// Print the feature set of one workbench.
-pub fn Fn(Found:&crate::Configuration::Workbench::Feature::Struct) {
+pub fn Fn(Found:&crate::Configuration::Workbench::Feature::WorkbenchFeatureRow) {
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);
@@ -52,6 +52,7 @@ pub fn Fn(Found:&crate::Configuration::Workbench::Feature::Struct) {
 	}
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::{Configuration, Configuration::Profile::Struct as Profile};
+use crate::{
+	Configuration,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
+};

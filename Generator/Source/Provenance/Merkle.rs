@@ -39,7 +39,7 @@
 //!   pure fold, so eviction, corruption or a disabled cache never changes a
 //!   digest.
 
-type Digest_Row = super::Model::Digest_Row::Struct;
+type Digest_Row = super::Model::Digest_Row::ModelDigest_RowRow;
 
 /// Schema tag folded into one Merkle leaf digest.
 pub const Leaf_Schema:&str = "land.provenance-merkle-leaf/1";

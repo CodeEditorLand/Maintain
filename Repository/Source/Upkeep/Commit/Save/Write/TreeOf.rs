@@ -15,20 +15,20 @@ pub fn Fn(
 	Files:&[String],
 
 	Handle:&git2::Repository,
-) -> Type<git2::Oid> {
+) -> ErrorResultType<git2::Oid> {
 	let mut Temp = git2::Index::open(Copy).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Copy.display(), Cause))
+		RuntimeErrorEnum::Git(format!("open {}: {}", Copy.display(), Cause))
 	})?;
 
 	match Head {
 		Some(Found) => {
 			Temp.read_tree(Found)
-				.map_err(|Cause| Enum::Git(format!("read-tree: {}", Cause)))?;
+				.map_err(|Cause| RuntimeErrorEnum::Git(format!("read-tree: {}", Cause)))?;
 		},
 
 		None => {
 			Temp.clear()
-				.map_err(|Cause| Enum::Git(format!("clear: {}", Cause)))?;
+				.map_err(|Cause| RuntimeErrorEnum::Git(format!("clear: {}", Cause)))?;
 		},
 	}
 
@@ -38,7 +38,7 @@ pub fn Fn(
 		match Real.get_path(At, 0) {
 			Some(Entry) => {
 				Temp.add(&Entry).map_err(|Cause| {
-					Enum::Git(format!("add {}: {}", At.display(), Cause))
+					RuntimeErrorEnum::Git(format!("add {}: {}", At.display(), Cause))
 				})?;
 			},
 
@@ -49,12 +49,12 @@ pub fn Fn(
 	}
 
 	Temp.write_tree_to(Handle)
-		.map_err(|Cause| Enum::Git(format!("write-tree: {}", Cause)))
+		.map_err(|Cause| RuntimeErrorEnum::Git(format!("write-tree: {}", Cause)))
 }
 
-use std::{env, fs, path::Path};
+use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Report;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

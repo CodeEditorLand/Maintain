@@ -17,13 +17,13 @@
 pub fn Fn(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
 	for Each in Instructions {
 		match Each {
-			crate::Editor::Project::Expression::Instruction::Enum::Assign { Name, .. } => {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Assign { Name, .. } => {
 				Into.insert(Name.clone());
 			},
 
-			crate::Editor::Project::Expression::Instruction::Enum::Push { Target, .. } => {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::Push { Target, .. } => {
 				match Target {
-					crate::Editor::Project::Expression::Expression::Enum::Local { Name } => {
+					crate::Editor::Project::Expression::Expression::ExpressionExpression::Local { Name } => {
 						Into.insert(Name.clone());
 					},
 
@@ -31,46 +31,22 @@ pub fn Fn(Instructions:&[Instruction], Into:&mut BBTreeSet<String>) {
 				}
 			},
 
-			crate::Editor::Project::Expression::Instruction::Enum::If { Then, Otherwise, .. } => {
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::If { Then, Otherwise, .. } => {
 				Fn(Then, Into);
 
 				Fn(Otherwise, Into);
 			},
 
-			crate::Editor::Project::Expression::Instruction::Enum::While { Body, .. } => Fn(Body, Into),
+			crate::Editor::Project::Expression::Instruction::ExpressionInstruction::While { Body, .. } => Fn(Body, Into),
 
 			_ => {},
 		}
 	}
 }
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::BBTreeSet;
 
-use crate::Editor::{
-	Lower,
-	Parse,
-	Project::{
-		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
-		},
-		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-		},
-		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
-		},
-	},
+use crate::Editor::Project::Expression::{
+	Expression::ExpressionExpression as Expression,
+	Instruction::ExpressionInstruction as Instruction,
 };

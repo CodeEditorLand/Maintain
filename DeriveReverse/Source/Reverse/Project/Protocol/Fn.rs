@@ -14,15 +14,15 @@ pub fn Fn(
 	Proxies:&[Store::Contract::Proxy::Type],
 
 	Schemas:&[Store::Contract::Schema::Type],
-) -> Struct {
-	let mut Selected_Proxies:Vec<Proxy::Struct> = Vec::new();
+) -> ProjectProtocol {
+	let mut Selected_Proxies:Vec<Proxy::ProtocolProxy> = Vec::new();
 
 	for Each in Proxies {
 		if !Each.ID.starts_with("ExtHost") {
 			continue;
 		}
 
-		Selected_Proxies.push(Proxy::Struct {
+		Selected_Proxies.push(Proxy::ProtocolProxy {
 			ID:Each.ID.clone(),
 
 			Interface:Each.Interface.clone(),
@@ -33,7 +33,7 @@ pub fn Fn(
 		Left.ID.cmp(&Right.ID).then(Left.Interface.cmp(&Right.Interface))
 	});
 
-	let mut Selected_Shapes:Vec<Shape::Struct> = Vec::new();
+	let mut Selected_Shapes:Vec<Shape::ProtocolShapeRow> = Vec::new();
 
 	for Each in Schemas {
 		if Each.Kind != "interface"
@@ -51,7 +51,7 @@ pub fn Fn(
 			}
 		}
 
-		Selected_Shapes.push(Shape::Struct {
+		Selected_Shapes.push(Shape::ProtocolShapeRow {
 			Name:Each.Name.clone(),
 
 			Methods:Methods.into_iter().collect(),
@@ -60,12 +60,12 @@ pub fn Fn(
 
 	Selected_Shapes.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
-	Struct { Proxies:Selected_Proxies, Shapes:Selected_Shapes }
+	ProjectProtocol { Proxies:Selected_Proxies, Shapes:Selected_Shapes }
 }
 
 use bbtree::unsync::BBTreeSet;
 
 use crate::Reverse::{
 	Path::ProtocolModule::Const as ProtocolModule,
-	Project::Protocol::{Proxy, Shape, Struct::Struct},
+	Project::Protocol::{Proxy, Shape, Struct::ProjectProtocol},
 };

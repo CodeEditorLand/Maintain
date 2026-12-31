@@ -104,24 +104,18 @@ pub fn Fn(
 	}
 }
 
-use std::path::{Path, PathBuf};
-
-use bbtree::unsync::BBTreeMap;
-use syn::{
-	Attribute,
-	Fields,
-	GenericArgument,
-	Item,
-	Lit,
-	LitStr,
-	PathArguments,
-	Type,
-	parse::Parser as _,
+use std::path::{
+	Path,
+	PathBuf,
 };
 
+use bbtree::unsync::BBTreeMap;
+
+use syn::parse::Parser;
+
 use crate::DTO::{
-	Manifest::Family::Struct as Family,
-	Model::Ts_Shape::Enum as Ts_Shape,
-	Raw::Raw_Type::Enum as Raw_Type,
+	Manifest::Family::ManifestFamilyRow as Family,
+	Model::Ts_Shape::ModelTs_Shape as Ts_Shape,
+	Raw::Raw_Type::RawRaw_Type as Raw_Type,
 	Resolve::Resolve_Item::Fn as Resolve_Item,
 };

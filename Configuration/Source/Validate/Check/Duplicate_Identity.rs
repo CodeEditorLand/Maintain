@@ -37,7 +37,7 @@
 //!   stock workbench at runtime are outside this lexical scan.
 
 /// Runs the duplicate identity validation checks.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("duplicate-identity");
@@ -355,7 +355,7 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	// counts and duplicate rows keep the sequential order.
 	let Scans:Vec<(String, Result<usize, String>, Vec<String>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Paths, |File| {
-			Ok::<_, ::Generator::Runtime::Error::Enum>(
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
 				Scan_Bridge_File(Root, File),
 			)
 		})
@@ -512,7 +512,7 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
 		})
 		.unwrap_or_else(|_| {
 			Files

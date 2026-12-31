@@ -9,7 +9,7 @@ pub(crate) fn Fn(
 	Args:&[String],
 
 	DryRun:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 		LandRoot,
 		Program,
@@ -19,10 +19,8 @@ pub(crate) fn Fn(
 	)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
+
 use ::Runtime::Command;

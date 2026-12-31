@@ -13,7 +13,7 @@
 //! - Does not format a path or a count; it returns the word alone.
 
 Compositional::Names! {
-	Enum: Enum,
+	Enum: ChangeKindEnum,
 
 	Get: Fn,
 
@@ -35,4 +35,4 @@ Compositional::Names! {
 /// The word a report uses for a change.
 pub fn Fn(Change:&Kind::Enum) -> &'static str { Change.Fn() }
 
-use crate::Read::State::Change::Kind::{self, Enum};
+use crate::Read::State::Change::Kind::ChangeKindEnum;

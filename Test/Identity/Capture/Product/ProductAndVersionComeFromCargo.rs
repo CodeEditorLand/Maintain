@@ -6,26 +6,14 @@
 fn Fn() {
 	let Each = crate::Support::Captured::Fn();
 
-	assert_eq!(Each.Schema, Schema::Type::Current);
+	assert_eq!(Each.Schema, Schema::IdentitySchema::Current);
 
 	assert_eq!(Each.Product, "Maintain");
 
 	assert_eq!(Each.Version, "0.0.1");
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
-	Error,
-	Fingerprint,
-	Inventory,
-	Profile,
 	Schema,
-	Snapshot,
-	Struct,
 };

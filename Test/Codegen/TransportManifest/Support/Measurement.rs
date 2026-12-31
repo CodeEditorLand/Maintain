@@ -12,5 +12,8 @@ pub(crate) fn Fn() -> Common::Surface::Measurement::Struct {
 	)
 	.expect("surface descriptors derive");
 
-	Common::Surface::Measurement::Struct::Count(&Rows)
+	let Bodies:Vec<Common::Surface::Descriptor::Struct> =
+		Rows.into_iter().map(|Row| Row.Body).collect();
+
+	Common::Surface::Measurement::Struct::Count(&Bodies)
 }

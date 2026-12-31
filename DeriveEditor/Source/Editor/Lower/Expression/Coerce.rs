@@ -25,7 +25,7 @@ pub fn Fn(Value:Expression, Scope:&Scope) -> Expression {
 			Some("Null") => return Value,
 
 			_ => {
-				return crate::Editor::Project::Expression::Expression::Enum::Some { Value:Box::new(Value) };
+				return crate::Editor::Project::Expression::Expression::ExpressionExpression::Some { Value:Box::new(Value) };
 			},
 		}
 	}
@@ -34,7 +34,7 @@ pub fn Fn(Value:Expression, Scope:&Scope) -> Expression {
 		// A literal's domain is not fixed until its context is, so a `Number`
 		// reaching an `I32` result is coerced exactly as a `U32` is.
 		("I32", Some("U32")) | ("I32", Some("Number")) => {
-			crate::Editor::Project::Expression::Expression::Enum::Int32Coerce {
+			crate::Editor::Project::Expression::Expression::ExpressionExpression::Int32Coerce {
 				Value:Box::new(Value),
 			}
 		},
@@ -44,16 +44,6 @@ pub fn Fn(Value:Expression, Scope:&Scope) -> Expression {
 }
 
 use crate::Editor::{
-	Lower::Contract::Scope::Struct as Scope,
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Lower::Contract::Scope::ContractScopeRow as Scope,
+	Project::Expression::Expression::ExpressionExpression,
 };

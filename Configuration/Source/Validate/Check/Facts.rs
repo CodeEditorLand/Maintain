@@ -34,7 +34,7 @@
 //!   per-row source hashes remain authoritative.
 
 /// Read-only fact freshness validator.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let Report = ::Facts::Check::Fn(&Root, true);

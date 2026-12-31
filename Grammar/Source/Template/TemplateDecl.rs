@@ -13,7 +13,7 @@
 pub(crate) mod Parse;
 
 /// One `Template!` declaration: the calling crate's model and renderer paths.
-pub(crate) struct Struct {
+pub(crate) struct TemplateTemplateDecl {
 	/// The model type the generated `Render` takes by reference.
 	pub(crate) Model:syn::Path,
 

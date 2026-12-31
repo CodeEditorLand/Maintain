@@ -29,33 +29,33 @@ mod Binary;
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
+pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	let Bytes = fs::read(&Target.Path)?;
 
 	if crate::Rule::LineEnding::Binary::Fn(&Bytes) {
-		return Ok(Outcome::Struct::Skipped(Target));
+		return Ok(Outcome::FormatOutcomeRow::Skipped(Target));
 	}
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
 		Text,
 		_,
-		return Ok(Outcome::Struct::Skipped(Target))
+		return Ok(Outcome::FormatOutcomeRow::Skipped(Target))
 	));
 
 	let Normalised = Style::LineEnding::Normalise(Text);
 
 	if Normalised == Text {
-		return Ok(Outcome::Struct::Unchanged(Target));
+		return Ok(Outcome::FormatOutcomeRow::Unchanged(Target));
 	}
 
 	crate::Write::Fn(&Target.Path, Normalised.as_bytes())?;
 
-	Ok(Outcome::Struct::Changed(Target))
+	Ok(Outcome::FormatOutcomeRow::Changed(Target))
 }
 
 use std::fs;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{Outcome, Target};

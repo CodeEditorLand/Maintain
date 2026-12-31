@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let mut Each = Artifact::Machine::Struct::New(Echo, "");
+	let mut Each = Artifact::Machine::ArtifactMachine::New(Echo, "");
 
 	Each.Plan(&"Out.ts".to_string()).expect("plan");
 
@@ -15,7 +15,7 @@ fn Fn() {
 	assert!(Each.Changed, "the rendered text differs from the current");
 
 	match Each.Commit(false).expect("commit") {
-		Effect::Enum::Write { Path, .. } => {
+		Effect::GenerationEffect::Write { Path, .. } => {
 			assert_eq!(Path, "Out.ts");
 		},
 
@@ -29,4 +29,4 @@ fn Fn() {
 	use Store::Build::Generation::{Artifact, Effect};
 }
 
-use crate::Support::Echo::Struct as Echo;
+use crate::Support::Echo::SupportEchoRowType as Echo;

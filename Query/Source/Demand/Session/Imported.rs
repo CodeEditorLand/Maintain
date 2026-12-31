@@ -39,7 +39,7 @@
 //! - The closure is resolved outside the tracked Salsa function and interned
 //!   with the source; the tracked lowering itself performs no Git I/O.
 
-impl super::Struct {
+impl super::DemandSession {
 	/// Resolve the class imports of one pinned module, dependencies first.
 	///
 	/// # Errors
@@ -446,7 +446,7 @@ impl super::Struct {
 	}
 }
 
-use ::DeriveEditor::Editor::Extract::Import::Kind::Enum as Kind;
+use ::DeriveEditor::Editor::Extract::Import::Kind::ImportKindEnum as Kind;
 
 use crate::Demand::Evaluation::Dependency::Struct as Dependency;
 
@@ -560,7 +560,7 @@ mod Tests {
 		);
 
 		let Session =
-			crate::Demand::Session::Struct::Open(&Scratch.Root, &Revision)
+			crate::Demand::Session::DemandSession::Open(&Scratch.Root, &Revision)
 				.expect("open");
 
 		let Text = Session.Read("src/a.ts").expect("read");

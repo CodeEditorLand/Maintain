@@ -75,4 +75,4 @@ pub fn Fn(Profile:&Profile) -> (Vec<String>, Vec<String>) {
 	(Warnings, Issues)
 }
 
-use ::RunProfileModel::Entry::Struct as Profile;
+use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;

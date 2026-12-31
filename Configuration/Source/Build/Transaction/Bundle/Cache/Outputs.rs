@@ -2,7 +2,10 @@
 
 use std::path::Path;
 
-use super::Marker::{File_Row, Marker};
+use super::Marker::{
+	File_Row,
+	Marker,
+};
 
 /// Validate and parse the manifest's `files` rows into `(path, sha256)` pairs.
 /// Rejects a missing or non-array `files`, unsafe paths, malformed digests,
@@ -175,5 +178,4 @@ pub(crate) fn Restore(
 
 	Some(Restored)
 }
-
 

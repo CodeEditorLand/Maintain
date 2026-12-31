@@ -36,7 +36,7 @@ pub fn Fn(
 					match Scope.TypeOf(&Each).as_deref() {
 						Some(Type) if Type.starts_with("Option:") => Each,
 
-						_ => crate::Editor::Project::Expression::Expression::Enum::Some { Value:Box::new(Each) },
+						_ => crate::Editor::Project::Expression::Expression::ExpressionExpression::Some { Value:Box::new(Each) },
 					}
 				},
 
@@ -47,16 +47,6 @@ pub fn Fn(
 }
 
 use crate::Editor::{
-	Lower::Contract::Scope::Struct as Scope,
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Lower::Contract::Scope::ContractScopeRow as Scope,
+	Project::Expression::Expression::ExpressionExpression,
 };

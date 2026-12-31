@@ -45,7 +45,10 @@
 //!   `Gate::Check::Surface::Profile_Matrix_Check` through
 //!   `Route::Preset::Is_Server_Shell`.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::{
+	BBTreeMap,
+	BBTreeSet,
+};
 
 use super::Descriptor;
 

@@ -8,12 +8,12 @@ fn Fn() {
 		Machine::Entry::Declare::Fn("declare var __X__: string | undefined;")
 			.expect("declare var parses");
 
-	assert_eq!(Declare.Kind, Kind::Declare);
+	assert_eq!(Declare.Body.Kind, Kind::Declare);
 
-	let Text = Machine::Entry::Module::Fn(&Module {
+	let Text = Machine::Entry::Module::Fn(&New_Module(Module_Body {
 		Sections:vec![
 			Section::Text("// head\n\n".to_string()),
-			Section::Declaration(Patch {
+			Section::Declaration(New_Patch(Patch_Body {
 				Name:"Kind".to_string(),
 				Value:Value::Union(vec![
 					Value::String("A".to_string()),
@@ -24,8 +24,8 @@ fn Fn() {
 				Doc:None,
 				Type:None,
 				Members:Vec::new(),
-			}),
-			Section::Declaration(Patch {
+			})),
+			Section::Declaration(New_Patch(Patch_Body {
 				Name:"Shape".to_string(),
 				Value:Value::Raw(String::new()),
 				Kind:Kind::Interface,
@@ -33,11 +33,11 @@ fn Fn() {
 				Doc:Some("/** Doc */".to_string()),
 				Type:None,
 				Members:vec!["\tvalue: string;".to_string()],
-			}),
+			})),
 			Section::Declaration(Declare),
 			Section::Text("\n".to_string()),
 		],
-	})
+	}))
 	.expect("module renders");
 
 	assert_eq!(
@@ -79,13 +79,19 @@ fn Fn() {
 	use Syntactic::TypeScript::{
 		Machine,
 		Model::{
-			Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-			Module::{Section::Enum as Section, Struct as Module},
-			Value::Enum as Value,
+			Declare::{
+				Kind::DeclareKindEnum as Kind,
+				Patch::{Body as Patch_Body, New as New_Patch, DeclarePatch as Patch},
+			},
+			Module::{
+				Body as Module_Body,
+				New as New_Module,
+				Section::ModuleSection as Section,
+				ModelModule as Module,
+			},
+			Value::ModelValueEnum as Value,
 		},
 	};
 }
 
-use ::CodegenServices::Services;
-use ::Runtime::Root;
 use LibraryMaintain::Gate;

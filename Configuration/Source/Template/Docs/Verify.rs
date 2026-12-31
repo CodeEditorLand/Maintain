@@ -1189,6 +1189,24 @@ fn Check_Caches(LandRoot:&Path, Out:&mut Outcome) {
 	}
 }
 
+
+/// Canonical ConfigurationOutcome Container kind (`Body = Outcome`).
+Common::Define_Notice_Kind!(
+	OutcomeKind,
+	"ConfigurationOutcome",
+	Outcome,
+	Columns = ["Element_Readmes", "GitHub_Docs", "Links", "Counts", "Caches", "Failures"]
+);
+/// Canonical Container row for one Outcome.
+pub type OutcomeContainer = Common::Notice::Row<OutcomeKind>;
+
+impl Outcome {
+	/// Wraps this Outcome row as one canonical Container row.
+	pub fn As_Container(&self) -> OutcomeContainer {
+		OutcomeContainer::From_Body(format!("ConfigurationOutcome:{}", self.Element_Readmes), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;

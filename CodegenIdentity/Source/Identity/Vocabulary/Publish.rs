@@ -33,7 +33,7 @@ pub fn Fn(
 		true => {
 			Store::Derived::Read::Fn(
 				&Store_Path,
-				Store::Derived::Kind::Enum::IdentifierVocabulary,
+				Store::Derived::Kind::DerivedKindEnum::IdentifierVocabulary,
 			)
 			.ok()
 		},
@@ -58,7 +58,7 @@ pub fn Fn(
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-		Store::Derived::Kind::Enum::IdentifierVocabulary,
+		Store::Derived::Kind::DerivedKindEnum::IdentifierVocabulary,
 		&New,
 	)?;
 

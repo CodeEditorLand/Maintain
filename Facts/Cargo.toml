@@ -27,6 +27,7 @@ Reactor = ["dep:Reactor", "dep:tokio"]
 
 [dependencies]
 # --- Workspace crates ---
+Carrier = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 Reactor = { workspace = true, optional = true }

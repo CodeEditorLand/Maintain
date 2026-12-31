@@ -51,9 +51,9 @@ pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
-pub fn Fn(_LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
+pub fn Fn(_LandRoot:&Path, Preset_Name:Option<&str>) -> ErrorResultType<Vec<&'static str>> {
 	Common::Domain::Route::Gate::Features_Of_Preset(Preset_Name).ok_or_else(|| {
-		Enum::Refused(format!(
+		RuntimeErrorEnum::Refused(format!(
 			"no route preset `{}` for route features",
 			Preset_Name.unwrap_or_default()
 		))
@@ -85,6 +85,7 @@ pub fn DevLog_Active() -> bool { Common::Domain::Route::Gate::DevLog_Active() }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::Build::Resolution::Route::Preset::Preset_Row::Fn as Preset_Row;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

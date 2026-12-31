@@ -11,11 +11,11 @@
 //!   write.
 
 /// Render one repository's branch, its upstream and the distance to it.
-pub(in crate::Integration) fn Fn(Target:&crate::Struct) -> Type<String> {
+pub(in crate::Integration) fn Fn(Target:&crate::RepositoryRepository) -> ErrorResultType<String> {
 	let mut Out = String::new();
 
 	let Handle = git2::Repository::open(&Target.Path).map_err(|Cause| {
-		Enum::Git(format!("open {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("open {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	let Branch = super::Head::Fn(&Handle);
@@ -42,4 +42,4 @@ pub(in crate::Integration) fn Fn(Target:&crate::Struct) -> Type<String> {
 
 use std::fmt::Write as _;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

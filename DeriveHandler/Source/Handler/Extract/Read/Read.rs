@@ -16,7 +16,7 @@ pub fn Fn(
 	Path:&str,
 
 	Wires:Option<&Wires>,
-) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>> {
+) -> Result<Vec<crate::Handler::Project::Handler::ProjectHandlerRow>, Vec<String>> {
 	let Source = M!(Take_Ok(syn::parse_file(Text), Each, Each, {
 		return Err(vec![format!("{Path}: {Each}")]);
 	}));
@@ -61,7 +61,10 @@ pub fn Fn(
 use crate::Handler::{
 	Extract::{
 		Read::ModuleOf::Fn as ModuleOf,
-		Record::{Collector::Struct as Collector, Wires::Struct as Wires},
+		Record::{
+			Collector::RecordCollector as Collector,
+			Wires::RecordWires as Wires,
+		},
 	},
-	Project::{Handler, Wire},
+	Project::Handler,
 };

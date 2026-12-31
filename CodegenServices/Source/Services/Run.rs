@@ -44,16 +44,16 @@
 /// Returns `Enum::Manifest` when the manifest or facts cannot be read, the
 /// manifest does not validate, the shared write stage refuses the generated
 /// TypeScript, or the target cannot be compared or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	let Manifest = super::Record::Manifest::Fn();
 
 	let (Services, Schemas) = super::Facts::Fn(LandRoot)?;
 
 	super::Check::Validate::Fn(&Manifest, &Services, &Schemas)
-		.map_err(Enum::Manifest)?;
+		.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RegistryRows =
-		super::Registry::Rows::Fn(&Manifest).map_err(Enum::Manifest)?;
+		super::Registry::Rows::Fn(&Manifest).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 
@@ -108,4 +108,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

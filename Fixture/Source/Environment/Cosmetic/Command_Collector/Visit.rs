@@ -9,7 +9,7 @@
 //! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the
 //!   parent module owns the shared contract.
 
-impl<'a> Visit<'a> for Struct<'a> {
+impl<'a> Visit<'a> for CosmeticCommand_Collector<'a> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		if let BindingPattern::BindingIdentifier(Ident) = &It.id {
 			if let Some(Init) = &It.init {
@@ -163,4 +163,4 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use super::Struct;
+use super::CosmeticCommand_Collector;

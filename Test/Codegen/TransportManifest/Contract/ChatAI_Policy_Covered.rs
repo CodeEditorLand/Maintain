@@ -30,9 +30,9 @@ fn Fn() {
 	let Dts_Rows =
 		Store::Upstream::VSCodeDTSSurface::Read(&Store_Path).expect("vscode.d.ts rows");
 
-	let Capability_Rows:Vec<&Common::Notice::NoticeBody> = Rows
+	let Capability_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
-		.filter(|Row| Row.Family == "DisabledCapability")
+		.filter(|Row| Row.Body.Family == "DisabledCapability")
 		.collect();
 
 	let Expected:Vec<&str> = match Declared_Default_Chat_Agent {
@@ -54,37 +54,37 @@ fn Fn() {
 	);
 
 	for Row in &Capability_Rows {
-		assert_eq!(Row.Kind, Common::Surface::Kind::Enum::WorkbenchService);
+		assert_eq!(Row.Body.Kind, Common::Surface::Kind::Enum::WorkbenchService);
 
-		assert_eq!(Row.Pattern, Common::Surface::Pattern::Enum::LocalOnly);
+		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::LocalOnly);
 
 		assert_eq!(
-			Row.Implementation,
+			Row.Body.Implementation,
 			Common::Surface::State::Implementation::Enum::Disabled
 		);
 
 		assert_eq!(
-			Row.Verification,
+			Row.Body.Verification,
 			Common::Surface::State::Verification::Enum::None
 		);
 
-		assert_eq!(Row.Owner, "StockRenderer");
+		assert_eq!(Row.Body.Owner, "StockRenderer");
 
-		assert_eq!(Row.Codec, "None");
+		assert_eq!(Row.Body.Codec, "None");
 
-		assert_eq!(Row.ReplyPolicy, "None");
+		assert_eq!(Row.Body.ReplyPolicy, "None");
 
-		assert!(Expected.contains(&Row.Member.as_str()));
+		assert!(Expected.contains(&Row.Body.Member.as_str()));
 
-		assert!(Row.Source.contains("Element/Sky/Public/product.json"));
+		assert!(Row.Body.Source.contains("Element/Sky/Public/product.json"));
 	}
 
 	let Configuration_Keys = Store::Upstream::ContributionConfigurationKey::Read(&Store_Path)
 		.expect("configuration key rows");
 
-	let Policy_Rows:Vec<&Common::Notice::NoticeBody> = Rows
+	let Policy_Rows:Vec<&Common::Notice::SurfaceDescriptor> = Rows
 		.iter()
-		.filter(|Row| Row.Family == "SettingsPolicy")
+		.filter(|Row| Row.Body.Family == "SettingsPolicy")
 		.collect();
 
 	let Resolved:Vec<(&str, String)> = ["ChatAIDisabledSettingId", "WORKSPACE_TRUST_ENABLED"]
@@ -106,24 +106,24 @@ fn Fn() {
 	for Row in &Policy_Rows {
 		let (_, Key) = Resolved
 			.iter()
-			.find(|(Symbol, _)| Row.Member == *Symbol)
+			.find(|(Symbol, _)| Row.Body.Member == *Symbol)
 			.expect("resolved upstream symbol");
 
-		assert!(Row.Source.contains(Key.as_str()));
+		assert!(Row.Body.Source.contains(Key.as_str()));
 
-		assert!(Row.TypeSignature.contains(Key.as_str()));
+		assert!(Row.Body.TypeSignature.contains(Key.as_str()));
 
 		assert_eq!(
-			Row.Implementation,
+			Row.Body.Implementation,
 			Common::Surface::State::Implementation::Enum::Native
 		);
 
-		assert_eq!(Row.Owner, "Mountain");
+		assert_eq!(Row.Body.Owner, "Mountain");
 
-		assert_eq!(Row.Codec, "Hosted::Persistence");
+		assert_eq!(Row.Body.Codec, "Hosted::Persistence");
 
-		assert_eq!(Row.Kind, Common::Surface::Kind::Enum::State);
+		assert_eq!(Row.Body.Kind, Common::Surface::Kind::Enum::State);
 
-		assert_eq!(Row.Pattern, Common::Surface::Pattern::Enum::StateSnapshot);
+		assert_eq!(Row.Body.Pattern, Common::Surface::Pattern::Enum::StateSnapshot);
 	}
 }

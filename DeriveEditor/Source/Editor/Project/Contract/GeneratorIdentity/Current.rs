@@ -9,7 +9,7 @@
 //! - One leaf of `DeriveEditor::Editor::Project::Contract::GeneratorIdentity`; the
 //!   parent module owns the shared contract.
 
-impl Struct {
+impl ContractGeneratorIdentity {
 	/// The identity of the running producer.
 	pub fn Current() -> Self {
 		Self {
@@ -24,4 +24,4 @@ impl Struct {
 	}
 }
 
-use crate::Editor::Project::Contract::GeneratorIdentity::{Producer, Struct};
+use crate::Editor::Project::Contract::GeneratorIdentity::{Producer, ContractGeneratorIdentity};

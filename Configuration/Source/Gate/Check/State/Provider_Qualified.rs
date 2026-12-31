@@ -13,14 +13,14 @@
 /// Check a qualified provider and require the provider list to be qualified.
 pub fn Fn() -> Result<(), String> {
 	let Qualification =
-		Composite::Material::Provider::Qualification::Struct::New(
+		Composite::Material::Provider::Qualification::ProviderQualification::New(
 			"Notation/Seal",
 			"gate:receipt",
 		);
 
 	Qualification.Check()?;
 
-	let Provider = Composite::Material::Provider::Provider::Struct::New(
+	let Provider = Composite::Material::Provider::Provider::ProviderProvider::New(
 		"GateProvider",
 		"Notation/Seal",
 		"Maintain::Gate",

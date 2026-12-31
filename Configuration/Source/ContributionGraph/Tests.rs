@@ -698,34 +698,36 @@ fn dce_plan_rejects_tampered_rows() {
 }
 
 #[test]
-fn documentation_matches_the_generated_contract() {
-	let Module_Text = include_str!("../ContributionGraph.rs");
+fn Validate_Hooks_Refuse_Empty_Edge_And_Finding_Fields() {
+	let Edge = ::ContributionGraph::Model::Edge {
+		From: String::new(),
 
-	assert!(Module_Text.contains("Generator::Fact::Read::Fn"));
+		To: String::from("vs/command/one"),
 
-	assert!(!Module_Text.contains("Build::Contract::Fact::Read::Fn"));
+		Kind: String::from("Contains"),
+	};
 
-	assert!(Module_Text.contains("Derived::ContributionGraphReport"));
+	assert!(::ContributionGraph::Model::Validate_Edge(&Edge).is_err());
 
-	let Leaf_Text = include_str!("../../../ContributionGraph/Source/Facts.rs");
+	let Good = ::ContributionGraph::Model::Edge {
+		From: String::from("vs/extension/one"),
 
-	assert!(Leaf_Text.contains("Generator::Fact::Read::Fn"));
+		To: String::from("vs/command/one"),
 
-	assert!(!Leaf_Text.contains("Build::Contract::Fact::Read::Fn"));
+		Kind: String::from("Contains"),
+	};
 
-	let Generated_Text = include_str!("Generated.rs");
+	assert!(::ContributionGraph::Model::Validate_Edge(&Good).is_ok());
 
-	assert!(
-		Generated_Text.contains("`DIGEST`, `COUNTS` and `Counts` type")
-	);
+	let Finding = ::ContributionGraph::Model::GraphFinding {
+		Severity: String::from("Error"),
 
-	assert!(
-		!Generated_Text.contains("row tables, ID constants and gate functions")
-	);
+		Code: String::new(),
 
-	let Render_Text = include_str!("Render.rs");
+		Message: String::from("message"),
 
-	assert!(Render_Text.contains("five write-if-changed artifacts"));
+		Subject: None,
+	};
 
-	assert!(!Render_Text.contains("six write-if-changed artifacts"));
+	assert!(::ContributionGraph::Model::Validate_GraphFinding(&Finding).is_err());
 }

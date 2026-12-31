@@ -25,7 +25,7 @@ pub mod True;
 
 /// The run settings of one profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RunProfileModelConfiguration {
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload", default = "True::Fn")]
 	pub HotReload:bool,

@@ -9,7 +9,7 @@
 //! - One leaf of `Grammar::Tree::Contract::TreeDirectory`; the parent module
 //!   owns the shared contract.
 
-impl Struct {
+impl ContractTreeDirectory {
 	/// An empty directory node.
 	pub(crate) fn New() -> Self {
 		Self { Directories:BBTreeMap::new(), Leaves:Vec::new() }
@@ -18,4 +18,4 @@ impl Struct {
 
 use bbtree::unsync::BBTreeMap;
 
-use super::Struct;
+use super::ContractTreeDirectory;

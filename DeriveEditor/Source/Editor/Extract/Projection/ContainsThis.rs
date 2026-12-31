@@ -12,77 +12,77 @@
 /// Whether one lowered expression reads the receiver.
 pub fn Fn(Value:&Expression) -> bool {
 	match Value {
-		crate::Editor::Project::Expression::Expression::Enum::This => true,
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::This => true,
 
-		crate::Editor::Project::Expression::Expression::Enum::Member {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Member {
 			Target,
 			..
 		} => Fn(Target),
 
-		crate::Editor::Project::Expression::Expression::Enum::Arithmetic {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Arithmetic {
 			Left,
 
 			Right,
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Compare {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Compare {
 			Left,
 
 			Right,
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Logic {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Logic {
 			Left,
 
 			Right,
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Concat {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Concat {
 			Left,
 
 			Right,
 		} => Fn(Left) || Fn(Right),
 
-		crate::Editor::Project::Expression::Expression::Enum::Record {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Record {
 			Field,
 		} => Field.iter().any(|Each| Fn(&Each.Value)),
 
-		crate::Editor::Project::Expression::Expression::Enum::Local {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Local {
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Boolean {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Boolean {
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Number {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Number {
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Null
-		| crate::Editor::Project::Expression::Expression::Enum::Text {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Null
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Text {
 			..
 		} => false,
 
-		crate::Editor::Project::Expression::Expression::Enum::Int32Coerce {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Int32Coerce {
 			Value,
 		} => Fn(Value),
 
-		crate::Editor::Project::Expression::Expression::Enum::Not { Value }
-		| crate::Editor::Project::Expression::Expression::Enum::IsNone {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Not { Value }
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::IsNone {
 			Value,
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Some {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Some {
 			Value,
 		} => Fn(Value),
 
-		crate::Editor::Project::Expression::Expression::Enum::Narrowed {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Narrowed {
 			Value,
 			..
 		} => Fn(Value),
 
-		crate::Editor::Project::Expression::Expression::Enum::Length {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Length {
 			Target,
 		} => Fn(Target),
 
-		crate::Editor::Project::Expression::Expression::Enum::Invoke {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Invoke {
 			Callee,
 
 			Argument,
@@ -90,55 +90,28 @@ pub fn Fn(Value:&Expression) -> bool {
 
 		// A closure captures its receiver lexically, so a body that reads
 		// `this` makes the value holding the closure a receiver read too.
-		crate::Editor::Project::Expression::Expression::Enum::Lambda {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Lambda {
 			Body,
 			..
 		} => Fn(Body),
 
-		crate::Editor::Project::Expression::Expression::Enum::Call {
+		crate::Editor::Project::Expression::Expression::ExpressionExpression::Call {
 			Argument,
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Method {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Method {
 			Argument,
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Intrinsic {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Intrinsic {
 			Argument,
 			..
 		}
-		| crate::Editor::Project::Expression::Expression::Enum::Construct {
+		| crate::Editor::Project::Expression::Expression::ExpressionExpression::Construct {
 			Argument,
 			..
 		} => Argument.iter().any(Fn),
 	}
 }
 
-use crate::Editor::{
-	Lower,
-	Parse,
-	Project::{
-		Contract::{
-			Diagnostic::Struct as Diagnostic,
-			Fingerprint::Struct as Fingerprint,
-			GeneratorIdentity::Struct as GeneratorIdentity,
-			Module::Struct as Module,
-			Projection::Struct as Projection,
-			SourceIdentity::Struct as SourceIdentity,
-			Span::Struct as Span,
-		},
-		Expression::{
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-		},
-		Model::{
-			Field::Struct as Field,
-			Operation::Struct as Operation,
-			OperationKind::Enum as OperationKind,
-			Parameter::Struct as Parameter,
-			Service::Struct as Service,
-			Type::Struct as Type,
-			Variant::Struct as Variant,
-		},
-	},
-};
+use crate::Editor::Project::Expression::Expression::ExpressionExpression;

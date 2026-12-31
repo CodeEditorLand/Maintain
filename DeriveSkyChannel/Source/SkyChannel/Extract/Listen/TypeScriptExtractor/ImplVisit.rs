@@ -10,12 +10,12 @@
 //! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptExtractor`;
 //!   the parent module owns the shared contract.
 
-impl ::DeriveEditor::Editor::Parse::Visit::Trait<Vec<Listen::Struct>> for Struct<'_> {
+impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Vec<Listen::ProjectListen>> for ListenTypeScriptExtractor<'_> {
 	fn Fn(
 		&self,
 
 		Program:&Syntactic::TypeScript::Oxc::Ast::ast::Program<'_>,
-	) -> Result<Vec<Listen::Struct>, Vec<String>> {
+	) -> Result<Vec<Listen::ProjectListen>, Vec<String>> {
 		let mut Collector = TypeScriptCollector {
 			Events:self.Events,
 
@@ -32,8 +32,8 @@ impl ::DeriveEditor::Editor::Parse::Visit::Trait<Vec<Listen::Struct>> for Struct
 
 use crate::SkyChannel::{
 	Extract::Listen::{
-		TypeScriptCollector::Struct as TypeScriptCollector,
-		TypeScriptExtractor::Struct,
+		TypeScriptCollector::ListenTypeScriptCollector as TypeScriptCollector,
+		TypeScriptExtractor::ListenTypeScriptExtractor,
 	},
 	Project::Listen,
 };

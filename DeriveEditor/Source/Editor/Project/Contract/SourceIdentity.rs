@@ -11,7 +11,7 @@
 
 /// The identity of the source text one projection was derived from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct Struct {
+pub struct ContractSourceIdentity {
 	/// Repository-relative path, so a reader can go and look.
 	pub Path:String,
 
@@ -35,9 +35,37 @@ pub struct Struct {
 	/// revision and fingerprint, so the projection's provenance is the set
 	/// of bytes it was built from, not just the primary file.
 	#[serde(default)]
-	pub Dependency:Vec<Struct>,
+	pub Dependency:Vec<ContractSourceIdentity>,
+}
+
+
+/// Validates one ContractSourceIdentity row: Path is required.
+pub fn Validate_ContractSourceIdentity(Body:&ContractSourceIdentity) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("DeriveEditorContractSourceIdentity: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorContractSourceIdentity Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ContractSourceIdentityKind,
+	"DeriveEditorContractSourceIdentity",
+	ContractSourceIdentity,
+	Columns = ["Path", "Revision", "Fingerprint", "Bytes", "Language", "Dependency"],
+	Validate = Validate_ContractSourceIdentity
+);
+/// Canonical Container row for one ContractSourceIdentity.
+pub type ContractSourceIdentityContainer = Carrier::Row<ContractSourceIdentityKind>;
+
+impl ContractSourceIdentity {
+	/// Wraps this ContractSourceIdentity row as one canonical Container row.
+	pub fn As_Container(&self) -> ContractSourceIdentityContainer {
+		ContractSourceIdentityContainer::From_Body(format!("DeriveEditorContractSourceIdentity:{}", self.Path), self.clone())
+	}
 }
 
 use serde::{Deserialize, Serialize};
 
-use crate::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use crate::Editor::Project::Contract::Fingerprint::ContractFingerprint as Fingerprint;

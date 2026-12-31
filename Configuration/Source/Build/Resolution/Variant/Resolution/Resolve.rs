@@ -15,7 +15,7 @@ pub fn Fn(
 	Flavor:Option<&str>,
 
 	Profile:Option<&str>,
-) -> Type<Resolution> {
+) -> ErrorResultType<Resolution> {
 	let Requested = Variant.map(str::trim).filter(|Each| !Each.is_empty());
 
 	let NamedShell = Requested.and_then(Find_Shell);
@@ -30,7 +30,7 @@ pub fn Fn(
 
 		(Some(Name), None) => {
 			if !Looks_Like_Flavor(Name) {
-				return Err(Enum::Refused(format!(
+				return Err(RuntimeErrorEnum::Refused(format!(
 					"Unknown Variant '{Name}'. Known variants: {}",
 					Shells().join(", ")
 				)));
@@ -83,8 +83,8 @@ pub fn Fn(
 	// falls back to the flavour overlays.
 	let IconVariant = Profile
 		.and_then(crate::Build::Resolution::Profile_Descriptor::Icon_Of_Profile)
-		.and_then(::Icon::Variant::Enum::From_Key)
-		.unwrap_or_else(|| ::Icon::Variant::Enum::Of_Flavors(&Selected));
+		.and_then(::Icon::Variant::IconVariant::From_Key)
+		.unwrap_or_else(|| ::Icon::Variant::IconVariant::Of_Flavors(&Selected));
 
 	let _ = Environment
 		.insert(String::from("IconVariant"), IconVariant.Key().to_string());
@@ -122,32 +122,31 @@ pub fn Fn(
 	})
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+};
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use crate::Build::Resolution::Variant::{
 	Flavor::{
 		Default_Flavor::Fn as Default_Flavor,
-		Exclusive::Const as Exclusive,
 		Find_Shell::Fn as Find_Shell,
-		Flavors::Const as Flavors,
 		Looks_Like_Flavor::Fn as Looks_Like_Flavor,
 		Parse_Flavor::Fn as Parse_Flavor,
 		Validate_Flavor::Fn as Validate_Flavor,
 	},
-	Overlay::{Apply_Overlay::Fn as Apply_Overlay, Unquote::Fn as Unquote},
+	Overlay::{
+		Apply_Overlay::Fn as Apply_Overlay,
+	},
 	Resolution::{
-		Default_Profile::Fn as Default_Profile,
-		Print::Fn as Print,
-		Resolution::Struct as Resolution,
+		Resolution::ResolutionResolutionRow as Resolution,
 	},
 	Route::{
-		Canonical_Route::Fn as Canonical_Route,
-		Presets::Const as Presets,
-		Route_Env::Fn as Route_Env,
-		Route_Of::Fn as Route_Of,
 		Shells::Fn as Shells,
 	},
 	Shell::{

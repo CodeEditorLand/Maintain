@@ -13,11 +13,11 @@
 pub fn Fn(Operator:ast::LogicalOperator) -> Result<Logic, Refusal> {
 	match Operator {
 		ast::LogicalOperator::And => {
-			Ok(crate::Editor::Project::Expression::Logic::Enum::And)
+			Ok(crate::Editor::Project::Expression::Logic::ExpressionLogic::And)
 		},
 
 		ast::LogicalOperator::Or => {
-			Ok(crate::Editor::Project::Expression::Logic::Enum::Or)
+			Ok(crate::Editor::Project::Expression::Logic::ExpressionLogic::Or)
 		},
 
 		_ => {
@@ -32,16 +32,9 @@ pub fn Fn(Operator:ast::LogicalOperator) -> Result<Logic, Refusal> {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
-	Lower::Contract::Refusal::Struct as Refusal,
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+	Lower::Contract::Refusal::ContractRefusal as Refusal,
+	Project::Expression::{
+		Expression::ExpressionExpression as Expression,
+		Logic::ExpressionLogic as Logic,
 	},
 };

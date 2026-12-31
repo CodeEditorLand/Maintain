@@ -6,8 +6,8 @@
 //!   sources: `Common::IPC::Channel`'s `DefineChannels!` table and `Priority`
 //!   match (`Channel.rs`, `Priority/Priority.rs`), `Store::Foundation::
 //!   Vocabulary`'s `IPC` wire constants (`Vocabulary.rs`), and the compact
-//!   `Rows::ROWS` policy tables of `ReactorCommands` and
-//!   `ReactorDomainCommands`.
+//!   `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the canonical
+//!   `IPC::CommandDescriptor` owner.
 //! - `Derive` parses those sources with `syn` (never pattern-matching source
 //!   text) and independently derives, for every authored row, the columns the
 //!   Mountain compile-time expansion produces: `wire` from `channel.AsStr()`,
@@ -20,8 +20,8 @@
 //!   coverage for every derived wire, strict ascending wire order, unique
 //!   channels and wires, capability policy agreement, non-empty target and
 //!   result layout, argument-shape validity (positional order, non-empty unique
-//!   names, no required argument after an optional one), and domain
-//!   `context`/`contract` closed vocabularies.
+//!   names, no required argument after an optional one), and `context`/
+//!   `contract` closed vocabularies for both slices.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields with
 //!   `Generator = "Maintain ReactorDescriptors"`, the `Gate` regeneration
 //!   command and policy `DirectiveOnly` (no artifacts are emitted; the
@@ -72,8 +72,8 @@ pub const Inputs:&[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
 	"Substrate/Store/Source/Foundation/Vocabulary.rs",
-	"Element/Mountain/Configuration/Source/IPC/ReactorCommands/Descriptor/Rows.rs",
-	"Element/Mountain/Configuration/Source/IPC/ReactorDomainCommands/Descriptor/Rows.rs",
+	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
+	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
 ];
 
 /// Input of the Reactor descriptor derivation.
@@ -140,10 +140,10 @@ pub struct Row {
 	/// Fixed fallback policy (`Legacy`).
 	pub Fallback:String,
 
-	/// Authored runtime context name; empty for the file table.
+	/// Authored runtime context name.
 	pub Context:String,
 
-	/// Authored routing contract name; empty for the file table.
+	/// Authored routing contract name.
 	pub Contract:String,
 
 	/// Authored argument specs.
@@ -336,7 +336,7 @@ impl syn::parse::Parse for Channel_Entry {
 }
 
 /// One authored argument parsed from `Rows.rs`.
-struct Source_Arg {
+struct Source_Argument {
 	Name:String,
 
 	Source:String,
@@ -350,7 +350,7 @@ struct Source_Arg {
 struct Source_Row {
 	Channel:String,
 
-	Args:Vec<Source_Arg>,
+	Args:Vec<Source_Argument>,
 
 	Result_Layout:String,
 
@@ -406,10 +406,10 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 		Vocabulary_By_Wire.insert(Wire.clone(), Name.clone());
 	}
 
-	let File_Rows = Parse_Source_Rows(&File_Source, "ReactorCommands/Rows.rs")?;
+	let File_Rows = Parse_Source_Rows(&File_Source, "CommandDescriptor/FileRows.rs")?;
 
 	let Domain_Rows =
-		Parse_Source_Rows(&Domain_Source, "ReactorDomainCommands/Rows.rs")?;
+		Parse_Source_Rows(&Domain_Source, "CommandDescriptor/DomainRows.rs")?;
 
 	let Facts = Table_Facts {
 		Channel_Wires:&Channel_Wires,
@@ -625,7 +625,7 @@ fn Parse_Source_Rows(
 
 			let mut Channel:Option<String> = None;
 
-			let mut Args:Option<Vec<Source_Arg>> = None;
+			let mut Args:Option<Vec<Source_Argument>> = None;
 
 			let mut Result_Layout:Option<String> = None;
 
@@ -695,10 +695,10 @@ fn Parse_Source_Rows(
 }
 
 /// Parse one `args: &[ArgSpec::Struct { ... }, ...]` list.
-fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Arg>, String> {
+fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Argument>, String> {
 	let Array = Array_Of(Expression)?;
 
-	let mut Out:Vec<Source_Arg> = Vec::new();
+	let mut Out:Vec<Source_Argument> = Vec::new();
 
 	for Each in &Array.elems {
 		let syn::Expr::Struct(Structure) = Each else {
@@ -731,7 +731,7 @@ fn Parse_Args(Expression:&syn::Expr) -> Result<Vec<Source_Arg>, String> {
 			}
 		}
 
-		Out.push(Source_Arg {
+		Out.push(Source_Argument {
 			Name:Name
 				.ok_or_else(|| String::from("argument is missing `name`"))?,
 
@@ -906,43 +906,31 @@ fn Derive_Table(
 			Bad_Args.push(format!("{Wire}: {Why}"));
 		}
 
-		let (Context, Contract) = match Kind {
-			Table_Kind::File => {
-				if Source.Context.is_some() || Source.Contract.is_some() {
-					Bad_Routing.push(format!(
-						"{Wire}: the file table declares no context or contract"
-					));
-				}
+		let (Context, Contract) = {
+			let Context = Source.Context.clone().unwrap_or_default();
 
-				(String::new(), String::new())
-			},
+			let Contract = Source.Contract.clone().unwrap_or_default();
 
-			Table_Kind::Domain => {
-				let Context = Source.Context.clone().unwrap_or_default();
+			if ![
+				"Detached",
+				"Runtime",
+				"ApplicationHandle",
+				"RuntimeAndHandle",
+			]
+			.contains(&Context.as_str())
+			{
+				Bad_Routing
+					.push(format!("{Wire}: unknown context `{Context}`"));
+			}
 
-				let Contract = Source.Contract.clone().unwrap_or_default();
+			if !["Request", "ReadOnlyRequest", "Event", "Notification"]
+				.contains(&Contract.as_str())
+			{
+				Bad_Routing
+					.push(format!("{Wire}: unknown contract `{Contract}`"));
+			}
 
-				if ![
-					"Detached",
-					"Runtime",
-					"ApplicationHandle",
-					"RuntimeAndHandle",
-				]
-				.contains(&Context.as_str())
-				{
-					Bad_Routing
-						.push(format!("{Wire}: unknown context `{Context}`"));
-				}
-
-				if !["Request", "ReadOnlyRequest", "Event", "Notification"]
-					.contains(&Contract.as_str())
-				{
-					Bad_Routing
-						.push(format!("{Wire}: unknown contract `{Contract}`"));
-				}
-
-				(Context, Contract)
-			},
+			(Context, Contract)
 		};
 
 		if Source.Target.is_empty() || Source.Result_Layout.is_empty() {
@@ -1086,7 +1074,7 @@ fn Expected_Capability(Kind:Table_Kind, Channel:&str, Wire:&str) -> String {
 }
 
 /// Structural argument-shape problem, or `None` when the specs are valid.
-fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
+fn Args_Problem(Args:&[Source_Argument]) -> Option<String> {
 	let mut Optional_Seen = false;
 
 	let mut Names:BBTreeSet<&str> = BBTreeSet::new();

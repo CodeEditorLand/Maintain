@@ -13,18 +13,18 @@
 
 /// Plan, apply or inspect the dependency update of the tree.
 pub fn Fn(
-	Operation:Option<crate::Update::Contract::Verb::Enum>,
+	Operation:Option<crate::Update::Contract::Verb::ContractVerbEnumType>,
 
-	Mode:Option<crate::Policy::Mode::Enum>,
+	Mode:Option<crate::Policy::Mode::PolicyModeEnum>,
 
-	Ecosystem:Option<::Manifest::Kind::Enum>,
+	Ecosystem:Option<::Manifest::Kind::ManifestKindEnum>,
 
 	DryRun:bool,
 
 	Dangerous:bool,
 
 	Install:bool,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let mut Resolved = crate::Policy::Defaults::Fn();
@@ -44,7 +44,7 @@ pub fn Fn(
 	let Operation = M!(Take_Some_Or(
 		Operation,
 		Chosen,
-		crate::Update::Contract::Verb::Enum::Apply
+		crate::Update::Contract::Verb::ContractVerbEnumType::Apply
 	));
 
 	crate::Update::Execution::Run::Fn(
@@ -52,5 +52,5 @@ pub fn Fn(
 	)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

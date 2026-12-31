@@ -145,7 +145,7 @@ pub struct Plan_Metadata {
 
 impl Plan_Metadata {
 	/// Project the canonical plan resolved by `Build::Resolution::Plan::Fn`.
-	pub fn From_Plan(Plan:&crate::Build::Resolution::Plan::Struct) -> Self {
+	pub fn From_Plan(Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow) -> Self {
 		Self {
 			Schema:Plan.Schema.clone(),
 
@@ -442,7 +442,7 @@ pub struct Package_Manifest {
 		default,
 		skip_serializing_if = "Option::is_none"
 	)]
-	pub Build_Info:Option<Identity::BuildInfo::Struct>,
+	pub Build_Info:Option<Identity::BuildInfo::BuildInfoModelRow>,
 
 	/// The Air sidecar Cargo feature list.
 	#[serde(rename = "airFeatures", default)]
@@ -992,5 +992,8 @@ pub struct Ledger {
 	pub Artifacts:Vec<Ledger_Row>,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::{
+	Deserialize,
+	Serialize,
+};
 use serde_json::Value;

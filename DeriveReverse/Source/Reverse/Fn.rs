@@ -22,18 +22,18 @@
 /// Returns `Enum::Manifest` when the policy or Rest facts cannot be read or
 /// parsed, when a fact table is empty, when a route key has no derivable
 /// target or kind, or when a validation fails.
-pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
+pub fn Derive(LandRoot:&Path) -> ErrorResultType<Derived::Struct::ProjectDerived> {
 	let PolicyFile = LandRoot.join(PolicyPath);
 
 	let Text = Hosted::Scan::File::Text(&PolicyFile).map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
 			PolicyFile.display()
 		))
 	})?;
 
 	let Policy = Extract::Fn::Fn(&Text, PolicyPath).map_err(|Errors| {
-		Enum::Manifest(format!("reverse: {}", Errors.join("; ")))
+		RuntimeErrorEnum::Manifest(format!("reverse: {}", Errors.join("; ")))
 	})?;
 
 	let Knowledge = LandRoot.join(StorePath);
@@ -43,10 +43,10 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 		ProxiesName,
 		Store::Contract::Proxy::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	if Proxies.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: no `{ProxiesName}` rows in the Rest fact tree"
 		)));
 	}
@@ -56,10 +56,10 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 		SchemasName,
 		Store::Contract::Schema::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	if Schemas.is_empty() {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"reverse: no `{SchemasName}` rows in the Rest fact tree"
 		)));
 	}
@@ -67,11 +67,11 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 	let Projected = Projection::Fn::Fn(&Proxies, &Schemas);
 
 	let Facts = Protocol::Fn::Fn(&Proxies, &Schemas).map_err(|Errors| {
-		Enum::Manifest(format!("reverse: {}", Errors.join("; ")))
+		RuntimeErrorEnum::Manifest(format!("reverse: {}", Errors.join("; ")))
 	})?;
 
 	let Sender = Sender::Collect::Fn(LandRoot)
-		.map_err(|Why| Enum::Manifest(format!("reverse: {Why}")))?;
+		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("reverse: {Why}")))?;
 
 	let mut Keys:BBTreeSet<String> = BBTreeSet::new();
 
@@ -85,7 +85,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 	for Key in Policy.RouteKeys.keys() {
 		if !Keys.insert(Key.clone()) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: `{Key}` is both sender-derived and listed in RouteKeyGroups"
 			)));
 		}
@@ -93,7 +93,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 	for Key in Policy.RouteBindings.keys() {
 		if !Keys.contains(Key) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: RouteBindings names `{Key}` but no route key exists"
 			)));
 		}
@@ -101,7 +101,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 	for Key in Policy.RouteKinds.keys() {
 		if !Keys.contains(Key) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: RouteKindOverrides names `{Key}` but no route key exists"
 			)));
 		}
@@ -109,7 +109,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 	for Key in Policy.DynamicShape.keys() {
 		if !Keys.contains(Key) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: DynamicShapeTargets names `{Key}` but no route key exists"
 			)));
 		}
@@ -117,7 +117,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 	for Key in Policy.DynamicProxy.keys() {
 		if !Keys.contains(Key) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: DynamicProxyTargets names `{Key}` but no route key exists"
 			)));
 		}
@@ -128,9 +128,9 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 	let KeyList:Vec<String> = Keys.iter().cloned().collect();
 
 	let Witness = Sender::Fn::Fn(LandRoot, &KeyList)
-		.map_err(|Why| Enum::Manifest(format!("reverse: {Why}")))?;
+		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("reverse: {Why}")))?;
 
-	let mut Rows:Vec<Route::Struct::Struct> = Vec::new();
+	let mut Rows:Vec<Route::Struct::ProjectRoute> = Vec::new();
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
@@ -139,7 +139,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 			Validate::TargetOf::Fn(Key, &Policy, &Facts)?;
 
 		if Shape.is_empty() || Proxy.is_empty() {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: `{Key}` has an empty shape or proxy"
 			)));
 		}
@@ -149,7 +149,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 		let Proxies:Vec<&str> = Proxy.split('|').collect();
 
 		if Shapes.len() != Proxies.len() {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"reverse: `{Key}` has {} shapes and {} proxies",
 				Shapes.len(),
 				Proxies.len()
@@ -158,7 +158,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 		for One in &Shapes {
 			if !Facts.Shapes.contains(*One) {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"reverse: `{Key}` shape `{One}` is not an ExtHost proxy shape in the Store::Contract::Proxy rows"
 				)));
 			}
@@ -172,7 +172,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 					.map(|Each| Each.contains_key(*Method))
 					.unwrap_or(false)
 				{
-					return Err(Enum::Manifest(format!(
+					return Err(RuntimeErrorEnum::Manifest(format!(
 						"reverse: `{Key}` method `{Method}` is not declared on `{One}`"
 					)));
 				}
@@ -185,7 +185,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 
 		for Kind in Kinds {
 			if !Seen.insert(format!("{Key}|{Kind}")) {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"reverse: duplicate row `{Key}` ({Kind})"
 				)));
 			}
@@ -218,7 +218,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 				None => (Vec::new(), Vec::new()),
 			};
 
-			Rows.push(Route::Struct::Struct {
+			Rows.push(Route::Struct::ProjectRoute {
 				Key:Key.clone(),
 
 				Kind,
@@ -244,7 +244,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 		Left.Key.cmp(&Right.Key).then(Left.Kind.cmp(&Right.Kind))
 	});
 
-	Ok(Derived::Struct::Struct { Rows, Protocol:Projected })
+	Ok(Derived::Struct::ProjectDerived { Rows, Protocol:Projected })
 }
 
 /// Derive the reverse route rows from the protocol facts, senders and policy.
@@ -252,7 +252,7 @@ pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when `Derive` refuses.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Route::Struct::ProjectRoute>> {
 	Ok(Derive(LandRoot)?.Rows)
 }
 
@@ -329,7 +329,7 @@ fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
 			.trim_start_matches(':')
 			.trim();
 
-		let Codec = Codec_Of(&Name, Type);
+		let Codec = Codec_Of(&Name, ErrorResultType);
 
 		Names.push(Name);
 
@@ -339,7 +339,7 @@ fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
 
 /// Select the existing DTO codec for one protocol parameter name and type.
 fn Codec_Of(Name:&str, Type:&str) -> String {
-	match (Name, Type) {
+	match (Name, ErrorResultType) {
 		("sourceControlHandle", "number") => String::from("SCMHandle"),
 
 		("historyItemId", "string") => String::from("SCMHistoryItemID"),
@@ -357,7 +357,7 @@ fn Codec_Of(Name:&str, Type:&str) -> String {
 		_ if Name == "token"
 			|| Name == "cancellation"
 			|| Name == "cancellationToken"
-			|| Type.contains("CancellationToken") =>
+			|| ErrorResultType.contains("CancellationToken") =>
 		{
 			String::from("Token")
 		},
@@ -369,7 +369,7 @@ fn Codec_Of(Name:&str, Type:&str) -> String {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Reverse::{
 	Extract,

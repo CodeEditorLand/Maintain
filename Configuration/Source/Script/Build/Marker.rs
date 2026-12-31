@@ -34,7 +34,7 @@ pub mod Directory;
 /// # Errors
 ///
 /// Returns `Enum::IO` when a removal, creation or marker write fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Marker = LandRoot.join("Element/Rest/Target/.LastProfile");
 
 	let Last = match Hosted::Scan::File::Text(&Marker) {
@@ -85,6 +85,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

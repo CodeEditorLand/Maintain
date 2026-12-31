@@ -56,7 +56,7 @@ pub fn Fn(
 		Argument.push(Value_(Each.to_expression(), Scope)?);
 	}
 
-	Ok(crate::Editor::Project::Expression::Expression::Enum::Construct {
+	Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Construct {
 		Argument,
 		Type:Name,
 	})
@@ -66,18 +66,11 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Statement::Value_::Fn as Value_,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Project::Expression::Expression::ExpressionExpression,
 };

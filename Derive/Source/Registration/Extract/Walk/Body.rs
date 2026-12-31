@@ -21,6 +21,6 @@ pub fn Fn(Value:&ast::Function<'_>, Out:&mut Found) {
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Registration::Extract::{
-	Found::Struct as Found,
+	Found::ExtractFoundRow as Found,
 	Walk::Statement::Fn as Statement,
 };

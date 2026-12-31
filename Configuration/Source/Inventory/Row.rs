@@ -17,9 +17,9 @@
 
 /// One manifest as the inventory reports it.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct InventoryRowRow {
 	/// Which ecosystem owns the manifest.
-	pub Kind:Kind::Enum,
+	pub Kind:Kind::ManifestKindEnum,
 
 	/// The absolute path of the manifest file.
 	pub Path:PathBuf,

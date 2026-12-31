@@ -1,7 +1,7 @@
 //! # Script::Release::Sign::Support::Copy::Executable: Mark one copied binary executable.
 
 /// Mark one copied binary executable.
-pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
+pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
 	println!("sign\texecutable\t{}", At.display());
 
 	if DryRun {
@@ -10,11 +10,11 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 
 	#[cfg(unix)]
 	{
-		let mut Permissions = fs::metadata(At).map_err(Enum::IO)?.permissions();
+		let mut Permissions = fs::metadata(At).map_err(RuntimeErrorEnum::IO)?.permissions();
 
 		Permissions.set_mode(0o755);
 
-		fs::set_permissions(At, Permissions).map_err(Enum::IO)?;
+		fs::set_permissions(At, Permissions).map_err(RuntimeErrorEnum::IO)?;
 
 		use std::os::unix::fs::PermissionsExt;
 	}
@@ -24,8 +24,10 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> Type<()> {
 
 use std::{
 	fs,
-	path::{Path, PathBuf},
+	path::Path,
 };
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Command;
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

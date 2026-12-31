@@ -13,10 +13,10 @@
 //! - Does not validate record contents beyond what `Seal::Fn` canonicalises.
 
 /// The logical identity of one metadata record.
-pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
+pub fn Fn(Profile:Profile::IdentityProfile, Value:&Metadata::RecordMetadata) -> Digest::IdentityDigest {
 	let Name = Domain::Name::Fn(
-		Domain::Question::Enum::Knowledge,
-		&Schema::Type::Current,
+		Domain::Question::DomainQuestion::Knowledge,
+		&Schema::IdentitySchema::Current,
 		Profile,
 	);
 

@@ -1,7 +1,7 @@
 //! # Test::Static::Support::Fixture: A scratch directory that holds one test's `Knowledge.redb` store.
 
 /// A scratch directory that holds one test's `Knowledge.redb` store.
-pub(crate) struct Struct {
+pub(crate) struct SupportFixtureRow {
 	/// The scratch directory path.
 	pub(crate) Root:PathBuf,
 }

@@ -23,4 +23,4 @@ pub fn Fn(Text:&str, Path:&str, Type:&str) -> Result<bool, Vec<String>> {
 	crate::Editor::Parse::Fn::Fn(Text, Path, Probe { Type })
 }
 
-use crate::Editor::Extract::Import::Probe::Struct as Probe;
+use crate::Editor::Extract::Import::Probe::ImportProbe as Probe;

@@ -2,7 +2,7 @@
 
 /// The request document Maintain writes for Rest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractRequestRow {
 	/// `land.rest.bundle.request.v1`.
 	#[serde(rename = "schema")]
 	pub Schema:String,
@@ -64,28 +64,18 @@ pub struct Struct {
 	pub Cache_Key:String,
 }
 
-use std::path::{Component, Path, PathBuf};
-
 use bbtree::unsync::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use serde::{
+	Deserialize,
+	Serialize,
+};
 
 use crate::Build::{
-	Contract::Decision,
 	Transaction::Bundle::{
-		Contract::{
-			Handoff::Struct as Handoff,
-			ManifestSchema::Const as MANIFEST_SCHEMA,
-			RequestSchema::Const as REQUEST_SCHEMA,
-		},
 		Handoff::{
 			Cache_Key::Fn as Cache_Key,
-			Ensure::Fn as Ensure,
-			Safe_Relative::Fn as Safe_Relative,
-			Safe_URL_Path::Fn as Safe_URL_Path,
 			Source_Digest::Fn as Source_Digest,
-			Validate_Manifest::Fn as Validate_Manifest,
 		},
 	},
 };
-use self::Struct as Request;
+use self::ContractRequestRow as Request;

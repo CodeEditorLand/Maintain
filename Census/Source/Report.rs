@@ -12,7 +12,7 @@
 
 /// The counts for one tree walk.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Struct {
+pub struct CensusReportRow {
 	/// Number of `.rs` files read.
 	pub Files:usize,
 

@@ -32,9 +32,9 @@ pub(crate) fn Fn(
 	EnvironmentVariables:&BBTreeMap<String, String>,
 
 	Reload:Option<&Generation>,
-) -> Type<()> {
+) -> RunErrorResultType<()> {
 	let Some((Program, Args)) = Command.split_first() else {
-		return Err(Enum::ProcessStart("Empty command".to_string()));
+		return Err(RunErrorRunError::ProcessStart("Empty command".to_string()));
 	};
 
 	Start::Fn(&Command.join(" "));
@@ -83,7 +83,7 @@ pub(crate) fn Fn(
 	}
 	.map_err(|Cause| {
 		let Detail = match &Cause {
-			::Generator::Runtime::Error::Enum::Command(Message) => Message
+			::Generator::Runtime::Error::RuntimeErrorEnum::Command(Message) => Message
 				.strip_prefix(&format!("{Resolved}: "))
 				.unwrap_or(Message)
 				.to_string(),
@@ -91,7 +91,7 @@ pub(crate) fn Fn(
 			_ => Cause.to_string(),
 		};
 
-		Enum::ProcessStart(format!("Failed to start {}: {}", Resolved, Detail))
+		RunErrorRunError::ProcessStart(format!("Failed to start {}: {}", Resolved, Detail))
 	})?;
 
 	match Code == 0 {
@@ -104,7 +104,7 @@ pub(crate) fn Fn(
 		false => {
 			Complete::Fn(false);
 
-			Err(Enum::ProcessExit(Code))
+			Err(RunErrorRunError::ProcessExit(Code))
 		},
 	}
 }
@@ -112,7 +112,7 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use ::RunError::{Enum, Result::Type};
+use ::RunError::{RunErrorRunError, Result::RunErrorResultType};
 
 use ::RunLog::Line::{Complete, Start};
 

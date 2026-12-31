@@ -7,7 +7,7 @@
 /// function returning `Result` would have to prove `Update` for the error type;
 /// the envelope keeps the refusal reason without that constraint.
 #[derive(Serialize, Deserialize)]
-pub(in crate::Demand) enum Enum {
+pub(in crate::Demand) enum EvaluationLowered {
 	/// A lowered projection serialised as JSON.
 	Projection(Projection),
 
@@ -16,4 +16,4 @@ pub(in crate::Demand) enum Enum {
 }
 
 use serde::{Deserialize, Serialize};
-use ::DeriveEditor::Editor::Project::Contract::Projection::Struct as Projection;
+use ::DeriveEditor::Editor::Project::Contract::Projection::ContractProjection as Projection;

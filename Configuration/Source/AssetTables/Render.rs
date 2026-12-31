@@ -456,7 +456,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	let Icons_Ok = !Output.Icons.is_empty()
 		&& Output.Icons.iter().all(|Row| {
-			::Icon::Variant::Enum::From_Key(&Row.Key).is_some()
+			::Icon::Variant::IconVariant::From_Key(&Row.Key).is_some()
 				&& Row.Key == Row.Key.to_ascii_lowercase()
 				&& !Row.Label.is_empty()
 				&& !Row.Source.is_empty()

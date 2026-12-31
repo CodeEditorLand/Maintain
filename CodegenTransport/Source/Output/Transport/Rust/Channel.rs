@@ -21,16 +21,16 @@
 //!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest channel into column tokens.
-pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
+pub fn Fn(Rows:&[Channel], Table:&mut super::Table::RustTable) {
 	let ID:Vec<TokenStream> =
-		Rows.iter().map(|Row| Table.Index(Row.ID.AsStr())).collect();
+		Rows.iter().map(|Row| Table.Index(Row.NoticeID.as_str())).collect();
 
 	Table.Column("ID", ID);
 
 	let Wire:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", Row.Wire.Rust());
+			let Variant = format_ident!("{}", Row.Body.Wire.Rust());
 
 			quote! { Wire::#Variant }
 		})
@@ -41,7 +41,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let NumericID:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Literal = Literal::u32_unsuffixed(Row.NumericID);
+			let Literal = Literal::u32_unsuffixed(Row.Body.NumericID);
 
 			quote! { #Literal }
 		})
@@ -52,7 +52,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let Kind:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			let Variant = format_ident!("{}", format!("{:?}", Row.Kind));
+			let Variant = format_ident!("{}", format!("{:?}", Row.Body.Kind));
 
 			quote! { ChannelKind::#Variant }
 		})
@@ -71,7 +71,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let mut MethodOffset:usize = 0;
 
 	for Row in Rows {
-		for Name in &Row.Methods {
+		for Name in &Row.Body.Methods {
 			Methods.push(Table.Index(Name));
 
 			MethodOffset += 1;
@@ -101,7 +101,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let mut EventOffset:usize = 0;
 
 	for Row in Rows {
-		for Name in &Row.Events {
+		for Name in &Row.Body.Events {
 			Events.push(Table.Index(Name));
 
 			EventOffset += 1;
@@ -125,7 +125,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let ProxyID:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Proxy {
+			match &Row.Body.Proxy {
 				Some(Value) => Table.Index(&Value.ID),
 
 				None => Table.OptionalIndex(None),
@@ -138,7 +138,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let ProxyInterface:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Proxy {
+			match &Row.Body.Proxy {
 				Some(Value) => Table.Index(&Value.Interface),
 
 				None => Table.OptionalIndex(None),
@@ -151,7 +151,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let HandlerWire:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Handler {
+			match &Row.Body.Handler {
 				Some(Value) => Table.Index(&Value.Wire),
 
 				None => Table.OptionalIndex(None),
@@ -164,7 +164,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let HandlerModule:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Handler {
+			match &Row.Body.Handler {
 				Some(Value) => Table.Index(&Value.Module),
 
 				None => Table.OptionalIndex(None),
@@ -177,7 +177,7 @@ pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let HandlerFunction:Vec<TokenStream> = Rows
 		.iter()
 		.map(|Row| {
-			match &Row.Handler {
+			match &Row.Body.Handler {
 				Some(Value) => Table.Index(&Value.Function),
 
 				None => Table.OptionalIndex(None),

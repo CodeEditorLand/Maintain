@@ -5,10 +5,10 @@
 pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 	Store:&Path,
 
-	ScopeName:Scope::Enum,
+	ScopeName:Scope::KnowledgeScopeEnum,
 
 	Record:&T,
-) -> Type<String> {
+) -> ErrorResultType<String> {
 	let Identity = Seal(Record)?;
 
 	let Path = File(Store, ScopeName.Text(), &Identity)?;
@@ -59,14 +59,14 @@ pub(in crate::Exchange) fn Fn<T:Serialize + serde::de::DeserializeOwned>(
 
 	let Temporary = Stage.join("record.redb");
 
-	let Result = (|| -> Type<()> {
-		let Database = Database::Type::Fn(&Temporary)?;
+	let Result = (|| -> ErrorResultType<()> {
+		let Database = Database::KnowledgeDatabase::Fn(&Temporary)?;
 
 		Database.Publish(&[
 			(
 				Metadata,
 				MetadataKey,
-				&serde_json::to_vec(&Record::Metadata::Type {
+				&serde_json::to_vec(&Record::Metadata::RecordMetadata {
 					Derivation:Derivation.to_owned(),
 
 					Projection:Schema.to_owned(),
@@ -119,7 +119,7 @@ use Tabular::Storage::Table::{
 	Structure::Record::Receipt::Const as Receipt,
 };
 use Intake::Contract::Schema::Const as Schema;
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Knowledge::{Database, Record, Scope};
 
 use super::{

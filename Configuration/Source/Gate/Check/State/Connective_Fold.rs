@@ -14,19 +14,19 @@
 pub fn Fn() -> Result<(), String> {
 	let Graph = Graph_Type::Fold(
 		vec![
-			Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+			Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
 				"Gate".to_string(),
 			),
-			Compositional::Graph::Vocabulary::Node::Enum::Material(
+			Compositional::Graph::Vocabulary::Node::VocabularyNode::Material(
 				"Check".to_string(),
 			),
 		],
-		vec![Compositional::Graph::Structure::Connection::Struct::New(
-			Compositional::Graph::Vocabulary::Node::Enum::Assembly(
+		vec![Compositional::Graph::Structure::Connection::StructureConnection::New(
+			Compositional::Graph::Vocabulary::Node::VocabularyNode::Assembly(
 				"Gate".to_string(),
 			),
-			Compositional::Graph::Vocabulary::Edge::Enum::Uses,
-			Compositional::Graph::Vocabulary::Node::Enum::Material(
+			Compositional::Graph::Vocabulary::Edge::VocabularyEdge::Uses,
+			Compositional::Graph::Vocabulary::Node::VocabularyNode::Material(
 				"Check".to_string(),
 			),
 		)],
@@ -44,6 +44,6 @@ pub fn Fn() -> Result<(), String> {
 	}
 }
 
-use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
+use Compositional::Graph::Structure::Connective::StructureConnective as Graph_Type;
 
 use ::MaintainDeclaration::Assembly;

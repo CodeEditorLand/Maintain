@@ -57,11 +57,11 @@ fn Marker_Count(Root:&Path, Check:&str, Name:&str) -> usize {
 	TestSupport::Stage::Marker_Count::Fn(Root, Outcome_Cache::Namespace, &Slot)
 }
 
-fn Build_Ledger(Producer:&str, Version:&str, Outputs:Vec<String>) -> LibraryMaintain::Registry::Ledger::Struct {
-	LibraryMaintain::Registry::Ledger::Struct {
+fn Build_Ledger(Producer:&str, Version:&str, Outputs:Vec<String>) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		Schema:String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
 			ID:String::from("Test.Generator"),
 
 			Owner:String::from("Test"),
@@ -394,7 +394,7 @@ fn GenerationSpliceCheckCachesPerFileOutcomes() {
 	assert_eq!(Marker_Count(&Root, SPLICE_CHECK, Source), 0);
 
 	// An allowlisted source is skipped without reading and always passes.
-	let Allowlisted = LibraryMaintain::Registry::Ledger::Struct {
+	let Allowlisted = LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 		SpliceAllow:vec![Source.to_string()],
 
 		..Ledger

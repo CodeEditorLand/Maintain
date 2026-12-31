@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the channel and event artefact children
-//!   `Channel`, `ChannelEvent`, `Route`, `SkyChannel`, `SkyEvent` and `Stub`;
+//!   `Channel`, `ChannelEvent`, `Route`, `SkyChannel` and `SkyEvent`;
 //!   owns no definition.
 //!
 //! ## Limits
@@ -19,5 +19,3 @@ pub mod ChannelEvent;
 pub mod SkyChannel;
 
 pub mod SkyEvent;
-
-pub mod Stub;

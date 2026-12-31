@@ -11,7 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Run the producer builds the claims say are needed, until they settle.
-pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
+pub fn Fn(Cap:u32, Store:Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -23,7 +23,7 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 
 	let Outcome =
 		::KnowledgeCore::Dispatch::Fn::Fn(std::path::Path::new(&Store), Cap)
-			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!(
 		"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
@@ -45,5 +45,5 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

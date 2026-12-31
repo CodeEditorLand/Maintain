@@ -49,7 +49,7 @@ pub fn Fn(
 		},
 	}
 
-	Ok(crate::Editor::Project::Expression::Expression::Enum::Method {
+	Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Method {
 		Argument,
 		Name:Name.to_string(),
 	})
@@ -57,18 +57,11 @@ pub fn Fn(
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Expression::Promote::Fn as Promote,
 	},
-	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
-	},
+	Project::Expression::Expression::ExpressionExpression,
 };

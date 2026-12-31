@@ -38,16 +38,13 @@ pub(crate) fn Fn(Config:&RunConfig) {
 
 use std::process::Stdio;
 
-use Evidential::Record::Word::Enum::Enum as Word;
+use Evidential::Record::Word::Enum::RecordWord as Word;
+
 use ::Runtime::Report;
 
-use ::RunError::{Enum, Result::Type};
+use ::RunLog::Status::{
+	HotReload,
+	Watch,
+};
 
-use ::RunMerge::Validate;
-
-use ::RunProfileModel::Entry::Struct as Profile;
-
-use ::RunLog::{Line::{Complete, Start}, Status::{HotReload, Watch}};
-
-use ::RunConfig::Struct as RunConfig;
-
+use ::RunConfig::RunConfiguration as RunConfig;

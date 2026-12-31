@@ -2,16 +2,16 @@
 
 /// Plan the resolution check that follows a rewrite.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
 	LandRoot:&Path,
 
 	Out:&mut Struct,
 ) {
-	if Resolved.Mode != Mode::Enum::Latest
-		|| !Ecosystem::Keep::Fn(Kind::Enum::NPM, Ecosystem)
+	if Resolved.Mode != Mode::PolicyModeEnum::Latest
+		|| !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem)
 	{
 		return;
 	}
@@ -20,10 +20,10 @@ pub(crate) fn Fn(
 		return;
 	}
 
-	Out.Actions.push(Action::Enum::Command {
+	Out.Actions.push(Action::ModelActionEnum::Command {
 		Args:vec!["-c".to_string(), Resolved.Verify.Command.clone()],
 		CWD:LandRoot.to_path_buf(),
-		Ecosystem:Kind::Enum::NPM,
+		Ecosystem:Kind::ManifestKindEnum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
 		Program:Shell_Program::Fn(),
 	});
@@ -31,22 +31,22 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
+
 use ::Runtime::Shell::Resolve::Program as Shell_Program;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
+use ::Manifest::{
+	Kind,
+	NPM,
+};
+
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
+		Planning::Plan::{
+			Model::Action,
+			PlanningPlanRow,
 		},
 	},
 };

@@ -101,7 +101,7 @@ pub fn Fresh_Certificate_With(
 
 	Root:&Path,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Vec<Hosted::Certificate::Problem> {
 	Hosted::Certificate::Fresh_With(
 		Certificate,
@@ -153,7 +153,7 @@ pub fn Resolve_Certificate_Row_With<'a>(
 
 	Root:&'a Path,
 
-	Snapshot:Option<&'a Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> impl Fn(
 	&Hosted::Certificate::DigestRow,
 
@@ -197,7 +197,7 @@ fn Resolve_Certificate_Digest(
 
 	Root:&Path,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<(String, u64), String>> {
 	if Row.Kind == "Glob" {
 		return Digests
@@ -225,7 +225,7 @@ pub fn Derived_Section_Path(Path:&str) -> bool {
 /// is absent or cannot be opened so callers keep the per-kind error path.
 pub fn Open_Derived_Snapshot(
 	Root:&Path,
-) -> Option<Store::Derived::Read::Snapshot::Type> {
+) -> Option<Store::Derived::Read::Snapshot::ReadSnapshotType> {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	match Store.is_file() {
@@ -251,7 +251,7 @@ pub fn Section_Bytes(
 
 	Path:&str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<Vec<u8>, String>> {
 	let Section = Path.strip_prefix("Target/Knowledge.redb#")?;
 
@@ -369,7 +369,7 @@ fn Section_Digest(
 
 	Path:&str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
 ) -> Option<Result<(String, u64), String>> {
 	Section_Bytes(Root, Path, Snapshot).map(|Bytes| {
 		Bytes.map(|Bytes| {
@@ -550,7 +550,7 @@ fn JSON_Rows<T:serde::Serialize>(
 }
 
 /// Deterministic text encoding of one derived row for a stable section digest.
-fn Encode_Derived_Row(Row:&Store::Derived::Row::Type) -> String {
+fn Encode_Derived_Row(Row:&Store::Derived::Row::DerivedRowType) -> String {
 	let mut Out = format!(
 		"{}\t{}\t{}\t{}",
 		Row.Kind.Name(),
@@ -567,17 +567,17 @@ fn Encode_Derived_Row(Row:&Store::Derived::Row::Type) -> String {
 		Out.push('=');
 
 		match &Column.Value {
-			Store::Derived::Value::Enum::Text(Text) => Out.push_str(Text),
+			Store::Derived::Value::DerivedValueEnum::Text(Text) => Out.push_str(Text),
 
-			Store::Derived::Value::Enum::Flag(Flag) => {
+			Store::Derived::Value::DerivedValueEnum::Flag(Flag) => {
 				Out.push_str(if *Flag { "true" } else { "false" })
 			},
 
-			Store::Derived::Value::Enum::Unsigned(Number) => {
+			Store::Derived::Value::DerivedValueEnum::Unsigned(Number) => {
 				Out.push_str(&Number.to_string())
 			},
 
-			Store::Derived::Value::Enum::TextList(Items) => {
+			Store::Derived::Value::DerivedValueEnum::TextList(Items) => {
 				Out.push_str(&Items.join("\u{1f}"))
 			},
 		}
@@ -586,8 +586,8 @@ fn Encode_Derived_Row(Row:&Store::Derived::Row::Type) -> String {
 	Out
 }
 
-fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
-	super::Model::Digest_Row::Struct {
+fn Symbolic(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+	super::Model::Digest_Row::ModelDigest_RowRow {
 		Path:Path.to_string(),
 
 		Kind:String::from("Symbolic"),
@@ -600,8 +600,8 @@ fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
 	}
 }
 
-fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
-	super::Model::Digest_Row::Struct {
+fn Missing(Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
+	super::Model::Digest_Row::ModelDigest_RowRow {
 		Path:Path.to_string(),
 
 		Kind:String::from("Missing"),
@@ -627,12 +627,12 @@ pub fn Clean(Declared:&str) -> &str {
 }
 
 /// Classify and digest one declared input.
-pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
+pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	Input_With(Root, Declared, None)
 }
 
 /// Classify and digest every declared input in declaration order.
-pub fn Inputs(Root:&Path, Declared:&[&str]) -> Vec<super::Model::Digest_Row::Struct> {
+pub fn Inputs(Root:&Path, Declared:&[&str]) -> Vec<super::Model::Digest_Row::ModelDigest_RowRow> {
 	Declared.iter().map(|Each| Input(Root, *Each)).collect()
 }
 
@@ -643,8 +643,8 @@ pub fn Input_With(
 
 	Declared:&str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
-) -> super::Model::Digest_Row::Struct {
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	let Path = Clean(Declared);
 
 	let Has_Glob = Path.contains('*') || Path.contains('?');
@@ -658,7 +658,7 @@ pub fn Input_With(
 
 	if Path.starts_with("Target/Knowledge.redb#") {
 		if let Some(Ok((SHA, Bytes))) = Section_Digest(Root, Path, Snapshot) {
-			return super::Model::Digest_Row::Struct {
+			return super::Model::Digest_Row::ModelDigest_RowRow {
 				Path:Path.to_string(),
 
 				Kind:String::from("File"),
@@ -676,7 +676,7 @@ pub fn Input_With(
 
 	if Full.is_file() {
 		if let Ok((SHA, Bytes)) = File(&Full) {
-			return super::Model::Digest_Row::Struct {
+			return super::Model::Digest_Row::ModelDigest_RowRow {
 				Path:Path.to_string(),
 
 				Kind:String::from("File"),
@@ -692,7 +692,7 @@ pub fn Input_With(
 
 	if Full.is_dir() {
 		if let Ok((SHA, Bytes)) = Directory(&Full) {
-			return super::Model::Digest_Row::Struct {
+			return super::Model::Digest_Row::ModelDigest_RowRow {
 				Path:Path.to_string(),
 
 				Kind:String::from("Directory"),
@@ -708,7 +708,7 @@ pub fn Input_With(
 
 	if Has_Glob {
 		if let Ok((SHA, Bytes)) = Glob(Root, Path) {
-			return super::Model::Digest_Row::Struct {
+			return super::Model::Digest_Row::ModelDigest_RowRow {
 				Path:Path.to_string(),
 
 				Kind:String::from("Glob"),
@@ -730,7 +730,7 @@ pub fn Input_With(
 }
 
 /// Classify and digest one declared output.
-pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
+pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	Output_With(Root, Declared, None)
 }
 
@@ -741,8 +741,8 @@ pub fn Output_With(
 
 	Declared:&str,
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
-) -> super::Model::Digest_Row::Struct {
+	Snapshot:Option<&Store::Derived::Read::Snapshot::ReadSnapshotType>,
+) -> super::Model::Digest_Row::ModelDigest_RowRow {
 	let (Path, Section) = match Declared.split_once('#') {
 		Some((Path, _)) => (Path, true),
 
@@ -789,7 +789,7 @@ pub fn Output_With(
 		("Missing", String::new(), 0)
 	};
 
-	super::Model::Digest_Row::Struct {
+	super::Model::Digest_Row::ModelDigest_RowRow {
 		Path:Declared.to_string(),
 
 		Kind:Kind.to_string(),
@@ -820,16 +820,16 @@ pub fn Output_With(
 pub struct Session<'a> {
 	Root:&'a Path,
 
-	Snapshot:Option<&'a Store::Derived::Read::Snapshot::Type>,
+	Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
 
 	Persistent:Option<Hosted::Derivation::Incremental::Policy>,
 
 	Inputs: std::sync::Mutex<
-		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::Struct>,
+		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::ModelDigest_RowRow>,
 	>,
 
 	Outputs: std::sync::Mutex<
-		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::Struct>,
+		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::ModelDigest_RowRow>,
 	>,
 
 	Files: std::sync::Mutex<
@@ -881,7 +881,7 @@ impl<'a> Session<'a> {
 	pub fn New(
 		Root:&'a Path,
 
-		Snapshot:Option<&'a Store::Derived::Read::Snapshot::Type>,
+		Snapshot:Option<&'a Store::Derived::Read::Snapshot::ReadSnapshotType>,
 	) -> Self {
 		Hosted::Scan::Cache::Bind(Root);
 
@@ -1001,7 +1001,7 @@ impl<'a> Session<'a> {
 	}
 
 	/// Classify and digest one declared input, memoized for this session.
-	pub fn Input(&self, Declared:&str) -> super::Model::Digest_Row::Struct {
+	pub fn Input(&self, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let Path = Clean(Declared).to_string();
 
 		if let Some(Found) = Lock(&self.Inputs).get(&Path) {
@@ -1015,7 +1015,7 @@ impl<'a> Session<'a> {
 		Row
 	}
 
-	fn Compute_Input(&self, Path:&str) -> super::Model::Digest_Row::Struct {
+	fn Compute_Input(&self, Path:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let Has_Glob = Path.contains('*') || Path.contains('?');
 
 		if Path.is_empty()
@@ -1027,7 +1027,7 @@ impl<'a> Session<'a> {
 
 		if Path.starts_with("Target/Knowledge.redb#") {
 			if let Some(Ok((SHA, Bytes))) = self.Section_Digest(Path) {
-				return super::Model::Digest_Row::Struct {
+				return super::Model::Digest_Row::ModelDigest_RowRow {
 					Path:Path.to_string(),
 
 					Kind:String::from("File"),
@@ -1045,7 +1045,7 @@ impl<'a> Session<'a> {
 
 		if Full.is_file() {
 			if let Some((SHA, Bytes)) = self.File_Digest(&Full) {
-				return super::Model::Digest_Row::Struct {
+				return super::Model::Digest_Row::ModelDigest_RowRow {
 					Path:Path.to_string(),
 
 					Kind:String::from("File"),
@@ -1061,7 +1061,7 @@ impl<'a> Session<'a> {
 
 		if Full.is_dir() {
 			if let Some((SHA, Bytes)) = self.Directory_Digest(&Full) {
-				return super::Model::Digest_Row::Struct {
+				return super::Model::Digest_Row::ModelDigest_RowRow {
 					Path:Path.to_string(),
 
 					Kind:String::from("Directory"),
@@ -1077,7 +1077,7 @@ impl<'a> Session<'a> {
 
 		if Has_Glob {
 			if let Some((SHA, Bytes)) = self.Glob_Digest(Path) {
-				return super::Model::Digest_Row::Struct {
+				return super::Model::Digest_Row::ModelDigest_RowRow {
 					Path:Path.to_string(),
 
 					Kind:String::from("Glob"),
@@ -1099,7 +1099,7 @@ impl<'a> Session<'a> {
 	}
 
 	/// Classify and digest one declared output, memoized for this session.
-	pub fn Output(&self, Declared:&str) -> super::Model::Digest_Row::Struct {
+	pub fn Output(&self, Declared:&str) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		if let Some(Found) = Lock(&self.Outputs).get(Declared) {
 			return Found.clone();
 		}
@@ -1114,7 +1114,7 @@ impl<'a> Session<'a> {
 	fn Compute_Output(
 		&self,
 		Declared:&str,
-	) -> super::Model::Digest_Row::Struct {
+	) -> super::Model::Digest_Row::ModelDigest_RowRow {
 		let (Path, Section) = match Declared.split_once('#') {
 			Some((Path, _)) => (Path, true),
 
@@ -1161,7 +1161,7 @@ impl<'a> Session<'a> {
 			("Missing", String::new(), 0)
 		};
 
-		super::Model::Digest_Row::Struct {
+		super::Model::Digest_Row::ModelDigest_RowRow {
 			Path:Declared.to_string(),
 
 			Kind:Kind.to_string(),
@@ -1387,13 +1387,13 @@ impl<'a> Session<'a> {
 
 		Rows:&[Hosted::Certificate::DigestRow],
 	) -> String {
-		let Current:Vec<super::Model::Digest_Row::Struct> = Rows
+		let Current:Vec<super::Model::Digest_Row::ModelDigest_RowRow> = Rows
 			.iter()
 			.map(|Row| {
 				let (State, SHA, Bytes) =
 					self.Certificate_Row_State(Certificate, Row);
 
-				super::Model::Digest_Row::Struct {
+				super::Model::Digest_Row::ModelDigest_RowRow {
 					Path:Row.Path.clone(),
 
 					Kind:format!("{}\u{1f}{State}", Row.Kind),
@@ -1612,10 +1612,10 @@ pub fn Restore_Stage_Section(
 /// Decode canonical `Encode_Derived_Row` lines back into typed rows for one
 /// kind; requires the decoded rows to re-encode to exactly `Bytes`.
 fn Decode_Derived_Rows(
-	Kind:Store::Derived::Kind::Enum,
+	Kind:Store::Derived::Kind::DerivedKindEnum,
 
 	Bytes:&[u8],
-) -> Option<Vec<Store::Derived::Row::Type>> {
+) -> Option<Vec<Store::Derived::Row::DerivedRowType>> {
 	if Bytes.is_empty() {
 		return Some(Vec::new());
 	}
@@ -1626,7 +1626,7 @@ fn Decode_Derived_Rows(
 
 	let Schema = Store::Derived::Schema::For::Fn(Kind);
 
-	let mut Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for Line in Body.split('\n') {
 		let Fields:Vec<&str> = Line.split('\t').collect();
@@ -1635,7 +1635,7 @@ fn Decode_Derived_Rows(
 			return None;
 		}
 
-		let mut Values:Vec<Store::Derived::Column::Type> = Vec::new();
+		let mut Values:Vec<Store::Derived::Column::DerivedColumn> = Vec::new();
 
 		for Field in &Fields[4..] {
 			let (Name, Raw) = Field.split_once('=')?;
@@ -1647,12 +1647,12 @@ fn Decode_Derived_Rows(
 			}
 
 			let Value = match Declared.Shapes[0] {
-				Store::Derived::Schema::Shape::Enum::Text => {
-					Store::Derived::Value::Enum::Text(Raw.to_string())
+				Store::Derived::Schema::Shape::SchemaShapeEnum::Text => {
+					Store::Derived::Value::DerivedValueEnum::Text(Raw.to_string())
 				},
 
-				Store::Derived::Schema::Shape::Enum::Flag => {
-					Store::Derived::Value::Enum::Flag(match Raw {
+				Store::Derived::Schema::Shape::SchemaShapeEnum::Flag => {
+					Store::Derived::Value::DerivedValueEnum::Flag(match Raw {
 						"true" => true,
 
 						"false" => false,
@@ -1661,12 +1661,12 @@ fn Decode_Derived_Rows(
 					})
 				},
 
-				Store::Derived::Schema::Shape::Enum::Unsigned => {
-					Store::Derived::Value::Enum::Unsigned(Raw.parse().ok()?)
+				Store::Derived::Schema::Shape::SchemaShapeEnum::Unsigned => {
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Raw.parse().ok()?)
 				},
 
-				Store::Derived::Schema::Shape::Enum::TextList => {
-					Store::Derived::Value::Enum::TextList(
+				Store::Derived::Schema::Shape::SchemaShapeEnum::TextList => {
+					Store::Derived::Value::DerivedValueEnum::TextList(
 						match Raw.is_empty() {
 							true => Vec::new(),
 
@@ -1678,14 +1678,14 @@ fn Decode_Derived_Rows(
 				},
 			};
 
-			Values.push(Store::Derived::Column::Type {
+			Values.push(Store::Derived::Column::DerivedColumn {
 				Name:Name.to_string(),
 
 				Value,
 			});
 		}
 
-		let Row = Store::Derived::Row::Type {
+		let Row = Store::Derived::Row::DerivedRowType {
 			Kind,
 
 			Key:Fields[1].to_string(),
@@ -1816,31 +1816,31 @@ mod Test {
 		Channels:Vec<&str>,
 
 		Deleted:u64,
-	) -> Store::Derived::Row::Type {
-		Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::StateAuthority,
+	) -> Store::Derived::Row::DerivedRowType {
+		Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
 			Key:Key.to_string(),
 
 			Values:vec![
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Authority"),
 
-					Value:Store::Derived::Value::Enum::Text(
+					Value:Store::Derived::Value::DerivedValueEnum::Text(
 						Authority.to_string(),
 					),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Channels"),
 
-					Value:Store::Derived::Value::Enum::TextList(
+					Value:Store::Derived::Value::DerivedValueEnum::TextList(
 						Channels.into_iter().map(String::from).collect(),
 					),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Deleted"),
 
-					Value:Store::Derived::Value::Enum::Unsigned(Deleted),
+					Value:Store::Derived::Value::DerivedValueEnum::Unsigned(Deleted),
 				},
 			],
 
@@ -1865,7 +1865,7 @@ mod Test {
 
 		Store::Derived::Replace::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			&Rows,
 		)
 		.expect("seed state authority rows");
@@ -1893,7 +1893,7 @@ mod Test {
 		// canonical bytes and typed rows.
 		Store::Derived::Replace::Fn(
 			&Store,
-			Store::Derived::Kind::Enum::StateAuthority,
+			Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			&[],
 		)
 		.expect("clear state authority rows");
@@ -1910,7 +1910,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("restored rows"),
 			Rows
@@ -1931,7 +1931,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("rows unchanged"),
 			Rows
@@ -1954,7 +1954,7 @@ mod Test {
 		assert_eq!(
 			Store::Derived::Read::Fn(
 				&Store,
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 			)
 			.expect("rows still unchanged"),
 			Rows
@@ -2003,15 +2003,15 @@ mod Test {
 	fn DecodeRefusesAmbiguousMultiShapeColumnsAndNonCanonicalText() {
 		// FeatureGraph declares Reactor with both Text and Flag shapes; its
 		// canonical text is ambiguous and must be refused rather than guessed.
-		let Row = Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::FeatureGraph,
+		let Row = Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 
 			Key:String::from("Node"),
 
-			Values:vec![Store::Derived::Column::Type {
+			Values:vec![Store::Derived::Column::DerivedColumn {
 				Name:String::from("Reactor"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from("true")),
+				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("true")),
 			}],
 
 			Provenance:String::from("test@1"),
@@ -2023,7 +2023,7 @@ mod Test {
 
 		assert!(
 			Decode_Derived_Rows(
-				Store::Derived::Kind::Enum::FeatureGraph,
+				Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 				Text.as_bytes(),
 			)
 			.is_none()
@@ -2031,15 +2031,15 @@ mod Test {
 
 		// A value containing a tab splits into an undeclared column and fails
 		// the exact re-encode round-trip.
-		let Tabbed = Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::StateAuthority,
+		let Tabbed = Store::Derived::Row::DerivedRowType {
+			Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
 			Key:String::from("Authority"),
 
-			Values:vec![Store::Derived::Column::Type {
+			Values:vec![Store::Derived::Column::DerivedColumn {
 				Name:String::from("Authority"),
 
-				Value:Store::Derived::Value::Enum::Text(String::from(
+				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from(
 					"alpha\tNotAColumn=1",
 				)),
 			}],
@@ -2053,7 +2053,7 @@ mod Test {
 
 		assert!(
 			Decode_Derived_Rows(
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 				Text.as_bytes(),
 			)
 			.is_none()
@@ -2063,7 +2063,7 @@ mod Test {
 		// refused too.
 		assert!(
 			Decode_Derived_Rows(
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 				b"Other\tAuthority\ttest@1\t\tAuthority=x\n",
 			)
 			.is_none()
@@ -2071,7 +2071,7 @@ mod Test {
 
 		assert!(
 			Decode_Derived_Rows(
-				Store::Derived::Kind::Enum::StateAuthority,
+				Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 				b"StateAuthority\tAuthority\ttest@1\t\tAuthority=x",
 			)
 			.is_none()

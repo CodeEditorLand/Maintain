@@ -28,18 +28,18 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when `Text` is not JSON or has no `Entries` object.
-pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
+pub fn Fn(Text:&str, Path:&str) -> ErrorResultType<Vec<Entry::ProjectEntryRow>> {
 	let Value:serde_json::Value =
 		M!(Take_Ok(serde_json::from_str(Text), Each, Each, {
-			return Err(Enum::Refused(format!("{Path}: not JSON: {Each}")));
+			return Err(RuntimeErrorEnum::Refused(format!("{Path}: not JSON: {Each}")));
 		}));
 
 	let Entries =
 		M!(Take_Some_Or(M!(Value |> Key("Entries") |> Objected), Each, {
-			return Err(Enum::Refused(format!("{Path}: no `Entries` object")));
+			return Err(RuntimeErrorEnum::Refused(format!("{Path}: no `Entries` object")));
 		}));
 
-	let mut Out:Vec<Entry::Struct> = Vec::new();
+	let mut Out:Vec<Entry::ProjectEntryRow> = Vec::new();
 
 	for (Key, Value) in Entries {
 		let Version = match Value.as_str() {
@@ -57,7 +57,7 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 		let Major =
 			M!(Take_Ok_Or(Segments[2].parse::<u32>(), Each, _, continue));
 
-		Out.push(Entry::Struct {
+		Out.push(Entry::ProjectEntryRow {
 			Arch:Segments[0].to_string(),
 
 			Major,
@@ -73,6 +73,6 @@ pub fn Fn(Text:&str, Path:&str) -> Type<Vec<Entry::Struct>> {
 	Ok(Out)
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use super::Project::Entry;

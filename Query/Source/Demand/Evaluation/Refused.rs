@@ -10,4 +10,4 @@ pub(in crate::Demand) fn Fn(Reason:String) -> String {
 	))
 }
 
-use super::Lowered::Enum as Lowered;
+use super::Lowered::EvaluationLowered as Lowered;

@@ -9,12 +9,12 @@ fn Fn() {
 	Inventory.Environment.retain(|Each| Each.Name != "TARGET");
 
 	match Configuration::Read::Fn(
-		Schema::Type::Current,
-		Profile::Enum::Declared,
+		Schema::IdentitySchema::Current,
+		Profile::IdentityProfile::Declared,
 		&Inventory,
 		Environment,
 	) {
-		Err(Error::Enum::Refused(Reason)) => {
+		Err(Error::IdentityErrorEnum::Refused(Reason)) => {
 			assert!(Reason.contains("TARGET"), "{Reason}");
 		},
 
@@ -24,21 +24,14 @@ fn Fn() {
 	}
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
 	Error,
-	Fingerprint,
 	Inventory,
 	Profile,
 	Schema,
 	Snapshot,
-	Struct,
 };
 
 use crate::Support::Environment::Fn as Environment;

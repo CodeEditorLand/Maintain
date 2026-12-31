@@ -23,8 +23,8 @@ pub fn Fn(
 	Port:Option<u16>,
 
 	Arguments:Vec<String>,
-) -> Type<()> {
+) -> ErrorResultType<()> {
 	::Serve::Command::Fn(Root, Host, Port, Arguments)
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;

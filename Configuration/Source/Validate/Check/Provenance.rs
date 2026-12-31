@@ -44,7 +44,7 @@
 use ::ValidateModel::{Options, Report};
 
 /// Run the provenance validator.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("provenance");
@@ -84,9 +84,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				&format!(
 					"{} certificate-covered, {} gate-covered, {} \
 					 directive-only, {} uncovered",
-					Coverage.Certificate,
-					Coverage.Gate,
-					Coverage.Directive,
+					Coverage.Certificate.Value(),
+					Coverage.Gate.Value(),
+					Coverage.Directive.Value(),
 					Coverage.Uncovered.len()
 				),
 			);

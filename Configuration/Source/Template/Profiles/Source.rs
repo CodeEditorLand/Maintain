@@ -64,6 +64,34 @@ pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, Pairing>, String> {
 	Ok(Out)
 }
 
+
+/// Validates one Pairing row: Cargo_Profile is required.
+pub fn Validate_Pairing(Body:&Pairing) -> Result<(), String> {
+	if Body.Cargo_Profile.trim().is_empty() {
+		return Err(String::from("ConfigurationPairing: Cargo_Profile is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationPairing Container kind (`Body = Pairing`).
+Common::Define_Notice_Kind!(
+	PairingKind,
+	"ConfigurationPairing",
+	Pairing,
+	Columns = ["Cargo_Profile"],
+	Validate = Validate_Pairing
+);
+/// Canonical Container row for one Pairing.
+pub type PairingContainer = Common::Notice::Row<PairingKind>;
+
+impl Pairing {
+	/// Wraps this Pairing row as one canonical Container row.
+	pub fn As_Container(&self) -> PairingContainer {
+		PairingContainer::From_Body(format!("ConfigurationPairing:{}", self.Cargo_Profile), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;

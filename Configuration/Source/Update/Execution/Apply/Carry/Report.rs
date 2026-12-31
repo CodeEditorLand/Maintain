@@ -1,7 +1,7 @@
 //! # Update::Execution::Apply::Carry::Report: Print what the run did, and what it could not.
 
 /// Print what the run did, and what it could not.
-pub(crate) fn Fn(Out:&Outcome::Struct) {
+pub(crate) fn Fn(Out:&Outcome::RunOutcomeRowType) {
 	let Failed = match &Out.Failed {
 		Some(Label) => Label.as_str(),
 
@@ -21,12 +21,9 @@ pub(crate) fn Fn(Out:&Outcome::Struct) {
 	}
 }
 
-use std::path::Path;
+use ::Manifest::Kind;
 
-use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::Command::Output;
-
-use ::Manifest::{Cargo, Kind, NPM};
-use crate::{
-	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
+use crate::Update::Planning::Plan::{
+	Run::Outcome,
+	PlanningPlanRow,
 };

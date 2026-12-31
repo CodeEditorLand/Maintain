@@ -521,6 +521,95 @@ pub fn File(Path:&Path, Run_Scoped:bool, Run_ID:Option<&str>) -> Analysis {
 	}
 }
 
+
+/// Validates one Activation row: Extension is required.
+pub fn Validate_Activation(Body:&Activation) -> Result<(), String> {
+	if Body.Extension.trim().is_empty() {
+		return Err(String::from("ScenarioActivation: Extension is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioActivation Container kind (`Body = Activation`).
+Carrier::Define_Container_Kind!(
+	ActivationKind,
+	"ScenarioActivation",
+	Activation,
+	Columns = ["Extension", "Startup", "Activation_Event", "Timestamp"],
+	Validate = Validate_Activation
+);
+/// Canonical Container row for one Activation.
+pub type ActivationContainer = Carrier::Row<ActivationKind>;
+
+impl Activation {
+	/// Wraps this Activation row as one canonical Container row.
+	pub fn As_Container(&self) -> ActivationContainer {
+		ActivationContainer::From_Body(format!("ScenarioActivation:{}", self.Extension), self.clone())
+	}
+}
+
+/// Canonical ScenarioCounts Container kind (`Body = Counts`).
+Carrier::Define_Container_Kind!(
+	CountsKind,
+	"ScenarioCounts",
+	Counts,
+	Columns = ["Already_Registered_Count", "Already_Registered_By_Extension", "Relay_Timeout_Count", "Relay_Timeouts_By_Method", "Document_Retrieval_Failure_Count", "Document_Retrieval_By_URI", "Provider_Failed_Count", "Provider_Failed_By_Extension", "Error_Line_Count", "Lock_Exists_Noise", "Activation_Events"]
+);
+/// Canonical Container row for one Counts.
+pub type CountsContainer = Carrier::Row<CountsKind>;
+
+impl Counts {
+	/// Wraps this Counts row as one canonical Container row.
+	pub fn As_Container(&self) -> CountsContainer {
+		CountsContainer::From_Body(format!("ScenarioCounts:{}", self.Already_Registered_Count), self.clone())
+	}
+}
+
+/// Canonical ScenarioWhole_Counts Container kind (`Body = Whole_Counts`).
+Carrier::Define_Container_Kind!(
+	Whole_CountsKind,
+	"ScenarioWhole_Counts",
+	Whole_Counts,
+	Columns = ["Already_Registered_Count", "Already_Registered_By_Extension", "Relay_Timeout_Count", "Relay_Timeouts_By_Method", "Document_Retrieval_Failure_Count", "Document_Retrieval_By_URI", "Provider_Failed_Count", "Provider_Failed_By_Extension", "Error_Line_Count"]
+);
+/// Canonical Container row for one Whole_Counts.
+pub type Whole_CountsContainer = Carrier::Row<Whole_CountsKind>;
+
+impl Whole_Counts {
+	/// Wraps this Whole_Counts row as one canonical Container row.
+	pub fn As_Container(&self) -> Whole_CountsContainer {
+		Whole_CountsContainer::From_Body(format!("ScenarioWhole_Counts:{}", self.Already_Registered_Count), self.clone())
+	}
+}
+
+/// Validates one Analysis row: Path is required.
+pub fn Validate_Analysis(Body:&Analysis) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ScenarioAnalysis: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ScenarioAnalysis Container kind (`Body = Analysis`).
+Carrier::Define_Container_Kind!(
+	AnalysisKind,
+	"ScenarioAnalysis",
+	Analysis,
+	Columns = ["Present", "Path", "Bytes", "Total_Lines", "Run_Scoped", "Latest_Run_Start_Line", "Latest_Run_Started_At", "Latest_Run", "Activated_Extensions", "Whole_File"],
+	Validate = Validate_Analysis
+);
+/// Canonical Container row for one Analysis.
+pub type AnalysisContainer = Carrier::Row<AnalysisKind>;
+
+impl Analysis {
+	/// Wraps this Analysis row as one canonical Container row.
+	pub fn As_Container(&self) -> AnalysisContainer {
+		AnalysisContainer::From_Body(format!("ScenarioAnalysis:{}", self.Path), self.clone())
+	}
+}
+
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;

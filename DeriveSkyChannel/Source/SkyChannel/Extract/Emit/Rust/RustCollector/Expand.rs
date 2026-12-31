@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
-impl Struct<'_> {
+impl RustRustCollector<'_> {
 	/// The concrete `sky://` wires a target names; a `format!` prefix expands
 	/// to every `Events` wire that starts with it.
 	pub fn Expand(&self, Target:&Target) -> Vec<String> {
@@ -68,6 +68,6 @@ impl Struct<'_> {
 }
 
 use crate::SkyChannel::Extract::Emit::{
-	Rust::RustCollector::Struct,
+	Rust::RustCollector::RustRustCollector,
 	Target::Enum as Target,
 };

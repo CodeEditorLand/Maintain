@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use ::Icon::Variant::Enum as IconVariant;
+use ::Icon::Variant::IconVariant as IconVariant;
 
 use ::Manual::{
 	Model::{
@@ -25,8 +25,8 @@ use crate::{
 			Parse::Tables::Fn as Tables,
 			Profile::All_Profiles::Fn as All_Profiles,
 			Table::{
-				Preset::Struct as Preset_Row,
-				Route_Row::Struct as Route_Row,
+				Preset::TablePreset as Preset_Row,
+				Route_Row::TableRoute_Row as Route_Row,
 			},
 		},
 		Variant::{
@@ -36,7 +36,7 @@ use crate::{
 			},
 			Overlay::Apply_Overlay::Fn as Apply_Overlay,
 			Resolution::{
-				Resolution::Struct as Resolution,
+				Resolution::ResolutionResolutionRow as Resolution,
 				Resolve::Fn as Resolve,
 			},
 			Route::Shells::Fn as Shells,
@@ -187,7 +187,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 				.map(|Each| Each == "true")
 				.unwrap_or(false),
 
-			LandRoute:Environment.get("LandRoute").cloned().unwrap_or_default(),
+			LandRoute:Environment.get(Common::Domain::Route::Environment::Route).cloned().unwrap_or_default(),
 
 			Environment,
 

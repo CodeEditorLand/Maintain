@@ -35,7 +35,7 @@ pub mod Walk;
 ///
 /// Returns an error when the repository scope cannot be resolved or when a
 /// repository's submodule list cannot be read.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	Report::Line(
 		Word::Submodule,
 		&[
@@ -46,7 +46,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	);
 
 	let mut Tally =
-		Counts::Struct { Already:0, Cloned:0, Declared:0, Failed:0 };
+		Counts::InitCountsRow { Already:0, Cloned:0, Declared:0, Failed:0 };
 
 	Walk::Fn(LandRoot, 0, DryRun, &mut Tally)?;
 
@@ -69,6 +69,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 use std::path::Path;
 
-use Evidential::Record::Word::Enum::Enum as Word;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use Evidential::Record::Word::Enum::RecordWord as Word;
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Report;

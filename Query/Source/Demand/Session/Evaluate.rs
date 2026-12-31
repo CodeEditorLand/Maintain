@@ -1,6 +1,6 @@
 //! # Query::Demand::Session::Evaluate: answer one named demand
 
-impl super::Struct {
+impl super::DemandSession {
 	/// Answer one named demand.
 	///
 	/// # Errors
@@ -88,7 +88,7 @@ impl super::Struct {
 			},
 		};
 
-		let Types:Vec<&::DeriveEditor::Editor::Project::Model::Type::Struct> =
+		let Types:Vec<&::DeriveEditor::Editor::Project::Model::Type::ProjectModelRow> =
 			Projection
 				.Module
 				.Type
@@ -109,7 +109,7 @@ impl super::Struct {
 
 		for Each in &Demand.Required {
 			let Members:Vec<
-				&::DeriveEditor::Editor::Project::Model::Operation::Struct,
+				&::DeriveEditor::Editor::Project::Model::Operation::ModelOperationRow,
 			> = Types[0]
 				.Operation
 				.iter()
@@ -147,17 +147,17 @@ impl super::Struct {
 	}
 }
 
-use ::DeriveEditor::Editor::Project::Contract::Projection::Struct as Projection;
+use ::DeriveEditor::Editor::Project::Contract::Projection::ContractProjection as Projection;
 
 use super::super::{
 	Contract::{
-		Reply::Struct as Reply,
-		Request::Struct as Request,
-		Result::Type as Result,
+		Reply::ContractReply as Reply,
+		Request::ContractRequestRow as Request,
+		Result::ContractResultType as Result,
 	},
 	Evaluation::{
 		Lower::Fn as Lower,
-		Lowered::Enum as Lowered,
-		SourceInput::Struct as SourceInput,
+		Lowered::EvaluationLowered as Lowered,
+		SourceInput::EvaluationSourceInput as SourceInput,
 	},
 };

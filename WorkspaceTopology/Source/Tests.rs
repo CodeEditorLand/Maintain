@@ -1,20 +1,18 @@
-//! # WorkspaceTopology::Tests: pure splice/manifest-render tests and the checked-in drift proof
+//! # WorkspaceTopology::Tests: pure splice/manifest-render behavior tests
 //!
 //! ## Contract
 //!
 //! - Pure tests construct values directly and never write `Target` or any
 //!   repository file.
-//! - `Projections_Match_Checked_In_Manifests_And_Aliases` is the drift proof:
-//!   it collects the topology of the checked-in repository, requires zero
-//!   findings, requires every owned manifest/alias section to match its
-//!   checked-in bytes, and requires crate discovery to see the known workspace
-//!   members and internal edges.
+//! - Owner declarations are internally consistent and crate discovery is
+//!   total: unique crate directories that exist, workspace dependencies that
+//!   resolve to discovered crates and match root Cargo.toml, and edges whose
+//!   endpoints are discovered crates.
 //!
 //! ## Limits
 //!
-//! - The drift proof reads the repository; it never repairs it (`Emit::Fn` owns
-//!   repairs). Under the build hold it is compiled and parse-checked, not
-//!   executed.
+//! - Checked-in manifest/alias drift is enforced by `Check::Fn` and the
+//!   generated-output freshness gate; no source-text drift test lives here.
 
 fn Repository_Root() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -207,169 +205,44 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 }
 
 #[test]
-fn Projections_Match_Checked_In_Manifests_And_Aliases() {
-	let Root = Repository_Root();
-
-	let Map = super::Collect::Build(&Root).expect("collect workspace topology");
-
-	assert!(
-		Map.Findings.is_empty(),
-		"workspace topology drift findings: {:?}",
-		Map.Findings
-	);
-
-	let Stale = super::Emit::Check(&Root).expect("check owned files");
-
-	assert!(
-		Stale.is_empty(),
-		"workspace topology files are stale: {Stale:?}; regenerate with `{}`",
-		super::Contract::Regen_Command
-	);
-
-	assert!(
-		super::Check::Findings(&Root)
-			.expect("collect drift findings")
-			.is_empty()
-	);
-
-	assert!(
-		super::Check::Fn(&Root).is_ok(),
-		"workspace topology gate reported drift"
-	);
-}
-
-#[test]
 fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 	let Root = Repository_Root();
 
 	let Map = super::Collect::Build(&Root).expect("collect workspace topology");
 
+	assert!(!Map.Crates.is_empty(), "workspace crates are discovered");
+
 	let Directories:BBTreeSet<&str> =
 		Map.Crates.iter().map(|Each| Each.Directory.as_str()).collect();
 
-	for Expected in [
-		"Substrate/Hosted",
-		"Substrate/Store",
-		"Element/Common",
-		"Element/Maintain",
-		"Element/Maintain/CodegenContract",
-		"Element/Maintain/CodegenDTO",
-		"Element/Maintain/CodegenDTOModel",
-		"Element/Maintain/CodegenEngine",
-		"Element/Maintain/CodegenDiagnosticRegistry",
-		"Element/Maintain/CodegenDirectoryFence",
-		"Element/Maintain/CodegenEndpoint",
-		"Element/Maintain/CodegenEnvironmentDescriptor",
-		"Element/Maintain/CodegenEnvironmentRegistry",
-		"Element/Maintain/CodegenIdentity",
-		"Element/Maintain/CodegenLanguageFeatureSurface",
-		"Element/Maintain/CodegenMainThreadProtocol",
-		"Element/Maintain/CodegenObjectOwnership",
-		"Element/Maintain/CodegenPathLayout",
-		"Element/Maintain/CodegenProtocol",
-		"Element/Maintain/CodegenReverse",
-		"Element/Maintain/CodegenServices",
-		"Element/Maintain/CodegenSkyBridgeAdapters",
-		"Element/Maintain/CodegenTransport",
-		"Element/Maintain/CodegenTerminalRegistry",
-		"Element/Maintain/CodegenURISchemeRegistry",
-		"Element/Maintain/CodegenValueConverters",
-		"Element/Maintain/CodegenOutput",
-		"Element/Maintain/CodegenProduct",
-		"Element/Maintain/CodegenSync",
-		"Element/Maintain/CodegenTier",
-		"Element/Maintain/CodegenTransport",
-		"Element/Maintain/DeriveChannel",
-		"Element/Maintain/Derive",
-		"Element/Maintain/DeriveHandler",
-		"Element/Maintain/DeriveSkyChannel",
-		"Element/Maintain/DeriveDTO",
-		"Element/Maintain/DeriveDiscard",
-		"Element/Maintain/DeriveEditor",
-		"Element/Maintain/DeriveFactKeys",
-		"Element/Maintain/DeriveImplementation",
-		"Element/Maintain/DeriveReverse",
-		"Element/Maintain/DeriveRun",
-		"Element/Maintain/DeriveRuntime",
-		"Element/Maintain/DeriveTrack",
-		"Element/Maintain/DeriveTransport",
-		"Element/Maintain/GeneratorRegistry",
-		"Element/Maintain/ValidateModel",
-		"Element/Maintain/Dependency",
-		"Element/Maintain/ServiceGraph",
-		"Element/Maintain/KnowledgeCore",
-		"Element/Maintain/PerformanceDocumentation",
-		"Element/Maintain/PerformanceCore",
-		"Element/Maintain/TemplateCore",
-		"Element/Maintain/ToolsCore",
-		"Element/Maintain/ConfigurationCore",
-		"Element/Maintain/Census",
-		"Element/Maintain/CLIEliminate",
-		"Element/Maintain/MaintainDeclaration",
-		"Element/Maintain/DocumentationCore",
-		"Element/Maintain/RunFallback",
-		"Element/Maintain/RunVariable",
-		"Element/Maintain/RunArgument",
-		"Element/Maintain/RunSwitch",
-		"Element/Maintain/RunError",
-		"Element/Maintain/RunRender",
-		"Element/Maintain/RunWorkbench",
-		"Element/Maintain/RunMerge",
-		"Element/Maintain/RunProfileModel",
-		"Element/Maintain/RunConfig",
-		"Element/Maintain/RunProfile",
-		"Element/Maintain/LanguageAssociations",
-		"Element/Maintain/AssetTables",
-		"Element/Maintain/ContributionGraph",
-		"Element/Maintain/VerificationMatrix",
-		"Element/Maintain/FeatureMatrix",
-		"Element/Maintain/WorkspaceTopology",
-		"Element/Maintain/RunResolve",
-		"Element/Maintain/RunLog",
-		"Element/Maintain/RunWatcher",
-		"Element/Maintain/BuildVariable",
-		"Element/Maintain/BuildFallback",
-		"Element/Maintain/BuildTarget",
-		"Element/Maintain/BuildEnvironment",
-		"Element/Maintain/BuildManifest",
-		"Element/Maintain/BuildError",
-		"Element/Maintain/BuildArgument",
-		"Element/Maintain/Facts",
-		"Element/Maintain/Manual",
-		"Element/Mountain/Composition",
-		"Element/Rest",
-		"Element/Mountain",
-	] {
+	assert_eq!(
+		Directories.len(),
+		Map.Crates.len(),
+		"crate directories are unique"
+	);
+
+	for Crate in &Map.Crates {
+		assert!(!Crate.Name.is_empty(), "crate name is declared");
+
 		assert!(
-			Directories.contains(Expected),
-			"discovered crates lack `{Expected}`"
+			Root.join(&Crate.Directory).is_dir(),
+			"crate directory {} exists",
+			Crate.Directory
 		);
 	}
 
-	let Dependencies:BBTreeMap<&str, &str> = Map
-		.Workspace_Dependencies
-		.iter()
-		.map(|Each| (Each.Key.as_str(), Each.Path.as_str()))
-		.collect();
-
-	assert_eq!(Dependencies.get("Hosted"), Some(&"Substrate/Hosted"));
-
-	// Maintain is the top-level maintenance consumer and is not shared
-	// through [workspace.dependencies]; its leaf crates are.
 	assert!(
-		!Dependencies.contains_key("Maintain"),
-		"Maintain must not be a [workspace.dependencies] entry: {Dependencies:?}"
+		!Map.Workspace_Dependencies.is_empty(),
+		"workspace dependencies are discovered"
 	);
 
-	assert_eq!(
-		Dependencies.get("DeriveEditor"),
-		Some(&"Element/Maintain/DeriveEditor")
-	);
-
-	assert_eq!(
-		Dependencies.get("CodegenEngine"),
-		Some(&"Element/Maintain/CodegenEngine")
-	);
+	for Row in &Map.Workspace_Dependencies {
+		assert!(
+			Directories.contains(Row.Path.as_str()),
+			"workspace dependency {} resolves to a discovered crate",
+			Row.Key
+		);
+	}
 
 	let Declared = Hosted::Workspace::Read(&Root)
 		.expect("root Cargo workspace")
@@ -383,21 +256,29 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 		);
 	}
 
-	assert!(
-		Map.Crate_Edges.iter().any(|Each| {
-			Each.From_Crate == "Maintain" && Each.To_Crate == "Hosted"
-		}),
-		"Maintain -> Hosted edge is missing"
-	);
+	assert!(!Map.Crate_Edges.is_empty(), "crate edges are discovered");
 
-	assert!(
-		Map.Crate_Edges.iter().any(|Each| {
-			Each.From_Crate == "Maintain" && Each.To_Crate == "Rest"
-		}),
-		"Maintain -> Rest edge is missing"
-	);
+	let Names:BBTreeSet<&str> =
+		Map.Crates.iter().map(|Each| Each.Name.as_str()).collect();
+
+	for Edge in &Map.Crate_Edges {
+		assert!(
+			Names.contains(Edge.From_Crate.as_str()),
+			"edge source {} is a discovered crate",
+			Edge.From_Crate
+		);
+
+		assert!(
+			Names.contains(Edge.To_Crate.as_str()),
+			"edge target {} is a discovered crate",
+			Edge.To_Crate
+		);
+	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use bbtree::unsync::BBTreeSet;

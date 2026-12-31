@@ -46,15 +46,15 @@ pub mod Scan;
 /// # Errors
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
-pub fn Fn(At:&Path) -> Type<File::Struct> {
+pub fn Fn(At:&Path) -> ErrorResultType<File::CargoFile> {
 	let Text = Hosted::Scan::File::Text(At).map_err(|Cause| {
-		Enum::Manifest(format!("{}: {}", At.display(), Cause))
+		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	let Lines:Vec<String> =
 		Text.split('\n').map(|Line| Line.to_string()).collect();
 
-	let mut Entries:Vec<Entry::Struct> = Vec::new();
+	let mut Entries:Vec<Entry::CargoEntryRow> = Vec::new();
 
 	let mut Section = String::new();
 
@@ -94,7 +94,7 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 
 		match crate::Cargo::Scan::Value::Fn(Rest) {
 			Some((Version, Exact)) => {
-				Entries.push(Entry::Struct {
+				Entries.push(Entry::CargoEntryRow {
 					Exact,
 					Line:Index,
 					Name:Name.to_string(),
@@ -109,9 +109,12 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 		Open = crate::Cargo::Scan::Braces::Fn(Rest).max(0);
 	}
 
-	Ok(File::Struct { Entries, Lines, Path:At.to_path_buf() })
+	Ok(File::CargoFile { Entries, Lines, Path:At.to_path_buf() })
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

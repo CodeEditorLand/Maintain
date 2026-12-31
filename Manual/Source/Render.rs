@@ -602,7 +602,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 		("CargoProfile", Profile.CargoProfile.clone()),
 		("CargoProfileCode", Code_Or_Dash(&Profile.CargoProfile)),
 		("CargoFeatures", Join_Features(&Profile.Features)),
-		("LandRoute", Profile.LandRoute.clone()),
+		(Common::Domain::Route::Environment::Route, Profile.LandRoute.clone()),
 		("LandRouteCode", Code_Or_Dash(&Profile.LandRoute)),
 		("Product", Profile.Rest.clone()),
 		("ProductCode", Code_Or_Dash(&Profile.Rest)),
@@ -629,7 +629,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 				String::from("Route preset"),
 				Preset_Link("../", &Profile.Preset),
 			],
-			vec![String::from("LandRoute"), Code_Or_Dash(&Profile.LandRoute)],
+			vec![String::from(Common::Domain::Route::Environment::Route), Code_Or_Dash(&Profile.LandRoute)],
 			vec![
 				String::from("Shell variant"),
 				Shell_Link("../", &Profile.Variant),
@@ -1143,7 +1143,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 			},
 		),
 		("BootCode", Code(if Shell.Boot { "true" } else { "false" })),
-		("LandRoute", Shell.LandRoute.clone()),
+		(Common::Domain::Route::Environment::Route, Shell.LandRoute.clone()),
 		("LandRouteCode", Code_Or_Dash(&Shell.LandRoute)),
 		("ProfilesCount", Shell.Profiles.len().to_string()),
 	] {
@@ -1177,7 +1177,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 				String::from("Boot"),
 				Code(if Shell.Boot { "true" } else { "false" }),
 			],
-			vec![String::from("LandRoute"), Code_Or_Dash(&Shell.LandRoute)],
+			vec![String::from(Common::Domain::Route::Environment::Route), Code_Or_Dash(&Shell.LandRoute)],
 		],
 	));
 
@@ -1801,19 +1801,17 @@ fn Workbench_Behavior(Workbench:&str) -> String {
 			)
 		},
 
-		"None" => {
-			String::from(
-				"No workbench is started. This route is for headless/server or worker operation.",
-			)
-		},
+		"None" => String::from(
+			"No workbench is started. This route is for headless/server or worker operation.",
+		),
 
-		"Server" => String::from("The workbench is served by the Node server."),
+		"Server" => String::from(
+			"The workbench is served by the Node server.",
+		),
 
-		"RemoteWeb" => {
-			String::from(
-				"The workbench is a remote web client served by the server.",
-			)
-		},
+		"RemoteWeb" => String::from(
+			"The workbench is a remote web client served by the server.",
+		),
 
 		"Sky" => String::from("The Sky workbench route is used."),
 
@@ -1825,25 +1823,25 @@ fn Workbench_Behavior(Workbench:&str) -> String {
 
 fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 	match ExtensionHost {
-		"CocoonNode" => {
-			String::from("Extensions run in the Node.js Cocoon extension host.")
-		},
+		"CocoonNode" => String::from(
+			"Extensions run in the Node.js Cocoon extension host.",
+		),
 
-		"CocoonInProcess" => {
-			String::from("Extensions run in the in-process Cocoon host.")
-		},
+		"CocoonInProcess" => String::from(
+			"Extensions run in the in-process Cocoon host.",
+		),
 
-		"ServerNode" => {
-			String::from("Extensions run in the server-side Node host.")
-		},
+		"ServerNode" => String::from(
+			"Extensions run in the server-side Node host.",
+		),
 
-		"WebWorker" => String::from("Extensions run in a Web Worker host."),
+		"WebWorker" => String::from(
+			"Extensions run in a Web Worker host.",
+		),
 
-		"GroveWASM" => {
-			String::from(
-				"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
-			)
-		},
+		"GroveWASM" => String::from(
+			"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
+		),
 
 		"None" => String::from("No extension host is started."),
 
@@ -1853,37 +1851,33 @@ fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 
 fn Transport_Behavior(Transport:&str) -> String {
 	match Transport {
-		"TauriIPC" => {
-			String::from("Renderer-to-backend traffic uses Tauri IPC.")
-		},
+		"TauriIPC" => String::from(
+			"Renderer-to-backend traffic uses Tauri IPC.",
+		),
 
-		"TauriChannel" => {
-			String::from("Renderer-to-backend traffic uses Tauri channels.")
-		},
+		"TauriChannel" => String::from(
+			"Renderer-to-backend traffic uses Tauri channels.",
+		),
 
-		"ElectronIPC" => {
-			String::from(
-				"The `ElectronIPC` label is a legacy Electron-compat mapping. No Electron IPC and no runnable renderer transport is constructed for it: Mountain opens no window for `Shell=Electron` and Wind/Sky map the route to a non-Tauri bridge, so the profile is unsupported at runtime beyond build and package.",
-			)
-		},
+		"ElectronIPC" => String::from(
+			"Renderer-to-backend traffic uses Electron IPC.",
+		),
 
-		"VinegRPC" => {
-			String::from("Renderer-to-backend traffic uses Vine gRPC.")
-		},
+		"VinegRPC" => String::from(
+			"Renderer-to-backend traffic uses Vine gRPC.",
+		),
 
-		"VinegRPCWeb" => {
-			String::from("Renderer-to-backend traffic uses Vine gRPC-Web.")
-		},
+		"VinegRPCWeb" => String::from(
+			"Renderer-to-backend traffic uses Vine gRPC-Web.",
+		),
 
-		"WebSocketDirect" => {
-			String::from("Renderer-to-backend traffic uses a direct WebSocket.")
-		},
+		"WebSocketDirect" => String::from(
+			"Renderer-to-backend traffic uses a direct WebSocket.",
+		),
 
-		"ServerWS" => {
-			String::from(
-				"Renderer-to-backend traffic uses the server WebSocket.",
-			)
-		},
+		"ServerWS" => String::from(
+			"Renderer-to-backend traffic uses the server WebSocket.",
+		),
 
 		_ => format!("The transport is `{Transport}`."),
 	}
@@ -1891,31 +1885,33 @@ fn Transport_Behavior(Transport:&str) -> String {
 
 fn Compile_Behavior(Compile:&str) -> String {
 	match Compile {
-		"Static,ExtensionHost" => {
-			String::from(
-				"The build compiles static workbench assets and the extension host.",
-			)
-		},
+		"Static,ExtensionHost" => String::from(
+			"The build compiles static workbench assets and the extension host.",
+		),
 
-		"Static,ExtensionHostWorker" => {
-			String::from(
-				"The build compiles static assets and a worker-based extension host.",
-			)
-		},
+		"Static,ExtensionHostWorker" => String::from(
+			"The build compiles static assets and a worker-based extension host.",
+		),
 
-		"Static" => String::from("The build compiles static workbench assets."),
+		"Static" => String::from(
+			"The build compiles static workbench assets.",
+		),
 
-		"ExtensionHost" => {
-			String::from("The build compiles the extension host only.")
-		},
+		"ExtensionHost" => String::from(
+			"The build compiles the extension host only.",
+		),
 
-		"Desktop" => String::from("The build compiles the desktop workbench."),
+		"Desktop" => String::from(
+			"The build compiles the desktop workbench.",
+		),
 
-		"IPC" => String::from("The build compiles the IPC workbench path."),
+		"IPC" => String::from(
+			"The build compiles the IPC workbench path.",
+		),
 
-		"Server" => {
-			String::from("The build compiles the server workbench path.")
-		},
+		"Server" => String::from(
+			"The build compiles the server workbench path.",
+		),
 
 		_ => format!("The build compiles `{Compile}`."),
 	}
@@ -1937,22 +1933,17 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 			));
 
 			Parts.push(format!(
-				"The shell is `{}` and the workbench entry is `{}`. The resolved Pack={} and Boot={} decide whether the bundled workbench is loaded directly.",
-
+				"The shell is `{}` and the workbench entry is `{}`. The resolved `Pack={}` and `Boot={}` decide whether the bundled workbench is loaded directly.",
 				Profile.Variant,
-
 				Profile.Dimensions.Workbench,
-
 				Code_Or_Dash(&Profile.Pack),
-
-				Code(if Profile.Boot { "true" } else { "false" })
+				if Profile.Boot { "true" } else { "false" }
 			));
 		},
 
 		"Node" | "Browser" => {
 			Parts.push(format!(
 				"The build leaves the Rest tree at `Element/Rest/Target/Microsoft/VSCode/`. The shell is `{}` with workbench `{}`.",
-
 				Profile.Variant, Profile.Dimensions.Workbench
 			));
 
@@ -1970,12 +1961,11 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 		"Electron" => {
 			Parts.push(format!(
 				"The build runs the Tauri pipeline and emits the native binary `Element/Mountain/Target/{Level}/Mountain` (`.exe` on Windows) with the Tauri resource set; package it as Tauri. The shell variant is `{}` and the workbench entry is `{}`.",
-
 				Profile.Variant, Profile.Dimensions.Workbench
 			));
 
 			Parts.push(String::from(
-				"The `Electron` shell label is a legacy Electron-compat shim on Tauri; no Electron runtime is used and Mountain opens no window for it, so the packaged profile is unsupported at runtime.",
+				"The `Electron` shell label is a legacy Electron-compat shim on Tauri; no Electron runtime is used.",
 			));
 		},
 
@@ -1992,14 +1982,10 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 
 fn Environment_Table(
 	Environment:&BBTreeMap<String, String>,
-
 	Keys:&[String],
 ) -> Vec<String> {
 	if Keys.is_empty() {
-		return vec![
-			String::from("No matching keys in the resolved environment."),
-			String::new(),
-		];
+		return vec![String::from("No matching keys in the resolved environment."), String::new()];
 	}
 
 	let mut Rows:Vec<Vec<String>> = Vec::new();
@@ -2007,9 +1993,7 @@ fn Environment_Table(
 	for Key in Keys {
 		Rows.push(vec![
 			Code(Key),
-			Code_Or_Dash(
-				Environment.get(Key).map(String::as_str).unwrap_or(""),
-			),
+			Code_Or_Dash(Environment.get(Key).map(String::as_str).unwrap_or("")),
 		]);
 	}
 
@@ -2017,44 +2001,46 @@ fn Environment_Table(
 }
 
 fn Tier_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
-	Environment.keys().filter(|Key| Key.starts_with("Tier")).cloned().collect()
+	Environment
+		.keys()
+		.filter(|Key| Key.starts_with("Tier"))
+		.cloned()
+		.collect()
 }
 
 fn Build_Switch_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
-	{
-		let Eliminated:&[&str] = &[
-			"LandRoute",
-			"LandPreset",
-			"Variant",
-			"Product",
-			"Pack",
-			"Boot",
-			"IconVariant",
-			"NODE_ENV",
-			"NODE_VERSION",
-			"NODE_OPTIONS",
-			"Bundle",
-			"Clean",
-			"Compile",
-			"Debug",
-			"RUST_LOG",
-			"ProductFlavor",
-			"LandBundleMode",
-			"LandBundleVariant",
-			"Browser",
-			"BrowserProxy",
-			"Electron",
-			"Mountain",
-			"Wind",
-			"Compiler",
-		];
+	const Order:&[&str] = &[
+		Common::Domain::Route::Environment::Route,
+		"LandPreset",
+		"Variant",
+		"Product",
+		"Pack",
+		"Boot",
+		"IconVariant",
+		"NODE_ENV",
+		"NODE_VERSION",
+		"NODE_OPTIONS",
+		"Bundle",
+		"Clean",
+		"Compile",
+		"Debug",
+		"RUST_LOG",
+		"ProductFlavor",
+		"LandBundleMode",
+		"LandBundleVariant",
+		"Browser",
+		"BrowserProxy",
+		"Electron",
+		"Mountain",
+		"Wind",
+		"Compiler",
+	];
 
-		Eliminated
-	}
-	.iter()
-	.filter(|Key| Environment.contains_key(**Key))
-	.map(|Key| (*Key).to_string())
-	.collect()
+	Order
+		.iter()
+		.filter(|Key| Environment.contains_key(**Key))
+		.map(|Key| (*Key).to_string())
+		.collect()
 }
 
 fn Join_Features(Features:&[String]) -> String {
@@ -2065,21 +2051,15 @@ fn Join_Features(Features:&[String]) -> String {
 	}
 }
 
-fn Link(Label:&str, Target:&str) -> String {
-	format!("[{}]({})", Escape_Cell(Label), Target)
-}
-
 fn Join_Flavor_Plain(Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("Default (no overlay)"),
 
-		false => {
-			Values
-				.iter()
-				.map(|Each| format!("`{Each}`"))
-				.collect::<Vec<_>>()
-				.join(" + ")
-		},
+		false => Values
+			.iter()
+			.map(|Each| format!("`{Each}`"))
+			.collect::<Vec<_>>()
+			.join(" + "),
 	}
 }
 
@@ -2087,13 +2067,11 @@ fn Join_Flavor_Links(Prefix:&str, Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => Flavor_Link(Prefix, "Default"),
 
-		false => {
-			Values
-				.iter()
-				.map(|Each| Flavor_Link(Prefix, Each))
-				.collect::<Vec<_>>()
-				.join(" + ")
-		},
+		false => Values
+			.iter()
+			.map(|Each| Flavor_Link(Prefix, Each))
+			.collect::<Vec<_>>()
+			.join(" + "),
 	}
 }
 
@@ -2101,13 +2079,11 @@ fn Join_Shell_Links(Prefix:&str, Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("none"),
 
-		false => {
-			Values
-				.iter()
-				.map(|Each| Shell_Link(Prefix, Each))
-				.collect::<Vec<_>>()
-				.join(", ")
-		},
+		false => Values
+			.iter()
+			.map(|Each| Shell_Link(Prefix, Each))
+			.collect::<Vec<_>>()
+			.join(", "),
 	}
 }
 
@@ -2115,13 +2091,11 @@ fn Join_Profile_Links(Prefix:&str, Values:&[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("—"),
 
-		false => {
-			Values
-				.iter()
-				.map(|Each| Profile_Link(Prefix, Each))
-				.collect::<Vec<_>>()
-				.join(", ")
-		},
+		false => Values
+			.iter()
+			.map(|Each| Profile_Link(Prefix, Each))
+			.collect::<Vec<_>>()
+			.join(", "),
 	}
 }
 
@@ -2141,8 +2115,8 @@ fn Shell_Link(Prefix:&str, Name:&str) -> String {
 	)
 }
 
-fn Preset_Link(Prefix:&str, Name:&str) -> String {
-	format!("[`{}`]({Prefix}Presets.md)", Escape_Cell(Name))
+fn Preset_Link(Prefix:&str) -> String {
+	format!("[Route presets]({Prefix}Presets.md)")
 }
 
 fn Icon_Label(Catalog:&Catalog, Key:&str) -> String {
@@ -2156,13 +2130,9 @@ fn Icon_Label(Catalog:&Catalog, Key:&str) -> String {
 
 fn Icon_Image(
 	Catalog:&Catalog,
-
 	Key:&str,
-
 	Prefix:&str,
-
 	Alt:&str,
-
 	Size:u32,
 ) -> String {
 	let Alt = match Alt.is_empty() {
@@ -2186,7 +2156,10 @@ fn Table(Header:&[&str], Rows:Vec<Vec<String>>) -> Vec<String> {
 
 	Out.push(format!("| {} |", Header.join(" | ")));
 
-	Out.push(format!("| {} |", vec!["---"; Header.len()].join(" | ")));
+	Out.push(format!(
+		"| {} |",
+		vec!["---"; Header.len()].join(" | ")
+	));
 
 	for Row in Rows {
 		Out.push(format!("| {} |", Row.join(" | ")));
@@ -2221,7 +2194,13 @@ fn Code_Block_Owned(Lines:Vec<String>) -> Vec<String> {
 	Out
 }
 
-fn Code(Value:&str) -> String { format!("`{}`", Escape_Cell(Value)) }
+fn Link(Label:&str, URL:&str) -> String {
+	format!("[{}]({})", Escape_Cell(Label), URL)
+}
+
+fn Code(Value:&str) -> String {
+	format!("`{}`", Escape_Cell(Value))
+}
 
 fn Code_Or_Dash(Value:&str) -> String {
 	match Value.is_empty() {
@@ -2235,12 +2214,21 @@ fn Env_Value(Environment:&BBTreeMap<String, String>, Key:&str) -> String {
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.clone(),
 
-		_ => String::from("unset"),
+		_ => String::from("—"),
 	}
 }
 
 fn Escape_Cell(Value:&str) -> String {
-	Value.replace('|', "\\|").replace('\r', " ").replace('\n', " ")
+	Value
+		.replace('|', "\\|")
+		.replace('\r', " ")
+		.replace('\n', " ")
 }
 
-fn Escape_Attr(Value:&str) -> String { Hosted::Escape::HTML::Fn(Value) }
+fn Escape_Attr(Value:&str) -> String {
+	Value
+		.replace('&', "&amp;")
+		.replace('"', "&quot;")
+		.replace('<', "&lt;")
+		.replace('>', "&gt;")
+}

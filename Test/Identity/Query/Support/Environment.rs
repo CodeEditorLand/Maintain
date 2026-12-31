@@ -22,8 +22,3 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 
 	Some(Value.to_string())
 }
-
-use ::Query::Setter;
-use ::Query::{Build, Input};
-use LibraryMaintain::Identity::{Capture, Fingerprint};
-use Store::Inventory::Query::Database;

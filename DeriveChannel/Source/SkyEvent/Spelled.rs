@@ -17,7 +17,7 @@
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or the
 /// table is empty.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Event::ProjectEventRow>> {
 	let Pairs = super::CommonAliases::Fn(LandRoot)?;
 
 	let Aliases:Vec<(&str, &str)> = Pairs
@@ -35,7 +35,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 	Ok(Events
 		.into_iter()
 		.map(|Each| {
-			Event::Struct {
+			Event::ProjectEventRow {
 				Variant:crate::Channel::Project::Name::Fn(
 					&Each.Variant,
 					&Aliases,
@@ -49,6 +49,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Event::Struct>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Channel::Project::Event;

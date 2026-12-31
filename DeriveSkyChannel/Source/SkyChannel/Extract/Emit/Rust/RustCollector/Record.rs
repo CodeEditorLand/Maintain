@@ -10,7 +10,7 @@
 //! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
-impl Struct<'_> {
+impl RustRustCollector<'_> {
 	/// Record one call for every concrete `sky://` wire its argument at
 	/// `Index` resolves to.
 	pub fn Record(
@@ -31,12 +31,12 @@ impl Struct<'_> {
 		};
 
 		for Wire in self.Expand(&Target) {
-			self.Found.push(Emit::Struct { File:self.File.clone(), Name:Wire });
+			self.Found.push(Emit::ProjectEmit { File:self.File.clone(), Name:Wire });
 		}
 	}
 }
 
 use crate::SkyChannel::{
-	Extract::Emit::Rust::RustCollector::Struct,
+	Extract::Emit::Rust::RustCollector::RustRustCollector,
 	Project::Emit,
 };

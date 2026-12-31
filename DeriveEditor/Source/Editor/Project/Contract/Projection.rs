@@ -11,7 +11,7 @@
 
 /// One selected source module, projected.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct Struct {
+pub struct ContractProjection {
 	/// The schema this projection was written as.
 	pub Schema:String,
 
@@ -35,12 +35,40 @@ pub struct Struct {
 	pub Generator:GeneratorIdentity,
 }
 
+
+/// Validates one ContractProjection row: Schema is required.
+pub fn Validate_ContractProjection(Body:&ContractProjection) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("DeriveEditorContractProjection: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DeriveEditorContractProjection Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ContractProjectionKind,
+	"DeriveEditorContractProjection",
+	ContractProjection,
+	Columns = ["Schema", "Source", "Module", "Diagnostic", "Generator"],
+	Validate = Validate_ContractProjection
+);
+/// Canonical Container row for one ContractProjection.
+pub type ContractProjectionContainer = Carrier::Row<ContractProjectionKind>;
+
+impl ContractProjection {
+	/// Wraps this ContractProjection row as one canonical Container row.
+	pub fn As_Container(&self) -> ContractProjectionContainer {
+		ContractProjectionContainer::From_Body(format!("DeriveEditorContractProjection:{}", self.Schema), self.clone())
+	}
+}
+
 use serde::{Deserialize, Serialize};
 
 use crate::Editor::Project::Contract::{
-	Diagnostic::Struct as Diagnostic,
-	GeneratorIdentity::Struct as GeneratorIdentity,
-	Module::Struct as Module,
+	Diagnostic::ContractDiagnostic as Diagnostic,
+	GeneratorIdentity::ContractGeneratorIdentity as GeneratorIdentity,
+	Module::ContractModule as Module,
 	Schema::Const as Schema,
-	SourceIdentity::Struct as SourceIdentity,
+	SourceIdentity::ContractSourceIdentity as SourceIdentity,
 };

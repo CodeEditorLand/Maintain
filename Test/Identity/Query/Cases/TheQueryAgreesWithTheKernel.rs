@@ -5,14 +5,18 @@
 fn Fn() {
 	let Each = crate::Support::Record::Fn();
 
-	let mut Database = Database::Store::Struct::default();
+	let mut Database = Database::Store::DatabaseStoreRow::default();
 
-	let Input = Input::Struct::new(&Database, Each.clone());
+	let Input = Input::QueryInputRow::new(&Database, Each.clone());
 
 	assert_eq!(Build::Fn(&Database, Input).clone(), Fingerprint::Fn(&Each));
 }
 
-use ::Query::Setter;
-use ::Query::{Build, Input};
-use LibraryMaintain::Identity::{Capture, Fingerprint};
+use ::Query::{
+	Build,
+	Input,
+};
+
+use LibraryMaintain::Identity::Fingerprint;
+
 use Store::Inventory::Query::Database;

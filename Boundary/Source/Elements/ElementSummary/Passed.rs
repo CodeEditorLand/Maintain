@@ -9,7 +9,7 @@
 //!
 //! - Reads the summary only; does not rescan.
 
-impl Struct {
+impl ElementsElementSummary {
 	/// Whether the Element declares its plane and carries no forbidden
 	/// artifacts (including cross-plane facades).
 	pub fn Passed(&self) -> bool {
@@ -22,4 +22,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ElementsElementSummary;

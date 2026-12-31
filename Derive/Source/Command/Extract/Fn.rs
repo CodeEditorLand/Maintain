@@ -19,15 +19,16 @@ pub fn Fn(
 	Text:&str,
 
 	Path:&str,
-) -> Result<crate::Command::Project::Extraction::Struct, Vec<String>> {
+) -> Result<crate::Command::Project::Extraction::ProjectExtraction, Vec<String>> {
 	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor)
 }
 
-use crate::{
-	Command::{
-		Extract::{Extractor::Struct as Extractor, Text::Fn as Text},
-		Project::{Contribution, Extraction, Registration},
+use crate::Command::{
+	Extract::{
+		Extractor::ExtractExtractorRowType as Extractor,
+		Text::Fn as Text,
 	},
+	Project::Extraction,
 };
 
 use ::DeriveEditor::Editor::Parse;

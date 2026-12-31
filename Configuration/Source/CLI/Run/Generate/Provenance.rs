@@ -17,7 +17,7 @@
 //! - Writes only the provenance manifest; each generator owns its artifacts.
 
 /// Write or verify the generated-artifact provenance manifest.
-pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
+pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> ErrorResultType<()> {
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -31,7 +31,7 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	};
 
 	let Outcome = crate::Provenance::Run::Fn(&Root, Check)
-		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	let Groups = crate::Provenance::Run::Group_Count(&Outcome);
 
@@ -43,7 +43,7 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 		);
 
 		let Text = serde_json::to_string_pretty(&Value).map_err(|Why| {
-			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
 		})?;
 
 		println!("{Text}");
@@ -66,5 +66,5 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

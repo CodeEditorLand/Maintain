@@ -69,14 +69,14 @@ pub mod Launch;
 pub mod Resolve;
 
 /// Run one configuration-driven development run, or one of its subcommands.
-pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
+pub fn Fn(Argument:&ContractArgumentRow, Subcommand:Option<Verb>) -> ErrorResultType<()> {
 	let ConfigPath = Argument
 		.Config
 		.clone()
 		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
 
 	let Config = Configuration::Load::Fn(&ConfigPath).map_err(|Cause| {
-		Enum::Refused(format!("Failed to load configuration: {}", Cause))
+		RuntimeErrorEnum::Refused(format!("Failed to load configuration: {}", Cause))
 	})?;
 
 	match &Subcommand {
@@ -103,7 +103,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 		None => {},
 	}
 
-	Err(Enum::Refused(
+	Err(RuntimeErrorEnum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to run or ",
 			"--help for usage."
@@ -115,11 +115,11 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 use std::path::PathBuf;
 
 use colored::Colorize;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 use ::Runtime::Command::Stream;
 
 use crate::{
-	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
+	CLI::Run::Contract::{Argument::ContractArgumentRow, Verb::ContractVerbEnumType as Verb},
 	Configuration,
-	Configuration::Profile::Struct as Profile,
+	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

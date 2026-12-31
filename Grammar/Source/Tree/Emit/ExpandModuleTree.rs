@@ -168,8 +168,8 @@ use syn::LitStr;
 
 use crate::Tree::{
 	Contract::{
-		ModuleTreeDecl::Struct as ModuleTreeDecl,
-		TreeDirectory::Struct as TreeDirectory,
+		ModuleTreeDecl::ContractModuleTreeDecl as ModuleTreeDecl,
+		TreeDirectory::ContractTreeDirectory as TreeDirectory,
 	},
 	Emit::EmitModuleTree::Fn as EmitModuleTree,
 	Read::{

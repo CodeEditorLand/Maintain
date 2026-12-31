@@ -5,8 +5,8 @@
 #[test]
 fn Fn() {
 	match Configuration::Read::Fn(
-		Schema::Type::Current,
-		Profile::Enum::Declared,
+		Schema::IdentitySchema::Current,
+		Profile::IdentityProfile::Declared,
 		&crate::Support::InventoryOf::Fn(),
 		|Name| {
 			match Name {
@@ -16,7 +16,7 @@ fn Fn() {
 			}
 		},
 	) {
-		Err(Error::Enum::Command(Reason)) => {
+		Err(Error::IdentityErrorEnum::Command(Reason)) => {
 			assert!(Reason.contains("/nonexistent/rustc-maintain"), "{Reason}");
 		},
 
@@ -26,19 +26,11 @@ fn Fn() {
 	}
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
 	Configuration,
-	Coverage,
-	Dependency,
-	Digest,
 	Error,
-	Fingerprint,
-	Inventory,
 	Profile,
 	Schema,
 	Snapshot,
-	Struct,
 };

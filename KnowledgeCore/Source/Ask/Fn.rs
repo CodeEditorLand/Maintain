@@ -24,19 +24,19 @@ pub fn Fn(
 	Store:&Path,
 
 	Element:Option<&str>,
-) -> Result<Vec<Record::Artefact::Type>, String> {
-	let Database = Store::Inventory::Query::Database::Store::Struct::default();
+) -> Result<Vec<Record::Artefact::RecordArtefact>, String> {
+	let Database = Store::Inventory::Query::Database::Store::DatabaseStoreRow::default();
 
 	let Rows = Store::Runtime::Ask::Fn(Store)?;
 
-	let Input = Store::Inventory::Query::Table::Struct::new(
+	let Input = Store::Inventory::Query::Table::QueryTable::new(
 		&Database,
 		Vec::new(),
 		Vec::new(),
 		Rows,
 	);
 
-	let mut Out:Vec<Record::Artefact::Type> =
+	let mut Out:Vec<Record::Artefact::RecordArtefact> =
 		Store::Inventory::Query::Artefact::All::Fn(&Database, Input)
 			.iter()
 			.map(Row::Fn)

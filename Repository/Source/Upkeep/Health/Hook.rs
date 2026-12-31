@@ -34,7 +34,7 @@ pub mod Vendored;
 ///
 /// Returns `Enum::Git` when the repository cannot be opened, its config
 /// cannot be read, or `core.hooksPath` cannot be set.
-pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
+pub fn Fn(Target:&crate::RepositoryRepository, DryRun:bool) -> ErrorResultType<String> {
 	if Vendored::Fn(&Target.Path) {
 		return Ok("vendored tree, left alone".to_string());
 	}
@@ -52,12 +52,12 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	let Handle = crate::Read::Locate::Handle::Fn(Target)?;
 
 	let mut Settings = Handle.config().map_err(|Cause| {
-		Enum::Git(format!("config {}: {}", Target.Path.display(), Cause))
+		RuntimeErrorEnum::Git(format!("config {}: {}", Target.Path.display(), Cause))
 	})?;
 
 	Settings
 		.set_str(Key::Const, Tracked::Const)
-		.map_err(|Cause| Enum::Git(format!("set {}: {}", Key::Const, Cause)))?;
+		.map_err(|Cause| RuntimeErrorEnum::Git(format!("set {}: {}", Key::Const, Cause)))?;
 
 	Ok(format!(
 		"set {}={}, {} hooks marked executable",
@@ -67,4 +67,4 @@ pub fn Fn(Target:&crate::Struct, DryRun:bool) -> Type<String> {
 	))
 }
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

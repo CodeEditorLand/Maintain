@@ -49,25 +49,21 @@ pub fn Fn(
 		});
 	}
 
-	Ok(crate::Editor::Project::Expression::Expression::Enum::Record { Field })
+	Ok(crate::Editor::Project::Expression::Expression::ExpressionExpression::Record { Field })
 }
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::{
 	Lower::{
-		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Contract::{
+			Refusal::ContractRefusal as Refusal,
+			Scope::ContractScopeRow as Scope,
+		},
 		Statement::Value_::Fn as Value_,
 	},
 	Project::{
-		Expression::{
-			Arithmetic::Enum as Arithmetic,
-			Comparison::Enum as Comparison,
-			Expression::Enum as Expression,
-			Instruction::Enum as Instruction,
-			Intrinsic::Enum as Intrinsic,
-			Logic::Enum as Logic,
-		},
-		Model::RecordField::Struct as RecordField,
+		Expression::Expression::ExpressionExpression,
+		Model::RecordField::ModelRecordField as RecordField,
 	},
 };

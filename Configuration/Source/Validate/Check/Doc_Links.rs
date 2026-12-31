@@ -61,7 +61,7 @@ const Ignored_Files:&[&str] =
 	&["CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTING.md"];
 
 /// Runs the generated documentation link validation check.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("doc-links");
@@ -99,7 +99,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Err(_) => None,
 			};
 
-			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
 		})
 		.unwrap_or_else(|_| {
 			Candidates

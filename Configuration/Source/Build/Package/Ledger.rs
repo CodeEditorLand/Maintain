@@ -158,7 +158,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 
 		let Sums_Path = Package_Root.join(Sums_File);
 
-		let mut Sums_Stream = Hosted::Digest::Stream::Struct::New();
+		let mut Sums_Stream = Hosted::Digest::Stream::DigestStream::New();
 
 		let mut Sums_Lines = 0u64;
 
@@ -286,7 +286,10 @@ fn Collect_Package_Roots(
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+use std::path::{
+	Path,
+	PathBuf,
+};
 
 use super::Schema::{
 	Counts,

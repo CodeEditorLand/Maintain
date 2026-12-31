@@ -16,7 +16,7 @@
 /// Returns `Enum::Manifest` when a source is unreadable, malformed or
 /// inconsistent, when the Vine proto/RPC parity fails, or when the derived
 /// manifest does not validate.
-pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 	let Knowledge = LandRoot.join(Transport_Path::StorePath::Const);
 
 	let RestChannels = ::Generator::Fact::Read::Fn(
@@ -24,49 +24,49 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		"channels",
 		Store::Contract::Channel::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestProxies = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"proxies",
 		Store::Contract::Proxy::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestServices = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"services",
 		Store::Contract::Service::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestSchemas = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"schemas",
 		Store::Contract::Schema::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestSurfaces = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"surfaces",
 		Store::Inventory::Surface::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestEvents = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"events",
 		Store::Lifecycle::Event::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let RestCommands = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"commands",
 		Store::Contract::Command::Read,
 	)
-	.map_err(Enum::Manifest)?;
+	.map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Handlers = Extract::Entry::Handlers::Fn(LandRoot)?;
 
@@ -80,16 +80,16 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let MethodRows = Store::Derived::Read::Fn(
 		&Knowledge,
-		Store::Derived::Kind::Enum::MainThreadProtocol,
+		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
-		Enum::Manifest(format!(
+		RuntimeErrorEnum::Manifest(format!(
 			"transport: derived MainThreadProtocol rows: {Why}"
 		))
 	})?;
 
 	if MethodRows.is_empty() {
-		return Err(Enum::Manifest(String::from(
+		return Err(RuntimeErrorEnum::Manifest(String::from(
 			"transport: derived MainThreadProtocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen MainThreadProtocol`",
 		)));
 	}
@@ -112,7 +112,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	let ClaimRows = Store::Upstream::EffectClaim::Read(
 		&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),
 	)
-	.map_err(|Why| Enum::Manifest(format!("transport: EffectClaim rows: {Why}")))?;
+	.map_err(|Why| RuntimeErrorEnum::Manifest(format!("transport: EffectClaim rows: {Why}")))?;
 
 	let mut Claims:Vec<(String, String, String)> = ClaimRows
 		.iter()
@@ -125,13 +125,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	Claims.dedup();
 
-	let mut Entries:Vec<Entry> = Vec::new();
+	let mut Entries:Vec<EntryRow> = Vec::new();
 
-	let mut Channels:Vec<Channel> = Vec::new();
+	let mut Channels:Vec<ChannelRow> = Vec::new();
 
 	let mut Classified:Vec<ClassifiedRow> = Vec::new();
 
-	let HandlerByWire:BBTreeMap<&str, &Extract::Record::Handler::Struct> =
+	let HandlerByWire:BBTreeMap<&str, &Extract::Record::Handler::RecordHandlerRow> =
 		Handlers.iter().map(|Each| (Each.WireName.as_str(), Each)).collect();
 
 	let mut PrefixMethods:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
@@ -170,8 +170,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			},
 		};
 
-		let mut Row = Entry {
-			ID:format!("IPC/{Wire}"),
+		let ID = format!("IPC/{Wire}");
+
+		let mut Row = Build_Entry_Row(ID.clone(), EntryBody {
+			ID,
 
 			Kind:Kind::ChannelCall,
 
@@ -196,9 +198,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			Owner:Plane::Tauri,
 
 			Transports:vec![Wire::TauriIPC, Wire::gRPCWeb, Wire::gRPCNative],
-		};
+		});
 
-		Row.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
+		Row.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
 
 		Entries.push(Row);
 	}
@@ -210,8 +212,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			continue;
 		}
 
-		let mut EntryRow = Entry {
-			ID:format!("Handler/{}", Row.WireName),
+		let ID = format!("Handler/{}", Row.WireName);
+
+		let mut EntryRow = Build_Entry_Row(ID.clone(), EntryBody {
+			ID,
 
 			Kind:Kind::Request,
 
@@ -235,14 +239,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Cancellation:Cancellation::None(),
 
-			Priority:Priority::Enum::Normal,
+			Priority:Priority::ChannelPriorityEnum::Normal,
 
 			Owner:Plane::Tauri,
 
 			Transports:vec![Wire::TauriIPC, Wire::gRPCWeb, Wire::gRPCNative],
-		};
+		});
 
-		EntryRow.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
+		EntryRow.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
 
 		Entries.push(EntryRow);
 	}
@@ -251,8 +255,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	for Variant in Common::IPC::SkyEvent::Enum::All() {
 		let Wire = Variant.AsStr().to_string();
 
-		let mut Row = Entry {
-			ID:format!("SkyEvent/{Wire}"),
+		let ID = format!("SkyEvent/{Wire}");
+
+		let mut Row = Build_Entry_Row(ID.clone(), EntryBody {
+			ID,
 
 			Kind:Kind::Event,
 
@@ -276,14 +282,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Cancellation:Cancellation::None(),
 
-			Priority:Priority::Enum::Normal,
+			Priority:Priority::ChannelPriorityEnum::Normal,
 
 			Owner:Plane::Tauri,
 
 			Transports:vec![Wire::TauriEvents, Wire::gRPCWeb, Wire::gRPCNative],
-		};
+		});
 
-		Row.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
+		Row.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&Row, &Claims);
 
 		Entries.push(Row);
 	}
@@ -301,7 +307,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			"Notification" => (Kind::ChannelEvent, true),
 
 			Other => {
-				return Err(Enum::Manifest(format!(
+				return Err(RuntimeErrorEnum::Manifest(format!(
 					"transport: reverse route `{}` has unknown kind `{Other}`",
 					Row.Key
 				)));
@@ -330,8 +336,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			false => ReverseMethods.push(Row.Key.clone()),
 		}
 
-		let mut EntryRow = Entry {
-			ID:format!("Reverse/{}/{}", Row.Key, Row.Kind),
+		let ID = format!("Reverse/{}/{}", Row.Key, Row.Kind);
+
+		let mut EntryRow = Build_Entry_Row(ID.clone(), EntryBody {
+			ID,
 
 			Kind,
 
@@ -355,20 +363,22 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Cancellation:Cancellation::None(),
 
-			Priority:Priority::Enum::Normal,
+			Priority:Priority::ChannelPriorityEnum::Normal,
 
 			Owner:Plane::ExtHostMain,
 
 			Transports:vec![Wire::gRPCNative, Wire::gRPCWeb],
-		};
+		});
 
-		EntryRow.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
+		EntryRow.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
 
 		Entries.push(EntryRow);
 	}
 
-	Channels.push(Channel {
-		ID:ChannelID::New("Reverse"),
+	let ID = ChannelID::New("Reverse");
+
+	Channels.push(Build_Channel_Row(ID.AsStr().to_string(), ChannelBody {
+		ID,
 
 		Wire:Wire::gRPCNative,
 
@@ -389,12 +399,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		Backpressure:Backpressure::None(),
 
 		Reconnect:Reconnect::None(),
-	});
+	}));
 
 	// --- Common IPC prefix channels ---
 	for (Prefix, Methods) in &PrefixMethods {
-		Channels.push(Channel {
-			ID:ChannelID::New(format!("IPC/{Prefix}")),
+		let ID = ChannelID::New(format!("IPC/{Prefix}"));
+
+		Channels.push(Build_Channel_Row(ID.AsStr().to_string(), ChannelBody {
+			ID,
 
 			Wire:Wire::TauriIPC,
 
@@ -415,7 +427,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			Backpressure:Backpressure::None(),
 
 			Reconnect:Reconnect::None(),
-		});
+		}));
 	}
 
 	// --- Derived ExtHostRPC protocol handler shapes: one call channel per
@@ -449,19 +461,15 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 				.cloned()
 				.unwrap_or_else(|| String::from("NoMethodRows"));
 
-			Classified.push(ClassifiedRow {
-				Source:String::from("Protocol"),
-
-				ID:Row.Surface.clone(),
-
-				Reason,
-			});
+			Classified.push(Classified::New(String::from("Protocol"), Row.Surface.clone(), Reason));
 
 			continue;
 		}
 
-		Channels.push(Channel {
-			ID:ChannelID::New(format!("ExtHostRPC/{}", Row.Shape)),
+		let ID = ChannelID::New(format!("ExtHostRPC/{}", Row.Shape));
+
+		Channels.push(Build_Channel_Row(ID.AsStr().to_string(), ChannelBody {
+			ID,
 
 			Wire:Wire::gRPCNative,
 
@@ -486,31 +494,27 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			Backpressure:Backpressure::None(),
 
 			Reconnect:Reconnect::None(),
-		});
+		}));
 	}
 
 	for Row in &Protocol.Gaps {
 		if Classified
 			.iter()
-			.any(|Each| Each.Source == "Protocol" && Each.ID == Row.Surface)
+			.any(|Each| Each.Body.Source == "Protocol" && Each.Body.ID == Row.Surface)
 		{
 			continue;
 		}
 
-		Classified.push(ClassifiedRow {
-			Source:String::from("Protocol"),
-
-			ID:Row.Surface.clone(),
-
-			Reason:Row.Reason.clone(),
-		});
+		Classified.push(Classified::New(String::from("Protocol"), Row.Surface.clone(), Row.Reason.clone()));
 	}
 
 	// --- Derived ExtHostRPC protocol dispatch rows: one ChannelCall entry per
 	// dispatch ---
 	for Row in &Protocol.Dispatch {
-		let mut EntryRow = Entry {
-			ID:format!("Protocol/Dispatch/{}", Row.Surface),
+		let ID = format!("Protocol/Dispatch/{}", Row.Surface);
+
+		let mut EntryRow = Build_Entry_Row(ID.clone(), EntryBody {
+			ID,
 
 			Kind:Kind::ChannelCall,
 
@@ -538,14 +542,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Cancellation:Cancellation::None(),
 
-			Priority:Priority::Enum::Normal,
+			Priority:Priority::ChannelPriorityEnum::Normal,
 
 			Owner:Plane::Tauri,
 
 			Transports:vec![Wire::gRPCNative, Wire::gRPCWeb],
-		};
+		});
 
-		EntryRow.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
+		EntryRow.Body.EffectClaim = Project::Claim::ClaimFor::Fn(&EntryRow, &Claims);
 
 		Entries.push(EntryRow);
 	}
@@ -560,7 +564,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	for Row in &Protocol.Methods {
 		if !Handler_Shapes.contains(&Row.Shape) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived Protocol method `{}` names shape `{}` with no handler row",
 				Row.Surface, Row.Shape
 			)));
@@ -569,7 +573,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	for Row in &Protocol.Gaps {
 		if !Handler_Surfaces.contains(&Row.Surface) {
-			return Err(Enum::Manifest(format!(
+			return Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived Protocol gap `{}` names no handler row",
 				Row.Surface
 			)));
@@ -579,13 +583,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	// --- Common Domain Route rows: route-selection facts, classified by kind
 	// ---
 	for Row in &CommonRoutes {
-		Classified.push(ClassifiedRow {
-			Source:String::from("CommonRoute"),
-
-			ID:Row.ID.clone(),
-
-			Reason:format!("RouteSelection:{}", Row.Kind),
-		});
+		Classified.push(Classified::New(String::from("CommonRoute"), Row.ID.clone(), format!("RouteSelection:{}", Row.Kind)));
 	}
 
 	// --- MainThreadProtocol inventory cross-check: every shape with methods
@@ -597,19 +595,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		.collect();
 
 	let ChannelIDs:BBTreeSet<String> =
-		Channels.iter().map(|Each| Each.ID.AsStr().to_string()).collect();
+		Channels.iter().map(|Each| Each.NoticeID.clone()).collect();
 
 	for (Shape, Methods) in &MethodInventory {
 		let ID = format!("ExtHostRPC/{Shape}");
 
 		if !ChannelIDs.contains(&ID) {
-			Classified.push(ClassifiedRow {
-				Source:String::from("MainThreadProtocol"),
-
-				ID:ID.clone(),
-
-				Reason:String::from("NoChannelRow"),
-			});
+			Classified.push(Classified::New(String::from("MainThreadProtocol"), ID.clone(), String::from("NoChannelRow")));
 		}
 
 		for Method in Methods {
@@ -617,13 +609,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 				continue;
 			}
 
-			Classified.push(ClassifiedRow {
-				Source:String::from("MainThreadProtocol"),
-
-				ID:format!("{ID}/{Method}"),
-
-				Reason:String::from("NoDispatchRow"),
-			});
+			Classified.push(Classified::New(String::from("MainThreadProtocol"), format!("{ID}/{Method}"), String::from("NoDispatchRow")));
 		}
 	}
 
@@ -650,23 +636,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			format!("NoIPCChannel:{Prefix}")
 		};
 
-		Classified.push(ClassifiedRow {
-			Source:String::from("ChannelServer"),
-
-			ID:Name.clone(),
-
-			Reason,
-		});
-	}
-
-	for &(Channel, _) in Common::IPC::ChannelStub::Table::Const {
-		Classified.push(ClassifiedRow {
-			Source:String::from("ChannelStub"),
-
-			ID:Channel.to_string(),
-
-			Reason:String::from("Stub"),
-		});
+		Classified.push(Classified::New(String::from("ChannelServer"), Name.clone(), Reason));
 	}
 
 	// --- Rest channels: a ChannelServer alias, or classified with the
@@ -687,15 +657,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			.map(|Each| Each.Symbol.clone())
 			.unwrap_or_default();
 
-		Classified.push(ClassifiedRow {
-			Source:String::from("RestChannel"),
-
-			ID:format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)),
-
-			Reason:format!(
+		Classified.push(Classified::New(String::from("RestChannel"), format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)), format!(
 				"NoChannelServerRoute; service={Service}; events={Events}"
-			),
-		});
+			)));
 	}
 
 	// --- Rest proxies without a reverse route ---
@@ -707,37 +671,19 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			continue;
 		}
 
-		Classified.push(ClassifiedRow {
-			Source:String::from("Proxy"),
-
-			ID:format!("{}@{}", Row.ID, Row.Module),
-
-			Reason:String::from("NoReverseRoute"),
-		});
+		Classified.push(Classified::New(String::from("Proxy"), format!("{}@{}", Row.ID, Row.Module), String::from("NoReverseRoute")));
 	}
 
 	// --- Rest surfaces and commands are inventory facts, classified ---
 	for Row in &RestSurfaces {
-		Classified.push(ClassifiedRow {
-			Source:String::from("Surface"),
-
-			ID:Row.ID.clone(),
-
-			Reason:format!(
+		Classified.push(Classified::New(String::from("Surface"), Row.ID.clone(), format!(
 				"SurfaceInventory:{}:{}:{}",
 				Row.Mechanism, Row.Provider, Row.Status
-			),
-		});
+			)));
 	}
 
 	for Row in &RestCommands {
-		Classified.push(ClassifiedRow {
-			Source:String::from("Command"),
-
-			ID:format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)),
-
-			Reason:String::from("CommandFact"),
-		});
+		Classified.push(Classified::New(String::from("Command"), format!("{}@{}@{}", Row.ID, Row.Module, Row.Line.unwrap_or(0)), String::from("CommandFact")));
 	}
 
 	// --- Effect claims: resolve against the manifest names, or classify ---
@@ -754,43 +700,38 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			_ => Policy::Claim::ClaimPattern::Const,
 		};
 
-		Classified.push(ClassifiedRow {
-			Source:String::from("EffectClaim"),
-
-			ID:format!("{Domain}/{Method}/{Kind}"),
-
-			Reason:String::from(Reason),
-		});
+		Classified.push(Classified::New(String::from("EffectClaim"), format!("{Domain}/{Method}/{Kind}"), String::from(Reason)));
 	}
 
 	Classified.sort_by(|Left, Right| {
-		Left.Source
-			.cmp(&Right.Source)
-			.then(Left.ID.cmp(&Right.ID))
-			.then(Left.Reason.cmp(&Right.Reason))
+		Left.Body
+			.Source
+			.cmp(&Right.Body.Source)
+			.then(Left.Body.ID.cmp(&Right.Body.ID))
+			.then(Left.Body.Reason.cmp(&Right.Body.Reason))
 	});
 
 	Classified.dedup();
 
 	Common::Transport::Manifest::Validate::Manifest(&Entries, &Channels)
-		.map_err(|Why| Enum::Manifest(format!("transport: {Why}")))?;
+		.map_err(|Why| RuntimeErrorEnum::Manifest(format!("transport: {Why}")))?;
 
-	Ok(Project::Model::Struct { Entries, Channels, Classified })
+	Ok(Project::Model::ProjectModelRow { Entries, Channels, Classified })
 }
 
-fn Protocol_Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Type<String> {
+fn Protocol_Cell(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> ErrorResultType<String> {
 	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
-		return Err(Enum::Manifest(format!(
+		return Err(RuntimeErrorEnum::Manifest(format!(
 			"transport: derived MainThreadProtocol row `{}` has no `{Name}` column",
 			Row.Key
 		)));
 	};
 
 	match &Column.Value {
-		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
+		Store::Derived::Value::DerivedValueEnum::Text(Text) => Ok(Text.clone()),
 
 		_ => {
-			Err(Enum::Manifest(format!(
+			Err(RuntimeErrorEnum::Manifest(format!(
 				"transport: derived MainThreadProtocol row `{}` column `{Name}` is not text",
 				Row.Key
 			)))
@@ -805,12 +746,16 @@ use Common::{
 	IPC::Channel::Priority,
 	Transport::Manifest::Entry::{
 		Backpressure,
+		Build_Entry_Row,
+		Build_Channel_Row,
 		Cancellation,
-		Channel,
+		ChannelBody,
 		ChannelID,
 		ChannelKind,
+		ChannelRow,
 		Direction,
-		Entry,
+		EntryBody,
+		EntryRow,
 		HandlerRef,
 		Kind,
 		Plane,
@@ -821,12 +766,12 @@ use Common::{
 		Wire,
 	},
 };
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
 
 use crate::Transport::{
 	Extract,
 	Path as Transport_Path,
 	Policy,
 	Project,
-	Project::Classified::Struct as ClassifiedRow,
+	Project::Classified,
 };

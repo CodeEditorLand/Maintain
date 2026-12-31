@@ -72,7 +72,7 @@ fn Parse_Budget(Value:Option<&String>) -> Option<f64> {
 }
 
 /// Run the bundle DCE/budget check; returns a report.
-pub fn Run(Options:&Options::Struct) -> Report::Report {
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("bundle-dce");
@@ -170,7 +170,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Ok(Metadata) => Metadata.len(),
 
 			Err(_) => {
-				return Ok::<_, ::Generator::Runtime::Error::Enum>((
+				return Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((
 					false,
 					0,
 					Relative,

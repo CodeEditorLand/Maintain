@@ -117,4 +117,4 @@ use Syntactic::TypeScript::Oxc::Ast::ast::{
 	TSTypeName,
 };
 
-use crate::{Module::Sheet::Struct as Sheet, Scan::Proxy::Struct as Proxy};
+use crate::{Module::Sheet::ModuleSheet as Sheet, Scan::Proxy::ScanProxy as Proxy};

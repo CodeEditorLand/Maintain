@@ -7,7 +7,8 @@
 //!   wire enums `FileCommand`/`DomainCommand`, their `ALL`/`COUNT`/`As_Str`/
 //!   `From_Str` accessors, the `(variant, channel, wire)` row tables
 //!   `FILE_ROWS`/`DOMAIN_ROWS`, the compile-time `Valid` assertions, and the
-//!   `wire()` inherent impls for both decoded `Command::Enum` types. Output is
+//!   `wire()` inherent impls for both decoded `CommandRuntime` command enums
+//!   (`Command::File::Enum` and `Command::Domain::Enum`). Output is
 //!   deterministic: stable row order, no timestamps, trailing newline.
 //! - `Certificate_Text` / `Stamp` / `Stamp_Provenance`: build the canonical
 //!   `Land.Certificate/1` document (`CheckedIn`) with the engine base key,
@@ -90,7 +91,7 @@ const Specs:[Table_Spec; 2] = [
 
 		Build_Name:"Build_File_Rows",
 
-		Impl_Path:"crate::IPC::ReactorCommands::Command::Enum",
+		Impl_Path:"crate::IPC::CommandRuntime::Command::File::Enum",
 
 		Feature:"ReactorCommands",
 
@@ -107,7 +108,7 @@ const Specs:[Table_Spec; 2] = [
 
 		Build_Name:"Build_Domain_Rows",
 
-		Impl_Path:"crate::IPC::ReactorDomainCommands::Command::Enum",
+		Impl_Path:"crate::IPC::CommandRuntime::Command::Domain::Enum",
 
 		Feature:"ReactorDomainCommands",
 
@@ -270,12 +271,143 @@ pub fn Rust(Output:&Output) -> String {
 		Render_Table(&mut Out, Spec, Table);
 	}
 
+
+	Out.push_str(&Render_Containers());
+
 	// One trailing newline; no trailing blank line (mirrors `Artifacts` bytes).
 	while Out.ends_with("\n\n") {
 		Out.pop();
 	}
 
 	Out
+}
+
+/// Render the canonical Container projection of both command-wire tables.
+fn Render_Containers() -> String {
+	r##"
+/// Canonical Container projection of the generated command-wire rows.
+pub mod Containers {
+	use Common::Notice::{
+		AbilityFields, Channel, ContainerMeasure, ContextFields, FacetRow, LayoutFields, Link,
+		LinkFields, Notice, NoticeFacet, NoticeStatus, OriginFields, Provides, Routes, RuleFields,
+		ShapeFields, StoreFields, ViewFields, WireFields,
+	};
+
+	/// Typed Body of one command-wire Container row.
+	#[derive(Debug, Clone, PartialEq, Eq, Default)]
+	pub struct Body {
+		pub Variant:String,
+		pub Channel:String,
+		pub Wire:String,
+		pub Table:String,
+	}
+
+	/// Container subject Kind of one command-wire row.
+	#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+	pub struct CommandWireSubject;
+
+	impl Common::Notice::Kind for CommandWireSubject {
+		type Body = Body;
+		type Status = NoticeStatus::Enum;
+		type Authority = String;
+		type Rule = RuleFields;
+		type Origin = OriginFields;
+		type Measure = ContainerMeasure;
+		type Context = ContextFields;
+		type Link = LinkFields;
+		type Ability = AbilityFields;
+		type View = ViewFields;
+		type Store = StoreFields;
+		type Layout = LayoutFields;
+		type Wire = WireFields;
+		type Shape = ShapeFields;
+		type Channel = Channel;
+		type Facets = Vec<FacetRow::Struct>;
+		const Name:&'static str = "CommandWire";
+	}
+
+	/// One command-wire Container row: `Notice<CommandWireSubject>`.
+	pub type CommandWireNotice = Notice<CommandWireSubject>;
+
+	fn Rows_Of(Table:&str, Rows:&[(&'static str, &'static str, &'static str)]) -> Vec<CommandWireNotice> {
+		Rows
+			.iter()
+			.map(|(Variant, Channel, Wire)| {
+				let NoticeID = format!("CommandWire:{Wire}");
+				let Facets = vec![
+					FacetRow::Struct {
+						ID:format!("{NoticeID}/Metadata"),
+						Facet:NoticeFacet::Enum::Metadata,
+						Subject:NoticeID.clone(),
+						Name:String::from("Wire"),
+						Value:Wire.to_string(),
+						Source:String::from("CommandWire"),
+						Provenance:String::from("Maintain.CommandWire"),
+						Weight:1,
+					},
+					FacetRow::Struct {
+						ID:format!("{NoticeID}/Session"),
+						Facet:NoticeFacet::Enum::Session,
+						Subject:NoticeID.clone(),
+						Name:String::from("Table"),
+						Value:Table.to_string(),
+						Source:String::from("CommandWire"),
+						Provenance:String::from("Maintain.CommandWire"),
+						Weight:1,
+					},
+				];
+				CommandWireNotice::From_Parts(
+					NoticeID,
+					Body { Variant:Variant.to_string(), Channel:Channel.to_string(), Wire:Wire.to_string(), Table:Table.to_string() },
+					NoticeStatus::Enum::Declared,
+					String::from("CommandWire"),
+					RuleFields::default(),
+					OriginFields {
+						Generator:String::from("Maintain.CommandWire"),
+						Upstream_Version:String::from("command-wire/1"),
+						Upstream_Digest:String::new(),
+						Certificate:String::new(),
+						Source:String::from("Element/Mountain/Configuration/Generated/IPC/CommandWire.rs"),
+					},
+					ContainerMeasure::default(),
+					ContextFields::default(),
+					LinkFields::default(),
+					AbilityFields::default(),
+					ViewFields::default(),
+					StoreFields::default(),
+					LayoutFields::default(),
+					WireFields::default(),
+					ShapeFields::default(),
+					Channel::default(),
+					Facets,
+				)
+			})
+			.collect()
+	}
+
+	/// Every file and domain command-wire row as a canonical Container row.
+	pub fn Rows() -> Vec<CommandWireNotice> {
+		let mut Out = Rows_Of("ReactorCommands", super::FILE_ROWS);
+		Out.extend(Rows_Of("ReactorDomainCommands", super::DOMAIN_ROWS));
+		Out
+	}
+
+	/// Every `Routes` Link from a command-wire row to its channel wire identity.
+	pub fn Routes_Links() -> Vec<Link<Routes>> {
+		Rows().iter().map(|Row| Link::<Routes>::New(Row.NoticeID.clone(), format!("Channel:{}", Row.Body.Wire), String::from("wire"))).collect()
+	}
+
+	/// Every `Provides` Link from a command-wire row to its variant identity.
+	pub fn Provides_Links() -> Vec<Link<Provides>> {
+		Rows().iter().map(|Row| Link::<Provides>::New(Row.NoticeID.clone(), format!("Variant:{}", Row.Body.Variant), String::from("variant"))).collect()
+	}
+
+	/// Every `Implements` Link from a command-wire row to the CommandDescriptor notice carrying Context/Contract facets.
+	pub fn Implements_Links() -> Vec<Link<Common::Notice::Implements>> {
+		Rows().iter().map(|Row| Link::<Common::Notice::Implements>::New(Row.NoticeID.clone(), format!("CommandDescriptor:{}", Row.Body.Wire), String::from("descriptor"))).collect()
+	}
+}
+"##.to_string()
 }
 
 /// Number of check rows at one level.
@@ -432,6 +564,45 @@ pub fn Stamp_Provenance(
 	let Rust_Text = Rust(Output);
 
 	Stamp(Input, Output, &Rust_Text, Certificate);
+}
+
+/// Declared `COUNT` values of the generated wire enums, in table order.
+pub fn Declared_Counts(Text:&str) -> Vec<usize> {
+	let mut Out:Vec<usize> = Vec::new();
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		let Some(Rest) = Trimmed.strip_prefix("pub const COUNT:usize = ") else {
+			continue;
+		};
+
+		let Some(Value) = Rest.strip_suffix("usize;") else {
+			continue;
+		};
+
+		if let Ok(Count) = Value.parse::<usize>() {
+			Out.push(Count);
+		}
+	}
+
+	Out
+}
+
+/// Refuse a committed generated module whose declared enum counts drift from the derived tables.
+pub fn Drift(Output:&Output, Committed:&str) -> Result<(), String> {
+	let Declared = Declared_Counts(Committed);
+
+	let Derived:Vec<usize> =
+		Output.Tables.iter().map(|Each| Each.Row_Count).collect();
+
+	if Declared != Derived {
+		return Err(format!(
+			"command-wire generated row-count drift: committed COUNT {Declared:?} != derived row counts {Derived:?}"
+		));
+	}
+
+	Ok(())
 }
 
 /// Build the generated Rust module and certificate under `Input.Root`.

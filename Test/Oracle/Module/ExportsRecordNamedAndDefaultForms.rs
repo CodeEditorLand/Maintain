@@ -10,6 +10,4 @@ fn Fn() {
 	assert!(Report.Exports.contains(&"default".to_string()));
 }
 
-use std::path::Path;
-
 use Oracle;

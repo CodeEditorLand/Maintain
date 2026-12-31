@@ -29,21 +29,11 @@ fn Fn() {
 	assert!(Record.Revision.Digest().is_some());
 }
 
-use std::cell::RefCell;
-
 use Identity::{
 	Capture,
-	Configuration,
-	Coverage,
-	Dependency,
 	Digest,
-	Error,
-	Fingerprint,
 	Inventory,
-	Profile,
-	Schema,
 	Snapshot,
-	Struct,
 };
 
 use crate::Support::Environment::Fn as Environment;

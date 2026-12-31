@@ -314,7 +314,7 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 			Ok(None)
 		},
 		|_| {
-			vec![LibraryMaintain::Gate::Outcome::Struct {
+			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name:String::from("gate"),
 
 				Passed:true,
@@ -641,7 +641,7 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 		Pipeline:Some(Pipeline),
 
-		Verification:vec![LibraryMaintain::Gate::Outcome::Struct {
+		Verification:vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 			Name:String::from("gate"),
 
 			Passed:true,
@@ -1197,7 +1197,7 @@ fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 
 		Pipeline:None,
 
-		Verification:vec![LibraryMaintain::Gate::Outcome::Struct {
+		Verification:vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 			Name:String::from("gate"),
 
 			Passed:true,
@@ -1846,7 +1846,7 @@ fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
 			Ok(None)
 		},
 		|_| {
-			vec![LibraryMaintain::Gate::Outcome::Struct {
+			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
 				Name:String::from("gate"),
 
 				Passed:false,

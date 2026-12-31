@@ -62,7 +62,7 @@ fn Type_Text(Type:&Type_Expr) -> String {
 }
 
 /// Project every authored contract type into a typed `CrossLanguage` row.
-pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
+pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let Provenance = format!(
 		"Maintain Codegen DTO@{}",
 		::CodegenDTOModel::Model::Domain_Version
@@ -79,62 +79,62 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 			};
 
 			let Values = vec![
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Contract"),
 
-					Value:Store::Derived::Value::Enum::Text(
+					Value:Store::Derived::Value::DerivedValueEnum::Text(
 						Type.Contract.clone(),
 					),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Kind"),
 
-					Value:Store::Derived::Value::Enum::Text(Type.Kind.clone()),
+					Value:Store::Derived::Value::DerivedValueEnum::Text(Type.Kind.clone()),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Fields"),
 
-					Value:Store::Derived::Value::Enum::TextList(Field_Entries),
+					Value:Store::Derived::Value::DerivedValueEnum::TextList(Field_Entries),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Pins"),
 
-					Value:Store::Derived::Value::Enum::TextList(
+					Value:Store::Derived::Value::DerivedValueEnum::TextList(
 						Type.Pins.iter().map(Pin_Text).collect(),
 					),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Doc"),
 
-					Value:Store::Derived::Value::Enum::Text(Type.Doc.clone()),
+					Value:Store::Derived::Value::DerivedValueEnum::Text(Type.Doc.clone()),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("Schema"),
 
-					Value:Store::Derived::Value::Enum::Text(
+					Value:Store::Derived::Value::DerivedValueEnum::Text(
 						Output.Schema.clone(),
 					),
 				},
-				Store::Derived::Column::Type {
+				Store::Derived::Column::DerivedColumn {
 					Name:String::from("SourceDigest"),
 
-					Value:Store::Derived::Value::Enum::Text(
+					Value:Store::Derived::Value::DerivedValueEnum::Text(
 						Output.Source_Digest.clone(),
 					),
 				},
 			];
 
-			Store::Derived::Row::Type {
-				Kind:Store::Derived::Kind::Enum::CrossLanguage,
+			Store::Derived::Row::DerivedRowType::From_Slots(
+				Store::Derived::Kind::DerivedKindEnum::CrossLanguage,
 
-				Key:Type.Name.clone(),
+				Type.Name.clone(),
 
 				Values,
 
-				Provenance:Provenance.clone(),
+				Provenance.clone(),
 
-				Source_Digest:Output.Source_Digest.clone(),
-			}
+				Output.Source_Digest.clone(),
+			)
 		})
 		.collect()
 }

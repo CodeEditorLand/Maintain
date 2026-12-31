@@ -472,7 +472,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	}
 
 	// Configuration keys: merge by key across manifest and source rows.
-	struct ConfigAccum {
+	struct ConfigurationAccum {
 		Type:String,
 
 		Source:String,
@@ -484,7 +484,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		Mask:Vec<bool>,
 	}
 
-	let mut Configs:BBTreeMap<String, ConfigAccum> = BBTreeMap::new();
+	let mut Configs:BBTreeMap<String, ConfigurationAccum> = BBTreeMap::new();
 
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
@@ -500,7 +500,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 			}
 
 			let Entry = Configs.entry(Row.Key.clone()).or_insert_with(|| {
-				ConfigAccum {
+				ConfigurationAccum {
 					Type:String::new(),
 					Source:Extension.ID.clone(),
 					Module:String::new(),
@@ -535,7 +535,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		let Mask = Module_Mask(&Row.Module, Profiles, &Modules);
 
 		let Entry = Configs.entry(Row.Key.clone()).or_insert_with(|| {
-			ConfigAccum {
+			ConfigurationAccum {
 				Type:String::new(),
 				Source:String::from("source"),
 				Module:Row.Module.clone(),

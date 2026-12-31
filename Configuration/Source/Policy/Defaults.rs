@@ -20,9 +20,9 @@
 mod Gather;
 
 /// The resolved policy: every key at its compiled default.
-pub fn Fn() -> crate::Policy::Struct {
-	crate::Policy::Struct {
-		Cargo:crate::Policy::Cargo::Struct {
+pub fn Fn() -> crate::Policy::MaintainPolicy {
+	crate::Policy::MaintainPolicy {
+		Cargo:crate::Policy::Cargo::PolicyCargo {
 			Allow:Vec::new(),
 
 			ExpandVersions:crate::Policy::Fallback::Cargo::ExpandVersion::Const,
@@ -40,7 +40,7 @@ pub fn Fn() -> crate::Policy::Struct {
 
 		Comment:None,
 
-		Dangerous:crate::Policy::Dangerous::Struct {
+		Dangerous:crate::Policy::Dangerous::PolicyDangerous {
 			Allow:Vec::new(),
 
 			Comment:None,
@@ -52,7 +52,7 @@ pub fn Fn() -> crate::Policy::Struct {
 
 		Mode:crate::Policy::Fallback::General::Mode::Const,
 
-		NPM:crate::Policy::NPM::Struct {
+		NPM:crate::Policy::NPM::PolicyNPM {
 			Allow:Vec::new(),
 
 			Concurrency:crate::Policy::Fallback::NPM::Concurrency::Const,
@@ -66,7 +66,7 @@ pub fn Fn() -> crate::Policy::Struct {
 			Target:crate::Policy::Fallback::NPM::Target::Const.to_string(),
 		},
 
-		Python:crate::Policy::Python::Struct {
+		Python:crate::Policy::Python::PolicyPython {
 			Allow:Vec::new(),
 
 			Comment:None,
@@ -77,7 +77,7 @@ pub fn Fn() -> crate::Policy::Struct {
 			Reject:Vec::new(),
 		},
 
-		Registry:crate::Policy::Registry::Struct {
+		Registry:crate::Policy::Registry::PolicyRegistry {
 			Chain:Vec::new(),
 
 			Comment:None,
@@ -98,7 +98,7 @@ pub fn Fn() -> crate::Policy::Struct {
 
 		Schema:None,
 
-		Scope:crate::Policy::Scope::Struct {
+		Scope:crate::Policy::Scope::PolicyScopeRow {
 			Comment:None,
 
 			Exclude:crate::Policy::Defaults::Gather::Fn(
@@ -112,7 +112,7 @@ pub fn Fn() -> crate::Policy::Struct {
 			),
 		},
 
-		Verify:crate::Policy::Verify::Struct {
+		Verify:crate::Policy::Verify::PolicyVerify {
 			Command:crate::Policy::Fallback::Verify::VerifyCommand::Const
 				.to_string(),
 

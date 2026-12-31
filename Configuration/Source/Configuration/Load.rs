@@ -44,7 +44,7 @@ pub mod Workspace {
 	/// JSON5, as reported by `Fn`.
 	pub fn Fn(
 		WorkspaceRoot:&str,
-	) -> Result<crate::Configuration::Struct, String> {
+	) -> Result<crate::Configuration::MaintainConfigurationRow, String> {
 		let ConfigPath = std::path::Path::new(WorkspaceRoot)
 			.join(".vscode")
 			.join("land-config.json");
@@ -59,7 +59,7 @@ pub mod Workspace {
 ///
 /// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
 /// contents are not valid JSON5.
-pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
+pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::MaintainConfigurationRow, String> {
 	match ConfigPath.exists() {
 		true => {},
 
@@ -74,7 +74,7 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::Struct, String> {
 	let Content = M!(Hosted::Scan::File::Text(ConfigPath) |> Context("Failed to read config file"))?;
 
 	Ok({
-		let Eliminated:crate::Configuration::Struct = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
+		let Eliminated:crate::Configuration::MaintainConfigurationRow = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
 
 		Eliminated
 	})

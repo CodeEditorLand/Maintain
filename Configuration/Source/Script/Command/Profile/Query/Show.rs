@@ -1,9 +1,9 @@
 //! # Script::Command::Profile::Query::Show: Show one build profile.
 
 /// Show one build profile.
-pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
+pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> ErrorResultType<()> {
 	let Name = M!(Take_Some_Or(Name, Name, {
-		return Err(Enum::Refused(
+		return Err(RuntimeErrorEnum::Refused(
 			"profile name required for show".to_string(),
 		));
 	}));
@@ -11,7 +11,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 	let Config = crate::Script::Command::Profile::Source::Load::Fn(LandRoot)?;
 
 	let Entry = M!(Let_Some(Config.Profiles.get(Name), Entry, {
-		return Err(Enum::Refused(format!("unknown profile: {Name}")));
+		return Err(RuntimeErrorEnum::Refused(format!("unknown profile: {Name}")));
 	}));
 
 	crate::Script::Command::Profile::Tables::Header::Fn(&format!(
@@ -64,6 +64,7 @@ pub(crate) fn Fn(LandRoot:&Path, Name:Option<&str>) -> Type<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-
-use crate::{Configuration, Script::Contract::Action};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};

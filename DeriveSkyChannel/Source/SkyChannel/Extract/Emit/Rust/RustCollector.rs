@@ -10,15 +10,15 @@
 //!   owns the shared contract.
 
 /// The one selection pass over a parsed Rust module.
-pub struct Struct<'a> {
+pub struct RustRustCollector<'a> {
 	/// The repository-relative file the call sites were read from.
 	pub File:String,
 
 	/// The emit call sites found, in source order.
-	pub Found:Vec<Emit::Struct>,
+	pub Found:Vec<Emit::ProjectEmit>,
 
 	/// The event table that resolves a `SkyEvent::Enum::<Variant>` argument.
-	pub Events:&'a [Event::Struct],
+	pub Events:&'a [Event::ProjectEventRow],
 
 	/// The module-level `const` bindings that hold a resolved wire, a
 	/// `format!` prefix or a union of them.

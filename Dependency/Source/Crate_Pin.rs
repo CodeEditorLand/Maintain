@@ -41,7 +41,7 @@ impl Section {
 
 /// One pinned Cargo crate version.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Struct {
+pub struct CratePin {
 	/// The dependency key as written in `Cargo.toml`.
 	pub Name:String,
 
@@ -50,4 +50,31 @@ pub struct Struct {
 
 	/// The Cargo table that pins it.
 	pub Section:Section,
+}
+
+/// Validates one CratePin row: Name is required.
+pub fn Validate_CratePin(Body:&CratePin) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyCratePin: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyCratePin Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	CratePinKind,
+	"DependencyCratePin",
+	CratePin,
+	Columns = ["Name", "Version", "Section"],
+	Validate = Validate_CratePin
+);
+/// Canonical Container row for one CratePin.
+pub type CratePinContainer = Carrier::Row<CratePinKind>;
+
+impl CratePin {
+	/// Wraps this CratePin row as one canonical Container row.
+	pub fn As_Container(&self) -> CratePinContainer {
+		CratePinContainer::From_Body(format!("DependencyCratePin:{}", self.Name), self.clone())
+	}
 }

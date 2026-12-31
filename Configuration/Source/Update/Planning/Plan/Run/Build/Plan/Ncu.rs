@@ -2,10 +2,10 @@
 
 /// The one command that asks npm to move every package.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::Struct,
-) -> Action::Enum {
+	Target:&::Manifest::ManifestManifest,
+) -> Action::ModelActionEnum {
 	let mut Args:Vec<String> = vec![
 		"-u".to_string(),
 		"--packageFile".to_string(),
@@ -24,12 +24,12 @@ pub(crate) fn Fn(
 		Args.push(Resolved.NPM.Reject.join(","));
 	}
 
-	Action::Enum::Command {
+	Action::ModelActionEnum::Command {
 		Args,
 
 		CWD:Target.Directory.clone(),
 
-		Ecosystem:Kind::Enum::NPM,
+		Ecosystem:Kind::ManifestKindEnum::NPM,
 
 		Label:format!("ncu {}", Target.Scope),
 
@@ -39,21 +39,17 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
-use crate::{
-	Policy::Mode,
-	Update::{
-		Contract::Ecosystem,
-		Planning::{
-			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
-			},
-			Refuse,
-			Workspace,
-		},
+use ::Manifest::{
+	Kind,
+	NPM,
+};
+
+use crate::Update::{
+	Contract::Ecosystem,
+	Planning::Plan::{
+		Model::Action,
+		PlanningPlanRow,
 	},
 };

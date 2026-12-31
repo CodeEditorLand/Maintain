@@ -8,7 +8,7 @@
 //!
 //! - Formats the summary only; does not rescan.
 
-impl Struct {
+impl ElementsElementSummary {
 	/// Deterministic one-line detail.
 	pub fn Detail(&self) -> String {
 		format!(
@@ -24,4 +24,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ElementsElementSummary;

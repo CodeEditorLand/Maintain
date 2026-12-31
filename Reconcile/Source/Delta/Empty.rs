@@ -9,7 +9,7 @@
 //!
 //! - Reads the delta only; does not compare files.
 
-impl Struct {
+impl ReconcileDelta {
 	/// True when the receipt satisfies the plan.
 	pub fn Empty(&self) -> bool {
 		self.Missing.is_empty()
@@ -18,4 +18,4 @@ impl Struct {
 	}
 }
 
-use super::Struct;
+use super::ReconcileDelta;

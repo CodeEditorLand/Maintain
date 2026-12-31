@@ -4,8 +4,8 @@
 //!
 //! - `Facts` reads the canonical authored inputs: the Common channel table
 //!   (`DefineChannels!`), the Reactor descriptor rows, the Store vocabulary and
-//!   the two typed command enums (`ReactorCommands/Command.rs` and
-//!   `ReactorDomainCommands/Command.rs`). Every enum variant's doc comment
+//!   the two typed command enums (`IPC/CommandRuntime/Command/File.rs` and
+//!   `IPC/CommandRuntime/Command/Domain.rs`). Every enum variant's doc comment
 //!   names its canonical wire in backticks; that is the typed variant's wire
 //!   fact.
 //! - `Compute` derives the descriptor rows through the existing
@@ -29,7 +29,7 @@
 //! ## Limits
 //!
 //! - Wire metadata only: argument decoding, defaults and handler dispatch stay
-//!   with the typed `Command::Enum` decoders and the handlers.
+//!   with the typed `CommandRuntime` command decoders and the handlers.
 //! - The typed request payload fields of each command are not derived here;
 //!   only the wire enum, the row tables and the `wire()` dispatch are.
 //! - The generated module is a projection of authored Rust; it is never parsed

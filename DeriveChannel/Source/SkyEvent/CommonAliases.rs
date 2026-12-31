@@ -16,18 +16,18 @@
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed or has no
 /// `Aliases` table.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<(String, String)>> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<(String, String)>> {
 	crate::Channel::Extract::Aliases::Fn(
 		&::Hosted::File::Read::Fn(
 			&LandRoot.join(super::Constants::Source::Const),
 		)
-		.map_err(Enum::Manifest)?,
+		.map_err(RuntimeErrorEnum::Manifest)?,
 		super::Constants::Source::Const,
 		"Aliases",
 	)
-	.map_err(|Each| Enum::Manifest(Each.join("; ")))
+	.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

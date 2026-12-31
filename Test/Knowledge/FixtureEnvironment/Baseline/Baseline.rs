@@ -16,6 +16,4 @@ fn Fn() {
 	.expect("baseline");
 }
 
-use std::path::PathBuf;
-
 use ::Fixture::Environment;

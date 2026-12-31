@@ -9,7 +9,7 @@
 //! - One leaf of `Fixture::Environment::Cosmetic::Command_Collector`; the
 //!   parent module owns the shared contract.
 
-impl<'a> Struct<'a> {
+impl<'a> CosmeticCommand_Collector<'a> {
 	/// Whether a callee is `registerCommand` (bare or member).
 	pub(super) fn Is_Register(&self, Callee:&Expression<'a>) -> bool {
 		match Callee {
@@ -24,16 +24,6 @@ impl<'a> Struct<'a> {
 	}
 }
 
-use Syntactic::TypeScript::Oxc::Ast::ast::{
-	Argument,
-	BindingPattern,
-	CallExpression,
-	Expression,
-	NewExpression,
-	ObjectProperty,
-	PropertyDefinition,
-	PropertyKey,
-	VariableDeclarator,
-};
+use Syntactic::TypeScript::Oxc::Ast::ast::Expression;
 
-use super::Struct;
+use super::CosmeticCommand_Collector;

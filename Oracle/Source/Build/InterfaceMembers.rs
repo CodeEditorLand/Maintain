@@ -126,18 +126,23 @@ pub fn Fn(
 	}
 }
 
-use Syntactic::TypeScript::Oxc::{
-	Ast::ast::{PropertyKey, TSInterfaceDeclaration, TSSignature, TSTypeName},
-	GetSpan,
+use Syntactic::TypeScript::Oxc::Ast::ast::{
+	PropertyKey,
+	TSInterfaceDeclaration,
+	TSSignature,
+	TSTypeName,
 };
 
 use crate::{
-	Build::{Parameters::Fn as Parameters, Property::Fn as Property},
-	Module::Sheet::Struct as Sheet,
+	Build::{
+		Parameters::Fn as Parameters,
+		Property::Fn as Property,
+	},
+	Module::Sheet::ModuleSheet as Sheet,
 	Record::{
-		Coverage::Enum as Coverage,
-		Member::Struct as Member,
-		MemberKind::Enum as MemberKind,
+		Coverage::RecordCoverageEnum as Coverage,
+		Member::RecordMember as Member,
+		MemberKind::RecordMemberKind as MemberKind,
 	},
 	Support::Slice::Fn as Slice,
 };

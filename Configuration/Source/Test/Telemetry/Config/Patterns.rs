@@ -9,11 +9,3 @@ pub(crate) const Const:[(&str, bool); 6] = [
 	("/capture/", false),
 	("land:", false),
 ];
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Runtime::Walk::Entry::Struct as Entry;

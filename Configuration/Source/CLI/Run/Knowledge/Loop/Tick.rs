@@ -11,7 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Run the automaton until the state stops moving.
-pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
+pub fn Fn(Facts:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -25,13 +25,13 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 		std::path::Path::new(&Store),
 		Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 	)
-	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!("{Outcome}");
 
 	let (Ready, Waiting) =
 		::KnowledgeCore::Claim::Ready::Ready(std::path::Path::new(&Store))
-			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!("{} claim(s) ready, {} waiting", Ready.len(), Waiting.len());
 
@@ -46,7 +46,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 	// An unsettled or oscillating automaton is a failure, not a report.
 	M!(Guard(
 		Outcome.Converged,
-		::Generator::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
 			"the loop did not settle: {Outcome}"
 		))
 	));
@@ -54,5 +54,5 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Root;

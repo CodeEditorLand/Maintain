@@ -17,16 +17,33 @@
 
 /// One static service-graph validation result.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Struct {
+pub struct ServiceGraphResultRow {
 	pub Findings:Vec<crate::Model::Finding>,
 
-	pub Summary:crate::Summary::Struct,
+	pub Summary:crate::Summary::ServiceGraphSummaryRow,
 
-	pub Graph:crate::Graph::Struct,
+	pub Graph:crate::Graph::ServiceGraphGraphRow,
 
-	pub Analysis:crate::Analysis::Struct,
+	pub Analysis:crate::Analysis::ServiceGraphAnalysis,
 
-	pub Bag:crate::Bag::Struct,
+	pub Bag:crate::Bag::ServiceGraphBag,
 
-	pub Tauri:crate::Tauri::Struct,
+	pub Tauri:crate::Tauri::ServiceGraphTauri,
+}
+
+/// Canonical ServiceGraphServiceGraphResultRow Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	ServiceGraphResultRowKind,
+	"ServiceGraphServiceGraphResultRow",
+	ServiceGraphResultRow,
+	Columns = ["Findings", "Summary", "Graph", "Analysis", "Bag", "Tauri"]
+);
+/// Canonical Container row for one ServiceGraphResultRow.
+pub type ServiceGraphResultRowContainer = Carrier::Row<ServiceGraphResultRowKind>;
+
+impl ServiceGraphResultRow {
+	/// Wraps this ServiceGraphResultRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ServiceGraphResultRowContainer {
+		ServiceGraphResultRowContainer::From_Body(String::from("ServiceGraphServiceGraphResultRow"), self.clone())
+	}
 }

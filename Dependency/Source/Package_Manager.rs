@@ -43,7 +43,7 @@ pub struct Package_Extension {
 
 /// The package-manager pins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Struct {
+pub struct DependencyPackageManager {
 	/// The pnpm version from `packageManager`.
 	pub PnpmVersion:&'static str,
 
@@ -110,3 +110,84 @@ pub const PACKAGE_EXTENSIONS:&[Package_Extension] = &[Package_Extension {
 
 	Version:"3.4.8",
 }];
+
+/// Validates one Override row: Name is required.
+pub fn Validate_Override(Body:&Override) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyOverride: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyOverride Container kind (`Body = Override`).
+Carrier::Define_Container_Kind!(
+	OverrideKind,
+	"DependencyOverride",
+	Override,
+	Columns = ["Name", "Version"],
+	Validate = Validate_Override
+);
+/// Canonical Container row for one Override.
+pub type OverrideContainer = Carrier::Row<OverrideKind>;
+
+impl Override {
+	/// Wraps this Override row as one canonical Container row.
+	pub fn As_Container(&self) -> OverrideContainer {
+		OverrideContainer::From_Body(format!("DependencyOverride:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one Package_Extension row: Name is required.
+pub fn Validate_Package_Extension(Body:&Package_Extension) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("DependencyPackage_Extension: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyPackage_Extension Container kind (`Body = Package_Extension`).
+Carrier::Define_Container_Kind!(
+	Package_ExtensionKind,
+	"DependencyPackage_Extension",
+	Package_Extension,
+	Columns = ["Name", "Dependency", "Version"],
+	Validate = Validate_Package_Extension
+);
+/// Canonical Container row for one Package_Extension.
+pub type Package_ExtensionContainer = Carrier::Row<Package_ExtensionKind>;
+
+impl Package_Extension {
+	/// Wraps this Package_Extension row as one canonical Container row.
+	pub fn As_Container(&self) -> Package_ExtensionContainer {
+		Package_ExtensionContainer::From_Body(format!("DependencyPackage_Extension:{}", self.Name), self.clone())
+	}
+}
+
+/// Validates one DependencyPackageManager row: PnpmVersion is required.
+pub fn Validate_DependencyPackageManager(Body:&DependencyPackageManager) -> Result<(), String> {
+	if Body.PnpmVersion.trim().is_empty() {
+		return Err(String::from("DependencyDependencyPackageManager: PnpmVersion is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical DependencyDependencyPackageManager Container kind (`Body = Struct`).
+Carrier::Define_Container_Kind!(
+	DependencyPackageManagerKind,
+	"DependencyDependencyPackageManager",
+	DependencyPackageManager,
+	Columns = ["PnpmVersion", "PnpmIntegrity", "TauriCLI", "LockfileVersion", "Overrides", "Package_Extensions"],
+	Validate = Validate_DependencyPackageManager
+);
+/// Canonical Container row for one DependencyPackageManager.
+pub type DependencyPackageManagerContainer = Carrier::Row<DependencyPackageManagerKind>;
+
+impl DependencyPackageManager {
+	/// Wraps this DependencyPackageManager row as one canonical Container row.
+	pub fn As_Container(&self) -> DependencyPackageManagerContainer {
+		DependencyPackageManagerContainer::From_Body(format!("DependencyDependencyPackageManager:{}", self.PnpmVersion), self.clone())
+	}
+}

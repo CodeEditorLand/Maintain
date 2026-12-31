@@ -65,15 +65,15 @@ pub mod Write;
 pub fn Fn(
 	LandRoot:&Path,
 
-	Resolved:&crate::Policy::Struct,
+	Resolved:&crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::Struct],
+	Targets:&[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::Enum>,
+	Ecosystem:Option<Kind::ManifestKindEnum>,
 
-	Intent:Intent::Enum,
-) -> Type<Struct> {
-	let mut Out = Struct {
+	Intent:Intent::ModelIntent,
+) -> ErrorResultType<PlanningPlanRow> {
+	let mut Out = PlanningPlanRow {
 		Actions:Vec::new(),
 
 		Mode:Resolved.Mode,
@@ -86,25 +86,25 @@ pub fn Fn(
 	};
 
 	match Intent {
-		Intent::Enum::Install => {
+		Intent::ModelIntent::Install => {
 			return Ok(crate::Update::Planning::Plan::Run::Build::Manifest::Cargo::Install::Fn(Resolved, Targets, Ecosystem, LandRoot, Out));
 		},
 
-		Intent::Enum::Pin => {
+		Intent::ModelIntent::Pin => {
 			return crate::Update::Planning::Plan::Run::Build::Manifest::Cargo::Pinned::Fn(Resolved, Targets, Ecosystem, LandRoot, Out);
 		},
 
-		Intent::Enum::Update => {},
+		Intent::ModelIntent::Update => {},
 	}
 
 	let Locked = Lock::Fn(LandRoot)?;
 
 	match Resolved.Mode {
-		Mode::Enum::Outdated => {
+		Mode::PolicyModeEnum::Outdated => {
 			Out.Summary = "outdated: committed tree wins - nothing is updated"
 				.to_string();
 
-			Out.Notes.push(Note::Struct {
+			Out.Notes.push(Note::ModelNote {
 				Text:"mode outdated: install the committed tree before \
 				      updating anything"
 					.to_string(),
@@ -113,13 +113,13 @@ pub fn Fn(
 			return Ok(Out);
 		},
 
-		Mode::Enum::Defined => {
+		Mode::PolicyModeEnum::Defined => {
 			crate::Update::Planning::Plan::Run::Build::Plan::Refresh::Fn(
 				Targets, Ecosystem, &mut Out,
 			)
 		},
 
-		Mode::Enum::Latest => {
+		Mode::PolicyModeEnum::Latest => {
 			crate::Update::Planning::Plan::Run::Build::Plan::Rewrite::Fn(
 				Resolved, Targets, Ecosystem, &mut Out,
 			)
@@ -150,21 +150,30 @@ pub fn Fn(
 
 use std::path::Path;
 
-use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
-use ::Manifest::{Bare, Cargo, Kind, Lock, NPM};
+use ::Manifest::{
+	Cargo,
+	Kind,
+	Lock,
+};
+
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
 		Planning::{
 			Plan::{
-				Model::{Action, Intent, Note},
-				Struct,
+				Model::{
+					Intent,
+					Note,
+				},
+				PlanningPlanRow,
 			},
 			Refuse,
-			Workspace,
 		},
 	},
 };

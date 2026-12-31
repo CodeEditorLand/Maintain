@@ -28,19 +28,19 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a handler file cannot be read or parsed.
-pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+pub fn Fn(LandRoot:&Path) -> ErrorResultType<super::super::super::Artefact::SyncArtefact> {
 	let Directory = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
 
 	// Every file is its own read and parse, so the scan runs on the pool and
 	// the acknowledgement list is merged in walk order before the stable sort.
-	let PerFile:Vec<Vec<Record::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let PerFile:Vec<Vec<Record::ProjectRecordRow>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Paths,
-		|At:&PathBuf| -> Type<Vec<Record::Struct>> {
+		|At:&PathBuf| -> ErrorResultType<Vec<Record::ProjectRecordRow>> {
 			if !matches!(
 				Eliminate::Contract::Language::Of::Fn(At),
-				Some(Eliminate::Contract::Language::Enum::Rust)
+				Some(Eliminate::Contract::Language::ContractLanguage::Rust)
 			) {
 				return Ok(Vec::new());
 			}
@@ -49,17 +49,17 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 				&super::super::super::Read::Fn(At)?,
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
 			)
-			.map_err(|Each| Enum::Manifest(Each.join("; ")))
+			.map_err(|Each| RuntimeErrorEnum::Manifest(Each.join("; ")))
 		},
 	)?;
 
-	let mut Found:Vec<Record::Struct> = PerFile.into_iter().flatten().collect();
+	let mut Found:Vec<Record::ProjectRecordRow> = PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| {
 		Left.Reason.cmp(&Right.Reason).then_with(|| Left.File.cmp(&Right.File))
 	});
 
-	Ok(super::super::super::Artefact::Struct {
+	Ok(super::super::super::Artefact::SyncArtefact {
 		Path:LandRoot.join(super::Constants::Destination::Const),
 		Text:super::Render::Fn(&Found)?,
 	})
@@ -68,4 +68,4 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 use std::path::{Path, PathBuf};
 
 use ::DeriveDiscard::Discard::Project::Record;
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};

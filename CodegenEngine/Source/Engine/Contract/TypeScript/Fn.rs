@@ -28,14 +28,14 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 
 	let Wire = format!("{}:{Method}", super::WirePrefix::Const);
 
-	let mut Head = Hosted::Text::Builder::Struct::New();
+	let mut Head = Hosted::Text::Builder::TextBuilderRow::New();
 
 	Head.Text("// Source: ").Text(&Record.Identity).Text("\n\n");
 
-	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
-		Sections:vec![
+	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&New_Module(
+		Module_Body { Sections:vec![
 			Section::Text(Head.Finish()),
-			Section::Declaration(Patch {
+			Section::Declaration(New_Patch(Patch_Body {
 				Name:"LocalFileSystemChannel".to_string(),
 				Value:Value::AsConst(Box::new(Value::String(
 					Channel.to_string(),
@@ -45,8 +45,8 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 				Doc:None,
 				Type:None,
 				Members:Vec::new(),
-			}),
-			Section::Declaration(Patch {
+			})),
+			Section::Declaration(New_Patch(Patch_Body {
 				Name:"LocalFileSystemRoute".to_string(),
 				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![(
 					"[LocalFileSystemChannel]".to_string(),
@@ -57,8 +57,8 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 				Doc:None,
 				Type:None,
 				Members:Vec::new(),
-			}),
-			Section::Declaration(Patch {
+			})),
+			Section::Declaration(New_Patch(Patch_Body {
 				Name:"FileStat".to_string(),
 				Value:Value::AsConst(Box::new(Value::Object_Compact(vec![
 					(
@@ -78,16 +78,27 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 				Doc:None,
 				Type:None,
 				Members:Vec::new(),
-			}),
+			})),
 			Section::Text("\n".to_string()),
-		],
-	})
+		]},
+	))
 	.map_err(|Each| vec![Each])
 }
 
 use Syntactic::TypeScript::Model::{
-	Declare::{Kind::Enum as Kind, Patch::Struct as Patch},
-	Module::{Section::Enum as Section, Struct as Module},
-	Value::Enum as Value,
+	Declare::{
+		Kind::DeclareKindEnum as Kind,
+		Patch::{
+			Body as Patch_Body,
+			New as New_Patch,
+		},
+	},
+	Module::{
+		Body as Module_Body,
+		New as New_Module,
+		Section::ModuleSection as Section,
+	},
+	Value::ModelValueEnum as Value,
 };
-use ::Derive::IPC::Project::Operation::Struct as Operation;
+
+use ::Derive::IPC::Project::Operation::ProjectOperationRow as Operation;

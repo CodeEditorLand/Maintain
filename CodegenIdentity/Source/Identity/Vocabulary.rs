@@ -71,10 +71,10 @@ pub mod Render;
 /// rendered module is refused by the write stage, when the redb publication is
 /// refused, or when a migrated consumer still contains a raw vocabulary
 /// literal.
-pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Categories = Facts::Fn(LandRoot).map_err(Enum::Manifest)?;
+pub fn Emit(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+	let Categories = Facts::Fn(LandRoot).map_err(RuntimeErrorEnum::Manifest)?;
 
-	Banned(LandRoot, &Categories).map_err(Enum::Manifest)?;
+	Banned(LandRoot, &Categories).map_err(RuntimeErrorEnum::Manifest)?;
 
 	let Material = Render::Digest(&Categories);
 
@@ -113,7 +113,7 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	)?;
 
 	let Store_Changed =
-		Publish::Fn(LandRoot, &Categories, DryRun).map_err(Enum::Manifest)?;
+		Publish::Fn(LandRoot, &Categories, DryRun).map_err(RuntimeErrorEnum::Manifest)?;
 
 	Ok(Show::Fn("identity-vocabulary", &Emits) || Store_Changed)
 }
@@ -177,5 +177,5 @@ use std::path::Path;
 
 use ::Generator::{
 	Codegen::Engine::{Emit, Show},
-	Runtime::Error::{Enum, Result::Type},
+	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
 };

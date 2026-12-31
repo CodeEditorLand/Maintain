@@ -53,13 +53,491 @@
 //! Because: the capability ACL must be derived from the same handler
 //! registrations the binary compiles, not hand-maintained in parallel.
 
+
+/// Canonical ConfigurationCapabilityPolicy Container kind (`Body = CapabilityPolicy`).
+Common::Define_Notice_Kind!(
+	CapabilityPolicyKind,
+	"ConfigurationCapabilityPolicy",
+	CapabilityPolicy,
+	Columns = ["Schema", "Windows", "Remote", "App_Permissions"]
+);
+/// Canonical Container row for one CapabilityPolicy.
+pub type CapabilityPolicyContainer = Common::Notice::Row<CapabilityPolicyKind>;
+
+impl CapabilityPolicy {
+	/// Wraps this CapabilityPolicy row as one canonical Container row.
+	pub fn As_Container(&self) -> CapabilityPolicyContainer {
+		CapabilityPolicyContainer::From_Body(String::from("ConfigurationCapabilityPolicy"), self.clone())
+	}
+}
+
+/// Canonical ConfigurationRemotePolicy Container kind (`Body = RemotePolicy`).
+Common::Define_Notice_Kind!(
+	RemotePolicyKind,
+	"ConfigurationRemotePolicy",
+	RemotePolicy,
+	Columns = ["URLs"]
+);
+/// Canonical Container row for one RemotePolicy.
+pub type RemotePolicyContainer = Common::Notice::Row<RemotePolicyKind>;
+
+impl RemotePolicy {
+	/// Wraps this RemotePolicy row as one canonical Container row.
+	pub fn As_Container(&self) -> RemotePolicyContainer {
+		RemotePolicyContainer::From_Body(String::from("ConfigurationRemotePolicy"), self.clone())
+	}
+}
+
+/// Canonical ConfigurationDescriptor Container kind (`Body = Descriptor`).
+Common::Define_Notice_Kind!(
+	DescriptorKind,
+	"ConfigurationDescriptor",
+	Descriptor,
+	Columns = ["Capabilities", "Command_Sources", "Webview_Sources", "MIME_Table"]
+);
+/// Canonical Container row for one Descriptor.
+pub type DescriptorContainer = Common::Notice::Row<DescriptorKind>;
+
+impl Descriptor {
+	/// Wraps this Descriptor row as one canonical Container row.
+	pub fn As_Container(&self) -> DescriptorContainer {
+		DescriptorContainer::From_Body(String::from("ConfigurationDescriptor"), self.clone())
+	}
+}
+
+/// Validates one Capability row: Identifier is required.
+pub fn Validate_Capability(Body:&Capability) -> Result<(), String> {
+	if Body.Identifier.trim().is_empty() {
+		return Err(String::from("ConfigurationCapability: Identifier is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationCapability Container kind (`Body = Capability`).
+Common::Define_Notice_Kind!(
+	CapabilityKind,
+	"ConfigurationCapability",
+	Capability,
+	Columns = ["Schema", "Identifier", "Windows", "Remote", "Permissions"],
+	Validate = Validate_Capability
+);
+/// Canonical Container row for one Capability.
+pub type CapabilityContainer = Common::Notice::Row<CapabilityKind>;
+
+impl Capability {
+	/// Wraps this Capability row as one canonical Container row.
+	pub fn As_Container(&self) -> CapabilityContainer {
+		CapabilityContainer::From_Body(format!("ConfigurationCapability:{}", self.Identifier), self.clone())
+	}
+}
+
+/// Validates one HandlerEntry row: Path is required.
+pub fn Validate_HandlerEntry(Body:&HandlerEntry) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ConfigurationHandlerEntry: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationHandlerEntry Container kind (`Body = HandlerEntry`).
+Common::Define_Notice_Kind!(
+	HandlerEntryKind,
+	"ConfigurationHandlerEntry",
+	HandlerEntry,
+	Columns = ["Fn_Name", "Path", "Cfg"],
+	Validate = Validate_HandlerEntry
+);
+/// Canonical Container row for one HandlerEntry.
+pub type HandlerEntryContainer = Common::Notice::Row<HandlerEntryKind>;
+
+impl HandlerEntry {
+	/// Wraps this HandlerEntry row as one canonical Container row.
+	pub fn As_Container(&self) -> HandlerEntryContainer {
+		HandlerEntryContainer::From_Body(format!("ConfigurationHandlerEntry:{}", self.Path), self.clone())
+	}
+}
+
+/// Validates one RegisteredCommand row: Path is required.
+pub fn Validate_RegisteredCommand(Body:&RegisteredCommand) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ConfigurationRegisteredCommand: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationRegisteredCommand Container kind (`Body = RegisteredCommand`).
+Common::Define_Notice_Kind!(
+	RegisteredCommandKind,
+	"ConfigurationRegisteredCommand",
+	RegisteredCommand,
+	Columns = ["Fn_Name", "Wire", "Cfg", "Path"],
+	Validate = Validate_RegisteredCommand
+);
+/// Canonical Container row for one RegisteredCommand.
+pub type RegisteredCommandContainer = Common::Notice::Row<RegisteredCommandKind>;
+
+impl RegisteredCommand {
+	/// Wraps this RegisteredCommand row as one canonical Container row.
+	pub fn As_Container(&self) -> RegisteredCommandContainer {
+		RegisteredCommandContainer::From_Body(format!("ConfigurationRegisteredCommand:{}", self.Path), self.clone())
+	}
+}
+
+/// Validates one CommandDefinition row: File is required.
+pub fn Validate_CommandDefinition(Body:&CommandDefinition) -> Result<(), String> {
+	if Body.File.trim().is_empty() {
+		return Err(String::from("ConfigurationCommandDefinition: File is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationCommandDefinition Container kind (`Body = CommandDefinition`).
+Common::Define_Notice_Kind!(
+	CommandDefinitionKind,
+	"ConfigurationCommandDefinition",
+	CommandDefinition,
+	Columns = ["Wire", "File"],
+	Validate = Validate_CommandDefinition
+);
+/// Canonical Container row for one CommandDefinition.
+pub type CommandDefinitionContainer = Common::Notice::Row<CommandDefinitionKind>;
+
+impl CommandDefinition {
+	/// Wraps this CommandDefinition row as one canonical Container row.
+	pub fn As_Container(&self) -> CommandDefinitionContainer {
+		CommandDefinitionContainer::From_Body(format!("ConfigurationCommandDefinition:{}", self.File), self.clone())
+	}
+}
+
+/// Canonical ConfigurationParsedPermissions Container kind (`Body = ParsedPermissions`).
+Common::Define_Notice_Kind!(
+	ParsedPermissionsKind,
+	"ConfigurationParsedPermissions",
+	ParsedPermissions,
+	Columns = ["Allow", "Identifiers", "AggregatePermissions"]
+);
+/// Canonical Container row for one ParsedPermissions.
+pub type ParsedPermissionsContainer = Common::Notice::Row<ParsedPermissionsKind>;
+
+impl ParsedPermissions {
+	/// Wraps this ParsedPermissions row as one canonical Container row.
+	pub fn As_Container(&self) -> ParsedPermissionsContainer {
+		ParsedPermissionsContainer::From_Body(String::from("ConfigurationParsedPermissions"), self.clone())
+	}
+}
+
+/// Validates one PermissionReference row: Namespace is required.
+pub fn Validate_PermissionReference(Body:&PermissionReference) -> Result<(), String> {
+	if Body.Namespace.trim().is_empty() {
+		return Err(String::from("ConfigurationPermissionReference: Namespace is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationPermissionReference Container kind (`Body = PermissionReference`).
+Common::Define_Notice_Kind!(
+	PermissionReferenceKind,
+	"ConfigurationPermissionReference",
+	PermissionReference,
+	Columns = ["Namespace", "Identifiers", "DefaultIncludes"],
+	Validate = Validate_PermissionReference
+);
+/// Canonical Container row for one PermissionReference.
+pub type PermissionReferenceContainer = Common::Notice::Row<PermissionReferenceKind>;
+
+impl PermissionReference {
+	/// Wraps this PermissionReference row as one canonical Container row.
+	pub fn As_Container(&self) -> PermissionReferenceContainer {
+		PermissionReferenceContainer::From_Body(format!("ConfigurationPermissionReference:{}", self.Namespace), self.clone())
+	}
+}
+
+/// Canonical ConfigurationPermissionCatalog Container kind (`Body = PermissionCatalog`).
+Common::Define_Notice_Kind!(
+	PermissionCatalogKind,
+	"ConfigurationPermissionCatalog",
+	PermissionCatalog,
+	Columns = ["Namespaces", "App"]
+);
+/// Canonical Container row for one PermissionCatalog.
+pub type PermissionCatalogContainer = Common::Notice::Row<PermissionCatalogKind>;
+
+impl PermissionCatalog {
+	/// Wraps this PermissionCatalog row as one canonical Container row.
+	pub fn As_Container(&self) -> PermissionCatalogContainer {
+		PermissionCatalogContainer::From_Body(String::from("ConfigurationPermissionCatalog"), self.clone())
+	}
+}
+
+/// Validates one ClassifiedPermission row: Local is required.
+pub fn Validate_ClassifiedPermission(Body:&ClassifiedPermission) -> Result<(), String> {
+	if Body.Local.trim().is_empty() {
+		return Err(String::from("ConfigurationClassifiedPermission: Local is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationClassifiedPermission Container kind (`Body = ClassifiedPermission`).
+Common::Define_Notice_Kind!(
+	ClassifiedPermissionKind,
+	"ConfigurationClassifiedPermission",
+	ClassifiedPermission,
+	Columns = ["Namespace", "Local", "Core"],
+	Validate = Validate_ClassifiedPermission
+);
+/// Canonical Container row for one ClassifiedPermission.
+pub type ClassifiedPermissionContainer = Common::Notice::Row<ClassifiedPermissionKind>;
+
+impl ClassifiedPermission {
+	/// Wraps this ClassifiedPermission row as one canonical Container row.
+	pub fn As_Container(&self) -> ClassifiedPermissionContainer {
+		ClassifiedPermissionContainer::From_Body(format!("ConfigurationClassifiedPermission:{}", self.Local), self.clone())
+	}
+}
+
+/// Validates one RedundantGrant row: Permission is required.
+pub fn Validate_RedundantGrant(Body:&RedundantGrant) -> Result<(), String> {
+	if Body.Permission.trim().is_empty() {
+		return Err(String::from("ConfigurationRedundantGrant: Permission is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationRedundantGrant Container kind (`Body = RedundantGrant`).
+Common::Define_Notice_Kind!(
+	RedundantGrantKind,
+	"ConfigurationRedundantGrant",
+	RedundantGrant,
+	Columns = ["Permission", "Aggregate"],
+	Validate = Validate_RedundantGrant
+);
+/// Canonical Container row for one RedundantGrant.
+pub type RedundantGrantContainer = Common::Notice::Row<RedundantGrantKind>;
+
+impl RedundantGrant {
+	/// Wraps this RedundantGrant row as one canonical Container row.
+	pub fn As_Container(&self) -> RedundantGrantContainer {
+		RedundantGrantContainer::From_Body(format!("ConfigurationRedundantGrant:{}", self.Permission), self.clone())
+	}
+}
+
+/// Canonical ConfigurationPermissionValidation Container kind (`Body = PermissionValidation`).
+Common::Define_Notice_Kind!(
+	PermissionValidationKind,
+	"ConfigurationPermissionValidation",
+	PermissionValidation,
+	Columns = ["Errors", "Redundant"]
+);
+/// Canonical Container row for one PermissionValidation.
+pub type PermissionValidationContainer = Common::Notice::Row<PermissionValidationKind>;
+
+impl PermissionValidation {
+	/// Wraps this PermissionValidation row as one canonical Container row.
+	pub fn As_Container(&self) -> PermissionValidationContainer {
+		PermissionValidationContainer::From_Body(String::from("ConfigurationPermissionValidation"), self.clone())
+	}
+}
+
+/// Validates one MIMERow row: Extension is required.
+pub fn Validate_MIMERow(Body:&MIMERow) -> Result<(), String> {
+	if Body.Extension.trim().is_empty() {
+		return Err(String::from("ConfigurationMIMERow: Extension is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationMIMERow Container kind (`Body = MIMERow`).
+Common::Define_Notice_Kind!(
+	MIMERowKind,
+	"ConfigurationMIMERow",
+	MIMERow,
+	Columns = ["Extension", "MediaType"],
+	Validate = Validate_MIMERow
+);
+/// Canonical Container row for one MIMERow.
+pub type MIMERowContainer = Common::Notice::Row<MIMERowKind>;
+
+impl MIMERow {
+	/// Wraps this MIMERow row as one canonical Container row.
+	pub fn As_Container(&self) -> MIMERowContainer {
+		MIMERowContainer::From_Body(format!("ConfigurationMIMERow:{}", self.Extension), self.clone())
+	}
+}
+
+/// Canonical ConfigurationArtifacts Container kind (`Body = Artifacts`).
+Common::Define_Notice_Kind!(
+	ArtifactsKind,
+	"ConfigurationArtifacts",
+	Artifacts,
+	Columns = ["Files", "Commands", "Required", "Descriptor", "Profiles"]
+);
+/// Canonical Container row for one Artifacts.
+pub type ArtifactsContainer = Common::Notice::Row<ArtifactsKind>;
+
+impl Artifacts {
+	/// Wraps this Artifacts row as one canonical Container row.
+	pub fn As_Container(&self) -> ArtifactsContainer {
+		ArtifactsContainer::From_Body(String::from("ConfigurationArtifacts"), self.clone())
+	}
+}
+
+/// Validates one ProfileProjection row: Profile is required.
+pub fn Validate_ProfileProjection(Body:&ProfileProjection) -> Result<(), String> {
+	if Body.Profile.trim().is_empty() {
+		return Err(String::from("ConfigurationProfileProjection: Profile is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationProfileProjection Container kind (`Body = ProfileProjection`).
+Common::Define_Notice_Kind!(
+	ProfileProjectionKind,
+	"ConfigurationProfileProjection",
+	ProfileProjection,
+	Columns = ["Profile", "CargoProfile", "Features", "CapabilityIdentifier", "PermissionIdentifier", "Permissions", "AllowedCommands", "Csp", "CapabilityJSON", "PermissionTOML"],
+	Validate = Validate_ProfileProjection
+);
+/// Canonical Container row for one ProfileProjection.
+pub type ProfileProjectionContainer = Common::Notice::Row<ProfileProjectionKind>;
+
+impl ProfileProjection {
+	/// Wraps this ProfileProjection row as one canonical Container row.
+	pub fn As_Container(&self) -> ProfileProjectionContainer {
+		ProfileProjectionContainer::From_Body(format!("ConfigurationProfileProjection:{}", self.Profile), self.clone())
+	}
+}
+
+/// Canonical ConfigurationProfileSurface Container kind (`Body = ProfileSurface`).
+Common::Define_Notice_Kind!(
+	ProfileSurfaceKind,
+	"ConfigurationProfileSurface",
+	ProfileSurface,
+	Columns = ["Permissions", "AllowedCommands", "Csp"]
+);
+/// Canonical Container row for one ProfileSurface.
+pub type ProfileSurfaceContainer = Common::Notice::Row<ProfileSurfaceKind>;
+
+impl ProfileSurface {
+	/// Wraps this ProfileSurface row as one canonical Container row.
+	pub fn As_Container(&self) -> ProfileSurfaceContainer {
+		ProfileSurfaceContainer::From_Body(String::from("ConfigurationProfileSurface"), self.clone())
+	}
+}
+
+/// Validates one ProfileManifestRow row: Name is required.
+pub fn Validate_ProfileManifestRow(Body:&ProfileManifestRow) -> Result<(), String> {
+	if Body.Name.trim().is_empty() {
+		return Err(String::from("ConfigurationProfileManifestRow: Name is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationProfileManifestRow Container kind (`Body = ProfileManifestRow`).
+Common::Define_Notice_Kind!(
+	ProfileManifestRowKind,
+	"ConfigurationProfileManifestRow",
+	ProfileManifestRow,
+	Columns = ["Name", "CapabilityIdentifier", "PermissionIdentifier", "Surface", "AllowedCommands", "Permissions", "CspDirectives"],
+	Validate = Validate_ProfileManifestRow
+);
+/// Canonical Container row for one ProfileManifestRow.
+pub type ProfileManifestRowContainer = Common::Notice::Row<ProfileManifestRowKind>;
+
+impl ProfileManifestRow {
+	/// Wraps this ProfileManifestRow row as one canonical Container row.
+	pub fn As_Container(&self) -> ProfileManifestRowContainer {
+		ProfileManifestRowContainer::From_Body(format!("ConfigurationProfileManifestRow:{}", self.Name), self.clone())
+	}
+}
+
+/// Canonical ConfigurationValidation Container kind (`Body = Validation`).
+Common::Define_Notice_Kind!(
+	ValidationKind,
+	"ConfigurationValidation",
+	Validation,
+	Columns = ["Errors", "Warnings", "RegisteredCommands", "RegisteredWireNames", "RequiredWebviewPermissions", "MIMERows", "ProfileCount", "ProfileSurfaces", "TransportManifest", "TauriConfigFactRows"]
+);
+/// Canonical Container row for one Validation.
+pub type ValidationContainer = Common::Notice::Row<ValidationKind>;
+
+impl Validation {
+	/// Wraps this Validation row as one canonical Container row.
+	pub fn As_Container(&self) -> ValidationContainer {
+		ValidationContainer::From_Body(format!("ConfigurationValidation:{}", self.RegisteredCommands), self.clone())
+	}
+}
+
+/// Validates one ManifestArtifact row: Path is required.
+pub fn Validate_ManifestArtifact(Body:&ManifestArtifact) -> Result<(), String> {
+	if Body.Path.trim().is_empty() {
+		return Err(String::from("ConfigurationManifestArtifact: Path is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationManifestArtifact Container kind (`Body = ManifestArtifact`).
+Common::Define_Notice_Kind!(
+	ManifestArtifactKind,
+	"ConfigurationManifestArtifact",
+	ManifestArtifact,
+	Columns = ["Path", "SHA256", "Bytes"],
+	Validate = Validate_ManifestArtifact
+);
+/// Canonical Container row for one ManifestArtifact.
+pub type ManifestArtifactContainer = Common::Notice::Row<ManifestArtifactKind>;
+
+impl ManifestArtifact {
+	/// Wraps this ManifestArtifact row as one canonical Container row.
+	pub fn As_Container(&self) -> ManifestArtifactContainer {
+		ManifestArtifactContainer::From_Body(format!("ConfigurationManifestArtifact:{}", self.Path), self.clone())
+	}
+}
+
+/// Validates one SurfaceManifest row: Schema is required.
+pub fn Validate_SurfaceManifest(Body:&SurfaceManifest) -> Result<(), String> {
+	if Body.Schema.trim().is_empty() {
+		return Err(String::from("ConfigurationSurfaceManifest: Schema is required"));
+	}
+
+	Ok(())
+}
+
+/// Canonical ConfigurationSurfaceManifest Container kind (`Body = SurfaceManifest`).
+Common::Define_Notice_Kind!(
+	SurfaceManifestKind,
+	"ConfigurationSurfaceManifest",
+	SurfaceManifest,
+	Columns = ["Schema", "Descriptor", "RegisteredCommands", "UniqueWireNames", "GatedCommands", "RequiredPermissions", "Capabilities", "CspDirectives", "ProfileCount", "ProfileSurfaces", "Profiles", "MIMERows", "Artifacts"],
+	Validate = Validate_SurfaceManifest
+);
+/// Canonical Container row for one SurfaceManifest.
+pub type SurfaceManifestContainer = Common::Notice::Row<SurfaceManifestKind>;
+
+impl SurfaceManifest {
+	/// Wraps this SurfaceManifest row as one canonical Container row.
+	pub fn As_Container(&self) -> SurfaceManifestContainer {
+		SurfaceManifestContainer::From_Body(format!("ConfigurationSurfaceManifest:{}", self.Schema), self.clone())
+	}
+}
+
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// The `Maintain Tools TauriSurface` operations.
 pub mod Verb {
 	/// Generate the artefacts, or validate the committed surface.
 	#[derive(clap::Subcommand, Debug, Clone)]
-	pub enum Enum {
+	pub enum TauriSurfaceVerbEnum {
 		/// Write changed artefacts; `--Check` fails when any would change.
 		#[command(name = "Generate")]
 		Generate {
@@ -512,6 +990,7 @@ pub struct ProfileProjection {
 	serde::Serialize,
 	serde::Deserialize,
 )]
+#[derive(Clone)]
 pub struct ProfileSurface {
 	/// Sorted unique shared permission identifiers; the profile-scoped command
 	/// permission is carried by `ProfileSecurity::PermissionIdentifier`.
@@ -644,13 +1123,13 @@ pub fn Check(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
 ///
 /// Returns a rendered message when the descriptor or an input cannot be read
 /// or parsed.
-pub fn Run(Root:&std::path::Path, Operation:Verb::Enum) -> Result<i32, String> {
+pub fn Run(Root:&std::path::Path, Operation:Verb::TauriSurfaceVerbEnum) -> Result<i32, String> {
 	match Operation {
-		Verb::Enum::Generate { Check } => Generate(Root, Check),
+		Verb::TauriSurfaceVerbEnum::Generate { Check } => Generate(Root, Check),
 
-		Verb::Enum::Verify => Ok(Verify(Root)),
+		Verb::TauriSurfaceVerbEnum::Verify => Ok(Verify(Root)),
 
-		Verb::Enum::Certificate { Out } => Certificate(Root, Out),
+		Verb::TauriSurfaceVerbEnum::Certificate { Out } => Certificate(Root, Out),
 	}
 }
 
@@ -1272,7 +1751,7 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 /// Every `.toml` file below `Directory`, sorted by path, matching Tauri's
 /// recursive `permissions/**/*` app-permission discovery.
 fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions:&["toml"],
 
 		Suffixes:&[],
@@ -1597,7 +2076,7 @@ fn WalkFiles(
 		Name.contains(".test.") || Name.contains(".spec.")
 	};
 
-	let Options = Hosted::Scan::Options::Struct {
+	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions,
 
 		Suffixes:&[],

@@ -6,17 +6,17 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 
 	std::fs::create_dir_all(&Directory).expect("the plan directory is created");
 
-	let Store = Database::Type::Fn(&Directory.join("IPC.redb"))
+	let Store = Database::KnowledgeDatabase::Fn(&Directory.join("IPC.redb"))
 		.expect("the plan opens");
 
-	let Metadata = Record::Metadata::Type {
+	let Metadata = Record::Metadata::RecordMetadata {
 		Derivation:"Test".to_string(),
 
 		Projection:"IPC".to_string(),
 
 		Schema:Record::Schema::Const.to_string(),
 
-		Scope:Scope::Enum::Plan.Text().to_string(),
+		Scope:Scope::KnowledgeScopeEnum::Plan.Text().to_string(),
 	};
 
 	let MetadataBytes =
@@ -48,9 +48,14 @@ pub(crate) fn Fn(Root:&Path, Identities:&[&str]) {
 	Store.Publish(&Entries).expect("the plan is published");
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use Identity::{Digest, Profile};
-use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use ::Knowledge::{
+	Database,
+	Record,
+	Scope,
+};
+
 use ::KnowledgeCore::Reconcile;
+
 use Tabular::Storage::Table;

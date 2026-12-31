@@ -10,18 +10,26 @@
 //!   contract.
 
 /// Read one TOML manifest as a document.
-pub fn Fn(At:&Path) -> Type<DocumentMut> {
+pub fn Fn(At:&Path) -> ErrorResultType<DocumentMut> {
 	Hosted::Scan::File::Text(At)
 		.map_err(|Cause| {
-			Enum::Manifest(format!("{}: {}", At.display(), Cause))
+			RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 		})?
 		.parse::<DocumentMut>()
-		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))
+		.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause)))
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
-use toml_edit::{DocumentMut, Item, TableLike, Value};
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use toml_edit::{
+	DocumentMut,
+	TableLike,
+	Value,
+};
+
+use ::Generator::Runtime::Error::{
+	RuntimeErrorEnum,
+	Result::ErrorResultType,
+};
 
 use ::Manifest::Kind;

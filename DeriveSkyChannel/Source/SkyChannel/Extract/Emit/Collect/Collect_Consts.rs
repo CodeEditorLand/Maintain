@@ -16,7 +16,7 @@
 pub fn Fn(
 	Source:&syn::File,
 
-	Events:&[Event::Struct],
+	Events:&[Event::ProjectEventRow],
 ) -> BBTreeMap<String, Target> {
 	struct RawCollector {
 		/// Every `const` name and initializer, in source order.

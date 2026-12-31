@@ -1,7 +1,10 @@
 //! # Build::Transaction::Frontend::Run: skip, repair or run the frontend stage
 
 use std::{
-	path::{Path, PathBuf},
+	path::{
+		Path,
+		PathBuf,
+	},
 	sync::Arc,
 	time::Duration,
 };
@@ -10,7 +13,10 @@ use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Fingerprint,
-	Marker::{self, Marker as Record},
+	Marker::{
+		self,
+		Marker as Record,
+	},
 	Outputs,
 	Sky_Digest,
 };

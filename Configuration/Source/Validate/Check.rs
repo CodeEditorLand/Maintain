@@ -14,13 +14,27 @@
 
 pub mod Acronym_Naming;
 
+pub mod Alembic_Register;
+
 pub mod BBTree_Adoption;
 
 pub mod Boundary_Tokens;
 
 pub mod Bundle_DCE;
 
+pub mod Carrier_Knowledge;
+
 pub mod Certificate_Literals;
+
+pub mod Container_Catalog;
+
+pub mod Container_Measurement;
+
+pub mod Container_Ownership;
+
+pub mod Container_Placeholder;
+
+pub mod Container_Scan;
 
 pub mod Defines;
 
@@ -46,6 +60,12 @@ pub mod Fact_Derived_Keys;
 
 pub mod Facts;
 
+pub mod Framework_Register;
+
+pub mod Functionality_Registry;
+
+pub mod Generated_Projection_Freshness;
+
 pub mod Generator_Scripts;
 
 pub mod Hand_Defined;
@@ -60,6 +80,8 @@ pub mod MainThreadPolicy;
 
 pub mod Object_Ownership;
 
+pub mod Ontology_Classification;
+
 pub mod Oxc_Facade;
 
 pub mod Port_Channel_Literals;
@@ -70,11 +92,17 @@ pub mod Readiness_Literals;
 
 pub mod Reload_Lifecycle;
 
+pub mod Rename_Migration;
+
+pub mod Rest_CLI_Registry;
+
 pub mod Surface_Descriptor;
 
 pub mod Surface_Capability;
 
 pub mod Runtime_Ts;
+
+pub mod Self_Solution;
 
 pub mod Session_Scope;
 
@@ -83,6 +111,8 @@ pub mod Shape_Exhaustiveness;
 pub mod Shared_Framework;
 
 pub mod Silent_Failure;
+
+pub mod Stage_Descriptors;
 
 pub mod Tauri_Config;
 

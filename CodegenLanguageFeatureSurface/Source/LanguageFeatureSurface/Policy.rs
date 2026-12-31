@@ -24,7 +24,8 @@
 //!   `CodegenLanguageFeatureSurface::LanguageFeatureSurface::Derive`.
 
 /// The typed language-feature surface policy value.
-pub struct Type {
+#[derive(Clone)]
+pub struct LanguageFeatureSurfacePolicy {
 	/// `ProviderType` variant -> exact `ILanguageFeaturesService` field name.
 	pub VariantFields:&'static [(&'static str, &'static str)],
 
@@ -45,7 +46,7 @@ pub struct Type {
 pub const Path:&str = "Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Policy.rs";
 
 /// The one typed policy `Maintain.Codegen.LanguageFeatureSurface` reads.
-pub const Authored:Type = Type {
+pub const Authored:LanguageFeatureSurfacePolicy = LanguageFeatureSurfacePolicy {
 	VariantFields:&[
 		("Completion", "completionProvider"),
 		("Hover", "hoverProvider"),
@@ -161,3 +162,20 @@ pub const Authored:Type = Type {
 		),
 	],
 };
+
+/// Canonical CodegenLanguageFeatureSurfaceType Container kind (`Body = Type`).
+Carrier::Define_Container_Kind!(
+	TypeKind,
+	"CodegenLanguageFeatureSurfaceType",
+	LanguageFeatureSurfacePolicy,
+	Columns = ["VariantFields", "ProvideMethods", "PrepareMethods", "LegacyWireAliases"]
+);
+/// Canonical Container row for one Type.
+pub type TypeContainer = Carrier::Row<TypeKind>;
+
+impl LanguageFeatureSurfacePolicy {
+	/// Wraps this Type row as one canonical Container row.
+	pub fn As_Container(&self) -> TypeContainer {
+		TypeContainer::From_Body(String::from("CodegenLanguageFeatureSurfaceType"), self.clone())
+	}
+}

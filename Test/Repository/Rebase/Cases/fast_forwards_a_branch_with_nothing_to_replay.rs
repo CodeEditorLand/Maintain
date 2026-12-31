@@ -24,8 +24,3 @@ fn Fn() {
 		"an empty patch set is moved, not replayed"
 	);
 }
-
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
