@@ -33,7 +33,7 @@ pub fn Validate_ProjectListen(Body:&ProjectListen) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveSkyChannelProjectListen Container kind (`Body = Struct`).
+// Canonical DeriveSkyChannelProjectListen Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectListenKind,
 	"DeriveSkyChannelProjectListen",

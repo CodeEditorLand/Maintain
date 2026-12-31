@@ -29,7 +29,7 @@ pub fn Validate_StateCompleted(Body:&StateCompleted) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationStateCompleted Container kind (`Body = Struct`).
+// Canonical ImplementationStateCompleted Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateCompletedKind,
 	"ImplementationStateCompleted",

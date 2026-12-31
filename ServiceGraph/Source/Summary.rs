@@ -103,7 +103,7 @@ pub struct ServiceGraphSummaryRow {
 	pub tauri: TauriSummary,
 }
 
-/// Canonical ServiceGraphFactsSummary Container kind (`Body = FactsSummary`).
+// Canonical ServiceGraphFactsSummary Container kind (`Body = FactsSummary`).
 Carrier::Define_Container_Kind!(
 	FactsSummaryKind,
 	"ServiceGraphFactsSummary",
@@ -124,7 +124,7 @@ impl FactsSummary {
 }
 
 /// Canonical ServiceGraphWorkbenchSummary Container kind (`Body =
-/// WorkbenchSummary`).
+// WorkbenchSummary`).
 Carrier::Define_Container_Kind!(
 	WorkbenchSummaryKind,
 	"ServiceGraphWorkbenchSummary",
@@ -161,7 +161,7 @@ impl WorkbenchSummary {
 	}
 }
 
-/// Canonical ServiceGraphBagSummary Container kind (`Body = BagSummary`).
+// Canonical ServiceGraphBagSummary Container kind (`Body = BagSummary`).
 Carrier::Define_Container_Kind!(
 	BagSummaryKind,
 	"ServiceGraphBagSummary",
@@ -189,7 +189,7 @@ impl BagSummary {
 	}
 }
 
-/// Canonical ServiceGraphTauriSummary Container kind (`Body = TauriSummary`).
+// Canonical ServiceGraphTauriSummary Container kind (`Body = TauriSummary`).
 Carrier::Define_Container_Kind!(
 	TauriSummaryKind,
 	"ServiceGraphTauriSummary",
@@ -218,7 +218,7 @@ impl TauriSummary {
 }
 
 /// Canonical ServiceGraphServiceGraphSummaryRow Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphSummaryRowKind,
 	"ServiceGraphServiceGraphSummaryRow",

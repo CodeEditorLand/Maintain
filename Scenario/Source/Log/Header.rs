@@ -120,7 +120,7 @@ pub fn Validate_Header(Body:&Header) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioHeader Container kind (`Body = Header`).
+// Canonical ScenarioHeader Container kind (`Body = Header`).
 Carrier::Define_Container_Kind!(
 	HeaderKind,
 	"ScenarioHeader",

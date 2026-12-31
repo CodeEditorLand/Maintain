@@ -22,7 +22,7 @@ pub fn Validate_Request(Body: &Request) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServeRequest Container kind (`Body = Request`).
+// Canonical ServeRequest Container kind (`Body = Request`).
 Carrier::Define_Container_Kind!(
 	RequestKind,
 	"ServeRequest",

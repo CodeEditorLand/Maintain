@@ -24,7 +24,7 @@ pub fn Validate_RecordMember(Body:&RecordMember) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesRecordMember Container kind (`Body = Struct`).
+// Canonical CodegenServicesRecordMember Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordMemberKind,
 	"CodegenServicesRecordMember",

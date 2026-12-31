@@ -32,7 +32,7 @@ pub fn Validate_ProjectEventRow(Body:&ProjectEventRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectEventRow Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectEventRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectEventRowKind,
 	"DeriveChannelProjectEventRow",

@@ -310,7 +310,7 @@ pub fn Validate_Completed(Body:&Completed) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioCompleted Container kind (`Body = Completed`).
+// Canonical ScenarioCompleted Container kind (`Body = Completed`).
 Carrier::Define_Container_Kind!(
 	CompletedKind,
 	"ScenarioCompleted",

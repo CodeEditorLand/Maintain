@@ -289,7 +289,7 @@ pub fn Validate_Benchmark(Body: &Benchmark) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical PerformanceCoreBenchmark Container kind (`Body = Benchmark`).
+// Canonical PerformanceCoreBenchmark Container kind (`Body = Benchmark`).
 Carrier::Define_Container_Kind!(
 	BenchmarkKind,
 	"PerformanceCoreBenchmark",

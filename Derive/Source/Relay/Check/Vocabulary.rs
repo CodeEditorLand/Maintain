@@ -29,7 +29,7 @@ pub mod Fn;
 pub mod Resolve;
 
 
-/// Canonical DeriveCheckVocabulary Container kind (`Body = Struct`).
+// Canonical DeriveCheckVocabulary Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CheckVocabularyKind,
 	"DeriveCheckVocabulary",

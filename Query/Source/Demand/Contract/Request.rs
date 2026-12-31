@@ -24,7 +24,7 @@ pub fn Validate_ContractRequestRow(Body:&ContractRequestRow) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical QueryContractRequestRow Container kind (`Body = Struct`).
+// Canonical QueryContractRequestRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractRequestRowKind,
 	"QueryContractRequestRow",

@@ -34,7 +34,7 @@ pub fn Validate_ReleaseMember(Body: &ReleaseMember) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ReleaseReleaseMember Container kind (`Body = Struct`).
+// Canonical ReleaseReleaseMember Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReleaseMemberKind,
 	"ReleaseReleaseMember",

@@ -822,7 +822,7 @@ pub fn Validate_Input(Body:&Input) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationInput Container kind (`Body = Input`).
+// Canonical ImplementationInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
 	"ImplementationInput",

@@ -62,7 +62,7 @@ pub fn Validate_ContractScopeRow(Body:&ContractScopeRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorContractScopeRow Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractScopeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractScopeRowKind,
 	"DeriveEditorContractScopeRow",

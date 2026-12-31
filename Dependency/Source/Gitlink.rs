@@ -75,7 +75,7 @@ pub fn Validate_DependencyGitlink(
 	Ok(())
 }
 
-/// Canonical DependencyDependencyGitlink Container kind (`Body = Struct`).
+// Canonical DependencyDependencyGitlink Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyGitlinkKind,
 	"DependencyDependencyGitlink",

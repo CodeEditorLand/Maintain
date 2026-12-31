@@ -34,7 +34,7 @@ pub fn Fn(
 	crate::Validate::Fn(&Input.Root, &Input.Options)
 }
 
-/// Canonical ServiceGraphInput Container kind (`Body = Input`).
+// Canonical ServiceGraphInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
 	"ServiceGraphInput",

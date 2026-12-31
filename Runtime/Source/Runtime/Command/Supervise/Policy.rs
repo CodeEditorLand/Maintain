@@ -48,7 +48,7 @@ pub fn Fn() -> SupervisePolicy {
 }
 
 
-/// Canonical RuntimeSupervisePolicy Container kind (`Body = Struct`).
+// Canonical RuntimeSupervisePolicy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SupervisePolicyKind,
 	"RuntimeSupervisePolicy",

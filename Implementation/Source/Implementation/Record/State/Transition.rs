@@ -35,7 +35,7 @@ pub fn Validate_StateTransition(Body:&StateTransition) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationStateTransition Container kind (`Body = Struct`).
+// Canonical ImplementationStateTransition Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateTransitionKind,
 	"ImplementationStateTransition",

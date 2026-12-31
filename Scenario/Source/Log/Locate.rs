@@ -807,7 +807,7 @@ fn Read_JSON(Path:&Path) -> Option<Value> {
 }
 
 
-/// Canonical ScenarioOptions Container kind (`Body = Options`).
+// Canonical ScenarioOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
 	"ScenarioOptions",
@@ -824,7 +824,7 @@ impl Options {
 	}
 }
 
-/// Canonical ScenarioEnvironment Container kind (`Body = Environment`).
+// Canonical ScenarioEnvironment Container kind (`Body = Environment`).
 Carrier::Define_Container_Kind!(
 	EnvironmentKind,
 	"ScenarioEnvironment",
@@ -850,7 +850,7 @@ pub fn Validate_Cocoon_Candidate(Body:&Cocoon_Candidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioCocoon_Candidate Container kind (`Body = Cocoon_Candidate`).
+// Canonical ScenarioCocoon_Candidate Container kind (`Body = Cocoon_Candidate`).
 Carrier::Define_Container_Kind!(
 	Cocoon_CandidateKind,
 	"ScenarioCocoon_Candidate",
@@ -868,7 +868,7 @@ impl Cocoon_Candidate {
 	}
 }
 
-/// Canonical ScenarioCocoon_Init Container kind (`Body = Cocoon_Init`).
+// Canonical ScenarioCocoon_Init Container kind (`Body = Cocoon_Init`).
 Carrier::Define_Container_Kind!(
 	Cocoon_InitKind,
 	"ScenarioCocoon_Init",
@@ -894,7 +894,7 @@ pub fn Validate_Pointer(Body:&Pointer) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioPointer Container kind (`Body = Pointer`).
+// Canonical ScenarioPointer Container kind (`Body = Pointer`).
 Carrier::Define_Container_Kind!(
 	PointerKind,
 	"ScenarioPointer",
@@ -921,7 +921,7 @@ pub fn Validate_Header_Value(Body:&Header_Value) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioHeader_Value Container kind (`Body = Header_Value`).
+// Canonical ScenarioHeader_Value Container kind (`Body = Header_Value`).
 Carrier::Define_Container_Kind!(
 	Header_ValueKind,
 	"ScenarioHeader_Value",
@@ -948,7 +948,7 @@ pub fn Validate_Log_Entry(Body:&Log_Entry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
+// Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
 Carrier::Define_Container_Kind!(
 	Log_EntryKind,
 	"ScenarioLog_Entry",
@@ -966,7 +966,7 @@ impl Log_Entry {
 	}
 }
 
-/// Canonical ScenarioLocated Container kind (`Body = Located`).
+// Canonical ScenarioLocated Container kind (`Body = Located`).
 Carrier::Define_Container_Kind!(
 	LocatedKind,
 	"ScenarioLocated",

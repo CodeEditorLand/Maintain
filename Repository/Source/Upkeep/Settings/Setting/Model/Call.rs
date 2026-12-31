@@ -23,7 +23,7 @@ pub fn Validate_ModelCall(Body:&ModelCall) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical RepositoryModelCall Container kind (`Body = Struct`).
+// Canonical RepositoryModelCall Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelCallKind,
 	"RepositoryModelCall",

@@ -31,7 +31,7 @@ pub fn Validate_RawRaw_Variant(Body:&RawRaw_Variant) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTORawRaw_Variant Container kind (`Body = Struct`).
+// Canonical DeriveDTORawRaw_Variant Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_VariantKind,
 	"DeriveDTORawRaw_Variant",

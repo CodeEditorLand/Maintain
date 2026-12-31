@@ -118,7 +118,7 @@ pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServeOptions Container kind (`Body = Options`).
+// Canonical ServeOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
 	"ServeOptions",

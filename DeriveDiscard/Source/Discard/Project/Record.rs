@@ -33,7 +33,7 @@ pub fn Validate_ProjectRecordRow(Body:&ProjectRecordRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDiscardProjectRecordRow Container kind (`Body = Struct`).
+// Canonical DeriveDiscardProjectRecordRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRecordRowKind,
 	"DeriveDiscardProjectRecordRow",

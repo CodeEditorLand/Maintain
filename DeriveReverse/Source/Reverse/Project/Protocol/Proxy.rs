@@ -28,7 +28,7 @@ pub fn Validate_ProtocolProxy(Body:&ProtocolProxy) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseProtocolProxy Container kind (`Body = Struct`).
+// Canonical DeriveReverseProtocolProxy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProtocolProxyKind,
 	"DeriveReverseProtocolProxy",

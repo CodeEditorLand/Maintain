@@ -67,7 +67,7 @@ pub fn Validate_IdentityTyped(Body:&IdentityTyped) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenIdentityIdentityTyped Container kind (`Body = Struct`).
+// Canonical CodegenIdentityIdentityTyped Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	IdentityTypedKind,
 	"CodegenIdentityIdentityTyped",

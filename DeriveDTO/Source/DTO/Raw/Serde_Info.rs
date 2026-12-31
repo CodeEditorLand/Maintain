@@ -35,7 +35,7 @@ pub struct RawSerde_Info {
 	pub Tagged:bool,
 }
 
-/// Canonical DeriveDTORawSerde_Info Container kind (`Body = Struct`).
+// Canonical DeriveDTORawSerde_Info Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawSerde_InfoKind,
 	"DeriveDTORawSerde_Info",

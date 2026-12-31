@@ -44,7 +44,7 @@ pub fn Validate_Plan(Body: &PlanPlanRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical plan Container kind (`Body = Struct`).
+// Canonical plan Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	PlanKind,
 	"Plan",

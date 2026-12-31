@@ -32,7 +32,7 @@ pub fn Validate_ExtractCollector(Body:&ExtractCollector) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDiscardExtractCollector Container kind (`Body = Struct`).
+// Canonical DeriveDiscardExtractCollector Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ExtractCollectorKind,
 	"DeriveDiscardExtractCollector",

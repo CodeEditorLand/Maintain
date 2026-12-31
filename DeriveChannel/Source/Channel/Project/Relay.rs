@@ -33,7 +33,7 @@ pub fn Validate_ProjectRelay(Body:&ProjectRelay) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectRelay Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectRelay Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRelayKind,
 	"DeriveChannelProjectRelay",

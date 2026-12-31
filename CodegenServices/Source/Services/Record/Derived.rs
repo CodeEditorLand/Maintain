@@ -25,7 +25,7 @@ pub fn Validate_RecordDerived(Body:&RecordDerived) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesRecordDerived Container kind (`Body = Struct`).
+// Canonical CodegenServicesRecordDerived Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordDerivedKind,
 	"CodegenServicesRecordDerived",

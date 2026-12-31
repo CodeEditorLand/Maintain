@@ -23,7 +23,7 @@ pub struct ConfigurationCoreTemplate {
 }
 
 /// Canonical ConfigurationCoreConfigurationCoreTemplate Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreTemplateKind,
 	"ConfigurationCoreConfigurationCoreTemplate",

@@ -36,7 +36,7 @@ pub fn Validate_ProjectParameter(Body:&ProjectParameter) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveProjectParameter Container kind (`Body = Struct`).
+// Canonical DeriveProjectParameter Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectParameterKind,
 	"DeriveProjectParameter",

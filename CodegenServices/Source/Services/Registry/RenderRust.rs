@@ -233,7 +233,7 @@ pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesEntry Container kind (`Body = Entry`).
+// Canonical CodegenServicesEntry Container kind (`Body = Entry`).
 Carrier::Define_Container_Kind!(
 	EntryKind,
 	"CodegenServicesEntry",

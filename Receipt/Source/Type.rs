@@ -55,7 +55,7 @@ pub fn Validate_Receipt(Body: &ReceiptReceipt) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical receipt Container kind (`Body = Struct`).
+// Canonical receipt Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReceiptKind,
 	"Receipt",

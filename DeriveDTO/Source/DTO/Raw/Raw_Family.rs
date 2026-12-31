@@ -31,7 +31,7 @@ pub fn Validate_RawRaw_Family(Body:&RawRaw_Family) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTORawRaw_Family Container kind (`Body = Struct`).
+// Canonical DeriveDTORawRaw_Family Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_FamilyKind,
 	"DeriveDTORawRaw_Family",

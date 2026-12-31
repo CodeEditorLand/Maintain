@@ -133,7 +133,7 @@ pub fn Validate_HandlerRow(Body:&HandlerRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolHandlerRow Container kind (`Body = HandlerRow`).
+// Canonical CodegenProtocolHandlerRow Container kind (`Body = HandlerRow`).
 Carrier::Define_Container_Kind!(
 	HandlerRowKind,
 	"CodegenProtocolHandlerRow",
@@ -160,7 +160,7 @@ pub fn Validate_MethodRow(Body:&MethodRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolMethodRow Container kind (`Body = MethodRow`).
+// Canonical CodegenProtocolMethodRow Container kind (`Body = MethodRow`).
 Carrier::Define_Container_Kind!(
 	MethodRowKind,
 	"CodegenProtocolMethodRow",
@@ -187,7 +187,7 @@ pub fn Validate_DispatchRow(Body:&DispatchRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolDispatchRow Container kind (`Body = DispatchRow`).
+// Canonical CodegenProtocolDispatchRow Container kind (`Body = DispatchRow`).
 Carrier::Define_Container_Kind!(
 	DispatchRowKind,
 	"CodegenProtocolDispatchRow",
@@ -214,7 +214,7 @@ pub fn Validate_GapRow(Body:&GapRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolGapRow Container kind (`Body = GapRow`).
+// Canonical CodegenProtocolGapRow Container kind (`Body = GapRow`).
 Carrier::Define_Container_Kind!(
 	GapRowKind,
 	"CodegenProtocolGapRow",

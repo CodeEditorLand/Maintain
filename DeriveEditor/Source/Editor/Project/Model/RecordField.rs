@@ -29,7 +29,7 @@ pub fn Validate_ModelRecordField(Body:&ModelRecordField) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorModelRecordField Container kind (`Body = Struct`).
+// Canonical DeriveEditorModelRecordField Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelRecordFieldKind,
 	"DeriveEditorModelRecordField",

@@ -47,7 +47,7 @@ pub fn Validate_Delta(Body: &ReconcileDelta) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical reconcile-delta Container kind (`Body = Struct`).
+// Canonical reconcile-delta Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DeltaKind,
 	"ReconcileDelta",

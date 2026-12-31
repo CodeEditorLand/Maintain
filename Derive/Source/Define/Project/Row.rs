@@ -39,7 +39,7 @@ pub fn Validate_ProjectRowRow(Body:&ProjectRowRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveProjectRowRow Container kind (`Body = Struct`).
+// Canonical DeriveProjectRowRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRowRowKind,
 	"DeriveProjectRowRow",

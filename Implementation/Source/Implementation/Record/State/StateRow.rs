@@ -29,7 +29,7 @@ pub fn Validate_StateStateRowRow(Body:&StateStateRowRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationStateStateRowRow Container kind (`Body = Struct`).
+// Canonical ImplementationStateStateRowRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateStateRowRowKind,
 	"ImplementationStateStateRowRow",

@@ -455,7 +455,7 @@ pub fn Validate_KeyRow(Body:&KeyRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenIdentityKeyRow Container kind (`Body = KeyRow`).
+// Canonical CodegenIdentityKeyRow Container kind (`Body = KeyRow`).
 Carrier::Define_Container_Kind!(
 	KeyRowKind,
 	"CodegenIdentityKeyRow",
@@ -482,7 +482,7 @@ pub fn Validate_IDRow(Body:&IDRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenIdentityIDRow Container kind (`Body = IDRow`).
+// Canonical CodegenIdentityIDRow Container kind (`Body = IDRow`).
 Carrier::Define_Container_Kind!(
 	IDRowKind,
 	"CodegenIdentityIDRow",
@@ -500,7 +500,7 @@ impl IDRow {
 	}
 }
 
-/// Canonical CodegenIdentityExtensionRow Container kind (`Body = ExtensionRow`).
+// Canonical CodegenIdentityExtensionRow Container kind (`Body = ExtensionRow`).
 Carrier::Define_Container_Kind!(
 	ExtensionRowKind,
 	"CodegenIdentityExtensionRow",
@@ -526,7 +526,7 @@ pub fn Validate_ContributionFact(Body:&ContributionFact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenIdentityContributionFact Container kind (`Body = ContributionFact`).
+// Canonical CodegenIdentityContributionFact Container kind (`Body = ContributionFact`).
 Carrier::Define_Container_Kind!(
 	ContributionFactKind,
 	"CodegenIdentityContributionFact",
@@ -553,7 +553,7 @@ pub fn Validate_SupplementalFact(Body:&SupplementalFact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenIdentitySupplementalFact Container kind (`Body = SupplementalFact`).
+// Canonical CodegenIdentitySupplementalFact Container kind (`Body = SupplementalFact`).
 Carrier::Define_Container_Kind!(
 	SupplementalFactKind,
 	"CodegenIdentitySupplementalFact",
@@ -571,7 +571,7 @@ impl SupplementalFact {
 	}
 }
 
-/// Canonical CodegenIdentityCategories Container kind (`Body = Categories`).
+// Canonical CodegenIdentityCategories Container kind (`Body = Categories`).
 Carrier::Define_Container_Kind!(
 	CategoriesKind,
 	"CodegenIdentityCategories",

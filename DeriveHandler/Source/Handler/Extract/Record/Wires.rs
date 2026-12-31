@@ -35,7 +35,7 @@ pub struct RecordWires {
 pub mod Resolve;
 
 
-/// Canonical DeriveHandlerRecordWires Container kind (`Body = Struct`).
+// Canonical DeriveHandlerRecordWires Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordWiresKind,
 	"DeriveHandlerRecordWires",

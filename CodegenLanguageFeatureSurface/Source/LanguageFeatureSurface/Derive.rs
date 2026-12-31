@@ -578,7 +578,7 @@ pub fn Validate_Pair(Body:&Pair) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenLanguageFeatureSurfacePair Container kind (`Body = Pair`).
+// Canonical CodegenLanguageFeatureSurfacePair Container kind (`Body = Pair`).
 Carrier::Define_Container_Kind!(
 	PairKind,
 	"CodegenLanguageFeatureSurfacePair",
@@ -596,7 +596,7 @@ impl Pair {
 	}
 }
 
-/// Canonical CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive Container kind (`Body = Struct`).
+// Canonical CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	LanguageFeatureSurfaceDeriveKind,
 	"CodegenLanguageFeatureSurfaceLanguageFeatureSurfaceDerive",

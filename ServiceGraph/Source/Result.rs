@@ -32,7 +32,7 @@ pub struct ServiceGraphResultRow {
 }
 
 /// Canonical ServiceGraphServiceGraphResultRow Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphResultRowKind,
 	"ServiceGraphServiceGraphResultRow",

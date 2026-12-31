@@ -30,7 +30,7 @@ pub fn Validate_ModelOutcomeRow(Body:&ModelOutcomeRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical RepositoryModelOutcomeRow Container kind (`Body = Struct`).
+// Canonical RepositoryModelOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelOutcomeRowKind,
 	"RepositoryModelOutcomeRow",

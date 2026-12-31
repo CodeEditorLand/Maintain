@@ -44,7 +44,7 @@ pub fn Validate_TemplateCoreModelRow(
 	Ok(())
 }
 
-/// Canonical TemplateCoreTemplateCoreModelRow Container kind (`Body = Struct`).
+// Canonical TemplateCoreTemplateCoreModelRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TemplateCoreModelRowKind,
 	"TemplateCoreTemplateCoreModelRow",

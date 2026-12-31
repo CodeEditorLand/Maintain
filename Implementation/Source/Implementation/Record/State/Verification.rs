@@ -32,7 +32,7 @@ pub fn Validate_StateVerification(Body:&StateVerification) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ImplementationStateVerification Container kind (`Body = Struct`).
+// Canonical ImplementationStateVerification Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateVerificationKind,
 	"ImplementationStateVerification",

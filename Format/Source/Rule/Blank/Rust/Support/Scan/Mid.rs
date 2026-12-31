@@ -26,7 +26,7 @@ pub struct ScanMid {
 	pub(in crate::Rule::Blank::Rust) Double:bool,
 }
 
-/// Canonical FormatScanMid Container kind (`Body = Struct`).
+// Canonical FormatScanMid Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanMidKind,
 	"FormatScanMid",

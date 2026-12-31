@@ -28,7 +28,7 @@ pub fn Validate_RowBindingRow(Body:&RowBindingRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseRowBindingRow Container kind (`Body = Struct`).
+// Canonical DeriveReverseRowBindingRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RowBindingRowKind,
 	"DeriveReverseRowBindingRow",

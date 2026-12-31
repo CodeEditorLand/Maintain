@@ -62,7 +62,7 @@ pub fn Validate_ModelOperationRow(Body:&ModelOperationRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical DeriveEditorModelOperationRow Container kind (`Body = Struct`).
+// Canonical DeriveEditorModelOperationRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelOperationRowKind,
 	"DeriveEditorModelOperationRow",

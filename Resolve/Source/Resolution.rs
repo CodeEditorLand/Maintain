@@ -38,7 +38,7 @@ pub fn Validate_Resolution(Body: &ResolveResolution) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical resolve-resolution Container kind (`Body = Struct`).
+// Canonical resolve-resolution Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ResolutionKind,
 	"ResolveResolution",

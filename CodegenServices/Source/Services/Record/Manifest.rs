@@ -5362,7 +5362,7 @@ pub fn Validate_RecordManifest(Body:&RecordManifest) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesRecordManifest Container kind (`Body = Struct`).
+// Canonical CodegenServicesRecordManifest Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordManifestKind,
 	"CodegenServicesRecordManifest",

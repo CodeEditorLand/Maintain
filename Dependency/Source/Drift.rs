@@ -42,7 +42,7 @@ pub fn Validate_Finding(Body: &Finding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyFinding Container kind (`Body = Finding`).
+// Canonical DependencyFinding Container kind (`Body = Finding`).
 Carrier::Define_Container_Kind!(
 	FindingKind,
 	"DependencyFinding",
@@ -63,7 +63,7 @@ impl Finding {
 	}
 }
 
-/// Canonical DependencySummary Container kind (`Body = Summary`).
+// Canonical DependencySummary Container kind (`Body = Summary`).
 Carrier::Define_Container_Kind!(
 	SummaryKind,
 	"DependencySummary",

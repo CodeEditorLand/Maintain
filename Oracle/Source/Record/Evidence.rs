@@ -49,7 +49,7 @@ pub fn Validate_RecordEvidence(Body:&RecordEvidence) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleRecordEvidence Container kind (`Body = Struct`).
+// Canonical OracleRecordEvidence Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordEvidenceKind,
 	"OracleRecordEvidence",

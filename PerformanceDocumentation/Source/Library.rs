@@ -403,7 +403,7 @@ pub fn Validate_Why_Row(Body: &Why_Row) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical PerformanceDocumentationWhy_Row Container kind (`Body = Why_Row`).
+// Canonical PerformanceDocumentationWhy_Row Container kind (`Body = Why_Row`).
 Carrier::Define_Container_Kind!(
 	Why_RowKind,
 	"PerformanceDocumentationWhy_Row",
@@ -424,7 +424,7 @@ impl Why_Row {
 	}
 }
 
-/// Canonical PerformanceDocumentationRow Container kind (`Body = Row`).
+// Canonical PerformanceDocumentationRow Container kind (`Body = Row`).
 Carrier::Define_Container_Kind!(
 	RowKind,
 	"PerformanceDocumentationRow",
@@ -481,7 +481,7 @@ impl Row {
 }
 
 /// Canonical PerformanceDocumentationCollector Container kind (`Body =
-/// Collector`).
+// Collector`).
 Carrier::Define_Container_Kind!(
 	CollectorKind,
 	"PerformanceDocumentationCollector",

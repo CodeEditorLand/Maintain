@@ -38,7 +38,7 @@ pub fn Validate_CommandOutputRow(Body:&CommandOutputRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical RuntimeCommandOutputRow Container kind (`Body = Struct`).
+// Canonical RuntimeCommandOutputRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CommandOutputRowKind,
 	"RuntimeCommandOutputRow",

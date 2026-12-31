@@ -27,7 +27,7 @@ pub fn Validate_Report(Body:&Report) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenContractReport Container kind (`Body = Report`).
+// Canonical CodegenContractReport Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
 	"CodegenContractReport",

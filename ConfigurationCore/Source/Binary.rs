@@ -56,7 +56,7 @@ pub struct ConfigurationCoreBinary {
 }
 
 /// Canonical ConfigurationCoreConfigurationCoreBinary Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreBinaryKind,
 	"ConfigurationCoreConfigurationCoreBinary",

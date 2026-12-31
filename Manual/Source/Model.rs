@@ -9,7 +9,7 @@ pub fn Validate_Catalog(Body: &Catalog) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualCatalog Container kind (`Body = Catalog`).
+// Canonical ManualCatalog Container kind (`Body = Catalog`).
 Carrier::Define_Container_Kind!(
 	CatalogKind,
 	"ManualCatalog",
@@ -47,7 +47,7 @@ pub fn Validate_IconEntry(Body: &IconEntry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualIconEntry Container kind (`Body = IconEntry`).
+// Canonical ManualIconEntry Container kind (`Body = IconEntry`).
 Carrier::Define_Container_Kind!(
 	IconEntryKind,
 	"ManualIconEntry",
@@ -77,7 +77,7 @@ pub fn Validate_Dimensions(Body: &Dimensions) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualDimensions Container kind (`Body = Dimensions`).
+// Canonical ManualDimensions Container kind (`Body = Dimensions`).
 Carrier::Define_Container_Kind!(
 	DimensionsKind,
 	"ManualDimensions",
@@ -107,7 +107,7 @@ pub fn Validate_Preset(Body: &Preset) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualPreset Container kind (`Body = Preset`).
+// Canonical ManualPreset Container kind (`Body = Preset`).
 Carrier::Define_Container_Kind!(
 	PresetKind,
 	"ManualPreset",
@@ -137,7 +137,7 @@ pub fn Validate_Profile(Body: &Profile) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualProfile Container kind (`Body = Profile`).
+// Canonical ManualProfile Container kind (`Body = Profile`).
 Carrier::Define_Container_Kind!(
 	ProfileKind,
 	"ManualProfile",
@@ -181,7 +181,7 @@ pub fn Validate_Flavor(Body: &Flavor) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualFlavor Container kind (`Body = Flavor`).
+// Canonical ManualFlavor Container kind (`Body = Flavor`).
 Carrier::Define_Container_Kind!(
 	FlavorKind,
 	"ManualFlavor",
@@ -220,7 +220,7 @@ pub fn Validate_Shell(Body: &Shell) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualShell Container kind (`Body = Shell`).
+// Canonical ManualShell Container kind (`Body = Shell`).
 Carrier::Define_Container_Kind!(
 	ShellKind,
 	"ManualShell",

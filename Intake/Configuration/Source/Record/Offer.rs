@@ -41,7 +41,7 @@ pub fn Validate_RecordOffer(Body:&RecordOffer) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical IntakeRecordOffer Container kind (`Body = Struct`).
+// Canonical IntakeRecordOffer Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordOfferKind,
 	"IntakeRecordOffer",

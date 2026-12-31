@@ -33,7 +33,7 @@ pub fn Validate_ProjectTier(Body:&ProjectTier) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectTier Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectTier Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectTierKind,
 	"DeriveChannelProjectTier",

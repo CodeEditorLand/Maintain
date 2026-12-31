@@ -41,7 +41,7 @@ pub fn Validate_RawRaw_Item(Body:&RawRaw_Item) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTORawRaw_Item Container kind (`Body = Struct`).
+// Canonical DeriveDTORawRaw_Item Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_ItemKind,
 	"DeriveDTORawRaw_Item",

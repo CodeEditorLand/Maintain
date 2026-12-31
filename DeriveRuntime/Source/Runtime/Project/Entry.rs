@@ -38,7 +38,7 @@ pub fn Validate_ProjectEntryRow(Body:&ProjectEntryRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveRuntimeProjectEntryRow Container kind (`Body = Struct`).
+// Canonical DeriveRuntimeProjectEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectEntryRowKind,
 	"DeriveRuntimeProjectEntryRow",

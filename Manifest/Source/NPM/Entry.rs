@@ -48,7 +48,7 @@ pub fn Validate_NPMEntryRow(Body:&NPMEntryRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManifestNPMEntryRow Container kind (`Body = Struct`).
+// Canonical ManifestNPMEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	NPMEntryRowKind,
 	"ManifestNPMEntryRow",

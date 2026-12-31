@@ -63,7 +63,7 @@ pub fn Validate_ProjectOperationRow(Body:&ProjectOperationRow) -> Result<(), Str
 	Ok(())
 }
 
-/// Canonical DeriveProjectOperationRow Container kind (`Body = Struct`).
+// Canonical DeriveProjectOperationRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectOperationRowKind,
 	"DeriveProjectOperationRow",

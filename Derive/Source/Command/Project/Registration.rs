@@ -38,7 +38,7 @@ pub fn Validate_ProjectRegistration(Body:&ProjectRegistration) -> Result<(), Str
 	Ok(())
 }
 
-/// Canonical DeriveProjectRegistration Container kind (`Body = Struct`).
+// Canonical DeriveProjectRegistration Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRegistrationKind,
 	"DeriveProjectRegistration",

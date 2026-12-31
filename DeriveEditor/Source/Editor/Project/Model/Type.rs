@@ -66,7 +66,7 @@ pub fn Validate_ProjectModelRow(Body:&ProjectModelRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorProjectModelRow Container kind (`Body = Struct`).
+// Canonical DeriveEditorProjectModelRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectModelRowKind,
 	"DeriveEditorProjectModelRow",

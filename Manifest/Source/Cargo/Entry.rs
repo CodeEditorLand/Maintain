@@ -46,7 +46,7 @@ pub fn Validate_CargoEntryRow(Body:&CargoEntryRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManifestCargoEntryRow Container kind (`Body = Struct`).
+// Canonical ManifestCargoEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CargoEntryRowKind,
 	"ManifestCargoEntryRow",

@@ -9,7 +9,7 @@ pub fn Validate_IconSet(Body: &IconSet) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical IconIconSet Container kind (`Body = Struct`).
+// Canonical IconIconSet Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	IconSetKind,
 	"IconIconSet",
@@ -30,7 +30,7 @@ impl IconSet {
 	}
 }
 
-/// Canonical IconReport Container kind (`Body = Report`).
+// Canonical IconReport Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
 	"IconReport",

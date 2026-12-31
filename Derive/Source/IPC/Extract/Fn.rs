@@ -34,4 +34,6 @@ use crate::IPC::Extract::{
 	Request::ExtractRequestRow as Request,
 };
 
+use crate::IPC::Project::Operation::ProjectOperationRow as Operation;
+
 use ::DeriveEditor::Editor::Parse;

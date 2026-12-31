@@ -16,7 +16,7 @@ pub struct AliasNode {
 }
 
 
-/// Canonical CodegenDTOAliasNode Container kind (`Body = Struct`).
+// Canonical CodegenDTOAliasNode Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	AliasNodeKind,
 	"CodegenDTOAliasNode",

@@ -159,7 +159,7 @@ pub fn Validate_Artefact(Body:&Artefact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelArtefact Container kind (`Body = Artefact`).
+// Canonical DeriveChannelArtefact Container kind (`Body = Artefact`).
 Carrier::Define_Container_Kind!(
 	ArtefactKind,
 	"DeriveChannelArtefact",

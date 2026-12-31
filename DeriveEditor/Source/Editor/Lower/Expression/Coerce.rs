@@ -47,3 +47,5 @@ use crate::Editor::{
 	Lower::Contract::Scope::ContractScopeRow as Scope,
 	Project::Expression::Expression::ExpressionExpression,
 };
+
+use crate::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

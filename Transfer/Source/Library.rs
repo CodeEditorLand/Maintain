@@ -63,7 +63,7 @@ pub struct TransferTransfer {
 	pub Files: Vec<File::TransferFile>,
 }
 
-/// Canonical TransferTransferTransfer Container kind (`Body = Struct`).
+// Canonical TransferTransferTransfer Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TransferTransferKind,
 	"TransferTransferTransfer",

@@ -16,7 +16,7 @@ pub struct InitCountsRow {
 	pub Failed:usize,
 }
 
-/// Canonical RepositoryInitCountsRow Container kind (`Body = Struct`).
+// Canonical RepositoryInitCountsRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	InitCountsRowKind,
 	"RepositoryInitCountsRow",

@@ -27,7 +27,7 @@ pub struct ProjectReceiptRow {
 }
 
 
-/// Canonical DeriveProjectReceiptRow Container kind (`Body = Struct`).
+// Canonical DeriveProjectReceiptRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectReceiptRowKind,
 	"DeriveProjectReceiptRow",

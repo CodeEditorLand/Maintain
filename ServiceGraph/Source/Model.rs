@@ -229,7 +229,7 @@ pub fn Validate_ImportBinding(Body: &ImportBinding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphImportBinding Container kind (`Body = ImportBinding`).
+// Canonical ServiceGraphImportBinding Container kind (`Body = ImportBinding`).
 Carrier::Define_Container_Kind!(
 	ImportBindingKind,
 	"ServiceGraphImportBinding",
@@ -259,7 +259,7 @@ pub fn Validate_Call(Body: &Call) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphCall Container kind (`Body = Call`).
+// Canonical ServiceGraphCall Container kind (`Body = Call`).
 Carrier::Define_Container_Kind!(
 	CallKind,
 	"ServiceGraphCall",
@@ -292,7 +292,7 @@ pub fn Validate_CollectionCall(Body: &CollectionCall) -> Result<(), String> {
 }
 
 /// Canonical ServiceGraphCollectionCall Container kind (`Body =
-/// CollectionCall`).
+// CollectionCall`).
 Carrier::Define_Container_Kind!(
 	CollectionCallKind,
 	"ServiceGraphCollectionCall",
@@ -322,7 +322,7 @@ pub fn Validate_Registration(Body: &Registration) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphRegistration Container kind (`Body = Registration`).
+// Canonical ServiceGraphRegistration Container kind (`Body = Registration`).
 Carrier::Define_Container_Kind!(
 	RegistrationKind,
 	"ServiceGraphRegistration",
@@ -361,7 +361,7 @@ pub fn Validate_Unresolved(Body: &Unresolved) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphUnresolved Container kind (`Body = Unresolved`).
+// Canonical ServiceGraphUnresolved Container kind (`Body = Unresolved`).
 Carrier::Define_Container_Kind!(
 	UnresolvedKind,
 	"ServiceGraphUnresolved",
@@ -391,7 +391,7 @@ pub fn Validate_Dynamic(Body: &Dynamic) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphDynamic Container kind (`Body = Dynamic`).
+// Canonical ServiceGraphDynamic Container kind (`Body = Dynamic`).
 Carrier::Define_Container_Kind!(
 	DynamicKind,
 	"ServiceGraphDynamic",
@@ -426,7 +426,7 @@ pub fn Validate_UnusedRegistration(
 }
 
 /// Canonical ServiceGraphUnusedRegistration Container kind (`Body =
-/// UnusedRegistration`).
+// UnusedRegistration`).
 Carrier::Define_Container_Kind!(
 	UnusedRegistrationKind,
 	"ServiceGraphUnusedRegistration",
@@ -456,7 +456,7 @@ pub fn Validate_UnusedService(Body: &UnusedService) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphUnusedService Container kind (`Body = UnusedService`).
+// Canonical ServiceGraphUnusedService Container kind (`Body = UnusedService`).
 Carrier::Define_Container_Kind!(
 	UnusedServiceKind,
 	"ServiceGraphUnusedService",
@@ -491,7 +491,7 @@ pub fn Validate_DynamicOnlyService(
 }
 
 /// Canonical ServiceGraphDynamicOnlyService Container kind (`Body =
-/// DynamicOnlyService`).
+// DynamicOnlyService`).
 Carrier::Define_Container_Kind!(
 	DynamicOnlyServiceKind,
 	"ServiceGraphDynamicOnlyService",
@@ -524,7 +524,7 @@ pub fn Validate_DuplicateModule(Body: &DuplicateModule) -> Result<(), String> {
 }
 
 /// Canonical ServiceGraphDuplicateModule Container kind (`Body =
-/// DuplicateModule`).
+// DuplicateModule`).
 Carrier::Define_Container_Kind!(
 	DuplicateModuleKind,
 	"ServiceGraphDuplicateModule",
@@ -554,7 +554,7 @@ pub fn Validate_Duplicate(Body: &Duplicate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphDuplicate Container kind (`Body = Duplicate`).
+// Canonical ServiceGraphDuplicate Container kind (`Body = Duplicate`).
 Carrier::Define_Container_Kind!(
 	DuplicateKind,
 	"ServiceGraphDuplicate",
@@ -587,7 +587,7 @@ pub fn Validate_MultiRegistrant(Body: &MultiRegistrant) -> Result<(), String> {
 }
 
 /// Canonical ServiceGraphMultiRegistrant Container kind (`Body =
-/// MultiRegistrant`).
+// MultiRegistrant`).
 Carrier::Define_Container_Kind!(
 	MultiRegistrantKind,
 	"ServiceGraphMultiRegistrant",
@@ -617,7 +617,7 @@ pub fn Validate_Exposed(Body: &Exposed) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphExposed Container kind (`Body = Exposed`).
+// Canonical ServiceGraphExposed Container kind (`Body = Exposed`).
 Carrier::Define_Container_Kind!(
 	ExposedKind,
 	"ServiceGraphExposed",
@@ -649,7 +649,7 @@ pub fn Validate_TauriProvider(Body: &TauriProvider) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphTauriProvider Container kind (`Body = TauriProvider`).
+// Canonical ServiceGraphTauriProvider Container kind (`Body = TauriProvider`).
 Carrier::Define_Container_Kind!(
 	TauriProviderKind,
 	"ServiceGraphTauriProvider",
@@ -682,7 +682,7 @@ pub fn Validate_MissingProvider(Body: &MissingProvider) -> Result<(), String> {
 }
 
 /// Canonical ServiceGraphMissingProvider Container kind (`Body =
-/// MissingProvider`).
+// MissingProvider`).
 Carrier::Define_Container_Kind!(
 	MissingProviderKind,
 	"ServiceGraphMissingProvider",
@@ -712,7 +712,7 @@ pub fn Validate_Finding(Body: &Finding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphFinding Container kind (`Body = Finding`).
+// Canonical ServiceGraphFinding Container kind (`Body = Finding`).
 Carrier::Define_Container_Kind!(
 	FindingKind,
 	"ServiceGraphFinding",

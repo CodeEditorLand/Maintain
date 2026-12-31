@@ -32,7 +32,7 @@ pub fn Validate_ContractReply(Body:&ContractReply) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical QueryContractReply Container kind (`Body = Struct`).
+// Canonical QueryContractReply Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractReplyKind,
 	"QueryContractReply",

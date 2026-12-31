@@ -309,7 +309,7 @@ pub fn Validate_Request(Body:&Request) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioRequest Container kind (`Body = Request`).
+// Canonical ScenarioRequest Container kind (`Body = Request`).
 Carrier::Define_Container_Kind!(
 	RequestKind,
 	"ScenarioRequest",
@@ -327,7 +327,7 @@ impl Request {
 	}
 }
 
-/// Canonical ScenarioLaunched Container kind (`Body = Launched`).
+// Canonical ScenarioLaunched Container kind (`Body = Launched`).
 Carrier::Define_Container_Kind!(
 	LaunchedKind,
 	"ScenarioLaunched",

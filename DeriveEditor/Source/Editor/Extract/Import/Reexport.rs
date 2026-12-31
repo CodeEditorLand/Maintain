@@ -32,7 +32,7 @@ pub fn Validate_ImportReexport(Body:&ImportReexport) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorImportReexport Container kind (`Body = Struct`).
+// Canonical DeriveEditorImportReexport Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ImportReexportKind,
 	"DeriveEditorImportReexport",

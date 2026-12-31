@@ -20,7 +20,7 @@ pub struct DispatchOutcomeRow {
 	pub Settled:bool,
 }
 
-/// Canonical KnowledgeCoreDispatchOutcomeRow Container kind (`Body = Struct`).
+// Canonical KnowledgeCoreDispatchOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DispatchOutcomeRowKind,
 	"KnowledgeCoreDispatchOutcomeRow",

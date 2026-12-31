@@ -38,7 +38,7 @@ pub fn Validate_TableRestSurfaceRow(Body:&TableRestSurfaceRow) -> Result<(), Str
 	Ok(())
 }
 
-/// Canonical ImplementationTableRestSurfaceRow Container kind (`Body = Struct`).
+// Canonical ImplementationTableRestSurfaceRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TableRestSurfaceRowKind,
 	"ImplementationTableRestSurfaceRow",

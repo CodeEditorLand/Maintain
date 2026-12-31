@@ -49,7 +49,7 @@ pub fn Validate_ProjectService(Body:&ProjectService) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveProjectService Container kind (`Body = Struct`).
+// Canonical DeriveProjectService Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectServiceKind,
 	"DeriveProjectService",

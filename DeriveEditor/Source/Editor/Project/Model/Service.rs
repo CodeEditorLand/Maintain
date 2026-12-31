@@ -36,7 +36,7 @@ pub fn Validate_ModelService(Body:&ModelService) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorModelService Container kind (`Body = Struct`).
+// Canonical DeriveEditorModelService Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelServiceKind,
 	"DeriveEditorModelService",

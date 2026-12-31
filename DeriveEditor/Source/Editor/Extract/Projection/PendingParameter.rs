@@ -25,5 +25,7 @@ use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::Editor::Project::{
 	Contract::Projection::ContractProjection,
-	Model::Type::ProjectModelRow,
 };
+
+/// One parameter collected before its default is lowered.
+pub type ProjectionPendingParameter<'a> = ProjectModelRow<'a>;

@@ -35,7 +35,7 @@ pub fn Validate_ModelFamily_Model(Body:&ModelFamily_Model) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical DeriveDTOModelFamily_Model Container kind (`Body = Struct`).
+// Canonical DeriveDTOModelFamily_Model Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelFamily_ModelKind,
 	"DeriveDTOModelFamily_Model",

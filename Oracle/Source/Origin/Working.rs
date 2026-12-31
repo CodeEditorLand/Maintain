@@ -35,7 +35,7 @@ pub fn Validate_OriginWorking(Body:&OriginWorking) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleOriginWorking Container kind (`Body = Struct`).
+// Canonical OracleOriginWorking Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	OriginWorkingKind,
 	"OracleOriginWorking",

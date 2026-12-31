@@ -23,7 +23,7 @@ pub struct RawWire_Pair {
 pub mod ImplParse;
 
 
-/// Canonical DeriveDTORawWire_Pair Container kind (`Body = Struct`).
+// Canonical DeriveDTORawWire_Pair Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawWire_PairKind,
 	"DeriveDTORawWire_Pair",

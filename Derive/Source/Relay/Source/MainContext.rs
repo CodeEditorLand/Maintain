@@ -24,7 +24,7 @@ pub struct SourceMainContext {
 pub mod Fn;
 
 
-/// Canonical DeriveSourceMainContext Container kind (`Body = Struct`).
+// Canonical DeriveSourceMainContext Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SourceMainContextKind,
 	"DeriveSourceMainContext",

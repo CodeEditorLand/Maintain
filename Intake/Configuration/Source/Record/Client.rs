@@ -42,7 +42,7 @@ pub struct RecordClient {
 }
 
 
-/// Canonical IntakeRecordClient Container kind (`Body = Struct`).
+// Canonical IntakeRecordClient Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordClientKind,
 	"IntakeRecordClient",

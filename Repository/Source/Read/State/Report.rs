@@ -26,7 +26,7 @@ pub struct StateReportRow {
 	pub Submodules:Vec<crate::Gitlink::Declare::Submodule::DeclareSubmodule>,
 }
 
-/// Canonical RepositoryStateReportRow Container kind (`Body = Struct`).
+// Canonical RepositoryStateReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateReportRowKind,
 	"RepositoryStateReportRow",

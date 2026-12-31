@@ -21,7 +21,7 @@ pub struct ProjectCancellation {
 }
 
 
-/// Canonical DeriveProjectCancellation Container kind (`Body = Struct`).
+// Canonical DeriveProjectCancellation Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectCancellationKind,
 	"DeriveProjectCancellation",

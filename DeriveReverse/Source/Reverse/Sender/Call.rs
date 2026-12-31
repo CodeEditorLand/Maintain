@@ -29,7 +29,7 @@ pub fn Validate_SenderCall(Body:&SenderCall) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseSenderCall Container kind (`Body = Struct`).
+// Canonical DeriveReverseSenderCall Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SenderCallKind,
 	"DeriveReverseSenderCall",

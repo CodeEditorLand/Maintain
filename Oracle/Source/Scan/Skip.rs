@@ -28,7 +28,7 @@ pub fn Validate_ScanSkip(Body:&ScanSkip) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleScanSkip Container kind (`Body = Struct`).
+// Canonical OracleScanSkip Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanSkipKind,
 	"OracleScanSkip",

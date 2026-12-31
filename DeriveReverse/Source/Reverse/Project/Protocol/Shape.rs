@@ -29,7 +29,7 @@ pub fn Validate_ProtocolShapeRow(Body:&ProtocolShapeRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseProtocolShapeRow Container kind (`Body = Struct`).
+// Canonical DeriveReverseProtocolShapeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProtocolShapeRowKind,
 	"DeriveReverseProtocolShapeRow",

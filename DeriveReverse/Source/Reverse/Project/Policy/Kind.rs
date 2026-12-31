@@ -29,7 +29,7 @@ pub fn Validate_PolicyKindRow(Body:&PolicyKindRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReversePolicyKindRow Container kind (`Body = Struct`).
+// Canonical DeriveReversePolicyKindRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	PolicyKindRowKind,
 	"DeriveReversePolicyKindRow",

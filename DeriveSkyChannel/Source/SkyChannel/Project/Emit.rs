@@ -33,7 +33,7 @@ pub fn Validate_ProjectEmit(Body:&ProjectEmit) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveSkyChannelProjectEmit Container kind (`Body = Struct`).
+// Canonical DeriveSkyChannelProjectEmit Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectEmitKind,
 	"DeriveSkyChannelProjectEmit",

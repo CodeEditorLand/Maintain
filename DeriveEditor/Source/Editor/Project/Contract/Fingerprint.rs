@@ -36,7 +36,7 @@ pub struct ContractFingerprint {
 }
 
 
-/// Canonical DeriveEditorContractFingerprint Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractFingerprint Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractFingerprintKind,
 	"DeriveEditorContractFingerprint",

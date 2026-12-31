@@ -29,7 +29,7 @@ pub fn Validate_Fact(Body: &ResolveFact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical resolve-fact Container kind (`Body = Struct`).
+// Canonical resolve-fact Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	FactKind,
 	"ResolveFact",

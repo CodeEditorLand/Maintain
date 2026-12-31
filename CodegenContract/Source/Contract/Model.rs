@@ -162,7 +162,7 @@ pub fn Validate_Field(Body:&Field) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenContractField Container kind (`Body = Field`).
+// Canonical CodegenContractField Container kind (`Body = Field`).
 Carrier::Define_Container_Kind!(
 	FieldKind,
 	"CodegenContractField",
@@ -189,7 +189,7 @@ pub fn Validate_Pin(Body:&Pin) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenContractPin Container kind (`Body = Pin`).
+// Canonical CodegenContractPin Container kind (`Body = Pin`).
 Carrier::Define_Container_Kind!(
 	PinKind,
 	"CodegenContractPin",
@@ -216,7 +216,7 @@ pub fn Validate_Type_Def(Body:&Type_Def) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenContractType_Def Container kind (`Body = Type_Def`).
+// Canonical CodegenContractType_Def Container kind (`Body = Type_Def`).
 Carrier::Define_Container_Kind!(
 	Type_DefKind,
 	"CodegenContractType_Def",
@@ -243,7 +243,7 @@ pub fn Validate_Outputs(Body:&Outputs) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenContractOutputs Container kind (`Body = Outputs`).
+// Canonical CodegenContractOutputs Container kind (`Body = Outputs`).
 Carrier::Define_Container_Kind!(
 	OutputsKind,
 	"CodegenContractOutputs",
@@ -270,7 +270,7 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenContractOutput Container kind (`Body = Output`).
+// Canonical CodegenContractOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
 	"CodegenContractOutput",

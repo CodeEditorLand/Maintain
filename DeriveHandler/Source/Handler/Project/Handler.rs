@@ -46,7 +46,7 @@ pub fn Validate_ProjectHandlerRow(Body:&ProjectHandlerRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical DeriveHandlerProjectHandlerRow Container kind (`Body = Struct`).
+// Canonical DeriveHandlerProjectHandlerRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectHandlerRowKind,
 	"DeriveHandlerProjectHandlerRow",

@@ -764,7 +764,7 @@ pub fn Validate_Derived(Body:&Derived) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenObjectOwnershipDerived Container kind (`Body = Derived`).
+// Canonical CodegenObjectOwnershipDerived Container kind (`Body = Derived`).
 Carrier::Define_Container_Kind!(
 	DerivedKind,
 	"CodegenObjectOwnershipDerived",

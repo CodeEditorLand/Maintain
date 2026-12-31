@@ -48,7 +48,7 @@ pub fn Validate_StateCandidate(Body:&StateCandidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationStateCandidate Container kind (`Body = Struct`).
+// Canonical ImplementationStateCandidate Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateCandidateKind,
 	"ImplementationStateCandidate",

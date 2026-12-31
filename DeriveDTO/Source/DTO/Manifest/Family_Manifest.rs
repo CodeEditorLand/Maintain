@@ -24,7 +24,7 @@ pub struct ManifestFamily_Manifest {
 }
 
 
-/// Canonical DeriveDTOManifestFamily_Manifest Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestFamily_Manifest Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestFamily_ManifestKind,
 	"DeriveDTOManifestFamily_Manifest",

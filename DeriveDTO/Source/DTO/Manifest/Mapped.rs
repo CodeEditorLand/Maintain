@@ -228,7 +228,7 @@ pub fn Validate_ManifestMapped(Body:&ManifestMapped) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTOManifestMapped Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestMapped Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestMappedKind,
 	"DeriveDTOManifestMapped",

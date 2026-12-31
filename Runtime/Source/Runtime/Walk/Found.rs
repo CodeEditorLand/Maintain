@@ -29,7 +29,7 @@ pub struct WalkFound {
 }
 
 
-/// Canonical RuntimeWalkFound Container kind (`Body = Struct`).
+// Canonical RuntimeWalkFound Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	WalkFoundKind,
 	"RuntimeWalkFound",

@@ -38,7 +38,7 @@ pub fn Validate_RecordFactRef(Body:&RecordFactRef) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesRecordFactRef Container kind (`Body = Struct`).
+// Canonical CodegenServicesRecordFactRef Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordFactRefKind,
 	"CodegenServicesRecordFactRef",

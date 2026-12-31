@@ -28,7 +28,7 @@ pub struct ModelReportRow {
 	pub Outcomes:Vec<crate::Outcome::FormatOutcomeRow>,
 }
 
-/// Canonical FormatModelReportRow Container kind (`Body = Struct`).
+// Canonical FormatModelReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelReportRowKind,
 	"FormatModelReportRow",

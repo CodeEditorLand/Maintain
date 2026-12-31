@@ -58,7 +58,7 @@ pub fn Validate_PackageRow(Body:&PackageRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ToolsCorePackageRow Container kind (`Body = PackageRow`).
+// Canonical ToolsCorePackageRow Container kind (`Body = PackageRow`).
 Carrier::Define_Container_Kind!(
 	PackageRowKind,
 	"ToolsCorePackageRow",
@@ -85,7 +85,7 @@ pub fn Validate_LocaleRow(Body:&LocaleRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ToolsCoreLocaleRow Container kind (`Body = LocaleRow`).
+// Canonical ToolsCoreLocaleRow Container kind (`Body = LocaleRow`).
 Carrier::Define_Container_Kind!(
 	LocaleRowKind,
 	"ToolsCoreLocaleRow",
@@ -112,7 +112,7 @@ pub fn Validate_LabelRow(Body:&LabelRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ToolsCoreLabelRow Container kind (`Body = LabelRow`).
+// Canonical ToolsCoreLabelRow Container kind (`Body = LabelRow`).
 Carrier::Define_Container_Kind!(
 	LabelRowKind,
 	"ToolsCoreLabelRow",
@@ -139,7 +139,7 @@ pub fn Validate_OutputFile(Body:&OutputFile) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ToolsCoreOutputFile Container kind (`Body = OutputFile`).
+// Canonical ToolsCoreOutputFile Container kind (`Body = OutputFile`).
 Carrier::Define_Container_Kind!(
 	OutputFileKind,
 	"ToolsCoreOutputFile",
@@ -166,7 +166,7 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ToolsCoreOutput Container kind (`Body = Output`).
+// Canonical ToolsCoreOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
 	"ToolsCoreOutput",

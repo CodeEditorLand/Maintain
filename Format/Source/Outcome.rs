@@ -44,7 +44,7 @@ pub struct FormatOutcomeRow {
 	pub Skipped: bool,
 }
 
-/// Canonical FormatFormatOutcomeRow Container kind (`Body = Struct`).
+// Canonical FormatFormatOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	FormatOutcomeRowKind,
 	"FormatFormatOutcomeRow",

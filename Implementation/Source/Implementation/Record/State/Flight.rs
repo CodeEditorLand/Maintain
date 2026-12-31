@@ -38,7 +38,7 @@ pub fn Validate_StateFlight(Body:&StateFlight) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationStateFlight Container kind (`Body = Struct`).
+// Canonical ImplementationStateFlight Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateFlightKind,
 	"ImplementationStateFlight",

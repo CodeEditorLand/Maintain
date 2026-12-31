@@ -23,5 +23,8 @@ pub mod ImplVisit;
 
 use crate::Editor::Project::{
 	Contract::Projection::ContractProjection,
-	Model::Type::ProjectModelRow,
+	Model::Type::ProjectModelRow as Type,
 };
+
+/// Extractor selecting one class, enum or service from a source module.
+pub type ProjectionExtractor<'a> = ProjectModelRow<'a>;

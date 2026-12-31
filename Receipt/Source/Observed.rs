@@ -34,7 +34,7 @@ pub fn Validate_Observed(Body: &ReceiptObserved) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical receipt-observed Container kind (`Body = Struct`).
+// Canonical receipt-observed Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ObservedKind,
 	"ReceiptObserved",

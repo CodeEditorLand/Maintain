@@ -45,7 +45,7 @@ pub fn Validate_ModelParameter(Body:&ModelParameter) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorModelParameter Container kind (`Body = Struct`).
+// Canonical DeriveEditorModelParameter Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelParameterKind,
 	"DeriveEditorModelParameter",

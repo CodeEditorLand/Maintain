@@ -150,7 +150,7 @@ pub fn Validate_Row(Body: &Row) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyRow Container kind (`Body = Row`).
+// Canonical DependencyRow Container kind (`Body = Row`).
 Carrier::Define_Container_Kind!(
 	RowKind,
 	"DependencyRow",

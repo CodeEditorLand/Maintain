@@ -47,7 +47,7 @@ pub fn Validate_ContractGeneratorIdentity(Body:&ContractGeneratorIdentity) -> Re
 	Ok(())
 }
 
-/// Canonical DeriveEditorContractGeneratorIdentity Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractGeneratorIdentity Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractGeneratorIdentityKind,
 	"DeriveEditorContractGeneratorIdentity",

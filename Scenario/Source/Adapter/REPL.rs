@@ -424,7 +424,7 @@ pub fn Validate_Reply(Body:&Reply) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioReply Container kind (`Body = Reply`).
+// Canonical ScenarioReply Container kind (`Body = Reply`).
 Carrier::Define_Container_Kind!(
 	ReplyKind,
 	"ScenarioReply",

@@ -44,7 +44,7 @@ pub fn Validate_DocumentModuleTree(Body:&DocumentModuleTree) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical ImplementationDocumentModuleTree Container kind (`Body = Struct`).
+// Canonical ImplementationDocumentModuleTree Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentModuleTreeKind,
 	"ImplementationDocumentModuleTree",

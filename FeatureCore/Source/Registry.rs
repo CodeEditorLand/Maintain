@@ -43,7 +43,7 @@ pub fn Validate_TierFeatureRow(Body:&TierFeatureRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreTierFeatureRow Container kind (`Body = TierFeatureRow`).
+// Canonical FeatureCoreTierFeatureRow Container kind (`Body = TierFeatureRow`).
 Carrier::Define_Container_Kind!(
 	TierFeatureRowKind,
 	"FeatureCoreTierFeatureRow",

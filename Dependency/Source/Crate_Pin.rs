@@ -60,7 +60,7 @@ pub fn Validate_CratePin(Body: &CratePin) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyCratePin Container kind (`Body = Struct`).
+// Canonical DependencyCratePin Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CratePinKind,
 	"DependencyCratePin",

@@ -771,7 +771,7 @@ pub fn Validate_Start(Body:&Start) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioStart Container kind (`Body = Start`).
+// Canonical ScenarioStart Container kind (`Body = Start`).
 Carrier::Define_Container_Kind!(
 	StartKind,
 	"ScenarioStart",
@@ -798,7 +798,7 @@ pub fn Validate_Activation_Event(Body:&Activation_Event) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioActivation_Event Container kind (`Body = Activation_Event`).
+// Canonical ScenarioActivation_Event Container kind (`Body = Activation_Event`).
 Carrier::Define_Container_Kind!(
 	Activation_EventKind,
 	"ScenarioActivation_Event",
@@ -825,7 +825,7 @@ pub fn Validate_Failed_Activation(Body:&Failed_Activation) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ScenarioFailed_Activation Container kind (`Body = Failed_Activation`).
+// Canonical ScenarioFailed_Activation Container kind (`Body = Failed_Activation`).
 Carrier::Define_Container_Kind!(
 	Failed_ActivationKind,
 	"ScenarioFailed_Activation",
@@ -852,7 +852,7 @@ pub fn Validate_Provider_Failure(Body:&Provider_Failure) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioProvider_Failure Container kind (`Body = Provider_Failure`).
+// Canonical ScenarioProvider_Failure Container kind (`Body = Provider_Failure`).
 Carrier::Define_Container_Kind!(
 	Provider_FailureKind,
 	"ScenarioProvider_Failure",
@@ -879,7 +879,7 @@ pub fn Validate_Duplicate_Registration(Body:&Duplicate_Registration) -> Result<(
 	Ok(())
 }
 
-/// Canonical ScenarioDuplicate_Registration Container kind (`Body = Duplicate_Registration`).
+// Canonical ScenarioDuplicate_Registration Container kind (`Body = Duplicate_Registration`).
 Carrier::Define_Container_Kind!(
 	Duplicate_RegistrationKind,
 	"ScenarioDuplicate_Registration",
@@ -906,7 +906,7 @@ pub fn Validate_Proposal_Violation(Body:&Proposal_Violation) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical ScenarioProposal_Violation Container kind (`Body = Proposal_Violation`).
+// Canonical ScenarioProposal_Violation Container kind (`Body = Proposal_Violation`).
 Carrier::Define_Container_Kind!(
 	Proposal_ViolationKind,
 	"ScenarioProposal_Violation",
@@ -933,7 +933,7 @@ pub fn Validate_Error_Line(Body:&Error_Line) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioError_Line Container kind (`Body = Error_Line`).
+// Canonical ScenarioError_Line Container kind (`Body = Error_Line`).
 Carrier::Define_Container_Kind!(
 	Error_LineKind,
 	"ScenarioError_Line",
@@ -951,7 +951,7 @@ impl Error_Line {
 	}
 }
 
-/// Canonical ScenarioSegment Container kind (`Body = Segment`).
+// Canonical ScenarioSegment Container kind (`Body = Segment`).
 Carrier::Define_Container_Kind!(
 	SegmentKind,
 	"ScenarioSegment",

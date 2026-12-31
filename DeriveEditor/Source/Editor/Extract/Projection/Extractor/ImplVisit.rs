@@ -68,7 +68,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 						ast::Declaration::TSEnumDeclaration(Declaration) => {
 							match Declaration.id.name.as_str() == self.Type {
-								true => ExpressionExpression = Some(&**Declaration),
+								true => Enum = Some(Declaration),
 
 								false => {
 									Note.push(format!(
@@ -241,7 +241,7 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 						}
 
 						if let Some(Found) = LocalEnum.get(Local) {
-							ExpressionExpression = Some(*Found);
+							Enum = Some(*Found);
 						}
 					}
 				},
@@ -252,20 +252,20 @@ impl crate::Editor::Parse::Visit::ParseVisit<Found> for ProjectionExtractor<'_> 
 
 		// A default export written out of line (`export default Name;`) selects
 		// the locally declared class or enum it names.
-		if Class.is_none() && ExpressionExpression.is_none() {
+		if Class.is_none() && Enum.is_none() {
 			if let Some(Name) = &Default {
 				if Name.as_str() == self.Type {
 					if let Some(Found) = LocalClass.get(Name.as_str()) {
 						Class = Some(*Found);
 					} else if let Some(Found) = LocalEnum.get(Name.as_str()) {
-						ExpressionExpression = Some(*Found);
+						Enum = Some(*Found);
 					}
 				}
 			}
 		}
 
 		let Declaration = M!(Take_Some_Or(Class, Each, {
-			match ExpressionExpression {
+			match Enum {
 				// An enum is projected as its variants and nothing else: it
 				// has no fields, no operations and no construction. Its
 				// numbering is kept exactly as the source states it,

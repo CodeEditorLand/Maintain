@@ -28,7 +28,7 @@ pub fn Validate_RowBindingGroup(Body:&RowBindingGroup) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseRowBindingGroup Container kind (`Body = Struct`).
+// Canonical DeriveReverseRowBindingGroup Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RowBindingGroupKind,
 	"DeriveReverseRowBindingGroup",

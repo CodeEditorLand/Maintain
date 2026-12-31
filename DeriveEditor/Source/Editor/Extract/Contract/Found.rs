@@ -20,7 +20,7 @@ pub struct ContractFound {
 }
 
 
-/// Canonical DeriveEditorContractFound Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractFound Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractFoundKind,
 	"DeriveEditorContractFound",

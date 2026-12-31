@@ -995,7 +995,7 @@ mod Test {
 	}
 }
 
-/// Canonical ScenarioVerdict Container kind (`Body = Verdict`).
+// Canonical ScenarioVerdict Container kind (`Body = Verdict`).
 Carrier::Define_Container_Kind!(
 	VerdictKind,
 	"ScenarioVerdict",

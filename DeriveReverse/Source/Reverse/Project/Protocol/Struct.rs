@@ -21,7 +21,7 @@ pub struct ProjectProtocol {
 }
 
 
-/// Canonical DeriveReverseProjectProtocol Container kind (`Body = Struct`).
+// Canonical DeriveReverseProjectProtocol Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectProtocolKind,
 	"DeriveReverseProjectProtocol",

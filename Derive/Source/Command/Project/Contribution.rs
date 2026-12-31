@@ -38,7 +38,7 @@ pub fn Validate_ProjectContribution(Body:&ProjectContribution) -> Result<(), Str
 	Ok(())
 }
 
-/// Canonical DeriveProjectContribution Container kind (`Body = Struct`).
+// Canonical DeriveProjectContribution Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectContributionKind,
 	"DeriveProjectContribution",

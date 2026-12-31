@@ -29,7 +29,7 @@ pub fn Validate_TableCapability(Body:&TableCapability) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenTierTableCapability Container kind (`Body = Struct`).
+// Canonical CodegenTierTableCapability Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TableCapabilityKind,
 	"CodegenTierTableCapability",

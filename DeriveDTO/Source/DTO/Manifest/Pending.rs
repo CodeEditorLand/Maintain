@@ -746,7 +746,7 @@ pub fn Validate_ManifestPending(Body:&ManifestPending) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTOManifestPending Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestPending Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestPendingKind,
 	"DeriveDTOManifestPending",

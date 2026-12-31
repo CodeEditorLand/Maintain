@@ -163,7 +163,7 @@ pub const Authored:LanguageFeatureSurfacePolicy = LanguageFeatureSurfacePolicy {
 	],
 };
 
-/// Canonical CodegenLanguageFeatureSurfaceType Container kind (`Body = Type`).
+// Canonical CodegenLanguageFeatureSurfaceType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
 	"CodegenLanguageFeatureSurfaceType",

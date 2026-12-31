@@ -19,7 +19,7 @@ pub struct ExtractTable {
 #[path = "Table/ImplParse.rs"]
 pub mod ImplParse;
 
-/// Canonical DeriveChannelExtractTable Container kind (`Body = Struct`).
+// Canonical DeriveChannelExtractTable Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ExtractTableKind,
 	"DeriveChannelExtractTable",

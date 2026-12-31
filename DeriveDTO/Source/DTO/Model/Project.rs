@@ -20,7 +20,7 @@ pub struct ModelProject {
 }
 
 
-/// Canonical DeriveDTOModelProject Container kind (`Body = Struct`).
+// Canonical DeriveDTOModelProject Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelProjectKind,
 	"DeriveDTOModelProject",

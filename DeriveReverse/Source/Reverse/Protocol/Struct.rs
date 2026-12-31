@@ -29,7 +29,7 @@ pub struct ReverseProtocolRow {
 }
 
 
-/// Canonical DeriveReverseReverseProtocolRow Container kind (`Body = Struct`).
+// Canonical DeriveReverseReverseProtocolRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReverseProtocolRowKind,
 	"DeriveReverseReverseProtocolRow",

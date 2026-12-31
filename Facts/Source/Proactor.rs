@@ -61,7 +61,7 @@
 //!   `try_send` (best effort); if the mailbox is full the actor drains the
 //!   queued commands and ends when the runtime is torn down.
 
-/// Canonical FactsOptions Container kind (`Body = Options`).
+// Canonical FactsOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
 	"FactsOptions",
@@ -87,7 +87,7 @@ impl Options {
 	}
 }
 
-/// Canonical FactsCounters Container kind (`Body = Counters`).
+// Canonical FactsCounters Container kind (`Body = Counters`).
 Carrier::Define_Container_Kind!(
 	CountersKind,
 	"FactsCounters",
@@ -126,7 +126,7 @@ pub fn Validate_Record(Body: &Record) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FactsRecord Container kind (`Body = Record`).
+// Canonical FactsRecord Container kind (`Body = Record`).
 Carrier::Define_Container_Kind!(
 	RecordKind,
 	"FactsRecord",
@@ -156,7 +156,7 @@ impl Record {
 	}
 }
 
-/// Canonical FactsSnapshot Container kind (`Body = Snapshot`).
+// Canonical FactsSnapshot Container kind (`Body = Snapshot`).
 Carrier::Define_Container_Kind!(
 	SnapshotKind,
 	"FactsSnapshot",
@@ -185,7 +185,7 @@ impl Snapshot {
 	}
 }
 
-/// Canonical FactsHandle Container kind (`Body = Handle`).
+// Canonical FactsHandle Container kind (`Body = Handle`).
 Carrier::Define_Container_Kind!(
 	HandleKind,
 	"FactsHandle",

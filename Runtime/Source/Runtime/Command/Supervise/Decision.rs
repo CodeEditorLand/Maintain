@@ -107,7 +107,7 @@ impl SuperviseDecisionRow {
 }
 
 
-/// Canonical RuntimeSuperviseDecisionRow Container kind (`Body = Struct`).
+// Canonical RuntimeSuperviseDecisionRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SuperviseDecisionRowKind,
 	"RuntimeSuperviseDecisionRow",

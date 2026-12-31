@@ -81,7 +81,7 @@ pub fn Validate_ProviderOverride(Body:&ProviderOverride) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolProviderOverride Container kind (`Body = ProviderOverride`).
+// Canonical CodegenProtocolProviderOverride Container kind (`Body = ProviderOverride`).
 Carrier::Define_Container_Kind!(
 	ProviderOverrideKind,
 	"CodegenProtocolProviderOverride",
@@ -108,7 +108,7 @@ pub fn Validate_Type(Body:&ProtocolPolicy) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolType Container kind (`Body = Type`).
+// Canonical CodegenProtocolType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
 	"CodegenProtocolType",

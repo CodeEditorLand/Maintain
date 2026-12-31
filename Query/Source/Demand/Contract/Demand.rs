@@ -34,7 +34,7 @@ pub fn Validate_ContractDemand(Body:&ContractDemand) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical QueryContractDemand Container kind (`Body = Struct`).
+// Canonical QueryContractDemand Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractDemandKind,
 	"QueryContractDemand",

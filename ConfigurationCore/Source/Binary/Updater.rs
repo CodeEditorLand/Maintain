@@ -35,7 +35,7 @@ pub struct BinaryUpdater {
 }
 
 
-/// Canonical ConfigurationCoreBinaryUpdater Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreBinaryUpdater Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	BinaryUpdaterKind,
 	"ConfigurationCoreBinaryUpdater",

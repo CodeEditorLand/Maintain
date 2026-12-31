@@ -23,7 +23,7 @@ pub fn Validate_ModelSection(Body:&ModelSection) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical RepositoryModelSection Container kind (`Body = Struct`).
+// Canonical RepositoryModelSection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelSectionKind,
 	"RepositoryModelSection",

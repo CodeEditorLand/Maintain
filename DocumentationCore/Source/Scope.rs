@@ -52,7 +52,7 @@ pub fn Validate_DocumentationScope(
 }
 
 /// Canonical DocumentationCoreDocumentationScope Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentationScopeKind,
 	"DocumentationCoreDocumentationScope",

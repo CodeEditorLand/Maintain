@@ -239,7 +239,7 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 }
 
 
-/// Canonical ScenarioRequest Container kind (`Body = Request`).
+// Canonical ScenarioRequest Container kind (`Body = Request`).
 Carrier::Define_Container_Kind!(
 	RequestKind,
 	"ScenarioRequest",
@@ -256,7 +256,7 @@ impl Request {
 	}
 }
 
-/// Canonical ScenarioGate Container kind (`Body = Gate`).
+// Canonical ScenarioGate Container kind (`Body = Gate`).
 Carrier::Define_Container_Kind!(
 	GateKind,
 	"ScenarioGate",

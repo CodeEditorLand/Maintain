@@ -531,7 +531,7 @@ pub fn Validate_Activation(Body:&Activation) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioActivation Container kind (`Body = Activation`).
+// Canonical ScenarioActivation Container kind (`Body = Activation`).
 Carrier::Define_Container_Kind!(
 	ActivationKind,
 	"ScenarioActivation",
@@ -549,7 +549,7 @@ impl Activation {
 	}
 }
 
-/// Canonical ScenarioCounts Container kind (`Body = Counts`).
+// Canonical ScenarioCounts Container kind (`Body = Counts`).
 Carrier::Define_Container_Kind!(
 	CountsKind,
 	"ScenarioCounts",
@@ -566,7 +566,7 @@ impl Counts {
 	}
 }
 
-/// Canonical ScenarioWhole_Counts Container kind (`Body = Whole_Counts`).
+// Canonical ScenarioWhole_Counts Container kind (`Body = Whole_Counts`).
 Carrier::Define_Container_Kind!(
 	Whole_CountsKind,
 	"ScenarioWhole_Counts",
@@ -592,7 +592,7 @@ pub fn Validate_Analysis(Body:&Analysis) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioAnalysis Container kind (`Body = Analysis`).
+// Canonical ScenarioAnalysis Container kind (`Body = Analysis`).
 Carrier::Define_Container_Kind!(
 	AnalysisKind,
 	"ScenarioAnalysis",

@@ -48,7 +48,7 @@ pub fn Validate_RecordObservation(Body:&RecordObservation) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical IntakeRecordObservation Container kind (`Body = Struct`).
+// Canonical IntakeRecordObservation Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordObservationKind,
 	"IntakeRecordObservation",

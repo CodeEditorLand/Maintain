@@ -59,7 +59,7 @@ pub fn Validate_RecordReportRow(Body:&RecordReportRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleRecordReportRow Container kind (`Body = Struct`).
+// Canonical OracleRecordReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordReportRowKind,
 	"OracleRecordReportRow",

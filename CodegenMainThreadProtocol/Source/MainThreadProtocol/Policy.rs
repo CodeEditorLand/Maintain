@@ -1238,7 +1238,7 @@ pub fn Validate_WireOverride(Body:&WireOverride) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolWireOverride Container kind (`Body = WireOverride`).
+// Canonical CodegenMainThreadProtocolWireOverride Container kind (`Body = WireOverride`).
 Carrier::Define_Container_Kind!(
 	WireOverrideKind,
 	"CodegenMainThreadProtocolWireOverride",
@@ -1265,7 +1265,7 @@ pub fn Validate_LegacyWireRow(Body:&LegacyWireRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolLegacyWireRow Container kind (`Body = LegacyWireRow`).
+// Canonical CodegenMainThreadProtocolLegacyWireRow Container kind (`Body = LegacyWireRow`).
 Carrier::Define_Container_Kind!(
 	LegacyWireRowKind,
 	"CodegenMainThreadProtocolLegacyWireRow",
@@ -1292,7 +1292,7 @@ pub fn Validate_GuardValue(Body:&GuardValue) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolGuardValue Container kind (`Body = GuardValue`).
+// Canonical CodegenMainThreadProtocolGuardValue Container kind (`Body = GuardValue`).
 Carrier::Define_Container_Kind!(
 	GuardValueKind,
 	"CodegenMainThreadProtocolGuardValue",
@@ -1319,7 +1319,7 @@ pub fn Validate_ProviderIDOwnerValue(Body:&ProviderIDOwnerValue) -> Result<(), S
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolProviderIDOwnerValue Container kind (`Body = ProviderIDOwnerValue`).
+// Canonical CodegenMainThreadProtocolProviderIDOwnerValue Container kind (`Body = ProviderIDOwnerValue`).
 Carrier::Define_Container_Kind!(
 	ProviderIDOwnerValueKind,
 	"CodegenMainThreadProtocolProviderIDOwnerValue",
@@ -1346,7 +1346,7 @@ pub fn Validate_OwnershipException(Body:&OwnershipException) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolOwnershipException Container kind (`Body = OwnershipException`).
+// Canonical CodegenMainThreadProtocolOwnershipException Container kind (`Body = OwnershipException`).
 Carrier::Define_Container_Kind!(
 	OwnershipExceptionKind,
 	"CodegenMainThreadProtocolOwnershipException",
@@ -1373,7 +1373,7 @@ pub fn Validate_RefreshRoute(Body:&RefreshRoute) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolRefreshRoute Container kind (`Body = RefreshRoute`).
+// Canonical CodegenMainThreadProtocolRefreshRoute Container kind (`Body = RefreshRoute`).
 Carrier::Define_Container_Kind!(
 	RefreshRouteKind,
 	"CodegenMainThreadProtocolRefreshRoute",
@@ -1400,7 +1400,7 @@ pub fn Validate_RawMethodContract(Body:&RawMethodContract) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolRawMethodContract Container kind (`Body = RawMethodContract`).
+// Canonical CodegenMainThreadProtocolRawMethodContract Container kind (`Body = RawMethodContract`).
 Carrier::Define_Container_Kind!(
 	RawMethodContractKind,
 	"CodegenMainThreadProtocolRawMethodContract",
@@ -1427,7 +1427,7 @@ pub fn Validate_PayloadShape(Body:&PayloadShape) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolPayloadShape Container kind (`Body = PayloadShape`).
+// Canonical CodegenMainThreadProtocolPayloadShape Container kind (`Body = PayloadShape`).
 Carrier::Define_Container_Kind!(
 	PayloadShapeKind,
 	"CodegenMainThreadProtocolPayloadShape",
@@ -1454,7 +1454,7 @@ pub fn Validate_WireDerivation(Body:&WireDerivation) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolWireDerivation Container kind (`Body = WireDerivation`).
+// Canonical CodegenMainThreadProtocolWireDerivation Container kind (`Body = WireDerivation`).
 Carrier::Define_Container_Kind!(
 	WireDerivationKind,
 	"CodegenMainThreadProtocolWireDerivation",
@@ -1472,7 +1472,7 @@ impl WireDerivation {
 	}
 }
 
-/// Canonical CodegenMainThreadProtocolOwnership Container kind (`Body = Ownership`).
+// Canonical CodegenMainThreadProtocolOwnership Container kind (`Body = Ownership`).
 Carrier::Define_Container_Kind!(
 	OwnershipKind,
 	"CodegenMainThreadProtocolOwnership",
@@ -1489,7 +1489,7 @@ impl Ownership {
 	}
 }
 
-/// Canonical CodegenMainThreadProtocolType Container kind (`Body = Type`).
+// Canonical CodegenMainThreadProtocolType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
 	"CodegenMainThreadProtocolType",

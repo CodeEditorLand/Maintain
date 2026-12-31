@@ -135,7 +135,7 @@ pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioEntry Container kind (`Body = Entry`).
+// Canonical ScenarioEntry Container kind (`Body = Entry`).
 Carrier::Define_Container_Kind!(
 	EntryKind,
 	"ScenarioEntry",
@@ -162,7 +162,7 @@ pub fn Validate_Document(Body:&Document) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioDocument Container kind (`Body = Document`).
+// Canonical ScenarioDocument Container kind (`Body = Document`).
 Carrier::Define_Container_Kind!(
 	DocumentKind,
 	"ScenarioDocument",

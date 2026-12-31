@@ -35,7 +35,7 @@ pub fn Validate_RouteFact(Body:&RouteFact) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseRouteFact Container kind (`Body = Struct`).
+// Canonical DeriveReverseRouteFact Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RouteFactKind,
 	"DeriveReverseRouteFact",

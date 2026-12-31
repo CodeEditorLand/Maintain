@@ -51,7 +51,7 @@ pub fn Validate_DeclareSubmodule(Body:&DeclareSubmodule) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical RepositoryDeclareSubmodule Container kind (`Body = Struct`).
+// Canonical RepositoryDeclareSubmodule Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DeclareSubmoduleKind,
 	"RepositoryDeclareSubmodule",

@@ -28,7 +28,7 @@ pub fn Validate_ImportImport(Body:&ImportImport) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorImportImport Container kind (`Body = Struct`).
+// Canonical DeriveEditorImportImport Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ImportImportKind,
 	"DeriveEditorImportImport",

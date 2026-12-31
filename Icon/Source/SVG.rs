@@ -238,7 +238,7 @@ pub fn Validate_Recipe(Body: &Recipe) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical IconRecipe Container kind (`Body = Recipe`).
+// Canonical IconRecipe Container kind (`Body = Recipe`).
 Carrier::Define_Container_Kind!(
 	RecipeKind,
 	"IconRecipe",

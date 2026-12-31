@@ -28,7 +28,7 @@ pub struct CargoFile {
 }
 
 
-/// Canonical ManifestCargoFile Container kind (`Body = Struct`).
+// Canonical ManifestCargoFile Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CargoFileKind,
 	"ManifestCargoFile",

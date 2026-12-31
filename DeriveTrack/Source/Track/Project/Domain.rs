@@ -42,7 +42,7 @@ pub fn Validate_ProjectDomain(Body:&ProjectDomain) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveTrackProjectDomain Container kind (`Body = Struct`).
+// Canonical DeriveTrackProjectDomain Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectDomainKind,
 	"DeriveTrackProjectDomain",

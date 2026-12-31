@@ -828,7 +828,7 @@ mod Tests {
 	}
 }
 
-/// Canonical DependencyCargo Container kind (`Body = Cargo`).
+// Canonical DependencyCargo Container kind (`Body = Cargo`).
 Carrier::Define_Container_Kind!(
 	CargoKind,
 	"DependencyCargo",
@@ -845,7 +845,7 @@ impl Cargo {
 	}
 }
 
-/// Canonical DependencyPackage Container kind (`Body = Package`).
+// Canonical DependencyPackage Container kind (`Body = Package`).
 Carrier::Define_Container_Kind!(
 	PackageKind,
 	"DependencyPackage",
@@ -874,7 +874,7 @@ pub fn Validate_Pnpm_Override(Body: &Pnpm_Override) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyPnpm_Override Container kind (`Body = Pnpm_Override`).
+// Canonical DependencyPnpm_Override Container kind (`Body = Pnpm_Override`).
 Carrier::Define_Container_Kind!(
 	Pnpm_OverrideKind,
 	"DependencyPnpm_Override",
@@ -904,7 +904,7 @@ pub fn Validate_Pnpm_Extension(Body: &Pnpm_Extension) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyPnpm_Extension Container kind (`Body = Pnpm_Extension`).
+// Canonical DependencyPnpm_Extension Container kind (`Body = Pnpm_Extension`).
 Carrier::Define_Container_Kind!(
 	Pnpm_ExtensionKind,
 	"DependencyPnpm_Extension",
@@ -925,7 +925,7 @@ impl Pnpm_Extension {
 	}
 }
 
-/// Canonical DependencyPnpm Container kind (`Body = Pnpm`).
+// Canonical DependencyPnpm Container kind (`Body = Pnpm`).
 Carrier::Define_Container_Kind!(
 	PnpmKind,
 	"DependencyPnpm",
@@ -956,7 +956,7 @@ pub fn Validate_Product_Extension(
 }
 
 /// Canonical DependencyProduct_Extension Container kind (`Body =
-/// Product_Extension`).
+// Product_Extension`).
 Carrier::Define_Container_Kind!(
 	Product_ExtensionKind,
 	"DependencyProduct_Extension",
@@ -977,7 +977,7 @@ impl Product_Extension {
 	}
 }
 
-/// Canonical DependencyProduct Container kind (`Body = Product`).
+// Canonical DependencyProduct Container kind (`Body = Product`).
 Carrier::Define_Container_Kind!(
 	ProductKind,
 	"DependencyProduct",
@@ -1006,7 +1006,7 @@ pub fn Validate_Gitlink(Body: &Gitlink) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyGitlink Container kind (`Body = Gitlink`).
+// Canonical DependencyGitlink Container kind (`Body = Gitlink`).
 Carrier::Define_Container_Kind!(
 	GitlinkKind,
 	"DependencyGitlink",
@@ -1027,7 +1027,7 @@ impl Gitlink {
 	}
 }
 
-/// Canonical DependencyGitlinks Container kind (`Body = Gitlinks`).
+// Canonical DependencyGitlinks Container kind (`Body = Gitlinks`).
 Carrier::Define_Container_Kind!(
 	GitlinksKind,
 	"DependencyGitlinks",
@@ -1047,7 +1047,7 @@ impl Gitlinks {
 	}
 }
 
-/// Canonical DependencyUpstream Container kind (`Body = Upstream`).
+// Canonical DependencyUpstream Container kind (`Body = Upstream`).
 Carrier::Define_Container_Kind!(
 	UpstreamKind,
 	"DependencyUpstream",
@@ -1073,7 +1073,7 @@ impl Upstream {
 	}
 }
 
-/// Canonical DependencyDependencyProject Container kind (`Body = Struct`).
+// Canonical DependencyDependencyProject Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyProjectKind,
 	"DependencyDependencyProject",

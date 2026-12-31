@@ -39,7 +39,7 @@ pub fn Validate_ModelField(Body:&ModelField) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorModelField Container kind (`Body = Struct`).
+// Canonical DeriveEditorModelField Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelFieldKind,
 	"DeriveEditorModelField",

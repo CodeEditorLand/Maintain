@@ -37,7 +37,7 @@ pub fn Validate_RawRaw_Field(Body:&RawRaw_Field) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTORawRaw_Field Container kind (`Body = Struct`).
+// Canonical DeriveDTORawRaw_Field Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RawRaw_FieldKind,
 	"DeriveDTORawRaw_Field",

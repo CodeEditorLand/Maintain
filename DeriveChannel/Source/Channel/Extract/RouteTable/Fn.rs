@@ -122,7 +122,7 @@ use std::path::{Path as StdPath, PathBuf};
 use crate::Channel::{
 	Extract::RouteTable::{
 		Aliases::Fn as Aliases,
-		Const::Fn as Const,
+		Const,
 		Constant::Fn as Constant,
 		ParseModule::Fn as ParseModule,
 		PathAttr::Fn as PathAttr,

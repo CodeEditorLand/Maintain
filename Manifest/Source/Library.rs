@@ -82,7 +82,7 @@ pub fn Validate_ManifestManifest(
 	Ok(())
 }
 
-/// Canonical ManifestManifestManifest Container kind (`Body = Struct`).
+// Canonical ManifestManifestManifest Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestManifestKind,
 	"ManifestManifestManifest",

@@ -41,7 +41,7 @@ pub mod ReadSet;
 pub mod ReadTable;
 
 
-/// Canonical DeriveRecordTable Container kind (`Body = Struct`).
+// Canonical DeriveRecordTable Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordTableKind,
 	"DeriveRecordTable",

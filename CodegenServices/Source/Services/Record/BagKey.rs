@@ -32,7 +32,7 @@ pub fn Validate_RecordBagKey(Body:&RecordBagKey) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesRecordBagKey Container kind (`Body = Struct`).
+// Canonical CodegenServicesRecordBagKey Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordBagKeyKind,
 	"CodegenServicesRecordBagKey",

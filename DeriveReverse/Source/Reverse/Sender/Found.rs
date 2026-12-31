@@ -21,7 +21,7 @@ pub struct SenderFound {
 }
 
 
-/// Canonical DeriveReverseSenderFound Container kind (`Body = Struct`).
+// Canonical DeriveReverseSenderFound Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SenderFoundKind,
 	"DeriveReverseSenderFound",

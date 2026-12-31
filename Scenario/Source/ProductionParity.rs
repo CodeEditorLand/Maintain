@@ -661,7 +661,7 @@ pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioOptions Container kind (`Body = Options`).
+// Canonical ScenarioOptions Container kind (`Body = Options`).
 Carrier::Define_Container_Kind!(
 	OptionsKind,
 	"ScenarioOptions",

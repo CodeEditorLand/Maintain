@@ -644,7 +644,7 @@ pub fn Validate_Target(Body:&Target) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioTarget Container kind (`Body = Target`).
+// Canonical ScenarioTarget Container kind (`Body = Target`).
 Carrier::Define_Container_Kind!(
 	TargetKind,
 	"ScenarioTarget",
@@ -671,7 +671,7 @@ pub fn Validate_Console_Entry(Body:&Console_Entry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioConsole_Entry Container kind (`Body = Console_Entry`).
+// Canonical ScenarioConsole_Entry Container kind (`Body = Console_Entry`).
 Carrier::Define_Container_Kind!(
 	Console_EntryKind,
 	"ScenarioConsole_Entry",
@@ -698,7 +698,7 @@ pub fn Validate_Exception_Entry(Body:&Exception_Entry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioException_Entry Container kind (`Body = Exception_Entry`).
+// Canonical ScenarioException_Entry Container kind (`Body = Exception_Entry`).
 Carrier::Define_Container_Kind!(
 	Exception_EntryKind,
 	"ScenarioException_Entry",
@@ -725,7 +725,7 @@ pub fn Validate_Log_Entry(Body:&Log_Entry) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
+// Canonical ScenarioLog_Entry Container kind (`Body = Log_Entry`).
 Carrier::Define_Container_Kind!(
 	Log_EntryKind,
 	"ScenarioLog_Entry",
@@ -743,7 +743,7 @@ impl Log_Entry {
 	}
 }
 
-/// Canonical ScenarioEvents Container kind (`Body = Events`).
+// Canonical ScenarioEvents Container kind (`Body = Events`).
 Carrier::Define_Container_Kind!(
 	EventsKind,
 	"ScenarioEvents",
@@ -760,7 +760,7 @@ impl Events {
 	}
 }
 
-/// Canonical ScenarioEvaluation Container kind (`Body = Evaluation`).
+// Canonical ScenarioEvaluation Container kind (`Body = Evaluation`).
 Carrier::Define_Container_Kind!(
 	EvaluationKind,
 	"ScenarioEvaluation",

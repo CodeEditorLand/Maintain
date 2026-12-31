@@ -30,7 +30,7 @@ pub struct SignLinux {
 }
 
 
-/// Canonical ConfigurationCoreSignLinux Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreSignLinux Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SignLinuxKind,
 	"ConfigurationCoreSignLinux",

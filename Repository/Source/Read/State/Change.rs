@@ -67,7 +67,7 @@ pub struct StateChange {
 }
 
 
-/// Canonical RepositoryStateChange Container kind (`Body = Struct`).
+// Canonical RepositoryStateChange Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateChangeKind,
 	"RepositoryStateChange",

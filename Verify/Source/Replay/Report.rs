@@ -43,7 +43,7 @@ pub fn Validate_Replay_Report(Body:&ReplayReportRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical replay-report Container kind (`Body = Struct`).
+// Canonical replay-report Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ReplayReportKind,
 	"VerifyReplayReport",

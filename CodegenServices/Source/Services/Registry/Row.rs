@@ -33,7 +33,7 @@ pub fn Validate_RegistryRowRow(Body:&RegistryRowRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenServicesRegistryRowRow Container kind (`Body = Struct`).
+// Canonical CodegenServicesRegistryRowRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RegistryRowRowKind,
 	"CodegenServicesRegistryRowRow",

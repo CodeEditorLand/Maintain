@@ -68,7 +68,7 @@ pub fn Validate_DocumentLedger(Body:&DocumentLedger) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ImplementationDocumentLedger Container kind (`Body = Struct`).
+// Canonical ImplementationDocumentLedger Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentLedgerKind,
 	"ImplementationDocumentLedger",

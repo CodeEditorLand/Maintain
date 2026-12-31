@@ -51,7 +51,7 @@ pub fn Validate_RepositoryRepository(
 	Ok(())
 }
 
-/// Canonical RepositoryRepositoryRepository Container kind (`Body = Struct`).
+// Canonical RepositoryRepositoryRepository Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RepositoryRepositoryKind,
 	"RepositoryRepositoryRepository",

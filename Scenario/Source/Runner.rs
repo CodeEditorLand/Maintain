@@ -3353,7 +3353,7 @@ fn Run_Steps(
 	Ok(Run_Result { Report, Artifacts })
 }
 
-/// Canonical ScenarioContext Container kind (`Body = Context`).
+// Canonical ScenarioContext Container kind (`Body = Context`).
 Carrier::Define_Container_Kind!(
 	ContextKind,
 	"ScenarioContext",
@@ -3373,7 +3373,7 @@ impl Context {
 	}
 }
 
-/// Canonical ScenarioRun_Result Container kind (`Body = Run_Result`).
+// Canonical ScenarioRun_Result Container kind (`Body = Run_Result`).
 Carrier::Define_Container_Kind!(
 	Run_ResultKind,
 	"ScenarioRun_Result",

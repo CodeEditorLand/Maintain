@@ -45,7 +45,7 @@ pub fn Validate_ModelField_Model(Body:&ModelField_Model) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTOModelField_Model Container kind (`Body = Struct`).
+// Canonical DeriveDTOModelField_Model Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelField_ModelKind,
 	"DeriveDTOModelField_Model",

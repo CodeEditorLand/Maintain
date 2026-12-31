@@ -38,7 +38,7 @@ pub fn Validate_TableRestProxyRow(Body:&TableRestProxyRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ImplementationTableRestProxyRow Container kind (`Body = Struct`).
+// Canonical ImplementationTableRestProxyRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TableRestProxyRowKind,
 	"ImplementationTableRestProxyRow",

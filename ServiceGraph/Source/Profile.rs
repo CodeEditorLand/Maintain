@@ -20,7 +20,7 @@ pub struct ServiceGraphProfile {
 	pub IncludeUnknown: bool,
 }
 
-/// Canonical ServiceGraphServiceGraphProfile Container kind (`Body = Struct`).
+// Canonical ServiceGraphServiceGraphProfile Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphProfileKind,
 	"ServiceGraphServiceGraphProfile",

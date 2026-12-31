@@ -31,7 +31,7 @@ pub struct ManifestClassification {
 }
 
 
-/// Canonical DeriveDTOManifestClassification Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestClassification Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestClassificationKind,
 	"DeriveDTOManifestClassification",

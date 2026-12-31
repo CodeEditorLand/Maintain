@@ -45,7 +45,7 @@ pub fn Validate_ContractProjection(Body:&ContractProjection) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical DeriveEditorContractProjection Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractProjection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractProjectionKind,
 	"DeriveEditorContractProjection",

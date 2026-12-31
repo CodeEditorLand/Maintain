@@ -66,7 +66,7 @@ pub struct EnvironmentInventory {
 }
 
 
-/// Canonical ConfigurationCoreEnvironmentInventory Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreEnvironmentInventory Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	EnvironmentInventoryKind,
 	"ConfigurationCoreEnvironmentInventory",

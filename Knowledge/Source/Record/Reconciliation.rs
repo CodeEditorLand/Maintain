@@ -81,7 +81,7 @@ pub fn Validate_Type(Body:&RecordReconciliation) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical KnowledgeType Container kind (`Body = Type`).
+// Canonical KnowledgeType Container kind (`Body = Type`).
 Carrier::Define_Container_Kind!(
 	TypeKind,
 	"KnowledgeType",

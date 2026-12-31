@@ -48,7 +48,7 @@ pub fn Validate_ContractSourceIdentity(Body:&ContractSourceIdentity) -> Result<(
 	Ok(())
 }
 
-/// Canonical DeriveEditorContractSourceIdentity Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractSourceIdentity Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractSourceIdentityKind,
 	"DeriveEditorContractSourceIdentity",

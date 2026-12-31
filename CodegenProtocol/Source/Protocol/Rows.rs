@@ -366,7 +366,7 @@ pub fn Digest_Gaps(Rows:&[GapRow]) -> String {
 }
 
 
-/// Canonical CodegenProtocolProtocolRows Container kind (`Body = Struct`).
+// Canonical CodegenProtocolProtocolRows Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProtocolRowsKind,
 	"CodegenProtocolProtocolRows",
@@ -392,7 +392,7 @@ pub fn Validate_Digests(Body:&Digests) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenProtocolDigests Container kind (`Body = Digests`).
+// Canonical CodegenProtocolDigests Container kind (`Body = Digests`).
 Carrier::Define_Container_Kind!(
 	DigestsKind,
 	"CodegenProtocolDigests",

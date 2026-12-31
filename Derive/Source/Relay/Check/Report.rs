@@ -26,7 +26,7 @@ pub struct CheckReportRow {
 	pub Evidence:Vec<(String, String)>,
 }
 
-/// Canonical DeriveCheckReportRow Container kind (`Body = Struct`).
+// Canonical DeriveCheckReportRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CheckReportRowKind,
 	"DeriveCheckReportRow",

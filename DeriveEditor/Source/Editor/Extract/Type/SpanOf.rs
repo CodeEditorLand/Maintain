@@ -13,3 +13,5 @@
 pub fn Fn(Each:Syntactic::TypeScript::Oxc::Span) -> Span {
 	Span { End:Each.end, Start:Each.start }
 }
+
+use crate::Editor::Project::Contract::Span::ContractSpan as Span;

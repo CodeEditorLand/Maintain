@@ -139,7 +139,7 @@ pub fn Validate_Rule(Body:&Rule) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FormatRule Container kind (`Body = Rule`).
+// Canonical FormatRule Container kind (`Body = Rule`).
 Carrier::Define_Container_Kind!(
 	RuleKind,
 	"FormatRule",

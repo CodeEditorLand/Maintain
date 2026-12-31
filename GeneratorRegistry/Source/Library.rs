@@ -4567,7 +4567,7 @@ pub fn Validate_CLI_Verb(Body: &CLI_Verb) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical owner-row Container kind (`Body = Owner`).
+// Canonical owner-row Container kind (`Body = Owner`).
 Carrier::Define_Container_Kind!(
 	OwnerKind,
 	"GeneratorRegistryOwner",
@@ -4578,7 +4578,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one owner row.
 pub type OwnerRow = Carrier::Row<OwnerKind>;
 
-/// Canonical ledger-finding-row Container kind (`Body = Ledger_Finding`).
+// Canonical ledger-finding-row Container kind (`Body = Ledger_Finding`).
 Carrier::Define_Container_Kind!(
 	LedgerFindingKind,
 	"GeneratorRegistryFinding",
@@ -4589,7 +4589,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one ledger finding row.
 pub type FindingRow = Carrier::Row<LedgerFindingKind>;
 
-/// Canonical ledger-row Container kind (`Body = Ledger_Row`).
+// Canonical ledger-row Container kind (`Body = Ledger_Row`).
 Carrier::Define_Container_Kind!(
 	LedgerRowKind,
 	"GeneratorRegistryLedgerRow",
@@ -4614,7 +4614,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one ledger row.
 pub type LedgerRow = Carrier::Row<LedgerRowKind>;
 
-/// Canonical generator-row Container kind (`Body = Generator`).
+// Canonical generator-row Container kind (`Body = Generator`).
 Carrier::Define_Container_Kind!(
 	GeneratorKind,
 	"GeneratorRegistryGenerator",
@@ -4644,7 +4644,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one generator row.
 pub type GeneratorRow = Carrier::Row<GeneratorKind>;
 
-/// Canonical derivation-row Container kind (`Body = Derivation`).
+// Canonical derivation-row Container kind (`Body = Derivation`).
 Carrier::Define_Container_Kind!(
 	DerivationKind,
 	"GeneratorRegistryDerivation",
@@ -4663,7 +4663,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one derivation row.
 pub type DerivationRow = Carrier::Row<DerivationKind>;
 
-/// Canonical extra-artifact-row Container kind (`Body = Extra_Artifact`).
+// Canonical extra-artifact-row Container kind (`Body = Extra_Artifact`).
 Carrier::Define_Container_Kind!(
 	ExtraArtifactKind,
 	"GeneratorRegistryExtraArtifact",
@@ -4674,7 +4674,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one extra artifact row.
 pub type ExtraArtifactRow = Carrier::Row<ExtraArtifactKind>;
 
-/// Canonical input-declaration Container kind (`Body = Input_Declaration`).
+// Canonical input-declaration Container kind (`Body = Input_Declaration`).
 Carrier::Define_Container_Kind!(
 	InputDeclarationKind,
 	"GeneratorRegistryInputDeclaration",
@@ -4685,7 +4685,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one input declaration.
 pub type InputDeclarationRow = Carrier::Row<InputDeclarationKind>;
 
-/// Canonical CLI-verb-row Container kind (`Body = CLI_Verb`).
+// Canonical CLI-verb-row Container kind (`Body = CLI_Verb`).
 Carrier::Define_Container_Kind!(
 	CLIVerbKind,
 	"GeneratorRegistryCLIVerb",

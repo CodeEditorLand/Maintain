@@ -216,7 +216,7 @@ pub fn Validate_Candidate(Body: &Candidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServeCandidate Container kind (`Body = Candidate`).
+// Canonical ServeCandidate Container kind (`Body = Candidate`).
 Carrier::Define_Container_Kind!(
 	CandidateKind,
 	"ServeCandidate",

@@ -28,7 +28,7 @@ pub struct ContractDiagnostic {
 }
 
 
-/// Canonical DeriveEditorContractDiagnostic Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractDiagnostic Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractDiagnosticKind,
 	"DeriveEditorContractDiagnostic",

@@ -32,7 +32,7 @@ pub struct CLIRootRow {
 }
 
 
-/// Canonical IntakeCLIRootRow Container kind (`Body = Struct`).
+// Canonical IntakeCLIRootRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CLIRootRowKind,
 	"IntakeCLIRootRow",

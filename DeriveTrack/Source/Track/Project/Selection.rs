@@ -46,7 +46,7 @@ pub fn Validate_ProjectSelection(Body:&ProjectSelection) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveTrackProjectSelection Container kind (`Body = Struct`).
+// Canonical DeriveTrackProjectSelection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectSelectionKind,
 	"DeriveTrackProjectSelection",

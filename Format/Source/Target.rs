@@ -28,7 +28,7 @@ pub struct Struct {
 	pub Kind: crate::Kind::FormatKindEnum,
 }
 
-/// Canonical FormatTarget Container kind (`Body = Struct`).
+// Canonical FormatTarget Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TargetKind,
 	"FormatTarget",

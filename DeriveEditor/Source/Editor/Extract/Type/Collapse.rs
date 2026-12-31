@@ -26,3 +26,5 @@ pub fn Fn(Name:&str, Selected:&str, Known:&[Type]) -> String {
 		false => Name.to_string(),
 	}
 }
+
+use crate::Editor::Project::Model::Type::ProjectModelRow as Type;

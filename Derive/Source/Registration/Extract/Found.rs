@@ -21,7 +21,7 @@ pub struct ExtractFoundRow {
 }
 
 
-/// Canonical DeriveExtractFoundRow Container kind (`Body = Struct`).
+// Canonical DeriveExtractFoundRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ExtractFoundRowKind,
 	"DeriveExtractFoundRow",

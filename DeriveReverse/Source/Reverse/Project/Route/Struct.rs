@@ -59,7 +59,7 @@ pub fn Validate_ProjectRoute(Body:&ProjectRoute) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseProjectRoute Container kind (`Body = Struct`).
+// Canonical DeriveReverseProjectRoute Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRouteKind,
 	"DeriveReverseProjectRoute",

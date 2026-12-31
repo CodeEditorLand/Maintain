@@ -148,7 +148,7 @@ pub fn Validate_Artifacts(Body:&Artifacts) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveFactKeysArtifacts Container kind (`Body = Artifacts`).
+// Canonical DeriveFactKeysArtifacts Container kind (`Body = Artifacts`).
 Carrier::Define_Container_Kind!(
 	ArtifactsKind,
 	"DeriveFactKeysArtifacts",

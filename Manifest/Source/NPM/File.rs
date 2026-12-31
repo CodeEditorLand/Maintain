@@ -40,7 +40,7 @@ pub fn Validate_NPMFileRow(Body:&NPMFileRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManifestNPMFileRow Container kind (`Body = Struct`).
+// Canonical ManifestNPMFileRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	NPMFileRowKind,
 	"ManifestNPMFileRow",

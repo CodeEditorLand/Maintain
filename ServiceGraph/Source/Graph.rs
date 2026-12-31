@@ -40,7 +40,7 @@ pub struct ServiceGraphGraphRow {
 	pub Dynamic: Vec<crate::Model::Dynamic>,
 }
 
-/// Canonical ServiceGraphServiceGraphGraphRow Container kind (`Body = Struct`).
+// Canonical ServiceGraphServiceGraphGraphRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphGraphRowKind,
 	"ServiceGraphServiceGraphGraphRow",

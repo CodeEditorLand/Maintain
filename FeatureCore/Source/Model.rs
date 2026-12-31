@@ -42,7 +42,7 @@ pub fn Validate_FeatureDef(Body: &FeatureDef) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreFeatureDef Container kind (`Body = FeatureDef`).
+// Canonical FeatureCoreFeatureDef Container kind (`Body = FeatureDef`).
 Carrier::Define_Container_Kind!(
 	FeatureDefKind,
 	"FeatureCoreFeatureDef",
@@ -91,7 +91,7 @@ pub fn Validate_CapabilityDef(Body: &CapabilityDef) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreCapabilityDef Container kind (`Body = CapabilityDef`).
+// Canonical FeatureCoreCapabilityDef Container kind (`Body = CapabilityDef`).
 Carrier::Define_Container_Kind!(
 	CapabilityDefKind,
 	"FeatureCoreCapabilityDef",
@@ -136,7 +136,7 @@ pub fn Validate_SnapshotFeature(Body: &SnapshotFeature) -> Result<(), String> {
 }
 
 /// Canonical FeatureCoreSnapshotFeature Container kind (`Body =
-/// SnapshotFeature`).
+// SnapshotFeature`).
 Carrier::Define_Container_Kind!(
 	SnapshotFeatureKind,
 	"FeatureCoreSnapshotFeature",
@@ -178,7 +178,7 @@ pub fn Validate_ConformanceHook(Body: &ConformanceHook) -> Result<(), String> {
 }
 
 /// Canonical FeatureCoreConformanceHook Container kind (`Body =
-/// ConformanceHook`).
+// ConformanceHook`).
 Carrier::Define_Container_Kind!(
 	ConformanceHookKind,
 	"FeatureCoreConformanceHook",
@@ -211,7 +211,7 @@ pub fn Validate_FeatureSnapshot(Body: &FeatureSnapshot) -> Result<(), String> {
 }
 
 /// Canonical FeatureCoreFeatureSnapshot Container kind (`Body =
-/// FeatureSnapshot`).
+// FeatureSnapshot`).
 Carrier::Define_Container_Kind!(
 	FeatureSnapshotKind,
 	"FeatureCoreFeatureSnapshot",
@@ -260,7 +260,7 @@ pub fn Validate_InvariantRow(Body: &InvariantRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreInvariantRow Container kind (`Body = InvariantRow`).
+// Canonical FeatureCoreInvariantRow Container kind (`Body = InvariantRow`).
 Carrier::Define_Container_Kind!(
 	InvariantRowKind,
 	"FeatureCoreInvariantRow",
@@ -290,7 +290,7 @@ pub fn Validate_GapRow(Body: &GapRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreGapRow Container kind (`Body = GapRow`).
+// Canonical FeatureCoreGapRow Container kind (`Body = GapRow`).
 Carrier::Define_Container_Kind!(
 	GapRowKind,
 	"FeatureCoreGapRow",
@@ -311,7 +311,7 @@ impl GapRow {
 	}
 }
 
-/// Canonical FeatureCoreCountsRow Container kind (`Body = CountsRow`).
+// Canonical FeatureCoreCountsRow Container kind (`Body = CountsRow`).
 Carrier::Define_Container_Kind!(
 	CountsRowKind,
 	"FeatureCoreCountsRow",
@@ -348,7 +348,7 @@ pub fn Validate_Core(Body: &Core) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreCore Container kind (`Body = Core`).
+// Canonical FeatureCoreCore Container kind (`Body = Core`).
 Carrier::Define_Container_Kind!(
 	CoreKind,
 	"FeatureCoreCore",
@@ -390,7 +390,7 @@ pub fn Validate_FeatureRow(Body: &FeatureRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreFeatureRow Container kind (`Body = FeatureRow`).
+// Canonical FeatureCoreFeatureRow Container kind (`Body = FeatureRow`).
 Carrier::Define_Container_Kind!(
 	FeatureRowKind,
 	"FeatureCoreFeatureRow",
@@ -439,7 +439,7 @@ pub fn Validate_CapabilityRow(Body: &CapabilityRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical FeatureCoreCapabilityRow Container kind (`Body = CapabilityRow`).
+// Canonical FeatureCoreCapabilityRow Container kind (`Body = CapabilityRow`).
 Carrier::Define_Container_Kind!(
 	CapabilityRowKind,
 	"FeatureCoreCapabilityRow",

@@ -26,7 +26,7 @@ pub fn Validate_RowKeyGroup(Body:&RowKeyGroup) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReverseRowKeyGroup Container kind (`Body = Struct`).
+// Canonical DeriveReverseRowKeyGroup Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RowKeyGroupKind,
 	"DeriveReverseRowKeyGroup",

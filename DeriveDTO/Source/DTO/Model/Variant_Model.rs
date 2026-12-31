@@ -36,7 +36,7 @@ pub fn Validate_ModelVariant_Model(Body:&ModelVariant_Model) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical DeriveDTOModelVariant_Model Container kind (`Body = Struct`).
+// Canonical DeriveDTOModelVariant_Model Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelVariant_ModelKind,
 	"DeriveDTOModelVariant_Model",

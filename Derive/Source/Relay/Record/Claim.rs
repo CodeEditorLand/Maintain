@@ -31,7 +31,7 @@ pub fn Validate_RecordClaim(Body:&RecordClaim) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveRecordClaim Container kind (`Body = Struct`).
+// Canonical DeriveRecordClaim Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordClaimKind,
 	"DeriveRecordClaim",

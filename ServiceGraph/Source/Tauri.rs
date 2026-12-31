@@ -24,7 +24,7 @@ pub struct ServiceGraphTauri {
 	pub ManagedWithoutConsumers: Vec<String>,
 }
 
-/// Canonical ServiceGraphServiceGraphTauri Container kind (`Body = Struct`).
+// Canonical ServiceGraphServiceGraphTauri Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphTauriKind,
 	"ServiceGraphServiceGraphTauri",

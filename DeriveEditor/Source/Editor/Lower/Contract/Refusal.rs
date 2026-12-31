@@ -35,7 +35,7 @@ pub fn Validate_ContractRefusal(Body:&ContractRefusal) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorContractRefusal Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractRefusal Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractRefusalKind,
 	"DeriveEditorContractRefusal",

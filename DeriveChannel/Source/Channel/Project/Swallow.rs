@@ -36,7 +36,7 @@ pub fn Validate_ProjectSwallow(Body:&ProjectSwallow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectSwallow Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectSwallow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectSwallowKind,
 	"DeriveChannelProjectSwallow",

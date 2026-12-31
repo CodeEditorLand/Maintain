@@ -42,7 +42,7 @@ pub struct ProjectPolicy {
 }
 
 
-/// Canonical DeriveReverseProjectPolicy Container kind (`Body = Struct`).
+// Canonical DeriveReverseProjectPolicy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectPolicyKind,
 	"DeriveReverseProjectPolicy",

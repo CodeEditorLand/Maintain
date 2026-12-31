@@ -39,7 +39,7 @@ pub fn Validate_Candidate(Body: &ResolveCandidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical resolve-candidate Container kind (`Body = Struct`).
+// Canonical resolve-candidate Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CandidateKind,
 	"ResolveCandidate",

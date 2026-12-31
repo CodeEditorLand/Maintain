@@ -27,7 +27,7 @@ pub struct ProjectExtraction {
 }
 
 
-/// Canonical DeriveProjectExtraction Container kind (`Body = Struct`).
+// Canonical DeriveProjectExtraction Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectExtractionKind,
 	"DeriveProjectExtraction",

@@ -33,7 +33,7 @@ pub struct ServiceGraphBag {
 	pub UnusedDeclared: Vec<String>,
 }
 
-/// Canonical ServiceGraphServiceGraphBag Container kind (`Body = Struct`).
+// Canonical ServiceGraphServiceGraphBag Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphBagKind,
 	"ServiceGraphServiceGraphBag",

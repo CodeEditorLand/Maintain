@@ -29,7 +29,7 @@ pub struct ImportExport {
 }
 
 
-/// Canonical DeriveEditorImportExport Container kind (`Body = Struct`).
+// Canonical DeriveEditorImportExport Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ImportExportKind,
 	"DeriveEditorImportExport",

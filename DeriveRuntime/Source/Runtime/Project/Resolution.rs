@@ -43,7 +43,7 @@ pub fn Validate_ProjectResolution(Body:&ProjectResolution) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical DeriveRuntimeProjectResolution Container kind (`Body = Struct`).
+// Canonical DeriveRuntimeProjectResolution Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectResolutionKind,
 	"DeriveRuntimeProjectResolution",

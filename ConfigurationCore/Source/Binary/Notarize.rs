@@ -92,7 +92,7 @@ pub struct BinaryNotarize {
 }
 
 
-/// Canonical ConfigurationCoreNotarizeMacOS Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreNotarizeMacOS Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	NotarizeMacOSKind,
 	"ConfigurationCoreNotarizeMacOS",

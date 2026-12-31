@@ -21,7 +21,7 @@ pub struct ContractFound {
 }
 
 
-/// Canonical DeriveContractFound Container kind (`Body = Struct`).
+// Canonical DeriveContractFound Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractFoundKind,
 	"DeriveContractFound",

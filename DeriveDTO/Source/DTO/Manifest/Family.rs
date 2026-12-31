@@ -588,7 +588,7 @@ pub fn Validate_ManifestFamilyRow(Body:&ManifestFamilyRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical DeriveDTOManifestFamilyRow Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestFamilyRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestFamilyRowKind,
 	"DeriveDTOManifestFamilyRow",

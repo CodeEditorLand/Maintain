@@ -35,7 +35,7 @@ pub struct StateCountsRow {
 }
 
 
-/// Canonical ImplementationStateCountsRow Container kind (`Body = Struct`).
+// Canonical ImplementationStateCountsRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	StateCountsRowKind,
 	"ImplementationStateCountsRow",

@@ -30,3 +30,5 @@ use crate::Editor::Extract::{
 	Contract::Site::ContractSite as Site,
 	Type::TypeOf::Fn as TypeOf,
 };
+
+use crate::Editor::Project::Model::Type::ProjectModelRow as Type;

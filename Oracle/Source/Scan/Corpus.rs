@@ -46,7 +46,7 @@ pub fn Validate_ScanCorpus(Body:&ScanCorpus) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleScanCorpus Container kind (`Body = Struct`).
+// Canonical OracleScanCorpus Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanCorpusKind,
 	"OracleScanCorpus",

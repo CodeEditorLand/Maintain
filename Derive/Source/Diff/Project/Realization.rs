@@ -33,7 +33,7 @@ pub fn Validate_ProjectRealization(Body:&ProjectRealization) -> Result<(), Strin
 	Ok(())
 }
 
-/// Canonical DeriveProjectRealization Container kind (`Body = Struct`).
+// Canonical DeriveProjectRealization Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRealizationKind,
 	"DeriveProjectRealization",

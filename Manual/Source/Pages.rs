@@ -366,7 +366,7 @@ pub fn Validate_Page(Body: &Page) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ManualPage Container kind (`Body = Page`).
+// Canonical ManualPage Container kind (`Body = Page`).
 Carrier::Define_Container_Kind!(
 	PageKind,
 	"ManualPage",

@@ -420,7 +420,7 @@ pub fn Compose(
 }
 
 
-/// Canonical ScenarioPorts Container kind (`Body = Ports`).
+// Canonical ScenarioPorts Container kind (`Body = Ports`).
 Carrier::Define_Container_Kind!(
 	PortsKind,
 	"ScenarioPorts",
@@ -437,7 +437,7 @@ impl Ports {
 	}
 }
 
-/// Canonical ScenarioGate Container kind (`Body = Gate`).
+// Canonical ScenarioGate Container kind (`Body = Gate`).
 Carrier::Define_Container_Kind!(
 	GateKind,
 	"ScenarioGate",

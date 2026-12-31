@@ -37,7 +37,7 @@ pub struct SignMacOSRow {
 }
 
 
-/// Canonical ConfigurationCoreSignMacOSRow Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreSignMacOSRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SignMacOSRowKind,
 	"ConfigurationCoreSignMacOSRow",

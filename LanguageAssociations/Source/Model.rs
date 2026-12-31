@@ -251,7 +251,7 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 }
 
 /// Canonical Container kind for one fingerprinted input row (`Body =
-/// InputDigest`).
+// InputDigest`).
 Carrier::Define_Container_Kind!(
 	InputDigestKind,
 	"LanguageAssociationInput",
@@ -263,7 +263,7 @@ Carrier::Define_Container_Kind!(
 pub type InputDigestContainer = Carrier::Row<InputDigestKind>;
 
 /// Canonical Container kind for one extension association row (`Body =
-/// ExtensionRow`).
+// ExtensionRow`).
 Carrier::Define_Container_Kind!(
 	ExtensionRowKind,
 	"LanguageAssociationExtension",
@@ -275,7 +275,7 @@ Carrier::Define_Container_Kind!(
 pub type ExtensionRowContainer = Carrier::Row<ExtensionRowKind>;
 
 /// Canonical Container kind for one filename association row (`Body =
-/// FilenameRow`).
+// FilenameRow`).
 Carrier::Define_Container_Kind!(
 	FilenameRowKind,
 	"LanguageAssociationFilename",
@@ -286,7 +286,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one filename association.
 pub type FilenameRowContainer = Carrier::Row<FilenameRowKind>;
 
-/// Canonical Container kind for one filename-pattern row (`Body = PatternRow`).
+// Canonical Container kind for one filename-pattern row (`Body = PatternRow`).
 Carrier::Define_Container_Kind!(
 	PatternRowKind,
 	"LanguageAssociationFilenamePattern",
@@ -297,7 +297,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one filename pattern.
 pub type PatternRowContainer = Carrier::Row<PatternRowKind>;
 
-/// Canonical Container kind for one alias row (`Body = AliasRow`).
+// Canonical Container kind for one alias row (`Body = AliasRow`).
 Carrier::Define_Container_Kind!(
 	AliasRowKind,
 	"LanguageAssociationAlias",
@@ -308,7 +308,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one alias association.
 pub type AliasRowContainer = Carrier::Row<AliasRowKind>;
 
-/// Canonical Container kind for the row counts (`Body = Counts`).
+// Canonical Container kind for the row counts (`Body = Counts`).
 Carrier::Define_Container_Kind!(
 	CountsKind,
 	"LanguageAssociationCounts",
@@ -325,7 +325,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for the row counts.
 pub type CountsContainer = Carrier::Row<CountsKind>;
 
-/// Canonical Container kind for one non-fatal finding (`Body = Finding`).
+// Canonical Container kind for one non-fatal finding (`Body = Finding`).
 Carrier::Define_Container_Kind!(
 	FindingKind,
 	"LanguageAssociationFinding",
@@ -336,7 +336,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one non-fatal finding.
 pub type FindingContainer = Carrier::Row<FindingKind>;
 
-/// Canonical Container kind for the typed derivation output (`Body = Output`).
+// Canonical Container kind for the typed derivation output (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
 	"LanguageAssociationOutput",

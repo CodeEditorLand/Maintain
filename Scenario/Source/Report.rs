@@ -362,7 +362,7 @@ pub fn Markdown(Report: &Report) -> String {
 	Markdown::Render(&Document)
 }
 
-/// Canonical ScenarioSummary Container kind (`Body = Summary`).
+// Canonical ScenarioSummary Container kind (`Body = Summary`).
 Carrier::Define_Container_Kind!(
 	SummaryKind,
 	"ScenarioSummary",
@@ -391,7 +391,7 @@ pub fn Validate_Step_Result(Body: &Step_Result) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioStep_Result Container kind (`Body = Step_Result`).
+// Canonical ScenarioStep_Result Container kind (`Body = Step_Result`).
 Carrier::Define_Container_Kind!(
 	Step_ResultKind,
 	"ScenarioStep_Result",
@@ -432,7 +432,7 @@ pub fn Validate_Scenario_Reference(
 }
 
 /// Canonical ScenarioScenario_Reference Container kind (`Body =
-/// Scenario_Reference`).
+// Scenario_Reference`).
 Carrier::Define_Container_Kind!(
 	Scenario_ReferenceKind,
 	"ScenarioScenario_Reference",
@@ -462,7 +462,7 @@ pub fn Validate_Report(Body: &Report) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioReport Container kind (`Body = Report`).
+// Canonical ScenarioReport Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
 	"ScenarioReport",

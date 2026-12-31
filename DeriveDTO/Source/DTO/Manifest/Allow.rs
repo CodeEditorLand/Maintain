@@ -211,7 +211,7 @@ pub fn Validate_ManifestAllow(Body:&ManifestAllow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTOManifestAllow Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestAllow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestAllowKind,
 	"DeriveDTOManifestAllow",

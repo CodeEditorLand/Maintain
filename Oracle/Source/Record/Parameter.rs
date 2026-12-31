@@ -37,7 +37,7 @@ pub fn Validate_RecordParameter(Body:&RecordParameter) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleRecordParameter Container kind (`Body = Struct`).
+// Canonical OracleRecordParameter Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordParameterKind,
 	"OracleRecordParameter",

@@ -56,7 +56,7 @@ pub fn Validate_RecordConsumerProjection(Body:&RecordConsumerProjection) -> Resu
 	Ok(())
 }
 
-/// Canonical IntakeRecordConsumerProjection Container kind (`Body = Struct`).
+// Canonical IntakeRecordConsumerProjection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordConsumerProjectionKind,
 	"IntakeRecordConsumerProjection",

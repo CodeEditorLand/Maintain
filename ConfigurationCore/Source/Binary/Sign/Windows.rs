@@ -48,7 +48,7 @@ pub struct SignWindows {
 }
 
 
-/// Canonical ConfigurationCoreSignWindows Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreSignWindows Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SignWindowsKind,
 	"ConfigurationCoreSignWindows",

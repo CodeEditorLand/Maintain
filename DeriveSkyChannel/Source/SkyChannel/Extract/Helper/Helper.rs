@@ -29,7 +29,7 @@ pub fn Validate_HelperHelper(Body:&HelperHelper) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveSkyChannelHelperHelper Container kind (`Body = Struct`).
+// Canonical DeriveSkyChannelHelperHelper Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	HelperHelperKind,
 	"DeriveSkyChannelHelperHelper",

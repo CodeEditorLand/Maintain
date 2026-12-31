@@ -38,7 +38,7 @@ pub fn Validate_DocumentSourceRow(Body:&DocumentSourceRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical ImplementationDocumentSourceRow Container kind (`Body = Struct`).
+// Canonical ImplementationDocumentSourceRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DocumentSourceRowKind,
 	"ImplementationDocumentSourceRow",

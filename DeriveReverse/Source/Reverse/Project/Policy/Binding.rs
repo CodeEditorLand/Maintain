@@ -32,7 +32,7 @@ pub fn Validate_PolicyBinding(Body:&PolicyBinding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveReversePolicyBinding Container kind (`Body = Struct`).
+// Canonical DeriveReversePolicyBinding Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	PolicyBindingKind,
 	"DeriveReversePolicyBinding",

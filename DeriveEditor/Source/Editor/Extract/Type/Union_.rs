@@ -57,4 +57,6 @@ pub fn Fn(Union:&ast::TSUnionType<'_>, Selected:&str, Known:&[Type]) -> String {
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
-use crate::Editor::Extract::Type::Collapse::Fn;
+use crate::Editor::Extract::Type::Collapse::Fn as Collapse;
+
+use crate::Editor::Project::Model::Type::ProjectModelRow as Type;

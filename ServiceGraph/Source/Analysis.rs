@@ -24,7 +24,7 @@ pub struct ServiceGraphAnalysis {
 	pub MultiRegistrant: Vec<crate::Model::MultiRegistrant>,
 }
 
-/// Canonical ServiceGraphServiceGraphAnalysis Container kind (`Body = Struct`).
+// Canonical ServiceGraphServiceGraphAnalysis Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphAnalysisKind,
 	"ServiceGraphServiceGraphAnalysis",

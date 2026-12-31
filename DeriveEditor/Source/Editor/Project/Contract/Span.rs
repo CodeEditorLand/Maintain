@@ -25,7 +25,7 @@ pub struct ContractSpan {
 }
 
 
-/// Canonical DeriveEditorContractSpan Container kind (`Body = Struct`).
+// Canonical DeriveEditorContractSpan Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ContractSpanKind,
 	"DeriveEditorContractSpan",

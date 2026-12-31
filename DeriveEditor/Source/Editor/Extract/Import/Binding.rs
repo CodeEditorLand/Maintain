@@ -34,7 +34,7 @@ pub fn Validate_ImportBinding(Body:&ImportBinding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorImportBinding Container kind (`Body = Struct`).
+// Canonical DeriveEditorImportBinding Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ImportBindingKind,
 	"DeriveEditorImportBinding",

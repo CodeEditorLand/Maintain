@@ -98,7 +98,7 @@ pub fn Validate_Override(Body: &Override) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyOverride Container kind (`Body = Override`).
+// Canonical DependencyOverride Container kind (`Body = Override`).
 Carrier::Define_Container_Kind!(
 	OverrideKind,
 	"DependencyOverride",
@@ -133,7 +133,7 @@ pub fn Validate_Package_Extension(
 }
 
 /// Canonical DependencyPackage_Extension Container kind (`Body =
-/// Package_Extension`).
+// Package_Extension`).
 Carrier::Define_Container_Kind!(
 	Package_ExtensionKind,
 	"DependencyPackage_Extension",
@@ -168,7 +168,7 @@ pub fn Validate_DependencyPackageManager(
 }
 
 /// Canonical DependencyDependencyPackageManager Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyPackageManagerKind,
 	"DependencyDependencyPackageManager",

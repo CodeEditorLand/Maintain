@@ -31,4 +31,7 @@ pub struct ProjectModelRow<'a> {
 	pub Known:&'a [Type],
 }
 
-use crate::Editor::Project::Model::Type::ProjectModelRow;
+use crate::Editor::Project::Model::Type::ProjectModelRow as Type;
+
+/// Request row accepted by one extraction run.
+pub type ContractRequestRow<'a> = ProjectModelRow<'a>;

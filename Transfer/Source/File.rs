@@ -27,7 +27,7 @@ pub struct TransferFile {
 	pub Same: bool,
 }
 
-/// Canonical TransferTransferFile Container kind (`Body = Struct`).
+// Canonical TransferTransferFile Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TransferFileKind,
 	"TransferTransferFile",

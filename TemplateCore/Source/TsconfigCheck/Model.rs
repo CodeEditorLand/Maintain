@@ -31,7 +31,7 @@ pub fn Validate_TsconfigCheckModelRow(Body:&TsconfigCheckModelRow) -> Result<(),
 	Ok(())
 }
 
-/// Canonical TemplateCoreTsconfigCheckModelRow Container kind (`Body = Struct`).
+// Canonical TemplateCoreTsconfigCheckModelRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	TsconfigCheckModelRowKind,
 	"TemplateCoreTsconfigCheckModelRow",

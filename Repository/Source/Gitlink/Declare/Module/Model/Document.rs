@@ -11,7 +11,7 @@ pub struct ModelDocument {
 }
 
 
-/// Canonical RepositoryModelDocument Container kind (`Body = Struct`).
+// Canonical RepositoryModelDocument Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelDocumentKind,
 	"RepositoryModelDocument",

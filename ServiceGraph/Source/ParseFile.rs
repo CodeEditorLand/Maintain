@@ -368,7 +368,7 @@ fn Slice<'a>(Text: &'a str, Span: Syntactic::TypeScript::Oxc::Span) -> &'a str {
 	Text.get(Span.start as usize..Span.end as usize).unwrap_or("")
 }
 
-/// Canonical ServiceGraphParsed Container kind (`Body = Parsed`).
+// Canonical ServiceGraphParsed Container kind (`Body = Parsed`).
 Carrier::Define_Container_Kind!(
 	ParsedKind,
 	"ServiceGraphParsed",

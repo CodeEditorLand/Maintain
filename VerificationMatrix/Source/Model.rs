@@ -496,7 +496,7 @@ pub fn Validate_Matrix(Body: &Matrix) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical verification-matrix row Container kind (`Body = Row`).
+// Canonical verification-matrix row Container kind (`Body = Row`).
 Carrier::Define_Container_Kind!(
 	MatrixRowKind,
 	"VerificationMatrixRow",
@@ -519,7 +519,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one verification-matrix row.
 pub type MatrixRow = Carrier::Row<MatrixRowKind>;
 
-/// Canonical verification-matrix coverage Container kind (`Body = Coverage`).
+// Canonical verification-matrix coverage Container kind (`Body = Coverage`).
 Carrier::Define_Container_Kind!(
 	MatrixCoverageKind,
 	"VerificationMatrixCoverage",
@@ -549,7 +549,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for the derived verification-matrix coverage.
 pub type MatrixCoverage = Carrier::Row<MatrixCoverageKind>;
 
-/// Canonical verification-matrix finding Container kind (`Body = Finding`).
+// Canonical verification-matrix finding Container kind (`Body = Finding`).
 Carrier::Define_Container_Kind!(
 	MatrixFindingKind,
 	"VerificationMatrixFinding",
@@ -561,7 +561,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one verification-matrix finding.
 pub type MatrixFinding = Carrier::Row<MatrixFindingKind>;
 
-/// Canonical verification-matrix gap Container kind (`Body = Gap`).
+// Canonical verification-matrix gap Container kind (`Body = Gap`).
 Carrier::Define_Container_Kind!(
 	MatrixGapKind,
 	"VerificationMatrixGap",
@@ -573,7 +573,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one known missing-check gap.
 pub type MatrixGap = Carrier::Row<MatrixGapKind>;
 
-/// Canonical verification-matrix Container kind (`Body = Matrix`).
+// Canonical verification-matrix Container kind (`Body = Matrix`).
 Carrier::Define_Container_Kind!(
 	MatrixKind,
 	"VerificationMatrix",
@@ -638,7 +638,7 @@ pub fn Validate_Gate_Reference(Body: &Gate_Reference) -> Result<(), String> {
 }
 
 /// Canonical VerificationMatrixGate_Reference Container kind (`Body =
-/// Gate_Reference`).
+// Gate_Reference`).
 Carrier::Define_Container_Kind!(
 	Gate_ReferenceKind,
 	"VerificationMatrixGate_Reference",
@@ -670,7 +670,7 @@ pub fn Validate_Gate_Input(Body: &Gate_Input) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical VerificationMatrixGate_Input Container kind (`Body = Gate_Input`).
+// Canonical VerificationMatrixGate_Input Container kind (`Body = Gate_Input`).
 Carrier::Define_Container_Kind!(
 	Gate_InputKind,
 	"VerificationMatrixGate_Input",
@@ -703,7 +703,7 @@ pub fn Validate_Test_Reference(Body: &Test_Reference) -> Result<(), String> {
 }
 
 /// Canonical VerificationMatrixTest_Reference Container kind (`Body =
-/// Test_Reference`).
+// Test_Reference`).
 Carrier::Define_Container_Kind!(
 	Test_ReferenceKind,
 	"VerificationMatrixTest_Reference",
@@ -738,7 +738,7 @@ pub fn Validate_Negative_Control(
 }
 
 /// Canonical VerificationMatrixNegative_Control Container kind (`Body =
-/// Negative_Control`).
+// Negative_Control`).
 Carrier::Define_Container_Kind!(
 	Negative_ControlKind,
 	"VerificationMatrixNegative_Control",
@@ -773,7 +773,7 @@ pub fn Validate_Evidence_Reference(
 }
 
 /// Canonical VerificationMatrixEvidence_Reference Container kind (`Body =
-/// Evidence_Reference`).
+// Evidence_Reference`).
 Carrier::Define_Container_Kind!(
 	Evidence_ReferenceKind,
 	"VerificationMatrixEvidence_Reference",
@@ -806,7 +806,7 @@ pub fn Validate_Probe_Reference(Body: &Probe_Reference) -> Result<(), String> {
 }
 
 /// Canonical VerificationMatrixProbe_Reference Container kind (`Body =
-/// Probe_Reference`).
+// Probe_Reference`).
 Carrier::Define_Container_Kind!(
 	Probe_ReferenceKind,
 	"VerificationMatrixProbe_Reference",

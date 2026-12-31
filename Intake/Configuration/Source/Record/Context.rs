@@ -42,7 +42,7 @@ pub fn Validate_RecordContextRow(Body:&RecordContextRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical IntakeRecordContextRow Container kind (`Body = Struct`).
+// Canonical IntakeRecordContextRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordContextRowKind,
 	"IntakeRecordContextRow",

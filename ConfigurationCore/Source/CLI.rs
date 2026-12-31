@@ -50,7 +50,7 @@ pub struct ConfigurationCoreCLI {
 }
 
 /// Canonical ConfigurationCoreConfigurationCoreCLI Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreCLIKind,
 	"ConfigurationCoreConfigurationCoreCLI",

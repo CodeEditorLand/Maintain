@@ -41,7 +41,7 @@ pub struct SenderPatterns {
 pub mod Fn;
 
 
-/// Canonical DeriveReverseSenderPatterns Container kind (`Body = Struct`).
+// Canonical DeriveReverseSenderPatterns Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SenderPatternsKind,
 	"DeriveReverseSenderPatterns",

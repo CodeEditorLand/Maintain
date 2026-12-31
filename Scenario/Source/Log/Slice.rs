@@ -224,7 +224,7 @@ pub fn Validate_Slice(Body:&Slice) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioSlice Container kind (`Body = Slice`).
+// Canonical ScenarioSlice Container kind (`Body = Slice`).
 Carrier::Define_Container_Kind!(
 	SliceKind,
 	"ScenarioSlice",

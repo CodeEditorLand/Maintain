@@ -46,7 +46,7 @@ pub fn Validate_RecordMember(Body:&RecordMember) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleRecordMember Container kind (`Body = Struct`).
+// Canonical OracleRecordMember Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordMemberKind,
 	"OracleRecordMember",

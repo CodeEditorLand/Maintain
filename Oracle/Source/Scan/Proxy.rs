@@ -37,7 +37,7 @@ pub fn Validate_ScanProxy(Body:&ScanProxy) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleScanProxy Container kind (`Body = Struct`).
+// Canonical OracleScanProxy Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanProxyKind,
 	"OracleScanProxy",

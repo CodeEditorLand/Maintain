@@ -41,7 +41,7 @@ pub fn Validate_ModelVariant(Body:&ModelVariant) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveEditorModelVariant Container kind (`Body = Struct`).
+// Canonical DeriveEditorModelVariant Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelVariantKind,
 	"DeriveEditorModelVariant",

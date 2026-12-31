@@ -32,7 +32,7 @@ pub fn Validate_ProjectAlias(Body:&ProjectAlias) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectAlias Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectAlias Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectAliasKind,
 	"DeriveChannelProjectAlias",

@@ -1968,7 +1968,7 @@ pub fn Validate_Evidence(Body: &Evidence) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioEvidence Container kind (`Body = Evidence`).
+// Canonical ScenarioEvidence Container kind (`Body = Evidence`).
 Carrier::Define_Container_Kind!(
 	EvidenceKind,
 	"ScenarioEvidence",
@@ -1989,7 +1989,7 @@ impl Evidence {
 	}
 }
 
-/// Canonical ScenarioOutcome_Summary Container kind (`Body = Outcome_Summary`).
+// Canonical ScenarioOutcome_Summary Container kind (`Body = Outcome_Summary`).
 Carrier::Define_Container_Kind!(
 	Outcome_SummaryKind,
 	"ScenarioOutcome_Summary",
@@ -2018,7 +2018,7 @@ pub fn Validate_Outcome(Body: &Outcome) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioOutcome Container kind (`Body = Outcome`).
+// Canonical ScenarioOutcome Container kind (`Body = Outcome`).
 Carrier::Define_Container_Kind!(
 	OutcomeKind,
 	"ScenarioOutcome",

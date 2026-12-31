@@ -38,7 +38,7 @@ pub fn Validate_ProjectChannelRow(Body:&ProjectChannelRow) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical DeriveSkyChannelProjectChannelRow Container kind (`Body = Struct`).
+// Canonical DeriveSkyChannelProjectChannelRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectChannelRowKind,
 	"DeriveSkyChannelProjectChannelRow",

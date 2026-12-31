@@ -43,7 +43,7 @@ pub struct BinarySign {
 }
 
 
-/// Canonical ConfigurationCoreBinarySign Container kind (`Body = Struct`).
+// Canonical ConfigurationCoreBinarySign Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	BinarySignKind,
 	"ConfigurationCoreBinarySign",

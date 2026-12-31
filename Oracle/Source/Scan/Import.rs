@@ -32,7 +32,7 @@ pub fn Validate_ScanImport(Body:&ScanImport) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical OracleScanImport Container kind (`Body = Struct`).
+// Canonical OracleScanImport Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanImportKind,
 	"OracleScanImport",

@@ -28,7 +28,7 @@ pub fn Validate_Selection(Body: &PlanSelection) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical plan-selection Container kind (`Body = Struct`).
+// Canonical plan-selection Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	SelectionKind,
 	"PlanSelection",

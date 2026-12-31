@@ -399,7 +399,7 @@ pub fn Validate_Step(Body: &Step) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioStep Container kind (`Body = Step`).
+// Canonical ScenarioStep Container kind (`Body = Step`).
 Carrier::Define_Container_Kind!(
 	StepKind,
 	"ScenarioStep",
@@ -429,7 +429,7 @@ pub fn Validate_Definition(Body: &Definition) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioDefinition Container kind (`Body = Definition`).
+// Canonical ScenarioDefinition Container kind (`Body = Definition`).
 Carrier::Define_Container_Kind!(
 	DefinitionKind,
 	"ScenarioDefinition",

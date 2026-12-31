@@ -29,7 +29,7 @@ pub fn Validate_ProjectPredicateRow(Body:&ProjectPredicateRow) -> Result<(), Str
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectPredicateRow Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectPredicateRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectPredicateRowKind,
 	"DeriveChannelProjectPredicateRow",

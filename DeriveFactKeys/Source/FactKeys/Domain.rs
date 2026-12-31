@@ -26,7 +26,7 @@
 //!   `Derivation::Catalog::{Emit_One,Check_One}` for this row.
 
 
-/// Canonical DeriveFactKeysInput Container kind (`Body = Input`).
+// Canonical DeriveFactKeysInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
 	"DeriveFactKeysInput",
@@ -52,7 +52,7 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveFactKeysOutput Container kind (`Body = Output`).
+// Canonical DeriveFactKeysOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
 	"DeriveFactKeysOutput",

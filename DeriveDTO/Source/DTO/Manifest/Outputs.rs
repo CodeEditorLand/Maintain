@@ -28,7 +28,7 @@ pub fn Validate_ManifestOutputs(Body:&ManifestOutputs) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveDTOManifestOutputs Container kind (`Body = Struct`).
+// Canonical DeriveDTOManifestOutputs Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ManifestOutputsKind,
 	"DeriveDTOManifestOutputs",

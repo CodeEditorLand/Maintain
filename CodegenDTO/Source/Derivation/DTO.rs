@@ -71,7 +71,7 @@
 //!   the emitted bytes; the engine key only sees inputs and this version.
 
 
-/// Canonical CodegenDTOInput Container kind (`Body = Input`).
+// Canonical CodegenDTOInput Container kind (`Body = Input`).
 Carrier::Define_Container_Kind!(
 	InputKind,
 	"CodegenDTOInput",
@@ -97,7 +97,7 @@ pub fn Validate_Rendered(Body:&Rendered) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenDTORendered Container kind (`Body = Rendered`).
+// Canonical CodegenDTORendered Container kind (`Body = Rendered`).
 Carrier::Define_Container_Kind!(
 	RenderedKind,
 	"CodegenDTORendered",
@@ -124,7 +124,7 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenDTOOutput Container kind (`Body = Output`).
+// Canonical CodegenDTOOutput Container kind (`Body = Output`).
 Carrier::Define_Container_Kind!(
 	OutputKind,
 	"CodegenDTOOutput",

@@ -123,7 +123,7 @@ pub fn Validate_Report(Body: &Report) -> std::result::Result<(), String> {
 	Ok(())
 }
 
-/// Canonical validator-result Container kind (`Body = Result`).
+// Canonical validator-result Container kind (`Body = Result`).
 Carrier::Define_Container_Kind!(
 	ResultKind,
 	"ValidateResult",
@@ -134,7 +134,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one validator result row.
 pub type ResultContainer = Carrier::Row<ResultKind>;
 
-/// Canonical per-severity counts Container kind (`Body = Counts`).
+// Canonical per-severity counts Container kind (`Body = Counts`).
 Carrier::Define_Container_Kind!(
 	CountsKind,
 	"ValidateCounts",
@@ -144,7 +144,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for per-severity counts.
 pub type CountsContainer = Carrier::Row<CountsKind>;
 
-/// Canonical validator-report Container kind (`Body = Report`).
+// Canonical validator-report Container kind (`Body = Report`).
 Carrier::Define_Container_Kind!(
 	ReportKind,
 	"ValidateReport",

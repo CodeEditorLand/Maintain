@@ -40,7 +40,7 @@ pub fn Validate_RecordDeclaration(Body:&RecordDeclaration) -> Result<(), String>
 	Ok(())
 }
 
-/// Canonical OracleRecordDeclaration Container kind (`Body = Struct`).
+// Canonical OracleRecordDeclaration Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordDeclarationKind,
 	"OracleRecordDeclaration",

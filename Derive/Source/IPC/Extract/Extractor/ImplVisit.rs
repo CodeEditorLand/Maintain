@@ -190,6 +190,8 @@ impl ::DeriveEditor::Editor::Parse::Visit::ParseVisit<Operation> for ExtractExtr
 
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
+use Syntactic::TypeScript::Oxc::GetSpan;
+
 use crate::IPC::{
 	Extract::{
 		Constant::Fn as Constant,

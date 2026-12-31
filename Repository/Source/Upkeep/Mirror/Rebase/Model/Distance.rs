@@ -17,7 +17,7 @@ pub struct ModelDistance {
 }
 
 
-/// Canonical RepositoryModelDistance Container kind (`Body = Struct`).
+// Canonical RepositoryModelDistance Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelDistanceKind,
 	"RepositoryModelDistance",

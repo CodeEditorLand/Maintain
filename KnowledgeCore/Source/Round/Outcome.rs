@@ -42,7 +42,7 @@ pub fn Validate_RoundOutcomeRow(Body:&RoundOutcomeRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical KnowledgeCoreRoundOutcomeRow Container kind (`Body = Struct`).
+// Canonical KnowledgeCoreRoundOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RoundOutcomeRowKind,
 	"KnowledgeCoreRoundOutcomeRow",

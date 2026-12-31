@@ -35,7 +35,7 @@ pub fn Validate_ProjectCall(Body:&ProjectCall) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectCall Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectCall Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectCallKind,
 	"DeriveChannelProjectCall",

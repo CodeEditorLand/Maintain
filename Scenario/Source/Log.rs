@@ -183,7 +183,7 @@ pub fn Summarize(Located: &Locate::Located) -> Summary {
 	}
 }
 
-/// Canonical ScenarioSummary Container kind (`Body = Summary`).
+// Canonical ScenarioSummary Container kind (`Body = Summary`).
 Carrier::Define_Container_Kind!(
 	SummaryKind,
 	"ScenarioSummary",

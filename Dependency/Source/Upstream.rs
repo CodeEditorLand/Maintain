@@ -52,7 +52,7 @@ pub fn Validate_DependencyUpstream(
 	Ok(())
 }
 
-/// Canonical DependencyDependencyUpstream Container kind (`Body = Struct`).
+// Canonical DependencyDependencyUpstream Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyUpstreamKind,
 	"DependencyDependencyUpstream",

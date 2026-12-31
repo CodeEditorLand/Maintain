@@ -64,7 +64,7 @@ pub fn Validate_DependencyExtension(
 	Ok(())
 }
 
-/// Canonical DependencyDependencyExtension Container kind (`Body = Struct`).
+// Canonical DependencyDependencyExtension Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyExtensionKind,
 	"DependencyDependencyExtension",

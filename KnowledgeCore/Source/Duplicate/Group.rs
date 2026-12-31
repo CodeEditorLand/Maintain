@@ -27,7 +27,7 @@ pub fn Validate_DuplicateGroup(Body:&DuplicateGroup) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical KnowledgeCoreDuplicateGroup Container kind (`Body = Struct`).
+// Canonical KnowledgeCoreDuplicateGroup Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DuplicateGroupKind,
 	"KnowledgeCoreDuplicateGroup",

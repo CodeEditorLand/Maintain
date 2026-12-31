@@ -34,7 +34,7 @@ pub fn Validate_RecordEntryRow(Body:&RecordEntryRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveRecordEntryRow Container kind (`Body = Struct`).
+// Canonical DeriveRecordEntryRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	RecordEntryRowKind,
 	"DeriveRecordEntryRow",

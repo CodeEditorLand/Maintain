@@ -29,7 +29,7 @@ pub struct ModelMountain_Item {
 }
 
 
-/// Canonical DeriveDTOModelMountain_Item Container kind (`Body = Struct`).
+// Canonical DeriveDTOModelMountain_Item Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ModelMountain_ItemKind,
 	"DeriveDTOModelMountain_Item",

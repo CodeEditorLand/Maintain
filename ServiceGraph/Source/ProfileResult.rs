@@ -43,7 +43,7 @@ pub fn Validate_PruneCandidate(Body: &PruneCandidate) -> Result<(), String> {
 }
 
 /// Canonical ServiceGraphPruneCandidate Container kind (`Body =
-/// PruneCandidate`).
+// PruneCandidate`).
 Carrier::Define_Container_Kind!(
 	PruneCandidateKind,
 	"ServiceGraphPruneCandidate",
@@ -65,7 +65,7 @@ impl PruneCandidate {
 }
 
 /// Canonical ServiceGraphServiceGraphProfileResult Container kind (`Body =
-/// Struct`).
+// Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphProfileResultKind,
 	"ServiceGraphServiceGraphProfileResult",

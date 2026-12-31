@@ -38,7 +38,7 @@ pub fn Validate_CodegenProductProduct(Body:&CodegenProductProduct) -> Result<(),
 	Ok(())
 }
 
-/// Canonical CodegenProductCodegenProductProduct Container kind (`Body = Struct`).
+// Canonical CodegenProductCodegenProductProduct Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	CodegenProductProductKind,
 	"CodegenProductCodegenProductProduct",

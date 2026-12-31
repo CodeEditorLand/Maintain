@@ -98,7 +98,7 @@ pub fn Validate_Target(Body: &Target) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DependencyTarget Container kind (`Body = Target`).
+// Canonical DependencyTarget Container kind (`Body = Target`).
 Carrier::Define_Container_Kind!(
 	TargetKind,
 	"DependencyTarget",
@@ -132,7 +132,7 @@ pub fn Validate_DependencyProvenance(
 	Ok(())
 }
 
-/// Canonical DependencyDependencyProvenance Container kind (`Body = Struct`).
+// Canonical DependencyDependencyProvenance Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	DependencyProvenanceKind,
 	"DependencyDependencyProvenance",

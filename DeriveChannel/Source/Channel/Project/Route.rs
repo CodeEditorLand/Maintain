@@ -37,7 +37,7 @@ pub fn Validate_ProjectRoute(Body:&ProjectRoute) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical DeriveChannelProjectRoute Container kind (`Body = Struct`).
+// Canonical DeriveChannelProjectRoute Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ProjectRouteKind,
 	"DeriveChannelProjectRoute",

@@ -94,7 +94,7 @@ pub fn Validate_Fetched(Body:&Fetched) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ScenarioFetched Container kind (`Body = Fetched`).
+// Canonical ScenarioFetched Container kind (`Body = Fetched`).
 Carrier::Define_Container_Kind!(
 	FetchedKind,
 	"ScenarioFetched",
