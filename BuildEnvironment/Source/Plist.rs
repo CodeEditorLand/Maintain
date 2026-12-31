@@ -114,7 +114,7 @@ pub fn Fn() -> BBTreeMap<String, String> {
 			true => {},
 
 			false => {
-				match Hosted::Environment::Read::String(Key) {
+				match String(Key) {
 					Some(Value) => {
 						EnvironmentVariables.insert(Key.to_string(), Value);
 					},
@@ -140,7 +140,7 @@ use std::{fs, io::BufRead, path::PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use Evidential::Record::Word::Enum::RecordWord as Word;
-use Hosted;
+use Hosted::Environment::Read::String;
 use ::Runtime::Report;
 
 use crate::Plist::{
