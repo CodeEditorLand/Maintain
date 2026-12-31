@@ -1,4 +1,4 @@
-﻿//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
+//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
 //!
 //! ## Contract
 //!
@@ -206,7 +206,7 @@ const {Name}:&[u16] = &[
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
-	}}; {}];
+	}}];
 
 	let mut Index = 0usize;
 
@@ -232,7 +232,7 @@ const {Name}:&[u16] = &[
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
-	}}; {}];
+	}}];
 
 	let mut Index = 0usize;
 
@@ -255,8 +255,7 @@ const {Name}:&[u16] = &[
 		Count, Count, First, Count, Count
 	);
 
-	Out.push_str(
-	r#"/// Every generated service row, in manifest order.
+	Out.push_str(r#"/// Every generated service row, in manifest order.
 pub const Registry:&[Entry] = &Build_Registry();
 //
 /// Look up one service row by its exact `__CEL_SERVICES__` bag key; `None` for an unknown key.
