@@ -17,16 +17,16 @@
 /// One running watcher thread and its stop flag.
 pub struct RunWatcherHandle {
 	/// The stop flag the thread polls; `None` once detached.
-	Stop:Option<Arc<AtomicBool>>,
+	Stop: Option<Arc<AtomicBool>>,
 
 	/// The thread join handle; `None` once detached or stopped.
-	Thread:Option<JoinHandle<()>>,
+	Thread: Option<JoinHandle<()>>,
 }
 
 impl RunWatcherHandle {
 	/// Wrap a spawned watcher thread and its stop flag.
-	pub fn New(Stop:Arc<AtomicBool>, Thread:JoinHandle<()>) -> Self {
-		Self { Stop:Some(Stop), Thread:Some(Thread) }
+	pub fn New(Stop: Arc<AtomicBool>, Thread: JoinHandle<()>) -> Self {
+		Self { Stop: Some(Stop), Thread: Some(Thread) }
 	}
 
 	/// Ask the watcher to stop and wait for its thread to finish.

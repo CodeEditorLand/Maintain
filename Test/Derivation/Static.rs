@@ -54,7 +54,7 @@ fn Source_Root() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("Configuration/Source")
 }
 
-fn Rust_Files(At:&Path, Out:&mut Vec<PathBuf>) {
+fn Rust_Files(At: &Path, Out: &mut Vec<PathBuf>) {
 	let Ok(Entries) = std::fs::read_dir(At) else {
 		return;
 	};
@@ -70,16 +70,16 @@ fn Rust_Files(At:&Path, Out:&mut Vec<PathBuf>) {
 	}
 }
 
-fn Relative(Root:&Path, At:&Path) -> String {
+fn Relative(Root: &Path, At: &Path) -> String {
 	Hosted::Path::Relative_Or::Fn(Root, At)
 }
 
 /// Collect every single-line `const NAME:&str = "literal"` declaration in
 /// `Text`, keyed by `(module stem, NAME)`.
 fn Collect_Consts(
-	Stem:&str,
-	Text:&str,
-	Out:&mut BBTreeMap<(String, String), String>,
+	Stem: &str,
+	Text: &str,
+	Out: &mut BBTreeMap<(String, String), String>,
 ) {
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -127,11 +127,11 @@ fn Collect_Consts(
 /// `Render.rs` modules in different domains never collide), falling back to
 /// the stem-keyed table for legacy `crate::` paths.
 fn Resolve_ID(
-	Expr:&syn::Expr,
-	Same_File:&BBTreeMap<(String, String), String>,
-	All:&BBTreeMap<(String, String), String>,
-	Dir:&str,
-	By_Path:&BBTreeMap<(String, String), String>,
+	Expr: &syn::Expr,
+	Same_File: &BBTreeMap<(String, String), String>,
+	All: &BBTreeMap<(String, String), String>,
+	Dir: &str,
+	By_Path: &BBTreeMap<(String, String), String>,
 ) -> Option<String> {
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
@@ -143,7 +143,7 @@ fn Resolve_ID(
 		},
 
 		syn::Expr::Path(Path) => {
-			let Segments:Vec<String> = Path
+			let Segments: Vec<String> = Path
 				.path
 				.segments
 				.iter()
@@ -159,17 +159,17 @@ fn Resolve_ID(
 				},
 
 				[.., Module, Name] => {
-					let Module_Path:Vec<String> = Segments
+					let Module_Path: Vec<String> = Segments
 						[..Segments.len() - 1]
 						.iter()
 						.filter(|Each| Each.as_str() != "crate")
 						.cloned()
 						.collect();
 
-					let mut Base:Vec<String> =
+					let mut Base: Vec<String> =
 						match Segments.first().map(String::as_str) {
 							Some("super") => {
-								let mut Parts:Vec<String> = Dir
+								let mut Parts: Vec<String> = Dir
 									.split('/')
 									.filter(|Each| !Each.is_empty())
 									.map(str::to_string)
@@ -225,7 +225,7 @@ fn Resolve_ID(
 fn Every_Maintain_Domain_Is_Registered() {
 	let Source = Source_Root();
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	Rust_Files(&Source, &mut Files);
 
@@ -233,7 +233,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 
 	assert!(!Files.is_empty(), "no Rust sources under {}", Source.display());
 
-	let mut Texts:Vec<(String, PathBuf, String)> = Vec::new();
+	let mut Texts: Vec<(String, PathBuf, String)> = Vec::new();
 
 	for File in &Files {
 		let Text = std::fs::read_to_string(File)
@@ -249,7 +249,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 		));
 	}
 
-	let mut All_Consts:BBTreeMap<(String, String), String> = BBTreeMap::new();
+	let mut All_Consts: BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for (Stem, _, Text) in &Texts {
 		Collect_Consts(Stem, Text, &mut All_Consts);
@@ -258,7 +258,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 	// Path-keyed constants (relative module path without `.rs`, e.g.
 	// `Ownership/Contract`) so `super::Contract::Domain_ID` resolves to the
 	// owning module instead of whichever same-stem file sorted last.
-	let mut By_Path:BBTreeMap<(String, String), String> = BBTreeMap::new();
+	let mut By_Path: BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for (_, File, Text) in &Texts {
 		Collect_Consts(
@@ -268,14 +268,14 @@ fn Every_Maintain_Domain_Is_Registered() {
 		);
 	}
 
-	let Registered:BBTreeSet<String> =
+	let Registered: BBTreeSet<String> =
 		Catalog::All().iter().map(|Each| Each.ID.to_string()).collect();
 
-	let mut Found:Vec<(String, String)> = Vec::new();
+	let mut Found: Vec<(String, String)> = Vec::new();
 
-	let mut Unresolved:Vec<String> = Vec::new();
+	let mut Unresolved: Vec<String> = Vec::new();
 
-	let mut Parse_Failures:Vec<String> = Vec::new();
+	let mut Parse_Failures: Vec<String> = Vec::new();
 
 	for (Stem, File, Text) in &Texts {
 		if !Text.contains("Domain") || !Text.contains(" for ") {
@@ -293,7 +293,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 			},
 		};
 
-		let mut Same_File:BBTreeMap<(String, String), String> =
+		let mut Same_File: BBTreeMap<(String, String), String> =
 			BBTreeMap::new();
 
 		Collect_Consts(Stem, Text, &mut Same_File);
@@ -374,7 +374,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 		Source.display()
 	);
 
-	let Missing:Vec<String> = Found
+	let Missing: Vec<String> = Found
 		.iter()
 		.filter(|(ID, _)| !Registered.contains(ID))
 		.map(|(ID, Where)| format!("{ID}  ({Where})"))

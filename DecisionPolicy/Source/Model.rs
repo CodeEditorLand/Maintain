@@ -4,18 +4,17 @@
 //!
 //! - `Output` holds one `BBTreeMap<String, Decision>` keyed by `Kind/Key` plus
 //!   `Summary`, `Findings` and the canonical `Digest`.
-//! - Rows cover the non-inferable `OperationClass` timeout/retry policy (the
-//!   23 authored rows shared with `Hosted::Backoff::Policy`) and the channel
-//!   route policy families `ChannelRouteSwallow` / `ChannelRouteTier` /
+//! - Rows cover the non-inferable `OperationClass` timeout/retry policy (the 23
+//!   authored rows shared with `Hosted::Backoff::Policy`) and the channel route
+//!   policy families `ChannelRouteSwallow` / `ChannelRouteTier` /
 //!   `ChannelRouteAlias` projected from the Common `IPC::Channel::Route`
 //!   tables. Feature strategies, capability defaults and per-profile capability
 //!   tiers are owned by the existing `Maintain.FeatureCore` projections, never
-//!   re-emitted here.
-//!   RPC method ownership is NOT modelled here:
+//!   re-emitted here. RPC method ownership is NOT modelled here:
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
-//!   `Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs`)
-//!   is the single ownership artifact.
+//!   `Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/
+//!   Policy.rs`) is the single ownership artifact.
 //! - No JSON artifact is emitted. Consumers read the generated typed TypeScript
 //!   and Rust projections only; `Output` itself is the in-memory typed value
 //!   carried by the derivation machine (and its cache codec).
@@ -26,22 +25,22 @@
 //!   Element, never here.
 
 /// Schema tag of the in-memory decision-policy output.
-pub const Schema:&str = "Land.DecisionPolicy/1";
+pub const Schema: &str = "Land.DecisionPolicy/1";
 
 /// Domain id registered with `Hosted::Derivation::Domain`.
-pub const Domain:&str = "Maintain.DecisionPolicy";
+pub const Domain: &str = "Maintain.DecisionPolicy";
 
 /// Bump when a semantic change alters the emitted decisions or certificate.
-pub const Version:&str = "decision-policy/4";
+pub const Version: &str = "decision-policy/4";
 
 /// Generated TypeScript projection under Common's generated package tree,
 /// consumed through
 /// `@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js`.
-pub const TypeScript_Artifact:&str =
+pub const TypeScript_Artifact: &str =
 	"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts";
 
 /// Generated Rust projection consumed by Mountain.
-pub const Rust_Artifact:&str =
+pub const Rust_Artifact: &str =
 	"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs";
 
 /// One typed decision with its provenance and reason.
@@ -50,19 +49,19 @@ pub const Rust_Artifact:&str =
 )]
 pub struct Decision {
 	/// Decision family: `OperationClass`.
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Stable lookup key within the family.
-	pub Key:String,
+	pub Key: String,
 
 	/// Decided value: `TimeoutMs=..;RetryMs=..`.
-	pub Value:String,
+	pub Value: String,
 
 	/// Human-readable reason the decision holds.
-	pub Reason:String,
+	pub Reason: String,
 
 	/// Authored policy row the decision was derived from.
-	pub Provenance:String,
+	pub Provenance: String,
 }
 
 /// Row counts of the typed decision map.
@@ -77,15 +76,15 @@ pub struct Decision {
 	serde::Deserialize,
 )]
 pub struct Summary {
-	pub OperationClasses:usize,
+	pub OperationClasses: usize,
 
-	pub ChannelRouteSwallows:usize,
+	pub ChannelRouteSwallows: usize,
 
-	pub ChannelRouteTiers:usize,
+	pub ChannelRouteTiers: usize,
 
-	pub ChannelRouteAliases:usize,
+	pub ChannelRouteAliases: usize,
 
-	pub Total:usize,
+	pub Total: usize,
 }
 
 /// One non-fatal derivation or validation finding.
@@ -94,14 +93,14 @@ pub struct Summary {
 )]
 pub struct Finding {
 	/// `Error`, `Warning` or `Note`.
-	pub Severity:String,
+	pub Severity: String,
 
 	/// Stable finding code, e.g. `decision-duplicate`.
-	pub Code:String,
+	pub Code: String,
 
-	pub Message:String,
+	pub Message: String,
 
-	pub Subject:String,
+	pub Subject: String,
 }
 
 /// Typed output of the decision-policy derivation.
@@ -109,24 +108,24 @@ pub struct Finding {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Output {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Domain:String,
+	pub Domain: String,
 
-	pub Version:String,
+	pub Version: String,
 
 	/// Decisions keyed by `Kind/Key`; `BBTreeMap` gives deterministic order.
-	pub Decisions:BBTreeMap<String, Decision>,
+	pub Decisions: BBTreeMap<String, Decision>,
 
-	pub Summary:Summary,
+	pub Summary: Summary,
 
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// Validates one decision row: Kind, Key and Value are required.
-pub fn Validate_Decision(Body:&Decision) -> Result<(), String> {
+pub fn Validate_Decision(Body: &Decision) -> Result<(), String> {
 	if Body.Kind.trim().is_empty()
 		|| Body.Key.trim().is_empty()
 		|| Body.Value.trim().is_empty()
@@ -140,8 +139,9 @@ pub fn Validate_Decision(Body:&Decision) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates the row counts: Total equals the sum of the four decision families.
-pub fn Validate_Summary(Body:&Summary) -> Result<(), String> {
+/// Validates the row counts: Total equals the sum of the four decision
+/// families.
+pub fn Validate_Summary(Body: &Summary) -> Result<(), String> {
 	if Body.OperationClasses
 		+ Body.ChannelRouteSwallows
 		+ Body.ChannelRouteTiers
@@ -162,7 +162,7 @@ pub fn Validate_Summary(Body:&Summary) -> Result<(), String> {
 }
 
 /// Validates one finding: Severity, Code and Message are required.
-pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
+pub fn Validate_Finding(Body: &Finding) -> Result<(), String> {
 	if Body.Severity.trim().is_empty()
 		|| Body.Code.trim().is_empty()
 		|| Body.Message.trim().is_empty()
@@ -176,8 +176,9 @@ pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates the derivation output: schema/domain/version tags, summary total and decision keys.
-pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+/// Validates the derivation output: schema/domain/version tags, summary total
+/// and decision keys.
+pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Schema != Schema {
 		return Err(format!(
 			"decision-policy schema `{}`, expected `{Schema}`",
@@ -239,7 +240,13 @@ Common::Define_Notice_Kind!(
 	SummaryKind,
 	"DecisionPolicySummary",
 	Summary,
-	Columns = ["OperationClasses", "ChannelRouteSwallows", "ChannelRouteTiers", "ChannelRouteAliases", "Total"],
+	Columns = [
+		"OperationClasses",
+		"ChannelRouteSwallows",
+		"ChannelRouteTiers",
+		"ChannelRouteAliases",
+		"Total"
+	],
 	Validate = Validate_Summary
 );
 /// Canonical Container row for the row counts.
@@ -261,7 +268,15 @@ Common::Define_Notice_Kind!(
 	OutputKind,
 	"DecisionPolicyOutput",
 	Output,
-	Columns = ["Schema", "Domain", "Version", "Decisions", "Summary", "Findings", "Digest"],
+	Columns = [
+		"Schema",
+		"Domain",
+		"Version",
+		"Decisions",
+		"Summary",
+		"Findings",
+		"Digest"
+	],
 	Validate = Validate_Output
 );
 /// Canonical Container row for the derivation output.
@@ -275,7 +290,10 @@ impl Summary {
 
 	/// Wraps these counts as one canonical Container row.
 	pub fn As_Container(&self) -> SummaryContainer {
-		SummaryContainer::From_Body(String::from("DecisionPolicy:Summary"), *self)
+		SummaryContainer::From_Body(
+			String::from("DecisionPolicy:Summary"),
+			*self,
+		)
 	}
 }
 
@@ -302,7 +320,10 @@ impl Finding {
 impl Output {
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
-		OutputContainer::From_Body(String::from("DecisionPolicy:Output"), self.clone())
+		OutputContainer::From_Body(
+			String::from("DecisionPolicy:Output"),
+			self.clone(),
+		)
 	}
 }
 

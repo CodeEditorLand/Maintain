@@ -20,13 +20,13 @@
 ///
 /// Returns an error string when writing a proposed candidate fails.
 pub fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Mined:&[Store::Knowledge::Mined::Type],
+	Mined: &[Store::Knowledge::Mined::Type],
 
-	Candidates:&[Store::Knowledge::Candidate::Type],
+	Candidates: &[Store::Knowledge::Candidate::Type],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> Result<Vec<String>, String> {
 	let mut Proposed = Vec::new();
 

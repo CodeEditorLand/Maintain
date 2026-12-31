@@ -18,7 +18,7 @@
 use std::sync::LazyLock;
 
 /// The `Disable::Witness` modules normalized to `vs/...ts` source paths.
-pub static Const:LazyLock<Vec<String>> = LazyLock::new(Fn);
+pub static Const: LazyLock<Vec<String>> = LazyLock::new(Fn);
 
 /// Project Rest's `Disable::Witness` selections to `vs/...ts` module paths.
 pub fn Fn() -> Vec<String> {

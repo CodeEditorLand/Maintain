@@ -16,8 +16,8 @@
 //!
 //! ## Limits
 //!
-//! - Holds the typed model, normalization and input readers only; Maintain
-//!   owns the derivation domain adapter, certificate rendering and gate.
+//! - Holds the typed model, normalization and input readers only; Maintain owns
+//!   the derivation domain adapter, certificate rendering and gate.
 
 #![allow(
 	non_snake_case,

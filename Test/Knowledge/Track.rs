@@ -68,18 +68,16 @@ fn Dispatcher() {
 		.expect("Keybinding is a domain");
 
 	assert!(
-		!Keybinding
-			.Predicate
-			.iter()
-			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Exact(_))),
+		!Keybinding.Predicate.iter().any(|Each| {
+			matches!(Each, Predicate::ProjectPredicateEnum::Exact(_))
+		}),
 		"the claims table is not a literal Exact predicate"
 	);
 
 	assert!(
-		Keybinding
-			.Predicate
-			.iter()
-			.any(|Each| matches!(Each, Predicate::ProjectPredicateEnum::Other(_))),
+		Keybinding.Predicate.iter().any(|Each| {
+			matches!(Each, Predicate::ProjectPredicateEnum::Other(_))
+		}),
 		"the claims-table lookup is classified as Other"
 	);
 

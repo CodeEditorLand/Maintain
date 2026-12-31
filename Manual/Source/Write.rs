@@ -28,15 +28,15 @@
 /// Returns an error when a page, an icon set or an output file cannot be
 /// rendered, read or written.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Catalog:&Catalog,
+	Catalog: &Catalog,
 
-	Catalog_JSON:&str,
+	Catalog_JSON: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Check:bool,
+	Check: bool,
 ) -> Result<bool, String> {
 	let Page_List = Pages::List(Catalog, Catalog_JSON)?;
 
@@ -117,7 +117,9 @@ pub fn Fn(
 			let Same = match Hosted::File::Same::Text(&Absolute, &Text) {
 				Ok(Same) => Same,
 
-				Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => false,
+				Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
+					false
+				},
 
 				Err(Cause) => {
 					return Err(format!("{}: {Cause}", Absolute.display()));
@@ -221,7 +223,7 @@ pub fn Fn(
 				let At = Paths::Icon_Dir(&Icon_Entry.Key);
 
 				let Outputs = vec![Hosted::Stage::Cache::Output {
-					At:At.clone(),
+					At: At.clone(),
 
 					Digest,
 				}];
@@ -259,24 +261,24 @@ pub fn Fn(
 }
 
 fn Record_File(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 
-	Stage:&str,
+	Stage: &str,
 
-	At:&str,
+	At: &str,
 
-	Absolute:&Path,
+	Absolute: &Path,
 ) {
 	let Ok(Digest) = Hosted::Digest::File::Fn(Absolute) else {
 		return;
 	};
 
 	let Outputs =
-		vec![Hosted::Stage::Cache::Output { At:At.to_string(), Digest }];
+		vec![Hosted::Stage::Cache::Output { At: At.to_string(), Digest }];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
@@ -290,7 +292,7 @@ fn Record_File(
 	let _ = Hosted::Stage::Cache::Record(Manager, LandRoot, Identity, &Marker);
 }
 
-fn Read_Existing(Path:&Path) -> Result<Option<String>, String> {
+fn Read_Existing(Path: &Path) -> Result<Option<String>, String> {
 	match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Ok(Some(Text.to_string())),
 
@@ -300,7 +302,7 @@ fn Read_Existing(Path:&Path) -> Result<Option<String>, String> {
 	}
 }
 
-fn Write_Text(Path:&Path, Text:&str) -> Result<bool, String> {
+fn Write_Text(Path: &Path, Text: &str) -> Result<bool, String> {
 	let Written = Hosted::File::WriteChanged::Fn(Path, Text)
 		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
@@ -312,17 +314,17 @@ fn Write_Text(Path:&Path, Text:&str) -> Result<bool, String> {
 }
 
 fn Stale_Markdown(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Directory:&str,
+	Directory: &str,
 
-	Page_List:&[Pages::Page],
+	Page_List: &[Pages::Page],
 ) -> Result<Vec<PathBuf>, String> {
 	let At = LandRoot.join(Paths::Root).join(Directory);
 
 	let Prefix = PathBuf::from(Paths::Root).join(Directory);
 
-	let Expected:BBTreeSet<String> = Page_List
+	let Expected: BBTreeSet<String> = Page_List
 		.iter()
 		.filter_map(|Page| {
 			let Path = PathBuf::from(&Page.At);
@@ -345,7 +347,7 @@ fn Stale_Markdown(
 		Err(Cause) => return Err(format!("{}: {Cause}", At.display())),
 	};
 
-	let mut Stale:Vec<PathBuf> = Vec::new();
+	let mut Stale: Vec<PathBuf> = Vec::new();
 
 	for Entry in Entries {
 		let Entry = M!((Entry) |> Context(At.display()))?;
@@ -368,11 +370,7 @@ fn Stale_Markdown(
 		let Text = Read_Existing(&Path)?.unwrap_or_default();
 
 		if Text.lines().take(16).any(|Line| {
-			Hosted::Provenance::Match::Fn(
-				Line,
-				crate::Generator_ID,
-				None,
-			)
+			Hosted::Provenance::Match::Fn(Line, crate::Generator_ID, None)
 		}) {
 			Stale.push(Path);
 		}
@@ -387,8 +385,9 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
 use ::Icon;
+use ::PerformanceDocumentation::{
+	Kind as Documentation_Kind,
+	Record as Record_Documentation,
+};
 
 use crate::{Model::Catalog, Pages, Paths};
-use ::PerformanceDocumentation::{
-	Kind as Documentation_Kind, Record as Record_Documentation,
-};

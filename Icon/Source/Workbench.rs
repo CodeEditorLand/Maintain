@@ -41,33 +41,33 @@ use std::path::{Path, PathBuf};
 use crate::Variant::IconVariant as Variant;
 
 /// The compiled-tree-relative generic product-logo asset.
-pub const Relative:&str = "vs/workbench/browser/media/code-icon.svg";
+pub const Relative: &str = "vs/workbench/browser/media/code-icon.svg";
 
 /// The compiled-tree-relative titlebar icon for dark editor themes.
-pub const Titlebar_Dark_Relative:&str =
+pub const Titlebar_Dark_Relative: &str =
 	"vs/workbench/browser/media/titlebar-application-icon-dark.svg";
 
 /// The compiled-tree-relative titlebar icon for light editor themes.
-pub const Titlebar_Light_Relative:&str =
+pub const Titlebar_Light_Relative: &str =
 	"vs/workbench/browser/media/titlebar-application-icon-light.svg";
 
 /// The Land-root-relative prepared overlay directory Rest's tree pass reads.
-pub const Prepared_Directory:&str = "Element/Rest/Target/Icon";
+pub const Prepared_Directory: &str = "Element/Rest/Target/Icon";
 
 /// The Land-root-relative prepared generic product-logo file.
-pub const Prepared:&str = "Element/Rest/Target/Icon/code-icon.svg";
+pub const Prepared: &str = "Element/Rest/Target/Icon/code-icon.svg";
 
 /// The file name of the generic product-logo asset.
-pub const Code_Icon_File:&str = "code-icon.svg";
+pub const Code_Icon_File: &str = "code-icon.svg";
 
 /// The file name of the dark-theme titlebar icon.
-pub const Titlebar_Dark_File:&str = "titlebar-application-icon-dark.svg";
+pub const Titlebar_Dark_File: &str = "titlebar-application-icon-dark.svg";
 
 /// The file name of the light-theme titlebar icon.
-pub const Titlebar_Light_File:&str = "titlebar-application-icon-light.svg";
+pub const Titlebar_Light_File: &str = "titlebar-application-icon-light.svg";
 
 /// The three generated workbench icon assets, in publication order.
-pub const Files:&[&str] =
+pub const Files: &[&str] =
 	&[Code_Icon_File, Titlebar_Dark_File, Titlebar_Light_File];
 
 /// Which editor theme a titlebar icon is rendered for.
@@ -81,7 +81,7 @@ pub enum Theme {
 }
 
 /// Render one variant's generic product logo with the Tauri icon recipe.
-pub fn Render(LandRoot:&Path, Variant:Variant) -> Result<String, String> {
+pub fn Render(LandRoot: &Path, Variant: Variant) -> Result<String, String> {
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 
@@ -95,11 +95,11 @@ pub fn Render(LandRoot:&Path, Variant:Variant) -> Result<String, String> {
 /// Render one theme's titlebar icon: the variant's Land logo on a rounded
 /// plate, opaque so it stays legible at the titlebar's `16px` size.
 pub fn Render_Titlebar(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Variant:Variant,
+	Variant: Variant,
 
-	Theme:Theme,
+	Theme: Theme,
 ) -> Result<String, String> {
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
@@ -131,11 +131,11 @@ pub fn Render_Titlebar(
 	let Recipe = crate::SVG::Recipe {
 		Accent,
 
-		Accent_Opacity:Some(String::from("1")),
+		Accent_Opacity: Some(String::from("1")),
 
-		Mark_Fill:Mark,
+		Mark_Fill: Mark,
 
-		Mark_Opacity:String::from("1"),
+		Mark_Opacity: String::from("1"),
 	};
 
 	let Logo = crate::SVG::Render_With(&Text, Variant, &Recipe)?;
@@ -180,9 +180,9 @@ pub fn Render_Titlebar(
 
 /// Render every workbench icon asset for one variant.
 pub fn Assets(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Variant:Variant,
+	Variant: Variant,
 ) -> Result<Vec<(&'static str, String)>, String> {
 	Ok(vec![
 		(Code_Icon_File, Render(LandRoot, Variant)?),
@@ -196,13 +196,13 @@ pub fn Assets(
 
 /// Overlay every rendered asset on every existing build-owned copy.
 pub fn Publish(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Variant:Variant,
+	Variant: Variant,
 ) -> Result<Vec<PathBuf>, String> {
 	let Assets = Assets(LandRoot, Variant)?;
 
-	let mut Written:Vec<PathBuf> = Vec::new();
+	let mut Written: Vec<PathBuf> = Vec::new();
 
 	// Rest's tree build/watch pass copies these prepared files over the
 	// compiled tree after a compile, so a tree rebuilt outside Maintain keeps
@@ -248,7 +248,7 @@ pub fn Publish(
 			continue;
 		};
 
-		let mut Variants:Vec<PathBuf> = Entries
+		let mut Variants: Vec<PathBuf> = Entries
 			.flatten()
 			.map(|Each| Each.path())
 			.filter(|Each| Each.is_dir())
@@ -270,11 +270,11 @@ pub fn Publish(
 
 /// Refresh every asset in one existing media directory; never create a tree.
 fn Refresh_Existing(
-	Media:&Path,
+	Media: &Path,
 
-	Assets:&[(&'static str, String)],
+	Assets: &[(&'static str, String)],
 
-	Written:&mut Vec<PathBuf>,
+	Written: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
 	if !Media.is_dir() {
 		return Ok(());
@@ -291,13 +291,13 @@ fn Refresh_Existing(
 /// parents for build-owned outputs, while existing-copy refresh never creates a
 /// tree.
 fn Write_If_Different(
-	Path:&Path,
+	Path: &Path,
 
-	Bytes:&str,
+	Bytes: &str,
 
-	Create:bool,
+	Create: bool,
 
-	Written:&mut Vec<PathBuf>,
+	Written: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
 	if !Create {
 		if let Some(Parent) = Path.parent() {

@@ -74,13 +74,9 @@ fn Catalog_Covers_Every_Dimension_With_Relative_Tolerances() {
 		assert!(Row.Minimum_Samples >= 1);
 	}
 
-	assert!(
-		::PerformanceCore::Catalog::Find("size.generated").is_some()
-	);
+	assert!(::PerformanceCore::Catalog::Find("size.generated").is_some());
 
-	assert!(
-		::PerformanceCore::Catalog::Find("size.bundle").is_some()
-	);
+	assert!(::PerformanceCore::Catalog::Find("size.bundle").is_some());
 }
 
 #[test]
@@ -184,15 +180,15 @@ fn Report_Round_Trips_Through_Hosted_Stage_Budget() {
 	let Report = Hosted::Stage::Budget::Report::New(
 		Vec::new(),
 		vec![Hosted::Stage::Budget::Sample {
-			Benchmark:String::from("build.warm"),
+			Benchmark: String::from("build.warm"),
 
-			Dimension:String::from("warm-build"),
+			Dimension: String::from("warm-build"),
 
-			Unit:String::from("milliseconds"),
+			Unit: String::from("milliseconds"),
 
-			Values:vec![10, 20, 30],
+			Values: vec![10, 20, 30],
 
-			Source:String::from("trace.jsonl"),
+			Source: String::from("trace.jsonl"),
 		}],
 		Vec::new(),
 	);
@@ -215,11 +211,11 @@ fn Stage_Trace_Round_Trips_Through_Hosted_Stage() {
 		"Maintain.Test",
 		"Test.Owner",
 		Hosted::Stage::Measured {
-			Start_Millis:1,
-			End_Millis:2,
-			Wall_Millis:1,
-			CPU_Millis:Some(1),
-			Peak_Memory_Bytes:Some(1024),
+			Start_Millis: 1,
+			End_Millis: 2,
+			Wall_Millis: 1,
+			CPU_Millis: Some(1),
+			Peak_Memory_Bytes: Some(1024),
 		},
 		Hosted::Stage::Detail::New(
 			Hosted::Stage::Cache_Status::Miss,
@@ -284,9 +280,8 @@ fn Scenario_Step_Extraction_Reads_Passing_Report() {
 
 	assert_eq!(Values, vec![12, 18]);
 
-	let Startup =
-		::PerformanceCore::Catalog::Find("startup.packaged")
-			.expect("startup benchmark");
+	let Startup = ::PerformanceCore::Catalog::Find("startup.packaged")
+		.expect("startup benchmark");
 
 	let Values = LibraryMaintain::Performance::Trace::Collect(
 		&Root,
@@ -323,10 +318,8 @@ fn Extension_Host_Log_Extraction_Computes_Max_Activation() {
 
 	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
 
-	let Row = ::PerformanceCore::Catalog::Find(
-		"activation.extension-host",
-	)
-	.expect("activation benchmark");
+	let Row = ::PerformanceCore::Catalog::Find("activation.extension-host")
+		.expect("activation benchmark");
 
 	let Values =
 		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
@@ -352,10 +345,9 @@ fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
 
 	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
 
-	let Row = ::PerformanceCore::Catalog::Find(
-		"activation.extension-host.burst",
-	)
-	.expect("burst benchmark");
+	let Row =
+		::PerformanceCore::Catalog::Find("activation.extension-host.burst")
+			.expect("burst benchmark");
 
 	let Values =
 		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
@@ -394,12 +386,12 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 	let Path = Root.join("otlp.json");
 
-	let Base:u64 = 1_700_000_000_000_000_000;
+	let Base: u64 = 1_700_000_000_000_000_000;
 
 	let Timestamp =
-		|Offset_Millis:u64| (Base + Offset_Millis * 1_000_000).to_string();
+		|Offset_Millis: u64| (Base + Offset_Millis * 1_000_000).to_string();
 
-	let Phase = |Offset_Millis:u64, Phase_Name:&str, Transition:&str| {
+	let Phase = |Offset_Millis: u64, Phase_Name: &str, Transition: &str| {
 		serde_json::json!({
 			"attributes":[
 				{"key":Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,"value":{"stringValue":Phase_Name}},
@@ -411,7 +403,7 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 		})
 	};
 
-	let Span = |Name:&str, Start_Millis:u64, End_Millis:u64| {
+	let Span = |Name: &str, Start_Millis: u64, End_Millis: u64| {
 		serde_json::json!({
 			"attributes":[],
 			"endTimeUnixNano":Timestamp(End_Millis),
@@ -457,9 +449,8 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 	Hosted::File::WriteAtomic::Fn(&Path, &format!("{Head}\n{Tail}\n"))
 		.expect("write OTLP trace");
 
-	let Collect = |ID:&str| {
-		let Row = ::PerformanceCore::Catalog::Find(ID)
-			.expect("benchmark row");
+	let Collect = |ID: &str| {
+		let Row = ::PerformanceCore::Catalog::Find(ID).expect("benchmark row");
 
 		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
 	};
@@ -499,10 +490,9 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 		vec![950]
 	);
 
-	let Cocoon_Row = ::PerformanceCore::Catalog::Find(
-		"startup.phase.cocoon-start",
-	)
-	.expect("cocoon benchmark");
+	let Cocoon_Row =
+		::PerformanceCore::Catalog::Find("startup.phase.cocoon-start")
+			.expect("cocoon benchmark");
 
 	let Partial = Root.join("partial.json");
 
@@ -557,7 +547,7 @@ fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
 		Model::{Extract, OTLP_Point},
 	};
 
-	let Span_Event = |ID:&str| {
+	let Span_Event = |ID: &str| {
 		match Catalog::Find(ID).expect("row").Extract {
 			Extract::OTLP_Span { Event } => Event,
 
@@ -609,7 +599,7 @@ fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
 	let Session_Start =
 		Common::Generated::TelemetrySchema::SessionStartName("mountain");
 
-	let Offset = |ID:&str| {
+	let Offset = |ID: &str| {
 		match Catalog::Find(ID).expect("row").Extract {
 			Extract::OTLP_Offset { From, To } => (From, To),
 
@@ -640,15 +630,15 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 	let Baseline = Hosted::Stage::Budget::Report::New(
 		vec![Hosted::Stage::Budget::Sample {
-			Benchmark:String::from("build.warm"),
+			Benchmark: String::from("build.warm"),
 
-			Dimension:String::from("warm-build"),
+			Dimension: String::from("warm-build"),
 
-			Unit:String::from("milliseconds"),
+			Unit: String::from("milliseconds"),
 
-			Values:vec![100, 100, 100],
+			Values: vec![100, 100, 100],
 
-			Source:String::from("baseline"),
+			Source: String::from("baseline"),
 		}],
 		Vec::new(),
 		Vec::new(),
@@ -664,15 +654,15 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 	let Within = Hosted::Stage::Budget::Report::New(
 		Vec::new(),
 		vec![Hosted::Stage::Budget::Sample {
-			Benchmark:String::from("build.warm"),
+			Benchmark: String::from("build.warm"),
 
-			Dimension:String::from("warm-build"),
+			Dimension: String::from("warm-build"),
 
-			Unit:String::from("milliseconds"),
+			Unit: String::from("milliseconds"),
 
-			Values:vec![105, 105, 105],
+			Values: vec![105, 105, 105],
 
-			Source:String::from("current"),
+			Source: String::from("current"),
 		}],
 		Vec::new(),
 	);
@@ -689,15 +679,15 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 	let Regressed = Hosted::Stage::Budget::Report::New(
 		Vec::new(),
 		vec![Hosted::Stage::Budget::Sample {
-			Benchmark:String::from("build.warm"),
+			Benchmark: String::from("build.warm"),
 
-			Dimension:String::from("warm-build"),
+			Dimension: String::from("warm-build"),
 
-			Unit:String::from("milliseconds"),
+			Unit: String::from("milliseconds"),
 
-			Values:vec![130, 130, 130],
+			Values: vec![130, 130, 130],
 
-			Source:String::from("current"),
+			Source: String::from("current"),
 		}],
 		Vec::new(),
 	);
@@ -716,10 +706,9 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 	let Manager = ::PerformanceCore::Store::Manager(&Root);
 
-	let Key = ::PerformanceCore::Store::Key(
-		::PerformanceCore::Contract::Report_Name,
-	)
-	.expect("report key");
+	let Key =
+		::PerformanceCore::Store::Key(::PerformanceCore::Contract::Report_Name)
+			.expect("report key");
 
 	let Entry_Path = Manager.Root().join(Key.Relative_Path());
 
@@ -747,7 +736,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	let _Cache = TestSupport::Environment::Cache::Fn(&Root, true);
 
-	let Has_Prune = |Report:&Metrics::Report, Kind:&str| -> bool {
+	let Has_Prune = |Report: &Metrics::Report, Kind: &str| -> bool {
 		let Jsonl = Metrics::Render_JSONL(Report);
 
 		let Text = Command::Report_Text(Report);
@@ -765,35 +754,41 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 		Jsonl.contains(&Kind_Field)
 	};
 
-	let Stale =
-		Incremental::Prune_Except(&Root, &[], None, Incremental::Maximum_Entries);
+	let Stale = Incremental::Prune_Except(
+		&Root,
+		&[],
+		None,
+		Incremental::Maximum_Entries,
+	);
 
 	assert!(Incremental::Last_Prune().is_some());
 
-	let mut Closure = LibraryMaintain::Validate::Impact::Closure::Empty(Select::Mode::Full);
+	let mut Closure =
+		LibraryMaintain::Validate::Impact::Closure::Empty(Select::Mode::Full);
 
 	Closure.Stages.push(Pipeline::Stage::Gate.ID().to_string());
 
-	let Shard = serde_json::json!({"root": "abc", "shards": [{"name": "Upstream"}]});
+	let Shard =
+		serde_json::json!({"root": "abc", "shards": [{"name": "Upstream"}]});
 
 	let Certificate = serde_json::json!({"generators": 2});
 
 	let Pipeline_Report = Pipeline::Report {
-		Selection:Some(Pipeline::Selection::Regenerate),
+		Selection: Some(Pipeline::Selection::Regenerate),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:Some(Shard.clone()),
+		Shard_Provenance: Some(Shard.clone()),
 
-		Certificate_Outcomes:Some(Certificate.clone()),
+		Certificate_Outcomes: Some(Certificate.clone()),
 	};
 
 	Metrics::Emit_Pipeline(&Root, &Pipeline_Report).expect("emit pipeline");
@@ -859,7 +854,14 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 		Some(Stale.Scanned)
 	);
 
-	assert!(Selected.Pipeline.as_ref().expect("selected pipeline row").Verification_Prune.is_none());
+	assert!(
+		Selected
+			.Pipeline
+			.as_ref()
+			.expect("selected pipeline row")
+			.Verification_Prune
+			.is_none()
+	);
 
 	assert!(Has_Prune(&Selected, "verification-prune"));
 
@@ -870,7 +872,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	let Full_Plan = Metrics::Emit_Verification(
 		&Root,
 		None,
-		Some(Metrics::Test_Selection { Full:true, ..Default::default() }),
+		Some(Metrics::Test_Selection { Full: true, ..Default::default() }),
 		None,
 	)
 	.expect("emit full-plan verification");
@@ -887,14 +889,9 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	assert!(!Has_Prune(&Full_Plan, "pipeline-verification-prune"));
 
-	let Explicit = Metrics::Emit_Verification_With_Bypass(
-		&Root,
-		None,
-		None,
-		None,
-		true,
-	)
-	.expect("emit explicit bypass verification");
+	let Explicit =
+		Metrics::Emit_Verification_With_Bypass(&Root, None, None, None, true)
+			.expect("emit explicit bypass verification");
 
 	assert!(Explicit.Verification_Prune.is_none());
 
@@ -927,10 +924,7 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 		Metrics::Emit_Process(&Root, None, None).expect("emit process");
 
 	assert_eq!(
-		Process_Normal
-			.Verification_Prune
-			.as_ref()
-			.map(|Each| Each.Scanned),
+		Process_Normal.Verification_Prune.as_ref().map(|Each| Each.Scanned),
 		Some(Stale.Scanned)
 	);
 
@@ -956,24 +950,25 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	);
 
 	let Bypass_Pipeline = Pipeline::Report {
-		Selection:Some(Pipeline::Selection::Regenerate),
+		Selection: Some(Pipeline::Selection::Regenerate),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	Metrics::Emit_Pipeline(&Root, &Bypass_Pipeline).expect("emit bypass pipeline");
+	Metrics::Emit_Pipeline(&Root, &Bypass_Pipeline)
+		.expect("emit bypass pipeline");
 
 	let Bypass_Metrics = Metrics::Read_Report(&Root)
 		.expect("read stored report")
@@ -983,10 +978,8 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	assert!(Bypass_Metrics.Package_Prune.is_none());
 
-	let Bypass_Row = Bypass_Metrics
-		.Pipeline
-		.as_ref()
-		.expect("bypass pipeline row");
+	let Bypass_Row =
+		Bypass_Metrics.Pipeline.as_ref().expect("bypass pipeline row");
 
 	assert!(Bypass_Row.Shard_Provenance.is_none());
 
@@ -998,7 +991,8 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 
 	assert!(!Has_Prune(&Bypass_Metrics, "pipeline-verification-prune"));
 
-	let Deferred_Pipeline = Pipeline::Report { Bypass:false, ..Bypass_Pipeline };
+	let Deferred_Pipeline =
+		Pipeline::Report { Bypass: false, ..Bypass_Pipeline };
 
 	Metrics::Emit_Pipeline(&Root, &Deferred_Pipeline)
 		.expect("emit deferred pipeline");
@@ -1010,17 +1004,12 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	assert!(Deferred_Metrics.Verification_Prune.is_none());
 
 	assert_eq!(
-		Deferred_Metrics
-			.Package_Prune
-			.as_ref()
-			.map(|Each| Each.Scanned),
+		Deferred_Metrics.Package_Prune.as_ref().map(|Each| Each.Scanned),
 		Some(Package_Stale.Scanned)
 	);
 
-	let Deferred_Row = Deferred_Metrics
-		.Pipeline
-		.as_ref()
-		.expect("deferred pipeline row");
+	let Deferred_Row =
+		Deferred_Metrics.Pipeline.as_ref().expect("deferred pipeline row");
 
 	assert!(Deferred_Row.Shard_Provenance.is_none());
 
@@ -1039,8 +1028,8 @@ fn Emit_Verification_Release_Clears_Stale_Prune_And_Preserves_Pipeline() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-fn Temporary(Name:&str) -> std::path::PathBuf {
-	static NEXT:std::sync::atomic::AtomicUsize =
+fn Temporary(Name: &str) -> std::path::PathBuf {
+	static NEXT: std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
 
 	TestSupport::Scratch::Dir::Fn(
@@ -1058,35 +1047,39 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 
 	let Root = Temporary("metrics");
 
-	let Record = |Wall:u64| Hosted::Stage::Record {
-		Stage:String::from("Maintain.Gate"),
+	let Record = |Wall: u64| {
+		Hosted::Stage::Record {
+			Stage: String::from("Maintain.Gate"),
 
-		Owner:String::from("Element/Maintain/Configuration/Source/Gate.rs"),
+			Owner: String::from(
+				"Element/Maintain/Configuration/Source/Gate.rs",
+			),
 
-		Timestamp_Millis:0,
+			Timestamp_Millis: 0,
 
-		Wall_Millis:Wall,
+			Wall_Millis: Wall,
 
-		CPU_Millis:None,
+			CPU_Millis: None,
 
-		Peak_Memory_Bytes:None,
+			Peak_Memory_Bytes: None,
 
-		Input_Digest:None,
+			Input_Digest: None,
 
-		Output_Digest:None,
+			Output_Digest: None,
 
-		Cache:Hosted::Stage::Cache_Status::Miss,
+			Cache: Hosted::Stage::Cache_Status::Miss,
 
-		Why_Rebuilt:Hosted::Stage::Why_Rebuilt::Input_Changed,
+			Why_Rebuilt: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-		Changed:false,
+			Changed: false,
 
-		Success:true,
+			Success: true,
+		}
 	};
 
-	let Build = |Wall:u64| {
+	let Build = |Wall: u64| {
 		Metrics::Build(&Metrics::Sample {
-			Stages:vec![Record(Wall)],
+			Stages: vec![Record(Wall)],
 
 			..Default::default()
 		})
@@ -1134,14 +1127,16 @@ fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_ok());
 
-	Metrics::Write_Report(&Root, &Regressed).expect("write regressed metrics report");
+	Metrics::Write_Report(&Root, &Regressed)
+		.expect("write regressed metrics report");
 
 	let Error = LibraryMaintain::Performance::Gate::Check(&Root)
 		.expect_err("metrics regression fails gate");
 
 	assert!(Error.contains("stage.rebuild-wall-millis"), "{Error}");
 
-	let Direct = Metrics::Check(&Root).expect_err("direct metrics check fails on regression");
+	let Direct = Metrics::Check(&Root)
+		.expect_err("direct metrics check fails on regression");
 
 	assert!(Direct.contains("stage.rebuild-wall-millis"), "{Direct}");
 
@@ -1157,34 +1152,37 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 	let Trace = Root.join("trace.jsonl");
 
 	let Records = vec![Hosted::Stage::Record {
-		Stage:String::from("Maintain.Documentation.Render"),
+		Stage: String::from("Maintain.Documentation.Render"),
 
-		Owner:String::from("Element/Maintain/Configuration/Source/Documentation/Render.rs"),
+		Owner: String::from(
+			"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+		),
 
-		Timestamp_Millis:0,
+		Timestamp_Millis: 0,
 
-		Wall_Millis:25,
+		Wall_Millis: 25,
 
-		CPU_Millis:None,
+		CPU_Millis: None,
 
-		Peak_Memory_Bytes:None,
+		Peak_Memory_Bytes: None,
 
-		Input_Digest:None,
+		Input_Digest: None,
 
-		Output_Digest:None,
+		Output_Digest: None,
 
-		Cache:Hosted::Stage::Cache_Status::Miss,
+		Cache: Hosted::Stage::Cache_Status::Miss,
 
-		Why_Rebuilt:Hosted::Stage::Why_Rebuilt::Cold,
+		Why_Rebuilt: Hosted::Stage::Why_Rebuilt::Cold,
 
-		Changed:false,
+		Changed: false,
 
-		Success:true,
+		Success: true,
 	}];
 
 	Hosted::Stage::Write_Trace(&Trace, &Records).expect("write trace");
 
-	let Sample = Metrics::Sample_From_Traces(&[Trace]).expect("sample from trace");
+	let Sample =
+		Metrics::Sample_From_Traces(&[Trace]).expect("sample from trace");
 
 	assert_eq!(Sample.Stages.len(), 1);
 
@@ -1219,7 +1217,7 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 
 	assert!(JSON.contains("\"Schema\": \"land.performance.metrics/1\""));
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(&JSON).expect("metrics json");
 
 	assert!(Parsed["Selection"].is_null());
@@ -1243,12 +1241,12 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 
 	assert_eq!(Jsonl, Metrics::Render_JSONL(&Report));
 
-	let Rows:Vec<serde_json::Value> = Jsonl
+	let Rows: Vec<serde_json::Value> = Jsonl
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("metrics jsonl line"))
 		.collect();
 
-	let Kinds:Vec<&str> = Rows
+	let Kinds: Vec<&str> = Rows
 		.iter()
 		.map(|Each| Each["kind"].as_str().expect("jsonl kind"))
 		.collect();
@@ -1282,7 +1280,7 @@ fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
 		"    documentation-why reason=cold count=1",
 	];
 
-	let Text_Lines:Vec<&str> = Text.lines().collect();
+	let Text_Lines: Vec<&str> = Text.lines().collect();
 
 	assert_eq!(Text_Lines, Expected_Text);
 
@@ -1300,15 +1298,15 @@ fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
 	assert!(Metrics::Process_Sample(None, None).Side_Pass.is_none());
 
 	let Summary = Rest::CLI::Run::Inspect::Fact::SidePassCache::Summary {
-		Hits:5,
+		Hits: 5,
 
-		Misses:3,
+		Misses: 3,
 
-		Derived:3,
+		Derived: 3,
 
-		Published:2,
+		Published: 2,
 
-		Pruned:4,
+		Pruned: 4,
 	};
 
 	Holder.Record(&Summary);
@@ -1339,7 +1337,7 @@ fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
 
 	assert_eq!(JSON, Metrics::Render_JSON(&Report));
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(&JSON).expect("metrics json");
 
 	assert_eq!(Parsed["Side_Pass"]["Hits"], 5);
@@ -1367,7 +1365,7 @@ fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
 
 	assert!(JSONL.lines().any(|Line| Line.contains("\"kind\":\"side-pass\"")));
 
-	let Rows:Vec<serde_json::Value> = JSONL
+	let Rows: Vec<serde_json::Value> = JSONL
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("metrics jsonl line"))
 		.collect();
@@ -1390,56 +1388,64 @@ fn Metrics_Process_Sample_Reads_SidePass_Shared_Summary() {
 	Holder.Clear();
 }
 
-fn Budget_Row<'a>(Rows:&'a [serde_json::Value], ID:&str) -> &'a serde_json::Value {
+fn Budget_Row<'a>(
+	Rows: &'a [serde_json::Value],
+	ID: &str,
+) -> &'a serde_json::Value {
 	Rows.iter()
 		.find(|Each| Each["id"] == ID)
 		.unwrap_or_else(|| panic!("budget row {ID} missing"))
 }
 
 #[test]
-fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only() {
+fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only()
+ {
 	use LibraryMaintain::Performance::Metrics;
 
-	let Record = |Wall:u64| Hosted::Stage::Record {
-		Stage:String::from("Maintain.Gate"),
+	let Record = |Wall: u64| {
+		Hosted::Stage::Record {
+			Stage: String::from("Maintain.Gate"),
 
-		Owner:String::from("Element/Maintain/Configuration/Source/Gate.rs"),
+			Owner: String::from(
+				"Element/Maintain/Configuration/Source/Gate.rs",
+			),
 
-		Timestamp_Millis:0,
+			Timestamp_Millis: 0,
 
-		Wall_Millis:Wall,
+			Wall_Millis: Wall,
 
-		CPU_Millis:None,
+			CPU_Millis: None,
 
-		Peak_Memory_Bytes:None,
+			Peak_Memory_Bytes: None,
 
-		Input_Digest:None,
+			Input_Digest: None,
 
-		Output_Digest:None,
+			Output_Digest: None,
 
-		Cache:Hosted::Stage::Cache_Status::Miss,
+			Cache: Hosted::Stage::Cache_Status::Miss,
 
-		Why_Rebuilt:Hosted::Stage::Why_Rebuilt::Input_Changed,
+			Why_Rebuilt: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-		Changed:false,
+			Changed: false,
 
-		Success:true,
+			Success: true,
+		}
 	};
 
 	let Baseline = Metrics::Build(&Metrics::Sample {
-		Stages:vec![Record(100)],
+		Stages: vec![Record(100)],
 
-		Selection:Some(Metrics::Selection {
-			Selected_Total:4,
+		Selection: Some(Metrics::Selection {
+			Selected_Total: 4,
 
-			Impact:Some(Metrics::Impact_Selection {
-				Mode:String::from("selected"),
+			Impact: Some(Metrics::Impact_Selection {
+				Mode: String::from("selected"),
 
-				Owners:Common::Notice::ContainerCount::New(1),
+				Owners: Common::Notice::ContainerCount::New(1),
 
-				Producers:Common::Notice::ContainerCount::New(2),
+				Producers: Common::Notice::ContainerCount::New(2),
 
-				Total:Common::Notice::ContainerCount::New(5),
+				Total: Common::Notice::ContainerCount::New(5),
 
 				..Default::default()
 			}),
@@ -1447,41 +1453,43 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 			..Default::default()
 		}),
 
-		Verification_Prune:Some(LibraryMaintain::Validate::Incremental::Prune_Report {
-			Scanned:10,
+		Verification_Prune: Some(
+			LibraryMaintain::Validate::Incremental::Prune_Report {
+				Scanned: 10,
 
-			Kept:6,
+				Kept: 6,
 
-			Pruned:2,
+				Pruned: 2,
 
-			Corrupt:1,
+				Corrupt: 1,
 
-			Failed:0,
+				Failed: 0,
 
-			Reclaimed_Bytes:100,
+				Reclaimed_Bytes: 100,
 
-			Invalidated:1,
+				Invalidated: 1,
 
-			..Default::default()
-		}),
+				..Default::default()
+			},
+		),
 
 		..Default::default()
 	});
 
 	let Measured = Metrics::Build(&Metrics::Sample {
-		Stages:vec![Record(200)],
+		Stages: vec![Record(200)],
 
-		Selection:Some(Metrics::Selection {
-			Selected_Total:4,
+		Selection: Some(Metrics::Selection {
+			Selected_Total: 4,
 
-			Impact:Some(Metrics::Impact_Selection {
-				Mode:String::from("selected"),
+			Impact: Some(Metrics::Impact_Selection {
+				Mode: String::from("selected"),
 
-				Owners:Common::Notice::ContainerCount::New(1),
+				Owners: Common::Notice::ContainerCount::New(1),
 
-				Producers:Common::Notice::ContainerCount::New(4),
+				Producers: Common::Notice::ContainerCount::New(4),
 
-				Total:Common::Notice::ContainerCount::New(5),
+				Total: Common::Notice::ContainerCount::New(5),
 
 				..Default::default()
 			}),
@@ -1489,23 +1497,25 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 			..Default::default()
 		}),
 
-		Verification_Prune:Some(LibraryMaintain::Validate::Incremental::Prune_Report {
-			Scanned:10,
+		Verification_Prune: Some(
+			LibraryMaintain::Validate::Incremental::Prune_Report {
+				Scanned: 10,
 
-			Kept:5,
+				Kept: 5,
 
-			Pruned:4,
+				Pruned: 4,
 
-			Corrupt:1,
+				Corrupt: 1,
 
-			Failed:0,
+				Failed: 0,
 
-			Reclaimed_Bytes:50,
+				Reclaimed_Bytes: 50,
 
-			Invalidated:2,
+				Invalidated: 2,
 
-			..Default::default()
-		}),
+				..Default::default()
+			},
+		),
 
 		..Default::default()
 	});
@@ -1552,9 +1562,15 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 					Evaluation.Verdict.As_Str()
 				);
 
-				assert_eq!(Rows[Index]["evaluation"]["baseline"], Evaluation.Baseline);
+				assert_eq!(
+					Rows[Index]["evaluation"]["baseline"],
+					Evaluation.Baseline
+				);
 
-				assert_eq!(Rows[Index]["evaluation"]["measured"], Evaluation.Measured);
+				assert_eq!(
+					Rows[Index]["evaluation"]["measured"],
+					Evaluation.Measured
+				);
 
 				assert_eq!(
 					Rows[Index]["evaluation"]["tolerance_basis_points"],
@@ -1640,7 +1656,7 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	assert_eq!(Lines, Metrics::Budget::Evaluate_JSONL(&Measured, &Baseline));
 
-	let Parsed:Vec<serde_json::Value> = Lines
+	let Parsed: Vec<serde_json::Value> = Lines
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("budget jsonl line"))
 		.collect();
@@ -1679,18 +1695,15 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	let Report_JSONL = Metrics::Render_JSONL(&Measured);
 
-	assert!(!Report_JSONL
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"budget\"")));
+	assert!(
+		!Report_JSONL.lines().any(|Each| Each.contains("\"kind\":\"budget\""))
+	);
 
 	let Trace = Metrics::Build(&Metrics::Sample::default());
 
 	let Trace_Json = Metrics::Budget::Evaluate_JSON(&Trace, &Trace);
 
-	assert_eq!(
-		Trace_Json,
-		Metrics::Budget::Evaluate_JSON(&Trace, &Trace)
-	);
+	assert_eq!(Trace_Json, Metrics::Budget::Evaluate_JSON(&Trace, &Trace));
 
 	let Trace_Rows = Trace_Json["rows"].as_array().expect("trace rows");
 
@@ -1715,21 +1728,22 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 
 	let Trace_Lines = Metrics::Budget::Evaluate_JSONL(&Trace, &Trace);
 
-	assert_eq!(
-		Trace_Lines,
-		Metrics::Budget::Evaluate_JSONL(&Trace, &Trace)
-	);
+	assert_eq!(Trace_Lines, Metrics::Budget::Evaluate_JSONL(&Trace, &Trace));
 
-	let Trace_Parsed:Vec<serde_json::Value> = Trace_Lines
+	let Trace_Parsed: Vec<serde_json::Value> = Trace_Lines
 		.lines()
-		.map(|Each| serde_json::from_str(Each).expect("trace budget jsonl line"))
+		.map(|Each| {
+			serde_json::from_str(Each).expect("trace budget jsonl line")
+		})
 		.collect();
 
 	assert_eq!(Trace_Parsed.len(), Metrics::Budget::Rows().len());
 
-	assert!(Trace_Parsed
-		.iter()
-		.all(|Each| Each["kind"] == "budget" && Each["evaluation"].is_null()));
+	assert!(
+		Trace_Parsed.iter().all(|Each| {
+			Each["kind"] == "budget" && Each["evaluation"].is_null()
+		})
+	);
 
 	assert!(Metrics::Budget::Check(&Trace, &Trace).is_ok());
 }
@@ -1737,19 +1751,19 @@ fn Metrics_Budget_Verdict_JSON_JSONL_Export_Covers_Closure_Prune_And_Trace_Only(
 #[test]
 fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:2,
+		Pruned: 2,
 
-		Corrupt:1,
+		Corrupt: 1,
 
-		Failed:0,
+		Failed: 0,
 
-		Reclaimed_Bytes:1024,
+		Reclaimed_Bytes: 1024,
 
-		Invalidated:1,
+		Invalidated: 1,
 
 		..Default::default()
 	};
@@ -1761,30 +1775,36 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 	Closure.Stages.push(String::from("gate"));
 
 	let Report = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Some(Prune),
+		Verification_Prune: Some(Prune),
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:Some(serde_json::json!({"shards": [], "error": "unreadable"})),
+		Shard_Provenance: Some(
+			serde_json::json!({"shards": [], "error": "unreadable"}),
+		),
 
-		Certificate_Outcomes:Some(serde_json::json!({"collector": null, "outcomes": []})),
+		Certificate_Outcomes: Some(
+			serde_json::json!({"collector": null, "outcomes": []}),
+		),
 	};
 
-	let Lines:Vec<serde_json::Value> = Report
+	let Lines: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("pipeline jsonl line"))
 		.collect();
 
-	let Kinds:Vec<&str> = Lines
+	let Kinds: Vec<&str> = Lines
 		.iter()
 		.map(|Each| Each["kind"].as_str().expect("jsonl kind"))
 		.collect();
@@ -1809,34 +1829,36 @@ fn Pipeline_JSONL_Emits_Carried_ShardCertificateAndImpactLinesOnce() {
 	assert_eq!(Lines[1]["shard_provenance"]["error"], "unreadable");
 
 	assert_eq!(
-		Lines[2]["certificate_outcomes"]["outcomes"]
-			.as_array()
-			.map(Vec::len),
+		Lines[2]["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
 		Some(0)
 	);
 
 	let Without = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	let Without_Lines:Vec<serde_json::Value> = Without
+	let Without_Lines: Vec<serde_json::Value> = Without
 		.To_JSONL()
 		.lines()
-		.map(|Each| serde_json::from_str(Each).expect("bypass pipeline jsonl line"))
+		.map(|Each| {
+			serde_json::from_str(Each).expect("bypass pipeline jsonl line")
+		})
 		.collect();
 
 	assert_eq!(Without_Lines.len(), 1);
@@ -1857,19 +1879,19 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:2,
+		Pruned: 2,
 
-		Corrupt:1,
+		Corrupt: 1,
 
-		Failed:0,
+		Failed: 0,
 
-		Reclaimed_Bytes:1024,
+		Reclaimed_Bytes: 1024,
 
-		Invalidated:1,
+		Invalidated: 1,
 
 		..Default::default()
 	};
@@ -1893,21 +1915,23 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 	Closure.Reasons.push(String::from("changed"));
 
 	let Report = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Some(Prune),
+		Verification_Prune: Some(Prune),
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	let Row = Metrics::Pipeline_Row::From_Report(&Report);
@@ -1928,57 +1952,64 @@ fn Metrics_Pipeline_Row_Text_Projects_Impact_And_Prune_Additively() {
 		"  pipeline-verification-prune: scanned=5 kept=3 pruned=2 corrupt=1 failed=0 reclaimed_bytes=1024 invalidated=1 namespaces=0"
 	);
 
-	assert!(Command::Pipeline_Row_Text(&Metrics::Pipeline_Row::default()).is_empty());
+	assert!(
+		Command::Pipeline_Row_Text(&Metrics::Pipeline_Row::default())
+			.is_empty()
+	);
 
 	let Only_Impact = LibraryMaintain::Build::Pipeline::Report {
-		Selection:None,
+		Selection: None,
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Report.Impact.clone(),
+		Impact: Report.Impact.clone(),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	let Impact_Lines =
-		Command::Pipeline_Row_Text(&Metrics::Pipeline_Row::From_Report(&Only_Impact));
+	let Impact_Lines = Command::Pipeline_Row_Text(
+		&Metrics::Pipeline_Row::From_Report(&Only_Impact),
+	);
 
 	assert_eq!(Impact_Lines.len(), 1);
 
 	assert!(Impact_Lines[0].starts_with("  pipeline-impact: mode=full"));
 
 	let Only_Prune = LibraryMaintain::Build::Pipeline::Report {
-		Selection:None,
+		Selection: None,
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Report.Verification_Prune.clone(),
+		Verification_Prune: Report.Verification_Prune.clone(),
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	let Prune_Lines =
-		Command::Pipeline_Row_Text(&Metrics::Pipeline_Row::From_Report(&Only_Prune));
+	let Prune_Lines = Command::Pipeline_Row_Text(
+		&Metrics::Pipeline_Row::From_Report(&Only_Prune),
+	);
 
 	assert_eq!(Prune_Lines.len(), 1);
 
-	assert!(Prune_Lines[0].starts_with("  pipeline-verification-prune: scanned=5"));
+	assert!(
+		Prune_Lines[0].starts_with("  pipeline-verification-prune: scanned=5")
+	);
 }
 
 #[test]
@@ -1986,19 +2017,19 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:2,
+		Pruned: 2,
 
-		Corrupt:1,
+		Corrupt: 1,
 
-		Failed:0,
+		Failed: 0,
 
-		Reclaimed_Bytes:1024,
+		Reclaimed_Bytes: 1024,
 
-		Invalidated:1,
+		Invalidated: 1,
 
 		..Default::default()
 	};
@@ -2012,111 +2043,113 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 	Closure.Stages.push(String::from("gate"));
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:vec![LibraryMaintain::Build::Pipeline::Stage_Outcome {
-			Stage:LibraryMaintain::Build::Pipeline::Stage::Gate,
+		Stages: vec![LibraryMaintain::Build::Pipeline::Stage_Outcome {
+			Stage: LibraryMaintain::Build::Pipeline::Stage::Gate,
 
-			ID:LibraryMaintain::Build::Pipeline::Stage::Gate.ID().to_string(),
+			ID: LibraryMaintain::Build::Pipeline::Stage::Gate.ID().to_string(),
 
-			Status:LibraryMaintain::Build::Pipeline::Status::Ran,
+			Status: LibraryMaintain::Build::Pipeline::Status::Ran,
 
-			Cache:Some(Hosted::Stage::Cache_Status::Uncached),
+			Cache: Some(Hosted::Stage::Cache_Status::Uncached),
 
-			Why:Some(Hosted::Stage::Why_Rebuilt::Cache_Disabled),
+			Why: Some(Hosted::Stage::Why_Rebuilt::Cache_Disabled),
 
-			Changed:true,
+			Changed: true,
 
-			Detail:String::from("ok"),
+			Detail: String::from("ok"),
 		}],
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Some(Prune),
+		Verification_Prune: Some(Prune),
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:Some(serde_json::json!({
+		Shard_Provenance: Some(serde_json::json!({
 			"shards": [],
 			"shard_outcomes": [],
 			"certificate_outcomes": [],
 			"certificate_cache": null,
 		})),
 
-		Certificate_Outcomes:Some(serde_json::json!({
+		Certificate_Outcomes: Some(serde_json::json!({
 			"collector": null,
 			"outcomes": [],
 		})),
 	};
 
 	let Report = Metrics::Build(&Metrics::Sample {
-		Cache_Layout:vec![Metrics::Cache_Layout_Row {
-			Kind:String::from("stage-cache"),
+		Cache_Layout: vec![Metrics::Cache_Layout_Row {
+			Kind: String::from("stage-cache"),
 
-			Present:true,
+			Present: true,
 
-			Entries:2,
+			Entries: 2,
 
-			Objects:1,
+			Objects: 1,
 
-			Total_Bytes:180,
+			Total_Bytes: 180,
 
-			Collects:3,
+			Collects: 3,
 
-			Last_Corrupt_Removed:1,
+			Last_Corrupt_Removed: 1,
 
 			..Default::default()
 		}],
 
-		Documentation:Some(Metrics::Documentation::Row {
-			Template_Card_Misses:2,
+		Documentation: Some(Metrics::Documentation::Row {
+			Template_Card_Misses: 2,
 
-			Manual_Page_Misses:3,
+			Manual_Page_Misses: 3,
 
-			Publish_Repairs:4,
+			Publish_Repairs: 4,
 
-			Reused_Cards:5,
+			Reused_Cards: 5,
 
-			Rendered_Pages:6,
-
-			..Default::default()
-		}),
-
-		Package:Some(Metrics::Package::Row {
-			Copy_Misses:2,
-
-			Stage_Misses:1,
-
-			Reused:3,
-
-			Copied:4,
-
-			Copied_Bytes:100,
-
-			Copy_Wall_Millis:10,
-
-			Stage_Wall_Millis:20,
+			Rendered_Pages: 6,
 
 			..Default::default()
 		}),
 
-		Execution:Some(Metrics::Execution_Row {
-			Tracked:2,
+		Package: Some(Metrics::Package::Row {
+			Copy_Misses: 2,
 
-			Direct:3,
+			Stage_Misses: 1,
 
-			Normal:Metrics::Lane_Row {
-				Capacity:4,
+			Reused: 3,
 
-				Active:1,
+			Copied: 4,
 
-				Submitted:5,
+			Copied_Bytes: 100,
 
-				Completed:4,
+			Copy_Wall_Millis: 10,
 
-				Rejected:1,
+			Stage_Wall_Millis: 20,
+
+			..Default::default()
+		}),
+
+		Execution: Some(Metrics::Execution_Row {
+			Tracked: 2,
+
+			Direct: 3,
+
+			Normal: Metrics::Lane_Row {
+				Capacity: 4,
+
+				Active: 1,
+
+				Submitted: 5,
+
+				Completed: 4,
+
+				Rejected: 1,
 
 				..Default::default()
 			},
@@ -2124,7 +2157,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 			..Default::default()
 		}),
 
-		Pipeline:Some(Metrics::Pipeline_Row::From_Report(&Pipeline)),
+		Pipeline: Some(Metrics::Pipeline_Row::From_Report(&Pipeline)),
 
 		..Default::default()
 	});
@@ -2145,8 +2178,9 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	assert!(Doc_Line.contains("rendered_pages=6"), "{Doc_Line}");
 
-	let Package_Line =
-		Command::Package_Row_Text(Report.Package.as_ref().expect("package row"));
+	let Package_Line = Command::Package_Row_Text(
+		Report.Package.as_ref().expect("package row"),
+	);
 
 	assert!(Package_Line.starts_with("  package: "));
 
@@ -2194,7 +2228,10 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	assert!(Execution_Line.contains("normal_rejected=1"), "{Execution_Line}");
 
-	assert!(Execution_Line.contains("interactive_capacity=0"), "{Execution_Line}");
+	assert!(
+		Execution_Line.contains("interactive_capacity=0"),
+		"{Execution_Line}"
+	);
 
 	let Row = Report.Pipeline.as_ref().expect("pipeline row");
 
@@ -2244,8 +2281,9 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 		"  pipeline-certificate-outcomes: rows=0 collector=false"
 	);
 
-	let Json:serde_json::Value = serde_json::from_str(&Metrics::Render_JSON(&Report))
-		.expect("metrics json");
+	let Json: serde_json::Value =
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("metrics json");
 
 	assert_eq!(Json["Documentation"]["Template_Card_Misses"], 2);
 
@@ -2265,7 +2303,7 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 
 	let Jsonl = Metrics::Render_JSONL(&Report);
 
-	let Rows:Vec<serde_json::Value> = Jsonl
+	let Rows: Vec<serde_json::Value> = Jsonl
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("metrics jsonl line"))
 		.collect();
@@ -2357,14 +2395,17 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 		.find(|Each| Each["kind"] == "pipeline-certificate-outcomes")
 		.expect("pipeline-certificate-outcomes line");
 
-	assert!(Pipeline_Certificate["certificate_outcomes"]["outcomes"].is_array());
+	assert!(
+		Pipeline_Certificate["certificate_outcomes"]["outcomes"].is_array()
+	);
 
 	assert!(!Jsonl.contains("\"kind\":\"budget\""));
 
 	let Trace = Metrics::Build(&Metrics::Sample::default());
 
-	let Trace_Json:serde_json::Value =
-		serde_json::from_str(&Metrics::Render_JSON(&Trace)).expect("trace json");
+	let Trace_Json: serde_json::Value =
+		serde_json::from_str(&Metrics::Render_JSON(&Trace))
+			.expect("trace json");
 
 	assert!(Trace_Json["Selection"].is_null());
 
@@ -2404,11 +2445,15 @@ fn Metrics_Report_Text_Rows_And_JSON_JSONL_Surfaces_Are_Consistent() {
 		);
 	}
 
-	assert!(Command::Pipeline_Row_Text(&Metrics::Pipeline_Row::default()).is_empty());
+	assert!(
+		Command::Pipeline_Row_Text(&Metrics::Pipeline_Row::default())
+			.is_empty()
+	);
 }
 
 #[test]
-fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDescribing() {
+fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDescribing()
+ {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let Report = Metrics::Build(&Metrics::Sample::default());
@@ -2423,21 +2468,23 @@ fn Metrics_Schema_Text_And_JSON_Schema_Are_Exposed_While_JSONL_Stays_Kind_SelfDe
 		"performance metrics: stages=0 owners=0 runs=0 failed=0\nschema: land.performance.metrics/1\n"
 	);
 
-	let Json:serde_json::Value =
-		serde_json::from_str(&Metrics::Render_JSON(&Report)).expect("metrics json");
+	let Json: serde_json::Value =
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("metrics json");
 
 	assert_eq!(Json["Schema"], "land.performance.metrics/1");
 
 	assert_eq!(Metrics::Render_JSON(&Report), Metrics::Render_JSON(&Report));
 
 	let Round: Metrics::Report =
-		serde_json::from_str(&Metrics::Render_JSON(&Report)).expect("metrics round trip");
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("metrics round trip");
 
 	assert_eq!(Round, Report);
 
 	let Jsonl = Metrics::Render_JSONL(&Report);
 
-	let Lines:Vec<&str> = Jsonl.lines().collect();
+	let Lines: Vec<&str> = Jsonl.lines().collect();
 
 	assert_eq!(Lines.len(), 1);
 
@@ -2453,378 +2500,370 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 	let mut Report = Metrics::Build(&Metrics::Sample::default());
 
 	Report.Stages = vec![Metrics::Stage_Row {
-		Stage:String::from("Maintain.Gate"),
+		Stage: String::from("Maintain.Gate"),
 
-		Owner:String::from("Element/Maintain/Configuration/Source/Gate.rs"),
+		Owner: String::from("Element/Maintain/Configuration/Source/Gate.rs"),
 
-		Runs:1,
+		Runs: 1,
 
-		Misses:1,
+		Misses: 1,
 
-		Changed:1,
+		Changed: 1,
 
-		Wall_Millis:10,
+		Wall_Millis: 10,
 
-		Wall_Millis_Max:10,
+		Wall_Millis_Max: 10,
 
-		CPU_Millis:8,
+		CPU_Millis: 8,
 
-		Peak_Memory_Max:1024,
+		Peak_Memory_Max: 1024,
 
-		Hit_Wall_Millis:0,
+		Hit_Wall_Millis: 0,
 
-		Rebuild_Wall_Millis:10,
+		Rebuild_Wall_Millis: 10,
 
-		Why:vec![Metrics::Why_Row {
-			Reason:String::from("cold"),
-
-			Count:1,
-		}],
+		Why: vec![Metrics::Why_Row { Reason: String::from("cold"), Count: 1 }],
 
 		..Default::default()
 	}];
 
 	Report.Cache = Some(Metrics::Cache_Row {
-		Hits:1,
+		Hits: 1,
 
-		Writes:9,
+		Writes: 9,
 
-		Expired:1,
+		Expired: 1,
 
-		Corrupt_Removed:2,
+		Corrupt_Removed: 2,
 
-		Temps:3,
+		Temps: 3,
 
-		Objects:4,
+		Objects: 4,
 
-		Leased_Refused:1,
+		Leased_Refused: 1,
 
-		Locked_Refused:1,
+		Locked_Refused: 1,
 
-		Pruned:5,
+		Pruned: 5,
 
-		Compaction_Evaluations:2,
+		Compaction_Evaluations: 2,
 
-		Compactions:1,
+		Compactions: 1,
 
-		Compaction_Skipped:1,
+		Compaction_Skipped: 1,
 
-		Compaction_Reclaimed_Bytes:1024,
+		Compaction_Reclaimed_Bytes: 1024,
 
-		Compaction_Last_Reclaimable_Bytes:2048,
+		Compaction_Last_Reclaimable_Bytes: 2048,
 
-		Compaction_Last_Reclaimed_Bytes:512,
+		Compaction_Last_Reclaimed_Bytes: 512,
 
-		Garbage_Removed:6,
+		Garbage_Removed: 6,
 
-		Garbage_Errors:1,
+		Garbage_Errors: 1,
 
-		Migration_Migrated:7,
+		Migration_Migrated: 7,
 
-		Migration_Kept:8,
+		Migration_Kept: 8,
 
-		Migration_Undecodable:1,
+		Migration_Undecodable: 1,
 
-		Migration_Rolled_Back:1,
+		Migration_Rolled_Back: 1,
 
-		Migration_Index_Repaired:1,
+		Migration_Index_Repaired: 1,
 
-		Migration_Index_Removed:1,
+		Migration_Index_Removed: 1,
 
-		Migration_Manifest_Repaired:1,
+		Migration_Manifest_Repaired: 1,
 
-		Corruption_Isolated:1,
+		Corruption_Isolated: 1,
 
-		Shards:vec![Metrics::Cache_Shard_Row {
-			Label:String::from("contract"),
+		Shards: vec![Metrics::Cache_Shard_Row {
+			Label: String::from("contract"),
 
-			Compaction_Evaluations:1,
+			Compaction_Evaluations: 1,
 
-			Compactions:1,
+			Compactions: 1,
 
-			Compaction_No_Progress:1,
+			Compaction_No_Progress: 1,
 
-			Compaction_Skipped:1,
+			Compaction_Skipped: 1,
 
-			Compaction_Failed:0,
+			Compaction_Failed: 0,
 
-			Compaction_Reclaimed_Bytes:64,
+			Compaction_Reclaimed_Bytes: 64,
 
-			Compaction_Last_Reclaimable_Bytes:128,
+			Compaction_Last_Reclaimable_Bytes: 128,
 
-			Compaction_Last_Reclaimed_Bytes:32,
+			Compaction_Last_Reclaimed_Bytes: 32,
 
-			Garbage_Removed:2,
+			Garbage_Removed: 2,
 
-			Garbage_Errors:1,
+			Garbage_Errors: 1,
 
-			Migration_Migrated:1,
+			Migration_Migrated: 1,
 
-			Migration_Kept:1,
+			Migration_Kept: 1,
 
-			Migration_Undecodable:0,
+			Migration_Undecodable: 0,
 
-			Migration_Rolled_Back:0,
+			Migration_Rolled_Back: 0,
 
-			Migration_Index_Repaired:1,
+			Migration_Index_Repaired: 1,
 
-			Migration_Index_Removed:1,
+			Migration_Index_Removed: 1,
 
-			Migration_Manifest_Repaired:1,
+			Migration_Manifest_Repaired: 1,
 
-			Corruption_Isolated:1,
+			Corruption_Isolated: 1,
 		}],
 
 		..Default::default()
 	});
 
 	Report.Fact_Scan = Some(Metrics::Fact_Row {
-		Files:10,
+		Files: 10,
 
-		Scanned:8,
+		Scanned: 8,
 
-		Skipped:2,
+		Skipped: 2,
 
-		Symbols_Cached:4,
+		Symbols_Cached: 4,
 
-		Symbols_Parsed:3,
+		Symbols_Parsed: 3,
 
-		Bytes_Cached:50,
+		Bytes_Cached: 50,
 
-		Cache_Writes:1,
+		Cache_Writes: 1,
 
-		Cache_Errors:1,
+		Cache_Errors: 1,
 
-		Pruned:1,
+		Pruned: 1,
 
-		Index_Updates:1,
+		Index_Updates: 1,
 
-		Manifest_Writes:1,
+		Manifest_Writes: 1,
 
-		Cache_Enabled:true,
+		Cache_Enabled: true,
 
-		Cache_Read_Only:false,
+		Cache_Read_Only: false,
 
-		Threads:4,
+		Threads: 4,
 
-		Read_Ms:5,
+		Read_Ms: 5,
 
-		Symbols_Ms:6,
+		Symbols_Ms: 6,
 
-		Collect_Ms:7,
+		Collect_Ms: 7,
 
-		Merge_Ms:8,
+		Merge_Ms: 8,
 
 		..Default::default()
 	});
 
 	Report.Scan = Some(Metrics::Scan_Row {
-		File_Hits:1,
+		File_Hits: 1,
 
-		Parsed_Persisted_Hits:2,
+		Parsed_Persisted_Hits: 2,
 
-		Parsed_Persisted_Misses:1,
+		Parsed_Persisted_Misses: 1,
 
-		Parsed_Writes:3,
+		Parsed_Writes: 3,
 
-		Directory_Persisted_Hits:4,
+		Directory_Persisted_Hits: 4,
 
-		Directory_Persisted_Misses:1,
+		Directory_Persisted_Misses: 1,
 
-		Directory_Writes:5,
+		Directory_Writes: 5,
 
-		Gc_Runs:6,
+		Gc_Runs: 6,
 
-		Gc_Removed:7,
+		Gc_Removed: 7,
 
-		Gc_Kept:8,
+		Gc_Kept: 8,
 
-		Gc_Errors:1,
+		Gc_Errors: 1,
 
 		..Default::default()
 	});
 
 	Report.Documentation = Some(Metrics::Documentation::Row {
-		Template_Card_Hits:1,
+		Template_Card_Hits: 1,
 
-		Why:vec![Metrics::Why_Row {
-			Reason:String::from("cold"),
-
-			Count:2,
-		}],
+		Why: vec![Metrics::Why_Row { Reason: String::from("cold"), Count: 2 }],
 
 		..Default::default()
 	});
 
 	Report.Package = Some(Metrics::Package::Row {
-		Copy_Misses:1,
+		Copy_Misses: 1,
 
-		Copy_Why:vec![Metrics::Why_Row {
-			Reason:String::from("input-changed"),
+		Copy_Why: vec![Metrics::Why_Row {
+			Reason: String::from("input-changed"),
 
-			Count:1,
+			Count: 1,
 		}],
 
-		Stage_Why:vec![Metrics::Why_Row {
-			Reason:String::from("cold"),
+		Stage_Why: vec![Metrics::Why_Row {
+			Reason: String::from("cold"),
 
-			Count:2,
+			Count: 2,
 		}],
 
 		..Default::default()
 	});
 
 	Report.Selection = Some(Metrics::Selection_Row {
-		Selection:Metrics::Selection {
-			Mode:String::from("selected"),
+		Selection: Metrics::Selection {
+			Mode: String::from("selected"),
 
-			Changed_Files:2,
+			Changed_Files: 2,
 
-			Selected_Rows:1,
+			Selected_Rows: 1,
 
-			Selected_Generators:2,
+			Selected_Generators: 2,
 
-			Selected_Validators:3,
+			Selected_Validators: 3,
 
-			Selected_Gates:4,
+			Selected_Gates: 4,
 
-			Selected_Unit_Tests:5,
+			Selected_Unit_Tests: 5,
 
-			Selected_Vitest_Tests:6,
+			Selected_Vitest_Tests: 6,
 
-			Selected_Scenarios:7,
+			Selected_Scenarios: 7,
 
-			Selected_Probes:8,
+			Selected_Probes: 8,
 
-			Selected_Shards:9,
+			Selected_Shards: 9,
 
-			Selected_Total:45,
+			Selected_Total: 45,
 
 			..Default::default()
 		},
 
-		Outcome_Runs:1,
+		Outcome_Runs: 1,
 
-		Outcome_Hits:1,
+		Outcome_Hits: 1,
 
-		Outcome_Executed:0,
+		Outcome_Executed: 0,
 	});
 
 	Report.Verification = Some(Metrics::Verification_Row {
-		Test_Skips:3,
+		Test_Skips: 3,
 
-		Test_Changed:1,
+		Test_Changed: 1,
 
-		Test_Hit_Wall_Millis:4,
+		Test_Hit_Wall_Millis: 4,
 
-		Test_Rebuild_Wall_Millis:5,
+		Test_Rebuild_Wall_Millis: 5,
 
-		Shard_Wall_Millis:6,
+		Shard_Wall_Millis: 6,
 
-		Scenario_Rebuild_Wall_Millis:7,
+		Scenario_Rebuild_Wall_Millis: 7,
 
-		Outcomes_Hits:1,
+		Outcomes_Hits: 1,
 
-		Outcomes_Misses:2,
+		Outcomes_Misses: 2,
 
-		Outcomes_Repairs:3,
+		Outcomes_Repairs: 3,
 
-		Outcomes_Skips:4,
+		Outcomes_Skips: 4,
 
-		Outcomes_Uncached:5,
+		Outcomes_Uncached: 5,
 
-		Outcomes_Passed:6,
+		Outcomes_Passed: 6,
 
-		Outcomes_Failed:7,
+		Outcomes_Failed: 7,
 
-		Test_Why:vec![Metrics::Why_Row {
-			Reason:String::from("cold"),
+		Test_Why: vec![Metrics::Why_Row {
+			Reason: String::from("cold"),
 
-			Count:2,
+			Count: 2,
 		}],
 
-		Outcome_Stages:vec![Metrics::Outcome_Stage_Row {
-			Stage:String::from("Maintain.Gate"),
+		Outcome_Stages: vec![Metrics::Outcome_Stage_Row {
+			Stage: String::from("Maintain.Gate"),
 
-			Total:2,
+			Total: 2,
 
-			Hits:1,
+			Hits: 1,
 
-			Misses:1,
+			Misses: 1,
 
-			Passed:1,
+			Passed: 1,
 		}],
 
-		Shard_Roots:vec![Metrics::Shard_Root_Row {
-			Shard:String::from("Contract"),
+		Shard_Roots: vec![Metrics::Shard_Root_Row {
+			Shard: String::from("Contract"),
 
-			Root:String::from("root-abc"),
+			Root: String::from("root-abc"),
 		}],
 
-		Shard_Root_All:String::from("root-all"),
+		Shard_Root_All: String::from("root-all"),
 
-		Certificate_Outcomes:vec![Metrics::Certificate_Outcome_Row {
-			Name:String::from("c"),
+		Certificate_Outcomes: vec![Metrics::Certificate_Outcome_Row {
+			Name: String::from("c"),
 
-			Cache:String::from("hit"),
+			Cache: String::from("hit"),
 
-			Why:String::from("current"),
+			Why: String::from("current"),
 
-			Passed:true,
+			Passed: true,
 
-			Input_Digest:String::from("in"),
+			Input_Digest: String::from("in"),
 
-			Output_Digest:String::from("out"),
+			Output_Digest: String::from("out"),
 		}],
 
-		Certificate_Outcome_Hits:1,
+		Certificate_Outcome_Hits: 1,
 
-		Certificate_Outcome_Misses:0,
+		Certificate_Outcome_Misses: 0,
 
-		Certificate_Outcome_Passed:1,
+		Certificate_Outcome_Passed: 1,
 
-		Certificate_Outcome_Failed:0,
+		Certificate_Outcome_Failed: 0,
 
-		Certificate:Some(Metrics::Certificate::Row {
-			Hits:1,
+		Certificate: Some(Metrics::Certificate::Row {
+			Hits: 1,
 
-			Misses:0,
+			Misses: 0,
 
-			Rechecks:0,
+			Rechecks: 0,
 
-			Recorded:1,
+			Recorded: 1,
 
-			Certificates:vec![Metrics::Certificate::Certificate_Row {
-				Name:String::from("cert"),
+			Certificates: vec![Metrics::Certificate::Certificate_Row {
+				Name: String::from("cert"),
 
-				Hits:1,
+				Hits: 1,
 
-				Misses:0,
+				Misses: 0,
 
-				Rechecks:0,
+				Rechecks: 0,
 
-				Recorded:1,
+				Recorded: 1,
 			}],
 		}),
 
-		Test:Some(Metrics::Test_Selection {
-			Mode:String::from("selected"),
+		Test: Some(Metrics::Test_Selection {
+			Mode: String::from("selected"),
 
-			Changed_Files:3,
+			Changed_Files: 3,
 
-			Unmapped_Files:1,
+			Unmapped_Files: 1,
 
-			Selected_Suites:2,
+			Selected_Suites: 2,
 
 			..Default::default()
 		}),
 
-		Shard_Provenance:vec![Metrics::Shard_Provenance_Row {
-			Shard:String::from("Contract"),
+		Shard_Provenance: vec![Metrics::Shard_Provenance_Row {
+			Shard: String::from("Contract"),
 
-			Root:String::from("root-abc"),
+			Root: String::from("root-abc"),
 
-			Runs:0,
+			Runs: 0,
 
 			..Default::default()
 		}],
@@ -2832,39 +2871,42 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		..Default::default()
 	});
 
-	Report.Verification_Prune = Some(LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:4,
+	Report.Verification_Prune =
+		Some(LibraryMaintain::Validate::Incremental::Prune_Report {
+			Scanned: 4,
 
-		Kept:2,
+			Kept: 2,
 
-		Pruned:1,
+			Pruned: 1,
 
-		Corrupt:1,
+			Corrupt: 1,
 
-		Failed:0,
+			Failed: 0,
 
-		Reclaimed_Bytes:64,
+			Reclaimed_Bytes: 64,
 
-		Invalidated:1,
+			Invalidated: 1,
 
-		Namespaces:vec![LibraryMaintain::Validate::Incremental::Prune_Namespace_Row {
-			Namespace:String::from("maintain-test"),
+			Namespaces: vec![
+				LibraryMaintain::Validate::Incremental::Prune_Namespace_Row {
+					Namespace: String::from("maintain-test"),
 
-			Stage:String::from("Maintain.Test"),
+					Stage: String::from("Maintain.Test"),
 
-			Scanned:4,
+					Scanned: 4,
 
-			Kept:2,
+					Kept: 2,
 
-			Pruned:1,
+					Pruned: 1,
 
-			Corrupt:1,
+					Corrupt: 1,
 
-			Failed:0,
-		}],
+					Failed: 0,
+				},
+			],
 
-		..Default::default()
-	});
+			..Default::default()
+		});
 
 	Report.Pipeline = Some(Metrics::Pipeline_Row {
 		Selection:Some(String::from("regenerate")),
@@ -2997,9 +3039,13 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Stage_Lines[1], "    stage-why reason=cold count=1");
 
-	let Cache_Lines = Command::Cache_Row_Detail_Text(Report.Cache.as_ref().expect("cache"));
+	let Cache_Lines =
+		Command::Cache_Row_Detail_Text(Report.Cache.as_ref().expect("cache"));
 
-	assert_eq!(Cache_Lines, Command::Cache_Row_Detail_Text(Report.Cache.as_ref().expect("cache")));
+	assert_eq!(
+		Cache_Lines,
+		Command::Cache_Row_Detail_Text(Report.Cache.as_ref().expect("cache"))
+	);
 
 	assert_eq!(Cache_Lines.len(), 2);
 
@@ -3099,23 +3145,21 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		"outcomes_passed=6",
 		"outcomes_failed=7",
 	] {
-		assert!(Verification_Lines[0].contains(Part), "{Part}: {}", Verification_Lines[0]);
+		assert!(
+			Verification_Lines[0].contains(Part),
+			"{Part}: {}",
+			Verification_Lines[0]
+		);
 	}
 
-	assert_eq!(
-		Verification_Lines[1],
-		"    test-why reason=cold count=2"
-	);
+	assert_eq!(Verification_Lines[1], "    test-why reason=cold count=2");
 
 	assert_eq!(
 		Verification_Lines[2],
 		"    outcome-stage Maintain.Gate total=2 hits=1 misses=1 passed=1"
 	);
 
-	assert_eq!(
-		Verification_Lines[3],
-		"    shard-root Contract root=root-abc"
-	);
+	assert_eq!(Verification_Lines[3], "    shard-root Contract root=root-abc");
 
 	assert_eq!(
 		Verification_Lines[4],
@@ -3268,7 +3312,8 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		assert!(Fact_Line.contains(Part), "{Part}: {Fact_Line}");
 	}
 
-	let Scan_Line = Command::Scan_Row_Detail_Text(Report.Scan.as_ref().expect("scan row"));
+	let Scan_Line =
+		Command::Scan_Row_Detail_Text(Report.Scan.as_ref().expect("scan row"));
 
 	assert!(Scan_Line.starts_with("  scan-cache-detail: "));
 
@@ -3287,7 +3332,9 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		assert!(Scan_Line.contains(Part), "{Part}: {Scan_Line}");
 	}
 
-	let Package_Why = Command::Package_Row_Why_Text(Report.Package.as_ref().expect("package"));
+	let Package_Why = Command::Package_Row_Why_Text(
+		Report.Package.as_ref().expect("package"),
+	);
 
 	assert_eq!(
 		Package_Why,
@@ -3310,7 +3357,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Text, Command::Report_Text(&Report));
 
-	let Text_Lines:Vec<&str> = Text.lines().collect();
+	let Text_Lines: Vec<&str> = Text.lines().collect();
 
 	let Expected_Prefixes = vec![
 		"performance metrics: stages=",
@@ -3374,8 +3421,9 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		);
 	}
 
-	let Json:serde_json::Value =
-		serde_json::from_str(&Metrics::Render_JSON(&Report)).expect("metrics json");
+	let Json: serde_json::Value =
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("metrics json");
 
 	assert_eq!(Json["Cache"]["Writes"], 9);
 	assert_eq!(Json["Stages"][0]["Changed"], 1);
@@ -3384,28 +3432,53 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 	assert_eq!(Json["Scan"]["Gc_Runs"], 6);
 	assert_eq!(Json["Selection"]["Selection"]["Changed_Files"], 2);
 	assert_eq!(Json["Verification"]["Test_Why"][0]["Reason"], "cold");
-	assert_eq!(Json["Verification"]["Outcome_Stages"][0]["Stage"], "Maintain.Gate");
+	assert_eq!(
+		Json["Verification"]["Outcome_Stages"][0]["Stage"],
+		"Maintain.Gate"
+	);
 	assert_eq!(Json["Verification"]["Shard_Roots"][0]["Shard"], "Contract");
 	assert_eq!(Json["Verification"]["Certificate_Outcomes"][0]["Name"], "c");
-	assert_eq!(Json["Verification"]["Certificate"]["Certificates"][0]["Name"], "cert");
+	assert_eq!(
+		Json["Verification"]["Certificate"]["Certificates"][0]["Name"],
+		"cert"
+	);
 	assert_eq!(Json["Verification"]["Test"]["Changed_Files"], 3);
 	assert_eq!(Json["Verification"]["Shard_Provenance"][0]["Runs"], 0);
-	assert_eq!(Json["Verification_Prune"]["Namespaces"][0]["Namespace"], "maintain-test");
-	assert_eq!(Json["Pipeline"]["Verification_Prune"]["Namespaces"][0]["Namespace"], "maintain-regenerate");
+	assert_eq!(
+		Json["Verification_Prune"]["Namespaces"][0]["Namespace"],
+		"maintain-test"
+	);
+	assert_eq!(
+		Json["Pipeline"]["Verification_Prune"]["Namespaces"][0]["Namespace"],
+		"maintain-regenerate"
+	);
 	assert_eq!(Json["Pipeline"]["Shard_Provenance"]["root_all"], "all-root");
-	assert_eq!(Json["Pipeline"]["Certificate_Outcomes"]["outcomes"][0]["name"], "cert");
-	assert_eq!(Json["Pipeline"]["Shard_Provenance"]["shard_outcomes"][0]["input_digest"], "shard-in");
-	assert_eq!(Json["Pipeline"]["Certificate_Outcomes"]["outcomes"][0]["configuration_digest"], "cert-config");
+	assert_eq!(
+		Json["Pipeline"]["Certificate_Outcomes"]["outcomes"][0]["name"],
+		"cert"
+	);
+	assert_eq!(
+		Json["Pipeline"]["Shard_Provenance"]["shard_outcomes"][0]["input_digest"],
+		"shard-in"
+	);
+	assert_eq!(
+		Json["Pipeline"]["Certificate_Outcomes"]["outcomes"][0]["configuration_digest"],
+		"cert-config"
+	);
 	assert_eq!(Json["Documentation"]["Why"][0]["Count"], 2);
 	assert_eq!(Json["Package"]["Copy_Why"][0]["Reason"], "input-changed");
-	assert_eq!(Command::Schema_Text(&Report), "schema: land.performance.metrics/1");
+	assert_eq!(
+		Command::Schema_Text(&Report),
+		"schema: land.performance.metrics/1"
+	);
 
 	let Round: Metrics::Report =
-		serde_json::from_str(&Metrics::Render_JSON(&Report)).expect("metrics round trip");
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("metrics round trip");
 
 	assert_eq!(Round, Report);
 
-	let mut Json_Keys:Vec<&str> = Json
+	let mut Json_Keys: Vec<&str> = Json
 		.as_object()
 		.expect("metrics object")
 		.keys()
@@ -3441,12 +3514,12 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Jsonl, Metrics::Render_JSONL(&Report));
 
-	let Rows:Vec<serde_json::Value> = Jsonl
+	let Rows: Vec<serde_json::Value> = Jsonl
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("metrics jsonl line"))
 		.collect();
 
-	let Ordered_Kinds:Vec<&str> = Rows
+	let Ordered_Kinds: Vec<&str> = Rows
 		.iter()
 		.map(|Each| Each["kind"].as_str().expect("jsonl kind"))
 		.collect();
@@ -3499,7 +3572,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 		assert_eq!(Line.matches("\"kind\":").count(), 1, "{Line}");
 	}
 
-	let mut Jsonl_Kinds:Vec<&str> = Rows
+	let mut Jsonl_Kinds: Vec<&str> = Rows
 		.iter()
 		.map(|Each| Each["kind"].as_str().expect("jsonl kind"))
 		.collect();
@@ -3644,24 +3717,18 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Certificate_Row["Name"], "cert");
 
-	let Stage_Line = Rows
-		.iter()
-		.find(|Each| Each["kind"] == "stage")
-		.expect("stage line");
+	let Stage_Line =
+		Rows.iter().find(|Each| Each["kind"] == "stage").expect("stage line");
 
 	assert_eq!(Stage_Line["Changed"], 1);
 
-	let Why_Line = Rows
-		.iter()
-		.find(|Each| Each["kind"] == "why")
-		.expect("why line");
+	let Why_Line =
+		Rows.iter().find(|Each| Each["kind"] == "why").expect("why line");
 
 	assert_eq!(Why_Line["reason"], "cold");
 
-	let Test_Line = Rows
-		.iter()
-		.find(|Each| Each["kind"] == "test")
-		.expect("test line");
+	let Test_Line =
+		Rows.iter().find(|Each| Each["kind"] == "test").expect("test line");
 
 	assert_eq!(Test_Line["Changed_Files"], 3);
 
@@ -3710,7 +3777,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Pipeline_Shard_Outcome["configuration_digest"], "shard-config");
 
-	let Pipeline_Certificate_Outcomes:Vec<&serde_json::Value> = Rows
+	let Pipeline_Certificate_Outcomes: Vec<&serde_json::Value> = Rows
 		.iter()
 		.filter(|Each| Each["kind"] == "pipeline-certificate-outcome")
 		.collect();
@@ -3754,10 +3821,8 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	assert_eq!(Pipeline_Certificate_Collector_Row["Name"], "cert");
 
-	let Package_Why_Lines:Vec<&serde_json::Value> = Rows
-		.iter()
-		.filter(|Each| Each["kind"] == "package-why")
-		.collect();
+	let Package_Why_Lines: Vec<&serde_json::Value> =
+		Rows.iter().filter(|Each| Each["kind"] == "package-why").collect();
 
 	assert_eq!(Package_Why_Lines[0]["phase"], "copy");
 
@@ -3781,42 +3846,45 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 	let _Cache = TestSupport::Environment::Cache::Fn(&Root, true);
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:2,
+		Pruned: 2,
 
-		Corrupt:1,
+		Corrupt: 1,
 
-		Failed:0,
+		Failed: 0,
 
-		Reclaimed_Bytes:1024,
+		Reclaimed_Bytes: 1024,
 
-		Invalidated:1,
+		Invalidated: 1,
 
 		..Default::default()
 	};
 
 	let Bypass = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:Some(Prune.clone()),
+		Verification_Prune: Some(Prune.clone()),
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	let Emitted = Metrics::Emit_Pipeline(&Root, &Bypass).expect("emit bypass pipeline");
+	let Emitted =
+		Metrics::Emit_Pipeline(&Root, &Bypass).expect("emit bypass pipeline");
 
 	assert!(Emitted.Verification_Prune.is_none());
 
@@ -3842,15 +3910,18 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 
 	assert!(Stored.Verification_Prune.is_none());
 
-	assert!(Stored
-		.Pipeline
-		.as_ref()
-		.expect("stored pipeline row")
-		.Verification_Prune
-		.is_none());
+	assert!(
+		Stored
+			.Pipeline
+			.as_ref()
+			.expect("stored pipeline row")
+			.Verification_Prune
+			.is_none()
+	);
 
-	let Json:serde_json::Value =
-		serde_json::from_str(&Metrics::Render_JSON(&Emitted)).expect("bypass json");
+	let Json: serde_json::Value =
+		serde_json::from_str(&Metrics::Render_JSON(&Emitted))
+			.expect("bypass json");
 
 	assert!(Json["Verification_Prune"].is_null());
 
@@ -3869,24 +3940,27 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 	assert!(!Text.contains("  pipeline-verification-prune: "));
 
 	let Normal = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Some(Prune),
+		Verification_Prune: Some(Prune),
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
-	let Normal_Emitted = Metrics::Emit_Pipeline(&Root, &Normal).expect("emit normal pipeline");
+	let Normal_Emitted =
+		Metrics::Emit_Pipeline(&Root, &Normal).expect("emit normal pipeline");
 
 	assert_eq!(
 		Normal_Emitted.Verification_Prune.as_ref().map(|Each| Each.Pruned),
@@ -3920,7 +3994,8 @@ fn Metrics_Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_Snapshots() {
 }
 
 #[test]
-fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests() {
+fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests()
+ {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let mut Closure = LibraryMaintain::Validate::Impact::Closure::Empty(
@@ -3932,19 +4007,21 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 	Closure.Stages.push(String::from("gate"));
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:Some(serde_json::json!({
+		Shard_Provenance: Some(serde_json::json!({
 			"root_all":"root-all",
 			"shards":[{"shard":"Contract","root":"root-contract"}],
 			"shard_outcomes":[{
@@ -3959,7 +4036,7 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 			"certificate_cache":null,
 		})),
 
-		Certificate_Outcomes:Some(serde_json::json!({
+		Certificate_Outcomes: Some(serde_json::json!({
 			"collector":null,
 			"outcomes":[],
 		})),
@@ -3973,9 +4050,11 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 		Each == "    pipeline-shard-outcome stage=Maintain.Provenance.Shard name=Contract namespace=maintain-provenance-shard cache=hit why=current passed=true"
 	}));
 
-	assert!(!Detail
-		.iter()
-		.any(|Each| Each.contains("pipeline-shard-outcome-detail")));
+	assert!(
+		!Detail
+			.iter()
+			.any(|Each| Each.contains("pipeline-shard-outcome-detail"))
+	);
 
 	assert_eq!(
 		Detail
@@ -3996,7 +4075,7 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 	assert!(Context[2].starts_with("  pipeline-certificate-outcomes: "));
 
 	let Jsonl = Metrics::Render_JSONL(&Metrics::Build(&Metrics::Sample {
-		Pipeline:Some(Row),
+		Pipeline: Some(Row),
 
 		..Default::default()
 	}));
@@ -4010,76 +4089,71 @@ fn Metrics_Pipeline_Row_Detail_Text_Keeps_Compact_Shard_Outcome_Without_Digests(
 }
 
 #[test]
-fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_PackagePrune_Execution_And_PipelineStage() {
+fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_PackagePrune_Execution_And_PipelineStage()
+ {
 	use LibraryMaintain::Performance::{Command, Metrics};
 
 	let mut Report = Metrics::Build(&Metrics::Sample::default());
 
-	Report.Fanout = Metrics::Fanout_Row {
-		Stages:1,
-
-		Owners:1,
-
-		Runs:1,
-
-		Failed:0,
-	};
+	Report.Fanout =
+		Metrics::Fanout_Row { Stages: 1, Owners: 1, Runs: 1, Failed: 0 };
 
 	Report.Cache_Layout = vec![Metrics::Cache_Layout_Row {
-		Kind:String::from("stage-cache"),
+		Kind: String::from("stage-cache"),
 
-		Present:true,
+		Present: true,
 
-		Entries:2,
+		Entries: 2,
 
-		Objects:1,
+		Objects: 1,
 
-		Total_Bytes:180,
+		Total_Bytes: 180,
 
-		Collects:3,
+		Collects: 3,
 
 		..Default::default()
 	}];
 
 	Report.Side_Pass = Some(Metrics::Side_Pass::Row {
-		Hits:1,
+		Hits: 1,
 
-		Misses:2,
+		Misses: 2,
 
-		Derived:3,
+		Derived: 3,
 
-		Published:4,
+		Published: 4,
 
-		Pruned:5,
+		Pruned: 5,
 	});
 
-	Report.Package_Prune = Some(LibraryMaintain::Build::Package::Cache::Prune_Report {
-		Scanned:4,
+	Report.Package_Prune =
+		Some(LibraryMaintain::Build::Package::Cache::Prune_Report {
+			Scanned: 4,
 
-		Kept:2,
+			Kept: 2,
 
-		Pruned:1,
+			Pruned: 1,
 
-		Corrupt:1,
+			Corrupt: 1,
 
-		Failed:0,
+			Failed: 0,
 
-		Objects_Removed:1,
+			Objects_Removed: 1,
 
-		Reclaimed_Bytes:64,
+			Reclaimed_Bytes: 64,
 
-		Invalidated:1,
-	});
+			Invalidated: 1,
+		});
 
 	Report.Execution = Some(Metrics::Execution_Row {
-		Tracked:2,
+		Tracked: 2,
 
-		Direct:3,
+		Direct: 3,
 
-		Interactive:Metrics::Lane_Row {
-			Capacity:2,
+		Interactive: Metrics::Lane_Row {
+			Capacity: 2,
 
-			Active:1,
+			Active: 1,
 
 			..Default::default()
 		},
@@ -4088,19 +4162,19 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 	});
 
 	Report.Selection = Some(Metrics::Selection_Row {
-		Selection:Metrics::Selection {
-			Mode:String::from("selected"),
+		Selection: Metrics::Selection {
+			Mode: String::from("selected"),
 
-			Selected_Total:4,
+			Selected_Total: 4,
 
-			Impact:Some(Metrics::Impact_Selection {
-				Mode:String::from("selected"),
+			Impact: Some(Metrics::Impact_Selection {
+				Mode: String::from("selected"),
 
-				Owners:Common::Notice::ContainerCount::New(1),
+				Owners: Common::Notice::ContainerCount::New(1),
 
-				Producers:Common::Notice::ContainerCount::New(2),
+				Producers: Common::Notice::ContainerCount::New(2),
 
-				Total:Common::Notice::ContainerCount::New(3),
+				Total: Common::Notice::ContainerCount::New(3),
 
 				..Default::default()
 			}),
@@ -4108,92 +4182,92 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 			..Default::default()
 		},
 
-		Outcome_Runs:1,
+		Outcome_Runs: 1,
 
-		Outcome_Hits:1,
+		Outcome_Hits: 1,
 
-		Outcome_Executed:0,
+		Outcome_Executed: 0,
 	});
 
 	Report.Verification = Some(Metrics::Verification_Row {
-		Shard_Provenance:vec![Metrics::Shard_Provenance_Row {
-			Shard:String::from("Contract"),
+		Shard_Provenance: vec![Metrics::Shard_Provenance_Row {
+			Shard: String::from("Contract"),
 
-			Root:String::from("root-abc"),
+			Root: String::from("root-abc"),
 
-			Runs:2,
+			Runs: 2,
 
-			Hits:1,
+			Hits: 1,
 
-			Misses:1,
+			Misses: 1,
 
-			Uncached:0,
+			Uncached: 0,
 
-			Recomputed:1,
+			Recomputed: 1,
 
-			Failed:0,
+			Failed: 0,
 
-			Wall_Millis:10,
+			Wall_Millis: 10,
 		}],
 
-		Shard_Provenance_Runs:2,
+		Shard_Provenance_Runs: 2,
 
-		Shard_Provenance_Hits:1,
+		Shard_Provenance_Hits: 1,
 
-		Shard_Provenance_Misses:1,
+		Shard_Provenance_Misses: 1,
 
-		Shard_Provenance_Recomputed:1,
+		Shard_Provenance_Recomputed: 1,
 
-		Shard_Provenance_Failed:0,
+		Shard_Provenance_Failed: 0,
 
-		Shard_Provenance_Wall_Millis:10,
+		Shard_Provenance_Wall_Millis: 10,
 
 		..Default::default()
 	});
 
 	Report.Pipeline = Some(Metrics::Pipeline_Row {
-		Selection:Some(String::from("regenerate")),
+		Selection: Some(String::from("regenerate")),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Some(Metrics::Impact_Selection {
-			Mode:String::from("full"),
+		Impact: Some(Metrics::Impact_Selection {
+			Mode: String::from("full"),
 
-			Owners:Common::Notice::ContainerCount::New(1),
+			Owners: Common::Notice::ContainerCount::New(1),
 
-			Stages:Common::Notice::ContainerCount::New(1),
+			Stages: Common::Notice::ContainerCount::New(1),
 
-			Total:Common::Notice::ContainerCount::New(2),
+			Total: Common::Notice::ContainerCount::New(2),
 
 			..Default::default()
 		}),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 
-		Summary:String::from("stages=1 ran=1 resumed=0 failed=0"),
+		Summary: String::from("stages=1 ran=1 resumed=0 failed=0"),
 
-		Savings:Default::default(),
+		Savings: Default::default(),
 
-		Stages:vec![Metrics::Pipeline_Stage_Row {
-			Stage:String::from("gate"),
+		Stages: vec![Metrics::Pipeline_Stage_Row {
+			Stage: String::from("gate"),
 
-			Label:String::from("Gate"),
+			Label: String::from("Gate"),
 
-			Status:String::from("ran"),
+			Status: String::from("ran"),
 
-			Cache:Some(String::from("uncached")),
+			Cache: Some(String::from("uncached")),
 
-			Why:Some(String::from("cache-disabled")),
+			Why: Some(String::from("cache-disabled")),
 
-			Changed:true,
+			Changed: true,
 
-			Detail:String::from("ok"),
+			Detail: String::from("ok"),
 		}],
 	});
 
@@ -4201,7 +4275,7 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 
 	assert_eq!(Text, Command::Report_Text(&Report));
 
-	let Lines:Vec<&str> = Text.lines().collect();
+	let Lines: Vec<&str> = Text.lines().collect();
 
 	let Expected_Prefixes = vec![
 		"performance metrics: stages=1 owners=1 runs=1 failed=0",
@@ -4234,12 +4308,12 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 
 	let Jsonl = Metrics::Render_JSONL(&Report);
 
-	let Rows:Vec<serde_json::Value> = Jsonl
+	let Rows: Vec<serde_json::Value> = Jsonl
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("metrics jsonl line"))
 		.collect();
 
-	let Ordered_Kinds:Vec<&str> = Rows
+	let Ordered_Kinds: Vec<&str> = Rows
 		.iter()
 		.map(|Each| Each["kind"].as_str().expect("jsonl kind"))
 		.collect();
@@ -4283,13 +4357,15 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 		);
 	}
 
-	let Json:serde_json::Value =
-		serde_json::from_str(&Metrics::Render_JSON(&Report)).expect("branch json");
+	let Json: serde_json::Value =
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("branch json");
 
 	assert_eq!(Metrics::Render_JSON(&Report), Metrics::Render_JSON(&Report));
 
 	let Round: Metrics::Report =
-		serde_json::from_str(&Metrics::Render_JSON(&Report)).expect("branch round trip");
+		serde_json::from_str(&Metrics::Render_JSON(&Report))
+			.expect("branch round trip");
 
 	assert_eq!(Round, Report);
 
@@ -4372,10 +4448,8 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 	assert_eq!(Shard_Provenance["Shard"], "Contract");
 	assert_eq!(Shard_Provenance["Runs"], 2);
 
-	let Fanout = Rows
-		.iter()
-		.find(|Each| Each["kind"] == "fanout")
-		.expect("fanout line");
+	let Fanout =
+		Rows.iter().find(|Each| Each["kind"] == "fanout").expect("fanout line");
 
 	assert_eq!(Fanout["Stages"], 1);
 	assert_eq!(Fanout["Owners"], 1);

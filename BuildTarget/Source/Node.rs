@@ -4,12 +4,14 @@
 //!
 //! - `Executable::Fn`: the host Node binary under
 //!   `Element/SideCar/<triple>/NODE/<version>`.
-//! - `Installed::Fn`: the numeric majors provisioned with that binary, ascending.
+//! - `Installed::Fn`: the numeric majors provisioned with that binary,
+//!   ascending.
 //! - `Resolve::Fn`: an explicit, non-empty version wins when provisioned; an
 //!   absent or blank version selects the highest installed numeric major.
 //! - `MUST` compare majors numerically, never lexicographically.
-//! - Refuses a requested version that is not provisioned, naming the version and
-//!   the expected executable; refuses when none is installed and none requested.
+//! - Refuses a requested version that is not provisioned, naming the version
+//!   and the expected executable; refuses when none is installed and none
+//!   requested.
 //!
 //! ## Limits
 //!

@@ -12,16 +12,16 @@
 //! - Builds the row only; it does not write it.
 
 /// One `Ignore` decision row for a mined motif.
-pub fn Fn(Motif:&str, Why:&str) -> Store::Workflow::Decision::Type {
+pub fn Fn(Motif: &str, Why: &str) -> Store::Workflow::Decision::Type {
 	Store::Workflow::Decision::Type {
-		Gate:String::from("review"),
+		Gate: String::from("review"),
 
-		ID:format!("Ignore-{Motif}"),
+		ID: format!("Ignore-{Motif}"),
 
-		Kind:String::from("Ignore"),
+		Kind: String::from("Ignore"),
 
-		Subject:Motif.to_string(),
+		Subject: Motif.to_string(),
 
-		Why:Why.to_string(),
+		Why: Why.to_string(),
 	}
 }

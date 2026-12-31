@@ -40,7 +40,7 @@
 //!   entry without an `id` or counter above one fails instead of passing.
 
 /// Schema identifier of the invariant vocabulary.
-pub const INVARIANT_SCHEMA:&str = "land.verification.invariant/1";
+pub const INVARIANT_SCHEMA: &str = "land.verification.invariant/1";
 
 fn Default_True() -> bool { true }
 
@@ -68,37 +68,37 @@ pub enum Invariant {
 	StatusItemOnce {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Status bar observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 
 		/// Logical status item id (`prettier.status` matches both the exact id
 		/// and an extension-prefixed
 		/// `esbenp.prettier-vscode.prettier.status`).
 		#[serde(rename = "itemId")]
-		Item_ID:String,
+		Item_ID: String,
 
 		/// Exact normalized visible text.
 		#[serde(rename = "text", default)]
-		Text:Option<String>,
+		Text: Option<String>,
 
 		/// Required substring of the normalized accessible name.
 		#[serde(rename = "ariaContains", default)]
-		Aria_Contains:Option<String>,
+		Aria_Contains: Option<String>,
 
 		/// Exact normalized accessible name.
 		#[serde(rename = "ariaEquals", default)]
-		Aria_Equals:Option<String>,
+		Aria_Equals: Option<String>,
 
 		/// Required codicon class substring.
 		#[serde(rename = "codiconContains", default)]
-		Codicon_Contains:Option<String>,
+		Codicon_Contains: Option<String>,
 
 		/// Whether the matched item must be visible (default true).
 		#[serde(rename = "requireVisible", default = "Default_True")]
-		Require_Visible:bool,
+		Require_Visible: bool,
 	},
 
 	/// No duplicate non-empty aria label, title, text or id across status
@@ -107,11 +107,11 @@ pub enum Invariant {
 	StatusbarDuplicatesAbsent {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Status bar observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 	},
 
 	/// Workbench DOM ids are present and unique.
@@ -119,11 +119,11 @@ pub enum Invariant {
 	DomIDsUnique {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// DOM id observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 	},
 
 	/// Exactly one SCM provider: service count, context key, repository count,
@@ -133,11 +133,11 @@ pub enum Invariant {
 	SCMProviderOnce {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// SCM observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 	},
 
 	/// Exact SCM DOM row multiset (`basename|untracked|staged|modified`) versus
@@ -146,15 +146,15 @@ pub enum Invariant {
 	SCMRowsMatchGit {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// SCM observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 
 		/// Git fixture observation name.
 		#[serde(rename = "gitObservation")]
-		Git_Observation:String,
+		Git_Observation: String,
 	},
 
 	/// Real Git index round trip: Stage moved the path into `cachedPaths` and
@@ -164,26 +164,26 @@ pub enum Invariant {
 	GitActionRoundTrip {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Git observation captured after staging.
 		#[serde(rename = "stageObservation")]
-		Stage_Observation:String,
+		Stage_Observation: String,
 
 		/// Git observation captured after unstaging.
 		#[serde(rename = "unstageObservation")]
-		Unstage_Observation:String,
+		Unstage_Observation: String,
 
 		/// Relative path staged and unstaged.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 
 		/// Expected worktree status after unstaging (default `M`).
 		#[serde(
 			rename = "worktreeStatus",
 			default = "Default_Worktree_Status"
 		)]
-		Worktree_Status:String,
+		Worktree_Status: String,
 	},
 
 	/// One edit applied exactly once: exact text, one marker occurrence,
@@ -192,26 +192,26 @@ pub enum Invariant {
 	EditOnce {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Observation name; defaults to the inline `actual` observation.
 		#[serde(rename = "observation", default = "Default_Actual")]
-		Observation:String,
+		Observation: String,
 
 		/// Unique marker inserted by the edit.
 		#[serde(rename = "marker")]
-		Marker:String,
+		Marker: String,
 
 		/// Exact expected text after the edit.
 		#[serde(rename = "expectedText", default)]
-		Expected_Text:Option<String>,
+		Expected_Text: Option<String>,
 
 		/// Expected version delta (default 1).
 		#[serde(
 			rename = "expectedVersionDelta",
 			default = "Default_Version_Delta"
 		)]
-		Expected_Version_Delta:i64,
+		Expected_Version_Delta: i64,
 	},
 
 	/// One format pass: text changed to the exact expected formatted text, a
@@ -220,15 +220,15 @@ pub enum Invariant {
 	FormatOnce {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Observation name; defaults to the inline `actual` observation.
 		#[serde(rename = "observation", default = "Default_Actual")]
-		Observation:String,
+		Observation: String,
 
 		/// Exact expected formatted text.
 		#[serde(rename = "expectedText")]
-		Expected_Text:String,
+		Expected_Text: String,
 	},
 
 	/// Exactly one visible toast containing the message and exactly one ledger
@@ -237,15 +237,15 @@ pub enum Invariant {
 	ToastOncePerRequest {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Notification observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 
 		/// Required substring of the toast text.
 		#[serde(rename = "messageContains")]
-		Message_Contains:String,
+		Message_Contains: String,
 	},
 
 	/// Exactly one dialog containing the title and exactly one ledger record
@@ -254,15 +254,15 @@ pub enum Invariant {
 	DialogOncePerRequest {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Dialog observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 
 		/// Required substring of the dialog title.
 		#[serde(rename = "titleContains")]
-		Title_Contains:String,
+		Title_Contains: String,
 	},
 
 	/// The command is registered and its execution ledger records exactly one
@@ -271,15 +271,15 @@ pub enum Invariant {
 	CommandExecutedOnce {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Command observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 
 		/// Command identifier.
 		#[serde(rename = "commandId")]
-		Command_ID:String,
+		Command_ID: String,
 	},
 
 	/// The effect ledger records exactly one applied effect of one kind for the
@@ -288,39 +288,39 @@ pub enum Invariant {
 	EffectOncePerRequest {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Effect-ledger observation name (default `effects`).
 		#[serde(
 			rename = "observation",
 			default = "Default_Effects_Observation"
 		)]
-		Observation:String,
+		Observation: String,
 
 		/// Closed effect kind (`EditApplied`, `WorkspaceEdit`, `Dialog`,
 		/// `Toast`, `CommandExecuted`, `FileStaged`, `ProviderRegistered`).
 		#[serde(rename = "effectKind")]
-		Effect_Kind:String,
+		Effect_Kind: String,
 
 		/// Optional request identity filter.
 		#[serde(rename = "requestId", default)]
-		Request_ID:Option<String>,
+		Request_ID: Option<String>,
 
 		/// Optional correlation identity filter.
 		#[serde(rename = "correlationId", default)]
-		Correlation_ID:Option<String>,
+		Correlation_ID: Option<String>,
 
 		/// Optional object id filter.
 		#[serde(rename = "objectId", default)]
-		Object_ID:Option<String>,
+		Object_ID: Option<String>,
 
 		/// Optional object handle filter.
 		#[serde(rename = "handle", default)]
-		Handle:Option<String>,
+		Handle: Option<String>,
 
 		/// Expected total multiplicity (default 1).
 		#[serde(rename = "expectedCount", default = "Default_Expected_Count")]
-		Expected_Count:usize,
+		Expected_Count: usize,
 	},
 
 	/// Effect counters and object identities are unique: no duplicate
@@ -329,14 +329,14 @@ pub enum Invariant {
 	EffectCountersUnique {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Effect-ledger observation name (default `effects`).
 		#[serde(
 			rename = "observation",
 			default = "Default_Effects_Observation"
 		)]
-		Observation:String,
+		Observation: String,
 	},
 
 	/// Every gated language provider registry is present with entries, unique
@@ -346,11 +346,11 @@ pub enum Invariant {
 	LanguageProvidersUnique {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Language provider observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 	},
 
 	/// Extension-host log is present, run-scoped and clean: zero failed
@@ -360,15 +360,15 @@ pub enum Invariant {
 	ExtensionHostClean {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Log summary observation name.
 		#[serde(rename = "observation")]
-		Observation:String,
+		Observation: String,
 
 		/// Whether the real Prettier extension must appear activated.
 		#[serde(rename = "requirePrettierActivated", default = "Default_True")]
-		Require_Prettier_Activated:bool,
+		Require_Prettier_Activated: bool,
 	},
 
 	/// Package/process/extension binding: executable SHA-256 recorded, declared
@@ -378,49 +378,49 @@ pub enum Invariant {
 	PackageBinding {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Package observation name (default `package`).
 		#[serde(
 			rename = "packageObservation",
 			default = "Default_Package_Observation"
 		)]
-		Package_Observation:String,
+		Package_Observation: String,
 
 		/// Extension directory observation name (default `extension`).
 		#[serde(
 			rename = "extensionObservation",
 			default = "Default_Extension_Observation"
 		)]
-		Extension_Observation:String,
+		Extension_Observation: String,
 
 		/// Planned run observation name (default `planned-run`).
 		#[serde(
 			rename = "plannedObservation",
 			default = "Default_Planned_Observation"
 		)]
-		Planned_Observation:String,
+		Planned_Observation: String,
 
 		/// Expected executable SHA-256.
 		#[serde(rename = "expectedSHA256", default)]
-		Expected_SHA256:Option<String>,
+		Expected_SHA256: Option<String>,
 
 		/// Expected process id.
 		#[serde(rename = "expectedPID", default)]
-		Expected_PID:Option<u32>,
+		Expected_PID: Option<u32>,
 
 		/// Expected effective extension root.
 		#[serde(rename = "expectedExtensionRoot", default)]
-		Expected_Extension_Root:Option<String>,
+		Expected_Extension_Root: Option<String>,
 
 		/// Whether the real Prettier extension manifest must be valid.
 		#[serde(rename = "requirePrettier", default = "Default_True")]
-		Require_Prettier:bool,
+		Require_Prettier: bool,
 
 		/// Whether a real launch must have been executed (attach-only reports
 		/// carry `launchExecuted: false` and fail this check).
 		#[serde(rename = "requireLaunch", default)]
-		Require_Launch:bool,
+		Require_Launch: bool,
 	},
 }
 
@@ -657,22 +657,22 @@ impl Invariant {
 }
 
 /// Parses a JSON invariant array (or one invariant object) and validates it.
-pub fn Parse_List(Text:&str) -> Result<Vec<Invariant>, String> {
+pub fn Parse_List(Text: &str) -> Result<Vec<Invariant>, String> {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {
 		return Ok(Vec::new());
 	}
 
-	let Parsed:Value = serde_json::from_str(Trimmed)
+	let Parsed: Value = serde_json::from_str(Trimmed)
 		.map_err(|Error| format!("invariants JSON: {Error}"))?;
 
-	let mut Invariants:Vec<Invariant> = Vec::new();
+	let mut Invariants: Vec<Invariant> = Vec::new();
 
 	match Parsed {
 		Value::Array(Items) => {
 			for (Index, Item) in Items.into_iter().enumerate() {
-				let Invariant:Invariant = serde_json::from_value(Item)
+				let Invariant: Invariant = serde_json::from_value(Item)
 					.map_err(|Error| {
 						format!("invariant {}: {Error}", Index + 1)
 					})?;
@@ -684,7 +684,7 @@ pub fn Parse_List(Text:&str) -> Result<Vec<Invariant>, String> {
 		},
 
 		Value::Object(_) => {
-			let Invariant:Invariant = serde_json::from_value(Parsed)
+			let Invariant: Invariant = serde_json::from_value(Parsed)
 				.map_err(|Error| format!("invariant: {Error}"))?;
 
 			Invariant.Validate()?;
@@ -704,11 +704,11 @@ pub fn Parse_List(Text:&str) -> Result<Vec<Invariant>, String> {
 
 /// Evaluates every invariant into one evidence row each.
 pub fn Evaluate(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Invariants:&[Invariant],
+	Invariants: &[Invariant],
 ) -> Vec<Evidence> {
-	let mut Results:Vec<Evidence> = Vec::new();
+	let mut Results: Vec<Evidence> = Vec::new();
 
 	for (Index, Rule) in Invariants.iter().enumerate() {
 		let ID = Rule
@@ -722,9 +722,9 @@ pub fn Evaluate(
 		Results.push(Evidence {
 			ID,
 
-			Kind:Rule.Kind().to_string(),
+			Kind: Rule.Kind().to_string(),
 
-			Path:None,
+			Path: None,
 
 			Expected,
 
@@ -741,13 +741,13 @@ pub fn Evaluate(
 
 /// Evaluates one invariant list into a full outcome document.
 pub fn Evaluate_Outcome(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Invariants:&[Invariant],
+	Invariants: &[Invariant],
 
-	Scenario_ID:&str,
+	Scenario_ID: &str,
 
-	Step_ID:&str,
+	Step_ID: &str,
 ) -> Outcome {
 	let Results = Evaluate(Observations, Invariants);
 
@@ -758,26 +758,26 @@ pub fn Evaluate_Outcome(
 	let Failed = Total - Passed;
 
 	Outcome {
-		Schema:String::from(OUTCOME_SCHEMA),
+		Schema: String::from(OUTCOME_SCHEMA),
 
-		Scenario_ID:Scenario_ID.to_string(),
+		Scenario_ID: Scenario_ID.to_string(),
 
-		Step_ID:Step_ID.to_string(),
+		Step_ID: Step_ID.to_string(),
 
-		Observation:None,
+		Observation: None,
 
-		Generated_At:super::Report::Timestamp(),
+		Generated_At: super::Report::Timestamp(),
 
 		Results,
 
-		Summary:Outcome_Summary { Total, Passed, Failed },
+		Summary: Outcome_Summary { Total, Passed, Failed },
 
-		Verdict:String::from(if Failed == 0 { "PASS" } else { "FAIL" }),
+		Verdict: String::from(if Failed == 0 { "PASS" } else { "FAIL" }),
 	}
 }
 
 /// One-line summary plus every failed invariant message.
-pub fn Summary_Text(Outcome:&Outcome) -> String {
+pub fn Summary_Text(Outcome: &Outcome) -> String {
 	let mut Text = format!(
 		"invariants {}/{} passed",
 		Outcome.Summary.Passed, Outcome.Summary.Total
@@ -794,9 +794,9 @@ pub fn Summary_Text(Outcome:&Outcome) -> String {
 
 /// Evaluates one invariant rule against the observation map.
 fn Evaluate_Rule(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Rule:&Invariant,
+	Rule: &Invariant,
 ) -> (Value, Value, bool, String) {
 	match Rule {
 		Invariant::StatusItemOnce {
@@ -960,21 +960,21 @@ fn Evaluate_Rule(
 }
 
 fn Evaluate_Status_Item_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Item_ID:&str,
+	Item_ID: &str,
 
-	Text:Option<&str>,
+	Text: Option<&str>,
 
-	Aria_Contains:Option<&str>,
+	Aria_Contains: Option<&str>,
 
-	Aria_Equals:Option<&str>,
+	Aria_Equals: Option<&str>,
 
-	Codicon_Contains:Option<&str>,
+	Codicon_Contains: Option<&str>,
 
-	Require_Visible:bool,
+	Require_Visible: bool,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"ariaContains": Aria_Contains,
@@ -997,7 +997,7 @@ fn Evaluate_Status_Item_Once(
 
 	let Suffix = format!(".{Item_ID}");
 
-	let Matches:Vec<&Value> = Entries
+	let Matches: Vec<&Value> = Entries
 		.iter()
 		.copied()
 		.filter(|Entry| {
@@ -1007,7 +1007,7 @@ fn Evaluate_Status_Item_Once(
 		})
 		.collect();
 
-	let IDs:Vec<String> = Entries
+	let IDs: Vec<String> = Entries
 		.iter()
 		.map(|Entry| Text_At(Entry, "id"))
 		.filter(|ID| !ID.is_empty())
@@ -1015,7 +1015,7 @@ fn Evaluate_Status_Item_Once(
 
 	let Duplicate_IDs = Duplicate_Values(&IDs);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Matches.len() != 1 {
 		Problems.push(format!(
@@ -1082,7 +1082,7 @@ fn Evaluate_Status_Item_Once(
 		}
 
 		if let Some(Contains) = Codicon_Contains {
-			let Classes:Vec<String> = Array_At(First, "codiconClasses")
+			let Classes: Vec<String> = Array_At(First, "codiconClasses")
 				.iter()
 				.map(|Item| Item.as_str().unwrap_or("").to_string())
 				.collect();
@@ -1108,9 +1108,9 @@ fn Evaluate_Status_Item_Once(
 }
 
 fn Evaluate_Statusbar_Duplicates(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"duplicateAriaLabels": [],
@@ -1128,13 +1128,13 @@ fn Evaluate_Statusbar_Duplicates(
 		"entries",
 	);
 
-	let mut Aria:Vec<String> = Vec::new();
+	let mut Aria: Vec<String> = Vec::new();
 
-	let mut Titles:Vec<String> = Vec::new();
+	let mut Titles: Vec<String> = Vec::new();
 
-	let mut Texts:Vec<String> = Vec::new();
+	let mut Texts: Vec<String> = Vec::new();
 
-	let mut IDs:Vec<String> = Vec::new();
+	let mut IDs: Vec<String> = Vec::new();
 
 	for Entry in &Entries {
 		let Normalized =
@@ -1161,7 +1161,7 @@ fn Evaluate_Statusbar_Duplicates(
 
 	let Duplicate_IDs = Duplicate_Values(&IDs);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if !Duplicate_Aria.is_empty() {
 		Problems.push(format!(
@@ -1197,9 +1197,9 @@ fn Evaluate_Statusbar_Duplicates(
 }
 
 fn Evaluate_Dom_IDs(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({"ids": "unique and non-empty", "rootPresent": true});
 
@@ -1211,14 +1211,14 @@ fn Evaluate_Dom_IDs(
 
 	let Root = Bool_At(Observed, "rootPresent").unwrap_or(false);
 
-	let IDs:Vec<String> = Array_At(Observed, "ids")
+	let IDs: Vec<String> = Array_At(Observed, "ids")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.collect();
 
 	let Duplicates = Duplicate_Values(&IDs);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if !Root {
 		Problems.push(String::from("workbench root missing"));
@@ -1245,9 +1245,9 @@ fn Evaluate_Dom_IDs(
 }
 
 fn Evaluate_SCM_Provider_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"distinctProviderIds": 1,
@@ -1267,37 +1267,37 @@ fn Evaluate_SCM_Provider_Once(
 
 	let Repositories = Array_At(Observed, "repositories");
 
-	let Provider_IDs:Vec<String> = Repositories
+	let Provider_IDs: Vec<String> = Repositories
 		.iter()
 		.map(|Repository| Text_At(Repository, "id"))
 		.filter(|Value| !Value.is_empty())
 		.collect();
 
-	let Root_URIs:Vec<String> = Repositories
+	let Root_URIs: Vec<String> = Repositories
 		.iter()
 		.map(|Repository| Normalize_Path(&Text_At(Repository, "rootURI")))
 		.filter(|Value| !Value.is_empty())
 		.collect();
 
-	let Handles:Vec<String> = Repositories
+	let Handles: Vec<String> = Repositories
 		.iter()
 		.map(|Repository| Text_At(Repository, "handle"))
 		.filter(|Value| !Value.is_empty())
 		.collect();
 
-	let Handle_Keys:Vec<String> = Array_At(Observed, "handleKeys")
+	let Handle_Keys: Vec<String> = Array_At(Observed, "handleKeys")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.filter(|Value| !Value.is_empty())
 		.collect();
 
-	let Dom_Handles:Vec<String> = Array_At(Observed, "domHandleIds")
+	let Dom_Handles: Vec<String> = Array_At(Observed, "domHandleIds")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.filter(|Value| !Value.is_empty())
 		.collect();
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Bool_At(Observed, "servicePresent") != Some(true) {
 		Problems.push(String::from("SCM service missing"));
@@ -1393,11 +1393,11 @@ fn Evaluate_SCM_Provider_Once(
 }
 
 fn Evaluate_SCM_Rows_Match_Git(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Git_Observation:&str,
+	Git_Observation: &str,
 ) -> (Value, Value, bool, String) {
 	let Git = match Named_Observation(Observations, Git_Observation) {
 		Ok(Value) => Value,
@@ -1412,7 +1412,7 @@ fn Evaluate_SCM_Rows_Match_Git(
 		},
 	};
 
-	let mut Expected_Rows:Vec<String> = Vec::new();
+	let mut Expected_Rows: Vec<String> = Vec::new();
 
 	let Porcelain = Array_At(Git, "porcelain");
 
@@ -1449,7 +1449,7 @@ fn Evaluate_SCM_Rows_Match_Git(
 
 	let Document = SCM.get("document").cloned().unwrap_or(Value::Null);
 
-	let mut Actual_Rows:Vec<String> = Vec::new();
+	let mut Actual_Rows: Vec<String> = Vec::new();
 
 	let Rows = Array_At(&Document, "rows");
 
@@ -1474,19 +1474,19 @@ fn Evaluate_SCM_Rows_Match_Git(
 
 	Actual_Rows.sort();
 
-	let mut Expected_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Expected_Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Expected_Rows {
 		*Expected_Counts.entry(Row.clone()).or_default() += 1;
 	}
 
-	let mut Actual_Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Actual_Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Actual_Rows {
 		*Actual_Counts.entry(Row.clone()).or_default() += 1;
 	}
 
-	let mut Missing:Vec<String> = Vec::new();
+	let mut Missing: Vec<String> = Vec::new();
 
 	for (Row, Count) in &Expected_Counts {
 		let Observed = Actual_Counts.get(Row).copied().unwrap_or(0);
@@ -1496,7 +1496,7 @@ fn Evaluate_SCM_Rows_Match_Git(
 		}
 	}
 
-	let mut Extra:Vec<String> = Vec::new();
+	let mut Extra: Vec<String> = Vec::new();
 
 	for (Row, Count) in &Actual_Counts {
 		let Expected_Count = Expected_Counts.get(Row).copied().unwrap_or(0);
@@ -1506,13 +1506,13 @@ fn Evaluate_SCM_Rows_Match_Git(
 		}
 	}
 
-	let Duplicates:Vec<String> = Actual_Counts
+	let Duplicates: Vec<String> = Actual_Counts
 		.iter()
 		.filter(|(_, Count)| **Count > 1)
 		.map(|(Row, _)| Row.clone())
 		.collect();
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Expected_Rows.is_empty() {
 		Problems.push(String::from("git porcelain has no entries"));
@@ -1543,15 +1543,15 @@ fn Evaluate_SCM_Rows_Match_Git(
 }
 
 fn Evaluate_Git_Round_Trip(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Stage_Observation:&str,
+	Stage_Observation: &str,
 
-	Unstage_Observation:&str,
+	Unstage_Observation: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Worktree_Status:&str,
+	Worktree_Status: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"path": Path,
@@ -1574,12 +1574,12 @@ fn Evaluate_Git_Round_Trip(
 		Err(Message) => return (Expected, Value::Null, false, Message),
 	};
 
-	let Stage_Cached:Vec<String> = Array_At(Stage, "cachedPaths")
+	let Stage_Cached: Vec<String> = Array_At(Stage, "cachedPaths")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.collect();
 
-	let Unstage_Cached:Vec<String> = Array_At(Unstage, "cachedPaths")
+	let Unstage_Cached: Vec<String> = Array_At(Unstage, "cachedPaths")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.collect();
@@ -1596,7 +1596,7 @@ fn Evaluate_Git_Round_Trip(
 	let Unstage_Worktree =
 		Unstage_Entry.map(|Entry| Text_At(Entry, "worktreeStatus"));
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if !Stage_Cached.iter().any(|Item| Item == Path) {
 		Problems.push(String::from("staged path missing from cachedPaths"));
@@ -1647,15 +1647,15 @@ fn Evaluate_Git_Round_Trip(
 }
 
 fn Evaluate_Edit_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Marker:&str,
+	Marker: &str,
 
-	Expected_Text:Option<&str>,
+	Expected_Text: Option<&str>,
 
-	Expected_Version_Delta:i64,
+	Expected_Version_Delta: i64,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"expectedText": Expected_Text,
@@ -1685,7 +1685,7 @@ fn Evaluate_Edit_Once(
 
 	let Settled_Version = Number_At(Observed, "settledVersionId");
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if After == Before {
 		Problems.push(String::from("edit did not change the text"));
@@ -1744,11 +1744,11 @@ fn Evaluate_Edit_Once(
 }
 
 fn Evaluate_Format_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Expected_Text:&str,
+	Expected_Text: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"changed": true,
@@ -1775,7 +1775,7 @@ fn Evaluate_Format_Once(
 
 	let Second_Version = Number_At(Observed, "secondAfterVersionId");
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Formatted == Before {
 		Problems.push(String::from("format did not change the text"));
@@ -1827,11 +1827,11 @@ fn Evaluate_Format_Once(
 }
 
 fn Evaluate_Toast_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Message_Contains:&str,
+	Message_Contains: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"ledgerCount": 1,
@@ -1854,7 +1854,7 @@ fn Evaluate_Toast_Once(
 
 	let Ledger = Ledger_Count(Observed.get("ledger"), None);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Matching != 1 {
 		Problems.push(format!("matching toasts={Matching} (expected 1)"));
@@ -1876,11 +1876,11 @@ fn Evaluate_Toast_Once(
 }
 
 fn Evaluate_Dialog_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Title_Contains:&str,
+	Title_Contains: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"dialogCount": 1,
@@ -1909,7 +1909,7 @@ fn Evaluate_Dialog_Once(
 
 	let Ledger = Ledger_Count(Observed.get("ledger"), None);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Count != Some(1.0) {
 		Problems.push(format!("dialogCount={Count:?} (expected 1)"));
@@ -1936,11 +1936,11 @@ fn Evaluate_Dialog_Once(
 }
 
 fn Evaluate_Command_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Command_ID:&str,
+	Command_ID: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"commandId": Command_ID,
@@ -1954,14 +1954,14 @@ fn Evaluate_Command_Once(
 		Err(Message) => return (Expected, Value::Null, false, Message),
 	};
 
-	let Registered:Vec<String> = Array_At(Observed, "registeredCommands")
+	let Registered: Vec<String> = Array_At(Observed, "registeredCommands")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.collect();
 
 	let Ledger = Ledger_Count(Observed.get("ledger"), Some(Command_ID));
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if !Registered.iter().any(|Item| Item == Command_ID) {
 		Problems.push(format!("command `{Command_ID}` is not registered"));
@@ -1982,7 +1982,7 @@ fn Evaluate_Command_Once(
 	)
 }
 
-fn Effect_Kind_Valid(Kind:&str) -> bool {
+fn Effect_Kind_Valid(Kind: &str) -> bool {
 	matches!(
 		Kind,
 		"CommandExecuted"
@@ -1995,7 +1995,7 @@ fn Effect_Kind_Valid(Kind:&str) -> bool {
 	)
 }
 
-fn Effect_Count(Entry:&Value) -> Option<usize> {
+fn Effect_Count(Entry: &Value) -> Option<usize> {
 	match Entry.get("count") {
 		None | Some(Value::Null) => Some(1),
 
@@ -2007,7 +2007,7 @@ fn Effect_Count(Entry:&Value) -> Option<usize> {
 	}
 }
 
-fn Effect_Entries(Value:&Value) -> Option<Vec<&Value>> {
+fn Effect_Entries(Value: &Value) -> Option<Vec<&Value>> {
 	if let Some(Items) = Value.as_array() {
 		return Some(Items.iter().collect());
 	}
@@ -2030,21 +2030,21 @@ fn Effect_Entries(Value:&Value) -> Option<Vec<&Value>> {
 }
 
 fn Evaluate_Effect_Once(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Effect_Kind:&str,
+	Effect_Kind: &str,
 
-	Request_ID:Option<&str>,
+	Request_ID: Option<&str>,
 
-	Correlation_ID:Option<&str>,
+	Correlation_ID: Option<&str>,
 
-	Object_ID:Option<&str>,
+	Object_ID: Option<&str>,
 
-	Handle:Option<&str>,
+	Handle: Option<&str>,
 
-	Expected_Count:usize,
+	Expected_Count: usize,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"correlationId": Correlation_ID,
@@ -2083,17 +2083,17 @@ fn Evaluate_Effect_Once(
 		);
 	};
 
-	let Matches_Text = |Entry:&Value, Key:&str, Filter:&str| {
+	let Matches_Text = |Entry: &Value, Key: &str, Filter: &str| {
 		let Text = Text_At(Entry, Key);
 
 		!Text.is_empty() && Text == Filter
 	};
 
-	let mut Matching:Vec<&Value> = Vec::new();
+	let mut Matching: Vec<&Value> = Vec::new();
 
-	let mut Total_Count:usize = 0;
+	let mut Total_Count: usize = 0;
 
-	let mut Invalid_Counts:usize = 0;
+	let mut Invalid_Counts: usize = 0;
 
 	for Entry in Entries {
 		if Text_At(Entry, "kind") != Effect_Kind {
@@ -2139,7 +2139,7 @@ fn Evaluate_Effect_Once(
 		}
 	}
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Matching.len() != 1 {
 		Problems.push(format!(
@@ -2173,9 +2173,9 @@ fn Evaluate_Effect_Once(
 }
 
 fn Evaluate_Effect_Counters(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"closedKinds": "CommandExecuted, Dialog, EditApplied, FileStaged, ProviderRegistered, Toast, WorkspaceEdit",
@@ -2211,15 +2211,15 @@ fn Evaluate_Effect_Counters(
 		);
 	};
 
-	let mut Totals:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Totals: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Unknown_Kinds:Vec<String> = Vec::new();
+	let mut Unknown_Kinds: Vec<String> = Vec::new();
 
-	let mut Non_Unit_Counters:Vec<String> = Vec::new();
+	let mut Non_Unit_Counters: Vec<String> = Vec::new();
 
-	let mut Invalid_Counters:usize = 0;
+	let mut Invalid_Counters: usize = 0;
 
-	let mut Missing_IDs:usize = 0;
+	let mut Missing_IDs: usize = 0;
 
 	for Entry in &Entries {
 		let Kind = Text_At(Entry, "kind");
@@ -2253,13 +2253,13 @@ fn Evaluate_Effect_Counters(
 		}
 	}
 
-	let Duplicates:Vec<String> = Totals
+	let Duplicates: Vec<String> = Totals
 		.iter()
 		.filter(|(_, Total)| **Total != 1)
 		.map(|(Key, Total)| format!("{Key}={Total}"))
 		.collect();
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Entries.is_empty() {
 		Problems.push(String::from("no effect entries observed"));
@@ -2311,9 +2311,9 @@ fn Evaluate_Effect_Counters(
 }
 
 fn Evaluate_Language_Providers(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"registries": "present, non-empty, unique keys/tuples, no anonymous key, one wildcard",
@@ -2341,9 +2341,9 @@ fn Evaluate_Language_Providers(
 		},
 	};
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
-	let mut Summary:serde_json::Map<String, Value> = serde_json::Map::new();
+	let mut Summary: serde_json::Map<String, Value> = serde_json::Map::new();
 
 	for Name in [
 		"hoverProvider",
@@ -2361,12 +2361,12 @@ fn Evaluate_Language_Providers(
 
 		let Entries = Array_At(&Registry, "entries");
 
-		let Keys:Vec<String> = Array_At(&Registry, "providerKeys")
+		let Keys: Vec<String> = Array_At(&Registry, "providerKeys")
 			.iter()
 			.map(|Item| Item.as_str().unwrap_or("").to_string())
 			.collect();
 
-		let Tuples:Vec<String> = Array_At(&Registry, "selectorMethodKeys")
+		let Tuples: Vec<String> = Array_At(&Registry, "selectorMethodKeys")
 			.iter()
 			.map(|Item| Item.as_str().unwrap_or("").to_string())
 			.collect();
@@ -2381,7 +2381,7 @@ fn Evaluate_Language_Providers(
 			.filter(|Key| Key.starts_with("__anonymous_provider_"))
 			.count();
 
-		let mut Registry_Problems:Vec<String> = Vec::new();
+		let mut Registry_Problems: Vec<String> = Vec::new();
 
 		if !Present {
 			Registry_Problems.push(String::from("registry missing"));
@@ -2436,11 +2436,11 @@ fn Evaluate_Language_Providers(
 }
 
 fn Evaluate_Extension_Host_Clean(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Observation:&str,
+	Observation: &str,
 
-	Require_Prettier_Activated:bool,
+	Require_Prettier_Activated: bool,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"analyzerErrorLineCount": 0,
@@ -2463,7 +2463,7 @@ fn Evaluate_Extension_Host_Clean(
 		Err(Message) => return (Expected, Value::Null, false, Message),
 	};
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Bool_At(Observed, "present") != Some(true) {
 		Problems.push(String::from("extension-host log missing"));
@@ -2518,23 +2518,23 @@ fn Evaluate_Extension_Host_Clean(
 }
 
 fn Evaluate_Package_Binding(
-	Observations:&BBTreeMap<String, Value>,
+	Observations: &BBTreeMap<String, Value>,
 
-	Package_Observation:&str,
+	Package_Observation: &str,
 
-	Extension_Observation:&str,
+	Extension_Observation: &str,
 
-	Planned_Observation:&str,
+	Planned_Observation: &str,
 
-	Expected_SHA256:Option<&str>,
+	Expected_SHA256: Option<&str>,
 
-	Expected_PID:Option<u32>,
+	Expected_PID: Option<u32>,
 
-	Expected_Extension_Root:Option<&str>,
+	Expected_Extension_Root: Option<&str>,
 
-	Require_Prettier:bool,
+	Require_Prettier: bool,
 
-	Require_Launch:bool,
+	Require_Launch: bool,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"executableExists": true,
@@ -2559,7 +2559,7 @@ fn Evaluate_Package_Binding(
 			Err(Message) => return (Expected, Value::Null, false, Message),
 		};
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Bool_At(Package, "executableExists") != Some(true) {
 		Problems.push(String::from("Mountain.exe missing"));
@@ -2658,11 +2658,11 @@ fn Evaluate_Package_Binding(
 }
 
 fn Finalize(
-	Expected:Value,
+	Expected: Value,
 
-	Actual:Value,
+	Actual: Value,
 
-	Problems:Vec<String>,
+	Problems: Vec<String>,
 ) -> (Value, Value, bool, String) {
 	let Pass = Problems.is_empty();
 
@@ -2676,9 +2676,9 @@ fn Finalize(
 }
 
 fn Named_Observation<'A>(
-	Observations:&'A BBTreeMap<String, Value>,
+	Observations: &'A BBTreeMap<String, Value>,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<&'A Value, String> {
 	if let Some(Value) = Observations.get(Name) {
 		return Ok(Value);
@@ -2695,19 +2695,19 @@ fn Named_Observation<'A>(
 	Err(format!("observation `{Name}` was not captured"))
 }
 
-fn Text_At(Value:&Value, Key:&str) -> String {
+fn Text_At(Value: &Value, Key: &str) -> String {
 	Value.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
-fn Number_At(Value:&Value, Key:&str) -> Option<f64> {
+fn Number_At(Value: &Value, Key: &str) -> Option<f64> {
 	Value.get(Key).and_then(Value::as_f64)
 }
 
-fn Bool_At(Value:&Value, Key:&str) -> Option<bool> {
+fn Bool_At(Value: &Value, Key: &str) -> Option<bool> {
 	Value.get(Key).and_then(Value::as_bool)
 }
 
-fn Array_At<'A>(Value:&'A Value, Key:&str) -> Vec<&'A Value> {
+fn Array_At<'A>(Value: &'A Value, Key: &str) -> Vec<&'A Value> {
 	Value
 		.get(Key)
 		.and_then(Value::as_array)
@@ -2715,15 +2715,15 @@ fn Array_At<'A>(Value:&'A Value, Key:&str) -> Vec<&'A Value> {
 		.unwrap_or_default()
 }
 
-fn Normalize_Whitespace(Text:&str) -> String {
+fn Normalize_Whitespace(Text: &str) -> String {
 	Text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn Normalize_Path(Text:&str) -> String {
+fn Normalize_Path(Text: &str) -> String {
 	Text.trim().replace('\\', "/").trim_end_matches('/').to_ascii_lowercase()
 }
 
-fn Count_Occurrences(Haystack:&str, Needle:&str) -> usize {
+fn Count_Occurrences(Haystack: &str, Needle: &str) -> usize {
 	if Needle.is_empty() {
 		return 0;
 	}
@@ -2731,12 +2731,12 @@ fn Count_Occurrences(Haystack:&str, Needle:&str) -> usize {
 	Haystack.match_indices(Needle).count()
 }
 
-fn Basename(Text:&str) -> String {
+fn Basename(Text: &str) -> String {
 	Text.replace('\\', "/").rsplit('/').next().unwrap_or("").to_string()
 }
 
-fn Distinct_Count(Values:&[String]) -> usize {
-	let mut Set:BBTreeSet<String> = BBTreeSet::new();
+fn Distinct_Count(Values: &[String]) -> usize {
+	let mut Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for Value in Values {
 		Set.insert(Value.clone());
@@ -2745,8 +2745,8 @@ fn Distinct_Count(Values:&[String]) -> usize {
 	Set.len()
 }
 
-fn Duplicate_Values(Values:&[String]) -> Vec<String> {
-	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+fn Duplicate_Values(Values: &[String]) -> Vec<String> {
+	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Value in Values {
 		if !Value.is_empty() {
@@ -2761,7 +2761,7 @@ fn Duplicate_Values(Values:&[String]) -> Vec<String> {
 		.collect()
 }
 
-fn SCM_Row_State(Row:&Value, Name:&str) -> &'static str {
+fn SCM_Row_State(Row: &Value, Name: &str) -> &'static str {
 	let mut Identity = format!(
 		"{} {} {}",
 		Text_At(Row, "tooltip"),
@@ -2796,13 +2796,16 @@ fn SCM_Row_State(Row:&Value, Name:&str) -> &'static str {
 	}
 }
 
-fn Porcelain_Entry<'A>(Observation:&'A Value, Path:&str) -> Option<&'A Value> {
+fn Porcelain_Entry<'A>(
+	Observation: &'A Value,
+	Path: &str,
+) -> Option<&'A Value> {
 	Observation.get("porcelain").and_then(Value::as_array).and_then(|Items| {
 		Items.iter().find(|Entry| Text_At(Entry, "path") == Path)
 	})
 }
 
-fn Ledger_Entry_Matches(Item:&Value, Filter:&str) -> bool {
+fn Ledger_Entry_Matches(Item: &Value, Filter: &str) -> bool {
 	if let Some(Text) = Item.as_str() {
 		return Text == Filter;
 	}
@@ -2819,7 +2822,7 @@ fn Ledger_Entry_Matches(Item:&Value, Filter:&str) -> bool {
 		|| Text_At(Item, "message").contains(Filter)
 }
 
-fn Ledger_Count(Ledger:Option<&Value>, Filter:Option<&str>) -> Option<usize> {
+fn Ledger_Count(Ledger: Option<&Value>, Filter: Option<&str>) -> Option<usize> {
 	let Ledger = Ledger?;
 
 	match Ledger {
@@ -2895,7 +2898,7 @@ fn Ledger_Count(Ledger:Option<&Value>, Filter:Option<&str>) -> Option<usize> {
 	}
 }
 
-fn Require_Text(Kind:&str, Field:&str, Text:&str) -> Result<(), String> {
+fn Require_Text(Kind: &str, Field: &str, Text: &str) -> Result<(), String> {
 	if Text.trim().is_empty() {
 		return Err(format!("invariant {Kind} needs a {Field}"));
 	}

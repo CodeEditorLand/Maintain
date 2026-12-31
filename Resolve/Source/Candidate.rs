@@ -12,20 +12,20 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolveCandidate {
 	/// The fact's own key.
-	pub ID:String,
+	pub ID: String,
 
 	/// The symbol the service is exposed as.
-	pub Symbol:String,
+	pub Symbol: String,
 
 	/// The module that declares the service.
-	pub Module:String,
+	pub Module: String,
 
 	/// How many services depend on this one.
-	pub Dependents:usize,
+	pub Dependents: usize,
 }
 
 /// Validates one ranked candidate: ID, Symbol and Module are required.
-pub fn Validate_Candidate(Body:&ResolveCandidate) -> Result<(), String> {
+pub fn Validate_Candidate(Body: &ResolveCandidate) -> Result<(), String> {
 	if Body.ID.trim().is_empty()
 		|| Body.Symbol.trim().is_empty()
 		|| Body.Module.trim().is_empty()
@@ -58,6 +58,9 @@ impl ResolveCandidate {
 
 	/// Wraps this candidate as one canonical Container row.
 	pub fn As_Container(&self) -> CandidateContainer {
-		CandidateContainer::From_Body(format!("ResolveCandidate:{}", self.ID), self.clone())
+		CandidateContainer::From_Body(
+			format!("ResolveCandidate:{}", self.ID),
+			self.clone(),
+		)
 	}
 }

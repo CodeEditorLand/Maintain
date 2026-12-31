@@ -12,11 +12,11 @@
 //!
 //! ## Limits
 //!
-//! - The drift logic lives in `Drift`; this module only adapts it to the
-//!   shared report.
+//! - The drift logic lives in `Drift`; this module only adapts it to the shared
+//!   report.
 
 /// Run the dependency-pin drift check.
-pub fn Run(Root:&Path) -> Report::Report {
+pub fn Run(Root: &Path) -> Report::Report {
 	let mut Report = Report::Report::New("dependency-pins");
 
 	let Summary = Drift::Fn(Root);
@@ -33,15 +33,11 @@ pub fn Run(Root:&Path) -> Report::Report {
 
 	let Provenance = Provenance::Fn(Root);
 
-	let Missing = Provenance
-		.Targets
-		.iter()
-		.filter(|Each| Each.SHA256.is_none())
-		.count();
+	let Missing =
+		Provenance.Targets.iter().filter(|Each| Each.SHA256.is_none()).count();
 
 	Report.Info(
 		"provenance",
-
 		&format!(
 			"{} manifest digest {}; {} target(s), {} missing",
 			Provenance.Schema,
@@ -79,6 +75,6 @@ pub fn Run(Root:&Path) -> Report::Report {
 
 use std::path::Path;
 
-use crate::Drift::Severity;
-use crate::{Drift, Provenance};
 use ::ValidateModel::Report;
+
+use crate::{Drift, Drift::Severity, Provenance};

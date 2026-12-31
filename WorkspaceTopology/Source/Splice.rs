@@ -22,13 +22,13 @@
 //!   parent object is an error, never created silently.
 
 /// POSIX relative path from one workspace directory to another target.
-pub fn Relative_Path(From_Directory:&str, Target:&str) -> String {
-	let From:Vec<&str> = From_Directory
+pub fn Relative_Path(From_Directory: &str, Target: &str) -> String {
+	let From: Vec<&str> = From_Directory
 		.split('/')
 		.filter(|Each| !Each.is_empty() && *Each != ".")
 		.collect();
 
-	let To:Vec<&str> = Target
+	let To: Vec<&str> = Target
 		.split('/')
 		.filter(|Each| !Each.is_empty() && *Each != ".")
 		.collect();
@@ -40,7 +40,7 @@ pub fn Relative_Path(From_Directory:&str, Target:&str) -> String {
 		Common += 1;
 	}
 
-	let mut Parts:Vec<&str> = Vec::new();
+	let mut Parts: Vec<&str> = Vec::new();
 
 	for _ in Common..From.len() {
 		Parts.push("..");
@@ -55,9 +55,9 @@ pub fn Relative_Path(From_Directory:&str, Target:&str) -> String {
 
 /// Locate the byte span of one nested JSON object member value.
 pub fn Find_Member(
-	Text:&str,
+	Text: &str,
 
-	Path:&[&str],
+	Path: &[&str],
 ) -> Result<Option<(usize, usize)>, String> {
 	if Path.is_empty() {
 		return Err(String::from(
@@ -80,11 +80,11 @@ pub fn Find_Member(
 
 /// Replace one existing JSON object member value with rendered text.
 pub fn Replace_Member(
-	Text:&str,
+	Text: &str,
 
-	Path:&[&str],
+	Path: &[&str],
 
-	Value_Text:&str,
+	Value_Text: &str,
 ) -> Result<String, String> {
 	match Find_Member(Text, Path)? {
 		Some((Start, End)) => {
@@ -112,15 +112,15 @@ pub fn Replace_Member(
 
 /// Insert one member into an existing JSON object member.
 pub fn Insert_Member(
-	Text:&str,
+	Text: &str,
 
-	Object_Path:&[&str],
+	Object_Path: &[&str],
 
-	Key:&str,
+	Key: &str,
 
-	Value_Text:&str,
+	Value_Text: &str,
 
-	Indent:usize,
+	Indent: usize,
 ) -> Result<String, String> {
 	let Bytes = Text.as_bytes();
 
@@ -178,11 +178,11 @@ pub fn Insert_Member(
 
 /// Read the interior of a marked generated block, or `None` when absent.
 pub fn Extract_Block(
-	Text:&str,
+	Text: &str,
 
-	Begin:&str,
+	Begin: &str,
 
-	End:&str,
+	End: &str,
 ) -> Result<Option<String>, String> {
 	match Block_Span(Text, Begin, End)? {
 		Some((Start, Stop)) => Ok(Some(Text[Start..Stop].to_string())),
@@ -193,13 +193,13 @@ pub fn Extract_Block(
 
 /// Replace the interior of a marked generated block, or `None` when absent.
 pub fn Replace_Block(
-	Text:&str,
+	Text: &str,
 
-	Begin:&str,
+	Begin: &str,
 
-	End:&str,
+	End: &str,
 
-	Block:&str,
+	Block: &str,
 ) -> Result<Option<String>, String> {
 	match Block_Span(Text, Begin, End)? {
 		Some((Start, Stop)) => {
@@ -221,13 +221,13 @@ pub fn Replace_Block(
 }
 
 fn Block_Span(
-	Text:&str,
+	Text: &str,
 
-	Begin:&str,
+	Begin: &str,
 
-	End:&str,
+	End: &str,
 ) -> Result<Option<(usize, usize)>, String> {
-	let mut Start:Option<usize> = None;
+	let mut Start: Option<usize> = None;
 
 	let mut Offset = 0usize;
 
@@ -253,13 +253,13 @@ fn Block_Span(
 }
 
 fn Find_In_Object(
-	Text:&str,
+	Text: &str,
 
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	Object_Start:usize,
+	Object_Start: usize,
 
-	Path:&[&str],
+	Path: &[&str],
 ) -> Result<Option<(usize, usize)>, String> {
 	let mut Index = Object_Start + 1;
 
@@ -284,7 +284,7 @@ fn Find_In_Object(
 
 		let Key_End = Skip_String(Bytes, Index)?;
 
-		let Key:String = serde_json::from_str(&Text[Index..Key_End])
+		let Key: String = serde_json::from_str(&Text[Index..Key_End])
 			.map_err(|Why| format!("workspace topology splice: {Why}"))?;
 
 		Index = Skip_Whitespace(Bytes, Key_End);
@@ -331,7 +331,7 @@ fn Find_In_Object(
 	}
 }
 
-fn Skip_Whitespace(Bytes:&[u8], mut Index:usize) -> usize {
+fn Skip_Whitespace(Bytes: &[u8], mut Index: usize) -> usize {
 	while Index < Bytes.len()
 		&& matches!(Bytes[Index], b' ' | b'\t' | b'\n' | b'\r')
 	{
@@ -341,7 +341,7 @@ fn Skip_Whitespace(Bytes:&[u8], mut Index:usize) -> usize {
 	Index
 }
 
-fn Skip_String(Bytes:&[u8], Start:usize) -> Result<usize, String> {
+fn Skip_String(Bytes: &[u8], Start: usize) -> Result<usize, String> {
 	let mut Index = Start + 1;
 
 	while Index < Bytes.len() {
@@ -357,7 +357,7 @@ fn Skip_String(Bytes:&[u8], Start:usize) -> Result<usize, String> {
 	Err(String::from("workspace topology splice: unterminated JSON string"))
 }
 
-fn Skip_Value(Bytes:&[u8], Start:usize) -> Result<usize, String> {
+fn Skip_Value(Bytes: &[u8], Start: usize) -> Result<usize, String> {
 	let Start = Skip_Whitespace(Bytes, Start);
 
 	if Start >= Bytes.len() {

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family module Route;
-//!   callers reach it through the external crate path `::CodegenRoute::Route`.
+//! - Declares the self-contained Codegen generator family module Route; callers
+//!   reach it through the external crate path `::CodegenRoute::Route`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

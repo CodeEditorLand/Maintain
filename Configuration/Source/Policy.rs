@@ -50,41 +50,41 @@ pub mod Verify;
 pub struct MaintainPolicy {
 	/// The schema the file declares for an editor.
 	#[serde(rename = "$schema", default)]
-	pub Schema:Option<String>,
+	pub Schema: Option<String>,
 
 	/// The prose the file carries for a human reader.
 	#[serde(default)]
-	pub Comment:Option<String>,
+	pub Comment: Option<String>,
 
 	/// The policy format version.
 	#[serde(default)]
-	pub Version:u32,
+	pub Version: u32,
 
 	/// Which authority decides a version: the manifests, the committed tree
 	/// or the registry.
-	pub Mode:Mode::PolicyModeEnum,
+	pub Mode: Mode::PolicyModeEnum,
 
 	/// Where Land looks for manifests.
-	pub Scope:Scope::PolicyScopeRow,
+	pub Scope: Scope::PolicyScopeRow,
 
 	/// Which writes Land refuses unless the policy allows them.
-	pub Dangerous:Dangerous::PolicyDangerous,
+	pub Dangerous: Dangerous::PolicyDangerous,
 
 	/// How Cargo versions are written.
-	pub Cargo:Cargo::PolicyCargo,
+	pub Cargo: Cargo::PolicyCargo,
 
 	/// How npm versions are written.
 	#[serde(rename = "npm")]
-	pub NPM:NPM::PolicyNPM,
+	pub NPM: NPM::PolicyNPM,
 
 	/// How Python requirements are treated.
-	pub Python:Python::PolicyPython,
+	pub Python: Python::PolicyPython,
 
 	/// What runs after a write.
-	pub Verify:Verify::PolicyVerify,
+	pub Verify: Verify::PolicyVerify,
 
 	/// Where each chained dependency's version comes from.
-	pub Registry:Registry::PolicyRegistry,
+	pub Registry: Registry::PolicyRegistry,
 }
 
 use serde::{Deserialize, Serialize};

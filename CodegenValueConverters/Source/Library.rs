@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules ValueConverters;
-//!   callers reach them through the external crate path `::CodegenValueConverters::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   ValueConverters; callers reach them through the external crate path
+//!   `::CodegenValueConverters::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

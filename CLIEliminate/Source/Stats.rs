@@ -19,11 +19,11 @@
 #[derive(Debug, Default)]
 pub struct CLIEliminateStatsRow {
 	/// Files the walk selected and processed.
-	pub FilesProcessed:usize,
+	pub FilesProcessed: usize,
 
 	/// Files whose bytes the transform rewrote.
-	pub FilesModified:usize,
+	pub FilesModified: usize,
 
 	/// Bindings the transform inlined (approximate: `let` lines removed).
-	pub BindingsInlined:usize,
+	pub BindingsInlined: usize,
 }

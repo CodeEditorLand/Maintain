@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Declares the base projection contexts that remain in this crate: `Command`,
-//!   `Define`, `Diff`, `IPC`, `Registration`, `Relay` and `Table`. The isolated
-//!   clusters live in the lower `Derive*` leaf crates (`DeriveEditor`,
-//!   `DeriveChannel`, `DeriveDTO`, `DeriveReverse`, `DeriveTransport`,
-//!   `DeriveImplementation`, `DeriveRun`, `DeriveFactKeys`, `DeriveDiscard`,
-//!   `DeriveRuntime`, `DeriveTrack`).
+//! - Declares the base projection contexts that remain in this crate:
+//!   `Command`, `Define`, `Diff`, `IPC`, `Registration`, `Relay` and `Table`.
+//!   The isolated clusters live in the lower `Derive*` leaf crates
+//!   (`DeriveEditor`, `DeriveChannel`, `DeriveDTO`, `DeriveReverse`,
+//!   `DeriveTransport`, `DeriveImplementation`, `DeriveRun`, `DeriveFactKeys`,
+//!   `DeriveDiscard`, `DeriveRuntime`, `DeriveTrack`).
 //! - `MUST` keep every context reachable from `Maintain` through the external
 //!   crate path (`crate::<Context>`); the `Implementation` leaf crate owns the
 //!   ledger derivation and Maintain owns the registry/CLI/build wiring.
@@ -58,4 +58,3 @@ pub mod Registration;
 pub mod Relay;
 
 pub mod Table;
-

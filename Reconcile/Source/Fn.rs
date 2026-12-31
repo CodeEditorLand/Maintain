@@ -25,15 +25,16 @@
 /// `Fault::Enum::Receipt` when the receipt cannot be shown, and
 /// `Fault::Enum::Variant` when the variants differ.
 pub fn Fn(
-	PlanPath:&Path,
+	PlanPath: &Path,
 
-	ReceiptPath:&Path,
+	ReceiptPath: &Path,
 ) -> Result<Delta::ReconcileDelta, Fault::ReconcileFaultEnum> {
 	let Plan = Plan::Check::Fn(PlanPath)
 		.map_err(|Each| Fault::ReconcileFaultEnum::Plan(format!("{Each}")))?;
 
-	let Receipt = Receipt::Show::Fn(ReceiptPath)
-		.map_err(|Each| Fault::ReconcileFaultEnum::Receipt(format!("{Each}")))?;
+	let Receipt = Receipt::Show::Fn(ReceiptPath).map_err(|Each| {
+		Fault::ReconcileFaultEnum::Receipt(format!("{Each}"))
+	})?;
 
 	if Plan.Variant != Receipt.Variant {
 		return Err(Fault::ReconcileFaultEnum::Variant(format!(
@@ -42,13 +43,13 @@ pub fn Fn(
 		)));
 	}
 
-	let Expected:BBTreeMap<&str, &str> = Plan
+	let Expected: BBTreeMap<&str, &str> = Plan
 		.Selection
 		.iter()
 		.map(|Each| (Each.ID.as_str(), Each.Digest.as_str()))
 		.collect();
 
-	let Observed:BBTreeMap<&str, &str> = Receipt
+	let Observed: BBTreeMap<&str, &str> = Receipt
 		.Observed
 		.iter()
 		.map(|Each| (Each.ID.as_str(), Each.Digest.as_str()))
@@ -81,7 +82,7 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Plan;
 use ::Receipt;
+
 use super::{Delta, Fault};

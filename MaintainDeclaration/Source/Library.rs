@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Holds Maintain's Element-level declarations shared by the Maintain root:
-//!   `Adapter` (the Store adapter row), `Assembly` (the Composite assembly)
-//!   and `Uses` (the sealed tool doors).
+//!   `Adapter` (the Store adapter row), `Assembly` (the Composite assembly) and
+//!   `Uses` (the sealed tool doors).
 //! - `MUST NOT` depend on `Maintain`; consumers reach the declarations through
 //!   the external crate path `::MaintainDeclaration::<Module>`.
 //!

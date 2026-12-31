@@ -46,15 +46,15 @@ pub mod Scan;
 /// # Errors
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
-pub fn Fn(At:&Path) -> ErrorResultType<File::CargoFile> {
+pub fn Fn(At: &Path) -> ErrorResultType<File::CargoFile> {
 	let Text = Hosted::Scan::File::Text(At).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	let Lines:Vec<String> =
+	let Lines: Vec<String> =
 		Text.split('\n').map(|Line| Line.to_string()).collect();
 
-	let mut Entries:Vec<Entry::CargoEntryRow> = Vec::new();
+	let mut Entries: Vec<Entry::CargoEntryRow> = Vec::new();
 
 	let mut Section = String::new();
 
@@ -64,8 +64,7 @@ pub fn Fn(At:&Path) -> ErrorResultType<File::CargoFile> {
 		let Trimmed = Line.trim();
 
 		if Open > 0 {
-			Open = (Open + crate::Cargo::Scan::Braces::Fn(Trimmed))
-				.max(0);
+			Open = (Open + crate::Cargo::Scan::Braces::Fn(Trimmed)).max(0);
 
 			continue;
 		}
@@ -86,9 +85,7 @@ pub fn Fn(At:&Path) -> ErrorResultType<File::CargoFile> {
 			continue;
 		}
 
-		let Some((Name, Rest)) =
-			crate::Cargo::Scan::Split::Fn(Trimmed)
-		else {
+		let Some((Name, Rest)) = crate::Cargo::Scan::Split::Fn(Trimmed) else {
 			continue;
 		};
 
@@ -96,10 +93,10 @@ pub fn Fn(At:&Path) -> ErrorResultType<File::CargoFile> {
 			Some((Version, Exact)) => {
 				Entries.push(Entry::CargoEntryRow {
 					Exact,
-					Line:Index,
-					Name:Name.to_string(),
-					Section:Section.clone(),
-					Version:Some(Version),
+					Line: Index,
+					Name: Name.to_string(),
+					Section: Section.clone(),
+					Version: Some(Version),
 				})
 			},
 
@@ -109,12 +106,9 @@ pub fn Fn(At:&Path) -> ErrorResultType<File::CargoFile> {
 		Open = crate::Cargo::Scan::Braces::Fn(Rest).max(0);
 	}
 
-	Ok(File::CargoFile { Entries, Lines, Path:At.to_path_buf() })
+	Ok(File::CargoFile { Entries, Lines, Path: At.to_path_buf() })
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

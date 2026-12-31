@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family modules PathLayout;
-//!   callers reach them through the external crate path `::CodegenPathLayout::<Family>`.
+//!   callers reach them through the external crate path
+//!   `::CodegenPathLayout::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

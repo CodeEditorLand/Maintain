@@ -24,16 +24,16 @@
 //!   every side effect and every adapter.
 
 /// Schema identifier of one scenario document.
-pub const SCENARIO_SCHEMA:&str = "land.scenario-runner.scenario/1";
+pub const SCENARIO_SCHEMA: &str = "land.scenario-runner.scenario/1";
 
 /// Schema identifier of one scenario report.
-pub const REPORT_SCHEMA:&str = "land.scenario-runner.report/1";
+pub const REPORT_SCHEMA: &str = "land.scenario-runner.report/1";
 
 /// Version of the runner recorded in every report.
-pub const RUNNER_VERSION:&str = "1.0.0";
+pub const RUNNER_VERSION: &str = "1.0.0";
 
 /// Schema identifier of the emitted scenario JSON Schema artifact.
-pub const SCHEMA_ARTIFACT:&str = "land.scenario-runner.schema/1";
+pub const SCHEMA_ARTIFACT: &str = "land.scenario-runner.schema/1";
 
 /// Report status vocabulary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -76,7 +76,7 @@ impl Status {
 	}
 
 	/// Parses a report status spelling; unknown text is refused.
-	pub fn Parse(Text:&str) -> Option<Self> {
+	pub fn Parse(Text: &str) -> Option<Self> {
 		match Text {
 			"PASS" => Some(Self::Pass),
 
@@ -296,32 +296,32 @@ impl Action {
 pub struct Step {
 	/// Unique step identifier inside the scenario.
 	#[serde(rename = "ID")]
-	pub ID:String,
+	pub ID: String,
 
 	/// Optional reporting area.
 	#[serde(rename = "Area", default)]
-	pub Area:Option<String>,
+	pub Area: Option<String>,
 
 	/// Human-readable title; defaults to `ID`.
 	#[serde(rename = "Title", default)]
-	pub Title:Option<String>,
+	pub Title: Option<String>,
 
 	/// The typed action the runner executes.
 	#[serde(rename = "Action", default)]
-	pub Action:Action,
+	pub Action: Action,
 
 	/// String arguments consumed by the action.
 	#[serde(rename = "Arguments", default)]
-	pub Arguments:BBTreeMap<String, String>,
+	pub Arguments: BBTreeMap<String, String>,
 
 	/// Optional expectation: `pass` (default), `fail` or `skip`.
 	#[serde(rename = "Expect", default)]
-	pub Expect:Option<String>,
+	pub Expect: Option<String>,
 }
 
 impl Step {
 	/// Reads one argument by its wire key.
-	pub fn Argument(&self, Key:&str) -> Option<&str> {
+	pub fn Argument(&self, Key: &str) -> Option<&str> {
 		self.Arguments.get(Key).map(String::as_str)
 	}
 }
@@ -331,32 +331,32 @@ impl Step {
 pub struct Definition {
 	/// Scenario schema identifier.
 	#[serde(rename = "Schema", default = "Default_Schema")]
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Stable scenario identifier.
 	#[serde(rename = "ID")]
-	pub ID:String,
+	pub ID: String,
 
 	/// Human-readable scenario title; defaults to `ID`.
 	#[serde(rename = "Title", default)]
-	pub Title:Option<String>,
+	pub Title: Option<String>,
 
 	/// Adapter family the scenario targets (`plan`, `runtime-probe`,
 	/// `selftest`, ...).
 	#[serde(rename = "Adapter", default = "Default_Adapter")]
-	pub Adapter:String,
+	pub Adapter: String,
 
 	/// Optional scenario description.
 	#[serde(rename = "Description", default)]
-	pub Description:Option<String>,
+	pub Description: Option<String>,
 
 	/// Report metadata recorded verbatim in the generated report.
 	#[serde(rename = "Metadata", default)]
-	pub Metadata:BBTreeMap<String, String>,
+	pub Metadata: BBTreeMap<String, String>,
 
 	/// Declared steps, in execution order.
 	#[serde(rename = "Steps", default)]
-	pub Steps:Vec<Step>,
+	pub Steps: Vec<Step>,
 }
 
 impl Definition {
@@ -370,7 +370,7 @@ impl Definition {
 }
 
 /// Fills titles from identifiers so reports never carry an empty title.
-pub fn Normalize(mut Value:Definition) -> Definition {
+pub fn Normalize(mut Value: Definition) -> Definition {
 	if Value.Title.as_deref().map(str::trim).unwrap_or("").is_empty() {
 		Value.Title = Some(Value.ID.clone());
 	}
@@ -390,9 +390,8 @@ pub fn Default_Schema() -> String { String::from(SCENARIO_SCHEMA) }
 /// Default adapter family.
 pub fn Default_Adapter() -> String { String::from("custom") }
 
-
 /// Validates one Step row: ID is required.
-pub fn Validate_Step(Body:&Step) -> Result<(), String> {
+pub fn Validate_Step(Body: &Step) -> Result<(), String> {
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioStep: ID is required"));
 	}
@@ -414,12 +413,15 @@ pub type StepContainer = Carrier::Row<StepKind>;
 impl Step {
 	/// Wraps this Step row as one canonical Container row.
 	pub fn As_Container(&self) -> StepContainer {
-		StepContainer::From_Body(format!("ScenarioStep:{}", self.ID), self.clone())
+		StepContainer::From_Body(
+			format!("ScenarioStep:{}", self.ID),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Definition row: ID is required.
-pub fn Validate_Definition(Body:&Definition) -> Result<(), String> {
+pub fn Validate_Definition(Body: &Definition) -> Result<(), String> {
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioDefinition: ID is required"));
 	}
@@ -432,7 +434,15 @@ Carrier::Define_Container_Kind!(
 	DefinitionKind,
 	"ScenarioDefinition",
 	Definition,
-	Columns = ["Schema", "ID", "Title", "Adapter", "Description", "Metadata", "Steps"],
+	Columns = [
+		"Schema",
+		"ID",
+		"Title",
+		"Adapter",
+		"Description",
+		"Metadata",
+		"Steps"
+	],
 	Validate = Validate_Definition
 );
 /// Canonical Container row for one Definition.
@@ -441,7 +451,10 @@ pub type DefinitionContainer = Carrier::Row<DefinitionKind>;
 impl Definition {
 	/// Wraps this Definition row as one canonical Container row.
 	pub fn As_Container(&self) -> DefinitionContainer {
-		DefinitionContainer::From_Body(format!("ScenarioDefinition:{}", self.ID), self.clone())
+		DefinitionContainer::From_Body(
+			format!("ScenarioDefinition:{}", self.ID),
+			self.clone(),
+		)
 	}
 }
 

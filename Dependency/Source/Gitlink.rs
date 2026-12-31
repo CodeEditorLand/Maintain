@@ -19,55 +19,57 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DependencyGitlink {
 	/// The submodule path relative to the Land root.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// The full lowercase commit the root gitlink records.
-	pub Revision:&'static str,
+	pub Revision: &'static str,
 
 	/// The submodule URL from `.gitmodules`.
-	pub URL:&'static str,
+	pub URL: &'static str,
 
 	/// The submodule branch from `.gitmodules`.
-	pub Branch:&'static str,
+	pub Branch: &'static str,
 }
 
 /// The root gitlinks.
-pub const ROWS:&[DependencyGitlink] = &[
+pub const ROWS: &[DependencyGitlink] = &[
 	DependencyGitlink {
-		Path:"Dependency",
+		Path: "Dependency",
 
-		Revision:"194f942c052e57b685ea760ece500227b91adf8f",
+		Revision: "194f942c052e57b685ea760ece500227b91adf8f",
 
-		URL:"ssh://git@github.com/DependencyCodeEditorLand/Dependency.git",
+		URL: "ssh://git@github.com/DependencyCodeEditorLand/Dependency.git",
 
-		Branch:"Current",
+		Branch: "Current",
 	},
-
 	DependencyGitlink {
-		Path:"Element",
+		Path: "Element",
 
-		Revision:"caff5ada6f5e140f3e2aed9e6b5c5160036d9025",
+		Revision: "caff5ada6f5e140f3e2aed9e6b5c5160036d9025",
 
-		URL:"ssh://git@github.com/CodeEditorLand/Element.git",
+		URL: "ssh://git@github.com/CodeEditorLand/Element.git",
 
-		Branch:"Current",
+		Branch: "Current",
 	},
-
 	DependencyGitlink {
-		Path:"Documentation/Rust",
+		Path: "Documentation/Rust",
 
-		Revision:"65a19bff255ddbf67a989b17d162c5a15e0df197",
+		Revision: "65a19bff255ddbf67a989b17d162c5a15e0df197",
 
-		URL:"ssh://git@github.com/DocumentationCodeEditorLand/RustDocumentationLand.git",
+		URL: "ssh://git@github.com/DocumentationCodeEditorLand/RustDocumentationLand.git",
 
-		Branch:"Current",
+		Branch: "Current",
 	},
 ];
 
 /// Validates one DependencyGitlink row: Path is required.
-pub fn Validate_DependencyGitlink(Body:&DependencyGitlink) -> Result<(), String> {
+pub fn Validate_DependencyGitlink(
+	Body: &DependencyGitlink,
+) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
-		return Err(String::from("DependencyDependencyGitlink: Path is required"));
+		return Err(String::from(
+			"DependencyDependencyGitlink: Path is required",
+		));
 	}
 
 	Ok(())
@@ -87,6 +89,9 @@ pub type DependencyGitlinkContainer = Carrier::Row<DependencyGitlinkKind>;
 impl DependencyGitlink {
 	/// Wraps this DependencyGitlink row as one canonical Container row.
 	pub fn As_Container(&self) -> DependencyGitlinkContainer {
-		DependencyGitlinkContainer::From_Body(format!("DependencyDependencyGitlink:{}", self.Path), self.clone())
+		DependencyGitlinkContainer::From_Body(
+			format!("DependencyDependencyGitlink:{}", self.Path),
+			self.clone(),
+		)
 	}
 }

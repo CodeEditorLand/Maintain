@@ -12,7 +12,7 @@
 
 /// Resolves `Literal` against `CARGO_MANIFEST_DIR`, refusing a missing
 /// manifest or source file.
-pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
+pub(super) fn Fn(Literal: &syn::LitStr) -> Result<PathBuf, syn::Error> {
 	let Relative = Literal.value();
 
 	let Manifest = match Hosted::Environment::Read::String("CARGO_MANIFEST_DIR")

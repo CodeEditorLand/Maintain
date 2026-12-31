@@ -22,220 +22,220 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Package {
 	/// Stable topology key (`Root`, `Common`, `Wind`, ...).
-	pub Key:String,
+	pub Key: String,
 
 	/// npm package name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Workspace version inherited by internal edges.
-	pub Version:String,
+	pub Version: String,
 
 	/// Workspace-relative package directory (`.` for the root).
-	pub Directory:String,
+	pub Directory: String,
 
 	/// Workspace-relative `package.json` path.
-	pub Manifest:String,
+	pub Manifest: String,
 
 	/// Whether the package is private.
-	pub Private:bool,
+	pub Private: bool,
 }
 
 /// One projected `package.json` `exports` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Export_Rule {
 	/// Package key that owns the export map.
-	pub Package:String,
+	pub Package: String,
 
 	/// Export subpath key (`./Generated/*.js`, `./*`, ...).
-	pub Subpath:String,
+	pub Subpath: String,
 
 	/// `types` condition target, empty for a plain string target.
-	pub Types:String,
+	pub Types: String,
 
 	/// `default` condition target or plain string target.
-	pub Default:String,
+	pub Default: String,
 }
 
 /// One projected internal dependency edge of an npm package.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Package_Dependency {
 	/// Package key that declares the edge.
-	pub Package:String,
+	pub Package: String,
 
 	/// Dependency block (`dependencies`, `devDependencies`).
-	pub Group:String,
+	pub Group: String,
 
 	/// Target npm package name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Projected workspace version specifier.
-	pub Specifier:String,
+	pub Specifier: String,
 }
 
 /// One published internal package pin kept verbatim (never a workspace link).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct External_Pin {
 	/// Package key that declares the pin.
-	pub Package:String,
+	pub Package: String,
 
 	/// Dependency block (`dependencies`, `optionalDependencies`, ...).
-	pub Group:String,
+	pub Group: String,
 
 	/// npm package name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Pinned published specifier.
-	pub Specifier:String,
+	pub Specifier: String,
 }
 
 /// One projected `compilerOptions.paths` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tsconfig_Path {
 	/// Workspace-relative `tsconfig*.json` path.
-	pub File:String,
+	pub File: String,
 
 	/// Path-mapping key.
-	pub Specifier:String,
+	pub Specifier: String,
 
 	/// Path-mapping target (single-element array).
-	pub Target:String,
+	pub Target: String,
 }
 
 /// One projected source-alias entry inside a TypeScript configuration file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Source_Alias {
 	/// Workspace-relative configuration file path.
-	pub File:String,
+	pub File: String,
 
 	/// Workspace-relative directory that contains the configuration file.
-	pub Directory:String,
+	pub Directory: String,
 
 	/// Indentation of the alias entries (tabs).
-	pub Indent:String,
+	pub Indent: String,
 
 	/// Alias specifier prefix.
-	pub Specifier:String,
+	pub Specifier: String,
 
 	/// Workspace-relative target directory.
-	pub Target:String,
+	pub Target: String,
 
 	/// Target directory relative to the configuration file directory.
-	pub Relative:String,
+	pub Relative: String,
 }
 
 /// One discovered Cargo workspace member crate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Crate {
 	/// Crate package name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Workspace-relative crate directory.
-	pub Directory:String,
+	pub Directory: String,
 
 	/// Workspace-relative `Cargo.toml` path.
-	pub Manifest:String,
+	pub Manifest: String,
 
 	/// Workspace area (`Substrate` or `Element`).
-	pub Group:String,
+	pub Group: String,
 }
 
 /// One projected internal `[workspace.dependencies]` entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Workspace_Dependency {
 	/// Dependency key used by member manifests.
-	pub Key:String,
+	pub Key: String,
 
 	/// Crate package name.
-	pub Package:String,
+	pub Package: String,
 
 	/// Workspace-relative crate directory.
-	pub Path:String,
+	pub Path: String,
 }
 
 /// One internal dependency edge declared by a member crate.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Crate_Edge {
 	/// Workspace-relative directory of the declaring crate.
-	pub From:String,
+	pub From: String,
 
 	/// Crate name of the declaring crate.
-	pub From_Crate:String,
+	pub From_Crate: String,
 
 	/// Workspace-relative directory of the target crate.
-	pub To:String,
+	pub To: String,
 
 	/// Crate name of the target crate.
-	pub To_Crate:String,
+	pub To_Crate: String,
 
 	/// Dependency section (`dependencies`, `build-dependencies`,
 	/// `dev-dependencies` or `target.<name>.<section>`).
-	pub Section:String,
+	pub Section: String,
 
 	/// How the edge is declared (`workspace` or `path`).
-	pub Via:String,
+	pub Via: String,
 }
 
 /// One topology drift finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
 	/// Finding kind from `Contract`.
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Manifest path or projection subject.
-	pub Subject:String,
+	pub Subject: String,
 
 	/// Exact detail with the regeneration command.
-	pub Detail:String,
+	pub Detail: String,
 }
 
 /// The complete derived workspace topology (`Land.WorkspaceTopology/1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Map {
 	/// Map schema tag.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Producer that wrote this map.
-	pub Generator:String,
+	pub Generator: String,
 
 	/// npm workspace packages in topology order.
-	pub Packages:Vec<Package>,
+	pub Packages: Vec<Package>,
 
 	/// Projected `exports` rows.
-	pub Exports:Vec<Export_Rule>,
+	pub Exports: Vec<Export_Rule>,
 
 	/// Projected internal package dependency rows.
-	pub Dependencies:Vec<Package_Dependency>,
+	pub Dependencies: Vec<Package_Dependency>,
 
 	/// Published internal pins kept verbatim.
-	pub Pins:Vec<External_Pin>,
+	pub Pins: Vec<External_Pin>,
 
 	/// Projected `compilerOptions.paths` rows.
-	pub Tsconfig_Paths:Vec<Tsconfig_Path>,
+	pub Tsconfig_Paths: Vec<Tsconfig_Path>,
 
 	/// Projected source-alias rows.
-	pub Source_Aliases:Vec<Source_Alias>,
+	pub Source_Aliases: Vec<Source_Alias>,
 
 	/// Discovered Cargo workspace member crates in member order.
-	pub Crates:Vec<Crate>,
+	pub Crates: Vec<Crate>,
 
 	/// Projected internal `[workspace.dependencies]` rows.
-	pub Workspace_Dependencies:Vec<Workspace_Dependency>,
+	pub Workspace_Dependencies: Vec<Workspace_Dependency>,
 
 	/// Internal dependency edges declared by member crates.
-	pub Crate_Edges:Vec<Crate_Edge>,
+	pub Crate_Edges: Vec<Crate_Edge>,
 
 	/// Drift findings sorted deterministically.
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 }
 
 impl Map {
 	/// The export rows of one package key.
-	pub fn Exports_Of(&self, Package:&str) -> Vec<&Export_Rule> {
+	pub fn Exports_Of(&self, Package: &str) -> Vec<&Export_Rule> {
 		self.Exports.iter().filter(|Each| Each.Package == Package).collect()
 	}
 
 	/// The internal dependency rows of one package key.
-	pub fn Dependencies_Of(&self, Package:&str) -> Vec<&Package_Dependency> {
+	pub fn Dependencies_Of(&self, Package: &str) -> Vec<&Package_Dependency> {
 		self.Dependencies
 			.iter()
 			.filter(|Each| Each.Package == Package)

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Render_Produces_Module`: `CodegenServices::Services::Render::Fn`
-//!   produces the service-bag interfaces and the global `declare var` through
-//!   the OXC TypeScript codegen path.
+//! - `Render_Produces_Module`: `CodegenServices::Services::Render::Fn` produces
+//!   the service-bag interfaces and the global `declare var` through the OXC
+//!   TypeScript codegen path.
 //! - `TypeScript_Module_Renders_Typed_Declarations`: the TypeScript
 //!   `Module`/`Declare` renderer emits a typed type alias, documented interface
 //!   and `declare var` exactly, and `Machine::Entry::Run::Fn` round-trips an

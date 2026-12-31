@@ -32,7 +32,6 @@ use LibraryMaintain::FeatureMatrix::{
 	Derive::{Domain, Fn as Derive, Input},
 	Matrix::Digest_Of,
 };
-
 use ::FeatureMatrix::{
 	Cargo::{Manifest, Read},
 	Contract,
@@ -43,8 +42,8 @@ fn root() -> PathBuf {
 	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn features_of(Pairs:&[(&str, &str)]) -> Vec<&'static str> {
-	let Map:BBTreeMap<String, String> = Pairs
+fn features_of(Pairs: &[(&str, &str)]) -> Vec<&'static str> {
+	let Map: BBTreeMap<String, String> = Pairs
 		.iter()
 		.map(|(Key, Value)| ((*Key).to_string(), (*Value).to_string()))
 		.collect();
@@ -187,7 +186,7 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 
 	assert!(Core.Profiles.iter().all(|Each| Each.Capabilities.len() == 33));
 
-	let Gap_IDs:Vec<&str> =
+	let Gap_IDs: Vec<&str> =
 		Matrix.Gaps.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert!(Gap_IDs.contains(&"opt-in-features-unselected"));
@@ -276,7 +275,7 @@ fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 
 	assert_eq!(Artifacts.len(), 1);
 
-	let Names:Vec<String> = Artifacts
+	let Names: Vec<String> = Artifacts
 		.iter()
 		.map(|Each| {
 			Each.Path
@@ -325,11 +324,11 @@ fn feature_matrix_validate_rejects_tampered_capability_and_missing_feature() {
 	let mut Core = LibraryMaintain::FeatureCore::Derive::Fn(&root())
 		.expect("canonical feature core");
 
-	let mut Manifest = ::FeatureMatrix::Cargo::Read(&root())
-		.expect("Mountain manifest");
+	let mut Manifest =
+		::FeatureMatrix::Cargo::Read(&root()).expect("Mountain manifest");
 
-	let Knowledge = ::FeatureMatrix::Facts::Read(&root())
-		.expect("typed knowledge facts");
+	let Knowledge =
+		::FeatureMatrix::Facts::Read(&root()).expect("typed knowledge facts");
 
 	let First = Core.Profiles.first().expect("profile snapshot");
 

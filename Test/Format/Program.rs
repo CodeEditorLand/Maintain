@@ -45,7 +45,7 @@
 /// command line and keeps every path in order under the budget.
 #[test]
 fn Chunk_Keeps_Every_Call_Under_The_Command_Line_Limit() {
-	let Paths:Vec<PathBuf> = (0..200)
+	let Paths: Vec<PathBuf> = (0..200)
 		.map(|Index| {
 			PathBuf::from(format!(
 				"C:\\Users\\user\\Land\\{}\\File{:03}.rs",
@@ -57,11 +57,11 @@ fn Chunk_Keeps_Every_Call_Under_The_Command_Line_Limit() {
 
 	let Calls = Chunk::Fn(&Paths);
 
-	let Flat:Vec<PathBuf> = Calls.iter().flatten().cloned().collect();
+	let Flat: Vec<PathBuf> = Calls.iter().flatten().cloned().collect();
 
 	assert_eq!(Flat, Paths, "every path is handed over once, in order");
 
-	let Total:usize =
+	let Total: usize =
 		Paths.iter().map(|At| At.display().to_string().len() + 3).sum();
 
 	assert!(
@@ -80,7 +80,7 @@ fn Chunk_Keeps_Every_Call_Under_The_Command_Line_Limit() {
 	);
 
 	for Call in Calls.iter() {
-		let Used:usize =
+		let Used: usize =
 			Call.iter().map(|At| At.display().to_string().len() + 3).sum();
 
 		assert!(
@@ -96,4 +96,4 @@ use ::Format::Program::Rust::{Budget, Chunk};
 
 /// Characters the resolved program path, the fixed flags and the terminating
 /// NUL add to one call; `Budget::Const`'s headroom covers more than this.
-const Overhead:usize = 500;
+const Overhead: usize = 500;

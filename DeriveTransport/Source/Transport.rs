@@ -6,9 +6,8 @@
 //!   transport manifest from the existing source tables, reusing their row
 //!   types and readers instead of a parallel hand list:
 //!   - `Common::IPC::Channel::Enum::All()` (their priority lane and
-//!     `Channel::Route` policy) and
-//!     `Common::IPC::SkyEvent::Enum::All()`; the counts come from the owner
-//!     tables, never a hand pin;
+//!     `Channel::Route` policy) and `Common::IPC::SkyEvent::Enum::All()`; the
+//!     counts come from the owner tables, never a hand pin;
 //!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn`
 //!     (`channels`, `proxies`, `services`, `schemas`, `surfaces`, `events`,
 //!     `commands`), with the `channels` rows resolved against
@@ -26,9 +25,8 @@
 //!     and the typed `Store::Derived::Kind::MainThreadProtocol` rows published
 //!     by `Maintain.Codegen.MainThreadProtocol` as the coverage cross-check;
 //!   - the typed `HandlerRegistry.rs` table through
-//!     `Extract::Entry::Handlers::Fn` and
-//!     `Store::Upstream::EffectClaim` rows through the generated
-//!     SurfaceDescriptor Effect projection;
+//!     `Extract::Entry::Handlers::Fn` and `Store::Upstream::EffectClaim` rows
+//!     through the generated SurfaceDescriptor Effect projection;
 //!   - `ChannelServer::Registry::CHANNELS` through
 //!     `Extract::Entry::ChannelServer::Fn`.
 //! - `Entries`: one row per IPC channel, one per handler-only wire, one per Sky
@@ -41,11 +39,11 @@
 //!   classified, never emitted as an empty channel.
 //! - `Classified`: every source row that is not a manifest row: derived
 //!   protocol gaps/empty shapes, Common Domain Route rows, ChannelServer pairs
-//!   with no IPC prefix, Rest channels without a
-//!   ChannelServer route, proxies without a reverse route, surface/command
-//!   inventory facts, MainThreadProtocol rows without a channel/dispatch row,
-//!   and effect claims that name no manifest row (pattern claims classified by
-//!   kind, exact claims as unreferenced).
+//!   with no IPC prefix, Rest channels without a ChannelServer route, proxies
+//!   without a reverse route, surface/command inventory facts,
+//!   MainThreadProtocol rows without a channel/dispatch row, and effect claims
+//!   that name no manifest row (pattern claims classified by kind, exact claims
+//!   as unreferenced).
 //! - `MUST` refuse a duplicate entry/channel id, an unresolved `ChannelID` or
 //!   any malformed row: the model is validated with
 //!   `Common::Transport::Manifest::Validate::Manifest` before it is returned

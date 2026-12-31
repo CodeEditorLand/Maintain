@@ -37,7 +37,7 @@ mod Numbers;
 ///
 /// Returns `Enum::Manifest` carrying the path when `Cargo.lock` exists but
 /// cannot be read.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<BBTreeMap<String, String>> {
 	let At = LandRoot.join(crate::Lock::LockFile::Const);
 
 	if !At.is_file() {
@@ -48,7 +48,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 		RuntimeErrorEnum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
-	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Name = String::new();
 
@@ -72,9 +72,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 				}
 
 				let Better = match Out.get(&Name) {
-					Some(Previous) => {
-						crate::Lock::Newer::Fn(&Found, Previous)
-					},
+					Some(Previous) => crate::Lock::Newer::Fn(&Found, Previous),
 
 					None => true,
 				};
@@ -96,8 +94,4 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<BBTreeMap<String, String>> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

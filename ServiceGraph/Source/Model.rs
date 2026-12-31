@@ -37,195 +37,193 @@ pub type Consumer = Store::Projection::Consumer::Type;
 /// One named import binding: local name -> imported name and source module.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ImportBinding {
-	pub imported:String,
+	pub imported: String,
 
-	pub from:String,
+	pub from: String,
 }
 
 /// One `registerSingleton` call extracted from a workbench module.
-#[derive(
-	Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize,
-)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Call {
-	pub symbol:String,
+	pub symbol: String,
 
-	pub implementation:String,
+	pub implementation: String,
 
-	pub mode:String,
+	pub mode: String,
 }
 
 /// One `serviceCollection.set` / `registerInstance` call.
-#[derive(
-	Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize,
-)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CollectionCall {
-	pub symbol:String,
+	pub symbol: String,
 
-	pub implementation:String,
+	pub implementation: String,
 }
 
 /// One statically resolved registration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Registration {
-	pub kind:String,
+	pub kind: String,
 
-	pub service:String,
+	pub service: String,
 
-	pub symbol:String,
+	pub symbol: String,
 
-	pub module:String,
+	pub module: String,
 
-	pub side:String,
+	pub side: String,
 
-	pub registrant:String,
+	pub registrant: String,
 
-	pub implementation:String,
+	pub implementation: String,
 
-	pub mode:String,
+	pub mode: String,
 }
 
 /// One `registerSingleton` call whose decorator matches no service fact.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Unresolved {
-	pub kind:String,
+	pub kind: String,
 
-	pub module:String,
+	pub module: String,
 
-	pub symbol:String,
+	pub symbol: String,
 
-	pub implementation:String,
+	pub implementation: String,
 
-	pub mode:String,
+	pub mode: String,
 }
 
 /// One `registerSingleton` call forwarded through a dynamic helper.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Dynamic {
-	pub kind:String,
+	pub kind: String,
 
-	pub module:String,
+	pub module: String,
 
-	pub symbol:String,
+	pub symbol: String,
 
-	pub implementation:String,
+	pub implementation: String,
 
-	pub mode:String,
+	pub mode: String,
 
-	pub reason:String,
+	pub reason: String,
 }
 
 /// One registration attached to an unused service.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct UnusedRegistration {
-	pub registrant:String,
+	pub registrant: String,
 
-	pub mode:String,
+	pub mode: String,
 
-	pub kind:String,
+	pub kind: String,
 }
 
 /// One zero-dependent service (a prune candidate).
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct UnusedService {
-	pub id:String,
+	pub id: String,
 
-	pub symbol:String,
+	pub symbol: String,
 
-	pub module:String,
+	pub module: String,
 
-	pub side:String,
+	pub side: String,
 
-	pub registrations:Vec<UnusedRegistration>,
+	pub registrations: Vec<UnusedRegistration>,
 }
 
 /// One consumed service with no statically resolved registrant.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DynamicOnlyService {
-	pub id:String,
+	pub id: String,
 
-	pub symbol:String,
+	pub symbol: String,
 
-	pub module:String,
+	pub module: String,
 
-	pub side:String,
+	pub side: String,
 
-	pub dependents:usize,
+	pub dependents: usize,
 }
 
 /// One module in a duplicate id/symbol group.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DuplicateModule {
-	pub module:String,
+	pub module: String,
 
-	pub side:String,
+	pub side: String,
 
-	pub dependents:usize,
+	pub dependents: usize,
 }
 
 /// One duplicate service id or decorator symbol group.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Duplicate {
-	pub value:String,
+	pub value: String,
 
-	pub modules:Vec<DuplicateModule>,
+	pub modules: Vec<DuplicateModule>,
 }
 
 /// One service registered by more than one module.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MultiRegistrant {
-	pub service:String,
+	pub service: String,
 
-	pub registrants:Vec<String>,
+	pub registrants: Vec<String>,
 }
 
 /// One `Resolve(InstantiationService, IX)` exposure.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Exposed {
-	pub symbol:String,
+	pub symbol: String,
 
-	pub service:Option<String>,
+	pub service: Option<String>,
 
-	pub module:Option<String>,
+	pub module: Option<String>,
 
-	pub side:Option<String>,
+	pub side: Option<String>,
 
-	pub registered:bool,
+	pub registered: bool,
 }
 
 /// One `.manage(expr)` provider with its derived managed type.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TauriProvider {
-	pub file:String,
+	pub file: String,
 
-	pub expression:String,
+	pub expression: String,
 
 	#[serde(rename = "type")]
-	pub Type:Option<String>,
+	pub Type: Option<String>,
 }
 
 /// One `State<T>` consumer type with no derived `.manage()` provider.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct MissingProvider {
 	#[serde(rename = "type")]
-	pub Type:String,
+	pub Type: String,
 
-	pub files:Vec<String>,
+	pub files: Vec<String>,
 }
 
 /// One named finding of the static service-graph check.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Finding {
-	pub id:String,
+	pub id: String,
 
-	pub severity:String,
+	pub severity: String,
 
-	pub message:String,
+	pub message: String,
 }
 
 /// Validates one ImportBinding row: imported is required.
-pub fn Validate_ImportBinding(Body:&ImportBinding) -> Result<(), String> {
+pub fn Validate_ImportBinding(Body: &ImportBinding) -> Result<(), String> {
 	if Body.imported.trim().is_empty() {
-		return Err(String::from("ServiceGraphImportBinding: imported is required"));
+		return Err(String::from(
+			"ServiceGraphImportBinding: imported is required",
+		));
 	}
 
 	Ok(())
@@ -245,12 +243,15 @@ pub type ImportBindingContainer = Carrier::Row<ImportBindingKind>;
 impl ImportBinding {
 	/// Wraps this ImportBinding row as one canonical Container row.
 	pub fn As_Container(&self) -> ImportBindingContainer {
-		ImportBindingContainer::From_Body(format!("ServiceGraphImportBinding:{}", self.imported), self.clone())
+		ImportBindingContainer::From_Body(
+			format!("ServiceGraphImportBinding:{}", self.imported),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Call row: symbol is required.
-pub fn Validate_Call(Body:&Call) -> Result<(), String> {
+pub fn Validate_Call(Body: &Call) -> Result<(), String> {
 	if Body.symbol.trim().is_empty() {
 		return Err(String::from("ServiceGraphCall: symbol is required"));
 	}
@@ -272,20 +273,26 @@ pub type CallContainer = Carrier::Row<CallKind>;
 impl Call {
 	/// Wraps this Call row as one canonical Container row.
 	pub fn As_Container(&self) -> CallContainer {
-		CallContainer::From_Body(format!("ServiceGraphCall:{}", self.symbol), self.clone())
+		CallContainer::From_Body(
+			format!("ServiceGraphCall:{}", self.symbol),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one CollectionCall row: symbol is required.
-pub fn Validate_CollectionCall(Body:&CollectionCall) -> Result<(), String> {
+pub fn Validate_CollectionCall(Body: &CollectionCall) -> Result<(), String> {
 	if Body.symbol.trim().is_empty() {
-		return Err(String::from("ServiceGraphCollectionCall: symbol is required"));
+		return Err(String::from(
+			"ServiceGraphCollectionCall: symbol is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical ServiceGraphCollectionCall Container kind (`Body = CollectionCall`).
+/// Canonical ServiceGraphCollectionCall Container kind (`Body =
+/// CollectionCall`).
 Carrier::Define_Container_Kind!(
 	CollectionCallKind,
 	"ServiceGraphCollectionCall",
@@ -299,12 +306,15 @@ pub type CollectionCallContainer = Carrier::Row<CollectionCallKind>;
 impl CollectionCall {
 	/// Wraps this CollectionCall row as one canonical Container row.
 	pub fn As_Container(&self) -> CollectionCallContainer {
-		CollectionCallContainer::From_Body(format!("ServiceGraphCollectionCall:{}", self.symbol), self.clone())
+		CollectionCallContainer::From_Body(
+			format!("ServiceGraphCollectionCall:{}", self.symbol),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Registration row: kind is required.
-pub fn Validate_Registration(Body:&Registration) -> Result<(), String> {
+pub fn Validate_Registration(Body: &Registration) -> Result<(), String> {
 	if Body.kind.trim().is_empty() {
 		return Err(String::from("ServiceGraphRegistration: kind is required"));
 	}
@@ -317,7 +327,16 @@ Carrier::Define_Container_Kind!(
 	RegistrationKind,
 	"ServiceGraphRegistration",
 	Registration,
-	Columns = ["kind", "service", "symbol", "module", "side", "registrant", "implementation", "mode"],
+	Columns = [
+		"kind",
+		"service",
+		"symbol",
+		"module",
+		"side",
+		"registrant",
+		"implementation",
+		"mode"
+	],
 	Validate = Validate_Registration
 );
 /// Canonical Container row for one Registration.
@@ -326,12 +345,15 @@ pub type RegistrationContainer = Carrier::Row<RegistrationKind>;
 impl Registration {
 	/// Wraps this Registration row as one canonical Container row.
 	pub fn As_Container(&self) -> RegistrationContainer {
-		RegistrationContainer::From_Body(format!("ServiceGraphRegistration:{}", self.kind), self.clone())
+		RegistrationContainer::From_Body(
+			format!("ServiceGraphRegistration:{}", self.kind),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Unresolved row: kind is required.
-pub fn Validate_Unresolved(Body:&Unresolved) -> Result<(), String> {
+pub fn Validate_Unresolved(Body: &Unresolved) -> Result<(), String> {
 	if Body.kind.trim().is_empty() {
 		return Err(String::from("ServiceGraphUnresolved: kind is required"));
 	}
@@ -353,12 +375,15 @@ pub type UnresolvedContainer = Carrier::Row<UnresolvedKind>;
 impl Unresolved {
 	/// Wraps this Unresolved row as one canonical Container row.
 	pub fn As_Container(&self) -> UnresolvedContainer {
-		UnresolvedContainer::From_Body(format!("ServiceGraphUnresolved:{}", self.kind), self.clone())
+		UnresolvedContainer::From_Body(
+			format!("ServiceGraphUnresolved:{}", self.kind),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Dynamic row: kind is required.
-pub fn Validate_Dynamic(Body:&Dynamic) -> Result<(), String> {
+pub fn Validate_Dynamic(Body: &Dynamic) -> Result<(), String> {
 	if Body.kind.trim().is_empty() {
 		return Err(String::from("ServiceGraphDynamic: kind is required"));
 	}
@@ -380,20 +405,28 @@ pub type DynamicContainer = Carrier::Row<DynamicKind>;
 impl Dynamic {
 	/// Wraps this Dynamic row as one canonical Container row.
 	pub fn As_Container(&self) -> DynamicContainer {
-		DynamicContainer::From_Body(format!("ServiceGraphDynamic:{}", self.kind), self.clone())
+		DynamicContainer::From_Body(
+			format!("ServiceGraphDynamic:{}", self.kind),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one UnusedRegistration row: registrant is required.
-pub fn Validate_UnusedRegistration(Body:&UnusedRegistration) -> Result<(), String> {
+pub fn Validate_UnusedRegistration(
+	Body: &UnusedRegistration,
+) -> Result<(), String> {
 	if Body.registrant.trim().is_empty() {
-		return Err(String::from("ServiceGraphUnusedRegistration: registrant is required"));
+		return Err(String::from(
+			"ServiceGraphUnusedRegistration: registrant is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical ServiceGraphUnusedRegistration Container kind (`Body = UnusedRegistration`).
+/// Canonical ServiceGraphUnusedRegistration Container kind (`Body =
+/// UnusedRegistration`).
 Carrier::Define_Container_Kind!(
 	UnusedRegistrationKind,
 	"ServiceGraphUnusedRegistration",
@@ -407,12 +440,15 @@ pub type UnusedRegistrationContainer = Carrier::Row<UnusedRegistrationKind>;
 impl UnusedRegistration {
 	/// Wraps this UnusedRegistration row as one canonical Container row.
 	pub fn As_Container(&self) -> UnusedRegistrationContainer {
-		UnusedRegistrationContainer::From_Body(format!("ServiceGraphUnusedRegistration:{}", self.registrant), self.clone())
+		UnusedRegistrationContainer::From_Body(
+			format!("ServiceGraphUnusedRegistration:{}", self.registrant),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one UnusedService row: id is required.
-pub fn Validate_UnusedService(Body:&UnusedService) -> Result<(), String> {
+pub fn Validate_UnusedService(Body: &UnusedService) -> Result<(), String> {
 	if Body.id.trim().is_empty() {
 		return Err(String::from("ServiceGraphUnusedService: id is required"));
 	}
@@ -434,20 +470,28 @@ pub type UnusedServiceContainer = Carrier::Row<UnusedServiceKind>;
 impl UnusedService {
 	/// Wraps this UnusedService row as one canonical Container row.
 	pub fn As_Container(&self) -> UnusedServiceContainer {
-		UnusedServiceContainer::From_Body(format!("ServiceGraphUnusedService:{}", self.id), self.clone())
+		UnusedServiceContainer::From_Body(
+			format!("ServiceGraphUnusedService:{}", self.id),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one DynamicOnlyService row: id is required.
-pub fn Validate_DynamicOnlyService(Body:&DynamicOnlyService) -> Result<(), String> {
+pub fn Validate_DynamicOnlyService(
+	Body: &DynamicOnlyService,
+) -> Result<(), String> {
 	if Body.id.trim().is_empty() {
-		return Err(String::from("ServiceGraphDynamicOnlyService: id is required"));
+		return Err(String::from(
+			"ServiceGraphDynamicOnlyService: id is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical ServiceGraphDynamicOnlyService Container kind (`Body = DynamicOnlyService`).
+/// Canonical ServiceGraphDynamicOnlyService Container kind (`Body =
+/// DynamicOnlyService`).
 Carrier::Define_Container_Kind!(
 	DynamicOnlyServiceKind,
 	"ServiceGraphDynamicOnlyService",
@@ -461,20 +505,26 @@ pub type DynamicOnlyServiceContainer = Carrier::Row<DynamicOnlyServiceKind>;
 impl DynamicOnlyService {
 	/// Wraps this DynamicOnlyService row as one canonical Container row.
 	pub fn As_Container(&self) -> DynamicOnlyServiceContainer {
-		DynamicOnlyServiceContainer::From_Body(format!("ServiceGraphDynamicOnlyService:{}", self.id), self.clone())
+		DynamicOnlyServiceContainer::From_Body(
+			format!("ServiceGraphDynamicOnlyService:{}", self.id),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one DuplicateModule row: module is required.
-pub fn Validate_DuplicateModule(Body:&DuplicateModule) -> Result<(), String> {
+pub fn Validate_DuplicateModule(Body: &DuplicateModule) -> Result<(), String> {
 	if Body.module.trim().is_empty() {
-		return Err(String::from("ServiceGraphDuplicateModule: module is required"));
+		return Err(String::from(
+			"ServiceGraphDuplicateModule: module is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical ServiceGraphDuplicateModule Container kind (`Body = DuplicateModule`).
+/// Canonical ServiceGraphDuplicateModule Container kind (`Body =
+/// DuplicateModule`).
 Carrier::Define_Container_Kind!(
 	DuplicateModuleKind,
 	"ServiceGraphDuplicateModule",
@@ -488,12 +538,15 @@ pub type DuplicateModuleContainer = Carrier::Row<DuplicateModuleKind>;
 impl DuplicateModule {
 	/// Wraps this DuplicateModule row as one canonical Container row.
 	pub fn As_Container(&self) -> DuplicateModuleContainer {
-		DuplicateModuleContainer::From_Body(format!("ServiceGraphDuplicateModule:{}", self.module), self.clone())
+		DuplicateModuleContainer::From_Body(
+			format!("ServiceGraphDuplicateModule:{}", self.module),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Duplicate row: value is required.
-pub fn Validate_Duplicate(Body:&Duplicate) -> Result<(), String> {
+pub fn Validate_Duplicate(Body: &Duplicate) -> Result<(), String> {
 	if Body.value.trim().is_empty() {
 		return Err(String::from("ServiceGraphDuplicate: value is required"));
 	}
@@ -515,20 +568,26 @@ pub type DuplicateContainer = Carrier::Row<DuplicateKind>;
 impl Duplicate {
 	/// Wraps this Duplicate row as one canonical Container row.
 	pub fn As_Container(&self) -> DuplicateContainer {
-		DuplicateContainer::From_Body(format!("ServiceGraphDuplicate:{}", self.value), self.clone())
+		DuplicateContainer::From_Body(
+			format!("ServiceGraphDuplicate:{}", self.value),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one MultiRegistrant row: service is required.
-pub fn Validate_MultiRegistrant(Body:&MultiRegistrant) -> Result<(), String> {
+pub fn Validate_MultiRegistrant(Body: &MultiRegistrant) -> Result<(), String> {
 	if Body.service.trim().is_empty() {
-		return Err(String::from("ServiceGraphMultiRegistrant: service is required"));
+		return Err(String::from(
+			"ServiceGraphMultiRegistrant: service is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical ServiceGraphMultiRegistrant Container kind (`Body = MultiRegistrant`).
+/// Canonical ServiceGraphMultiRegistrant Container kind (`Body =
+/// MultiRegistrant`).
 Carrier::Define_Container_Kind!(
 	MultiRegistrantKind,
 	"ServiceGraphMultiRegistrant",
@@ -542,12 +601,15 @@ pub type MultiRegistrantContainer = Carrier::Row<MultiRegistrantKind>;
 impl MultiRegistrant {
 	/// Wraps this MultiRegistrant row as one canonical Container row.
 	pub fn As_Container(&self) -> MultiRegistrantContainer {
-		MultiRegistrantContainer::From_Body(format!("ServiceGraphMultiRegistrant:{}", self.service), self.clone())
+		MultiRegistrantContainer::From_Body(
+			format!("ServiceGraphMultiRegistrant:{}", self.service),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Exposed row: symbol is required.
-pub fn Validate_Exposed(Body:&Exposed) -> Result<(), String> {
+pub fn Validate_Exposed(Body: &Exposed) -> Result<(), String> {
 	if Body.symbol.trim().is_empty() {
 		return Err(String::from("ServiceGraphExposed: symbol is required"));
 	}
@@ -569,14 +631,19 @@ pub type ExposedContainer = Carrier::Row<ExposedKind>;
 impl Exposed {
 	/// Wraps this Exposed row as one canonical Container row.
 	pub fn As_Container(&self) -> ExposedContainer {
-		ExposedContainer::From_Body(format!("ServiceGraphExposed:{}", self.symbol), self.clone())
+		ExposedContainer::From_Body(
+			format!("ServiceGraphExposed:{}", self.symbol),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one TauriProvider row: file is required.
-pub fn Validate_TauriProvider(Body:&TauriProvider) -> Result<(), String> {
+pub fn Validate_TauriProvider(Body: &TauriProvider) -> Result<(), String> {
 	if Body.file.trim().is_empty() {
-		return Err(String::from("ServiceGraphTauriProvider: file is required"));
+		return Err(String::from(
+			"ServiceGraphTauriProvider: file is required",
+		));
 	}
 
 	Ok(())
@@ -596,20 +663,26 @@ pub type TauriProviderContainer = Carrier::Row<TauriProviderKind>;
 impl TauriProvider {
 	/// Wraps this TauriProvider row as one canonical Container row.
 	pub fn As_Container(&self) -> TauriProviderContainer {
-		TauriProviderContainer::From_Body(format!("ServiceGraphTauriProvider:{}", self.file), self.clone())
+		TauriProviderContainer::From_Body(
+			format!("ServiceGraphTauriProvider:{}", self.file),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one MissingProvider row: Type is required.
-pub fn Validate_MissingProvider(Body:&MissingProvider) -> Result<(), String> {
+pub fn Validate_MissingProvider(Body: &MissingProvider) -> Result<(), String> {
 	if Body.Type.trim().is_empty() {
-		return Err(String::from("ServiceGraphMissingProvider: Type is required"));
+		return Err(String::from(
+			"ServiceGraphMissingProvider: Type is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical ServiceGraphMissingProvider Container kind (`Body = MissingProvider`).
+/// Canonical ServiceGraphMissingProvider Container kind (`Body =
+/// MissingProvider`).
 Carrier::Define_Container_Kind!(
 	MissingProviderKind,
 	"ServiceGraphMissingProvider",
@@ -623,12 +696,15 @@ pub type MissingProviderContainer = Carrier::Row<MissingProviderKind>;
 impl MissingProvider {
 	/// Wraps this MissingProvider row as one canonical Container row.
 	pub fn As_Container(&self) -> MissingProviderContainer {
-		MissingProviderContainer::From_Body(format!("ServiceGraphMissingProvider:{}", self.Type), self.clone())
+		MissingProviderContainer::From_Body(
+			format!("ServiceGraphMissingProvider:{}", self.Type),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Finding row: id is required.
-pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
+pub fn Validate_Finding(Body: &Finding) -> Result<(), String> {
 	if Body.id.trim().is_empty() {
 		return Err(String::from("ServiceGraphFinding: id is required"));
 	}
@@ -650,6 +726,9 @@ pub type FindingContainer = Carrier::Row<FindingKind>;
 impl Finding {
 	/// Wraps this Finding row as one canonical Container row.
 	pub fn As_Container(&self) -> FindingContainer {
-		FindingContainer::From_Body(format!("ServiceGraphFinding:{}", self.id), self.clone())
+		FindingContainer::From_Body(
+			format!("ServiceGraphFinding:{}", self.id),
+			self.clone(),
+		)
 	}
 }

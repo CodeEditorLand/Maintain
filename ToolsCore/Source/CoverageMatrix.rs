@@ -9,31 +9,32 @@
 //! - `--Fix` rewrites the derived numbers in the two summary tables, the
 //!   operation count in the summary prose and the fact/certificate-derived
 //!   section 6 gap register rows; every other line is preserved.
-//! - `--Fix` is keyed by `Hosted::Stage::Cache` (`maintain-coverage-matrix`/`fix`)
-//!   with the semantic generator version, output selector, current file digest,
-//!   the Registry/Ownership/WorkspaceTopology/Dependency metadata digest and the
-//!   upstream-fact/derived-row gap-register digest. A
-//!   verified hit skips evaluation and writing; a changed file or metadata edit
-//!   misses, repairs the derived tables through `Hosted::File::WriteChanged` and
-//!   records the verified file digest. Non-`--Fix` runs and `Check` stay uncached
-//!   and read-only. `--Fix` decisions publish into
+//! - `--Fix` is keyed by `Hosted::Stage::Cache`
+//!   (`maintain-coverage-matrix`/`fix`) with the semantic generator version,
+//!   output selector, current file digest, the
+//!   Registry/Ownership/WorkspaceTopology/Dependency metadata digest and the
+//!   upstream-fact/derived-row gap-register digest. A verified hit skips
+//!   evaluation and writing; a changed file or metadata edit misses, repairs
+//!   the derived tables through `Hosted::File::WriteChanged` and records the
+//!   verified file digest. Non-`--Fix` runs and `Check` stay uncached and
+//!   read-only. `--Fix` decisions publish into
 //!   `Performance::Metrics::Documentation`.
 //! - Validates the status vocabulary, per-row shape, duplicate operations
 //!   inside a namespace group, the top-level status table, the namespace table
 //!   and the prose operation count.
 //! - Validates the section 6 gap register against typed rows derived from the
-//!   Rest `Store::Upstream::VSCodeAPI` fact and the Maintain derived
-//!   `Surface`, `Protocol` and `ReactorConformanceCertificate` rows; `--Fix`
-//!   rewrites that table from the derived rows. No second JSON or derived
-//!   gap table is written.
+//!   Rest `Store::Upstream::VSCodeAPI` fact and the Maintain derived `Surface`,
+//!   `Protocol` and `ReactorConformanceCertificate` rows; `--Fix` rewrites that
+//!   table from the derived rows. No second JSON or derived gap table is
+//!   written.
 //! - `Check(Root) -> ValidateModel::Report::Report` (registered as
 //!   `coverage-matrix`) runs the default matrix read-only.
 //!
 //! ## Limits
 //!
-//! - Does not verify that the per-operation behavioral status claims in
-//!   section 1 match the implementation; only the derived summary tables and
-//!   the fact/certificate-derived gap register are verified.
+//! - Does not verify that the per-operation behavioral status claims in section
+//!   1 match the implementation; only the derived summary tables and the
+//!   fact/certificate-derived gap register are verified.
 //! - Writes only with `--Fix`.
 //!
 //! Because: derived summary counts drift silently when only a row is edited.
@@ -43,65 +44,66 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// The default coverage matrix path below the Land root.
-pub const MATRIX:&str = "Documentation/GitHub/VSCode-API-Coverage-Matrix.md";
+pub const MATRIX: &str = "Documentation/GitHub/VSCode-API-Coverage-Matrix.md";
 
 /// Semantic generator identity of the `--Fix` refresh stage; bump only when the
 /// derived-count refresh behavior changes.
-pub const Generator:&str = "Maintain.Tools.CoverageMatrix@3";
+pub const Generator: &str = "Maintain.Tools.CoverageMatrix@3";
 
 /// `Working (always undefined)` folds into `Working (limits)` in the namespace
 /// table, as the matrix note beside the table says.
-const FOLDED_INTO_LIMITS:&str = "Working (always undefined)";
+const FOLDED_INTO_LIMITS: &str = "Working (always undefined)";
 
 /// One Markdown table row.
 struct TableRow {
-	Cells:Vec<String>,
+	Cells: Vec<String>,
 
-	Line:usize,
+	Line: usize,
 }
 
 /// One Markdown table with its header line and exclusive end line.
 struct Table {
-	Header:Vec<String>,
+	Header: Vec<String>,
 
-	HeaderLine:usize,
+	HeaderLine: usize,
 
-	Rows:Vec<TableRow>,
+	Rows: Vec<TableRow>,
 
-	EndLine:usize,
+	EndLine: usize,
 }
 
 /// One operation row in section 1.
 struct GroupRow {
-	Line:usize,
+	Line: usize,
 
-	Operation:String,
+	Operation: String,
 
-	Primary:String,
+	Primary: String,
 
-	Status:String,
+	Status: String,
 }
 
 /// One `###` namespace group in section 1.
 struct Group {
-	Display:String,
+	Display: String,
 
-	Key:String,
+	Key: String,
 
-	Rows:Vec<GroupRow>,
+	Rows: Vec<GroupRow>,
 }
 
-/// The per-group derived counts, measured in Container units (1 operation = 1 C).
+/// The per-group derived counts, measured in Container units (1 operation = 1
+/// C).
 struct GroupCounts {
-	Limits:ContainerCount,
+	Limits: ContainerCount,
 
-	Operations:ContainerCount,
+	Operations: ContainerCount,
 
-	Partial:ContainerCount,
+	Partial: ContainerCount,
 
-	Unrepresentable:Vec<(String, ContainerCount)>,
+	Unrepresentable: Vec<(String, ContainerCount)>,
 
-	Working:ContainerCount,
+	Working: ContainerCount,
 }
 
 impl GroupCounts {
@@ -114,41 +116,41 @@ impl GroupCounts {
 
 /// The full evaluation of one matrix file.
 struct Evaluation {
-	Path:PathBuf,
+	Path: PathBuf,
 
-	Eol:String,
+	Eol: String,
 
-	Lines:Vec<String>,
+	Lines: Vec<String>,
 
-	Vocabulary:Vec<String>,
+	Vocabulary: Vec<String>,
 
-	Groups:Vec<Group>,
+	Groups: Vec<Group>,
 
-	Counts:BBTreeMap<String, ContainerCount>,
+	Counts: BBTreeMap<String, ContainerCount>,
 
-	Total:ContainerCount,
+	Total: ContainerCount,
 
-	Errors:Vec<String>,
+	Errors: Vec<String>,
 
-	Drifts:Vec<String>,
+	Drifts: Vec<String>,
 
-	StatusTable:Option<Table>,
+	StatusTable: Option<Table>,
 
-	NamespaceTable:Option<Table>,
+	NamespaceTable: Option<Table>,
 
-	TotalLine:Option<usize>,
+	TotalLine: Option<usize>,
 
-	GapTable:Option<Table>,
+	GapTable: Option<Table>,
 
-	GapExpected:Vec<Vec<String>>,
+	GapExpected: Vec<Vec<String>>,
 
-	GapDerived:bool,
+	GapDerived: bool,
 }
 
 /// Check the default coverage matrix and return the shared report.
 ///
 /// Registered as `coverage-matrix` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("coverage-matrix");
@@ -180,7 +182,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 /// The current semantic input digest of the `--Fix` refresh slot for one matrix
 /// path (file digest, output selector, generator, metadata digest and the
 /// upstream-fact/derived-row gap-register digest).
-pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
+pub fn Expected_Input_Digest(Root: &Path, Path: &Path) -> Option<String> {
 	let File_Digest = Hosted::Digest::File::Fn(Path).ok()?;
 
 	let At = ::TemplateCore::Stage::At(Root, Path);
@@ -193,7 +195,8 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 		&At,
 		&File_Digest,
 		&Metadata,
-		&GapRegister::Input_Digest(Root).unwrap_or_else(|| String::from("<missing>")),
+		&GapRegister::Input_Digest(Root)
+			.unwrap_or_else(|| String::from("<missing>")),
 	]))
 }
 
@@ -203,7 +206,7 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 /// # Errors
 ///
 /// Returns the structural errors or derived-count drifts of the matrix.
-pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
+pub fn Verify_Path(Path: &Path) -> Result<(usize, usize), String> {
 	let Evaluation = Evaluate(Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -224,7 +227,7 @@ pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
 /// # Errors
 ///
 /// Returns the structural errors or derived-table drifts of the matrix.
-pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
+pub fn Verify_At(Root: &Path, Path: &Path) -> Result<(usize, usize), String> {
 	let Evaluation = Evaluate_At(Root, Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -239,7 +242,7 @@ pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
 }
 
 /// Run the `CoverageMatrix` operation; returns the process exit code.
-pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
+pub fn Run(Root: &Path, Matrix: Option<PathBuf>, Fix: bool) -> i32 {
 	let Path = match Matrix {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -356,7 +359,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 	let mut Lines = Evaluation.Lines.clone();
 
-	let mut Replacements:Vec<(usize, usize, Vec<String>)> = Vec::new();
+	let mut Replacements: Vec<(usize, usize, Vec<String>)> = Vec::new();
 
 	if let Some(Table) = &Evaluation.StatusTable {
 		Replacements.push((
@@ -368,7 +371,13 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 					.Vocabulary
 					.iter()
 					.filter(|Status| {
-						Evaluation.Counts.get(*Status).copied().unwrap_or(ContainerCount::Zero()).0 > 0
+						Evaluation
+							.Counts
+							.get(*Status)
+							.copied()
+							.unwrap_or(ContainerCount::Zero())
+							.0
+							> 0
 					})
 					.map(|Status| {
 						vec![
@@ -474,11 +483,11 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 
 /// Publish one `--Fix` cache decision into the shared documentation metrics.
 fn Record_Fix_Metrics(
-	Cache:Hosted::Stage::Cache_Status,
+	Cache: Hosted::Stage::Cache_Status,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Changed:bool,
+	Changed: bool,
 ) {
 	::PerformanceDocumentation::Record(
 		::PerformanceDocumentation::Kind::Coverage_Matrix_Fix,
@@ -490,25 +499,22 @@ fn Record_Fix_Metrics(
 
 /// Record the verified fixed matrix file for the `--Fix` refresh slot.
 fn Record_Fix(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Root:&Path,
+	Root: &Path,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 
-	At:&str,
+	At: &str,
 
-	Path:&Path,
+	Path: &Path,
 ) {
 	let Ok(Digest) = Hosted::Digest::File::Fn(Path) else {
 		return;
 	};
 
-	let Outputs = vec![Hosted::Stage::Cache::Output {
-		At:At.to_string(),
-
-		Digest,
-	}];
+	let Outputs =
+		vec![Hosted::Stage::Cache::Output { At: At.to_string(), Digest }];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
@@ -524,44 +530,44 @@ fn Record_Fix(
 
 /// Evaluate one matrix file: structural errors, drift messages and derived
 /// counts.
-fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path) }
+fn Evaluate(Path: &Path) -> Evaluation { Evaluate_Inner(None, Path) }
 
 /// Evaluate one matrix against the Rest facts and Maintain derived rows.
-fn Evaluate_At(Root:&Path, Path:&Path) -> Evaluation {
+fn Evaluate_At(Root: &Path, Path: &Path) -> Evaluation {
 	Evaluate_Inner(Some(Root), Path)
 }
 
-fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
+fn Evaluate_Inner(Root: Option<&Path>, Path: &Path) -> Evaluation {
 	let mut Evaluation = Evaluation {
-		Path:Path.to_path_buf(),
+		Path: Path.to_path_buf(),
 
-		Eol:String::from("\n"),
+		Eol: String::from("\n"),
 
-		Lines:Vec::new(),
+		Lines: Vec::new(),
 
-		Vocabulary:Vec::new(),
+		Vocabulary: Vec::new(),
 
-		Groups:Vec::new(),
+		Groups: Vec::new(),
 
-		Counts:BBTreeMap::new(),
+		Counts: BBTreeMap::new(),
 
-		Total:0,
+		Total: 0,
 
-		Errors:Vec::new(),
+		Errors: Vec::new(),
 
-		Drifts:Vec::new(),
+		Drifts: Vec::new(),
 
-		StatusTable:None,
+		StatusTable: None,
 
-		NamespaceTable:None,
+		NamespaceTable: None,
 
-		TotalLine:None,
+		TotalLine: None,
 
-		GapTable:None,
+		GapTable: None,
 
-		GapExpected:Vec::new(),
+		GapExpected: Vec::new(),
 
-		GapDerived:false,
+		GapDerived: false,
 	};
 
 	let Text = match Hosted::Scan::File::Text(Path) {
@@ -664,7 +670,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 	// Top-level status summary.
 	if let Some(Table) = &Evaluation.StatusTable {
-		let mut Listed:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut Listed: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Row in &Table.Rows {
 			let Status = Clean(&Row.Cells[0]);
@@ -703,7 +709,11 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 			Listed.insert(Status.clone(), Value);
 
-			let Actual = Evaluation.Counts.get(&Status).copied().unwrap_or(ContainerCount::Zero());
+			let Actual = Evaluation
+				.Counts
+				.get(&Status)
+				.copied()
+				.unwrap_or(ContainerCount::Zero());
 
 			if Value != Actual.0 as usize {
 				Evaluation.Drifts.push(format!(
@@ -714,7 +724,11 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 		}
 
 		for Status in &Evaluation.Vocabulary {
-			let Actual = Evaluation.Counts.get(Status).copied().unwrap_or(ContainerCount::Zero());
+			let Actual = Evaluation
+				.Counts
+				.get(Status)
+				.copied()
+				.unwrap_or(ContainerCount::Zero());
 
 			if Actual.0 > 0 && !Listed.contains_key(Status) {
 				Evaluation.Drifts.push(format!(
@@ -727,7 +741,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 
 	// Namespace-group summary.
 	if let Some(Table) = &Evaluation.NamespaceTable {
-		let mut Listed:BBTreeMap<String, (TableRow, Vec<usize>)> =
+		let mut Listed: BBTreeMap<String, (TableRow, Vec<usize>)> =
 			BBTreeMap::new();
 
 		for Row in &Table.Rows {
@@ -761,7 +775,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 			Listed.insert(
 				Key,
 				(
-					TableRow { Cells:Row.Cells.clone(), Line:Row.Line },
+					TableRow { Cells: Row.Cells.clone(), Line: Row.Line },
 					Values.into_iter().flatten().collect(),
 				),
 			);
@@ -847,25 +861,25 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 }
 
 /// Clone a table for the evaluation result.
-fn CloneTable(Table:&Table) -> Table {
+fn CloneTable(Table: &Table) -> Table {
 	Table {
-		Header:Table.Header.clone(),
+		Header: Table.Header.clone(),
 
-		HeaderLine:Table.HeaderLine,
+		HeaderLine: Table.HeaderLine,
 
-		Rows:Table
+		Rows: Table
 			.Rows
 			.iter()
-			.map(|Row| TableRow { Cells:Row.Cells.clone(), Line:Row.Line })
+			.map(|Row| TableRow { Cells: Row.Cells.clone(), Line: Row.Line })
 			.collect(),
 
-		EndLine:Table.EndLine,
+		EndLine: Table.EndLine,
 	}
 }
 
 /// Validate the section 6 gap register against the typed rows derived from
 /// Rest facts and Maintain derived rows/certificates.
-fn Evaluate_Gap_Register(Root:Option<&Path>, Evaluation:&mut Evaluation) {
+fn Evaluate_Gap_Register(Root: Option<&Path>, Evaluation: &mut Evaluation) {
 	let Some(Root) = Root else {
 		return;
 	};
@@ -885,21 +899,23 @@ fn Evaluate_Gap_Register(Root:Option<&Path>, Evaluation:&mut Evaluation) {
 
 	let Derived = GapRegister::Derive(Root);
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Drifts:Vec<String> = Vec::new();
+	let mut Drifts: Vec<String> = Vec::new();
 
 	match Derived {
 		Ok(Some(Rows)) => {
 			let Expected = GapRegister::Render(&Rows);
 
 			match &Table {
-				None => Errors.push(String::from(
-					"`## 6. Gap register` is missing the `| Status | Item | Detail |` table",
-				)),
+				None => {
+					Errors.push(String::from(
+						"`## 6. Gap register` is missing the `| Status | Item | Detail |` table",
+					))
+				},
 
 				Some(Table) => {
-					let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+					let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 					for Row in &Table.Rows {
 						if Row.Cells.len() != 3 {
@@ -935,7 +951,7 @@ fn Evaluate_Gap_Register(Root:Option<&Path>, Evaluation:&mut Evaluation) {
 						}
 					}
 
-					let Actual:Vec<Vec<String>> = Table
+					let Actual: Vec<Vec<String>> = Table
 						.Rows
 						.iter()
 						.map(|Row| Row.Cells.clone())
@@ -976,7 +992,7 @@ fn Evaluate_Gap_Register(Root:Option<&Path>, Evaluation:&mut Evaluation) {
 }
 
 /// Split one Markdown table row into trimmed cells.
-fn Cells(Line:&str) -> Vec<String> {
+fn Cells(Line: &str) -> Vec<String> {
 	let mut Trimmed = Line.trim();
 
 	if let Some(Rest) = Trimmed.strip_prefix('|') {
@@ -991,7 +1007,7 @@ fn Cells(Line:&str) -> Vec<String> {
 }
 
 /// Whether every cell is a Markdown table separator (`:?-+:?`).
-fn IsSeparator(Cells:&[String]) -> bool {
+fn IsSeparator(Cells: &[String]) -> bool {
 	!Cells.is_empty()
 		&& Cells.iter().all(|Cell| {
 			let Compact = Cell
@@ -1012,13 +1028,13 @@ fn IsSeparator(Cells:&[String]) -> bool {
 }
 
 /// Strip inline code ticks and surrounding whitespace.
-fn Clean(Cell:&str) -> String { Cell.replace('`', "").trim().to_string() }
+fn Clean(Cell: &str) -> String { Cell.replace('`', "").trim().to_string() }
 
 /// Find a `##` section from its heading line to the next `## ` heading.
-fn FindSection<F:Fn(&str) -> bool>(
-	Lines:&[String],
+fn FindSection<F: Fn(&str) -> bool>(
+	Lines: &[String],
 
-	Pattern:F,
+	Pattern: F,
 ) -> Option<(usize, usize)> {
 	let Start = Lines.iter().position(|Line| Pattern(Line))?;
 
@@ -1036,7 +1052,7 @@ fn FindSection<F:Fn(&str) -> bool>(
 }
 
 /// Collect every Markdown table in `Lines[From..To)`.
-fn Tables(Lines:&[String], From:usize, To:usize) -> Vec<Table> {
+fn Tables(Lines: &[String], From: usize, To: usize) -> Vec<Table> {
 	let mut Found = Vec::new();
 
 	let mut Index = From;
@@ -1061,19 +1077,19 @@ fn Tables(Lines:&[String], From:usize, To:usize) -> Vec<Table> {
 		let mut Rows = Vec::new();
 
 		while Index < To && Lines[Index].trim().starts_with('|') {
-			Rows.push(TableRow { Cells:Cells(&Lines[Index]), Line:Index });
+			Rows.push(TableRow { Cells: Cells(&Lines[Index]), Line: Index });
 
 			Index += 1;
 		}
 
-		Found.push(Table { EndLine:Index, Header, HeaderLine, Rows });
+		Found.push(Table { EndLine: Index, Header, HeaderLine, Rows });
 	}
 
 	Found
 }
 
 /// The status vocabulary from the `## Legend` table.
-fn Legend(Lines:&[String]) -> Option<Vec<String>> {
+fn Legend(Lines: &[String]) -> Option<Vec<String>> {
 	let (Start, End) =
 		FindSection(Lines, |Line| Line.starts_with("## Legend"))?;
 
@@ -1089,13 +1105,13 @@ fn Legend(Lines:&[String]) -> Option<Vec<String>> {
 /// Parse section 1: one group per `###` heading, one `Operation` table per
 /// group.
 fn Operations(
-	Lines:&[String],
+	Lines: &[String],
 
-	Vocabulary:&[String],
+	Vocabulary: &[String],
 ) -> (Vec<Group>, Vec<String>) {
 	let mut Errors = Vec::new();
 
-	let mut Groups:Vec<Group> = Vec::new();
+	let mut Groups: Vec<Group> = Vec::new();
 
 	let Some((Start, End)) =
 		FindSection(Lines, |Line| Line.starts_with("## 1. "))
@@ -1106,7 +1122,7 @@ fn Operations(
 		return (Groups, Errors);
 	};
 
-	let mut GroupIndex:Option<usize> = None;
+	let mut GroupIndex: Option<usize> = None;
 
 	let mut Index = Start + 1;
 
@@ -1119,7 +1135,7 @@ fn Operations(
 
 			let Key = Clean(&Display);
 
-			Groups.push(Group { Display, Key, Rows:Vec::new() });
+			Groups.push(Group { Display, Key, Rows: Vec::new() });
 
 			GroupIndex = Some(Groups.len() - 1);
 
@@ -1198,11 +1214,11 @@ fn Operations(
 							}
 
 							Group.Rows.push(GroupRow {
-								Line:Index,
+								Line: Index,
 
 								Operation,
 
-								Primary:RowCells
+								Primary: RowCells
 									.get(1)
 									.map(|Each| Clean(Each))
 									.unwrap_or_default(),
@@ -1234,22 +1250,26 @@ fn Operations(
 }
 
 /// Counts initialised to zero for every status in the vocabulary.
-fn ZeroCounts(Vocabulary:&[String]) -> BBTreeMap<String, ContainerCount> {
-	Vocabulary.iter().map(|Status| (Status.clone(), ContainerCount::Zero())).collect()
+fn ZeroCounts(Vocabulary: &[String]) -> BBTreeMap<String, ContainerCount> {
+	Vocabulary
+		.iter()
+		.map(|Status| (Status.clone(), ContainerCount::Zero()))
+		.collect()
 }
 
 /// Status totals across every group.
 fn StatusCounts(
-	Groups:&[Group],
+	Groups: &[Group],
 
-	Vocabulary:&[String],
+	Vocabulary: &[String],
 ) -> BBTreeMap<String, ContainerCount> {
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Group in Groups {
 		for Row in &Group.Rows {
-			*Counts.entry(Row.Status.clone()).or_insert(ContainerCount::Zero()) +=
-				ContainerCount::One();
+			*Counts
+				.entry(Row.Status.clone())
+				.or_insert(ContainerCount::Zero()) += ContainerCount::One();
 		}
 	}
 
@@ -1257,7 +1277,7 @@ fn StatusCounts(
 }
 
 /// Derived counts for one namespace group.
-fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
+fn GroupCounts(Group: &Group, Vocabulary: &[String]) -> GroupCounts {
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Row in &Group.Rows {
@@ -1277,21 +1297,33 @@ fn GroupCounts(Group:&Group, Vocabulary:&[String]) -> GroupCounts {
 		.collect::<Vec<_>>();
 
 	GroupCounts {
-		Limits:Counts.get("Working (limits)").copied().unwrap_or(ContainerCount::Zero())
-			+ Counts.get(FOLDED_INTO_LIMITS).copied().unwrap_or(ContainerCount::Zero()),
+		Limits: Counts
+			.get("Working (limits)")
+			.copied()
+			.unwrap_or(ContainerCount::Zero())
+			+ Counts
+				.get(FOLDED_INTO_LIMITS)
+				.copied()
+				.unwrap_or(ContainerCount::Zero()),
 
-		Operations:ContainerCount::New(Group.Rows.len() as u64),
+		Operations: ContainerCount::New(Group.Rows.len() as u64),
 
-		Partial:Counts.get("Partial").copied().unwrap_or(ContainerCount::Zero()),
+		Partial: Counts
+			.get("Partial")
+			.copied()
+			.unwrap_or(ContainerCount::Zero()),
 
 		Unrepresentable,
 
-		Working:Counts.get("Working").copied().unwrap_or(ContainerCount::Zero()),
+		Working: Counts
+			.get("Working")
+			.copied()
+			.unwrap_or(ContainerCount::Zero()),
 	}
 }
 
 /// Parse a non-negative integer cell.
-fn Integer(Cell:&str) -> Option<usize> {
+fn Integer(Cell: &str) -> Option<usize> {
 	if Cell.is_empty() || !Cell.chars().all(|Each| Each.is_ascii_digit()) {
 		return None;
 	}
@@ -1300,10 +1332,10 @@ fn Integer(Cell:&str) -> Option<usize> {
 }
 
 /// The display width of one cell: Unicode scalar count.
-fn DisplayWidth(Value:&str) -> usize { Value.chars().count() }
+fn DisplayWidth(Value: &str) -> usize { Value.chars().count() }
 
 /// Render one aligned Markdown table (header, separator, rows).
-fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
+fn Render(Header: &[String], Rows: &[Vec<String>]) -> Vec<String> {
 	let Widths = Header
 		.iter()
 		.enumerate()
@@ -1320,7 +1352,7 @@ fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 		})
 		.collect::<Vec<_>>();
 
-	let Format = |Row:&[String]| -> String {
+	let Format = |Row: &[String]| -> String {
 		let Cells = Header
 			.iter()
 			.enumerate()

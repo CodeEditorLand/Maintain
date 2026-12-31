@@ -130,7 +130,7 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 		}
 	}
 
-	let Row = |Table:&CommandWire::Model::Table, Variant:&str| {
+	let Row = |Table: &CommandWire::Model::Table, Variant: &str| {
 		Table.Rows.iter().find(|Each| Each.Variant == Variant).cloned()
 	};
 
@@ -261,7 +261,7 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 		.Check::<CommandWire::Derive::Domain>(&Input)
 		.expect("check command-wire domain");
 
-	let Stale:Vec<&Path> = Rows
+	let Stale: Vec<&Path> = Rows
 		.iter()
 		.filter(|Each| Each.Changed)
 		.map(|Each| Each.Path.as_path())
@@ -296,11 +296,7 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 
 	assert_eq!(
 		CommandWire::Render::Declared_Counts(&Committed),
-		Output
-			.Tables
-			.iter()
-			.map(|Each| Each.Row_Count)
-			.collect::<Vec<_>>(),
+		Output.Tables.iter().map(|Each| Each.Row_Count).collect::<Vec<_>>(),
 		"committed command-wire module declares the derived row counts"
 	);
 

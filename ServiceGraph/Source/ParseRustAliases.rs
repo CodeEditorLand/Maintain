@@ -14,12 +14,12 @@
 //! - Text that does not parse as Rust yields an empty map.
 
 /// Collect `use ... as Alias` bindings: Alias -> path.
-pub fn Fn(Text:&str) -> BBTreeMap<String, String> {
+pub fn Fn(Text: &str) -> BBTreeMap<String, String> {
 	let Ok(File) = syn::parse_file(Text) else {
 		return BBTreeMap::new();
 	};
 
-	let mut Collector = Collector { Aliases:BBTreeMap::new() };
+	let mut Collector = Collector { Aliases: BBTreeMap::new() };
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
 
@@ -27,11 +27,11 @@ pub fn Fn(Text:&str) -> BBTreeMap<String, String> {
 }
 
 struct Collector {
-	Aliases:BBTreeMap<String, String>,
+	Aliases: BBTreeMap<String, String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
-	fn visit_item_use(&mut self, Node:&'ast syn::ItemUse) {
+	fn visit_item_use(&mut self, Node: &'ast syn::ItemUse) {
 		CollectTree("", &Node.tree, &mut self.Aliases);
 
 		syn::visit::visit_item_use(self, Node);
@@ -39,11 +39,11 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 }
 
 fn CollectTree(
-	Prefix:&str,
+	Prefix: &str,
 
-	Tree:&syn::UseTree,
+	Tree: &syn::UseTree,
 
-	Aliases:&mut BBTreeMap<String, String>,
+	Aliases: &mut BBTreeMap<String, String>,
 ) {
 	match Tree {
 		syn::UseTree::Path(Path) => {

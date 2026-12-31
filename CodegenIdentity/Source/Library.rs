@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family modules Identity;
-//!   callers reach them through the external crate path `::CodegenIdentity::<Family>`.
+//!   callers reach them through the external crate path
+//!   `::CodegenIdentity::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

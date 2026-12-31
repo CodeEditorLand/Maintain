@@ -39,7 +39,7 @@
 /// Read the pinned client and assert the operation it declares.
 #[test]
 fn Stat() {
-	let Root:PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+	let Root: PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
 	let Path = Root.join(
 		"../../Dependency/Microsoft/Dependency/Editor/src/vs/platform/files/\
@@ -50,15 +50,15 @@ fn Stat() {
 		std::fs::read_to_string(&Path).expect("the pinned client is readable");
 
 	let Record = Extract::Fn::Fn(&Extract::Request::ExtractRequestRow {
-		Class:"DiskFileSystemProviderClient",
+		Class: "DiskFileSystemProviderClient",
 
-		Constant:"LOCAL_FILE_SYSTEM_CHANNEL_NAME",
+		Constant: "LOCAL_FILE_SYSTEM_CHANNEL_NAME",
 
-		Method:"stat",
+		Method: "stat",
 
-		Path:"src/vs/platform/files/common/diskFileSystemProviderClient.ts",
+		Path: "src/vs/platform/files/common/diskFileSystemProviderClient.ts",
 
-		Text:&Text,
+		Text: &Text,
 	})
 	.expect("the operation is extracted");
 

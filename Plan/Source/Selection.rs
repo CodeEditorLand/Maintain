@@ -13,14 +13,14 @@
 pub struct PlanSelection {
 	/// The subject's key, pinned to the plan file's `ID` spelling.
 	#[serde(rename = "ID")]
-	pub ID:String,
+	pub ID: String,
 
 	/// What is expected to be observed, or empty when nothing is expected yet.
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// Validates one selected subject: ID is required.
-pub fn Validate_Selection(Body:&PlanSelection) -> Result<(), String> {
+pub fn Validate_Selection(Body: &PlanSelection) -> Result<(), String> {
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("plan selection: ID is required"));
 	}
@@ -42,7 +42,10 @@ pub type SelectionContainer = Carrier::Row<SelectionKind>;
 impl PlanSelection {
 	/// Wraps this selected subject as one canonical Container row.
 	pub fn As_Container(&self) -> SelectionContainer {
-		SelectionContainer::From_Body(format!("PlanSelection:{}", self.ID), self.clone())
+		SelectionContainer::From_Body(
+			format!("PlanSelection:{}", self.ID),
+			self.clone(),
+		)
 	}
 }
 

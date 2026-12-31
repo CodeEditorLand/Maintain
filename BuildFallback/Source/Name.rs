@@ -11,4 +11,4 @@
 //! - Only the name literal; does not validate or compose the product name.
 
 /// The base name a build falls back to.
-pub const Const:&str = "Mountain";
+pub const Const: &str = "Mountain";

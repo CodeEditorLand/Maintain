@@ -189,7 +189,7 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 	assert_eq!(First.Decisions, Second.Decisions);
 
-	let Round:Output = serde_json::from_str(
+	let Round: Output = serde_json::from_str(
 		&serde_json::to_string(&First).expect("encode cache"),
 	)
 	.expect("decode cache");
@@ -216,11 +216,11 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 		"export type OperationClassDecision = Container<OperationClassDecisionKind>;"
 	));
 
-	assert!(TS.contains(
-		"@codeeditorland/common/Target/Function/Container.js"
-	));
+	assert!(TS.contains("@codeeditorland/common/Target/Function/Container.js"));
 
-	assert!(TS.contains("export const ChannelRouteSwallows: readonly ChannelRouteSwallow[] = ["));
+	assert!(TS.contains(
+		"export const ChannelRouteSwallows: readonly ChannelRouteSwallow[] = ["
+	));
 
 	for Forbidden in [
 		"FeatureDefaults",
@@ -273,7 +273,10 @@ fn Digest_And_Render_Are_Deterministic_With_Typed_Projections_Only() {
 
 #[test]
 fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
-	assert!(!Policy::Operation_Classes.is_empty(), "operation classes are declared");
+	assert!(
+		!Policy::Operation_Classes.is_empty(),
+		"operation classes are declared"
+	);
 
 	assert_eq!(
 		Policy::Operation_Classes,
@@ -281,7 +284,7 @@ fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
 		"DecisionPolicy must project the single authored Hosted table"
 	);
 
-	let mut Classes:Vec<&str> =
+	let mut Classes: Vec<&str> =
 		Policy::Operation_Classes.iter().map(|Each| Each.Class).collect();
 
 	Classes.sort_unstable();
@@ -302,7 +305,6 @@ fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
 		Policy::Operation_Class_Decisions().len(),
 		Policy::Operation_Classes.len()
 	);
-
 }
 
 use super::{

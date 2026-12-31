@@ -29,19 +29,19 @@ pub mod Flags;
 pub struct ConfigurationCoreFeature {
 	/// The prose that describes the feature.
 	#[serde(rename = "description")]
-	pub Description:Option<String>,
+	pub Description: Option<String>,
 
 	/// The value the feature takes when a profile does not state one.
 	#[serde(rename = "default")]
-	pub Default:Option<bool>,
+	pub Default: Option<bool>,
 
 	/// The features this one requires.
 	#[serde(rename = "depends_on")]
-	pub DependsOn:Option<Vec<String>>,
+	pub DependsOn: Option<Vec<String>>,
 }
 
-
-/// Canonical ConfigurationCoreConfigurationCoreFeature Container kind (`Body = Struct`).
+/// Canonical ConfigurationCoreConfigurationCoreFeature Container kind (`Body =
+/// Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreFeatureKind,
 	"ConfigurationCoreConfigurationCoreFeature",
@@ -49,12 +49,16 @@ Carrier::Define_Container_Kind!(
 	Columns = ["Description", "Default", "DependsOn"]
 );
 /// Canonical Container row for one ConfigurationCoreFeature.
-pub type ConfigurationCoreFeatureContainer = Carrier::Row<ConfigurationCoreFeatureKind>;
+pub type ConfigurationCoreFeatureContainer =
+	Carrier::Row<ConfigurationCoreFeatureKind>;
 
 impl ConfigurationCoreFeature {
 	/// Wraps this ConfigurationCoreFeature row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreFeatureContainer {
-		ConfigurationCoreFeatureContainer::From_Body(String::from("ConfigurationCoreConfigurationCoreFeature"), self.clone())
+		ConfigurationCoreFeatureContainer::From_Body(
+			String::from("ConfigurationCoreConfigurationCoreFeature"),
+			self.clone(),
+		)
 	}
 }
 

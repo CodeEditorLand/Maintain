@@ -19,22 +19,26 @@
 #[derive(Debug, Clone)]
 pub struct TemplateCoreModelRow {
 	/// The Element directory name, e.g. `Air`.
-	pub Element:String,
+	pub Element: String,
 
 	/// The display name the index links, e.g. `Air`.
-	pub Name:String,
+	pub Name: String,
 
 	/// The repository URL the index links to.
-	pub URL:String,
+	pub URL: String,
 
 	/// The emoji the Element's template declares.
-	pub Emoji:String,
+	pub Emoji: String,
 }
 
 /// Validates one TemplateCoreModelRow row: Name is required.
-pub fn Validate_TemplateCoreModelRow(Body:&TemplateCoreModelRow) -> Result<(), String> {
+pub fn Validate_TemplateCoreModelRow(
+	Body: &TemplateCoreModelRow,
+) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("TemplateCoreTemplateCoreModelRow: Name is required"));
+		return Err(String::from(
+			"TemplateCoreTemplateCoreModelRow: Name is required",
+		));
 	}
 
 	Ok(())
@@ -54,6 +58,9 @@ pub type TemplateCoreModelRowContainer = Carrier::Row<TemplateCoreModelRowKind>;
 impl TemplateCoreModelRow {
 	/// Wraps this TemplateCoreModelRow row as one canonical Container row.
 	pub fn As_Container(&self) -> TemplateCoreModelRowContainer {
-		TemplateCoreModelRowContainer::From_Body(format!("TemplateCoreTemplateCoreModelRow:{}", self.Name), self.clone())
+		TemplateCoreModelRowContainer::From_Body(
+			format!("TemplateCoreTemplateCoreModelRow:{}", self.Name),
+			self.clone(),
+		)
 	}
 }

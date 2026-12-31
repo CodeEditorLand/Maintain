@@ -37,45 +37,45 @@
 
 /// One step outcome before the scenario expectation is applied.
 struct Outcome {
-	Status:Status,
+	Status: Status,
 
-	Detail:Option<String>,
+	Detail: Option<String>,
 
-	Error:Option<String>,
+	Error: Option<String>,
 }
 
 /// The inputs shared by every step of one run.
 #[derive(Clone, Debug)]
 pub struct Context {
 	/// The Land repository root.
-	pub Land_Root:PathBuf,
+	pub Land_Root: PathBuf,
 
 	/// The neutral in-repo run root holding scenario outputs
 	/// (`Target/scenario` unless `run_root` overrides it).
-	pub Run_Root:PathBuf,
+	pub Run_Root: PathBuf,
 
 	/// Whether mutating and launching actions are suppressed.
-	pub DryRun:bool,
+	pub DryRun: bool,
 
 	/// `--Scenario-Argument` overrides.
-	pub Overrides:BBTreeMap<String, String>,
+	pub Overrides: BBTreeMap<String, String>,
 }
 
 impl Context {
 	/// Builds a context for `Land_Root` and the given overrides.
 	pub fn New(
-		Land_Root:&Path,
+		Land_Root: &Path,
 
-		DryRun:bool,
+		DryRun: bool,
 
-		Overrides:BBTreeMap<String, String>,
+		Overrides: BBTreeMap<String, String>,
 	) -> Self {
 		let Run_Root = Overrides
 			.get("run_root")
 			.map(PathBuf::from)
 			.unwrap_or_else(|| Land_Root.join("Target").join("scenario"));
 
-		Self { Land_Root:Land_Root.to_path_buf(), Run_Root, DryRun, Overrides }
+		Self { Land_Root: Land_Root.to_path_buf(), Run_Root, DryRun, Overrides }
 	}
 
 	/// The packaged app directory the plan inspects.
@@ -126,7 +126,7 @@ impl Context {
 	}
 
 	/// One numeric port override with a default.
-	pub fn Port(&self, Key:&str, Default:u16) -> u16 {
+	pub fn Port(&self, Key: &str, Default: u16) -> u16 {
 		self.Overrides
 			.get(Key)
 			.and_then(|Value| Value.parse::<u16>().ok())
@@ -136,105 +136,105 @@ impl Context {
 
 /// Stateful resources one run acquires.
 struct State {
-	Generated_At:String,
+	Generated_At: String,
 
-	Scenario_ID:String,
+	Scenario_ID: String,
 
-	Environment:Option<BBTreeMap<String, String>>,
+	Environment: Option<BBTreeMap<String, String>>,
 
-	Gate:Option<ProductionParity::Environment::Gate>,
+	Gate: Option<ProductionParity::Environment::Gate>,
 
-	Package:Option<Value>,
+	Package: Option<Value>,
 
-	Extensions:Option<Value>,
+	Extensions: Option<Value>,
 
-	Planned_Run:Option<Value>,
+	Planned_Run: Option<Value>,
 
-	Located:Option<Log::Locate::Located>,
+	Located: Option<Log::Locate::Located>,
 
-	Summary:Option<Log::Summary>,
+	Summary: Option<Log::Summary>,
 
-	Repl:Option<Adapter::REPL::Client>,
+	Repl: Option<Adapter::REPL::Client>,
 
-	CDP:Option<Adapter::CDP::Client>,
+	CDP: Option<Adapter::CDP::Client>,
 
-	Launched:Option<Adapter::Packaged::Launched>,
+	Launched: Option<Adapter::Packaged::Launched>,
 
-	Owned:Vec<Adapter::Process::Owned>,
+	Owned: Vec<Adapter::Process::Owned>,
 
-	Fixtures:Vec<Fixture::Workspace>,
+	Fixtures: Vec<Fixture::Workspace>,
 
-	Git_Fixtures:Vec<Fixture::Git::Repository>,
+	Git_Fixtures: Vec<Fixture::Git::Repository>,
 
-	Git_Index:BBTreeMap<String, usize>,
+	Git_Index: BBTreeMap<String, usize>,
 
-	Leases:Vec<Fixture::Lease>,
+	Leases: Vec<Fixture::Lease>,
 
-	Extension_Root:Option<PathBuf>,
+	Extension_Root: Option<PathBuf>,
 
-	Extension_Fixtures:Vec<Fixture::Extension::Staged>,
+	Extension_Fixtures: Vec<Fixture::Extension::Staged>,
 
-	Extension_Snapshots:Vec<Fixture::Extension::Snapshot_Guard>,
+	Extension_Snapshots: Vec<Fixture::Extension::Snapshot_Guard>,
 
-	Observations:BBTreeMap<String, Value>,
+	Observations: BBTreeMap<String, Value>,
 
-	Outcomes:Vec<Assertion::Outcome>,
+	Outcomes: Vec<Assertion::Outcome>,
 
-	Log_Directory:Option<PathBuf>,
+	Log_Directory: Option<PathBuf>,
 
-	Artifacts:BBTreeMap<String, Value>,
+	Artifacts: BBTreeMap<String, Value>,
 }
 
 impl State {
-	fn New(Generated_At:String, Scenario_ID:String) -> Self {
+	fn New(Generated_At: String, Scenario_ID: String) -> Self {
 		Self {
 			Generated_At,
 
 			Scenario_ID,
 
-			Environment:None,
+			Environment: None,
 
-			Gate:None,
+			Gate: None,
 
-			Package:None,
+			Package: None,
 
-			Extensions:None,
+			Extensions: None,
 
-			Planned_Run:None,
+			Planned_Run: None,
 
-			Located:None,
+			Located: None,
 
-			Summary:None,
+			Summary: None,
 
-			Repl:None,
+			Repl: None,
 
-			CDP:None,
+			CDP: None,
 
-			Launched:None,
+			Launched: None,
 
-			Owned:Vec::new(),
+			Owned: Vec::new(),
 
-			Fixtures:Vec::new(),
+			Fixtures: Vec::new(),
 
-			Git_Fixtures:Vec::new(),
+			Git_Fixtures: Vec::new(),
 
-			Git_Index:BBTreeMap::new(),
+			Git_Index: BBTreeMap::new(),
 
-			Leases:Vec::new(),
+			Leases: Vec::new(),
 
-			Extension_Root:None,
+			Extension_Root: None,
 
-			Extension_Fixtures:Vec::new(),
+			Extension_Fixtures: Vec::new(),
 
-			Extension_Snapshots:Vec::new(),
+			Extension_Snapshots: Vec::new(),
 
-			Observations:BBTreeMap::new(),
+			Observations: BBTreeMap::new(),
 
-			Outcomes:Vec::new(),
+			Outcomes: Vec::new(),
 
-			Log_Directory:None,
+			Log_Directory: None,
 
-			Artifacts:BBTreeMap::new(),
+			Artifacts: BBTreeMap::new(),
 		}
 	}
 
@@ -270,26 +270,26 @@ impl State {
 #[derive(Clone)]
 pub struct Run_Result {
 	/// The generic `land.scenario-runner.report/1` report.
-	pub Report:Report::Report,
+	pub Report: Report::Report,
 
 	/// Structured artifacts steps recorded.
-	pub Artifacts:BBTreeMap<String, Value>,
+	pub Artifacts: BBTreeMap<String, Value>,
 }
 
 /// Reads a step argument, then a context override.
-fn Arg(Step:&Step, Context:&Context, Key:&str) -> Option<String> {
+fn Arg(Step: &Step, Context: &Context, Key: &str) -> Option<String> {
 	Step.Argument(Key)
 		.map(str::to_string)
 		.or_else(|| Context.Overrides.get(Key).cloned())
 }
 
 /// Reads a step argument or a default.
-fn Arg_Or(Step:&Step, Context:&Context, Key:&str, Default:&str) -> String {
+fn Arg_Or(Step: &Step, Context: &Context, Key: &str, Default: &str) -> String {
 	Arg(Step, Context, Key).unwrap_or_else(|| Default.to_string())
 }
 
 /// Reads a millisecond timeout argument or a default.
-fn Millis(Step:&Step, Context:&Context, Key:&str, Default:u64) -> Duration {
+fn Millis(Step: &Step, Context: &Context, Key: &str, Default: u64) -> Duration {
 	Duration::from_millis(
 		Arg(Step, Context, Key)
 			.and_then(|Value| Value.parse::<u64>().ok())
@@ -298,30 +298,30 @@ fn Millis(Step:&Step, Context:&Context, Key:&str, Default:u64) -> Duration {
 }
 
 /// Splits a whitespace-separated argument string.
-fn Split_Arguments(Text:&str) -> Vec<String> {
+fn Split_Arguments(Text: &str) -> Vec<String> {
 	Text.split_whitespace().map(str::to_string).collect()
 }
 
-fn Pass(Detail:String) -> Outcome {
-	Outcome { Status:Status::Pass, Detail:Some(Detail), Error:None }
+fn Pass(Detail: String) -> Outcome {
+	Outcome { Status: Status::Pass, Detail: Some(Detail), Error: None }
 }
 
-fn Fail(Detail:String) -> Outcome {
-	Outcome { Status:Status::Fail, Detail:Some(Detail), Error:None }
+fn Fail(Detail: String) -> Outcome {
+	Outcome { Status: Status::Fail, Detail: Some(Detail), Error: None }
 }
 
-fn Error(Text:String) -> Outcome {
-	Outcome { Status:Status::Error, Detail:None, Error:Some(Text) }
+fn Error(Text: String) -> Outcome {
+	Outcome { Status: Status::Error, Detail: None, Error: Some(Text) }
 }
 
-fn Skip(Detail:String) -> Outcome {
-	Outcome { Status:Status::Skip, Detail:Some(Detail), Error:None }
+fn Skip(Detail: String) -> Outcome {
+	Outcome { Status: Status::Skip, Detail: Some(Detail), Error: None }
 }
 
 /// Parses `KEY=VALUE;KEY2=VALUE2` (semicolon or newline separated) into
 /// explicit environment entries; a malformed entry is refused.
-fn Parse_Environment(Text:&str) -> Result<Vec<(String, String)>, String> {
-	let mut Entries:Vec<(String, String)> = Vec::new();
+fn Parse_Environment(Text: &str) -> Result<Vec<(String, String)>, String> {
+	let mut Entries: Vec<(String, String)> = Vec::new();
 
 	for Part in Text.split(|Character| Character == ';' || Character == '\n') {
 		let Trimmed = Part.trim();
@@ -349,7 +349,7 @@ fn Parse_Environment(Text:&str) -> Result<Vec<(String, String)>, String> {
 }
 
 /// Splits a comma-separated path list for Git stage/unstage.
-fn Parse_Paths(Text:&str) -> Vec<String> {
+fn Parse_Paths(Text: &str) -> Vec<String> {
 	Text.split(',')
 		.map(str::trim)
 		.filter(|Item| !Item.is_empty())
@@ -358,8 +358,8 @@ fn Parse_Paths(Text:&str) -> Vec<String> {
 }
 
 /// Sanitizes one log file name component.
-fn Sanitize_File_Name(Text:&str) -> String {
-	let Clean:String = Text
+fn Sanitize_File_Name(Text: &str) -> String {
+	let Clean: String = Text
 		.chars()
 		.map(|Character| {
 			if Character.is_ascii_alphanumeric()
@@ -378,9 +378,9 @@ fn Sanitize_File_Name(Text:&str) -> String {
 
 /// Parses the optional `assertions` JSON argument of one step.
 fn Assertions_Argument(
-	Step:&Step,
+	Step: &Step,
 
-	Context:&Context,
+	Context: &Context,
 ) -> Result<Option<Vec<Assertion::Assertion>>, String> {
 	match Arg(Step, Context, "assertions") {
 		Some(Text) if !Text.trim().is_empty() => {
@@ -392,7 +392,10 @@ fn Assertions_Argument(
 }
 
 /// Writes one outcome document as pretty JSON with a trailing newline.
-fn Write_Outcome(Outcome:&Assertion::Outcome, At:&Path) -> Result<(), String> {
+fn Write_Outcome(
+	Outcome: &Assertion::Outcome,
+	At: &Path,
+) -> Result<(), String> {
 	let mut Text = serde_json::to_string_pretty(Outcome)
 		.map_err(|Error| format!("outcome JSON: {Error}"))?;
 
@@ -406,21 +409,21 @@ fn Write_Outcome(Outcome:&Assertion::Outcome, At:&Path) -> Result<(), String> {
 /// verdict so a typed assertion can never turn a failed legacy expectation
 /// into a pass.
 fn Evaluate_Assertions(
-	Step:&Step,
+	Step: &Step,
 
-	Context:&Context,
+	Context: &Context,
 
-	State:&mut State,
+	State: &mut State,
 
-	Actual:&Value,
+	Actual: &Value,
 
-	Observation:Option<&str>,
+	Observation: Option<&str>,
 
-	Rules:&[Assertion::Assertion],
+	Rules: &[Assertion::Assertion],
 
-	Base_Matched:bool,
+	Base_Matched: bool,
 
-	Detail:&str,
+	Detail: &str,
 ) -> Outcome {
 	let Outcome = Assertion::Evaluate_Outcome(
 		Actual,
@@ -452,19 +455,19 @@ fn Evaluate_Assertions(
 /// Applies the optional typed assertions to one observation after the legacy
 /// expectation already decided `Base_Matched`.
 fn Apply_Assertions(
-	Step:&Step,
+	Step: &Step,
 
-	Context:&Context,
+	Context: &Context,
 
-	State:&mut State,
+	State: &mut State,
 
-	Actual:&Value,
+	Actual: &Value,
 
-	Observation:Option<&str>,
+	Observation: Option<&str>,
 
-	Base_Matched:bool,
+	Base_Matched: bool,
 
-	Detail:&str,
+	Detail: &str,
 ) -> Outcome {
 	match Assertions_Argument(Step, Context) {
 		Ok(Some(Rules)) => {
@@ -493,7 +496,7 @@ fn Apply_Assertions(
 }
 
 /// Whether a JSON value is truthy for observer readiness polling.
-fn Is_Ready(Value:&Value) -> bool {
+fn Is_Ready(Value: &Value) -> bool {
 	match Value {
 		Value::Null => false,
 
@@ -514,9 +517,9 @@ fn Is_Ready(Value:&Value) -> bool {
 /// The run-scoped log directory under `<run-root>/scenario-runs/`, created on
 /// first use.
 fn Log_Directory(
-	State:&mut State,
+	State: &mut State,
 
-	Context:&Context,
+	Context: &Context,
 ) -> Result<PathBuf, String> {
 	if let Some(Directory) = &State.Log_Directory {
 		return Ok(Directory.clone());
@@ -539,17 +542,17 @@ fn Log_Directory(
 /// Resolves one run-scoped log file path: an explicit `Key` argument (absolute
 /// or relative to the log directory) or `<directory>/<prefix>.<suffix>`.
 fn Log_Path(
-	Step:&Step,
+	Step: &Step,
 
-	Context:&Context,
+	Context: &Context,
 
-	State:&mut State,
+	State: &mut State,
 
-	Key:&str,
+	Key: &str,
 
-	Prefix:&str,
+	Prefix: &str,
 
-	Suffix:&str,
+	Suffix: &str,
 ) -> Result<PathBuf, String> {
 	let Directory = Log_Directory(State, Context)?;
 
@@ -573,9 +576,9 @@ fn Log_Path(
 
 /// Looks up a named Git fixture.
 fn Git_Fixture<'a>(
-	State:&'a State,
+	State: &'a State,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<&'a Fixture::Git::Repository, String> {
 	let Index = State
 		.Git_Index
@@ -593,13 +596,13 @@ fn Git_Fixture<'a>(
 /// optional typed assertions. `ready_when = "assertions"` polls the fixture
 /// until every typed assertion passes or `ready_timeout_ms` expires.
 fn Git_After_Action(
-	Step:&Step,
+	Step: &Step,
 
-	Context:&Context,
+	Context: &Context,
 
-	State:&mut State,
+	State: &mut State,
 
-	Name:&str,
+	Name: &str,
 ) -> Outcome {
 	let Observation_Name = Arg_Or(Step, Context, "observation", Name);
 
@@ -678,7 +681,7 @@ fn Git_After_Action(
 }
 
 /// The planned run directory derived from the report timestamp.
-fn Run_Directory(State:&State, Context:&Context) -> PathBuf {
+fn Run_Directory(State: &State, Context: &Context) -> PathBuf {
 	Context.Runs_Directory().join(format!(
 		"plan-{}",
 		ProductionParity::Timestamp_For_File(&State.Generated_At)
@@ -687,16 +690,16 @@ fn Run_Directory(State:&State, Context:&Context) -> PathBuf {
 
 /// Runs the log locate step and stores its artifacts.
 fn Locate_Log(
-	Step:&Step,
+	Step: &Step,
 
-	Context:&Context,
+	Context: &Context,
 
-	State:&mut State,
+	State: &mut State,
 ) -> Result<Log::Summary, String> {
 	let Options = Log::Locate::Options {
-		Explicit_Path:Arg(Step, Context, "explicit_path").map(PathBuf::from),
+		Explicit_Path: Arg(Step, Context, "explicit_path").map(PathBuf::from),
 
-		Logs_Directory:Arg(Step, Context, "logs_directory").map(PathBuf::from),
+		Logs_Directory: Arg(Step, Context, "logs_directory").map(PathBuf::from),
 	};
 
 	let Environment = Log::Locate::Environment::Current();
@@ -713,7 +716,7 @@ fn Locate_Log(
 }
 
 /// Executes one typed action.
-fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
+fn Execute(Step: &Step, Context: &Context, State: &mut State) -> Outcome {
 	match Step.Action {
 		Action::Note => Pass(Arg_Or(Step, Context, "text", "")),
 
@@ -1295,7 +1298,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Timeout = Millis(Step, Context, "timeout_ms", 30000);
 
-			let mut Arguments:Vec<Value> = match Arg(Step, Context, "args") {
+			let mut Arguments: Vec<Value> = match Arg(Step, Context, "args") {
 				Some(Text) if !Text.trim().is_empty() => {
 					match serde_json::from_str::<Value>(&Text) {
 						Ok(Value::Array(Items)) => Items,
@@ -1643,7 +1646,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Timeout = Millis(Step, Context, "timeout_ms", 5000);
 
-			let Expected:u16 = Arg_Or(Step, Context, "expect_status", "200")
+			let Expected: u16 = Arg_Or(Step, Context, "expect_status", "200")
 				.parse()
 				.unwrap_or(200);
 
@@ -1711,7 +1714,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				}
 			};
 
-			let mut Mismatches:Vec<String> = Vec::new();
+			let mut Mismatches: Vec<String> = Vec::new();
 
 			let Expect_Present =
 				Arg_Or(Step, Context, "expect_present", "true");
@@ -1725,7 +1728,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			}
 
 			let Compare =
-				|Key:&str, Actual:usize, Mismatches:&mut Vec<String>| {
+				|Key: &str, Actual: usize, Mismatches: &mut Vec<String>| {
 					if let Some(Expected) = Arg(Step, Context, Key) {
 						if Expected.parse::<usize>().ok() != Some(Actual) {
 							Mismatches.push(format!(
@@ -1803,7 +1806,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				.and_then(|Value| Value.parse::<u64>().ok())
 				.map(Duration::from_millis);
 
-			let Expected:Option<i32> =
+			let Expected: Option<i32> =
 				Arg_Or(Step, Context, "expect_code", "0").parse().ok();
 
 			let Environment = match Parse_Environment(&Arg_Or(
@@ -2092,15 +2095,15 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			};
 
 			let Request = Adapter::Packaged::Request {
-				Name:Name.clone(),
+				Name: Name.clone(),
 
-				Package_Directory:PathBuf::from(&Directory),
+				Package_Directory: PathBuf::from(&Directory),
 
-				Workspace:Workspace.clone(),
+				Workspace: Workspace.clone(),
 
-				Extension_Root:Extension_Root.clone(),
+				Extension_Root: Extension_Root.clone(),
 
-				Extension_Mode:Extension_Mode.clone(),
+				Extension_Mode: Extension_Mode.clone(),
 
 				Host,
 
@@ -2108,9 +2111,9 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 				REPL_Port,
 
-				Stdout_Log:Some(Stdout_Log),
+				Stdout_Log: Some(Stdout_Log),
 
-				Stderr_Log:Some(Stderr_Log),
+				Stderr_Log: Some(Stderr_Log),
 
 				Ready_Timeout,
 
@@ -2590,7 +2593,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 					Expected_Extension_Root,
 
-					Require_Prettier:Arg_Or(
+					Require_Prettier: Arg_Or(
 						Step,
 						Context,
 						"require_prettier",
@@ -2652,10 +2655,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				);
 			}
 
-			let mut Recent:Vec<Value> = Vec::new();
+			let mut Recent: Vec<Value> = Vec::new();
 
 			for Record in &Snapshot.Recent {
-				let Fields:serde_json::Map<String, Value> = Record
+				let Fields: serde_json::Map<String, Value> = Record
 					.Fields
 					.iter()
 					.map(|(Key, Value)| {
@@ -3008,7 +3011,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					Expected_SHA256,
 					Expected_PID,
 					Expected_Extension_Root,
-					Require_Prettier:Arg_Or(
+					Require_Prettier: Arg_Or(
 						Step,
 						Context,
 						"require_prettier",
@@ -3081,11 +3084,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 /// `__CEL_SERVICES__.SCM` and executes the real workbench command with that
 /// resource appended to the declared arguments.
 fn SCM_Command_Script(
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Path_Text:&str,
+	Path_Text: &str,
 ) -> String {
 	let Command_JSON =
 		serde_json::to_string(Command).unwrap_or_else(|_| String::from("\"\""));
@@ -3144,7 +3147,7 @@ fn SCM_Command_Script(
 
 /// Builds the in-page expression that executes one workbench command through
 /// the workbench facade (the CDP fallback of `workbench-command`).
-fn Workbench_Command_Script(Command:&str, Arguments:&[Value]) -> String {
+fn Workbench_Command_Script(Command: &str, Arguments: &[Value]) -> String {
 	let Command_JSON =
 		serde_json::to_string(Command).unwrap_or_else(|_| String::from("\"\""));
 
@@ -3170,12 +3173,12 @@ fn Workbench_Command_Script(Command:&str, Arguments:&[Value]) -> String {
 }
 
 /// Bounds text to `Limit` characters.
-fn Truncate_Text(Text:&str, Limit:usize) -> String {
+fn Truncate_Text(Text: &str, Limit: usize) -> String {
 	Text.chars().take(Limit).collect()
 }
 
 /// Resolves a built-in identifier or a TOML file path to a definition.
-pub fn Resolve(Scenario:&str) -> Result<Definition, String> {
+pub fn Resolve(Scenario: &str) -> Result<Definition, String> {
 	if let Some(Text) = Builtin::Text(Scenario) {
 		return Schema::Parse(Text);
 	}
@@ -3198,13 +3201,13 @@ pub fn Resolve(Scenario:&str) -> Result<Definition, String> {
 /// cache; a verified pass replays its cached report and artifacts, failures
 /// never cache and negative-control or dry-run scenarios always execute.
 pub fn Run(
-	Land_Root:&Path,
+	Land_Root: &Path,
 
-	Scenario:&str,
+	Scenario: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Overrides:&BBTreeMap<String, String>,
+	Overrides: &BBTreeMap<String, String>,
 ) -> Result<Run_Result, String> {
 	Run_With_Mode(Land_Root, Scenario, DryRun, Overrides, false)
 }
@@ -3212,15 +3215,15 @@ pub fn Run(
 /// Runs one scenario with an explicit cache bypass for Full/Release runs and
 /// callers that must execute uncached; telemetry still records the run.
 pub fn Run_With_Mode(
-	Land_Root:&Path,
+	Land_Root: &Path,
 
-	Scenario:&str,
+	Scenario: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Overrides:&BBTreeMap<String, String>,
+	Overrides: &BBTreeMap<String, String>,
 
-	Bypass_Cache:bool,
+	Bypass_Cache: bool,
 ) -> Result<Run_Result, String> {
 	let Definition = Resolve(Scenario)?;
 
@@ -3247,20 +3250,25 @@ pub fn Run_With_Mode(
 		Detail = Detail.With_Output(Digest.as_str());
 	}
 
-	::Generator::Stage::Record("Maintain.Test", super::Cache::Owner, Measured, Detail);
+	::Generator::Stage::Record(
+		"Maintain.Test",
+		super::Cache::Owner,
+		Measured,
+		Detail,
+	);
 
 	Verdict.Result
 }
 
 /// Execute the declared steps of one resolved scenario into a finalized report.
 fn Run_Steps(
-	Land_Root:&Path,
+	Land_Root: &Path,
 
-	Definition:&Definition,
+	Definition: &Definition,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Overrides:&BBTreeMap<String, String>,
+	Overrides: &BBTreeMap<String, String>,
 ) -> Result<Run_Result, String> {
 	let Context = Context::New(Land_Root, DryRun, Overrides.clone());
 
@@ -3311,19 +3319,20 @@ fn Run_Steps(
 		Report::Record(
 			&mut Report,
 			Step_Result {
-				ID:Step.ID.clone(),
+				ID: Step.ID.clone(),
 
-				Area:Step.Area.clone(),
+				Area: Step.Area.clone(),
 
 				Title,
 
-				Status:Outcome.Status,
+				Status: Outcome.Status,
 
-				Duration_Milliseconds:Step_Started.elapsed().as_millis() as u64,
+				Duration_Milliseconds: Step_Started.elapsed().as_millis()
+					as u64,
 
-				Detail:Outcome.Detail,
+				Detail: Outcome.Detail,
 
-				Error:Outcome.Error,
+				Error: Outcome.Error,
 			},
 		);
 	}
@@ -3344,7 +3353,6 @@ fn Run_Steps(
 	Ok(Run_Result { Report, Artifacts })
 }
 
-
 /// Canonical ScenarioContext Container kind (`Body = Context`).
 Carrier::Define_Container_Kind!(
 	ContextKind,
@@ -3358,7 +3366,10 @@ pub type ContextContainer = Carrier::Row<ContextKind>;
 impl Context {
 	/// Wraps this Context row as one canonical Container row.
 	pub fn As_Container(&self) -> ContextContainer {
-		ContextContainer::From_Body(format!("ScenarioContext:{}", self.DryRun), self.clone())
+		ContextContainer::From_Body(
+			format!("ScenarioContext:{}", self.DryRun),
+			self.clone(),
+		)
 	}
 }
 
@@ -3375,7 +3386,10 @@ pub type Run_ResultContainer = Carrier::Row<Run_ResultKind>;
 impl Run_Result {
 	/// Wraps this Run_Result row as one canonical Container row.
 	pub fn As_Container(&self) -> Run_ResultContainer {
-		Run_ResultContainer::From_Body(String::from("ScenarioRun_Result"), self.clone())
+		Run_ResultContainer::From_Body(
+			String::from("ScenarioRun_Result"),
+			self.clone(),
+		)
 	}
 }
 

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Holds the target, scope, policy, header, active-version and verb primitives
-//!   shared by Maintain's `Documentation` context: `Active`, `Header`,
-//!   `Policy`, `Scope`, `Tree` and `Verb`.
+//! - Holds the target, scope, policy, header, active-version and verb
+//!   primitives shared by Maintain's `Documentation` context: `Active`,
+//!   `Header`, `Policy`, `Scope`, `Tree` and `Verb`.
 //! - `MUST NOT` depend on `Maintain`; consumers reach the modules through the
 //!   external crate path `::DocumentationCore::<Module>`.
 //!

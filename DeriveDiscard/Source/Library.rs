@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts Discard as modules;
-//!   callers reach them through the external crate path `::DeriveDiscard::<Context>`.
+//! - Declares the self-contained Derive contexts Discard as modules; callers
+//!   reach them through the external crate path `::DeriveDiscard::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

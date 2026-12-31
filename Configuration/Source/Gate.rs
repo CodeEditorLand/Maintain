@@ -19,10 +19,9 @@
 //!   `Store::Upstream::EffectClaim` rows and the generated SurfaceDescriptor
 //!   Effect projection with a fresh
 //!   `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through
-//!   `MountainComposition::Fact::EffectClaims::Fn::Fn`, and
-//!   `TrackModelCheck` compares the committed
-//!   `Configuration/Generated/Rest/TrackModel.rs` with a fresh
-//!   `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its
+//!   `MountainComposition::Fact::EffectClaims::Fn::Fn`, and `TrackModelCheck`
+//!   compares the committed `Configuration/Generated/Rest/TrackModel.rs` with a
+//!   fresh `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its
 //!   `TrackModel.md` header. The generation checks are
 //!   `GenerationRegistryCheck` (every discovered generator appears once in the
 //!   typed `Registry` ledger view with an existing `Source`, no stale rows, one
@@ -158,15 +157,15 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 
 	let Failed = Outcome.len().saturating_sub(Passed);
 
-	let Names:Vec<&str> =
+	let Names: Vec<&str> =
 		Outcome.iter().map(|Each| Each.Name.as_str()).collect();
 
-	let Rows:Vec<String> = Outcome
+	let Rows: Vec<String> = Outcome
 		.iter()
 		.map(|Each| format!("{}:{}:{}", Each.Name, Each.Passed, Each.Detail))
 		.collect();
 
-	let Row_Refs:Vec<&str> = Rows.iter().map(String::as_str).collect();
+	let Row_Refs: Vec<&str> = Rows.iter().map(String::as_str).collect();
 
 	let Input_Digest =
 		Input_Digest.unwrap_or_else(|| Hosted::Stage::Digest_Parts(&Names));

@@ -41,13 +41,14 @@
 //!   `Element/Common/TypeScript/Function/ObjectOwnershipRegistry.ts`.
 
 /// Emit the Rust and TypeScript per-object ownership projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Derived = Families::Fn(&Store_Path).map_err(RuntimeErrorEnum::Manifest)?;
+	let Derived =
+		Families::Fn(&Store_Path).map_err(RuntimeErrorEnum::Manifest)?;
 
-	let Rows:&[Common::ObjectOwnership::Row::Row] = &Derived.Ownership;
+	let Rows: &[Common::ObjectOwnership::Row::Row] = &Derived.Ownership;
 
 	Common::ObjectOwnership::Validate::Table(Rows).map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("object-ownership table: {Cause}"))
@@ -90,7 +91,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Renderer: "Codegen::Generator::ObjectOwnership::RenderTypeScript/1",
 				Material,
 				Label: "object-ownership typescript projection",
-				Render: Box::new(|| Common::ObjectOwnership::Render::TypeScript()),
+				Render: Box::new(|| {
+					Common::ObjectOwnership::Render::TypeScript()
+				}),
 			},
 		],
 	)?;
@@ -101,9 +104,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 /// Verifies every runtime registry named by the table exists and contains its
 /// declared symbol.
 pub fn Verify_Runtime_Registries(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Rows:&[Common::ObjectOwnership::Row::Row],
+	Rows: &[Common::ObjectOwnership::Row::Row],
 ) -> ErrorResultType<()> {
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
@@ -146,8 +149,6 @@ pub fn Verify_Runtime_Registries(
 #[path = "ObjectOwnership/Families.rs"]
 mod Families;
 
-use std::io::BufRead;
+use std::{io::BufRead, path::Path};
 
-use std::path::Path;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

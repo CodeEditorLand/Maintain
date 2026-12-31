@@ -13,24 +13,24 @@
 #[derive(Debug, Clone, Deserialize)]
 pub struct ResolveResolution {
 	/// How the container resolves the service.
-	pub Mechanism:String,
+	pub Mechanism: String,
 
 	/// The module the resolution is declared in; empty when absent.
 	#[serde(default)]
-	pub Module:String,
+	pub Module: String,
 
 	/// The key the resolution is registered under; empty when absent.
 	#[serde(default)]
-	pub Key:String,
+	pub Key: String,
 
 	/// The evidence the producer recorded for the resolution; empty when
 	/// absent.
 	#[serde(default)]
-	pub Evidence:String,
+	pub Evidence: String,
 }
 
 /// Validates one resolution mechanism row: Mechanism is required.
-pub fn Validate_Resolution(Body:&ResolveResolution) -> Result<(), String> {
+pub fn Validate_Resolution(Body: &ResolveResolution) -> Result<(), String> {
 	if Body.Mechanism.trim().is_empty() {
 		return Err(String::from("resolve resolution: Mechanism is required"));
 	}
@@ -52,7 +52,10 @@ pub type ResolutionContainer = Carrier::Row<ResolutionKind>;
 impl ResolveResolution {
 	/// Wraps this resolution row as one canonical Container row.
 	pub fn As_Container(&self) -> ResolutionContainer {
-		ResolutionContainer::From_Body(format!("ResolveResolution:{}", self.Mechanism), self.clone())
+		ResolutionContainer::From_Body(
+			format!("ResolveResolution:{}", self.Mechanism),
+			self.clone(),
+		)
 	}
 }
 

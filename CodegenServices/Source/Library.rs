@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family modules Services;
-//!   callers reach them through the external crate path `::CodegenServices::<Family>`.
+//!   callers reach them through the external crate path
+//!   `::CodegenServices::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

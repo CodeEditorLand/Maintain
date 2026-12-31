@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Route_Facts_Derive`: calls `DeriveReverse::Reverse::Fn` on the repository root
-//!   and asserts the derived table is 688 rows (347 notifications, 341
+//! - `Route_Facts_Derive`: calls `DeriveReverse::Reverse::Fn` on the repository
+//!   root and asserts the derived table is 688 rows (347 notifications, 341
 //!   requests) over 684 distinct keys, with every `Key`, `Shape`, `Proxy`,
 //!   `Family`, `HandlerID` (`Reverse.ts#<Key>`) and `Source` family populated.
 //! - `Route_Facts_Are_Not_Parsed_From_Policy`: the policy parser ignores the
@@ -13,8 +13,8 @@
 //!   `CodegenReverse::Reverse::RenderPolicy::Fn` reproduces the committed
 //!   `RouteFacts` section byte for byte from the derived rows, so the generated
 //!   policy section and `ReverseRoutes.ts` are one projection.
-//! - `Compact_Projections_Match_Derived_Rows`:
-//!   `RenderProtocol::Fn` and `RenderAdapters::Fn` reproduce the committed
+//! - `Compact_Projections_Match_Derived_Rows`: `RenderProtocol::Fn` and
+//!   `RenderAdapters::Fn` reproduce the committed
 //!   `ReverseProtocol.ts`/`ReverseAdapters.ts` bytes from the derived rows and
 //!   projection, emit shared string pools plus positional numeric rows/decoders
 //!   (no per-row object literals), and preserve the proxy/shape/adapter row

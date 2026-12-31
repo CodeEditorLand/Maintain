@@ -31,9 +31,9 @@
 /// Returns an error when a fact, source or Mountain Rust file cannot be read
 /// or parsed.
 pub fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Options:&crate::Options::ServiceGraphOptionsRow,
+	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Result::ServiceGraphResultRow, String> {
 	let Graph = crate::BuildWorkbenchGraph::Fn(Root, Options)?;
 
@@ -43,7 +43,7 @@ pub fn Fn(
 
 	let Tauri = crate::BuildTauriStateGraph::Fn(Root, Options)?;
 
-	let mut Findings:Vec<crate::Model::Finding> = Vec::new();
+	let mut Findings: Vec<crate::Model::Finding> = Vec::new();
 
 	for Key in &Bag.UnpopulatedReads {
 		Error(
@@ -246,15 +246,12 @@ pub fn Fn(
 	}
 
 	if Options.Witness {
-		let WitnessModules:Vec<String> =
-			crate::DisableWitnessModules::Const
-				.iter()
-				.map(|Each| Each.to_string())
-				.collect();
+		let WitnessModules: Vec<String> = crate::DisableWitnessModules::Const
+			.iter()
+			.map(|Each| Each.to_string())
+			.collect();
 
-		for Entry in
-			crate::DisabledImpact::Fn(&Graph, &WitnessModules)
-		{
+		for Entry in crate::DisabledImpact::Fn(&Graph, &WitnessModules) {
 			let Preview = Entry
 				.consumersOutside
 				.iter()
@@ -281,106 +278,106 @@ pub fn Fn(
 		}
 	}
 
-	let UniqueServiceIDs:BBTreeSet<&String> =
+	let UniqueServiceIDs: BBTreeSet<&String> =
 		Graph.Services.iter().map(|Service| &Service.ID).collect();
 
 	let ExposedRegistered =
 		Bag.Exposed.iter().filter(|Entry| Entry.registered).count();
 
-	let DerivedManagedTypes:BBTreeSet<&String> = Tauri
+	let DerivedManagedTypes: BBTreeSet<&String> = Tauri
 		.Providers
 		.iter()
 		.filter_map(|Provider| Provider.Type.as_ref())
 		.collect();
 
-	let StateConsumerFiles:BBTreeSet<&String> =
+	let StateConsumerFiles: BBTreeSet<&String> =
 		Tauri.Consumers.values().flat_map(|Files| Files.iter()).collect();
 
 	let Summary = crate::Summary::ServiceGraphSummaryRow {
-		facts:crate::Summary::FactsSummary {
-			services:Graph.Services.len(),
+		facts: crate::Summary::FactsSummary {
+			services: Graph.Services.len(),
 
-			uniqueServiceIDs:UniqueServiceIDs.len(),
+			uniqueServiceIDs: UniqueServiceIDs.len(),
 
-			consumers:Graph.Consumers.len(),
+			consumers: Graph.Consumers.len(),
 		},
 
-		workbench:crate::Summary::WorkbenchSummary {
-			files:Graph.ImportsByModule.len(),
+		workbench: crate::Summary::WorkbenchSummary {
+			files: Graph.ImportsByModule.len(),
 
-			registrations:Graph.Registrations.len(),
+			registrations: Graph.Registrations.len(),
 
-			registerSingleton:Graph
+			registerSingleton: Graph
 				.Registrations
 				.iter()
 				.filter(|Registration| Registration.kind == "registerSingleton")
 				.count(),
 
-			collectionSet:Graph
+			collectionSet: Graph
 				.Registrations
 				.iter()
 				.filter(|Registration| Registration.kind == "collection.set")
 				.count(),
 
-			distinctRegistered:Graph.RegistrantsByID.len(),
+			distinctRegistered: Graph.RegistrantsByID.len(),
 
-			unresolved:Graph.Unresolved.len(),
+			unresolved: Graph.Unresolved.len(),
 
-			dynamic:Graph.Dynamic.len(),
+			dynamic: Graph.Dynamic.len(),
 
-			exposedResolved:Bag.Exposed.len(),
+			exposedResolved: Bag.Exposed.len(),
 
-			exposedRegistered:ExposedRegistered,
+			exposedRegistered: ExposedRegistered,
 
-			exposedUnregistered:Bag.Exposed.len() - ExposedRegistered,
+			exposedUnregistered: Bag.Exposed.len() - ExposedRegistered,
 
-			unused:Analysis.Unused.len(),
+			unused: Analysis.Unused.len(),
 
-			unusedRegistered:Analysis
+			unusedRegistered: Analysis
 				.Unused
 				.iter()
 				.filter(|Service| !Service.registrations.is_empty())
 				.count(),
 
-			dynamicOnly:Analysis.DynamicOnly.len(),
+			dynamicOnly: Analysis.DynamicOnly.len(),
 
-			duplicateIDs:Analysis.DuplicateIDs.len(),
+			duplicateIDs: Analysis.DuplicateIDs.len(),
 
-			duplicateSymbols:Analysis.DuplicateSymbols.len(),
+			duplicateSymbols: Analysis.DuplicateSymbols.len(),
 
-			multiRegistrant:Analysis.MultiRegistrant.len(),
+			multiRegistrant: Analysis.MultiRegistrant.len(),
 		},
 
-		bag:crate::Summary::BagSummary {
-			declared:Bag.Declared.len(),
+		bag: crate::Summary::BagSummary {
+			declared: Bag.Declared.len(),
 
-			populated:Bag.AccessorKeys.len(),
+			populated: Bag.AccessorKeys.len(),
 
-			read:Bag.Readers.len(),
+			read: Bag.Readers.len(),
 
-			undeclaredReads:Bag.UndeclaredReads.len(),
+			undeclaredReads: Bag.UndeclaredReads.len(),
 
-			unpopulatedReads:Bag.UnpopulatedReads.len(),
+			unpopulatedReads: Bag.UnpopulatedReads.len(),
 
-			declaredNotPopulated:Bag.DeclaredNotPopulated.len(),
+			declaredNotPopulated: Bag.DeclaredNotPopulated.len(),
 
-			unreadAccessorKeys:Bag.UnreadAccessorKeys.len(),
+			unreadAccessorKeys: Bag.UnreadAccessorKeys.len(),
 		},
 
-		tauri:crate::Summary::TauriSummary {
-			manageCalls:Tauri.Providers.len(),
+		tauri: crate::Summary::TauriSummary {
+			manageCalls: Tauri.Providers.len(),
 
-			derivedManagedTypes:DerivedManagedTypes.len(),
+			derivedManagedTypes: DerivedManagedTypes.len(),
 
-			stateConsumerTypes:Tauri.Consumers.len(),
+			stateConsumerTypes: Tauri.Consumers.len(),
 
-			stateConsumerFiles:StateConsumerFiles.len(),
+			stateConsumerFiles: StateConsumerFiles.len(),
 
-			missingProviders:Tauri.MissingProviders.len(),
+			missingProviders: Tauri.MissingProviders.len(),
 
-			unresolvedProviders:Tauri.UnresolvedProviders.len(),
+			unresolvedProviders: Tauri.UnresolvedProviders.len(),
 
-			managedWithoutConsumers:Tauri.ManagedWithoutConsumers.len(),
+			managedWithoutConsumers: Tauri.ManagedWithoutConsumers.len(),
 		},
 	};
 
@@ -399,42 +396,30 @@ pub fn Fn(
 	})
 }
 
-fn Readers(Bag:&crate::Bag::ServiceGraphBag, Key:&str) -> String {
+fn Readers(Bag: &crate::Bag::ServiceGraphBag, Key: &str) -> String {
 	Bag.Readers
 		.get(Key)
 		.map(|Files| Files.iter().cloned().collect::<Vec<_>>().join(", "))
 		.unwrap_or_default()
 }
 
-fn Error(
-	Findings:&mut Vec<crate::Model::Finding>,
-
-	ID:&str,
-
-	Message:String,
-) {
+fn Error(Findings: &mut Vec<crate::Model::Finding>, ID: &str, Message: String) {
 	Findings.push(crate::Model::Finding {
-		id:ID.to_string(),
+		id: ID.to_string(),
 
-		severity:String::from("error"),
+		severity: String::from("error"),
 
-		message:Message,
+		message: Message,
 	});
 }
 
-fn Warn(
-	Findings:&mut Vec<crate::Model::Finding>,
-
-	ID:&str,
-
-	Message:String,
-) {
+fn Warn(Findings: &mut Vec<crate::Model::Finding>, ID: &str, Message: String) {
 	Findings.push(crate::Model::Finding {
-		id:ID.to_string(),
+		id: ID.to_string(),
 
-		severity:String::from("warning"),
+		severity: String::from("warning"),
 
-		message:Message,
+		message: Message,
 	});
 }
 

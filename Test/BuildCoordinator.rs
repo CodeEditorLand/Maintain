@@ -15,8 +15,8 @@
 //!   hooks owned by `Store::Workflow::Procedure::Export_Handlers::Const` map to
 //!   their typed kinds; unknown hooks are `None`; only
 //!   `Resolve`/`Facts`/`Derive`/`Verify`/`Size` are read-only.
-//! - `Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners`: coordinator
-//!   hook kinds cover exactly the Store-owned export hooks and resolve through
+//! - `Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners`: coordinator hook
+//!   kinds cover exactly the Store-owned export hooks and resolve through
 //!   `Handler_For`; legacy kinds cover exactly `Build::Order` Legacy stage ids
 //!   with matching read-only flags; Export stages are the eight hooks plus
 //!   Order's `extract-facts` scheduling stage; only the coordinator `Facts`
@@ -82,12 +82,12 @@ fn Read_Only_Plan() -> Plan {
 
 #[tokio::test]
 async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
-	let Seen:Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+	let Seen: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
 
 	let Seen_Runner = Arc::clone(&Seen);
 
-	let Runner:Runner = Arc::new(
-		move |Invocation:&LibraryMaintain::Build::Coordinator::Invocation| {
+	let Runner: Runner = Arc::new(
+		move |Invocation: &LibraryMaintain::Build::Coordinator::Invocation| {
 			Seen_Runner.lock().unwrap_or_else(|Each| Each.into_inner()).push(
 				format!("{}:{}", Invocation.Index, Invocation.Stage.Name),
 			);
@@ -104,7 +104,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 		},
 	);
 
-	let Events:Arc<Mutex<Vec<Event>>> = Arc::new(Mutex::new(Vec::new()));
+	let Events: Arc<Mutex<Vec<Event>>> = Arc::new(Mutex::new(Vec::new()));
 
 	let Sink_Events = Arc::clone(&Events);
 
@@ -218,7 +218,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 	assert!(Newest.Last.is_some());
 
-	let Kinds:Vec<&'static str> = Events
+	let Kinds: Vec<&'static str> = Events
 		.lock()
 		.unwrap_or_else(|Each| Each.into_inner())
 		.iter()
@@ -260,12 +260,12 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 #[tokio::test]
 async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
-	let Calls:Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
+	let Calls: Arc<Mutex<usize>> = Arc::new(Mutex::new(0));
 
 	let Calls_Runner = Arc::clone(&Calls);
 
-	let Runner:Runner =
-		Arc::new(move |_:&LibraryMaintain::Build::Coordinator::Invocation| {
+	let Runner: Runner =
+		Arc::new(move |_: &LibraryMaintain::Build::Coordinator::Invocation| {
 			*Calls_Runner.lock().unwrap_or_else(|Each| Each.into_inner()) += 1;
 
 			Ok(String::from("should not run"))
@@ -330,8 +330,9 @@ fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
 		Expected.len()
 	);
 
-	for (Hook, Kind) in
-		Store::Workflow::Procedure::Export_Handlers::Const.iter().zip(Expected.iter())
+	for (Hook, Kind) in Store::Workflow::Procedure::Export_Handlers::Const
+		.iter()
+		.zip(Expected.iter())
 	{
 		assert_eq!(Stage_Kind::From_Hook(*Hook), Some(Kind.clone()));
 
@@ -386,16 +387,22 @@ fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
 
 #[test]
 fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
-	use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For;
-	use LibraryMaintain::Build::{Order, Pipeline};
+	use LibraryMaintain::Build::{
+		Driver::Export::Pipeline::Handler_For,
+		Order,
+		Pipeline,
+	};
 
 	assert_eq!(Store::Workflow::Procedure::Export_Handlers::Const.len(), 8);
 
-	for (Index, Name) in
-		Store::Workflow::Procedure::Export_Handlers::Const.iter().copied().enumerate()
+	for (Index, Name) in Store::Workflow::Procedure::Export_Handlers::Const
+		.iter()
+		.copied()
+		.enumerate()
 	{
 		assert!(
-			!Store::Workflow::Procedure::Export_Handlers::Const[..Index].contains(&Name),
+			!Store::Workflow::Procedure::Export_Handlers::Const[..Index]
+				.contains(&Name),
 			"duplicate export hook {Name}"
 		);
 
@@ -404,8 +411,9 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 			"Handler_For must resolve export hook {Name}"
 		);
 
-		let Kind = Stage_Kind::From_Hook(Name)
-			.unwrap_or_else(|| panic!("coordinator must map export hook {Name}"));
+		let Kind = Stage_Kind::From_Hook(Name).unwrap_or_else(|| {
+			panic!("coordinator must map export hook {Name}")
+		});
 
 		assert_eq!(Kind.As_Str(), Name);
 	}
@@ -432,18 +440,22 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	assert!(Handler_For::Fn("retire").is_none());
 
-	let Legacy =
-		Order::Stages(Order::Pipeline::Legacy, None).expect("legacy build order");
+	let Legacy = Order::Stages(Order::Pipeline::Legacy, None)
+		.expect("legacy build order");
 
-	let Legacy_IDs:Vec<&str> =
+	let Legacy_IDs: Vec<&str> =
 		Legacy.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert_eq!(Legacy_IDs, vec!["prepare", "execute", "size", "package"]);
 
 	for Stage in &Legacy {
-		let Kind = Stage_Kind::From_Legacy_Stage(&Stage.ID).unwrap_or_else(|| {
-			panic!("legacy stage {} must map to a coordinator lifecycle kind", Stage.ID)
-		});
+		let Kind =
+			Stage_Kind::From_Legacy_Stage(&Stage.ID).unwrap_or_else(|| {
+				panic!(
+					"legacy stage {} must map to a coordinator lifecycle kind",
+					Stage.ID
+				)
+			});
 
 		assert_eq!(Kind.As_Str(), Stage.ID);
 
@@ -461,13 +473,15 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	assert_eq!(Stage_Kind::From_Legacy_Stage("extract-facts"), None);
 
-	let Export =
-		Order::Stages(Order::Pipeline::Export, None).expect("export build order");
+	let Export = Order::Stages(Order::Pipeline::Export, None)
+		.expect("export build order");
 
-	let Export_IDs:Vec<&str> =
+	let Export_IDs: Vec<&str> =
 		Export.iter().map(|Each| Each.ID.as_str()).collect();
 
-	for Name in Store::Workflow::Procedure::Export_Handlers::Const.iter().copied() {
+	for Name in
+		Store::Workflow::Procedure::Export_Handlers::Const.iter().copied()
+	{
 		assert!(
 			Export_IDs.contains(&Name),
 			"export hook {Name} must be an Order Export stage"
@@ -487,10 +501,12 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 		);
 	}
 
-	let Extra:Vec<&str> = Export_IDs
+	let Extra: Vec<&str> = Export_IDs
 		.iter()
 		.copied()
-		.filter(|Each| !Store::Workflow::Procedure::Export_Handlers::Const.contains(Each))
+		.filter(|Each| {
+			!Store::Workflow::Procedure::Export_Handlers::Const.contains(Each)
+		})
 		.collect();
 
 	assert_eq!(
@@ -501,7 +517,7 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 
 	assert_eq!(Stage_Kind::From_Hook("extract-facts"), None);
 
-	let Pipeline_IDs:Vec<&str> =
+	let Pipeline_IDs: Vec<&str> =
 		Pipeline::Stage::All().iter().map(|Each| Each.ID()).collect();
 
 	let Typed_Kinds = [
@@ -545,7 +561,8 @@ fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
 			.iter()
 			.map(|Stage| {
 				Stage_Spec::New(
-					Stage_Kind::From_Legacy_Stage(&Stage.ID).expect("legacy kind"),
+					Stage_Kind::From_Legacy_Stage(&Stage.ID)
+						.expect("legacy kind"),
 					Stage.ID.clone(),
 				)
 			})

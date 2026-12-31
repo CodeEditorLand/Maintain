@@ -46,13 +46,13 @@
 //! - `ProfileSurfaces` derives the profile-parameterized Surface policy and
 //!   variant coverage matrix from the generated profile descriptors, the
 //!   resolved `FeatureSnapshot` capability maps, `ServicePlan` value-based
-//!   host/owner classification and the canonical `SurfaceDescriptor`
-//!   Container rows (through the shared `Surface::Project`/`Surface::Report`/
-//!   `Surface::Validate` helpers):
-//!   every generated profile resolves every capability to a valid value and
-//!   keeps every canonical surface row with no implicit disable and no lost
-//!   functionality, and every variant/shell/workbench/preset group is covered.
-//!   `Derive::Domain` emits its Rust and TypeScript projections as
+//!   host/owner classification and the canonical `SurfaceDescriptor` Container
+//!   rows (through the shared `Surface::Project`/`Surface::Report`/
+//!   `Surface::Validate` helpers): every generated profile resolves every
+//!   capability to a valid value and keeps every canonical surface row with no
+//!   implicit disable and no lost functionality, and every
+//!   variant/shell/workbench/preset group is covered. `Derive::Domain` emits
+//!   its Rust and TypeScript projections as
 //!   `Generated/FeatureCore/ProfileSurfaces.rs` and
 //!   `Generated/FeatureCore/ProfileSurfaces.ts` from the same matrix and
 //!   includes the matrix invariants in the core invariants.
@@ -68,12 +68,12 @@
 //!   (`Template::Profiles::Resolve`) and Cargo manifests stay the build's
 //!   execution path and are checked for parity here. The compatibility adapters
 //!   `::CodegenTier::Output::Tier::Table::Capabilities` and
-//!   `::CodegenTier::Output::Tier::CargoFeatures` delegate to this core; per-flavor
-//!   forks are deleted only after parity tests pass.
+//!   `::CodegenTier::Output::Tier::CargoFeatures` delegate to this core;
+//!   per-flavor forks are deleted only after parity tests pass.
 //! - `Maintain.FeatureCore` is a `CheckedIn` derivation: regenerate with `cargo
-//!   run -q -p Maintain -- FeatureCore`; never hand-edit its outputs.
-//!   Any renderer or template change invalidates the committed certificate, so
-//!   the same regeneration must refresh the output digests/bytes (Runtime.ts,
+//!   run -q -p Maintain -- FeatureCore`; never hand-edit its outputs. Any
+//!   renderer or template change invalidates the committed certificate, so the
+//!   same regeneration must refresh the output digests/bytes (Runtime.ts,
 //!   Capability.ts, Manifest.rs, Defines.ts) before `FeatureCoreCheck`.
 
 pub mod Contract;

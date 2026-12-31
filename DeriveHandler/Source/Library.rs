@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family modules Handler;
-//!   callers reach them through the external crate path `::DeriveHandler::<Family>`.
+//!   callers reach them through the external crate path
+//!   `::DeriveHandler::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

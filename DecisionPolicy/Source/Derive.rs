@@ -26,22 +26,22 @@
 /// Input of the decision-policy domain: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
-fn Push_Part(Buffer:&mut Vec<u8>, Text:&str) {
+fn Push_Part(Buffer: &mut Vec<u8>, Text: &str) {
 	Buffer.extend_from_slice(&(Text.len() as u64).to_le_bytes());
 
 	Buffer.extend_from_slice(Text.as_bytes());
 }
 
 /// Length-prefixed SHA-256 of the canonical decision map.
-pub fn Digest_Of(Output:&Output) -> String {
-	let mut Buffer:Vec<u8> = Vec::new();
+pub fn Digest_Of(Output: &Output) -> String {
+	let mut Buffer: Vec<u8> = Vec::new();
 
 	Push_Part(&mut Buffer, Output.Schema.as_str());
 
@@ -71,10 +71,10 @@ pub fn Digest_Of(Output:&Output) -> String {
 ///
 /// Never fails today; the `Result` keeps the derivation domain's fallible
 /// contract for future authored sources.
-pub fn Fn(_Root:&Path) -> Result<Output, String> {
-	let mut Decisions:BBTreeMap<String, Decision> = BBTreeMap::new();
+pub fn Fn(_Root: &Path) -> Result<Output, String> {
+	let mut Decisions: BBTreeMap<String, Decision> = BBTreeMap::new();
 
-	let mut Operation_Classes:usize = 0;
+	let mut Operation_Classes: usize = 0;
 
 	for Each in Policy::Operation_Class_Decisions() {
 		Operation_Classes += 1;
@@ -82,11 +82,11 @@ pub fn Fn(_Root:&Path) -> Result<Output, String> {
 		Decisions.insert(format!("{}/{}", Each.Kind, Each.Key), Each);
 	}
 
-	let mut ChannelRouteSwallows:usize = 0;
+	let mut ChannelRouteSwallows: usize = 0;
 
-	let mut ChannelRouteTiers:usize = 0;
+	let mut ChannelRouteTiers: usize = 0;
 
-	let mut ChannelRouteAliases:usize = 0;
+	let mut ChannelRouteAliases: usize = 0;
 
 	for Each in Policy::Channel_Route_Decisions() {
 		match Each.Kind.as_str() {
@@ -103,7 +103,7 @@ pub fn Fn(_Root:&Path) -> Result<Output, String> {
 	}
 
 	let Summary = Summary {
-		OperationClasses:Operation_Classes,
+		OperationClasses: Operation_Classes,
 
 		ChannelRouteSwallows,
 
@@ -111,23 +111,23 @@ pub fn Fn(_Root:&Path) -> Result<Output, String> {
 
 		ChannelRouteAliases,
 
-		Total:Decisions.len(),
+		Total: Decisions.len(),
 	};
 
 	let mut Output = Output {
-		Schema:String::from(super::Model::Schema),
+		Schema: String::from(super::Model::Schema),
 
-		Domain:String::from(super::Model::Domain),
+		Domain: String::from(super::Model::Domain),
 
-		Version:String::from(super::Model::Version),
+		Version: String::from(super::Model::Version),
 
 		Decisions,
 
 		Summary,
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 
-		Digest:String::new(),
+		Digest: String::new(),
 	};
 
 	Output.Findings = Validate_Fn(&Output);
@@ -140,54 +140,54 @@ pub fn Fn(_Root:&Path) -> Result<Output, String> {
 /// Validate one derived output: empty provenance, mismatched map keys and
 /// summary drift are `Error` findings. There is no unclassified backlog here:
 /// ownership lives in the generated `MainThreadProtocol.ts`.
-pub fn Validate_Fn(Output:&Output) -> Vec<Finding> {
-	let mut Findings:Vec<Finding> = Vec::new();
+pub fn Validate_Fn(Output: &Output) -> Vec<Finding> {
+	let mut Findings: Vec<Finding> = Vec::new();
 
 	for (Map_Key, Row) in &Output.Decisions {
 		if Map_Key != &format!("{}/{}", Row.Kind, Row.Key) {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
+				Severity: String::from("Error"),
 
-				Code:String::from("decision-key-drift"),
+				Code: String::from("decision-key-drift"),
 
-				Message:format!(
+				Message: format!(
 					"map key {Map_Key} does not match {} {}",
 					Row.Kind, Row.Key
 				),
 
-				Subject:Row.Key.clone(),
+				Subject: Row.Key.clone(),
 			});
 		}
 
 		if Row.Reason.trim().is_empty() || Row.Provenance.trim().is_empty() {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
+				Severity: String::from("Error"),
 
-				Code:String::from("decision-empty-provenance"),
+				Code: String::from("decision-empty-provenance"),
 
-				Message:format!(
+				Message: format!(
 					"decision {} {} has an empty reason or provenance",
 					Row.Kind, Row.Key
 				),
 
-				Subject:Row.Key.clone(),
+				Subject: Row.Key.clone(),
 			});
 		}
 	}
 
 	if Output.Summary.Total != Output.Decisions.len() {
 		Findings.push(Finding {
-			Severity:String::from("Error"),
+			Severity: String::from("Error"),
 
-			Code:String::from("decision-summary-drift"),
+			Code: String::from("decision-summary-drift"),
 
-			Message:format!(
+			Message: format!(
 				"summary Total={} but rows={}",
 				Output.Summary.Total,
 				Output.Decisions.len()
 			),
 
-			Subject:String::from("Summary"),
+			Subject: String::from("Summary"),
 		});
 	}
 
@@ -199,16 +199,16 @@ pub fn Validate_Fn(Output:&Output) -> Vec<Finding> {
 
 	if Output.Summary.OperationClasses != Operation_Classes {
 		Findings.push(Finding {
-			Severity:String::from("Error"),
+			Severity: String::from("Error"),
 
-			Code:String::from("decision-summary-drift"),
+			Code: String::from("decision-summary-drift"),
 
-			Message:format!(
+			Message: format!(
 				"summary OperationClasses={} but rows={Operation_Classes}",
 				Output.Summary.OperationClasses
 			),
 
-			Subject:String::from("Summary"),
+			Subject: String::from("Summary"),
 		});
 	}
 
@@ -217,23 +217,18 @@ pub fn Validate_Fn(Output:&Output) -> Vec<Finding> {
 		("ChannelRouteTier", Output.Summary.ChannelRouteTiers),
 		("ChannelRouteAlias", Output.Summary.ChannelRouteAliases),
 	] {
-		let Actual = Output
-			.Decisions
-			.values()
-			.filter(|Each| Each.Kind == Kind)
-			.count();
+		let Actual =
+			Output.Decisions.values().filter(|Each| Each.Kind == Kind).count();
 
 		if Expected != Actual {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
+				Severity: String::from("Error"),
 
-				Code:String::from("decision-summary-drift"),
+				Code: String::from("decision-summary-drift"),
 
-				Message:format!(
-					"summary {Kind}={Expected} but rows={Actual}"
-				),
+				Message: format!("summary {Kind}={Expected} but rows={Actual}"),
 
-				Subject:String::from("Summary"),
+				Subject: String::from("Summary"),
 			});
 		}
 	}
@@ -249,11 +244,11 @@ impl DerivationDomain for Domain {
 
 	type Output = super::Model::Output;
 
-	const ID:&'static str = super::Model::Domain;
+	const ID: &'static str = super::Model::Domain;
 
-	const VERSION:&'static str = super::Model::Version;
+	const VERSION: &'static str = super::Model::Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
 		let Parts = [
@@ -285,9 +280,9 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Computed =
 			Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -310,15 +305,15 @@ impl DerivationDomain for Domain {
 		Ok(Computed)
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		Render::Artifacts(Input, Output)
 	}
 }
@@ -326,7 +321,6 @@ impl DerivationDomain for Domain {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::Derivation::{
 	Artifact,
 	Context,

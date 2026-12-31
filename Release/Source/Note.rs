@@ -37,7 +37,11 @@ pub mod Short;
 ///
 /// Returns `Enum::Git` when the repository cannot be opened, a revision cannot
 /// be resolved, the revwalk fails, or a commit cannot be read.
-pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> ErrorResultType<Vec<String>> {
+pub fn Fn(
+	LandRoot: &Path,
+	From: Option<&str>,
+	To: &str,
+) -> ErrorResultType<Vec<String>> {
 	let Handle = git2::Repository::open(LandRoot).map_err(|Cause| {
 		RuntimeErrorEnum::Git(format!("open {}: {}", LandRoot.display(), Cause))
 	})?;
@@ -45,11 +49,16 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> ErrorResultType<Vec<Str
 	let Tip = Resolve::Fn(&Handle, To)?;
 
 	let mut Walk = Handle.revwalk().map_err(|Cause| {
-		RuntimeErrorEnum::Git(format!("revwalk {}: {}", LandRoot.display(), Cause))
+		RuntimeErrorEnum::Git(format!(
+			"revwalk {}: {}",
+			LandRoot.display(),
+			Cause
+		))
 	})?;
 
-	Walk.push(Tip)
-		.map_err(|Cause| RuntimeErrorEnum::Git(format!("push {}: {}", To, Cause)))?;
+	Walk.push(Tip).map_err(|Cause| {
+		RuntimeErrorEnum::Git(format!("push {}: {}", To, Cause))
+	})?;
 
 	match From {
 		Some(From) => {
@@ -61,7 +70,7 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> ErrorResultType<Vec<Str
 		None => {},
 	}
 
-	let mut Found:Vec<String> = Vec::new();
+	let mut Found: Vec<String> = Vec::new();
 
 	let mut Rest = 0usize;
 
@@ -79,9 +88,9 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> ErrorResultType<Vec<Str
 			continue;
 		}
 
-		let Commit = Handle
-			.find_commit(Oid)
-			.map_err(|Cause| RuntimeErrorEnum::Git(format!("commit {}: {}", Oid, Cause)))?;
+		let Commit = Handle.find_commit(Oid).map_err(|Cause| {
+			RuntimeErrorEnum::Git(format!("commit {}: {}", Oid, Cause))
+		})?;
 
 		Found.push(format!(
 			"{} {}",
@@ -99,4 +108,4 @@ pub fn Fn(LandRoot:&Path, From:Option<&str>, To:&str) -> ErrorResultType<Vec<Str
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

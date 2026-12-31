@@ -11,19 +11,19 @@
 //! - `Dependencies`: the authored internal package edges (`dependencies` /
 //!   `devDependencies`) projected as the workspace version of the target
 //!   package. `External_Pins`: published `@codeeditorland/*` pins that are
-//!   deliberately not workspace links and stay verbatim (`Wind`, `Sky`, `Cocoon`
-//!   and `Echo` pin published `@codeeditorland/common@0.0.6`; `Rest` optional
-//!   platform binaries).
+//!   deliberately not workspace links and stay verbatim (`Wind`, `Sky`,
+//!   `Cocoon` and `Echo` pin published `@codeeditorland/common@0.0.6`; `Rest`
+//!   optional platform binaries).
 //! - `Tsconfigs` and `Base_Tsconfigs`: the complete projected
 //!   `compilerOptions.paths` of each TypeScript consumer, including the
 //!   package-specific `vscode` and upstream `.d.ts` shims; `Source_Aliases`:
 //!   the authored alias blocks of the vitest and Astro configuration files.
 //! - Workspace dependency membership is derived from the root `Cargo.toml`
-//!   `[workspace.dependencies]` keys: a discovered member crate gets an internal
-//!   workspace dependency entry keyed by its crate name only when the root
-//!   manifest already declares that key. No standalone-crate list is authored
-//!   here; excluded research assets such as the retained `Element/Water` tree
-//!   are not members.
+//!   `[workspace.dependencies]` keys: a discovered member crate gets an
+//!   internal workspace dependency entry keyed by its crate name only when the
+//!   root manifest already declares that key. No standalone-crate list is
+//!   authored here; excluded research assets such as the retained
+//!   `Element/Water` tree are not members.
 //! - `Host`: the one host classification shared with the ownership map.
 //!
 //! ## Limits
@@ -36,320 +36,341 @@
 /// One authored npm workspace package.
 pub struct Package_Spec {
 	/// Stable topology key.
-	pub Key:&'static str,
+	pub Key: &'static str,
 
 	/// npm package name.
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// Workspace version.
-	pub Version:&'static str,
+	pub Version: &'static str,
 
 	/// Workspace-relative package directory.
-	pub Directory:&'static str,
+	pub Directory: &'static str,
 
 	/// Workspace-relative `package.json` path.
-	pub Manifest:&'static str,
+	pub Manifest: &'static str,
 
 	/// Whether the package is private.
-	pub Private:bool,
+	pub Private: bool,
 }
 
 /// Every npm workspace package in topology order.
-pub const Packages:&[Package_Spec] = &[
+pub const Packages: &[Package_Spec] = &[
 	Package_Spec {
-		Key:"Root",
+		Key: "Root",
 
-		Name:"@codeeditorland/land",
+		Name: "@codeeditorland/land",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:".",
+		Directory: ".",
 
-		Manifest:"package.json",
+		Manifest: "package.json",
 
-		Private:false,
+		Private: false,
 	},
 	Package_Spec {
-		Key:"Common",
+		Key: "Common",
 
-		Name:"@codeeditorland/common",
+		Name: "@codeeditorland/common",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Common",
+		Directory: "Element/Common",
 
-		Manifest:"Element/Common/package.json",
+		Manifest: "Element/Common/package.json",
 
-		Private:false,
+		Private: false,
 	},
 	Package_Spec {
-		Key:"Wind",
+		Key: "Wind",
 
-		Name:"@codeeditorland/wind",
+		Name: "@codeeditorland/wind",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Wind",
+		Directory: "Element/Wind",
 
-		Manifest:"Element/Wind/package.json",
+		Manifest: "Element/Wind/package.json",
 
-		Private:false,
+		Private: false,
 	},
 	Package_Spec {
-		Key:"Sky",
+		Key: "Sky",
 
-		Name:"@codeeditorland/sky",
+		Name: "@codeeditorland/sky",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Sky",
+		Directory: "Element/Sky",
 
-		Manifest:"Element/Sky/package.json",
+		Manifest: "Element/Sky/package.json",
 
-		Private:true,
+		Private: true,
 	},
 	Package_Spec {
-		Key:"Cocoon",
+		Key: "Cocoon",
 
-		Name:"@codeeditorland/cocoon",
+		Name: "@codeeditorland/cocoon",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Cocoon",
+		Directory: "Element/Cocoon",
 
-		Manifest:"Element/Cocoon/package.json",
+		Manifest: "Element/Cocoon/package.json",
 
-		Private:false,
+		Private: false,
 	},
 	Package_Spec {
-		Key:"Rest",
+		Key: "Rest",
 
-		Name:"@codeeditorland/rest",
+		Name: "@codeeditorland/rest",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Rest",
+		Directory: "Element/Rest",
 
-		Manifest:"Element/Rest/package.json",
+		Manifest: "Element/Rest/package.json",
 
-		Private:false,
+		Private: false,
 	},
 	Package_Spec {
-		Key:"Worker",
+		Key: "Worker",
 
-		Name:"@codeeditorland/worker",
+		Name: "@codeeditorland/worker",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Worker",
+		Directory: "Element/Worker",
 
-		Manifest:"Element/Worker/package.json",
+		Manifest: "Element/Worker/package.json",
 
-		Private:false,
+		Private: false,
 	},
 	Package_Spec {
-		Key:"Echo",
+		Key: "Echo",
 
-		Name:"@codeeditorland/echo",
+		Name: "@codeeditorland/echo",
 
-		Version:"0.0.1",
+		Version: "0.0.1",
 
-		Directory:"Element/Echo",
+		Directory: "Element/Echo",
 
-		Manifest:"Element/Echo/package.json",
+		Manifest: "Element/Echo/package.json",
 
-		Private:false,
+		Private: false,
 	},
 ];
 
 /// One authored export rule.
 pub struct Export_Spec {
 	/// Package key that owns the export map.
-	pub Package:&'static str,
+	pub Package: &'static str,
 
 	/// Export subpath key.
-	pub Subpath:&'static str,
+	pub Subpath: &'static str,
 
 	/// `types` condition target, empty for a plain string target.
-	pub Types:&'static str,
+	pub Types: &'static str,
 
 	/// `default` condition target or plain string target.
-	pub Default:&'static str,
+	pub Default: &'static str,
 }
 
 /// Projected internal export maps in declaration order.
-pub const Exports:&[Export_Spec] = &[
+pub const Exports: &[Export_Spec] = &[
 	Export_Spec {
-		Package:"Common",
+		Package: "Common",
 
-		Subpath:"./Target/Function/*.js",
+		Subpath: "./Target/Function/*.js",
 
-		Types:"./TypeScript/Function/*.ts",
+		Types: "./TypeScript/Function/*.ts",
 
-		Default:"./Target/Function/*.js",
+		Default: "./Target/Function/*.js",
 	},
 	Export_Spec {
-		Package:"Common",
+		Package: "Common",
 
-		Subpath:"./Generated/*.js",
+		Subpath: "./Generated/*.js",
 
-		Types:"./TypeScript/Generated/*.ts",
+		Types: "./TypeScript/Generated/*.ts",
 
-		Default:"./Target/Generated/*.js",
+		Default: "./Target/Generated/*.js",
 	},
-	Export_Spec { Package:"Common", Subpath:"./*", Types:"", Default:"./*" },
 	Export_Spec {
-		Package:"Wind",
-
-		Subpath:"./Configuration/Defines.js",
-
-		Types:"./Source/Configuration/Defines.ts",
-
-		Default:"./Configuration/Defines.js",
+		Package: "Common",
+		Subpath: "./*",
+		Types: "",
+		Default: "./*",
 	},
-	Export_Spec { Package:"Wind", Subpath:"./*", Types:"", Default:"./*" },
+	Export_Spec {
+		Package: "Wind",
+
+		Subpath: "./Configuration/Defines.js",
+
+		Types: "./Source/Configuration/Defines.ts",
+
+		Default: "./Configuration/Defines.js",
+	},
+	Export_Spec { Package: "Wind", Subpath: "./*", Types: "", Default: "./*" },
 ];
 
 /// One authored internal package dependency edge.
 pub struct Dependency_Spec {
 	/// Package key that declares the edge.
-	pub Package:&'static str,
+	pub Package: &'static str,
 
 	/// Dependency block (`dependencies` or `devDependencies`).
-	pub Group:&'static str,
+	pub Group: &'static str,
 
 	/// Target package key.
-	pub Target:&'static str,
+	pub Target: &'static str,
 }
 
 /// Internal package edges projected as workspace-version dependencies.
-pub const Dependencies:&[Dependency_Spec] = &[
+pub const Dependencies: &[Dependency_Spec] = &[
 	Dependency_Spec {
-		Package:"Root",
+		Package: "Root",
 
-		Group:"devDependencies",
+		Group: "devDependencies",
 
-		Target:"Common",
+		Target: "Common",
 	},
-	Dependency_Spec { Package:"Root", Group:"devDependencies", Target:"Rest" },
-	Dependency_Spec { Package:"Wind", Group:"dependencies", Target:"Rest" },
-	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Rest" },
-	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Wind" },
-	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Worker" },
-	Dependency_Spec { Package:"Cocoon", Group:"dependencies", Target:"Rest" },
-	Dependency_Spec { Package:"Cocoon", Group:"dependencies", Target:"Wind" },
-	Dependency_Spec { Package:"Rest", Group:"dependencies", Target:"Common" },
 	Dependency_Spec {
-		Package:"Worker",
+		Package: "Root",
+		Group: "devDependencies",
+		Target: "Rest",
+	},
+	Dependency_Spec { Package: "Wind", Group: "dependencies", Target: "Rest" },
+	Dependency_Spec { Package: "Sky", Group: "dependencies", Target: "Rest" },
+	Dependency_Spec { Package: "Sky", Group: "dependencies", Target: "Wind" },
+	Dependency_Spec { Package: "Sky", Group: "dependencies", Target: "Worker" },
+	Dependency_Spec {
+		Package: "Cocoon",
+		Group: "dependencies",
+		Target: "Rest",
+	},
+	Dependency_Spec {
+		Package: "Cocoon",
+		Group: "dependencies",
+		Target: "Wind",
+	},
+	Dependency_Spec {
+		Package: "Rest",
+		Group: "dependencies",
+		Target: "Common",
+	},
+	Dependency_Spec {
+		Package: "Worker",
 
-		Group:"devDependencies",
+		Group: "devDependencies",
 
-		Target:"Rest",
+		Target: "Rest",
 	},
 ];
 
 /// One published internal pin kept verbatim.
 pub struct Pin_Spec {
 	/// Package key that declares the pin.
-	pub Package:&'static str,
+	pub Package: &'static str,
 
 	/// Dependency block.
-	pub Group:&'static str,
+	pub Group: &'static str,
 
 	/// npm package name.
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// Pinned published specifier.
-	pub Specifier:&'static str,
+	pub Specifier: &'static str,
 }
 
 /// Published `@codeeditorland/*` pins that are not workspace links.
-pub const External_Pins:&[Pin_Spec] = &[
+pub const External_Pins: &[Pin_Spec] = &[
 	Pin_Spec {
-		Package:"Wind",
+		Package: "Wind",
 
-		Group:"dependencies",
+		Group: "dependencies",
 
-		Name:"@codeeditorland/common",
+		Name: "@codeeditorland/common",
 
-		Specifier:"0.0.6",
+		Specifier: "0.0.6",
 	},
 	Pin_Spec {
-		Package:"Sky",
+		Package: "Sky",
 
-		Group:"dependencies",
+		Group: "dependencies",
 
-		Name:"@codeeditorland/common",
+		Name: "@codeeditorland/common",
 
-		Specifier:"0.0.6",
+		Specifier: "0.0.6",
 	},
 	Pin_Spec {
-		Package:"Cocoon",
+		Package: "Cocoon",
 
-		Group:"dependencies",
+		Group: "dependencies",
 
-		Name:"@codeeditorland/common",
+		Name: "@codeeditorland/common",
 
-		Specifier:"0.0.6",
+		Specifier: "0.0.6",
 	},
 	Pin_Spec {
-		Package:"Echo",
+		Package: "Echo",
 
-		Group:"dependencies",
+		Group: "dependencies",
 
-		Name:"@codeeditorland/common",
+		Name: "@codeeditorland/common",
 
-		Specifier:"0.0.6",
+		Specifier: "0.0.6",
 	},
 	Pin_Spec {
-		Package:"Rest",
+		Package: "Rest",
 
-		Group:"optionalDependencies",
+		Group: "optionalDependencies",
 
-		Name:"@codeeditorland/rest-darwin-arm64",
+		Name: "@codeeditorland/rest-darwin-arm64",
 
-		Specifier:"0.0.1",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
-		Package:"Rest",
+		Package: "Rest",
 
-		Group:"optionalDependencies",
+		Group: "optionalDependencies",
 
-		Name:"@codeeditorland/rest-darwin-x64",
+		Name: "@codeeditorland/rest-darwin-x64",
 
-		Specifier:"0.0.1",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
-		Package:"Rest",
+		Package: "Rest",
 
-		Group:"optionalDependencies",
+		Group: "optionalDependencies",
 
-		Name:"@codeeditorland/rest-linux-x64",
+		Name: "@codeeditorland/rest-linux-x64",
 
-		Specifier:"0.0.1",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
-		Package:"Rest",
+		Package: "Rest",
 
-		Group:"optionalDependencies",
+		Group: "optionalDependencies",
 
-		Name:"@codeeditorland/rest-win32-x64",
+		Name: "@codeeditorland/rest-win32-x64",
 
-		Specifier:"0.0.1",
+		Specifier: "0.0.1",
 	},
 ];
 
 /// One authored `compilerOptions.paths` map.
 pub struct Tsconfig_Spec {
 	/// Workspace-relative `tsconfig*.json` path.
-	pub File:&'static str,
+	pub File: &'static str,
 
 	/// Path-mapping key and single target pairs in declaration order.
-	pub Paths:&'static [(&'static str, &'static str)],
+	pub Paths: &'static [(&'static str, &'static str)],
 }
 
 /// The standard source-namespace aliases shared by the base tsconfigs.
-pub const Source_Namespace_Paths:&[(&str, &str)] = &[
+pub const Source_Namespace_Paths: &[(&str, &str)] = &[
 	("@Asset/*", "./Source/Asset/*"),
 	("@Class/*", "./Source/Class/*"),
 	("@Component/*", "./Source/Component/*"),
@@ -371,23 +392,23 @@ pub const Source_Namespace_Paths:&[(&str, &str)] = &[
 ];
 
 /// Base tsconfigs that carry the shared source-namespace aliases.
-pub const Base_Tsconfigs:&[&str] = &[
+pub const Base_Tsconfigs: &[&str] = &[
 	"Element/Common/tsconfig.base.json",
 	"Element/Echo/tsconfig.base.json",
 	"Element/Worker/tsconfig.base.json",
 ];
 
 /// Projected `compilerOptions.paths` maps in declaration order.
-pub const Tsconfigs:&[Tsconfig_Spec] = &[
+pub const Tsconfigs: &[Tsconfig_Spec] = &[
 	Tsconfig_Spec {
-		File:"Element/Common/tsconfig.json",
+		File: "Element/Common/tsconfig.json",
 
-		Paths:&[("@Function/*", "./TypeScript/Function/*")],
+		Paths: &[("@Function/*", "./TypeScript/Function/*")],
 	},
 	Tsconfig_Spec {
-		File:"Element/Sky/tsconfig.json",
+		File: "Element/Sky/tsconfig.json",
 
-		Paths:&[
+		Paths: &[
 			(
 				"@codeeditorland/common/Target/Function/*",
 				"../Common/Target/Function/*",
@@ -408,9 +429,9 @@ pub const Tsconfigs:&[Tsconfig_Spec] = &[
 		],
 	},
 	Tsconfig_Spec {
-		File:"Element/Wind/tsconfig.json",
+		File: "Element/Wind/tsconfig.json",
 
-		Paths:&[
+		Paths: &[
 			(
 				"@codeeditorland/common/Target/Function/*",
 				"../Common/Target/Function/*",
@@ -436,9 +457,9 @@ pub const Tsconfigs:&[Tsconfig_Spec] = &[
 		],
 	},
 	Tsconfig_Spec {
-		File:"Element/Cocoon/tsconfig.json",
+		File: "Element/Cocoon/tsconfig.json",
 
-		Paths:&[
+		Paths: &[
 			(
 				"@codeeditorland/common/Target/Function/*",
 				"../Common/Target/Function/*",
@@ -459,20 +480,20 @@ pub const Tsconfigs:&[Tsconfig_Spec] = &[
 /// One authored source-alias block.
 pub struct Alias_Block_Spec {
 	/// Workspace-relative configuration file path.
-	pub File:&'static str,
+	pub File: &'static str,
 
 	/// Workspace-relative directory that contains the configuration file.
-	pub Directory:&'static str,
+	pub Directory: &'static str,
 
 	/// Indentation of the alias entries (tabs).
-	pub Indent:&'static str,
+	pub Indent: &'static str,
 
 	/// Alias specifier and workspace-relative target pairs.
-	pub Aliases:&'static [(&'static str, &'static str)],
+	pub Aliases: &'static [(&'static str, &'static str)],
 }
 
 /// The Common source aliases shared by the vitest and Astro configurations.
-pub const Common_Source_Aliases:&[(&str, &str)] = &[
+pub const Common_Source_Aliases: &[(&str, &str)] = &[
 	(
 		"@codeeditorland/common/Target/Function",
 		"Element/Common/TypeScript/Function",
@@ -481,41 +502,41 @@ pub const Common_Source_Aliases:&[(&str, &str)] = &[
 ];
 
 /// Source-alias blocks in declaration order.
-pub const Source_Aliases:&[Alias_Block_Spec] = &[
+pub const Source_Aliases: &[Alias_Block_Spec] = &[
 	Alias_Block_Spec {
-		File:"Element/Cocoon/vitest.config.ts",
+		File: "Element/Cocoon/vitest.config.ts",
 
-		Directory:"Element/Cocoon",
+		Directory: "Element/Cocoon",
 
-		Indent:"\t\t\t",
+		Indent: "\t\t\t",
 
-		Aliases:Common_Source_Aliases,
+		Aliases: Common_Source_Aliases,
 	},
 	Alias_Block_Spec {
-		File:"Element/Sky/vitest.config.ts",
+		File: "Element/Sky/vitest.config.ts",
 
-		Directory:"Element/Sky",
+		Directory: "Element/Sky",
 
-		Indent:"\t\t\t",
+		Indent: "\t\t\t",
 
-		Aliases:Common_Source_Aliases,
+		Aliases: Common_Source_Aliases,
 	},
 	Alias_Block_Spec {
-		File:"Element/Wind/vitest.config.ts",
+		File: "Element/Wind/vitest.config.ts",
 
-		Directory:"Element/Wind",
+		Directory: "Element/Wind",
 
-		Indent:"\t\t\t",
+		Indent: "\t\t\t",
 
-		Aliases:Common_Source_Aliases,
+		Aliases: Common_Source_Aliases,
 	},
 	Alias_Block_Spec {
-		File:"Element/Sky/astro.config.ts",
+		File: "Element/Sky/astro.config.ts",
 
-		Directory:"Element/Sky",
+		Directory: "Element/Sky",
 
-		Indent:"\t\t\t\t",
+		Indent: "\t\t\t\t",
 
-		Aliases:Common_Source_Aliases,
+		Aliases: Common_Source_Aliases,
 	},
 ];

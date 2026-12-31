@@ -226,7 +226,7 @@ fn CardCacheSkipsUnchangedIndexSectionsAndRepairsCardObject() {
 		})
 		.expect("a rendered card slot is recorded");
 
-	let Marker:Hosted::Stage::Cache::Marker =
+	let Marker: Hosted::Stage::Cache::Marker =
 		serde_json::from_value(Card.Payload).expect("card marker payload");
 
 	assert_eq!(Marker.Stage, "Maintain.Template.Card");
@@ -279,7 +279,7 @@ fn MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent() {
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(&Scratch.Root);
 
-	let Input = |Manager:&Hosted::Cache::Manager::Manager| -> String {
+	let Input = |Manager: &Hosted::Cache::Manager::Manager| -> String {
 		let Entry = Manager
 			.Entries()
 			.into_iter()
@@ -288,8 +288,9 @@ fn MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent() {
 			})
 			.expect("index marker");
 
-		let Marker:Hosted::Stage::Cache::Marker =
-			serde_json::from_value(Entry.Payload).expect("index marker payload");
+		let Marker: Hosted::Stage::Cache::Marker =
+			serde_json::from_value(Entry.Payload)
+				.expect("index marker payload");
 
 		Marker.Input_Digest
 	};
@@ -319,8 +320,10 @@ fn MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent() {
 
 	std::fs::write(&Metadata, "two\n").expect("rewrite metadata");
 
-	assert!(!super::Run(&Scratch.Root, false, false, Some(&Target))
-		.expect("second metadata change"));
+	assert!(
+		!super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("second metadata change")
+	);
 
 	assert_ne!(Input(&Manager), After);
 }
@@ -334,7 +337,7 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 
 	let Repo = "https://GitHub.Com/CodeEditorLand";
 
-	let mut Elements:Vec<String> =
+	let mut Elements: Vec<String> =
 		Names.iter().map(|Name| (*Name).to_string()).collect();
 
 	Elements.push(String::from("Water"));
@@ -391,11 +394,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 
 	let Matrix = "# Coverage\n\n## Legend\n\n| Status | Meaning |\n| --- | --- |\n| Working | works |\n\n## 1. Operations\n\n### Alpha\n\n| Operation | Primary | Status |\n| --- | --- | --- |\n| `a.one` | x | Working |\n\n## Coverage summary\n\nSummary: 1 operations.\n\n| Status | Operations |\n| --- | --- |\n| Working | 1 |\n\n| Namespace group | Operations | Working | Working (limits) | Partial |\n| --- | --- | --- | --- | --- |\n| Alpha | 1 | 1 | 0 | 0 |\n";
 
-	std::fs::write(
-		GitHub.join("VSCode-API-Coverage-Matrix.md"),
-		Matrix,
-	)
-	.expect("coverage matrix");
+	std::fs::write(GitHub.join("VSCode-API-Coverage-Matrix.md"), Matrix)
+		.expect("coverage matrix");
 
 	crate::Template::Docs::Verify::Fn(Root).expect("valid docs fixture");
 
@@ -408,7 +408,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("wrong count");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("count mismatch");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("count mismatch");
 
 	assert!(Error.contains("count"), "{Error}");
 
@@ -428,7 +429,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("stale metadata claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("stale claim");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("stale claim");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -440,7 +442,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("deleted generator path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("deleted generator path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("deleted generator path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -452,7 +455,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old codegen path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old codegen path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old codegen path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -472,7 +476,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old dependency path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old dependency path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old dependency path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -496,7 +501,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("nested stale path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("nested stale path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("nested stale path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -510,7 +516,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("missing maintain path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing maintain path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("missing maintain path");
 
 	assert!(Error.contains("missing Maintain source path"), "{Error}");
 
@@ -530,7 +537,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("missing relative maintain path in github docs");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative maintain path in github docs");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("missing relative maintain path in github docs");
 
 	assert!(Error.contains("missing Maintain source path"), "{Error}");
 
@@ -550,7 +558,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old codegen sync symbol claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old codegen sync symbol");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old codegen sync symbol");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -570,7 +579,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old knowledge path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old knowledge path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old knowledge path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -590,7 +600,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old template path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old template path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old template path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -602,7 +613,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old performance documentation symbol claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old performance documentation symbol");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old performance documentation symbol");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -622,7 +634,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old derive registry symbol claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old derive registry symbol");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old derive registry symbol");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -642,7 +655,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old manual path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old manual path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old manual path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -662,7 +676,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old facts path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old facts path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old facts path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -682,7 +697,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old tools path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old tools path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old tools path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -702,7 +718,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old configuration path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old configuration path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old configuration path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -722,7 +739,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old performance path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old performance path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old performance path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -742,7 +760,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old census path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old census path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old census path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -762,7 +781,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old cli eliminate path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old cli eliminate path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old cli eliminate path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -782,7 +802,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old maintain declaration path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old maintain declaration path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old maintain declaration path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -802,7 +823,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old documentation path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old documentation path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old documentation path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -822,7 +844,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run fallback path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run fallback path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run fallback path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -842,7 +865,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run variable path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run variable path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run variable path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -862,7 +886,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run argument path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run argument path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run argument path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -882,7 +907,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run switch path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run switch path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run switch path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -902,7 +928,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build variable path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build variable path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build variable path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -922,7 +949,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build fallback path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build fallback path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build fallback path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -942,7 +970,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build target path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build target path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build target path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -962,7 +991,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build environment path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build environment path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build environment path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -982,7 +1012,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build manifest path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build manifest path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build manifest path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1002,7 +1033,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build error path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build error path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build error path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1022,7 +1054,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old build argument path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build argument path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old build argument path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1042,7 +1075,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run error path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run error path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run error path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1062,7 +1096,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run render path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run render path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run render path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1082,7 +1117,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run workbench path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run workbench path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run workbench path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1102,7 +1138,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run merge filter path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run merge filter path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run merge filter path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1122,7 +1159,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run merge validator path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run merge validator path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run merge validator path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1134,7 +1172,6 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore github readme after run merge validator path");
 
-
 	std::fs::write(
 		&GitHub_Readme,
 		format!(
@@ -1143,7 +1180,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run profile model path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run profile model path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run profile model path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1163,7 +1201,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run resolve path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run resolve path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run resolve path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1183,7 +1222,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run log path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run log path");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("old run log path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1203,7 +1243,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run watcher path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run watcher path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run watcher path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1223,7 +1264,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run config path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run config path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run config path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1243,7 +1285,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old run profile path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run profile path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old run profile path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1263,7 +1306,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old language associations path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old language associations path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old language associations path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1283,7 +1327,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old asset tables path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old asset tables path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old asset tables path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1303,7 +1348,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old contribution graph path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old contribution graph path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old contribution graph path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1323,7 +1369,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old verification matrix path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old verification matrix path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old verification matrix path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1343,7 +1390,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old feature matrix path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old feature matrix path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old feature matrix path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1363,7 +1411,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old workspace topology path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old workspace topology path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old workspace topology path");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1383,7 +1432,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("missing relative markdown link claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative markdown link");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("missing relative markdown link");
 
 	assert!(Error.contains("missing relative link"), "{Error}");
 
@@ -1403,7 +1453,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("missing relative reference link claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative reference link");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("missing relative reference link");
 
 	assert!(Error.contains("missing relative link"), "{Error}");
 
@@ -1423,7 +1474,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("valid angle-bracket relative link");
 
-	crate::Template::Docs::Verify::Fn(Root).expect("valid angle-bracket relative link");
+	crate::Template::Docs::Verify::Fn(Root)
+		.expect("valid angle-bracket relative link");
 
 	std::fs::write(
 		&GitHub_Readme,
@@ -1443,13 +1495,16 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("missing relative maintain path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative maintain path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("missing relative maintain path");
 
 	assert!(Error.contains("missing Maintain source path"), "{Error}");
 
 	std::fs::write(
 		&Maintain_Readme,
-		format!("# Maintain\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"),
+		format!(
+			"# Maintain\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"
+		),
 	)
 	.expect("restore maintain readme");
 
@@ -1461,13 +1516,16 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("unqualified generator codegen symbol claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("unqualified generator codegen symbol");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("unqualified generator codegen symbol");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
 	std::fs::write(
 		&Maintain_Readme,
-		format!("# Maintain\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"),
+		format!(
+			"# Maintain\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"
+		),
 	)
 	.expect("restore maintain readme after codegen symbol");
 
@@ -1479,7 +1537,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("old mountain forwarder claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old mountain forwarder");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("old mountain forwarder");
 
 	assert!(Error.contains("stale metadata claim"), "{Error}");
 
@@ -1501,7 +1560,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("missing relative air path claim");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative air path");
+	let Error = crate::Template::Docs::Verify::Fn(Root)
+		.expect_err("missing relative air path");
 
 	assert!(Error.contains("missing Air source path"), "{Error}");
 
@@ -1514,7 +1574,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	std::fs::write(&Air_Readme, "# Air\n\n[Land]: https://wrong.example/Land\n[Air]: https://wrong.example/Air\n")
 		.expect("wrong element link");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("link mismatch");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("link mismatch");
 
 	assert!(Error.contains("reference link"), "{Error}");
 
@@ -1524,15 +1585,13 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore element readme");
 
-	let Broken_Index = Index.replacen(
-		&format!("| [**Air**]({Repo}/Air) |\n"),
-		"",
-		1,
-	);
+	let Broken_Index =
+		Index.replacen(&format!("| [**Air**]({Repo}/Air) |\n"), "", 1);
 
 	std::fs::write(&Index_Path, &Broken_Index).expect("broken index");
 
-	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("card mismatch");
+	let Error =
+		crate::Template::Docs::Verify::Fn(Root).expect_err("card mismatch");
 
 	assert!(Error.contains("card"), "{Error}");
 
@@ -1541,15 +1600,20 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	if Hosted::Cache::Enabled::Fn() {
 		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-		let Digest = Hosted::Digest::File::Fn(&Index_Path).expect("index digest");
+		let Digest =
+			Hosted::Digest::File::Fn(&Index_Path).expect("index digest");
 
 		let Identity = ::TemplateCore::Stage::Identity(
 			"index",
-			&::TemplateCore::Stage::Input("index", "Element/README.md", "bogus"),
+			&::TemplateCore::Stage::Input(
+				"index",
+				"Element/README.md",
+				"bogus",
+			),
 		);
 
 		let Outputs = vec![Hosted::Stage::Cache::Output {
-			At:String::from("Element/README.md"),
+			At: String::from("Element/README.md"),
 
 			Digest,
 		}];
@@ -1567,7 +1631,8 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 			.Write(&Identity.Key().expect("cache key"), &Marker)
 			.expect("write stale marker");
 
-		let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("stale cache");
+		let Error =
+			crate::Template::Docs::Verify::Fn(Root).expect_err("stale cache");
 
 		assert!(Error.contains("stale"), "{Error}");
 	}
@@ -1590,7 +1655,9 @@ fn DocsVerificationSkipsWorkspaceExcludedElement() {
 
 		std::fs::write(
 			Dir.join("README.md"),
-			format!("# {Name}\n\n[Land]: {Repo}/Land\n[{Name}]: {Repo}/{Name}\n"),
+			format!(
+				"# {Name}\n\n[Land]: {Repo}/Land\n[{Name}]: {Repo}/{Name}\n"
+			),
 		)
 		.expect("element readme");
 	}
@@ -1625,7 +1692,8 @@ fn DocsVerificationSkipsWorkspaceExcludedElement() {
 		Index.push_str(&format!("| [**{Name}**]({Repo}/{Name}) |\n"));
 	}
 
-	std::fs::write(Root.join("Element/README.md"), &Index).expect("element index");
+	std::fs::write(Root.join("Element/README.md"), &Index)
+		.expect("element index");
 
 	let GitHub = Root.join("Documentation/GitHub");
 
@@ -1640,20 +1708,22 @@ fn DocsVerificationSkipsWorkspaceExcludedElement() {
 	)
 	.expect("github readme");
 
-	crate::Template::Docs::Verify::Fn(Root).expect("excluded element docs are ignored");
+	crate::Template::Docs::Verify::Fn(Root)
+		.expect("excluded element docs are ignored");
 }
 
 #[test]
 fn DocsVerificationRefusesMissingElementRoot() {
 	let Scratch = Scratch("docs-verify-missing-root");
 
-	let Error = crate::Template::Docs::Verify::Fn(&Scratch.Root).expect_err("missing element root");
+	let Error = crate::Template::Docs::Verify::Fn(&Scratch.Root)
+		.expect_err("missing element root");
 
 	assert!(Error.contains("Element"), "{Error}");
 }
 
-fn Scratch(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Scratch(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	TestSupport::Scratch::Temp::Fn(
 		"land-template-cli",
@@ -1661,7 +1731,4 @@ fn Scratch(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 	)
 }
 
-use std::sync::atomic::{
-	AtomicUsize,
-	Ordering,
-};
+use std::sync::atomic::{AtomicUsize, Ordering};

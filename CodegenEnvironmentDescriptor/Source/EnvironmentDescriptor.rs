@@ -34,7 +34,7 @@
 //!   LF-terminated.
 
 /// Emit the generated TypeScript environment-descriptor projection.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let At = LandRoot
 		.join("Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts");
 
@@ -74,4 +74,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

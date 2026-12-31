@@ -17,8 +17,8 @@
 ///
 /// Returns `Err` when a group or crate directory cannot be read, or when the
 /// census of a crate fails.
-pub fn Fn(Root:&Path) -> Result<Vec<(String, CensusReportRow)>, String> {
-	let mut Out:Vec<(String, CensusReportRow)> = Vec::new();
+pub fn Fn(Root: &Path) -> Result<Vec<(String, CensusReportRow)>, String> {
+	let mut Out: Vec<(String, CensusReportRow)> = Vec::new();
 
 	let Excluded = Hosted::Workspace::Exclude_List(Root);
 

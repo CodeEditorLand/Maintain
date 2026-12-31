@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules DiagnosticRegistry;
-//!   callers reach them through the external crate path `::CodegenDiagnosticRegistry::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   DiagnosticRegistry; callers reach them through the external crate path
+//!   `::CodegenDiagnosticRegistry::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

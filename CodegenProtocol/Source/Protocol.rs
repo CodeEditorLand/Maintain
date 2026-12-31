@@ -23,13 +23,13 @@
 //!   `Rows::Struct` passed to every renderer).
 //! - Each rendered file probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical
-//!   protocol-fact/policy material (the serialized upstream protocol fact digest
-//!   and the `Policy::Path` source digest), its renderer identity/version and
-//!   the generator producer before rendering; a hit whose existing output still
-//!   has its recorded SHA-256 skips rendering and writing, missed files render
-//!   concurrently on the bounded ordered pool, then write through the one write
-//!   stage in declaration order and record their pre-render markers on a real
-//!   run.
+//!   protocol-fact/policy material (the serialized upstream protocol fact
+//!   digest and the `Policy::Path` source digest), its renderer
+//!   identity/version and the generator producer before rendering; a hit whose
+//!   existing output still has its recorded SHA-256 skips rendering and
+//!   writing, missed files render concurrently on the bounded ordered pool,
+//!   then write through the one write stage in declaration order and record
+//!   their pre-render markers on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
 //!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
 //!   is published only when `DryRun` is false).
@@ -65,56 +65,56 @@ pub mod Rows;
 mod Test {
 	use super::{Derived, Policy, Render, Row, Rows};
 
-	const Native_Override:[Policy::ProviderOverride; 1] =
+	const Native_Override: [Policy::ProviderOverride; 1] =
 		[Policy::ProviderOverride {
-			Surface:"ExtHostRPC/ExtHostAlphaShape",
+			Surface: "ExtHostRPC/ExtHostAlphaShape",
 
-			Provider:"Native",
+			Provider: "Native",
 		}];
 
-	const Unknown_Override:[Policy::ProviderOverride; 1] =
+	const Unknown_Override: [Policy::ProviderOverride; 1] =
 		[Policy::ProviderOverride {
-			Surface:"ExtHostRPC/UnknownShape",
+			Surface: "ExtHostRPC/UnknownShape",
 
-			Provider:"Native",
+			Provider: "Native",
 		}];
 
 	fn Facts() -> Store::Upstream::VSCodeProtocol::Fact {
 		Store::Upstream::VSCodeProtocol::Fact {
-			Channels:Vec::new(),
+			Channels: Vec::new(),
 
-			Shapes:Vec::new(),
+			Shapes: Vec::new(),
 
-			Methods:Vec::new(),
+			Methods: Vec::new(),
 
-			Aliases:Vec::new(),
+			Aliases: Vec::new(),
 
-			ProxyOrder:vec![
+			ProxyOrder: vec![
 				Store::Upstream::VSCodeProtocolProxyOrder::Type {
-					Index:0,
+					Index: 0,
 
-					Name:String::from("MainThreadBetaShape"),
+					Name: String::from("MainThreadBetaShape"),
 				},
 				Store::Upstream::VSCodeProtocolProxyOrder::Type {
-					Index:1,
+					Index: 1,
 
-					Name:String::from("MainThreadEmptyShape"),
+					Name: String::from("MainThreadEmptyShape"),
 				},
 			],
 
-			Proxies:Vec::new(),
+			Proxies: Vec::new(),
 
-			Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
-				Key:String::from("protocol"),
+			Inventory: Store::Upstream::VSCodeProtocolInventory::Type {
+				Key: String::from("protocol"),
 
-				Shapes:2,
+				Shapes: 2,
 
-				ShapeNames:vec![
+				ShapeNames: vec![
 					String::from("ExtHostAlphaShape"),
 					String::from("MainThreadEmptyShape"),
 				],
 
-				ShapeMethods:[
+				ShapeMethods: [
 					(
 						String::from("ExtHostAlphaShape"),
 						vec![String::from("$ping"), String::from("$pong")],
@@ -128,11 +128,11 @@ mod Test {
 				.into_iter()
 				.collect(),
 
-				DollarMethods:3,
+				DollarMethods: 3,
 
-				RegisterMethods:0,
+				RegisterMethods: 0,
 
-				ProxyIdentifiers:0,
+				ProxyIdentifiers: 0,
 			},
 		}
 	}
@@ -177,17 +177,17 @@ mod Test {
 	#[test]
 	fn Applies_Policy_Overrides_And_Exclusions() {
 		let Policy = Policy::ProtocolPolicy {
-			DefaultProvider:"Passthrough",
+			DefaultProvider: "Passthrough",
 
-			DefaultMatch:"exact",
+			DefaultMatch: "exact",
 
-			DefaultState:"ProductTile",
+			DefaultState: "ProductTile",
 
-			TilePrefix:"Mountain",
+			TilePrefix: "Mountain",
 
-			ProviderOverrides:&Native_Override,
+			ProviderOverrides: &Native_Override,
 
-			ExcludedShapes:&["MainThreadBetaShape"],
+			ExcludedShapes: &["MainThreadBetaShape"],
 		};
 
 		let Rows = Rows::Derive(&Facts(), &Policy).expect("derive rows");
@@ -202,33 +202,33 @@ mod Test {
 	#[test]
 	fn Refuses_Invalid_Policy() {
 		let Invalid = Policy::ProtocolPolicy {
-			DefaultProvider:"Bogus",
+			DefaultProvider: "Bogus",
 
-			DefaultMatch:"exact",
+			DefaultMatch: "exact",
 
-			DefaultState:"ProductTile",
+			DefaultState: "ProductTile",
 
-			TilePrefix:"Mountain",
+			TilePrefix: "Mountain",
 
-			ProviderOverrides:&[],
+			ProviderOverrides: &[],
 
-			ExcludedShapes:&[],
+			ExcludedShapes: &[],
 		};
 
 		assert!(Rows::Derive(&Facts(), &Invalid).is_err());
 
 		let Unknown = Policy::ProtocolPolicy {
-			DefaultProvider:"Passthrough",
+			DefaultProvider: "Passthrough",
 
-			DefaultMatch:"exact",
+			DefaultMatch: "exact",
 
-			DefaultState:"ProductTile",
+			DefaultState: "ProductTile",
 
-			TilePrefix:"Mountain",
+			TilePrefix: "Mountain",
 
-			ProviderOverrides:&Unknown_Override,
+			ProviderOverrides: &Unknown_Override,
 
-			ExcludedShapes:&[],
+			ExcludedShapes: &[],
 		};
 
 		assert!(Rows::Derive(&Facts(), &Unknown).is_err());
@@ -275,21 +275,35 @@ mod Test {
 
 		assert!(
 			Mountain.contains("const STRINGS: &[&'static str] = &[")
-				&& Mountain.contains("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize)")
-				&& Mountain.contains("const fn Build_Handlers() -> [Handler; 3usize]")
-				&& Mountain.contains("const fn Build_Methods() -> [Method; 3usize]")
-				&& Mountain.contains("const fn Build_Dispatch() -> [Dispatch; 1usize]")
+				&& Mountain.contains(
+					"const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize)"
+				)
+				&& Mountain
+					.contains("const fn Build_Handlers() -> [Handler; 3usize]")
+				&& Mountain
+					.contains("const fn Build_Methods() -> [Method; 3usize]")
+				&& Mountain.contains(
+					"const fn Build_Dispatch() -> [Dispatch; 1usize]"
+				)
 				&& Mountain.contains("const fn Build_Gaps() -> [Gap; 1usize]")
-				&& Mountain.contains("pub const HANDLERS: &[Handler] = &Build_Handlers();")
-				&& Mountain.contains("pub const METHODS: &[Method] = &Build_Methods();")
-				&& Mountain.contains("pub const DISPATCH: &[Dispatch] = &Build_Dispatch();")
+				&& Mountain.contains(
+					"pub const HANDLERS: &[Handler] = &Build_Handlers();"
+				)
+				&& Mountain.contains(
+					"pub const METHODS: &[Method] = &Build_Methods();"
+				)
+				&& Mountain.contains(
+					"pub const DISPATCH: &[Dispatch] = &Build_Dispatch();"
+				)
 				&& Mountain.contains("pub const GAPS: &[Gap] = &Build_Gaps();"),
 			"Mountain RPC tables must be pooled columns decoded by const builders"
 		);
 
 		assert!(
 			Mountain.contains("HANDLERS")
-				&& Mountain.contains(".binary_search_by(|Each| Each.Surface.cmp(Surface))")
+				&& Mountain.contains(
+					".binary_search_by(|Each| Each.Surface.cmp(Surface))"
+				)
 				&& Mountain.contains(
 					"Each.Shape.cmp(Shape).then_with(|| Each.Method.cmp(Method))"
 				)
@@ -299,9 +313,14 @@ mod Test {
 
 		assert!(
 			Vine.contains("const STRINGS: &[&'static str] = &[")
-				&& Vine.contains("const fn Build_Handlers() -> [Handler; 3usize]")
-				&& Vine.contains("pub const HANDLERS: &[Handler] = &Build_Handlers();")
-				&& Vine.contains(".binary_search_by(|Each| Each.Surface.cmp(Surface))"),
+				&& Vine
+					.contains("const fn Build_Handlers() -> [Handler; 3usize]")
+				&& Vine.contains(
+					"pub const HANDLERS: &[Handler] = &Build_Handlers();"
+				)
+				&& Vine.contains(
+					".binary_search_by(|Each| Each.Surface.cmp(Surface))"
+				),
 			"Vine RPC table must be pooled columns with binary-search lookup"
 		);
 	}
@@ -316,7 +335,10 @@ mod Test {
 		assert_eq!(Derived.len(), 3 + 3 + 1 + 1 + 1);
 
 		for Each in &Derived {
-			assert_eq!(Each.Kind, Store::Derived::Kind::DerivedKindEnum::Protocol);
+			assert_eq!(
+				Each.Kind,
+				Store::Derived::Kind::DerivedKindEnum::Protocol
+			);
 
 			assert_eq!(Each.Provenance, "Maintain.Codegen.Protocol");
 
@@ -339,7 +361,8 @@ mod Test {
 
 		assert!(Summary.Values.iter().any(|Each| {
 			Each.Name == "HandlerCount"
-				&& Each.Value == Store::Derived::Value::DerivedValueEnum::Unsigned(3)
+				&& Each.Value
+					== Store::Derived::Value::DerivedValueEnum::Unsigned(3)
 		}));
 	}
 

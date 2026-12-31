@@ -5,7 +5,7 @@
 pub(super) struct BuildManifestMeta {
 	/// The version string of the package.
 	#[serde(rename = "version")]
-	pub(super) Version:String,
+	pub(super) Version: String,
 }
 
 use serde::Deserialize;

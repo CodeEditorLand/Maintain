@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts Editor as modules;
-//!   callers reach them through the external crate path `::DeriveEditor::<Context>`.
+//! - Declares the self-contained Derive contexts Editor as modules; callers
+//!   reach them through the external crate path `::DeriveEditor::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

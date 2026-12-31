@@ -16,32 +16,34 @@
 
 /// One typed column for a derived DecisionPolicy row.
 fn Column(
-	Name:&str,
+	Name: &str,
 
-	Value:Store::Derived::Value::DerivedValueEnum,
+	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
-	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
+	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
 /// Build the typed `Derived::DecisionPolicy` rows for the redb store.
-pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
+pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 	Output
 		.Decisions
 		.iter()
 		.map(|(Map_Key, Row)| {
 			Store::Derived::Row::DerivedRowType::From_Slots(
 				Store::Derived::Kind::DerivedKindEnum::DecisionPolicy,
-
 				Map_Key.clone(),
-
 				vec![
 					Column(
 						"Key",
-						Store::Derived::Value::DerivedValueEnum::Text(Row.Key.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(
+							Row.Key.clone(),
+						),
 					),
 					Column(
 						"Kind",
-						Store::Derived::Value::DerivedValueEnum::Text(Row.Kind.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(
+							Row.Kind.clone(),
+						),
 					),
 					Column(
 						"Provenance",
@@ -51,20 +53,18 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 					),
 					Column(
 						"Reason",
-						Store::Derived::Value::DerivedValueEnum::Text(Row.Reason.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(
+							Row.Reason.clone(),
+						),
 					),
 					Column(
 						"Value",
-						Store::Derived::Value::DerivedValueEnum::Text(Row.Value.clone()),
+						Store::Derived::Value::DerivedValueEnum::Text(
+							Row.Value.clone(),
+						),
 					),
 				],
-
-				format!(
-					"{}@{}",
-					super::Model::Domain,
-					super::Model::Schema
-				),
-
+				format!("{}@{}", super::Model::Domain, super::Model::Schema),
 				Output.Digest.clone(),
 			)
 		})
@@ -73,9 +73,9 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 /// Publish typed DecisionPolicy rows to an explicit store path.
 pub fn Publish_To(
-	StorePath:&std::path::Path,
+	StorePath: &std::path::Path,
 
-	Output:&Output,
+	Output: &Output,
 ) -> Result<usize, String> {
 	let Rows = Rows(Output);
 
@@ -83,7 +83,7 @@ pub fn Publish_To(
 }
 
 /// Derive and publish the typed DecisionPolicy rows to `Target/Knowledge.redb`.
-pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
+pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 	let Output = super::Derive::Fn(Root)?;
 
 	Publish_To(

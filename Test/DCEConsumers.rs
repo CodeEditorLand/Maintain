@@ -47,8 +47,8 @@ fn root() -> PathBuf {
 	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn resolved(Environment:&BBTreeMap<String, String>) -> (String, bool, String) {
-	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
+fn resolved(Environment: &BBTreeMap<String, String>) -> (String, bool, String) {
+	let mut Merged: bbtree::unsync::BBTreeMap<String, String> =
 		Default::default();
 
 	for (Key, Value) in Environment {
@@ -131,22 +131,19 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 #[test]
 fn disabled_impact_registrants_are_withheld_by_rest_retained() {
 	let Options = ::ServiceGraph::Options::ServiceGraphOptionsRow {
-		Witness:false,
+		Witness: false,
 		..Default::default()
 	};
 
-	let Validation =
-		::ServiceGraph::Validate::Fn(&root(), &Options)
-			.expect("service graph validates");
+	let Validation = ::ServiceGraph::Validate::Fn(&root(), &Options)
+		.expect("service graph validates");
 
 	let Witness = Rest::Disable::Witness::Fn();
 
 	let Projected = ::ServiceGraph::DisableWitnessModules::Fn();
 
-	let Impact = ::ServiceGraph::DisabledImpact::Fn(
-		&Validation.Graph,
-		&Projected,
-	);
+	let Impact =
+		::ServiceGraph::DisabledImpact::Fn(&Validation.Graph, &Projected);
 
 	assert!(
 		!Impact.is_empty(),
@@ -287,12 +284,12 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			"profile {Name}: IPC_Tiers.Prefixes equals the dispatch keys"
 		);
 
-		let Reachable:Vec<&str> = Row["ReachableRoutePrefixes"]
+		let Reachable: Vec<&str> = Row["ReachableRoutePrefixes"]
 			.as_array()
 			.map(|Each| Each.iter().filter_map(|Item| Item.as_str()).collect())
 			.unwrap_or_default();
 
-		let Expected_Reachable:Vec<&str> = Decision
+		let Expected_Reachable: Vec<&str> = Decision
 			.RouteDispatch
 			.iter()
 			.filter(|(_, Tier)| Contract::HostTiers.contains(&Tier.as_str()))

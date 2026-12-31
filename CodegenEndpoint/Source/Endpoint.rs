@@ -31,7 +31,7 @@
 //!   `Common::Endpoint::Resolve` owns runtime override resolution.
 
 /// Emit the Rust and TypeScript endpoint constants.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Rows = Common::Endpoint::Table::Rows;
 
 	Common::Endpoint::Validate::Fn(Rows).map_err(|Cause| {
@@ -80,7 +80,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	)
 }
 
-fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
+fn Render_Rust(Rows: &[Common::Endpoint::Row::Row]) -> String {
 	let mut Out = String::from(
 		"//! # Endpoint: generated fixed-endpoint constants\n//!\n//! Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`;\n//! consume through `Common::Generated::Endpoint`. Do not edit by hand.\n\n",
 	);
@@ -134,7 +134,7 @@ fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	Out
 }
 
-fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
+fn Render_TypeScript(Rows: &[Common::Endpoint::Row::Row]) -> String {
 	let mut Out = String::from(
 		"/**\n * # Endpoint: generated fixed-endpoint Container rows and resolvers\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. Canonical `Container<EndpointKind>` rows: NoticeID + Body.\n * The scalar endpoint constants live in `Endpoint/Constants.ts` and are\n * re-exported here for existing consumers.\n */\n\nexport * from \"./Endpoint/Constants.js\";\n\n",
 	);
@@ -182,7 +182,7 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 
 /// Render the compact scalar constants module re-exported by the main
 /// projection.
-fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
+fn Render_TypeScript_Constants(Rows: &[Common::Endpoint::Row::Row]) -> String {
 	let mut Out = String::from(
 		"/**\n * # Endpoint/Constants: generated fixed-endpoint scalar constants\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. The main `Endpoint.ts` projection re-exports this module\n * so existing consumers keep one import path.\n */\n\n",
 	);
@@ -211,5 +211,5 @@ use std::{fmt::Write as _, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };

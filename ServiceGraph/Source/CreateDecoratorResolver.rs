@@ -11,18 +11,18 @@
 
 /// Build a decorator resolver over the parsed module maps.
 pub fn Fn<'a>(
-	ByModule:&'a BBTreeMap<String, Vec<crate::Model::Service>>,
+	ByModule: &'a BBTreeMap<String, Vec<crate::Model::Service>>,
 
-	BySymbol:&'a BBTreeMap<String, Vec<crate::Model::Service>>,
+	BySymbol: &'a BBTreeMap<String, Vec<crate::Model::Service>>,
 
-	ImportsByModule:&'a BBTreeMap<
+	ImportsByModule: &'a BBTreeMap<
 		String,
 		BBTreeMap<String, crate::Model::ImportBinding>,
 	>,
 
-	RefinedByModule:&'a BBTreeMap<String, BBTreeMap<String, String>>,
+	RefinedByModule: &'a BBTreeMap<String, BBTreeMap<String, String>>,
 
-	VsRoot:&'a str,
+	VsRoot: &'a str,
 ) -> crate::Resolver::ServiceGraphResolver<'a> {
 	crate::Resolver::ServiceGraphResolver {
 		ByModule,

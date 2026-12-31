@@ -17,15 +17,19 @@
 ///
 /// Returns `Fault::Enum::Read` when the file cannot be read or parsed, and
 /// `Fault::Enum::Schema` when its schema differs from `Schema::Const`.
-pub fn Fn(Path:&Path) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
+pub fn Fn(
+	Path: &Path,
+) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
 	let Handle = std::fs::File::open(Path).map_err(|Each| {
 		Fault::ReceiptFaultEnum::Read(format!("{}: {Each}", Path.display()))
 	})?;
 
-	let Receipt:Type::ReceiptReceipt =
-		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Each| {
-			Fault::ReceiptFaultEnum::Read(format!("{}: {Each}", Path.display()))
-		})?;
+	let Receipt: Type::ReceiptReceipt = serde_json::from_reader(
+		std::io::BufReader::new(Handle),
+	)
+	.map_err(|Each| {
+		Fault::ReceiptFaultEnum::Read(format!("{}: {Each}", Path.display()))
+	})?;
 
 	if Receipt.Schema != Schema::Const {
 		return Err(Fault::ReceiptFaultEnum::Schema(Receipt.Schema));

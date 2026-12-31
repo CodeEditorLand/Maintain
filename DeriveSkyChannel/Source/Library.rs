@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family modules SkyChannel;
-//!   callers reach them through the external crate path `::DeriveSkyChannel::<Family>`.
+//!   callers reach them through the external crate path
+//!   `::DeriveSkyChannel::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

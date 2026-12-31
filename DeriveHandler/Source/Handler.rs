@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Extract` (the module reader) and `Project` (the
-//!   record and the wire name it carries); ARRT module-to-wire pins are
-//!   derived from the Mountain dispatcher by `Extract::Record::Dispatch`.
+//!   record and the wire name it carries); ARRT module-to-wire pins are derived
+//!   from the Mountain dispatcher by `Extract::Record::Dispatch`.
 //! - `MUST` the handler symbol be read from the Rust syntax, never from a regex
 //!   over the file text (mechanism: `syn::visit::Visit` over `syn::ItemFn`).
 //!

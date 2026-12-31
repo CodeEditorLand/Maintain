@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules LanguageFeatureSurface;
-//!   callers reach them through the external crate path `::CodegenLanguageFeatureSurface::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   LanguageFeatureSurface; callers reach them through the external crate path
+//!   `::CodegenLanguageFeatureSurface::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

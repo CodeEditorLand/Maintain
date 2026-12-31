@@ -18,26 +18,26 @@
 //! - Constants only; no logic.
 
 /// Vendored VS Code source root relative to the Land root.
-pub const DefaultEditorSource:&str =
+pub const DefaultEditorSource: &str =
 	"Dependency/Microsoft/Dependency/Editor/src";
 
 /// Rest payload module that builds `__CEL_SERVICES__`.
-pub const DefaultAccessorSource:&str = "Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts";
+pub const DefaultAccessorSource: &str = "Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts";
 
 /// Final on-disk module path the accessor imports are written against.
-pub const DefaultAccessorModule:&str =
+pub const DefaultAccessorModule: &str =
 	"vs/workbench/browser/CELExposeAccessor.ts";
 
 /// Sky bridge declaration of `CelServicesProbe`.
-pub const DefaultBagDeclaration:&str =
+pub const DefaultBagDeclaration: &str =
 	"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts";
 
 /// Shell sources that read `__CEL_SERVICES__`.
-pub const DefaultBagReaderDirectories:[&str; 2] =
+pub const DefaultBagReaderDirectories: [&str; 2] =
 	["Element/Sky/Source", "Element/Wind/Source"];
 
 /// Mountain's authored Rust source root relative to the Land root.
-pub const DefaultMountainSource:&str = "Element/Mountain/Configuration/Source";
+pub const DefaultMountainSource: &str = "Element/Mountain/Configuration/Source";
 
 /// Extensions of reader sources parsed through the OXC boundary.
-pub const BagReaderExtensions:[&str; 4] = [".ts", ".tsx", ".js", ".mjs"];
+pub const BagReaderExtensions: [&str; 4] = [".ts", ".tsx", ".js", ".mjs"];

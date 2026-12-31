@@ -69,7 +69,7 @@ fn Parses_Every_Builtin_Scenario() {
 
 	assert_eq!(All.len(), 14);
 
-	let Identifiers:Vec<&str> =
+	let Identifiers: Vec<&str> =
 		All.iter().map(|Value| Value.ID.as_str()).collect();
 
 	assert!(Identifiers.contains(&"production-parity-plan"));
@@ -113,7 +113,7 @@ fn Parses_Every_Builtin_Scenario() {
 fn Emits_The_Scenario_Schema_Artifact() {
 	let Text = ::Scenario::Schema::JSON();
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("schema JSON parses");
 
 	assert_eq!(Value["$id"], "land.scenario-runner.schema/1");
@@ -159,7 +159,7 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 	let Root =
 		TestSupport::Scratch::Dir::Fn("land-scenario-runner", "selftest");
 
-	let Overrides:BBTreeMap<String, String> = BBTreeMap::new();
+	let Overrides: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Result =
 		::Scenario::Runner::Run(&Root, "runner-selftest", false, &Overrides)
@@ -239,7 +239,7 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 		"negative-control",
 	);
 
-	let Overrides:BBTreeMap<String, String> = BBTreeMap::new();
+	let Overrides: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Definition = ::Scenario::Builtin::Find("runner-negative-control")
 		.expect("runner-negative-control definition");
@@ -403,7 +403,7 @@ fn Exposes_The_Observer_Catalog() {
 fn Emits_The_Outcome_Schema_Artifact() {
 	let Text = ::Scenario::Assertion::JSON_Schema();
 
-	let Value:serde_json::Value =
+	let Value: serde_json::Value =
 		serde_json::from_str(&Text).expect("outcome schema JSON parses");
 
 	assert_eq!(Value["$id"], "land.verification.outcome/1");
@@ -538,7 +538,7 @@ fn Builds_And_Validates_The_Parity_Environment() {
 			.is_err()
 	);
 
-	let mut Forbidden:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Forbidden: BBTreeMap<String, String> = BBTreeMap::new();
 
 	Forbidden.insert(String::from("Open"), String::from("C:\\w"));
 
@@ -557,7 +557,7 @@ fn Builds_And_Validates_The_Parity_Environment() {
 fn Builds_And_Validates_The_Conformance_Environment() {
 	use ::Scenario::ProductionParity::Environment;
 
-	let Ports = Environment::Ports { CDP:9333, REPL:5052 };
+	let Ports = Environment::Ports { CDP: 9333, REPL: 5052 };
 
 	let Built = Environment::Build_For(
 		Environment::Profile::Conformance,
@@ -652,7 +652,7 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 			"C:\\w",
 			None,
 			"live",
-			Some(Environment::Ports { CDP:9333, REPL:9333 }),
+			Some(Environment::Ports { CDP: 9333, REPL: 9333 }),
 		)
 		.is_err()
 	);
@@ -662,7 +662,7 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 fn Composes_The_Conformance_Child_Environment() {
 	use ::Scenario::ProductionParity::Environment;
 
-	let Ports = Environment::Ports { CDP:9333, REPL:5052 };
+	let Ports = Environment::Ports { CDP: 9333, REPL: 5052 };
 
 	let Launch = Environment::Build_For(
 		Environment::Profile::Conformance,
@@ -738,7 +738,7 @@ fn Composes_The_Conformance_Child_Environment() {
 fn Generates_The_Conformance_Extension_Text() {
 	use ::Scenario::Fixture::Extension;
 
-	let Manifest:serde_json::Value =
+	let Manifest: serde_json::Value =
 		serde_json::from_str(&Extension::Manifest_Text())
 			.expect("manifest JSON parses");
 
@@ -791,7 +791,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 	let SCM = Builtin::Find("conformance-scm-git-changes")
 		.expect("scm scenario parses");
 
-	let SCM_Actions:Vec<&str> =
+	let SCM_Actions: Vec<&str> =
 		SCM.Steps.iter().map(|Step| Step.Action.Label()).collect();
 
 	assert!(SCM_Actions.contains(&"packaged-launch"));
@@ -821,7 +821,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 	let Roundtrip = Builtin::Find("conformance-extension-roundtrip")
 		.expect("roundtrip scenario parses");
 
-	let Roundtrip_Index = |ID:&str| {
+	let Roundtrip_Index = |ID: &str| {
 		Roundtrip
 			.Steps
 			.iter()
@@ -865,7 +865,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 	let Prettier = Builtin::Find("conformance-prettier-format-once")
 		.expect("prettier scenario parses");
 
-	let Prettier_Index = |ID:&str| {
+	let Prettier_Index = |ID: &str| {
 		Prettier
 			.Steps
 			.iter()
@@ -905,7 +905,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 		Some(Action::PackagedLaunch)
 	);
 
-	let Terminal_Index = |ID:&str| {
+	let Terminal_Index = |ID: &str| {
 		Terminal
 			.Steps
 			.iter()
@@ -920,7 +920,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 	let Binding = Builtin::Find("conformance-package-binding")
 		.expect("binding scenario parses");
 
-	let Binding_Actions:Vec<&str> =
+	let Binding_Actions: Vec<&str> =
 		Binding.Steps.iter().map(|Step| Step.Action.Label()).collect();
 
 	assert!(Binding_Actions.contains(&"packaged-launch"));
@@ -943,7 +943,7 @@ fn Evaluates_Conformance_Invariants() {
 	use ::Scenario::Conformance;
 	use serde_json::json;
 
-	let mut Observations:BBTreeMap<String, serde_json::Value> =
+	let mut Observations: BBTreeMap<String, serde_json::Value> =
 		BBTreeMap::new();
 
 	Observations.insert(
@@ -1254,7 +1254,7 @@ fn Evaluates_Conformance_Invariants() {
 	assert!(Bad_Once.Results.iter().all(|Item| !Item.Pass));
 
 	// Language provider registries: unique keys/tuples and one wildcard.
-	let mut Registries:serde_json::Map<String, serde_json::Value> =
+	let mut Registries: serde_json::Map<String, serde_json::Value> =
 		serde_json::Map::new();
 
 	for Name in [
@@ -1495,7 +1495,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 	use ::Scenario::Conformance;
 	use serde_json::json;
 
-	let mut Observations:BBTreeMap<String, serde_json::Value> =
+	let mut Observations: BBTreeMap<String, serde_json::Value> =
 		BBTreeMap::new();
 
 	// Exact normalized accessible name: the canonical fixture passes and a
@@ -1679,7 +1679,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 
 	// Nested `actual` observations let package-binding negative fixtures stay
 	// inline without a launch.
-	let mut Nested:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
+	let mut Nested: BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Nested.insert(
 		String::from("actual"),
@@ -1737,14 +1737,14 @@ fn Evaluates_ProductionParity_Binding() {
 		&Package,
 		&Extensions,
 		&Binding::Request {
-			Expected_SHA256:Some(String::from(
+			Expected_SHA256: Some(String::from(
 				"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
 			)),
-			Expected_PID:Some(42),
-			Expected_Extension_Root:Some(String::from("c:/extensions")),
-			Require_Prettier:true,
-			Require_Launch:false,
-			Process_ID:Some(42),
+			Expected_PID: Some(42),
+			Expected_Extension_Root: Some(String::from("c:/extensions")),
+			Require_Prettier: true,
+			Require_Launch: false,
+			Process_ID: Some(42),
 		},
 	);
 
@@ -1756,12 +1756,12 @@ fn Evaluates_ProductionParity_Binding() {
 		&Package,
 		&Extensions,
 		&Binding::Request {
-			Expected_SHA256:Some(String::from("FFFF")),
-			Expected_PID:Some(43),
-			Expected_Extension_Root:Some(String::from("C:\\other")),
-			Require_Prettier:true,
-			Require_Launch:true,
-			Process_ID:Some(42),
+			Expected_SHA256: Some(String::from("FFFF")),
+			Expected_PID: Some(43),
+			Expected_Extension_Root: Some(String::from("C:\\other")),
+			Require_Prettier: true,
+			Require_Launch: true,
+			Process_ID: Some(42),
 		},
 	);
 

@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Root) -> Struct`: read the root `Cargo.toml`, `package.json`,
 //!   `.nvmrc`, `Element/Rest/package.json`, `pnpm-workspace.yaml`,
-//!   `pnpm-lock.yaml`, `.gitmodules` and the upstream Editor
-//!   `product.json`, `package.json` and `.nvmrc` into one projection.
+//!   `pnpm-lock.yaml`, `.gitmodules` and the upstream Editor `product.json`,
+//!   `package.json` and `.nvmrc` into one projection.
 //! - `Cargo` holds every versioned entry of `[workspace.dependencies]` and
 //!   `[patch.crates-io]`; path-only entries are not pins.
 //! - `Parse_Package_Manager` splits `pnpm@<version>+<integrity>` into its two
@@ -13,9 +13,8 @@
 //!   version.
 //! - `Gitlinks` reads the recorded root gitlink with `git ls-files --stage`,
 //!   the `.gitmodules` URL and branch, every checked-out submodule HEAD with
-//!   `git rev-parse HEAD`, and resolves the recorded
-//!   `Dependency -> Microsoft -> Dependency -> Editor` chain to the VS Code
-//!   revision.
+//!   `git rev-parse HEAD`, and resolves the recorded `Dependency -> Microsoft
+//!   -> Dependency -> Editor` chain to the VS Code revision.
 //! - MUST NOT write anything or run cargo or Node.
 //!
 //! ## Limits
@@ -23,198 +22,200 @@
 //! - A missing or unreadable target is a per-target `Err`, not a panic; the
 //!   other targets are still projected.
 //! - `pnpm-workspace.yaml` is scanned for the `overrides` and
-//!   `packageExtensions` entries only; other YAML settings are not
-//!   interpreted.
+//!   `packageExtensions` entries only; other YAML settings are not interpreted.
 //! - The gitlink projection needs `git`; without it the gitlink target is an
 //!   `Err`.
 
 /// Relative path of the upstream Editor checkout.
-pub const EDITOR:&str = "Dependency/Microsoft/Dependency/Editor";
+pub const EDITOR: &str = "Dependency/Microsoft/Dependency/Editor";
 
 /// The versioned entries of `[workspace.dependencies]` and `[patch.crates-io]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Cargo {
 	/// The versioned entries, sorted by section then name.
-	pub Entries:Vec<Crate_Pin::CratePin>,
+	pub Entries: Vec<Crate_Pin::CratePin>,
 }
 
 /// The npm package manager, Tauri CLI and Node.js pins read from the manifests.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Package {
 	/// The raw `packageManager` value (`pnpm@<version>+<integrity>`).
-	pub Package_Manager:Option<String>,
+	pub Package_Manager: Option<String>,
 
 	/// The `@tauri-apps/cli` devDependency version.
-	pub Tauri_CLI:Option<String>,
+	pub Tauri_CLI: Option<String>,
 
 	/// The `.nvmrc` Node.js version.
-	pub Node_Version:Option<String>,
+	pub Node_Version: Option<String>,
 
 	/// The `Element/Rest/package.json` `engines.node` range.
-	pub Node_Engine:Option<String>,
+	pub Node_Engine: Option<String>,
 }
 
 /// One `overrides` entry of `pnpm-workspace.yaml`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pnpm_Override {
 	/// The npm package the override applies to.
-	pub Name:String,
+	pub Name: String,
 
 	/// The version the override forces.
-	pub Version:String,
+	pub Version: String,
 }
 
 /// One `packageExtensions` dependency entry of `pnpm-workspace.yaml`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pnpm_Extension {
 	/// The npm package whose published manifest is extended.
-	pub Name:String,
+	pub Name: String,
 
 	/// The dependency edge the extension adds.
-	pub Dependency:String,
+	pub Dependency: String,
 
 	/// The version the extension forces for that edge.
-	pub Version:String,
+	pub Version: String,
 }
 
 /// The pnpm workspace pins and the lockfile schema version.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Pnpm {
 	/// The `overrides` entries.
-	pub Overrides:Vec<Pnpm_Override>,
+	pub Overrides: Vec<Pnpm_Override>,
 
 	/// The `packageExtensions` entries.
-	pub Package_Extensions:Vec<Pnpm_Extension>,
+	pub Package_Extensions: Vec<Pnpm_Extension>,
 
 	/// The `pnpm-lock.yaml` `lockfileVersion`.
-	pub Lockfile_Version:Option<String>,
+	pub Lockfile_Version: Option<String>,
 }
 
 /// One upstream `product.json` `builtInExtensions` pin.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Product_Extension {
 	/// The upstream extension identifier.
-	pub Name:String,
+	pub Name: String,
 
 	/// The pinned version.
-	pub Version:String,
+	pub Version: String,
 
 	/// Lowercase SHA-256 of the VSIX archive.
-	pub SHA256:String,
+	pub SHA256: String,
 }
 
 /// The upstream product extension pins.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Product {
 	/// The `builtInExtensions` pins.
-	pub Extensions:Vec<Product_Extension>,
+	pub Extensions: Vec<Product_Extension>,
 }
 
 /// One gitlink: recorded SHA, checked-out HEAD and `.gitmodules` fields.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Gitlink {
 	/// The submodule path relative to the Land root.
-	pub Path:String,
+	pub Path: String,
 
 	/// The recorded gitlink commit (root index or parent tree).
-	pub Recorded:Option<String>,
+	pub Recorded: Option<String>,
 
 	/// The checked-out submodule HEAD, when the submodule is present.
-	pub Checked_Out:Option<String>,
+	pub Checked_Out: Option<String>,
 
 	/// The `.gitmodules` URL for a root submodule.
-	pub URL:Option<String>,
+	pub URL: Option<String>,
 
 	/// The `.gitmodules` branch for a root submodule.
-	pub Branch:Option<String>,
+	pub Branch: Option<String>,
 }
 
 /// The recorded gitlinks and the chain that resolves the VS Code revision.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Gitlinks {
 	/// Root gitlinks plus the nested upstream chain rows.
-	pub Rows:Vec<Gitlink>,
+	pub Rows: Vec<Gitlink>,
 
 	/// The Editor revision the recorded gitlink chain resolves to.
-	pub VSCode_Revision:Option<String>,
+	pub VSCode_Revision: Option<String>,
 
 	/// The checked-out Editor HEAD.
-	pub Editor_Checked_Out:Option<String>,
+	pub Editor_Checked_Out: Option<String>,
 }
 
 /// The upstream Editor pins read from its `package.json`, `.nvmrc` and product.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Upstream {
 	/// The upstream Editor `package.json` version.
-	pub Version:Option<String>,
+	pub Version: Option<String>,
 
 	/// The `nativeBuild.target` Electron version.
-	pub Electron_Version:Option<String>,
+	pub Electron_Version: Option<String>,
 
 	/// The `nativeBuild.msBuildId` value.
-	pub Electron_MSBuild_ID:Option<String>,
+	pub Electron_MSBuild_ID: Option<String>,
 
 	/// The upstream Editor `.nvmrc` Node.js version.
-	pub Node_Version:Option<String>,
+	pub Node_Version: Option<String>,
 
 	/// The upstream Editor `packageManager` pnpm version.
-	pub Pnpm_Version:Option<String>,
+	pub Pnpm_Version: Option<String>,
 }
 
 /// The one read-only projection of every pin target.
 #[derive(Debug, Clone)]
 pub struct DependencyProject {
 	/// The Cargo crate pins.
-	pub Cargo:Result<Cargo, String>,
+	pub Cargo: Result<Cargo, String>,
 
 	/// The npm/package.json pins.
-	pub Package:Result<Package, String>,
+	pub Package: Result<Package, String>,
 
 	/// The pnpm workspace and lockfile pins.
-	pub Pnpm:Result<Pnpm, String>,
+	pub Pnpm: Result<Pnpm, String>,
 
 	/// The upstream product extension pins.
-	pub Product:Result<Product, String>,
+	pub Product: Result<Product, String>,
 
 	/// The recorded gitlinks and the resolved VS Code revision.
-	pub Gitlinks:Result<Gitlinks, String>,
+	pub Gitlinks: Result<Gitlinks, String>,
 
 	/// The upstream Editor pins.
-	pub Upstream:Result<Upstream, String>,
+	pub Upstream: Result<Upstream, String>,
 }
 
 /// Read every pin target under `Root`.
-pub fn Fn(Root:&Path) -> DependencyProject {
+pub fn Fn(Root: &Path) -> DependencyProject {
 	DependencyProject {
-		Cargo:Cargo_Table(Root),
+		Cargo: Cargo_Table(Root),
 
-		Package:Package_Table(Root),
+		Package: Package_Table(Root),
 
-		Pnpm:Pnpm_Table(Root),
+		Pnpm: Pnpm_Table(Root),
 
-		Product:Product_Table(Root),
+		Product: Product_Table(Root),
 
-		Gitlinks:Gitlink_Table(Root),
+		Gitlinks: Gitlink_Table(Root),
 
-		Upstream:Upstream_Table(Root),
+		Upstream: Upstream_Table(Root),
 	}
 }
 
-fn Read(Root:&Path, Relative:&str) -> Result<String, String> {
+fn Read(Root: &Path, Relative: &str) -> Result<String, String> {
 	::ValidateModel::Repository::Read_Text(&Root.join(Relative))
 }
 
-fn Read_Value(Root:&Path, Relative:&str) -> Result<serde_json::Value, String> {
+fn Read_Value(
+	Root: &Path,
+	Relative: &str,
+) -> Result<serde_json::Value, String> {
 	::ValidateModel::Repository::Read_JSON(&Root.join(Relative))
 }
 
 /// Strip a leading exact-pin `=` from a Cargo version declaration.
-pub fn Version_Of(Declared:&str) -> String {
+pub fn Version_Of(Declared: &str) -> String {
 	Declared.strip_prefix('=').unwrap_or(Declared).to_string()
 }
 
 /// Parse `pnpm@<version>+<integrity>` into its version and integrity halves.
-pub fn Parse_Package_Manager(Value:&str) -> Option<(String, String)> {
+pub fn Parse_Package_Manager(Value: &str) -> Option<(String, String)> {
 	let Rest = Value.strip_prefix("pnpm@")?;
 
 	let (Version, Integrity) = match Rest.split_once('+') {
@@ -231,17 +232,17 @@ pub fn Parse_Package_Manager(Value:&str) -> Option<(String, String)> {
 }
 
 fn Cargo_Entries(
-	Manifest:&toml::Value,
-	Section:Crate_Pin::Section,
+	Manifest: &toml::Value,
+	Section: Crate_Pin::Section,
 ) -> Vec<Crate_Pin::CratePin> {
 	let Table = match Section.As_Str() {
-		"workspace.dependencies" => Manifest
-			.get("workspace")
-			.and_then(|Each| Each.get("dependencies")),
+		"workspace.dependencies" => {
+			Manifest.get("workspace").and_then(|Each| Each.get("dependencies"))
+		},
 
-		"patch.crates-io" => Manifest
-			.get("patch")
-			.and_then(|Each| Each.get("crates-io")),
+		"patch.crates-io" => {
+			Manifest.get("patch").and_then(|Each| Each.get("crates-io"))
+		},
 
 		_ => None,
 	};
@@ -250,26 +251,27 @@ fn Cargo_Entries(
 		return Vec::new();
 	};
 
-	let mut Entries:Vec<Crate_Pin::CratePin> = Vec::new();
+	let mut Entries: Vec<Crate_Pin::CratePin> = Vec::new();
 
 	for (Name, Spec) in Table {
 		let Version = match Spec.as_str() {
 			Some(Value) => Some(Value.to_string()),
 
-			None => Spec
-				.as_table()
-				.and_then(|Table| Table.get("version"))
-				.and_then(toml::Value::as_str)
-				.map(str::to_string),
+			None => {
+				Spec.as_table()
+					.and_then(|Table| Table.get("version"))
+					.and_then(toml::Value::as_str)
+					.map(str::to_string)
+			},
 		};
 
 		if let Some(Version) = Version {
 			Entries.push(Crate_Pin::CratePin {
-				Name:Name.clone(),
+				Name: Name.clone(),
 
 				Section,
 
-				Version:Version_Of(&Version),
+				Version: Version_Of(&Version),
 			});
 		}
 	}
@@ -277,14 +279,13 @@ fn Cargo_Entries(
 	Entries
 }
 
-fn Cargo_Table(Root:&Path) -> Result<Cargo, String> {
+fn Cargo_Table(Root: &Path) -> Result<Cargo, String> {
 	let Text = Read(Root, "Cargo.toml")?;
 
-	let Manifest:toml::Value =
-		toml::from_str(&Text).map_err(|Error| format!("Cargo.toml: {Error}"))?;
+	let Manifest: toml::Value = toml::from_str(&Text)
+		.map_err(|Error| format!("Cargo.toml: {Error}"))?;
 
-	let mut Entries =
-		Cargo_Entries(&Manifest, Crate_Pin::Section::Workspace);
+	let mut Entries = Cargo_Entries(&Manifest, Crate_Pin::Section::Workspace);
 
 	Entries.extend(Cargo_Entries(&Manifest, Crate_Pin::Section::Patch));
 
@@ -300,11 +301,11 @@ fn Cargo_Table(Root:&Path) -> Result<Cargo, String> {
 
 /// The pinned Cargo crate rows projected from the root `Cargo.toml`
 /// `[workspace.dependencies]` and `[patch.crates-io]` tables.
-pub fn Cargo_Pins(Root:&Path) -> Result<Vec<Crate_Pin::CratePin>, String> {
+pub fn Cargo_Pins(Root: &Path) -> Result<Vec<Crate_Pin::CratePin>, String> {
 	Ok(Cargo_Table(Root)?.Entries)
 }
 
-fn Package_Table(Root:&Path) -> Result<Package, String> {
+fn Package_Table(Root: &Path) -> Result<Package, String> {
 	let Root_Package = Read_Value(Root, "package.json")?;
 
 	let Package_Manager = Root_Package
@@ -319,7 +320,8 @@ fn Package_Table(Root:&Path) -> Result<Package, String> {
 		.and_then(serde_json::Value::as_str)
 		.map(str::to_string);
 
-	let Node_Version = Read(Root, ".nvmrc").map(|Text| Text.trim().to_string())?;
+	let Node_Version =
+		Read(Root, ".nvmrc").map(|Text| Text.trim().to_string())?;
 
 	let Rest_Package = Read_Value(Root, "Element/Rest/package.json")?;
 
@@ -335,13 +337,13 @@ fn Package_Table(Root:&Path) -> Result<Package, String> {
 
 		Tauri_CLI,
 
-		Node_Version:Some(Node_Version),
+		Node_Version: Some(Node_Version),
 
 		Node_Engine,
 	})
 }
 
-fn Quoted_Pair(Line:&str) -> Option<(String, String)> {
+fn Quoted_Pair(Line: &str) -> Option<(String, String)> {
 	let Trimmed = Line.trim();
 
 	let Rest = Trimmed.strip_prefix('"')?;
@@ -361,7 +363,7 @@ fn Quoted_Pair(Line:&str) -> Option<(String, String)> {
 	Some((Name, Value_Rest[..Value_End].to_string()))
 }
 
-fn Quoted_Name(Line:&str) -> Option<String> {
+fn Quoted_Name(Line: &str) -> Option<String> {
 	let Trimmed = Line.trim();
 
 	let Rest = Trimmed.strip_prefix('"')?;
@@ -371,14 +373,16 @@ fn Quoted_Name(Line:&str) -> Option<String> {
 	Some(Rest[..End].to_string())
 }
 
-fn Parse_Pnpm_Workspace(Text:&str) -> (Vec<Pnpm_Override>, Vec<Pnpm_Extension>) {
-	let mut Overrides:Vec<Pnpm_Override> = Vec::new();
+fn Parse_Pnpm_Workspace(
+	Text: &str,
+) -> (Vec<Pnpm_Override>, Vec<Pnpm_Extension>) {
+	let mut Overrides: Vec<Pnpm_Override> = Vec::new();
 
-	let mut Extensions:Vec<Pnpm_Extension> = Vec::new();
+	let mut Extensions: Vec<Pnpm_Extension> = Vec::new();
 
 	let mut Section = "";
 
-	let mut Current:Option<String> = None;
+	let mut Current: Option<String> = None;
 
 	for Line in Text.lines() {
 		if Line.trim().is_empty() || Line.trim_start().starts_with('#') {
@@ -421,7 +425,7 @@ fn Parse_Pnpm_Workspace(Text:&str) -> (Vec<Pnpm_Override>, Vec<Pnpm_Extension>) 
 						(Current.clone(), Quoted_Pair(Line))
 					{
 						Extensions.push(Pnpm_Extension {
-							Name:Package,
+							Name: Package,
 
 							Dependency,
 
@@ -438,7 +442,7 @@ fn Parse_Pnpm_Workspace(Text:&str) -> (Vec<Pnpm_Override>, Vec<Pnpm_Extension>) 
 	(Overrides, Extensions)
 }
 
-fn Pnpm_Table(Root:&Path) -> Result<Pnpm, String> {
+fn Pnpm_Table(Root: &Path) -> Result<Pnpm, String> {
 	let Workspace = Read(Root, "pnpm-workspace.yaml")?;
 
 	let (Overrides, Package_Extensions) = Parse_Pnpm_Workspace(&Workspace);
@@ -446,30 +450,18 @@ fn Pnpm_Table(Root:&Path) -> Result<Pnpm, String> {
 	let Lockfile = Read(Root, "pnpm-lock.yaml")?;
 
 	let Lockfile_Version = Lockfile.lines().find_map(|Line| {
-		Line.trim()
-			.strip_prefix("lockfileVersion:")
-			.map(|Value| {
-				Value
-					.trim()
-					.trim_matches('\'')
-					.trim_matches('"')
-					.to_string()
-			})
+		Line.trim().strip_prefix("lockfileVersion:").map(|Value| {
+			Value.trim().trim_matches('\'').trim_matches('"').to_string()
+		})
 	});
 
-	Ok(Pnpm {
-		Overrides,
-
-		Package_Extensions,
-
-		Lockfile_Version,
-	})
+	Ok(Pnpm { Overrides, Package_Extensions, Lockfile_Version })
 }
 
-fn Product_Table(Root:&Path) -> Result<Product, String> {
+fn Product_Table(Root: &Path) -> Result<Product, String> {
 	let Document = Read_Value(Root, &format!("{EDITOR}/product.json"))?;
 
-	let mut Extensions:Vec<Product_Extension> = Vec::new();
+	let mut Extensions: Vec<Product_Extension> = Vec::new();
 
 	let Some(Items) = Document.get("builtInExtensions") else {
 		return Ok(Product { Extensions });
@@ -500,19 +492,13 @@ fn Product_Table(Root:&Path) -> Result<Product, String> {
 			.unwrap_or("")
 			.to_ascii_lowercase();
 
-		Extensions.push(Product_Extension {
-			Name,
-
-			Version,
-
-			SHA256,
-		});
+		Extensions.push(Product_Extension { Name, Version, SHA256 });
 	}
 
 	Ok(Product { Extensions })
 }
 
-fn Upstream_Table(Root:&Path) -> Result<Upstream, String> {
+fn Upstream_Table(Root: &Path) -> Result<Upstream, String> {
 	let Package = Read_Value(Root, &format!("{EDITOR}/package.json"))?;
 
 	let Version = Package
@@ -538,8 +524,8 @@ fn Upstream_Table(Root:&Path) -> Result<Upstream, String> {
 		.and_then(Parse_Package_Manager)
 		.map(|(Version, _)| Version);
 
-	let Node_Version =
-		Read(Root, &format!("{EDITOR}/.nvmrc")).map(|Text| Text.trim().to_string())?;
+	let Node_Version = Read(Root, &format!("{EDITOR}/.nvmrc"))
+		.map(|Text| Text.trim().to_string())?;
 
 	Ok(Upstream {
 		Version,
@@ -548,13 +534,13 @@ fn Upstream_Table(Root:&Path) -> Result<Upstream, String> {
 
 		Electron_MSBuild_ID,
 
-		Node_Version:Some(Node_Version),
+		Node_Version: Some(Node_Version),
 
 		Pnpm_Version,
 	})
 }
 
-fn Git_Head(Root:&Path, Relative:&str) -> Option<String> {
+fn Git_Head(Root: &Path, Relative: &str) -> Option<String> {
 	let Output = Command::new("git")
 		.arg("-C")
 		.arg(Root.join(Relative))
@@ -575,7 +561,7 @@ fn Git_Head(Root:&Path, Relative:&str) -> Option<String> {
 	}
 }
 
-fn Git_Link(Root:&Path, Relative:&str) -> Option<String> {
+fn Git_Link(Root: &Path, Relative: &str) -> Option<String> {
 	let Output = Command::new("git")
 		.arg("-C")
 		.arg(Root)
@@ -590,7 +576,7 @@ fn Git_Link(Root:&Path, Relative:&str) -> Option<String> {
 	let Text = String::from_utf8_lossy(&Output.stdout);
 
 	for Line in Text.lines() {
-		let Parts:Vec<&str> = Line.split_whitespace().collect();
+		let Parts: Vec<&str> = Line.split_whitespace().collect();
 
 		if Parts.len() >= 3 && Parts[0] == "160000" && Parts[2] == "0" {
 			return Some(Parts[1].to_string());
@@ -600,7 +586,7 @@ fn Git_Link(Root:&Path, Relative:&str) -> Option<String> {
 	None
 }
 
-fn Git_Tree_Link(Repo:&Path, Commit:&str, Name:&str) -> Option<String> {
+fn Git_Tree_Link(Repo: &Path, Commit: &str, Name: &str) -> Option<String> {
 	let Output = Command::new("git")
 		.arg("-C")
 		.arg(Repo)
@@ -615,7 +601,7 @@ fn Git_Tree_Link(Repo:&Path, Commit:&str, Name:&str) -> Option<String> {
 	let Text = String::from_utf8_lossy(&Output.stdout);
 
 	for Line in Text.lines() {
-		let Parts:Vec<&str> = Line.split_whitespace().collect();
+		let Parts: Vec<&str> = Line.split_whitespace().collect();
 
 		if Parts.len() >= 3 && Parts[0] == "160000" {
 			return Some(Parts[2].to_string());
@@ -626,11 +612,11 @@ fn Git_Tree_Link(Repo:&Path, Commit:&str, Name:&str) -> Option<String> {
 }
 
 fn Flush_Gitmodule(
-	Name:&str,
-	Path:&str,
-	URL:&str,
-	Branch:&str,
-	Out:&mut BBTreeMap<String, (String, String, String)>,
+	Name: &str,
+	Path: &str,
+	URL: &str,
+	Branch: &str,
+	Out: &mut BBTreeMap<String, (String, String, String)>,
 ) {
 	if !Path.is_empty() {
 		Out.insert(
@@ -640,8 +626,8 @@ fn Flush_Gitmodule(
 	}
 }
 
-fn Parse_Gitmodules(Text:&str) -> BBTreeMap<String, (String, String, String)> {
-	let mut Out:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
+fn Parse_Gitmodules(Text: &str) -> BBTreeMap<String, (String, String, String)> {
+	let mut Out: BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
 	let mut Name = String::new();
 
@@ -664,11 +650,8 @@ fn Parse_Gitmodules(Text:&str) -> BBTreeMap<String, (String, String, String)> {
 		if let Some(Rest) = Trimmed.strip_prefix("[submodule ") {
 			Flush_Gitmodule(&Name, &Path, &URL, &Branch, &mut Out);
 
-			Name = Rest
-				.trim_end_matches(']')
-				.trim()
-				.trim_matches('"')
-				.to_string();
+			Name =
+				Rest.trim_end_matches(']').trim().trim_matches('"').to_string();
 
 			Path.clear();
 
@@ -699,14 +682,14 @@ fn Parse_Gitmodules(Text:&str) -> BBTreeMap<String, (String, String, String)> {
 	Out
 }
 
-fn Gitlink_Table(Root:&Path) -> Result<Gitlinks, String> {
+fn Gitlink_Table(Root: &Path) -> Result<Gitlinks, String> {
 	let Modules = Read(Root, ".gitmodules")?;
 
 	let Parsed = Parse_Gitmodules(&Modules);
 
-	let mut Rows:Vec<Gitlink> = Vec::new();
+	let mut Rows: Vec<Gitlink> = Vec::new();
 
-	let mut Dependency_Recorded:Option<String> = None;
+	let mut Dependency_Recorded: Option<String> = None;
 
 	for (Path, (URL, Branch, _Name)) in &Parsed {
 		let Recorded = Git_Link(Root, Path);
@@ -716,15 +699,15 @@ fn Gitlink_Table(Root:&Path) -> Result<Gitlinks, String> {
 		}
 
 		Rows.push(Gitlink {
-			Path:Path.to_string(),
+			Path: Path.to_string(),
 
 			Recorded,
 
-			Checked_Out:Git_Head(Root, Path),
+			Checked_Out: Git_Head(Root, Path),
 
-			URL:Some(URL.to_string()),
+			URL: Some(URL.to_string()),
 
-			Branch:Some(Branch.to_string()),
+			Branch: Some(Branch.to_string()),
 		});
 	}
 
@@ -742,52 +725,53 @@ fn Gitlink_Table(Root:&Path) -> Result<Gitlinks, String> {
 		.as_deref()
 		.and_then(|Each| Git_Tree_Link(&Microsoft_Repo, Each, "Dependency"));
 
-	let Editor_Recorded = Nested_Dependency_Recorded
-		.as_deref()
-		.and_then(|Each| Git_Tree_Link(&Nested_Dependency_Repo, Each, "Editor"));
+	let Editor_Recorded =
+		Nested_Dependency_Recorded.as_deref().and_then(|Each| {
+			Git_Tree_Link(&Nested_Dependency_Repo, Each, "Editor")
+		});
 
 	Rows.push(Gitlink {
-		Path:String::from("Dependency/Microsoft"),
+		Path: String::from("Dependency/Microsoft"),
 
-		Recorded:Microsoft_Recorded,
+		Recorded: Microsoft_Recorded,
 
-		Checked_Out:Git_Head(Root, "Dependency/Microsoft"),
+		Checked_Out: Git_Head(Root, "Dependency/Microsoft"),
 
-		URL:None,
+		URL: None,
 
-		Branch:None,
+		Branch: None,
 	});
 
 	Rows.push(Gitlink {
-		Path:String::from("Dependency/Microsoft/Dependency"),
+		Path: String::from("Dependency/Microsoft/Dependency"),
 
-		Recorded:Nested_Dependency_Recorded,
+		Recorded: Nested_Dependency_Recorded,
 
-		Checked_Out:Git_Head(Root, "Dependency/Microsoft/Dependency"),
+		Checked_Out: Git_Head(Root, "Dependency/Microsoft/Dependency"),
 
-		URL:None,
+		URL: None,
 
-		Branch:None,
+		Branch: None,
 	});
 
 	Rows.push(Gitlink {
-		Path:String::from("Dependency/Microsoft/Dependency/Editor"),
+		Path: String::from("Dependency/Microsoft/Dependency/Editor"),
 
-		Recorded:Editor_Recorded.clone(),
+		Recorded: Editor_Recorded.clone(),
 
-		Checked_Out:Git_Head(Root, "Dependency/Microsoft/Dependency/Editor"),
+		Checked_Out: Git_Head(Root, "Dependency/Microsoft/Dependency/Editor"),
 
-		URL:None,
+		URL: None,
 
-		Branch:None,
+		Branch: None,
 	});
 
 	Ok(Gitlinks {
 		Rows,
 
-		VSCode_Revision:Editor_Recorded,
+		VSCode_Revision: Editor_Recorded,
 
-		Editor_Checked_Out:Git_Head(
+		Editor_Checked_Out: Git_Head(
 			Root,
 			"Dependency/Microsoft/Dependency/Editor",
 		),
@@ -825,7 +809,10 @@ mod Tests {
 
 		assert_eq!(Overrides[0].Version, "0.1.0");
 
-		assert_eq!(Overrides[1].Name, "@azure/msal-node-extensions@5.3.2>keytar");
+		assert_eq!(
+			Overrides[1].Name,
+			"@azure/msal-node-extensions@5.3.2>keytar"
+		);
 
 		assert_eq!(
 			Overrides[1].Version,
@@ -834,10 +821,12 @@ mod Tests {
 
 		assert_eq!(Extensions.len(), 1);
 
-		assert_eq!(Extensions[0].Dependency, "@microsoft/applicationinsights-common");
+		assert_eq!(
+			Extensions[0].Dependency,
+			"@microsoft/applicationinsights-common"
+		);
 	}
 }
-
 
 /// Canonical DependencyCargo Container kind (`Body = Cargo`).
 Carrier::Define_Container_Kind!(
@@ -869,12 +858,15 @@ pub type PackageContainer = Carrier::Row<PackageKind>;
 impl Package {
 	/// Wraps this Package row as one canonical Container row.
 	pub fn As_Container(&self) -> PackageContainer {
-		PackageContainer::From_Body(String::from("DependencyPackage"), self.clone())
+		PackageContainer::From_Body(
+			String::from("DependencyPackage"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Pnpm_Override row: Name is required.
-pub fn Validate_Pnpm_Override(Body:&Pnpm_Override) -> Result<(), String> {
+pub fn Validate_Pnpm_Override(Body: &Pnpm_Override) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DependencyPnpm_Override: Name is required"));
 	}
@@ -896,12 +888,15 @@ pub type Pnpm_OverrideContainer = Carrier::Row<Pnpm_OverrideKind>;
 impl Pnpm_Override {
 	/// Wraps this Pnpm_Override row as one canonical Container row.
 	pub fn As_Container(&self) -> Pnpm_OverrideContainer {
-		Pnpm_OverrideContainer::From_Body(format!("DependencyPnpm_Override:{}", self.Name), self.clone())
+		Pnpm_OverrideContainer::From_Body(
+			format!("DependencyPnpm_Override:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Pnpm_Extension row: Name is required.
-pub fn Validate_Pnpm_Extension(Body:&Pnpm_Extension) -> Result<(), String> {
+pub fn Validate_Pnpm_Extension(Body: &Pnpm_Extension) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DependencyPnpm_Extension: Name is required"));
 	}
@@ -923,7 +918,10 @@ pub type Pnpm_ExtensionContainer = Carrier::Row<Pnpm_ExtensionKind>;
 impl Pnpm_Extension {
 	/// Wraps this Pnpm_Extension row as one canonical Container row.
 	pub fn As_Container(&self) -> Pnpm_ExtensionContainer {
-		Pnpm_ExtensionContainer::From_Body(format!("DependencyPnpm_Extension:{}", self.Name), self.clone())
+		Pnpm_ExtensionContainer::From_Body(
+			format!("DependencyPnpm_Extension:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
@@ -945,15 +943,20 @@ impl Pnpm {
 }
 
 /// Validates one Product_Extension row: Name is required.
-pub fn Validate_Product_Extension(Body:&Product_Extension) -> Result<(), String> {
+pub fn Validate_Product_Extension(
+	Body: &Product_Extension,
+) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("DependencyProduct_Extension: Name is required"));
+		return Err(String::from(
+			"DependencyProduct_Extension: Name is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical DependencyProduct_Extension Container kind (`Body = Product_Extension`).
+/// Canonical DependencyProduct_Extension Container kind (`Body =
+/// Product_Extension`).
 Carrier::Define_Container_Kind!(
 	Product_ExtensionKind,
 	"DependencyProduct_Extension",
@@ -967,7 +970,10 @@ pub type Product_ExtensionContainer = Carrier::Row<Product_ExtensionKind>;
 impl Product_Extension {
 	/// Wraps this Product_Extension row as one canonical Container row.
 	pub fn As_Container(&self) -> Product_ExtensionContainer {
-		Product_ExtensionContainer::From_Body(format!("DependencyProduct_Extension:{}", self.Name), self.clone())
+		Product_ExtensionContainer::From_Body(
+			format!("DependencyProduct_Extension:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
@@ -984,12 +990,15 @@ pub type ProductContainer = Carrier::Row<ProductKind>;
 impl Product {
 	/// Wraps this Product row as one canonical Container row.
 	pub fn As_Container(&self) -> ProductContainer {
-		ProductContainer::From_Body(String::from("DependencyProduct"), self.clone())
+		ProductContainer::From_Body(
+			String::from("DependencyProduct"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Gitlink row: Path is required.
-pub fn Validate_Gitlink(Body:&Gitlink) -> Result<(), String> {
+pub fn Validate_Gitlink(Body: &Gitlink) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("DependencyGitlink: Path is required"));
 	}
@@ -1011,7 +1020,10 @@ pub type GitlinkContainer = Carrier::Row<GitlinkKind>;
 impl Gitlink {
 	/// Wraps this Gitlink row as one canonical Container row.
 	pub fn As_Container(&self) -> GitlinkContainer {
-		GitlinkContainer::From_Body(format!("DependencyGitlink:{}", self.Path), self.clone())
+		GitlinkContainer::From_Body(
+			format!("DependencyGitlink:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
@@ -1028,7 +1040,10 @@ pub type GitlinksContainer = Carrier::Row<GitlinksKind>;
 impl Gitlinks {
 	/// Wraps this Gitlinks row as one canonical Container row.
 	pub fn As_Container(&self) -> GitlinksContainer {
-		GitlinksContainer::From_Body(String::from("DependencyGitlinks"), self.clone())
+		GitlinksContainer::From_Body(
+			String::from("DependencyGitlinks"),
+			self.clone(),
+		)
 	}
 }
 
@@ -1037,7 +1052,13 @@ Carrier::Define_Container_Kind!(
 	UpstreamKind,
 	"DependencyUpstream",
 	Upstream,
-	Columns = ["Version", "Electron_Version", "Electron_MSBuild_ID", "Node_Version", "Pnpm_Version"]
+	Columns = [
+		"Version",
+		"Electron_Version",
+		"Electron_MSBuild_ID",
+		"Node_Version",
+		"Pnpm_Version"
+	]
 );
 /// Canonical Container row for one Upstream.
 pub type UpstreamContainer = Carrier::Row<UpstreamKind>;
@@ -1045,7 +1066,10 @@ pub type UpstreamContainer = Carrier::Row<UpstreamKind>;
 impl Upstream {
 	/// Wraps this Upstream row as one canonical Container row.
 	pub fn As_Container(&self) -> UpstreamContainer {
-		UpstreamContainer::From_Body(String::from("DependencyUpstream"), self.clone())
+		UpstreamContainer::From_Body(
+			String::from("DependencyUpstream"),
+			self.clone(),
+		)
 	}
 }
 
@@ -1062,7 +1086,10 @@ pub type DependencyProjectContainer = Carrier::Row<DependencyProjectKind>;
 impl DependencyProject {
 	/// Wraps this DependencyProject row as one canonical Container row.
 	pub fn As_Container(&self) -> DependencyProjectContainer {
-		DependencyProjectContainer::From_Body(String::from("DependencyDependencyProject"), self.clone())
+		DependencyProjectContainer::From_Body(
+			String::from("DependencyDependencyProject"),
+			self.clone(),
+		)
 	}
 }
 

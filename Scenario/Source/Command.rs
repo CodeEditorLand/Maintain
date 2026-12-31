@@ -29,25 +29,26 @@
 
 /// Runs one scenario command.
 pub fn Fn(
-	Land_Root:&Path,
+	Land_Root: &Path,
 
-	Scenario:Option<&str>,
+	Scenario: Option<&str>,
 
-	Scenario_Schema:bool,
+	Scenario_Schema: bool,
 
-	Output:Option<&Path>,
+	Output: Option<&Path>,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Arguments:&BBTreeMap<String, String>,
+	Arguments: &BBTreeMap<String, String>,
 
-	Bypass_Cache:bool,
+	Bypass_Cache: bool,
 ) -> ErrorResultType<()> {
 	if Scenario_Schema {
 		let Text = Schema::JSON();
 
 		if let Some(At) = Output {
-			Hosted::File::WriteAtomic::Fn(At, &Text).map_err(RuntimeErrorEnum::Refused)?;
+			Hosted::File::WriteAtomic::Fn(At, &Text)
+				.map_err(RuntimeErrorEnum::Refused)?;
 		}
 
 		print!("{Text}");
@@ -61,14 +62,9 @@ pub fn Fn(
 		)));
 	};
 
-	let Result = Runner::Run_With_Mode(
-		Land_Root,
-		ID,
-		DryRun,
-		Arguments,
-		Bypass_Cache,
-	)
-	.map_err(RuntimeErrorEnum::Refused)?;
+	let Result =
+		Runner::Run_With_Mode(Land_Root, ID, DryRun, Arguments, Bypass_Cache)
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 	print!("{}", Report::Markdown(&Result.Report));
 
@@ -81,7 +77,9 @@ pub fn Fn(
 
 				let mut Text =
 					serde_json::to_string_pretty(Parity).map_err(|Error| {
-						RuntimeErrorEnum::Refused(format!("parity report JSON: {Error}"))
+						RuntimeErrorEnum::Refused(format!(
+							"parity report JSON: {Error}"
+						))
 					})?;
 
 				Text.push('\n');
@@ -127,6 +125,6 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use super::{Report, Report::Verdict, Runner, Schema};

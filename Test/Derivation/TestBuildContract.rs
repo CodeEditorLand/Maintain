@@ -54,7 +54,7 @@ use LibraryMaintain::Derivation::{Catalog, TestBuild};
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
-fn Write_File(Path:&Path, Text:&str) {
+fn Write_File(Path: &Path, Text: &str) {
 	let Parent = Path.parent().expect("fixture parent");
 
 	let Name = Path.file_name().expect("file name").to_string_lossy();
@@ -62,7 +62,7 @@ fn Write_File(Path:&Path, Text:&str) {
 	TestSupport::Scratch::Write::Fn(Parent, &Name, Text);
 }
 
-fn Copy_Tree(From:&Path, To:&Path) {
+fn Copy_Tree(From: &Path, To: &Path) {
 	std::fs::create_dir_all(To).expect("fixture directory");
 
 	for Entry in std::fs::read_dir(From).expect("fixture entries") {
@@ -84,7 +84,7 @@ fn Copy_Tree(From:&Path, To:&Path) {
 fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 	let Root = root();
 
-	let Input = TestBuild::Input { Root:Root.clone() };
+	let Input = TestBuild::Input { Root: Root.clone() };
 
 	let Machine = Machine::New();
 
@@ -273,7 +273,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 		&Scratch.join(TestBuild::Harness_Dir_Relative),
 	);
 
-	let Input = TestBuild::Input { Root:Scratch.clone() };
+	let Input = TestBuild::Input { Root: Scratch.clone() };
 
 	let Machine = Machine::New();
 
@@ -370,7 +370,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	let Original_Package =
 		std::fs::read_to_string(&Package_Path).expect("package");
 
-	let mut Package:serde_json::Value =
+	let mut Package: serde_json::Value =
 		serde_json::from_str(&Original_Package).expect("package json");
 
 	Package["devDependencies"]["mocha"] = serde_json::json!("12.0.3");
@@ -403,7 +403,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	let Original_Overlay =
 		std::fs::read_to_string(&Overlay_Path).expect("overlay");
 
-	let mut Overlay:serde_json::Value =
+	let mut Overlay: serde_json::Value =
 		serde_json::from_str(&Original_Overlay).expect("overlay json");
 
 	Overlay["rules"][0]["class"] = serde_json::json!("blanket-skip");
@@ -516,7 +516,7 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	let Original_Program =
 		std::fs::read_to_string(&Program_Path).expect("rest program");
 
-	let mut Program:serde_json::Value =
+	let mut Program: serde_json::Value =
 		serde_json::from_str(&Original_Program).expect("rest program json");
 
 	Program["programs"][0]["default"] = serde_json::json!(true);

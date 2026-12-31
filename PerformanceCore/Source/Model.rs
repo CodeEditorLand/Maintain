@@ -183,7 +183,7 @@ pub enum Extract {
 	Stage_Peak_Memory,
 
 	/// Scenario step durations whose ID equals or extends `Prefix`.
-	Scenario_Step { Prefix:&'static str },
+	Scenario_Step { Prefix: &'static str },
 
 	/// Maximum extension activation latency from host start to activation.
 	Extension_Activation,
@@ -192,21 +192,21 @@ pub enum Extract {
 	Mountain_Startup,
 
 	/// Bytes summed over the size owner's report categories.
-	Size_Categories { Categories:&'static [&'static str] },
+	Size_Categories { Categories: &'static [&'static str] },
 
 	/// Duration in milliseconds of every span of the generated telemetry
 	/// `Event` (`endTimeUnixNano - startTimeUnixNano`) in an OTLP trace
 	/// payload; the event name comes from `Event::ID()`, never a hand string.
-	OTLP_Span { Event:Common::Generated::TelemetrySchema::Event },
+	OTLP_Span { Event: Common::Generated::TelemetrySchema::Event },
 
 	/// Milliseconds from each `From` timestamp to the first `To` timestamp at
 	/// or after it (and before the next `From`) in an OTLP trace payload.
-	OTLP_Offset { From:OTLP_Point, To:OTLP_Point },
+	OTLP_Offset { From: OTLP_Point, To: OTLP_Point },
 
 	/// Maximum latency in milliseconds from the extension-host start line to
 	/// the last activation whose activation event equals `Event` (for example
 	/// the `*` startup burst).
-	Extension_Activation_Event { Event:&'static str },
+	Extension_Activation_Event { Event: &'static str },
 }
 
 impl Extract {
@@ -248,40 +248,40 @@ impl Extract {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Benchmark {
 	/// Stable benchmark identifier used in reports and `--Sample ID=Path`.
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Performance dimension this row measures.
-	pub Dimension:Dimension,
+	pub Dimension: Dimension,
 
 	/// Short human-readable title.
-	pub Title:&'static str,
+	pub Title: &'static str,
 
 	/// What the benchmark measures and which existing owner produces it.
-	pub Description:&'static str,
+	pub Description: &'static str,
 
 	/// Value unit (`milliseconds` or `bytes`).
-	pub Unit:&'static str,
+	pub Unit: &'static str,
 
 	/// Relative growth above baseline that counts as a regression, in basis
 	/// points.
-	pub Regression_Basis_Points:u32,
+	pub Regression_Basis_Points: u32,
 
 	/// Relative decline below baseline that counts as an improvement, in basis
 	/// points.
-	pub Improvement_Basis_Points:u32,
+	pub Improvement_Basis_Points: u32,
 
 	/// Minimum samples before a comparison is meaningful.
-	pub Minimum_Samples:usize,
+	pub Minimum_Samples: usize,
 
 	/// Existing trace owner the row reads.
-	pub Source:Source,
+	pub Source: Source,
 
 	/// Typed value the row extracts from its source.
-	pub Extract:Extract,
+	pub Extract: Extract,
 }
 
 /// Validates one Benchmark row: ID is required.
-pub fn Validate_Benchmark(Body:&Benchmark) -> Result<(), String> {
+pub fn Validate_Benchmark(Body: &Benchmark) -> Result<(), String> {
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("PerformanceCoreBenchmark: ID is required"));
 	}
@@ -294,7 +294,18 @@ Carrier::Define_Container_Kind!(
 	BenchmarkKind,
 	"PerformanceCoreBenchmark",
 	Benchmark,
-	Columns = ["ID", "Dimension", "Title", "Description", "Unit", "Regression_Basis_Points", "Improvement_Basis_Points", "Minimum_Samples", "Source", "Extract"],
+	Columns = [
+		"ID",
+		"Dimension",
+		"Title",
+		"Description",
+		"Unit",
+		"Regression_Basis_Points",
+		"Improvement_Basis_Points",
+		"Minimum_Samples",
+		"Source",
+		"Extract"
+	],
 	Validate = Validate_Benchmark
 );
 /// Canonical Container row for one Benchmark.
@@ -303,6 +314,9 @@ pub type BenchmarkContainer = Carrier::Row<BenchmarkKind>;
 impl Benchmark {
 	/// Wraps this Benchmark row as one canonical Container row.
 	pub fn As_Container(&self) -> BenchmarkContainer {
-		BenchmarkContainer::From_Body(format!("PerformanceCoreBenchmark:{}", self.ID), self.clone())
+		BenchmarkContainer::From_Body(
+			format!("PerformanceCoreBenchmark:{}", self.ID),
+			self.clone(),
+		)
 	}
 }

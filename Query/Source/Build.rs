@@ -21,9 +21,9 @@
 /// The build key of one record.
 #[salsa::tracked]
 pub fn Fn(
-	Database:&dyn Store::Inventory::Query::Database::Trait::QueryDatabase,
+	Database: &dyn Store::Inventory::Query::Database::Trait::QueryDatabase,
 
-	Input:super::Input::QueryInputRow,
+	Input: super::Input::QueryInputRow,
 ) -> Identity::Digest::IdentityDigest {
 	Identity::Fingerprint::Fn(Input.Record(Database))
 }

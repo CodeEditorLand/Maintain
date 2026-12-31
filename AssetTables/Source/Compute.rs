@@ -51,7 +51,7 @@ use super::{
 /// Explicit policy rows: every name must exist in
 /// `Hosted::MIME::FromExtension::ROWS`. The list preserves the cache's
 /// historical scope (images, fonts, CSS and JavaScript only).
-pub const Cacheable_Extensions:&[&str] = &[
+pub const Cacheable_Extensions: &[&str] = &[
 	"css", "js", "png", "jpg", "jpeg", "gif", "svg", "woff", "woff2", "ttf",
 	"eot", "ico",
 ];
@@ -61,18 +61,18 @@ pub const Cacheable_Extensions:&[&str] = &[
 ///
 /// Explicit policy rows: every name must exist in
 /// `Hosted::MIME::FromExtension::ROWS`.
-pub const Asset_Request_Extensions:&[&str] = &[
+pub const Asset_Request_Extensions: &[&str] = &[
 	"js", "mjs", "cjs", "json", "map", "css", "wasm", "svg", "png", "woff",
 	"woff2", "ttf", "otf",
 ];
 
-fn Push_Part(Buffer:&mut Vec<u8>, Text:&str) {
+fn Push_Part(Buffer: &mut Vec<u8>, Text: &str) {
 	Buffer.extend_from_slice(&(Text.len() as u64).to_le_bytes());
 
 	Buffer.extend_from_slice(Text.as_bytes());
 }
 
-fn Bool_Text(Value:bool) -> &'static str {
+fn Bool_Text(Value: bool) -> &'static str {
 	match Value {
 		true => "true",
 
@@ -81,8 +81,8 @@ fn Bool_Text(Value:bool) -> &'static str {
 }
 
 /// Length-prefixed SHA-256 of the canonical typed tables.
-pub fn Digest_Of(Output:&Output) -> String {
-	let mut Buffer:Vec<u8> = Vec::new();
+pub fn Digest_Of(Output: &Output) -> String {
+	let mut Buffer: Vec<u8> = Vec::new();
 
 	Push_Part(&mut Buffer, Output.Schema.as_str());
 
@@ -163,12 +163,12 @@ pub fn Digest_Of(Output:&Output) -> String {
 }
 
 /// Whether `Extension` is one of the explicit policy rows.
-fn Listed(Policy:&[&str], Extension:&str) -> bool {
+fn Listed(Policy: &[&str], Extension: &str) -> bool {
 	Policy.iter().any(|Each| Each.eq_ignore_ascii_case(Extension))
 }
 
 /// Publisher and extension name derived from a contribution fact row.
-fn Extension_Parts(ID:&str, Directory:&str) -> (String, String) {
+fn Extension_Parts(ID: &str, Directory: &str) -> (String, String) {
 	match ID.split_once('.') {
 		Some((Publisher, Name))
 			if !Publisher.is_empty() && !Name.is_empty() =>
@@ -182,11 +182,11 @@ fn Extension_Parts(ID:&str, Directory:&str) -> (String, String) {
 
 /// Resolve one manifest label exactly like the Sky theme fallback.
 pub fn Localize_Label(
-	Raw:&str,
+	Raw: &str,
 
-	ID:&str,
+	ID: &str,
 
-	NLS:Option<&serde_json::Value>,
+	NLS: Option<&serde_json::Value>,
 ) -> String {
 	if Raw.len() > 2
 		&& Raw.starts_with('%')
@@ -210,17 +210,17 @@ pub fn Localize_Label(
 }
 
 /// Whether a label is a `%key%` placeholder.
-fn Is_Placeholder(Raw:&str) -> bool {
+fn Is_Placeholder(Raw: &str) -> bool {
 	Raw.len() > 2 && Raw.starts_with('%') && Raw.ends_with('%')
 }
 
 /// Project the facts into the typed MIME and theme tables.
-pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
-	let mut Findings:Vec<Finding> = Vec::new();
+pub fn Fn(Facts: &InputFacts) -> Result<Output, String> {
+	let mut Findings: Vec<Finding> = Vec::new();
 
-	let mut MIME:Vec<MIMERow> = Vec::new();
+	let mut MIME: Vec<MIMERow> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Hosted::MIME::FromExtension::ROWS {
 		let (Extension, MediaType) = *Row;
@@ -240,15 +240,15 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		}
 
 		MIME.push(MIMERow {
-			Extension:Lower,
+			Extension: Lower,
 
-			MediaType:MediaType.to_string(),
+			MediaType: MediaType.to_string(),
 
-			Bare:Hosted::MIME::Bare::Fn(MediaType).to_string(),
+			Bare: Hosted::MIME::Bare::Fn(MediaType).to_string(),
 
-			Cacheable:Listed(Cacheable_Extensions, Extension),
+			Cacheable: Listed(Cacheable_Extensions, Extension),
 
-			AssetRequest:Listed(Asset_Request_Extensions, Extension),
+			AssetRequest: Listed(Asset_Request_Extensions, Extension),
 		});
 	}
 
@@ -262,7 +262,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		}
 	}
 
-	let mut Extensions:Vec<&ManifestExtension> = Facts
+	let mut Extensions: Vec<&ManifestExtension> = Facts
 		.Contributions
 		.Extensions
 		.iter()
@@ -271,9 +271,9 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 	Extensions.sort_by(|A, B| A.ID.cmp(&B.ID));
 
-	let mut Themes:Vec<ThemeRow> = Vec::new();
+	let mut Themes: Vec<ThemeRow> = Vec::new();
 
-	let mut Theme_Extensions:usize = 0;
+	let mut Theme_Extensions: usize = 0;
 
 	for Extension in Extensions {
 		Theme_Extensions += 1;
@@ -281,7 +281,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		let (Publisher, Name) =
 			Extension_Parts(&Extension.ID, &Extension.Directory);
 
-		let NLS:Option<serde_json::Value> = Facts
+		let NLS: Option<serde_json::Value> = Facts
 			.NLS
 			.get(&Extension.Directory)
 			.and_then(|Each| Each.as_deref())
@@ -306,60 +306,60 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 		for Theme in &Extension.Themes {
 			Themes.push(ThemeRow {
-				ExtensionID:Extension.ID.clone(),
+				ExtensionID: Extension.ID.clone(),
 
-				Publisher:Publisher.clone(),
+				Publisher: Publisher.clone(),
 
-				Name:Name.clone(),
+				Name: Name.clone(),
 
-				Directory:Extension.Directory.clone(),
+				Directory: Extension.Directory.clone(),
 
-				Kind:Theme.Kind.clone(),
+				Kind: Theme.Kind.clone(),
 
-				ID:Theme.ID.clone(),
+				ID: Theme.ID.clone(),
 
-				Label:Localize_Label(&Theme.Label, &Theme.ID, NLS.as_ref()),
+				Label: Localize_Label(&Theme.Label, &Theme.ID, NLS.as_ref()),
 
-				RawLabel:Theme.Label.clone(),
+				RawLabel: Theme.Label.clone(),
 
-				Path:Theme.Path.clone(),
+				Path: Theme.Path.clone(),
 
-				UITheme:Theme.UITheme.clone(),
+				UITheme: Theme.UITheme.clone(),
 			});
 		}
 	}
 
-	let mut Icons:Vec<IconRow> = Vec::new();
+	let mut Icons: Vec<IconRow> = Vec::new();
 
 	for Variant in ::Icon::Variant::IconVariant::All {
 		Icons.push(IconRow {
-			Key:Variant.Key().to_string(),
+			Key: Variant.Key().to_string(),
 
-			Label:Variant.Label().to_string(),
+			Label: Variant.Label().to_string(),
 
-			Source:format!(
+			Source: format!(
 				"{}/{}",
 				super::Facts::Icon_Source_Directory,
 				Variant.Source_File()
 			),
 
-			Accent:Variant.Accent().to_string(),
+			Accent: Variant.Accent().to_string(),
 
-			MarkFill:Variant.Mark_Fill().to_string(),
+			MarkFill: Variant.Mark_Fill().to_string(),
 
-			MarkOpacity:Variant.Mark_Opacity().to_string(),
+			MarkOpacity: Variant.Mark_Opacity().to_string(),
 
-			CodeIcon:Icon::Workbench::Code_Icon_File.to_string(),
+			CodeIcon: Icon::Workbench::Code_Icon_File.to_string(),
 
-			TitlebarDark:Icon::Workbench::Titlebar_Dark_File.to_string(),
+			TitlebarDark: Icon::Workbench::Titlebar_Dark_File.to_string(),
 
-			TitlebarLight:Icon::Workbench::Titlebar_Light_File.to_string(),
+			TitlebarLight: Icon::Workbench::Titlebar_Light_File.to_string(),
 		});
 	}
 
-	let Assets:Vec<AssetRow> = Facts.Assets.clone();
+	let Assets: Vec<AssetRow> = Facts.Assets.clone();
 
-	let Gallery:Vec<GalleryRow> = Facts.Gallery.clone();
+	let Gallery: Vec<GalleryRow> = Facts.Gallery.clone();
 
 	// Drift check: every declared asset must exist and have at least one
 	// consumer; every icon variant and theme row must resolve to a declared
@@ -367,25 +367,25 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 	for Asset in &Assets {
 		if !Asset.Present {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
-				Code:String::from("MissingAsset"),
-				Message:format!(
+				Severity: String::from("Error"),
+				Code: String::from("MissingAsset"),
+				Message: format!(
 					"declared asset `{}` ({}) does not exist",
 					Asset.Path, Asset.Kind
 				),
-				Subject:Some(Asset.Path.clone()),
+				Subject: Some(Asset.Path.clone()),
 			});
 		}
 
 		if Asset.Consumers.is_empty() {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
-				Code:String::from("UnconsumedAsset"),
-				Message:format!(
+				Severity: String::from("Error"),
+				Code: String::from("UnconsumedAsset"),
+				Message: format!(
 					"declared asset `{}` ({}) has no consumer",
 					Asset.Path, Asset.Kind
 				),
-				Subject:Some(Asset.Path.clone()),
+				Subject: Some(Asset.Path.clone()),
 			});
 		}
 	}
@@ -393,13 +393,13 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 	for Icon in &Icons {
 		if ::Icon::Variant::IconVariant::From_Key(&Icon.Key).is_none() {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
-				Code:String::from("UnknownVariant"),
-				Message:format!(
+				Severity: String::from("Error"),
+				Code: String::from("UnknownVariant"),
+				Message: format!(
 					"icon variant `{}` is not resolvable",
 					Icon.Key
 				),
-				Subject:Some(Icon.Key.clone()),
+				Subject: Some(Icon.Key.clone()),
 			});
 		}
 
@@ -409,13 +409,13 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				&& Asset.Present
 		}) {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
-				Code:String::from("MissingVariantSource"),
-				Message:format!(
+				Severity: String::from("Error"),
+				Code: String::from("MissingVariantSource"),
+				Message: format!(
 					"icon variant `{}` references missing art source `{}`",
 					Icon.Key, Icon.Source
 				),
-				Subject:Some(Icon.Source.clone()),
+				Subject: Some(Icon.Source.clone()),
 			});
 		}
 	}
@@ -436,13 +436,13 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 		if !Declared {
 			Findings.push(Finding {
-				Severity:String::from("Error"),
-				Code:String::from("MissingThemeAsset"),
-				Message:format!(
+				Severity: String::from("Error"),
+				Code: String::from("MissingThemeAsset"),
+				Message: format!(
 					"theme `{}` references missing file `{}`",
 					Theme.ID, Expected
 				),
-				Subject:Some(Expected),
+				Subject: Some(Expected),
 			});
 		}
 	}
@@ -451,37 +451,37 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 		|| Gallery.iter().any(|Row| Row.Value.trim().is_empty())
 	{
 		Findings.push(Finding {
-			Severity:String::from("Error"),
-			Code:String::from("MissingGallery"),
-			Message:String::from(
+			Severity: String::from("Error"),
+			Code: String::from("MissingGallery"),
+			Message: String::from(
 				"product document is missing a non-empty extensionsGallery row",
 			),
-			Subject:Some(String::from(super::Facts::Gallery_Product_Path)),
+			Subject: Some(String::from(super::Facts::Gallery_Product_Path)),
 		});
 	}
 
 	let Counts = Counts {
-		MIME:MIME.len(),
+		MIME: MIME.len(),
 
-		Themes:Themes.len(),
+		Themes: Themes.len(),
 
-		ThemeExtensions:Theme_Extensions,
+		ThemeExtensions: Theme_Extensions,
 
-		Cacheable:MIME.iter().filter(|Row| Row.Cacheable).count(),
+		Cacheable: MIME.iter().filter(|Row| Row.Cacheable).count(),
 
-		AssetRequest:MIME.iter().filter(|Row| Row.AssetRequest).count(),
+		AssetRequest: MIME.iter().filter(|Row| Row.AssetRequest).count(),
 
-		Icons:Icons.len(),
+		Icons: Icons.len(),
 
-		Assets:Assets.len(),
+		Assets: Assets.len(),
 
-		Gallery:Gallery.len(),
+		Gallery: Gallery.len(),
 	};
 
 	let mut Output = Output {
-		Schema:String::from(Output_Schema),
+		Schema: String::from(Output_Schema),
 
-		Digest:String::new(),
+		Digest: String::new(),
 
 		MIME,
 
@@ -497,9 +497,9 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 		Findings,
 
-		Absent_Optional_Inputs:Facts.Absent_Optional_Inputs.clone(),
+		Absent_Optional_Inputs: Facts.Absent_Optional_Inputs.clone(),
 
-		Inputs:Facts.Inputs.clone(),
+		Inputs: Facts.Inputs.clone(),
 	};
 
 	Output.Digest = Digest_Of(&Output);

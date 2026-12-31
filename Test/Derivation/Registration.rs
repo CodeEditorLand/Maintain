@@ -45,12 +45,12 @@ use LibraryMaintain::{
 	Registry,
 };
 
-const GateSource:&str = include_str!("../../Configuration/Source/Gate.rs");
+const GateSource: &str = include_str!("../../Configuration/Source/Gate.rs");
 
-const GateChecksSource:&str =
+const GateChecksSource: &str =
 	include_str!("../../Configuration/Source/Gate/Checks.rs");
 
-const DerivationGateSource:&str =
+const DerivationGateSource: &str =
 	include_str!("../../Configuration/Source/Gate/Derivation.rs");
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
@@ -59,17 +59,17 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 	let Root = root();
 
-	let Operation_Names:BBTreeSet<&str> =
+	let Operation_Names: BBTreeSet<&str> =
 		Operations::Const.iter().map(|(Name, _)| *Name).collect();
 
 	// Classified non-operation verbs come from the registry rows themselves.
-	let Non_Operations:Vec<&str> = Registry::Codegen_Verbs()
+	let Non_Operations: Vec<&str> = Registry::Codegen_Verbs()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_none())
 		.map(|Each| Each.Name)
 		.collect();
 
-	let Variants:Vec<String> = CodegenVerb::value_variants()
+	let Variants: Vec<String> = CodegenVerb::value_variants()
 		.iter()
 		.filter_map(|Each| {
 			Each.to_possible_value().map(|Value| Value.get_name().to_string())
@@ -99,7 +99,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 	for &(Name, _) in Operations::Const.iter() {
 		let ID = format!("Maintain.Codegen.{Name}");
 
-		let Matches:Vec<&::GeneratorRegistry::Generator> =
+		let Matches: Vec<&::GeneratorRegistry::Generator> =
 			Rows.iter().filter(|Each| Each.ID == ID.as_str()).collect();
 
 		assert_eq!(
@@ -153,7 +153,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 fn DedicatedDomainVerbsAreRegisteredInCLI() {
 	let Command = CLIRoot::command();
 
-	let Names:BBTreeSet<String> = Command
+	let Names: BBTreeSet<String> = Command
 		.get_subcommands()
 		.map(|Each| Each.get_name().to_string())
 		.collect();
@@ -208,7 +208,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 
 	let Command = CLIRoot::command();
 
-	let Names:BBTreeSet<String> = Command
+	let Names: BBTreeSet<String> = Command
 		.get_subcommands()
 		.map(|Each| Each.get_name().to_string())
 		.collect();

@@ -3,41 +3,49 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
-//!   `Carrier::Ontology::Framework::Validate_Register` over `Seed_Descriptors()`,
-//!   render `Documentation/GitHub/FrameworkRegister.md` from those rows, write it
-//!   only when its bytes differ and `DryRun` is false, and return whether the file
-//!   changed.
+//!   `Carrier::Ontology::Framework::Validate_Register` over
+//!   `Seed_Descriptors()`, render `Documentation/GitHub/FrameworkRegister.md`
+//!   from those rows, write it only when its bytes differ and `DryRun` is
+//!   false, and return whether the file changed.
 //! - `MUST` derive every byte from the Carrier rows (mechanism: `Render` reads
 //!   `Seed_Descriptors()` only; no framework name, owner, consumer, status or
 //!   relation is repeated here).
-//! - `MUST` write the rendered bytes verbatim through the shared pre-render cache
-//!   (`Emit::Skip::Verbatim`) keyed by the canonical ontology directory digest and
-//!   the renderer identity; a cache hit whose output still has its recorded SHA-256
-//!   skips rendering and writing.
-//! - Refuses an invalid framework register or a write failure as `Enum::Manifest`.
+//! - `MUST` write the rendered bytes verbatim through the shared pre-render
+//!   cache (`Emit::Skip::Verbatim`) keyed by the canonical ontology directory
+//!   digest and the renderer identity; a cache hit whose output still has its
+//!   recorded SHA-256 skips rendering and writing.
+//! - Refuses an invalid framework register or a write failure as
+//!   `Enum::Manifest`.
 //!
 //! ## Limits
 //!
-//! - Does not author rows; `Carrier::Ontology::Framework` owns the rows and laws.
-//! - No post-formatting step: the renderer output is already LF-terminated Markdown.
+//! - Does not author rows; `Carrier::Ontology::Framework` owns the rows and
+//!   laws.
+//! - No post-formatting step: the renderer output is already LF-terminated
+//!   Markdown.
 
 /// Emit the generated framework register document.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
-	Carrier::Ontology::Framework::Validate_Register(&Carrier::Ontology::Framework::Seed_Descriptors())
-		.map_err(|Cause| RuntimeErrorEnum::Manifest(format!("framework register: {Cause}")))?;
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
+	Carrier::Ontology::Framework::Validate_Register(
+		&Carrier::Ontology::Framework::Seed_Descriptors(),
+	)
+	.map_err(|Cause| {
+		RuntimeErrorEnum::Manifest(format!("framework register: {Cause}"))
+	})?;
 
-	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
-		&::Generator::Provenance::Digest::Directory(&LandRoot.join(
-			"Substrate/Carrier/Source/Ontology",
-		))
-		.map(|(SHA, _)| SHA)
-		.unwrap_or_default(),
-		&::Generator::Provenance::Digest::Directory(&LandRoot.join(
-			"Element/Maintain/CodegenFramework/Source",
-		))
-		.map(|(SHA, _)| SHA)
-		.unwrap_or_default(),
-	]);
+	let Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+			&::Generator::Provenance::Digest::Directory(
+				&LandRoot.join("Substrate/Carrier/Source/Ontology"),
+			)
+			.map(|(SHA, _)| SHA)
+			.unwrap_or_default(),
+			&::Generator::Provenance::Digest::Directory(
+				&LandRoot.join("Element/Maintain/CodegenFramework/Source"),
+			)
+			.map(|(SHA, _)| SHA)
+			.unwrap_or_default(),
+		]);
 
 	::Generator::Codegen::Engine::Emit::Skip::Verbatim(
 		LandRoot,
@@ -51,16 +59,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	)
 }
 
-/// Escapes one Markdown table cell: pipes become `\|` and line breaks become spaces.
-fn Cell(Text:&str) -> String {
+/// Escapes one Markdown table cell: pipes become `\|` and line breaks become
+/// spaces.
+fn Cell(Text: &str) -> String {
 	Text.replace('|', "\\|").replace(['\n', '\r'], " ")
 }
 
-/// Renders the canonical framework register Markdown from the Carrier seed rows.
+/// Renders the canonical framework register Markdown from the Carrier seed
+/// rows.
 pub fn Render() -> String {
-	use Carrier::Ontology::Framework::{FrameworkDescriptor, FrameworkStatus, Seed_Descriptors, Seed_Names};
+	use Carrier::Ontology::Framework::{
+		FrameworkDescriptor,
+		FrameworkStatus,
+		Seed_Descriptors,
+		Seed_Names,
+	};
 
-	let Rows:Vec<FrameworkDescriptor> = Seed_Descriptors();
+	let Rows: Vec<FrameworkDescriptor> = Seed_Descriptors();
 
 	let mut Out = String::new();
 
@@ -74,7 +89,13 @@ pub fn Render() -> String {
 
 	for Required in Seed_Names {
 		if let Some(Row) = Rows.iter().find(|Each| Each.Body.Name == Required) {
-			let _ = writeln!(Out, "| {} | {} | {} |", Cell(&Row.Body.Name), Cell(&Row.Body.Owner), Row.Body.Status.As_Str());
+			let _ = writeln!(
+				Out,
+				"| {} | {} | {} |",
+				Cell(&Row.Body.Name),
+				Cell(&Row.Body.Owner),
+				Row.Body.Status.As_Str()
+			);
 		}
 	}
 
@@ -93,14 +114,20 @@ pub fn Render() -> String {
 
 		let _ = writeln!(Out, "- Migration plan: {}", Row.Body.MigrationPlan);
 
-		let _ = writeln!(Out, "- Acceptance criteria: {}", Row.Body.AcceptanceCriteria);
+		let _ = writeln!(
+			Out,
+			"- Acceptance criteria: {}",
+			Row.Body.AcceptanceCriteria
+		);
 
 		if !Row.Body.Relations.is_empty() {
-			let Relations:Vec<String> = Row
+			let Relations: Vec<String> = Row
 				.Body
 				.Relations
 				.iter()
-				.map(|Each| format!("{} -> {}", Each.Relation.As_Str(), Each.Target))
+				.map(|Each| {
+					format!("{} -> {}", Each.Relation.As_Str(), Each.Target)
+				})
 				.collect();
 
 			let _ = writeln!(Out, "- Relations: {}", Relations.join(", "));
@@ -110,7 +137,8 @@ pub fn Render() -> String {
 	Out.push_str("\n## Lifecycle\n\n");
 
 	for Status in FrameworkStatus::Enum::ALL {
-		let Count = Rows.iter().filter(|Each| Each.Body.Status == *Status).count();
+		let Count =
+			Rows.iter().filter(|Each| Each.Body.Status == *Status).count();
 
 		let _ = writeln!(Out, "- {}: {}", Status.As_Str(), Count);
 	}
@@ -120,8 +148,6 @@ pub fn Render() -> String {
 	Out
 }
 
-use std::fmt::Write as _;
+use std::{fmt::Write as _, path::Path};
 
-use std::path::Path;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

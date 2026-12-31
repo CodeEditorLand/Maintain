@@ -44,7 +44,11 @@ pub mod Source;
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when a manifest cannot be read, parsed, or edited.
-pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> ErrorResultType<Vec<ReleaseMember>> {
+pub fn Fn(
+	LandRoot: &Path,
+	Target: &str,
+	Apply: bool,
+) -> ErrorResultType<Vec<ReleaseMember>> {
 	let Root = LandRoot.join(crate::Bump::Config::Manifest::Const);
 
 	let Before = crate::Bump::Source::Read::Fn(&Root)?;
@@ -58,40 +62,43 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> ErrorResultType<Vec<Releas
 	// Every member manifest is its own read, parse and one-value edit, so the
 	// scan runs on the pool and keeps the member order; the writes below stay
 	// sequential and in the same order.
-	let Pending:Vec<(PathBuf, String, DocumentMut, ReleaseMember)> = Pool::Ordered::Fn::Fn(
-		&Listed,
+	let Pending: Vec<(PathBuf, String, DocumentMut, ReleaseMember)> =
+		Pool::Ordered::Fn::Fn(
+			&Listed,
+			|Each: &String| -> ErrorResultType<
+				Option<(PathBuf, String, DocumentMut, ReleaseMember)>,
+			> {
+				let At = LandRoot
+					.join(Each)
+					.join(crate::Bump::Config::Manifest::Const);
 
-		|Each:&String| -> ErrorResultType<Option<(PathBuf, String, DocumentMut, ReleaseMember)>> {
-			let At = LandRoot.join(Each).join(crate::Bump::Config::Manifest::Const);
+				let Text = crate::Bump::Source::Read::Fn(&At)?;
 
-			let Text = crate::Bump::Source::Read::Fn(&At)?;
+				let mut Next = crate::Bump::Source::Parse::Fn(&Text, &At)?;
 
-			let mut Next = crate::Bump::Source::Parse::Fn(&Text, &At)?;
+				let Current = M!(Take_Some_Or(
+					crate::Bump::Edit::Stamped::Fn(&mut Next, Target),
+					Current,
+					return Ok(None)
+				));
 
-			let Current = M!(Take_Some_Or(
-				crate::Bump::Edit::Stamped::Fn(&mut Next, Target),
+				let Title = M!(Take_Some_Or(
+					crate::Bump::Edit::Named::Fn(&Next),
+					Title,
+					Each.clone()
+				));
 
-				Current,
-
-				return Ok(None)
-			));
-
-			let Title = M!(Take_Some_Or(crate::Bump::Edit::Named::Fn(&Next), Title, Each.clone()));
-
-			Ok(Some((
-				At.clone(),
-
-				Text,
-
-				Next,
-
-				ReleaseMember { Name:Title, Path:At, Version:Current },
-			)))
-		},
-	)?
-	.into_iter()
-	.flatten()
-	.collect();
+				Ok(Some((
+					At.clone(),
+					Text,
+					Next,
+					ReleaseMember { Name: Title, Path: At, Version: Current },
+				)))
+			},
+		)?
+		.into_iter()
+		.flatten()
+		.collect();
 
 	if Apply {
 		crate::Bump::Edit::Commit::Fn(&Root, &Before, &Document)?;
@@ -101,7 +108,7 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> ErrorResultType<Vec<Releas
 		}
 	}
 
-	let mut Found:Vec<ReleaseMember> = Vec::new();
+	let mut Found: Vec<ReleaseMember> = Vec::new();
 
 	for (_, _, _, Each) in Pending {
 		Found.push(Each);
@@ -110,22 +117,10 @@ pub fn Fn(LandRoot:&Path, Target:&str, Apply:bool) -> ErrorResultType<Vec<Releas
 	Ok(Found)
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
-use toml_edit::{
-	DocumentMut,
-	Value,
-	value,
-};
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use toml_edit::{DocumentMut, Value, value};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Pool;
 
 use crate::Member::ReleaseMember;

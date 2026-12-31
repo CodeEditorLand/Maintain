@@ -8,9 +8,9 @@
 /// Returns the parser's message when the constructed command line is refused,
 /// or when it does not parse to the Rest `Watch` verb.
 pub fn Fn(
-	Port:u16,
+	Port: u16,
 
-	Variant:&str,
+	Variant: &str,
 ) -> Result<Rest::CLI::Parser::Verb::ParserVerbEnum, String> {
 	let Port = Port.to_string();
 
@@ -30,7 +30,9 @@ pub fn Fn(
 		.map_err(|Cause| Cause.to_string())?;
 
 	match Parsed.Verb {
-		Some(Verb @ Rest::CLI::Parser::Verb::ParserVerbEnum::Watch { .. }) => Ok(Verb),
+		Some(Verb @ Rest::CLI::Parser::Verb::ParserVerbEnum::Watch { .. }) => {
+			Ok(Verb)
+		},
 
 		_ => {
 			Err(String::from(

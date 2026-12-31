@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Impact::Query` and `Impact::Query_Request` selection columns are exactly
-//!   `Validate::Select::Build` / `Build_With_Changed` for the same inputs;
-//!   the graph adds `Fact_Families`, `Producers`, `Artifacts`, `Stages` and
+//!   `Validate::Select::Build` / `Build_With_Changed` for the same inputs; the
+//!   graph adds `Fact_Families`, `Producers`, `Artifacts`, `Stages` and
 //!   `Shards` from the Rest fact-family declaration and the typed graph rows.
 //! - `Rest::Fact::Family::Of` maps upstream TypeScript candidates, side-pass
 //!   files, collector code, generated outputs and `Target/Knowledge.redb`
 //!   selectors to fact families and excludes upstream test fixtures.
-//! - Graph closure keeps a visited set and terminates on cyclic producer/artifact
-//!   metadata; renamed paths are mapped on both sides.
+//! - Graph closure keeps a visited set and terminates on cyclic
+//!   producer/artifact metadata; renamed paths are mapped on both sides.
 //! - `Impact::Persist` / `Impact::Load` persist the compact typed rows through
 //!   `Hosted::Stage::Cache`; the canonical codec round-trips and refuses
 //!   truncated, trailing or non-canonical bytes.
@@ -24,7 +24,8 @@
 //! ## Limits
 //!
 //! - No build, cargo, test or gate command is executed; the persistence test
-//!   isolates `LAND_SHARED_CACHE` and `LAND_REACTOR_BUILD` under one serial guard.
+//!   isolates `LAND_SHARED_CACHE` and `LAND_REACTOR_BUILD` under one serial
+//!   guard.
 
 #![allow(
 	non_snake_case,
@@ -49,19 +50,21 @@ use std::{
 	sync::atomic::{AtomicUsize, Ordering},
 };
 
-use LibraryMaintain::Validate::Impact::{self, Graph, Persist, Shards};
-use LibraryMaintain::Validate::Select;
+use LibraryMaintain::Validate::{
+	Impact::{self, Graph, Persist, Shards},
+	Select,
+};
 
 fn Root() -> PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
-fn Names(List:&[Select::Selected]) -> Vec<String> {
+fn Names(List: &[Select::Selected]) -> Vec<String> {
 	List.iter().map(|Each| Each.Name.clone()).collect()
 }
 
-fn Assert_Equivalent(Root:&Path, Changed:&[String], Query:&Impact::Query) {
+fn Assert_Equivalent(Root: &Path, Changed: &[String], Query: &Impact::Query) {
 	let Plan = Select::Build_With_Changed(
 		Root,
-		&Select::Request { Affected:Changed.to_vec(), ..Default::default() },
+		&Select::Request { Affected: Changed.to_vec(), ..Default::default() },
 		Vec::new(),
 	)
 	.expect("select plan");
@@ -78,7 +81,6 @@ fn Assert_Equivalent(Root:&Path, Changed:&[String], Query:&Impact::Query) {
 
 	assert_eq!(
 		Query.Owners,
-
 		Plan.Owners.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>()
 	);
 
@@ -132,19 +134,32 @@ fn impact_maps_upstream_file_to_fact_families_producers_stages_and_shards() {
 	);
 
 	assert!(
-		Query.Artifacts.iter().any(|Each| Each == "Target/Knowledge.redb#DerivedProtocol"),
+		Query
+			.Artifacts
+			.iter()
+			.any(|Each| Each == "Target/Knowledge.redb#DerivedProtocol"),
 		"{:?}",
 		Query.Artifacts
 	);
 
-	assert!(Query.Stages.iter().any(|Each| Each == "rest-inspect-fact"), "{:?}", Query.Stages);
+	assert!(
+		Query.Stages.iter().any(|Each| Each == "rest-inspect-fact"),
+		"{:?}",
+		Query.Stages
+	);
 
-	assert!(Query.Stages.iter().any(|Each| Each == "codegen"), "{:?}", Query.Stages);
+	assert!(
+		Query.Stages.iter().any(|Each| Each == "codegen"),
+		"{:?}",
+		Query.Stages
+	);
 
 	for ID in &Query.Stages {
 		let Node = LibraryMaintain::Build::Pipeline::Stage::From_ID(ID)
 			.unwrap_or_else(|| {
-				panic!("impact stage {ID} must resolve through Build::Pipeline::Stage")
+				panic!(
+					"impact stage {ID} must resolve through Build::Pipeline::Stage"
+				)
 			});
 
 		assert_eq!(Node.ID(), ID);
@@ -152,7 +167,7 @@ fn impact_maps_upstream_file_to_fact_families_producers_stages_and_shards() {
 		assert_eq!(Node.Checkpoint_Key(), ID);
 	}
 
-	let Ordered:Vec<String> = LibraryMaintain::Build::Pipeline::Stage::All()
+	let Ordered: Vec<String> = LibraryMaintain::Build::Pipeline::Stage::All()
 		.iter()
 		.map(|Each| Each.ID().to_string())
 		.filter(|Each| Query.Stages.contains(Each))
@@ -163,9 +178,17 @@ fn impact_maps_upstream_file_to_fact_families_producers_stages_and_shards() {
 		"impact stages must follow Build::Pipeline DAG order"
 	);
 
-	assert!(Query.Shards.iter().any(|Each| Each == "Upstream"), "{:?}", Query.Shards);
+	assert!(
+		Query.Shards.iter().any(|Each| Each == "Upstream"),
+		"{:?}",
+		Query.Shards
+	);
 
-	assert!(Query.Shards.iter().any(|Each| Each == "Contract"), "{:?}", Query.Shards);
+	assert!(
+		Query.Shards.iter().any(|Each| Each == "Contract"),
+		"{:?}",
+		Query.Shards
+	);
 
 	Assert_Equivalent(&Root, &Changed, &Query);
 
@@ -179,7 +202,7 @@ fn impact_query_for_owner_matches_select_and_maps_fact_families() {
 	let Root = Root();
 
 	let Request = Select::Request {
-		Owners:vec![String::from("Maintain")],
+		Owners: vec![String::from("Maintain")],
 
 		..Default::default()
 	};
@@ -210,9 +233,17 @@ fn impact_query_for_owner_matches_select_and_maps_fact_families() {
 		Query.Producers
 	);
 
-	assert!(Query.Stages.iter().any(|Each| Each == "codegen"), "{:?}", Query.Stages);
+	assert!(
+		Query.Stages.iter().any(|Each| Each == "codegen"),
+		"{:?}",
+		Query.Stages
+	);
 
-	assert!(Query.Stages.iter().any(|Each| Each == "gate"), "{:?}", Query.Stages);
+	assert!(
+		Query.Stages.iter().any(|Each| Each == "gate"),
+		"{:?}",
+		Query.Stages
+	);
 
 	assert!(!Query.Shards.is_empty(), "{:?}", Query.Shards);
 }
@@ -222,12 +253,13 @@ fn impact_query_for_generator_maps_fact_families_and_matches_select() {
 	let Root = Root();
 
 	let Request = Select::Request {
-		Generators:vec![String::from("Maintain.Codegen.Protocol")],
+		Generators: vec![String::from("Maintain.Codegen.Protocol")],
 
 		..Default::default()
 	};
 
-	let Query = Impact::Query_Request(&Root, &Request).expect("generator impact");
+	let Query =
+		Impact::Query_Request(&Root, &Request).expect("generator impact");
 
 	let Plan = Select::Build(&Root, &Request).expect("generator plan");
 
@@ -252,25 +284,45 @@ fn impact_query_for_generator_maps_fact_families_and_matches_select() {
 	);
 
 	assert!(
-		Query.Artifacts.iter().any(|Each| Each == "Target/Knowledge.redb#DerivedProtocol"),
+		Query
+			.Artifacts
+			.iter()
+			.any(|Each| Each == "Target/Knowledge.redb#DerivedProtocol"),
 		"{:?}",
 		Query.Artifacts
 	);
 
-	assert!(Query.Stages.iter().any(|Each| Each == "codegen"), "{:?}", Query.Stages);
+	assert!(
+		Query.Stages.iter().any(|Each| Each == "codegen"),
+		"{:?}",
+		Query.Stages
+	);
 
-	assert!(Query.Gates.iter().any(|Each| Each == "CodegenCheck"), "{:?}", Query.Gates);
+	assert!(
+		Query.Gates.iter().any(|Each| Each == "CodegenCheck"),
+		"{:?}",
+		Query.Gates
+	);
 
-	assert!(Query.Shards.iter().any(|Each| Each == "Upstream"), "{:?}", Query.Shards);
+	assert!(
+		Query.Shards.iter().any(|Each| Each == "Upstream"),
+		"{:?}",
+		Query.Shards
+	);
 
-	assert!(Query.Shards.iter().any(|Each| Each == "Derived"), "{:?}", Query.Shards);
+	assert!(
+		Query.Shards.iter().any(|Each| Each == "Derived"),
+		"{:?}",
+		Query.Shards
+	);
 }
 
 #[test]
-fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixtures() {
+fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixtures()
+ {
 	let Root = Root();
 
-	let Has = |File:&str, Name:&str| {
+	let Has = |File: &str, Name: &str| {
 		Rest::Fact::Family::Of(File).iter().any(|Each| Each.Name == Name)
 	};
 
@@ -284,7 +336,10 @@ fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixt
 		"RouteShell",
 	));
 
-	assert!(Has("Element/Wind/Source/Configuration/RouteCatalog.ts", "RouteShell"));
+	assert!(Has(
+		"Element/Wind/Source/Configuration/RouteCatalog.ts",
+		"RouteShell"
+	));
 
 	assert!(Has(
 		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/Matches.rs",
@@ -305,16 +360,27 @@ fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixt
 
 	assert!(Has("Require/Binaries.json", "Require"));
 
-	assert!(Has("Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs", "VSCodeSchema"));
+	assert!(Has(
+		"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+		"VSCodeSchema"
+	));
 
-	assert!(Has("Element/Rest/Configuration/Source/Fact/Scan/Collect.rs", "Service"));
+	assert!(Has(
+		"Element/Rest/Configuration/Source/Fact/Scan/Collect.rs",
+		"Service"
+	));
 
-	assert!(Has("Element/Rest/Configuration/Source/Fact/Manifest.rs", "RouteShell"));
+	assert!(Has(
+		"Element/Rest/Configuration/Source/Fact/Manifest.rs",
+		"RouteShell"
+	));
 
 	assert!(
-		Rest::Fact::Family::Of_Section("Target/Knowledge.redb#Contract.Service")
-			.iter()
-			.any(|Each| Each.Name == "Service")
+		Rest::Fact::Family::Of_Section(
+			"Target/Knowledge.redb#Contract.Service"
+		)
+		.iter()
+		.any(|Each| Each.Name == "Service")
 	);
 
 	assert!(
@@ -333,14 +399,18 @@ fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixt
 		Fixture.iter().map(|Each| Each.Name).collect::<Vec<_>>()
 	);
 
-	let Selector = vec![String::from("Target/Knowledge.redb#Upstream.Contribution")];
+	let Selector =
+		vec![String::from("Target/Knowledge.redb#Upstream.Contribution")];
 
 	let Query = Impact::Query(&Root, &Selector).expect("selector impact");
 
 	assert!(Query.Fact_Families.iter().any(|Each| Each == "Contribution"));
 
 	assert!(
-		Query.Producers.iter().any(|Each| Each == "Rest.Fact.Upstream.Contribution"),
+		Query
+			.Producers
+			.iter()
+			.any(|Each| Each == "Rest.Fact.Upstream.Contribution"),
 		"{:?}",
 		Query.Producers
 	);
@@ -359,16 +429,24 @@ fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixt
 
 	let Output_Query = Impact::Query(&Root, &Output).expect("output impact");
 
-	assert!(Output_Query.Fact_Families.iter().any(|Each| Each == "VSCodeSchema"));
+	assert!(
+		Output_Query.Fact_Families.iter().any(|Each| Each == "VSCodeSchema")
+	);
 
 	assert!(
-		Output_Query.Producers.iter().any(|Each| Each == "Rest.Fact.Upstream.VSCodeSchema"),
+		Output_Query
+			.Producers
+			.iter()
+			.any(|Each| Each == "Rest.Fact.Upstream.VSCodeSchema"),
 		"{:?}",
 		Output_Query.Producers
 	);
 
 	assert!(
-		Output_Query.Producers.iter().any(|Each| Each == "Mountain.Consumer.RestVSCodeFacts"),
+		Output_Query
+			.Producers
+			.iter()
+			.any(|Each| Each == "Mountain.Consumer.RestVSCodeFacts"),
 		"{:?}",
 		Output_Query.Producers
 	);
@@ -380,70 +458,70 @@ fn fact_family_declaration_maps_sources_selectors_outputs_and_excludes_test_fixt
 fn impact_graph_closure_terminates_on_cycles_and_is_deterministic() {
 	let Rows = vec![
 		Graph::Row {
-			From_Kind:Graph::Node_Kind::Producer,
+			From_Kind: Graph::Node_Kind::Producer,
 
-			From:String::from("A"),
+			From: String::from("A"),
 
-			Relation:Graph::Relation::Produces,
+			Relation: Graph::Relation::Produces,
 
-			To_Kind:Graph::Node_Kind::Artifact,
+			To_Kind: Graph::Node_Kind::Artifact,
 
-			To:String::from("O1"),
+			To: String::from("O1"),
 		},
 		Graph::Row {
-			From_Kind:Graph::Node_Kind::Artifact,
+			From_Kind: Graph::Node_Kind::Artifact,
 
-			From:String::from("O1"),
+			From: String::from("O1"),
 
-			Relation:Graph::Relation::Consumes,
+			Relation: Graph::Relation::Consumes,
 
-			To_Kind:Graph::Node_Kind::Producer,
+			To_Kind: Graph::Node_Kind::Producer,
 
-			To:String::from("B"),
+			To: String::from("B"),
 		},
 		Graph::Row {
-			From_Kind:Graph::Node_Kind::Producer,
+			From_Kind: Graph::Node_Kind::Producer,
 
-			From:String::from("B"),
+			From: String::from("B"),
 
-			Relation:Graph::Relation::Produces,
+			Relation: Graph::Relation::Produces,
 
-			To_Kind:Graph::Node_Kind::Artifact,
+			To_Kind: Graph::Node_Kind::Artifact,
 
-			To:String::from("O2"),
+			To: String::from("O2"),
 		},
 		Graph::Row {
-			From_Kind:Graph::Node_Kind::Artifact,
+			From_Kind: Graph::Node_Kind::Artifact,
 
-			From:String::from("O2"),
+			From: String::from("O2"),
 
-			Relation:Graph::Relation::Consumes,
+			Relation: Graph::Relation::Consumes,
 
-			To_Kind:Graph::Node_Kind::Producer,
+			To_Kind: Graph::Node_Kind::Producer,
 
-			To:String::from("A"),
+			To: String::from("A"),
 		},
 		Graph::Row {
-			From_Kind:Graph::Node_Kind::Producer,
+			From_Kind: Graph::Node_Kind::Producer,
 
-			From:String::from("B"),
+			From: String::from("B"),
 
-			Relation:Graph::Relation::Produces,
+			Relation: Graph::Relation::Produces,
 
-			To_Kind:Graph::Node_Kind::Artifact,
+			To_Kind: Graph::Node_Kind::Artifact,
 
-			To:String::from("O3"),
+			To: String::from("O3"),
 		},
 		Graph::Row {
-			From_Kind:Graph::Node_Kind::Artifact,
+			From_Kind: Graph::Node_Kind::Artifact,
 
-			From:String::from("O3"),
+			From: String::from("O3"),
 
-			Relation:Graph::Relation::Consumes,
+			Relation: Graph::Relation::Consumes,
 
-			To_Kind:Graph::Node_Kind::Producer,
+			To_Kind: Graph::Node_Kind::Producer,
 
-			To:String::from("C"),
+			To: String::from("C"),
 		},
 	];
 
@@ -457,7 +535,6 @@ fn impact_graph_closure_terminates_on_cycles_and_is_deterministic() {
 
 	assert_eq!(
 		First,
-
 		vec![String::from("A"), String::from("B"), String::from("C")]
 	);
 
@@ -516,7 +593,9 @@ fn impact_handles_rename_both_sides_and_empty_changes() {
 
 	assert!(Query.Fact_Families.iter().any(|Each| Each == "Service"));
 
-	assert!(Query.Producers.iter().any(|Each| Each == "Maintain.Codegen.Protocol"));
+	assert!(
+		Query.Producers.iter().any(|Each| Each == "Maintain.Codegen.Protocol")
+	);
 
 	Assert_Equivalent(&Root, &Parsed, &Query);
 
@@ -532,13 +611,20 @@ fn impact_handles_rename_both_sides_and_empty_changes() {
 			.any(|Each| Each.Name == "Service")
 	);
 
-	let Source = vec![String::from("Element/Rest/Configuration/Source/Fact/Scan/Collect.rs")];
+	let Source = vec![String::from(
+		"Element/Rest/Configuration/Source/Fact/Scan/Collect.rs",
+	)];
 
 	let Source_Query = Impact::Query(&Root, &Source).expect("source impact");
 
 	assert!(Source_Query.Fact_Families.iter().any(|Each| Each == "Service"));
 
-	assert!(Source_Query.Producers.iter().any(|Each| Each == "Maintain.Codegen.Services"));
+	assert!(
+		Source_Query
+			.Producers
+			.iter()
+			.any(|Each| Each == "Maintain.Codegen.Services")
+	);
 
 	assert!(Source_Query.Stages.iter().any(|Each| Each == "rest-inspect-fact"));
 
@@ -547,7 +633,10 @@ fn impact_handles_rename_both_sides_and_empty_changes() {
 
 #[test]
 fn impact_shards_map_file_owner_generator_and_section() {
-	assert_eq!(Shards::Of_Section("Contract.Service"), vec![String::from("Contract")]);
+	assert_eq!(
+		Shards::Of_Section("Contract.Service"),
+		vec![String::from("Contract")]
+	);
 
 	assert_eq!(
 		Shards::Of_Section("Target/Knowledge.redb#Upstream.Contribution"),
@@ -567,7 +656,9 @@ fn impact_shards_map_file_owner_generator_and_section() {
 
 	assert!(File.iter().any(|Each| Each == "Contract"), "{:?}", File);
 
-	let Source = Shards::Of_File("Element/Rest/Configuration/Source/Fact/Scan/Collect.rs");
+	let Source = Shards::Of_File(
+		"Element/Rest/Configuration/Source/Fact/Scan/Collect.rs",
+	);
 
 	assert!(Source.iter().any(|Each| Each == "Contract"), "{:?}", Source);
 
@@ -579,7 +670,7 @@ fn impact_shards_map_file_owner_generator_and_section() {
 
 	let Owner = Shards::Of_Owner("Maintain");
 
-	let All:Vec<String> = Store::Shard::All::Fn()
+	let All: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Each| Each.Name().to_string())
 		.collect();
@@ -591,8 +682,8 @@ fn impact_shards_map_file_owner_generator_and_section() {
 	assert_eq!(Shards::Of_File(""), Vec::<String>::new());
 }
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-test-impact-graph",
@@ -639,7 +730,10 @@ fn impact_persist_round_trips_compact_rows_and_load_verifies() {
 	assert_eq!(Second.Graph_Digest, First.Graph_Digest);
 
 	if First.Recorded {
-		assert!(Second.Hit, "a recorded graph object must hit on the next persist");
+		assert!(
+			Second.Hit,
+			"a recorded graph object must hit on the next persist"
+		);
 	}
 
 	let Loaded = Impact::Load(&Temp.Root).expect("load graph");
@@ -705,17 +799,24 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 
 	assert_eq!(
 		JSON["cross_shard"],
-
 		serde_json::json!(
-			Query.Cross_Shard.iter().map(|Each| Each.To_JSON()).collect::<Vec<_>>()
+			Query
+				.Cross_Shard
+				.iter()
+				.map(|Each| Each.To_JSON())
+				.collect::<Vec<_>>()
 		)
 	);
 
 	let Reasons = Query.Reasons();
 
-	assert!(Reasons.iter().any(|Each| Each.contains("cross-shard invalidation")));
+	assert!(
+		Reasons.iter().any(|Each| Each.contains("cross-shard invalidation"))
+	);
 
-	assert!(Reasons.iter().any(|Each| Each.contains("cross-owner invalidation")));
+	assert!(
+		Reasons.iter().any(|Each| Each.contains("cross-owner invalidation"))
+	);
 
 	let Stage_Reasons = Query.Stage_Reasons(
 		LibraryMaintain::Build::Pipeline::Stage::RestInspectFact.ID(),
@@ -727,13 +828,16 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 		Stage_Reasons
 	);
 
-	let Request = Select::Request { Affected:Changed.clone(), ..Default::default() };
+	let Request =
+		Select::Request { Affected: Changed.clone(), ..Default::default() };
 
-	let From_Request = Impact::Closure_JSON(&Root, &Request).expect("closure json");
+	let From_Request =
+		Impact::Closure_JSON(&Root, &Request).expect("closure json");
 
 	assert_eq!(From_Request, JSON);
 
-	let From_Plan = Impact::Closure_From_Plan(&Root, &Query.Plan).expect("closure plan");
+	let From_Plan =
+		Impact::Closure_From_Plan(&Root, &Query.Plan).expect("closure plan");
 
 	assert_eq!(From_Plan, JSON);
 
@@ -753,7 +857,8 @@ fn impact_cross_dependencies_are_deterministic_and_transitive() {
 		assert_ne!(Edge.From, Edge.To);
 	}
 
-	let Again = Impact::Cross::Shard_Dependencies().expect("shard dependencies again");
+	let Again =
+		Impact::Cross::Shard_Dependencies().expect("shard dependencies again");
 
 	assert_eq!(Dependencies, Again);
 
@@ -781,7 +886,8 @@ fn impact_cross_dependencies_are_deterministic_and_transitive() {
 		assert!(Shards.contains(&Edge.From) && Shards.contains(&Edge.To));
 	}
 
-	let Owners = Impact::Cross::Owner_Dependencies().expect("owner dependencies");
+	let Owners =
+		Impact::Cross::Owner_Dependencies().expect("owner dependencies");
 
 	assert!(!Owners.is_empty());
 
@@ -790,10 +896,8 @@ fn impact_cross_dependencies_are_deterministic_and_transitive() {
 
 	assert_eq!(Owners, Owners_Again);
 
-	let (Impacted, Owner_Edges) = Impact::Cross::Owner_Invalidation_Of(
-		&Graph,
-		&[String::from("Rest")],
-	);
+	let (Impacted, Owner_Edges) =
+		Impact::Cross::Owner_Invalidation_Of(&Graph, &[String::from("Rest")]);
 
 	assert!(Impacted.iter().any(|Each| Each == "Rest"));
 
@@ -809,7 +913,7 @@ fn test_impact_plan_carries_impact_closure() {
 	let Root = Root();
 
 	let Request = LibraryMaintain::Test::Impact::Request {
-		Affected:vec![String::from(
+		Affected: vec![String::from(
 			"Element/Common/Configuration/Source/Endpoint/Table.rs",
 		)],
 
@@ -822,7 +926,10 @@ fn test_impact_plan_carries_impact_closure() {
 	assert_eq!(Plan.Impact.Mode, Select::Mode::Selected);
 
 	assert!(
-		Plan.Impact.Producers.iter().any(|Each| Each == "Maintain.Codegen.Endpoint"),
+		Plan.Impact
+			.Producers
+			.iter()
+			.any(|Each| Each == "Maintain.Codegen.Endpoint"),
 		"{:?}",
 		Plan.Impact.Producers
 	);
@@ -856,22 +963,24 @@ fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
 	let Root = Root();
 
 	let Request = Select::Request {
-		Generators:vec![String::from("Maintain.Codegen.Protocol")],
+		Generators: vec![String::from("Maintain.Codegen.Protocol")],
 
 		..Default::default()
 	};
 
-	let Query = Impact::Query_Request(&Root, &Request).expect("generator impact");
+	let Query =
+		Impact::Query_Request(&Root, &Request).expect("generator impact");
 
 	for ID in &Query.Stages {
-		let Node = Stage::From_ID(ID).expect("impact stage must resolve to Stage");
+		let Node =
+			Stage::From_ID(ID).expect("impact stage must resolve to Stage");
 
 		assert_eq!(Node.ID(), ID);
 
 		assert_eq!(Node.Checkpoint_Key(), ID);
 	}
 
-	let Ordered:Vec<String> = Stage::All()
+	let Ordered: Vec<String> = Stage::All()
 		.iter()
 		.map(|Each| Each.ID().to_string())
 		.filter(|Each| Query.Stages.contains(Each))
@@ -883,10 +992,12 @@ fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
 
 	assert!(Query.Stages.iter().any(|Each| Each == Stage::Gate.ID()));
 
-	assert!(Query
-		.Stage_Reasons(Stage::Codegen.ID())
-		.iter()
-		.any(|Each| Each.contains("producer")));
+	assert!(
+		Query
+			.Stage_Reasons(Stage::Codegen.ID())
+			.iter()
+			.any(|Each| Each.contains("producer"))
+	);
 }
 
 #[test]
@@ -894,7 +1005,7 @@ fn impact_closure_json_matches_report_selection_projections() {
 	let Root = Root();
 
 	let Request = Select::Request {
-		Affected:vec![String::from(
+		Affected: vec![String::from(
 			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 		)],
 
@@ -947,7 +1058,10 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(Counts.Owners.Value(), Closure.Owners.len() as u64);
 
-	assert_eq!(Counts.Fact_Families.Value(), Closure.Fact_Families.len() as u64);
+	assert_eq!(
+		Counts.Fact_Families.Value(),
+		Closure.Fact_Families.len() as u64
+	);
 
 	assert_eq!(Counts.Producers.Value(), Closure.Producers.len() as u64);
 
@@ -980,12 +1094,17 @@ fn impact_closure_json_matches_report_selection_projections() {
 	assert_eq!(Counts.Full_Fallback, Closure.Full_Fallback);
 
 	let Selection =
-		LibraryMaintain::Performance::Metrics::Selection::From_Plan(&Query.Plan)
-			.With_Closure(&Closure);
+		LibraryMaintain::Performance::Metrics::Selection::From_Plan(
+			&Query.Plan,
+		)
+		.With_Closure(&Closure);
 
 	let Selection_Impact = Selection.Impact.as_ref().expect("selection impact");
 
-	assert_eq!(Selection_Impact.Producers.Value(), Closure.Producers.len() as u64);
+	assert_eq!(
+		Selection_Impact.Producers.Value(),
+		Closure.Producers.len() as u64
+	);
 
 	assert_eq!(Selection_Impact.Total, Counts.Total);
 
@@ -1008,11 +1127,12 @@ fn impact_closure_json_matches_report_selection_projections() {
 
 	assert_eq!(Empty.To_JSON()["schema"], "Land.ImpactClosure/1");
 
-	assert!(Empty.To_JSON()["owners"]
-		.as_array()
-		.is_some_and(|Each| Each.is_empty()));
+	assert!(
+		Empty.To_JSON()["owners"]
+			.as_array()
+			.is_some_and(|Each| Each.is_empty())
+	);
 }
 
 use LibraryMaintain::Build::Pipeline::Stage;
-
 use TestSupport::{Environment, Scratch, Serial};

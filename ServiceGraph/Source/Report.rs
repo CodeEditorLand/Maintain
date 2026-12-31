@@ -24,11 +24,11 @@ pub mod JSON {
 
 	/// Build the machine-readable report from a validation result.
 	pub fn Fn(
-		Validation:&crate::Result::ServiceGraphResultRow,
+		Validation: &crate::Result::ServiceGraphResultRow,
 
-		Disabled:&[String],
+		Disabled: &[String],
 
-		Sides:&[String],
+		Sides: &[String],
 	) -> serde_json::Value {
 		let Errors = Validation
 			.Findings
@@ -39,30 +39,23 @@ pub mod JSON {
 		let DisabledImpact = match Disabled.is_empty() {
 			true => Vec::new(),
 
-			false => {
-				crate::DisabledImpact::Fn(
-					&Validation.Graph,
-					Disabled,
-				)
-			},
+			false => crate::DisabledImpact::Fn(&Validation.Graph, Disabled),
 		};
 
 		let Profile = match Sides.is_empty() {
 			true => serde_json::Value::Null,
 
 			false => {
-				serde_json::to_value(
-					&crate::ProfileReachability::Fn(
-						Validation,
-						&crate::Profile::ServiceGraphProfile {
-							ReachableSides:Sides.to_vec(),
+				serde_json::to_value(&crate::ProfileReachability::Fn(
+					Validation,
+					&crate::Profile::ServiceGraphProfile {
+						ReachableSides: Sides.to_vec(),
 
-							DisabledModules:Disabled.to_vec(),
+						DisabledModules: Disabled.to_vec(),
 
-							IncludeUnknown:false,
-						},
-					),
-				)
+						IncludeUnknown: false,
+					},
+				))
 				.unwrap_or(serde_json::Value::Null)
 			},
 		};

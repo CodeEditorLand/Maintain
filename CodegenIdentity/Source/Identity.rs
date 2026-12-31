@@ -18,9 +18,10 @@
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
 //!   `Enum::Manifest` from `Decode::Required`).
-//! - `MUST NOT` write in `DryRun`: both `Generator::Codegen::Engine::Emit::Write` and
-//!   `Generator::Codegen::Engine::Emit::Apply` receive the flag and compare without
-//!   writing (mechanism: the flag is forwarded to the generation effect
+//! - `MUST NOT` write in `DryRun`: both
+//!   `Generator::Codegen::Engine::Emit::Write` and
+//!   `Generator::Codegen::Engine::Emit::Apply` receive the flag and compare
+//!   without writing (mechanism: the flag is forwarded to the generation effect
 //!   interpreter).
 //!
 //! ## Limits

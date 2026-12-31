@@ -18,13 +18,13 @@ use super::{ParseArgument, Resolve, Server};
 
 /// Serve one Rest tree as a read-only static HTTP host.
 pub fn Fn(
-	Root:Option<PathBuf>,
+	Root: Option<PathBuf>,
 
-	Host:Option<String>,
+	Host: Option<String>,
 
-	Port:Option<u16>,
+	Port: Option<u16>,
 
-	Arguments:Vec<String>,
+	Arguments: Vec<String>,
 ) -> ErrorResultType<()> {
 	let Parsed = ParseArgument::Fn(&Arguments);
 
@@ -60,4 +60,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

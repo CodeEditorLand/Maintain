@@ -1,7 +1,7 @@
 //! # RunResolve::MergeShellEnvironment: the second layer
 
 /// Merge the shell variables the build system owns, the second layer.
-pub(crate) fn Fn(Environment:&mut BBTreeMap<String, String>) {
+pub(crate) fn Fn(Environment: &mut BBTreeMap<String, String>) {
 	for Variable in super::ShellVariables::Const
 		.iter()
 		.copied()

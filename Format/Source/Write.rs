@@ -19,6 +19,6 @@
 //!   `Hosted::Platform::Retry_Lock`, not here.
 
 /// Write `Bytes` to `Path`, retrying transient filesystem locks.
-pub fn Fn(Path:&std::path::Path, Bytes:&[u8]) -> std::io::Result<()> {
+pub fn Fn(Path: &std::path::Path, Bytes: &[u8]) -> std::io::Result<()> {
 	Hosted::Platform::Retry_Lock::Write(Path, Bytes)
 }

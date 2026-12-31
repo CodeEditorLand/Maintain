@@ -7,9 +7,9 @@
 //!   `RoutePolicies.ts` through
 //!   `Common::Domain::Route::Project::RoutePolicies`, Wind's `RouteCatalog.ts`
 //!   through `Common::Domain::Route::Project::RouteCatalog` and Wind's
-//!   `RoutePresets.ts` through
-//!   `Common::Domain::Route::Project::RoutePresets`, write each only when its
-//!   bytes differ and `DryRun` is false, and return whether any file changed.
+//!   `RoutePresets.ts` through `Common::Domain::Route::Project::RoutePresets`,
+//!   write each only when its bytes differ and `DryRun` is false, and return
+//!   whether any file changed.
 //! - `MUST` derive every byte from the Common renderers (mechanism: the Common
 //!   renderers are the only text source; no route, policy, shape, axis, status
 //!   or note is repeated here).
@@ -34,7 +34,7 @@
 //!   LF-terminated.
 
 /// Emit the generated route TypeScript projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	Common::Domain::Route::Routes::Validate().map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("route table: {Cause}"))
 	})?;
@@ -47,20 +47,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		RuntimeErrorEnum::Manifest(format!("overlay table: {Cause}"))
 	})?;
 
-	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
-		&::Generator::Provenance::Digest::Directory(&LandRoot.join(
-			"Element/Common/Configuration/Source/Domain/Route",
-		))
-		.map(|(SHA, _)| SHA)
-		.unwrap_or_default(),
-		&::Generator::Provenance::Digest::Directory(&LandRoot.join(
-			"Element/Common/Configuration/Source/Domain/RouteShell",
-		))
-		.map(|(SHA, _)| SHA)
-		.unwrap_or_default(),
-	]);
+	let Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+			&::Generator::Provenance::Digest::Directory(
+				&LandRoot
+					.join("Element/Common/Configuration/Source/Domain/Route"),
+			)
+			.map(|(SHA, _)| SHA)
+			.unwrap_or_default(),
+			&::Generator::Provenance::Digest::Directory(
+				&LandRoot.join(
+					"Element/Common/Configuration/Source/Domain/RouteShell",
+				),
+			)
+			.map(|(SHA, _)| SHA)
+			.unwrap_or_default(),
+		]);
 
-	let Projections:[(&str, &str, &str, fn() -> String); 12] = [
+	let Projections: [(&str, &str, &str, fn() -> String); 12] = [
 		(
 			"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
 			"Codegen::Generator::Route::RoutePolicies/1",
@@ -154,21 +158,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 }
 
 fn Render_Dimension_Shell() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Shell").unwrap_or_default()
+	Common::Domain::Route::Project::Dimension_TypeScript("Shell")
+		.unwrap_or_default()
 }
 
 fn Render_Dimension_Workbench() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Workbench").unwrap_or_default()
+	Common::Domain::Route::Project::Dimension_TypeScript("Workbench")
+		.unwrap_or_default()
 }
 
 fn Render_Dimension_ExtensionHost() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("ExtensionHost").unwrap_or_default()
+	Common::Domain::Route::Project::Dimension_TypeScript("ExtensionHost")
+		.unwrap_or_default()
 }
 
 fn Render_Dimension_Transport() -> String {
-	Common::Domain::Route::Project::Dimension_TypeScript("Transport").unwrap_or_default()
+	Common::Domain::Route::Project::Dimension_TypeScript("Transport")
+		.unwrap_or_default()
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -18,9 +18,9 @@
 /// Typed input of the service-graph derivation domain.
 #[derive(Debug, Clone)]
 pub struct Input {
-	pub Root:std::path::PathBuf,
+	pub Root: std::path::PathBuf,
 
-	pub Options:crate::Options::ServiceGraphOptionsRow,
+	pub Options: crate::Options::ServiceGraphOptionsRow,
 }
 
 /// Run the service-graph derivation over `Input` (pure compute, no writes).
@@ -28,7 +28,9 @@ pub struct Input {
 /// # Errors
 ///
 /// Returns an error when the facts or sources cannot be read or parsed.
-pub fn Fn(Input:&Input) -> Result<crate::Result::ServiceGraphResultRow, String> {
+pub fn Fn(
+	Input: &Input,
+) -> Result<crate::Result::ServiceGraphResultRow, String> {
 	crate::Validate::Fn(&Input.Root, &Input.Options)
 }
 
@@ -45,6 +47,9 @@ pub type InputContainer = Carrier::Row<InputKind>;
 impl Input {
 	/// Wraps this Input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputContainer {
-		InputContainer::From_Body(String::from("ServiceGraphInput"), self.clone())
+		InputContainer::From_Body(
+			String::from("ServiceGraphInput"),
+			self.clone(),
+		)
 	}
 }

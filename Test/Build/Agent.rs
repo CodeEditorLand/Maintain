@@ -38,8 +38,8 @@
 )]
 
 /// Decode the compact generated AgentDirectories rows back into owned tuples.
-fn Decode_Rows(Text:&str) -> Vec<(String, bool, String, String, String)> {
-	let Between = |Start:&str, End:&str| -> String {
+fn Decode_Rows(Text: &str) -> Vec<(String, bool, String, String, String)> {
+	let Between = |Start: &str, End: &str| -> String {
 		let From = Text.find(Start).expect("start marker") + Start.len();
 
 		let Rest = &Text[From..];
@@ -49,35 +49,30 @@ fn Decode_Rows(Text:&str) -> Vec<(String, bool, String, String, String)> {
 		Rest[..To].to_string()
 	};
 
-	let Strings:Vec<String> = Between(
-		"const STRINGS: &[&str] = &[",
-		"];",
-	)
-	.lines()
-	.map(str::trim)
-	.filter(|Line| !Line.is_empty())
-	.map(|Line| {
-		serde_json::from_str::<String>(Line.trim_end_matches(','))
-			.expect("pool string")
-	})
-	.collect();
+	let Strings: Vec<String> = Between("const STRINGS: &[&str] = &[", "];")
+		.lines()
+		.map(str::trim)
+		.filter(|Line| !Line.is_empty())
+		.map(|Line| {
+			serde_json::from_str::<String>(Line.trim_end_matches(','))
+				.expect("pool string")
+		})
+		.collect();
 
-	let Column = |Name:&str| -> Vec<usize> {
+	let Column = |Name: &str| -> Vec<usize> {
 		let Marker = format!("const {Name}: &[");
 
 		let From = Text.find(&Marker).expect("column marker") + Marker.len();
 
 		let Rest = &Text[From..];
 
-		let Body = Rest
-			.split_once("= &[")
-			.map(|(_, Each)| Each)
-			.expect("column body");
+		let Body =
+			Rest.split_once("= &[").map(|(_, Each)| Each).expect("column body");
 
 		let To = Body.find("];").expect("column end");
 
 		Body[..To]
-			.split(|Character:char| !Character.is_ascii_digit())
+			.split(|Character: char| !Character.is_ascii_digit())
 			.filter(|Part| !Part.is_empty())
 			.map(|Part| Part.parse::<usize>().expect("column index"))
 			.collect()
@@ -91,8 +86,8 @@ fn Decode_Rows(Text:&str) -> Vec<(String, bool, String, String, String)> {
 
 	let Origin = Column("ROW_ORIGIN");
 
-	let Create:Vec<bool> = Between("const ROW_CREATE: &[bool] = &[", "];")
-		.split(|Character:char| !Character.is_ascii_alphabetic())
+	let Create: Vec<bool> = Between("const ROW_CREATE: &[bool] = &[", "];")
+		.split(|Character: char| !Character.is_ascii_alphabetic())
 		.filter(|Part| *Part == "true" || *Part == "false")
 		.map(|Part| Part == "true")
 		.collect();
@@ -148,9 +143,7 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 		);
 	}
 
-	let Created = |Path:&str| {
-		Decoded.iter().any(|Row| Row.0 == Path && Row.1)
-	};
+	let Created = |Path: &str| Decoded.iter().any(|Row| Row.0 == Path && Row.1);
 
 	assert!(
 		Created(".claude/agents"),

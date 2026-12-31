@@ -27,14 +27,14 @@
 //! - Each projection probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Verbatim`/`Emit::Skip::Begin` with the canonical registry
 //!   material, renderer identity and producer before rendering; a hit whose
-//!   existing output still has its recorded SHA-256 skips rendering and writing,
-//!   missed projections render concurrently on the bounded ordered pool, then
-//!   write verbatim through `Hosted::File::WriteChanged` in declaration order
-//!   (or compare on a dry run) and record their pre-render markers on a real
-//!   run.
-//! - After the projections, `CodegenOutput::Output::Prune::Fn` deletes every file
-//!   under `Element/Common/TypeScript/Generated/EnvironmentRegistry` that is
-//!   not `Reader.ts` or a current `<Owner>.ts`, so a removed owner leaves no
+//!   existing output still has its recorded SHA-256 skips rendering and
+//!   writing, missed projections render concurrently on the bounded ordered
+//!   pool, then write verbatim through `Hosted::File::WriteChanged` in
+//!   declaration order (or compare on a dry run) and record their pre-render
+//!   markers on a real run.
+//! - After the projections, `CodegenOutput::Output::Prune::Fn` deletes every
+//!   file under `Element/Common/TypeScript/Generated/EnvironmentRegistry` that
+//!   is not `Reader.ts` or a current `<Owner>.ts`, so a removed owner leaves no
 //!   stale module behind (a dry run reports it without deleting).
 //! - Refuses a write failure as `Enum::Manifest`.
 //!
@@ -50,7 +50,7 @@
 //! accessor projections.
 
 /// Emit the generated Rust and TypeScript environment accessors.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Rust_At = LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs");
 
 	let TypeScript_At = LandRoot
@@ -67,7 +67,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 			"environment-registry",
 		]);
 
-	let mut Jobs:Vec<::CodegenOutput::Output::Batch::Verbatim_Job> = vec![
+	let mut Jobs: Vec<::CodegenOutput::Output::Batch::Verbatim_Job> = vec![
 		::CodegenOutput::Output::Batch::Verbatim_Job {
 			At: Rust_At,
 			Producer,
@@ -119,9 +119,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		});
 	}
 
-	let mut Changed = ::CodegenOutput::Output::Batch::Verbatim(LandRoot, DryRun, Jobs)?;
+	let mut Changed =
+		::CodegenOutput::Output::Batch::Verbatim(LandRoot, DryRun, Jobs)?;
 
-	let mut Keep:Vec<String> =
+	let mut Keep: Vec<String> =
 		Vec::with_capacity(Hosted::Environment::Render::Owners().len() + 1);
 
 	Keep.push(String::from("Reader.ts"));
@@ -143,4 +144,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

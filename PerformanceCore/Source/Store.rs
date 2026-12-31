@@ -27,12 +27,12 @@
 //!   caller's files and are not read by the gate.
 
 /// The existing stage-cache manager for the Land root.
-pub fn Manager(Root:&std::path::Path) -> Hosted::Cache::Manager::Manager {
+pub fn Manager(Root: &std::path::Path) -> Hosted::Cache::Manager::Manager {
 	Hosted::Stage::Cache::Manager_Of(Root)
 }
 
 /// The fixed cache key for one performance report slot.
-pub fn Key(Name:&str) -> Result<Hosted::Cache::Key::Key, String> {
+pub fn Key(Name: &str) -> Result<Hosted::Cache::Key::Key, String> {
 	let Producer = Hosted::Stage::Digest_Text("land.performance.producer/1");
 
 	let Source = Hosted::Stage::Digest_Text("land.performance.source/1");
@@ -46,10 +46,10 @@ pub fn Key(Name:&str) -> Result<Hosted::Cache::Key::Key, String> {
 }
 
 /// Read one stored performance payload; miss or stale is `None`.
-pub fn Read_As<T:serde::de::DeserializeOwned>(
-	Root:&std::path::Path,
+pub fn Read_As<T: serde::de::DeserializeOwned>(
+	Root: &std::path::Path,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Option<T>, String> {
 	let Key = Key(Name)?;
 
@@ -67,12 +67,12 @@ pub fn Read_As<T:serde::de::DeserializeOwned>(
 
 /// Store one serde-typed performance payload atomically in the existing cache
 /// owner.
-pub fn Write_As<T:serde::Serialize>(
-	Root:&std::path::Path,
+pub fn Write_As<T: serde::Serialize>(
+	Root: &std::path::Path,
 
-	Name:&str,
+	Name: &str,
 
-	Value:&T,
+	Value: &T,
 ) -> Result<(), String> {
 	let Key = Key(Name)?;
 
@@ -81,9 +81,9 @@ pub fn Write_As<T:serde::Serialize>(
 
 /// Read one stored performance report; miss or stale is `None`.
 pub fn Read(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Option<Hosted::Stage::Budget::Report>, String> {
 	let Report = Read_As::<Hosted::Stage::Budget::Report>(Root, Name)?;
 
@@ -105,11 +105,11 @@ pub fn Read(
 
 /// Store one typed performance report atomically in the existing cache owner.
 pub fn Write(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Name:&str,
+	Name: &str,
 
-	Report:&Hosted::Stage::Budget::Report,
+	Report: &Hosted::Stage::Budget::Report,
 ) -> Result<(), String> {
 	Write_As(Root, Name, Report)
 }

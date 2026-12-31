@@ -23,9 +23,9 @@
 /// Returns an error when a Mountain source file cannot be read or parsed as
 /// Rust.
 pub fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Options:&crate::Options::ServiceGraphOptionsRow,
+	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Tauri::ServiceGraphTauri, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
@@ -38,66 +38,66 @@ pub fn Fn(
 
 	let Files = crate::WalkFiles::Fn(&SourceRoot, &[".rs"]);
 
-	let mut Consumers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Consumers: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
-	let mut Providers:Vec<crate::Model::TauriProvider> =
-		Vec::new();
+	let mut Providers: Vec<crate::Model::TauriProvider> = Vec::new();
 
-	let mut Texts:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Texts: BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut AliasesByFile:BBTreeMap<String, BBTreeMap<String, String>> =
+	let mut AliasesByFile: BBTreeMap<String, BBTreeMap<String, String>> =
 		BBTreeMap::new();
 
-	let mut DeclaredTypes:BBTreeSet<String> = BBTreeSet::new();
+	let mut DeclaredTypes: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut FieldTypes:BBTreeMap<String, FieldInfo> = BBTreeMap::new();
+	let mut FieldTypes: BBTreeMap<String, FieldInfo> = BBTreeMap::new();
 
 	for File in &Files {
 		let RelativePath =
 			Hosted::Path::Relative::Fn(&SourceRoot, File).unwrap_or_default();
 
-		let Parsed = Hosted::Scan::File::Parsed::<Result<Parsed_Source, String>>(
-			"servicegraph-tauri-source",
-			File,
-			|Text| {
-				let FileAst = syn::parse_file(Text)
-					.map_err(|Why| format!("{RelativePath}: {Why}"))?;
+		let Parsed =
+			Hosted::Scan::File::Parsed::<Result<Parsed_Source, String>>(
+				"servicegraph-tauri-source",
+				File,
+				|Text| {
+					let FileAst = syn::parse_file(Text)
+						.map_err(|Why| format!("{RelativePath}: {Why}"))?;
 
-				let Consumers = crate::ParseStateConsumers::Fn(Text);
+					let Consumers = crate::ParseStateConsumers::Fn(Text);
 
-				let Providers = crate::ParseManageCalls::Fn(Text);
+					let Providers = crate::ParseManageCalls::Fn(Text);
 
-				let Aliases = crate::ParseRustAliases::Fn(Text);
+					let Aliases = crate::ParseRustAliases::Fn(Text);
 
-				let Declared_Types =
-					crate::ParseRustTypeNames::Fn(Text);
+					let Declared_Types = crate::ParseRustTypeNames::Fn(Text);
 
-				let mut Fields:BBTreeMap<String, FieldInfo> = BBTreeMap::new();
+					let mut Fields: BBTreeMap<String, FieldInfo> =
+						BBTreeMap::new();
 
-				let mut Collector = FieldCollector {
-					RelativePath:&RelativePath,
+					let mut Collector = FieldCollector {
+						RelativePath: &RelativePath,
 
-					Out:&mut Fields,
-				};
+						Out: &mut Fields,
+					};
 
-				syn::visit::Visit::visit_file(&mut Collector, &FileAst);
+					syn::visit::Visit::visit_file(&mut Collector, &FileAst);
 
-				Ok(Parsed_Source {
-					Consumers,
+					Ok(Parsed_Source {
+						Consumers,
 
-					Providers,
+						Providers,
 
-					Aliases,
+						Aliases,
 
-					Declared_Types,
+						Declared_Types,
 
-					Fields,
+						Fields,
 
-					Text:Text.to_string(),
-				})
-			},
-		)
-		.map_err(|Why| format!("{}: {Why}", File.display()))?;
+						Text: Text.to_string(),
+					})
+				},
+			)
+			.map_err(|Why| format!("{}: {Why}", File.display()))?;
 
 		let Source = match Parsed.as_ref() {
 			Ok(Value) => Value.clone(),
@@ -111,11 +111,11 @@ pub fn Fn(
 
 		for Expression in Source.Providers {
 			Providers.push(crate::Model::TauriProvider {
-				file:RelativePath.clone(),
+				file: RelativePath.clone(),
 
-				expression:Expression,
+				expression: Expression,
 
-				Type:None,
+				Type: None,
 			});
 		}
 
@@ -133,15 +133,15 @@ pub fn Fn(
 	}
 
 	let Analysis = TauriAnalysis {
-		SourceRoot:&SourceRoot,
+		SourceRoot: &SourceRoot,
 
-		Texts:&Texts,
+		Texts: &Texts,
 
-		AliasesByFile:&AliasesByFile,
+		AliasesByFile: &AliasesByFile,
 
-		DeclaredTypes:&DeclaredTypes,
+		DeclaredTypes: &DeclaredTypes,
 
-		FieldTypes:&FieldTypes,
+		FieldTypes: &FieldTypes,
 	};
 
 	let mut ProvidersWithTypes = Vec::new();
@@ -151,15 +151,15 @@ pub fn Fn(
 			Analysis.ResolveProvider(&Provider.file, &Provider.expression);
 
 		ProvidersWithTypes.push(crate::Model::TauriProvider {
-			file:Provider.file,
+			file: Provider.file,
 
-			expression:Provider.expression,
+			expression: Provider.expression,
 
 			Type,
 		});
 	}
 
-	let ManagedTypes:BBTreeSet<String> = ProvidersWithTypes
+	let ManagedTypes: BBTreeSet<String> = ProvidersWithTypes
 		.iter()
 		.filter_map(|Provider| Provider.Type.clone())
 		.collect();
@@ -169,9 +169,9 @@ pub fn Fn(
 		.filter(|(Type, _)| !ManagedTypes.contains(*Type))
 		.map(|(Type, Files)| {
 			crate::Model::MissingProvider {
-				Type:Type.clone(),
+				Type: Type.clone(),
 
-				files:Files.iter().cloned().collect(),
+				files: Files.iter().cloned().collect(),
 			}
 		})
 		.collect();
@@ -191,7 +191,7 @@ pub fn Fn(
 	Ok(crate::Tauri::ServiceGraphTauri {
 		Consumers,
 
-		Providers:ProvidersWithTypes,
+		Providers: ProvidersWithTypes,
 
 		MissingProviders,
 
@@ -203,36 +203,36 @@ pub fn Fn(
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 struct FieldInfo {
-	file:String,
+	file: String,
 
-	type_:String,
+	type_: String,
 }
 
 /// Everything extracted from one Mountain Rust source in a single parse,
 /// persisted across runs by `Hosted::Scan::File::Parsed` keyed by file stamp.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 struct Parsed_Source {
-	Consumers:Vec<String>,
+	Consumers: Vec<String>,
 
-	Providers:Vec<String>,
+	Providers: Vec<String>,
 
-	Aliases:BBTreeMap<String, String>,
+	Aliases: BBTreeMap<String, String>,
 
-	Declared_Types:BBTreeSet<String>,
+	Declared_Types: BBTreeSet<String>,
 
-	Fields:BBTreeMap<String, FieldInfo>,
+	Fields: BBTreeMap<String, FieldInfo>,
 
-	Text:String,
+	Text: String,
 }
 
 struct FieldCollector<'a> {
-	RelativePath:&'a str,
+	RelativePath: &'a str,
 
-	Out:&'a mut BBTreeMap<String, FieldInfo>,
+	Out: &'a mut BBTreeMap<String, FieldInfo>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
-	fn visit_field(&mut self, Node:&'ast syn::Field) {
+	fn visit_field(&mut self, Node: &'ast syn::Field) {
 		if matches!(Node.vis, syn::Visibility::Public(_)) {
 			if let Some(Ident) = &Node.ident {
 				if !self.Out.contains_key(&Ident.to_string()) {
@@ -250,9 +250,9 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
 								self.Out.insert(
 									Ident.to_string(),
 									FieldInfo {
-										file:self.RelativePath.to_string(),
+										file: self.RelativePath.to_string(),
 
-										type_:Type,
+										type_: Type,
 									},
 								);
 							}
@@ -267,22 +267,22 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
 }
 
 struct TauriAnalysis<'a> {
-	SourceRoot:&'a std::path::Path,
+	SourceRoot: &'a std::path::Path,
 
-	Texts:&'a BBTreeMap<String, String>,
+	Texts: &'a BBTreeMap<String, String>,
 
-	AliasesByFile:&'a BBTreeMap<String, BBTreeMap<String, String>>,
+	AliasesByFile: &'a BBTreeMap<String, BBTreeMap<String, String>>,
 
-	DeclaredTypes:&'a BBTreeSet<String>,
+	DeclaredTypes: &'a BBTreeSet<String>,
 
-	FieldTypes:&'a BBTreeMap<String, FieldInfo>,
+	FieldTypes: &'a BBTreeMap<String, FieldInfo>,
 }
 
 impl<'a> TauriAnalysis<'a> {
-	fn ResolveCratePath(&self, Path:&str) -> Option<String> {
+	fn ResolveCratePath(&self, Path: &str) -> Option<String> {
 		let Rest = Path.strip_prefix("crate::")?;
 
-		let Segments:Vec<&str> =
+		let Segments: Vec<&str> =
 			Rest.split("::").filter(|Each| !Each.is_empty()).collect();
 
 		let TypeName = *Segments.last()?;
@@ -300,9 +300,11 @@ impl<'a> TauriAnalysis<'a> {
 		let Text = match self.Texts.get(&Relative) {
 			Some(Text) => Text.clone(),
 
-			None => Hosted::Scan::File::Text(&At)
-				.ok()
-				.map(|Text| Text.to_string())?,
+			None => {
+				Hosted::Scan::File::Text(&At)
+					.ok()
+					.map(|Text| Text.to_string())?
+			},
 		};
 
 		let File = syn::parse_file(&Text).ok()?;
@@ -336,7 +338,7 @@ impl<'a> TauriAnalysis<'a> {
 		None
 	}
 
-	fn ResolveTypeIn(&self, RelativePath:&str, Token:&str) -> String {
+	fn ResolveTypeIn(&self, RelativePath: &str, Token: &str) -> String {
 		let Clean = Token.trim();
 
 		if matches!(Clean.strip_prefix("Arc").map(|Rest| Rest.trim_start()), Some(Rest) if Rest.starts_with('<'))
@@ -350,7 +352,7 @@ impl<'a> TauriAnalysis<'a> {
 					return Followed;
 				}
 
-				let Parts:Vec<&str> = Target
+				let Parts: Vec<&str> = Target
 					.split("::")
 					.filter(|Each| !Each.is_empty())
 					.collect();
@@ -374,17 +376,17 @@ impl<'a> TauriAnalysis<'a> {
 		Clean.to_string()
 	}
 
-	fn ResolveLet(&self, RelativePath:&str, Variable:&str) -> Option<String> {
+	fn ResolveLet(&self, RelativePath: &str, Variable: &str) -> Option<String> {
 		let Text = self.Texts.get(RelativePath)?.clone();
 
 		let File = syn::parse_file(&Text).ok()?;
 
 		let mut Finder = LetFinder {
-			Source:crate::RustSource::ServiceGraphRustSource::New(&Text),
+			Source: crate::RustSource::ServiceGraphRustSource::New(&Text),
 
-			Variable:Variable.to_string(),
+			Variable: Variable.to_string(),
 
-			Found:None,
+			Found: None,
 		};
 
 		syn::visit::Visit::visit_file(&mut Finder, &File);
@@ -399,7 +401,7 @@ impl<'a> TauriAnalysis<'a> {
 			&syn::parse_str::<syn::Expr>(&Init?).ok()?
 		{
 			if let syn::Expr::Path(Callee) = &*Call.func {
-				let Segments:Vec<String> = Callee
+				let Segments: Vec<String> = Callee
 					.path
 					.segments
 					.iter()
@@ -443,9 +445,9 @@ impl<'a> TauriAnalysis<'a> {
 	fn ResolveProvider(
 		&self,
 
-		RelativePath:&str,
+		RelativePath: &str,
 
-		ExpressionText:&str,
+		ExpressionText: &str,
 	) -> Option<String> {
 		if ExpressionText.starts_with("crate::") {
 			return None;
@@ -454,7 +456,7 @@ impl<'a> TauriAnalysis<'a> {
 		match &syn::parse_str::<syn::Expr>(ExpressionText).ok()? {
 			syn::Expr::Call(Call) => {
 				if let syn::Expr::Path(Callee) = &*Call.func {
-					let Segments:Vec<String> = Callee
+					let Segments: Vec<String> = Callee
 						.path
 						.segments
 						.iter()
@@ -594,15 +596,15 @@ impl<'a> TauriAnalysis<'a> {
 }
 
 struct LetFinder<'a> {
-	Source:crate::RustSource::ServiceGraphRustSource<'a>,
+	Source: crate::RustSource::ServiceGraphRustSource<'a>,
 
-	Variable:String,
+	Variable: String,
 
-	Found:Option<(Option<String>, Option<String>)>,
+	Found: Option<(Option<String>, Option<String>)>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for LetFinder<'a> {
-	fn visit_local(&mut self, Node:&'ast syn::Local) {
+	fn visit_local(&mut self, Node: &'ast syn::Local) {
 		if self.Found.is_none() {
 			let (Pattern, Annotation) = match &Node.pat {
 				syn::Pat::Type(Typed) => {
@@ -628,7 +630,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for LetFinder<'a> {
 	}
 }
 
-fn FirstTypeIdent(Expression:&syn::Expr) -> Option<String> {
+fn FirstTypeIdent(Expression: &syn::Expr) -> Option<String> {
 	match Expression {
 		syn::Expr::Call(Call) => {
 			if let syn::Expr::Path(Callee) = &*Call.func {

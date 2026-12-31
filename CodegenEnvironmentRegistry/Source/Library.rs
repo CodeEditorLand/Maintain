@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules EnvironmentRegistry;
-//!   callers reach them through the external crate path `::CodegenEnvironmentRegistry::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   EnvironmentRegistry; callers reach them through the external crate path
+//!   `::CodegenEnvironmentRegistry::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

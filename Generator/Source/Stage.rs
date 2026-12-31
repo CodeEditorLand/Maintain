@@ -30,10 +30,10 @@
 //!   `Hosted::Stage::Digest_Rows` for certificate digest rows.
 
 /// Forward one stage record to Console telemetry and the shared Hosted ring.
-pub fn Emit(Record:&Hosted::Stage::Record) {
+pub fn Emit(Record: &Hosted::Stage::Record) {
 	let Attributes = Attributes(Record);
 
-	let Borrowed:Vec<(&str, &str)> =
+	let Borrowed: Vec<(&str, &str)> =
 		Attributes.iter().map(|(Key, Value)| (*Key, Value.as_str())).collect();
 
 	Console::Telemetry::Emit::Events::Event_Gated::Fn(
@@ -48,13 +48,13 @@ pub fn Emit(Record:&Hosted::Stage::Record) {
 
 /// Build, emit and return one stage record.
 pub fn Record(
-	Stage:&str,
+	Stage: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Measured:Hosted::Stage::Measured,
+	Measured: Hosted::Stage::Measured,
 
-	Detail:Hosted::Stage::Detail,
+	Detail: Hosted::Stage::Detail,
 ) -> Hosted::Stage::Record {
 	let Record = Hosted::Stage::Record::From(Stage, Owner, Measured, Detail);
 
@@ -65,9 +65,9 @@ pub fn Record(
 
 /// Stable telemetry attributes for one stage record.
 pub fn Attributes(
-	Record:&Hosted::Stage::Record,
+	Record: &Hosted::Stage::Record,
 ) -> Vec<(&'static str, String)> {
-	let mut Out:Vec<(&'static str, String)> = vec![
+	let mut Out: Vec<(&'static str, String)> = vec![
 		("stage.name", Record.Stage.clone()),
 		("stage.owner", Record.Owner.clone()),
 		("stage.wallMilliseconds", Record.Wall_Millis.to_string()),
@@ -97,8 +97,10 @@ pub fn Attributes(
 }
 
 /// SHA-256 over the sorted key and typed value projection of derived rows.
-pub fn Digest_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> String {
-	let mut Entries:Vec<String> = Rows
+pub fn Digest_Derived_Rows(
+	Rows: &[Store::Derived::Row::DerivedRowType],
+) -> String {
+	let mut Entries: Vec<String> = Rows
 		.iter()
 		.map(|Row| format!("{}\t{:?}", Row.Key, Row.Values))
 		.collect();
@@ -117,15 +119,15 @@ pub fn Digest_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Strin
 }
 
 /// SHA-256 of one file when it is readable.
-pub fn Digest_File(At:&std::path::Path) -> Option<String> {
+pub fn Digest_File(At: &std::path::Path) -> Option<String> {
 	Hosted::Digest::File::Fn(At).ok()
 }
 
 /// SHA-256 of one root-relative directory tree when it is readable.
 pub fn Digest_Directory(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Option<String> {
 	Hosted::Certificate::DigestRow::From_Directory(Root, Relative)
 		.ok()

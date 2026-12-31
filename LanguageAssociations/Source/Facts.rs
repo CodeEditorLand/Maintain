@@ -29,124 +29,124 @@ use serde::Deserialize;
 use super::Model::{InputDigest, Supplemental_Schema};
 
 /// Relative path of the knowledge store holding the typed contribution rows.
-pub const Contribution_Path:&str = "Target/Knowledge.redb";
+pub const Contribution_Path: &str = "Target/Knowledge.redb";
 
 /// Canonical section input recorded in the certificate: the contribution
 /// fact rows, not the whole store file.
-pub const Contribution_Fact:&str =
+pub const Contribution_Fact: &str =
 	"Target/Knowledge.redb#Upstream.Contribution";
 
 /// Relative path of the authored supplemental manifest.
-pub const Supplemental_Path:&str =
+pub const Supplemental_Path: &str =
 	"Element/Mountain/Configuration/LanguageAssociations.json";
 
 /// One built-in language declaration from a manifest contribution row.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestLanguage {
-	pub ID:String,
+	pub ID: String,
 
-	pub Aliases:Vec<String>,
+	pub Aliases: Vec<String>,
 
-	pub Extensions:Vec<String>,
-
-	/// `None` when the fact predates the field; `Some(empty)` is a real empty
-	/// declaration.
-	pub Filenames:Option<Vec<String>>,
+	pub Extensions: Vec<String>,
 
 	/// `None` when the fact predates the field; `Some(empty)` is a real empty
 	/// declaration.
-	pub FilenamePatterns:Option<Vec<String>>,
+	pub Filenames: Option<Vec<String>>,
+
+	/// `None` when the fact predates the field; `Some(empty)` is a real empty
+	/// declaration.
+	pub FilenamePatterns: Option<Vec<String>>,
 }
 
 /// One built-in extension manifest's language contribution rows.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestExtension {
-	pub ID:String,
+	pub ID: String,
 
-	pub Directory:String,
+	pub Directory: String,
 
-	pub Languages:Vec<ManifestLanguage>,
+	pub Languages: Vec<ManifestLanguage>,
 }
 
 /// The `Land.VSCodeContributions/1` fact projected to its language rows.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Scanned:usize,
+	pub Scanned: usize,
 
-	pub Skipped:usize,
+	pub Skipped: usize,
 
-	pub Extensions:Vec<ManifestExtension>,
+	pub Extensions: Vec<ManifestExtension>,
 }
 
 /// One supplemental language appended after the built-in manifests.
 #[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct SupplementalLanguage {
-	pub ID:String,
+	pub ID: String,
 
-	pub Aliases:Vec<String>,
+	pub Aliases: Vec<String>,
 
-	pub Extensions:Vec<String>,
+	pub Extensions: Vec<String>,
 
-	pub Filenames:Vec<String>,
+	pub Filenames: Vec<String>,
 
-	pub FilenamePatterns:Vec<String>,
+	pub FilenamePatterns: Vec<String>,
 }
 
 /// One supplemental lowercased alias mapping to an existing language id.
 #[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct SupplementalAlias {
-	pub Alias:String,
+	pub Alias: String,
 
-	pub Language:String,
+	pub Language: String,
 }
 
 /// The authored supplemental manifest.
 #[derive(Clone, Debug, Default, Deserialize, serde::Serialize)]
 #[serde(default)]
 pub struct Supplemental {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Languages:Vec<SupplementalLanguage>,
+	pub Languages: Vec<SupplementalLanguage>,
 
-	pub Aliases:Vec<SupplementalAlias>,
+	pub Aliases: Vec<SupplementalAlias>,
 
-	pub AlwaysIDs:Vec<String>,
+	pub AlwaysIDs: Vec<String>,
 }
 
 /// Typed input facts plus the input digests recorded by the certificate.
 pub struct InputFacts {
-	pub Contributions:ContributionFact,
+	pub Contributions: ContributionFact,
 
-	pub Supplemental:Supplemental,
+	pub Supplemental: Supplemental,
 
-	pub Inputs:Vec<InputDigest>,
+	pub Inputs: Vec<InputDigest>,
 }
 
-fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
+fn Digest_Of(Relative: &str, Bytes: &[u8]) -> InputDigest {
 	InputDigest {
-		Path:Relative.to_string(),
+		Path: Relative.to_string(),
 
-		SHA256:Hosted::Digest::Bytes::Fn(Bytes),
+		SHA256: Hosted::Digest::Bytes::Fn(Bytes),
 
-		Bytes:Bytes.len() as u64,
+		Bytes: Bytes.len() as u64,
 	}
 }
 
 /// Join the typed contribution rows with the supplemental manifest text and
 /// compute their input digests.
 pub fn From_Facts(
-	Contributions:ContributionFact,
+	Contributions: ContributionFact,
 
-	Contribution_Bytes:&[u8],
+	Contribution_Bytes: &[u8],
 
-	Supplemental_Text:&str,
+	Supplemental_Text: &str,
 ) -> Result<InputFacts, String> {
 	if Contributions.Schema != "Land.VSCodeContributions/1" {
 		return Err(format!(
@@ -155,7 +155,7 @@ pub fn From_Facts(
 		));
 	}
 
-	let Supplemental:Supplemental = serde_json::from_str(Supplemental_Text)
+	let Supplemental: Supplemental = serde_json::from_str(Supplemental_Text)
 		.map_err(|Why| {
 			format!(
 				"language-association supplemental {Supplemental_Path}: {Why}"
@@ -172,7 +172,7 @@ pub fn From_Facts(
 	Ok(InputFacts {
 		Contributions,
 		Supplemental,
-		Inputs:vec![
+		Inputs: vec![
 			Digest_Of(Contribution_Fact, Contribution_Bytes),
 			Digest_Of(Supplemental_Path, Supplemental_Text.as_bytes()),
 		],
@@ -180,7 +180,7 @@ pub fn From_Facts(
 }
 
 /// Read both canonical inputs under `Root`.
-pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
+pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 	let Store_Path = Root.join(Contribution_Path);
 
 	let Fact = Store::Upstream::Contribution::Read(&Store_Path).map_err(|Why| {
@@ -192,37 +192,37 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	})?;
 
 	let Contributions = ContributionFact {
-		Schema:Fact.Schema,
+		Schema: Fact.Schema,
 
-		Scanned:Fact.Scanned as usize,
+		Scanned: Fact.Scanned as usize,
 
-		Skipped:Fact.Skipped as usize,
+		Skipped: Fact.Skipped as usize,
 
-		Extensions:Fact
+		Extensions: Fact
 			.Extensions
 			.into_iter()
 			.map(|Each| {
 				ManifestExtension {
-					ID:Each.ID,
+					ID: Each.ID,
 
-					Directory:Each.Directory,
+					Directory: Each.Directory,
 
-					Languages:Each
+					Languages: Each
 						.Languages
 						.into_iter()
 						.map(|Language| {
 							ManifestLanguage {
-								ID:Language.ID,
+								ID: Language.ID,
 
-								Aliases:Language.Aliases.unwrap_or_default(),
+								Aliases: Language.Aliases.unwrap_or_default(),
 
-								Extensions:Language
+								Extensions: Language
 									.Extensions
 									.unwrap_or_default(),
 
-								Filenames:Language.Filenames,
+								Filenames: Language.Filenames,
 
-								FilenamePatterns:Language.FilenamePatterns,
+								FilenamePatterns: Language.FilenamePatterns,
 							}
 						})
 						.collect(),

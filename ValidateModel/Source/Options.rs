@@ -27,43 +27,43 @@ use std::path::PathBuf;
 #[derive(Debug, Clone, Default)]
 pub struct ValidateModelOptionsRow {
 	/// Repository root; `None` resolves through `Runtime::Root`.
-	pub Root:Option<PathBuf>,
+	pub Root: Option<PathBuf>,
 
 	/// Fail on warnings as well as errors.
-	pub Strict:bool,
+	pub Strict: bool,
 
 	/// Print one JSON report.
-	pub JSON:bool,
+	pub JSON: bool,
 
 	/// Suppress `Pass` and `Info` rows.
-	pub Quiet:bool,
+	pub Quiet: bool,
 
 	/// Refresh the shared-framework ratchet baseline; removal-only, so the
 	/// update only lowers or preserves existing counts and never adds an
 	/// unmeasured allowance.
-	pub Update_Baseline:bool,
+	pub Update_Baseline: bool,
 
 	/// Run only these validator names; every validator when `None`.
-	pub Only:Option<Vec<String>>,
+	pub Only: Option<Vec<String>>,
 
 	/// Explicit built-output directory for the bundle DCE scan.
-	pub Directory:Option<String>,
+	pub Directory: Option<String>,
 
 	/// Total JS budget in bytes, raw flag text.
-	pub Max_Total_Bytes:Option<String>,
+	pub Max_Total_Bytes: Option<String>,
 
 	/// Per-file budget in bytes, raw flag text.
-	pub Max_File_Bytes:Option<String>,
+	pub Max_File_Bytes: Option<String>,
 
 	/// Fail when no build output exists for the bundle DCE scan.
-	pub Require:bool,
+	pub Require: bool,
 
 	/// Treat bundle DCE markers as failures.
-	pub Production:bool,
+	pub Production: bool,
 
-	/// Bypass the shared verification pass-outcome cache and run every selected
-	/// validator body; set by `--Full` / `--Release`.
-	pub No_Cache:bool,
+	/// Bypass the shared verification pass-outcome cache and run every
+	/// selected validator body; set by `--Full` / `--Release`.
+	pub No_Cache: bool,
 }
 
 impl ValidateModelOptionsRow {

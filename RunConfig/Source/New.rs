@@ -3,31 +3,31 @@
 impl RunConfiguration {
 	/// Build one configuration from the switches and a resolved environment.
 	pub fn New(
-		Argument:&Argument,
+		Argument: &Argument,
 
-		EnvironmentVariables:BBTreeMap<String, String>,
+		EnvironmentVariables: BBTreeMap<String, String>,
 	) -> Self {
 		Self {
-			Command:Argument.Command.clone(),
+			Command: Argument.Command.clone(),
 
 			EnvironmentVariables,
 
-			HotReload:Argument.HotReload,
+			HotReload: Argument.HotReload,
 
-			LiveReloadPort:Argument.LiveReloadPort,
+			LiveReloadPort: Argument.LiveReloadPort,
 
-			ProfileName:Argument.Profile.clone(),
+			ProfileName: Argument.Profile.clone(),
 
-			Watch:Argument.Watch,
+			Watch: Argument.Watch,
 
-			Workbench:Argument.Workbench.clone(),
+			Workbench: Argument.Workbench.clone(),
 
-			WorkingDir:Argument.Directory.clone(),
+			WorkingDir: Argument.Directory.clone(),
 		}
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
+use ::RunArgument::RunArgumentRunArgument as Argument;
 
 use super::RunConfiguration;
-use ::RunArgument::RunArgumentRunArgument as Argument;

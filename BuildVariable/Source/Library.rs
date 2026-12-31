@@ -1,6 +1,7 @@
 //! # BuildVariable: the environment variable names the build argument set reads
 //!
-//! Classification (Container/Carrier/Ontology): build mechanism descriptor — environment variable names are typed value Atoms, not Container rows.
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor —
+//! environment variable names are typed value Atoms, not Container rows.
 //!
 //! ## Contract
 //!
@@ -12,8 +13,8 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: each child owns its own literal; `BuildArgument`
-//!   reads them as clap environment names.
+//! - Declaration only: each child owns its own literal; `BuildArgument` reads
+//!   them as clap environment names.
 
 #![allow(
 	non_snake_case,

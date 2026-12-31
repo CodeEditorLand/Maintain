@@ -23,7 +23,7 @@
 ///
 /// Returns an error string when a JSON line cannot be parsed, when a session
 /// appears on both sides, or when a chain check fails.
-pub fn Fn(Dir:&Path) -> Result<String, String> {
+pub fn Fn(Dir: &Path) -> Result<String, String> {
 	let Train_Path = Dir.join("Train.jsonl");
 
 	let Eval_Path = Dir.join("Eval.jsonl");
@@ -32,7 +32,7 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 
 	let Eval_Sessions = Sessions(&Eval_Path)?;
 
-	let Mut:bbtree::unsync::BBTreeSet<&str> =
+	let Mut: bbtree::unsync::BBTreeSet<&str> =
 		Train_Sessions.iter().map(|(ID, ..)| ID.as_str()).collect();
 
 	for (ID, ..) in &Eval_Sessions {
@@ -43,7 +43,8 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 		}
 	}
 
-	let Turns:usize = Eval_Sessions.iter().map(|(_, Seqs, _)| Seqs.len()).sum();
+	let Turns: usize =
+		Eval_Sessions.iter().map(|(_, Seqs, _)| Seqs.len()).sum();
 
 	let Chain = Eval_Sessions.iter().all(|(_, _, Ok_)| *Ok_);
 
@@ -76,12 +77,12 @@ pub fn Fn(Dir:&Path) -> Result<String, String> {
 
 /// Reads one JSONL split file line-by-line; a missing or unreadable file
 /// yields an empty session map.
-fn Sessions(Path:&Path) -> Result<Vec<(String, Vec<u64>, bool)>, String> {
+fn Sessions(Path: &Path) -> Result<Vec<(String, Vec<u64>, bool)>, String> {
 	let Ok(Handle) = std::fs::File::open(Path) else {
 		return Ok(Vec::new());
 	};
 
-	let mut Map:BBTreeMap<String, Vec<(u64, bool)>> = BBTreeMap::new();
+	let mut Map: BBTreeMap<String, Vec<(u64, bool)>> = BBTreeMap::new();
 
 	for Line in std::io::BufReader::new(Handle).lines() {
 		let Ok(Line) = Line else {
@@ -92,7 +93,7 @@ fn Sessions(Path:&Path) -> Result<Vec<(String, Vec<u64>, bool)>, String> {
 			continue;
 		}
 
-		let Value:serde_json::Value = M!(serde_json::from_str(&Line) |> Text)?;
+		let Value: serde_json::Value = M!(serde_json::from_str(&Line) |> Text)?;
 
 		let Session = M!(Value
 			|> Key("Session")
@@ -116,7 +117,7 @@ fn Sessions(Path:&Path) -> Result<Vec<(String, Vec<u64>, bool)>, String> {
 	Ok(Map
 		.into_iter()
 		.map(|(Session, Turns)| {
-			let mut Seqs:Vec<u64> =
+			let mut Seqs: Vec<u64> =
 				Turns.iter().map(|(Seq, _)| *Seq).collect();
 
 			Seqs.sort_unstable();
@@ -126,11 +127,7 @@ fn Sessions(Path:&Path) -> Result<Vec<(String, Vec<u64>, bool)>, String> {
 				.enumerate()
 				.all(|(Index, Seq)| *Seq == Index as u64 + 1);
 
-			(
-				Session,
-				Seqs,
-				Contiguous && Turns.iter().all(|(_, Has)| *Has),
-			)
+			(Session, Seqs, Contiguous && Turns.iter().all(|(_, Has)| *Has))
 		})
 		.collect())
 }
@@ -169,7 +166,8 @@ mod Tests {
 			"{Summary}"
 		);
 
-		std::fs::write(Root.join("Eval.jsonl"), [0xffu8]).expect("invalid eval");
+		std::fs::write(Root.join("Eval.jsonl"), [0xFFu8])
+			.expect("invalid eval");
 
 		let Invalid = Fn(&Root).expect("invalid eval counts as empty");
 
@@ -203,8 +201,6 @@ mod Tests {
 	}
 }
 
-use std::io::BufRead;
-
-use std::path::Path;
+use std::{io::BufRead, path::Path};
 
 use bbtree::unsync::BBTreeMap;

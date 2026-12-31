@@ -19,14 +19,8 @@
 ///
 /// Returns an error when the store is missing or either table cannot be read.
 pub fn Fn(
-	Root:&std::path::Path,
-) -> Result<
-	(
-		Vec<crate::Model::Service>,
-		Vec<crate::Model::Consumer>,
-	),
-	String,
-> {
+	Root: &std::path::Path,
+) -> Result<(Vec<crate::Model::Service>, Vec<crate::Model::Consumer>), String> {
 	let StorePath = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !StorePath.is_file() {
@@ -38,7 +32,7 @@ pub fn Fn(
 
 	Ok((
 		{
-			let Eliminated:Vec<crate::Model::Service> =
+			let Eliminated: Vec<crate::Model::Service> =
 				::Generator::Fact::Read::Fn(
 					&StorePath,
 					"services",
@@ -49,7 +43,7 @@ pub fn Fn(
 			Eliminated
 		},
 		{
-			let Eliminated:Vec<crate::Model::Consumer> =
+			let Eliminated: Vec<crate::Model::Consumer> =
 				::Generator::Fact::Read::Fn(
 					&StorePath,
 					"consumers",

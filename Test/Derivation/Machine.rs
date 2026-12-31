@@ -6,8 +6,8 @@
 //!   once with a non-empty version/description and a canonical id, and
 //!   `Catalog::Validate` reports no structural findings.
 //! - `FactKeys_Domain_Matches_Compute_And_Reuses`: the typed domain output is
-//!   byte-identical to `DeriveFactKeys::FactKeys::Compute::Fn`, the leaf key equals its
-//!   input key, and the second call is a memory hit.
+//!   byte-identical to `DeriveFactKeys::FactKeys::Compute::Fn`, the leaf key
+//!   equals its input key, and the second call is a memory hit.
 //! - `FactKeys_Persistent_Cache_Roundtrips_Typed_Output`: a second machine over
 //!   the same scratch `FileStore` returns the typed output from disk.
 //! - `KnowledgeDCE_Domain_Matches_Run_In_Memory`: the typed adapter output
@@ -97,7 +97,7 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
 fn Catalog_Registers_All_Domains_And_Is_Valid() {
-	let IDs:Vec<&str> = Catalog::All().iter().map(|Each| Each.ID).collect();
+	let IDs: Vec<&str> = Catalog::All().iter().map(|Each| Each.ID).collect();
 
 	assert_eq!(
 		IDs,
@@ -140,9 +140,10 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 
 	let Machine = Machine::New();
 
-	let Input = FactKeys::Input { Root:Root.clone() };
+	let Input = FactKeys::Input { Root: Root.clone() };
 
-	let Direct = DeriveFactKeys::FactKeys::Compute::Fn(&Root).expect("direct compute");
+	let Direct =
+		DeriveFactKeys::FactKeys::Compute::Fn(&Root).expect("direct compute");
 
 	let First =
 		Machine.Derive::<FactKeys::Domain>(&Input).expect("domain derive");
@@ -180,7 +181,7 @@ fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
 	let CacheDir =
 		TestSupport::Scratch::Dir::Fn("maintain-derivation", "cache");
 
-	let Store:Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
+	let Store: Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
 
 	let Input = FactKeys::Input { Root };
 
@@ -216,8 +217,8 @@ fn KnowledgeDCE_Domain_Matches_Run_In_Memory() {
 	let Direct = LibraryMaintain::KnowledgeDCE::Run::Fn(
 		&Root,
 		&LibraryMaintain::KnowledgeDCE::Run::Options {
-			Write:false,
-			Services:true,
+			Write: false,
+			Services: true,
 		},
 	)
 	.expect("direct run");
@@ -317,13 +318,12 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 	let Root = root();
 
 	let Input = ServiceGraphDerivation::Input {
-		Root:Root.clone(),
+		Root: Root.clone(),
 
 		Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 	};
 
-	let Direct = ::ServiceGraph::Derive::Fn(&Input)
-		.expect("direct derive");
+	let Direct = ::ServiceGraph::Derive::Fn(&Input).expect("direct derive");
 
 	let Machine = Machine::New();
 
@@ -398,7 +398,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 	let Root = root();
 
 	let Input = ServiceGraphDerivation::Input {
-		Root:Root.clone(),
+		Root: Root.clone(),
 
 		Options: ::ServiceGraph::Options::ServiceGraphOptionsRow::default(),
 	};
@@ -408,7 +408,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 		"cache",
 	);
 
-	let Store:Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
+	let Store: Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
 
 	let First = Machine::With_Store(Store.clone())
 		.Derive::<ServiceGraphDerivation::Domain>(&Input)
@@ -503,7 +503,7 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 	let Build = Machine::New()
 		.Derive::<LibraryMaintain::Tools::Derive::BuildConfigurationDomain>(
 			&LibraryMaintain::Tools::Derive::BuildConfigurationInput {
-				Root:Root.clone(),
+				Root: Root.clone(),
 			},
 		)
 		.expect("build-config derive");
@@ -534,9 +534,9 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 	let NLS = Machine::New()
 		.Derive::<LibraryMaintain::Tools::Derive::NLSDomain>(
 			&LibraryMaintain::Tools::Derive::NLSInput {
-				Root:Scratch.clone(),
-				Locale:None,
-				Directories:vec![Scratch.join("out")],
+				Root: Scratch.clone(),
+				Locale: None,
+				Directories: vec![Scratch.join("out")],
 			},
 		)
 		.expect("nls derive");
@@ -561,7 +561,7 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 
 	let Manifest = Machine::New()
 		.Derive::<LibraryMaintain::Provenance::Domain::Domain>(
-			&LibraryMaintain::Provenance::Domain::Input { Root:Root.clone() },
+			&LibraryMaintain::Provenance::Domain::Input { Root: Root.clone() },
 		)
 		.expect("provenance derive");
 
@@ -609,7 +609,7 @@ fn FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate() {
 
 	assert_eq!(Parsed.Key, Outcome.Key);
 
-	let mut Unique:Vec<&str> =
+	let mut Unique: Vec<&str> =
 		Outcome.Value.Gaps.iter().map(|Each| Each.ID.as_str()).collect();
 
 	Unique.sort();
@@ -628,7 +628,7 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 	let Root = root();
 
 	let Input =
-		LibraryMaintain::Derivation::Conformance::Input { Root:Root.clone() };
+		LibraryMaintain::Derivation::Conformance::Input { Root: Root.clone() };
 
 	let Machine = Machine::New();
 
@@ -679,7 +679,7 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 		)
 	});
 
-	let Encoded:Vec<(String, Vec<u8>)> = Stored_Rows
+	let Encoded: Vec<(String, Vec<u8>)> = Stored_Rows
 		.iter()
 		.map(|Row| {
 			(
@@ -797,7 +797,7 @@ fn Conformance_Committed_Certificate_Equals_Derived_Outcome() {
 	let Machine = Machine::New();
 
 	let Input =
-		LibraryMaintain::Derivation::Conformance::Input { Root:Root.clone() };
+		LibraryMaintain::Derivation::Conformance::Input { Root: Root.clone() };
 
 	let Outcome = Machine
 		.Derive::<LibraryMaintain::Derivation::Conformance::Domain>(&Input)
@@ -936,30 +936,48 @@ fn Conformance_Manifest() -> serde_json::Value {
 }
 
 fn Row_Column(
-	Name:&str,
+	Name: &str,
 
-	Value:Derived::Value::DerivedValueEnum,
+	Value: Derived::Value::DerivedValueEnum,
 ) -> ::Store::Derived::Column::DerivedColumn {
-	::Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
+	::Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
-fn Row_Text(Name:&str, Value:&str) -> ::Store::Derived::Column::DerivedColumn {
-	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
+fn Row_Text(
+	Name: &str,
+	Value: &str,
+) -> ::Store::Derived::Column::DerivedColumn {
+	Row_Column(
+		Name,
+		::Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
+	)
 }
 
-fn Row_Unsigned(Name:&str, Value:u64) -> ::Store::Derived::Column::DerivedColumn {
+fn Row_Unsigned(
+	Name: &str,
+	Value: u64,
+) -> ::Store::Derived::Column::DerivedColumn {
 	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::Unsigned(Value))
 }
 
-fn Row_Flag(Name:&str, Value:bool) -> ::Store::Derived::Column::DerivedColumn {
+fn Row_Flag(
+	Name: &str,
+	Value: bool,
+) -> ::Store::Derived::Column::DerivedColumn {
 	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::Flag(Value))
 }
 
-fn Row_List(Name:&str, Values:Vec<String>) -> ::Store::Derived::Column::DerivedColumn {
-	Row_Column(Name, ::Store::Derived::Value::DerivedValueEnum::TextList(Values))
+fn Row_List(
+	Name: &str,
+	Values: Vec<String>,
+) -> ::Store::Derived::Column::DerivedColumn {
+	Row_Column(
+		Name,
+		::Store::Derived::Value::DerivedValueEnum::TextList(Values),
+	)
 }
 
-fn Manifest_Strings(Value:&serde_json::Value) -> Vec<String> {
+fn Manifest_Strings(Value: &serde_json::Value) -> Vec<String> {
 	Value
 		.as_array()
 		.expect("string array")
@@ -969,9 +987,9 @@ fn Manifest_Strings(Value:&serde_json::Value) -> Vec<String> {
 }
 
 fn Conformance_Rows(
-	Manifest:&serde_json::Value,
+	Manifest: &serde_json::Value,
 ) -> Vec<::Store::Derived::Row::DerivedRowType> {
-	let mut Rows:Vec<::Store::Derived::Row::DerivedRowType> = Vec::new();
+	let mut Rows: Vec<::Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for Entry in
 		Manifest["certificates"].as_array().expect("certificates array")
@@ -981,11 +999,11 @@ fn Conformance_Rows(
 		let Family = Entry["family"].as_str().expect("family").to_string();
 
 		Rows.push(::Store::Derived::Row::DerivedRowType {
-			Kind:Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
+			Kind: Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
-			Key:format!("Certificate/{Surface}\u{1f}{Family}"),
+			Key: format!("Certificate/{Surface}\u{1f}{Family}"),
 
-			Values:vec![
+			Values: vec![
 				Row_Text("Family", &Family),
 				Row_Text(
 					"Fidelity",
@@ -1014,11 +1032,11 @@ fn Conformance_Rows(
 				Row_Unsigned("Gaps", Entry["gaps"].as_u64().expect("gaps")),
 			],
 
-			Provenance:String::from(
+			Provenance: String::from(
 				"Mountain::IPC::ReactorConformance::Report::Export",
 			),
 
-			Source_Digest:String::new(),
+			Source_Digest: String::new(),
 		});
 	}
 
@@ -1027,11 +1045,13 @@ fn Conformance_Rows(
 	let Counts = &Manifest["counts"];
 
 	Rows.push(::Store::Derived::Row::DerivedRowType {
-		Kind:Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
+		Kind: Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
-		Key:String::from(LibraryMaintain::Derivation::Conformance::Summary_Key),
+		Key: String::from(
+			LibraryMaintain::Derivation::Conformance::Summary_Key,
+		),
 
-		Values:vec![
+		Values: vec![
 			Row_Unsigned(
 				"CertificateCount",
 				Counts["certificates"].as_u64().expect("certificates"),
@@ -1079,17 +1099,17 @@ fn Conformance_Rows(
 			),
 		],
 
-		Provenance:String::from(
+		Provenance: String::from(
 			"Mountain::IPC::ReactorConformance::Report::Export",
 		),
 
-		Source_Digest:String::new(),
+		Source_Digest: String::new(),
 	});
 
 	Rows
 }
 
-fn Write_Conformance_Rows(Root:&Path, Manifest:&serde_json::Value) {
+fn Write_Conformance_Rows(Root: &Path, Manifest: &serde_json::Value) {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -1101,7 +1121,7 @@ fn Write_Conformance_Rows(Root:&Path, Manifest:&serde_json::Value) {
 		.expect("publish conformance fixture rows");
 }
 
-fn Write_Conformance_File(Path:&Path, Text:&str) {
+fn Write_Conformance_File(Path: &Path, Text: &str) {
 	if let Some(Parent) = Path.parent() {
 		std::fs::create_dir_all(Parent).expect("fixture parent");
 	}
@@ -1131,7 +1151,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 	Write_Conformance_Rows(&Scratch, &Conformance_Manifest());
 
 	let Input = LibraryMaintain::Derivation::Conformance::Input {
-		Root:Scratch.clone(),
+		Root: Scratch.clone(),
 	};
 
 	let Machine = Machine::New();
@@ -1519,7 +1539,7 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 
 	let Root = root();
 
-	let Input = FactKeys::Input { Root:Root.clone() };
+	let Input = FactKeys::Input { Root: Root.clone() };
 
 	let Fp = <FactKeys::Domain as DerivationDomain>::Fingerprint(&Input)
 		.expect("fact-keys fingerprint");

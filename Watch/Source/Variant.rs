@@ -2,14 +2,14 @@
 
 /// The Sky shell variant when neither the flag nor the environment names one:
 /// the Tauri app.
-const DEFAULT:&str = "Mountain";
+const DEFAULT: &str = "Mountain";
 
 /// The Sky shell variant: an explicit `--Variant`, then `Variant`, then
 /// `Mountain`.
 ///
 /// A blank flag or environment value is treated as absent, matching Rest's own
 /// `Variant` environment resolution.
-pub fn Fn(Flag:Option<String>, From_Env:Option<&str>) -> String {
+pub fn Fn(Flag: Option<String>, From_Env: Option<&str>) -> String {
 	Flag.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty())
 		.or_else(|| {

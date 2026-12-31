@@ -46,13 +46,13 @@ pub mod Read_Only;
 pub mod Rest;
 
 /// Staged fact directory relative to the Land root.
-pub const Directory:&str = ::Generator::Facts::Directory;
+pub const Directory: &str = ::Generator::Facts::Directory;
 
 /// Upstream TypeScript source root relative to the Land root.
-pub const Source_Root:&str = ::Generator::Facts::Source_Root;
+pub const Source_Root: &str = ::Generator::Facts::Source_Root;
 
 /// Store-backed fact tables whose rows carry `Module` + `SourceSHA256`.
-pub const Source_Tables:&[&str] = ::Generator::Facts::Source_Tables;
+pub const Source_Tables: &[&str] = ::Generator::Facts::Source_Tables;
 
 /// Store-backed fact table checked only by the deep check (large table).
-pub const Deep_Tables:&[&str] = ::Generator::Facts::Deep_Tables;
+pub const Deep_Tables: &[&str] = ::Generator::Facts::Deep_Tables;

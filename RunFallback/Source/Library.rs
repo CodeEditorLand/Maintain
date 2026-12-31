@@ -32,7 +32,7 @@
 )]
 
 /// The working directory a run falls back to.
-pub const Const:&str = ".";
+pub const Const: &str = ".";
 
 pub mod Flavour;
 

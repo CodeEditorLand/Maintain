@@ -10,4 +10,4 @@
 //!   it.
 
 /// The schema this module writes.
-pub const Const:&str = "Land.Receipt/0";
+pub const Const: &str = "Land.Receipt/0";

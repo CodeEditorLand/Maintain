@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules DirectoryFence;
-//!   callers reach them through the external crate path `::CodegenDirectoryFence::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   DirectoryFence; callers reach them through the external crate path
+//!   `::CodegenDirectoryFence::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

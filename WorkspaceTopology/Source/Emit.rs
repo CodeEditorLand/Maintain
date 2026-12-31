@@ -9,11 +9,11 @@
 //!   its marked alias block spliced, and root `Cargo.toml` with only
 //!   `[workspace] members` and internal `[workspace.dependencies]` entries
 //!   updated through `toml_edit`. A manifest whose owned sections already match
-//!   keeps its exact current text, so external dependency entries, key order and
-//!   comments stay byte-identical.
+//!   keeps its exact current text, so external dependency entries, key order
+//!   and comments stay byte-identical.
 //! - `Fn(Root)`: write every changed owned manifest; return the changed paths.
-//! - `Check(Root)`: report every owned manifest whose expected text differs from
-//!   disk without writing.
+//! - `Check(Root)`: report every owned manifest whose expected text differs
+//!   from disk without writing.
 //!
 //! ## Limits
 //!
@@ -23,16 +23,16 @@
 
 /// Build every owned file's expected text.
 pub fn Projected_Texts(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 ) -> Result<Vec<(String, String)>, String> {
-	let mut Texts:Vec<(String, String)> = Vec::new();
+	let mut Texts: Vec<(String, String)> = Vec::new();
 
 	for Package in &Map.Packages {
 		let Text = Read(&Root.join(&Package.Manifest), &Package.Manifest)?;
 
-		let Data:serde_json::Value = serde_json::from_str(&Text)
+		let Data: serde_json::Value = serde_json::from_str(&Text)
 			.map_err(|Why| format!("parse {}: {Why}", Package.Manifest))?;
 
 		let mut Next = Text.clone();
@@ -84,7 +84,7 @@ pub fn Projected_Texts(
 		Texts.push((Package.Manifest.clone(), Next));
 	}
 
-	let mut Files:Vec<String> = Vec::new();
+	let mut Files: Vec<String> = Vec::new();
 
 	for Row in &Map.Tsconfig_Paths {
 		if !Files.iter().any(|Each| *Each == Row.File) {
@@ -95,10 +95,10 @@ pub fn Projected_Texts(
 	for File in Files {
 		let Text = Read(&Root.join(&File), &File)?;
 
-		let Data:serde_json::Value = serde_json::from_str(&Text)
+		let Data: serde_json::Value = serde_json::from_str(&Text)
 			.map_err(|Why| format!("parse {File}: {Why}"))?;
 
-		let mut Pairs:Vec<(&str, &str)> = Vec::new();
+		let mut Pairs: Vec<(&str, &str)> = Vec::new();
 
 		for Row in &Map.Tsconfig_Paths {
 			if Row.File == File {
@@ -124,7 +124,7 @@ pub fn Projected_Texts(
 		));
 	}
 
-	let mut Block_Files:Vec<String> = Vec::new();
+	let mut Block_Files: Vec<String> = Vec::new();
 
 	for Row in &Map.Source_Aliases {
 		if !Block_Files.iter().any(|Each| *Each == Row.File) {
@@ -135,7 +135,7 @@ pub fn Projected_Texts(
 	for File in Block_Files {
 		let Text = Read(&Root.join(&File), &File)?;
 
-		let mut Rows:Vec<&super::Model::Source_Alias> = Vec::new();
+		let mut Rows: Vec<&super::Model::Source_Alias> = Vec::new();
 
 		for Row in &Map.Source_Aliases {
 			if Row.File == File {
@@ -194,12 +194,12 @@ pub fn Projected_Texts(
 }
 
 /// Write every changed owned file; return the changed Land-relative paths.
-pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
+pub fn Fn(Root: &Path) -> Result<Vec<String>, String> {
 	let Map = super::Collect::Build(Root)?;
 
-	let mut Changed:Vec<String> = Vec::new();
+	let mut Changed: Vec<String> = Vec::new();
 
-	let mut Written_Paths:Vec<std::path::PathBuf> = Vec::new();
+	let mut Written_Paths: Vec<std::path::PathBuf> = Vec::new();
 
 	for (Relative, Text) in Projected_Texts(Root, &Map)? {
 		let At = Root.join(&Relative);
@@ -225,10 +225,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 
 /// Report every owned file whose expected text differs from disk, without
 /// writing.
-pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
+pub fn Check(Root: &Path) -> Result<Vec<String>, String> {
 	let Map = super::Collect::Build(Root)?;
 
-	let mut Stale:Vec<String> = Vec::new();
+	let mut Stale: Vec<String> = Vec::new();
 
 	for (Relative, Text) in Projected_Texts(Root, &Map)? {
 		let At = Root.join(&Relative);
@@ -241,14 +241,14 @@ pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
 	Ok(Stale)
 }
 
-fn Read(At:&Path, Label:&str) -> Result<String, String> {
+fn Read(At: &Path, Label: &str) -> Result<String, String> {
 	Hosted::Scan::File::Text(At)
 		.map(|Text| Text.to_string())
 		.map_err(|Why| format!("read {Label}: {Why}"))
 }
 
-fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
-	let Value:toml::Value = toml::from_str(Text)
+fn Cargo_Update(Text: &str, Map: &super::Model::Map) -> Result<String, String> {
+	let Value: toml::Value = toml::from_str(Text)
 		.map_err(|Why| format!("parse Cargo.toml: {Why}"))?;
 
 	let Declaration = Hosted::Workspace::Parse(&Value)?;
@@ -261,10 +261,10 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 
 	let Actual_Members = Declaration.Members;
 
-	let Expected_Members:Vec<String> =
+	let Expected_Members: Vec<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
-	let mut Actual_Internal:BBTreeMap<String, (String, String)> =
+	let mut Actual_Internal: BBTreeMap<String, (String, String)> =
 		BBTreeMap::new();
 
 	if let Some(Dependencies) =
@@ -294,7 +294,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 		}
 	}
 
-	let mut Expected_Internal:BBTreeMap<String, (String, String)> =
+	let mut Expected_Internal: BBTreeMap<String, (String, String)> =
 		BBTreeMap::new();
 
 	for Row in &Map.Workspace_Dependencies {
@@ -308,7 +308,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 		return Ok(Text.to_string());
 	}
 
-	let mut Document:toml_edit::DocumentMut = Text
+	let mut Document: toml_edit::DocumentMut = Text
 		.parse()
 		.map_err(|Why| format!("parse Cargo.toml for projection: {Why}"))?;
 
@@ -339,7 +339,7 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 				String::from("Cargo.toml has no [workspace.dependencies] table")
 			})?;
 
-		let mut Remove:Vec<String> = Vec::new();
+		let mut Remove: Vec<String> = Vec::new();
 
 		for (Key, Item) in Dependencies.iter() {
 			if let Some(Path) = Item

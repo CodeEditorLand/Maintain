@@ -101,7 +101,7 @@ fn CompareAlwaysDerivesFreshAndNeverAcceptsACachedPass() {
 	assert!(super::Compare(Root, &Store_Path).is_err());
 }
 
-fn Seed_Hit(Root:&Path) -> PathBuf {
+fn Seed_Hit(Root: &Path) -> PathBuf {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -126,12 +126,12 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 
 	assert_eq!(Outputs.len(), 1);
 
-	let Parts:Vec<String> = Outputs
+	let Parts: Vec<String> = Outputs
 		.iter()
 		.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
 		.collect();
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	let Digest = Hosted::Stage::Digest_Parts(&Refs);
 
@@ -149,28 +149,30 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 	Store_Path
 }
 
-fn Implementation_Row(Key:&str) -> Store::Derived::Row::DerivedRowType {
+fn Implementation_Row(Key: &str) -> Store::Derived::Row::DerivedRowType {
 	Store::Derived::Row::DerivedRowType {
-		Kind:Store::Derived::Kind::DerivedKindEnum::ImplementationState,
+		Kind: Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
-		Key:Key.to_string(),
+		Key: Key.to_string(),
 
-		Values:vec![Store::Derived::Column::DerivedColumn {
-			Name:String::from("Section"),
+		Values: vec![Store::Derived::Column::DerivedColumn {
+			Name: String::from("Section"),
 
-			Value:Store::Derived::Value::DerivedValueEnum::Text(String::from("Meta")),
+			Value: Store::Derived::Value::DerivedValueEnum::Text(String::from(
+				"Meta",
+			)),
 		}],
 
-		Provenance:String::from(
+		Provenance: String::from(
 			"Maintain.Derive.Implementation@Land.ImplementationState/1",
 		),
 
-		Source_Digest:String::new(),
+		Source_Digest: String::new(),
 	}
 }
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-implementation-cli",

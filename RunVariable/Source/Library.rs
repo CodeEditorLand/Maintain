@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: each child owns its own literal; `RunArgument`
-//!   reads them as clap environment names.
+//! - Declaration only: each child owns its own literal; `RunArgument` reads
+//!   them as clap environment names.
 
 #![allow(
 	non_snake_case,

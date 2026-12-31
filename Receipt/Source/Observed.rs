@@ -16,14 +16,14 @@ pub struct ReceiptObserved {
 	/// The tree-relative path; the persisted receipt key keeps the `ID`
 	/// spelling.
 	#[serde(rename = "ID")]
-	pub ID:String,
+	pub ID: String,
 
 	/// The SHA-256 digest of the file's bytes.
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// Validates one observed file: ID and Digest are required.
-pub fn Validate_Observed(Body:&ReceiptObserved) -> Result<(), String> {
+pub fn Validate_Observed(Body: &ReceiptObserved) -> Result<(), String> {
 	if Body.ID.trim().is_empty() || Body.Digest.trim().is_empty() {
 		return Err(format!(
 			"receipt observed `{}`: ID and Digest are required",
@@ -48,7 +48,10 @@ pub type ObservedContainer = Carrier::Row<ObservedKind>;
 impl ReceiptObserved {
 	/// Wraps this observed file as one canonical Container row.
 	pub fn As_Container(&self) -> ObservedContainer {
-		ObservedContainer::From_Body(format!("ReceiptObserved:{}", self.ID), self.clone())
+		ObservedContainer::From_Body(
+			format!("ReceiptObserved:{}", self.ID),
+			self.clone(),
+		)
 	}
 }
 

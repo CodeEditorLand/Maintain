@@ -31,7 +31,9 @@ pub mod ElementSummary;
 ///
 /// Returns an error when an Element README or Cargo manifest cannot be read or
 /// parsed.
-pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::ElementsElementSummary>, String> {
+pub fn Fn(
+	LandRoot: &Path,
+) -> Result<Vec<ElementSummary::ElementsElementSummary>, String> {
 	let mut Out = Vec::new();
 
 	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
@@ -63,10 +65,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::ElementsElementSummary>,
 
 		let mut Forbidden_Packages = match PackagePath.is_file() {
 			true => {
-				let Package =
-					Hosted::Scan::File::Text(&PackagePath).map_err(|Cause| {
-						format!("{}: {Cause}", PackagePath.display())
-					})?;
+				let Package = Hosted::Scan::File::Text(&PackagePath).map_err(
+					|Cause| format!("{}: {Cause}", PackagePath.display()),
+				)?;
 
 				Package_Deps_Of::Fn(&Package)
 			},
@@ -163,7 +164,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::ElementsElementSummary>,
 			Forbidden_Files,
 			Forbidden_Packages,
 			Forbidden_Refs,
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 		});
 	}
 

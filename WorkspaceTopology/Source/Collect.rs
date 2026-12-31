@@ -26,32 +26,32 @@
 //!   features, optional flags and target sections stay authored.
 
 /// Derive the workspace topology for one Land root.
-pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
-	let mut Packages:Vec<super::Model::Package> = Vec::new();
+pub fn Build(Root: &Path) -> Result<super::Model::Map, String> {
+	let mut Packages: Vec<super::Model::Package> = Vec::new();
 
 	for Spec in super::Owner::Packages {
 		Packages.push(super::Model::Package {
-			Key:Spec.Key.to_string(),
-			Name:Spec.Name.to_string(),
-			Version:Spec.Version.to_string(),
-			Directory:Spec.Directory.to_string(),
-			Manifest:Spec.Manifest.to_string(),
-			Private:Spec.Private,
+			Key: Spec.Key.to_string(),
+			Name: Spec.Name.to_string(),
+			Version: Spec.Version.to_string(),
+			Directory: Spec.Directory.to_string(),
+			Manifest: Spec.Manifest.to_string(),
+			Private: Spec.Private,
 		});
 	}
 
-	let mut Exports:Vec<super::Model::Export_Rule> = Vec::new();
+	let mut Exports: Vec<super::Model::Export_Rule> = Vec::new();
 
 	for Spec in super::Owner::Exports {
 		Exports.push(super::Model::Export_Rule {
-			Package:Spec.Package.to_string(),
-			Subpath:Spec.Subpath.to_string(),
-			Types:Spec.Types.to_string(),
-			Default:Spec.Default.to_string(),
+			Package: Spec.Package.to_string(),
+			Subpath: Spec.Subpath.to_string(),
+			Types: Spec.Types.to_string(),
+			Default: Spec.Default.to_string(),
 		});
 	}
 
-	let mut Dependencies:Vec<super::Model::Package_Dependency> = Vec::new();
+	let mut Dependencies: Vec<super::Model::Package_Dependency> = Vec::new();
 
 	for Spec in super::Owner::Dependencies {
 		let Target = Packages
@@ -65,32 +65,32 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 			})?;
 
 		Dependencies.push(super::Model::Package_Dependency {
-			Package:Spec.Package.to_string(),
-			Group:Spec.Group.to_string(),
-			Name:Target.Name.clone(),
-			Specifier:Target.Version.clone(),
+			Package: Spec.Package.to_string(),
+			Group: Spec.Group.to_string(),
+			Name: Target.Name.clone(),
+			Specifier: Target.Version.clone(),
 		});
 	}
 
-	let mut Pins:Vec<super::Model::External_Pin> = Vec::new();
+	let mut Pins: Vec<super::Model::External_Pin> = Vec::new();
 
 	for Spec in super::Owner::External_Pins {
 		Pins.push(super::Model::External_Pin {
-			Package:Spec.Package.to_string(),
-			Group:Spec.Group.to_string(),
-			Name:Spec.Name.to_string(),
-			Specifier:Spec.Specifier.to_string(),
+			Package: Spec.Package.to_string(),
+			Group: Spec.Group.to_string(),
+			Name: Spec.Name.to_string(),
+			Specifier: Spec.Specifier.to_string(),
 		});
 	}
 
-	let mut Tsconfig_Paths:Vec<super::Model::Tsconfig_Path> = Vec::new();
+	let mut Tsconfig_Paths: Vec<super::Model::Tsconfig_Path> = Vec::new();
 
 	for Spec in super::Owner::Tsconfigs {
 		for (Specifier, Target) in Spec.Paths {
 			Tsconfig_Paths.push(super::Model::Tsconfig_Path {
-				File:Spec.File.to_string(),
-				Specifier:(*Specifier).to_string(),
-				Target:(*Target).to_string(),
+				File: Spec.File.to_string(),
+				Specifier: (*Specifier).to_string(),
+				Target: (*Target).to_string(),
 			});
 		}
 	}
@@ -98,24 +98,24 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 	for File in super::Owner::Base_Tsconfigs {
 		for (Specifier, Target) in super::Owner::Source_Namespace_Paths {
 			Tsconfig_Paths.push(super::Model::Tsconfig_Path {
-				File:(*File).to_string(),
-				Specifier:(*Specifier).to_string(),
-				Target:(*Target).to_string(),
+				File: (*File).to_string(),
+				Specifier: (*Specifier).to_string(),
+				Target: (*Target).to_string(),
 			});
 		}
 	}
 
-	let mut Source_Aliases:Vec<super::Model::Source_Alias> = Vec::new();
+	let mut Source_Aliases: Vec<super::Model::Source_Alias> = Vec::new();
 
 	for Spec in super::Owner::Source_Aliases {
 		for (Specifier, Target) in Spec.Aliases {
 			Source_Aliases.push(super::Model::Source_Alias {
-				File:Spec.File.to_string(),
-				Directory:Spec.Directory.to_string(),
-				Indent:Spec.Indent.to_string(),
-				Specifier:(*Specifier).to_string(),
-				Target:(*Target).to_string(),
-				Relative:super::Splice::Relative_Path(Spec.Directory, Target),
+				File: Spec.File.to_string(),
+				Directory: Spec.Directory.to_string(),
+				Indent: Spec.Indent.to_string(),
+				Specifier: (*Specifier).to_string(),
+				Target: (*Target).to_string(),
+				Relative: super::Splice::Relative_Path(Spec.Directory, Target),
 			});
 		}
 	}
@@ -124,9 +124,9 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 		Discover_Crates(Root)?;
 
 	let mut Map = super::Model::Map {
-		Schema:super::Contract::Schema.to_string(),
+		Schema: super::Contract::Schema.to_string(),
 
-		Generator:super::Contract::Generator.to_string(),
+		Generator: super::Contract::Generator.to_string(),
 
 		Packages,
 
@@ -146,7 +146,7 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 
 		Crate_Edges,
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	};
 
 	Findings.sort();
@@ -165,10 +165,10 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 }
 
 /// Append every topology drift finding to the map.
-pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
-	let mut Findings:Vec<super::Model::Finding> = Vec::new();
+pub fn Audit(Root: &Path, Map: &mut super::Model::Map) {
+	let mut Findings: Vec<super::Model::Finding> = Vec::new();
 
-	let mut Package_Keys:BBTreeSet<String> = BBTreeSet::new();
+	let mut Package_Keys: BBTreeSet<String> = BBTreeSet::new();
 
 	for Package in &Map.Packages {
 		if !Package_Keys.insert(Package.Key.clone()) {
@@ -181,7 +181,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 		}
 	}
 
-	let mut Export_Keys:BBTreeSet<(String, String)> = BBTreeSet::new();
+	let mut Export_Keys: BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Rule in &Map.Exports {
 		if !Export_Keys.insert((Rule.Package.clone(), Rule.Subpath.clone())) {
@@ -194,7 +194,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 		}
 	}
 
-	let mut Dependency_Keys:BBTreeSet<(String, String, String)> =
+	let mut Dependency_Keys: BBTreeSet<(String, String, String)> =
 		BBTreeSet::new();
 
 	for Edge in &Map.Dependencies {
@@ -226,11 +226,11 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 }
 
 fn Audit_Packages(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 
-	Findings:&mut Vec<super::Model::Finding>,
+	Findings: &mut Vec<super::Model::Finding>,
 ) {
 	for Package in &Map.Packages {
 		let At = Root.join(&Package.Manifest);
@@ -250,7 +250,7 @@ fn Audit_Packages(
 			},
 		};
 
-		let Data:serde_json::Value = match serde_json::from_str(&Text) {
+		let Data: serde_json::Value = match serde_json::from_str(&Text) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -374,13 +374,13 @@ fn Audit_Packages(
 }
 
 fn Audit_Tsconfigs(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 
-	Findings:&mut Vec<super::Model::Finding>,
+	Findings: &mut Vec<super::Model::Finding>,
 ) {
-	let mut Files:BBTreeMap<String, Vec<(String, String)>> = BBTreeMap::new();
+	let mut Files: BBTreeMap<String, Vec<(String, String)>> = BBTreeMap::new();
 
 	for Row in &Map.Tsconfig_Paths {
 		Files
@@ -407,7 +407,7 @@ fn Audit_Tsconfigs(
 			},
 		};
 
-		let Data:serde_json::Value = match serde_json::from_str(&Text) {
+		let Data: serde_json::Value = match serde_json::from_str(&Text) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -424,7 +424,7 @@ fn Audit_Tsconfigs(
 
 		if Data.get("compilerOptions").and_then(|Each| Each.get("paths"))
 			!= Some(&super::Render::Paths_Value(&{
-				let Eliminated:Vec<(&str, &str)> = Rows
+				let Eliminated: Vec<(&str, &str)> = Rows
 					.iter()
 					.map(|(Specifier, Target)| {
 						(Specifier.as_str(), Target.as_str())
@@ -448,13 +448,13 @@ fn Audit_Tsconfigs(
 }
 
 fn Audit_Source_Aliases(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 
-	Findings:&mut Vec<super::Model::Finding>,
+	Findings: &mut Vec<super::Model::Finding>,
 ) {
-	let mut Files:BBTreeMap<String, Vec<&super::Model::Source_Alias>> =
+	let mut Files: BBTreeMap<String, Vec<&super::Model::Source_Alias>> =
 		BBTreeMap::new();
 
 	for Row in &Map.Source_Aliases {
@@ -541,11 +541,11 @@ fn Audit_Source_Aliases(
 }
 
 fn Audit_Cargo(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 
-	Findings:&mut Vec<super::Model::Finding>,
+	Findings: &mut Vec<super::Model::Finding>,
 ) {
 	let Manifest = Root.join(super::Contract::Cargo_Manifest_Relative);
 
@@ -564,7 +564,7 @@ fn Audit_Cargo(
 		},
 	};
 
-	let Value:toml::Value = match toml::from_str(&Text) {
+	let Value: toml::Value = match toml::from_str(&Text) {
 		Ok(Each) => Each,
 
 		Err(Why) => {
@@ -602,20 +602,20 @@ fn Audit_Cargo(
 
 	let Actual_Members = Declaration.Members;
 
-	let Expected_Members:Vec<String> =
+	let Expected_Members: Vec<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
 	if Actual_Members != Expected_Members {
-		let Actual_Set:BBTreeSet<String> =
+		let Actual_Set: BBTreeSet<String> =
 			Actual_Members.iter().cloned().collect();
 
-		let Expected_Set:BBTreeSet<String> =
+		let Expected_Set: BBTreeSet<String> =
 			Expected_Members.iter().cloned().collect();
 
-		let Missing:Vec<String> =
+		let Missing: Vec<String> =
 			Expected_Set.difference(&Actual_Set).cloned().collect();
 
-		let Extra:Vec<String> =
+		let Extra: Vec<String> =
 			Actual_Set.difference(&Expected_Set).cloned().collect();
 
 		Push(
@@ -635,7 +635,7 @@ fn Audit_Cargo(
 		);
 	}
 
-	let mut Actual_Internal:BBTreeMap<String, (String, String)> =
+	let mut Actual_Internal: BBTreeMap<String, (String, String)> =
 		BBTreeMap::new();
 
 	if let Some(Dependencies) =
@@ -665,7 +665,7 @@ fn Audit_Cargo(
 		}
 	}
 
-	let mut Expected_Internal:BBTreeMap<String, (String, String)> =
+	let mut Expected_Internal: BBTreeMap<String, (String, String)> =
 		BBTreeMap::new();
 
 	for Row in &Map.Workspace_Dependencies {
@@ -674,7 +674,7 @@ fn Audit_Cargo(
 	}
 
 	if Actual_Internal != Expected_Internal {
-		let mut Details:Vec<String> = Vec::new();
+		let mut Details: Vec<String> = Vec::new();
 
 		for (Key, Expected) in &Expected_Internal {
 			match Actual_Internal.get(Key) {
@@ -718,7 +718,7 @@ fn Audit_Cargo(
 		);
 	}
 
-	let Member_Directories:BBTreeSet<String> =
+	let Member_Directories: BBTreeSet<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
 	for Edge in &Map.Crate_Edges {
@@ -744,7 +744,7 @@ fn Audit_Cargo(
 }
 
 fn Discover_Crates(
-	Root:&Path,
+	Root: &Path,
 ) -> Result<
 	(
 		Vec<super::Model::Crate>,
@@ -758,12 +758,12 @@ fn Discover_Crates(
 
 	let Excluded = Workspace.Excluded.clone();
 
-	let All_Workspace_Keys:BBTreeSet<String> =
+	let All_Workspace_Keys: BBTreeSet<String> =
 		Workspace.Dependencies.iter().cloned().collect();
 
-	let mut Findings:Vec<super::Model::Finding> = Vec::new();
+	let mut Findings: Vec<super::Model::Finding> = Vec::new();
 
-	let mut Crates:Vec<super::Model::Crate> = Vec::new();
+	let mut Crates: Vec<super::Model::Crate> = Vec::new();
 
 	for (Area, Group) in [("Substrate", "Substrate"), ("Element", "Element")] {
 		let Base = Root.join(Area);
@@ -786,7 +786,7 @@ fn Discover_Crates(
 			.then_with(|| Left.Directory.cmp(&Right.Directory))
 	});
 
-	let mut Dependencies:Vec<(u8, super::Model::Workspace_Dependency)> =
+	let mut Dependencies: Vec<(u8, super::Model::Workspace_Dependency)> =
 		Vec::new();
 
 	for Each in &Crates {
@@ -794,9 +794,9 @@ fn Discover_Crates(
 			Dependencies.push((
 				Dependency_Group_Rank(&Each.Group),
 				super::Model::Workspace_Dependency {
-					Key:Each.Name.clone(),
-					Package:Each.Name.clone(),
-					Path:Each.Directory.clone(),
+					Key: Each.Name.clone(),
+					Package: Each.Name.clone(),
+					Path: Each.Directory.clone(),
 				},
 			));
 		}
@@ -806,23 +806,23 @@ fn Discover_Crates(
 		Left.0.cmp(&Right.0).then_with(|| Left.1.Key.cmp(&Right.1.Key))
 	});
 
-	let Workspace_Dependencies:Vec<super::Model::Workspace_Dependency> =
+	let Workspace_Dependencies: Vec<super::Model::Workspace_Dependency> =
 		Dependencies.into_iter().map(|(_, Row)| Row).collect();
 
-	let mut By_Key:BBTreeMap<String, super::Model::Workspace_Dependency> =
+	let mut By_Key: BBTreeMap<String, super::Model::Workspace_Dependency> =
 		BBTreeMap::new();
 
 	for Row in &Workspace_Dependencies {
 		By_Key.insert(Row.Key.clone(), Row.clone());
 	}
 
-	let Member_Directories:BBTreeSet<String> =
+	let Member_Directories: BBTreeSet<String> =
 		Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
-	let Internal_Names:BBTreeSet<String> =
+	let Internal_Names: BBTreeSet<String> =
 		Crates.iter().map(|Each| Each.Name.clone()).collect();
 
-	let mut Edges:Vec<super::Model::Crate_Edge> = Vec::new();
+	let mut Edges: Vec<super::Model::Crate_Edge> = Vec::new();
 
 	for Each_Crate in &Crates {
 		let At = Root.join(&Each_Crate.Manifest);
@@ -842,7 +842,7 @@ fn Discover_Crates(
 			},
 		};
 
-		let Value:toml::Value = match toml::from_str(&Text) {
+		let Value: toml::Value = match toml::from_str(&Text) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -861,7 +861,7 @@ fn Discover_Crates(
 			continue;
 		};
 
-		let mut Sections:Vec<(String, toml::Value)> = Vec::new();
+		let mut Sections: Vec<(String, toml::Value)> = Vec::new();
 
 		for Section in
 			["dependencies", "build-dependencies", "dev-dependencies"]
@@ -925,12 +925,12 @@ fn Discover_Crates(
 
 					if let Some(Target) = By_Key.get(Key) {
 						Edges.push(super::Model::Crate_Edge {
-							From:Each_Crate.Directory.clone(),
-							From_Crate:Each_Crate.Name.clone(),
-							To:Target.Path.clone(),
-							To_Crate:Target.Package.clone(),
-							Section:Section.clone(),
-							Via:"workspace".to_string(),
+							From: Each_Crate.Directory.clone(),
+							From_Crate: Each_Crate.Name.clone(),
+							To: Target.Path.clone(),
+							To_Crate: Target.Package.clone(),
+							Section: Section.clone(),
+							Via: "workspace".to_string(),
 						});
 					} else if Internal_Names.contains(Key) {
 						Push(
@@ -969,12 +969,12 @@ fn Discover_Crates(
 						.unwrap_or_default();
 
 					Edges.push(super::Model::Crate_Edge {
-						From:Each_Crate.Directory.clone(),
-						From_Crate:Each_Crate.Name.clone(),
-						To:Resolved,
-						To_Crate:Target_Name,
-						Section:Section.clone(),
-						Via:"path".to_string(),
+						From: Each_Crate.Directory.clone(),
+						From_Crate: Each_Crate.Name.clone(),
+						To: Resolved,
+						To_Crate: Target_Name,
+						Section: Section.clone(),
+						Via: "path".to_string(),
 					});
 				} else if super::Contract::Is_Internal_Crate_Path(&Resolved) {
 					Push(
@@ -999,17 +999,17 @@ fn Discover_Crates(
 }
 
 fn Walk_Crates(
-	Root:&Path,
+	Root: &Path,
 
-	Directory:&Path,
+	Directory: &Path,
 
-	Group:&str,
+	Group: &str,
 
-	Excluded:&[String],
+	Excluded: &[String],
 
-	Crates:&mut Vec<super::Model::Crate>,
+	Crates: &mut Vec<super::Model::Crate>,
 
-	Findings:&mut Vec<super::Model::Finding>,
+	Findings: &mut Vec<super::Model::Finding>,
 ) {
 	let Relative = Hosted::Path::Relative_Or::Fn(Root, Directory);
 
@@ -1080,7 +1080,7 @@ fn Walk_Crates(
 		}
 	}
 
-	let mut Children:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory)
+	let mut Children: Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory)
 		.into_iter()
 		.filter(|Each| Each.is_dir())
 		.collect();
@@ -1106,7 +1106,7 @@ fn Walk_Crates(
 	}
 }
 
-fn Skip_Directory(Name:&str) -> bool {
+fn Skip_Directory(Name: &str) -> bool {
 	matches!(
 		Name,
 		"node_modules"
@@ -1123,29 +1123,29 @@ fn Skip_Directory(Name:&str) -> bool {
 	)
 }
 
-fn Skip_Source_Directory(Name:&str) -> bool {
+fn Skip_Source_Directory(Name: &str) -> bool {
 	matches!(Name, "Source" | "Configuration" | "Script" | "Scripts")
 }
 
-fn Group_Rank(Group:&str) -> u8 { if Group == "Substrate" { 0 } else { 1 } }
+fn Group_Rank(Group: &str) -> u8 { if Group == "Substrate" { 0 } else { 1 } }
 
-fn Dependency_Group_Rank(Group:&str) -> u8 {
+fn Dependency_Group_Rank(Group: &str) -> u8 {
 	if Group == "Element" { 0 } else { 1 }
 }
 
 fn Push(
-	Findings:&mut Vec<super::Model::Finding>,
+	Findings: &mut Vec<super::Model::Finding>,
 
-	Kind:&str,
+	Kind: &str,
 
-	Subject:&str,
+	Subject: &str,
 
-	Detail:&str,
+	Detail: &str,
 ) {
 	Findings.push(super::Model::Finding {
-		Kind:Kind.to_string(),
-		Subject:Subject.to_string(),
-		Detail:Detail.to_string(),
+		Kind: Kind.to_string(),
+		Subject: Subject.to_string(),
+		Detail: Detail.to_string(),
 	});
 }
 

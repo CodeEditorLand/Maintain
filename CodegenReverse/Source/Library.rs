@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family modules Reverse;
-//!   callers reach them through the external crate path `::CodegenReverse::<Family>`.
+//!   callers reach them through the external crate path
+//!   `::CodegenReverse::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

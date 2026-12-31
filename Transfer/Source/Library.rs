@@ -54,15 +54,14 @@ pub mod Repository;
 #[derive(Debug, Clone)]
 pub struct TransferTransfer {
 	/// The tree the files are read from.
-	pub Source:PathBuf,
+	pub Source: PathBuf,
 
 	/// The tree the files are written into.
-	pub Destination:PathBuf,
+	pub Destination: PathBuf,
 
 	/// Every file the source holds, sorted by its relative path.
-	pub Files:Vec<File::TransferFile>,
+	pub Files: Vec<File::TransferFile>,
 }
-
 
 /// Canonical TransferTransferTransfer Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
@@ -77,7 +76,10 @@ pub type TransferTransferContainer = Carrier::Row<TransferTransferKind>;
 impl TransferTransfer {
 	/// Wraps this TransferTransfer row as one canonical Container row.
 	pub fn As_Container(&self) -> TransferTransferContainer {
-		TransferTransferContainer::From_Body(String::from("TransferTransferTransfer"), self.clone())
+		TransferTransferContainer::From_Body(
+			String::from("TransferTransferTransfer"),
+			self.clone(),
+		)
 	}
 }
 

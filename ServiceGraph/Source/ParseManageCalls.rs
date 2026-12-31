@@ -13,15 +13,15 @@
 //! - Text that does not parse as Rust yields an empty list.
 
 /// Parse `.manage(expr)` calls with balanced AST spans.
-pub fn Fn(Text:&str) -> Vec<String> {
+pub fn Fn(Text: &str) -> Vec<String> {
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};
 
 	let mut Collector = Collector {
-		Source:crate::RustSource::ServiceGraphRustSource::New(Text),
+		Source: crate::RustSource::ServiceGraphRustSource::New(Text),
 
-		Out:Vec::new(),
+		Out: Vec::new(),
 	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
@@ -30,13 +30,13 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-	Source:crate::RustSource::ServiceGraphRustSource<'a>,
+	Source: crate::RustSource::ServiceGraphRustSource<'a>,
 
-	Out:Vec<String>,
+	Out: Vec<String>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+	fn visit_expr_method_call(&mut self, Node: &'ast syn::ExprMethodCall) {
 		if Node.method == "manage" {
 			if let Some(First) = Node.args.first() {
 				let Expression = self

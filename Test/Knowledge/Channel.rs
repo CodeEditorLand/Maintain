@@ -10,9 +10,9 @@
 //! - `Extract::Closure::Fn(<Events>, <Calls>)`: joins variant, wire name and
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
-//!   Aliases` through `DeriveChannel::Channel::Extract::Aliases::Fn` and apply the
-//!   declared TypeScript spelling; the extracted tables are derived from the
-//!   Common sources with no hand count pin.
+//!   Aliases` through `DeriveChannel::Channel::Extract::Aliases::Fn` and apply
+//!   the declared TypeScript spelling; the extracted tables are derived from
+//!   the Common sources with no hand count pin.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in the
 //!   derived Sky channel rows or the explicit `NoLiveEmitter` allowlist, every
 //!   row has at least one `EmittedFrom` path, every `EmittedFrom` path exists,
@@ -25,10 +25,10 @@
 //!   `IPC/WindServiceHandlers/Webview.rs` emitter and none of the dynamic
 //!   webview lifecycle files, and the dead terminal closed/opened channels are
 //!   absent.
-//! - `Handler_Unresolved_Refused`: `DeriveHandler::Handler::Extract::Join` refuses an
-//!   ARRT module with neither a vocabulary/channel match nor an override row;
-//!   `Handler_Registry_Resolves` keeps every derived registry row resolving
-//!   without a hand count pin.
+//! - `Handler_Unresolved_Refused`: `DeriveHandler::Handler::Extract::Join`
+//!   refuses an ARRT module with neither a vocabulary/channel match nor an
+//!   override row; `Handler_Registry_Resolves` keeps every derived registry row
+//!   resolving without a hand count pin.
 //!
 //! ## Limits
 //!
@@ -40,9 +40,10 @@
 //! - `Alias_Parity` pins the Common alias pairs by their declared spellings; it
 //!   does not compare the checked-in Wind mirror bytes.
 //! - `SkyChannels_Coverage` reads the derived channel rows from the generator
-//!   owner and scans listeners with the same `DeriveSkyChannel::SkyChannel::Extract`
-//!   visitor the generator uses; generated artifact freshness is enforced by
-//!   `Maintain Codegen Sync --Check`, not by this test.
+//!   owner and scans listeners with the same
+//!   `DeriveSkyChannel::SkyChannel::Extract` visitor the generator uses;
+//!   generated artifact freshness is enforced by `Maintain Codegen Sync
+//!   --Check`, not by this test.
 //!
 //! Because: neither side writes the wire literal, so the join is derived from
 //! the shared event table.

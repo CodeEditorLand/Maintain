@@ -19,4 +19,4 @@
 //! - A second spelling: this constant is the only one.
 
 /// The rustdoc target directory, relative to the directory cargo runs in.
-pub const Path:&str = "Documentation/Rust";
+pub const Path: &str = "Documentation/Rust";

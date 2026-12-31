@@ -2,25 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `::Mine::Round::Fn(&Store, None, true) -> Result<String,
-//!   String>`: over a seeded store whose checks fail, returns `Err` naming the
-//!   refusal and the first diagnostic (`Rails_Current`) and writes no
-//!   candidate.
-//! - `::Mine::Propose::Fn(&Store, &Mined, &Candidates, DryRun)`:
-//!   proposes `motif-registerFoo` once with subject `registerFoo`, status
-//!   `Proposed` and gate `Rest-facts`, writes nothing under `DryRun`, and
-//!   returns empty when the candidate already exists.
-//! - `::Mine::Promote::Fn(&Store, &ID)`: refuses a candidate
-//!   before admission; after `Admit`, writes the claimed `FactKind` row (`Node`
-//!   `CallExpression`, `Arg` `0`) and claims the mined motif.
-//! - `::Mine::Ignore::Fn(&Store, &Motif, &Why)`: records an
-//!   `Ignore` decision with gate `review` and claims the motif; refuses an
-//!   absent motif.
-//! - `::Mine::Triage::Fn(&Store, &Why)`: records and claims
-//!   every unclaimed motif, reporting `ignored=1` then `ignored=0` on a repeat.
-//! - `::Mine::Split::Fn(&Store, Units, &Dir)` / `Eval(&Dir)`:
-//!   splits six sessions identically into `Train.jsonl` and `Eval.jsonl` (each
-//!   session on one side), refuses `Units == 0`, and evaluates with `chain=ok`.
+//! - `::Mine::Round::Fn(&Store, None, true) -> Result<String, String>`: over a
+//!   seeded store whose checks fail, returns `Err` naming the refusal and the
+//!   first diagnostic (`Rails_Current`) and writes no candidate.
+//! - `::Mine::Propose::Fn(&Store, &Mined, &Candidates, DryRun)`: proposes
+//!   `motif-registerFoo` once with subject `registerFoo`, status `Proposed` and
+//!   gate `Rest-facts`, writes nothing under `DryRun`, and returns empty when
+//!   the candidate already exists.
+//! - `::Mine::Promote::Fn(&Store, &ID)`: refuses a candidate before admission;
+//!   after `Admit`, writes the claimed `FactKind` row (`Node` `CallExpression`,
+//!   `Arg` `0`) and claims the mined motif.
+//! - `::Mine::Ignore::Fn(&Store, &Motif, &Why)`: records an `Ignore` decision
+//!   with gate `review` and claims the motif; refuses an absent motif.
+//! - `::Mine::Triage::Fn(&Store, &Why)`: records and claims every unclaimed
+//!   motif, reporting `ignored=1` then `ignored=0` on a repeat.
+//! - `::Mine::Split::Fn(&Store, Units, &Dir)` / `Eval(&Dir)`: splits six
+//!   sessions identically into `Train.jsonl` and `Eval.jsonl` (each session on
+//!   one side), refuses `Units == 0`, and evaluates with `chain=ok`.
 //! - `MUST NOT` write under a dry run or repeat a proposed motif (mechanism:
 //!   `DryRun` branches and the candidate-id filter).
 //!

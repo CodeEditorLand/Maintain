@@ -29,107 +29,107 @@ use serde::Deserialize;
 use super::Model::{AssetRow, GalleryRow, InputDigest};
 
 /// Land-root-relative directory holding the Land-local icon art sources.
-pub const Icon_Source_Directory:&str = "Element/Mountain";
+pub const Icon_Source_Directory: &str = "Element/Mountain";
 
 /// Upstream codicon library declaration file.
-pub const Codicon_Library_Path:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsLibrary.ts";
+pub const Codicon_Library_Path: &str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsLibrary.ts";
 
 /// Upstream codicon metadata declaration file.
-pub const Codicon_Metadata_Path:&str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsMetadata.ts";
+pub const Codicon_Metadata_Path: &str = "Dependency/Microsoft/Dependency/Editor/src/vs/base/common/codiconsMetadata.ts";
 
 /// Authored product document carrying the extension gallery configuration.
-pub const Gallery_Product_Path:&str =
+pub const Gallery_Product_Path: &str =
 	Common::Profile::Layout::Manifest::ProductManifest::Const;
 
 /// Gallery keys projected into typed rows.
-pub const Gallery_Keys:&[&str] =
+pub const Gallery_Keys: &[&str] =
 	&["serviceUrl", "itemUrl", "resourceUrlTemplate"];
 
 /// Relative path of the knowledge store holding the typed contribution rows.
-pub const Contribution_Path:&str =
+pub const Contribution_Path: &str =
 	Common::Profile::Layout::Build::StoreFile::Const;
 
 /// Canonical section input recorded in the certificate: the contribution
 /// fact rows, not the whole store file.
-pub const Contribution_Fact:&str =
+pub const Contribution_Fact: &str =
 	"Target/Knowledge.redb#Upstream.Contribution";
 
 /// Relative path of the single authored MIME extension table.
-pub const MIME_Path:&str = "Substrate/Hosted/Source/MIME/FromExtension.rs";
+pub const MIME_Path: &str = "Substrate/Hosted/Source/MIME/FromExtension.rs";
 
 /// Relative path of the pinned editor's built-in extensions tree.
-pub const Editor_Extensions_Path:&str =
+pub const Editor_Extensions_Path: &str =
 	"Dependency/Microsoft/Dependency/Editor/extensions";
 
 /// One built-in theme contribution row from the contribution fact.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ThemeContribution {
-	pub ID:String,
+	pub ID: String,
 
-	pub Kind:String,
+	pub Kind: String,
 
-	pub Label:String,
+	pub Label: String,
 
-	pub UITheme:String,
+	pub UITheme: String,
 
-	pub Path:String,
+	pub Path: String,
 }
 
 /// One built-in extension manifest's theme contribution rows.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ManifestExtension {
-	pub ID:String,
+	pub ID: String,
 
-	pub Directory:String,
+	pub Directory: String,
 
-	pub Themes:Vec<ThemeContribution>,
+	pub Themes: Vec<ThemeContribution>,
 }
 
 /// The `Land.VSCodeContributions/1` fact projected to its theme rows.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct ContributionFact {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Extensions:Vec<ManifestExtension>,
+	pub Extensions: Vec<ManifestExtension>,
 }
 
 /// Typed input facts plus the input digests recorded by the certificate.
 pub struct InputFacts {
-	pub Contributions:ContributionFact,
+	pub Contributions: ContributionFact,
 
 	/// Extension directory -> raw `package.nls.json` text; `None` when the
 	/// extension ships no label table.
-	pub NLS:BBTreeMap<String, Option<String>>,
+	pub NLS: BBTreeMap<String, Option<String>>,
 
 	/// Sorted relative `package.nls.json` paths of optional label tables that
 	/// are absent from the pinned editor. Absence is attested in the output
 	/// and certificate metadata, never as a `Missing` digest row.
-	pub Absent_Optional_Inputs:Vec<String>,
+	pub Absent_Optional_Inputs: Vec<String>,
 
 	/// Declared asset files (icon art, theme files, codicon declarations,
 	/// gallery product), sorted by path.
-	pub Assets:Vec<AssetRow>,
+	pub Assets: Vec<AssetRow>,
 
 	/// Extension gallery configuration rows from the product document.
-	pub Gallery:Vec<GalleryRow>,
+	pub Gallery: Vec<GalleryRow>,
 
-	pub Inputs:Vec<InputDigest>,
+	pub Inputs: Vec<InputDigest>,
 }
 
 /// Declare one asset file, merging consumer edges for a shared path.
 fn Push_Asset(
-	Assets:&mut Vec<AssetRow>,
+	Assets: &mut Vec<AssetRow>,
 
-	Root:&Path,
+	Root: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Kind:&str,
+	Kind: &str,
 
-	Consumers:&[&str],
+	Consumers: &[&str],
 ) {
 	if let Some(Existing) = Assets.iter_mut().find(|Each| Each.Path == Relative)
 	{
@@ -143,32 +143,32 @@ fn Push_Asset(
 	}
 
 	let Streamed = Hosted::Digest::Stream::Read(&Root.join(Relative)).ok();
-	
+
 	let Present = Streamed.is_some();
-	
+
 	let (SHA256, Bytes) = match Streamed {
 		Some((Digest, Bytes)) => (Digest, Bytes),
-	
+
 		None => (String::new(), 0),
 	};
 
 	Assets.push(AssetRow {
-		Path:Relative.to_string(),
+		Path: Relative.to_string(),
 
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 
 		Bytes,
-	
+
 		SHA256,
 
 		Present,
 
-		Consumers:Consumers.iter().map(|Each| (*Each).to_string()).collect(),
+		Consumers: Consumers.iter().map(|Each| (*Each).to_string()).collect(),
 	});
 }
 
 /// Read the authored product gallery rows.
-fn Read_Gallery(Root:&Path) -> Vec<GalleryRow> {
+fn Read_Gallery(Root: &Path) -> Vec<GalleryRow> {
 	let Ok(Text) = Hosted::Scan::File::Text(&Root.join(Gallery_Product_Path))
 	else {
 		return Vec::new();
@@ -187,11 +187,11 @@ fn Read_Gallery(Root:&Path) -> Vec<GalleryRow> {
 		.filter_map(|Key| {
 			Gallery.get(*Key).and_then(|Each| Each.as_str()).map(|Value| {
 				GalleryRow {
-					Key:(*Key).to_string(),
+					Key: (*Key).to_string(),
 
-					Value:Value.to_string(),
+					Value: Value.to_string(),
 
-					Consumer:String::from(
+					Consumer: String::from(
 						"Rest::Extension::Builtin::Gallery::Configured",
 					),
 				}
@@ -200,28 +200,29 @@ fn Read_Gallery(Root:&Path) -> Vec<GalleryRow> {
 		.collect()
 }
 
-fn Digest_Of(Relative:&str, Bytes:&[u8]) -> InputDigest {
+fn Digest_Of(Relative: &str, Bytes: &[u8]) -> InputDigest {
 	InputDigest {
-		Path:Relative.to_string(),
+		Path: Relative.to_string(),
 
-		Kind:String::from("File"),
+		Kind: String::from("File"),
 
-		SHA256:Hosted::Digest::Bytes::Fn(Bytes),
+		SHA256: Hosted::Digest::Bytes::Fn(Bytes),
 
-		Bytes:Bytes.len() as u64,
+		Bytes: Bytes.len() as u64,
 	}
 }
 
 /// Stream one file's SHA-256 and byte length into an input digest row.
-fn Digest_File(Relative:&str, Path:&Path) -> Result<InputDigest, String> {
-	let (SHA256, Bytes) = Hosted::Digest::Stream::Read(Path).map_err(|Why| {
-		format!("asset-table input {} is unreadable: {Why}", Path.display())
-	})?;
+fn Digest_File(Relative: &str, Path: &Path) -> Result<InputDigest, String> {
+	let (SHA256, Bytes) =
+		Hosted::Digest::Stream::Read(Path).map_err(|Why| {
+			format!("asset-table input {} is unreadable: {Why}", Path.display())
+		})?;
 
 	Ok(InputDigest {
-		Path:Relative.to_string(),
+		Path: Relative.to_string(),
 
-		Kind:String::from("File"),
+		Kind: String::from("File"),
 
 		SHA256,
 
@@ -229,7 +230,7 @@ fn Digest_File(Relative:&str, Path:&Path) -> Result<InputDigest, String> {
 	})
 }
 
-fn Read_Fact(Root:&Path) -> Result<ContributionFact, String> {
+fn Read_Fact(Root: &Path) -> Result<ContributionFact, String> {
 	let Fact = Store::Upstream::Contribution::Read(&Root.join(Contribution_Path))
 		.map_err(|Why| {
 			format!(
@@ -245,31 +246,31 @@ fn Read_Fact(Root:&Path) -> Result<ContributionFact, String> {
 	}
 
 	Ok(ContributionFact {
-		Schema:Fact.Schema,
+		Schema: Fact.Schema,
 
-		Extensions:Fact
+		Extensions: Fact
 			.Extensions
 			.into_iter()
 			.map(|Each| {
 				ManifestExtension {
-					ID:Each.ID,
+					ID: Each.ID,
 
-					Directory:Each.Directory,
+					Directory: Each.Directory,
 
-					Themes:Each
+					Themes: Each
 						.Themes
 						.into_iter()
 						.map(|Theme| {
 							ThemeContribution {
-								ID:Theme.ID,
+								ID: Theme.ID,
 
-								Kind:Theme.Kind,
+								Kind: Theme.Kind,
 
-								Label:Theme.Label,
+								Label: Theme.Label,
 
-								UITheme:Theme.UITheme,
+								UITheme: Theme.UITheme,
 
-								Path:Theme.Path,
+								Path: Theme.Path,
 							}
 						})
 						.collect(),
@@ -281,10 +282,10 @@ fn Read_Fact(Root:&Path) -> Result<ContributionFact, String> {
 
 /// Sorted relative `package.nls.json` paths for every theme-contributing
 /// extension.
-pub fn NLS_Paths(Root:&Path) -> Result<Vec<String>, String> {
+pub fn NLS_Paths(Root: &Path) -> Result<Vec<String>, String> {
 	let Contributions = Read_Fact(Root)?;
 
-	let mut Paths:Vec<String> = Vec::new();
+	let mut Paths: Vec<String> = Vec::new();
 
 	for Extension in &Contributions.Extensions {
 		if Extension.Themes.is_empty() {
@@ -307,7 +308,7 @@ pub fn NLS_Paths(Root:&Path) -> Result<Vec<String>, String> {
 }
 
 /// Read every canonical input under `Root`.
-pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
+pub fn Fn(Root: &Path) -> Result<InputFacts, String> {
 	let MIME_File = Root.join(MIME_Path);
 
 	let MIME = Digest_File(MIME_Path, &MIME_File)?;
@@ -325,11 +326,12 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 			format!("asset-table fact {Contribution_Path}: {Why}")
 		})?;
 
-	let mut Inputs = vec![MIME, Digest_Of(Contribution_Fact, &Contribution_Bytes)];
+	let mut Inputs =
+		vec![MIME, Digest_Of(Contribution_Fact, &Contribution_Bytes)];
 
-	let mut NLS:BBTreeMap<String, Option<String>> = BBTreeMap::new();
+	let mut NLS: BBTreeMap<String, Option<String>> = BBTreeMap::new();
 
-	let mut Absent_Optional_Inputs:Vec<String> = Vec::new();
+	let mut Absent_Optional_Inputs: Vec<String> = Vec::new();
 
 	for Extension in &Contributions.Extensions {
 		if Extension.Themes.is_empty() || NLS.contains_key(&Extension.Directory)
@@ -348,10 +350,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 			Ok(Text) => {
 				Inputs.push(Digest_Of(&Relative, Text.as_bytes()));
 
-				NLS.insert(
-					Extension.Directory.clone(),
-					Some(Text.to_string()),
-				);
+				NLS.insert(Extension.Directory.clone(), Some(Text.to_string()));
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
@@ -379,7 +378,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	Absent_Optional_Inputs.sort();
 
-	let mut Assets:Vec<AssetRow> = Vec::new();
+	let mut Assets: Vec<AssetRow> = Vec::new();
 
 	// Icon art sources: one declared asset per distinct variant source file.
 	for Variant in ::Icon::Variant::IconVariant::All {
@@ -445,7 +444,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		NLS,
 		Absent_Optional_Inputs,
 		Assets,
-		Gallery:Read_Gallery(Root),
+		Gallery: Read_Gallery(Root),
 		Inputs,
 	})
 }
@@ -456,13 +455,13 @@ mod Tests {
 
 	#[test]
 	fn digest_file_streams_large_input_and_reports_missing_path() {
-		let Root = TestSupport::Scratch::Dir::Fn("land-asset-tables-facts", "digest");
+		let Root =
+			TestSupport::Scratch::Dir::Fn("land-asset-tables-facts", "digest");
 
 		let At = Root.join("FromExtension.rs");
 
-		let Bytes:Vec<u8> = (0..200_000usize)
-			.map(|Index| ((Index * 13) % 251) as u8)
-			.collect();
+		let Bytes: Vec<u8> =
+			(0..200_000usize).map(|Index| ((Index * 13) % 251) as u8).collect();
 
 		std::fs::write(&At, &Bytes).expect("input write");
 

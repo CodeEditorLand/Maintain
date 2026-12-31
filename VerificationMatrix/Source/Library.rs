@@ -8,7 +8,8 @@
 //!   and findings) and `Render` (deterministic Markdown and JSON projections).
 //! - `MUST` keep all four reachable from `Maintain` through the external crate
 //!   path (`::VerificationMatrix::{Model, Registry, Evaluate, Render}`);
-//!   Maintain's `VerificationMatrix` keeps the tree-checking `Gate` and `Tests`.
+//!   Maintain's `VerificationMatrix` keeps the tree-checking `Gate` and
+//!   `Tests`.
 //! - `MUST NOT` depend on `Maintain`; the schema, authored rows, evaluation and
 //!   rendering are pure data with no registry, CLI or driver.
 //!

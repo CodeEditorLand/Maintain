@@ -40,35 +40,35 @@
 pub struct RunConfiguration {
 	/// The profile name this run resolved.
 	#[serde(rename = "profile_name")]
-	pub ProfileName:String,
+	pub ProfileName: String,
 
 	/// The workbench the flags selected.
 	#[serde(rename = "workbench")]
-	pub Workbench:Option<String>,
+	pub Workbench: Option<String>,
 
 	/// The environment the run resolved.
 	#[serde(rename = "env_vars")]
-	pub EnvironmentVariables:BBTreeMap<String, String>,
+	pub EnvironmentVariables: BBTreeMap<String, String>,
 
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload")]
-	pub HotReload:bool,
+	pub HotReload: bool,
 
 	/// Whether watch mode is enabled.
 	#[serde(rename = "watch")]
-	pub Watch:bool,
+	pub Watch: bool,
 
 	/// The port the live-reload client connects to.
 	#[serde(rename = "live_reload_port")]
-	pub LiveReloadPort:u16,
+	pub LiveReloadPort: u16,
 
 	/// The command to execute.
 	#[serde(rename = "command")]
-	pub Command:Vec<String>,
+	pub Command: Vec<String>,
 
 	/// The directory the command runs in.
 	#[serde(rename = "working_dir")]
-	pub WorkingDir:PathBuf,
+	pub WorkingDir: PathBuf,
 }
 
 pub mod IsDebug;

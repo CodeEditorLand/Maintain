@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Holds the pure Maintain knowledge submodules shared by the CLI, Console and
-//!   tests without compiling Maintain's Pages/Placement build adapters: `Ask`,
-//!   `Claim`, `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Reconcile`, `Round`
-//!   and `Workaround`.
+//! - Holds the pure Maintain knowledge submodules shared by the CLI, Console
+//!   and tests without compiling Maintain's Pages/Placement build adapters:
+//!   `Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Reconcile`,
+//!   `Round` and `Workaround`.
 //! - `MUST` read and write the typed store through the lower `Knowledge` leaf
 //!   crate (`::Knowledge::<Child>`), `Store`, `Tabular`, `Kernel`, `Hosted`,
-//!   `Runtime`, `Identity`, `Generator`, `Resolve` and `Verify`; no Maintain dependency.
+//!   `Runtime`, `Identity`, `Generator`, `Resolve` and `Verify`; no Maintain
+//!   dependency.
 //! - `MUST NOT` re-export another crate's items; consumers reach the modules
 //!   through the external crate path `::KnowledgeCore::<Module>`.
 //!

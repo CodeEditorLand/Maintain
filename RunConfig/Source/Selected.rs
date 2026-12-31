@@ -11,9 +11,7 @@ impl RunConfiguration {
 			None => {},
 		}
 
-		for Name in
-	::RunWorkbench::Names::Const
-		{
+		for Name in ::RunWorkbench::Names::Const {
 			match self
 				.EnvironmentVariables
 				.get(*Name)

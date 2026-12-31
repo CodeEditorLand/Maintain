@@ -33,10 +33,10 @@
 //!   in `Gate`, rendering in `Render`.
 
 /// Schema tag of the verification matrix.
-pub const Schema:&str = "Land.VerificationMatrix/1";
+pub const Schema: &str = "Land.VerificationMatrix/1";
 
 /// Schema tag of one matrix row.
-pub const Row_Schema:&str = "Land.VerificationMatrix.Row/1";
+pub const Row_Schema: &str = "Land.VerificationMatrix.Row/1";
 
 /// The class of one matrix invariant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -94,30 +94,30 @@ impl Gate_Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Gate_Reference {
 	/// Whether the name is a validator or a named gate.
-	pub Kind:Gate_Kind,
+	pub Kind: Gate_Kind,
 
 	/// Registered validator or named gate name.
-	pub Name:&'static str,
+	pub Name: &'static str,
 }
 
 /// One named `Gate::Fn` gate and its explicit input declarations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Gate_Input {
 	/// Named gate name (`Gate::Fn` / `Gate::Derivation::Fn`).
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// Explicit files, owners and digests that map to this gate.
-	pub Inputs:&'static [::GeneratorRegistry::Input_Declaration],
+	pub Inputs: &'static [::GeneratorRegistry::Input_Declaration],
 }
 
 /// One unit or vitest test anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Test_Reference {
 	/// Root-relative test file path.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// Rust test function name or vitest test title.
-	pub Name:&'static str,
+	pub Name: &'static str,
 }
 
 /// Where a negative control is declared.
@@ -153,108 +153,109 @@ impl Control_Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Negative_Control {
 	/// Scenario or test anchor kind.
-	pub Kind:Control_Kind,
+	pub Kind: Control_Kind,
 
 	/// Built-in scenario id or `<path>#<name>` test anchor.
-	pub Reference:&'static str,
+	pub Reference: &'static str,
 }
 
 /// One evidence document a row or probe produces.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Evidence_Reference {
 	/// Evidence schema id (`land.verification.outcome/1`, ...).
-	pub Schema:&'static str,
+	pub Schema: &'static str,
 
 	/// Root-relative checked-in path, or an output template containing `<`.
-	pub Path:&'static str,
+	pub Path: &'static str,
 }
 
 /// One packaged probe/scenario reference.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Probe_Reference {
 	/// Built-in scenario id.
-	pub Scenario:&'static str,
+	pub Scenario: &'static str,
 
 	/// Token that must appear in the scenario TOML definition.
-	pub Token:&'static str,
+	pub Token: &'static str,
 
 	/// Evidence documents the scenario writes.
-	pub Evidence:&'static [Evidence_Reference],
+	pub Evidence: &'static [Evidence_Reference],
 
 	/// Negative controls that prove the probe can fail.
-	pub Negative_Controls:&'static [Negative_Control],
+	pub Negative_Controls: &'static [Negative_Control],
 }
 
 /// One invariant/rule row of the verification matrix.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Row {
 	/// Stable row id.
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Ownership invariant, contract invariant or bug-class rule.
-	pub Kind:Invariant_Kind,
+	pub Kind: Invariant_Kind,
 
 	/// One-sentence invariant or rule statement.
-	pub Statement:&'static str,
+	pub Statement: &'static str,
 
 	/// Owning source file (and symbol when useful).
-	pub Source:&'static str,
+	pub Source: &'static str,
 
 	/// Structural gates that fail when the invariant is violated.
-	pub Structural_Gates:&'static [Gate_Reference],
+	pub Structural_Gates: &'static [Gate_Reference],
 
 	/// Rust unit-test anchors.
-	pub Unit_Tests:&'static [Test_Reference],
+	pub Unit_Tests: &'static [Test_Reference],
 
 	/// Vitest test anchors.
-	pub Vitest_Tests:&'static [Test_Reference],
+	pub Vitest_Tests: &'static [Test_Reference],
 
 	/// Packaged probes/scenarios.
-	pub Packaged_Probes:&'static [Probe_Reference],
+	pub Packaged_Probes: &'static [Probe_Reference],
 
 	/// Checked-in evidence artifacts for this row.
-	pub Evidence:&'static [Evidence_Reference],
+	pub Evidence: &'static [Evidence_Reference],
 
 	/// Negative controls for this row.
-	pub Negative_Controls:&'static [Negative_Control],
+	pub Negative_Controls: &'static [Negative_Control],
 }
 
-/// Derived coverage counts of one matrix (every count is a ContainerCount; 1 row = 1 C).
+/// Derived coverage counts of one matrix (every count is a ContainerCount; 1
+/// row = 1 C).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Coverage {
-	pub Total_Rows:Carrier::ContainerCount,
+	pub Total_Rows: Carrier::ContainerCount,
 
-	pub Ownership_Invariants:Carrier::ContainerCount,
+	pub Ownership_Invariants: Carrier::ContainerCount,
 
-	pub Contract_Invariants:Carrier::ContainerCount,
+	pub Contract_Invariants: Carrier::ContainerCount,
 
-	pub Bug_Class_Rules:Carrier::ContainerCount,
+	pub Bug_Class_Rules: Carrier::ContainerCount,
 
-	pub Rows_With_Structural_Gate:Carrier::ContainerCount,
+	pub Rows_With_Structural_Gate: Carrier::ContainerCount,
 
-	pub Rows_With_Unit_Test:Carrier::ContainerCount,
+	pub Rows_With_Unit_Test: Carrier::ContainerCount,
 
-	pub Rows_With_Vitest_Test:Carrier::ContainerCount,
+	pub Rows_With_Vitest_Test: Carrier::ContainerCount,
 
-	pub Rows_With_Probe:Carrier::ContainerCount,
+	pub Rows_With_Probe: Carrier::ContainerCount,
 
-	pub Rows_With_Evidence:Carrier::ContainerCount,
+	pub Rows_With_Evidence: Carrier::ContainerCount,
 
-	pub Rows_With_Negative_Control:Carrier::ContainerCount,
+	pub Rows_With_Negative_Control: Carrier::ContainerCount,
 
-	pub Total_Structural_Gates:Carrier::ContainerCount,
+	pub Total_Structural_Gates: Carrier::ContainerCount,
 
-	pub Total_Unit_Tests:Carrier::ContainerCount,
+	pub Total_Unit_Tests: Carrier::ContainerCount,
 
-	pub Total_Vitest_Tests:Carrier::ContainerCount,
+	pub Total_Vitest_Tests: Carrier::ContainerCount,
 
-	pub Total_Probes:Carrier::ContainerCount,
+	pub Total_Probes: Carrier::ContainerCount,
 
-	pub Probes_With_Negative_Control:Carrier::ContainerCount,
+	pub Probes_With_Negative_Control: Carrier::ContainerCount,
 
-	pub Total_Evidence:Carrier::ContainerCount,
+	pub Total_Evidence: Carrier::ContainerCount,
 
-	pub Total_Negative_Controls:Carrier::ContainerCount,
+	pub Total_Negative_Controls: Carrier::ContainerCount,
 }
 
 impl Coverage {
@@ -318,48 +319,48 @@ impl Finding_Kind {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Finding {
 	/// Finding kind.
-	pub Kind:Finding_Kind,
+	pub Kind: Finding_Kind,
 
 	/// Owning row id.
-	pub Row:String,
+	pub Row: String,
 
 	/// Human-readable detail.
-	pub Detail:String,
+	pub Detail: String,
 }
 
 /// One known missing-check finding for a rule not yet in the matrix.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Gap {
 	/// Rule id.
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Rule statement.
-	pub Statement:&'static str,
+	pub Statement: &'static str,
 
 	/// Owning validator module or empty when none exists yet.
-	pub Module:&'static str,
+	pub Module: &'static str,
 
 	/// Why the rule has no effective check.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 }
 
 /// The complete typed verification matrix.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Matrix {
 	/// Matrix schema tag.
-	pub Schema:&'static str,
+	pub Schema: &'static str,
 
 	/// Authored rows in registry order.
-	pub Rows:Vec<Row>,
+	pub Rows: Vec<Row>,
 
 	/// Derived coverage counts.
-	pub Coverage:Coverage,
+	pub Coverage: Coverage,
 
 	/// Coverage failures.
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 
 	/// Known missing-check findings not yet part of the matrix.
-	pub Gaps:&'static [Gap],
+	pub Gaps: &'static [Gap],
 }
 
 impl Matrix {
@@ -368,8 +369,8 @@ impl Matrix {
 }
 
 impl Coverage {
-	/// Container measurement of matrix coverage: rows with at least one effective
-	/// check over total rows (1 row = 1 C).
+	/// Container measurement of matrix coverage: rows with at least one
+	/// effective check over total rows (1 row = 1 C).
 	pub fn Measure(&self) -> Carrier::ContainerMeasure {
 		let Total = self.Total_Rows;
 
@@ -380,16 +381,17 @@ impl Coverage {
 			.min(Total);
 
 		Carrier::ContainerMeasure {
-			Count:Total,
-			Coverage:Carrier::ContainerRatio::Coverage(Covered, Total),
-			Fulfillment:Carrier::ContainerRatio::Fulfillment(Covered, Total),
+			Count: Total,
+			Coverage: Carrier::ContainerRatio::Coverage(Covered, Total),
+			Fulfillment: Carrier::ContainerRatio::Fulfillment(Covered, Total),
 			..Carrier::ContainerMeasure::default()
 		}
 	}
 }
 
-/// Validates one matrix row: identity, statement, source and at least one verification column are required.
-pub fn Validate_Matrix_Row(Body:&Row) -> Result<(), String> {
+/// Validates one matrix row: identity, statement, source and at least one
+/// verification column are required.
+pub fn Validate_Matrix_Row(Body: &Row) -> Result<(), String> {
 	if Body.ID.trim().is_empty()
 		|| Body.Statement.trim().is_empty()
 		|| Body.Source.trim().is_empty()
@@ -403,9 +405,12 @@ pub fn Validate_Matrix_Row(Body:&Row) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one derived coverage count: kind counts add up to total rows and no column count exceeds it.
-pub fn Validate_Matrix_Coverage(Body:&Coverage) -> Result<(), String> {
-	if Body.Ownership_Invariants + Body.Contract_Invariants + Body.Bug_Class_Rules
+/// Validates one derived coverage count: kind counts add up to total rows and
+/// no column count exceeds it.
+pub fn Validate_Matrix_Coverage(Body: &Coverage) -> Result<(), String> {
+	if Body.Ownership_Invariants
+		+ Body.Contract_Invariants
+		+ Body.Bug_Class_Rules
 		!= Body.Total_Rows
 	{
 		return Err(format!(
@@ -438,7 +443,7 @@ pub fn Validate_Matrix_Coverage(Body:&Coverage) -> Result<(), String> {
 }
 
 /// Validates one matrix finding: owning row and detail are required.
-pub fn Validate_Matrix_Finding(Body:&Finding) -> Result<(), String> {
+pub fn Validate_Matrix_Finding(Body: &Finding) -> Result<(), String> {
 	if Body.Row.trim().is_empty() || Body.Detail.trim().is_empty() {
 		return Err(String::from(
 			"verification matrix finding: Row and Detail are required",
@@ -448,8 +453,9 @@ pub fn Validate_Matrix_Finding(Body:&Finding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one known missing-check gap: identity, statement and reason are required.
-pub fn Validate_Matrix_Gap(Body:&Gap) -> Result<(), String> {
+/// Validates one known missing-check gap: identity, statement and reason are
+/// required.
+pub fn Validate_Matrix_Gap(Body: &Gap) -> Result<(), String> {
 	if Body.ID.trim().is_empty()
 		|| Body.Statement.trim().is_empty()
 		|| Body.Reason.trim().is_empty()
@@ -463,8 +469,9 @@ pub fn Validate_Matrix_Gap(Body:&Gap) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one complete matrix value against the coverage, finding and gap contracts.
-pub fn Validate_Matrix(Body:&Matrix) -> Result<(), String> {
+/// Validates one complete matrix value against the coverage, finding and gap
+/// contracts.
+pub fn Validate_Matrix(Body: &Matrix) -> Result<(), String> {
 	if Body.Schema != Schema {
 		return Err(format!(
 			"verification matrix schema `{}`, expected `{Schema}`",
@@ -612,21 +619,26 @@ impl Gap {
 impl Matrix {
 	/// Wraps this matrix as one canonical Container row.
 	pub fn As_Container(&self) -> MatrixContainer {
-		MatrixContainer::From_Body(String::from("VerificationMatrix"), self.clone())
+		MatrixContainer::From_Body(
+			String::from("VerificationMatrix"),
+			self.clone(),
+		)
 	}
 }
 
-
 /// Validates one Gate_Reference row: Name is required.
-pub fn Validate_Gate_Reference(Body:&Gate_Reference) -> Result<(), String> {
+pub fn Validate_Gate_Reference(Body: &Gate_Reference) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("VerificationMatrixGate_Reference: Name is required"));
+		return Err(String::from(
+			"VerificationMatrixGate_Reference: Name is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical VerificationMatrixGate_Reference Container kind (`Body = Gate_Reference`).
+/// Canonical VerificationMatrixGate_Reference Container kind (`Body =
+/// Gate_Reference`).
 Carrier::Define_Container_Kind!(
 	Gate_ReferenceKind,
 	"VerificationMatrixGate_Reference",
@@ -640,14 +652,19 @@ pub type Gate_ReferenceContainer = Carrier::Row<Gate_ReferenceKind>;
 impl Gate_Reference {
 	/// Wraps this Gate_Reference row as one canonical Container row.
 	pub fn As_Container(&self) -> Gate_ReferenceContainer {
-		Gate_ReferenceContainer::From_Body(format!("VerificationMatrixGate_Reference:{}", self.Name), self.clone())
+		Gate_ReferenceContainer::From_Body(
+			format!("VerificationMatrixGate_Reference:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Gate_Input row: Name is required.
-pub fn Validate_Gate_Input(Body:&Gate_Input) -> Result<(), String> {
+pub fn Validate_Gate_Input(Body: &Gate_Input) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("VerificationMatrixGate_Input: Name is required"));
+		return Err(String::from(
+			"VerificationMatrixGate_Input: Name is required",
+		));
 	}
 
 	Ok(())
@@ -667,20 +684,26 @@ pub type Gate_InputContainer = Carrier::Row<Gate_InputKind>;
 impl Gate_Input {
 	/// Wraps this Gate_Input row as one canonical Container row.
 	pub fn As_Container(&self) -> Gate_InputContainer {
-		Gate_InputContainer::From_Body(format!("VerificationMatrixGate_Input:{}", self.Name), self.clone())
+		Gate_InputContainer::From_Body(
+			format!("VerificationMatrixGate_Input:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Test_Reference row: Name is required.
-pub fn Validate_Test_Reference(Body:&Test_Reference) -> Result<(), String> {
+pub fn Validate_Test_Reference(Body: &Test_Reference) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("VerificationMatrixTest_Reference: Name is required"));
+		return Err(String::from(
+			"VerificationMatrixTest_Reference: Name is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical VerificationMatrixTest_Reference Container kind (`Body = Test_Reference`).
+/// Canonical VerificationMatrixTest_Reference Container kind (`Body =
+/// Test_Reference`).
 Carrier::Define_Container_Kind!(
 	Test_ReferenceKind,
 	"VerificationMatrixTest_Reference",
@@ -694,20 +717,28 @@ pub type Test_ReferenceContainer = Carrier::Row<Test_ReferenceKind>;
 impl Test_Reference {
 	/// Wraps this Test_Reference row as one canonical Container row.
 	pub fn As_Container(&self) -> Test_ReferenceContainer {
-		Test_ReferenceContainer::From_Body(format!("VerificationMatrixTest_Reference:{}", self.Name), self.clone())
+		Test_ReferenceContainer::From_Body(
+			format!("VerificationMatrixTest_Reference:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Negative_Control row: Reference is required.
-pub fn Validate_Negative_Control(Body:&Negative_Control) -> Result<(), String> {
+pub fn Validate_Negative_Control(
+	Body: &Negative_Control,
+) -> Result<(), String> {
 	if Body.Reference.trim().is_empty() {
-		return Err(String::from("VerificationMatrixNegative_Control: Reference is required"));
+		return Err(String::from(
+			"VerificationMatrixNegative_Control: Reference is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical VerificationMatrixNegative_Control Container kind (`Body = Negative_Control`).
+/// Canonical VerificationMatrixNegative_Control Container kind (`Body =
+/// Negative_Control`).
 Carrier::Define_Container_Kind!(
 	Negative_ControlKind,
 	"VerificationMatrixNegative_Control",
@@ -721,20 +752,28 @@ pub type Negative_ControlContainer = Carrier::Row<Negative_ControlKind>;
 impl Negative_Control {
 	/// Wraps this Negative_Control row as one canonical Container row.
 	pub fn As_Container(&self) -> Negative_ControlContainer {
-		Negative_ControlContainer::From_Body(format!("VerificationMatrixNegative_Control:{}", self.Reference), self.clone())
+		Negative_ControlContainer::From_Body(
+			format!("VerificationMatrixNegative_Control:{}", self.Reference),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Evidence_Reference row: Path is required.
-pub fn Validate_Evidence_Reference(Body:&Evidence_Reference) -> Result<(), String> {
+pub fn Validate_Evidence_Reference(
+	Body: &Evidence_Reference,
+) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
-		return Err(String::from("VerificationMatrixEvidence_Reference: Path is required"));
+		return Err(String::from(
+			"VerificationMatrixEvidence_Reference: Path is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical VerificationMatrixEvidence_Reference Container kind (`Body = Evidence_Reference`).
+/// Canonical VerificationMatrixEvidence_Reference Container kind (`Body =
+/// Evidence_Reference`).
 Carrier::Define_Container_Kind!(
 	Evidence_ReferenceKind,
 	"VerificationMatrixEvidence_Reference",
@@ -748,20 +787,26 @@ pub type Evidence_ReferenceContainer = Carrier::Row<Evidence_ReferenceKind>;
 impl Evidence_Reference {
 	/// Wraps this Evidence_Reference row as one canonical Container row.
 	pub fn As_Container(&self) -> Evidence_ReferenceContainer {
-		Evidence_ReferenceContainer::From_Body(format!("VerificationMatrixEvidence_Reference:{}", self.Path), self.clone())
+		Evidence_ReferenceContainer::From_Body(
+			format!("VerificationMatrixEvidence_Reference:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Probe_Reference row: Scenario is required.
-pub fn Validate_Probe_Reference(Body:&Probe_Reference) -> Result<(), String> {
+pub fn Validate_Probe_Reference(Body: &Probe_Reference) -> Result<(), String> {
 	if Body.Scenario.trim().is_empty() {
-		return Err(String::from("VerificationMatrixProbe_Reference: Scenario is required"));
+		return Err(String::from(
+			"VerificationMatrixProbe_Reference: Scenario is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical VerificationMatrixProbe_Reference Container kind (`Body = Probe_Reference`).
+/// Canonical VerificationMatrixProbe_Reference Container kind (`Body =
+/// Probe_Reference`).
 Carrier::Define_Container_Kind!(
 	Probe_ReferenceKind,
 	"VerificationMatrixProbe_Reference",
@@ -775,7 +820,10 @@ pub type Probe_ReferenceContainer = Carrier::Row<Probe_ReferenceKind>;
 impl Probe_Reference {
 	/// Wraps this Probe_Reference row as one canonical Container row.
 	pub fn As_Container(&self) -> Probe_ReferenceContainer {
-		Probe_ReferenceContainer::From_Body(format!("VerificationMatrixProbe_Reference:{}", self.Scenario), self.clone())
+		Probe_ReferenceContainer::From_Body(
+			format!("VerificationMatrixProbe_Reference:{}", self.Scenario),
+			self.clone(),
+		)
 	}
 }
 

@@ -24,7 +24,7 @@
 
 /// Every declared action, in catalog order. The schema emitter and the
 /// vocabulary both read this one list so adding an action cannot drift.
-pub const ALL_ACTIONS:&[Action] = &[
+pub const ALL_ACTIONS: &[Action] = &[
 	Action::Note,
 	Action::AssertEqual,
 	Action::Assert,
@@ -56,7 +56,7 @@ pub const ALL_ACTIONS:&[Action] = &[
 ];
 
 /// The arguments one action consumes.
-pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
+pub fn Action_Arguments(Action: &Action) -> &'static [&'static str] {
 	match Action {
 		Action::Note => &["text"],
 
@@ -347,7 +347,7 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 }
 
 /// Parses, validates and normalizes one TOML scenario document.
-pub fn Parse(Text:&str) -> Result<Definition, String> {
+pub fn Parse(Text: &str) -> Result<Definition, String> {
 	let Parsed = toml::from_str::<Definition>(Text)
 		.map_err(|Cause| format!("scenario TOML: {Cause}"))?;
 
@@ -357,7 +357,7 @@ pub fn Parse(Text:&str) -> Result<Definition, String> {
 }
 
 /// Validates one typed scenario definition.
-pub fn Validate(Value:&Definition) -> Result<(), String> {
+pub fn Validate(Value: &Definition) -> Result<(), String> {
 	if Value.Schema != SCENARIO_SCHEMA {
 		return Err(format!(
 			"scenario Schema must be `{SCENARIO_SCHEMA}`, found `{}`",
@@ -377,7 +377,7 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 		return Err(format!("scenario {} needs at least one step", Value.ID));
 	}
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Index, Step) in Value.Steps.iter().enumerate() {
 		if Step.ID.trim().is_empty() {
@@ -491,7 +491,7 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 
 /// Emits the scenario JSON Schema artifact.
 pub fn JSON() -> String {
-	let Actions:Vec<&str> = ALL_ACTIONS.iter().map(Action::Label).collect();
+	let Actions: Vec<&str> = ALL_ACTIONS.iter().map(Action::Label).collect();
 
 	let Schema = serde_json::json!({
 		"$id": SCHEMA_ARTIFACT,

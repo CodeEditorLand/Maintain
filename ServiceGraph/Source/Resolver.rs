@@ -15,20 +15,16 @@
 
 /// A decorator resolver over parsed module maps.
 pub struct ServiceGraphResolver<'a> {
-	pub ByModule:
-		&'a BBTreeMap<String, Vec<crate::Model::Service>>,
+	pub ByModule: &'a BBTreeMap<String, Vec<crate::Model::Service>>,
 
-	pub BySymbol:
-		&'a BBTreeMap<String, Vec<crate::Model::Service>>,
+	pub BySymbol: &'a BBTreeMap<String, Vec<crate::Model::Service>>,
 
-	pub ImportsByModule: &'a BBTreeMap<
-		String,
-		BBTreeMap<String, crate::Model::ImportBinding>,
-	>,
+	pub ImportsByModule:
+		&'a BBTreeMap<String, BBTreeMap<String, crate::Model::ImportBinding>>,
 
-	pub RefinedByModule:&'a BBTreeMap<String, BBTreeMap<String, String>>,
+	pub RefinedByModule: &'a BBTreeMap<String, BBTreeMap<String, String>>,
 
-	pub VsRoot:&'a str,
+	pub VsRoot: &'a str,
 }
 
 impl<'a> ServiceGraphResolver<'a> {
@@ -36,9 +32,9 @@ impl<'a> ServiceGraphResolver<'a> {
 	pub fn ResolveIn(
 		&self,
 
-		Module:&str,
+		Module: &str,
 
-		Symbol:&str,
+		Symbol: &str,
 	) -> Option<crate::Model::Service> {
 		self.ResolveAt(Module, Symbol, 0)
 	}
@@ -46,11 +42,11 @@ impl<'a> ServiceGraphResolver<'a> {
 	fn ResolveAt(
 		&self,
 
-		Module:&str,
+		Module: &str,
 
-		Symbol:&str,
+		Symbol: &str,
 
-		Depth:u8,
+		Depth: u8,
 	) -> Option<crate::Model::Service> {
 		if Depth > 4 {
 			return None;
@@ -105,7 +101,7 @@ impl<'a> ServiceGraphResolver<'a> {
 
 /// Lexically resolve `From` relative to `Module` under `VsRoot`, `.js` ->
 /// `.ts`.
-fn ResolveTarget(VsRoot:&str, Module:&str, From:&str) -> String {
+fn ResolveTarget(VsRoot: &str, Module: &str, From: &str) -> String {
 	let _ = VsRoot;
 
 	let Base = std::path::Path::new(Module)
@@ -113,7 +109,7 @@ fn ResolveTarget(VsRoot:&str, Module:&str, From:&str) -> String {
 		.unwrap_or_else(|| std::path::Path::new(""))
 		.join(From);
 
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	for Component in Base.components() {
 		match Component {

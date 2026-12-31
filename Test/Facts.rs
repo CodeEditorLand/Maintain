@@ -56,17 +56,17 @@ use Hosted::FactSnapshot::Manifest;
 use ::Facts;
 
 /// One unique temp directory for a test.
-fn Temp(Name:&str) -> PathBuf {
+fn Temp(Name: &str) -> PathBuf {
 	TestSupport::Scratch::Dir::Fn("land-facts-test", Name)
 }
 
 /// One command fact row.
 fn Row(
-	ID:&str,
-	Module:&str,
-	Line:u32,
-	Side:&str,
-	Source:Option<&str>,
+	ID: &str,
+	Module: &str,
+	Line: u32,
+	Side: &str,
+	Source: Option<&str>,
 ) -> serde_json::Value {
 	serde_json::json!({
 		"Derivation":"oxc:registerCommand",
@@ -81,7 +81,7 @@ fn Row(
 /// Write a command table, the typed scan coverage row and the typed fact
 /// snapshot row into `Root/Target/Knowledge.redb`, plus one synthetic staged
 /// table file the snapshot describes.
-fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
+fn Fixture(Root: &PathBuf, Rows: &[serde_json::Value]) {
 	let Directory = Root.join(Facts::Directory);
 
 	std::fs::create_dir_all(&Directory).expect("fact dir");
@@ -91,7 +91,7 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 	let Store_Path = Root.join("Target").join("Knowledge.redb");
 
 	Store::Contract::Command::Write(&Store_Path, &{
-		let Eliminated:Vec<Store::Contract::Command::Type> = Rows
+		let Eliminated: Vec<Store::Contract::Command::Type> = Rows
 			.iter()
 			.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
 			.map(|Each| {
@@ -127,13 +127,13 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 	Store::Upstream::FactScan::Write(
 		&Store_Path,
 		&[Store::Upstream::FactScan::Type {
-			Key:String::from("Rest.Fact"),
+			Key: String::from("Rest.Fact"),
 
-			Matched:Vec::new(),
+			Matched: Vec::new(),
 
-			Scanned:0,
+			Scanned: 0,
 
-			Skipped:0,
+			Skipped: 0,
 		}],
 	)
 	.expect("scan row write");
@@ -153,7 +153,7 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 	let Store_Path = Root.join("Knowledge.redb");
 
 	Store::Contract::Command::Write(&Store_Path, &{
-		let Eliminated:Vec<Store::Contract::Command::Type> = vec![
+		let Eliminated: Vec<Store::Contract::Command::Type> = vec![
 			Row("addRootFolder", "vs/a.ts", 1, "browser", None),
 			Row("addRootFolder", "vs/b.ts", 2, "browser", None),
 			Row("agentPlugin.install", "vs/c.ts", 3, "node", None),
@@ -169,10 +169,7 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 	})
 	.expect("write commands");
 
-	let Text =
-		MountainComposition::Fact::Commands::Fn::Fn(
-			&Store_Path,
-		)
+	let Text = MountainComposition::Fact::Commands::Fn::Fn(&Store_Path)
 		.expect("render commands");
 
 	for Expected in ["addRootFolder", "agentPlugin.install", "Restart"] {
@@ -315,7 +312,7 @@ fn Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing() {
 
 #[test]
 fn Prelude_Implements_The_Hosted_Trait() {
-	fn Assert_Prelude<T:Hosted::Derivation::Prelude>() {}
+	fn Assert_Prelude<T: Hosted::Derivation::Prelude>() {}
 
 	Assert_Prelude::<Facts::Prelude::Prelude>();
 }
@@ -351,7 +348,7 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input =
-		LibraryMaintain::Derivation::RestFacts::Input { Root:Root.clone() };
+		LibraryMaintain::Derivation::RestFacts::Input { Root: Root.clone() };
 
 	let First = Machine
 		.Derive::<LibraryMaintain::Derivation::RestFacts::Domain>(&Input)
@@ -401,27 +398,21 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 mod Proactor_Tests {
 	use std::time::Duration;
 
-	use ::Facts::Proactor::{
-		Event,
-		Options,
-		Policy,
-		Record_Kind,
-		Start,
-	};
+	use ::Facts::Proactor::{Event, Options, Policy, Record_Kind, Start};
 
 	use super::*;
 
-	fn Options_For(Max_In_Flight:usize, Timeout:Duration) -> Options {
+	fn Options_For(Max_In_Flight: usize, Timeout: Duration) -> Options {
 		Options {
-			Capacity:16,
+			Capacity: 16,
 
-			Completion_Capacity:16,
+			Completion_Capacity: 16,
 
 			Max_In_Flight,
 
 			Timeout,
 
-			Ledger:8,
+			Ledger: 8,
 		}
 	}
 

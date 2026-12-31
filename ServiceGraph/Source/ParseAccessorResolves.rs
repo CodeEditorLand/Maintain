@@ -12,7 +12,7 @@
 
 /// Distinct service decorator symbols passed to `Resolve(InstantiationService,
 /// IX)`.
-pub fn Fn(Text:&str) -> Vec<String> {
+pub fn Fn(Text: &str) -> Vec<String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -22,11 +22,11 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	);
 
 	let mut Collector = Collector {
-		Symbols:Vec::new(),
+		Symbols: Vec::new(),
 
-		Seen:BBTreeSet::new(),
+		Seen: BBTreeSet::new(),
 
-		Marker:std::marker::PhantomData,
+		Marker: std::marker::PhantomData,
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
@@ -35,18 +35,18 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-	Symbols:Vec<String>,
+	Symbols: Vec<String>,
 
-	Seen:BBTreeSet<String>,
+	Seen: BBTreeSet<String>,
 
-	Marker:std::marker::PhantomData<&'a ()>,
+	Marker: std::marker::PhantomData<&'a ()>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_call_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		if let Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(
 			Callee,

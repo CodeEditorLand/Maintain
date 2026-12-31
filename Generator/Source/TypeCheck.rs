@@ -43,7 +43,7 @@
 //! structured diagnostic sink.
 
 /// Whether a path names a script the checker reads.
-pub fn Is_Script(Path:&Path) -> bool {
+pub fn Is_Script(Path: &Path) -> bool {
 	matches!(
 		Eliminate::Contract::Language::Of::Fn(Path),
 		Some(
@@ -61,7 +61,11 @@ pub fn Is_Script(Path:&Path) -> bool {
 ///
 /// Returns `Err` when the current directory cannot be read, or when `Path` is
 /// a directory without `tsconfig.json`.
-pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
+pub fn Fn(
+	Path: &Path,
+	Fast: bool,
+	SkipLibCheck: bool,
+) -> Result<Report, String> {
 	Syntactic::TypeScript::Validate::Fn::Fn(Path, Fast, SkipLibCheck)
 }
 
@@ -71,13 +75,13 @@ pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
 ///
 /// Returns `Err` when the current directory cannot be read.
 pub fn Text(
-	Source:&str,
+	Source: &str,
 
-	Path:&Path,
+	Path: &Path,
 
-	Fast:bool,
+	Fast: bool,
 
-	SkipLibCheck:bool,
+	SkipLibCheck: bool,
 ) -> Result<Report, String> {
 	Syntactic::TypeScript::Validate::Text::Fn(Source, Path, Fast, SkipLibCheck)
 }
@@ -85,9 +89,9 @@ pub fn Text(
 /// Error codes and their counts for one script text, or `None` when the
 /// checker cannot run.
 pub fn Counts(
-	Source:&str,
+	Source: &str,
 
-	Path:&Path,
+	Path: &Path,
 ) -> Option<bbtree::unsync::BBTreeMap<String, usize>> {
 	Syntactic::TypeScript::Validate::Counts::Fn(Source, Path)
 }
@@ -100,7 +104,7 @@ pub fn Counts(
 /// Returns `Err` with the label and every structured error diagnostic for the
 /// generated file when the compiler reports an error or a non-success status,
 /// and when the checker cannot run.
-pub fn Gate(Label:&str, Source:&str, Path:&Path) -> Result<(), String> {
+pub fn Gate(Label: &str, Source: &str, Path: &Path) -> Result<(), String> {
 	Syntactic::TypeScript::Validate::Gate::Fn(Label, Source, Path)
 }
 
@@ -108,6 +112,7 @@ pub fn Gate(Label:&str, Source:&str, Path:&Path) -> Result<(), String> {
 pub type Report = Syntactic::TypeScript::Validate::Report::ValidateReportRow;
 
 /// One diagnostic reported by `tsrs`.
-pub type Diagnostic = Syntactic::TypeScript::Validate::Diagnostic::ValidateDiagnosticRow;
+pub type Diagnostic =
+	Syntactic::TypeScript::Validate::Diagnostic::ValidateDiagnosticRow;
 
 use std::path::Path;

@@ -19,9 +19,9 @@
 /// Compiles `Source` with Rest through a local tokio runtime and returns the
 /// emitted JavaScript text.
 pub(super) fn Fn(
-	Source:&Path,
+	Source: &Path,
 
-	Literal:&syn::LitStr,
+	Literal: &syn::LitStr,
 ) -> Result<String, syn::Error> {
 	let Dir = Source
 		.parent()
@@ -49,21 +49,24 @@ pub(super) fn Fn(
 		)
 	})?;
 
-	let mut Config = Rest::Configuration::Request::Compiler::RequestCompilerRow::default();
+	let mut Config =
+		Rest::Configuration::Request::Compiler::RequestCompilerRow::default();
 
 	Config.Module = "esmodule".to_string();
 
 	Config.ModuleFormat =
-		Rest::Configuration::ModuleFormat::ConfigurationModuleFormat::Parse("esmodule");
+		Rest::Configuration::ModuleFormat::ConfigurationModuleFormat::Parse(
+			"esmodule",
+		);
 
 	let Options = Rest::Configuration::Request::Compile::RequestCompileRow {
 		Config,
 
-		Entry:vec![vec![Dir.to_string_lossy().to_string()]],
+		Entry: vec![vec![Dir.to_string_lossy().to_string()]],
 
-		Exclude:vec!["node_modules".to_string(), ".d.ts".to_string()],
+		Exclude: vec!["node_modules".to_string(), ".d.ts".to_string()],
 
-		Output:Out.to_string_lossy().to_string(),
+		Output: Out.to_string_lossy().to_string(),
 		..Rest::Configuration::Request::Compile::RequestCompileRow::default()
 	};
 

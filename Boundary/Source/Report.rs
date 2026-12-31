@@ -6,19 +6,32 @@
 //!   `Configuration/Source` (skipping Maintain's own `Boundary` rule files and
 //!   `Boundary.rs`), every Maintain leaf crate's source (`Boundary/Source`,
 //!   `Codegen*/Source`, `Compile/Source`, `Container/Source`,
-//!   `DecisionPolicy/Source`, `Dependency/Source`, `Derive*/Source`, `FeatureCore/Source`,
-//!   `Facts/Source`, `Fixture/Source`, `Format/Source`, `Generator/Source`,
-//!   `GeneratorRegistry/Source`, `Grammar/Source`, `Icon/Source`,
-//!   `Implementation/Source`, `Intake/Configuration/Source`,
-//!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`, `Manual/Source`, `PerformanceCore/Source`, `PerformanceDocumentation/Source`, `TemplateCore/Source`, `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`, `CLIEliminate/Source`, `MaintainDeclaration/Source`, `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`, `RunArgument/Source`, `RunSwitch/Source`, `BuildVariable/Source`, `BuildFallback/Source`, `BuildTarget/Source`, `BuildEnvironment/Source`, `BuildManifest/Source`, `BuildError/Source`, `BuildArgument/Source`, `RunError/Source`, `RunRender/Source`, `RunWorkbench/Source`, `RunMerge/Source`, `RunProfileModel/Source`, `RunResolve/Source`, `RunLog/Source`, `RunWatcher/Source`, `RunConfig/Source`, `RunProfile/Source`, `LanguageAssociations/Source`, `AssetTables/Source`, `ContributionGraph/Source`, `VerificationMatrix/Source`, `FeatureMatrix/Source`, `WorkspaceTopology/Source`, `Mine/Source`, `Oracle/Source`,
-//!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
-//!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
-//!   `Scenario/Source`, `Serve/Source`, `ServiceGraph/Source`,
-//!   `StateAuthority/Source`,
-//!   `Transfer/Source`, `ValidateModel/Source`, `Verify/Source`,
-//!   `Viewer/Source`, `Watch/Source`) plus
-//!   `Configuration/Override` and `Configuration/Generated` when present, and
-//!   `Cargo.toml`; checks forbidden references, files, dependencies and
+//!   `DecisionPolicy/Source`, `Dependency/Source`, `Derive*/Source`,
+//!   `FeatureCore/Source`, `Facts/Source`, `Fixture/Source`, `Format/Source`,
+//!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
+//!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
+//!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`,
+//!   `Manual/Source`, `PerformanceCore/Source`,
+//!   `PerformanceDocumentation/Source`, `TemplateCore/Source`,
+//!   `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`,
+//!   `CLIEliminate/Source`, `MaintainDeclaration/Source`,
+//!   `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`,
+//!   `RunArgument/Source`, `RunSwitch/Source`, `BuildVariable/Source`,
+//!   `BuildFallback/Source`, `BuildTarget/Source`, `BuildEnvironment/Source`,
+//!   `BuildManifest/Source`, `BuildError/Source`, `BuildArgument/Source`,
+//!   `RunError/Source`, `RunRender/Source`, `RunWorkbench/Source`,
+//!   `RunMerge/Source`, `RunProfileModel/Source`, `RunResolve/Source`,
+//!   `RunLog/Source`, `RunWatcher/Source`, `RunConfig/Source`,
+//!   `RunProfile/Source`, `LanguageAssociations/Source`, `AssetTables/Source`,
+//!   `ContributionGraph/Source`, `VerificationMatrix/Source`,
+//!   `FeatureMatrix/Source`, `WorkspaceTopology/Source`, `Mine/Source`,
+//!   `Oracle/Source`, `Plan/Source`, `Query/Source`, `Receipt/Source`,
+//!   `Reconcile/Source`, `Release/Source`, `Repository/Source`,
+//!   `Resolve/Source`, `Runtime/Source`, `Scenario/Source`, `Serve/Source`,
+//!   `ServiceGraph/Source`, `StateAuthority/Source`, `Transfer/Source`,
+//!   `ValidateModel/Source`, `Verify/Source`, `Viewer/Source`, `Watch/Source`)
+//!   plus `Configuration/Override` and `Configuration/Generated` when present,
+//!   and `Cargo.toml`; checks forbidden references, files, dependencies and
 //!   cross-plane `pub use` facades through the shared
 //!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
 //!   owner; local barrel re-exports are allowed.
@@ -46,7 +59,7 @@ pub mod Summary;
 /// # Errors
 ///
 /// Returns an error when `Cargo.toml` cannot be read or parsed.
-pub fn Fn(LandRoot:&Path) -> Result<Summary::ReportSummaryRow, String> {
+pub fn Fn(LandRoot: &Path) -> Result<Summary::ReportSummaryRow, String> {
 	let Root = Crate_Root::Fn(LandRoot);
 
 	let ManifestPath = Root.join("Cargo.toml");
@@ -54,7 +67,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::ReportSummaryRow, String> {
 	let Manifest = M!((Hosted::Scan::File::Text(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
 	let mut Summary = Summary::ReportSummaryRow {
-		Forbidden_Deps:Deps_Of::Fn(&Manifest),
+		Forbidden_Deps: Deps_Of::Fn(&Manifest),
 		..Summary::ReportSummaryRow::default()
 	};
 

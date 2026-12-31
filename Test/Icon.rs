@@ -71,7 +71,8 @@ fn flavours_select_distinct_icon_variants() {
 fn one_svg_renders_the_variant_accent() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
-	let rust = SVG::Render(&text, Variant::IconVariant::RustOnly).expect("rust SVG");
+	let rust =
+		SVG::Render(&text, Variant::IconVariant::RustOnly).expect("rust SVG");
 
 	assert!(rust.contains("#CE422B"));
 
@@ -118,8 +119,8 @@ fn embedded_presets_select_the_embedded_icon_variant() {
 fn embedded_mark_is_dark() {
 	let text = std::fs::read_to_string(source()).expect("app icon source");
 
-	let embedded =
-		SVG::Render(&text, Variant::IconVariant::Embedded).expect("embedded SVG");
+	let embedded = SVG::Render(&text, Variant::IconVariant::Embedded)
+		.expect("embedded SVG");
 
 	let bundled =
 		SVG::Render(&text, Variant::IconVariant::Bundled).expect("bundled SVG");
@@ -221,7 +222,10 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 
 	assert_eq!(Variant::IconVariant::Reactor.Accent(), "#06B6D4");
 
-	assert_eq!(Variant::IconVariant::Reactor.Source_File(), "app-icon-reactor.svg");
+	assert_eq!(
+		Variant::IconVariant::Reactor.Source_File(),
+		"app-icon-reactor.svg"
+	);
 
 	assert_eq!(
 		Variant::IconVariant::Of_Flavors(&[
@@ -296,7 +300,8 @@ fn reactor_svg_renders_the_reticle_and_mark_roles() {
 
 	assert!(text.contains("data-icon-role=\"accent-stroke\""));
 
-	let svg = SVG::Render(&text, Variant::IconVariant::Reactor).expect("reactor SVG");
+	let svg =
+		SVG::Render(&text, Variant::IconVariant::Reactor).expect("reactor SVG");
 
 	assert_eq!(text.matches("<path").count(), 3, "exactly three arcs");
 
@@ -349,7 +354,7 @@ fn reactor_svg_renders_the_reticle_and_mark_roles() {
 
 #[test]
 fn reactor_composes_with_every_base_variant() {
-	let flavors = |names:&[&str]| -> Vec<String> {
+	let flavors = |names: &[&str]| -> Vec<String> {
 		names.iter().map(|each| (*each).to_string()).collect()
 	};
 
@@ -493,8 +498,9 @@ fn workbench_icon_uses_the_variant_recipe() {
 
 	assert!(!rust.contains("data-icon-role"));
 
-	let reactor = ::Icon::Workbench::Render(&root, Variant::IconVariant::Reactor)
-		.expect("reactor workbench SVG");
+	let reactor =
+		::Icon::Workbench::Render(&root, Variant::IconVariant::Reactor)
+			.expect("reactor workbench SVG");
 
 	assert!(reactor.contains("#06B6D4"));
 
@@ -635,8 +641,9 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	)
 	.expect("sessions bundle upstream");
 
-	let expected = ::Icon::Workbench::Render(&sandbox, Variant::IconVariant::RustOnly)
-		.expect("rust workbench SVG");
+	let expected =
+		::Icon::Workbench::Render(&sandbox, Variant::IconVariant::RustOnly)
+			.expect("rust workbench SVG");
 
 	assert_eq!(
 		::Icon::Workbench::Publish(&sandbox, Variant::IconVariant::RustOnly,)

@@ -20,7 +20,7 @@
 //!   typed redb rows written by `Rest Inspect Fact`.
 
 /// Upstream source root relative to the Land root.
-pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
+pub const Upstream_Root: &str = "Dependency/Microsoft/Dependency/Editor";
 
 pub mod Legacy;
 

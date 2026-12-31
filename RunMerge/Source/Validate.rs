@@ -14,7 +14,7 @@
 //! - Does not validate values beyond presence, workbench flags and the port.
 
 /// Validate a resolved environment, returning every problem it found.
-pub fn Fn(Environment:&BBTreeMap<String, String>) -> Vec<String> {
+pub fn Fn(Environment: &BBTreeMap<String, String>) -> Vec<String> {
 	let mut Errors = Vec::new();
 
 	match Environment.contains_key("NODE_VERSION") {

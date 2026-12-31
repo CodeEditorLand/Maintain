@@ -14,7 +14,7 @@
 
 /// Derive unused, duplicate and dynamic-only service sets from the graph.
 pub fn Fn(
-	Graph:&crate::Graph::ServiceGraphGraphRow,
+	Graph: &crate::Graph::ServiceGraphGraphRow,
 ) -> crate::Analysis::ServiceGraphAnalysis {
 	let Unused = Graph
 		.Services
@@ -22,26 +22,26 @@ pub fn Fn(
 		.filter(|Service| Service.Dependents == 0)
 		.map(|Service| {
 			crate::Model::UnusedService {
-				id:Service.ID.clone(),
+				id: Service.ID.clone(),
 
-				symbol:Service.Symbol.clone(),
+				symbol: Service.Symbol.clone(),
 
-				module:Service.Module.clone(),
+				module: Service.Module.clone(),
 
-				side:Service.Side.clone(),
+				side: Service.Side.clone(),
 
-				registrations:Graph
+				registrations: Graph
 					.RegistrantsByID
 					.get(&Service.ID)
 					.map(|Rows| {
 						Rows.iter()
 							.map(|Registration| {
 								crate::Model::UnusedRegistration {
-									registrant:Registration.registrant.clone(),
+									registrant: Registration.registrant.clone(),
 
-									mode:Registration.mode.clone(),
+									mode: Registration.mode.clone(),
 
-									kind:Registration.kind.clone(),
+									kind: Registration.kind.clone(),
 								}
 							})
 							.collect()
@@ -60,15 +60,15 @@ pub fn Fn(
 		})
 		.map(|Service| {
 			crate::Model::DynamicOnlyService {
-				id:Service.ID.clone(),
+				id: Service.ID.clone(),
 
-				symbol:Service.Symbol.clone(),
+				symbol: Service.Symbol.clone(),
 
-				module:Service.Module.clone(),
+				module: Service.Module.clone(),
 
-				side:Service.Side.clone(),
+				side: Service.Side.clone(),
 
-				dependents:Service.Dependents,
+				dependents: Service.Dependents,
 			}
 		})
 		.collect();
@@ -78,10 +78,9 @@ pub fn Fn(
 	let DuplicateSymbols =
 		GroupBy(&Graph.Services, |Service| Service.Symbol.clone());
 
-	let mut MultiRegistrant:Vec<crate::Model::MultiRegistrant> =
-		Vec::new();
+	let mut MultiRegistrant: Vec<crate::Model::MultiRegistrant> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Registration in &Graph.Registrations {
 		if !Seen.insert(Registration.service.clone()) {
@@ -93,14 +92,14 @@ pub fn Fn(
 			continue;
 		};
 
-		let Registrants:BBTreeSet<String> =
+		let Registrants: BBTreeSet<String> =
 			Rows.iter().map(|Each| Each.registrant.clone()).collect();
 
 		if Registrants.len() > 1 {
 			MultiRegistrant.push(crate::Model::MultiRegistrant {
-				service:Registration.service.clone(),
+				service: Registration.service.clone(),
 
-				registrants:Registrants.into_iter().collect(),
+				registrants: Registrants.into_iter().collect(),
 			});
 		}
 	}
@@ -118,13 +117,12 @@ pub fn Fn(
 	}
 }
 
-fn GroupBy<Pick:Fn(&crate::Model::Service) -> String>(
-	Services:&[crate::Model::Service],
+fn GroupBy<Pick: Fn(&crate::Model::Service) -> String>(
+	Services: &[crate::Model::Service],
 
-	Key:Pick,
+	Key: Pick,
 ) -> Vec<crate::Model::Duplicate> {
-	let mut Groups:Vec<(String, Vec<&crate::Model::Service>)> =
-		Vec::new();
+	let mut Groups: Vec<(String, Vec<&crate::Model::Service>)> = Vec::new();
 
 	for Service in Services {
 		let Value = Key(Service);
@@ -141,17 +139,17 @@ fn GroupBy<Pick:Fn(&crate::Model::Service) -> String>(
 		.filter(|Each| Each.1.len() > 1)
 		.map(|(Value, Rows)| {
 			crate::Model::Duplicate {
-				value:Value,
+				value: Value,
 
-				modules:Rows
+				modules: Rows
 					.into_iter()
 					.map(|Row| {
 						crate::Model::DuplicateModule {
-							module:Row.Module.clone(),
+							module: Row.Module.clone(),
 
-							side:Row.Side.clone(),
+							side: Row.Side.clone(),
 
-							dependents:Row.Dependents,
+							dependents: Row.Dependents,
 						}
 					})
 					.collect(),

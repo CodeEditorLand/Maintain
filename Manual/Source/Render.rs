@@ -14,7 +14,7 @@ use crate::{
 };
 
 /// Render the master index.
-pub fn Index(Catalog:&Catalog) -> Result<String, String> {
+pub fn Index(Catalog: &Catalog) -> Result<String, String> {
 	let Icon = Icon_Image(
 		Catalog,
 		"default",
@@ -176,7 +176,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		),
 	);
 
-	let mut Icon_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Icon_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Icon in &Catalog.Icons {
 		Icon_Rows.push(vec![
@@ -238,7 +238,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("- [Profile index](Profiles/README.md)"),
 	);
 
-	let mut Profile_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Profile_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Profile in &Catalog.Profiles {
 		Profile_Rows.push(vec![
@@ -288,7 +288,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("- [Flavor index](Flavors/README.md)"),
 	);
 
-	let mut Flavor_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Flavor_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Flavor in &Catalog.Flavors {
 		Flavor_Rows.push(vec![
@@ -340,7 +340,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("- [Shell index](Shells/README.md)"),
 	);
 
-	let mut Shell_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Shell_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Shell in &Catalog.Shells {
 		Shell_Rows.push(vec![
@@ -392,7 +392,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("- [Route preset reference](Presets.md)"),
 	);
 
-	let mut Preset_Rows:Vec<Vec<String>> = Vec::new();
+	let mut Preset_Rows: Vec<Vec<String>> = Vec::new();
 
 	for Preset in &Catalog.Presets {
 		Preset_Rows.push(vec![
@@ -469,7 +469,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 }
 
 /// Render the profile index.
-pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
+pub fn Profiles(Catalog: &Catalog) -> Result<String, String> {
 	let Icon =
 		Icon_Image(Catalog, "default", "../Assets/Icons", "Build profiles", 96);
 
@@ -498,7 +498,7 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 		format!("All {} reachable build profiles.", Catalog.Profiles.len()),
 	);
 
-	let mut Rows:Vec<Vec<String>> = Vec::new();
+	let mut Rows: Vec<Vec<String>> = Vec::new();
 
 	for Profile in &Catalog.Profiles {
 		Rows.push(vec![
@@ -541,7 +541,7 @@ pub fn Profiles(Catalog:&Catalog) -> Result<String, String> {
 }
 
 /// Render one profile page.
-pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
+pub fn Profile(Catalog: &Catalog, Profile: &Profile) -> Result<String, String> {
 	let Title = format!("`{}` build profile", Profile.Name);
 
 	let Icon = Icon_Image(
@@ -629,7 +629,10 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 				String::from("Route preset"),
 				Preset_Link("../", &Profile.Preset),
 			],
-			vec![String::from(Common::Domain::Route::Environment::Route), Code_Or_Dash(&Profile.LandRoute)],
+			vec![
+				String::from(Common::Domain::Route::Environment::Route),
+				Code_Or_Dash(&Profile.LandRoute),
+			],
 			vec![
 				String::from("Shell variant"),
 				Shell_Link("../", &Profile.Variant),
@@ -714,7 +717,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 
 	Values.insert(String::from("Launch"), Launch_Profile(Profile).join("\n\n"));
 
-	let mut Related:Vec<String> = vec![
+	let mut Related: Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
 		String::from("- [All build profiles](README.md)"),
 		String::from("- [Route presets](../Presets.md)"),
@@ -745,7 +748,7 @@ pub fn Profile(Catalog:&Catalog, Profile:&Profile) -> Result<String, String> {
 }
 
 /// Render the flavor index.
-pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
+pub fn Flavors(Catalog: &Catalog) -> Result<String, String> {
 	let Icon = Icon_Image(Catalog, "default", "../Assets/Icons", "Flavors", 96);
 
 	let mut Values = Common("Flavors", &Icon, "../");
@@ -765,7 +768,7 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 		format!("All {} flavor entries.", Catalog.Flavors.len()),
 	);
 
-	let mut Rows:Vec<Vec<String>> = Vec::new();
+	let mut Rows: Vec<Vec<String>> = Vec::new();
 
 	for Flavor in &Catalog.Flavors {
 		Rows.push(vec![
@@ -810,7 +813,7 @@ pub fn Flavors(Catalog:&Catalog) -> Result<String, String> {
 }
 
 /// Render one flavor page.
-pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
+pub fn Flavor(Catalog: &Catalog, Flavor: &Flavor) -> Result<String, String> {
 	let Title = format!("`{}` flavor", Flavor.Name);
 
 	let Icon = Icon_Image(
@@ -859,7 +862,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 			"No `.env.Land.*` overlay file is applied. The base environment and the shell's default flavors decide the result.",
 		)
 	} else {
-		let mut Rows:Vec<Vec<String>> = Vec::new();
+		let mut Rows: Vec<Vec<String>> = Vec::new();
 
 		for (Key, Value) in &Flavor.OverlayValues {
 			Rows.push(vec![Code(Key), Code_Or_Dash(Value)]);
@@ -1012,7 +1015,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 
 	Values.insert(String::from("ProfilesUsingFlavor"), Profiles_Using);
 
-	let mut Related:Vec<String> = vec![
+	let mut Related: Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
 		String::from("- [All flavors](README.md)"),
 		String::from("- [All build profiles](../Profiles/README.md)"),
@@ -1028,7 +1031,7 @@ pub fn Flavor(Catalog:&Catalog, Flavor:&Flavor) -> Result<String, String> {
 }
 
 /// Render the shell index.
-pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
+pub fn Shells(Catalog: &Catalog) -> Result<String, String> {
 	let Icon =
 		Icon_Image(Catalog, "default", "../Assets/Icons", "Shell variants", 96);
 
@@ -1049,7 +1052,7 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 		format!("All {} shell variants.", Catalog.Shells.len()),
 	);
 
-	let mut Rows:Vec<Vec<String>> = Vec::new();
+	let mut Rows: Vec<Vec<String>> = Vec::new();
 
 	for Shell in &Catalog.Shells {
 		Rows.push(vec![
@@ -1094,7 +1097,7 @@ pub fn Shells(Catalog:&Catalog) -> Result<String, String> {
 }
 
 /// Render one shell page.
-pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
+pub fn Shell(Catalog: &Catalog, Shell: &Shell) -> Result<String, String> {
 	let Title = format!("`{}` shell", Shell.Name);
 
 	let Icon = Icon_Image(
@@ -1177,7 +1180,10 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 				String::from("Boot"),
 				Code(if Shell.Boot { "true" } else { "false" }),
 			],
-			vec![String::from(Common::Domain::Route::Environment::Route), Code_Or_Dash(&Shell.LandRoute)],
+			vec![
+				String::from(Common::Domain::Route::Environment::Route),
+				Code_Or_Dash(&Shell.LandRoute),
+			],
 		],
 	));
 
@@ -1239,7 +1245,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 
 	Values.insert(String::from("ProfilesUsingShell"), Profiles_Using);
 
-	let mut Related:Vec<String> = vec![
+	let mut Related: Vec<String> = vec![
 		String::from("- [Build manual index](../README.md)"),
 		String::from("- [All shell variants](README.md)"),
 		String::from("- [All build profiles](../Profiles/README.md)"),
@@ -1255,7 +1261,7 @@ pub fn Shell(Catalog:&Catalog, Shell:&Shell) -> Result<String, String> {
 }
 
 /// Render the route-preset reference.
-pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
+pub fn Presets(Catalog: &Catalog) -> Result<String, String> {
 	let mut Values = Common("Route presets", "", "");
 
 	Values.insert(
@@ -1273,7 +1279,7 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 		format!("All {} route presets.", Catalog.Presets.len()),
 	);
 
-	let mut Rows:Vec<Vec<String>> = Vec::new();
+	let mut Rows: Vec<Vec<String>> = Vec::new();
 
 	for Preset in &Catalog.Presets {
 		Rows.push(vec![
@@ -1304,7 +1310,7 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 
 	Values.insert(String::from("Tables"), Presets_Table);
 
-	let mut Related:Vec<String> = vec![
+	let mut Related: Vec<String> = vec![
 		String::from("- [Build manual index](README.md)"),
 		String::from("- [All build profiles](Profiles/README.md)"),
 		String::from("- [All flavors](Flavors/README.md)"),
@@ -1320,7 +1326,7 @@ pub fn Presets(Catalog:&Catalog) -> Result<String, String> {
 }
 
 /// Render the Reactor and Proactor core reference.
-pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
+pub fn Reactor(Catalog: &Catalog) -> Result<String, String> {
 	let Icon =
 		Icon_Image(Catalog, "reactor", "Assets/Icons", "Reactor icon", 128);
 
@@ -1386,7 +1392,7 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		)),
 	);
 
-	let Compatibility_Rows:Vec<Vec<String>> = vec![
+	let Compatibility_Rows: Vec<Vec<String>> = vec![
 		vec![
 			String::from("Default"),
 			String::from("Default (no overlay)"),
@@ -1488,7 +1494,7 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 		])),
 	);
 
-	let mut Related:Vec<String> = vec![
+	let mut Related: Vec<String> = vec![
 		String::from("- [Build manual index](README.md)"),
 		String::from("- [Reactor flavor](Flavors/Reactor.md)"),
 		String::from("- [Reactor icon asset](Assets/Icons/reactor/icon.png)"),
@@ -1502,8 +1508,12 @@ pub fn Reactor(Catalog:&Catalog) -> Result<String, String> {
 	Render_Template(Catalog, "Reactor", Values)
 }
 
-fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BBTreeMap<String, String> {
-	let mut Values:BBTreeMap<String, String> = BBTreeMap::new();
+fn Common(
+	Title: &str,
+	Icon: &str,
+	Nav_Prefix: &str,
+) -> BBTreeMap<String, String> {
+	let mut Values: BBTreeMap<String, String> = BBTreeMap::new();
 
 	Values.insert(String::from("Title"), Title.to_string());
 
@@ -1519,16 +1529,16 @@ fn Common(Title:&str, Icon:&str, Nav_Prefix:&str) -> BBTreeMap<String, String> {
 	Values
 }
 
-fn Block(Lines:Vec<String>) -> String {
+fn Block(Lines: Vec<String>) -> String {
 	Lines.join("\n").trim_end().to_string()
 }
 
 fn Render_Template(
-	Catalog:&Catalog,
+	Catalog: &Catalog,
 
-	Key:&str,
+	Key: &str,
 
-	Values:BBTreeMap<String, String>,
+	Values: BBTreeMap<String, String>,
 ) -> Result<String, String> {
 	let Source = Catalog
 		.Templates
@@ -1545,13 +1555,13 @@ fn Render_Template(
 	})
 }
 
-fn Nav(Prefix:&str) -> String {
+fn Nav(Prefix: &str) -> String {
 	format!(
 		"[Manual index]({Prefix}README.md) · [Profiles]({Prefix}Profiles/README.md) · [Flavors]({Prefix}Flavors/README.md) · [Shells]({Prefix}Shells/README.md) · [Presets]({Prefix}Presets.md) · [Reactor/Proactor]({Prefix}Reactor.md)"
 	)
 }
 
-fn Related_Docs(Prefix:&str) -> Vec<String> {
+fn Related_Docs(Prefix: &str) -> Vec<String> {
 	let Docs = format!("{Prefix}../");
 
 	vec![
@@ -1565,7 +1575,7 @@ fn Related_Docs(Prefix:&str) -> Vec<String> {
 	]
 }
 
-fn Dimensions_Table(Dimensions:&Dimensions) -> Vec<String> {
+fn Dimensions_Table(Dimensions: &Dimensions) -> Vec<String> {
 	Table(
 		&["Dimension", "Value"],
 		vec![
@@ -1581,8 +1591,8 @@ fn Dimensions_Table(Dimensions:&Dimensions) -> Vec<String> {
 	)
 }
 
-fn Describe_Profile(Catalog:&Catalog, Profile:&Profile) -> Vec<String> {
-	let mut Parts:Vec<String> = Vec::new();
+fn Describe_Profile(Catalog: &Catalog, Profile: &Profile) -> Vec<String> {
+	let mut Parts: Vec<String> = Vec::new();
 
 	Parts.push(format!(
 		"This profile selects the **{}** preset: {}.",
@@ -1643,8 +1653,8 @@ fn Describe_Profile(Catalog:&Catalog, Profile:&Profile) -> Vec<String> {
 	Parts
 }
 
-fn Describe_Shell(Shell:&Shell) -> Vec<String> {
-	let mut Parts:Vec<String> = Vec::new();
+fn Describe_Shell(Shell: &Shell) -> Vec<String> {
+	let mut Parts: Vec<String> = Vec::new();
 
 	Parts.push(Shell.Summary.clone());
 
@@ -1693,7 +1703,7 @@ fn Describe_Shell(Shell:&Shell) -> Vec<String> {
 	Parts
 }
 
-fn Flavor_Behavior(Flavor:&Flavor) -> String {
+fn Flavor_Behavior(Flavor: &Flavor) -> String {
 	match Flavor.Name.as_str() {
 		"Default" => {
 			String::from(
@@ -1740,7 +1750,7 @@ fn Flavor_Behavior(Flavor:&Flavor) -> String {
 	}
 }
 
-fn Describe_Dimensions(Dimensions:&Dimensions) -> String {
+fn Describe_Dimensions(Dimensions: &Dimensions) -> String {
 	format!(
 		"shell `{}`, workbench `{}`, extension host `{}`, transport `{}`, compile `{}`",
 		Dimensions.Shell,
@@ -1751,7 +1761,7 @@ fn Describe_Dimensions(Dimensions:&Dimensions) -> String {
 	)
 }
 
-fn Shell_Behavior(Shell:&str) -> String {
+fn Shell_Behavior(Shell: &str) -> String {
 	match Shell {
 		"Tauri" => {
 			String::from(
@@ -1781,7 +1791,7 @@ fn Shell_Behavior(Shell:&str) -> String {
 	}
 }
 
-fn Workbench_Behavior(Workbench:&str) -> String {
+fn Workbench_Behavior(Workbench: &str) -> String {
 	match Workbench {
 		"Bundled" => {
 			String::from(
@@ -1801,17 +1811,19 @@ fn Workbench_Behavior(Workbench:&str) -> String {
 			)
 		},
 
-		"None" => String::from(
-			"No workbench is started. This route is for headless/server or worker operation.",
-		),
+		"None" => {
+			String::from(
+				"No workbench is started. This route is for headless/server or worker operation.",
+			)
+		},
 
-		"Server" => String::from(
-			"The workbench is served by the Node server.",
-		),
+		"Server" => String::from("The workbench is served by the Node server."),
 
-		"RemoteWeb" => String::from(
-			"The workbench is a remote web client served by the server.",
-		),
+		"RemoteWeb" => {
+			String::from(
+				"The workbench is a remote web client served by the server.",
+			)
+		},
 
 		"Sky" => String::from("The Sky workbench route is used."),
 
@@ -1821,27 +1833,27 @@ fn Workbench_Behavior(Workbench:&str) -> String {
 	}
 }
 
-fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
+fn ExtensionHost_Behavior(ExtensionHost: &str) -> String {
 	match ExtensionHost {
-		"CocoonNode" => String::from(
-			"Extensions run in the Node.js Cocoon extension host.",
-		),
+		"CocoonNode" => {
+			String::from("Extensions run in the Node.js Cocoon extension host.")
+		},
 
-		"CocoonInProcess" => String::from(
-			"Extensions run in the in-process Cocoon host.",
-		),
+		"CocoonInProcess" => {
+			String::from("Extensions run in the in-process Cocoon host.")
+		},
 
-		"ServerNode" => String::from(
-			"Extensions run in the server-side Node host.",
-		),
+		"ServerNode" => {
+			String::from("Extensions run in the server-side Node host.")
+		},
 
-		"WebWorker" => String::from(
-			"Extensions run in a Web Worker host.",
-		),
+		"WebWorker" => String::from("Extensions run in a Web Worker host."),
 
-		"GroveWASM" => String::from(
-			"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
-		),
+		"GroveWASM" => {
+			String::from(
+				"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
+			)
+		},
 
 		"None" => String::from("No extension host is started."),
 
@@ -1849,82 +1861,82 @@ fn ExtensionHost_Behavior(ExtensionHost:&str) -> String {
 	}
 }
 
-fn Transport_Behavior(Transport:&str) -> String {
+fn Transport_Behavior(Transport: &str) -> String {
 	match Transport {
-		"TauriIPC" => String::from(
-			"Renderer-to-backend traffic uses Tauri IPC.",
-		),
+		"TauriIPC" => {
+			String::from("Renderer-to-backend traffic uses Tauri IPC.")
+		},
 
-		"TauriChannel" => String::from(
-			"Renderer-to-backend traffic uses Tauri channels.",
-		),
+		"TauriChannel" => {
+			String::from("Renderer-to-backend traffic uses Tauri channels.")
+		},
 
-		"ElectronIPC" => String::from(
-			"Renderer-to-backend traffic uses Electron IPC.",
-		),
+		"ElectronIPC" => {
+			String::from("Renderer-to-backend traffic uses Electron IPC.")
+		},
 
-		"VinegRPC" => String::from(
-			"Renderer-to-backend traffic uses Vine gRPC.",
-		),
+		"VinegRPC" => {
+			String::from("Renderer-to-backend traffic uses Vine gRPC.")
+		},
 
-		"VinegRPCWeb" => String::from(
-			"Renderer-to-backend traffic uses Vine gRPC-Web.",
-		),
+		"VinegRPCWeb" => {
+			String::from("Renderer-to-backend traffic uses Vine gRPC-Web.")
+		},
 
-		"WebSocketDirect" => String::from(
-			"Renderer-to-backend traffic uses a direct WebSocket.",
-		),
+		"WebSocketDirect" => {
+			String::from("Renderer-to-backend traffic uses a direct WebSocket.")
+		},
 
-		"ServerWS" => String::from(
-			"Renderer-to-backend traffic uses the server WebSocket.",
-		),
+		"ServerWS" => {
+			String::from(
+				"Renderer-to-backend traffic uses the server WebSocket.",
+			)
+		},
 
 		_ => format!("The transport is `{Transport}`."),
 	}
 }
 
-fn Compile_Behavior(Compile:&str) -> String {
+fn Compile_Behavior(Compile: &str) -> String {
 	match Compile {
-		"Static,ExtensionHost" => String::from(
-			"The build compiles static workbench assets and the extension host.",
-		),
+		"Static,ExtensionHost" => {
+			String::from(
+				"The build compiles static workbench assets and the extension host.",
+			)
+		},
 
-		"Static,ExtensionHostWorker" => String::from(
-			"The build compiles static assets and a worker-based extension host.",
-		),
+		"Static,ExtensionHostWorker" => {
+			String::from(
+				"The build compiles static assets and a worker-based extension host.",
+			)
+		},
 
-		"Static" => String::from(
-			"The build compiles static workbench assets.",
-		),
+		"Static" => String::from("The build compiles static workbench assets."),
 
-		"ExtensionHost" => String::from(
-			"The build compiles the extension host only.",
-		),
+		"ExtensionHost" => {
+			String::from("The build compiles the extension host only.")
+		},
 
-		"Desktop" => String::from(
-			"The build compiles the desktop workbench.",
-		),
+		"Desktop" => String::from("The build compiles the desktop workbench."),
 
-		"IPC" => String::from(
-			"The build compiles the IPC workbench path.",
-		),
+		"IPC" => String::from("The build compiles the IPC workbench path."),
 
-		"Server" => String::from(
-			"The build compiles the server workbench path.",
-		),
+		"Server" => {
+			String::from("The build compiles the server workbench path.")
+		},
 
 		_ => format!("The build compiles `{Compile}`."),
 	}
 }
 
-fn Launch_Profile(Profile:&Profile) -> Vec<String> {
+fn Launch_Profile(Profile: &Profile) -> Vec<String> {
 	let Level = match Profile.CargoProfile.as_str() {
 		"release" => "release",
 
 		_ => "debug",
 	};
 
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	match Profile.Dimensions.Shell.as_str() {
 		"Tauri" => {
@@ -1981,35 +1993,36 @@ fn Launch_Profile(Profile:&Profile) -> Vec<String> {
 }
 
 fn Environment_Table(
-	Environment:&BBTreeMap<String, String>,
-	Keys:&[String],
+	Environment: &BBTreeMap<String, String>,
+	Keys: &[String],
 ) -> Vec<String> {
 	if Keys.is_empty() {
-		return vec![String::from("No matching keys in the resolved environment."), String::new()];
+		return vec![
+			String::from("No matching keys in the resolved environment."),
+			String::new(),
+		];
 	}
 
-	let mut Rows:Vec<Vec<String>> = Vec::new();
+	let mut Rows: Vec<Vec<String>> = Vec::new();
 
 	for Key in Keys {
 		Rows.push(vec![
 			Code(Key),
-			Code_Or_Dash(Environment.get(Key).map(String::as_str).unwrap_or("")),
+			Code_Or_Dash(
+				Environment.get(Key).map(String::as_str).unwrap_or(""),
+			),
 		]);
 	}
 
 	Table(&["Key", "Value"], Rows)
 }
 
-fn Tier_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
-	Environment
-		.keys()
-		.filter(|Key| Key.starts_with("Tier"))
-		.cloned()
-		.collect()
+fn Tier_Keys(Environment: &BBTreeMap<String, String>) -> Vec<String> {
+	Environment.keys().filter(|Key| Key.starts_with("Tier")).cloned().collect()
 }
 
-fn Build_Switch_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
-	const Order:&[&str] = &[
+fn Build_Switch_Keys(Environment: &BBTreeMap<String, String>) -> Vec<String> {
+	const Order: &[&str] = &[
 		Common::Domain::Route::Environment::Route,
 		"LandPreset",
 		"Variant",
@@ -2043,7 +2056,7 @@ fn Build_Switch_Keys(Environment:&BBTreeMap<String, String>) -> Vec<String> {
 		.collect()
 }
 
-fn Join_Features(Features:&[String]) -> String {
+fn Join_Features(Features: &[String]) -> String {
 	match Features.is_empty() {
 		true => String::from("none"),
 
@@ -2051,63 +2064,71 @@ fn Join_Features(Features:&[String]) -> String {
 	}
 }
 
-fn Join_Flavor_Plain(Values:&[String]) -> String {
+fn Join_Flavor_Plain(Values: &[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("Default (no overlay)"),
 
-		false => Values
-			.iter()
-			.map(|Each| format!("`{Each}`"))
-			.collect::<Vec<_>>()
-			.join(" + "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| format!("`{Each}`"))
+				.collect::<Vec<_>>()
+				.join(" + ")
+		},
 	}
 }
 
-fn Join_Flavor_Links(Prefix:&str, Values:&[String]) -> String {
+fn Join_Flavor_Links(Prefix: &str, Values: &[String]) -> String {
 	match Values.is_empty() {
 		true => Flavor_Link(Prefix, "Default"),
 
-		false => Values
-			.iter()
-			.map(|Each| Flavor_Link(Prefix, Each))
-			.collect::<Vec<_>>()
-			.join(" + "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| Flavor_Link(Prefix, Each))
+				.collect::<Vec<_>>()
+				.join(" + ")
+		},
 	}
 }
 
-fn Join_Shell_Links(Prefix:&str, Values:&[String]) -> String {
+fn Join_Shell_Links(Prefix: &str, Values: &[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("none"),
 
-		false => Values
-			.iter()
-			.map(|Each| Shell_Link(Prefix, Each))
-			.collect::<Vec<_>>()
-			.join(", "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| Shell_Link(Prefix, Each))
+				.collect::<Vec<_>>()
+				.join(", ")
+		},
 	}
 }
 
-fn Join_Profile_Links(Prefix:&str, Values:&[String]) -> String {
+fn Join_Profile_Links(Prefix: &str, Values: &[String]) -> String {
 	match Values.is_empty() {
 		true => String::from("—"),
 
-		false => Values
-			.iter()
-			.map(|Each| Profile_Link(Prefix, Each))
-			.collect::<Vec<_>>()
-			.join(", "),
+		false => {
+			Values
+				.iter()
+				.map(|Each| Profile_Link(Prefix, Each))
+				.collect::<Vec<_>>()
+				.join(", ")
+		},
 	}
 }
 
-fn Profile_Link(Prefix:&str, Name:&str) -> String {
+fn Profile_Link(Prefix: &str, Name: &str) -> String {
 	format!("[{}]({Prefix}Profiles/{}.md)", Escape_Cell(Name), Name)
 }
 
-fn Flavor_Link(Prefix:&str, Name:&str) -> String {
+fn Flavor_Link(Prefix: &str, Name: &str) -> String {
 	format!("[{}]({Prefix}Flavors/{}.md)", Escape_Cell(Name), Name)
 }
 
-fn Shell_Link(Prefix:&str, Name:&str) -> String {
+fn Shell_Link(Prefix: &str, Name: &str) -> String {
 	format!(
 		"[{}]({Prefix}Shells/{}.md)",
 		Escape_Cell(Name),
@@ -2115,11 +2136,11 @@ fn Shell_Link(Prefix:&str, Name:&str) -> String {
 	)
 }
 
-fn Preset_Link(Prefix:&str) -> String {
+fn Preset_Link(Prefix: &str) -> String {
 	format!("[Route presets]({Prefix}Presets.md)")
 }
 
-fn Icon_Label(Catalog:&Catalog, Key:&str) -> String {
+fn Icon_Label(Catalog: &Catalog, Key: &str) -> String {
 	Catalog
 		.Icons
 		.iter()
@@ -2129,11 +2150,11 @@ fn Icon_Label(Catalog:&Catalog, Key:&str) -> String {
 }
 
 fn Icon_Image(
-	Catalog:&Catalog,
-	Key:&str,
-	Prefix:&str,
-	Alt:&str,
-	Size:u32,
+	Catalog: &Catalog,
+	Key: &str,
+	Prefix: &str,
+	Alt: &str,
+	Size: u32,
 ) -> String {
 	let Alt = match Alt.is_empty() {
 		true => Icon_Label(Catalog, Key),
@@ -2151,15 +2172,12 @@ fn Icon_Image(
 	)
 }
 
-fn Table(Header:&[&str], Rows:Vec<Vec<String>>) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+fn Table(Header: &[&str], Rows: Vec<Vec<String>>) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	Out.push(format!("| {} |", Header.join(" | ")));
 
-	Out.push(format!(
-		"| {} |",
-		vec!["---"; Header.len()].join(" | ")
-	));
+	Out.push(format!("| {} |", vec!["---"; Header.len()].join(" | ")));
 
 	for Row in Rows {
 		Out.push(format!("| {} |", Row.join(" | ")));
@@ -2170,8 +2188,8 @@ fn Table(Header:&[&str], Rows:Vec<Vec<String>>) -> Vec<String> {
 	Out
 }
 
-fn Code_Block(Lines:&[&str]) -> Vec<String> {
-	let mut Out:Vec<String> = vec![String::from("```sh")];
+fn Code_Block(Lines: &[&str]) -> Vec<String> {
+	let mut Out: Vec<String> = vec![String::from("```sh")];
 
 	Out.extend(Lines.iter().map(|Each| (*Each).to_string()));
 
@@ -2182,8 +2200,8 @@ fn Code_Block(Lines:&[&str]) -> Vec<String> {
 	Out
 }
 
-fn Code_Block_Owned(Lines:Vec<String>) -> Vec<String> {
-	let mut Out:Vec<String> = vec![String::from("```sh")];
+fn Code_Block_Owned(Lines: Vec<String>) -> Vec<String> {
+	let mut Out: Vec<String> = vec![String::from("```sh")];
 
 	Out.extend(Lines);
 
@@ -2194,15 +2212,13 @@ fn Code_Block_Owned(Lines:Vec<String>) -> Vec<String> {
 	Out
 }
 
-fn Link(Label:&str, URL:&str) -> String {
+fn Link(Label: &str, URL: &str) -> String {
 	format!("[{}]({})", Escape_Cell(Label), URL)
 }
 
-fn Code(Value:&str) -> String {
-	format!("`{}`", Escape_Cell(Value))
-}
+fn Code(Value: &str) -> String { format!("`{}`", Escape_Cell(Value)) }
 
-fn Code_Or_Dash(Value:&str) -> String {
+fn Code_Or_Dash(Value: &str) -> String {
 	match Value.is_empty() {
 		true => String::from("—"),
 
@@ -2210,7 +2226,7 @@ fn Code_Or_Dash(Value:&str) -> String {
 	}
 }
 
-fn Env_Value(Environment:&BBTreeMap<String, String>, Key:&str) -> String {
+fn Env_Value(Environment: &BBTreeMap<String, String>, Key: &str) -> String {
 	match Environment.get(Key) {
 		Some(Value) if !Value.is_empty() => Value.clone(),
 
@@ -2218,14 +2234,11 @@ fn Env_Value(Environment:&BBTreeMap<String, String>, Key:&str) -> String {
 	}
 }
 
-fn Escape_Cell(Value:&str) -> String {
-	Value
-		.replace('|', "\\|")
-		.replace('\r', " ")
-		.replace('\n', " ")
+fn Escape_Cell(Value: &str) -> String {
+	Value.replace('|', "\\|").replace('\r', " ").replace('\n', " ")
 }
 
-fn Escape_Attr(Value:&str) -> String {
+fn Escape_Attr(Value: &str) -> String {
 	Value
 		.replace('&', "&amp;")
 		.replace('"', "&quot;")

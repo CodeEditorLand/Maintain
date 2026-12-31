@@ -16,18 +16,17 @@
 #[derive(Debug, Clone)]
 pub struct ReleaseMember {
 	/// The manifest the member declares itself in.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The package name the manifest declares.
-	pub Name:String,
+	pub Name: String,
 
 	/// The version the manifest holds before the release.
-	pub Version:String,
+	pub Version: String,
 }
 
-
 /// Validates one ReleaseMember row: Name is required.
-pub fn Validate_ReleaseMember(Body:&ReleaseMember) -> Result<(), String> {
+pub fn Validate_ReleaseMember(Body: &ReleaseMember) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ReleaseReleaseMember: Name is required"));
 	}
@@ -49,7 +48,10 @@ pub type ReleaseMemberContainer = Carrier::Row<ReleaseMemberKind>;
 impl ReleaseMember {
 	/// Wraps this ReleaseMember row as one canonical Container row.
 	pub fn As_Container(&self) -> ReleaseMemberContainer {
-		ReleaseMemberContainer::From_Body(format!("ReleaseReleaseMember:{}", self.Name), self.clone())
+		ReleaseMemberContainer::From_Body(
+			format!("ReleaseReleaseMember:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

@@ -31,15 +31,12 @@ mod Source;
 mod Embedded;
 
 /// The policy in force: the file on disk, or the copy compiled in.
-pub fn Fn(LandRoot:&Path) -> Result<String, String> {
+pub fn Fn(LandRoot: &Path) -> Result<String, String> {
 	let File = LandRoot.join(crate::Policy::Source::Const);
 
 	match std::fs::read_to_string(&File) {
 		Ok(Text) if Text.trim().is_empty() => {
-			Err(format!(
-				"{}: empty",
-				crate::Policy::Source::Const
-			))
+			Err(format!("{}: empty", crate::Policy::Source::Const))
 		},
 
 		Ok(Text) => Ok(Text),
@@ -49,11 +46,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 		},
 
 		Err(Cause) => {
-			Err(format!(
-				"{}: {}",
-				crate::Policy::Source::Const,
-				Cause
-			))
+			Err(format!("{}: {}", crate::Policy::Source::Const, Cause))
 		},
 	}
 }

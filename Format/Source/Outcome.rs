@@ -32,18 +32,17 @@ pub mod Skipped;
 #[derive(Debug, Clone)]
 pub struct FormatOutcomeRow {
 	/// The file the pass read.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The pass that read it.
-	pub Kind:crate::Kind::FormatKindEnum,
+	pub Kind: crate::Kind::FormatKindEnum,
 
 	/// Whether the pass rewrote the file.
-	pub Changed:bool,
+	pub Changed: bool,
 
 	/// Whether the pass left the file alone because it is not its text.
-	pub Skipped:bool,
+	pub Skipped: bool,
 }
-
 
 /// Canonical FormatFormatOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
@@ -58,7 +57,10 @@ pub type FormatOutcomeRowContainer = Carrier::Row<FormatOutcomeRowKind>;
 impl FormatOutcomeRow {
 	/// Wraps this FormatOutcomeRow row as one canonical Container row.
 	pub fn As_Container(&self) -> FormatOutcomeRowContainer {
-		FormatOutcomeRowContainer::From_Body(format!("FormatFormatOutcomeRow:{}", self.Changed), self.clone())
+		FormatOutcomeRowContainer::From_Body(
+			format!("FormatFormatOutcomeRow:{}", self.Changed),
+			self.clone(),
+		)
 	}
 }
 

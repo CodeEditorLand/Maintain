@@ -17,17 +17,17 @@
 //! - Text that does not parse as Rust yields an empty list.
 
 /// Parse `State<'_, T>` / `State<T>` parameters and `.state::<T>()` calls.
-pub fn Fn(Text:&str) -> Vec<String> {
+pub fn Fn(Text: &str) -> Vec<String> {
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};
 
 	let mut Collector = Collector {
-		Source:crate::RustSource::ServiceGraphRustSource::New(Text),
+		Source: crate::RustSource::ServiceGraphRustSource::New(Text),
 
-		Types:Vec::new(),
+		Types: Vec::new(),
 
-		Calls:Vec::new(),
+		Calls: Vec::new(),
 	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
@@ -40,15 +40,15 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-	Source:crate::RustSource::ServiceGraphRustSource<'a>,
+	Source: crate::RustSource::ServiceGraphRustSource<'a>,
 
-	Types:Vec<String>,
+	Types: Vec<String>,
 
-	Calls:Vec<String>,
+	Calls: Vec<String>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
-	fn visit_type_path(&mut self, Node:&'ast syn::TypePath) {
+	fn visit_type_path(&mut self, Node: &'ast syn::TypePath) {
 		if let Some(Last) = Node.path.segments.last() {
 			if Last.ident == "State" {
 				if let syn::PathArguments::AngleBracketed(_) = &Last.arguments {
@@ -64,7 +64,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
 		syn::visit::visit_type_path(self, Node);
 	}
 
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+	fn visit_expr_method_call(&mut self, Node: &'ast syn::ExprMethodCall) {
 		if Node.method == "state" && Node.args.is_empty() {
 			if let Some(Turbo) = &Node.turbofish {
 				if let Some(First) = Turbo.args.first() {
@@ -82,7 +82,7 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
 	}
 }
 
-fn ExtractStateInner(Raw:&str) -> Option<String> {
+fn ExtractStateInner(Raw: &str) -> Option<String> {
 	let Open = Raw.find('<')?;
 
 	let Close = Raw.rfind('>')?;
@@ -93,7 +93,7 @@ fn ExtractStateInner(Raw:&str) -> Option<String> {
 
 	let Inner = Raw[Open + 1..Close].trim();
 
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 

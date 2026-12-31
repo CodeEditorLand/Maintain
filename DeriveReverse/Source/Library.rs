@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts Reverse as modules;
-//!   callers reach them through the external crate path `::DeriveReverse::<Context>`.
+//! - Declares the self-contained Derive contexts Reverse as modules; callers
+//!   reach them through the external crate path `::DeriveReverse::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

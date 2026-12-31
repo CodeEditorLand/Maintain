@@ -13,27 +13,28 @@
 /// One reachable zero-dependent service candidate.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct PruneCandidate {
-	pub id:String,
+	pub id: String,
 
-	pub module:String,
+	pub module: String,
 
-	pub side:String,
+	pub side: String,
 
-	pub registrations:Vec<crate::Model::UnusedRegistration>,
+	pub registrations: Vec<crate::Model::UnusedRegistration>,
 }
 
 /// Profile reachability result.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ServiceGraphProfileResult {
-	pub reachableSides:Vec<String>,
+	pub reachableSides: Vec<String>,
 
-	pub pruneCandidates:Vec<PruneCandidate>,
+	pub pruneCandidates: Vec<PruneCandidate>,
 
-	pub disabledImpact:Vec<crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry>,
+	pub disabledImpact:
+		Vec<crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry>,
 }
 
 /// Validates one PruneCandidate row: id is required.
-pub fn Validate_PruneCandidate(Body:&PruneCandidate) -> Result<(), String> {
+pub fn Validate_PruneCandidate(Body: &PruneCandidate) -> Result<(), String> {
 	if Body.id.trim().is_empty() {
 		return Err(String::from("ServiceGraphPruneCandidate: id is required"));
 	}
@@ -41,7 +42,8 @@ pub fn Validate_PruneCandidate(Body:&PruneCandidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical ServiceGraphPruneCandidate Container kind (`Body = PruneCandidate`).
+/// Canonical ServiceGraphPruneCandidate Container kind (`Body =
+/// PruneCandidate`).
 Carrier::Define_Container_Kind!(
 	PruneCandidateKind,
 	"ServiceGraphPruneCandidate",
@@ -55,11 +57,15 @@ pub type PruneCandidateContainer = Carrier::Row<PruneCandidateKind>;
 impl PruneCandidate {
 	/// Wraps this PruneCandidate row as one canonical Container row.
 	pub fn As_Container(&self) -> PruneCandidateContainer {
-		PruneCandidateContainer::From_Body(format!("ServiceGraphPruneCandidate:{}", self.id), self.clone())
+		PruneCandidateContainer::From_Body(
+			format!("ServiceGraphPruneCandidate:{}", self.id),
+			self.clone(),
+		)
 	}
 }
 
-/// Canonical ServiceGraphServiceGraphProfileResult Container kind (`Body = Struct`).
+/// Canonical ServiceGraphServiceGraphProfileResult Container kind (`Body =
+/// Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphProfileResultKind,
 	"ServiceGraphServiceGraphProfileResult",
@@ -67,11 +73,15 @@ Carrier::Define_Container_Kind!(
 	Columns = ["reachableSides", "pruneCandidates", "disabledImpact"]
 );
 /// Canonical Container row for one ServiceGraphProfileResult.
-pub type ServiceGraphProfileResultContainer = Carrier::Row<ServiceGraphProfileResultKind>;
+pub type ServiceGraphProfileResultContainer =
+	Carrier::Row<ServiceGraphProfileResultKind>;
 
 impl ServiceGraphProfileResult {
 	/// Wraps this ServiceGraphProfileResult row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphProfileResultContainer {
-		ServiceGraphProfileResultContainer::From_Body(String::from("ServiceGraphServiceGraphProfileResult"), self.clone())
+		ServiceGraphProfileResultContainer::From_Body(
+			String::from("ServiceGraphServiceGraphProfileResult"),
+			self.clone(),
+		)
 	}
 }

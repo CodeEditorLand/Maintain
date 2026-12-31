@@ -32,40 +32,39 @@
 /// kind is empty, the address is absent or outside the Land root, or the write
 /// fails.
 pub fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Element:&str,
+	Element: &str,
 
-	Kind:&str,
+	Kind: &str,
 
-	At:&str,
+	At: &str,
 
-	Variant:&str,
+	Variant: &str,
 
-	Round:u64,
+	Round: u64,
 ) -> Result<Record::Artefact::RecordArtefact, String> {
 	let Published =
 		Store::Runtime::Publish::Fn(Store, Element, Kind, At, Variant)?;
 
 	Ok(Record::Artefact::RecordArtefact {
-		At:Published.At,
+		At: Published.At,
 
-		Digest:Published.Digest,
+		Digest: Published.Digest,
 
-		Element:Published.Element,
+		Element: Published.Element,
 
-		Kind:Published.Kind,
+		Kind: Published.Kind,
 
 		Round,
 
-		Schema:Record::Artefact::Schema::Const.to_string(),
+		Schema: Record::Artefact::Schema::Const.to_string(),
 
-		Variant:Published.Variant,
+		Variant: Published.Variant,
 	})
 }
 
 use std::path::Path;
 
 use Identity::Digest;
-
 use ::Knowledge::Record;

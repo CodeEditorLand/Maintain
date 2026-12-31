@@ -33,61 +33,61 @@
 //!   through `--Scenario-Argument` or a TOML file path.
 
 /// Embedded production-parity plan scenario.
-pub const PRODUCTION_PARITY_PLAN:&str =
+pub const PRODUCTION_PARITY_PLAN: &str =
 	include_str!("Definition/ProductionParityPlan.toml");
 
 /// Embedded attach-only runtime probe scenario.
-pub const RUNTIME_PROBE:&str = include_str!("Definition/RuntimeProbe.toml");
+pub const RUNTIME_PROBE: &str = include_str!("Definition/RuntimeProbe.toml");
 
 /// Embedded no-launch runner selftest scenario.
-pub const SELFTEST:&str = include_str!("Definition/Selftest.toml");
+pub const SELFTEST: &str = include_str!("Definition/Selftest.toml");
 
 /// Embedded typed assertion negative-control scenario.
-pub const NEGATIVE_CONTROL:&str =
+pub const NEGATIVE_CONTROL: &str =
 	include_str!("Definition/NegativeControl.toml");
 
 /// Embedded packaged status bar conformance scenario.
-pub const CONFORMANCE_STATUSBAR:&str =
+pub const CONFORMANCE_STATUSBAR: &str =
 	include_str!("Definition/ConformanceStatusBar.toml");
 
 /// Embedded packaged SCM Git conformance scenario.
-pub const CONFORMANCE_SCM_GIT:&str =
+pub const CONFORMANCE_SCM_GIT: &str =
 	include_str!("Definition/ConformanceScmGit.toml");
 
 /// Embedded packaged Prettier format-once conformance scenario.
-pub const CONFORMANCE_PRETTIER_FORMAT_ONCE:&str =
+pub const CONFORMANCE_PRETTIER_FORMAT_ONCE: &str =
 	include_str!("Definition/ConformancePrettierFormatOnce.toml");
 
 /// Embedded packaged extension round-trip conformance scenario.
-pub const CONFORMANCE_EXTENSION_ROUNDTRIP:&str =
+pub const CONFORMANCE_EXTENSION_ROUNDTRIP: &str =
 	include_str!("Definition/ConformanceExtensionRoundtrip.toml");
 
 /// Embedded packaged language provider conformance scenario.
-pub const CONFORMANCE_LANGUAGE_PROVIDERS:&str =
+pub const CONFORMANCE_LANGUAGE_PROVIDERS: &str =
 	include_str!("Definition/ConformanceLanguageProviders.toml");
 
 /// Embedded packaged DOM identity conformance scenario.
-pub const CONFORMANCE_DOM_IDENTITY:&str =
+pub const CONFORMANCE_DOM_IDENTITY: &str =
 	include_str!("Definition/ConformanceDomIdentity.toml");
 
 /// Embedded packaged terminal conformance scenario.
-pub const CONFORMANCE_TERMINAL:&str =
+pub const CONFORMANCE_TERMINAL: &str =
 	include_str!("Definition/ConformanceTerminal.toml");
 
 /// Embedded packaged extension-host log conformance scenario.
-pub const CONFORMANCE_EXTENSION_HOST_LOG:&str =
+pub const CONFORMANCE_EXTENSION_HOST_LOG: &str =
 	include_str!("Definition/ConformanceExtensionHostLog.toml");
 
 /// Embedded packaged session-scope restart conformance scenario.
-pub const CONFORMANCE_SESSION_SCOPE_RESTART:&str =
+pub const CONFORMANCE_SESSION_SCOPE_RESTART: &str =
 	include_str!("Definition/ConformanceSessionScopeRestart.toml");
 
 /// Embedded packaged package/process/extension binding conformance scenario.
-pub const CONFORMANCE_PACKAGE_BINDING:&str =
+pub const CONFORMANCE_PACKAGE_BINDING: &str =
 	include_str!("Definition/ConformancePackageBinding.toml");
 
 /// The TOML source of one built-in scenario.
-pub fn Text(ID:&str) -> Option<&'static str> {
+pub fn Text(ID: &str) -> Option<&'static str> {
 	match ID {
 		"production-parity-plan" => Some(PRODUCTION_PARITY_PLAN),
 
@@ -152,7 +152,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 }
 
 /// Parses one built-in scenario definition.
-pub fn Find(ID:&str) -> Option<Definition> {
+pub fn Find(ID: &str) -> Option<Definition> {
 	Text(ID).and_then(|Source| Schema::Parse(Source).ok())
 }
 

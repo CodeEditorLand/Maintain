@@ -39,7 +39,7 @@ fn root() -> PathBuf {
 	std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn json_text(Value:&serde_json::Value) -> String {
+fn json_text(Value: &serde_json::Value) -> String {
 	serde_json::to_string(Value).unwrap_or_default()
 }
 
@@ -214,13 +214,13 @@ fn ingest_reuses_the_rust_tables_and_compiled_descriptors() {
 fn machine_is_deterministic_complete_and_internally_consistent() {
 	let Root = root();
 
-	let Options = Run::Options { Write:false, Services:false };
+	let Options = Run::Options { Write: false, Services: false };
 
 	let First = Run::Fn(&Root, &Options).expect("first run");
 
 	let Second = Run::Fn(&Root, &Options).expect("second run");
 
-	let Failed:Vec<&Validate::Invariant> =
+	let Failed: Vec<&Validate::Invariant> =
 		First.Invariants.iter().filter(|Each| !Each.Ok).collect();
 
 	assert!(Failed.is_empty(), "failed invariants: {Failed:?}");
@@ -232,10 +232,10 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 		"plan digest is deterministic"
 	);
 
-	let First_Keys:Vec<&str> =
+	let First_Keys: Vec<&str> =
 		First.Stages.iter().map(|Each| Each.Key.as_str()).collect();
 
-	let Second_Keys:Vec<&str> =
+	let Second_Keys: Vec<&str> =
 		Second.Stages.iter().map(|Each| Each.Key.as_str()).collect();
 
 	assert_eq!(First_Keys, Second_Keys, "stage keys are deterministic");
@@ -308,7 +308,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 	for (Name, Profile) in Profiles {
 		let Defines = &Profile["Defines"];
 
-		let Dispatch:serde_json::Value = serde_json::from_str(
+		let Dispatch: serde_json::Value = serde_json::from_str(
 			Defines["__LAND_ROUTE_DISPATCH__"]
 				.as_str()
 				.expect("dispatch literal"),
@@ -325,7 +325,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 			);
 		}
 
-		let Tier_Literal:serde_json::Value = serde_json::from_str(
+		let Tier_Literal: serde_json::Value = serde_json::from_str(
 			Defines["__LandTier_IPC__"].as_str().expect("tier literal"),
 		)
 		.expect("tier JSON");
@@ -453,7 +453,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 				.unwrap_or(0)
 	);
 
-	let Node_First_Branches:Vec<&str> = Node_First["DeadBranches"]
+	let Node_First_Branches: Vec<&str> = Node_First["DeadBranches"]
 		.as_array()
 		.expect("branches")
 		.iter()
@@ -468,7 +468,7 @@ fn machine_is_deterministic_complete_and_internally_consistent() {
 
 	assert!(Shim["RouteDispatch"].is_null());
 
-	let Shim_Branches:Vec<&str> = Shim["DeadBranches"]
+	let Shim_Branches: Vec<&str> = Shim["DeadBranches"]
 		.as_array()
 		.expect("branches")
 		.iter()
@@ -572,11 +572,8 @@ fn canonical_and_pretty_json_are_sorted_key_deterministic() {
 #[test]
 fn knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts()
 {
-	use ::ValidateModel::{
-	Options,
-	Report,
-};
-use LibraryMaintain::Validate::Check;
+	use ::ValidateModel::{Options, Report};
+	use LibraryMaintain::Validate::Check;
 
 	let Fixture =
 		TestSupport::Scratch::Dir::Fn("land-knowledge-dce-validator", "tree");
@@ -584,7 +581,7 @@ use LibraryMaintain::Validate::Check;
 	std::fs::create_dir_all(&Fixture).expect("fixture root");
 
 	let Options = Options::ValidateModelOptionsRow {
-		Root:Some(Fixture.clone()),
+		Root: Some(Fixture.clone()),
 		..Options::ValidateModelOptionsRow::default()
 	};
 

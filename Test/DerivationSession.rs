@@ -143,7 +143,7 @@ async fn Session_Unknown_ID_Is_A_Typed_Domain_Error() {
 #[tokio::test]
 async fn Session_Zero_Timeout_Settles_TimedOut() {
 	let Handle = Start_With(
-		Options { Timeout:Duration::ZERO, ..Options::default() },
+		Options { Timeout: Duration::ZERO, ..Options::default() },
 		Arc::new(Machine::New()),
 		|_| {},
 	);
@@ -173,7 +173,7 @@ async fn Session_Zero_Timeout_Settles_TimedOut() {
 
 	assert_eq!(
 		View.Counters,
-		Counters { Submitted:1, Timed_Out:1, ..Counters::default() }
+		Counters { Submitted: 1, Timed_Out: 1, ..Counters::default() }
 	);
 }
 
@@ -184,8 +184,8 @@ async fn Session_Overload_Is_Refused_And_Recovers_Without_A_Rejected_Ledger_Row(
 
 	let Handle = Start_With(
 		Options {
-			Max_In_Flight:1,
-			Timeout:Duration::from_secs(30),
+			Max_In_Flight: 1,
+			Timeout: Duration::from_secs(30),
 			..Options::default()
 		},
 		Arc::new(Machine::New()),

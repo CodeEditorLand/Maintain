@@ -44,58 +44,65 @@
 use std::path::Path;
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-
 use LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Cache;
 
-fn Generation_Ledger(Output:&str) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+fn Generation_Ledger(
+	Output: &str,
+) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Schema:String::from("Land.Generation/1"),
+		Schema: String::from("Land.Generation/1"),
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Test.TypeScript"),
+		Generators: vec![
+			LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
+				ID: String::from("Test.TypeScript"),
 
-			Owner:String::from("Test"),
+				Owner: String::from("Test"),
 
-			Producer:String::from("Test"),
+				Producer: String::from("Test"),
 
-			Source:String::from("Element/Test/Source.rs"),
+				Source: String::from("Element/Test/Source.rs"),
 
-			Status:String::from("Registered"),
+				Status: String::from("Registered"),
 
-			Model:String::from("test generated TypeScript"),
+				Model: String::from("test generated TypeScript"),
 
-			Inputs:Vec::new(),
+				Inputs: Vec::new(),
 
-			Outputs:vec![Output.to_string()],
+				Outputs: vec![Output.to_string()],
 
-			Renderer:String::from("tsrs"),
+				Renderer: String::from("tsrs"),
 
-			Effect:String::from("test"),
+				Effect: String::from("test"),
 
-			Gate:String::from("TypeScriptValidity"),
+				Gate: String::from("TypeScriptValidity"),
 
-			..Default::default()
-		}],
+				..Default::default()
+			},
+		],
 
 		..Default::default()
 	}
 }
 
-fn Digest(File:&Path) -> String {
+fn Digest(File: &Path) -> String {
 	Hosted::Digest::File::Fn(File).expect("file digest")
 }
 
-fn Probe_Hit(Root:&Path, File:&Path) -> bool {
+fn Probe_Hit(Root: &Path, File: &Path) -> bool {
 	Cache::Probe(Root, File, &Digest(File))
 		.expect("valid cache identity")
 		.Is_Hit()
 }
 
-fn Marker_Count_Of_File(Root:&Path, File:&Path) -> usize {
-	Marker_Count::Fn(Root, Cache::Namespace, &Hosted::Path::Relative_Or::Fn(Root, File))
+fn Marker_Count_Of_File(Root: &Path, File: &Path) -> usize {
+	Marker_Count::Fn(
+		Root,
+		Cache::Namespace,
+		&Hosted::Path::Relative_Or::Fn(Root, File),
+	)
 }
 
-fn Assert_Stage(Cache:Cache_Status, Why:Why_Rebuilt, Success:bool) {
+fn Assert_Stage(Cache: Cache_Status, Why: Why_Rebuilt, Success: bool) {
 	let Stage = Capture::Last::Fn("Maintain.TypeScriptValidity");
 
 	assert_eq!(Stage.Cache, Cache, "stage cache status");
@@ -115,11 +122,16 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	let _Environment = Environment::Cache::Fn(&Root, true);
 
-	let _Recheck = Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
+	let _Recheck =
+		Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
 
 	let Relative = "Element/Test/Generated/Sample.ts";
 
-	let File = Scratch::Write::Fn(&Root, Relative, "export const Value: number = 1;\n");
+	let File = Scratch::Write::Fn(
+		&Root,
+		Relative,
+		"export const Value: number = 1;\n",
+	);
 
 	let Ledger = Generation_Ledger(Relative);
 
@@ -172,7 +184,11 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 	Assert_Stage(Cache_Status::Hit, Why_Rebuilt::Current, true);
 
 	// Configuration change: the nearest tsconfig digest enters the identity.
-	Scratch::Write::Fn(&Root, "tsconfig.json", "{\"compilerOptions\":{\"strict\":true}}\n");
+	Scratch::Write::Fn(
+		&Root,
+		"tsconfig.json",
+		"{\"compilerOptions\":{\"strict\":true}}\n",
+	);
 
 	Capture::Clear::Fn();
 
@@ -185,7 +201,11 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	assert!(Probe_Hit(&Root, &File));
 
-	Scratch::Write::Fn(&Root, "tsconfig.json", "{\"compilerOptions\":{\"strict\":false}}\n");
+	Scratch::Write::Fn(
+		&Root,
+		"tsconfig.json",
+		"{\"compilerOptions\":{\"strict\":false}}\n",
+	);
 
 	Capture::Clear::Fn();
 
@@ -197,7 +217,8 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 	Assert_Stage(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed, true);
 
 	// Forced recheck bypasses the probe and refreshes the pass marker.
-	let _Forced = Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", Some("1"));
+	let _Forced =
+		Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", Some("1"));
 
 	Capture::Clear::Fn();
 
@@ -217,17 +238,22 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	let _Disabled = Environment::Cache::Fn(&Disabled, false);
 
-	let _Disabled_Recheck = Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
+	let _Disabled_Recheck =
+		Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
 
-	let Disabled_File =
-		Scratch::Write::Fn(&Disabled, Relative, "export const Value: number = 3;\n");
+	let Disabled_File = Scratch::Write::Fn(
+		&Disabled,
+		Relative,
+		"export const Value: number = 3;\n",
+	);
 
 	let Disabled_Ledger = Generation_Ledger(Relative);
 
 	Capture::Clear::Fn();
 
 	LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
-		&Disabled, &Disabled_Ledger,
+		&Disabled,
+		&Disabled_Ledger,
 	)
 	.expect("disabled valid check");
 
@@ -250,11 +276,16 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	let _Environment = Environment::Cache::Fn(&Root, true);
 
-	let _Recheck = Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
+	let _Recheck =
+		Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
 
 	let Relative = "Element/Test/Generated/Broken.ts";
 
-	let File = Scratch::Write::Fn(&Root, Relative, "export const Value: number = 1;\n");
+	let File = Scratch::Write::Fn(
+		&Root,
+		Relative,
+		"export const Value: number = 1;\n",
+	);
 
 	let Ledger = Generation_Ledger(Relative);
 
@@ -269,7 +300,11 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	// Invalid content fails, records no new pass and evicts the slot's old
 	// pass marker.
-	Scratch::Write::Fn(&Root, Relative, "export const Value: number = \"not a number\";\n");
+	Scratch::Write::Fn(
+		&Root,
+		Relative,
+		"export const Value: number = \"not a number\";\n",
+	);
 
 	Capture::Clear::Fn();
 
@@ -291,9 +326,14 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	let _Cold_Environment = Environment::Cache::Fn(&Cold, true);
 
-	let _Cold_Recheck = Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
+	let _Cold_Recheck =
+		Environment::Set::Fn("LAND_TYPESCRIPT_VALIDITY_RECHECK", None);
 
-	let Cold_File = Scratch::Write::Fn(&Cold, Relative, "export const Value: number = \"bad\";\n");
+	let Cold_File = Scratch::Write::Fn(
+		&Cold,
+		Relative,
+		"export const Value: number = \"bad\";\n",
+	);
 
 	let Cold_Ledger = Generation_Ledger(Relative);
 
@@ -334,7 +374,9 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 	let _ = std::fs::remove_dir_all(&Cold);
 }
 
-use TestSupport::Stage::{Capture, Marker_Count};
-
-use TestSupport::{Environment, Scratch, Serial};
-
+use TestSupport::{
+	Environment,
+	Scratch,
+	Serial,
+	Stage::{Capture, Marker_Count},
+};

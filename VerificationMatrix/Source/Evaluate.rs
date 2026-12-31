@@ -17,12 +17,12 @@
 //!   `VerificationMatrix::Gate`.
 
 /// Derive the typed matrix, coverage counts and coverage findings.
-pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
-	let mut Findings:Vec<Finding> = Vec::new();
+pub fn Derive(Rows: &[Row], Gaps: &'static [Gap]) -> Matrix {
+	let mut Findings: Vec<Finding> = Vec::new();
 
 	let mut Coverage = Coverage::default();
 
-	let mut Seen:BBTreeSet<&'static str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Row in Rows {
 		Coverage.Total_Rows += ContainerCount::One();
@@ -43,9 +43,9 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 
 		if !Seen.insert(Row.ID) {
 			Findings.push(Finding {
-				Kind:Finding_Kind::Duplicate_Row_ID,
-				Row:Row.ID.to_string(),
-				Detail:format!("duplicate matrix row id `{}`", Row.ID),
+				Kind: Finding_Kind::Duplicate_Row_ID,
+				Row: Row.ID.to_string(),
+				Detail: format!("duplicate matrix row id `{}`", Row.ID),
 			});
 		}
 
@@ -73,15 +73,20 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 			Coverage.Rows_With_Probe += ContainerCount::One();
 		}
 
-		Coverage.Total_Structural_Gates += ContainerCount::New(Row.Structural_Gates.len() as u64);
+		Coverage.Total_Structural_Gates +=
+			ContainerCount::New(Row.Structural_Gates.len() as u64);
 
-		Coverage.Total_Unit_Tests += ContainerCount::New(Row.Unit_Tests.len() as u64);
+		Coverage.Total_Unit_Tests +=
+			ContainerCount::New(Row.Unit_Tests.len() as u64);
 
-		Coverage.Total_Vitest_Tests += ContainerCount::New(Row.Vitest_Tests.len() as u64);
+		Coverage.Total_Vitest_Tests +=
+			ContainerCount::New(Row.Vitest_Tests.len() as u64);
 
-		Coverage.Total_Evidence += ContainerCount::New(Row.Evidence.len() as u64);
+		Coverage.Total_Evidence +=
+			ContainerCount::New(Row.Evidence.len() as u64);
 
-		Coverage.Total_Negative_Controls += ContainerCount::New(Row.Negative_Controls.len() as u64);
+		Coverage.Total_Negative_Controls +=
+			ContainerCount::New(Row.Negative_Controls.len() as u64);
 
 		if !Row.Evidence.is_empty()
 			|| Row
@@ -97,15 +102,17 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 		for Probe in Row.Packaged_Probes {
 			Coverage.Total_Probes += ContainerCount::One();
 
-			Coverage.Total_Evidence += ContainerCount::New(Probe.Evidence.len() as u64);
+			Coverage.Total_Evidence +=
+				ContainerCount::New(Probe.Evidence.len() as u64);
 
-			Coverage.Total_Negative_Controls += ContainerCount::New(Probe.Negative_Controls.len() as u64);
+			Coverage.Total_Negative_Controls +=
+				ContainerCount::New(Probe.Negative_Controls.len() as u64);
 
 			if Probe.Negative_Controls.is_empty() {
 				Findings.push(Finding {
-					Kind:Finding_Kind::Probe_Without_Negative_Control,
-					Row:Row.ID.to_string(),
-					Detail:format!(
+					Kind: Finding_Kind::Probe_Without_Negative_Control,
+					Row: Row.ID.to_string(),
+					Detail: format!(
 						"probe `{}` on row `{}` has no negative control",
 						Probe.Scenario, Row.ID
 					),
@@ -134,11 +141,10 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 		}
 	}
 
-	Matrix { Schema, Rows:Rows.to_vec(), Coverage, Findings, Gaps }
+	Matrix { Schema, Rows: Rows.to_vec(), Coverage, Findings, Gaps }
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use Carrier::ContainerCount;
 
 use super::Model::{

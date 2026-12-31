@@ -29,28 +29,30 @@
 //!   `Drift::Verify_With` with `Resolve_Certificate_Row` verifies the
 //!   contribution tables and their typed section digests.
 //! - `ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes`: per-shard
-//!   Merkle roots are deterministic and ordered; uncached per-shard verification
-//!   equals `Store::Shard::Verify`; unchanged shards replay cached passes in the
-//!   shared `Validate::Incremental` Outcomes ledger; a changed shard recomputes
-//!   alone, a failed outcome is never recorded, and resealing restores the pass.
+//!   Merkle roots are deterministic and ordered; uncached per-shard
+//!   verification equals `Store::Shard::Verify`; unchanged shards replay cached
+//!   passes in the shared `Validate::Incremental` Outcomes ledger; a changed
+//!   shard recomputes alone, a failed outcome is never recorded, and resealing
+//!   restores the pass.
 //! - `CertificateShardDigestTracksOnlyReferencedShardRoots`: certificate shard
 //!   digests include only referenced shard roots, so a change in one shard
 //!   invalidates only certificates referencing it.
-//! - `CertificateOutcomeCacheFoldsPerShardMerkleRoots`: the Maintain certificate
-//!   outcome cache key folds the per-shard Store::Shard Merkle roots; a change
-//!   in another shard reuses the cached pass, a sibling table in the same shard
-//!   recomputes and records a new key, a stale referenced section fails without
-//!   recording, restoring the section replays the cached pass, and full-store
-//!   Verify equivalence holds. The same test asserts the process-local
-//!   `Performance::Metrics::Certificate` collector (hit/miss/recheck/recorded),
-//!   `Performance::Metrics::Build` `Verification` shard roots/certificate outcome
-//!   rows/JSONL lines (including 13 `kind=shard-root` sub-row lines and one
-//!   `kind=certificate-row` line for Cert.json), and
-//!   `Provenance::Shard::Report_JSON` / `Validate::Certificate::Outcomes_JSON`.
+//! - `CertificateOutcomeCacheFoldsPerShardMerkleRoots`: the Maintain
+//!   certificate outcome cache key folds the per-shard Store::Shard Merkle
+//!   roots; a change in another shard reuses the cached pass, a sibling table
+//!   in the same shard recomputes and records a new key, a stale referenced
+//!   section fails without recording, restoring the section replays the cached
+//!   pass, and full-store Verify equivalence holds. The same test asserts the
+//!   process-local `Performance::Metrics::Certificate` collector
+//!   (hit/miss/recheck/recorded), `Performance::Metrics::Build` `Verification`
+//!   shard roots/certificate outcome rows/JSONL lines (including 13
+//!   `kind=shard-root` sub-row lines and one `kind=certificate-row` line for
+//!   Cert.json), and `Provenance::Shard::Report_JSON` /
+//!   `Validate::Certificate::Outcomes_JSON`.
 //! - `ShardProvenanceGateCheckAndVerificationMetricsAreObservable`: the
-//!   `ShardProvenanceCheck` Gate::Checks row verifies a sealed store, fails on an
-//!   unsealed shard, is selected by changed Store/Shard and shard-table files,
-//!   changed `Target/Knowledge.redb#<Section>` selectors, the declared
+//!   `ShardProvenanceCheck` Gate::Checks row verifies a sealed store, fails on
+//!   an unsealed shard, is selected by changed Store/Shard and shard-table
+//!   files, changed `Target/Knowledge.redb#<Section>` selectors, the declared
 //!   Provenance/Shard and Gate/Checks sources, and explicit `--Shard Contract`;
 //!   `Validate::Shard::Of_Gate`/`Of_Path` map the row and shard files to all
 //!   shards, `Active_Names`/`Removed` follow the closed taxonomy, and
@@ -63,8 +65,8 @@
 //!   collector in `Report_JSON`; an unreadable store makes `Snapshot`/`Roots`
 //!   fail and adds the additive `error` key with empty `root_all`/`shards` to
 //!   `Roots_JSON`/`Report_JSON`/`Verify_JSON` (plus empty outcome arrays in
-//!   `Report_JSON`) while `ShardProvenanceCheck` refuses it; `Report_JSON` still
-//!   projects the process-local certificate collector beside the error.
+//!   `Report_JSON`) while `ShardProvenanceCheck` refuses it; `Report_JSON`
+//!   still projects the process-local certificate collector beside the error.
 //! - `CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass`: the
 //!   recheck environment bypass records `Rechecks` without hits/misses/records
 //!   or a ledger row; the next normal run misses, records a pass and the third
@@ -72,21 +74,23 @@
 //! - `WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections`:
 //!   Watch/Pipeline reports carrying Impact plus Shard_Provenance and
 //!   Certificate_Outcomes project all three keys in JSON and emit exactly one
-//!   `kind=shard-provenance`, one `kind=certificate-outcomes` and (Watch)
-//!   one `kind=impact` JSONL line beside the savings/watch summary keys, so
+//!   `kind=shard-provenance`, one `kind=certificate-outcomes` and (Watch) one
+//!   `kind=impact` JSONL line beside the savings/watch summary keys, so
 //!   Regenerate can rely on the Pipeline report's canonical JSONL without
 //!   duplicating lines; `Performance::Metrics::Pipeline_Row::From_Report`
 //!   preserves the same Shard_Provenance/Certificate_Outcomes snapshots and
-//!   `Performance::Command::Pipeline_Row_Detail_Text` emits pipeline/pipeline-savings
-//!   plus the pipeline-shard-provenance-error line for the unreadable fixture,
-//!   and `Pipeline_Row_Text` emits the pipeline-impact, pipeline-shard-provenance
-//!   and pipeline-certificate-outcomes lines in order without fabricating a
+//!   `Performance::Command::Pipeline_Row_Detail_Text` emits
+//!   pipeline/pipeline-savings plus the pipeline-shard-provenance-error line
+//!   for the unreadable fixture, and `Pipeline_Row_Text` emits the
+//!   pipeline-impact, pipeline-shard-provenance and
+//!   pipeline-certificate-outcomes lines in order without fabricating a
 //!   pipeline-verification-prune line when prune is None;
 //!   Performance::Metrics::Render_JSONL emits the kind=pipeline row carrying
 //!   Shard_Provenance/Certificate_Outcomes (with the error marker), plus
-//!   pipeline-savings and one each of pipeline-impact, pipeline-shard-provenance
-//!   and pipeline-certificate-outcomes (no pipeline-verification-prune when prune
-//!   is None) with the shard/cert payloads preserved.
+//!   pipeline-savings and one each of pipeline-impact,
+//!   pipeline-shard-provenance and pipeline-certificate-outcomes (no
+//!   pipeline-verification-prune when prune is None) with the shard/cert
+//!   payloads preserved.
 //! - `PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot`: a
 //!   `Maintain.Provenance.Shard.<Retired>` stage row with no current Store root
 //!   folds into a Shard_Provenance row with an empty Root, correct
@@ -104,10 +108,10 @@
 //!   records exactly one passing outcome.
 //! - `PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors`:
 //!   non-empty Shard_Provenance/Certificate_Outcomes snapshots render
-//!   root-all/root/shard-outcome/certificate-outcome/cache/collector detail lines
-//!   with two certificate-outcome lines (one from each snapshot) and exact
-//!   counts from the JSON objects; Performance::Metrics::Render_JSONL emits
-//!   the matching additive per-row kinds (pipeline-shard-root/outcome,
+//!   root-all/root/shard-outcome/certificate-outcome/cache/collector detail
+//!   lines with two certificate-outcome lines (one from each snapshot) and
+//!   exact counts from the JSON objects; Performance::Metrics::Render_JSONL
+//!   emits the matching additive per-row kinds (pipeline-shard-root/outcome,
 //!   pipeline-certificate-outcome x2, pipeline-certificate-cache/cache-row,
 //!   pipeline-certificate-collector/collector-row) beside the aggregate lines.
 //!
@@ -143,11 +147,11 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Provenance;
 
-fn Scratch(Name:&str) -> PathBuf {
+fn Scratch(Name: &str) -> PathBuf {
 	TestSupport::Scratch::Dir::Fn("land-provenance", Name)
 }
 
-fn Write(Path:&Path, Text:&str) {
+fn Write(Path: &Path, Text: &str) {
 	let Parent = Path.parent().expect("parent directory");
 
 	let Name = Path.file_name().expect("file name").to_string_lossy();
@@ -155,7 +159,7 @@ fn Write(Path:&Path, Text:&str) {
 	TestSupport::Scratch::Write::Fn(Parent, &Name, Text);
 }
 
-fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
+fn Ledger(Root: &Path) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 	Write(&Root.join("Element/Test/Source.rs"), "// test source\n");
 
 	Write(&Root.join("Element/Test/Input.txt"), "input-v1\n");
@@ -167,53 +171,57 @@ fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 	);
 
 	LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
-		Schema:String::from("Land.Generation/1"),
+		Schema: String::from("Land.Generation/1"),
 
-		Owners:vec![LibraryMaintain::Registry::Ledger::Owner::LedgerOwnerRow {
-			Name:String::from("Test"),
+		Owners: vec![
+			LibraryMaintain::Registry::Ledger::Owner::LedgerOwnerRow {
+				Name: String::from("Test"),
 
-			Root:String::from("Element/Test"),
+				Root: String::from("Element/Test"),
 
-			Provides:vec![String::from("Test")],
-		}],
+				Provides: vec![String::from("Test")],
+			},
+		],
 
-		Generators:vec![LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
-			ID:String::from("Test.Generator"),
+		Generators: vec![
+			LibraryMaintain::Registry::Ledger::Row::LedgerRowRow {
+				ID: String::from("Test.Generator"),
 
-			Owner:String::from("Test"),
+				Owner: String::from("Test"),
 
-			Producer:String::from("Test Producer"),
+				Producer: String::from("Test Producer"),
 
-			Source:String::from("Element/Test/Source.rs"),
+				Source: String::from("Element/Test/Source.rs"),
 
-			Version:String::from("1.0.0"),
+				Version: String::from("1.0.0"),
 
-			Schema:String::from("Land.Test/1"),
+				Schema: String::from("Land.Test/1"),
 
-			Certificate:String::new(),
+				Certificate: String::new(),
 
-			Regen:String::from("cargo run -q -p Maintain -- Test"),
+				Regen: String::from("cargo run -q -p Maintain -- Test"),
 
-			Policy:String::from("CheckedIn"),
+				Policy: String::from("CheckedIn"),
 
-			CertificatePolicy:String::from("GateOnly"),
+				CertificatePolicy: String::from("GateOnly"),
 
-			Status:String::from("Legacy"),
+				Status: String::from("Legacy"),
 
-			Model:String::from("test model"),
+				Model: String::from("test model"),
 
-			Inputs:vec![String::from(
-				"Element/Test/Input.txt (test annotation)",
-			)],
+				Inputs: vec![String::from(
+					"Element/Test/Input.txt (test annotation)",
+				)],
 
-			Outputs:vec![String::from("Element/Test/Output.rs")],
+				Outputs: vec![String::from("Element/Test/Output.rs")],
 
-			Renderer:String::from("Raw"),
+				Renderer: String::from("Raw"),
 
-			Effect:String::from("test effect"),
+				Effect: String::from("test effect"),
 
-			Gate:String::from("TestGate"),
-		}],
+				Gate: String::from("TestGate"),
+			},
+		],
 
 		..Default::default()
 	}
@@ -420,17 +428,17 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 	Store::Contract::Command::Write(
 		&Store_Path,
 		&[Store::Contract::Command::Type {
-			ID:String::from("test.command"),
+			ID: String::from("test.command"),
 
-			Module:String::from("vs/test.ts"),
+			Module: String::from("vs/test.ts"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Side:String::from("browser"),
+			Side: String::from("browser"),
 
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 		}],
 	)
 	.expect("seed command table");
@@ -465,24 +473,24 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 				.expect("section bytes");
 
 		Certificate.Inputs.push(Hosted::Certificate::DigestRow {
-			Path:String::from(Path),
+			Path: String::from(Path),
 
-			Kind:String::from("File"),
+			Kind: String::from("File"),
 
-			SHA256:Hosted::Digest::Bytes::Fn(&Bytes),
+			SHA256: Hosted::Digest::Bytes::Fn(&Bytes),
 
-			Bytes:0,
+			Bytes: 0,
 
-			Policy:String::new(),
+			Policy: String::new(),
 		});
 	}
 
 	Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-		ID:String::from("ok"),
+		ID: String::from("ok"),
 
-		Ok:true,
+		Ok: true,
 
-		Detail:String::from("ok"),
+		Detail: String::from("ok"),
 	}];
 
 	let Relative = "Certificate.json";
@@ -535,17 +543,17 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 	Store::Contract::Command::Write(
 		&Absent_Store,
 		&[Store::Contract::Command::Type {
-			ID:String::from("test.command"),
+			ID: String::from("test.command"),
 
-			Module:String::from("vs/test.ts"),
+			Module: String::from("vs/test.ts"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Side:String::from("browser"),
+			Side: String::from("browser"),
 
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 		}],
 	)
 	.expect("seed command table");
@@ -858,8 +866,8 @@ fn ProvenanceDomainIsCatalogued() {
 }
 
 fn Rewrite_Ledger(
-	Ledger:&mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow,
-	Mutate:impl FnOnce(&mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow),
+	Ledger: &mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow,
+	Mutate: impl FnOnce(&mut LibraryMaintain::Registry::Ledger::RegistryLedgerRow),
 ) {
 	Mutate(Ledger);
 }
@@ -883,32 +891,33 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 
 	// A directive-only row emits nothing and needs no certificate or gate.
 	Rewrite_Ledger(&mut Ledger, |Ledger| {
-		Ledger.Artifacts =
-			vec![LibraryMaintain::Registry::Ledger::Artifact::LedgerArtifactRow {
-				ID:String::from("Test.Directive"),
+		Ledger.Artifacts = vec![
+			LibraryMaintain::Registry::Ledger::Artifact::LedgerArtifactRow {
+				ID: String::from("Test.Directive"),
 
-				Domain:String::from("Test"),
+				Domain: String::from("Test"),
 
-				Producer:String::from("Test Producer"),
+				Producer: String::from("Test Producer"),
 
-				Source:String::from("Element/Test/Source.rs"),
+				Source: String::from("Element/Test/Source.rs"),
 
-				Version:String::from("1.0.0"),
+				Version: String::from("1.0.0"),
 
-				Schema:String::from("Land.Test/1"),
+				Schema: String::from("Land.Test/1"),
 
-				Inputs:vec![String::from("Element/Test/Input.txt")],
+				Inputs: vec![String::from("Element/Test/Input.txt")],
 
-				Outputs:Vec::new(),
+				Outputs: Vec::new(),
 
-				Regen:String::from("cargo run -q -p Maintain -- Test"),
+				Regen: String::from("cargo run -q -p Maintain -- Test"),
 
-				Policy:String::from("DirectiveOnly"),
+				Policy: String::from("DirectiveOnly"),
 
-				CertificatePolicy:String::from("DirectiveOnly"),
+				CertificatePolicy: String::from("DirectiveOnly"),
 
 				..Default::default()
-			}];
+			},
+		];
 	});
 
 	let Coverage =
@@ -920,34 +929,35 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 
 	// A row that emits outputs with neither certificate nor gate is uncovered.
 	Rewrite_Ledger(&mut Ledger, |Ledger| {
-		Ledger.Artifacts =
-			vec![LibraryMaintain::Registry::Ledger::Artifact::LedgerArtifactRow {
-				ID:String::from("Test.Uncovered"),
+		Ledger.Artifacts = vec![
+			LibraryMaintain::Registry::Ledger::Artifact::LedgerArtifactRow {
+				ID: String::from("Test.Uncovered"),
 
-				Domain:String::from("Test"),
+				Domain: String::from("Test"),
 
-				Producer:String::from("Test Producer"),
+				Producer: String::from("Test Producer"),
 
-				Source:String::from("Element/Test/Source.rs"),
+				Source: String::from("Element/Test/Source.rs"),
 
-				Version:String::from("1.0.0"),
+				Version: String::from("1.0.0"),
 
-				Schema:String::from("Land.Test/1"),
+				Schema: String::from("Land.Test/1"),
 
-				Inputs:vec![String::from("Element/Test/Input.txt")],
+				Inputs: vec![String::from("Element/Test/Input.txt")],
 
-				Outputs:vec![String::from("Element/Test/Output.rs")],
+				Outputs: vec![String::from("Element/Test/Output.rs")],
 
-				Regen:String::from("cargo run -q -p Maintain -- Test"),
+				Regen: String::from("cargo run -q -p Maintain -- Test"),
 
-				Policy:String::from("CheckedIn"),
+				Policy: String::from("CheckedIn"),
 
-				CertificatePolicy:String::new(),
+				CertificatePolicy: String::new(),
 
-				Gate:String::new(),
+				Gate: String::new(),
 
 				..Default::default()
-			}];
+			},
+		];
 	});
 
 	let Coverage =
@@ -1156,7 +1166,12 @@ fn LedgerRowsAreCertificateOrGateCovered() {
 		Coverage.Uncovered
 	);
 
-	assert!(Coverage.Certificate.Value() + Coverage.Gate.Value() + Coverage.Directive.Value() > 0);
+	assert!(
+		Coverage.Certificate.Value()
+			+ Coverage.Gate.Value()
+			+ Coverage.Directive.Value()
+			> 0
+	);
 }
 
 #[test]
@@ -1232,7 +1247,11 @@ fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
 /// Prove one store selector resolves to a real table digest and that
 /// changing its underlying typed table changes both the input row digest and
 /// the declared-inputs stage digest.
-fn Assert_Table_Selector_Changes(Root:&Path, Name:&str, Mutate:impl FnOnce()) {
+fn Assert_Table_Selector_Changes(
+	Root: &Path,
+	Name: &str,
+	Mutate: impl FnOnce(),
+) {
 	let Selector = format!("Target/Knowledge.redb#{Name}");
 
 	let Before_Row = ::Generator::Provenance::Digest::Input(Root, &Selector);
@@ -1282,7 +1301,7 @@ fn EveryDeclaredStoreSelectorResolvesToARealTableDigest() {
 	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
 		.expect("provenance manifest");
 
-	let mut Declared:Vec<String> = Vec::new();
+	let mut Declared: Vec<String> = Vec::new();
 
 	for Each in Manifest.Generators.iter().chain(Manifest.Artifacts.iter()) {
 		for Row in &Each.Inputs {
@@ -1351,17 +1370,17 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Store::Contract::Command::Write(
 		&Store_Path,
 		&[Store::Contract::Command::Type {
-			ID:String::from("test.command"),
+			ID: String::from("test.command"),
 
-			Module:String::from("vs/test.ts"),
+			Module: String::from("vs/test.ts"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Side:String::from("browser"),
+			Side: String::from("browser"),
 
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 		}],
 	)
 	.expect("seed command table");
@@ -1427,17 +1446,17 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Command::Write(
 			&Store_Path,
 			&[Store::Contract::Command::Type {
-				ID:String::from("test.command.changed"),
+				ID: String::from("test.command.changed"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 
-				SourceSHA256:None,
+				SourceSHA256: None,
 
-				Side:String::from("browser"),
+				Side: String::from("browser"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change command table");
@@ -1447,33 +1466,33 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Service::Write(
 			&Store_Path,
 			&[Store::Contract::Service::Type {
-				ID:String::from("testService"),
+				ID: String::from("testService"),
 
-				Symbol:String::from("ITestService"),
+				Symbol: String::from("ITestService"),
 
-				Type:String::from("ITestService"),
+				Type: String::from("ITestService"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 
-				SourceSHA256:None,
+				SourceSHA256: None,
 
-				Side:String::from("browser"),
+				Side: String::from("browser"),
 
-				Dependents:1,
+				Dependents: 1,
 
-				Resolution:Store::Contract::Service::Resolution {
-					Mechanism:String::from("createDecorator"),
+				Resolution: Store::Contract::Service::Resolution {
+					Mechanism: String::from("createDecorator"),
 
-					Module:String::from("vs/test.ts"),
+					Module: String::from("vs/test.ts"),
 
-					Key:String::from("ID"),
+					Key: String::from("ID"),
 
-					Evidence:String::from("test"),
+					Evidence: String::from("test"),
 				},
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change service table");
@@ -1483,27 +1502,27 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Schema::Write(
 			&Store_Path,
 			&[Store::Contract::Schema::Type {
-				ID:String::from("vs/test.ts#ITest"),
+				ID: String::from("vs/test.ts#ITest"),
 
-				Kind:String::from("interface"),
+				Kind: String::from("interface"),
 
-				Name:String::from("ITest"),
+				Name: String::from("ITest"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 
-				SourceSHA256:None,
+				SourceSHA256: None,
 
-				Side:String::from("browser"),
+				Side: String::from("browser"),
 
-				Extends:Vec::new(),
+				Extends: Vec::new(),
 
-				Members:Vec::new(),
+				Members: Vec::new(),
 
-				Holes:Vec::new(),
+				Holes: Vec::new(),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change schema table");
@@ -1513,21 +1532,21 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Channel::Write(
 			&Store_Path,
 			&[Store::Contract::Channel::Type {
-				ID:String::from("testChannel"),
+				ID: String::from("testChannel"),
 
-				Target:String::from("handler"),
+				Target: String::from("handler"),
 
-				Service:String::from("testService"),
+				Service: String::from("testService"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 
-				SourceSHA256:None,
+				SourceSHA256: None,
 
-				Side:String::from("browser"),
+				Side: String::from("browser"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change channel table");
@@ -1537,19 +1556,19 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Proxy::Write(
 			&Store_Path,
 			&[Store::Contract::Proxy::Type {
-				ID:String::from("MainThreadTest"),
+				ID: String::from("MainThreadTest"),
 
-				Interface:String::from("MainThreadTestShape"),
+				Interface: String::from("MainThreadTestShape"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 
-				SourceSHA256:None,
+				SourceSHA256: None,
 
-				Side:String::from("browser"),
+				Side: String::from("browser"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change proxy table");
@@ -1559,15 +1578,15 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Route::Write(
 			&Store_Path,
 			&[Store::Contract::Route::Type {
-				Command:String::from("test.command"),
+				Command: String::from("test.command"),
 
-				Handler:String::from("TestHandler"),
+				Handler: String::from("TestHandler"),
 
-				Owner:String::from("Mountain"),
+				Owner: String::from("Mountain"),
 
-				Capability:String::new(),
+				Capability: String::new(),
 
-				State:String::from("Routed"),
+				State: String::from("Routed"),
 			}],
 		)
 		.expect("change route table");
@@ -1577,11 +1596,11 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Contract::Selection::Write(
 			&Store_Path,
 			&[Store::Contract::Selection::Type {
-				ID:String::from("Active"),
+				ID: String::from("Active"),
 
-				Composition:String::from("Full"),
+				Composition: String::from("Full"),
 
-				Host:String::from("Mountain"),
+				Host: String::from("Mountain"),
 			}],
 		)
 		.expect("change selection table");
@@ -1591,15 +1610,15 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Inventory::Menu::Write(
 			&Store_Path,
 			&[Store::Inventory::Menu::Type {
-				Command:String::from("test.command"),
+				Command: String::from("test.command"),
 
-				Group:String::from("navigation"),
+				Group: String::from("navigation"),
 
-				When:String::new(),
+				When: String::new(),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 			}],
 		)
 		.expect("change menu table");
@@ -1609,17 +1628,17 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Inventory::Keybinding::Write(
 			&Store_Path,
 			&[Store::Inventory::Keybinding::Type {
-				Command:String::from("test.command"),
+				Command: String::from("test.command"),
 
-				Key:String::from("ctrl+k"),
+				Key: String::from("ctrl+k"),
 
-				When:String::new(),
+				When: String::new(),
 
-				Platform:String::from("win"),
+				Platform: String::from("win"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 			}],
 		)
 		.expect("change keybinding table");
@@ -1629,29 +1648,29 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Inventory::Surface::Write(
 			&Store_Path,
 			&[Store::Inventory::Surface::Type {
-				ID:String::from(
+				ID: String::from(
 					"RendererMain/channel-registration/testChannel",
 				),
 
-				Plane:String::from("RendererMain"),
+				Plane: String::from("RendererMain"),
 
-				Mechanism:String::from("channel-registration"),
+				Mechanism: String::from("channel-registration"),
 
-				Key:String::from("testChannel"),
+				Key: String::from("testChannel"),
 
-				Method:String::new(),
+				Method: String::new(),
 
-				Signature:String::new(),
+				Signature: String::new(),
 
-				Owner:String::from("Common"),
+				Owner: String::from("Common"),
 
-				Provider:String::from("Native"),
+				Provider: String::from("Native"),
 
-				Source:String::from("vs/test.ts:1"),
+				Source: String::from("vs/test.ts:1"),
 
-				Status:String::from("Derived"),
+				Status: String::from("Derived"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change surface table");
@@ -1661,15 +1680,15 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Lifecycle::Event::Write(
 			&Store_Path,
 			&[Store::Lifecycle::Event::Type {
-				Service:String::from("ITestService"),
+				Service: String::from("ITestService"),
 
-				Name:String::from("onDidTest"),
+				Name: String::from("onDidTest"),
 
-				Signature:String::from("(e: TestEvent) => void"),
+				Signature: String::from("(e: TestEvent) => void"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:1,
+				Line: 1,
 			}],
 		)
 		.expect("change event table");
@@ -1679,13 +1698,13 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Interface::ExtensionPoint::Write(
 			&Store_Path,
 			&[Store::Interface::ExtensionPoint::Type {
-				ID:String::from("test.point"),
+				ID: String::from("test.point"),
 
-				Owner:String::from("Common"),
+				Owner: String::from("Common"),
 
-				Module:String::from("vs/test.ts"),
+				Module: String::from("vs/test.ts"),
 
-				Line:Some(1),
+				Line: Some(1),
 			}],
 		)
 		.expect("change extension point table");
@@ -1695,13 +1714,13 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Projection::Consumer::Write(
 			&Store_Path,
 			&[Store::Projection::Consumer::Type {
-				Service:String::from("testService@vs/test.ts"),
+				Service: String::from("testService@vs/test.ts"),
 
-				Symbol:String::from("ITestService"),
+				Symbol: String::from("ITestService"),
 
-				Module:String::from("vs/consumer.ts"),
+				Module: String::from("vs/consumer.ts"),
 
-				Context:String::from("browser"),
+				Context: String::from("browser"),
 			}],
 		)
 		.expect("change consumer table");
@@ -1711,17 +1730,17 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Build::Plan::Write(
 			&Store_Path,
 			&[Store::Build::Plan::Type {
-				ID:String::from("Editor"),
+				ID: String::from("Editor"),
 
-				Schema:String::from("Land.BehaviouralIR/0"),
+				Schema: String::from("Land.BehaviouralIR/0"),
 
-				Revision:String::from("test"),
+				Revision: String::from("test"),
 
-				Text:String::from("{}"),
+				Text: String::from("{}"),
 
-				Digest:String::from("0"),
+				Digest: String::from("0"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change editor plan row");
@@ -1737,30 +1756,30 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		&Store_Path,
 		&[
 			Store::Build::Plan::Type {
-				ID:String::from("Editor"),
+				ID: String::from("Editor"),
 
-				Schema:String::from("Land.BehaviouralIR/0"),
+				Schema: String::from("Land.BehaviouralIR/0"),
 
-				Revision:String::from("test"),
+				Revision: String::from("test"),
 
-				Text:String::from("{}"),
+				Text: String::from("{}"),
 
-				Digest:String::from("0"),
+				Digest: String::from("0"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			},
 			Store::Build::Plan::Type {
-				ID:String::from("Other"),
+				ID: String::from("Other"),
 
-				Schema:String::from("Land.BehaviouralIR/0"),
+				Schema: String::from("Land.BehaviouralIR/0"),
 
-				Revision:String::from("test"),
+				Revision: String::from("test"),
 
-				Text:String::from("{}"),
+				Text: String::from("{}"),
 
-				Digest:String::from("0"),
+				Digest: String::from("0"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			},
 		],
 	)
@@ -1780,13 +1799,13 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::Constant::Write(
 			&Store_Path,
 			&[Store::Upstream::Constant::Type {
-				Name:String::from("TEST_CONSTANT"),
+				Name: String::from("TEST_CONSTANT"),
 
-				Value:String::from("1"),
+				Value: String::from("1"),
 
-				Family:String::from("test.ts"),
+				Family: String::from("test.ts"),
 
-				Origin:String::from("vs/test.ts:1"),
+				Origin: String::from("vs/test.ts:1"),
 			}],
 		)
 		.expect("change constant table");
@@ -1796,13 +1815,13 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::EffectClaim::Write(
 			&Store_Path,
 			&[Store::Upstream::EffectClaim::Type {
-				Domain:String::from("test"),
+				Domain: String::from("test"),
 
-				Method:String::from("run"),
+				Method: String::from("run"),
 
-				Kind:String::from("Exact"),
+				Kind: String::from("Exact"),
 
-				Known:true,
+				Known: true,
 			}],
 		)
 		.expect("change effect claim table");
@@ -1812,13 +1831,13 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::FactScan::Write(
 			&Store_Path,
 			&[Store::Upstream::FactScan::Type {
-				Key:String::from("Rest.Fact"),
+				Key: String::from("Rest.Fact"),
 
-				Matched:Vec::new(),
+				Matched: Vec::new(),
 
-				Scanned:1,
+				Scanned: 1,
 
-				Skipped:0,
+				Skipped: 0,
 			}],
 		)
 		.expect("change fact scan table");
@@ -1828,31 +1847,31 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::FactSnapshot::Write(
 			&Store_Path,
 			&[Store::Upstream::FactSnapshot::Type {
-				Key:String::from("Rest.Fact"),
+				Key: String::from("Rest.Fact"),
 
-				Schema:String::from("land.fact-snapshot/1"),
+				Schema: String::from("land.fact-snapshot/1"),
 
-				Generator:String::from("Rest Fact"),
+				Generator: String::from("Rest Fact"),
 
-				Version:String::from("1"),
+				Version: String::from("1"),
 
-				UpstreamRoot:String::from(
+				UpstreamRoot: String::from(
 					"Dependency/Microsoft/Dependency/Editor",
 				),
 
-				UpstreamVersion:String::new(),
+				UpstreamVersion: String::new(),
 
-				UpstreamCommit:String::from("test"),
+				UpstreamCommit: String::from("test"),
 
-				UpstreamDigest:String::new(),
+				UpstreamDigest: String::new(),
 
-				Scanned:1,
+				Scanned: 1,
 
-				Skipped:0,
+				Skipped: 0,
 
-				Tables:BBTreeMap::new(),
+				Tables: BBTreeMap::new(),
 
-				Inputs:BBTreeMap::new(),
+				Inputs: BBTreeMap::new(),
 			}],
 		)
 		.expect("change fact snapshot table");
@@ -1862,11 +1881,11 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::LifecyclePhase::Write(
 			&Store_Path,
 			&[Store::Upstream::LifecyclePhase::Type {
-				Name:String::from("Starting"),
+				Name: String::from("Starting"),
 
-				Value:1,
+				Value: 1,
 
-				Origin:String::from("vs/lifecycle.ts:1"),
+				Origin: String::from("vs/lifecycle.ts:1"),
 			}],
 		)
 		.expect("change lifecycle phase table");
@@ -1876,17 +1895,17 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::PromptLocation::Write(
 			&Store_Path,
 			&[Store::Upstream::PromptLocation::Type {
-				Family:String::from("Folder"),
+				Family: String::from("Folder"),
 
-				Name:String::from("Folder"),
+				Name: String::from("Folder"),
 
-				Path:String::from("~/prompts"),
+				Path: String::from("~/prompts"),
 
-				Source:String::new(),
+				Source: String::new(),
 
-				Storage:String::new(),
+				Storage: String::new(),
 
-				Origin:String::from("vs/test.ts:1"),
+				Origin: String::from("vs/test.ts:1"),
 			}],
 		)
 		.expect("change prompt location table");
@@ -1896,27 +1915,27 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::VSCodeAPI::Write(
 			&Store_Path,
 			&[Store::Upstream::VSCodeAPI::Type {
-				ID:String::from("RendererExtHost/vscode-api/test"),
+				ID: String::from("RendererExtHost/vscode-api/test"),
 
-				Plane:String::from("RendererExtHost"),
+				Plane: String::from("RendererExtHost"),
 
-				Mechanism:String::from("vscode-api"),
+				Mechanism: String::from("vscode-api"),
 
-				Key:String::from("test.run"),
+				Key: String::from("test.run"),
 
-				Method:String::from("run"),
+				Method: String::from("run"),
 
-				Signature:String::from("() => void"),
+				Signature: String::from("() => void"),
 
-				Owner:String::from("Common"),
+				Owner: String::from("Common"),
 
-				Provider:String::from("Native"),
+				Provider: String::from("Native"),
 
-				Source:String::from("vs/test.d.ts:1"),
+				Source: String::from("vs/test.d.ts:1"),
 
-				Status:String::from("Derived"),
+				Status: String::from("Derived"),
 
-				Derivation:String::from("test"),
+				Derivation: String::from("test"),
 			}],
 		)
 		.expect("change vscode API table");
@@ -1926,13 +1945,13 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::VSCodeDTS::Write(
 			&Store_Path,
 			&[Store::Upstream::VSCodeDTS::Type {
-				Key:String::from("vscode-dts"),
+				Key: String::from("vscode-dts"),
 
-				Namespaces:1,
+				Namespaces: 1,
 
-				Declarations:1,
+				Declarations: 1,
 
-				Members:1,
+				Members: 1,
 			}],
 		)
 		.expect("change vscode dts table");
@@ -1942,11 +1961,11 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::VSCodeDTSSurface::Write(
 			&Store_Path,
 			&[Store::Upstream::VSCodeDTSSurface::Type {
-				Index:0,
+				Index: 0,
 
-				Namespace:String::from("vscode"),
+				Namespace: String::from("vscode"),
 
-				Name:String::from("test"),
+				Name: String::from("test"),
 			}],
 		)
 		.expect("change vscode dts surface table");
@@ -1955,15 +1974,15 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 	Store::Upstream::VSCodeSchemaMeta::Write(
 		&Store_Path,
 		&[Store::Upstream::VSCodeSchemaMeta::Type {
-			Key:String::from("schema"),
+			Key: String::from("schema"),
 
-			Interfaces:0,
+			Interfaces: 0,
 
-			Methods:0,
+			Methods: 0,
 
-			API:0,
+			API: 0,
 
-			Types:0,
+			Types: 0,
 		}],
 	)
 	.expect("seed vscode schema meta row");
@@ -1972,15 +1991,15 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 		Store::Upstream::VSCodeSchemaAPI::Write(
 			&Store_Path,
 			&[Store::Upstream::VSCodeSchemaAPI::Type {
-				Index:0,
+				Index: 0,
 
-				Namespace:String::from("vscode"),
+				Namespace: String::from("vscode"),
 
-				Name:String::from("test"),
+				Name: String::from("test"),
 
-				Params:Vec::new(),
+				Params: Vec::new(),
 
-				Returns:String::from("void"),
+				Returns: String::from("void"),
 			}],
 		)
 		.expect("change vscode schema API table");
@@ -2022,9 +2041,9 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 		"the scratch tree produces stale-input findings"
 	);
 
-	let Concurrent:Vec<(String, Vec<Provenance::Check::Finding>)> =
+	let Concurrent: Vec<(String, Vec<Provenance::Check::Finding>)> =
 		std::thread::scope(|Scope| {
-			let Handles:Vec<_> = (0..4)
+			let Handles: Vec<_> = (0..4)
 				.map(|_| {
 					Scope.spawn(|| {
 						let Manifest =
@@ -2068,7 +2087,7 @@ fn ParallelManifestAndCheckMatchSequentialPasses() {
 // Shard-aware Merkle roots and per-shard verification
 // ---------------------------------------------------------------------------
 
-fn Seed_Shard_Store(Root:&Path) -> PathBuf {
+fn Seed_Shard_Store(Root: &Path) -> PathBuf {
 	let Store_Path = Root.join("Target/Knowledge.redb");
 
 	std::fs::create_dir_all(Root.join("Target")).expect("target directory");
@@ -2076,17 +2095,17 @@ fn Seed_Shard_Store(Root:&Path) -> PathBuf {
 	Store::Contract::Command::Write(
 		&Store_Path,
 		&[Store::Contract::Command::Type {
-			ID:String::from("test.command"),
+			ID: String::from("test.command"),
 
-			Module:String::from("vs/test.ts"),
+			Module: String::from("vs/test.ts"),
 
-			Line:Some(1),
+			Line: Some(1),
 
-			SourceSHA256:None,
+			SourceSHA256: None,
 
-			Side:String::from("browser"),
+			Side: String::from("browser"),
 
-			Derivation:String::from("test"),
+			Derivation: String::from("test"),
 		}],
 	)
 	.expect("seed command table");
@@ -2094,13 +2113,13 @@ fn Seed_Shard_Store(Root:&Path) -> PathBuf {
 	Store::Upstream::Constant::Write(
 		&Store_Path,
 		&[Store::Upstream::Constant::Type {
-			Name:String::from("test.constant"),
+			Name: String::from("test.constant"),
 
-			Value:String::from("value"),
+			Value: String::from("value"),
 
-			Family:String::from("family"),
+			Family: String::from("family"),
 
-			Origin:String::from("origin:1"),
+			Origin: String::from("origin:1"),
 		}],
 	)
 	.expect("seed upstream constant table");
@@ -2111,57 +2130,57 @@ fn Seed_Shard_Store(Root:&Path) -> PathBuf {
 }
 
 fn Shard_Certificate(
-	Inputs:Vec<Hosted::Certificate::DigestRow>,
-	Outputs:Vec<Hosted::Certificate::DigestRow>,
+	Inputs: Vec<Hosted::Certificate::DigestRow>,
+	Outputs: Vec<Hosted::Certificate::DigestRow>,
 ) -> Hosted::Derivation::Certificate {
 	Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
+		Schema: Hosted::Certificate::Schema.to_string(),
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
+		Machine: Hosted::Derivation::MachineVersion.to_string(),
 
-		Domain:String::from("Maintain.Test"),
+		Domain: String::from("Maintain.Test"),
 
-		Generator:String::from("Maintain Test"),
+		Generator: String::from("Maintain Test"),
 
-		Version:String::from("test/1"),
+		Version: String::from("test/1"),
 
-		Input:Hosted::Derivation::Key(String::new()),
+		Input: Hosted::Derivation::Key(String::new()),
 
-		Key:Hosted::Derivation::Key(String::new()),
+		Key: Hosted::Derivation::Key(String::new()),
 
-		Dependencies:Vec::new(),
+		Dependencies: Vec::new(),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
 		Inputs,
 
 		Outputs,
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 
-		Invariants:Vec::new(),
+		Invariants: Vec::new(),
 
-		Regen:String::from("Maintain Test"),
+		Regen: String::from("Maintain Test"),
 
-		Policy:String::from("CheckedIn"),
+		Policy: String::from("CheckedIn"),
 
-		Metadata:Default::default(),
+		Metadata: Default::default(),
 	}
 }
 
-fn Command_Row(ID:&str, Line:u32) -> Store::Contract::Command::Type {
+fn Command_Row(ID: &str, Line: u32) -> Store::Contract::Command::Type {
 	Store::Contract::Command::Type {
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Module:String::from("vs/test.ts"),
+		Module: String::from("vs/test.ts"),
 
-		Line:Some(Line),
+		Line: Some(Line),
 
-		SourceSHA256:None,
+		SourceSHA256: None,
 
-		Side:String::from("browser"),
+		Side: String::from("browser"),
 
-		Derivation:String::from("test"),
+		Derivation: String::from("test"),
 	}
 }
 
@@ -2180,7 +2199,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	let Store_Path = Seed_Shard_Store(&Root);
 
-	let Names:Vec<String> = Store::Shard::All::Fn()
+	let Names: Vec<String> = Store::Shard::All::Fn()
 		.into_iter()
 		.map(|Each| Each.Name().to_string())
 		.collect();
@@ -2199,7 +2218,8 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 		"per-shard Merkle roots are deterministic"
 	);
 
-	let Root_All = Provenance::Shard::Root_All(&Root).expect("store shard root");
+	let Root_All =
+		Provenance::Shard::Root_All(&Root).expect("store shard root");
 
 	assert_eq!(
 		Root_All,
@@ -2227,12 +2247,14 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	assert!(Full.is_empty(), "{Full:?}");
 
 	assert_eq!(
-		Provenance::Shard::All_Problems(&Root, false).expect("uncached shard verify"),
+		Provenance::Shard::All_Problems(&Root, false)
+			.expect("uncached shard verify"),
 		Full,
 		"uncached per-shard verification equals full-store Verify"
 	);
 
-	let First = Provenance::Shard::Verify(&Root, true).expect("first cached verify");
+	let First =
+		Provenance::Shard::Verify(&Root, true).expect("first cached verify");
 
 	assert_eq!(First.len(), Names.len());
 
@@ -2242,13 +2264,12 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	);
 
 	assert!(
-		First
-			.iter()
-			.all(|Each| Each.Cache != Hosted::Stage::Cache_Status::Hit),
+		First.iter().all(|Each| Each.Cache != Hosted::Stage::Cache_Status::Hit),
 		"first pass computes every shard body"
 	);
 
-	let Second = Provenance::Shard::Verify(&Root, true).expect("second cached verify");
+	let Second =
+		Provenance::Shard::Verify(&Root, true).expect("second cached verify");
 
 	for Each in &Second {
 		let Before = First
@@ -2274,7 +2295,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	let Outcomes = LibraryMaintain::Validate::Incremental::Outcomes(&Root);
 
-	let Shard_Rows:Vec<_> = Outcomes
+	let Shard_Rows: Vec<_> = Outcomes
 		.iter()
 		.filter(|Each| Each.Stage == Provenance::Shard::Stage)
 		.collect();
@@ -2283,9 +2304,7 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 
 	for Name in &Names {
 		assert!(
-			Shard_Rows
-				.iter()
-				.any(|Each| &Each.Name == Name && Each.Passed),
+			Shard_Rows.iter().any(|Each| &Each.Name == Name && Each.Passed),
 			"shared Outcomes ledger lists shard {Name}"
 		);
 	}
@@ -2308,7 +2327,8 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	)
 	.expect("mutate contract shard");
 
-	let Changed = Provenance::Shard::Verify(&Root, true).expect("changed shard verify");
+	let Changed =
+		Provenance::Shard::Verify(&Root, true).expect("changed shard verify");
 
 	let Contract = Changed
 		.iter()
@@ -2336,7 +2356,8 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 		);
 	}
 
-	let Full_After = Store::Shard::Verify::Fn(&Store_Path).expect("full verify after mutation");
+	let Full_After = Store::Shard::Verify::Fn(&Store_Path)
+		.expect("full verify after mutation");
 
 	assert!(!Full_After.is_empty());
 
@@ -2349,11 +2370,15 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 	// Reseal: the prior failure was never recorded, so the changed shard
 	// recomputes, passes, and only then becomes reusable.
 	assert!(
-		Store::Shard::Seal::Fn(&Store_Path, Store::Shard::Enum::StoreShardEnum::Contract)
-			.expect("reseal contract")
+		Store::Shard::Seal::Fn(
+			&Store_Path,
+			Store::Shard::Enum::StoreShardEnum::Contract
+		)
+		.expect("reseal contract")
 	);
 
-	let Resealed = Provenance::Shard::Verify(&Root, true).expect("resealed verify");
+	let Resealed =
+		Provenance::Shard::Verify(&Root, true).expect("resealed verify");
 
 	let Contract = Resealed
 		.iter()
@@ -2372,7 +2397,8 @@ fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
 			.is_empty()
 	);
 
-	let Again = Provenance::Shard::Verify(&Root, true).expect("reused resealed verify");
+	let Again =
+		Provenance::Shard::Verify(&Root, true).expect("reused resealed verify");
 
 	assert_eq!(
 		Again
@@ -2394,16 +2420,18 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 
 	let Roots = Provenance::Shard::Roots(&Root).expect("shard roots");
 
-	let Row = |Path:&str| Hosted::Certificate::DigestRow {
-		Path:Path.to_string(),
+	let Row = |Path: &str| {
+		Hosted::Certificate::DigestRow {
+			Path: Path.to_string(),
 
-		Kind:String::from("Section"),
+			Kind: String::from("Section"),
 
-		SHA256:String::from("x"),
+			SHA256: String::from("x"),
 
-		Bytes:1,
+			Bytes: 1,
 
-		Policy:String::from("CheckedIn"),
+			Policy: String::from("CheckedIn"),
+		}
 	};
 
 	let Contract = Shard_Certificate(
@@ -2416,7 +2444,8 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 		Vec::new(),
 	);
 
-	let Plain = Shard_Certificate(vec![Row("Element/Test/Input.txt")], Vec::new());
+	let Plain =
+		Shard_Certificate(vec![Row("Element/Test/Input.txt")], Vec::new());
 
 	let Contract_Digest =
 		Provenance::Shard::Certificate_Shard_Digest(&Roots, &Contract);
@@ -2428,10 +2457,14 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 
 	assert_ne!(Contract_Digest, Upstream_Digest);
 
-	assert!(Provenance::Shard::Certificate_Shard_Digest(&Roots, &Plain).is_empty());
+	assert!(
+		Provenance::Shard::Certificate_Shard_Digest(&Roots, &Plain).is_empty()
+	);
 
 	assert_eq!(
-		Provenance::Shard::Section_Shards("Target/Knowledge.redb#Contract.Command"),
+		Provenance::Shard::Section_Shards(
+			"Target/Knowledge.redb#Contract.Command"
+		),
 		vec!["Contract"]
 	);
 
@@ -2454,7 +2487,8 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 	)
 	.expect("mutate contract shard");
 
-	let Changed_Roots = Provenance::Shard::Roots(&Root).expect("changed shard roots");
+	let Changed_Roots =
+		Provenance::Shard::Roots(&Root).expect("changed shard roots");
 
 	assert_ne!(
 		Provenance::Shard::Certificate_Shard_Digest(&Changed_Roots, &Contract),
@@ -2469,94 +2503,95 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-fn Constant_Row(Name:&str) -> Store::Upstream::Constant::Type {
+fn Constant_Row(Name: &str) -> Store::Upstream::Constant::Type {
 	Store::Upstream::Constant::Type {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Value:String::from("value"),
+		Value: String::from("value"),
 
-		Family:String::from("family"),
+		Family: String::from("family"),
 
-		Origin:String::from("origin:1"),
+		Origin: String::from("origin:1"),
 	}
 }
 
-fn Service_Row(ID:&str) -> Store::Contract::Service::Type {
+fn Service_Row(ID: &str) -> Store::Contract::Service::Type {
 	Store::Contract::Service::Type {
-		Dependents:0,
+		Dependents: 0,
 
-		Derivation:String::from("test"),
+		Derivation: String::from("test"),
 
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Line:Some(1),
+		Line: Some(1),
 
-		Module:String::from("vs/test.ts"),
+		Module: String::from("vs/test.ts"),
 
-		Resolution:Store::Contract::Service::Resolution {
-			Evidence:String::from("createDecorator('testService')"),
+		Resolution: Store::Contract::Service::Resolution {
+			Evidence: String::from("createDecorator('testService')"),
 
-			Key:String::from("ID"),
+			Key: String::from("ID"),
 
-			Mechanism:String::from("createDecorator"),
+			Mechanism: String::from("createDecorator"),
 
-			Module:String::from("vs/test.ts"),
+			Module: String::from("vs/test.ts"),
 		},
 
-		Side:String::from("browser"),
+		Side: String::from("browser"),
 
-		SourceSHA256:None,
+		SourceSHA256: None,
 
-		Symbol:String::from("ITestService"),
+		Symbol: String::from("ITestService"),
 
-		Type:String::new(),
+		Type: String::new(),
 	}
 }
 
 fn Verified_Certificate(
-	Inputs:Vec<Hosted::Certificate::DigestRow>,
+	Inputs: Vec<Hosted::Certificate::DigestRow>,
 ) -> Hosted::Derivation::Certificate {
-	let Input_Key = Hosted::Derivation::Key::Of(&[b"certificate-test".as_slice()]);
+	let Input_Key =
+		Hosted::Derivation::Key::Of(&[b"certificate-test".as_slice()]);
 
 	let Key = Hosted::Derivation::Machine::Fold_Key(&Input_Key, &[]);
 
 	Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
+		Schema: Hosted::Certificate::Schema.to_string(),
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
+		Machine: Hosted::Derivation::MachineVersion.to_string(),
 
-		Domain:String::from("Maintain.Test"),
+		Domain: String::from("Maintain.Test"),
 
-		Generator:String::from("Maintain Test"),
+		Generator: String::from("Maintain Test"),
 
-		Version:String::from("test/1"),
+		Version: String::from("test/1"),
 
-		Input:Input_Key,
+		Input: Input_Key,
 
 		Key,
 
-		Dependencies:Vec::new(),
+		Dependencies: Vec::new(),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
 		Inputs,
 
-		Outputs:Vec::new(),
+		Outputs: Vec::new(),
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 
-		Invariants:Vec::new(),
+		Invariants: Vec::new(),
 
-		Regen:String::from("Maintain Test"),
+		Regen: String::from("Maintain Test"),
 
-		Policy:String::from("CheckedIn"),
+		Policy: String::from("CheckedIn"),
 
-		Metadata:Default::default(),
+		Metadata: Default::default(),
 	}
 }
 
 fn Certificate_Outcomes(
-	Root:&Path,
+	Root: &Path,
 ) -> Vec<LibraryMaintain::Validate::Incremental::Outcome_Row> {
 	LibraryMaintain::Validate::Incremental::Outcomes(Root)
 		.into_iter()
@@ -2591,15 +2626,15 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	assert_eq!(Section.Kind, "File", "section selector resolves");
 
 	let Row = Hosted::Certificate::DigestRow {
-		Path:Selector.to_string(),
+		Path: Selector.to_string(),
 
-		Kind:String::from("Section"),
+		Kind: String::from("Section"),
 
-		SHA256:Section.SHA256.clone(),
+		SHA256: Section.SHA256.clone(),
 
-		Bytes:Section.Bytes,
+		Bytes: Section.Bytes,
 
-		Policy:String::from("CheckedIn"),
+		Policy: String::from("CheckedIn"),
 	};
 
 	let Fresh = Verified_Certificate(vec![Row]);
@@ -2610,11 +2645,8 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain Test",
-
 		"test/1",
-
 		"Maintain.Test",
-
 		"Maintain Test",
 	);
 
@@ -2665,7 +2697,10 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	)
 	.expect("change upstream shard");
 
-	assert!(Check().is_empty(), "other-shard change keeps the certificate pass");
+	assert!(
+		Check().is_empty(),
+		"other-shard change keeps the certificate pass"
+	);
 
 	let Other = Certificate_Outcomes(&Root);
 
@@ -2679,8 +2714,11 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	// A sibling table in the same Contract shard changes the Contract Merkle
 	// root while Contract.Command's own section digest is unchanged: the
 	// shard-aware key misses and the certificate recomputes and passes.
-	Store::Contract::Service::Write(&Store_Path, &[Service_Row("test.service")])
-		.expect("change sibling contract table");
+	Store::Contract::Service::Write(
+		&Store_Path,
+		&[Service_Row("test.service")],
+	)
+	.expect("change sibling contract table");
 
 	assert!(Check().is_empty(), "sibling table change still verifies");
 
@@ -2721,8 +2759,11 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	// Restoring the referenced section restores the prior identity and replays
 	// the cached pass without recomputing.
-	Store::Contract::Command::Write(&Store_Path, &[Command_Row("test.command", 1)])
-		.expect("restore referenced section");
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Command_Row("test.command", 1)],
+	)
+	.expect("restore referenced section");
 
 	assert!(Check().is_empty(), "restored section replays the cached pass");
 
@@ -2743,20 +2784,23 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	let Plain = Shard_Certificate(
 		vec![Hosted::Certificate::DigestRow {
-			Path:String::from("Element/Test/Input.txt"),
+			Path: String::from("Element/Test/Input.txt"),
 
-			Kind:String::from("File"),
+			Kind: String::from("File"),
 
-			SHA256:String::from("x"),
+			SHA256: String::from("x"),
 
-			Bytes:1,
+			Bytes: 1,
 
-			Policy:String::from("CheckedIn"),
+			Policy: String::from("CheckedIn"),
 		}],
 		Vec::new(),
 	);
 
-	assert!(Provenance::Shard::Certificate_Shard_Digest_For(&Root, &Plain).is_empty());
+	assert!(
+		Provenance::Shard::Certificate_Shard_Digest_For(&Root, &Plain)
+			.is_empty()
+	);
 
 	// Full-store Verify equivalence is preserved after the direct writes.
 	assert_eq!(
@@ -2764,8 +2808,9 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 		Store::Shard::Verify::Fn(&Store_Path).expect("full verify")
 	);
 
-	let Collector = LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
-		.expect("certificate outcome cache collector");
+	let Collector =
+		LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
+			.expect("certificate outcome cache collector");
 
 	assert_eq!(Collector.Hits, 3);
 
@@ -2791,33 +2836,32 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 		(3, 3, 0, 2)
 	);
 
-	let Root_All = Provenance::Shard::Root_All(&Root).expect("store shard root");
+	let Root_All =
+		Provenance::Shard::Root_All(&Root).expect("store shard root");
 
 	let Metrics_Sample = LibraryMaintain::Performance::Metrics::Sample {
-		Certificate:Some(Collector.clone()),
+		Certificate: Some(Collector.clone()),
 
-		Outcomes:LibraryMaintain::Validate::Incremental::Outcomes(&Root),
+		Outcomes: LibraryMaintain::Validate::Incremental::Outcomes(&Root),
 
-		Shard_Roots:Roots.clone(),
+		Shard_Roots: Roots.clone(),
 
-		Shard_Root_All:Root_All.clone(),
+		Shard_Root_All: Root_All.clone(),
 
 		..Default::default()
 	};
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(&Metrics_Sample);
 
-	let Verification = Report.Verification.as_ref().expect("verification metrics");
+	let Verification =
+		Report.Verification.as_ref().expect("verification metrics");
 
 	assert_eq!(Verification.Shard_Roots.len(), 13);
 
 	assert_eq!(Verification.Shard_Root_All, Root_All);
 
 	assert_eq!(
-		Verification
-			.Certificate
-			.as_ref()
-			.map(|Each| Each.Recorded),
+		Verification.Certificate.as_ref().map(|Each| Each.Recorded),
 		Some(2)
 	);
 
@@ -2840,13 +2884,15 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
 
-	assert!(JSONL
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"certificate-outcome\"")));
+	assert!(
+		JSONL
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"certificate-outcome\""))
+	);
 
-	assert!(JSONL
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"certificate\"")));
+	assert!(
+		JSONL.lines().any(|Each| Each.contains("\"kind\":\"certificate\""))
+	);
 
 	assert_eq!(
 		JSONL
@@ -2865,12 +2911,14 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 	);
 
 	assert!(JSONL.lines().any(|Each| {
-		Each.contains("\"kind\":\"certificate-row\"") && Each.contains("Cert.json")
+		Each.contains("\"kind\":\"certificate-row\"")
+			&& Each.contains("Cert.json")
 	}));
 
 	assert!(Store::Shard::Seal::All::Fn(&Store_Path).expect("seal all") > 0);
 
-	let Shard_Results = Provenance::Shard::Verify(&Root, true).expect("shard verify");
+	let Shard_Results =
+		Provenance::Shard::Verify(&Root, true).expect("shard verify");
 
 	assert!(Shard_Results.iter().all(|Each| Each.Passed));
 
@@ -2880,25 +2928,31 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	assert_eq!(Report_JSON["root_all"], Root_All);
 
-	assert!(!Report_JSON["shard_outcomes"]
-		.as_array()
-		.expect("shard outcomes")
-		.is_empty());
+	assert!(
+		!Report_JSON["shard_outcomes"]
+			.as_array()
+			.expect("shard outcomes")
+			.is_empty()
+	);
 
-	assert!(!Report_JSON["certificate_outcomes"]
-		.as_array()
-		.expect("certificate outcomes")
-		.is_empty());
+	assert!(
+		!Report_JSON["certificate_outcomes"]
+			.as_array()
+			.expect("certificate outcomes")
+			.is_empty()
+	);
 
 	assert_eq!(Report_JSON["certificate_cache"]["Recorded"], 2);
 
 	let Certificate_JSON =
 		LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
 
-	assert!(!Certificate_JSON["outcomes"]
-		.as_array()
-		.expect("certificate outcomes json")
-		.is_empty());
+	assert!(
+		!Certificate_JSON["outcomes"]
+			.as_array()
+			.expect("certificate outcomes json")
+			.is_empty()
+	);
 
 	assert_eq!(Certificate_JSON["collector"]["Recorded"], 2);
 
@@ -2925,7 +2979,10 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert!(Check.Needs_Root);
 
-	assert!(!LibraryMaintain::Gate::Checks::Inputs("ShardProvenanceCheck").is_empty());
+	assert!(
+		!LibraryMaintain::Gate::Checks::Inputs("ShardProvenanceCheck")
+			.is_empty()
+	);
 
 	assert!((Check.Run)(&Root).is_ok(), "a sealed store verifies clean");
 
@@ -2960,13 +3017,17 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert_eq!(Verify_JSON["shards"].as_array().map(Vec::len), Some(13));
 
-	assert!(Verify_JSON["root_all"].as_str().is_some_and(|Each| !Each.is_empty()));
+	assert!(
+		Verify_JSON["root_all"].as_str().is_some_and(|Each| !Each.is_empty())
+	);
 
-	assert!(Verify_JSON["shards"]
-		.as_array()
-		.expect("shard results")
-		.iter()
-		.all(|Each| Each["passed"] == true));
+	assert!(
+		Verify_JSON["shards"]
+			.as_array()
+			.expect("shard results")
+			.iter()
+			.all(|Each| Each["passed"] == true)
+	);
 
 	let Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
 		&Root, None, None, None,
@@ -2974,7 +3035,8 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
 
-	let Verification = Report.Verification.as_ref().expect("verification metrics");
+	let Verification =
+		Report.Verification.as_ref().expect("verification metrics");
 
 	assert_eq!(Verification.Shard_Roots.len(), 13);
 
@@ -2990,22 +3052,23 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert!(Contract.Runs >= 1);
 
-	assert_eq!(Contract.Recomputed, Contract.Runs.saturating_sub(Contract.Hits));
+	assert_eq!(
+		Contract.Recomputed,
+		Contract.Runs.saturating_sub(Contract.Hits)
+	);
 
 	assert_eq!(
 		Verification.Shard_Provenance_Runs,
-		Verification
-			.Shard_Provenance
-			.iter()
-			.map(|Each| Each.Runs)
-			.sum::<u64>()
+		Verification.Shard_Provenance.iter().map(|Each| Each.Runs).sum::<u64>()
 	);
 
 	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
 
-	assert!(JSONL
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"shard-provenance\"")));
+	assert!(
+		JSONL
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"shard-provenance\""))
+	);
 
 	assert_eq!(
 		JSONL
@@ -3050,7 +3113,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 		let Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
 			&Root,
 			&LibraryMaintain::Validate::Select::Request {
-				Changed:true,
+				Changed: true,
 
 				..Default::default()
 			},
@@ -3059,9 +3122,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 		.expect("impact plan");
 
 		assert!(
-			Plan.Gates
-				.iter()
-				.any(|Each| Each.Name == "ShardProvenanceCheck"),
+			Plan.Gates.iter().any(|Each| Each.Name == "ShardProvenanceCheck"),
 			"{File} must select ShardProvenanceCheck: {:?}",
 			Plan.Gates
 		);
@@ -3070,7 +3131,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 	let Shard_Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
 		&Root,
 		&LibraryMaintain::Validate::Select::Request {
-			Shards:vec![String::from("Contract")],
+			Shards: vec![String::from("Contract")],
 
 			..Default::default()
 		},
@@ -3081,10 +3142,7 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 	assert_eq!(Shard_Plan.Shards.len(), 1);
 
 	assert!(
-		Shard_Plan
-			.Gates
-			.iter()
-			.any(|Each| Each.Name == "ShardProvenanceCheck"),
+		Shard_Plan.Gates.iter().any(|Each| Each.Name == "ShardProvenanceCheck"),
 		"explicit shard Contract must select ShardProvenanceCheck: {:?}",
 		Shard_Plan.Gates
 	);
@@ -3109,7 +3167,9 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert!(Provenance::Shard::Roots(&Root).expect("absent roots").is_empty());
 
-	assert!(Provenance::Shard::Root_All(&Root).expect("absent root all").is_empty());
+	assert!(
+		Provenance::Shard::Root_All(&Root).expect("absent root all").is_empty()
+	);
 
 	assert_eq!(
 		Provenance::Shard::Snapshot(&Root).expect("absent snapshot"),
@@ -3136,7 +3196,10 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	assert_eq!(Report_JSON["shard_outcomes"].as_array().map(Vec::len), Some(0));
 
-	assert_eq!(Report_JSON["certificate_outcomes"].as_array().map(Vec::len), Some(0));
+	assert_eq!(
+		Report_JSON["certificate_outcomes"].as_array().map(Vec::len),
+		Some(0)
+	);
 
 	assert!(Report_JSON["certificate_cache"].is_null());
 
@@ -3157,7 +3220,8 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	LibraryMaintain::Performance::Metrics::Certificate::Clear();
 
-	let Outcomes_JSON = LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
+	let Outcomes_JSON =
+		LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
 
 	assert_eq!(Outcomes_JSON["outcomes"].as_array().map(Vec::len), Some(0));
 
@@ -3186,10 +3250,12 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 		assert!(Verification.Certificate_Outcomes.is_empty());
 
-		assert!(Verification
-			.Shard_Provenance
-			.iter()
-			.all(|Each| Each.Root.is_empty()));
+		assert!(
+			Verification
+				.Shard_Provenance
+				.iter()
+				.all(|Each| Each.Root.is_empty())
+		);
 	}
 
 	let Check = LibraryMaintain::Gate::Checks::Find("ShardProvenanceCheck")
@@ -3211,9 +3277,9 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	let Corrupt_Roots = Provenance::Shard::Roots_JSON(&Root);
 
-	assert!(Corrupt_Roots["error"]
-		.as_str()
-		.is_some_and(|Each| !Each.is_empty()));
+	assert!(
+		Corrupt_Roots["error"].as_str().is_some_and(|Each| !Each.is_empty())
+	);
 
 	assert_eq!(Corrupt_Roots["root_all"], "");
 
@@ -3221,13 +3287,16 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	let Corrupt_Report = Provenance::Shard::Report_JSON(&Root);
 
-	assert!(Corrupt_Report["error"]
-		.as_str()
-		.is_some_and(|Each| !Each.is_empty()));
+	assert!(
+		Corrupt_Report["error"].as_str().is_some_and(|Each| !Each.is_empty())
+	);
 
 	assert_eq!(Corrupt_Report["shards"].as_array().map(Vec::len), Some(0));
 
-	assert_eq!(Corrupt_Report["shard_outcomes"].as_array().map(Vec::len), Some(0));
+	assert_eq!(
+		Corrupt_Report["shard_outcomes"].as_array().map(Vec::len),
+		Some(0)
+	);
 
 	assert_eq!(
 		Corrupt_Report["certificate_outcomes"].as_array().map(Vec::len),
@@ -3243,9 +3312,11 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	let Corrupt_With_Cache = Provenance::Shard::Report_JSON(&Root);
 
-	assert!(Corrupt_With_Cache["error"]
-		.as_str()
-		.is_some_and(|Each| !Each.is_empty()));
+	assert!(
+		Corrupt_With_Cache["error"]
+			.as_str()
+			.is_some_and(|Each| !Each.is_empty())
+	);
 
 	assert_eq!(Corrupt_With_Cache["certificate_cache"]["Misses"], 1);
 
@@ -3253,23 +3324,25 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 
 	let Corrupt_Verify = Provenance::Shard::Verify_JSON(&Root, true);
 
-	assert!(Corrupt_Verify["error"]
-		.as_str()
-		.is_some_and(|Each| !Each.is_empty()));
+	assert!(
+		Corrupt_Verify["error"].as_str().is_some_and(|Each| !Each.is_empty())
+	);
 
 	assert_eq!(Corrupt_Verify["root_all"], "");
 
 	assert_eq!(Corrupt_Verify["shards"].as_array().map(Vec::len), Some(0));
 
-	let Corrupt_Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
-		&Root, None, None, None,
-	);
+	let Corrupt_Sample =
+		LibraryMaintain::Performance::Metrics::Verification_Sample(
+			&Root, None, None, None,
+		);
 
 	assert!(Corrupt_Sample.Shard_Roots.is_empty());
 
 	assert!(Corrupt_Sample.Shard_Root_All.is_empty());
 
-	let Corrupt_Metrics = LibraryMaintain::Performance::Metrics::Build(&Corrupt_Sample);
+	let Corrupt_Metrics =
+		LibraryMaintain::Performance::Metrics::Build(&Corrupt_Sample);
 
 	if let Some(Verification) = Corrupt_Metrics.Verification.as_ref() {
 		assert!(Verification.Shard_Roots.is_empty());
@@ -3277,7 +3350,8 @@ fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
 		assert!(Verification.Shard_Root_All.is_empty());
 	}
 
-	let Corrupt_Check = (Check.Run)(&Root).expect_err("an unreadable store must fail");
+	let Corrupt_Check =
+		(Check.Run)(&Root).expect_err("an unreadable store must fail");
 
 	assert!(Corrupt_Check.contains("shard provenance"), "{Corrupt_Check}");
 
@@ -3312,11 +3386,8 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain Test",
-
 		"test/1",
-
 		"Maintain.Test",
-
 		"Maintain Test",
 	);
 
@@ -3326,9 +3397,9 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 			"Cert.json",
 			&Fresh,
 			&Generator,
-			|_: &Hosted::Certificate::DigestRow, _: &Path| -> Option<
-				Result<(String, u64), String>,
-			> { None },
+			|_: &Hosted::Certificate::DigestRow,
+			 _: &Path|
+			 -> Option<Result<(String, u64), String>> { None },
 		)
 	};
 
@@ -3339,15 +3410,17 @@ fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
 		assert!(Check().is_empty());
 	}
 
-	let Recheck = LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
-		.expect("recheck collector");
+	let Recheck =
+		LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
+			.expect("recheck collector");
 
 	assert_eq!(
 		(Recheck.Hits, Recheck.Misses, Recheck.Rechecks, Recheck.Recorded),
 		(0, 0, 1, 0)
 	);
 
-	let Recheck_JSON = LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
+	let Recheck_JSON =
+		LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
 
 	assert_eq!(Recheck_JSON["outcomes"].as_array().map(Vec::len), Some(0));
 
@@ -3411,21 +3484,23 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 	Closure.Owners.push(String::from("Maintain"));
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Some(Closure.clone()),
+		Impact: Some(Closure.clone()),
 
-		Shard_Provenance:Some(Shard.clone()),
+		Shard_Provenance: Some(Shard.clone()),
 
-		Certificate_Outcomes:Some(Certificate.clone()),
+		Certificate_Outcomes: Some(Certificate.clone()),
 	};
 
 	let Pipeline_Json = Pipeline.To_JSON();
@@ -3436,7 +3511,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert!(Pipeline_Json["certificate_outcomes"]["outcomes"].is_array());
 
-	let Pipeline_Lines:Vec<serde_json::Value> = Pipeline
+	let Pipeline_Lines: Vec<serde_json::Value> = Pipeline
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -3462,25 +3537,23 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert_eq!(Pipeline_Lines[0]["kind"], "savings");
 
-	assert_eq!(
-		Pipeline_Lines[0]["impact"]["schema"],
-		"Land.ImpactClosure/1"
-	);
+	assert_eq!(Pipeline_Lines[0]["impact"]["schema"], "Land.ImpactClosure/1");
 
-	assert_eq!(
-		Pipeline_Lines[0]["shard_provenance"]["error"],
-		"unreadable"
-	);
+	assert_eq!(Pipeline_Lines[0]["shard_provenance"]["error"], "unreadable");
 
 	let Pipeline_Row =
-		LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(&Pipeline);
+		LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(
+			&Pipeline,
+		);
 
 	assert_eq!(Pipeline_Row.Shard_Provenance.as_ref(), Some(&Shard));
 
 	assert_eq!(Pipeline_Row.Certificate_Outcomes.as_ref(), Some(&Certificate));
 
 	let Pipeline_Detail =
-		LibraryMaintain::Performance::Command::Pipeline_Row_Detail_Text(&Pipeline_Row);
+		LibraryMaintain::Performance::Command::Pipeline_Row_Detail_Text(
+			&Pipeline_Row,
+		);
 
 	assert_eq!(Pipeline_Detail.len(), 3);
 
@@ -3512,23 +3585,28 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert!(Pipeline_Text[2].contains("collector=false"));
 
-	assert!(!Pipeline_Text
-		.iter()
-		.any(|Each| Each.contains("pipeline-verification-prune")));
+	assert!(
+		!Pipeline_Text
+			.iter()
+			.any(|Each| Each.contains("pipeline-verification-prune"))
+	);
 
 	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Pipeline:Some(Pipeline_Row.clone()),
+			Pipeline: Some(Pipeline_Row.clone()),
 
 			..Default::default()
 		},
 	);
 
-	let Metrics_JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
+	let Metrics_JSONL =
+		LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
 
-	assert!(Metrics_JSONL
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"pipeline-savings\"")));
+	assert!(
+		Metrics_JSONL
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"pipeline-savings\""))
+	);
 
 	assert!(Metrics_JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline\"")
@@ -3548,7 +3626,9 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 	assert_eq!(
 		Metrics_JSONL
 			.lines()
-			.filter(|Each| Each.contains("\"kind\":\"pipeline-shard-provenance\""))
+			.filter(|Each| {
+				Each.contains("\"kind\":\"pipeline-shard-provenance\"")
+			})
 			.count(),
 		1
 	);
@@ -3556,14 +3636,18 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 	assert_eq!(
 		Metrics_JSONL
 			.lines()
-			.filter(|Each| Each.contains("\"kind\":\"pipeline-certificate-outcomes\""))
+			.filter(|Each| {
+				Each.contains("\"kind\":\"pipeline-certificate-outcomes\"")
+			})
 			.count(),
 		1
 	);
 
-	assert!(!Metrics_JSONL
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"pipeline-verification-prune\"")));
+	assert!(
+		!Metrics_JSONL.lines().any(|Each| {
+			Each.contains("\"kind\":\"pipeline-verification-prune\"")
+		})
+	);
 
 	assert!(Metrics_JSONL.lines().any(|Each| {
 		Each.contains("\"kind\":\"pipeline-shard-provenance\"")
@@ -3576,25 +3660,25 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 	}));
 
 	let Report = LibraryMaintain::Build::Watch::Report {
-		Dry_Run:false,
+		Dry_Run: false,
 
-		Stages:0,
+		Stages: 0,
 
-		Pipeline:Some(Pipeline),
+		Pipeline: Some(Pipeline),
 
-		Verification:Vec::new(),
+		Verification: Vec::new(),
 
-		Tests:LibraryMaintain::Test::Impact::Summary::default(),
+		Tests: LibraryMaintain::Test::Impact::Summary::default(),
 
-		Passed:true,
+		Passed: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:Some(Closure),
+		Impact: Some(Closure),
 
-		Shard_Provenance:Some(Shard),
+		Shard_Provenance: Some(Shard),
 
-		Certificate_Outcomes:Some(Certificate),
+		Certificate_Outcomes: Some(Certificate),
 	};
 
 	let Watch_Json = Report.To_JSON();
@@ -3610,7 +3694,7 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 		"unreadable"
 	);
 
-	let Lines:Vec<serde_json::Value> = Report
+	let Lines: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -3618,10 +3702,8 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 
 	assert_eq!(Lines.len(), 4);
 
-	let Kinds:Vec<&str> = Lines
-		.iter()
-		.map(|Each| Each["kind"].as_str().unwrap_or(""))
-		.collect();
+	let Kinds: Vec<&str> =
+		Lines.iter().map(|Each| Each["kind"].as_str().unwrap_or("")).collect();
 
 	assert_eq!(
 		Kinds,
@@ -3637,27 +3719,24 @@ fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
 fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 	let Stage = Hosted::Stage::Record::From(
 		"Maintain.Provenance.Shard.Retired",
-
 		"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
-
-		Hosted::Stage::Measured { Wall_Millis:7, ..Default::default() },
-
+		Hosted::Stage::Measured { Wall_Millis: 7, ..Default::default() },
 		Hosted::Stage::Detail::New(
 			Hosted::Stage::Cache_Status::Miss,
-
 			Hosted::Stage::Why_Rebuilt::Cold,
 		),
 	);
 
 	let Sample = LibraryMaintain::Performance::Metrics::Sample {
-		Stages:vec![Stage],
+		Stages: vec![Stage],
 
 		..Default::default()
 	};
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
 
-	let Verification = Report.Verification.as_ref().expect("verification metrics");
+	let Verification =
+		Report.Verification.as_ref().expect("verification metrics");
 
 	let Retired = Verification
 		.Shard_Provenance
@@ -3682,15 +3761,21 @@ fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
 
 	assert!(JSONL.lines().any(|Each| {
-		Each.contains("\"kind\":\"shard-provenance\"") && Each.contains("Retired")
+		Each.contains("\"kind\":\"shard-provenance\"")
+			&& Each.contains("Retired")
 	}));
 
 	let Stage_Lines =
-		LibraryMaintain::Performance::Command::Stage_Row_Detail_Text(&Report.Stages[0]);
+		LibraryMaintain::Performance::Command::Stage_Row_Detail_Text(
+			&Report.Stages[0],
+		);
 
 	assert_eq!(Stage_Lines.len(), 2);
 
-	assert!(Stage_Lines[0].contains("stage-detail Maintain.Provenance.Shard.Retired"));
+	assert!(
+		Stage_Lines[0]
+			.contains("stage-detail Maintain.Provenance.Shard.Retired")
+	);
 
 	assert!(Stage_Lines[1].contains("reason=cold count=1"));
 }
@@ -3698,36 +3783,37 @@ fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
 #[test]
 fn PerformanceMetricsProjectFailedCertificateOutcomeRows() {
 	let Failed = LibraryMaintain::Validate::Incremental::Outcome_Row {
-		Stage:LibraryMaintain::Validate::Certificate::Stage.to_string(),
+		Stage: LibraryMaintain::Validate::Certificate::Stage.to_string(),
 
-		Name:String::from("Failed.json"),
+		Name: String::from("Failed.json"),
 
-		Namespace:String::from("maintain-validate-certificate"),
+		Namespace: String::from("maintain-validate-certificate"),
 
-		Generator:String::from("gen"),
+		Generator: String::from("gen"),
 
-		Input_Digest:String::from("input"),
+		Input_Digest: String::from("input"),
 
-		Configuration_Digest:String::from("config"),
+		Configuration_Digest: String::from("config"),
 
-		Output_Digest:String::from("output"),
+		Output_Digest: String::from("output"),
 
-		Passed:false,
+		Passed: false,
 
-		Cache:Hosted::Stage::Cache_Status::Miss,
+		Cache: Hosted::Stage::Cache_Status::Miss,
 
-		Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+		Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 	};
 
 	let Sample = LibraryMaintain::Performance::Metrics::Sample {
-		Outcomes:vec![Failed],
+		Outcomes: vec![Failed],
 
 		..Default::default()
 	};
 
 	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
 
-	let Verification = Report.Verification.as_ref().expect("verification metrics");
+	let Verification =
+		Report.Verification.as_ref().expect("verification metrics");
 
 	assert_eq!(Verification.Certificate_Outcomes.len(), 1);
 
@@ -3829,29 +3915,33 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 	});
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:None,
+		Selection: None,
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:Some(Shard),
+		Shard_Provenance: Some(Shard),
 
-		Certificate_Outcomes:Some(Certificate),
+		Certificate_Outcomes: Some(Certificate),
 	};
 
-	let Row = LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(&Pipeline);
+	let Row = LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(
+		&Pipeline,
+	);
 
-	let Detail = LibraryMaintain::Performance::Command::Pipeline_Row_Detail_Text(&Row);
+	let Detail =
+		LibraryMaintain::Performance::Command::Pipeline_Row_Detail_Text(&Row);
 
 	assert!(Detail.iter().any(|Each| {
-		Each.as_str() == "    pipeline-shard-provenance-root-all root_all=root-all"
+		Each.as_str()
+			== "    pipeline-shard-provenance-root-all root_all=root-all"
 	}));
 
 	assert!(Detail.iter().any(|Each| {
@@ -3884,31 +3974,24 @@ fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
 
 	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Pipeline:Some(Row.clone()),
+			Pipeline: Some(Row.clone()),
 
 			..Default::default()
 		},
 	);
 
-	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
+	let JSONL =
+		LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
 
 	for (Kind, Count) in [
 		("pipeline-shard-provenance", 1),
-
 		("pipeline-certificate-outcomes", 1),
-
 		("pipeline-shard-root", 1),
-
 		("pipeline-shard-outcome", 1),
-
 		("pipeline-certificate-outcome", 2),
-
 		("pipeline-certificate-cache", 1),
-
 		("pipeline-certificate-cache-row", 1),
-
 		("pipeline-certificate-collector", 1),
-
 		("pipeline-certificate-collector-row", 1),
 	] {
 		assert_eq!(
@@ -3950,11 +4033,8 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Test Producer",
-
 		"1.0.0",
-
 		"Test.Domain",
-
 		"cargo run -q -p Maintain -- Test",
 	);
 
@@ -3975,7 +4055,6 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 
 		Ledger.Generators[0].Outputs = vec![
 			String::from("Element/Test/Output.rs"),
-
 			String::from("Element/Test/Certificate.json"),
 		];
 	});
@@ -3986,22 +4065,26 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
 
 	{
-		let _Bypass = LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
+		let _Bypass =
+			LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
 
-		let Findings = Provenance::Check::Fn_From(&Root, &Ledger)
-			.expect("bypass check");
+		let Findings =
+			Provenance::Check::Fn_From(&Root, &Ledger).expect("bypass check");
 
 		assert!(Findings.is_empty(), "{Findings:?}");
 	}
 
-	let Bypass_Outcomes = LibraryMaintain::Validate::Incremental::Outcomes(&Root);
+	let Bypass_Outcomes =
+		LibraryMaintain::Validate::Incremental::Outcomes(&Root);
 
-	assert!(!Bypass_Outcomes
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Provenance.Certificate"));
+	assert!(
+		!Bypass_Outcomes
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Provenance.Certificate")
+	);
 
-	let Findings = Provenance::Check::Fn_From(&Root, &Ledger)
-		.expect("cached check");
+	let Findings =
+		Provenance::Check::Fn_From(&Root, &Ledger).expect("cached check");
 
 	assert!(Findings.is_empty(), "{Findings:?}");
 

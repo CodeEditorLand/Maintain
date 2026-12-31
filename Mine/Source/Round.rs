@@ -27,11 +27,11 @@
 /// when a hook has no transition, when the gate refuses the round, or when a
 /// store operation fails.
 pub fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Ledger:Option<&Path>,
+	Ledger: Option<&Path>,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> Result<String, String> {
 	let Port = Store::Workflow::Port::Defaults()
 		.into_iter()
@@ -44,7 +44,7 @@ pub fn Fn(
 		return Err(String::from("the assembly port derives no machine"));
 	}
 
-	let Step = |From:&str, Event:&str| -> Option<String> {
+	let Step = |From: &str, Event: &str| -> Option<String> {
 		Machine
 			.iter()
 			.find(|Each| Each.From == From && Each.Event == Event)
@@ -63,11 +63,11 @@ pub fn Fn(
 
 	let mut Out = Hosted::Text::Builder::TextBuilderRow::New();
 
-	let mut Proposed:Vec<String> = Vec::new();
+	let mut Proposed: Vec<String> = Vec::new();
 
 	let mut Metric = String::new();
 
-	let mut Refused:Option<String> = None;
+	let mut Refused: Option<String> = None;
 
 	for Hook in &Port.Hooks {
 		let Next = M!(Let_Some(Step(&State, Hook), Next, {
@@ -123,7 +123,7 @@ pub fn Fn(
 				));
 
 				if Errors > 0 {
-					let First:Vec<String> = Diagnostics
+					let First: Vec<String> = Diagnostics
 						.iter()
 						.filter(|Each| Each.Severity == "Error")
 						.take(3)

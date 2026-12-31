@@ -1,6 +1,7 @@
 //! # BuildEnvironment: the variables a bundle carries
 //!
-//! Classification (Container/Carrier/Ontology): build mechanism descriptor — environment variable names are typed value Atoms, not Container rows.
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor —
+//! environment variable names are typed value Atoms, not Container rows.
 //!
 //! ## Contract
 //!

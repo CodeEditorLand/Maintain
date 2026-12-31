@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules ObjectOwnership;
-//!   callers reach them through the external crate path `::CodegenObjectOwnership::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   ObjectOwnership; callers reach them through the external crate path
+//!   `::CodegenObjectOwnership::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

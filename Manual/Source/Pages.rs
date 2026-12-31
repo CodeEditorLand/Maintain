@@ -27,13 +27,13 @@
 #[derive(Clone)]
 pub struct Page {
 	/// Output path relative to the Land root.
-	pub At:String,
+	pub At: String,
 
 	/// Semantic digest of the page inputs.
-	pub Digest:String,
+	pub Digest: String,
 
 	/// Page renderer selector.
-	pub Kind:Kind,
+	pub Kind: Kind,
 }
 
 /// The closed set of manual page renderers.
@@ -65,16 +65,16 @@ pub enum Kind {
 /// # Errors
 ///
 /// Returns an error when a page payload cannot be serialised for its digest.
-pub fn List(Catalog:&Catalog, Catalog_JSON:&str) -> Result<Vec<Page>, String> {
-	let Version_Owned = format!(
-		"{}|{}",
-		crate::Run::Generator,
-		Catalog.Metadata_Digest
-	);
+pub fn List(
+	Catalog: &Catalog,
+	Catalog_JSON: &str,
+) -> Result<Vec<Page>, String> {
+	let Version_Owned =
+		format!("{}|{}", crate::Run::Generator, Catalog.Metadata_Digest);
 
 	let Version = Version_Owned.as_str();
 
-	let mut Pages:Vec<Page> = Vec::new();
+	let mut Pages: Vec<Page> = Vec::new();
 
 	let All_Icons = Icons_Value(Catalog);
 
@@ -202,17 +202,17 @@ pub fn List(Catalog:&Catalog, Catalog_JSON:&str) -> Result<Vec<Page>, String> {
 
 impl Page {
 	fn New(
-		At:impl Into<String>,
+		At: impl Into<String>,
 
-		Kind:Kind,
+		Kind: Kind,
 
-		Version:&str,
+		Version: &str,
 
-		Key:&str,
+		Key: &str,
 
-		Payload:&str,
+		Payload: &str,
 
-		Template:&str,
+		Template: &str,
 	) -> Self {
 		let At = At.into();
 
@@ -236,11 +236,11 @@ impl Page {
 /// Returns an error when the page's catalog record is absent or the renderer
 /// refuses the page.
 pub fn Render_Page(
-	Catalog:&Catalog,
+	Catalog: &Catalog,
 
-	Catalog_JSON:&str,
+	Catalog_JSON: &str,
 
-	Page:&Page,
+	Page: &Page,
 ) -> Result<String, String> {
 	match &Page.Kind {
 		Kind::Index => Render::Index(Catalog),
@@ -300,7 +300,7 @@ pub fn Render_Page(
 
 /// Number of rendered manual pages in one catalog: the seven fixed pages plus
 /// one profile, flavor and shell page per catalog record.
-pub fn Page_Count(Catalog:&Catalog) -> u64 {
+pub fn Page_Count(Catalog: &Catalog) -> u64 {
 	(7 + Catalog.Profiles.len() + Catalog.Flavors.len() + Catalog.Shells.len())
 		as u64
 }
@@ -313,9 +313,9 @@ pub fn Page_Count(Catalog:&Catalog) -> u64 {
 ///
 /// Returns an error when the template map cannot be serialised.
 pub fn Input_Digest(
-	Catalog:&Catalog,
+	Catalog: &Catalog,
 
-	Catalog_JSON:&str,
+	Catalog_JSON: &str,
 ) -> Result<String, String> {
 	let Templates = JSON_Text(&Catalog.Templates)?;
 
@@ -327,12 +327,12 @@ pub fn Input_Digest(
 	]))
 }
 
-fn JSON_Text<T:serde::Serialize>(Value:&T) -> Result<String, String> {
+fn JSON_Text<T: serde::Serialize>(Value: &T) -> Result<String, String> {
 	serde_json::to_string(Value)
 		.map_err(|Why| format!("manual page digest: {Why}"))
 }
 
-fn Template_Source<'a>(Catalog:&'a Catalog, Key:&str) -> &'a str {
+fn Template_Source<'a>(Catalog: &'a Catalog, Key: &str) -> &'a str {
 	Catalog
 		.Templates
 		.get(Key)
@@ -340,11 +340,11 @@ fn Template_Source<'a>(Catalog:&'a Catalog, Key:&str) -> &'a str {
 		.unwrap_or_else(|| Text::Defaults::Fn(Key))
 }
 
-fn Icons_Value(Catalog:&Catalog) -> Value {
+fn Icons_Value(Catalog: &Catalog) -> Value {
 	Value::Array(Catalog.Icons.iter().map(Icon_Record).collect())
 }
 
-fn Icon_Value(Catalog:&Catalog, Key:&str) -> Value {
+fn Icon_Value(Catalog: &Catalog, Key: &str) -> Value {
 	Catalog
 		.Icons
 		.iter()
@@ -353,13 +353,12 @@ fn Icon_Value(Catalog:&Catalog, Key:&str) -> Value {
 		.unwrap_or(Value::Null)
 }
 
-fn Icon_Record(Icon:&IconEntry) -> Value {
+fn Icon_Record(Icon: &IconEntry) -> Value {
 	json!([Icon.Key, Icon.Label, Icon.Accent, Icon.Source])
 }
 
-
 /// Validates one Page row: At is required.
-pub fn Validate_Page(Body:&Page) -> Result<(), String> {
+pub fn Validate_Page(Body: &Page) -> Result<(), String> {
 	if Body.At.trim().is_empty() {
 		return Err(String::from("ManualPage: At is required"));
 	}
@@ -381,7 +380,10 @@ pub type PageContainer = Carrier::Row<PageKind>;
 impl Page {
 	/// Wraps this Page row as one canonical Container row.
 	pub fn As_Container(&self) -> PageContainer {
-		PageContainer::From_Body(format!("ManualPage:{}", self.At), self.clone())
+		PageContainer::From_Body(
+			format!("ManualPage:{}", self.At),
+			self.clone(),
+		)
 	}
 }
 

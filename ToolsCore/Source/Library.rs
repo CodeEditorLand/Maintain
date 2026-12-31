@@ -10,8 +10,8 @@
 //! - `MUST` read structured inputs through the shared parsers: `serde_json` for
 //!   JSON, `toml` for TOML and `Syntactic::TypeScript::Parse` (OXC) for
 //!   JavaScript/TypeScript text.
-//! - `MUST NOT` depend on `Maintain`; consumers reach the utilities through
-//!   the external crate path `::ToolsCore::<Module>`.
+//! - `MUST NOT` depend on `Maintain`; consumers reach the utilities through the
+//!   external crate path `::ToolsCore::<Module>`.
 //!
 //! ## Limits
 //!

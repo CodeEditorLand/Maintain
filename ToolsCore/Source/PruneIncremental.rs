@@ -68,16 +68,16 @@ use std::{
 };
 
 /// Schema tag printed by `Maintain Clean --JSON`.
-pub const Schema_Tag:&str = "land.maintain-clean/v1";
+pub const Schema_Tag: &str = "land.maintain-clean/v1";
 
 /// Session directory pattern: `<crate>-<hash>-<mode>`.
-pub const Session_Pattern:&str = r"^(.*)-([0-9a-z]{8,})-([a-z0-9_]+)$";
+pub const Session_Pattern: &str = r"^(.*)-([0-9a-z]{8,})-([a-z0-9_]+)$";
 
 /// Trash directory under the target directory used by two-phase deletion.
-pub const Trash_Directory:&str = ".land-clean-trash";
+pub const Trash_Directory: &str = ".land-clean-trash";
 
 /// Human-output display cap only; deletion and JSON never use this cap.
-const Display_Limit:usize = 20;
+const Display_Limit: usize = 20;
 
 /// The cleanup scope selected by `Maintain Clean [Operation]`.
 #[derive(
@@ -130,41 +130,41 @@ impl Scope {
 /// One `Maintain Clean` request.
 #[derive(Debug, Clone)]
 pub struct Options {
-	pub Scope:Scope,
+	pub Scope: Scope,
 
-	pub Apply:bool,
+	pub Apply: bool,
 
-	pub Force:bool,
+	pub Force: bool,
 
-	pub Keep:usize,
+	pub Keep: usize,
 
-	pub TargetDir:Option<PathBuf>,
+	pub TargetDir: Option<PathBuf>,
 
-	pub Profile:Option<String>,
+	pub Profile: Option<String>,
 
-	pub Budget:Option<u64>,
+	pub Budget: Option<u64>,
 
-	pub JSON:bool,
+	pub JSON: bool,
 }
 
 impl Default for Options {
 	fn default() -> Self {
 		Self {
-			Scope:Scope::Incremental,
+			Scope: Scope::Incremental,
 
-			Apply:false,
+			Apply: false,
 
-			Force:false,
+			Force: false,
 
-			Keep:1,
+			Keep: 1,
 
-			TargetDir:None,
+			TargetDir: None,
 
-			Profile:None,
+			Profile: None,
 
-			Budget:None,
+			Budget: None,
 
-			JSON:false,
+			JSON: false,
 		}
 	}
 }
@@ -174,34 +174,34 @@ impl Default for Options {
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Candidate {
-	pub Kind:String,
+	pub Kind: String,
 
-	pub Profile:Option<String>,
+	pub Profile: Option<String>,
 
-	pub Crate:Option<String>,
+	pub Crate: Option<String>,
 
-	pub Mode:Option<String>,
+	pub Mode: Option<String>,
 
-	pub Name:String,
+	pub Name: String,
 
-	pub Bytes:u64,
+	pub Bytes: u64,
 
-	pub MtimeMs:u64,
+	pub MtimeMs: u64,
 
-	pub Path:String,
+	pub Path: String,
 
-	pub Selected:bool,
+	pub Selected: bool,
 
-	pub Removed:bool,
-
-	#[serde(skip)]
-	pub Parent:PathBuf,
+	pub Removed: bool,
 
 	#[serde(skip)]
-	pub Full:PathBuf,
+	pub Parent: PathBuf,
 
 	#[serde(skip)]
-	pub IsDirectory:bool,
+	pub Full: PathBuf,
+
+	#[serde(skip)]
+	pub IsDirectory: bool,
 }
 
 /// One scanned scope (one target profile's `incremental`, `tmp` or
@@ -209,25 +209,25 @@ pub struct Candidate {
 #[derive(Debug, Clone, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SectionReport {
-	pub Kind:String,
+	pub Kind: String,
 
-	pub Profile:Option<String>,
+	pub Profile: Option<String>,
 
-	pub Path:String,
+	pub Path: String,
 
-	pub CandidateCount:usize,
+	pub CandidateCount: usize,
 
-	pub CandidateBytes:u64,
+	pub CandidateBytes: u64,
 
-	pub SelectedCount:usize,
+	pub SelectedCount: usize,
 
-	pub SelectedBytes:u64,
+	pub SelectedBytes: u64,
 
-	pub Removed:usize,
+	pub Removed: usize,
 
-	pub RemovedBytes:u64,
+	pub RemovedBytes: u64,
 
-	pub Candidates:Vec<Candidate>,
+	pub Candidates: Vec<Candidate>,
 }
 
 /// The complete result of one `Maintain Clean` run; serialized verbatim by
@@ -235,70 +235,76 @@ pub struct SectionReport {
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Report {
-	pub Schema:&'static str,
+	pub Schema: &'static str,
 
-	pub Operation:String,
+	pub Operation: String,
 
-	pub Mode:String,
+	pub Mode: String,
 
-	pub TargetDir:String,
+	pub TargetDir: String,
 
-	pub Profile:Option<String>,
+	pub Profile: Option<String>,
 
-	pub Keep:usize,
+	pub Keep: usize,
 
-	pub Force:bool,
+	pub Force: bool,
 
-	pub Refused:bool,
+	pub Refused: bool,
 
-	pub ExitCode:i32,
+	pub ExitCode: i32,
 
-	pub Message:String,
+	pub Message: String,
 
-	pub TotalBytes:Option<u64>,
+	pub TotalBytes: Option<u64>,
 
-	pub BudgetBytes:Option<u64>,
+	pub BudgetBytes: Option<u64>,
 
-	pub ProjectedBytes:Option<u64>,
+	pub ProjectedBytes: Option<u64>,
 
-	pub BudgetMet:Option<bool>,
+	pub BudgetMet: Option<bool>,
 
-	pub CandidateCount:usize,
+	pub CandidateCount: usize,
 
-	pub CandidateBytes:u64,
+	pub CandidateBytes: u64,
 
-	pub SelectedCount:usize,
+	pub SelectedCount: usize,
 
-	pub SelectedBytes:u64,
+	pub SelectedBytes: u64,
 
-	pub Removed:usize,
+	pub Removed: usize,
 
-	pub RemovedBytes:u64,
+	pub RemovedBytes: u64,
 
-	pub Failed:usize,
+	pub Failed: usize,
 
-	pub Errors:Vec<String>,
+	pub Errors: Vec<String>,
 
-	pub ActiveProcesses:Vec<String>,
+	pub ActiveProcesses: Vec<String>,
 
-	pub Sections:Vec<SectionReport>,
+	pub Sections: Vec<SectionReport>,
 }
 
-/// Validates one cleanup request: Keep keeps at least one incremental session and Budget is non-zero.
-pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+/// Validates one cleanup request: Keep keeps at least one incremental session
+/// and Budget is non-zero.
+pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 	if Body.Keep == 0 {
-		return Err(String::from("prune options: Keep must keep at least one session"));
+		return Err(String::from(
+			"prune options: Keep must keep at least one session",
+		));
 	}
 
 	if Body.Budget == Some(0) {
-		return Err(String::from("prune options: Budget must be non-zero when set"));
+		return Err(String::from(
+			"prune options: Budget must be non-zero when set",
+		));
 	}
 
 	Ok(())
 }
 
-/// Validates one cleanup candidate: Kind, Name and Path are required and a removed candidate was selected.
-pub fn Validate_Candidate(Body:&Candidate) -> Result<(), String> {
+/// Validates one cleanup candidate: Kind, Name and Path are required and a
+/// removed candidate was selected.
+pub fn Validate_Candidate(Body: &Candidate) -> Result<(), String> {
 	if Body.Kind.trim().is_empty()
 		|| Body.Name.trim().is_empty()
 		|| Body.Path.trim().is_empty()
@@ -319,12 +325,11 @@ pub fn Validate_Candidate(Body:&Candidate) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one section report: Kind and Path are required and selected/removed counts never exceed candidates.
-pub fn Validate_Section_Report(Body:&SectionReport) -> Result<(), String> {
+/// Validates one section report: Kind and Path are required and
+/// selected/removed counts never exceed candidates.
+pub fn Validate_Section_Report(Body: &SectionReport) -> Result<(), String> {
 	if Body.Kind.trim().is_empty() || Body.Path.trim().is_empty() {
-		return Err(String::from(
-			"prune section: Kind and Path are required",
-		));
+		return Err(String::from("prune section: Kind and Path are required"));
 	}
 
 	if Body.SelectedCount > Body.CandidateCount
@@ -345,8 +350,9 @@ pub fn Validate_Section_Report(Body:&SectionReport) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one cleanup report: schema, operation and the candidate/selected/removed ordering invariants.
-pub fn Validate_Report(Body:&Report) -> Result<(), String> {
+/// Validates one cleanup report: schema, operation and the
+/// candidate/selected/removed ordering invariants.
+pub fn Validate_Report(Body: &Report) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() || Body.Operation.trim().is_empty() {
 		return Err(String::from(
 			"prune report: Schema and Operation are required",
@@ -375,7 +381,16 @@ Common::Define_Notice_Kind!(
 	OptionsKind,
 	"PruneOptions",
 	Options,
-	Columns = ["Scope", "Apply", "Force", "Keep", "TargetDir", "Profile", "Budget", "JSON"],
+	Columns = [
+		"Scope",
+		"Apply",
+		"Force",
+		"Keep",
+		"TargetDir",
+		"Profile",
+		"Budget",
+		"JSON"
+	],
 	Validate = Validate_Options
 );
 /// Canonical Container row for one cleanup request.
@@ -386,7 +401,21 @@ Common::Define_Notice_Kind!(
 	CandidateKind,
 	"PruneCandidate",
 	Candidate,
-	Columns = ["Kind", "Profile", "Crate", "Mode", "Name", "Bytes", "MtimeMs", "Path", "Selected", "Removed", "Parent", "Full", "IsDirectory"],
+	Columns = [
+		"Kind",
+		"Profile",
+		"Crate",
+		"Mode",
+		"Name",
+		"Bytes",
+		"MtimeMs",
+		"Path",
+		"Selected",
+		"Removed",
+		"Parent",
+		"Full",
+		"IsDirectory"
+	],
 	Validate = Validate_Candidate
 );
 /// Canonical Container row for one cleanup candidate.
@@ -397,7 +426,18 @@ Common::Define_Notice_Kind!(
 	SectionReportKind,
 	"PruneSectionReport",
 	SectionReport,
-	Columns = ["Kind", "Profile", "Path", "CandidateCount", "CandidateBytes", "SelectedCount", "SelectedBytes", "Removed", "RemovedBytes", "Candidates"],
+	Columns = [
+		"Kind",
+		"Profile",
+		"Path",
+		"CandidateCount",
+		"CandidateBytes",
+		"SelectedCount",
+		"SelectedBytes",
+		"Removed",
+		"RemovedBytes",
+		"Candidates"
+	],
 	Validate = Validate_Section_Report
 );
 /// Canonical Container row for one scanned cleanup scope.
@@ -408,7 +448,32 @@ Common::Define_Notice_Kind!(
 	ReportKind,
 	"PruneReport",
 	Report,
-	Columns = ["Schema", "Operation", "Mode", "TargetDir", "Profile", "Keep", "Force", "Refused", "ExitCode", "Message", "TotalBytes", "BudgetBytes", "ProjectedBytes", "BudgetMet", "CandidateCount", "CandidateBytes", "SelectedCount", "SelectedBytes", "Removed", "RemovedBytes", "Failed", "Errors", "ActiveProcesses", "Sections"],
+	Columns = [
+		"Schema",
+		"Operation",
+		"Mode",
+		"TargetDir",
+		"Profile",
+		"Keep",
+		"Force",
+		"Refused",
+		"ExitCode",
+		"Message",
+		"TotalBytes",
+		"BudgetBytes",
+		"ProjectedBytes",
+		"BudgetMet",
+		"CandidateCount",
+		"CandidateBytes",
+		"SelectedCount",
+		"SelectedBytes",
+		"Removed",
+		"RemovedBytes",
+		"Failed",
+		"Errors",
+		"ActiveProcesses",
+		"Sections"
+	],
 	Validate = Validate_Report
 );
 /// Canonical Container row for one complete cleanup report.
@@ -458,7 +523,7 @@ impl Report {
 /// # Errors
 ///
 /// Returns a message for an empty, negative, non-numeric or overflowing value.
-pub fn Parse_Bytes(Text:&str) -> Result<u64, String> {
+pub fn Parse_Bytes(Text: &str) -> Result<u64, String> {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {
@@ -511,7 +576,7 @@ pub fn Parse_Bytes(Text:&str) -> Result<u64, String> {
 		});
 	}
 
-	let Value:f64 = Number.parse().map_err(|_| {
+	let Value: f64 = Number.parse().map_err(|_| {
 		format!(
 			"invalid budget '{Text}': use bytes or a suffix such as MiB/GiB"
 		)
@@ -535,16 +600,16 @@ pub fn Parse_Bytes(Text:&str) -> Result<u64, String> {
 }
 
 /// Run `Maintain Clean` against the real process probe.
-pub fn Run_Report(Root:&Path, Options:&Options) -> Report {
+pub fn Run_Report(Root: &Path, Options: &Options) -> Report {
 	Run_With_Probe(Root, Options, &|| ActiveProcesses())
 }
 
 /// Run `Maintain Clean` with an injected active-process probe (used by tests to
 /// pin the guard and the pre-delete re-check deterministically).
 pub(crate) fn Run_With_Probe(
-	Root:&Path,
-	Options:&Options,
-	Probe:&dyn Fn() -> Vec<String>,
+	Root: &Path,
+	Options: &Options,
+	Probe: &dyn Fn() -> Vec<String>,
 ) -> Report {
 	let Keep = Options.Keep.max(1);
 
@@ -611,7 +676,7 @@ pub(crate) fn Run_With_Probe(
 	let Pattern = Hosted::Regex::Compile::Fn(Session_Pattern)
 		.expect("session pattern regex is valid");
 
-	let mut Sections:Vec<SectionReport> = Vec::new();
+	let mut Sections: Vec<SectionReport> = Vec::new();
 
 	if Options.Scope.Includes_Incremental() {
 		Sections.extend(Scan_Incremental(
@@ -707,7 +772,7 @@ pub(crate) fn Run_With_Probe(
 			return Out;
 		}
 
-		let mut Order:Vec<(usize, usize)> = Vec::new();
+		let mut Order: Vec<(usize, usize)> = Vec::new();
 
 		for (SIndex, Section) in Sections.iter().enumerate() {
 			for (CIndex, Item) in Section.Candidates.iter().enumerate() {
@@ -729,7 +794,7 @@ pub(crate) fn Run_With_Probe(
 				.then_with(|| Left.Name.cmp(&Right.Name))
 		});
 
-		let mut Seq:u64 = 0;
+		let mut Seq: u64 = 0;
 
 		for (SIndex, CIndex) in Order {
 			Seq += 1;
@@ -785,7 +850,7 @@ pub(crate) fn Run_With_Probe(
 }
 
 /// Print the report (human text or `--JSON`) and return the process exit code.
-pub fn Execute(Root:&Path, Options:&Options) -> i32 {
+pub fn Execute(Root: &Path, Options: &Options) -> i32 {
 	let Report = Run_Report(Root, Options);
 
 	if Options.JSON {
@@ -807,7 +872,7 @@ pub fn Execute(Root:&Path, Options:&Options) -> i32 {
 
 /// Serialize one report as deterministic pretty JSON with a trailing newline
 /// (the `println!` in `Execute` adds the newline).
-pub fn Render_JSON(Report:&Report) -> Result<String, serde_json::Error> {
+pub fn Render_JSON(Report: &Report) -> Result<String, serde_json::Error> {
 	serde_json::to_string_pretty(Report)
 }
 
@@ -820,7 +885,7 @@ pub enum Build_Gc_Mode {
 }
 
 /// Parse `LAND_BUILD_GC`; unknown values stay off (the safe default).
-pub fn Build_Gc_Mode_From_Value(Value:Option<&str>) -> Build_Gc_Mode {
+pub fn Build_Gc_Mode_From_Value(Value: Option<&str>) -> Build_Gc_Mode {
 	match Value.map(|Each| Each.trim().to_ascii_lowercase()).as_deref() {
 		None | Some("") | Some("0") | Some("off") | Some("false")
 		| Some("no") => Build_Gc_Mode::Off,
@@ -846,7 +911,7 @@ pub fn Build_Gc_Mode() -> Build_Gc_Mode {
 /// Best-effort pre/post incremental GC hook for `Maintain Build`, enabled only
 /// by `LAND_BUILD_GC`. Failures and active-build refusals are printed and
 /// never fail the build.
-pub fn Run_Build_Gc(Root:&Path, Phase:&str) {
+pub fn Run_Build_Gc(Root: &Path, Phase: &str) {
 	let Mode = Build_Gc_Mode();
 
 	if Mode == Build_Gc_Mode::Off {
@@ -866,21 +931,21 @@ pub fn Run_Build_Gc(Root:&Path, Phase:&str) {
 	);
 
 	let Options = Options {
-		Scope:Scope::Incremental,
+		Scope: Scope::Incremental,
 
 		Apply,
 
-		Force:false,
+		Force: false,
 
 		Keep,
 
-		TargetDir:None,
+		TargetDir: None,
 
-		Profile:None,
+		Profile: None,
 
-		Budget:None,
+		Budget: None,
 
-		JSON:false,
+		JSON: false,
 	};
 
 	let Code = Execute(Root, &Options);
@@ -893,64 +958,64 @@ pub fn Run_Build_Gc(Root:&Path, Phase:&str) {
 }
 
 /// Build the base report before scanning.
-fn Base_Report(Options:&Options, TargetDir:&Path, Keep:usize) -> Report {
+fn Base_Report(Options: &Options, TargetDir: &Path, Keep: usize) -> Report {
 	Report {
-		Schema:Schema_Tag,
+		Schema: Schema_Tag,
 
-		Operation:Options.Scope.Label().to_string(),
+		Operation: Options.Scope.Label().to_string(),
 
-		Mode:match Options.Apply {
+		Mode: match Options.Apply {
 			true => "Apply".to_string(),
 
 			false => "DryRun".to_string(),
 		},
 
-		TargetDir:TargetDir.to_string_lossy().to_string(),
+		TargetDir: TargetDir.to_string_lossy().to_string(),
 
-		Profile:Options.Profile.clone(),
+		Profile: Options.Profile.clone(),
 
 		Keep,
 
-		Force:Options.Force,
+		Force: Options.Force,
 
-		Refused:false,
+		Refused: false,
 
-		ExitCode:0,
+		ExitCode: 0,
 
-		Message:String::new(),
+		Message: String::new(),
 
-		TotalBytes:None,
+		TotalBytes: None,
 
-		BudgetBytes:Options.Budget,
+		BudgetBytes: Options.Budget,
 
-		ProjectedBytes:None,
+		ProjectedBytes: None,
 
-		BudgetMet:None,
+		BudgetMet: None,
 
-		CandidateCount:0,
+		CandidateCount: 0,
 
-		CandidateBytes:0,
+		CandidateBytes: 0,
 
-		SelectedCount:0,
+		SelectedCount: 0,
 
-		SelectedBytes:0,
+		SelectedBytes: 0,
 
-		Removed:0,
+		Removed: 0,
 
-		RemovedBytes:0,
+		RemovedBytes: 0,
 
-		Failed:0,
+		Failed: 0,
 
-		Errors:Vec::new(),
+		Errors: Vec::new(),
 
-		ActiveProcesses:Vec::new(),
+		ActiveProcesses: Vec::new(),
 
-		Sections:Vec::new(),
+		Sections: Vec::new(),
 	}
 }
 
 /// Resolve `--TargetDir` relative to the Land root.
-fn Resolve_Target(Root:&Path, TargetDir:&Option<PathBuf>) -> PathBuf {
+fn Resolve_Target(Root: &Path, TargetDir: &Option<PathBuf>) -> PathBuf {
 	match TargetDir {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -968,7 +1033,7 @@ fn Resolve_Target(Root:&Path, TargetDir:&Option<PathBuf>) -> PathBuf {
 
 /// A profile filter must be one plain directory name directly under the target
 /// directory.
-fn Validate_Profile(Profile:&str) -> Result<(), String> {
+fn Validate_Profile(Profile: &str) -> Result<(), String> {
 	if Profile.is_empty() || Profile == "." || Profile == ".." {
 		return Err(format!(
 			"invalid --Profile '{Profile}': expected one target profile directory name"
@@ -993,7 +1058,7 @@ fn Validate_Profile(Profile:&str) -> Result<(), String> {
 }
 
 /// Refusal message shared by the initial guard and the pre-delete re-check.
-fn Refusal_Message(Active:&[String]) -> String {
+fn Refusal_Message(Active: &[String]) -> String {
 	format!(
 		"Refusing to clean while build processes are running ({}). Wait for the build to finish, or pass --Force if you are sure.",
 		Active.join(", ")
@@ -1001,7 +1066,7 @@ fn Refusal_Message(Active:&[String]) -> String {
 }
 
 /// Sorted, de-duplicated process list for stable messages and JSON.
-fn Sorted_Unique(Items:&[String]) -> Vec<String> {
+fn Sorted_Unique(Items: &[String]) -> Vec<String> {
 	let mut Unique = Items.to_vec();
 
 	Unique.sort();
@@ -1013,10 +1078,10 @@ fn Sorted_Unique(Items:&[String]) -> Vec<String> {
 
 /// No-candidate message for the selected scope.
 fn Empty_Message(
-	Options:&Options,
-	TargetDir:&Path,
-	Keep:usize,
-	BudgetMet:Option<bool>,
+	Options: &Options,
+	TargetDir: &Path,
+	Keep: usize,
+	BudgetMet: Option<bool>,
 ) -> String {
 	let mut Message = match Options.Scope {
 		Scope::Incremental => {
@@ -1062,11 +1127,11 @@ fn Empty_Message(
 /// Select candidates under `--Keep`/budget rules and fill section counts.
 /// Returns `Some((projected_bytes, budget_met))` when a budget is set.
 fn Select_Candidates(
-	Sections:&mut [SectionReport],
-	Budget:Option<u64>,
-	TotalBytes:Option<u64>,
+	Sections: &mut [SectionReport],
+	Budget: Option<u64>,
+	TotalBytes: Option<u64>,
 ) -> Option<(u64, bool)> {
-	let mut All:Vec<(usize, usize, u64)> = Vec::new();
+	let mut All: Vec<(usize, usize, u64)> = Vec::new();
 
 	for (SIndex, Section) in Sections.iter().enumerate() {
 		for (CIndex, Item) in Section.Candidates.iter().enumerate() {
@@ -1088,7 +1153,7 @@ fn Select_Candidates(
 		Some(Budget) => {
 			let mut Remaining = TotalBytes.unwrap_or(0);
 
-			let mut Order:Vec<usize> = (0..All.len()).collect();
+			let mut Order: Vec<usize> = (0..All.len()).collect();
 
 			Order.sort_by(|&Left, &Right| {
 				let LeftBytes = All[Left].2;
@@ -1147,12 +1212,12 @@ fn Select_Candidates(
 /// Scan `<TargetDir>/<profile>/incremental` and return one section per profile
 /// with candidates beyond the newest `Keep` sessions per crate.
 fn Scan_Incremental(
-	TargetDir:&Path,
-	Profile:Option<&str>,
-	Keep:usize,
-	Pattern:&regex::Regex,
+	TargetDir: &Path,
+	Profile: Option<&str>,
+	Keep: usize,
+	Pattern: &regex::Regex,
 ) -> Vec<SectionReport> {
-	let mut Profiles:Vec<String> = Vec::new();
+	let mut Profiles: Vec<String> = Vec::new();
 
 	match Profile {
 		Some(Name) => {
@@ -1192,7 +1257,7 @@ fn Scan_Incremental(
 
 	Profiles.sort();
 
-	let mut Sections:Vec<SectionReport> = Vec::new();
+	let mut Sections: Vec<SectionReport> = Vec::new();
 
 	for ProfileName in Profiles {
 		let Incremental = TargetDir.join(&ProfileName).join("incremental");
@@ -1201,7 +1266,7 @@ fn Scan_Incremental(
 			continue;
 		};
 
-		let mut Groups:BBTreeMap<String, Vec<Session>> = BBTreeMap::new();
+		let mut Groups: BBTreeMap<String, Vec<Session>> = BBTreeMap::new();
 
 		for Entry in Entries.filter_map(Result::ok) {
 			let Ok(FileType) = Entry.file_type() else {
@@ -1237,7 +1302,7 @@ fn Scan_Incremental(
 			});
 		}
 
-		let mut Stale:Vec<(String, Session)> = Vec::new();
+		let mut Stale: Vec<(String, Session)> = Vec::new();
 
 		for (Crate, mut Sessions) in Groups {
 			// Newest first; name ascending breaks equal-mtime ties
@@ -1264,35 +1329,35 @@ fn Scan_Incremental(
 			|_Index, (_Crate, Session)| DirBytes(&Session.Full),
 		);
 
-		let mut Candidates:Vec<Candidate> = Vec::new();
+		let mut Candidates: Vec<Candidate> = Vec::new();
 
 		for ((Crate, Session), Bytes) in Stale.into_iter().zip(Sizes) {
 			Candidates.push(Candidate {
-				Kind:"incremental".to_string(),
+				Kind: "incremental".to_string(),
 
-				Profile:Some(ProfileName.clone()),
+				Profile: Some(ProfileName.clone()),
 
-				Crate:Some(Crate),
+				Crate: Some(Crate),
 
-				Mode:Some(Session.ModeName),
+				Mode: Some(Session.ModeName),
 
-				Name:Session.Name.clone(),
+				Name: Session.Name.clone(),
 
 				Bytes,
 
-				MtimeMs:Session.Mtime,
+				MtimeMs: Session.Mtime,
 
-				Path:Session.Full.to_string_lossy().to_string(),
+				Path: Session.Full.to_string_lossy().to_string(),
 
-				Selected:false,
+				Selected: false,
 
-				Removed:false,
+				Removed: false,
 
-				Parent:Incremental.clone(),
+				Parent: Incremental.clone(),
 
-				Full:Session.Full,
+				Full: Session.Full,
 
-				IsDirectory:true,
+				IsDirectory: true,
 			});
 		}
 
@@ -1308,11 +1373,11 @@ fn Scan_Incremental(
 		});
 
 		Sections.push(SectionReport {
-			Kind:"incremental".to_string(),
+			Kind: "incremental".to_string(),
 
-			Profile:Some(ProfileName.clone()),
+			Profile: Some(ProfileName.clone()),
 
-			Path:Incremental.to_string_lossy().to_string(),
+			Path: Incremental.to_string_lossy().to_string(),
 
 			Candidates,
 
@@ -1325,7 +1390,7 @@ fn Scan_Incremental(
 
 /// Scan `<TargetDir>/tmp`; every direct entry is a candidate (the directory
 /// itself is kept).
-fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
+fn Scan_Temp(TargetDir: &Path) -> Option<SectionReport> {
 	let Temp = TargetDir.join("tmp");
 
 	if !Is_Real_Dir(&Temp) {
@@ -1336,7 +1401,7 @@ fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
 		return None;
 	};
 
-	let mut Discovered:Vec<(String, PathBuf, bool, u64)> = Vec::new();
+	let mut Discovered: Vec<(String, PathBuf, bool, u64)> = Vec::new();
 
 	for Entry in Entries.filter_map(Result::ok) {
 		let Ok(FileType) = Entry.file_type() else {
@@ -1381,33 +1446,33 @@ fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
 		},
 	);
 
-	let mut Candidates:Vec<Candidate> = Vec::new();
+	let mut Candidates: Vec<Candidate> = Vec::new();
 
 	for ((Name, Full, IsDirectory, Mtime), Bytes) in
 		Discovered.into_iter().zip(Sizes)
 	{
 		Candidates.push(Candidate {
-			Kind:"temp".to_string(),
+			Kind: "temp".to_string(),
 
-			Profile:None,
+			Profile: None,
 
-			Crate:None,
+			Crate: None,
 
-			Mode:None,
+			Mode: None,
 
 			Name,
 
 			Bytes,
 
-			MtimeMs:Mtime,
+			MtimeMs: Mtime,
 
-			Path:Full.to_string_lossy().to_string(),
+			Path: Full.to_string_lossy().to_string(),
 
-			Selected:false,
+			Selected: false,
 
-			Removed:false,
+			Removed: false,
 
-			Parent:Temp.clone(),
+			Parent: Temp.clone(),
 
 			Full,
 
@@ -1424,11 +1489,11 @@ fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
 	});
 
 	Some(SectionReport {
-		Kind:"temp".to_string(),
+		Kind: "temp".to_string(),
 
-		Profile:None,
+		Profile: None,
 
-		Path:Temp.to_string_lossy().to_string(),
+		Path: Temp.to_string_lossy().to_string(),
 
 		Candidates,
 
@@ -1437,7 +1502,7 @@ fn Scan_Temp(TargetDir:&Path) -> Option<SectionReport> {
 }
 
 /// Scan `<TargetDir>/build-reactor` as one rebuildable cache candidate.
-fn Scan_Cache(TargetDir:&Path) -> Option<SectionReport> {
+fn Scan_Cache(TargetDir: &Path) -> Option<SectionReport> {
 	let Cache = TargetDir.join("build-reactor");
 
 	if !Is_Real_Dir(&Cache) {
@@ -1449,41 +1514,41 @@ fn Scan_Cache(TargetDir:&Path) -> Option<SectionReport> {
 	let Mtime = Mtime_Ms(&Cache);
 
 	let Candidate = Candidate {
-		Kind:"cache".to_string(),
+		Kind: "cache".to_string(),
 
-		Profile:None,
+		Profile: None,
 
-		Crate:None,
+		Crate: None,
 
-		Mode:None,
+		Mode: None,
 
-		Name:"build-reactor".to_string(),
+		Name: "build-reactor".to_string(),
 
 		Bytes,
 
-		MtimeMs:Mtime,
+		MtimeMs: Mtime,
 
-		Path:Cache.to_string_lossy().to_string(),
+		Path: Cache.to_string_lossy().to_string(),
 
-		Selected:false,
+		Selected: false,
 
-		Removed:false,
+		Removed: false,
 
-		Parent:TargetDir.to_path_buf(),
+		Parent: TargetDir.to_path_buf(),
 
-		Full:Cache.clone(),
+		Full: Cache.clone(),
 
-		IsDirectory:true,
+		IsDirectory: true,
 	};
 
 	Some(SectionReport {
-		Kind:"cache".to_string(),
+		Kind: "cache".to_string(),
 
-		Profile:None,
+		Profile: None,
 
-		Path:Cache.to_string_lossy().to_string(),
+		Path: Cache.to_string_lossy().to_string(),
 
-		Candidates:vec![Candidate],
+		Candidates: vec![Candidate],
 
 		..Default::default()
 	})
@@ -1492,10 +1557,10 @@ fn Scan_Cache(TargetDir:&Path) -> Option<SectionReport> {
 /// Re-validate one candidate and remove it through the trash directory:
 /// atomic rename first, recursive removal second.
 fn Remove_Candidate(
-	TargetDir:&Path,
-	Candidate:&Candidate,
-	RunDir:&Path,
-	Seq:u64,
+	TargetDir: &Path,
+	Candidate: &Candidate,
+	RunDir: &Path,
+	Seq: u64,
 ) -> Result<(), String> {
 	if Candidate.Name.is_empty()
 		|| Candidate.Name == "."
@@ -1616,7 +1681,7 @@ fn Remove_Candidate(
 
 /// Remove one already-staged tombstone (directory or file; never follows a
 /// symlink).
-fn Remove_Path(Path:&Path) -> std::io::Result<()> {
+fn Remove_Path(Path: &Path) -> std::io::Result<()> {
 	let Metadata = std::fs::symlink_metadata(Path)?;
 
 	if Metadata.file_type().is_dir() && !Metadata.file_type().is_symlink() {
@@ -1627,14 +1692,14 @@ fn Remove_Path(Path:&Path) -> std::io::Result<()> {
 }
 
 /// True when `Path` is a real directory (not a symlink/reparse point).
-fn Is_Real_Dir(Path:&Path) -> bool {
+fn Is_Real_Dir(Path: &Path) -> bool {
 	std::fs::symlink_metadata(Path)
 		.map(|Each| Each.file_type().is_dir() && !Each.file_type().is_symlink())
 		.unwrap_or(false)
 }
 
 /// Modification time in milliseconds since the Unix epoch (0 when unknown).
-fn Mtime_Ms(Path:&Path) -> u64 {
+fn Mtime_Ms(Path: &Path) -> u64 {
 	std::fs::symlink_metadata(Path)
 		.and_then(|Each| Each.modified())
 		.ok()
@@ -1643,14 +1708,14 @@ fn Mtime_Ms(Path:&Path) -> u64 {
 }
 
 /// Bytes as MiB.
-fn MiB(Bytes:u64) -> f64 { Bytes as f64 / 1024.0 / 1024.0 }
+fn MiB(Bytes: u64) -> f64 { Bytes as f64 / 1024.0 / 1024.0 }
 
 /// Recursively sum file sizes below `Path`, skipping symlinks and vanished
 /// entries.
-fn DirBytes(Path:&Path) -> u64 {
+fn DirBytes(Path: &Path) -> u64 {
 	let mut Total = 0u64;
 
-	let mut Stack:Vec<PathBuf> = vec![Path.to_path_buf()];
+	let mut Stack: Vec<PathBuf> = vec![Path.to_path_buf()];
 
 	while let Some(Current) = Stack.pop() {
 		let Ok(Entries) = std::fs::read_dir(&Current) else {
@@ -1681,17 +1746,17 @@ fn DirBytes(Path:&Path) -> u64 {
 
 /// One incremental session directory discovered during the scan.
 struct Session {
-	Full:PathBuf,
+	Full: PathBuf,
 
-	Name:String,
+	Name: String,
 
-	Mtime:u64,
+	Mtime: u64,
 
-	ModeName:String,
+	ModeName: String,
 }
 
 /// Final summary line for the report message.
-fn Summarize(Report:&Report, Options:&Options) -> String {
+fn Summarize(Report: &Report, Options: &Options) -> String {
 	let Mode = match Options.Apply {
 		true => "PRUNE",
 
@@ -1749,14 +1814,14 @@ fn Summarize(Report:&Report, Options:&Options) -> String {
 }
 
 /// Names of the scopes that contributed a section, for the summary line.
-fn Scope_Summary(Report:&Report, Options:&Options) -> String {
+fn Scope_Summary(Report: &Report, Options: &Options) -> String {
 	if Report.Sections.is_empty() {
 		return "no candidates".to_string();
 	}
 
 	match Options.Scope {
 		Scope::Incremental => {
-			let Profiles:Vec<String> = Report
+			let Profiles: Vec<String> = Report
 				.Sections
 				.iter()
 				.filter_map(|Each| Each.Profile.clone())
@@ -1779,7 +1844,7 @@ fn Scope_Summary(Report:&Report, Options:&Options) -> String {
 
 /// Print the human report. The display list is capped; the summary counts and
 /// the deletion set are not.
-fn Print_Report(Report:&Report, Options:&Options) {
+fn Print_Report(Report: &Report, Options: &Options) {
 	if Report.Refused || (Report.ExitCode != 0 && Report.Sections.is_empty()) {
 		eprintln!("{}", Report.Message);
 
@@ -1902,7 +1967,7 @@ fn ActiveProcesses() -> Vec<String> {
 /// Parse `tasklist /FO CSV /NH` rows into watched process labels, excluding
 /// `OwnPID`. Pure so the self-exclusion rule is testable without spawning
 /// anything.
-fn Parse_Windows_Tasklist(Text:&str, OwnPID:u32) -> Vec<String> {
+fn Parse_Windows_Tasklist(Text: &str, OwnPID: u32) -> Vec<String> {
 	let Watched = ["cargo.exe", "rustc.exe", "maintain.exe", "rest.exe"];
 
 	let mut Found = Vec::new();
@@ -1958,7 +2023,7 @@ fn ActiveProcesses() -> Vec<String> {
 /// Parse `ps -A -o pid=,comm=` rows into watched process labels, excluding
 /// `OwnPID`. Pure for deterministic tests.
 #[cfg(not(windows))]
-fn Parse_Ps(Text:&str, OwnPID:u32) -> Vec<String> {
+fn Parse_Ps(Text: &str, OwnPID: u32) -> Vec<String> {
 	let Watched = ["cargo", "rustc", "maintain", "rest"];
 
 	let mut Found = Vec::new();

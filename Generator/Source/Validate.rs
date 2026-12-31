@@ -14,11 +14,11 @@
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CheckRow {
 	/// Short check name.
-	pub Check:String,
+	pub Check: String,
 
 	/// Detail text.
-	pub Detail:String,
+	pub Detail: String,
 
 	/// Severity spelling (`pass`, `error`, `warning`, `info`).
-	pub Level:String,
+	pub Level: String,
 }

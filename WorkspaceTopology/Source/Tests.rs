@@ -4,10 +4,10 @@
 //!
 //! - Pure tests construct values directly and never write `Target` or any
 //!   repository file.
-//! - Owner declarations are internally consistent and crate discovery is
-//!   total: unique crate directories that exist, workspace dependencies that
-//!   resolve to discovered crates and match root Cargo.toml, and edges whose
-//!   endpoints are discovered crates.
+//! - Owner declarations are internally consistent and crate discovery is total:
+//!   unique crate directories that exist, workspace dependencies that resolve
+//!   to discovered crates and match root Cargo.toml, and edges whose endpoints
+//!   are discovered crates.
 //!
 //! ## Limits
 //!
@@ -71,7 +71,7 @@ fn Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries() {
 
 	assert!(!Replaced.contains("@Old/*"), "{Replaced}");
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(&Replaced).expect("spliced document parses");
 
 	assert_eq!(
@@ -97,7 +97,7 @@ fn Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group() {
 	)
 	.expect("insert dependency");
 
-	let Parsed:serde_json::Value =
+	let Parsed: serde_json::Value =
 		serde_json::from_str(&Inserted).expect("inserted document parses");
 
 	assert_eq!(
@@ -168,7 +168,7 @@ fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 
 #[test]
 fn Owner_Declarations_Are_Internally_Consistent() {
-	let Package_Keys:BBTreeSet<&str> =
+	let Package_Keys: BBTreeSet<&str> =
 		super::Owner::Packages.iter().map(|Each| Each.Key).collect();
 
 	assert_eq!(Package_Keys.len(), super::Owner::Packages.len());
@@ -195,13 +195,12 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 		);
 	}
 
-	let Mut_Export_Keys:BBTreeSet<(&str, &str)> = super::Owner::Exports
+	let Mut_Export_Keys: BBTreeSet<(&str, &str)> = super::Owner::Exports
 		.iter()
 		.map(|Each| (Each.Package, Each.Subpath))
 		.collect();
 
 	assert_eq!(Mut_Export_Keys.len(), super::Owner::Exports.len());
-
 }
 
 #[test]
@@ -212,7 +211,7 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 	assert!(!Map.Crates.is_empty(), "workspace crates are discovered");
 
-	let Directories:BBTreeSet<&str> =
+	let Directories: BBTreeSet<&str> =
 		Map.Crates.iter().map(|Each| Each.Directory.as_str()).collect();
 
 	assert_eq!(
@@ -258,7 +257,7 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 	assert!(!Map.Crate_Edges.is_empty(), "crate edges are discovered");
 
-	let Names:BBTreeSet<&str> =
+	let Names: BBTreeSet<&str> =
 		Map.Crates.iter().map(|Each| Each.Name.as_str()).collect();
 
 	for Edge in &Map.Crate_Edges {
@@ -276,9 +275,6 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 	}
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;

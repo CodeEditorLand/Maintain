@@ -39,9 +39,10 @@
 //!   `Gate::Derivation::Fn` runs the gate, so the topology is integral to the
 //!   normal build.
 //! - Checked-in manifest/alias drift is enforced by `Check::Fn` and the
-//!   generated-output freshness gate; `Tests::Discovered_Crates_Expose_Internal_Members_And_Edges`
-//!   proves crate/dependency/edge discovery invariants without a source-text
-//!   drift test.
+//!   generated-output freshness gate;
+//!   `Tests::Discovered_Crates_Expose_Internal_Members_And_Edges` proves
+//!   crate/dependency/edge discovery invariants without a source-text drift
+//!   test.
 
 pub mod Check;
 

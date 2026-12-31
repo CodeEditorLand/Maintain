@@ -31,7 +31,7 @@
 /// `Generator::Runtime::Error::Enum::Refused` for a transform or pattern
 /// failure.
 pub fn Fn(
-	Options:&crate::CLIEliminateCLIEliminate,
+	Options: &crate::CLIEliminateCLIEliminate,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)?;
 

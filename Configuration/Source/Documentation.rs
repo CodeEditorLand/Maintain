@@ -27,10 +27,10 @@
 //!   `Verify::Full::Fn` over `Validate::Incremental`).
 //! - `MUST` own one typed static publish manifest per tree (base URL mapping
 //!   `rust.documentation.editor.land` and
-//!   `rust.documentation.<element>.editor.land`, `_headers` policy digest, sorted
-//!   file/digest inventory, aggregate index links and content-addressed cache
-//!   key) and verify publish layout, headers, hashes, aggregate links and the
-//!   recorded manifest without merging per-Element trees (mechanism:
+//!   `rust.documentation.<element>.editor.land`, `_headers` policy digest,
+//!   sorted file/digest inventory, aggregate index links and content-addressed
+//!   cache key) and verify publish layout, headers, hashes, aggregate links and
+//!   the recorded manifest without merging per-Element trees (mechanism:
 //!   `Publish::Host`, `Publish::Manifest`, `Publish::Cache` and
 //!   `Publish::Verify` called from `Verify`).
 //! - `MUST` keep per-tree rustdoc shared metadata (`crates.js`, `src-files.js`,
@@ -40,17 +40,18 @@
 //!   across all trees for full-scope `Verify` (mechanism:
 //!   `Render::Crate::Shared_Complete` and `Publish::Cross`).
 //! - `MUST` emit GC/repair/cross verification stage records folded into the
-//!   shared `Performance::Metrics` Documentation row and budget rows, and report
-//!   cross failures per tree in `Verify` output (mechanism: `Render::Gc`,
-//!   `Publish::Repair`, `Publish::Cross` and `Run::Verify_Cross`).
-//! - `MUST` validate every published host/base URL through `Publish::Host::Validate`
-//!   (`rust.documentation.editor.land` and per-Element
-//!   `rust.documentation.<lowercase>.editor.land`), require the `_headers`
-//!   cache-control policy (`public, max-age=0, must-revalidate` for HTML and
-//!   `public, max-age=31536000, immutable` for `/static.files/*` and
+//!   shared `Performance::Metrics` Documentation row and budget rows, and
+//!   report cross failures per tree in `Verify` output (mechanism:
+//!   `Render::Gc`, `Publish::Repair`, `Publish::Cross` and
+//!   `Run::Verify_Cross`).
+//! - `MUST` validate every published host/base URL through
+//!   `Publish::Host::Validate` (`rust.documentation.editor.land` and
+//!   per-Element `rust.documentation.<lowercase>.editor.land`), require the
+//!   `_headers` cache-control policy (`public, max-age=0, must-revalidate` for
+//!   HTML and `public, max-age=31536000, immutable` for `/static.files/*` and
 //!   `/search.index/*`) in every manifest and verification, and never hand-edit
-//!   generated rustdoc (mechanism: `Publish::Cache_Policy`, `Publish::Manifest`,
-//!   `Publish::Verify`).
+//!   generated rustdoc (mechanism: `Publish::Cache_Policy`,
+//!   `Publish::Manifest`, `Publish::Verify`).
 //! - `MUST` keep one recorded publish manifest per tree slot, treat legacy or
 //!   tampered cached manifests as unrecorded, prune removed/invalid manifests
 //!   through `Publish::Gc`, and re-record current trees through `Verify` or
@@ -59,8 +60,8 @@
 //!   `Documentation` or `Run::Verify`) and emit one
 //!   `Maintain.Documentation.Verify.<tree>` stage record per tree with cache
 //!   hit/miss/uncached, why-rebuilt and success for `Performance::Metrics`
-//!   aggregation (mechanism: `CLI::Run::Generate::Documentation`, `Run::Verify`,
-//!   `Verify::Fn` and `Verify::Full::Fn`).
+//!   aggregation (mechanism: `CLI::Run::Generate::Documentation`,
+//!   `Run::Verify`, `Verify::Fn` and `Verify::Full::Fn`).
 //! - `MUST` pass `--target-dir` on the argv so a crate's own `Target` setting
 //!   cannot redirect output (mechanism: `Render::Build` argument list).
 //! - `MUST` compare a tree against the active nightly's rustdoc version and the

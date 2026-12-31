@@ -23,11 +23,13 @@ pub fn Fn() -> ErrorResultType<String> {
 
 	match Active.is_empty() {
 		true => {
-			Err(RuntimeErrorEnum::Refused("rustdoc: not on the search path".to_string()))
+			Err(RuntimeErrorEnum::Refused(
+				"rustdoc: not on the search path".to_string(),
+			))
 		},
 
 		false => Ok(Active),
 	}
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

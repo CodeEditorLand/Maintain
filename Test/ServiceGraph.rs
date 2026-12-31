@@ -53,151 +53,151 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use ::ServiceGraph;
 
 fn Make_Service(
-	ID:&str,
-	Symbol:&str,
-	Module:&str,
-	Side:&str,
-	Dependents:usize,
+	ID: &str,
+	Symbol: &str,
+	Module: &str,
+	Side: &str,
+	Dependents: usize,
 ) -> ServiceGraph::Model::Service {
 	ServiceGraph::Model::Service {
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Symbol:Symbol.to_string(),
+		Symbol: Symbol.to_string(),
 
-		Type:Symbol.to_string(),
+		Type: Symbol.to_string(),
 
-		Module:Module.to_string(),
+		Module: Module.to_string(),
 
-		Line:Some(1),
+		Line: Some(1),
 
-		SourceSHA256:None,
+		SourceSHA256: None,
 
-		Side:Side.to_string(),
+		Side: Side.to_string(),
 
 		Dependents,
 
-		Resolution:ServiceGraph::Model::Resolution {
-			Mechanism:String::from("createDecorator"),
+		Resolution: ServiceGraph::Model::Resolution {
+			Mechanism: String::from("createDecorator"),
 
-			Module:Module.to_string(),
+			Module: Module.to_string(),
 
-			Key:String::from("ID"),
+			Key: String::from("ID"),
 
-			Evidence:String::from("createDecorator('...')"),
+			Evidence: String::from("createDecorator('...')"),
 		},
 
-		Derivation:String::from("oxc:createDecorator"),
+		Derivation: String::from("oxc:createDecorator"),
 	}
 }
 
 fn Empty_Graph() -> ServiceGraph::Graph::ServiceGraphGraphRow {
 	ServiceGraph::Graph::ServiceGraphGraphRow {
-		Root:std::path::PathBuf::from("."),
+		Root: std::path::PathBuf::from("."),
 
-		VsRoot:std::path::PathBuf::from("."),
+		VsRoot: std::path::PathBuf::from("."),
 
-		Services:Vec::new(),
+		Services: Vec::new(),
 
-		Consumers:Vec::new(),
+		Consumers: Vec::new(),
 
-		ByModule:BBTreeMap::new(),
+		ByModule: BBTreeMap::new(),
 
-		BySymbol:BBTreeMap::new(),
+		BySymbol: BBTreeMap::new(),
 
-		ImportsByModule:BBTreeMap::new(),
+		ImportsByModule: BBTreeMap::new(),
 
-		RefinedByModule:BBTreeMap::new(),
+		RefinedByModule: BBTreeMap::new(),
 
-		Registrations:Vec::new(),
+		Registrations: Vec::new(),
 
-		RegistrantsByID:BBTreeMap::new(),
+		RegistrantsByID: BBTreeMap::new(),
 
-		Unresolved:Vec::new(),
+		Unresolved: Vec::new(),
 
-		Dynamic:Vec::new(),
+		Dynamic: Vec::new(),
 	}
 }
 
 fn Empty_Summary() -> ServiceGraph::Summary::ServiceGraphSummaryRow {
 	ServiceGraph::Summary::ServiceGraphSummaryRow {
-		facts:ServiceGraph::Summary::FactsSummary {
-			services:0,
-			uniqueServiceIDs:0,
-			consumers:0,
+		facts: ServiceGraph::Summary::FactsSummary {
+			services: 0,
+			uniqueServiceIDs: 0,
+			consumers: 0,
 		},
 
-		workbench:ServiceGraph::Summary::WorkbenchSummary {
-			files:0,
-			registrations:0,
-			registerSingleton:0,
-			collectionSet:0,
-			distinctRegistered:0,
-			unresolved:0,
-			dynamic:0,
-			exposedResolved:0,
-			exposedRegistered:0,
-			exposedUnregistered:0,
-			unused:0,
-			unusedRegistered:0,
-			dynamicOnly:0,
-			duplicateIDs:0,
-			duplicateSymbols:0,
-			multiRegistrant:0,
+		workbench: ServiceGraph::Summary::WorkbenchSummary {
+			files: 0,
+			registrations: 0,
+			registerSingleton: 0,
+			collectionSet: 0,
+			distinctRegistered: 0,
+			unresolved: 0,
+			dynamic: 0,
+			exposedResolved: 0,
+			exposedRegistered: 0,
+			exposedUnregistered: 0,
+			unused: 0,
+			unusedRegistered: 0,
+			dynamicOnly: 0,
+			duplicateIDs: 0,
+			duplicateSymbols: 0,
+			multiRegistrant: 0,
 		},
 
-		bag:ServiceGraph::Summary::BagSummary {
-			declared:0,
-			populated:0,
-			read:0,
-			undeclaredReads:0,
-			unpopulatedReads:0,
-			declaredNotPopulated:0,
-			unreadAccessorKeys:0,
+		bag: ServiceGraph::Summary::BagSummary {
+			declared: 0,
+			populated: 0,
+			read: 0,
+			undeclaredReads: 0,
+			unpopulatedReads: 0,
+			declaredNotPopulated: 0,
+			unreadAccessorKeys: 0,
 		},
 
-		tauri:ServiceGraph::Summary::TauriSummary {
-			manageCalls:0,
-			derivedManagedTypes:0,
-			stateConsumerTypes:0,
-			stateConsumerFiles:0,
-			missingProviders:0,
-			unresolvedProviders:0,
-			managedWithoutConsumers:0,
+		tauri: ServiceGraph::Summary::TauriSummary {
+			manageCalls: 0,
+			derivedManagedTypes: 0,
+			stateConsumerTypes: 0,
+			stateConsumerFiles: 0,
+			missingProviders: 0,
+			unresolvedProviders: 0,
+			managedWithoutConsumers: 0,
 		},
 	}
 }
 
 fn Result_With(
-	Analysis:ServiceGraph::Analysis::ServiceGraphAnalysis,
-	Graph:ServiceGraph::Graph::ServiceGraphGraphRow,
+	Analysis: ServiceGraph::Analysis::ServiceGraphAnalysis,
+	Graph: ServiceGraph::Graph::ServiceGraphGraphRow,
 ) -> ServiceGraph::Result::ServiceGraphResultRow {
 	ServiceGraph::Result::ServiceGraphResultRow {
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 
-		Summary:Empty_Summary(),
+		Summary: Empty_Summary(),
 
 		Graph,
 
 		Analysis,
 
-		Bag:ServiceGraph::Bag::ServiceGraphBag {
-			Declared:BBTreeSet::new(),
-			AccessorKeys:BBTreeSet::new(),
-			Readers:BBTreeMap::new(),
-			Exposed:Vec::new(),
-			UndeclaredReads:Vec::new(),
-			UnpopulatedReads:Vec::new(),
-			DeclaredNotPopulated:Vec::new(),
-			UnreadAccessorKeys:Vec::new(),
-			UnusedDeclared:Vec::new(),
+		Bag: ServiceGraph::Bag::ServiceGraphBag {
+			Declared: BBTreeSet::new(),
+			AccessorKeys: BBTreeSet::new(),
+			Readers: BBTreeMap::new(),
+			Exposed: Vec::new(),
+			UndeclaredReads: Vec::new(),
+			UnpopulatedReads: Vec::new(),
+			DeclaredNotPopulated: Vec::new(),
+			UnreadAccessorKeys: Vec::new(),
+			UnusedDeclared: Vec::new(),
 		},
 
-		Tauri:ServiceGraph::Tauri::ServiceGraphTauri {
-			Consumers:BBTreeMap::new(),
-			Providers:Vec::new(),
-			MissingProviders:Vec::new(),
-			UnresolvedProviders:Vec::new(),
-			ManagedWithoutConsumers:Vec::new(),
+		Tauri: ServiceGraph::Tauri::ServiceGraphTauri {
+			Consumers: BBTreeMap::new(),
+			Providers: Vec::new(),
+			MissingProviders: Vec::new(),
+			UnresolvedProviders: Vec::new(),
+			ManagedWithoutConsumers: Vec::new(),
 		},
 	}
 }
@@ -209,9 +209,9 @@ fn Register_Singleton_Plain_Delayed() {
 			"registerSingleton(IFoo, Foo, InstantiationType.Delayed);"
 		),
 		vec![ServiceGraph::Model::Call {
-			symbol:String::from("IFoo"),
-			implementation:String::from("Foo"),
-			mode:String::from("Delayed"),
+			symbol: String::from("IFoo"),
+			implementation: String::from("Foo"),
+			mode: String::from("Delayed"),
 		}]
 	);
 }
@@ -223,9 +223,9 @@ fn Register_Singleton_Sync_Descriptor_Modes() {
 			"registerSingleton(IEditorService, new SyncDescriptor(EditorService, [undefined], false));"
 		),
 		vec![ServiceGraph::Model::Call {
-			symbol:String::from("IEditorService"),
-			implementation:String::from("SyncDescriptor(EditorService)"),
-			mode:String::from("Eager"),
+			symbol: String::from("IEditorService"),
+			implementation: String::from("SyncDescriptor(EditorService)"),
+			mode: String::from("Eager"),
 		}]
 	);
 
@@ -234,9 +234,9 @@ fn Register_Singleton_Sync_Descriptor_Modes() {
 			"registerSingleton(IRemote, new SyncDescriptor(RemoteStub, [channel], true));"
 		),
 		vec![ServiceGraph::Model::Call {
-			symbol:String::from("IRemote"),
-			implementation:String::from("SyncDescriptor(RemoteStub)"),
-			mode:String::from("Delayed"),
+			symbol: String::from("IRemote"),
+			implementation: String::from("SyncDescriptor(RemoteStub)"),
+			mode: String::from("Delayed"),
 		}]
 	);
 
@@ -245,9 +245,9 @@ fn Register_Singleton_Sync_Descriptor_Modes() {
 			"registerSingleton(IThing, new SyncDescriptor(Thing));"
 		),
 		vec![ServiceGraph::Model::Call {
-			symbol:String::from("IThing"),
-			implementation:String::from("SyncDescriptor(Thing)"),
-			mode:String::from("Eager"),
+			symbol: String::from("IThing"),
+			implementation: String::from("SyncDescriptor(Thing)"),
+			mode: String::from("Eager"),
 		}]
 	);
 }
@@ -259,9 +259,9 @@ fn Register_Singleton_Generic_And_Dynamic_Helper() {
 			"registerSingleton<IFoo>(IFoo, Foo, InstantiationType.Eager);"
 		),
 		vec![ServiceGraph::Model::Call {
-			symbol:String::from("IFoo"),
-			implementation:String::from("Foo"),
-			mode:String::from("Eager"),
+			symbol: String::from("IFoo"),
+			implementation: String::from("Foo"),
+			mode: String::from("Eager"),
 		}]
 	);
 
@@ -270,9 +270,9 @@ fn Register_Singleton_Generic_And_Dynamic_Helper() {
 			"registerSingleton(id, ctor, supportsDelayedInstantiation);"
 		),
 		vec![ServiceGraph::Model::Call {
-			symbol:String::from("id"),
-			implementation:String::from("ctor"),
-			mode:String::from("Other"),
+			symbol: String::from("id"),
+			implementation: String::from("ctor"),
+			mode: String::from("Other"),
 		}]
 	);
 }
@@ -298,20 +298,20 @@ fn Collection_Sets_And_Register_Instance() {
 		),
 		vec![
 			ServiceGraph::Model::CollectionCall {
-				symbol:String::from("IFoo"),
-				implementation:String::from("Foo"),
+				symbol: String::from("IFoo"),
+				implementation: String::from("Foo"),
 			},
 			ServiceGraph::Model::CollectionCall {
-				symbol:String::from("IBar"),
-				implementation:String::from("{ value: 1 }"),
+				symbol: String::from("IBar"),
+				implementation: String::from("{ value: 1 }"),
 			},
 			ServiceGraph::Model::CollectionCall {
-				symbol:String::from("IBaz"),
-				implementation:String::from("value"),
+				symbol: String::from("IBaz"),
+				implementation: String::from("value"),
 			},
 			ServiceGraph::Model::CollectionCall {
-				symbol:String::from("IQuux"),
-				implementation:String::from("(instance)"),
+				symbol: String::from("IQuux"),
+				implementation: String::from("(instance)"),
 			},
 		]
 	);
@@ -330,17 +330,17 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 	let ThemeService =
 		Make_Service("themeService", "IThemeService", ThemeModule, "both", 338);
 
-	let mut ByModule:BBTreeMap<String, Vec<ServiceGraph::Model::Service>> =
+	let mut ByModule: BBTreeMap<String, Vec<ServiceGraph::Model::Service>> =
 		BBTreeMap::new();
 
 	ByModule.insert(ThemeModule.to_string(), vec![ThemeService.clone()]);
 
-	let mut BySymbol:BBTreeMap<String, Vec<ServiceGraph::Model::Service>> =
+	let mut BySymbol: BBTreeMap<String, Vec<ServiceGraph::Model::Service>> =
 		BBTreeMap::new();
 
 	BySymbol.insert("IThemeService".to_string(), vec![ThemeService]);
 
-	let mut ImportsByModule:BBTreeMap<
+	let mut ImportsByModule: BBTreeMap<
 		String,
 		BBTreeMap<String, ServiceGraph::Model::ImportBinding>,
 	> = BBTreeMap::new();
@@ -361,7 +361,7 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 		),
 	);
 
-	let mut RefinedByModule:BBTreeMap<String, BBTreeMap<String, String>> =
+	let mut RefinedByModule: BBTreeMap<String, BBTreeMap<String, String>> =
 		BBTreeMap::new();
 
 	RefinedByModule.insert(
@@ -488,78 +488,78 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 	Graph.Registrations = vec![
 		ServiceGraph::Model::Registration {
-			kind:String::from("registerSingleton"),
+			kind: String::from("registerSingleton"),
 
-			service:String::from("workbenchIssueService"),
+			service: String::from("workbenchIssueService"),
 
-			symbol:String::from("IWorkbenchIssueService"),
+			symbol: String::from("IWorkbenchIssueService"),
 
-			module:String::from("issue.ts"),
+			module: String::from("issue.ts"),
 
-			side:String::from("browser"),
+			side: String::from("browser"),
 
-			registrant:String::from(
+			registrant: String::from(
 				"vs/workbench/contrib/issue/browser/issue.contribution.ts",
 			),
 
-			implementation:String::from("WorkbenchIssueService"),
+			implementation: String::from("WorkbenchIssueService"),
 
-			mode:String::from("Delayed"),
+			mode: String::from("Delayed"),
 		},
 		ServiceGraph::Model::Registration {
-			kind:String::from("registerSingleton"),
+			kind: String::from("registerSingleton"),
 
-			service:String::from("sharedService"),
+			service: String::from("sharedService"),
 
-			symbol:String::from("ISharedService"),
+			symbol: String::from("ISharedService"),
 
-			module:String::from("shared.ts"),
+			module: String::from("shared.ts"),
 
-			side:String::from("both"),
+			side: String::from("both"),
 
-			registrant:String::from(
+			registrant: String::from(
 				"vs/workbench/contrib/issue/browser/issue.contribution.ts",
 			),
 
-			implementation:String::from("SharedService"),
+			implementation: String::from("SharedService"),
 
-			mode:String::from("Delayed"),
+			mode: String::from("Delayed"),
 		},
 		ServiceGraph::Model::Registration {
-			kind:String::from("registerSingleton"),
+			kind: String::from("registerSingleton"),
 
-			service:String::from("sharedService"),
+			service: String::from("sharedService"),
 
-			symbol:String::from("ISharedService"),
+			symbol: String::from("ISharedService"),
 
-			module:String::from("shared.ts"),
+			module: String::from("shared.ts"),
 
-			side:String::from("both"),
+			side: String::from("both"),
 
-			registrant:String::from("vs/workbench/services/shared.ts"),
+			registrant: String::from("vs/workbench/services/shared.ts"),
 
-			implementation:String::from("SharedService"),
+			implementation: String::from("SharedService"),
 
-			mode:String::from("Delayed"),
+			mode: String::from("Delayed"),
 		},
 		ServiceGraph::Model::Registration {
-			kind:String::from("registerSingleton"),
+			kind: String::from("registerSingleton"),
 
-			service:String::from("localOnlyService"),
+			service: String::from("localOnlyService"),
 
-			symbol:String::from("ILocalOnlyService"),
+			symbol: String::from("ILocalOnlyService"),
 
-			module:String::from("update.ts"),
+			module: String::from("update.ts"),
 
-			side:String::from("browser"),
+			side: String::from("browser"),
 
-			registrant:String::from(
+			registrant: String::from(
 				"vs/workbench/contrib/update/browser/update.contribution.ts",
 			),
 
-			implementation:String::from("LocalOnlyService"),
+			implementation: String::from("LocalOnlyService"),
 
-			mode:String::from("Delayed"),
+			mode: String::from("Delayed"),
 		},
 	];
 
@@ -580,43 +580,43 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 
 	Graph.Consumers = vec![
 		ServiceGraph::Model::Consumer {
-			Service:String::from(
+			Service: String::from(
 				"workbenchIssueService@vs/workbench/contrib/issue/common/issue.ts",
 			),
 
-			Symbol:String::from("IWorkbenchIssueService"),
+			Symbol: String::from("IWorkbenchIssueService"),
 
-			Module:String::from(
+			Module: String::from(
 				"vs/workbench/contrib/extensions/browser/extensionsActions.ts",
 			),
 
-			Context:String::from("browser/common"),
+			Context: String::from("browser/common"),
 		},
 		ServiceGraph::Model::Consumer {
-			Service:String::from(
+			Service: String::from(
 				"workbenchIssueService@vs/workbench/contrib/issue/common/issue.ts",
 			),
 
-			Symbol:String::from("IWorkbenchIssueService"),
+			Symbol: String::from("IWorkbenchIssueService"),
 
-			Module:String::from(
+			Module: String::from(
 				"vs/workbench/contrib/issue/browser/issue.contribution.ts",
 			),
 
-			Context:String::from("browser/common"),
+			Context: String::from("browser/common"),
 		},
 		ServiceGraph::Model::Consumer {
-			Service:String::from(
+			Service: String::from(
 				"localOnlyService@vs/workbench/contrib/update/browser/update.ts",
 			),
 
-			Symbol:String::from("ILocalOnlyService"),
+			Symbol: String::from("ILocalOnlyService"),
 
-			Module:String::from(
+			Module: String::from(
 				"vs/workbench/contrib/update/browser/update.contribution.ts",
 			),
 
-			Context:String::from("browser/common"),
+			Context: String::from("browser/common"),
 		},
 	];
 
@@ -787,14 +787,14 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 	.expect("writes command fixture");
 
 	let Options = ServiceGraph::Options::ServiceGraphOptionsRow {
-		MountainSource:Some(String::from(".")),
+		MountainSource: Some(String::from(".")),
 		..ServiceGraph::Options::ServiceGraphOptionsRow::default()
 	};
 
 	let Graph = ServiceGraph::BuildTauriStateGraph::Fn(&Root, &Options)
 		.expect("derives the Tauri state graph");
 
-	let mut ProviderTypes:Vec<String> = Graph
+	let mut ProviderTypes: Vec<String> = Graph
 		.Providers
 		.iter()
 		.filter_map(|Provider| Provider.Type.clone())
@@ -825,68 +825,68 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 	let Result = Result_With(
 		ServiceGraph::Analysis::ServiceGraphAnalysis {
-			Unused:vec![
+			Unused: vec![
 				ServiceGraph::Model::UnusedService {
-					id:String::from("browserOnly"),
+					id: String::from("browserOnly"),
 
-					symbol:String::from("IBrowserOnly"),
+					symbol: String::from("IBrowserOnly"),
 
-					module:String::from("m1"),
+					module: String::from("m1"),
 
-					side:String::from("browser"),
+					side: String::from("browser"),
 
-					registrations:vec![
+					registrations: vec![
 						ServiceGraph::Model::UnusedRegistration {
-							registrant:String::from("r1"),
+							registrant: String::from("r1"),
 
-							mode:String::from("Delayed"),
+							mode: String::from("Delayed"),
 
-							kind:String::from("registerSingleton"),
+							kind: String::from("registerSingleton"),
 						},
 					],
 				},
 				ServiceGraph::Model::UnusedService {
-					id:String::from("nodeOnly"),
+					id: String::from("nodeOnly"),
 
-					symbol:String::from("INodeOnly"),
+					symbol: String::from("INodeOnly"),
 
-					module:String::from("m2"),
+					module: String::from("m2"),
 
-					side:String::from("node"),
+					side: String::from("node"),
 
-					registrations:Vec::new(),
+					registrations: Vec::new(),
 				},
 				ServiceGraph::Model::UnusedService {
-					id:String::from("bothSides"),
+					id: String::from("bothSides"),
 
-					symbol:String::from("IBothSides"),
+					symbol: String::from("IBothSides"),
 
-					module:String::from("m3"),
+					module: String::from("m3"),
 
-					side:String::from("both"),
+					side: String::from("both"),
 
-					registrations:Vec::new(),
+					registrations: Vec::new(),
 				},
 				ServiceGraph::Model::UnusedService {
-					id:String::from("unknownSide"),
+					id: String::from("unknownSide"),
 
-					symbol:String::from("IUnknownSide"),
+					symbol: String::from("IUnknownSide"),
 
-					module:String::from("m4"),
+					module: String::from("m4"),
 
-					side:String::from("unknown"),
+					side: String::from("unknown"),
 
-					registrations:Vec::new(),
+					registrations: Vec::new(),
 				},
 			],
 
-			DynamicOnly:Vec::new(),
+			DynamicOnly: Vec::new(),
 
-			DuplicateIDs:Vec::new(),
+			DuplicateIDs: Vec::new(),
 
-			DuplicateSymbols:Vec::new(),
+			DuplicateSymbols: Vec::new(),
 
-			MultiRegistrant:Vec::new(),
+			MultiRegistrant: Vec::new(),
 		},
 		Empty_Graph(),
 	);
@@ -894,7 +894,7 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 	let Browser = ServiceGraph::ProfileReachability::Fn(
 		&Result,
 		&ServiceGraph::Profile::ServiceGraphProfile {
-			ReachableSides:vec![String::from("browser")],
+			ReachableSides: vec![String::from("browser")],
 			..ServiceGraph::Profile::ServiceGraphProfile::default()
 		},
 	);
@@ -916,9 +916,9 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 		ServiceGraph::ProfileReachability::Fn(
 			&Result,
 			&ServiceGraph::Profile::ServiceGraphProfile {
-				ReachableSides:vec![String::from("node")],
-				DisabledModules:Vec::new(),
-				IncludeUnknown:true,
+				ReachableSides: vec![String::from("node")],
+				DisabledModules: Vec::new(),
+				IncludeUnknown: true,
 			},
 		)
 		.pruneCandidates

@@ -15,8 +15,8 @@
 //!   a `SkyEvent/<wire>` Event entry naming its variant; the expected count
 //!   comes from the SurfaceDescriptor measurement `SkyEvent` family.
 //! - `Reverse_Routes_Covered`: every derived reverse route row has a
-//!   `Reverse/<key>/<kind>` entry and is a method/event of the `Reverse`
-//!   duplex channel; notification/request counts are derived from the rows.
+//!   `Reverse/<key>/<kind>` entry and is a method/event of the `Reverse` duplex
+//!   channel; notification/request counts are derived from the rows.
 //! - `Handlers_Covered`: every HandlerRegistry row is the `Handler.Wire` of
 //!   some manifest entry; the row-set coverage helper detects missing or extra
 //!   handler rows.
@@ -25,24 +25,24 @@
 //!   both.
 //! - `ChannelServer_Covered`: every ChannelServer `CHANNELS` pair either
 //!   aliases an `IPC/<prefix>` channel or is a classified `ChannelServer` row.
-//! - `Protocol_MainThread_Covered`: every derived ExtHostRPC handler shape is
-//!   a channel or classified empty shape, every method and dispatch row names
-//!   a handler shape, every gap names a handler surface, every Common Domain
+//! - `Protocol_MainThread_Covered`: every derived ExtHostRPC handler shape is a
+//!   channel or classified empty shape, every method and dispatch row names a
+//!   handler shape, every gap names a handler surface, every Common Domain
 //!   Route row is classified, and every derived MainThreadProtocol shape with
 //!   methods is a channel/gap and dispatch row; counts come from the derived
 //!   rows, not hand literals.
 //! - `Rest_Facts_Classified`: every Rest channel, proxy, surface and command
-//!   fact row is covered or classified exactly once; counts come from the
-//!   fact rows, not hand literals.
+//!   fact row is covered or classified exactly once; counts come from the fact
+//!   rows, not hand literals.
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
 //!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
 //!   `push_str`/`Hosted::Rust` text splicing.
 //! - `Policy_Rows_Covered`: the SurfaceDescriptor projection carries every
-//!   SwallowPolicy row (pattern + `SWALLOW/DISCARD:<Owner>` Guard),
-//!   SkyEvent row (Shape SkyEvent, Member = wire) and DisablePolicy row
-//!   (3 Witness + 2 Retained from Common::Disable::Policy, Implementation
-//!   Disabled, State Owned, Verification None), plus Reverse rows with proxy
-//!   Handle/Key fields; counts come from the Common owners.
+//!   SwallowPolicy row (pattern + `SWALLOW/DISCARD:<Owner>` Guard), SkyEvent
+//!   row (Shape SkyEvent, Member = wire) and DisablePolicy row (3 Witness + 2
+//!   Retained from Common::Disable::Policy, Implementation Disabled, State
+//!   Owned, Verification None), plus Reverse rows with proxy Handle/Key fields;
+//!   counts come from the Common owners.
 //! - `Coverage_Negative`: the row-set coverage helper rejects an empty
 //!   expectation and reports missing and extra rows (negative control).
 //! - `SurfaceGraph` (`Graph_Edges_Match_Closure_Graph_One_To_One`,

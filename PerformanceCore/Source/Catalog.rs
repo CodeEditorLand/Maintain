@@ -501,15 +501,15 @@ pub fn Rows() -> &'static [Benchmark] {
 }
 
 /// Look one benchmark up by stable ID.
-pub fn Find(ID:&str) -> Option<&'static Benchmark> {
+pub fn Find(ID: &str) -> Option<&'static Benchmark> {
 	Rows().iter().find(|Each| Each.ID == ID)
 }
 
 /// Structural catalog findings; empty means the table is valid.
 pub fn Validate() -> Vec<String> {
-	let mut Findings:Vec<String> = Vec::new();
+	let mut Findings: Vec<String> = Vec::new();
 
-	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in Rows() {
 		if Row.ID.is_empty() || !Seen.insert(Row.ID) {

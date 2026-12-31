@@ -33,51 +33,51 @@ pub mod Environment;
 pub mod Binding;
 
 /// Report schema of the production-parity lane.
-pub const SCHEMA:&str = "land.production-parity.report/1";
+pub const SCHEMA: &str = "land.production-parity.report/1";
 
 /// Lane identifier.
-pub const LANE:&str = "production-parity";
+pub const LANE: &str = "production-parity";
 
 /// Default CDP port of the lane.
-pub const DEFAULT_CDP_PORT:u16 = 9333;
+pub const DEFAULT_CDP_PORT: u16 = 9333;
 
 /// Prettier extension identifier.
-pub const PRETTIER_EXTENSION_ID:&str = "esbenp.prettier-vscode";
+pub const PRETTIER_EXTENSION_ID: &str = "esbenp.prettier-vscode";
 
 /// Git extension identifier.
-pub const GIT_EXTENSION_ID:&str = "vscode.git";
+pub const GIT_EXTENSION_ID: &str = "vscode.git";
 
 /// Options for one plan report.
 #[derive(Clone, Debug)]
 pub struct Options {
 	/// Packaged app directory to inspect.
-	pub Package_Directory:PathBuf,
+	pub Package_Directory: PathBuf,
 
 	/// Extension directory the run would use.
-	pub Extension_Source:PathBuf,
+	pub Extension_Source: PathBuf,
 
 	/// `snapshot` or `live`.
-	pub Extension_Mode:String,
+	pub Extension_Mode: String,
 
 	/// Root under which `plan-<timestamp>` run directories are planned.
-	pub Runs_Directory:PathBuf,
+	pub Runs_Directory: PathBuf,
 
 	/// Generated timestamp (UTC RFC 3339 milliseconds).
-	pub Generated_At:String,
+	pub Generated_At: String,
 
 	/// Log locate options (explicit path or logs directory override).
-	pub Log_Options:super::Log::Locate::Options,
+	pub Log_Options: super::Log::Locate::Options,
 }
 
 /// Reads one JSON file, returning `None` when absent or malformed.
-fn Read_JSON(Path:&Path) -> Option<Value> {
+fn Read_JSON(Path: &Path) -> Option<Value> {
 	let Handle = std::fs::File::open(Path).ok()?;
 
 	serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
 }
 
 /// Reads one optional JSON field, preferring the first present spelling.
-fn Pick<'A>(Document:&'A Value, Keys:&[&str]) -> Option<&'A Value> {
+fn Pick<'A>(Document: &'A Value, Keys: &[&str]) -> Option<&'A Value> {
 	for Key in Keys {
 		if let Some(Value) = Document.get(*Key) {
 			if !Value.is_null() {
@@ -90,12 +90,12 @@ fn Pick<'A>(Document:&'A Value, Keys:&[&str]) -> Option<&'A Value> {
 }
 
 /// Turns an optional JSON value into a JSON null when absent.
-fn Or_Null(Value:Option<&Value>) -> Value {
+fn Or_Null(Value: Option<&Value>) -> Value {
 	Value.cloned().unwrap_or(Value::Null)
 }
 
 /// Formats one epoch-millisecond stamp as UTC RFC 3339 milliseconds.
-fn Iso_Millis(Milliseconds:u128) -> String {
+fn Iso_Millis(Milliseconds: u128) -> String {
 	chrono::DateTime::<chrono::Utc>::from_timestamp_millis(
 		Milliseconds.min(i64::MAX as u128) as i64,
 	)
@@ -104,12 +104,12 @@ fn Iso_Millis(Milliseconds:u128) -> String {
 }
 
 /// Formats a generated timestamp for a run directory name.
-pub fn Timestamp_For_File(Generated_At:&str) -> String {
+pub fn Timestamp_For_File(Generated_At: &str) -> String {
 	Generated_At.replace([':', '.'], "-")
 }
 
 /// Reads the packaged-app evidence of one directory.
-pub fn Inspect_Package(Package_Directory:&Path) -> Value {
+pub fn Inspect_Package(Package_Directory: &Path) -> Value {
 	let Resolved = std::path::absolute(Package_Directory)
 		.unwrap_or_else(|_| Package_Directory.to_path_buf());
 
@@ -181,7 +181,7 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 		Builtin_Git_Candidates.iter().any(|Candidate| Candidate.exists());
 
 	let Build = if Build_Exists {
-		let Keys:Vec<String> = Build_Document
+		let Keys: Vec<String> = Build_Document
 			.as_ref()
 			.and_then(Value::as_object)
 			.map(|Object| Object.keys().take(40).cloned().collect())
@@ -238,16 +238,16 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 }
 
 /// Reads the extension-directory evidence of one directory.
-pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
+pub fn Read_Extension_Directory(Extensions_Directory: &Path) -> Value {
 	let Directory = Extensions_Directory.display().to_string();
 
 	let Exists = Extensions_Directory.exists();
 
-	let mut Extension_Directories:Vec<String> = Vec::new();
+	let mut Extension_Directories: Vec<String> = Vec::new();
 
-	let mut Candidates:Vec<Value> = Vec::new();
+	let mut Candidates: Vec<Value> = Vec::new();
 
-	let mut Valid:Vec<(String, String, String)> = Vec::new();
+	let mut Valid: Vec<(String, String, String)> = Vec::new();
 
 	if Exists {
 		if let Ok(Entries) = std::fs::read_dir(Extensions_Directory) {
@@ -278,7 +278,7 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 
 					let mut Manifest_Publisher = String::new();
 
-					let mut Candidate_Error:Option<String> = None;
+					let mut Candidate_Error: Option<String> = None;
 
 					match std::fs::File::open(&Package_Path).ok().and_then(
 						|Handle| {
@@ -369,8 +369,8 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 }
 
 /// Compares two dotted version strings numerically.
-fn Version_Order(Left:&str, Right:&str) -> std::cmp::Ordering {
-	let Parts = |Text:&str| -> Vec<u32> {
+fn Version_Order(Left: &str, Right: &str) -> std::cmp::Ordering {
+	let Parts = |Text: &str| -> Vec<u32> {
 		Text.split(|Character| {
 			Character == '.' || Character == '-' || Character == '+'
 		})
@@ -438,11 +438,11 @@ pub fn Limitations() -> Vec<String> {
 
 /// Builds the validation JSON block from the pure gate.
 pub fn Validation_JSON(
-	Gate:&Environment::Gate,
+	Gate: &Environment::Gate,
 
-	Launch_Environment:&BBTreeMap<String, String>,
+	Launch_Environment: &BBTreeMap<String, String>,
 
-	Extension_Mode:&str,
+	Extension_Mode: &str,
 ) -> Value {
 	let mut Checks = serde_json::Map::new();
 
@@ -501,9 +501,9 @@ pub fn Validation_JSON(
 
 /// Builds the complete `land.production-parity.report/1` plan report.
 pub fn Build_Plan(
-	Options:&Options,
+	Options: &Options,
 
-	Log_Environment:&super::Log::Locate::Environment,
+	Log_Environment: &super::Log::Locate::Environment,
 ) -> Result<Value, String> {
 	let Generated_At = Options.Generated_At.clone();
 
@@ -543,17 +543,17 @@ pub fn Build_Plan(
 		&Package_Info,
 		&Extension_Evidence,
 		&Binding::Request {
-			Expected_SHA256:None,
+			Expected_SHA256: None,
 
-			Expected_PID:None,
+			Expected_PID: None,
 
-			Expected_Extension_Root:None,
+			Expected_Extension_Root: None,
 
-			Require_Prettier:false,
+			Require_Prettier: false,
 
-			Require_Launch:false,
+			Require_Launch: false,
 
-			Process_ID:None,
+			Process_ID: None,
 		},
 	);
 
@@ -615,21 +615,22 @@ mod Tests {
 
 	#[test]
 	fn reads_large_json_and_rejects_malformed() {
-		let Root = TestSupport::Scratch::Dir::Fn("land-scenario-parity-json", "root");
+		let Root =
+			TestSupport::Scratch::Dir::Fn("land-scenario-parity-json", "root");
 
 		let At = Root.join("large.json");
 
 		let Padding = "x".repeat(200_000);
 
-		std::fs::write(
-			&At,
-			format!("{{\"pad\":\"{Padding}\",\"value\":7}}"),
-		)
-		.expect("write json");
+		std::fs::write(&At, format!("{{\"pad\":\"{Padding}\",\"value\":7}}"))
+			.expect("write json");
 
 		let Value = Read_JSON(&At).expect("read large json");
 
-		assert_eq!(Value.get("value").and_then(serde_json::Value::as_u64), Some(7));
+		assert_eq!(
+			Value.get("value").and_then(serde_json::Value::as_u64),
+			Some(7)
+		);
 
 		assert!(Read_JSON(&Root.join("missing.json")).is_none());
 
@@ -641,7 +642,7 @@ mod Tests {
 
 		let Invalid = Root.join("invalid.json");
 
-		std::fs::write(&Invalid, [0xffu8]).expect("write invalid");
+		std::fs::write(&Invalid, [0xFFu8]).expect("write invalid");
 
 		assert!(Read_JSON(&Invalid).is_none());
 
@@ -649,11 +650,12 @@ mod Tests {
 	}
 }
 
-
 /// Validates one Options row: Extension_Mode is required.
-pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 	if Body.Extension_Mode.trim().is_empty() {
-		return Err(String::from("ScenarioOptions: Extension_Mode is required"));
+		return Err(String::from(
+			"ScenarioOptions: Extension_Mode is required",
+		));
 	}
 
 	Ok(())
@@ -664,7 +666,14 @@ Carrier::Define_Container_Kind!(
 	OptionsKind,
 	"ScenarioOptions",
 	Options,
-	Columns = ["Package_Directory", "Extension_Source", "Extension_Mode", "Runs_Directory", "Generated_At", "Log_Options"],
+	Columns = [
+		"Package_Directory",
+		"Extension_Source",
+		"Extension_Mode",
+		"Runs_Directory",
+		"Generated_At",
+		"Log_Options"
+	],
 	Validate = Validate_Options
 );
 /// Canonical Container row for one Options.
@@ -673,7 +682,10 @@ pub type OptionsContainer = Carrier::Row<OptionsKind>;
 impl Options {
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
-		OptionsContainer::From_Body(format!("ScenarioOptions:{}", self.Extension_Mode), self.clone())
+		OptionsContainer::From_Body(
+			format!("ScenarioOptions:{}", self.Extension_Mode),
+			self.clone(),
+		)
 	}
 }
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Run(Root)` and `Run_Cancellable(Root, Cancel)` keep the task-417 Rest Fact
-//!   stage probe (`Rest::CLI::Run::Inspect::Fact::Stage::Probe`) and stage
+//! - `Run(Root)` and `Run_Cancellable(Root, Cancel)` keep the task-417 Rest
+//!   Fact stage probe (`Rest::CLI::Run::Inspect::Fact::Stage::Probe`) and stage
 //!   telemetry: a hit reports `Hit`/`Current` with the semantic input and
 //!   committed-state output digests and returns without spawning `Rest`; a miss
 //!   delegates the spawn to the single runner `Generator::Facts::Rest`, then
@@ -22,7 +22,7 @@ use std::{
 ///
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
-pub fn Run(Root:&Path) -> Result<(), String> {
+pub fn Run(Root: &Path) -> Result<(), String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let (Outcome, Cache, Why, Input_Digest, Output_Digest) =
@@ -123,7 +123,7 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 ///
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
 /// exit detail or the cancellation message.
-pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
+pub fn Run_Cancellable(Root: &Path, Cancel: &AtomicBool) -> Result<(), String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let (Outcome, Cache, Why, Input_Digest, Output_Digest) =
@@ -150,7 +150,9 @@ pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 						Cache,
 						Why,
 					} => {
-						let Outcome = ::Generator::Facts::Rest::Run_Cancellable(Root, Cancel);
+						let Outcome = ::Generator::Facts::Rest::Run_Cancellable(
+							Root, Cancel,
+						);
 
 						let Why = match &Outcome {
 							Ok(()) => Why,

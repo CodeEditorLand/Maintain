@@ -29,7 +29,7 @@
 /// Returns `Generator::Runtime::Error::Enum::Refused` when the Land root cannot
 /// be resolved, the Tokio runtime cannot start, the Rest `Watch --Live` verb
 /// cannot be parsed, or the watcher returns an error.
-pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> ErrorResultType<()> {
+pub fn Fn(Port: Option<u16>, Variant: Option<String>) -> ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let From_Env = Hosted::Environment::Read::String("LiveReloadPort");
@@ -59,7 +59,9 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> ErrorResultType<()> {
 		Rest::CLI::Run::Fn::Fn(Some(Verb)),
 	)
 	.map_err(|Cause| {
-		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!("watch: {Cause}"))
+		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
+			"watch: {Cause}"
+		))
 	})
 }
 

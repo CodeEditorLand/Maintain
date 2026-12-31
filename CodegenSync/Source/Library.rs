@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen contexts Sync as modules;
-//!   callers reach them through the external crate path `::CodegenSync::<Context>`.
+//! - Declares the self-contained Codegen contexts Sync as modules; callers
+//!   reach them through the external crate path `::CodegenSync::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

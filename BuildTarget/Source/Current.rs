@@ -5,16 +5,20 @@
 /// unsupported or unknown pair reports `unknown` and `false`.
 pub fn Fn() -> crate::Architecture::BuildTargetArchitecture {
 	match crate::Supported::Find(std::env::consts::OS, std::env::consts::ARCH) {
-		Some(Row) if Row.IsSupported => crate::Architecture::BuildTargetArchitecture {
-			Triple:Row.Triple.to_string(),
-			Name:Row.Name.to_string(),
-			IsSupported:true,
+		Some(Row) if Row.IsSupported => {
+			crate::Architecture::BuildTargetArchitecture {
+				Triple: Row.Triple.to_string(),
+				Name: Row.Name.to_string(),
+				IsSupported: true,
+			}
 		},
 
-		_ => crate::Architecture::BuildTargetArchitecture {
-			Triple:"unknown".to_string(),
-			Name:"Unknown".to_string(),
-			IsSupported:false,
+		_ => {
+			crate::Architecture::BuildTargetArchitecture {
+				Triple: "unknown".to_string(),
+				Name: "Unknown".to_string(),
+				IsSupported: false,
+			}
 		},
 	}
 }

@@ -29,10 +29,10 @@ pub mod Use_ast_grep {
 	}
 
 	/// The tool name the Console declares.
-	pub const TOOL:&str = "ast-grep";
+	pub const TOOL: &str = "ast-grep";
 
 	/// The crate spelling behind the tool.
-	pub const CRATE:&str = "ast_grep";
+	pub const CRATE: &str = "ast_grep";
 
 	/// Proof that the tool was declared; construct through `New`.
 	pub struct Token(sealed::Brand);

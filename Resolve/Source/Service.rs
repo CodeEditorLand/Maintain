@@ -14,28 +14,28 @@
 pub struct ResolveService {
 	/// The fact's own key, pinned to the producer's `ID` spelling.
 	#[serde(rename = "ID")]
-	pub ID:String,
+	pub ID: String,
 
 	/// The symbol the service is exposed as; empty when absent.
 	#[serde(default)]
-	pub Symbol:String,
+	pub Symbol: String,
 
 	/// The module that declares the service; empty when absent.
 	#[serde(default)]
-	pub Module:String,
+	pub Module: String,
 
 	/// The side the service runs on, `node` or `browser`; empty when absent.
 	#[serde(default)]
-	pub Side:String,
+	pub Side: String,
 
 	/// How many services depend on this one; zero when absent.
 	#[serde(default)]
-	pub Dependents:usize,
+	pub Dependents: usize,
 
 	/// How the container resolves it. Absent means the fact cannot become a
 	/// record.
 	#[serde(default)]
-	pub Resolution:Option<Resolution::ResolveResolution>,
+	pub Resolution: Option<Resolution::ResolveResolution>,
 }
 
 use serde::Deserialize;

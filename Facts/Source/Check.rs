@@ -12,12 +12,12 @@ pub type Report = ::Generator::Facts::Check::Report;
 pub fn Invalidate() { ::Generator::Facts::Check::Invalidate() }
 
 /// Semantic digest of the store state the freshness check reads.
-pub fn Store_Digest(Root:&Path) -> String {
+pub fn Store_Digest(Root: &Path) -> String {
 	::Generator::Facts::Check::Store_Digest(Root)
 }
 
 /// Read-only freshness check of the generated fact tree.
-pub fn Fn(Root:&Path, Deep:bool) -> Report {
+pub fn Fn(Root: &Path, Deep: bool) -> Report {
 	::Generator::Facts::Check::Fn(Root, Deep)
 }
 

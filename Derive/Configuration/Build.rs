@@ -36,6 +36,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-	Ok(())
-}
+fn main() -> Result<(), Box<dyn std::error::Error>> { Ok(()) }

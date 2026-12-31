@@ -15,18 +15,18 @@
 
 /// Per-profile reachability over a validation result.
 pub fn Fn(
-	Validation:&crate::Result::ServiceGraphResultRow,
+	Validation: &crate::Result::ServiceGraphResultRow,
 
-	Profile:&crate::Profile::ServiceGraphProfile,
+	Profile: &crate::Profile::ServiceGraphProfile,
 ) -> crate::ProfileResult::ServiceGraphProfileResult {
-	let Sides:Vec<String> = Profile
+	let Sides: Vec<String> = Profile
 		.ReachableSides
 		.iter()
 		.map(|Side| Side.trim().to_lowercase())
 		.filter(|Side| !Side.is_empty())
 		.collect();
 
-	let Reachable = |Side:&str| {
+	let Reachable = |Side: &str| {
 		Side == "both"
 			|| Sides.iter().any(|Each| Each == Side)
 			|| (Side == "unknown" && Profile.IncludeUnknown)
@@ -50,22 +50,22 @@ pub fn Fn(
 		.filter(|Service| Reachable(&Service.side))
 		.map(|Service| {
 			crate::ProfileResult::PruneCandidate {
-				id:Service.id.clone(),
+				id: Service.id.clone(),
 
-				module:Service.module.clone(),
+				module: Service.module.clone(),
 
-				side:Service.side.clone(),
+				side: Service.side.clone(),
 
-				registrations:Service.registrations.clone(),
+				registrations: Service.registrations.clone(),
 			}
 		})
 		.collect();
 
 	crate::ProfileResult::ServiceGraphProfileResult {
-		reachableSides:Sides,
+		reachableSides: Sides,
 
-		pruneCandidates:PruneCandidates,
+		pruneCandidates: PruneCandidates,
 
-		disabledImpact:DisabledImpact,
+		disabledImpact: DisabledImpact,
 	}
 }

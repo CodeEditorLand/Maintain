@@ -28,19 +28,21 @@
 /// (prefix, capability) and Alias (channel, prefix). Keys are unique within
 /// each kind; values carry the structured fields for typed renderers.
 pub fn Channel_Route_Decisions() -> Vec<Decision> {
-	let mut Out:Vec<Decision> = Vec::new();
+	let mut Out: Vec<Decision> = Vec::new();
 
 	for (Channel, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
 		Out.push(Decision {
-			Kind:String::from("ChannelRouteSwallow"),
+			Kind: String::from("ChannelRouteSwallow"),
 
-			Key:format!("{Channel}|{Kind}|{Owner}"),
+			Key: format!("{Channel}|{Kind}|{Owner}"),
 
-			Value:format!("Channel={Channel};Kind={Kind};Owner={Owner}"),
+			Value: format!("Channel={Channel};Kind={Kind};Owner={Owner}"),
 
-			Reason:String::from("Channel route swallow policy row (renderer provider kind and owner)"),
+			Reason: String::from(
+				"Channel route swallow policy row (renderer provider kind and owner)",
+			),
 
-			Provenance:String::from("Common.IPC.Channel.Route.Swallow"),
+			Provenance: String::from("Common.IPC.Channel.Route.Swallow"),
 		});
 	}
 
@@ -60,15 +62,17 @@ pub fn Channel_Route_Decisions() -> Vec<Decision> {
 
 	for (Channel, Prefix) in Common::IPC::Channel::Route::Alias {
 		Out.push(Decision {
-			Kind:String::from("ChannelRouteAlias"),
+			Kind: String::from("ChannelRouteAlias"),
 
-			Key:(*Channel).to_string(),
+			Key: (*Channel).to_string(),
 
-			Value:format!("Prefix={Prefix}"),
+			Value: format!("Prefix={Prefix}"),
 
-			Reason:String::from("Channel route alias policy row (channel id to Mountain wire prefix)"),
+			Reason: String::from(
+				"Channel route alias policy row (channel id to Mountain wire prefix)",
+			),
 
-			Provenance:String::from("Common.IPC.Channel.Route.Alias"),
+			Provenance: String::from("Common.IPC.Channel.Route.Alias"),
 		});
 	}
 
@@ -77,22 +81,22 @@ pub fn Channel_Route_Decisions() -> Vec<Decision> {
 
 /// Build the authored operation-class decision rows.
 pub fn Operation_Class_Decisions() -> Vec<Decision> {
-	let mut Out:Vec<Decision> = Vec::new();
+	let mut Out: Vec<Decision> = Vec::new();
 
 	for Each in Operation_Classes {
 		Out.push(Decision {
-			Kind:String::from("OperationClass"),
+			Kind: String::from("OperationClass"),
 
-			Key:Each.Class.to_string(),
+			Key: Each.Class.to_string(),
 
-			Value:format!(
+			Value: format!(
 				"TimeoutMs={};RetryMs={}",
 				Each.Timeout_Milliseconds, Each.Retry_Milliseconds
 			),
 
-			Reason:Each.Reason.to_string(),
+			Reason: Each.Reason.to_string(),
 
-			Provenance:String::from("Hosted.Backoff.Policy#Operation_Classes"),
+			Provenance: String::from("Hosted.Backoff.Policy#Operation_Classes"),
 		});
 	}
 

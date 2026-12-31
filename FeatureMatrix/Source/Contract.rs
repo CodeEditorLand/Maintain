@@ -14,27 +14,27 @@
 use std::path::{Path, PathBuf};
 
 /// Bump when a semantic change alters the view or certificate.
-pub const Version:&str = "feature-matrix/2";
+pub const Version: &str = "feature-matrix/2";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
-pub const DomainID:&str = "Maintain::FeatureMatrix";
+pub const DomainID: &str = "Maintain::FeatureMatrix";
 
 /// Generated artifact directory, relative to the Land root.
-pub const ArtifactDirectory:&str = ".config/land/generated/feature-matrix";
+pub const ArtifactDirectory: &str = ".config/land/generated/feature-matrix";
 
 /// Mountain's Cargo manifest: the `[features]` table every profile targets.
-pub const MountainManifest:&str = "Element/Mountain/Cargo.toml";
+pub const MountainManifest: &str = "Element/Mountain/Cargo.toml";
 
 /// Mountain's authored Rust source tree: where `cfg(feature = "...")` gates
 /// live.
-pub const MountainSource:&str = "Element/Mountain/Configuration/Source";
+pub const MountainSource: &str = "Element/Mountain/Configuration/Source";
 
 /// Fact table keys joined into the matrix counts, each resolved to a typed
 /// row table in `Target/Knowledge.redb` and required in every knowledge store.
 /// The `schemas` and `consumers` keys are deliberately excluded from the count
 /// map: the former is a payload schema corpus, the latter an edge list already
 /// covered by the service graph.
-pub const FactTables:&[&str] = &[
+pub const FactTables: &[&str] = &[
 	"services",
 	"channels",
 	"commands",
@@ -54,15 +54,15 @@ pub const FactTables:&[&str] = &[
 /// records a count of 0 — no rows are fabricated. When present the table is
 /// counted exactly like a required table; a malformed optional table is still
 /// an error.
-pub const OptionalFactTables:&[&str] = &["packages"];
+pub const OptionalFactTables: &[&str] = &["packages"];
 
 /// Fact tables whose rows carry a `Side` (`browser`/`node`/`both`/`unknown`).
-pub const SidedTables:&[&str] = &["services", "channels", "commands"];
+pub const SidedTables: &[&str] = &["services", "channels", "commands"];
 
 /// Inputs hashed into the engine fingerprint, in a fixed order. Every direct
 /// file the derivation reads is listed here (the profile environments and the
 /// fact tables are expanded as directories).
-pub const FingerprintFiles:&[&str] = &[
+pub const FingerprintFiles: &[&str] = &[
 	".config/land/profiles.toml",
 	".config/land/generated/pairings.toml",
 	".config/land/generated/Profile_Descriptors.rs",
@@ -70,7 +70,7 @@ pub const FingerprintFiles:&[&str] = &[
 ];
 
 /// Inputs hashed into the engine fingerprint as directories, in a fixed order.
-pub const FingerprintDirectories:&[&str] = &[
+pub const FingerprintDirectories: &[&str] = &[
 	".config/land/generated/profiles",
 	"Element/Maintain/Configuration/Source/FeatureCore",
 	"Element/Maintain/FeatureCore/Source",
@@ -80,7 +80,7 @@ pub const FingerprintDirectories:&[&str] = &[
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.
-pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
+pub fn Join(Root: &Path, Relative: &str) -> PathBuf {
 	let mut Out = Root.to_path_buf();
 
 	for Part in Relative.split('/') {
@@ -91,5 +91,3 @@ pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
 
 	Out
 }
-
-

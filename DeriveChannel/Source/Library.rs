@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts Channel, SkyChannel, SkyEvent, Handler, Provider as modules;
-//!   callers reach them through the external crate path `::DeriveChannel::<Context>`.
+//! - Declares the self-contained Derive contexts Channel, SkyChannel, SkyEvent,
+//!   Handler, Provider as modules; callers reach them through the external
+//!   crate path `::DeriveChannel::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

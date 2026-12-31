@@ -13,7 +13,7 @@
 //! - Only `const` declarations with a bare identifier argument.
 
 /// Parse `refineServiceDecorator` aliases: local X -> base Y.
-pub fn Fn(Text:&str) -> BBTreeMap<String, String> {
+pub fn Fn(Text: &str) -> BBTreeMap<String, String> {
 	crate::ParseFile::Fn(Text, "File.ts").Refined
 }
 

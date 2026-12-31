@@ -1,6 +1,7 @@
 //! # BuildFallback: the values a build falls back to
 //!
-//! Classification (Container/Carrier/Ontology): build mechanism descriptor — default literals are typed value Atoms, not Container rows.
+//! Classification (Container/Carrier/Ontology): build mechanism descriptor —
+//! default literals are typed value Atoms, not Container rows.
 //!
 //! ## Contract
 //!
@@ -33,7 +34,7 @@
 )]
 
 /// The project directory a build falls back to.
-pub const Const:&str = "Element/Mountain";
+pub const Const: &str = "Element/Mountain";
 
 pub mod Name;
 

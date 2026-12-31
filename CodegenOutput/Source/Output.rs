@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the output children `Batch` and `Prune`; owns no definition.
+//! - `Schema index`: declares the output children `Batch` and `Prune`; owns no
+//!   definition.
 //! - The codegen write stage (`Eliminated`) lives in the lower `Generator`
 //!   crate's `Generator::Codegen::Output`; consumers import it through
 //!   `::Generator::Codegen::Output::Eliminated`.

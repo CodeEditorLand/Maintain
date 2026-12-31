@@ -13,4 +13,4 @@
 //!   identifier.
 
 /// The bundle identifier prefix a build falls back to.
-pub const Const:&str = "land.editor.binary";
+pub const Const: &str = "land.editor.binary";

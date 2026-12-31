@@ -1,4 +1,3 @@
-
 //! # BuildTarget::Architecture: one supported platform
 //!
 //! ## What this is
@@ -22,11 +21,11 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuildTargetArchitecture {
 	/// The full Rust target triple.
-	pub Triple:String,
+	pub Triple: String,
 
 	/// The human-readable platform name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Whether a release build is supported on this platform.
-	pub IsSupported:bool,
+	pub IsSupported: bool,
 }

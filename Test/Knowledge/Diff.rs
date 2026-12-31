@@ -48,7 +48,7 @@ fn ReadsSelectableBackends() {
 	let Records = Extract::Derive::Fn::Fn(&Text, "linesDiffComputers.ts")
 		.expect("the factory is extracted");
 
-	let Names:Vec<&str> =
+	let Names: Vec<&str> =
 		Records.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(

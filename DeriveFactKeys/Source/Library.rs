@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts FactKeys as modules;
-//!   callers reach them through the external crate path `::DeriveFactKeys::<Context>`.
+//! - Declares the self-contained Derive contexts FactKeys as modules; callers
+//!   reach them through the external crate path `::DeriveFactKeys::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

@@ -5,18 +5,19 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol` in
 //!   `Target/Knowledge.redb`) and the typed authored policy owner
-//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`), derive one
-//!   row for every upstream `MainThread*Shape` method (wire name, ownership,
-//!   parameter shape, payload mapping) in the pure `Derived_Rows` step, render
-//!   the TypeScript module through `Render` wrapped in `Emit::Skip::Fn` keyed
-//!   on the already-computed `Source_Digest` (protocol facts plus policy
-//!   source), the renderer identity/version and the producer, and write
-//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
-//!   `Generator::Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
-//!   false; the shared write stage gates the changed `.ts` output once at its
-//!   real path. A pre-render hit whose existing output still matches its
-//!   recorded SHA-256 skips `Render` and the write and reports unchanged; a
-//!   miss renders, writes and records the pre-render marker on a real run.
+//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`),
+//!   derive one row for every upstream `MainThread*Shape` method (wire name,
+//!   ownership, parameter shape, payload mapping) in the pure `Derived_Rows`
+//!   step, render the TypeScript module through `Render` wrapped in
+//!   `Emit::Skip::Fn` keyed on the already-computed `Source_Digest` (protocol
+//!   facts plus policy source), the renderer identity/version and the producer,
+//!   and write `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
+//!   through `Generator::Codegen::Engine::Emit::Write` only when bytes differ
+//!   and `DryRun` is false; the shared write stage gates the changed `.ts`
+//!   output once at its real path. A pre-render hit whose existing output still
+//!   matches its recorded SHA-256 skips `Render` and the write and reports
+//!   unchanged; a miss renders, writes and records the pre-render marker on a
+//!   real run.
 //! - `Derived_Rows` is the pure derivation: it validates facts and policy,
 //!   reads the stock MainThread customers, and returns the method rows, raw
 //!   method contracts, shape rows, provenance and typed derived rows; `Render`
@@ -59,8 +60,8 @@
 //!   numeric indices) plus compact payload and guard pools; the
 //!   `DecodeMainThreadProtocolString`, `DecodeMainThreadPayload`,
 //!   `DecodeMainThreadGuard` and row decoders reconstruct fresh row objects,
-//!   payload mappings, guards, provider owners and refresh routes with the
-//!   same values, order and types.
+//!   payload mappings, guards, provider owners and refresh routes with the same
+//!   values, order and types.
 //! - The emitted module also carries `MainThreadShapeRows` (one row for every
 //!   upstream `MainThread*` shape, including the three method-less shapes) and
 //!   `MainThreadProtocolDigest` (SHA-256 over the canonical MainContext method
@@ -99,21 +100,21 @@
 pub mod Policy;
 
 mod Constants {
-	pub const Facts:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
+	pub const Facts: &str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 
-	pub const Target:&str =
+	pub const Target: &str =
 		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
 
-	pub const Producer:&str = "Maintain Codegen MainThreadProtocol";
+	pub const Producer: &str = "Maintain Codegen MainThreadProtocol";
 
-	pub const Renderer:&str =
+	pub const Renderer: &str =
 		"Codegen::Generator::MainThreadProtocol::Render/2";
 
-	pub const Provenance:&str = "Maintain.Codegen.MainThreadProtocol";
+	pub const Provenance: &str = "Maintain.Codegen.MainThreadProtocol";
 
-	pub const Direction:&str = "ExtHostToMainThread";
+	pub const Direction: &str = "ExtHostToMainThread";
 
-	pub const StockRoot:&str =
+	pub const StockRoot: &str =
 		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser";
 }
 
@@ -123,7 +124,7 @@ mod Constants {
 ///
 /// Returns `Enum::Manifest` when facts cannot be read, the typed policy cannot
 /// be derived, or the rendered table or write is refused.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -135,7 +136,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		})?;
 
 	let FactsText = serde_json::to_string(&Facts).map_err(|Why| {
-		RuntimeErrorEnum::Manifest(format!("main-thread protocol: facts invalid: {Why}"))
+		RuntimeErrorEnum::Manifest(format!(
+			"main-thread protocol: facts invalid: {Why}"
+		))
 	})?;
 
 	let mut Digest_Input = FactsText.into_bytes();
@@ -165,39 +168,41 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 	if !DryRun {
 		Publish(&Store_Path, &Derived.Store_Rows).map_err(|Why| {
-			RuntimeErrorEnum::Manifest(format!("main-thread protocol derived store: {Why}"))
+			RuntimeErrorEnum::Manifest(format!(
+				"main-thread protocol derived store: {Why}"
+			))
 		})?;
 	}
 
 	Ok(Emitted.Changed)
 }
 
-fn Str(Value:&Value, Key:&str) -> String {
+fn Str(Value: &Value, Key: &str) -> String {
 	Value.get(Key).and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
-fn IsOwner(Owner:&str) -> bool {
+fn IsOwner(Owner: &str) -> bool {
 	matches!(Owner, "StockRenderer" | "Mountain" | "Split")
 }
 
-fn Bare_Method(Method:&str) -> &str {
+fn Bare_Method(Method: &str) -> &str {
 	Method.strip_prefix('$').unwrap_or(Method)
 }
 
 fn Is_Event_Like(
-	Method:&str,
+	Method: &str,
 
-	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
+	Fact: &Store::Upstream::VSCodeProtocolMethod::Type,
 ) -> bool {
 	Fact.Event || Method.starts_with("$emit")
 }
 
-fn Word_Parts(Text:&str) -> Vec<String> {
-	let mut Parts:Vec<String> = Vec::new();
+fn Word_Parts(Text: &str) -> Vec<String> {
+	let mut Parts: Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 
-	let Characters:Vec<char> = Text.chars().collect();
+	let Characters: Vec<char> = Text.chars().collect();
 
 	for (Position, Character) in Characters.iter().enumerate() {
 		if Character.is_ascii_uppercase()
@@ -224,16 +229,16 @@ fn Word_Parts(Text:&str) -> Vec<String> {
 	Parts
 }
 
-fn Shape_Core(Shape:&str) -> String {
+fn Shape_Core(Shape: &str) -> String {
 	let Without_Prefix = Shape.strip_prefix("MainThread").unwrap_or(Shape);
 
 	let Without_Digits = Without_Prefix
-		.trim_end_matches(|Character:char| Character.is_ascii_digit());
+		.trim_end_matches(|Character: char| Character.is_ascii_digit());
 
 	Without_Digits.strip_suffix("Shape").unwrap_or(Without_Digits).to_string()
 }
 
-fn Object_Key(Shape:&str) -> String {
+fn Object_Key(Shape: &str) -> String {
 	let Core = Shape_Core(Shape);
 
 	let Parts = Word_Parts(&Core);
@@ -242,11 +247,11 @@ fn Object_Key(Shape:&str) -> String {
 }
 
 fn Side_Effect_Of(
-	Method:&str,
+	Method: &str,
 
-	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
+	Fact: &Store::Upstream::VSCodeProtocolMethod::Type,
 
-	Owner:&str,
+	Owner: &str,
 ) -> String {
 	if Owner == "Split" {
 		return "NonOverlapping".to_string();
@@ -348,11 +353,11 @@ fn Side_Effect_Of(
 }
 
 fn Event_Forwarding_Of(
-	Event_Like:bool,
+	Event_Like: bool,
 
-	Owner:&str,
+	Owner: &str,
 
-	Has_Refresh:bool,
+	Has_Refresh: bool,
 ) -> String {
 	if !Event_Like {
 		return "None".to_string();
@@ -369,7 +374,7 @@ fn Event_Forwarding_Of(
 	}
 }
 
-fn Guard_Of(Owner:&str) -> Value {
+fn Guard_Of(Owner: &str) -> Value {
 	match Owner {
 		"StockRenderer" => {
 			json!({"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"})
@@ -383,22 +388,22 @@ fn Guard_Of(Owner:&str) -> Value {
 	}
 }
 
-fn Is_Valid_Side_Effect(Value:&str) -> bool {
+fn Is_Valid_Side_Effect(Value: &str) -> bool {
 	matches!(Value, "None" | "StockOnly" | "MountainOnly" | "NonOverlapping")
 }
 
-fn Is_Valid_Event_Forwarding(Value:&str) -> bool {
+fn Is_Valid_Event_Forwarding(Value: &str) -> bool {
 	matches!(Value, "None" | "RawOnly" | "MountainAndSky" | "RefreshRoute")
 }
 
-fn Is_Valid_Origin(Value:&str) -> bool {
+fn Is_Valid_Origin(Value: &str) -> bool {
 	matches!(
 		Value,
 		"ExtHost" | "MountainNative" | "Wind" | "Test" | "Native" | "Any"
 	)
 }
 
-fn Validate_Refresh_Route(Key:&str, Route:&Value, Errors:&mut Vec<String>) {
+fn Validate_Refresh_Route(Key: &str, Route: &Value, Errors: &mut Vec<String>) {
 	if !Route.is_object() {
 		Errors.push(format!(
 			"Ownership.RefreshRoutes.{Key}: Refresh must be an object with Feature, SkyChannel and MountainEffect"
@@ -416,7 +421,7 @@ fn Validate_Refresh_Route(Key:&str, Route:&Value, Errors:&mut Vec<String>) {
 	}
 }
 
-fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
+fn Validate_Contract(Key: &str, Row: &Value, Errors: &mut Vec<String>) {
 	let Owner = Str(Row, "Owner");
 
 	let RawRelay =
@@ -646,7 +651,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 	}
 }
 
-fn Params(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {
+fn Params(Fact: &Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {
 	Fact.Params
 		.iter()
 		.map(|Param| {
@@ -661,13 +666,13 @@ fn Params(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {
 }
 
 fn ValidatePayload(
-	Key:&str,
+	Key: &str,
 
-	Mapping:&Policy::PayloadShape,
+	Mapping: &Policy::PayloadShape,
 
-	Parameters:&[Value],
+	Parameters: &[Value],
 
-	Errors:&mut Vec<String>,
+	Errors: &mut Vec<String>,
 ) -> Option<Value> {
 	match &Mapping.Kind {
 		Policy::PayloadKind::Object(Source) => {
@@ -720,55 +725,55 @@ fn ValidatePayload(
 
 /// Pure derived MainThread protocol rows plus the render inputs they carry.
 struct Derived {
-	Rows:BBTreeMap<String, Value>,
+	Rows: BBTreeMap<String, Value>,
 
-	Raw_Method_Table:BBTreeMap<String, Value>,
+	Raw_Method_Table: BBTreeMap<String, Value>,
 
-	Shape_Rows:Map<String, Value>,
+	Shape_Rows: Map<String, Value>,
 
-	Protocol_Digest:String,
+	Protocol_Digest: String,
 
-	Provenance:Value,
+	Provenance: Value,
 
-	Method_Table:BBTreeMap<String, String>,
+	Method_Table: BBTreeMap<String, String>,
 
-	Legacy_Payload_Aliases:BBTreeMap<String, String>,
+	Legacy_Payload_Aliases: BBTreeMap<String, String>,
 
-	Legacy_Wire_Table:Map<String, Value>,
+	Legacy_Wire_Table: Map<String, Value>,
 
-	SCM_Surfaces:Vec<String>,
+	SCM_Surfaces: Vec<String>,
 
-	Ambiguous_Names:Vec<String>,
+	Ambiguous_Names: Vec<String>,
 
-	Drift_Methods:Vec<String>,
+	Drift_Methods: Vec<String>,
 
-	Stock_Count:usize,
+	Stock_Count: usize,
 
-	Mountain_Count:usize,
+	Mountain_Count: usize,
 
-	Split_Count:usize,
+	Split_Count: usize,
 
-	Await_Renderer_Count:usize,
+	Await_Renderer_Count: usize,
 
-	Reply_Routing_Count:usize,
+	Reply_Routing_Count: usize,
 
-	Authored_Ownership_Count:usize,
+	Authored_Ownership_Count: usize,
 
-	Store_Rows:Vec<Store::Derived::Row::DerivedRowType>,
+	Store_Rows: Vec<Store::Derived::Row::DerivedRowType>,
 }
 
 fn Derived_Rows(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
 
-	Authored:&Policy::MainThreadProtocolPolicy,
+	Authored: &Policy::MainThreadProtocolPolicy,
 
-	Source_Digest:&str,
+	Source_Digest: &str,
 ) -> Result<Derived, String> {
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Upstream:BBTreeMap<
+	let mut Upstream: BBTreeMap<
 		String,
 		(String, String, Store::Upstream::VSCodeProtocolMethod::Type),
 	> = BBTreeMap::new();
@@ -789,13 +794,13 @@ fn Derived_Rows(
 	// --- wire names ------------------------------------------------------
 	let Wire = &Authored.WireDerivation;
 
-	let SCMSurfaces:Vec<String> =
+	let SCMSurfaces: Vec<String> =
 		Wire.SCMSurfaces.iter().map(|Each| (*Each).to_string()).collect();
 
-	let AmbiguousNames:Vec<String> =
+	let AmbiguousNames: Vec<String> =
 		Wire.AmbiguousNames.iter().map(|Each| (*Each).to_string()).collect();
 
-	let mut MethodTable:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut MethodTable: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Key, (Shape, Method, _)) in &Upstream {
 		let Bare = Method.strip_prefix('$').unwrap_or(Method);
@@ -979,7 +984,7 @@ fn Derived_Rows(
 		}
 	}
 
-	let mut Bare_Methods:BBTreeSet<String> = BBTreeSet::new();
+	let mut Bare_Methods: BBTreeSet<String> = BBTreeSet::new();
 
 	for (_, Method, _) in Upstream.values() {
 		Bare_Methods.insert(Bare_Method(Method).to_string());
@@ -1048,13 +1053,14 @@ fn Derived_Rows(
 	// --- payload mappings ------------------------------------------------
 	let PayloadPolicy = Authored.PayloadShapes;
 
-	let mut PayloadByKey:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut PayloadByKey: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut PayloadByMethod:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut PayloadByMethod: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut LegacyPayloadByMethod:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut LegacyPayloadByMethod: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut Legacy_Payload_Aliases:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Legacy_Payload_Aliases: BBTreeMap<String, String> =
+		BBTreeMap::new();
 
 	for Mapping in PayloadPolicy.iter() {
 		let Key = Mapping.Method;
@@ -1096,7 +1102,7 @@ fn Derived_Rows(
 			continue;
 		}
 
-		let Targets:Vec<String> = if Key.contains('/') {
+		let Targets: Vec<String> = if Key.contains('/') {
 			if Upstream.contains_key(Key) {
 				vec![Key.to_string()]
 			} else {
@@ -1172,9 +1178,9 @@ fn Derived_Rows(
 	}
 
 	// --- rows ------------------------------------------------------------
-	let mut Rows:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut Rows: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut Store_Rows:Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
+	let mut Store_Rows: Vec<Store::Derived::Row::DerivedRowType> = Vec::new();
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
 		let Customer = StockCustomers.get(Shape).and_then(|Customers| {
@@ -1443,7 +1449,7 @@ fn Derived_Rows(
 	}
 
 	// --- explicit raw-method contracts (shape-less raw ext-host lookup) ---
-	let mut Raw_Method_Rows:BBTreeMap<String, Vec<&Value>> = BBTreeMap::new();
+	let mut Raw_Method_Rows: BBTreeMap<String, Vec<&Value>> = BBTreeMap::new();
 
 	for Row in Rows.values() {
 		let Name = Bare_Method(&Str(Row, "Method")).to_string();
@@ -1461,13 +1467,13 @@ fn Derived_Rows(
 		}
 	}
 
-	let mut Raw_Method_Table:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut Raw_Method_Table: BBTreeMap<String, Value> = BBTreeMap::new();
 
 	for (Name, Method_Rows) in &Raw_Method_Rows {
-		let Owners:BBTreeSet<String> =
+		let Owners: BBTreeSet<String> =
 			Method_Rows.iter().map(|Row| Str(Row, "Owner")).collect();
 
-		let Shapes:BBTreeSet<String> =
+		let Shapes: BBTreeSet<String> =
 			Method_Rows.iter().map(|Row| Str(Row, "Shape")).collect();
 
 		let Ambiguous = Method_Rows.len() > 1;
@@ -1608,7 +1614,7 @@ fn Derived_Rows(
 					.unwrap_or(false)
 			});
 
-			let Event_Set:BBTreeSet<String> = Method_Rows
+			let Event_Set: BBTreeSet<String> = Method_Rows
 				.iter()
 				.map(|Row| Str(Row, "EventForwarding"))
 				.filter(|Each| Each != "None")
@@ -1626,7 +1632,7 @@ fn Derived_Rows(
 				"RawOnly".to_string()
 			};
 
-			let Side_Set:BBTreeSet<String> =
+			let Side_Set: BBTreeSet<String> =
 				Method_Rows.iter().map(|Row| Str(Row, "SideEffect")).collect();
 
 			if Side_Set.len() > 1 {
@@ -1702,7 +1708,7 @@ fn Derived_Rows(
 	}
 
 	// --- object coherence and provider namespace uniqueness --------------
-	let mut Object_Owners:BBTreeMap<String, BBTreeSet<String>> =
+	let mut Object_Owners: BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	for Row in Rows.values() {
@@ -1721,7 +1727,7 @@ fn Derived_Rows(
 		}
 	}
 
-	let mut Namespace_Minters:BBTreeMap<String, BBTreeSet<String>> =
+	let mut Namespace_Minters: BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	for Row in Rows.values() {
@@ -1753,7 +1759,7 @@ fn Derived_Rows(
 		));
 	}
 
-	let mut Shape_Rows:Map<String, Value> = Map::new();
+	let mut Shape_Rows: Map<String, Value> = Map::new();
 
 	for Shape in Facts.Shapes.iter() {
 		if !Shape.Name.starts_with("MainThread") {
@@ -1788,7 +1794,7 @@ fn Derived_Rows(
 
 	let Protocol_Digest = Hosted::Digest::Bytes::Fn(Canonical.as_bytes());
 
-	let LegacyWireTable:Map<String, Value> = Wire
+	let LegacyWireTable: Map<String, Value> = Wire
 		.LegacyWireRows
 		.iter()
 		.map(|Row| (Row.Key.to_string(), json!(Row.Wire)))
@@ -1857,7 +1863,7 @@ fn Derived_Rows(
 		"StockOnlyRowCount": StockCount,
 	});
 
-	let mut DriftMethods:Vec<String> = PayloadPolicy
+	let mut DriftMethods: Vec<String> = PayloadPolicy
 		.iter()
 		.filter(|Row| Row.AllowOutOfRangeArguments)
 		.map(|Row| Row.Method.to_string())
@@ -1871,23 +1877,23 @@ fn Derived_Rows(
 		Shape_Rows,
 		Protocol_Digest,
 		Provenance,
-		Method_Table:MethodTable,
+		Method_Table: MethodTable,
 		Legacy_Payload_Aliases,
-		Legacy_Wire_Table:LegacyWireTable,
-		SCM_Surfaces:SCMSurfaces,
-		Ambiguous_Names:AmbiguousNames,
-		Drift_Methods:DriftMethods,
-		Stock_Count:StockCount,
-		Mountain_Count:MountainCount,
-		Split_Count:SplitCount,
-		Await_Renderer_Count:AwaitRendererCount,
-		Reply_Routing_Count:ReplyRoutingCount,
+		Legacy_Wire_Table: LegacyWireTable,
+		SCM_Surfaces: SCMSurfaces,
+		Ambiguous_Names: AmbiguousNames,
+		Drift_Methods: DriftMethods,
+		Stock_Count: StockCount,
+		Mountain_Count: MountainCount,
+		Split_Count: SplitCount,
+		Await_Renderer_Count: AwaitRendererCount,
+		Reply_Routing_Count: ReplyRoutingCount,
 		Authored_Ownership_Count,
 		Store_Rows,
 	})
 }
 
-fn Render(Derived:&Derived) -> String {
+fn Render(Derived: &Derived) -> String {
 	let ProvenanceLine = format!(
 		"export const MainThreadProtocolProvenance: MainThreadProtocolProvenanceRecord = {};",
 		JSON(&Derived.Provenance)
@@ -1898,7 +1904,7 @@ fn Render(Derived:&Derived) -> String {
 	// Row bodies are independent per method row; render them concurrently on
 	// the shared Maintain pool and join in table order so the module bytes are
 	// identical to a sequential pass.
-	let Row_Entries:Vec<(&String, &Value)> = Derived.Rows.iter().collect();
+	let Row_Entries: Vec<(&String, &Value)> = Derived.Rows.iter().collect();
 
 	let RowsBody = ::Runtime::Pool::Ordered::Fn::Fn(&Row_Entries, |Entry| {
 		let (_, Row) = *Entry;
@@ -2014,17 +2020,16 @@ fn Render(Derived:&Derived) -> String {
 	]
 	.join("\n");
 
-	let Contract_Entries:Vec<(&String, &Value)> =
+	let Contract_Entries: Vec<(&String, &Value)> =
 		Derived.Raw_Method_Table.iter().collect();
 
 	let ContractsBody =
 		::Runtime::Pool::Ordered::Fn::Fn(&Contract_Entries, |Entry| {
 			let (Key, Value) = *Entry;
 
-			Ok::<String, ::Generator::Runtime::Error::RuntimeErrorEnum>(format!(
-				"\t{},",
-				Raw_Contract_Positional(&Pool, Key, Value)
-			))
+			Ok::<String, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+				format!("\t{},", Raw_Contract_Positional(&Pool, Key, Value)),
+			)
 		})
 		.unwrap_or_else(|_| {
 			Contract_Entries
@@ -2400,14 +2405,19 @@ fn Render(Derived:&Derived) -> String {
 }
 
 fn Column(
-	Name:&str,
+	Name: &str,
 
-	Value:Store::Derived::Value::DerivedValueEnum,
+	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
-	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
+	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
-fn Parameter_Text(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String {
+fn Parameter_Text(
+	Name: &str,
+	Type: &str,
+	Optional: bool,
+	Rest: bool,
+) -> String {
 	let mut Text = String::new();
 
 	if Rest {
@@ -2427,18 +2437,18 @@ fn Parameter_Text(Name:&str, Type:&str, Optional:bool, Rest:bool) -> String {
 	Text
 }
 
-fn Is_Async(ReturnType:&str, ReturnOptionalThenable:bool) -> bool {
+fn Is_Async(ReturnType: &str, ReturnOptionalThenable: bool) -> bool {
 	ReturnOptionalThenable
 		|| ReturnType.starts_with("Promise")
 		|| ReturnType.starts_with("Thenable")
 }
 
-fn Payload_Text(Payload:&Value) -> String {
+fn Payload_Text(Payload: &Value) -> String {
 	let Kind = Str(Payload, "Kind");
 
 	match Kind.as_str() {
 		"Object" => {
-			let mut Entries:Vec<String> = Payload
+			let mut Entries: Vec<String> = Payload
 				.get("Fields")
 				.and_then(Value::as_object)
 				.map(|Fields| {
@@ -2475,29 +2485,29 @@ fn Payload_Text(Payload:&Value) -> String {
 
 /// Build one typed `Derived::MainThreadProtocol` row for a derived method.
 pub fn Derived_Row(
-	Key:&str,
+	Key: &str,
 
-	Shape:&str,
+	Shape: &str,
 
-	Method:&str,
+	Method: &str,
 
-	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
+	Fact: &Store::Upstream::VSCodeProtocolMethod::Type,
 
-	Wire:&str,
+	Wire: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Reason:&str,
+	Reason: &str,
 
-	Parameters:&[Value],
+	Parameters: &[Value],
 
-	Payload:&Value,
+	Payload: &Value,
 
-	Contract:&Value,
+	Contract: &Value,
 
-	Source_Digest:&str,
+	Source_Digest: &str,
 ) -> Store::Derived::Row::DerivedRowType {
-	let ParameterShape:Vec<String> = Parameters
+	let ParameterShape: Vec<String> = Parameters
 		.iter()
 		.map(|Parameter| {
 			Parameter_Text(
@@ -2525,11 +2535,11 @@ pub fn Derived_Row(
 	};
 
 	Store::Derived::Row::DerivedRowType {
-		Kind:Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
+		Kind: Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 
-		Key:Key.to_string(),
+		Key: Key.to_string(),
 
-		Values:vec![
+		Values: vec![
 			Column(
 				"Direction",
 				Store::Derived::Value::DerivedValueEnum::Text(
@@ -2542,19 +2552,27 @@ pub fn Derived_Row(
 			),
 			Column(
 				"Response",
-				Store::Derived::Value::DerivedValueEnum::Text(ReturnType.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(
+					ReturnType.to_string(),
+				),
 			),
 			Column(
 				"ParameterShape",
-				Store::Derived::Value::DerivedValueEnum::TextList(ParameterShape),
+				Store::Derived::Value::DerivedValueEnum::TextList(
+					ParameterShape,
+				),
 			),
 			Column(
 				"Owner",
-				Store::Derived::Value::DerivedValueEnum::Text(Owner.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(
+					Owner.to_string(),
+				),
 			),
 			Column(
 				"Policy",
-				Store::Derived::Value::DerivedValueEnum::Text(Reason.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(
+					Reason.to_string(),
+				),
 			),
 			Column(
 				"Async",
@@ -2563,32 +2581,49 @@ pub fn Derived_Row(
 					ReturnOptionalThenable,
 				)),
 			),
-			Column("Channels", Store::Derived::Value::DerivedValueEnum::TextList(Channels)),
+			Column(
+				"Channels",
+				Store::Derived::Value::DerivedValueEnum::TextList(Channels),
+			),
 			Column(
 				"Shape",
-				Store::Derived::Value::DerivedValueEnum::Text(Shape.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(
+					Shape.to_string(),
+				),
 			),
 			Column(
 				"Method",
-				Store::Derived::Value::DerivedValueEnum::Text(Method.to_string()),
+				Store::Derived::Value::DerivedValueEnum::Text(
+					Method.to_string(),
+				),
 			),
-			Column("Wire", Store::Derived::Value::DerivedValueEnum::Text(Wire.to_string())),
+			Column(
+				"Wire",
+				Store::Derived::Value::DerivedValueEnum::Text(Wire.to_string()),
+			),
 			Column(
 				"TypeNames",
-				Store::Derived::Value::DerivedValueEnum::TextList(Fact.ParamTypes.clone()),
+				Store::Derived::Value::DerivedValueEnum::TextList(
+					Fact.ParamTypes.clone(),
+				),
 			),
 			Column(
 				"ReturnVoid",
 				Store::Derived::Value::DerivedValueEnum::Flag(Fact.ReturnVoid),
 			),
-			Column("Event", Store::Derived::Value::DerivedValueEnum::Flag(Fact.Event)),
+			Column(
+				"Event",
+				Store::Derived::Value::DerivedValueEnum::Flag(Fact.Event),
+			),
 			Column(
 				"Register",
 				Store::Derived::Value::DerivedValueEnum::Flag(Fact.Register),
 			),
 			Column(
 				"Payload",
-				Store::Derived::Value::DerivedValueEnum::Text(Payload_Text(Payload)),
+				Store::Derived::Value::DerivedValueEnum::Text(Payload_Text(
+					Payload,
+				)),
 			),
 			Column(
 				"RawRelay",
@@ -2610,7 +2645,10 @@ pub fn Derived_Row(
 			),
 			Column(
 				"StockReply",
-				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "StockReply")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(
+					Contract,
+					"StockReply",
+				)),
 			),
 			Column(
 				"MountainReply",
@@ -2643,7 +2681,10 @@ pub fn Derived_Row(
 			),
 			Column(
 				"SideEffect",
-				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "SideEffect")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(
+					Contract,
+					"SideEffect",
+				)),
 			),
 			Column(
 				"ProviderIDOwner",
@@ -2653,7 +2694,10 @@ pub fn Derived_Row(
 			),
 			Column(
 				"ObjectKey",
-				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "ObjectKey")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(
+					Contract,
+					"ObjectKey",
+				)),
 			),
 			Column(
 				"Guard",
@@ -2663,17 +2707,19 @@ pub fn Derived_Row(
 			),
 			Column(
 				"Origin",
-				Store::Derived::Value::DerivedValueEnum::Text(Str(Contract, "Origin")),
+				Store::Derived::Value::DerivedValueEnum::Text(Str(
+					Contract, "Origin",
+				)),
 			),
 		],
 
-		Provenance:Constants::Provenance.to_string(),
+		Provenance: Constants::Provenance.to_string(),
 
-		Source_Digest:Source_Digest.to_string(),
+		Source_Digest: Source_Digest.to_string(),
 	}
 }
 
-fn Refresh_Text(Refresh:Option<&Value>) -> String {
+fn Refresh_Text(Refresh: Option<&Value>) -> String {
 	match Refresh {
 		Some(Route) if !Route.is_null() => {
 			format!(
@@ -2688,7 +2734,7 @@ fn Refresh_Text(Refresh:Option<&Value>) -> String {
 	}
 }
 
-fn Provider_Text(Provider:Option<&Value>) -> String {
+fn Provider_Text(Provider: Option<&Value>) -> String {
 	match Provider {
 		Some(Provider) if !Provider.is_null() => {
 			format!(
@@ -2703,7 +2749,7 @@ fn Provider_Text(Provider:Option<&Value>) -> String {
 	}
 }
 
-fn Guard_Text(Guard:Option<&Value>) -> String {
+fn Guard_Text(Guard: Option<&Value>) -> String {
 	match Guard {
 		Some(Guard) if !Guard.is_null() => {
 			format!("{}|{}", Str(Guard, "Condition"), Str(Guard, "YieldTo"),)
@@ -2715,32 +2761,32 @@ fn Guard_Text(Guard:Option<&Value>) -> String {
 
 /// Publish typed MainThreadProtocol rows to an explicit store path.
 pub fn Publish_To(
-	StorePath:&Path,
+	StorePath: &Path,
 
-	Rows:&[Store::Derived::Row::DerivedRowType],
+	Rows: &[Store::Derived::Row::DerivedRowType],
 ) -> Result<usize, String> {
 	Store::Derived::Publish::Fn(StorePath, Rows)
 }
 
 /// Publish typed MainThreadProtocol rows to the shared derived store.
 pub fn Publish(
-	StorePath:&Path,
+	StorePath: &Path,
 
-	Rows:&[Store::Derived::Row::DerivedRowType],
+	Rows: &[Store::Derived::Row::DerivedRowType],
 ) -> Result<usize, String> {
 	Publish_To(StorePath, Rows)
 }
 
 #[derive(Clone, Debug)]
 struct StockCustomer {
-	File:String,
+	File: String,
 
-	Class:String,
+	Class: String,
 
-	Methods:BBTreeSet<String>,
+	Methods: BBTreeSet<String>,
 }
 
-fn MatchBrace(Text:&str, Start:usize) -> Option<usize> {
+fn MatchBrace(Text: &str, Start: usize) -> Option<usize> {
 	let mut Depth = 0usize;
 
 	for (Offset, Character) in Text[Start..].char_indices() {
@@ -2758,7 +2804,7 @@ fn MatchBrace(Text:&str, Start:usize) -> Option<usize> {
 	None
 }
 
-fn ExtractClassMethods(Body:&str) -> BBTreeSet<String> {
+fn ExtractClassMethods(Body: &str) -> BBTreeSet<String> {
 	let mut Methods = BBTreeSet::new();
 
 	for RawLine in Body.lines() {
@@ -2804,7 +2850,7 @@ fn ExtractClassMethods(Body:&str) -> BBTreeSet<String> {
 		}
 
 		let End = Line
-			.find(|Character:char| {
+			.find(|Character: char| {
 				!(Character.is_alphanumeric()
 					|| Character == '_'
 					|| Character == '$')
@@ -2824,9 +2870,9 @@ fn ExtractClassMethods(Body:&str) -> BBTreeSet<String> {
 }
 
 fn InferStockCustomers(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Upstream:&BBTreeMap<
+	Upstream: &BBTreeMap<
 		String,
 		(String, String, Store::Upstream::VSCodeProtocolMethod::Type),
 	>,
@@ -2840,7 +2886,7 @@ fn InferStockCustomers(
 		)
 	})?;
 
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
+	let mut Files: Vec<std::path::PathBuf> = Vec::new();
 
 	for Entry in Entries {
 		let Path = Entry
@@ -2859,7 +2905,7 @@ fn InferStockCustomers(
 
 	Files.sort();
 
-	let mut ByShape:BBTreeMap<String, Vec<StockCustomer>> = BBTreeMap::new();
+	let mut ByShape: BBTreeMap<String, Vec<StockCustomer>> = BBTreeMap::new();
 
 	for Path in Files {
 		let Text = Hosted::Scan::File::Text(&Path).map_err(|Why| {
@@ -2921,7 +2967,7 @@ fn InferStockCustomers(
 				let Implements =
 					&Declaration[ImplementsPosition + "implements".len()..];
 
-				let mut ShapeTokens:Vec<String> = Vec::new();
+				let mut ShapeTokens: Vec<String> = Vec::new();
 
 				for Part in Implements.split(',') {
 					let Trimmed = Part.trim();
@@ -2943,9 +2989,9 @@ fn InferStockCustomers(
 
 					for Shape in ShapeTokens {
 						ByShape.entry(Shape).or_default().push(StockCustomer {
-							File:File.clone(),
-							Class:Class.clone(),
-							Methods:Methods.clone(),
+							File: File.clone(),
+							Class: Class.clone(),
+							Methods: Methods.clone(),
 						});
 					}
 				}
@@ -2955,7 +3001,7 @@ fn InferStockCustomers(
 		}
 	}
 
-	let mut ShapeMethods:BBTreeMap<String, BBTreeSet<String>> =
+	let mut ShapeMethods: BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
@@ -2988,38 +3034,38 @@ fn InferStockCustomers(
 	Ok(ByShape)
 }
 
-fn JSON_Row(Value:&Value) -> String {
+fn JSON_Row(Value: &Value) -> String {
 	serde_json::to_string(Value).unwrap_or_default()
 }
 
-fn Row_Field(Row:&Value, Name:&str) -> String {
+fn Row_Field(Row: &Value, Name: &str) -> String {
 	JSON_Row(Row.get(Name).unwrap_or(&Value::Null))
 }
 
 struct Pool {
-	Strings:Vec<String>,
+	Strings: Vec<String>,
 
-	String_Index:BBTreeMap<String, usize>,
+	String_Index: BBTreeMap<String, usize>,
 
-	Payloads:Vec<Value>,
+	Payloads: Vec<Value>,
 
-	Payload_Index:BBTreeMap<String, usize>,
+	Payload_Index: BBTreeMap<String, usize>,
 
-	Guards:Vec<Value>,
+	Guards: Vec<Value>,
 
-	Guard_Index:BBTreeMap<String, usize>,
+	Guard_Index: BBTreeMap<String, usize>,
 }
 
-fn Add_String_Count(Counts:&mut BBTreeMap<String, usize>, Text:&str) {
+fn Add_String_Count(Counts: &mut BBTreeMap<String, usize>, Text: &str) {
 	*Counts.entry(Text.to_string()).or_insert(0) += 1;
 }
 
 fn Count_Row_Strings(
-	Counts:&mut BBTreeMap<String, usize>,
+	Counts: &mut BBTreeMap<String, usize>,
 
-	Row:&Value,
+	Row: &Value,
 
-	Names:&[&str],
+	Names: &[&str],
 ) {
 	for Name in Names {
 		if let Some(Text) = Row.get(*Name).and_then(Value::as_str) {
@@ -3029,11 +3075,11 @@ fn Count_Row_Strings(
 }
 
 fn Count_Array_Strings(
-	Counts:&mut BBTreeMap<String, usize>,
+	Counts: &mut BBTreeMap<String, usize>,
 
-	Row:&Value,
+	Row: &Value,
 
-	Name:&str,
+	Name: &str,
 ) {
 	if let Some(Items) = Row.get(Name).and_then(Value::as_array) {
 		for Item in Items {
@@ -3044,11 +3090,7 @@ fn Count_Array_Strings(
 	}
 }
 
-fn Count_Parameter_Strings(
-	Counts:&mut BBTreeMap<String, usize>,
-
-	Row:&Value,
-) {
+fn Count_Parameter_Strings(Counts: &mut BBTreeMap<String, usize>, Row: &Value) {
 	if let Some(Parameters) = Row.get("Parameters").and_then(Value::as_array) {
 		for Parameter in Parameters {
 			Count_Row_Strings(Counts, Parameter, &["Name", "Type"]);
@@ -3057,32 +3099,30 @@ fn Count_Parameter_Strings(
 }
 
 fn Count_Object_Strings(
-	Counts:&mut BBTreeMap<String, usize>,
+	Counts: &mut BBTreeMap<String, usize>,
 
-	Row:&Value,
+	Row: &Value,
 
-	Field:&str,
+	Field: &str,
 
-	Names:&[&str],
+	Names: &[&str],
 ) {
 	if let Some(Value) = Row.get(Field).filter(|Each| Each.is_object()) {
 		Count_Row_Strings(Counts, Value, Names);
 	}
 }
 
-fn Build_Pool(Derived:&Derived) -> Pool {
-	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+fn Build_Pool(Derived: &Derived) -> Pool {
+	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Payloads:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut Payloads: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut Guards:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut Guards: BBTreeMap<String, Value> = BBTreeMap::new();
 
 	for (_, Row) in &Derived.Rows {
 		Count_Row_Strings(
 			&mut Counts,
-
 			Row,
-
 			&[
 				"Shape",
 				"Method",
@@ -3105,21 +3145,15 @@ fn Build_Pool(Derived:&Derived) -> Pool {
 
 		Count_Object_Strings(
 			&mut Counts,
-
 			Row,
-
 			"ProviderIDOwner",
-
 			&["Key", "MintedBy", "Namespace"],
 		);
 
 		Count_Object_Strings(
 			&mut Counts,
-
 			Row,
-
 			"Refresh",
-
 			&["Feature", "SkyChannel", "MountainEffect"],
 		);
 
@@ -3137,9 +3171,7 @@ fn Build_Pool(Derived:&Derived) -> Pool {
 
 		Count_Row_Strings(
 			&mut Counts,
-
 			Row,
-
 			&[
 				"Owner",
 				"StockReply",
@@ -3158,29 +3190,29 @@ fn Build_Pool(Derived:&Derived) -> Pool {
 		}
 	}
 
-	let Strings:Vec<String> = Counts
+	let Strings: Vec<String> = Counts
 		.into_iter()
 		.filter(|(_, Count)| *Count >= 2)
 		.map(|(Text, _)| Text)
 		.collect();
 
-	let String_Index:BBTreeMap<String, usize> = Strings
+	let String_Index: BBTreeMap<String, usize> = Strings
 		.iter()
 		.enumerate()
 		.map(|(Index, Text)| (Text.clone(), Index))
 		.collect();
 
-	let Payloads:Vec<Value> = Payloads.into_values().collect();
+	let Payloads: Vec<Value> = Payloads.into_values().collect();
 
-	let Payload_Index:BBTreeMap<String, usize> = Payloads
+	let Payload_Index: BBTreeMap<String, usize> = Payloads
 		.iter()
 		.enumerate()
 		.map(|(Index, Payload)| (JSON_Row(Payload), Index))
 		.collect();
 
-	let Guards:Vec<Value> = Guards.into_values().collect();
+	let Guards: Vec<Value> = Guards.into_values().collect();
 
-	let Guard_Index:BBTreeMap<String, usize> = Guards
+	let Guard_Index: BBTreeMap<String, usize> = Guards
 		.iter()
 		.enumerate()
 		.map(|(Index, Guard)| (JSON_Row(Guard), Index))
@@ -3189,7 +3221,7 @@ fn Build_Pool(Derived:&Derived) -> Pool {
 	Pool { Strings, String_Index, Payloads, Payload_Index, Guards, Guard_Index }
 }
 
-fn String_Ref(Pool:&Pool, Text:&str) -> String {
+fn String_Ref(Pool: &Pool, Text: &str) -> String {
 	match Pool.String_Index.get(Text) {
 		Some(Index) => Index.to_string(),
 
@@ -3197,7 +3229,7 @@ fn String_Ref(Pool:&Pool, Text:&str) -> String {
 	}
 }
 
-fn Row_String_Ref(Pool:&Pool, Row:&Value, Name:&str) -> String {
+fn Row_String_Ref(Pool: &Pool, Row: &Value, Name: &str) -> String {
 	match Row.get(Name) {
 		Some(Value::String(Text)) => String_Ref(Pool, Text),
 
@@ -3207,8 +3239,8 @@ fn Row_String_Ref(Pool:&Pool, Row:&Value, Name:&str) -> String {
 	}
 }
 
-fn String_Array_Positional(Pool:&Pool, Row:&Value, Name:&str) -> String {
-	let mut Items:Vec<String> = Vec::new();
+fn String_Array_Positional(Pool: &Pool, Row: &Value, Name: &str) -> String {
+	let mut Items: Vec<String> = Vec::new();
 
 	if let Some(Values) = Row.get(Name).and_then(Value::as_array) {
 		for Value in Values {
@@ -3223,8 +3255,8 @@ fn String_Array_Positional(Pool:&Pool, Row:&Value, Name:&str) -> String {
 	format!("[{}]", Items.join(","))
 }
 
-fn Parameters_Positional(Pool:&Pool, Value:&Value) -> String {
-	let mut Items:Vec<String> = Vec::new();
+fn Parameters_Positional(Pool: &Pool, Value: &Value) -> String {
+	let mut Items: Vec<String> = Vec::new();
 
 	if let Some(Parameters) = Value.as_array() {
 		for Parameter in Parameters {
@@ -3241,7 +3273,7 @@ fn Parameters_Positional(Pool:&Pool, Value:&Value) -> String {
 	format!("[{}]", Items.join(","))
 }
 
-fn Payload_Positional(Pool:&Pool, Row:&Value) -> String {
+fn Payload_Positional(Pool: &Pool, Row: &Value) -> String {
 	let Key = Row.get("Payload").map(JSON_Row).unwrap_or_default();
 
 	Pool.Payload_Index
@@ -3250,7 +3282,7 @@ fn Payload_Positional(Pool:&Pool, Row:&Value) -> String {
 		.unwrap_or_else(|| String::from("null"))
 }
 
-fn Guard_Positional(Pool:&Pool, Row:&Value) -> String {
+fn Guard_Positional(Pool: &Pool, Row: &Value) -> String {
 	match Row.get("Guard") {
 		None => String::from("null"),
 
@@ -3269,7 +3301,7 @@ fn Guard_Positional(Pool:&Pool, Row:&Value) -> String {
 	}
 }
 
-fn Provider_Positional(Pool:&Pool, Row:&Value) -> String {
+fn Provider_Positional(Pool: &Pool, Row: &Value) -> String {
 	match Row.get("ProviderIDOwner") {
 		None => String::from("null"),
 
@@ -3290,7 +3322,7 @@ fn Provider_Positional(Pool:&Pool, Row:&Value) -> String {
 	}
 }
 
-fn Refresh_Positional(Pool:&Pool, Row:&Value) -> String {
+fn Refresh_Positional(Pool: &Pool, Row: &Value) -> String {
 	match Row.get("Refresh") {
 		None => String::from("null"),
 
@@ -3311,14 +3343,17 @@ fn Refresh_Positional(Pool:&Pool, Row:&Value) -> String {
 	}
 }
 
-fn Method_Row_Positional(Pool:&Pool, Row:&Value) -> String {
+fn Method_Row_Positional(Pool: &Pool, Row: &Value) -> String {
 	let Fields = [
 		Row_String_Ref(Pool, Row, "Shape"),
 		Row_String_Ref(Pool, Row, "Method"),
 		Row_String_Ref(Pool, Row, "Wire"),
 		Row_String_Ref(Pool, Row, "Owner"),
 		Row_String_Ref(Pool, Row, "Reason"),
-		Parameters_Positional(Pool, Row.get("Parameters").unwrap_or(&Value::Null)),
+		Parameters_Positional(
+			Pool,
+			Row.get("Parameters").unwrap_or(&Value::Null),
+		),
 		String_Array_Positional(Pool, Row, "TypeNames"),
 		Row_String_Ref(Pool, Row, "ReturnType"),
 		Row_Field(Row, "ReturnVoid"),
@@ -3342,7 +3377,7 @@ fn Method_Row_Positional(Pool:&Pool, Row:&Value) -> String {
 	format!("[{}]", Fields.join(","))
 }
 
-fn Raw_Contract_Positional(Pool:&Pool, Key:&str, Row:&Value) -> String {
+fn Raw_Contract_Positional(Pool: &Pool, Key: &str, Row: &Value) -> String {
 	let Fields = [
 		String_Ref(Pool, Key),
 		Row_String_Ref(Pool, Row, "Owner"),
@@ -3363,7 +3398,7 @@ fn Raw_Contract_Positional(Pool:&Pool, Key:&str, Row:&Value) -> String {
 	format!("[{}]", Fields.join(","))
 }
 
-fn Pool_Line(Pool:&Pool) -> String {
+fn Pool_Line(Pool: &Pool) -> String {
 	let Strings = Pool
 		.Strings
 		.iter()
@@ -3441,8 +3476,8 @@ fn Pool_Line(Pool:&Pool) -> String {
 	.join("\n")
 }
 
-fn JSON(Value:&Value) -> String {
-	let mut Bytes:Vec<u8> = Vec::new();
+fn JSON(Value: &Value) -> String {
+	let mut Bytes: Vec<u8> = Vec::new();
 
 	let mut Serializer = serde_json::Serializer::with_formatter(
 		&mut Bytes,
@@ -3462,50 +3497,50 @@ mod Tests {
 
 	fn Sample_Fact() -> Store::Upstream::VSCodeProtocolMethod::Type {
 		Store::Upstream::VSCodeProtocolMethod::Type {
-			Owner:"MainThreadSampleShape".to_string(),
+			Owner: "MainThreadSampleShape".to_string(),
 
-			OwnerKind:"Shape".to_string(),
+			OwnerKind: "Shape".to_string(),
 
-			Method:"$sample".to_string(),
+			Method: "$sample".to_string(),
 
-			Channel:"MainThreadSample".to_string(),
+			Channel: "MainThreadSample".to_string(),
 
-			Params:vec![
+			Params: vec![
 				Store::Upstream::VSCodeProtocolMethod::VSCodeProtocolParam {
-					Name:"values".to_string(),
+					Name: "values".to_string(),
 
-					Type:"string[]".to_string(),
+					Type: "string[]".to_string(),
 
-					Optional:false,
+					Optional: false,
 
-					Rest:true,
+					Rest: true,
 				},
 				Store::Upstream::VSCodeProtocolMethod::VSCodeProtocolParam {
-					Name:"count".to_string(),
+					Name: "count".to_string(),
 
-					Type:"number".to_string(),
+					Type: "number".to_string(),
 
-					Optional:true,
+					Optional: true,
 
-					Rest:false,
+					Rest: false,
 				},
 			],
 
-			ParamTypes:vec!["SampleType".to_string()],
+			ParamTypes: vec!["SampleType".to_string()],
 
-			Return:"Promise<number>".to_string(),
+			Return: "Promise<number>".to_string(),
 
-			ReturnNames:vec!["Promise".to_string()],
+			ReturnNames: vec!["Promise".to_string()],
 
-			ReturnOptionalThenable:true,
+			ReturnOptionalThenable: true,
 
-			ReturnVoid:false,
+			ReturnVoid: false,
 
-			TypeParams:Vec::new(),
+			TypeParams: Vec::new(),
 
-			Event:false,
+			Event: false,
 
-			Register:false,
+			Register: false,
 		}
 	}
 
@@ -3588,13 +3623,16 @@ mod Tests {
 
 		Row.Validate().expect("valid MainThreadProtocol row");
 
-		assert_eq!(Row.Kind, Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol);
+		assert_eq!(
+			Row.Kind,
+			Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol
+		);
 
 		assert_eq!(Row.Key, "MainThreadSampleShape/$sample");
 
 		assert_eq!(Row.Provenance, "Maintain.Codegen.MainThreadProtocol");
 
-		let Column = |Name:&str| {
+		let Column = |Name: &str| {
 			Row.Values
 				.iter()
 				.find(|Each| Each.Name == Name)
@@ -3610,12 +3648,16 @@ mod Tests {
 
 		assert_eq!(
 			Column("Request"),
-			Some(Store::Derived::Value::DerivedValueEnum::Text("sample".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"sample".into()
+			))
 		);
 
 		assert_eq!(
 			Column("Response"),
-			Some(Store::Derived::Value::DerivedValueEnum::Text("Promise<number>".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"Promise<number>".into()
+			))
 		);
 
 		assert_eq!(
@@ -3628,7 +3670,9 @@ mod Tests {
 
 		assert_eq!(
 			Column("Owner"),
-			Some(Store::Derived::Value::DerivedValueEnum::Text("StockRenderer".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"StockRenderer".into()
+			))
 		);
 
 		assert_eq!(
@@ -3645,7 +3689,9 @@ mod Tests {
 
 		assert_eq!(
 			Column("Payload"),
-			Some(Store::Derived::Value::DerivedValueEnum::Text("Object:Count=1".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"Object:Count=1".into()
+			))
 		);
 
 		assert_eq!(
@@ -3660,7 +3706,9 @@ mod Tests {
 
 		assert_eq!(
 			Column("StockReply"),
-			Some(Store::Derived::Value::DerivedValueEnum::Text("AwaitRenderer".into()))
+			Some(Store::Derived::Value::DerivedValueEnum::Text(
+				"AwaitRenderer".into()
+			))
 		);
 
 		assert_eq!(
@@ -4002,11 +4050,15 @@ mod Tests {
 
 		assert!(Own.contains("type MainThreadPooledString = string | number;"));
 
-		assert!(Own.contains("const MainThreadProtocolStringPool: readonly string[] = ["));
+		assert!(Own.contains(
+			"const MainThreadProtocolStringPool: readonly string[] = ["
+		));
 
 		assert!(Own.contains("const MainThreadProtocolPayloadPool: readonly MainThreadPayloadMapping[] = ["));
 
-		assert!(Own.contains("const MainThreadProtocolGuardPool: readonly MainThreadGuard[] = ["));
+		assert!(Own.contains(
+			"const MainThreadProtocolGuardPool: readonly MainThreadGuard[] = ["
+		));
 
 		assert!(Own.contains("const DecodeMainThreadProtocolString = (Value: MainThreadPooledString): string =>"));
 
@@ -4020,7 +4072,9 @@ mod Tests {
 
 		assert!(Own.contains("\\tShape: MainThreadPooledString,"));
 
-		assert!(Own.contains("Payload: DecodeMainThreadPayload(PayloadIndex),"));
+		assert!(
+			Own.contains("Payload: DecodeMainThreadPayload(PayloadIndex),")
+		);
 
 		assert!(Own.contains("Guard: DecodeMainThreadGuard(Guard),"));
 	}
@@ -4048,4 +4102,4 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

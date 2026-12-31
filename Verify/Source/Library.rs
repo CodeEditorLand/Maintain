@@ -10,7 +10,8 @@
 //!   `fs::read` bytes; digests are computed only to name a divergence).
 //! - `MUST` refuse an absent root as `Fault::Enum::Missing` (mechanism:
 //!   `Guard(Root.is_dir(), ...)`).
-//! - `MUST` normalise relative paths to `/` (mechanism: `Hosted::Path::Relative_Or`).
+//! - `MUST` normalise relative paths to `/` (mechanism:
+//!   `Hosted::Path::Relative_Or`).
 //! - `MUST` record at most `Replay::Cap::Const` divergences and set `Truncated`
 //!   when more exist (mechanism: `Divergences.len() == Cap` breaks the loop).
 //! - Refuses a read failure as `Fault::Enum::Read` (mechanism: `map_err` on

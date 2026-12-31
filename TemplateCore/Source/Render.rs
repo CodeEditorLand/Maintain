@@ -10,7 +10,8 @@
 //! - `MUST` build a current-thread runtime for one view through
 //!   `Hosted::Execution::Runtime::Current_Thread` and drive it with
 //!   `Hosted::Execution::Runtime::Block_On_Owned`, so it works from a plain
-//!   `main` and spawns no pool (mechanism: the Hosted::Execution runtime owner).
+//!   `main` and spawns no pool (mechanism: the Hosted::Execution runtime
+//!   owner).
 //!
 //! ## Limits
 //!
@@ -24,7 +25,7 @@
 ///
 /// Returns `Err` when the current-thread runtime cannot be built or when the
 /// view fails to resolve.
-pub fn Fn<Content:View>(Content:Content) -> Result<String, String> {
+pub fn Fn<Content: View>(Content: Content) -> Result<String, String> {
 	let Runtime = M!(Take_Ok_Or(
 		Hosted::Execution::Runtime::Current_Thread(),
 		Each,

@@ -19,11 +19,11 @@
 ///
 /// Returns an error only when a present reader source cannot be read.
 pub fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Graph:&crate::Graph::ServiceGraphGraphRow,
+	Graph: &crate::Graph::ServiceGraphGraphRow,
 
-	Options:&crate::Options::ServiceGraphOptionsRow,
+	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Bag::ServiceGraphBag, String> {
 	let DeclarationPath = Root.join(
 		Options
@@ -49,14 +49,12 @@ pub fn Fn(
 		.map(|Text| Text.to_string())
 		.unwrap_or_default();
 
-	let Declared:BBTreeSet<String> = DeclaredKeys.into_iter().collect();
+	let Declared: BBTreeSet<String> = DeclaredKeys.into_iter().collect();
 
-	let AccessorKeys:BBTreeSet<String> =
-		crate::ParseAccessorBagKeys::Fn(&AccessorText)
-			.into_iter()
-			.collect();
+	let AccessorKeys: BBTreeSet<String> =
+		crate::ParseAccessorBagKeys::Fn(&AccessorText).into_iter().collect();
 
-	let Directories:Vec<String> = match &Options.ReaderDirectories {
+	let Directories: Vec<String> = match &Options.ReaderDirectories {
 		Some(Directories) => Directories.clone(),
 
 		None => {
@@ -95,10 +93,8 @@ pub fn Fn(
 	let Exposed = crate::ParseAccessorResolves::Fn(&AccessorText)
 		.into_iter()
 		.map(|Symbol| {
-			let Service = Resolver.ResolveIn(
-				crate::Constants::DefaultAccessorModule,
-				&Symbol,
-			);
+			let Service = Resolver
+				.ResolveIn(crate::Constants::DefaultAccessorModule, &Symbol);
 
 			match Service {
 				Some(Service) => {
@@ -106,36 +102,36 @@ pub fn Fn(
 						Graph.RegistrantsByID.contains_key(&Service.ID);
 
 					crate::Model::Exposed {
-						symbol:Symbol,
+						symbol: Symbol,
 
-						service:Some(Service.ID),
+						service: Some(Service.ID),
 
-						module:Some(Service.Module),
+						module: Some(Service.Module),
 
-						side:Some(Service.Side),
+						side: Some(Service.Side),
 
-						registered:Registered,
+						registered: Registered,
 					}
 				},
 
 				None => {
 					crate::Model::Exposed {
-						symbol:Symbol,
+						symbol: Symbol,
 
-						service:None,
+						service: None,
 
-						module:None,
+						module: None,
 
-						side:None,
+						side: None,
 
-						registered:false,
+						registered: false,
 					}
 				},
 			}
 		})
 		.collect();
 
-	let ReadKeys:Vec<String> = Readers.keys().cloned().collect();
+	let ReadKeys: Vec<String> = Readers.keys().cloned().collect();
 
 	let UndeclaredReads = ReadKeys
 		.iter()

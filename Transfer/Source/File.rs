@@ -18,15 +18,14 @@
 #[derive(Debug, Clone)]
 pub struct TransferFile {
 	/// The file in the source tree.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The path below the source root, which the destination mirrors.
-	pub Relative:PathBuf,
+	pub Relative: PathBuf,
 
 	/// Whether the destination already holds these exact bytes.
-	pub Same:bool,
+	pub Same: bool,
 }
-
 
 /// Canonical TransferTransferFile Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
@@ -41,7 +40,10 @@ pub type TransferFileContainer = Carrier::Row<TransferFileKind>;
 impl TransferFile {
 	/// Wraps this TransferFile row as one canonical Container row.
 	pub fn As_Container(&self) -> TransferFileContainer {
-		TransferFileContainer::From_Body(format!("TransferTransferFile:{}", self.Same), self.clone())
+		TransferFileContainer::From_Body(
+			format!("TransferTransferFile:{}", self.Same),
+			self.clone(),
+		)
 	}
 }
 

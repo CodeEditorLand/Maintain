@@ -20,14 +20,14 @@ pub mod Check_Elements;
 ///
 /// Returns the boundary detail when any forbidden reference, file, dependency
 /// or cross-plane facade is present, or when the report cannot be produced.
-pub fn Fn(LandRoot:&Path) -> Result<String, String> {
+pub fn Fn(LandRoot: &Path) -> Result<String, String> {
 	let Summary = Report::Fn(LandRoot)?;
 
 	match Summary.Passed() {
 		true => Ok(Summary.Detail()),
 
 		false => {
-			let mut Parts:Vec<String> = Vec::new();
+			let mut Parts: Vec<String> = Vec::new();
 
 			if !Summary.Forbidden_Refs.is_empty() {
 				Parts.push(format!(

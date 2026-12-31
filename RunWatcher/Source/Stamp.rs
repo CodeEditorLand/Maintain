@@ -13,8 +13,8 @@
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RunWatcherStamp {
 	/// The file's byte length at the observation.
-	pub Len:u64,
+	pub Len: u64,
 
 	/// The file's last-modified time, when the host reports one.
-	pub Modified:Option<std::time::SystemTime>,
+	pub Modified: Option<std::time::SystemTime>,
 }

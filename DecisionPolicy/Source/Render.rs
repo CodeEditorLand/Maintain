@@ -22,14 +22,14 @@
 //!   changes both artifacts. Generated files are written only by
 //!   `Machine::Emit::<Derive::Domain>`, never by hand.
 
-fn Rows<'A>(Output:&'A Output, Kind:&str) -> Vec<&'A Decision> {
+fn Rows<'A>(Output: &'A Output, Kind: &str) -> Vec<&'A Decision> {
 	Output.Decisions.values().filter(|Each| Each.Kind == Kind).collect()
 }
 
-fn Parse_Operation_Class(Value:&str) -> (u64, u64) {
-	let mut Timeout:u64 = 0;
+fn Parse_Operation_Class(Value: &str) -> (u64, u64) {
+	let mut Timeout: u64 = 0;
 
-	let mut Retry:u64 = 0;
+	let mut Retry: u64 = 0;
 
 	for Part in Value.split(';') {
 		if let Some(Text) = Part.strip_prefix("TimeoutMs=") {
@@ -44,7 +44,7 @@ fn Parse_Operation_Class(Value:&str) -> (u64, u64) {
 	(Timeout, Retry)
 }
 
-fn Header(Output:&Output) -> String {
+fn Header(Output: &Output) -> String {
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain DecisionPolicy",
 		super::Model::Version,
@@ -54,17 +54,15 @@ fn Header(Output:&Output) -> String {
 	.Code_Preamble(Some(Output.Digest.as_str()), &[])
 }
 
-/// Render the canonical TypeScript Container row surface for one decision family.
-fn Row_Kind(Out:&mut String, Name:&str) {
+/// Render the canonical TypeScript Container row surface for one decision
+/// family.
+fn Row_Kind(Out: &mut String, Name: &str) {
 	let _ = write!(
 		Out,
 		"export interface {Name}Kind extends Kind {{\n\treadonly Body: {Name}Body;\n\treadonly Name: \"{Name}\";\n\treadonly Facets: NoFacets;\n}}\n\n"
 	);
 
-	let _ = write!(
-		Out,
-		"export type {Name} = Container<{Name}Kind>;\n\n"
-	);
+	let _ = write!(Out, "export type {Name} = Container<{Name}Kind>;\n\n");
 
 	let _ = write!(
 		Out,
@@ -73,7 +71,7 @@ fn Row_Kind(Out:&mut String, Name:&str) {
 }
 
 /// Render the TypeScript projection consumed by Sky/Wind.
-pub fn TypeScript(Output:&Output) -> String {
+pub fn TypeScript(Output: &Output) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
@@ -92,7 +90,10 @@ pub fn TypeScript(Output:&Output) -> String {
 		let _ = write!(
 			Out,
 			"\tCreateOperationClassDecision({}, {{ Class: {}, TimeoutMilliseconds: {}, RetryMilliseconds: {}, Reason: {} }}),\n",
-			format!("\"OperationClassDecision:{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!(
+				"\"OperationClassDecision:{}\"",
+				Hosted::Escape::Rust::Fn(&Row.Key)
+			),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			Timeout,
 			Retry,
@@ -110,7 +111,9 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	Row_Kind(&mut Out, "ChannelRouteSwallow");
 
-	Out.push_str("export const ChannelRouteSwallows: readonly ChannelRouteSwallow[] = [\n");
+	Out.push_str(
+		"export const ChannelRouteSwallows: readonly ChannelRouteSwallow[] = [\n",
+	);
 
 	for Row in Rows(Output, "ChannelRouteSwallow") {
 		let Channel = Parse_Field(&Row.Value, "Channel");
@@ -127,7 +130,10 @@ pub fn TypeScript(Output:&Output) -> String {
 			),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Channel)),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Kind)),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner")))
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner"))
+			)
 		);
 	}
 
@@ -135,15 +141,26 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	Row_Kind(&mut Out, "ChannelRouteTier");
 
-	Out.push_str("export const ChannelRouteTiers: readonly ChannelRouteTier[] = [\n");
+	Out.push_str(
+		"export const ChannelRouteTiers: readonly ChannelRouteTier[] = [\n",
+	);
 
 	for Row in Rows(Output, "ChannelRouteTier") {
 		let _ = write!(
 			Out,
 			"\tCreateChannelRouteTier({}, {{ Prefix: {}, Capability: {} }}),\n",
-			format!("\"ChannelRouteTier:{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!(
+				"\"ChannelRouteTier:{}\"",
+				Hosted::Escape::Rust::Fn(&Row.Key)
+			),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Capability")))
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(
+					&Row.Value,
+					"Capability"
+				))
+			)
 		);
 	}
 
@@ -151,15 +168,23 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	Row_Kind(&mut Out, "ChannelRouteAlias");
 
-	Out.push_str("export const ChannelRouteAliases: readonly ChannelRouteAlias[] = [\n");
+	Out.push_str(
+		"export const ChannelRouteAliases: readonly ChannelRouteAlias[] = [\n",
+	);
 
 	for Row in Rows(Output, "ChannelRouteAlias") {
 		let _ = write!(
 			Out,
 			"\tCreateChannelRouteAlias({}, {{ Channel: {}, Prefix: {} }}),\n",
-			format!("\"ChannelRouteAlias:{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!(
+				"\"ChannelRouteAlias:{}\"",
+				Hosted::Escape::Rust::Fn(&Row.Key)
+			),
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix")))
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix"))
+			)
 		);
 	}
 
@@ -169,7 +194,7 @@ pub fn TypeScript(Output:&Output) -> String {
 }
 
 /// Render the Rust projection consumed by Mountain.
-pub fn Rust(Output:&Output) -> String {
+pub fn Rust(Output: &Output) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(&Header(Output));
@@ -180,8 +205,11 @@ pub fn Rust(Output:&Output) -> String {
 		format!("\"{}\"", Hosted::Escape::Rust::Fn(super::Model::Schema))
 	);
 
-	let _ =
-		write!(Out, "pub const DIGEST:&str = {};\n\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Output.Digest)));
+	let _ = write!(
+		Out,
+		"pub const DIGEST:&str = {};\n\n",
+		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Output.Digest))
+	);
 
 	Out.push_str("/// (Class, TimeoutMilliseconds, RetryMilliseconds, Reason)\npub const OPERATION_CLASSES:&[(&str, u64, u64, &str)] = &[\n");
 
@@ -210,9 +238,18 @@ pub fn Rust(Output:&Output) -> String {
 		let _ = write!(
 			Out,
 			"\t({}, {}, {}),\n",
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Channel"))),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Kind"))),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner")))
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Channel"))
+			),
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Kind"))
+			),
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner"))
+			)
 		);
 	}
 
@@ -223,7 +260,13 @@ pub fn Rust(Output:&Output) -> String {
 			Out,
 			"\t({}, {}),\n",
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Capability")))
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(
+					&Row.Value,
+					"Capability"
+				))
+			)
 		);
 	}
 
@@ -234,7 +277,10 @@ pub fn Rust(Output:&Output) -> String {
 			Out,
 			"\t({}, {}),\n",
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
-			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix")))
+			format!(
+				"\"{}\"",
+				Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix"))
+			)
 		);
 	}
 
@@ -244,7 +290,7 @@ pub fn Rust(Output:&Output) -> String {
 }
 
 /// Extract one `Name=Value` field from a decision value string.
-fn Parse_Field(Value:&str, Name:&str) -> String {
+fn Parse_Field(Value: &str, Name: &str) -> String {
 	for Part in Value.split(';') {
 		if let Some(Rest) = Part.strip_prefix(Name) {
 			if let Some(Text) = Rest.strip_prefix('=') {
@@ -258,9 +304,9 @@ fn Parse_Field(Value:&str, Name:&str) -> String {
 
 /// Build the two typed projection artifacts under `Input.Root`.
 pub fn Artifacts(
-	Input:&Input,
+	Input: &Input,
 
-	Output:&Output,
+	Output: &Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	vec![
 		Hosted::Derivation::Artifact::New(

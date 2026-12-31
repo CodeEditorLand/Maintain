@@ -12,8 +12,8 @@ use crate::{
 /// # Errors
 ///
 /// Returns an error when the catalog cannot be serialised to JSON.
-pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
-	let Icons:Vec<Value> = Catalog
+pub fn Fn(Catalog: &Catalog) -> Result<String, String> {
+	let Icons: Vec<Value> = Catalog
 		.Icons
 		.iter()
 		.map(|Icon| {
@@ -28,7 +28,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		})
 		.collect();
 
-	let Presets:Vec<Value> = Catalog
+	let Presets: Vec<Value> = Catalog
 		.Presets
 		.iter()
 		.map(|Preset| {
@@ -40,7 +40,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		})
 		.collect();
 
-	let Profiles:Vec<Value> = Catalog
+	let Profiles: Vec<Value> = Catalog
 		.Profiles
 		.iter()
 		.map(|Profile| {
@@ -63,7 +63,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		})
 		.collect();
 
-	let Flavors:Vec<Value> = Catalog
+	let Flavors: Vec<Value> = Catalog
 		.Flavors
 		.iter()
 		.map(|Flavor| {
@@ -81,7 +81,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 		})
 		.collect();
 
-	let Shells:Vec<Value> = Catalog
+	let Shells: Vec<Value> = Catalog
 		.Shells
 		.iter()
 		.map(|Shell| {
@@ -135,7 +135,7 @@ pub fn Fn(Catalog:&Catalog) -> Result<String, String> {
 	))
 }
 
-fn Dimensions_Value(Dimensions:&Dimensions) -> Value {
+fn Dimensions_Value(Dimensions: &Dimensions) -> Value {
 	json!({
 		"compile": Dimensions.Compile,
 		"extensionHost": Dimensions.ExtensionHost,

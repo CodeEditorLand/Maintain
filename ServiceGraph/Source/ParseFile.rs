@@ -23,23 +23,21 @@
 //!   syntax may yield a partial extraction.
 
 /// Everything extracted from one module in a single OXC pass.
-#[derive(
-	Debug, Clone, Default, serde::Serialize, serde::Deserialize,
-)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Parsed {
-	pub Imports:BBTreeMap<String, crate::Model::ImportBinding>,
+	pub Imports: BBTreeMap<String, crate::Model::ImportBinding>,
 
-	pub Refined:BBTreeMap<String, String>,
+	pub Refined: BBTreeMap<String, String>,
 
-	pub Calls:Vec<crate::Model::Call>,
+	pub Calls: Vec<crate::Model::Call>,
 
-	pub Sets:Vec<crate::Model::CollectionCall>,
+	pub Sets: Vec<crate::Model::CollectionCall>,
 
-	pub HasRegistrationMarkers:bool,
+	pub HasRegistrationMarkers: bool,
 }
 
 /// Parse one module and collect its imports, refined decorators and calls.
-pub fn Fn(Text:&str, Path:&str) -> Parsed {
+pub fn Fn(Text: &str, Path: &str) -> Parsed {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Result = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
@@ -47,14 +45,14 @@ pub fn Fn(Text:&str, Path:&str) -> Parsed {
 	let mut Collector = Collector {
 		Text,
 
-		Parsed:Parsed {
-			HasRegistrationMarkers:Text.contains("registerSingleton")
+		Parsed: Parsed {
+			HasRegistrationMarkers: Text.contains("registerSingleton")
 				|| Text.contains(".set("),
 
 			..Parsed::default()
 		},
 
-		Marker:std::marker::PhantomData,
+		Marker: std::marker::PhantomData,
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Result.program, &mut Collector);
@@ -63,18 +61,18 @@ pub fn Fn(Text:&str, Path:&str) -> Parsed {
 }
 
 struct Collector<'t, 'a> {
-	Text:&'t str,
+	Text: &'t str,
 
-	Parsed:Parsed,
+	Parsed: Parsed,
 
-	Marker:std::marker::PhantomData<&'a ()>,
+	Marker: std::marker::PhantomData<&'a ()>,
 }
 
 impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 	fn visit_import_declaration(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::ImportDeclaration<'a>,
 	) {
 		if Node.import_kind
 			== Syntactic::TypeScript::Oxc::Ast::ast::ImportOrExportKind::Value
@@ -122,7 +120,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 	fn visit_variable_declaration(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclaration<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclaration<'a>,
 	) {
 		if Node.kind == Syntactic::TypeScript::Oxc::Ast::ast::VariableDeclarationKind::Const {
 			for Declarator in &Node.declarations {
@@ -164,7 +162,7 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 	fn visit_call_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'a>,
 	) {
 		let CalleeName = match &Node.callee {
 			Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Callee) => {
@@ -227,9 +225,9 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 }
 
 fn RegisterSingleton(
-	Text:&str,
+	Text: &str,
 
-	Node:&Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'_>,
+	Node: &Syntactic::TypeScript::Oxc::Ast::ast::CallExpression<'_>,
 ) -> Option<crate::Model::Call> {
 	if Node.arguments.len() < 2 {
 		return None;
@@ -289,16 +287,16 @@ fn RegisterSingleton(
 		};
 
 	Some(crate::Model::Call {
-		symbol:Symbol.name.to_string(),
+		symbol: Symbol.name.to_string(),
 
-		implementation:Implementation,
+		implementation: Implementation,
 
-		mode:Mode,
+		mode: Mode,
 	})
 }
 
 fn ModeOf(
-	Argument:Option<&Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>>,
+	Argument: Option<&Syntactic::TypeScript::Oxc::Ast::ast::Argument<'_>>,
 ) -> String {
 	match Argument {
 		Some(Syntactic::TypeScript::Oxc::Ast::ast::Argument::BooleanLiteral(Value)) => {
@@ -333,7 +331,7 @@ fn ModeOf(
 }
 
 fn IsCollection(
-	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
+	Object: &Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
 	matches!(match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
@@ -349,7 +347,7 @@ fn IsCollection(
 }
 
 fn ModuleName(
-	Name:&Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName<'_>,
+	Name: &Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName<'_>,
 ) -> String {
 	match Name {
 		Syntactic::TypeScript::Oxc::Ast::ast::ModuleExportName::IdentifierName(Ident) => {
@@ -366,10 +364,9 @@ fn ModuleName(
 	}
 }
 
-fn Slice<'a>(Text:&'a str, Span:Syntactic::TypeScript::Oxc::Span) -> &'a str {
+fn Slice<'a>(Text: &'a str, Span: Syntactic::TypeScript::Oxc::Span) -> &'a str {
 	Text.get(Span.start as usize..Span.end as usize).unwrap_or("")
 }
-
 
 /// Canonical ServiceGraphParsed Container kind (`Body = Parsed`).
 Carrier::Define_Container_Kind!(
@@ -384,10 +381,12 @@ pub type ParsedContainer = Carrier::Row<ParsedKind>;
 impl Parsed {
 	/// Wraps this Parsed row as one canonical Container row.
 	pub fn As_Container(&self) -> ParsedContainer {
-		ParsedContainer::From_Body(format!("ServiceGraphParsed:{}", self.HasRegistrationMarkers), self.clone())
+		ParsedContainer::From_Body(
+			format!("ServiceGraphParsed:{}", self.HasRegistrationMarkers),
+			self.clone(),
+		)
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Syntactic::TypeScript::Traverse::Visit;

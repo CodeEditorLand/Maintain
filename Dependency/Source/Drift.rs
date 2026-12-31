@@ -33,9 +33,8 @@
 //!   the projection is an `Error` and the remaining targets are still checked.
 //! - The manifest cannot rewrite the targets; it reports the exact mismatch.
 
-
 /// Validates one Finding row: Check is required.
-pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
+pub fn Validate_Finding(Body: &Finding) -> Result<(), String> {
 	if Body.Check.trim().is_empty() {
 		return Err(String::from("DependencyFinding: Check is required"));
 	}
@@ -57,7 +56,10 @@ pub type FindingContainer = Carrier::Row<FindingKind>;
 impl Finding {
 	/// Wraps this Finding row as one canonical Container row.
 	pub fn As_Container(&self) -> FindingContainer {
-		FindingContainer::From_Body(format!("DependencyFinding:{}", self.Check), self.clone())
+		FindingContainer::From_Body(
+			format!("DependencyFinding:{}", self.Check),
+			self.clone(),
+		)
 	}
 }
 
@@ -74,7 +76,10 @@ pub type SummaryContainer = Carrier::Row<SummaryKind>;
 impl Summary {
 	/// Wraps this Summary row as one canonical Container row.
 	pub fn As_Container(&self) -> SummaryContainer {
-		SummaryContainer::From_Body(format!("DependencySummary:{}", self.Crate_Pins), self.clone())
+		SummaryContainer::From_Body(
+			format!("DependencySummary:{}", self.Crate_Pins),
+			self.clone(),
+		)
 	}
 }
 
@@ -99,43 +104,42 @@ pub enum Severity {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Finding {
 	/// The severity.
-	pub Severity:Severity,
+	pub Severity: Severity,
 
 	/// The short check name.
-	pub Check:String,
+	pub Check: String,
 
 	/// The concrete mismatch.
-	pub Detail:String,
+	pub Detail: String,
 }
 
 /// The drift summary: counts and findings.
 #[derive(Debug, Clone, Default)]
 pub struct Summary {
 	/// Crate pins in the manifest.
-	pub Crate_Pins:usize,
+	pub Crate_Pins: usize,
 
 	/// Extension pins in the manifest.
-	pub Extensions:usize,
+	pub Extensions: usize,
 
 	/// Root gitlink pins in the manifest.
-	pub Gitlinks:usize,
+	pub Gitlinks: usize,
 
 	/// The findings in check order.
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 }
 
-fn Push(Findings:&mut Vec<Finding>, Severity:Severity, Check:&str, Detail:String) {
-	Findings.push(Finding {
-		Severity,
-
-		Check:Check.to_string(),
-
-		Detail,
-	});
+fn Push(
+	Findings: &mut Vec<Finding>,
+	Severity: Severity,
+	Check: &str,
+	Detail: String,
+) {
+	Findings.push(Finding { Severity, Check: Check.to_string(), Detail });
 }
 
 /// Compare the manifest with the projection under `Root`.
-pub fn Fn(Root:&Path) -> Summary {
+pub fn Fn(Root: &Path) -> Summary {
 	let Manifest = match Manifest::Load(Root) {
 		Ok(Manifest) => Manifest,
 
@@ -149,13 +153,13 @@ pub fn Fn(Root:&Path) -> Summary {
 	};
 
 	let mut Summary = Summary {
-		Crate_Pins:Manifest.Crates.len(),
+		Crate_Pins: Manifest.Crates.len(),
 
-		Extensions:Manifest.Extensions.len(),
+		Extensions: Manifest.Extensions.len(),
 
-		Gitlinks:Manifest.Gitlinks.len(),
+		Gitlinks: Manifest.Gitlinks.len(),
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	};
 
 	if let Err(Error) = Manifest::Validate(&Manifest) {
@@ -180,13 +184,18 @@ pub fn Fn(Root:&Path) -> Summary {
 }
 
 fn Compare_Package(
-	Manifest:&Manifest::DependencyManifest,
-	Projection:&Project::DependencyProject,
-	Findings:&mut Vec<Finding>,
+	Manifest: &Manifest::DependencyManifest,
+	Projection: &Project::DependencyProject,
+	Findings: &mut Vec<Finding>,
 ) {
 	let Package = match &Projection.Package {
 		Err(Error) => {
-			Push(Findings, Severity::Error, "package projection", Error.clone());
+			Push(
+				Findings,
+				Severity::Error,
+				"package projection",
+				Error.clone(),
+			);
 
 			return;
 		},
@@ -199,14 +208,16 @@ fn Compare_Package(
 		.as_deref()
 		.and_then(Project::Parse_Package_Manager)
 	{
-		None => Push(
-			Findings,
-			Severity::Error,
-			"pnpm packageManager",
-			String::from(
-				"package.json has no `packageManager: pnpm@<version>+<integrity>`",
-			),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"pnpm packageManager",
+				String::from(
+					"package.json has no `packageManager: pnpm@<version>+<integrity>`",
+				),
+			)
+		},
 
 		Some((Version, Integrity)) => {
 			if Version != Manifest.Package_Manager.PnpmVersion {
@@ -235,54 +246,68 @@ fn Compare_Package(
 	}
 
 	match Package.Tauri_CLI.as_deref() {
-		None => Push(
-			Findings,
-			Severity::Error,
-			"Tauri CLI pin",
-			String::from("package.json devDependencies.@tauri-apps/cli is missing"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"Tauri CLI pin",
+				String::from(
+					"package.json devDependencies.@tauri-apps/cli is missing",
+				),
+			)
+		},
 
-		Some(Version) if Version != Manifest.Upstream.TauriVersion => Push(
-			Findings,
-			Severity::Error,
-			"Tauri CLI pin",
-			format!(
-				"package.json @tauri-apps/cli is {Version}, manifest Tauri pin is {}",
-				Manifest.Upstream.TauriVersion
-			),
-		),
+		Some(Version) if Version != Manifest.Upstream.TauriVersion => {
+			Push(
+				Findings,
+				Severity::Error,
+				"Tauri CLI pin",
+				format!(
+					"package.json @tauri-apps/cli is {Version}, manifest Tauri pin is {}",
+					Manifest.Upstream.TauriVersion
+				),
+			)
+		},
 
 		Some(_) => {},
 	}
 
 	match Package.Node_Version.as_deref() {
-		None => Push(
-			Findings,
-			Severity::Error,
-			"Node pin",
-			String::from(".nvmrc is missing"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"Node pin",
+				String::from(".nvmrc is missing"),
+			)
+		},
 
-		Some(Version) if Version != Manifest.Upstream.NodeVersion => Push(
-			Findings,
-			Severity::Error,
-			"Node pin",
-			format!(
-				".nvmrc is {Version}, manifest Node pin is {}",
-				Manifest.Upstream.NodeVersion
-			),
-		),
+		Some(Version) if Version != Manifest.Upstream.NodeVersion => {
+			Push(
+				Findings,
+				Severity::Error,
+				"Node pin",
+				format!(
+					".nvmrc is {Version}, manifest Node pin is {}",
+					Manifest.Upstream.NodeVersion
+				),
+			)
+		},
 
 		Some(_) => {},
 	}
 
 	match Package.Node_Engine.as_deref() {
-		None => Push(
-			Findings,
-			Severity::Error,
-			"Node engine",
-			String::from("Element/Rest/package.json engines.node is missing"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"Node engine",
+				String::from(
+					"Element/Rest/package.json engines.node is missing",
+				),
+			)
+		},
 
 		Some(Engine) => {
 			let Minimum = Engine.trim().trim_start_matches(">=").trim();
@@ -303,9 +328,9 @@ fn Compare_Package(
 }
 
 fn Compare_Pnpm(
-	Manifest:&Manifest::DependencyManifest,
-	Projection:&Project::DependencyProject,
-	Findings:&mut Vec<Finding>,
+	Manifest: &Manifest::DependencyManifest,
+	Projection: &Project::DependencyProject,
+	Findings: &mut Vec<Finding>,
 ) {
 	let Pnpm = match &Projection.Pnpm {
 		Err(Error) => {
@@ -317,37 +342,41 @@ fn Compare_Pnpm(
 		Ok(Pnpm) => Pnpm,
 	};
 
-	let Overrides:BBTreeMap<String, String> = Pnpm
+	let Overrides: BBTreeMap<String, String> = Pnpm
 		.Overrides
 		.iter()
 		.map(|Entry| (Entry.Name.clone(), Entry.Version.clone()))
 		.collect();
 
-	let mut Expected_Overrides:BBTreeSet<String> = BBTreeSet::new();
+	let mut Expected_Overrides: BBTreeSet<String> = BBTreeSet::new();
 
 	for Pin in Manifest.Package_Manager.Overrides {
 		Expected_Overrides.insert(Pin.Name.to_string());
 
 		match Overrides.get(Pin.Name) {
-			None => Push(
-				Findings,
-				Severity::Error,
-				"pnpm override",
-				format!(
-					"pnpm-workspace.yaml overrides `{}` is missing",
-					Pin.Name
-				),
-			),
+			None => {
+				Push(
+					Findings,
+					Severity::Error,
+					"pnpm override",
+					format!(
+						"pnpm-workspace.yaml overrides `{}` is missing",
+						Pin.Name
+					),
+				)
+			},
 
-			Some(Version) if Version != Pin.Version => Push(
-				Findings,
-				Severity::Error,
-				"pnpm override",
-				format!(
-					"pnpm-workspace.yaml overrides `{}` is {Version}, manifest pins {}",
-					Pin.Name, Pin.Version
-				),
-			),
+			Some(Version) if Version != Pin.Version => {
+				Push(
+					Findings,
+					Severity::Error,
+					"pnpm override",
+					format!(
+						"pnpm-workspace.yaml overrides `{}` is {Version}, manifest pins {}",
+						Pin.Name, Pin.Version
+					),
+				)
+			},
 
 			Some(_) => {},
 		}
@@ -367,7 +396,7 @@ fn Compare_Pnpm(
 		}
 	}
 
-	let mut Extensions:BBTreeMap<(String, String), String> = BBTreeMap::new();
+	let mut Extensions: BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for Entry in &Pnpm.Package_Extensions {
 		Extensions.insert(
@@ -376,7 +405,7 @@ fn Compare_Pnpm(
 		);
 	}
 
-	let mut Expected_Extensions:BBTreeSet<(String, String)> = BBTreeSet::new();
+	let mut Expected_Extensions: BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Pin in Manifest.Package_Manager.Package_Extensions {
 		let Key = (Pin.Name.to_string(), Pin.Dependency.to_string());
@@ -384,25 +413,29 @@ fn Compare_Pnpm(
 		Expected_Extensions.insert(Key.clone());
 
 		match Extensions.get(&Key) {
-			None => Push(
-				Findings,
-				Severity::Error,
-				"pnpm package extension",
-				format!(
-					"pnpm-workspace.yaml packageExtensions `{}` -> `{}` is missing",
-					Pin.Name, Pin.Dependency
-				),
-			),
+			None => {
+				Push(
+					Findings,
+					Severity::Error,
+					"pnpm package extension",
+					format!(
+						"pnpm-workspace.yaml packageExtensions `{}` -> `{}` is missing",
+						Pin.Name, Pin.Dependency
+					),
+				)
+			},
 
-			Some(Version) if Version != Pin.Version => Push(
-				Findings,
-				Severity::Error,
-				"pnpm package extension",
-				format!(
-					"pnpm-workspace.yaml packageExtensions `{}` -> `{}` is {Version}, manifest pins {}",
-					Pin.Name, Pin.Dependency, Pin.Version
-				),
-			),
+			Some(Version) if Version != Pin.Version => {
+				Push(
+					Findings,
+					Severity::Error,
+					"pnpm package extension",
+					format!(
+						"pnpm-workspace.yaml packageExtensions `{}` -> `{}` is {Version}, manifest pins {}",
+						Pin.Name, Pin.Dependency, Pin.Version
+					),
+				)
+			},
 
 			Some(_) => {},
 		}
@@ -425,14 +458,18 @@ fn Compare_Pnpm(
 	}
 
 	match Pnpm.Lockfile_Version.as_deref() {
-		None => Push(
-			Findings,
-			Severity::Error,
-			"pnpm lockfile",
-			String::from("pnpm-lock.yaml has no lockfileVersion"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"pnpm lockfile",
+				String::from("pnpm-lock.yaml has no lockfileVersion"),
+			)
+		},
 
-		Some(Version) if Version != Manifest.Package_Manager.LockfileVersion => {
+		Some(Version)
+			if Version != Manifest.Package_Manager.LockfileVersion =>
+		{
 			Push(
 				Findings,
 				Severity::Error,
@@ -449,13 +486,18 @@ fn Compare_Pnpm(
 }
 
 fn Compare_Product(
-	Manifest:&Manifest::DependencyManifest,
-	Projection:&Project::DependencyProject,
-	Findings:&mut Vec<Finding>,
+	Manifest: &Manifest::DependencyManifest,
+	Projection: &Project::DependencyProject,
+	Findings: &mut Vec<Finding>,
 ) {
 	let Product = match &Projection.Product {
 		Err(Error) => {
-			Push(Findings, Severity::Error, "product projection", Error.clone());
+			Push(
+				Findings,
+				Severity::Error,
+				"product projection",
+				Error.clone(),
+			);
 
 			return;
 		},
@@ -463,7 +505,7 @@ fn Compare_Product(
 		Ok(Product) => Product,
 	};
 
-	let mut Actual:BBTreeMap<String, (String, String)> = BBTreeMap::new();
+	let mut Actual: BBTreeMap<String, (String, String)> = BBTreeMap::new();
 
 	for Entry in &Product.Extensions {
 		Actual.insert(
@@ -472,21 +514,23 @@ fn Compare_Product(
 		);
 	}
 
-	let mut Expected:BBTreeSet<String> = BBTreeSet::new();
+	let mut Expected: BBTreeSet<String> = BBTreeSet::new();
 
 	for Pin in Manifest.Extensions {
 		Expected.insert(Pin.Name.to_string());
 
 		match Actual.get(Pin.Name) {
-			None => Push(
-				Findings,
-				Severity::Error,
-				"product extension pin",
-				format!(
-					"upstream product.json builtInExtensions `{}` is missing",
-					Pin.Name
-				),
-			),
+			None => {
+				Push(
+					Findings,
+					Severity::Error,
+					"product extension pin",
+					format!(
+						"upstream product.json builtInExtensions `{}` is missing",
+						Pin.Name
+					),
+				)
+			},
 
 			Some((Version, SHA256))
 				if Version != Pin.Version || SHA256 != Pin.SHA256 =>
@@ -522,13 +566,18 @@ fn Compare_Product(
 }
 
 fn Compare_Upstream(
-	Manifest:&Manifest::DependencyManifest,
-	Projection:&Project::DependencyProject,
-	Findings:&mut Vec<Finding>,
+	Manifest: &Manifest::DependencyManifest,
+	Projection: &Project::DependencyProject,
+	Findings: &mut Vec<Finding>,
 ) {
 	let Upstream = match &Projection.Upstream {
 		Err(Error) => {
-			Push(Findings, Severity::Error, "upstream projection", Error.clone());
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream projection",
+				Error.clone(),
+			);
 
 			return;
 		},
@@ -539,117 +588,148 @@ fn Compare_Upstream(
 	match Upstream.Version.as_deref() {
 		Some(Version) if Version == Manifest.Upstream.VSCodeVersion => {},
 
-		Some(Version) => Push(
-			Findings,
-			Severity::Error,
-			"upstream version",
-			format!(
-				"upstream Editor package.json version is {Version}, manifest pins {}",
-				Manifest.Upstream.VSCodeVersion
-			),
-		),
+		Some(Version) => {
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream version",
+				format!(
+					"upstream Editor package.json version is {Version}, manifest pins {}",
+					Manifest.Upstream.VSCodeVersion
+				),
+			)
+		},
 
-		None => Push(
-			Findings,
-			Severity::Error,
-			"upstream version",
-			String::from("upstream Editor package.json has no version"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream version",
+				String::from("upstream Editor package.json has no version"),
+			)
+		},
 	}
 
 	match Upstream.Electron_Version.as_deref() {
 		Some(Version) if Version == Manifest.Upstream.ElectronVersion => {},
 
-		Some(Version) => Push(
-			Findings,
-			Severity::Error,
-			"upstream Electron version",
-			format!(
-				"upstream Editor nativeBuild.target is {Version}, manifest pins {}",
-				Manifest.Upstream.ElectronVersion
-			),
-		),
+		Some(Version) => {
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream Electron version",
+				format!(
+					"upstream Editor nativeBuild.target is {Version}, manifest pins {}",
+					Manifest.Upstream.ElectronVersion
+				),
+			)
+		},
 
-		None => Push(
-			Findings,
-			Severity::Error,
-			"upstream Electron version",
-			String::from("upstream Editor package.json has no nativeBuild.target"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream Electron version",
+				String::from(
+					"upstream Editor package.json has no nativeBuild.target",
+				),
+			)
+		},
 	}
 
 	match Upstream.Electron_MSBuild_ID.as_deref() {
 		Some(Value) if Value == Manifest.Upstream.ElectronMSBuildID => {},
 
-		Some(Value) => Push(
-			Findings,
-			Severity::Error,
-			"upstream Electron MSBuild ID",
-			format!(
-				"upstream Editor nativeBuild.msBuildId is {Value}, manifest pins {}",
-				Manifest.Upstream.ElectronMSBuildID
-			),
-		),
+		Some(Value) => {
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream Electron MSBuild ID",
+				format!(
+					"upstream Editor nativeBuild.msBuildId is {Value}, manifest pins {}",
+					Manifest.Upstream.ElectronMSBuildID
+				),
+			)
+		},
 
-		None => Push(
-			Findings,
-			Severity::Error,
-			"upstream Electron MSBuild ID",
-			String::from("upstream Editor package.json has no nativeBuild.msBuildId"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"upstream Electron MSBuild ID",
+				String::from(
+					"upstream Editor package.json has no nativeBuild.msBuildId",
+				),
+			)
+		},
 	}
 
 	match Upstream.Node_Version.as_deref() {
 		Some(Version) if Version == Manifest.Upstream.NodeVersion => {},
 
-		Some(Version) => Push(
-			Findings,
-			Severity::Warning,
-			"upstream Node pin",
-			format!(
-				"upstream Editor .nvmrc is {Version}, Land pins {}",
-				Manifest.Upstream.NodeVersion
-			),
-		),
+		Some(Version) => {
+			Push(
+				Findings,
+				Severity::Warning,
+				"upstream Node pin",
+				format!(
+					"upstream Editor .nvmrc is {Version}, Land pins {}",
+					Manifest.Upstream.NodeVersion
+				),
+			)
+		},
 
-		None => Push(
-			Findings,
-			Severity::Warning,
-			"upstream Node pin",
-			String::from("upstream Editor .nvmrc is missing"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Warning,
+				"upstream Node pin",
+				String::from("upstream Editor .nvmrc is missing"),
+			)
+		},
 	}
 
 	match Upstream.Pnpm_Version.as_deref() {
 		Some(Version) if Version == Manifest.Package_Manager.PnpmVersion => {},
 
-		Some(Version) => Push(
-			Findings,
-			Severity::Warning,
-			"upstream pnpm pin",
-			format!(
-				"upstream Editor packageManager is pnpm {Version}, Land pins {}",
-				Manifest.Package_Manager.PnpmVersion
-			),
-		),
+		Some(Version) => {
+			Push(
+				Findings,
+				Severity::Warning,
+				"upstream pnpm pin",
+				format!(
+					"upstream Editor packageManager is pnpm {Version}, Land pins {}",
+					Manifest.Package_Manager.PnpmVersion
+				),
+			)
+		},
 
-		None => Push(
-			Findings,
-			Severity::Warning,
-			"upstream pnpm pin",
-			String::from("upstream Editor packageManager has no pnpm version"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Warning,
+				"upstream pnpm pin",
+				String::from(
+					"upstream Editor packageManager has no pnpm version",
+				),
+			)
+		},
 	}
 }
 
 fn Compare_Gitlinks(
-	Manifest:&Manifest::DependencyManifest,
-	Projection:&Project::DependencyProject,
-	Findings:&mut Vec<Finding>,
+	Manifest: &Manifest::DependencyManifest,
+	Projection: &Project::DependencyProject,
+	Findings: &mut Vec<Finding>,
 ) {
 	let Gitlinks = match &Projection.Gitlinks {
 		Err(Error) => {
-			Push(Findings, Severity::Error, "gitlink projection", Error.clone());
+			Push(
+				Findings,
+				Severity::Error,
+				"gitlink projection",
+				Error.clone(),
+			);
 
 			return;
 		},
@@ -672,22 +752,26 @@ fn Compare_Gitlinks(
 		};
 
 		match Row.Recorded.as_deref() {
-			None => Push(
-				Findings,
-				Severity::Error,
-				"gitlink",
-				format!("{}: no recorded gitlink", Pin.Path),
-			),
+			None => {
+				Push(
+					Findings,
+					Severity::Error,
+					"gitlink",
+					format!("{}: no recorded gitlink", Pin.Path),
+				)
+			},
 
-			Some(Recorded) if Recorded != Pin.Revision => Push(
-				Findings,
-				Severity::Error,
-				"gitlink",
-				format!(
-					"{}: recorded gitlink is {Recorded}, manifest pins {}",
-					Pin.Path, Pin.Revision
-				),
-			),
+			Some(Recorded) if Recorded != Pin.Revision => {
+				Push(
+					Findings,
+					Severity::Error,
+					"gitlink",
+					format!(
+						"{}: recorded gitlink is {Recorded}, manifest pins {}",
+						Pin.Path, Pin.Revision
+					),
+				)
+			},
 
 			Some(_) => {},
 		}
@@ -740,45 +824,53 @@ fn Compare_Gitlinks(
 	}
 
 	match Gitlinks.VSCode_Revision.as_deref() {
-		None => Push(
-			Findings,
-			Severity::Error,
-			"VS Code revision",
-			String::from(
-				"recorded gitlink chain does not resolve Dependency/Microsoft/Dependency/Editor",
-			),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Error,
+				"VS Code revision",
+				String::from(
+					"recorded gitlink chain does not resolve Dependency/Microsoft/Dependency/Editor",
+				),
+			)
+		},
 
-		Some(Resolved) if Resolved != Manifest.Upstream.VSCodeRevision => Push(
-			Findings,
-			Severity::Error,
-			"VS Code revision",
-			format!(
-				"recorded gitlink chain pins Editor {Resolved}, manifest pins {}; update the Microsoft gitlink in Dependency and re-pin Dependency in the root",
-				Manifest.Upstream.VSCodeRevision
-			),
-		),
+		Some(Resolved) if Resolved != Manifest.Upstream.VSCodeRevision => {
+			Push(
+				Findings,
+				Severity::Error,
+				"VS Code revision",
+				format!(
+					"recorded gitlink chain pins Editor {Resolved}, manifest pins {}; update the Microsoft gitlink in Dependency and re-pin Dependency in the root",
+					Manifest.Upstream.VSCodeRevision
+				),
+			)
+		},
 
 		Some(_) => {},
 	}
 
 	match Gitlinks.Editor_Checked_Out.as_deref() {
-		Some(Head) if Head != Manifest.Upstream.VSCodeRevision => Push(
-			Findings,
-			Severity::Warning,
-			"VS Code checkout",
-			format!(
-				"checked-out Editor is {Head}, manifest pins {}",
-				Manifest.Upstream.VSCodeRevision
-			),
-		),
+		Some(Head) if Head != Manifest.Upstream.VSCodeRevision => {
+			Push(
+				Findings,
+				Severity::Warning,
+				"VS Code checkout",
+				format!(
+					"checked-out Editor is {Head}, manifest pins {}",
+					Manifest.Upstream.VSCodeRevision
+				),
+			)
+		},
 
-		None => Push(
-			Findings,
-			Severity::Warning,
-			"VS Code checkout",
-			String::from("the Editor checkout is absent"),
-		),
+		None => {
+			Push(
+				Findings,
+				Severity::Warning,
+				"VS Code checkout",
+				String::from("the Editor checkout is absent"),
+			)
+		},
 
 		Some(_) => {},
 	}

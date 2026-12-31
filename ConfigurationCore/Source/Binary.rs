@@ -32,44 +32,55 @@ pub mod Updater;
 pub struct ConfigurationCoreBinary {
 	/// The template the product name is generated from.
 	#[serde(rename = "name_template")]
-	pub NameTemplate:Option<String>,
+	pub NameTemplate: Option<String>,
 
 	/// The template the bundle identifier is generated from.
 	#[serde(rename = "identifier_template")]
-	pub IdentifierTemplate:Option<String>,
+	pub IdentifierTemplate: Option<String>,
 
 	/// The template the product version is generated from.
 	#[serde(rename = "version_format")]
-	pub VersionFormat:Option<String>,
+	pub VersionFormat: Option<String>,
 
 	/// The signing settings.
 	#[serde(rename = "sign")]
-	pub Sign:Option<Sign::BinarySign>,
+	pub Sign: Option<Sign::BinarySign>,
 
 	/// The notarization settings.
 	#[serde(rename = "notarize")]
-	pub Notarize:Option<Notarize::BinaryNotarize>,
+	pub Notarize: Option<Notarize::BinaryNotarize>,
 
 	/// The updater settings.
 	#[serde(rename = "updater")]
-	pub Updater:Option<Updater::BinaryUpdater>,
+	pub Updater: Option<Updater::BinaryUpdater>,
 }
 
-
-/// Canonical ConfigurationCoreConfigurationCoreBinary Container kind (`Body = Struct`).
+/// Canonical ConfigurationCoreConfigurationCoreBinary Container kind (`Body =
+/// Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreBinaryKind,
 	"ConfigurationCoreConfigurationCoreBinary",
 	ConfigurationCoreBinary,
-	Columns = ["NameTemplate", "IdentifierTemplate", "VersionFormat", "Sign", "Notarize", "Updater"]
+	Columns = [
+		"NameTemplate",
+		"IdentifierTemplate",
+		"VersionFormat",
+		"Sign",
+		"Notarize",
+		"Updater"
+	]
 );
 /// Canonical Container row for one ConfigurationCoreBinary.
-pub type ConfigurationCoreBinaryContainer = Carrier::Row<ConfigurationCoreBinaryKind>;
+pub type ConfigurationCoreBinaryContainer =
+	Carrier::Row<ConfigurationCoreBinaryKind>;
 
 impl ConfigurationCoreBinary {
 	/// Wraps this ConfigurationCoreBinary row as one canonical Container row.
 	pub fn As_Container(&self) -> ConfigurationCoreBinaryContainer {
-		ConfigurationCoreBinaryContainer::From_Body(String::from("ConfigurationCoreConfigurationCoreBinary"), self.clone())
+		ConfigurationCoreBinaryContainer::From_Body(
+			String::from("ConfigurationCoreConfigurationCoreBinary"),
+			self.clone(),
+		)
 	}
 }
 

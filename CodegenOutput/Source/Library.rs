@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen contexts Output as modules;
-//!   callers reach them through the external crate path `::CodegenOutput::<Context>`.
+//! - Declares the self-contained Codegen contexts Output as modules; callers
+//!   reach them through the external crate path `::CodegenOutput::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

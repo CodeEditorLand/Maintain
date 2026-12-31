@@ -33,17 +33,17 @@ pub mod Show;
 /// Returns `Enum::Refused` when both `DryRun` and `Apply` are set, or an error
 /// from `Bump::Fn` or `Note::Fn`.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Version:&str,
+	Version: &str,
 
-	From:Option<&str>,
+	From: Option<&str>,
 
-	To:Option<&str>,
+	To: Option<&str>,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Apply:bool,
+	Apply: bool,
 ) -> ErrorResultType<()> {
 	if DryRun && Apply {
 		return Err(RuntimeErrorEnum::Refused(
@@ -54,11 +54,11 @@ pub fn Fn(
 	let To = M!(Take_Some_Or(To, Each, Head::Const));
 
 	let Plan = ReleaseRelease {
-		Crates:Bump::Fn(LandRoot, Version, false)?,
+		Crates: Bump::Fn(LandRoot, Version, false)?,
 
-		Notes:Note::Fn(LandRoot, From, To)?,
+		Notes: Note::Fn(LandRoot, From, To)?,
 
-		Version:Version.to_string(),
+		Version: Version.to_string(),
 	};
 
 	Show::Fn(&Plan);
@@ -87,6 +87,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{Bump, Note, ReleaseRelease};

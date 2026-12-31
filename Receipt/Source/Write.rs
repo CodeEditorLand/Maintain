@@ -26,15 +26,15 @@
 /// Returns `Fault::Enum::Tree` when the tree cannot be walked or a file read,
 /// and `Fault::Enum::Write` when the receipt cannot be serialised or written.
 pub fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Subject:&str,
+	Subject: &str,
 
-	Variant:&str,
+	Variant: &str,
 
-	Tree:&Path,
+	Tree: &Path,
 
-	Verdict:&str,
+	Verdict: &str,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
 	let Files = Replay::Collect::Fn(Tree)
 		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
@@ -42,20 +42,31 @@ pub fn Fn(
 	// Every file's bytes and digest are its own, so the reads run on the pool.
 	// The receipt's order comes from the sort below, not from the iteration, so
 	// a parallel pass and a sequential one write the same document.
-	let Done:Vec<Result<Observed::ReceiptObserved, Fault::ReceiptFaultEnum>> = Files
-		.into_iter()
-		.collect::<Vec<_>>()
-		.into_par_iter()
-		.map(|(ID, At)| -> Result<Observed::ReceiptObserved, Fault::ReceiptFaultEnum> {
-			let (Digest, _) = Hosted::Digest::Stream::Read(&At).map_err(|Each| {
-				Fault::ReceiptFaultEnum::Tree(format!("{}: {Each}", At.display()))
-			})?;
+	let Done: Vec<Result<Observed::ReceiptObserved, Fault::ReceiptFaultEnum>> =
+		Files
+			.into_iter()
+			.collect::<Vec<_>>()
+			.into_par_iter()
+			.map(
+				|(ID, At)| -> Result<
+					Observed::ReceiptObserved,
+					Fault::ReceiptFaultEnum,
+				> {
+					let (Digest, _) = Hosted::Digest::Stream::Read(&At)
+						.map_err(|Each| {
+							Fault::ReceiptFaultEnum::Tree(format!(
+								"{}: {Each}",
+								At.display()
+							))
+						})?;
 
-			Ok(Observed::ReceiptObserved { Digest, ID })
-		})
-		.collect();
+					Ok(Observed::ReceiptObserved { Digest, ID })
+				},
+			)
+			.collect();
 
-	let mut Observed:Vec<Observed::ReceiptObserved> = Vec::with_capacity(Done.len());
+	let mut Observed: Vec<Observed::ReceiptObserved> =
+		Vec::with_capacity(Done.len());
 
 	for Each in Done {
 		Observed.push(Each?);
@@ -66,13 +77,13 @@ pub fn Fn(
 	let Receipt = Type::ReceiptReceipt {
 		Observed,
 
-		Schema:Schema::Const.to_string(),
+		Schema: Schema::Const.to_string(),
 
-		Subject:Subject.to_string(),
+		Subject: Subject.to_string(),
 
-		Variant:Variant.to_string(),
+		Variant: Variant.to_string(),
 
-		Verdict:Verdict.to_string(),
+		Verdict: Verdict.to_string(),
 	};
 
 	super::Persist::Fn(Path, &Receipt)
@@ -82,6 +93,6 @@ use std::path::Path;
 
 use rayon::prelude::*;
 use Identity::Digest;
-
 use ::Verify::Replay;
+
 use super::{Fault, Observed, Schema, Type};

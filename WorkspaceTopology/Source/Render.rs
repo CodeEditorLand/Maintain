@@ -16,7 +16,9 @@
 //!   never rendered: they stay authored and byte-identical in the manifest.
 
 /// Build the parsed `exports` value of one package from its projected rules.
-pub fn Exports_Value(Rules:&[&super::Model::Export_Rule]) -> serde_json::Value {
+pub fn Exports_Value(
+	Rules: &[&super::Model::Export_Rule],
+) -> serde_json::Value {
 	let mut Object = serde_json::Map::new();
 
 	for Rule in Rules {
@@ -45,7 +47,7 @@ pub fn Exports_Value(Rules:&[&super::Model::Export_Rule]) -> serde_json::Value {
 }
 
 /// Build the parsed `compilerOptions.paths` value from projected pairs.
-pub fn Paths_Value(Pairs:&[(&str, &str)]) -> serde_json::Value {
+pub fn Paths_Value(Pairs: &[(&str, &str)]) -> serde_json::Value {
 	let mut Object = serde_json::Map::new();
 
 	for (Specifier, Target) in Pairs {
@@ -62,9 +64,9 @@ pub fn Paths_Value(Pairs:&[(&str, &str)]) -> serde_json::Value {
 
 /// Render the `exports` member value text at the given base indentation.
 pub fn Exports_Text(
-	Rules:&[&super::Model::Export_Rule],
+	Rules: &[&super::Model::Export_Rule],
 
-	Base_Indent:usize,
+	Base_Indent: usize,
 ) -> Result<String, String> {
 	let Outer = "\t".repeat(Base_Indent);
 
@@ -105,9 +107,9 @@ pub fn Exports_Text(
 /// Render the `compilerOptions.paths` member value text at the given base
 /// indentation.
 pub fn Paths_Text(
-	Pairs:&[(&str, &str)],
+	Pairs: &[(&str, &str)],
 
-	Base_Indent:usize,
+	Base_Indent: usize,
 ) -> Result<String, String> {
 	let Outer = "\t".repeat(Base_Indent);
 
@@ -135,7 +137,7 @@ pub fn Paths_Text(
 
 /// Render the interior of one source-alias block.
 pub fn Alias_Block(
-	Rows:&[&super::Model::Source_Alias],
+	Rows: &[&super::Model::Source_Alias],
 ) -> Result<String, String> {
 	let mut Out = String::new();
 
@@ -156,7 +158,7 @@ pub fn Alias_Block(
 }
 
 /// Quote one string as a JSON/TypeScript string literal.
-pub fn JSON_Quote(Text:&str) -> Result<String, String> {
+pub fn JSON_Quote(Text: &str) -> Result<String, String> {
 	serde_json::to_string(Text)
 		.map_err(|Why| format!("workspace topology render: {Why}"))
 }

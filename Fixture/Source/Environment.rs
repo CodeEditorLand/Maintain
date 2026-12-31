@@ -51,20 +51,16 @@ pub mod Scratch;
 pub mod Verify;
 
 /// Run every environment check in order and return the first failure.
-pub fn Check(StorePath:&Path, SourceRoot:&Path) -> Result<(), String> {
+pub fn Check(StorePath: &Path, SourceRoot: &Path) -> Result<(), String> {
 	if !StorePath.exists() {
 		return Ok(());
 	}
 
 	crate::Environment::Verify::Baseline::Fn(StorePath, SourceRoot)?;
 
-	crate::Environment::Verify::Digests_Match::Fn(
-		StorePath, SourceRoot,
-	)?;
+	crate::Environment::Verify::Digests_Match::Fn(StorePath, SourceRoot)?;
 
-	crate::Environment::Poison::Check::Poison_Store_Row::Fn(
-		StorePath,
-	)?;
+	crate::Environment::Poison::Check::Poison_Store_Row::Fn(StorePath)?;
 
 	crate::Environment::Poison::Check::Poison_Source_Byte::Fn(
 		StorePath, SourceRoot,

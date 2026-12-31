@@ -14,7 +14,8 @@
 //! - `Contract::ForbiddenDeps::Const`: crates Maintain must never depend on
 //!   (`Water`, `Schema`, `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`,
 //!   `Coverage`, `Parity`, `Reverse`, `Flow`, `Addon`, `Script`, `Keys`,
-//!   `Research`, `Driver`); the active leaf crates `Compile` and `Oracle` are allowed.
+//!   `Research`, `Driver`); the active leaf crates `Compile` and `Oracle` are
+//!   allowed.
 //! - `Scan::Scan_Text::Fn(Text) -> Vec<(usize, &'static str)>`: line-numbered
 //!   hits of a forbidden token in code lines; `//` comments are not facts and
 //!   tokens match only as whole file-name tokens.
@@ -35,13 +36,26 @@
 //!   `FeatureCore/Source`, `Facts/Source`, `Fixture/Source`, `Format/Source`,
 //!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
 //!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
-//!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`, `Manual/Source`, `PerformanceCore/Source`, `PerformanceDocumentation/Source`, `TemplateCore/Source`, `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`, `CLIEliminate/Source`, `MaintainDeclaration/Source`, `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`, `RunArgument/Source`, `RunSwitch/Source`, `BuildVariable/Source`, `BuildFallback/Source`, `BuildTarget/Source`, `BuildEnvironment/Source`, `BuildManifest/Source`, `BuildError/Source`, `BuildArgument/Source`, `RunError/Source`, `RunRender/Source`, `RunWorkbench/Source`, `RunMerge/Source`, `RunProfileModel/Source`, `RunResolve/Source`, `RunLog/Source`, `RunWatcher/Source`, `RunConfig/Source`, `RunProfile/Source`, `LanguageAssociations/Source`, `AssetTables/Source`, `ContributionGraph/Source`, `VerificationMatrix/Source`, `FeatureMatrix/Source`, `WorkspaceTopology/Source`, `Mine/Source`, `Oracle/Source`,
-//!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
-//!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
-//!   `Scenario/Source`, `Serve/Source`, `ServiceGraph/Source`,
-//!   `StateAuthority/Source`,
-//!   `Transfer/Source`, `ValidateModel/Source`, `Verify/Source`,
-//!   `Viewer/Source`, `Watch/Source`),
+//!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`,
+//!   `Manual/Source`, `PerformanceCore/Source`,
+//!   `PerformanceDocumentation/Source`, `TemplateCore/Source`,
+//!   `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`,
+//!   `CLIEliminate/Source`, `MaintainDeclaration/Source`,
+//!   `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`,
+//!   `RunArgument/Source`, `RunSwitch/Source`, `BuildVariable/Source`,
+//!   `BuildFallback/Source`, `BuildTarget/Source`, `BuildEnvironment/Source`,
+//!   `BuildManifest/Source`, `BuildError/Source`, `BuildArgument/Source`,
+//!   `RunError/Source`, `RunRender/Source`, `RunWorkbench/Source`,
+//!   `RunMerge/Source`, `RunProfileModel/Source`, `RunResolve/Source`,
+//!   `RunLog/Source`, `RunWatcher/Source`, `RunConfig/Source`,
+//!   `RunProfile/Source`, `LanguageAssociations/Source`, `AssetTables/Source`,
+//!   `ContributionGraph/Source`, `VerificationMatrix/Source`,
+//!   `FeatureMatrix/Source`, `WorkspaceTopology/Source`, `Mine/Source`,
+//!   `Oracle/Source`, `Plan/Source`, `Query/Source`, `Receipt/Source`,
+//!   `Reconcile/Source`, `Release/Source`, `Repository/Source`,
+//!   `Resolve/Source`, `Runtime/Source`, `Scenario/Source`, `Serve/Source`,
+//!   `ServiceGraph/Source`, `StateAuthority/Source`, `Transfer/Source`,
+//!   `ValidateModel/Source`, `Verify/Source`, `Viewer/Source`, `Watch/Source`),
 //!   `Override`/`Generated` when present, and `Cargo.toml`; skips Maintain's
 //!   own `Boundary` rule files and checks forbidden references, files,
 //!   dependencies and cross-plane `pub use` facades.

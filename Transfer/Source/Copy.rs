@@ -36,13 +36,13 @@ pub mod Plan;
 /// a directory, when the source cannot be read or walked, or when a
 /// destination file cannot be read or written.
 pub fn Fn(
-	Source:&Path,
+	Source: &Path,
 
-	Destination:&Path,
+	Destination: &Path,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Apply:bool,
+	Apply: bool,
 ) -> ErrorResultType<()> {
 	if DryRun && Apply {
 		return Err(RuntimeErrorEnum::Refused(
@@ -64,10 +64,7 @@ pub fn Fn(
 
 	match Apply {
 		true => {
-			println!(
-				"  written\t{}",
-				crate::Copy::Plan::Carry::Fn(&Plan)?
-			);
+			println!("  written\t{}", crate::Copy::Plan::Carry::Fn(&Plan)?);
 
 			Ok(())
 		},
@@ -85,14 +82,7 @@ pub fn Fn(
 	}
 }
 
-use std::{
-	io,
-	path::Path,
-};
+use std::{io, path::Path};
 
 use prun::Crawl::Request::Respect;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

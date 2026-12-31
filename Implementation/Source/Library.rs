@@ -81,10 +81,10 @@
 //!   a fresh derivation; a missing or changed output section also forces a
 //!   fresh derivation and republish. Gate checks always derive fresh and never
 //!   accept a cached result.
-//! - Reverse route rows come from the typed `DeriveReverse::Reverse::Fn` owner and Sky
-//!   channel listener rows from the typed `DeriveSkyChannel::SkyChannel::Rows` owner; the
-//!   generated `ReverseRoutes.ts` and `SkyChannels.ts` text formats are not
-//!   parsed here.
+//! - Reverse route rows come from the typed `DeriveReverse::Reverse::Fn` owner
+//!   and Sky channel listener rows from the typed
+//!   `DeriveSkyChannel::SkyChannel::Rows` owner; the generated
+//!   `ReverseRoutes.ts` and `SkyChannels.ts` text formats are not parsed here.
 //!
 //! Because: the implementation state is a projection of the tables the owners
 //! already generate; duplicating those lists in a monitor would create a

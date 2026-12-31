@@ -13,4 +13,4 @@
 //! - Pure identity constant; no catalog, cache or file access.
 
 /// Semantic generator identity of the manual stage.
-pub const Generator:&str = "Maintain.Manual@2";
+pub const Generator: &str = "Maintain.Manual@2";

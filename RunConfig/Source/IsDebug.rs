@@ -10,5 +10,6 @@ impl RunConfiguration {
 	}
 }
 
-use super::RunConfiguration;
 use ::RunFallback::Switch::DebugEnvironmentVariable::Const as DebugEnvironmentVariable;
+
+use super::RunConfiguration;

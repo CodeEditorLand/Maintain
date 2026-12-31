@@ -26,7 +26,7 @@
 use std::path::{Path, PathBuf};
 
 /// Source roots walked for `__TAURI__` references.
-pub const SOURCE_ROOTS:&[&str] = &[
+pub const SOURCE_ROOTS: &[&str] = &[
 	"Element/Sky/Source",
 	"Element/Wind/Source",
 	"Element/Rest/Configuration/Source",
@@ -71,7 +71,7 @@ pub const SOURCE_ROOTS:&[&str] = &[
 ];
 
 /// Directories skipped by the authored-source walk.
-const SKIPPED_DIRS:&[&str] = &[
+const SKIPPED_DIRS: &[&str] = &[
 	"node_modules",
 	"Target",
 	"target",
@@ -83,17 +83,17 @@ const SKIPPED_DIRS:&[&str] = &[
 ];
 
 /// File extensions inspected by the authored-source walk.
-const EXTENSIONS:&[&str] =
+const EXTENSIONS: &[&str] =
 	&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro"];
 
 /// The Store host template path.
-pub const STORE_TEMPLATE:&str = "Substrate/Store/Source/Interface/Host/Declaration/Template/Defaults_Decl.rs";
+pub const STORE_TEMPLATE: &str = "Substrate/Store/Source/Interface/Host/Declaration/Template/Defaults_Decl.rs";
 
 /// The Maintain Tauri config override source.
-pub const TAURI_CONFIG_OVERRIDE:&str = "Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs";
+pub const TAURI_CONFIG_OVERRIDE: &str = "Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs";
 
 /// The Tauri port names the Store host template must bind.
-const PORTS:&[&str] = &[
+const PORTS: &[&str] = &[
 	"Invoke",
 	"OpenWindow",
 	"ReadFile",
@@ -108,12 +108,12 @@ const PORTS:&[&str] = &[
 ];
 
 /// The only authored file allowed to mention `__TAURI__` without a fallback.
-const DIAGNOSTIC_ONLY:&str = "Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/TauriDiag.ts";
+const DIAGNOSTIC_ONLY: &str = "Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/TauriDiag.ts";
 
 /// Check the lazy Tauri global API policy and return the shared report.
 ///
 /// Registered as `tauri-global-api` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-global-api");
@@ -194,10 +194,10 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	// ---- 3. Authored runtime fallbacks ----
 	let DiagnosticOnly = Root.join(DIAGNOSTIC_ONLY);
 
-	let mut Mentions:Vec<String> = Vec::new();
+	let mut Mentions: Vec<String> = Vec::new();
 
 	for SourceRoot in SOURCE_ROOTS {
-		let mut Files:Vec<PathBuf> = Vec::new();
+		let mut Files: Vec<PathBuf> = Vec::new();
 
 		Walk(&Root.join(SourceRoot), &mut Files);
 
@@ -283,16 +283,18 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 }
 
 /// Read and parse one JSON file, returning a rendered error on failure.
-fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
-	let Parsed = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
-		"tauri-global-api-json",
-		Path,
-		|Text| {
-			serde_json::from_str(Text)
-				.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
-		},
-	)
-	.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+fn ReadJSON(Path: &Path) -> Result<serde_json::Value, String> {
+	let Parsed =
+		Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+			"tauri-global-api-json",
+			Path,
+			|Text| {
+				serde_json::from_str(Text).map_err(|Cause| {
+					format!("{}: invalid JSON ({Cause})", Path.display())
+				})
+			},
+		)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
 	match Parsed.as_ref() {
 		Ok(Value) => Ok(Value.clone()),
@@ -304,36 +306,36 @@ fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
 /// Recursively collect authored runtime script files below `Directory` through
 /// the shared `Hosted::Scan::Files` walker (links followed, extension suffixes
 /// and skipped directory names as authored).
-fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
-	let Skip_File = |Name:&str| Name.ends_with(".d.ts");
+fn Walk(Directory: &Path, Found: &mut Vec<PathBuf>) {
+	let Skip_File = |Name: &str| Name.ends_with(".d.ts");
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&[],
+		Extensions: &[],
 
-		Suffixes:EXTENSIONS,
+		Suffixes: EXTENSIONS,
 
-		Skip_Directories:SKIPPED_DIRS,
+		Skip_Directories: SKIPPED_DIRS,
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:Some(&Skip_File),
+		Skip_File: Some(&Skip_File),
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Found.extend(Hosted::Scan::Files::Fn(Directory, &Options));
 }
 
 /// Print the standalone `Tools TauriGlobalAPI` report and return its exit code.
-pub fn Run(Root:&Path) -> i32 {
+pub fn Run(Root: &Path) -> i32 {
 	let Report = Check(Root);
 
 	for Result in &Report.Results {

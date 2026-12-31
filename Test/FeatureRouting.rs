@@ -117,7 +117,7 @@ fn keeps_descriptors_and_composer_in_agreement() {
 	);
 
 	for Descriptor in Descriptors {
-		let Expected:Vec<String> = Descriptor
+		let Expected: Vec<String> = Descriptor
 			.Features
 			.iter()
 			.map(|Each| (*Each).to_string())
@@ -177,7 +177,7 @@ fn declares_unified_core_in_mountain_default() {
 		std::fs::read_to_string(root().join("Element/Mountain/Cargo.toml"))
 			.expect("Mountain manifest");
 
-	let Value:toml::Value =
+	let Value: toml::Value =
 		toml::from_str(&Text).expect("Mountain manifest parses");
 
 	let Features = Value
@@ -200,7 +200,7 @@ fn declares_unified_core_in_mountain_default() {
 		.and_then(toml::Value::as_array)
 		.expect("Mountain FeatureCore feature");
 
-	let Core_Members:BBTreeSet<&str> =
+	let Core_Members: BBTreeSet<&str> =
 		Core.iter().filter_map(toml::Value::as_str).collect();
 
 	for Gate in Route_Features::Core_Route_Gates {
@@ -213,7 +213,7 @@ fn declares_unified_core_in_mountain_default() {
 
 #[test]
 fn shares_core_across_both_plans() {
-	fn Core_Of(Features:&[&str]) -> Vec<String> {
+	fn Core_Of(Features: &[&str]) -> Vec<String> {
 		Features
 			.iter()
 			.copied()

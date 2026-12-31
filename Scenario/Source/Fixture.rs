@@ -39,58 +39,58 @@ pub mod Extension;
 #[derive(Clone, Debug)]
 pub struct Options {
 	/// Fixture name recorded in reports and used as the directory name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Relative path of the modified file.
-	pub Modified_File:String,
+	pub Modified_File: String,
 
 	/// Relative path of the untracked file.
-	pub Untracked_File:String,
+	pub Untracked_File: String,
 
 	/// Seeded content of the modified file.
-	pub Modified_Content:String,
+	pub Modified_Content: String,
 
 	/// Seeded content of the untracked file.
-	pub Untracked_Content:String,
+	pub Untracked_Content: String,
 }
 
 impl Options {
 	/// The default fixture shape for `Name`.
-	pub fn New(Name:&str) -> Self {
+	pub fn New(Name: &str) -> Self {
 		Self {
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Modified_File:String::from("src/app.js"),
+			Modified_File: String::from("src/app.js"),
 
-			Untracked_File:String::from("notes/untracked-note.txt"),
+			Untracked_File: String::from("notes/untracked-note.txt"),
 
-			Modified_Content:String::from(
+			Modified_Content: String::from(
 				"// production-parity fixture\nexport const value = 1;\n",
 			),
 
-			Untracked_Content:String::from("untracked note\n"),
+			Untracked_Content: String::from("untracked note\n"),
 		}
 	}
 }
 
 /// One isolated workspace fixture.
 pub struct Workspace {
-	Path:PathBuf,
+	Path: PathBuf,
 
-	Name:String,
+	Name: String,
 
-	Disposed:bool,
+	Disposed: bool,
 }
 
 impl Workspace {
 	/// Creates one isolated workspace under `Root`.
-	pub fn Create(Root:&Path, Name:&str) -> Result<Self, String> {
+	pub fn Create(Root: &Path, Name: &str) -> Result<Self, String> {
 		Self::Create_With(Root, &Options::New(Name))
 	}
 
 	/// Creates one isolated workspace under `Root` with the given shape.
-	pub fn Create_With(Root:&Path, Options:&Options) -> Result<Self, String> {
-		let Clean:Vec<char> = Options
+	pub fn Create_With(Root: &Path, Options: &Options) -> Result<Self, String> {
+		let Clean: Vec<char> = Options
 			.Name
 			.chars()
 			.map(|Value| {
@@ -135,7 +135,11 @@ impl Workspace {
 			|Error| format!("fixture {}: {Error}", Untracked.display()),
 		)?;
 
-		Ok(Self { Path:Directory, Name:Options.Name.clone(), Disposed:false })
+		Ok(Self {
+			Path: Directory,
+			Name: Options.Name.clone(),
+			Disposed: false,
+		})
 	}
 
 	/// The fixture directory.
@@ -161,7 +165,7 @@ impl Drop for Workspace {
 }
 
 /// Refuses an absolute or parent-escaping fixture path.
-pub fn Safe_Relative(Text:&str) -> Result<PathBuf, String> {
+pub fn Safe_Relative(Text: &str) -> Result<PathBuf, String> {
 	let Candidate = Path::new(Text);
 
 	if Candidate.is_absolute() {
@@ -193,19 +197,19 @@ pub fn Safe_Relative(Text:&str) -> Result<PathBuf, String> {
 
 /// One named in-process port lease.
 pub struct Lease {
-	Name:String,
+	Name: String,
 
-	Ports:Vec<u16>,
+	Ports: Vec<u16>,
 }
 
 impl Lease {
 	/// Checks that every port is free of listeners and returns the lease.
-	pub fn Acquire(Name:&str, Ports:&[u16]) -> Result<Self, String> {
+	pub fn Acquire(Name: &str, Ports: &[u16]) -> Result<Self, String> {
 		for Port in Ports {
 			let PIDs = Hosted::Platform::Process::Listener_PIDs(*Port);
 
 			if !PIDs.is_empty() {
-				let Holders:Vec<String> =
+				let Holders: Vec<String> =
 					PIDs.iter().map(|PID| PID.to_string()).collect();
 
 				return Err(format!(
@@ -215,7 +219,7 @@ impl Lease {
 			}
 		}
 
-		Ok(Self { Name:Name.to_string(), Ports:Ports.to_vec() })
+		Ok(Self { Name: Name.to_string(), Ports: Ports.to_vec() })
 	}
 
 	/// The lease registry name.
@@ -225,7 +229,7 @@ impl Lease {
 	pub fn Ports(&self) -> &[u16] { &self.Ports }
 
 	/// Attaches an owned lease to `PID` and holds it under the lease name.
-	pub fn Record(&self, PID:u32, Grace:Duration) -> Result<(), String> {
+	pub fn Record(&self, PID: u32, Grace: Duration) -> Result<(), String> {
 		let _ = Hosted::Platform::Process::Registry::Hold(
 			&self.Name,
 			Hosted::Platform::Process::Lease::Attach(
@@ -245,11 +249,11 @@ impl Lease {
 
 	/// Terminates only listeners verified as stale owners of `Port`.
 	pub fn Sweep_Stale(
-		Port:u16,
+		Port: u16,
 
-		Expected:&Hosted::Platform::Process::Expected,
+		Expected: &Hosted::Platform::Process::Expected,
 
-		Grace:Duration,
+		Grace: Duration,
 	) -> Hosted::Platform::Process::Sweep_Report {
 		Hosted::Platform::Process::Sweep_Listener(Port, Expected, Grace)
 	}
@@ -260,7 +264,7 @@ impl Drop for Lease {
 }
 
 /// Validates one Options row: Name is required.
-pub fn Validate_Options(Body:&Options) -> Result<(), String> {
+pub fn Validate_Options(Body: &Options) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ScenarioOptions: Name is required"));
 	}
@@ -273,7 +277,13 @@ Carrier::Define_Container_Kind!(
 	OptionsKind,
 	"ScenarioOptions",
 	Options,
-	Columns = ["Name", "Modified_File", "Untracked_File", "Modified_Content", "Untracked_Content"],
+	Columns = [
+		"Name",
+		"Modified_File",
+		"Untracked_File",
+		"Modified_Content",
+		"Untracked_Content"
+	],
 	Validate = Validate_Options
 );
 /// Canonical Container row for one Options.
@@ -282,7 +292,10 @@ pub type OptionsContainer = Carrier::Row<OptionsKind>;
 impl Options {
 	/// Wraps this Options row as one canonical Container row.
 	pub fn As_Container(&self) -> OptionsContainer {
-		OptionsContainer::From_Body(format!("ScenarioOptions:{}", self.Name), self.clone())
+		OptionsContainer::From_Body(
+			format!("ScenarioOptions:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 

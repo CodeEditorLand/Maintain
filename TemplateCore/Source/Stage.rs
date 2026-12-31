@@ -12,8 +12,9 @@
 //!   bump).
 //! - `Metadata_Digest(LandRoot) -> String`: semantic digest of the Registry,
 //!   Ownership, WorkspaceTopology and Dependency metadata sources through
-//!   `Generator::Provenance::Digest::Declared_Inputs_Digest`; template index and
-//!   card inputs include it so metadata/count/link changes invalidate docs caches.
+//!   `Generator::Provenance::Digest::Declared_Inputs_Digest`; template index
+//!   and card inputs include it so metadata/count/link changes invalidate docs
+//!   caches.
 //! - `Input(Slot, At, Digest) -> String`: the canonical input digest combining
 //!   the slot, the output selector and the caller's semantic input digest, so
 //!   an output-path change invalidates the slot.
@@ -27,7 +28,8 @@
 //! - `Card_Probe` / `Card_Read` / `Card_Store`: one rendered Element index card
 //!   per slot, stored as a verified content-addressed text object referenced by
 //!   the slot marker's `Element/README.md#Card/<Name>` row; a hit reads the
-//!   object without rendering, a missing or corrupt object misses and re-renders.
+//!   object without rendering, a missing or corrupt object misses and
+//!   re-renders.
 //!
 //! ## Limits
 //!
@@ -38,11 +40,11 @@
 
 /// Semantic generator identity of the template stage; bump when template
 /// projection semantics change (never on an unrelated package-version bump).
-pub const Generator:&str = "Maintain.Template@2";
+pub const Generator: &str = "Maintain.Template@2";
 
 /// Semantic digest of the Registry, Ownership, WorkspaceTopology and Dependency
 /// metadata sources that generated documentation counts and links derive from.
-pub fn Metadata_Digest(LandRoot:&Path) -> String {
+pub fn Metadata_Digest(LandRoot: &Path) -> String {
 	::Generator::Provenance::Digest::Declared_Inputs_Digest(
 		LandRoot,
 		&[
@@ -57,12 +59,12 @@ pub fn Metadata_Digest(LandRoot:&Path) -> String {
 }
 
 /// The root-relative forward-slashed selector of one output path.
-pub fn At(LandRoot:&Path, Path:&Path) -> String {
+pub fn At(LandRoot: &Path, Path: &Path) -> String {
 	Hosted::Path::Relative_Or::Fn(LandRoot, Path)
 }
 
 /// The shared stage-cache identity for one Template output slot.
-pub fn Identity(Slot:&str, Input:&str) -> Hosted::Stage::Cache::Identity {
+pub fn Identity(Slot: &str, Input: &str) -> Hosted::Stage::Cache::Identity {
 	let Configuration = ::Generator::Provenance::Digest::Configuration_Digest(
 		&[("stage", "maintain-template")],
 	);
@@ -74,17 +76,17 @@ pub fn Identity(Slot:&str, Input:&str) -> Hosted::Stage::Cache::Identity {
 
 /// The canonical input digest combining slot, output selector and semantic
 /// caller digest.
-pub fn Input(Slot:&str, At:&str, Digest:&str) -> String {
+pub fn Input(Slot: &str, At: &str, Digest: &str) -> String {
 	Hosted::Stage::Digest_Parts(&["land.template-output/1", Slot, At, Digest])
 }
 
 /// Probe one output slot, verifying recorded files against the current tree.
 pub fn Probe(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 ) -> Hosted::Stage::Cache::Probe {
 	Hosted::Stage::Cache::Probe(Manager, Identity, |Outputs| {
 		Hosted::Stage::Cache::Files_Current_At(LandRoot, Outputs)
@@ -98,19 +100,19 @@ pub fn Probe(
 ///
 /// Returns an error when rendering or writing fails.
 pub fn Project_Text<F>(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Slot:&str,
+	Slot: &str,
 
-	At:&str,
+	At: &str,
 
-	Digest:&str,
+	Digest: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Render:F,
+	Render: F,
 ) -> Result<bool, String>
 where
 	F: FnOnce() -> Result<String, String>, {
@@ -149,15 +151,15 @@ where
 
 /// Record one verified file output for `Identity`.
 pub fn Record_File(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 
-	At:&str,
+	At: &str,
 
-	Absolute:&Path,
+	Absolute: &Path,
 ) {
 	Record_Files(
 		LandRoot,
@@ -169,20 +171,20 @@ pub fn Record_File(
 
 /// Record every verified file output for `Identity`.
 pub fn Record_Files(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 
-	Files:&[(String, PathBuf)],
+	Files: &[(String, PathBuf)],
 ) {
-	let mut Outputs:Vec<Hosted::Stage::Cache::Output> = Vec::new();
+	let mut Outputs: Vec<Hosted::Stage::Cache::Output> = Vec::new();
 
 	for (At, Absolute) in Files {
 		if let Ok(Digest) = Hosted::Digest::File::Fn(Absolute) {
 			Outputs.push(Hosted::Stage::Cache::Output {
-				At:At.clone(),
+				At: At.clone(),
 
 				Digest,
 			});
@@ -207,17 +209,16 @@ pub fn Record_Files(
 
 /// Probe one rendered-card slot by verifying its content-addressed object.
 pub fn Card_Probe(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 ) -> Hosted::Stage::Cache::Probe {
 	Hosted::Stage::Cache::Probe(Manager, Identity, |Outputs| {
 		match !Outputs.is_empty()
 			&& Outputs.iter().all(|Each| {
 				Hosted::Stage::Cache::Read_Object(Manager, &Each.Digest)
 					.is_some()
-			})
-		{
+			}) {
 			true => Hosted::Stage::Cache::Output_State::Current,
 
 			false => Hosted::Stage::Cache::Output_State::Missing,
@@ -228,14 +229,10 @@ pub fn Card_Probe(
 /// Read one cached rendered card from its verified content-addressed object,
 /// returning the card text (when the slot verified) and the probe decision.
 pub fn Card_Read(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Identity:&Hosted::Stage::Cache::Identity,
-) -> (
-	Option<String>,
-	Hosted::Stage::Cache_Status,
-	Hosted::Stage::Why_Rebuilt,
-) {
+	Identity: &Hosted::Stage::Cache::Identity,
+) -> (Option<String>, Hosted::Stage::Cache_Status, Hosted::Stage::Why_Rebuilt) {
 	let Decision = Card_Probe(Manager, Identity);
 
 	let Cache = Decision.Cache();
@@ -243,13 +240,15 @@ pub fn Card_Read(
 	let Why = Decision.Why();
 
 	let Text = match Decision {
-		Hosted::Stage::Cache::Probe::Hit(Marker) => Marker
-			.Outputs
-			.first()
-			.and_then(|Each| {
-				Hosted::Stage::Cache::Read_Object(Manager, &Each.Digest)
-			})
-			.and_then(|Bytes| String::from_utf8(Bytes).ok()),
+		Hosted::Stage::Cache::Probe::Hit(Marker) => {
+			Marker
+				.Outputs
+				.first()
+				.and_then(|Each| {
+					Hosted::Stage::Cache::Read_Object(Manager, &Each.Digest)
+				})
+				.and_then(|Bytes| String::from_utf8(Bytes).ok())
+		},
 
 		Hosted::Stage::Cache::Probe::Miss { .. } => None,
 	};
@@ -260,15 +259,15 @@ pub fn Card_Read(
 /// Store and record one rendered card text as a content-addressed object
 /// referenced by its slot marker.
 pub fn Card_Store(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Identity:&Hosted::Stage::Cache::Identity,
+	Identity: &Hosted::Stage::Cache::Identity,
 
-	At:&str,
+	At: &str,
 
-	Text:&str,
+	Text: &str,
 ) {
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
@@ -280,11 +279,8 @@ pub fn Card_Store(
 		return;
 	}
 
-	let Outputs = vec![Hosted::Stage::Cache::Output {
-		At:At.to_string(),
-
-		Digest,
-	}];
+	let Outputs =
+		vec![Hosted::Stage::Cache::Output { At: At.to_string(), Digest }];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 

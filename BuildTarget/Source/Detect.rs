@@ -23,7 +23,7 @@ mod Tests {
 	fn test_known_platforms() {
 		let Triple = Fn().expect("supported platform");
 
-		let Valid = |Character:char| {
+		let Valid = |Character: char| {
 			Character.is_alphanumeric() || Character == '-' || Character == '_'
 		};
 

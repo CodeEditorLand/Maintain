@@ -4,8 +4,8 @@
 //!
 //! - `Model` carries the catalog of profiles, presets, flavors, shells and
 //!   icons; Maintain's `crate::Manual::Catalog` projects the live route tables,
-//!   `.vscode/land-config.json`, `.config/land/profiles.toml`, `.env.Land*`
-//!   and icon recipes into it.
+//!   `.vscode/land-config.json`, `.config/land/profiles.toml`, `.env.Land*` and
+//!   icon recipes into it.
 //! - `Text` loads the authored per-build `.md.template` sources from
 //!   `Element/Maintain/Manual/Source/Text/`, substitutes their `{{Name}}`
 //!   variables and supplies fallback layouts for builds without authored text.
@@ -48,15 +48,14 @@
 #[macro_use]
 pub mod Lexeme;
 
-
 /// Provenance producer named by the generated build manual.
-pub const Generator_ID:&str = "Maintain Manual";
+pub const Generator_ID: &str = "Maintain Manual";
 
 /// Domain id recorded for the generated build manual.
-pub const Domain_ID:&str = "Maintain.Manual";
+pub const Domain_ID: &str = "Maintain.Manual";
 
 /// Exact regeneration command for the generated build manual.
-pub const Regen:&str = "cargo run -q -p Maintain -- Manual";
+pub const Regen: &str = "cargo run -q -p Maintain -- Manual";
 
 /// Typed provenance identity shared by every generated manual page.
 pub fn Provenance() -> Hosted::Provenance::Emit::Generator {

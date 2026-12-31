@@ -13,24 +13,23 @@
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlanPlanRow {
 	/// The schema this plan declares.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The plan variant.
-	pub Variant:String,
+	pub Variant: String,
 
 	/// The inputs the resolution read.
-	pub Inputs:Vec<Input::PlanInputRow>,
+	pub Inputs: Vec<Input::PlanInputRow>,
 
 	/// The subjects selected.
-	pub Selection:Vec<Selection::PlanSelection>,
+	pub Selection: Vec<Selection::PlanSelection>,
 }
 
-/// Validates a frozen resolution: schema, variant and ordered unique selection keys.
-pub fn Validate_Plan(Body:&PlanPlanRow) -> Result<(), String> {
+/// Validates a frozen resolution: schema, variant and ordered unique selection
+/// keys.
+pub fn Validate_Plan(Body: &PlanPlanRow) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() || Body.Variant.trim().is_empty() {
-		return Err(String::from(
-			"plan: Schema and Variant are required",
-		));
+		return Err(String::from("plan: Schema and Variant are required"));
 	}
 
 	for Window in Body.Selection.windows(2) {

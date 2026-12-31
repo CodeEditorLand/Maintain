@@ -2,17 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Run(&ValidateModel::Options::Struct) -> ValidateModel::Report::Report`: runs the selected validators
-//!   from `Registry::All` in execution order, prefixes every result with
-//!   `[<validator>]`, reports an unknown `--Only` name as an error row, and
-//!   isolates a panicking validator as a `[<validator>] validator crashed`
-//!   error row so one broken check cannot hide the others. Independent
-//!   validators run concurrently on the shared Maintain rayon pool through
-//!   `Runtime::Pool::Ordered::Fn::Fn` (bounded by the memory-aware Maintain
-//!   topology) over one shared `Incremental::Session`; the settled outcomes are
-//!   folded in registry order, so the aggregated report is identical to a
-//!   sequential pass. Pool workers inherit an active full/release bypass scope
-//!   through `Incremental::Bypass_Scope::Inherit` (and the proactor receives
+//! - `Run(&ValidateModel::Options::Struct) -> ValidateModel::Report::Report`:
+//!   runs the selected validators from `Registry::All` in execution order,
+//!   prefixes every result with `[<validator>]`, reports an unknown `--Only`
+//!   name as an error row, and isolates a panicking validator as a
+//!   `[<validator>] validator crashed` error row so one broken check cannot
+//!   hide the others. Independent validators run concurrently on the shared
+//!   Maintain rayon pool through `Runtime::Pool::Ordered::Fn::Fn` (bounded by
+//!   the memory-aware Maintain topology) over one shared
+//!   `Incremental::Session`; the settled outcomes are folded in registry order,
+//!   so the aggregated report is identical to a sequential pass. Pool workers
+//!   inherit an active full/release bypass scope through
+//!   `Incremental::Bypass_Scope::Inherit` (and the proactor receives
 //!   `No_Cache`), so nested verification caches never reuse or record during
 //!   full runs. `--Update_Baseline` runs stay sequential because their ratchet
 //!   writers own shared baseline files.
@@ -26,8 +27,8 @@
 //! - `Report`, `Options`, `Repository` and `Parse` live in the lower
 //!   `ValidateModel` leaf crate so validators and Maintain contexts read the
 //!   shared report, flag, repository and parser owners without compiling the
-//!   Validate framework; `ValidateModel::Report::Report` is the shared
-//!   `{ Name, Results }` shape every validator pushes rows through.
+//!   Validate framework; `ValidateModel::Report::Report` is the shared `{ Name,
+//!   Results }` shape every validator pushes rows through.
 //! - `Command::Fn`: the `Maintain Validate` handler; parses nothing itself (the
 //!   clap `Validate` variant owns flag spelling) and returns
 //!   `Generator::Runtime::Error::Enum::Refused` when the run fails, which the
@@ -108,45 +109,57 @@ pub mod Proactor;
 /// validator ran, removed validators and retired certificate manifest paths are
 /// pruned, and corrupt/excess rows are bounded. Full/Release (`No_Cache`) and
 /// bypass scopes never prune or record outcomes.
-pub(crate) fn Prune_Ledger(Options:&Options::ValidateModelOptionsRow) {
+pub(crate) fn Prune_Ledger(Options: &Options::ValidateModelOptionsRow) {
 	if Options.No_Cache || Incremental::Bypass_Active() {
 		return;
 	}
 
 	let Root = Options.Root_Path();
 
-	let Active:Option<Vec<String>> = match Options.Only_Names() {
-		None => Some(
-			Registry::All()
-				.into_iter()
-				.map(|Each| Each.Name.to_string())
-				.collect(),
-		),
+	let Active: Option<Vec<String>> = match Options.Only_Names() {
+		None => {
+			Some(
+				Registry::All()
+					.into_iter()
+					.map(|Each| Each.Name.to_string())
+					.collect(),
+			)
+		},
 
 		Some(_) => None,
 	};
 
 	let Certificate_Paths = crate::Validate::Certificate::Active_Paths();
 
-	let Extra = |Entry:&Hosted::Cache::Entry::Entry| match Entry.Namespace.as_str() {
-		"maintain-validate" => Active
-			.as_ref()
-			.is_some_and(|Names| !Names.iter().any(|Each| Each == &Entry.Name)),
+	let Extra = |Entry: &Hosted::Cache::Entry::Entry| {
+		match Entry.Namespace.as_str() {
+			"maintain-validate" => {
+				Active.as_ref().is_some_and(|Names| {
+					!Names.iter().any(|Each| Each == &Entry.Name)
+				})
+			},
 
-		"maintain-validate-certificate" => {
-			crate::Validate::Certificate::Removed(&Entry.Name, &Certificate_Paths)
-		},
+			"maintain-validate-certificate" => {
+				crate::Validate::Certificate::Removed(
+					&Entry.Name,
+					&Certificate_Paths,
+				)
+			},
 
-		_ => false,
+			_ => false,
+		}
 	};
 
-	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+	let Extra_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
 
-	let Excluded:Vec<&str> = Incremental::Verification_Namespaces
+	let Excluded: Vec<&str> = Incremental::Verification_Namespaces
 		.iter()
 		.copied()
 		.filter(|Each| {
-			!matches!(*Each, "maintain-validate" | "maintain-validate-certificate")
+			!matches!(
+				*Each,
+				"maintain-validate" | "maintain-validate-certificate"
+			)
 		})
 		.collect();
 
@@ -161,31 +174,31 @@ pub(crate) fn Prune_Ledger(Options:&Options::ValidateModelOptionsRow) {
 }
 
 /// Run every selected validator and return one aggregated report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Only = Options.Only_Names();
 
 	let Checkers = Registry::All();
 
-	let Known:Vec<String> =
+	let Known: Vec<String> =
 		Checkers.iter().map(|Each| Each.Name.to_string()).collect();
 
-	let mut Results:Vec<Report::Result> = Vec::new();
+	let mut Results: Vec<Report::Result> = Vec::new();
 
-	let mut Ran:Vec<String> = Vec::new();
+	let mut Ran: Vec<String> = Vec::new();
 
 	if let Some(Only) = &Only {
 		for Name in Only {
 			if !Known.iter().any(|Each| Each == Name) {
 				Results.push(Report::Result {
-					Check:format!("[validate] unknown validator '{Name}'"),
-					Detail:format!("known: {}", Known.join(", ")),
-					Level:Report::Level::Error,
+					Check: format!("[validate] unknown validator '{Name}'"),
+					Detail: format!("known: {}", Known.join(", ")),
+					Level: Report::Level::Error,
 				});
 			}
 		}
 	}
 
-	let Selected:Vec<Registry::Checker> = Checkers
+	let Selected: Vec<Registry::Checker> = Checkers
 		.iter()
 		.filter(|Checker| {
 			match &Only {
@@ -203,31 +216,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// pool; the outcomes are folded below in registry order. Baseline-update
 	// runs stay sequential because their ratchet writers own shared baseline
 	// files, and a single selection needs no pool dispatch.
-	let Settled:Vec<Settled> = if Options.Update_Baseline || Selected.len() <= 1
-	{
-		Selected
-			.iter()
-			.map(|Checker| Evaluate(&Session, Checker, Options))
-			.collect()
-	} else {
-		let Bypass = Incremental::Bypass_Active();
-
-		::Runtime::Pool::Ordered::Fn::Fn(&Selected, |Checker| {
-			// Inherit an outer full/release bypass on this pool worker; the
-			// thread-local scope is not propagated by the pool itself.
-			let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
-
-			Ok::<Settled, ::Generator::Runtime::Error::RuntimeErrorEnum>(Evaluate(
-				&Session, Checker, Options,
-			))
-		})
-		.unwrap_or_else(|_| {
+	let Settled: Vec<Settled> =
+		if Options.Update_Baseline || Selected.len() <= 1 {
 			Selected
 				.iter()
 				.map(|Checker| Evaluate(&Session, Checker, Options))
 				.collect()
-		})
-	};
+		} else {
+			let Bypass = Incremental::Bypass_Active();
+
+			::Runtime::Pool::Ordered::Fn::Fn(&Selected, |Checker| {
+				// Inherit an outer full/release bypass on this pool worker; the
+				// thread-local scope is not propagated by the pool itself.
+				let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
+
+				Ok::<Settled, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+					Evaluate(&Session, Checker, Options),
+				)
+			})
+			.unwrap_or_else(|_| {
+				Selected
+					.iter()
+					.map(|Checker| Evaluate(&Session, Checker, Options))
+					.collect()
+			})
+		};
 
 	for Each in Settled {
 		match Each {
@@ -236,25 +249,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				for Each in Report.Results {
 					Results.push(Report::Result {
-						Check:format!("[{Name}] {}", Each.Check),
-						Detail:Each.Detail,
-						Level:Each.Level,
+						Check: format!("[{Name}] {}", Each.Check),
+						Detail: Each.Detail,
+						Level: Each.Level,
 					});
 				}
 			},
 
 			Settled::Crashed { Name, Detail } => {
 				Results.push(Report::Result {
-					Check:format!("[{Name}] validator crashed"),
+					Check: format!("[{Name}] validator crashed"),
 					Detail,
-					Level:Report::Level::Error,
+					Level: Report::Level::Error,
 				});
 			},
 		}
 	}
 
 	let Combined = Report::Report {
-		Name:format!("validate ({})", Ran.join(", ")),
+		Name: format!("validate ({})", Ran.join(", ")),
 
 		Results,
 	};
@@ -275,10 +288,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 /// parallel pass.
 enum Settled {
 	/// The validator returned its report.
-	Validated { Name:&'static str, Report:Report::Report },
+	Validated { Name: &'static str, Report: Report::Report },
 
 	/// The validator panicked; the message is the caught payload.
-	Crashed { Name:&'static str, Detail:String },
+	Crashed { Name: &'static str, Detail: String },
 }
 
 /// Run one validator with panic isolation and classify its outcome. The
@@ -286,16 +299,16 @@ enum Settled {
 /// reached through `Incremental::Run_Validator`; no validator is
 /// re-implemented here.
 fn Evaluate(
-	Session:&Incremental::Session,
+	Session: &Incremental::Session,
 
-	Checker:&Registry::Checker,
+	Checker: &Registry::Checker,
 
-	Options:&Options::ValidateModelOptionsRow,
+	Options: &Options::ValidateModelOptionsRow,
 ) -> Settled {
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 		Incremental::Run_Validator(Session, Checker, Options)
 	})) {
-		Ok(Report) => Settled::Validated { Name:Checker.Name, Report },
+		Ok(Report) => Settled::Validated { Name: Checker.Name, Report },
 
 		Err(Cause) => {
 			let Detail = match Cause.downcast_ref::<&str>() {
@@ -310,7 +323,7 @@ fn Evaluate(
 				},
 			};
 
-			Settled::Crashed { Name:Checker.Name, Detail }
+			Settled::Crashed { Name: Checker.Name, Detail }
 		},
 	}
 }
@@ -318,17 +331,20 @@ fn Evaluate(
 /// Run every selected validator through the opt-in validation proactor when
 /// this build has the `Reactor` feature and `LAND_REACTOR_VALIDATE` is truthy;
 /// otherwise run the synchronous `Run` unchanged.
-pub fn Run_Gated(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+pub fn Run_Gated(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	#[cfg(feature = "Reactor")]
 	{
 		if Proactor::Requested() {
 			// Carry an outer full/release bypass into proactor workers through
 			// Options.No_Cache so Run_Validator enters its own bypass scope.
-			let Propagated = (Incremental::Bypass_Active() && !Options.No_Cache)
-				.then(|| Options::ValidateModelOptionsRow {
-					No_Cache:true,
+			let Propagated = (Incremental::Bypass_Active()
+				&& !Options.No_Cache)
+				.then(|| {
+					Options::ValidateModelOptionsRow {
+						No_Cache: true,
 
-					..(*Options).clone()
+						..(*Options).clone()
+					}
 				});
 
 			let Effective = Propagated.as_ref().unwrap_or(Options);

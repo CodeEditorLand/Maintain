@@ -25,9 +25,9 @@
 ///
 /// Returns an error when the service facts cannot be read.
 pub fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Options:&crate::Options::ServiceGraphOptionsRow,
+	Options: &crate::Options::ServiceGraphOptionsRow,
 ) -> Result<crate::Graph::ServiceGraphGraphRow, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
@@ -40,15 +40,11 @@ pub fn Fn(
 
 	let (Services, Consumers) = crate::Facts::Fn(Root)?;
 
-	let mut ByModule:BBTreeMap<
-		String,
-		Vec<crate::Model::Service>,
-	> = BBTreeMap::new();
+	let mut ByModule: BBTreeMap<String, Vec<crate::Model::Service>> =
+		BBTreeMap::new();
 
-	let mut BySymbol:BBTreeMap<
-		String,
-		Vec<crate::Model::Service>,
-	> = BBTreeMap::new();
+	let mut BySymbol: BBTreeMap<String, Vec<crate::Model::Service>> =
+		BBTreeMap::new();
 
 	for Service in &Services {
 		ByModule
@@ -62,27 +58,23 @@ pub fn Fn(
 			.push(Service.clone());
 	}
 
-	let Files =
-		crate::WalkFiles::Fn(&VsRoot.join("vs"), &[".ts"]);
+	let Files = crate::WalkFiles::Fn(&VsRoot.join("vs"), &[".ts"]);
 
-	let mut ParsedFiles:Vec<(String, crate::ParseFile::Parsed)> =
-		Vec::new();
+	let mut ParsedFiles: Vec<(String, crate::ParseFile::Parsed)> = Vec::new();
 
-	let mut ImportsByModule:BBTreeMap<
+	let mut ImportsByModule: BBTreeMap<
 		String,
 		BBTreeMap<String, crate::Model::ImportBinding>,
 	> = BBTreeMap::new();
 
-	let mut RefinedByModule:BBTreeMap<String, BBTreeMap<String, String>> =
+	let mut RefinedByModule: BBTreeMap<String, BBTreeMap<String, String>> =
 		BBTreeMap::new();
 
 	for File in &Files {
 		let Module =
 			Hosted::Path::Relative::Fn(&VsRoot, File).unwrap_or_default();
 
-		let Ok(Parsed) = Hosted::Scan::File::Parsed::<
-			crate::ParseFile::Parsed,
-		>(
+		let Ok(Parsed) = Hosted::Scan::File::Parsed::<crate::ParseFile::Parsed>(
 			"servicegraph-workbench-module",
 			File,
 			|Text| crate::ParseFile::Fn(Text, &Module),
@@ -111,25 +103,23 @@ pub fn Fn(
 		for Call in &Parsed.Calls {
 			match Resolver.ResolveIn(Module, &Call.symbol) {
 				Some(Target) => {
-					Registrations.push(
-						crate::Model::Registration {
-							kind:String::from("registerSingleton"),
+					Registrations.push(crate::Model::Registration {
+						kind: String::from("registerSingleton"),
 
-							service:Target.ID,
+						service: Target.ID,
 
-							symbol:Target.Symbol,
+						symbol: Target.Symbol,
 
-							module:Target.Module,
+						module: Target.Module,
 
-							side:Target.Side,
+						side: Target.Side,
 
-							registrant:Module.clone(),
+						registrant: Module.clone(),
 
-							implementation:Call.implementation.clone(),
+						implementation: Call.implementation.clone(),
 
-							mode:Call.mode.clone(),
-						},
-					);
+						mode: Call.mode.clone(),
+					});
 				},
 
 				None => {
@@ -140,32 +130,30 @@ pub fn Fn(
 						&& Bytes[1].is_ascii_uppercase())
 						|| BySymbol.contains_key(&Call.symbol)
 					{
-						Unresolved.push(
-							crate::Model::Unresolved {
-								kind:String::from("registerSingleton"),
+						Unresolved.push(crate::Model::Unresolved {
+							kind: String::from("registerSingleton"),
 
-								module:Module.clone(),
+							module: Module.clone(),
 
-								symbol:Call.symbol.clone(),
+							symbol: Call.symbol.clone(),
 
-								implementation:Call.implementation.clone(),
+							implementation: Call.implementation.clone(),
 
-								mode:Call.mode.clone(),
-							},
-						);
+							mode: Call.mode.clone(),
+						});
 					} else {
 						Dynamic.push(crate::Model::Dynamic {
-							kind:String::from("registerSingleton"),
+							kind: String::from("registerSingleton"),
 
-							module:Module.clone(),
+							module: Module.clone(),
 
-							symbol:Call.symbol.clone(),
+							symbol: Call.symbol.clone(),
 
-							implementation:Call.implementation.clone(),
+							implementation: Call.implementation.clone(),
 
-							mode:Call.mode.clone(),
+							mode: Call.mode.clone(),
 
-							reason:String::from(
+							reason: String::from(
 								"service identifier forwarded as a function parameter",
 							),
 						});
@@ -180,26 +168,26 @@ pub fn Fn(
 			};
 
 			Registrations.push(crate::Model::Registration {
-				kind:String::from("collection.set"),
+				kind: String::from("collection.set"),
 
-				service:Target.ID,
+				service: Target.ID,
 
-				symbol:Target.Symbol,
+				symbol: Target.Symbol,
 
-				module:Target.Module,
+				module: Target.Module,
 
-				side:Target.Side,
+				side: Target.Side,
 
-				registrant:Module.clone(),
+				registrant: Module.clone(),
 
-				implementation:Call.implementation.clone(),
+				implementation: Call.implementation.clone(),
 
-				mode:String::from("Instance"),
+				mode: String::from("Instance"),
 			});
 		}
 	}
 
-	let mut RegistrantsByID:BBTreeMap<
+	let mut RegistrantsByID: BBTreeMap<
 		String,
 		Vec<crate::Model::Registration>,
 	> = BBTreeMap::new();
@@ -212,7 +200,7 @@ pub fn Fn(
 	}
 
 	Ok(crate::Graph::ServiceGraphGraphRow {
-		Root:Root.to_path_buf(),
+		Root: Root.to_path_buf(),
 
 		VsRoot,
 

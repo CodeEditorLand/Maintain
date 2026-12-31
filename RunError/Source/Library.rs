@@ -115,7 +115,8 @@ pub mod Result {
 	//!   variant.
 
 	/// The result every fallible run step returns.
-	pub type RunErrorResultType<T> = std::result::Result<T, super::RunErrorRunError>;
+	pub type RunErrorResultType<T> =
+		std::result::Result<T, super::RunErrorRunError>;
 }
 
 use std::{io, path::PathBuf};

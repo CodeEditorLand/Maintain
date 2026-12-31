@@ -9,29 +9,32 @@
 //!   stage owner; it emits one `Maintain.Verify.CachePrune` record and reports
 //!   scanned/kept/pruned/corrupt/failed entries, reclaimed bytes, per-namespace
 //!   rows and consumed cross-owner invalidations.
-//! - `Invalidate` evicts one pass/report slot without touching a section marker,
-//!   healing undecodable, foreign-schema, empty-output and Output_Digest-
-//!   mismatched slot entries; `Invalidate_Generator` does the same plus evicts
-//!   one slot recorded under a stale generator or invalid identity (corrupt
-//!   shapes are healed regardless of the requested generator),
-//!   `Invalidate_Stage` evicts one verification namespace (every namespace when
-//!   empty), and `Cross_Owner_Changed` / `Invalidate_Cross_Owner` invalidate all
-//!   verification rows only for Registry/Ownership/WorkspaceTopology/Template/
+//! - `Invalidate` evicts one pass/report slot without touching a section
+//!   marker, healing undecodable, foreign-schema, empty-output and
+//!   Output_Digest- mismatched slot entries; `Invalidate_Generator` does the
+//!   same plus evicts one slot recorded under a stale generator or invalid
+//!   identity (corrupt shapes are healed regardless of the requested
+//!   generator), `Invalidate_Stage` evicts one verification namespace (every
+//!   namespace when empty), and `Cross_Owner_Changed` /
+//!   `Invalidate_Cross_Owner` invalidate all verification rows only for
+//!   Registry/Ownership/WorkspaceTopology/Template/
 //!   Configuration/Cargo/.config/land inputs and return zero for unrelated
 //!   source changes.
 //! - `Hosted::Stage::Cache::Collect_With_Dead` evicts owner-supplied dead rows
 //!   through the shared collection policy, and `Collect` retains a verification
-//!   report object referenced by a surviving report marker (virtual output row).
+//!   report object referenced by a surviving report marker (virtual output
+//!   row).
 //! - `Prune` never records a pass outcome and respects the full/release bypass
-//!   scope; a failed `Record` inside `Bypass_Scope` leaves the ledger unchanged.
-//!   `Record_Report` refuses reports with `Error` rows (pass-only recording) and
-//!   records passing validator report rows that `Probe_Report`/`Outcomes` see.
+//!   scope; a failed `Record` inside `Bypass_Scope` leaves the ledger
+//!   unchanged. `Record_Report` refuses reports with `Error` rows (pass-only
+//!   recording) and records passing validator report rows that
+//!   `Probe_Report`/`Outcomes` see.
 //! - Pool workers inherit an outer full/release bypass through
 //!   `Bypass_Scope::Inherit`, so certificate/validator/documentation `Probe`
 //!   calls miss and `Record` calls no-op inside the bypass scope.
-//! - A marker's recorded `Stage` is part of ledger classification: pass,
-//!   report and Scenario cache probes reject a marker whose Stage differs from
-//!   the requested stage, so a stage-tampered row cannot be replayed while
+//! - A marker's recorded `Stage` is part of ledger classification: pass, report
+//!   and Scenario cache probes reject a marker whose Stage differs from the
+//!   requested stage, so a stage-tampered row cannot be replayed while
 //!   Outcomes/Prune classify it under another stage.
 //! - `Prune_Namespace_Row.Failed` matches intended victims still present after
 //!   collection (leased rows), `Test::Cache::Prune_Maintenance` prunes retired
@@ -80,8 +83,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-maintain-verify-cache-gc",
@@ -95,13 +98,13 @@ fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 }
 
 fn Identity(
-	Namespace:&str,
+	Namespace: &str,
 
-	Stage:&str,
+	Stage: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Generator:&str,
+	Generator: &str,
 ) -> Hosted::Stage::Cache::Identity {
 	Incremental::Identity_From_Digests(
 		Namespace,
@@ -115,7 +118,7 @@ fn Identity(
 	.expect("verification identity")
 }
 
-fn Pass(Root:&Path, Stage:&str, Name:&str, Generator:&str) -> bool {
+fn Pass(Root: &Path, Stage: &str, Name: &str, Generator: &str) -> bool {
 	let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 	let Identity = Identity(&Namespace, Stage, Name, Generator);
@@ -123,10 +126,10 @@ fn Pass(Root:&Path, Stage:&str, Name:&str, Generator:&str) -> bool {
 	Incremental::Record(Root, &Identity, Stage, Name)
 }
 
-fn Names(Root:&Path, Namespace:&str) -> Vec<String> {
+fn Names(Root: &Path, Namespace: &str) -> Vec<String> {
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let mut Out:Vec<String> = Manager
+	let mut Out: Vec<String> = Manager
 		.Entries()
 		.into_iter()
 		.filter(|Each| Each.Namespace == Namespace)
@@ -138,26 +141,25 @@ fn Names(Root:&Path, Namespace:&str) -> Vec<String> {
 	Out
 }
 
-fn Has_Gate_Section(Root:&Path) -> bool {
-	Hosted::Stage::Cache::Manager_Of(Root)
-		.Entries()
-		.into_iter()
-		.any(|Entry| {
-			Entry.Namespace == "maintain-gate"
-				&& serde_json::from_value::<Hosted::Stage::Cache::Marker>(
-					Entry.Payload,
-				)
-				.ok()
-				.is_some_and(|Marker| {
-					Marker.Outputs.iter().any(|Output| {
-						Output.At == "gate:Catalogue#Outcome"
-					})
-				})
-		})
+fn Has_Gate_Section(Root: &Path) -> bool {
+	Hosted::Stage::Cache::Manager_Of(Root).Entries().into_iter().any(|Entry| {
+		Entry.Namespace == "maintain-gate"
+			&& serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+				Entry.Payload,
+			)
+			.ok()
+			.is_some_and(|Marker| {
+				Marker
+					.Outputs
+					.iter()
+					.any(|Output| Output.At == "gate:Catalogue#Outcome")
+			})
+	})
 }
 
 #[test]
-fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() {
+fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded()
+{
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("prune");
@@ -172,23 +174,24 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "Validator_A", "gen-a"));
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Validator_Old", "gen-old"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Validator_Old",
+		"gen-old"
+	));
 
 	assert!(Pass(Root, Incremental::Stage_Gate, "Catalogue", "gen-catalogue"));
 
 	assert!(Pass(Root, Incremental::Stage_Gate, "RemovedGate", "gen-removed"));
 
-	let Section_Identity = Identity(
-		"maintain-gate",
-		"Maintain.Gate",
-		"gate",
-		"gen-gate-section",
-	);
+	let Section_Identity =
+		Identity("maintain-gate", "Maintain.Gate", "gate", "gen-gate-section");
 
 	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("gate:Catalogue#Outcome"),
+		At: String::from("gate:Catalogue#Outcome"),
 
-		Digest:Hosted::Digest::Bytes::Fn(b"gate-section"),
+		Digest: Hosted::Digest::Bytes::Fn(b"gate-section"),
 	}];
 
 	let Section_Output_Digest =
@@ -216,9 +219,11 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	)
 	.expect("corrupt key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Missing_Name = "Validator_Report_Missing";
 
@@ -230,9 +235,9 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	);
 
 	let Missing_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:Incremental::Report_At(Incremental::Stage_Validate, Missing_Name),
+		At: Incremental::Report_At(Incremental::Stage_Validate, Missing_Name),
 
-		Digest:Hosted::Digest::Bytes::Fn(b"missing report bytes"),
+		Digest: Hosted::Digest::Bytes::Fn(b"missing report bytes"),
 	}];
 
 	let Missing_Output_Digest =
@@ -272,9 +277,9 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	);
 
 	let Kept_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:Incremental::Report_At(Incremental::Stage_Validate, Kept_Name),
+		At: Incremental::Report_At(Incremental::Stage_Validate, Kept_Name),
 
-		Digest:Kept_Digest.clone(),
+		Digest: Kept_Digest.clone(),
 	}];
 
 	let Kept_Output_Digest =
@@ -296,10 +301,7 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	Hosted::Stage::Reset();
 
-	let Active = vec![
-		String::from("Validator_A"),
-		String::from(Kept_Name),
-	];
+	let Active = vec![String::from("Validator_A"), String::from(Kept_Name)];
 
 	let Report = Incremental::Prune(
 		Root,
@@ -318,7 +320,11 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	assert_eq!(Report.Failed, 0);
 
-	assert!(Report.Summary().contains("scanned=5 kept=2 pruned=1 corrupt=2 failed=0"));
+	assert!(
+		Report
+			.Summary()
+			.contains("scanned=5 kept=2 pruned=1 corrupt=2 failed=0")
+	);
 
 	let JSON = Report.To_JSON();
 
@@ -343,7 +349,9 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	let Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Outcomes.iter().any(|Each| Each.Name == "Validator_A" && Each.Passed));
+	assert!(
+		Outcomes.iter().any(|Each| Each.Name == "Validator_A" && Each.Passed)
+	);
 
 	assert!(Outcomes.iter().any(|Each| Each.Name == Kept_Name && Each.Passed));
 
@@ -353,26 +361,26 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	assert!(!Outcomes.iter().any(|Each| Each.Name == "Corrupt_Slot"));
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Kept_Digest).is_some());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(&Manager, &Kept_Digest).is_some()
+	);
 
 	assert!(Has_Gate_Section(Root));
 
 	let Records = Hosted::Stage::Read();
 
 	assert!(Records.iter().any(|Each| {
-		Each.Stage == "Maintain.Verify.CachePrune" && Each.Changed && Each.Success
+		Each.Stage == "Maintain.Verify.CachePrune"
+			&& Each.Changed
+			&& Each.Success
 	}));
 
 	Hosted::Stage::Reset();
 
 	let Gate_Keep = vec![String::from("Catalogue")];
 
-	let Gate_Report = Incremental::Prune(
-		Root,
-		Incremental::Stage_Gate,
-		Some(&Gate_Keep),
-		64,
-	);
+	let Gate_Report =
+		Incremental::Prune(Root, Incremental::Stage_Gate, Some(&Gate_Keep), 64);
 
 	assert_eq!(Gate_Report.Scanned, 2);
 
@@ -391,7 +399,12 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 		vec![String::from("Catalogue"), String::from("gate")]
 	);
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Generator_Slot", "old-generator"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Generator_Slot",
+		"old-generator"
+	));
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
@@ -403,7 +416,12 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 		1
 	);
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Generator_Slot", "new-generator"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Generator_Slot",
+		"new-generator"
+	));
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
@@ -421,15 +439,26 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	);
 
 	assert_eq!(
-		Incremental::Invalidate_Generator(Root, Incremental::Stage_Validate, "Generator_Slot", ""),
+		Incremental::Invalidate_Generator(
+			Root,
+			Incremental::Stage_Validate,
+			"Generator_Slot",
+			""
+		),
 		0
 	);
 
-	assert!(Incremental::Outcomes(Root).iter().any(|Each| {
-		Each.Name == "Generator_Slot" && Each.Passed
-	}));
+	assert!(
+		Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| { Each.Name == "Generator_Slot" && Each.Passed })
+	);
 
-	assert!(Incremental::Outcomes(Root).iter().any(|Each| Each.Name == "Validator_A"));
+	assert!(
+		Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "Validator_A")
+	);
 
 	assert_eq!(
 		Incremental::Invalidate(Root, Incremental::Stage_Gate, "Catalogue"),
@@ -440,11 +469,15 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	assert_eq!(Names(Root, "maintain-gate"), vec![String::from("gate")]);
 
-	assert!(Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate) >= 3);
+	assert!(
+		Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate) >= 3
+	);
 
-	assert!(!Incremental::Outcomes(Root).iter().any(|Each| {
-		Each.Stage == Incremental::Stage_Validate
-	}));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| { Each.Stage == Incremental::Stage_Validate })
+	);
 
 	assert!(Pass(Root, "Maintain.Regenerate", "order-check", "gen-regenerate"));
 
@@ -452,7 +485,9 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	assert!(Pass(Root, "Maintain.Test", "scenario:demo", "gen-test"));
 
-	assert!(!Incremental::Cross_Owner_Changed(&[String::from("Element/Common/Source/A.ts")]));
+	assert!(!Incremental::Cross_Owner_Changed(&[String::from(
+		"Element/Common/Source/A.ts"
+	)]));
 
 	for Path in [
 		"Element/Maintain/Configuration/Source/Registry.rs",
@@ -479,7 +514,9 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	assert!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
-			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs"
+			)],
 		) >= 1
 	);
 
@@ -497,9 +534,11 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	)
 	.expect("provenance key");
 
-	assert!(Manager
-		.Write(&Other_Key, &serde_json::json!({"untouched":true}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Other_Key, &serde_json::json!({"untouched":true}))
+			.is_ok()
+	);
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "Cap_A", "gen-cap-a"));
 
@@ -545,9 +584,15 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 
 	assert_eq!(Names(Root, "maintain-provenance"), vec![String::from("write")]);
 
-	assert_eq!(Incremental::Namespace_For_Stage("TypeScriptValidity"), "maintain-typescript-validity");
+	assert_eq!(
+		Incremental::Namespace_For_Stage("TypeScriptValidity"),
+		"maintain-typescript-validity"
+	);
 
-	assert_eq!(Incremental::Namespace_For_Stage("Maintain.Test"), "maintain-test");
+	assert_eq!(
+		Incremental::Namespace_For_Stage("Maintain.Test"),
+		"maintain-test"
+	);
 
 	assert!(Incremental::Is_Verification_Namespace("maintain-test"));
 
@@ -588,9 +633,12 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 	);
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
-		At:Incremental::Report_At(Incremental::Stage_Validate, "Retained_Report"),
+		At: Incremental::Report_At(
+			Incremental::Stage_Validate,
+			"Retained_Report",
+		),
 
-		Digest:Digest.clone(),
+		Digest: Digest.clone(),
 	}];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
@@ -625,9 +673,10 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "Live_Row", "gen-live"));
 
-	let Dead = |Entry:&Hosted::Cache::Entry::Entry| Entry.Name == "Dead_Row";
+	let Dead = |Entry: &Hosted::Cache::Entry::Entry| Entry.Name == "Dead_Row";
 
-	let Dead_Report = Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead);
+	let Dead_Report =
+		Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead);
 
 	assert_eq!(Dead_Report.Dead, 1);
 
@@ -641,13 +690,24 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Digest).is_some());
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Extra_Dead", "gen-extra-dead"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Extra_Dead",
+		"gen-extra-dead"
+	));
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Extra_Live", "gen-extra-live"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Extra_Live",
+		"gen-extra-live"
+	));
 
-	let Extra = |Entry:&Hosted::Cache::Entry::Entry| Entry.Name == "Extra_Dead";
+	let Extra =
+		|Entry: &Hosted::Cache::Entry::Entry| Entry.Name == "Extra_Dead";
 
-	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+	let Extra_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
 
 	Hosted::Stage::Reset();
 
@@ -689,15 +749,29 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(Incremental::Bypass_Active());
 
-	assert!(!Pass(Root, Incremental::Stage_Validate, "Bypass_Row", "gen-bypass"));
+	assert!(!Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Bypass_Row",
+		"gen-bypass"
+	));
 
-	assert!(!Incremental::Outcomes(Root).iter().any(|Each| Each.Name == "Bypass_Row"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "Bypass_Row")
+	);
 
 	drop(_Bypass);
 
 	assert!(!Incremental::Bypass_Active());
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "After_Bypass", "gen-after"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"After_Bypass",
+		"gen-after"
+	));
 }
 
 #[test]
@@ -712,9 +786,19 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 
 	Incremental::Reset_Prune_State();
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Leased_Row", "gen-leased"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Leased_Row",
+		"gen-leased"
+	));
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Removable_Row", "gen-removable"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Removable_Row",
+		"gen-removable"
+	));
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
@@ -734,12 +818,8 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 
 	Hosted::Stage::Reset();
 
-	let Report = Incremental::Prune(
-		Root,
-		Incremental::Stage_Validate,
-		Some(&Keep),
-		64,
-	);
+	let Report =
+		Incremental::Prune(Root, Incremental::Stage_Validate, Some(&Keep), 64);
 
 	assert_eq!(Report.Scanned, 2);
 
@@ -757,7 +837,9 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 	assert!(Report.Failed <= Report.Pruned + Report.Corrupt);
 
 	assert!(Hosted::Stage::Read().iter().any(|Each| {
-		Each.Stage == "Maintain.Verify.CachePrune" && !Each.Success && Each.Changed
+		Each.Stage == "Maintain.Verify.CachePrune"
+			&& !Each.Success
+			&& Each.Changed
 	}));
 
 	let Namespace_Row = Report
@@ -772,34 +854,36 @@ fn Prune_Reports_Per_Namespace_Failed_Evictions() {
 
 	assert_eq!(Namespace_Row.Failed, 1);
 
-	assert!(Report.To_JSON()["namespaces"]
-		.as_array()
-		.is_some_and(|Rows| Rows.iter().any(|Row| {
+	assert!(Report.To_JSON()["namespaces"].as_array().is_some_and(|Rows| {
+		Rows.iter().any(|Row| {
 			Row["namespace"] == "maintain-validate" && Row["failed"] == 1
-		})));
+		})
+	}));
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Leased_Row"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Leased_Row")
+	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Removable_Row"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Removable_Row")
+	);
 
 	drop(Lease);
 
-	let Retry = Incremental::Prune(
-		Root,
-		Incremental::Stage_Validate,
-		Some(&Keep),
-		64,
-	);
+	let Retry =
+		Incremental::Prune(Root, Incremental::Stage_Validate, Some(&Keep), 64);
 
 	assert_eq!(Retry.Failed, 0);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Leased_Row"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Leased_Row")
+	);
 }
 
 #[test]
@@ -814,17 +898,36 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	Incremental::Reset_Prune_State();
 
-	assert!(Pass(Root, "Maintain.Test", "scenario:runner-selftest", "gen-selftest"));
+	assert!(Pass(
+		Root,
+		"Maintain.Test",
+		"scenario:runner-selftest",
+		"gen-selftest"
+	));
 
-	assert!(Pass(Root, "Maintain.Test", "scenario:retired-scenario", "gen-retired"));
+	assert!(Pass(
+		Root,
+		"Maintain.Test",
+		"scenario:retired-scenario",
+		"gen-retired"
+	));
 
 	assert!(Pass(Root, "Maintain.Test", "scenario:custom-adhoc", "gen-adhoc"));
 
 	assert!(Pass(Root, "Maintain.Test", "scenario:repo-scenario", "gen-repo"));
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
-	assert!(Pass(Root, "Maintain.Test", "ts:Element/Common/Source/A.ts", "gen-ts"));
+	assert!(Pass(
+		Root,
+		"Maintain.Test",
+		"ts:Element/Common/Source/A.ts",
+		"gen-ts"
+	));
 
 	Scratch::Write::Fn(
 		Root,
@@ -841,9 +944,11 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	assert_eq!(Adhoc_Prune.Failed, 0);
 
-	assert!(Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:custom-adhoc"));
+	assert!(
+		Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:custom-adhoc")
+	);
 
 	let Maintained = LibraryMaintain::Test::Cache::Prune_Maintenance(
 		Root,
@@ -858,15 +963,17 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	assert!(Test_Names.iter().any(|Each| Each == "scenario:repo-scenario"));
 
-	assert!(Test_Names.iter().any(|Each| Each == "ts:Element/Common/Source/A.ts"));
+	assert!(
+		Test_Names.iter().any(|Each| Each == "ts:Element/Common/Source/A.ts")
+	);
 
 	assert!(!Test_Names.iter().any(|Each| Each == "scenario:retired-scenario"));
 
 	assert!(!Test_Names.iter().any(|Each| Each == "scenario:custom-adhoc"));
 
-	std::fs::remove_file(
-		Root.join("Element/Maintain/Configuration/Source/Performance/Scenario/Repo.toml"),
-	)
+	std::fs::remove_file(Root.join(
+		"Element/Maintain/Configuration/Source/Performance/Scenario/Repo.toml",
+	))
 	.expect("remove repo scenario");
 
 	let After_Removal = LibraryMaintain::Test::Cache::Prune_Maintenance(
@@ -876,17 +983,18 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	assert!(After_Removal.Pruned >= 1);
 
-	assert!(!Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:repo-scenario"));
+	assert!(
+		!Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:repo-scenario")
+	);
 
-	let Active_Certificates = LibraryMaintain::Validate::Certificate::Active_Paths();
+	let Active_Certificates =
+		LibraryMaintain::Validate::Certificate::Active_Paths();
 
 	assert!(!Active_Certificates.is_empty());
 
-	assert!(Active_Certificates
-		.windows(2)
-		.all(|Each| Each[0] < Each[1]));
+	assert!(Active_Certificates.windows(2).all(|Each| Each[0] < Each[1]));
 
 	let Active_Certificate = Active_Certificates[0].clone();
 
@@ -914,11 +1022,12 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 		&Active_Certificates,
 	));
 
-	let Certificate_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
-		Root,
-		Incremental::Gate_Owned_Namespaces,
-		LibraryMaintain::Test::Cache::Maximum_Entries,
-	);
+	let Certificate_Prune =
+		LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+			Root,
+			Incremental::Gate_Owned_Namespaces,
+			LibraryMaintain::Test::Cache::Maximum_Entries,
+		);
 
 	assert_eq!(Certificate_Prune.Failed, 0);
 
@@ -926,9 +1035,11 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 
 	assert!(Certificate_Names.iter().any(|Each| Each == &Active_Certificate));
 
-	assert!(!Certificate_Names
-		.iter()
-		.any(|Each| Each == "Removed/Certificate.json"));
+	assert!(
+		!Certificate_Names
+			.iter()
+			.any(|Each| Each == "Removed/Certificate.json")
+	);
 }
 
 #[test]
@@ -954,7 +1065,11 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 	assert!(Incremental::Last_Prune().is_none());
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Snapshot_A"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Snapshot_A"
+		),
 		1
 	);
 
@@ -964,12 +1079,8 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 
 	let Keep = vec![String::from("Snapshot_B")];
 
-	let Report = Incremental::Prune(
-		Root,
-		Incremental::Stage_Validate,
-		Some(&Keep),
-		64,
-	);
+	let Report =
+		Incremental::Prune(Root, Incremental::Stage_Validate, Some(&Keep), 64);
 
 	assert_eq!(Report.Invalidated, 1);
 
@@ -1009,15 +1120,16 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 
 	assert_eq!(Incremental::Last_Invalidated(), 0);
 
-	assert_eq!(
-		Incremental::Last_Prune().expect("last prune updated"),
-		After
-	);
+	assert_eq!(Incremental::Last_Prune().expect("last prune updated"), After);
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "Snapshot_C", "gen-c"));
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Snapshot_C"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Snapshot_C"
+		),
 		1
 	);
 
@@ -1037,7 +1149,8 @@ fn Last_Prune_And_Invalidated_Snapshots_Track_Pending_Invalidations() {
 }
 
 #[test]
-fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them() {
+fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them()
+ {
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("gate-owned");
@@ -1050,23 +1163,53 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(Pass(Root, Incremental::Stage_Gate, "Catalogue", "gen-catalogue"));
 
-	assert!(Pass(Root, Incremental::Stage_Gate, "Catalogue/outcome", "gen-catalogue-file"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Gate,
+		"Catalogue/outcome",
+		"gen-catalogue-file"
+	));
 
 	assert!(Pass(Root, Incremental::Stage_Gate, "RetiredGate", "gen-retired"));
 
-	assert!(Pass(Root, "TypeScriptValidity", "Element/Common/Source/A.ts", "gen-ts"));
+	assert!(Pass(
+		Root,
+		"TypeScriptValidity",
+		"Element/Common/Source/A.ts",
+		"gen-ts"
+	));
 
-	assert!(Pass(Root, "Maintain.Test", "scenario:retired-scenario", "gen-retired-scenario"));
+	assert!(Pass(
+		Root,
+		"Maintain.Test",
+		"scenario:retired-scenario",
+		"gen-retired-scenario"
+	));
 
-	assert!(Pass(Root, "Maintain.Validate.Certificate", "Removed/Certificate.json", "gen-removed-cert"));
+	assert!(Pass(
+		Root,
+		"Maintain.Validate.Certificate",
+		"Removed/Certificate.json",
+		"gen-removed-cert"
+	));
 
 	let Shard_Names = LibraryMaintain::Validate::Shard::Names();
 
 	let Active_Shard = Shard_Names[0].clone();
 
-	assert!(Pass(Root, "Maintain.Provenance.Shard", &Active_Shard, "gen-shard-active"));
+	assert!(Pass(
+		Root,
+		"Maintain.Provenance.Shard",
+		&Active_Shard,
+		"gen-shard-active"
+	));
 
-	assert!(Pass(Root, "Maintain.Provenance.Shard", "Retired", "gen-shard-retired"));
+	assert!(Pass(
+		Root,
+		"Maintain.Provenance.Shard",
+		"Retired",
+		"gen-shard-retired"
+	));
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
@@ -1078,9 +1221,11 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 	)
 	.expect("gate corrupt key");
 
-	assert!(Manager
-		.Write(&Gate_Corrupt, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Gate_Corrupt, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Test_Corrupt = Hosted::Cache::Key::Key::Of(
 		"maintain-test",
@@ -1090,9 +1235,11 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 	)
 	.expect("test corrupt key");
 
-	assert!(Manager
-		.Write(&Test_Corrupt, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Test_Corrupt, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Excluded = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
 		Root,
@@ -1106,17 +1253,19 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 		!Incremental::Gate_Owned_Namespaces.contains(&Each.Namespace.as_str())
 	}));
 
-	assert!(Names(Root, "maintain-gate")
-		.iter()
-		.any(|Each| Each == "RetiredGate"));
+	assert!(
+		Names(Root, "maintain-gate").iter().any(|Each| Each == "RetiredGate")
+	);
 
-	assert!(Names(Root, "maintain-gate")
-		.iter()
-		.any(|Each| Each == "Corrupt_Gate"));
+	assert!(
+		Names(Root, "maintain-gate").iter().any(|Each| Each == "Corrupt_Gate")
+	);
 
-	assert!(Names(Root, "maintain-typescript-validity")
-		.iter()
-		.any(|Each| Each == "Element/Common/Source/A.ts"));
+	assert!(
+		Names(Root, "maintain-typescript-validity")
+			.iter()
+			.any(|Each| Each == "Element/Common/Source/A.ts")
+	);
 
 	let Test_Names = Names(Root, "maintain-test");
 
@@ -1124,17 +1273,23 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(!Test_Names.iter().any(|Each| Each == "Corrupt_Test"));
 
-	assert!(!Names(Root, "maintain-validate-certificate")
-		.iter()
-		.any(|Each| Each == "Removed/Certificate.json"));
+	assert!(
+		!Names(Root, "maintain-validate-certificate")
+			.iter()
+			.any(|Each| Each == "Removed/Certificate.json")
+	);
 
-	assert!(Names(Root, "maintain-provenance-shard")
-		.iter()
-		.any(|Each| Each == &Active_Shard));
+	assert!(
+		Names(Root, "maintain-provenance-shard")
+			.iter()
+			.any(|Each| Each == &Active_Shard)
+	);
 
-	assert!(!Names(Root, "maintain-provenance-shard")
-		.iter()
-		.any(|Each| Each == "Retired"));
+	assert!(
+		!Names(Root, "maintain-provenance-shard")
+			.iter()
+			.any(|Each| Each == "Retired")
+	);
 
 	Incremental::Reset_Prune_State();
 
@@ -1150,9 +1305,9 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(Incremental::Last_Prune().is_none());
 
-	assert!(Names(Root, "maintain-gate")
-		.iter()
-		.any(|Each| Each == "RetiredGate"));
+	assert!(
+		Names(Root, "maintain-gate").iter().any(|Each| Each == "RetiredGate")
+	);
 
 	Hosted::Stage::Reset();
 
@@ -1170,9 +1325,11 @@ fn Gate_Prune_Owned_Targets_Gate_Namespaces_And_Maintenance_Except_Excludes_Them
 
 	assert!(!Gate_Names.iter().any(|Each| Each == "Corrupt_Gate"));
 
-	assert!(Names(Root, "maintain-typescript-validity")
-		.iter()
-		.any(|Each| Each == "Element/Common/Source/A.ts"));
+	assert!(
+		Names(Root, "maintain-typescript-validity")
+			.iter()
+			.any(|Each| Each == "Element/Common/Source/A.ts")
+	);
 
 	let Last = Incremental::Last_Prune().expect("gate prune snapshot");
 
@@ -1207,7 +1364,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
-	let Scenario = |ID:&str| {
+	let Scenario = |ID: &str| {
 		format!(
 			"Schema = \"land.scenario-runner.scenario/1\"\nID = \"{ID}\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = {{ actual = '{{\"value\":1}}', assertions = '[{{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}}]' }}\n"
 		)
@@ -1245,18 +1402,21 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let Scenario_Markers:Vec<(String, Hosted::Stage::Cache::Marker)> = Manager
+	let Scenario_Markers: Vec<(String, Hosted::Stage::Cache::Marker)> = Manager
 		.Entries()
 		.into_iter()
 		.filter_map(|Entry| {
-			if Entry.Namespace != "maintain-test" || !Entry.Name.starts_with("scenario:") {
+			if Entry.Namespace != "maintain-test"
+				|| !Entry.Name.starts_with("scenario:")
+			{
 				return None;
 			}
 
-			let Marker = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
-				Entry.Payload,
-			)
-			.ok()?;
+			let Marker =
+				serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+					Entry.Payload,
+				)
+				.ok()?;
 
 			Some((Entry.Name, Marker))
 		})
@@ -1274,7 +1434,13 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 		assert_eq!(Marker.Outputs[1].At, ::Scenario::Cache::Report_At(Name));
 
-		assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Marker.Outputs[1].Digest).is_some());
+		assert!(
+			Hosted::Stage::Cache::Read_Object(
+				&Manager,
+				&Marker.Outputs[1].Digest
+			)
+			.is_some()
+		);
 	}
 
 	let Outcomes = Incremental::Outcomes(Root);
@@ -1291,9 +1457,9 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Metrics = LibraryMaintain::Performance::Metrics::Build(
 		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Hosted::Stage::Read(),
+			Stages: Hosted::Stage::Read(),
 
-			Outcomes:Outcomes.clone(),
+			Outcomes: Outcomes.clone(),
 
 			..Default::default()
 		},
@@ -1307,7 +1473,11 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	for (_, Marker) in &Scenario_Markers {
 		assert!(
-			Hosted::Stage::Cache::Read_Object(&Manager, &Marker.Outputs[1].Digest).is_some()
+			Hosted::Stage::Cache::Read_Object(
+				&Manager,
+				&Marker.Outputs[1].Digest
+			)
+			.is_some()
 		);
 	}
 
@@ -1320,15 +1490,24 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let Active_Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Active_Outcomes.iter().any(|Each| Each.Name == "scenario:repo-scenario-a"));
+	assert!(
+		Active_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-a")
+	);
 
-	assert!(Active_Outcomes.iter().any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		Active_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
 	let A_Entry = Manager
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:repo-scenario-a"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:repo-scenario-a"
 		})
 		.expect("scenario A entry");
 
@@ -1336,9 +1515,9 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let A_Lease = Manager.Lease(&A_Key).expect("scenario A lease");
 
-	std::fs::remove_file(
-		Root.join("Element/Maintain/Configuration/Source/Performance/Scenario/RepoA.toml"),
-	)
+	std::fs::remove_file(Root.join(
+		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoA.toml",
+	))
 	.expect("remove repo scenario A");
 
 	let Leased_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance(
@@ -1350,19 +1529,25 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(Leased_Prune.Failed, 1);
 
-	assert!(Leased_Prune.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Failed == 1
-	}));
+	assert!(
+		Leased_Prune.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-test" && Each.Failed == 1
+		})
+	);
 
 	let Leased_Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Leased_Outcomes
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-a"));
+	assert!(
+		Leased_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-a")
+	);
 
-	assert!(Leased_Outcomes
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		Leased_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
 	let A_Marker = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
 		Manager
@@ -1377,7 +1562,13 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	)
 	.expect("leased scenario A marker");
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &A_Marker.Outputs[1].Digest).is_some());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(
+			&Manager,
+			&A_Marker.Outputs[1].Digest
+		)
+		.is_some()
+	);
 
 	drop(A_Lease);
 
@@ -1392,15 +1583,22 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let After_Remove = Incremental::Outcomes(Root);
 
-	assert!(!After_Remove.iter().any(|Each| Each.Name == "scenario:repo-scenario-a"));
+	assert!(
+		!After_Remove
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-a")
+	);
 
-	assert!(After_Remove.iter().any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		After_Remove.iter().any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
 	let Active_Entry = Manager
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:repo-scenario-b"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:repo-scenario-b"
 		})
 		.expect("active scenario entry");
 
@@ -1430,9 +1628,11 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(Healed.Failed, 0);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
 	let Invalid_Bytes = b"not a scenario result payload";
 
@@ -1460,7 +1660,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
-			Digest:Invalid_Digest.clone(),
+			Digest: Invalid_Digest.clone(),
 		},
 	];
 
@@ -1497,9 +1697,11 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(Invalid_Prune.Failed, 0);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
 	let RepoB_Path = Root.join(
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoB.toml",
@@ -1507,8 +1709,9 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	let RepoB_Str = RepoB_Path.to_str().expect("repo B path");
 
-	let Healed_Run = ::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
-		.expect("healed scenario run");
+	let Healed_Run =
+		::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+			.expect("healed scenario run");
 
 	assert_eq!(Healed_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -1522,7 +1725,8 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:repo-scenario-b"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:repo-scenario-b"
 		})
 		.expect("healed scenario marker");
 
@@ -1533,11 +1737,13 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(Healed_Marker.Outputs.len(), 2);
 
-	assert!(Hosted::Stage::Cache::Read_Object(
-		&Manager,
-		&Healed_Marker.Outputs[1].Digest,
-	)
-	.is_some());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(
+			&Manager,
+			&Healed_Marker.Outputs[1].Digest,
+		)
+		.is_some()
+	);
 
 	let Healed_Generator = Healed_Marker.Generator.clone();
 
@@ -1551,12 +1757,15 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		1
 	);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
-	let Rehealed_Run = ::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
-		.expect("rehealed scenario run");
+	let Rehealed_Run =
+		::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+			.expect("rehealed scenario run");
 
 	assert_eq!(Rehealed_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
@@ -1578,14 +1787,16 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:repo-scenario-b"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:repo-scenario-b"
 		})
 		.expect("rehealed marker entry");
 
-	let Rehealed_Marker = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
-		Rehealed_Marker.Payload,
-	)
-	.expect("rehealed marker decode");
+	let Rehealed_Marker =
+		serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+			Rehealed_Marker.Payload,
+		)
+		.expect("rehealed marker decode");
 
 	let Original_Bytes = Hosted::Stage::Cache::Read_Object(
 		&Manager,
@@ -1593,8 +1804,9 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	)
 	.expect("rehealed report object");
 
-	let mut Payload:serde_json::Value =
-		serde_json::from_slice(&Original_Bytes).expect("rehealed report payload");
+	let mut Payload: serde_json::Value =
+		serde_json::from_slice(&Original_Bytes)
+			.expect("rehealed report payload");
 
 	Payload["Report"]["verdict"] = serde_json::json!("FAIL");
 
@@ -1622,7 +1834,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
-			Digest:Failed_Digest.clone(),
+			Digest: Failed_Digest.clone(),
 		},
 	];
 
@@ -1659,9 +1871,11 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(NonPass_Prune.Failed, 0);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
 	let Final_Run = ::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
 		.expect("final healed scenario run");
@@ -1676,7 +1890,8 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:repo-scenario-b"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:repo-scenario-b"
 		})
 		.expect("final marker entry");
 
@@ -1691,13 +1906,13 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 	)
 	.expect("final report object");
 
-	let mut Final_Payload:serde_json::Value =
+	let mut Final_Payload: serde_json::Value =
 		serde_json::from_slice(&Final_Bytes).expect("final report payload");
 
 	Final_Payload["Report"]["summary"]["failed"] = serde_json::json!(1);
 
-	let Inconsistent_Bytes =
-		serde_json::to_vec(&Final_Payload).expect("inconsistent scenario payload");
+	let Inconsistent_Bytes = serde_json::to_vec(&Final_Payload)
+		.expect("inconsistent scenario payload");
 
 	let Inconsistent_Digest = Hosted::Digest::Bytes::Fn(&Inconsistent_Bytes);
 
@@ -1720,7 +1935,7 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
-			Digest:Inconsistent_Digest.clone(),
+			Digest: Inconsistent_Digest.clone(),
 		},
 	];
 
@@ -1757,27 +1972,41 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	assert_eq!(Inconsistent_Prune.Failed, 0);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
-	let Invalidate_Run = ::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
-		.expect("invalidate scenario run");
-
-	assert_eq!(Invalidate_Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+	let Invalidate_Run =
+		::Scenario::Runner::Run(Root, RepoB_Str, false, &Overrides)
+			.expect("invalidate scenario run");
 
 	assert_eq!(
-		Incremental::Invalidate(Root, "Maintain.Test", "scenario:repo-scenario-b"),
+		Invalidate_Run.Report.Verdict,
+		::Scenario::Report::Verdict::Pass
+	);
+
+	assert_eq!(
+		Incremental::Invalidate(
+			Root,
+			"Maintain.Test",
+			"scenario:repo-scenario-b"
+		),
 		1
 	);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-b"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-b")
+	);
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 
 	let mut Sorted = Incremental::Verification_Namespaces.to_vec();
 
@@ -1789,7 +2018,10 @@ fn Scenario_Two_Output_Rows_Are_Outcomes_Pruned_And_Report_Object_Retained() {
 
 	for Namespace in Incremental::Verification_Namespaces {
 		assert!(
-			Hosted::Cache::Key::Key::Of(*Namespace, "slot", "producer", "source").is_ok(),
+			Hosted::Cache::Key::Key::Of(
+				*Namespace, "slot", "producer", "source"
+			)
+			.is_ok(),
 			"namespace {Namespace}"
 		);
 	}
@@ -1854,46 +2086,55 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 		})
 		.expect("scenario marker entry");
 
-	let Marker = serde_json::from_value::<Hosted::Stage::Cache::Marker>(Marker.Payload)
-		.expect("scenario marker decode");
+	let Marker =
+		serde_json::from_value::<Hosted::Stage::Cache::Marker>(Marker.Payload)
+			.expect("scenario marker decode");
 
-	let Original_Bytes = Hosted::Stage::Cache::Read_Object(
-		&Manager,
-		&Marker.Outputs[1].Digest,
-	)
-	.expect("scenario report object");
+	let Original_Bytes =
+		Hosted::Stage::Cache::Read_Object(&Manager, &Marker.Outputs[1].Digest)
+			.expect("scenario report object");
 
-	assert!(::Scenario::Cache::Decode_Current(
-		"scenario:repo-scenario-foreign",
-		&Original_Bytes,
-	)
-	.is_some());
+	assert!(
+		::Scenario::Cache::Decode_Current(
+			"scenario:repo-scenario-foreign",
+			&Original_Bytes,
+		)
+		.is_some()
+	);
 
-	assert!(::Scenario::Cache::Decode_Current(
-		"scenario:other-scenario",
-		&Original_Bytes,
-	)
-	.is_none());
+	assert!(
+		::Scenario::Cache::Decode_Current(
+			"scenario:other-scenario",
+			&Original_Bytes,
+		)
+		.is_none()
+	);
 
-	let mut Payload:serde_json::Value =
-		serde_json::from_slice(&Original_Bytes).expect("scenario report payload");
+	let mut Payload: serde_json::Value =
+		serde_json::from_slice(&Original_Bytes)
+			.expect("scenario report payload");
 
-	Payload["Report"]["scenario"]["id"] = serde_json::json!("repo-scenario-other");
+	Payload["Report"]["scenario"]["id"] =
+		serde_json::json!("repo-scenario-other");
 
 	let Foreign_Bytes =
 		serde_json::to_vec(&Payload).expect("foreign scenario payload");
 
-	assert!(::Scenario::Cache::Decode_Current(
-		"scenario:repo-scenario-foreign",
-		&Foreign_Bytes,
-	)
-	.is_none());
+	assert!(
+		::Scenario::Cache::Decode_Current(
+			"scenario:repo-scenario-foreign",
+			&Foreign_Bytes,
+		)
+		.is_none()
+	);
 
-	assert!(::Scenario::Cache::Decode_Current(
-		"scenario:repo-scenario-other",
-		&Foreign_Bytes,
-	)
-	.is_some());
+	assert!(
+		::Scenario::Cache::Decode_Current(
+			"scenario:repo-scenario-other",
+			&Foreign_Bytes,
+		)
+		.is_some()
+	);
 
 	let Foreign_Digest = Hosted::Digest::Bytes::Fn(&Foreign_Bytes);
 
@@ -1912,11 +2153,14 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	.With_Configuration(&Marker.Configuration_Digest);
 
 	let Foreign_Outputs = vec![
-		Incremental::Pass_Output("Maintain.Test", "scenario:repo-scenario-foreign"),
+		Incremental::Pass_Output(
+			"Maintain.Test",
+			"scenario:repo-scenario-foreign",
+		),
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-foreign"),
 
-			Digest:Foreign_Digest.clone(),
+			Digest: Foreign_Digest.clone(),
 		},
 	];
 
@@ -1951,11 +2195,15 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 
 	assert_eq!(Pruned.Failed, 0);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-foreign"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-foreign")
+	);
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Foreign_Digest).is_none());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(&Manager, &Foreign_Digest).is_none()
+	);
 
 	let Healed = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
 		.expect("healed scenario run");
@@ -1991,11 +2239,13 @@ fn Scenario_Foreign_Report_Payload_Is_Corrupt_And_Healed() {
 	)
 	.expect("healed scenario report object");
 
-	assert!(::Scenario::Cache::Decode_Current(
-		"scenario:repo-scenario-foreign",
-		&Healed_Bytes,
-	)
-	.is_some());
+	assert!(
+		::Scenario::Cache::Decode_Current(
+			"scenario:repo-scenario-foreign",
+			&Healed_Bytes,
+		)
+		.is_some()
+	);
 
 	assert_ne!(Healed_Marker.Outputs[1].Digest, Foreign_Digest);
 }
@@ -2046,18 +2296,22 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 	let Key = Entry.Key().expect("scenario marker key");
 
-	let Marker = serde_json::from_value::<Hosted::Stage::Cache::Marker>(Entry.Payload)
-		.expect("scenario marker decode");
+	let Marker =
+		serde_json::from_value::<Hosted::Stage::Cache::Marker>(Entry.Payload)
+			.expect("scenario marker decode");
 
 	let Report_Digest = Marker.Outputs[1].Digest.clone();
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Report_Digest).is_some());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(&Manager, &Report_Digest).is_some()
+	);
 
 	let Lease = Manager.Lease(&Key).expect("scenario slot lease");
 
-	let Keep:Vec<String> = Vec::new();
+	let Keep: Vec<String> = Vec::new();
 
-	let Leased_Prune = Incremental::Prune(Root, "Maintain.Test", Some(&Keep), 64);
+	let Leased_Prune =
+		Incremental::Prune(Root, "Maintain.Test", Some(&Keep), 64);
 
 	assert_eq!(Leased_Prune.Scanned, 1);
 
@@ -2067,11 +2321,15 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 	assert_eq!(Leased_Prune.Failed, 1);
 
-	assert!(Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:repo-scenario-leased"));
+	assert!(
+		Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:repo-scenario-leased")
+	);
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Report_Digest).is_some());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(&Manager, &Report_Digest).is_some()
+	);
 
 	assert!(Incremental::Outcomes(Root).iter().any(|Each| {
 		Each.Name == "scenario:repo-scenario-leased" && Each.Passed
@@ -2087,15 +2345,21 @@ fn Scenario_Leased_Two_Output_Row_Is_Retained_Then_Pruned_With_Object_Swept() {
 
 	assert_eq!(After.Failed, 0);
 
-	assert!(!Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:repo-scenario-leased"));
+	assert!(
+		!Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:repo-scenario-leased")
+	);
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Report_Digest).is_none());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(&Manager, &Report_Digest).is_none()
+	);
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-leased"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-leased")
+	);
 }
 
 #[test]
@@ -2137,9 +2401,9 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 	assert_eq!(Incremental::Last_Invalidated(), 0);
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Lease_A"));
+	assert!(
+		Names(Root, "maintain-validate").iter().any(|Each| Each == "Lease_A")
+	);
 
 	assert_eq!(
 		Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate),
@@ -2148,10 +2412,7 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 	assert_eq!(Incremental::Last_Invalidated(), 2);
 
-	assert_eq!(
-		Names(Root, "maintain-validate"),
-		vec![String::from("Lease_A")]
-	);
+	assert_eq!(Names(Root, "maintain-validate"), vec![String::from("Lease_A")]);
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
@@ -2165,9 +2426,9 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 
 	assert_eq!(Incremental::Last_Invalidated(), 2);
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Lease_A"));
+	assert!(
+		Names(Root, "maintain-validate").iter().any(|Each| Each == "Lease_A")
+	);
 
 	drop(Lease);
 
@@ -2188,7 +2449,8 @@ fn Invalidate_Hooks_Respect_Leases_And_Count_Pending_On_Removal() {
 }
 
 #[test]
-fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() {
+fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries()
+{
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-output-shape-corrupt");
@@ -2201,19 +2463,21 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let Write_Marker = |Name:&str, Producer:&str, Marker:&Hosted::Stage::Cache::Marker| {
-		let Key = Hosted::Cache::Key::Key::Of(
-			"maintain-validate",
-			Name,
-			Producer,
-			"source-shape",
-		)
-		.expect("shape key");
+	let Write_Marker =
+		|Name: &str, Producer: &str, Marker: &Hosted::Stage::Cache::Marker| {
+			let Key = Hosted::Cache::Key::Key::Of(
+				"maintain-validate",
+				Name,
+				Producer,
+				"source-shape",
+			)
+			.expect("shape key");
 
-		let Value = serde_json::to_value(Marker).expect("shape marker value");
+			let Value =
+				serde_json::to_value(Marker).expect("shape marker value");
 
-		assert!(Manager.Write(&Key, &Value).is_ok());
-	};
+			assert!(Manager.Write(&Key, &Value).is_ok());
+		};
 
 	let Digest_Identity = Identity(
 		"maintain-validate",
@@ -2239,15 +2503,21 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 	Write_Marker("Digest_Corrupt", "producer-digest", &Digest_Marker);
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Digest_Corrupt"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Digest_Corrupt"
+		),
 		1
 	);
 
 	assert_eq!(Incremental::Last_Invalidated(), 1);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Digest_Corrupt"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Digest_Corrupt")
+	);
 
 	let Empty_Identity = Identity(
 		"maintain-validate",
@@ -2266,15 +2536,21 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 	Write_Marker("Empty_Outputs", "producer-empty", &Empty_Marker);
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Empty_Outputs"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Empty_Outputs"
+		),
 		1
 	);
 
 	assert_eq!(Incremental::Last_Invalidated(), 2);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Empty_Outputs"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Empty_Outputs")
+	);
 
 	let Generator_Digest_Identity = Identity(
 		"maintain-validate",
@@ -2295,7 +2571,8 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 		Generator_Outputs,
 	);
 
-	Generator_Marker.Output_Digest = String::from("tampered-generator-output-digest");
+	Generator_Marker.Output_Digest =
+		String::from("tampered-generator-output-digest");
 
 	Write_Marker(
 		"Generator_Digest_Corrupt",
@@ -2315,9 +2592,11 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 
 	assert_eq!(Incremental::Last_Invalidated(), 3);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Generator_Digest_Corrupt"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Generator_Digest_Corrupt")
+	);
 
 	let Generator_Empty_Identity = Identity(
 		"maintain-validate",
@@ -2333,7 +2612,11 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 		Vec::new(),
 	);
 
-	Write_Marker("Generator_Empty", "producer-generator-empty", &Generator_Empty);
+	Write_Marker(
+		"Generator_Empty",
+		"producer-generator-empty",
+		&Generator_Empty,
+	);
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
@@ -2347,9 +2630,11 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 
 	assert_eq!(Incremental::Last_Invalidated(), 4);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Generator_Empty"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Generator_Empty")
+	);
 
 	let Foreign_Stage_Identity = Identity(
 		"maintain-validate",
@@ -2372,27 +2657,29 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 	);
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Foreign_Stage_Corrupt"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Foreign_Stage_Corrupt"
+		),
 		1
 	);
 
 	assert_eq!(Incremental::Last_Invalidated(), 5);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Foreign_Stage_Corrupt"));
-
-	let Section_Identity = Identity(
-		"maintain-gate",
-		"Maintain.Gate",
-		"gate",
-		"gen-gate-section",
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Foreign_Stage_Corrupt")
 	);
 
-	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("gate:Catalogue#Outcome"),
+	let Section_Identity =
+		Identity("maintain-gate", "Maintain.Gate", "gate", "gen-gate-section");
 
-		Digest:Hosted::Digest::Bytes::Fn(b"gate-section"),
+	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
+		At: String::from("gate:Catalogue#Outcome"),
+
+		Digest: Hosted::Digest::Bytes::Fn(b"gate-section"),
 	}];
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
@@ -2410,7 +2697,12 @@ fn Invalidate_And_Invalidate_Generator_Heal_Output_Shape_Corrupt_Slot_Entries() 
 	));
 
 	assert_eq!(
-		Incremental::Invalidate_Generator(Root, Incremental::Stage_Gate, "gate", "gen-other"),
+		Incremental::Invalidate_Generator(
+			Root,
+			Incremental::Stage_Gate,
+			"gate",
+			"gen-other"
+		),
 		0
 	);
 
@@ -2459,9 +2751,7 @@ fn Record_Report_Refuses_Error_Reports_And_Records_Passing_Reports() {
 
 	assert!(!Incremental::Probe_Report(Root, &Identity, Stage, Name).Is_Hit());
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == Name));
+	assert!(!Incremental::Outcomes(Root).iter().any(|Each| Each.Name == Name));
 
 	let mut Passing_Report = ::ValidateModel::Report::Report::New(Name);
 
@@ -2479,10 +2769,7 @@ fn Record_Report_Refuses_Error_Reports_And_Records_Passing_Reports() {
 
 	assert!(Probe.Is_Hit());
 
-	assert_eq!(
-		Incremental::Read_Report(Root, &Probe),
-		Some(Passing_Report)
-	);
+	assert_eq!(Incremental::Read_Report(Root, &Probe), Some(Passing_Report));
 
 	assert!(Incremental::Outcomes(Root).iter().any(|Each| {
 		Each.Stage == Stage && Each.Name == Name && Each.Passed
@@ -2503,7 +2790,7 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let Tamper_Stage = |Namespace:&str, Name:&str, Stage:&str| {
+	let Tamper_Stage = |Namespace: &str, Name: &str, Stage: &str| {
 		let Entry = Manager
 			.Entries()
 			.into_iter()
@@ -2513,14 +2800,22 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 		let Key = Entry.Key().expect("tamper marker key");
 
 		let mut Marker =
-			serde_json::from_value::<Hosted::Stage::Cache::Marker>(Entry.Payload)
-				.expect("tamper marker decode");
+			serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+				Entry.Payload,
+			)
+			.expect("tamper marker decode");
 
 		Marker.Stage = Stage.to_string();
 
-		assert!(Manager
-			.Write(&Key, &serde_json::to_value(&Marker).expect("tamper marker value"))
-			.is_ok());
+		assert!(
+			Manager
+				.Write(
+					&Key,
+					&serde_json::to_value(&Marker)
+						.expect("tamper marker value")
+				)
+				.is_ok()
+		);
 	};
 
 	let Pass_Identity = Identity(
@@ -2537,23 +2832,27 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 		"gen-stage"
 	));
 
-	assert!(Incremental::Probe(
-		Root,
-		&Pass_Identity,
-		Incremental::Stage_Validate,
-		"Stage_Tamper",
-	)
-	.Is_Hit());
+	assert!(
+		Incremental::Probe(
+			Root,
+			&Pass_Identity,
+			Incremental::Stage_Validate,
+			"Stage_Tamper",
+		)
+		.Is_Hit()
+	);
 
 	Tamper_Stage("maintain-validate", "Stage_Tamper", "Maintain.Other");
 
-	assert!(!Incremental::Probe(
-		Root,
-		&Pass_Identity,
-		Incremental::Stage_Validate,
-		"Stage_Tamper",
-	)
-	.Is_Hit());
+	assert!(
+		!Incremental::Probe(
+			Root,
+			&Pass_Identity,
+			Incremental::Stage_Validate,
+			"Stage_Tamper",
+		)
+		.Is_Hit()
+	);
 
 	let Report_Identity = Identity(
 		&Incremental::Namespace_For_Stage(Incremental::Stage_Validate),
@@ -2562,7 +2861,8 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 		"gen-report-stage",
 	);
 
-	let mut Report = ::ValidateModel::Report::Report::New("Report_Stage_Tamper");
+	let mut Report =
+		::ValidateModel::Report::Report::New("Report_Stage_Tamper");
 
 	Report.Pass("check", "ok");
 
@@ -2574,27 +2874,27 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 		&Report,
 	));
 
-	assert!(Incremental::Probe_Report(
-		Root,
-		&Report_Identity,
-		Incremental::Stage_Validate,
-		"Report_Stage_Tamper",
-	)
-	.Is_Hit());
-
-	Tamper_Stage(
-		"maintain-validate",
-		"Report_Stage_Tamper",
-		"Maintain.Other",
+	assert!(
+		Incremental::Probe_Report(
+			Root,
+			&Report_Identity,
+			Incremental::Stage_Validate,
+			"Report_Stage_Tamper",
+		)
+		.Is_Hit()
 	);
 
-	assert!(!Incremental::Probe_Report(
-		Root,
-		&Report_Identity,
-		Incremental::Stage_Validate,
-		"Report_Stage_Tamper",
-	)
-	.Is_Hit());
+	Tamper_Stage("maintain-validate", "Report_Stage_Tamper", "Maintain.Other");
+
+	assert!(
+		!Incremental::Probe_Report(
+			Root,
+			&Report_Identity,
+			Incremental::Stage_Validate,
+			"Report_Stage_Tamper",
+		)
+		.Is_Hit()
+	);
 
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
@@ -2617,7 +2917,8 @@ fn Tampered_Marker_Stage_Is_Rejected_By_Pass_Report_And_Scenario_Probes() {
 
 	assert_eq!(Run.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
-	let Definition = ::Scenario::Schema::Parse(Scenario_Text).expect("scenario definition");
+	let Definition =
+		::Scenario::Schema::Parse(Scenario_Text).expect("scenario definition");
 
 	let Before = ::Scenario::Cache::Run_Outcome_With(
 		Root,
@@ -2666,15 +2967,22 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let Report_Identity = |Name:&str| {
-		Identity("maintain-validate", Incremental::Stage_Validate, Name, "gen-report")
+	let Report_Identity = |Name: &str| {
+		Identity(
+			"maintain-validate",
+			Incremental::Stage_Validate,
+			Name,
+			"gen-report",
+		)
 	};
 
-	let Report_Marker = |Identity:&Hosted::Stage::Cache::Identity, Name:&str, Digest:&str| {
+	let Report_Marker = |Identity: &Hosted::Stage::Cache::Identity,
+	                     Name: &str,
+	                     Digest: &str| {
 		let Outputs = vec![Hosted::Stage::Cache::Output {
-			At:Incremental::Report_At(Incremental::Stage_Validate, Name),
+			At: Incremental::Report_At(Incremental::Stage_Validate, Name),
 
-			Digest:Digest.to_string(),
+			Digest: Digest.to_string(),
 		}];
 
 		Hosted::Stage::Cache::Marker::New(
@@ -2685,18 +2993,22 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 		)
 	};
 
-	let Add_Report = |Name:&str, Bytes:&[u8], Store:bool| {
+	let Add_Report = |Name: &str, Bytes: &[u8], Store: bool| {
 		let Identity = Report_Identity(Name);
 
 		let Digest = Hosted::Digest::Bytes::Fn(Bytes);
 
 		if Store {
-			assert!(Hosted::Stage::Cache::Store_Object(&Manager, &Digest, Bytes));
+			assert!(Hosted::Stage::Cache::Store_Object(
+				&Manager, &Digest, Bytes
+			));
 		}
 
 		let Marker = Report_Marker(&Identity, Name, &Digest);
 
-		assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
+		assert!(Hosted::Stage::Cache::Record(
+			&Manager, Root, &Identity, &Marker
+		));
 
 		(Identity, Digest)
 	};
@@ -2710,7 +3022,8 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 	let Hash_Path = Hosted::Stage::Cache::Object_Path(&Manager, &Hash_Digest)
 		.expect("hash corrupt report object path");
 
-	std::fs::write(&Hash_Path, b"tampered report bytes").expect("tamper report object");
+	std::fs::write(&Hash_Path, b"tampered report bytes")
+		.expect("tamper report object");
 
 	let _ = Add_Report("Report_Missing", b"missing report bytes", false);
 
@@ -2721,7 +3034,8 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-validate" && Entry.Name == "Report_Leased"
+			Entry.Namespace == "maintain-validate"
+				&& Entry.Name == "Report_Leased"
 		})
 		.expect("leased report entry");
 
@@ -2731,17 +3045,29 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	let Before_Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Before_Outcomes.iter().any(|Each| Each.Name == "Report_Valid" && Each.Passed));
+	assert!(
+		Before_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "Report_Valid" && Each.Passed)
+	);
 
-	assert!(Before_Outcomes.iter().any(|Each| Each.Name == "Report_Leased" && Each.Passed));
+	assert!(
+		Before_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "Report_Leased" && Each.Passed)
+	);
 
-	assert!(Before_Outcomes
-		.iter()
-		.any(|Each| Each.Name == "Report_HashCorrupt" && !Each.Passed));
+	assert!(
+		Before_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "Report_HashCorrupt" && !Each.Passed)
+	);
 
-	assert!(Before_Outcomes
-		.iter()
-		.any(|Each| Each.Name == "Report_Missing" && !Each.Passed));
+	assert!(
+		Before_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "Report_Missing" && !Each.Passed)
+	);
 
 	let Keep = vec![
 		String::from("Report_Valid"),
@@ -2749,12 +3075,8 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 		String::from("Report_Missing"),
 	];
 
-	let Report = Incremental::Prune(
-		Root,
-		Incremental::Stage_Validate,
-		Some(&Keep),
-		64,
-	);
+	let Report =
+		Incremental::Prune(Root, Incremental::Stage_Validate, Some(&Keep), 64);
 
 	assert_eq!(Report.Scanned, 4);
 
@@ -2782,24 +3104,30 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	assert_eq!(Namespace_Row.Failed, 1);
 
-	assert!(Report.To_JSON()["namespaces"]
-		.as_array()
-		.is_some_and(|Rows| Rows.iter().any(|Row| {
+	assert!(Report.To_JSON()["namespaces"].as_array().is_some_and(|Rows| {
+		Rows.iter().any(|Row| {
 			Row["namespace"] == "maintain-validate" && Row["failed"] == 1
-		})));
+		})
+	}));
 
 	assert_eq!(
 		Names(Root, "maintain-validate"),
 		vec![String::from("Report_Leased"), String::from("Report_Valid")]
 	);
 
-	assert!(Hosted::Stage::Cache::Read_Object(&Manager, &Leased_Digest).is_some());
+	assert!(
+		Hosted::Stage::Cache::Read_Object(&Manager, &Leased_Digest).is_some()
+	);
 
 	let Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Outcomes.iter().any(|Each| Each.Name == "Report_Valid" && Each.Passed));
+	assert!(
+		Outcomes.iter().any(|Each| Each.Name == "Report_Valid" && Each.Passed)
+	);
 
-	assert!(Outcomes.iter().any(|Each| Each.Name == "Report_Leased" && Each.Passed));
+	assert!(
+		Outcomes.iter().any(|Each| Each.Name == "Report_Leased" && Each.Passed)
+	);
 
 	assert!(!Outcomes.iter().any(|Each| Each.Name == "Report_HashCorrupt"));
 
@@ -2807,7 +3135,8 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 
 	drop(Lease);
 
-	let Retry = Incremental::Prune(Root, Incremental::Stage_Validate, Some(&Keep), 64);
+	let Retry =
+		Incremental::Prune(Root, Incremental::Stage_Validate, Some(&Keep), 64);
 
 	assert_eq!(Retry.Scanned, 2);
 
@@ -2825,19 +3154,26 @@ fn Generic_Report_Rows_Heal_Missing_HashCorrupt_And_Leased_Objects() {
 	);
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Report_Valid"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Report_Valid"
+		),
 		1
 	);
 
 	assert!(Names(Root, "maintain-validate").is_empty());
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "Report_Valid"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "Report_Valid")
+	);
 }
 
 #[test]
-fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Accounting() {
+fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Accounting()
+ {
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("malformed-scenario-leased-corrupt");
@@ -2864,9 +3200,9 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 	let Outputs = vec![
 		Incremental::Pass_Output("Maintain.Test", "scenario:tampered"),
 		Hosted::Stage::Cache::Output {
-			At:String::from("derivation:WrongScenarioReport#Output"),
+			At: String::from("derivation:WrongScenarioReport#Output"),
 
-			Digest:Hosted::Digest::Bytes::Fn(b"wrong scenario report"),
+			Digest: Hosted::Digest::Bytes::Fn(b"wrong scenario report"),
 		},
 	];
 
@@ -2884,9 +3220,11 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 		1
 	);
 
-	assert!(!Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:tampered"));
+	assert!(
+		!Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:tampered")
+	);
 
 	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
@@ -2900,27 +3238,33 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 		1
 	);
 
-	assert!(!Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:tampered"));
+	assert!(
+		!Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:tampered")
+	);
 
 	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:tampered"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "scenario:tampered")
+	);
 
 	let Tampered_Entry = Manager
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:tampered"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:tampered"
 		})
 		.expect("tampered scenario entry");
 
 	let Tampered_Key = Tampered_Entry.Key().expect("tampered scenario key");
 
-	let Tampered_Lease = Manager.Lease(&Tampered_Key).expect("tampered scenario lease");
+	let Tampered_Lease =
+		Manager.Lease(&Tampered_Key).expect("tampered scenario lease");
 
 	let Tampered_Keep = vec![String::from("scenario:tampered")];
 
@@ -2928,12 +3272,8 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	Incremental::Reset_Prune_State();
 
-	let Leased_Malformed = Incremental::Prune(
-		Root,
-		"Maintain.Test",
-		Some(&Tampered_Keep),
-		64,
-	);
+	let Leased_Malformed =
+		Incremental::Prune(Root, "Maintain.Test", Some(&Tampered_Keep), 64);
 
 	assert_eq!(Leased_Malformed.Scanned, 1);
 
@@ -2944,21 +3284,21 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 	assert_eq!(Leased_Malformed.Failed, 1);
 
 	assert!(Leased_Malformed.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Corrupt == 1 && Each.Failed == 1
+		Each.Namespace == "maintain-test"
+			&& Each.Corrupt == 1
+			&& Each.Failed == 1
 	}));
 
-	assert!(Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:tampered"));
+	assert!(
+		Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:tampered")
+	);
 
 	drop(Tampered_Lease);
 
-	let Healed_Malformed = Incremental::Prune(
-		Root,
-		"Maintain.Test",
-		Some(&Tampered_Keep),
-		64,
-	);
+	let Healed_Malformed =
+		Incremental::Prune(Root, "Maintain.Test", Some(&Tampered_Keep), 64);
 
 	assert_eq!(Healed_Malformed.Scanned, 1);
 
@@ -2968,13 +3308,17 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	assert_eq!(Healed_Malformed.Failed, 0);
 
-	assert!(!Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "scenario:tampered"));
+	assert!(
+		!Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "scenario:tampered")
+	);
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-validate",
@@ -2984,15 +3328,18 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 	)
 	.expect("corrupt leased key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Lease = Manager.Lease(&Corrupt_Key).expect("corrupt lease");
 
 	Incremental::Reset_Prune_State();
 
-	let Leased = Incremental::Prune(Root, Incremental::Stage_Validate, None, 64);
+	let Leased =
+		Incremental::Prune(Root, Incremental::Stage_Validate, None, 64);
 
 	assert_eq!(Leased.Scanned, 1);
 
@@ -3001,12 +3348,16 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 	assert_eq!(Leased.Failed, 1);
 
 	assert!(Leased.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-validate" && Each.Corrupt == 1 && Each.Failed == 1
+		Each.Namespace == "maintain-validate"
+			&& Each.Corrupt == 1
+			&& Each.Failed == 1
 	}));
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Corrupt_Leased"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Corrupt_Leased")
+	);
 
 	drop(Lease);
 
@@ -3018,9 +3369,11 @@ fn Malformed_Scenario_Slot_And_Leased_Corrupt_Row_Are_Healed_With_Failed_Account
 
 	assert_eq!(Retry.Failed, 0);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Corrupt_Leased"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Corrupt_Leased")
+	);
 }
 
 #[test]
@@ -3037,7 +3390,7 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
-	let Scenario = |ID:&str| {
+	let Scenario = |ID: &str| {
 		format!(
 			"Schema = \"land.scenario-runner.scenario/1\"\nID = \"{ID}\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = {{ actual = '{{\"value\":1}}', assertions = '[{{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}}]' }}\n"
 		)
@@ -3063,7 +3416,7 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 		"Element/Maintain/Configuration/Source/Performance/Scenario/RepoB.toml",
 	);
 
-	let Run = |Path:&std::path::Path| {
+	let Run = |Path: &std::path::Path| {
 		let Result = ::Scenario::Runner::Run(
 			Root,
 			Path.to_str().expect("scenario path"),
@@ -3102,7 +3455,9 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 	let Outcomes = Incremental::Outcomes(Root);
 
-	assert!(!Outcomes.iter().any(|Each| Each.Name == "scenario:repo-scenario-a"));
+	assert!(
+		!Outcomes.iter().any(|Each| Each.Name == "scenario:repo-scenario-a")
+	);
 
 	assert!(Outcomes.iter().any(|Each| {
 		Each.Name == "scenario:repo-scenario-b" && Each.Passed
@@ -3139,9 +3494,11 @@ fn Scenario_Two_Output_Rows_Respect_Explicit_Keep_And_Per_Namespace_Cap() {
 
 	let Capped_Outcomes = Incremental::Outcomes(Root);
 
-	assert!(!Capped_Outcomes
-		.iter()
-		.any(|Each| Each.Name == "scenario:repo-scenario-a"));
+	assert!(
+		!Capped_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "scenario:repo-scenario-a")
+	);
 
 	assert!(Capped_Outcomes.iter().any(|Each| {
 		Each.Name == "scenario:repo-scenario-b" && Each.Passed
@@ -3160,9 +3517,19 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 
 	Incremental::Reset_Prune_State();
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Leased_Validate", "gen-v1"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Leased_Validate",
+		"gen-v1"
+	));
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Removable_Validate", "gen-v2"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Removable_Validate",
+		"gen-v2"
+	));
 
 	assert!(Pass(Root, "Maintain.Test", "Leased_Test", "gen-t1"));
 
@@ -3174,11 +3541,13 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-validate" && Entry.Name == "Leased_Validate"
+			Entry.Namespace == "maintain-validate"
+				&& Entry.Name == "Leased_Validate"
 		})
 		.expect("leased validate entry");
 
-	let Leased_Validate_Key = Leased_Validate.Key().expect("leased validate key");
+	let Leased_Validate_Key =
+		Leased_Validate.Key().expect("leased validate key");
 
 	let Leased_Test = Manager
 		.Entries()
@@ -3190,7 +3559,8 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 
 	let Leased_Test_Key = Leased_Test.Key().expect("leased test key");
 
-	let Validate_Lease = Manager.Lease(&Leased_Validate_Key).expect("validate lease");
+	let Validate_Lease =
+		Manager.Lease(&Leased_Validate_Key).expect("validate lease");
 
 	let Test_Lease = Manager.Lease(&Leased_Test_Key).expect("test lease");
 
@@ -3227,21 +3597,27 @@ fn Prune_Per_Namespace_Failed_Accounting_Sums_Across_Namespaces() {
 			&& Each.Failed == 1
 	}));
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Leased_Validate"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Leased_Validate")
+	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Removable_Validate"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Removable_Validate")
+	);
 
-	assert!(Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "Leased_Test"));
+	assert!(
+		Names(Root, "maintain-test").iter().any(|Each| Each == "Leased_Test")
+	);
 
-	assert!(!Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "Removable_Test"));
+	assert!(
+		!Names(Root, "maintain-test")
+			.iter()
+			.any(|Each| Each == "Removable_Test")
+	);
 
 	drop(Validate_Lease);
 
@@ -3280,10 +3656,8 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 		"gen-invalid",
 	);
 
-	let Outputs = vec![Incremental::Pass_Output(
-		"Maintain.Validate",
-		"Invalid_Identity",
-	)];
+	let Outputs =
+		vec![Incremental::Pass_Output("Maintain.Validate", "Invalid_Identity")];
 
 	let Bad_Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Validate",
@@ -3302,9 +3676,11 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 
 	assert!(Manager.Write(&Bad_Key, &Bad_Marker).is_ok());
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "Invalid_Identity"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "Invalid_Identity")
+	);
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
@@ -3316,21 +3692,26 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 		1
 	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Invalid_Identity"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Invalid_Identity")
+	);
 
 	assert!(Manager.Write(&Bad_Key, &Bad_Marker).is_ok());
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "Invalid_Identity"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "Invalid_Identity")
+	);
 
 	Hosted::Stage::Reset();
 
 	Incremental::Reset_Prune_State();
 
-	let Report = Incremental::Prune(Root, Incremental::Stage_Validate, None, 64);
+	let Report =
+		Incremental::Prune(Root, Incremental::Stage_Validate, None, 64);
 
 	assert_eq!(Report.Scanned, 1);
 
@@ -3340,17 +3721,22 @@ fn Invalid_Identity_Verification_Marker_Is_Corrupt_And_Evicted() {
 
 	assert_eq!(Report.Failed, 0);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Invalid_Identity"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Invalid_Identity")
+	);
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 }
 
 #[test]
-fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_Stays() {
+fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_Stays()
+ {
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalid-identity-report-scenario");
@@ -3363,8 +3749,8 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	// A generic report row with an incomplete identity (empty configuration) and
-	// a stored hash-valid report object is never listed by Outcomes and is
+	// A generic report row with an incomplete identity (empty configuration)
+	// and a stored hash-valid report object is never listed by Outcomes and is
 	// healed by prune.
 	let Bad_Report_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-validate",
@@ -3384,9 +3770,9 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 	));
 
 	let Report_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:Incremental::Report_At("Maintain.Validate", "Invalid_Report"),
+		At: Incremental::Report_At("Maintain.Validate", "Invalid_Report"),
 
-		Digest:Report_Digest,
+		Digest: Report_Digest,
 	}];
 
 	let Report_Marker = Hosted::Stage::Cache::Marker::New(
@@ -3434,7 +3820,8 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 		.Entries()
 		.into_iter()
 		.find(|Entry| {
-			Entry.Namespace == "maintain-test" && Entry.Name == "scenario:repo-scenario-b"
+			Entry.Namespace == "maintain-test"
+				&& Entry.Name == "scenario:repo-scenario-b"
 		})
 		.expect("real scenario entry");
 
@@ -3457,7 +3844,7 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 		Hosted::Stage::Cache::Output {
 			At: ::Scenario::Cache::Report_At("scenario:repo-scenario-b"),
 
-			Digest:Scenario_Digest,
+			Digest: Scenario_Digest,
 		},
 	];
 
@@ -3480,17 +3867,13 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	// A valid gate outcome section marker is not a verification row and must
 	// survive the identity-validity check.
-	let Section_Identity = Identity(
-		"maintain-gate",
-		"Maintain.Gate",
-		"gate",
-		"gen-gate-section",
-	);
+	let Section_Identity =
+		Identity("maintain-gate", "Maintain.Gate", "gate", "gen-gate-section");
 
 	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("gate:Catalogue#Outcome"),
+		At: String::from("gate:Catalogue#Outcome"),
 
-		Digest:Hosted::Digest::Bytes::Fn(b"gate-section"),
+		Digest: Hosted::Digest::Bytes::Fn(b"gate-section"),
 	}];
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
@@ -3526,16 +3909,23 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 	assert_eq!(Report.Failed, 0);
 
 	assert!(Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-validate" && Each.Scanned == 1 && Each.Corrupt == 1
+		Each.Namespace == "maintain-validate"
+			&& Each.Scanned == 1
+			&& Each.Corrupt == 1
 	}));
 
 	assert!(Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Scanned == 1 && Each.Corrupt == 1
+		Each.Namespace == "maintain-test"
+			&& Each.Scanned == 1
+			&& Each.Corrupt == 1
 	}));
 
-	assert!(!Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-gate"
-	}));
+	assert!(
+		!Report
+			.Namespaces
+			.iter()
+			.any(|Each| { Each.Namespace == "maintain-gate" })
+	);
 
 	assert!(Names(Root, "maintain-validate").is_empty());
 
@@ -3543,13 +3933,16 @@ fn Invalid_Identity_Report_And_Scenario_Markers_Are_Corrupt_While_Gate_Section_S
 
 	assert!(Has_Gate_Section(Root));
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 }
 
 #[test]
-fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Section() {
+fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Section()
+ {
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-generator-corrupt");
@@ -3570,9 +3963,11 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 	)
 	.expect("corrupt generator key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	assert_eq!(
 		Incremental::Invalidate_Generator(
@@ -3584,9 +3979,11 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 		1
 	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Corrupt_Generator"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Corrupt_Generator")
+	);
 
 	let Foreign_Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-validate",
@@ -3608,8 +4005,8 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 		Foreign_Outputs,
 	);
 
-	let mut Foreign_Value = serde_json::to_value(&Foreign_Marker)
-		.expect("foreign marker value");
+	let mut Foreign_Value =
+		serde_json::to_value(&Foreign_Marker).expect("foreign marker value");
 
 	Foreign_Value["Schema"] = serde_json::json!("land.foreign-schema/1");
 
@@ -3633,21 +4030,19 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 		1
 	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Foreign_Generator"));
-
-	let Section_Identity = Identity(
-		"maintain-gate",
-		"Maintain.Gate",
-		"gate",
-		"gen-gate-section",
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Foreign_Generator")
 	);
 
-	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("gate:Catalogue#Outcome"),
+	let Section_Identity =
+		Identity("maintain-gate", "Maintain.Gate", "gate", "gen-gate-section");
 
-		Digest:Hosted::Digest::Bytes::Fn(b"gate-section"),
+	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
+		At: String::from("gate:Catalogue#Outcome"),
+
+		Digest: Hosted::Digest::Bytes::Fn(b"gate-section"),
 	}];
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
@@ -3678,7 +4073,8 @@ fn Invalidate_Generator_Heals_Corrupt_And_Foreign_Slot_Entries_And_Keeps_Gate_Se
 }
 
 #[test]
-fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Section() {
+fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Section()
+ {
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("invalidate-slot-corrupt");
@@ -3699,18 +4095,26 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 	)
 	.expect("corrupt slot key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Corrupt_Slot"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Corrupt_Slot"
+		),
 		1
 	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Corrupt_Slot"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Corrupt_Slot")
+	);
 
 	let Foreign_Identity = Identity(
 		"maintain-validate",
@@ -3747,25 +4151,27 @@ fn Invalidate_Slot_Heals_Corrupt_And_Foreign_Schema_Entries_And_Keeps_Gate_Secti
 	assert!(Manager.Write(&Foreign_Key, &Foreign_Value).is_ok());
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Foreign_Slot"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Foreign_Slot"
+		),
 		1
 	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Foreign_Slot"));
-
-	let Section_Identity = Identity(
-		"maintain-gate",
-		"Maintain.Gate",
-		"gate",
-		"gen-gate-section",
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Foreign_Slot")
 	);
 
-	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("gate:Catalogue#Outcome"),
+	let Section_Identity =
+		Identity("maintain-gate", "Maintain.Gate", "gate", "gen-gate-section");
 
-		Digest:Hosted::Digest::Bytes::Fn(b"gate-section"),
+	let Section_Outputs = vec![Hosted::Stage::Cache::Output {
+		At: String::from("gate:Catalogue#Outcome"),
+
+		Digest: Hosted::Digest::Bytes::Fn(b"gate-section"),
 	}];
 
 	let Section_Marker = Hosted::Stage::Cache::Marker::New(
@@ -3806,16 +4212,26 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "Bypass_Keep", "gen-1"));
 
-	assert!(Pass(Root, Incremental::Stage_Validate, "Bypass_Invalidated", "gen-2"));
+	assert!(Pass(
+		Root,
+		Incremental::Stage_Validate,
+		"Bypass_Invalidated",
+		"gen-2"
+	));
 
 	assert!(Pass(Root, "Maintain.Test", "Bypass_Test", "gen-t"));
 
-	let Seeded = Incremental::Prune(Root, Incremental::Stage_Validate, None, 64);
+	let Seeded =
+		Incremental::Prune(Root, Incremental::Stage_Validate, None, 64);
 
 	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Seeded);
 
 	assert_eq!(
-		Incremental::Invalidate(Root, Incremental::Stage_Validate, "Bypass_Invalidated"),
+		Incremental::Invalidate(
+			Root,
+			Incremental::Stage_Validate,
+			"Bypass_Invalidated"
+		),
 		1
 	);
 
@@ -3840,7 +4256,11 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 		assert_eq!(Incremental::Last_Invalidated(), 1);
 
 		assert_eq!(
-			Incremental::Invalidate(Root, Incremental::Stage_Validate, "Bypass_Keep"),
+			Incremental::Invalidate(
+				Root,
+				Incremental::Stage_Validate,
+				"Bypass_Keep"
+			),
 			0
 		);
 
@@ -3854,7 +4274,10 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 			0
 		);
 
-		assert_eq!(Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate), 0);
+		assert_eq!(
+			Incremental::Invalidate_Stage(Root, Incremental::Stage_Validate),
+			0
+		);
 
 		assert_eq!(
 			Incremental::Invalidate_Cross_Owner(
@@ -3870,17 +4293,23 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 
 		assert!(Incremental::Last_Prune().is_none());
 
-		assert!(Names(Root, "maintain-validate")
-			.iter()
-			.any(|Each| Each == "Bypass_Keep"));
+		assert!(
+			Names(Root, "maintain-validate")
+				.iter()
+				.any(|Each| Each == "Bypass_Keep")
+		);
 
-		assert!(Names(Root, "maintain-test")
-			.iter()
-			.any(|Each| Each == "Bypass_Test"));
+		assert!(
+			Names(Root, "maintain-test")
+				.iter()
+				.any(|Each| Each == "Bypass_Test")
+		);
 
-		assert!(!Hosted::Stage::Read()
-			.iter()
-			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+		assert!(
+			!Hosted::Stage::Read()
+				.iter()
+				.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+		);
 	}
 
 	assert!(!Incremental::Bypass_Active());
@@ -3893,17 +4322,21 @@ fn Prune_And_Invalidate_Are_NoOp_Under_Bypass_Scope_With_Pending_Preserved() {
 
 	assert_eq!(Incremental::Last_Prune().expect("after bypass prune"), After);
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Bypass_Keep"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Bypass_Keep")
+	);
 
-	assert!(Names(Root, "maintain-test")
-		.iter()
-		.any(|Each| Each == "Bypass_Test"));
+	assert!(
+		Names(Root, "maintain-test").iter().any(|Each| Each == "Bypass_Test")
+	);
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 }
 
 #[test]
@@ -3953,14 +4386,10 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 
 	let Namespace = Incremental::Namespace_For_Stage(Stage);
 
-	let Identity = Identity(&Namespace, Stage, "Pool_Bypass_Row", "gen-pool-bypass");
+	let Identity =
+		Identity(&Namespace, Stage, "Pool_Bypass_Row", "gen-pool-bypass");
 
-	assert!(Incremental::Record(
-		Root,
-		&Identity,
-		Stage,
-		"Pool_Bypass_Row",
-	));
+	assert!(Incremental::Record(Root, &Identity, Stage, "Pool_Bypass_Row",));
 
 	let Outer = Incremental::Bypass_Active();
 
@@ -3974,7 +4403,6 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 		(
 			Incremental::Probe(Root, &Identity, Stage, "Pool_Bypass_Row")
 				.Is_Hit(),
-
 			Incremental::Record(Root, &Identity, Stage, &Name),
 		)
 	})
@@ -3982,13 +4410,17 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 
 	assert_eq!(Normal, vec![(true, true), (true, true)]);
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Pool_Normal_Recorded_0"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Pool_Normal_Recorded_0")
+	);
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Pool_Normal_Recorded_1"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Pool_Normal_Recorded_1")
+	);
 
 	{
 		let _Bypass = Incremental::Bypass_Scope::Enter();
@@ -4004,10 +4436,8 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 
 			(
 				Incremental::Bypass_Active(),
-
 				Incremental::Probe(Root, &Identity, Stage, "Pool_Bypass_Row")
 					.Is_Hit(),
-
 				Incremental::Record(Root, &Identity, Stage, &Name),
 			)
 		})
@@ -4016,17 +4446,23 @@ fn Bypass_Scope_Inherit_Disables_Probe_And_Record_On_Pool_Workers() {
 		assert_eq!(Workers, vec![(true, false, false), (true, false, false)]);
 	}
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Pool_Bypass_Recorded_0"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Pool_Bypass_Recorded_0")
+	);
 
-	assert!(!Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Pool_Bypass_Recorded_1"));
+	assert!(
+		!Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Pool_Bypass_Recorded_1")
+	);
 
-	assert!(Names(Root, "maintain-validate")
-		.iter()
-		.any(|Each| Each == "Pool_Bypass_Row"));
+	assert!(
+		Names(Root, "maintain-validate")
+			.iter()
+			.any(|Each| Each == "Pool_Bypass_Row")
+	);
 }
 
 use std::{
@@ -4036,5 +4472,4 @@ use std::{
 };
 
 use LibraryMaintain::Validate::Incremental;
-
 use TestSupport::{Environment, Scratch, Serial};

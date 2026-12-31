@@ -30,17 +30,17 @@ pub mod Plan;
 #[derive(Debug, Clone)]
 pub struct ReleaseRelease {
 	/// The version every manifest will hold.
-	pub Version:String,
+	pub Version: String,
 
 	/// Every member that declares its own version, with the one it holds.
-	pub Crates:Vec<Member::ReleaseMember>,
+	pub Crates: Vec<Member::ReleaseMember>,
 
 	/// The changelog entries the history holds, newest first.
-	pub Notes:Vec<String>,
+	pub Notes: Vec<String>,
 }
 
 /// Validates one ReleaseRelease row: Version is required.
-pub fn Validate_ReleaseRelease(Body:&ReleaseRelease) -> Result<(), String> {
+pub fn Validate_ReleaseRelease(Body: &ReleaseRelease) -> Result<(), String> {
 	if Body.Version.trim().is_empty() {
 		return Err(String::from("ReleaseReleaseRelease: Version is required"));
 	}
@@ -62,6 +62,9 @@ pub type ReleaseReleaseContainer = Carrier::Row<ReleaseReleaseKind>;
 impl ReleaseRelease {
 	/// Wraps this ReleaseRelease row as one canonical Container row.
 	pub fn As_Container(&self) -> ReleaseReleaseContainer {
-		ReleaseReleaseContainer::From_Body(format!("ReleaseReleaseRelease:{}", self.Version), self.clone())
+		ReleaseReleaseContainer::From_Body(
+			format!("ReleaseReleaseRelease:{}", self.Version),
+			self.clone(),
+		)
 	}
 }

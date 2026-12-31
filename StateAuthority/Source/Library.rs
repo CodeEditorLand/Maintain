@@ -4,9 +4,9 @@
 //!
 //! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
 //!   retired `.mjs` pair read: the typed Services manifest owned by
-//!   `Maintain::CodegenServices::Services::Record::Manifest::Fn` (bag keys
-//!   and their Rest service facts, read in-process with no JSON copy), the
-//!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
+//!   `Maintain::CodegenServices::Services::Record::Manifest::Fn` (bag keys and
+//!   their Rest service facts, read in-process with no JSON copy), the typed
+//!   `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
 //!   `Element/Sky/Source/Function/Sky/Bridge/`, `InstallSkyBridge.ts`
 //!   `DOMMirrorChannels`, Wind's `SkyEvent.ts` and the authored
@@ -68,50 +68,50 @@
 )]
 
 /// Schema tag of the generated state-authority matrix.
-pub const Schema:&str = "Land.StateAuthority/1";
+pub const Schema: &str = "Land.StateAuthority/1";
 
 /// Domain id registered with `Hosted::Derivation::Domain`.
-pub const Domain_ID:&str = "Maintain.StateAuthority";
+pub const Domain_ID: &str = "Maintain.StateAuthority";
 
 /// Bump when a semantic change alters the emitted matrix or digest.
-pub const Version:&str = "state-authority/1";
+pub const Version: &str = "state-authority/1";
 
 /// Provenance producer named by the generated artifact.
-pub const Generator:&str = "Maintain StateAuthority";
+pub const Generator: &str = "Maintain StateAuthority";
 
 /// Exact regeneration command recorded in the artifact.
-pub const Regen:&str = "cargo run -q -p Maintain -- StateAuthority";
+pub const Regen: &str = "cargo run -q -p Maintain -- StateAuthority";
 
 /// Generated typed TypeScript projection consumed through
 /// `@codeeditorland/common`.
-pub const TS_Artifact:&str =
+pub const TS_Artifact: &str =
 	"Element/Common/TypeScript/Generated/StateAuthority/StateAuthority.ts";
 
 /// Tree-relative source path of the typed Services manifest owner; the matrix
 /// reads its rows in-process and hashes this source for `SourceDigests`.
-const ServicesPath:&str =
+const ServicesPath: &str =
 	::CodegenServices::Services::Constants::ManifestPath::Const;
 
 /// Store-relative label of the typed MainThreadProtocol derived rows read from
 /// `Target/Knowledge.redb`.
-const MainThreadProtocolRows:&str =
+const MainThreadProtocolRows: &str =
 	"Target/Knowledge.redb#DerivedMainThreadProtocol";
 
-const BridgeDirectory:&str = "Element/Sky/Source/Function/Sky/Bridge";
+const BridgeDirectory: &str = "Element/Sky/Source/Function/Sky/Bridge";
 
-const SkyBridgePath:&str =
+const SkyBridgePath: &str =
 	"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts";
 
-const SkyEventPath:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
+const SkyEventPath: &str = "Element/Wind/Source/IPC/SkyEvent.ts";
 
 /// Authored SkyBridgeAdapters policy that owns the adapter family channel rows
 /// (`<Family>Adapter.<Key>Channel` resolves through these rows).
-const SkyBridgePolicyPath:&str =
+const SkyBridgePolicyPath: &str =
 	"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json";
 
 /// Repository-relative inputs the matrix reads, fingerprints and hashes into
 /// `SourceDigests`.
-pub const Inputs:&[&str] = &[
+pub const Inputs: &[&str] = &[
 	ServicesPath,
 	SkyBridgePath,
 	SkyEventPath,
@@ -128,12 +128,12 @@ pub const Inputs:&[&str] = &[
 /// Input of the state-authority derivation: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-	pub Root:std::path::PathBuf,
+	pub Root: std::path::PathBuf,
 }
 
 impl Input {
-	pub fn New(Root:impl Into<std::path::PathBuf>) -> Self {
-		Input { Root:Root.into() }
+	pub fn New(Root: impl Into<std::path::PathBuf>) -> Self {
+		Input { Root: Root.into() }
 	}
 }
 
@@ -142,17 +142,17 @@ impl Input {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct ServiceUpstream {
-	pub Table:String,
+	pub Table: String,
 
-	pub ID:String,
+	pub ID: String,
 
-	pub Symbol:String,
+	pub Symbol: String,
 
-	pub Module:String,
+	pub Module: String,
 
-	pub Line:u64,
+	pub Line: u64,
 
-	pub SourceSHA256:String,
+	pub SourceSHA256: String,
 }
 
 /// One `__CEL_SERVICES__` bag key and its upstream service fact.
@@ -160,11 +160,11 @@ pub struct ServiceUpstream {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct ServiceFact {
-	pub BagKey:String,
+	pub BagKey: String,
 
-	pub Present:bool,
+	pub Present: bool,
 
-	pub Upstream:Option<ServiceUpstream>,
+	pub Upstream: Option<ServiceUpstream>,
 }
 
 /// One derived Sky gate constant (`const <Symbol> = <Expression>;`).
@@ -172,13 +172,13 @@ pub struct ServiceFact {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct GateFact {
-	pub Symbol:String,
+	pub Symbol: String,
 
-	pub Expression:Option<String>,
+	pub Expression: Option<String>,
 
-	pub Present:bool,
+	pub Present: bool,
 
-	pub NativeRPC:bool,
+	pub NativeRPC: bool,
 }
 
 /// One Sky projection row of a state domain.
@@ -186,15 +186,15 @@ pub struct GateFact {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Projection {
-	pub Component:String,
+	pub Component: String,
 
-	pub Path:String,
+	pub Path: String,
 
-	pub Role:String,
+	pub Role: String,
 
-	pub Gate:GateFact,
+	pub Gate: GateFact,
 
-	pub TaskOwnerPredicate:Option<String>,
+	pub TaskOwnerPredicate: Option<String>,
 }
 
 /// Generated Cocoon MainThread ownership fact for one shape.
@@ -202,15 +202,15 @@ pub struct Projection {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct CocoonOwnership {
-	pub Source:String,
+	pub Source: String,
 
-	pub Set:String,
+	pub Set: String,
 
-	pub Methods:usize,
+	pub Methods: usize,
 
-	pub MethodNames:Vec<String>,
+	pub MethodNames: Vec<String>,
 
-	pub Present:bool,
+	pub Present: bool,
 }
 
 /// One mirror verdict (deleted, gated, pending or report-only).
@@ -218,11 +218,11 @@ pub struct CocoonOwnership {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Mirror {
-	pub Path:String,
+	pub Path: String,
 
-	pub Symbol:String,
+	pub Symbol: String,
 
-	pub Status:String,
+	pub Status: String,
 }
 
 /// One `sky://` channel and its `cel:*` DOM diagnostic mirror.
@@ -230,42 +230,42 @@ pub struct Mirror {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct DomMirror {
-	pub Channel:String,
+	pub Channel: String,
 
-	pub DomEvent:Option<String>,
+	pub DomEvent: Option<String>,
 }
 
 /// Authored SkyBridgeAdapters policy document shape the matrix reads.
 #[derive(serde::Deserialize)]
 struct AdapterPolicyFile {
-	Families:BBTreeMap<String, AdapterFamilyPolicy>,
+	Families: BBTreeMap<String, AdapterFamilyPolicy>,
 }
 
 /// One authored SkyBridgeAdapters policy family.
 #[derive(serde::Deserialize)]
 struct AdapterFamilyPolicy {
 	#[serde(default)]
-	Channels:Vec<AdapterChannelPolicy>,
+	Channels: Vec<AdapterChannelPolicy>,
 }
 
 /// One authored SkyBridgeAdapters channel row.
 #[derive(serde::Deserialize)]
 struct AdapterChannelPolicy {
-	Key:String,
+	Key: String,
 
 	#[serde(default)]
-	Channel:Option<String>,
+	Channel: Option<String>,
 
 	#[serde(default)]
-	SkyEvent:Option<String>,
+	SkyEvent: Option<String>,
 }
 
 /// Typed view of the authored SkyBridgeAdapters policy channel rows.
 #[derive(Clone, Debug, Default)]
 struct AdapterPolicy {
-	Families:BBTreeSet<String>,
+	Families: BBTreeSet<String>,
 
-	Channels:BBTreeMap<(String, String), String>,
+	Channels: BBTreeMap<(String, String), String>,
 }
 
 /// One removed symbol checked absent from the status-bar installer.
@@ -273,9 +273,9 @@ struct AdapterPolicy {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct RemovedSymbol {
-	pub Symbol:String,
+	pub Symbol: String,
 
-	pub Absent:bool,
+	pub Absent: bool,
 }
 
 /// One wildcard language-provider install site and its gate state.
@@ -283,11 +283,11 @@ pub struct RemovedSymbol {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct InstallSite {
-	pub Path:String,
+	pub Path: String,
 
-	pub Symbol:String,
+	pub Symbol: String,
 
-	pub NativeGatePresent:bool,
+	pub NativeGatePresent: bool,
 }
 
 /// One domain row of the state-authority matrix.
@@ -295,25 +295,25 @@ pub struct InstallSite {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct DomainRow {
-	pub Domain:String,
+	pub Domain: String,
 
-	pub Authority:String,
+	pub Authority: String,
 
-	pub Services:Vec<ServiceFact>,
+	pub Services: Vec<ServiceFact>,
 
-	pub CocoonOwnership:Option<CocoonOwnership>,
+	pub CocoonOwnership: Option<CocoonOwnership>,
 
-	pub Projections:Vec<Projection>,
+	pub Projections: Vec<Projection>,
 
-	pub Channels:Vec<String>,
+	pub Channels: Vec<String>,
 
-	pub DomMirrors:Vec<DomMirror>,
+	pub DomMirrors: Vec<DomMirror>,
 
-	pub RemovedSymbols:Vec<RemovedSymbol>,
+	pub RemovedSymbols: Vec<RemovedSymbol>,
 
-	pub Mirrors:Vec<Mirror>,
+	pub Mirrors: Vec<Mirror>,
 
-	pub InstallSites:Vec<InstallSite>,
+	pub InstallSites: Vec<InstallSite>,
 }
 
 /// Source paths the matrix is derived from.
@@ -321,11 +321,11 @@ pub struct DomainRow {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct DerivedFrom {
-	pub UpstreamServices:String,
+	pub UpstreamServices: String,
 
-	pub CocoonOwnershipPolicy:String,
+	pub CocoonOwnershipPolicy: String,
 
-	pub SkyBridgeDirectory:String,
+	pub SkyBridgeDirectory: String,
 }
 
 /// Row counts of the matrix.
@@ -333,21 +333,21 @@ pub struct DerivedFrom {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Summary {
-	pub Domains:usize,
+	pub Domains: usize,
 
-	pub Deleted:usize,
+	pub Deleted: usize,
 
-	pub Gated:usize,
+	pub Gated: usize,
 
-	pub Pending:usize,
+	pub Pending: usize,
 
-	pub ReportOnly:usize,
+	pub ReportOnly: usize,
 
-	pub UpstreamLanguageMethods:usize,
+	pub UpstreamLanguageMethods: usize,
 
-	pub UpstreamDiagnosticsMethods:usize,
+	pub UpstreamDiagnosticsMethods: usize,
 
-	pub UpstreamDecorationMethods:usize,
+	pub UpstreamDecorationMethods: usize,
 }
 
 /// Typed output of the state-authority derivation.
@@ -355,34 +355,37 @@ pub struct Summary {
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
 pub struct Output {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Domain:String,
+	pub Domain: String,
 
-	pub Version:String,
+	pub Version: String,
 
-	pub GeneratedBy:String,
+	pub GeneratedBy: String,
 
-	pub Regen:String,
+	pub Regen: String,
 
-	pub DerivedFrom:DerivedFrom,
+	pub DerivedFrom: DerivedFrom,
 
-	pub Summary:Summary,
+	pub Summary: Summary,
 
-	pub SourceDigests:BBTreeMap<String, String>,
+	pub SourceDigests: BBTreeMap<String, String>,
 
-	pub Domains:Vec<DomainRow>,
+	pub Domains: Vec<DomainRow>,
 
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// Validates one ServiceUpstream row: Table, ID, Symbol, Module are required.
-pub fn Validate_ServiceUpstream(Body:&ServiceUpstream) -> Result<(), String> {
+pub fn Validate_ServiceUpstream(Body: &ServiceUpstream) -> Result<(), String> {
 	if Body.Table.trim().is_empty()
 		|| Body.ID.trim().is_empty()
 		|| Body.Symbol.trim().is_empty()
-		|| Body.Module.trim().is_empty() {
-		return Err(format!("state-authority ServiceUpstream: Table, ID, Symbol, Module are required"));
+		|| Body.Module.trim().is_empty()
+	{
+		return Err(format!(
+			"state-authority ServiceUpstream: Table, ID, Symbol, Module are required"
+		));
 	}
 
 	Ok(())
@@ -402,14 +405,19 @@ pub type ServiceUpstreamContainer = Common::Notice::Row<ServiceUpstreamKind>;
 impl ServiceUpstream {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceUpstreamContainer {
-		ServiceUpstreamContainer::From_Body(format!("ServiceUpstream:{}", self.Table), self.clone())
+		ServiceUpstreamContainer::From_Body(
+			format!("ServiceUpstream:{}", self.Table),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one ServiceFact row: BagKey are required.
-pub fn Validate_ServiceFact(Body:&ServiceFact) -> Result<(), String> {
+pub fn Validate_ServiceFact(Body: &ServiceFact) -> Result<(), String> {
 	if Body.BagKey.trim().is_empty() {
-		return Err(format!("state-authority ServiceFact: BagKey are required"));
+		return Err(format!(
+			"state-authority ServiceFact: BagKey are required"
+		));
 	}
 
 	Ok(())
@@ -429,12 +437,15 @@ pub type ServiceFactContainer = Common::Notice::Row<ServiceFactKind>;
 impl ServiceFact {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceFactContainer {
-		ServiceFactContainer::From_Body(format!("ServiceFact:{}", self.BagKey), self.clone())
+		ServiceFactContainer::From_Body(
+			format!("ServiceFact:{}", self.BagKey),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one GateFact row: Symbol are required.
-pub fn Validate_GateFact(Body:&GateFact) -> Result<(), String> {
+pub fn Validate_GateFact(Body: &GateFact) -> Result<(), String> {
 	if Body.Symbol.trim().is_empty() {
 		return Err(format!("state-authority GateFact: Symbol are required"));
 	}
@@ -456,16 +467,22 @@ pub type GateFactContainer = Common::Notice::Row<GateFactKind>;
 impl GateFact {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> GateFactContainer {
-		GateFactContainer::From_Body(format!("GateFact:{}", self.Symbol), self.clone())
+		GateFactContainer::From_Body(
+			format!("GateFact:{}", self.Symbol),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Projection row: Component, Path, Role are required.
-pub fn Validate_Projection(Body:&Projection) -> Result<(), String> {
+pub fn Validate_Projection(Body: &Projection) -> Result<(), String> {
 	if Body.Component.trim().is_empty()
 		|| Body.Path.trim().is_empty()
-		|| Body.Role.trim().is_empty() {
-		return Err(format!("state-authority Projection: Component, Path, Role are required"));
+		|| Body.Role.trim().is_empty()
+	{
+		return Err(format!(
+			"state-authority Projection: Component, Path, Role are required"
+		));
 	}
 
 	Ok(())
@@ -485,15 +502,19 @@ pub type ProjectionContainer = Common::Notice::Row<ProjectionKind>;
 impl Projection {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> ProjectionContainer {
-		ProjectionContainer::From_Body(format!("Projection:{}", self.Component), self.clone())
+		ProjectionContainer::From_Body(
+			format!("Projection:{}", self.Component),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one CocoonOwnership row: Source, Set are required.
-pub fn Validate_CocoonOwnership(Body:&CocoonOwnership) -> Result<(), String> {
-	if Body.Source.trim().is_empty()
-		|| Body.Set.trim().is_empty() {
-		return Err(format!("state-authority CocoonOwnership: Source, Set are required"));
+pub fn Validate_CocoonOwnership(Body: &CocoonOwnership) -> Result<(), String> {
+	if Body.Source.trim().is_empty() || Body.Set.trim().is_empty() {
+		return Err(format!(
+			"state-authority CocoonOwnership: Source, Set are required"
+		));
 	}
 
 	Ok(())
@@ -513,16 +534,22 @@ pub type CocoonOwnershipContainer = Common::Notice::Row<CocoonOwnershipKind>;
 impl CocoonOwnership {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> CocoonOwnershipContainer {
-		CocoonOwnershipContainer::From_Body(format!("CocoonOwnership:{}", self.Source), self.clone())
+		CocoonOwnershipContainer::From_Body(
+			format!("CocoonOwnership:{}", self.Source),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Mirror row: Path, Symbol, Status are required.
-pub fn Validate_Mirror(Body:&Mirror) -> Result<(), String> {
+pub fn Validate_Mirror(Body: &Mirror) -> Result<(), String> {
 	if Body.Path.trim().is_empty()
 		|| Body.Symbol.trim().is_empty()
-		|| Body.Status.trim().is_empty() {
-		return Err(format!("state-authority Mirror: Path, Symbol, Status are required"));
+		|| Body.Status.trim().is_empty()
+	{
+		return Err(format!(
+			"state-authority Mirror: Path, Symbol, Status are required"
+		));
 	}
 
 	Ok(())
@@ -542,12 +569,15 @@ pub type MirrorContainer = Common::Notice::Row<MirrorKind>;
 impl Mirror {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> MirrorContainer {
-		MirrorContainer::From_Body(format!("Mirror:{}", self.Path), self.clone())
+		MirrorContainer::From_Body(
+			format!("Mirror:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one DomMirror row: Channel are required.
-pub fn Validate_DomMirror(Body:&DomMirror) -> Result<(), String> {
+pub fn Validate_DomMirror(Body: &DomMirror) -> Result<(), String> {
 	if Body.Channel.trim().is_empty() {
 		return Err(format!("state-authority DomMirror: Channel are required"));
 	}
@@ -569,14 +599,19 @@ pub type DomMirrorContainer = Common::Notice::Row<DomMirrorKind>;
 impl DomMirror {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> DomMirrorContainer {
-		DomMirrorContainer::From_Body(format!("DomMirror:{}", self.Channel), self.clone())
+		DomMirrorContainer::From_Body(
+			format!("DomMirror:{}", self.Channel),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one RemovedSymbol row: Symbol are required.
-pub fn Validate_RemovedSymbol(Body:&RemovedSymbol) -> Result<(), String> {
+pub fn Validate_RemovedSymbol(Body: &RemovedSymbol) -> Result<(), String> {
 	if Body.Symbol.trim().is_empty() {
-		return Err(format!("state-authority RemovedSymbol: Symbol are required"));
+		return Err(format!(
+			"state-authority RemovedSymbol: Symbol are required"
+		));
 	}
 
 	Ok(())
@@ -596,15 +631,19 @@ pub type RemovedSymbolContainer = Common::Notice::Row<RemovedSymbolKind>;
 impl RemovedSymbol {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> RemovedSymbolContainer {
-		RemovedSymbolContainer::From_Body(format!("RemovedSymbol:{}", self.Symbol), self.clone())
+		RemovedSymbolContainer::From_Body(
+			format!("RemovedSymbol:{}", self.Symbol),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one InstallSite row: Path, Symbol are required.
-pub fn Validate_InstallSite(Body:&InstallSite) -> Result<(), String> {
-	if Body.Path.trim().is_empty()
-		|| Body.Symbol.trim().is_empty() {
-		return Err(format!("state-authority InstallSite: Path, Symbol are required"));
+pub fn Validate_InstallSite(Body: &InstallSite) -> Result<(), String> {
+	if Body.Path.trim().is_empty() || Body.Symbol.trim().is_empty() {
+		return Err(format!(
+			"state-authority InstallSite: Path, Symbol are required"
+		));
 	}
 
 	Ok(())
@@ -624,15 +663,19 @@ pub type InstallSiteContainer = Common::Notice::Row<InstallSiteKind>;
 impl InstallSite {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> InstallSiteContainer {
-		InstallSiteContainer::From_Body(format!("InstallSite:{}", self.Path), self.clone())
+		InstallSiteContainer::From_Body(
+			format!("InstallSite:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one DomainRow row: Domain, Authority are required.
-pub fn Validate_DomainRow(Body:&DomainRow) -> Result<(), String> {
-	if Body.Domain.trim().is_empty()
-		|| Body.Authority.trim().is_empty() {
-		return Err(format!("state-authority DomainRow: Domain, Authority are required"));
+pub fn Validate_DomainRow(Body: &DomainRow) -> Result<(), String> {
+	if Body.Domain.trim().is_empty() || Body.Authority.trim().is_empty() {
+		return Err(format!(
+			"state-authority DomainRow: Domain, Authority are required"
+		));
 	}
 
 	Ok(())
@@ -643,7 +686,18 @@ Common::Define_Notice_Kind!(
 	DomainRowKind,
 	"StateAuthorityDomainRow",
 	DomainRow,
-	Columns = ["Domain", "Authority", "Services", "CocoonOwnership", "Projections", "Channels", "DomMirrors", "RemovedSymbols", "Mirrors", "InstallSites"],
+	Columns = [
+		"Domain",
+		"Authority",
+		"Services",
+		"CocoonOwnership",
+		"Projections",
+		"Channels",
+		"DomMirrors",
+		"RemovedSymbols",
+		"Mirrors",
+		"InstallSites"
+	],
 	Validate = Validate_DomainRow
 );
 /// Canonical Container row for one DomainRow.
@@ -652,16 +706,23 @@ pub type DomainRowContainer = Common::Notice::Row<DomainRowKind>;
 impl DomainRow {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> DomainRowContainer {
-		DomainRowContainer::From_Body(format!("DomainRow:{}", self.Domain), self.clone())
+		DomainRowContainer::From_Body(
+			format!("DomainRow:{}", self.Domain),
+			self.clone(),
+		)
 	}
 }
 
-/// Validates one DerivedFrom row: UpstreamServices, CocoonOwnershipPolicy, SkyBridgeDirectory are required.
-pub fn Validate_DerivedFrom(Body:&DerivedFrom) -> Result<(), String> {
+/// Validates one DerivedFrom row: UpstreamServices, CocoonOwnershipPolicy,
+/// SkyBridgeDirectory are required.
+pub fn Validate_DerivedFrom(Body: &DerivedFrom) -> Result<(), String> {
 	if Body.UpstreamServices.trim().is_empty()
 		|| Body.CocoonOwnershipPolicy.trim().is_empty()
-		|| Body.SkyBridgeDirectory.trim().is_empty() {
-		return Err(format!("state-authority DerivedFrom: UpstreamServices, CocoonOwnershipPolicy, SkyBridgeDirectory are required"));
+		|| Body.SkyBridgeDirectory.trim().is_empty()
+	{
+		return Err(format!(
+			"state-authority DerivedFrom: UpstreamServices, CocoonOwnershipPolicy, SkyBridgeDirectory are required"
+		));
 	}
 
 	Ok(())
@@ -672,7 +733,8 @@ Common::Define_Notice_Kind!(
 	DerivedFromKind,
 	"StateAuthorityDerivedFrom",
 	DerivedFrom,
-	Columns = ["UpstreamServices", "CocoonOwnershipPolicy", "SkyBridgeDirectory"],
+	Columns =
+		["UpstreamServices", "CocoonOwnershipPolicy", "SkyBridgeDirectory"],
 	Validate = Validate_DerivedFrom
 );
 /// Canonical Container row for one DerivedFrom.
@@ -681,7 +743,10 @@ pub type DerivedFromContainer = Common::Notice::Row<DerivedFromKind>;
 impl DerivedFrom {
 	/// Wraps this row as one canonical Container row.
 	pub fn As_Container(&self) -> DerivedFromContainer {
-		DerivedFromContainer::From_Body(format!("DerivedFrom:{}", self.UpstreamServices), self.clone())
+		DerivedFromContainer::From_Body(
+			format!("DerivedFrom:{}", self.UpstreamServices),
+			self.clone(),
+		)
 	}
 }
 
@@ -690,7 +755,16 @@ Common::Define_Notice_Kind!(
 	SummaryKind,
 	"StateAuthoritySummary",
 	Summary,
-	Columns = ["Domains", "Deleted", "Gated", "Pending", "ReportOnly", "UpstreamLanguageMethods", "UpstreamDiagnosticsMethods", "UpstreamDecorationMethods"]
+	Columns = [
+		"Domains",
+		"Deleted",
+		"Gated",
+		"Pending",
+		"ReportOnly",
+		"UpstreamLanguageMethods",
+		"UpstreamDiagnosticsMethods",
+		"UpstreamDecorationMethods"
+	]
 );
 /// Canonical Container row for the state-authority summary.
 pub type SummaryContainer = Common::Notice::Row<SummaryKind>;
@@ -703,22 +777,35 @@ impl Summary {
 
 	/// Wraps this summary as one canonical Container row.
 	pub fn As_Container(&self) -> SummaryContainer {
-		SummaryContainer::From_Body(String::from("StateAuthority:Summary"), self.clone())
+		SummaryContainer::From_Body(
+			String::from("StateAuthority:Summary"),
+			self.clone(),
+		)
 	}
 }
 
-/// Validates the state-authority output: schema/domain/version tags, summary count and digest.
-pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+/// Validates the state-authority output: schema/domain/version tags, summary
+/// count and digest.
+pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Schema != Schema {
-		return Err(format!("state-authority schema `{}`, expected `{Schema}`", Body.Schema));
+		return Err(format!(
+			"state-authority schema `{}`, expected `{Schema}`",
+			Body.Schema
+		));
 	}
 
 	if Body.Domain != Domain_ID {
-		return Err(format!("state-authority domain `{}`, expected `{Domain_ID}`", Body.Domain));
+		return Err(format!(
+			"state-authority domain `{}`, expected `{Domain_ID}`",
+			Body.Domain
+		));
 	}
 
 	if Body.Version != Version {
-		return Err(format!("state-authority version `{}`, expected `{Version}`", Body.Version));
+		return Err(format!(
+			"state-authority version `{}`, expected `{Version}`",
+			Body.Version
+		));
 	}
 
 	if Body.Digest.trim().is_empty() {
@@ -726,12 +813,19 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 	}
 
 	if Body.Summary.Domains != Body.Domains.len() {
-		return Err(format!("state-authority summary domains {} != domain rows {}", Body.Summary.Domains, Body.Domains.len()));
+		return Err(format!(
+			"state-authority summary domains {} != domain rows {}",
+			Body.Summary.Domains,
+			Body.Domains.len()
+		));
 	}
 
 	for Row in &Body.Domains {
 		if Row.Domain.trim().is_empty() || Row.Authority.trim().is_empty() {
-			return Err(format!("state-authority domain `{}`: Domain and Authority are required", Row.Domain));
+			return Err(format!(
+				"state-authority domain `{}`: Domain and Authority are required",
+				Row.Domain
+			));
 		}
 	}
 
@@ -743,7 +837,18 @@ Common::Define_Notice_Kind!(
 	OutputKind,
 	"StateAuthorityOutput",
 	Output,
-	Columns = ["Schema", "Domain", "Version", "GeneratedBy", "Regen", "DerivedFrom", "Summary", "SourceDigests", "Domains", "Digest"],
+	Columns = [
+		"Schema",
+		"Domain",
+		"Version",
+		"GeneratedBy",
+		"Regen",
+		"DerivedFrom",
+		"Summary",
+		"SourceDigests",
+		"Domains",
+		"Digest"
+	],
 	Validate = Validate_Output
 );
 /// Canonical Container row for the state-authority output.
@@ -752,12 +857,15 @@ pub type OutputContainer = Common::Notice::Row<OutputKind>;
 impl Output {
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
-		OutputContainer::From_Body(String::from("StateAuthority:Output"), self.clone())
+		OutputContainer::From_Body(
+			String::from("StateAuthority:Output"),
+			self.clone(),
+		)
 	}
 }
 
 /// Read one repository-relative source, retrying transient Windows locks.
-fn Read(Root:&std::path::Path, Relative:&str) -> Result<String, String> {
+fn Read(Root: &std::path::Path, Relative: &str) -> Result<String, String> {
 	let At = Root.join(Relative);
 
 	for Attempt in 0..5 {
@@ -785,10 +893,10 @@ fn Read(Root:&std::path::Path, Relative:&str) -> Result<String, String> {
 }
 
 /// Lowercase SHA-256 hex digest of text.
-fn Sha256(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
+fn Sha256(Text: &str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
 
 /// Derive `const <Symbol> = <Expression>;` from one source, or None.
-fn DeriveConstant(Source:&str, Symbol:&str) -> Option<String> {
+fn DeriveConstant(Source: &str, Symbol: &str) -> Option<String> {
 	let Marker = format!("const {Symbol}");
 
 	let Start = Source.find(&Marker)?;
@@ -805,7 +913,7 @@ fn DeriveConstant(Source:&str, Symbol:&str) -> Option<String> {
 }
 
 /// Read one identifier (`[A-Za-z0-9_]`) starting at `At`.
-fn IdentifierAt(Text:&str, At:usize) -> String {
+fn IdentifierAt(Text: &str, At: usize) -> String {
 	let Bytes = Text.as_bytes();
 
 	let mut End = At;
@@ -825,8 +933,8 @@ fn IdentifierAt(Text:&str, At:usize) -> String {
 
 /// Parse the authored SkyBridgeAdapters policy into its family names and
 /// channel rows (`(family, key) -> SkyEvent.<Name>` or channel string).
-fn ParseAdapterPolicy(Source:&str) -> Result<AdapterPolicy, String> {
-	let File:AdapterPolicyFile =
+fn ParseAdapterPolicy(Source: &str) -> Result<AdapterPolicy, String> {
+	let File: AdapterPolicyFile =
 		serde_json::from_str(Source).map_err(|Cause| {
 			format!(
 				"state-authority: SkyBridgeAdapters policy invalid: {Cause}"
@@ -863,8 +971,8 @@ fn ParseAdapterPolicy(Source:&str) -> Result<AdapterPolicy, String> {
 /// Resolve a generated `<Family>Adapter.<Key>Channel` property reference to
 /// the policy channel row's token.
 fn ResolveAdapterChannel(
-	Reference:&str,
-	AdapterChannels:&BBTreeMap<(String, String), String>,
+	Reference: &str,
+	AdapterChannels: &BBTreeMap<(String, String), String>,
 ) -> Option<String> {
 	let (Adapter, Property) = Reference.split_once('.')?;
 
@@ -888,8 +996,8 @@ fn ResolveAdapterChannel(
 /// `SkyEvent.<Name>` token (or channel string when the row has no SkyEvent);
 /// an adapter channel property absent from the policy is refused.
 fn ScanRegistrations(
-	Source:&str,
-	AdapterChannels:&BBTreeMap<(String, String), String>,
+	Source: &str,
+	AdapterChannels: &BBTreeMap<(String, String), String>,
 ) -> Result<Vec<(String, String, String)>, String> {
 	let mut Out = Vec::new();
 
@@ -984,8 +1092,8 @@ fn ScanRegistrations(
 /// Normalize raw channel tokens (`"sky://x"` or `SkyEvent.Name`) to channel
 /// strings using Wind's generated SkyEvent table.
 fn NormalizeChannels(
-	Raw:Vec<(String, String, String)>,
-	EventByChannel:&BBTreeMap<String, String>,
+	Raw: Vec<(String, String, String)>,
+	EventByChannel: &BBTreeMap<String, String>,
 ) -> Vec<(String, String, String)> {
 	Raw.into_iter()
 		.map(|(Token, _, Handler)| {
@@ -1006,9 +1114,9 @@ fn NormalizeChannels(
 
 /// Whether `Source` registers `Channel` with `Handler`.
 fn HasRegistration(
-	Registrations:&[(String, String, String)],
-	Channel:&str,
-	Handler:&str,
+	Registrations: &[(String, String, String)],
+	Channel: &str,
+	Handler: &str,
 ) -> bool {
 	Registrations
 		.iter()
@@ -1016,12 +1124,12 @@ fn HasRegistration(
 }
 
 /// Derive channel tokens in source order.
-fn DeriveChannels(Registrations:&[(String, String, String)]) -> Vec<String> {
+fn DeriveChannels(Registrations: &[(String, String, String)]) -> Vec<String> {
 	Registrations.iter().map(|(Token, ..)| Token.clone()).collect()
 }
 
 /// Derive the `SkyEvent.Name -> sky://...` map from Wind's generated table.
-fn ParseEventNames(Source:&str) -> BBTreeMap<String, String> {
+fn ParseEventNames(Source: &str) -> BBTreeMap<String, String> {
 	let mut Out = BBTreeMap::new();
 
 	for Line in Source.lines() {
@@ -1045,7 +1153,7 @@ fn ParseEventNames(Source:&str) -> BBTreeMap<String, String> {
 }
 
 /// Derive the `DOMMirrorChannels` `SkyEvent.Name -> "cel:*"` table.
-fn DeriveDomMirrorTable(Source:&str) -> Vec<(String, String)> {
+fn DeriveDomMirrorTable(Source: &str) -> Vec<(String, String)> {
 	let Some(Start) = Source.find("const DOMMirrorChannels") else {
 		return Vec::new();
 	};
@@ -1098,9 +1206,9 @@ fn DeriveDomMirrorTable(Source:&str) -> Vec<(String, String)> {
 
 /// Resolve one channel token to its `cel:*` DOM mirror, if any.
 fn DomMirrorFor(
-	Channel:&str,
-	EventByChannel:&BBTreeMap<String, String>,
-	Mirrors:&[(String, String)],
+	Channel: &str,
+	EventByChannel: &BBTreeMap<String, String>,
+	Mirrors: &[(String, String)],
 ) -> Option<String> {
 	let Name = Channel
 		.strip_prefix("SkyEvent.")
@@ -1111,24 +1219,27 @@ fn DomMirrorFor(
 }
 
 fn DomMirrorsFor(
-	Channels:&[String],
-	EventByChannel:&BBTreeMap<String, String>,
-	Mirrors:&[(String, String)],
+	Channels: &[String],
+	EventByChannel: &BBTreeMap<String, String>,
+	Mirrors: &[(String, String)],
 ) -> Vec<DomMirror> {
 	Channels
 		.iter()
 		.map(|Channel| {
 			DomMirror {
-				Channel:Channel.clone(),
+				Channel: Channel.clone(),
 
-				DomEvent:DomMirrorFor(Channel, EventByChannel, Mirrors),
+				DomEvent: DomMirrorFor(Channel, EventByChannel, Mirrors),
 			}
 		})
 		.collect()
 }
 
 /// Derive upstream service facts for the named `__CEL_SERVICES__` bag keys.
-fn ServiceFacts(Services:&ServicesManifest, Keys:&[&str]) -> Vec<ServiceFact> {
+fn ServiceFacts(
+	Services: &ServicesManifest,
+	Keys: &[&str],
+) -> Vec<ServiceFact> {
 	let Bag = Services.Interfaces.iter().find(|Row| Row.Kind == "Bag");
 
 	Keys.iter()
@@ -1140,24 +1251,24 @@ fn ServiceFacts(Services:&ServicesManifest, Keys:&[&str]) -> Vec<ServiceFact> {
 			let Upstream =
 				Entry.and_then(|Row| Row.Fact.as_ref()).map(|Fact| {
 					ServiceUpstream {
-						Table:Fact.Table.clone(),
+						Table: Fact.Table.clone(),
 
-						ID:Fact.ID.clone(),
+						ID: Fact.ID.clone(),
 
-						Symbol:Fact.Symbol.clone(),
+						Symbol: Fact.Symbol.clone(),
 
-						Module:Fact.Module.clone(),
+						Module: Fact.Module.clone(),
 
-						Line:Fact.Line.map(u64::from).unwrap_or(0),
+						Line: Fact.Line.map(u64::from).unwrap_or(0),
 
-						SourceSHA256:Fact.SourceSHA256.clone(),
+						SourceSHA256: Fact.SourceSHA256.clone(),
 					}
 				});
 
 			ServiceFact {
-				BagKey:(*Key).to_string(),
+				BagKey: (*Key).to_string(),
 
-				Present:Entry.is_some(),
+				Present: Entry.is_some(),
 
 				Upstream,
 			}
@@ -1167,8 +1278,11 @@ fn ServiceFacts(Services:&ServicesManifest, Keys:&[&str]) -> Vec<ServiceFact> {
 
 /// Derive the StockRenderer method list of one shape from the typed
 /// `Store::Derived::MainThreadProtocol` rows.
-fn StockMethods(Rows:&[Store::Derived::Row::DerivedRowType], Shape:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+fn StockMethods(
+	Rows: &[Store::Derived::Row::DerivedRowType],
+	Shape: &str,
+) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Row in Rows {
 		if Text(Row, "Shape").as_deref() != Some(Shape) {
@@ -1193,10 +1307,15 @@ fn StockMethods(Rows:&[Store::Derived::Row::DerivedRowType], Shape:&str) -> Vec<
 	Out
 }
 
-fn Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
+fn Text(
+	Row: &Store::Derived::Row::DerivedRowType,
+	Name: &str,
+) -> Option<String> {
 	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
 		match &Each.Value {
-			Store::Derived::Value::DerivedValueEnum::Text(Value) => Some(Value.clone()),
+			Store::Derived::Value::DerivedValueEnum::Text(Value) => {
+				Some(Value.clone())
+			},
 
 			_ => None,
 		}
@@ -1205,8 +1324,8 @@ fn Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Option<String> {
 
 /// Append the typed MainThreadProtocol rows to a derivation fingerprint.
 fn Fingerprint_Rows(
-	Fingerprint:&mut Hosted::Derivation::Fingerprint,
-	Rows:&[Store::Derived::Row::DerivedRowType],
+	Fingerprint: &mut Hosted::Derivation::Fingerprint,
+	Rows: &[Store::Derived::Row::DerivedRowType],
 ) {
 	Fingerprint.Text(MainThreadProtocolRows);
 
@@ -1257,25 +1376,25 @@ fn Fingerprint_Rows(
 
 /// Build the Cocoon ownership fact for one generated shape.
 fn CocoonFact(
-	Shape:&str,
-	SetName:&str,
-	Methods:Vec<String>,
+	Shape: &str,
+	SetName: &str,
+	Methods: Vec<String>,
 ) -> CocoonOwnership {
 	CocoonOwnership {
-		Source:MainThreadProtocolRows.to_string(),
+		Source: MainThreadProtocolRows.to_string(),
 
-		Set:SetName.to_string(),
+		Set: SetName.to_string(),
 
-		Methods:Methods.len(),
+		Methods: Methods.len(),
 
-		MethodNames:Methods.clone(),
+		MethodNames: Methods.clone(),
 
-		Present:!Methods.is_empty(),
+		Present: !Methods.is_empty(),
 	}
 }
 
 /// Whether a gate expression is a generated native-RPC ownership consequence.
-fn NativeRPCGate(Expression:Option<&str>) -> bool {
+fn NativeRPCGate(Expression: Option<&str>) -> bool {
 	matches!(Expression, Some("IsNativeExtensionHostRPC()") | Some("true"))
 		|| Expression
 			.map(|Value| {
@@ -1286,15 +1405,15 @@ fn NativeRPCGate(Expression:Option<&str>) -> bool {
 }
 
 /// Build a gate fact from one source constant.
-fn GateFactOf(Source:&str, Symbol:&str) -> GateFact {
+fn GateFactOf(Source: &str, Symbol: &str) -> GateFact {
 	let Expression = DeriveConstant(Source, Symbol);
 
 	GateFact {
-		Symbol:Symbol.to_string(),
+		Symbol: Symbol.to_string(),
 
-		Present:Expression.is_some(),
+		Present: Expression.is_some(),
 
-		NativeRPC:NativeRPCGate(Expression.as_deref()),
+		NativeRPC: NativeRPCGate(Expression.as_deref()),
 
 		Expression,
 	}
@@ -1302,7 +1421,7 @@ fn GateFactOf(Source:&str, Symbol:&str) -> GateFact {
 
 /// Build a gate fact from a generated adapter ownership call
 /// (`Sky<Family>Adapter.NativeExtensionHostOwns()`) used directly in `Source`.
-fn AdapterGateFactOf(Source:&str, Families:&BBTreeSet<String>) -> GateFact {
+fn AdapterGateFactOf(Source: &str, Families: &BBTreeSet<String>) -> GateFact {
 	let Expression = Families.iter().find_map(|Family| {
 		let Candidate = format!("Sky{Family}Adapter.NativeExtensionHostOwns()");
 
@@ -1319,7 +1438,7 @@ fn AdapterGateFactOf(Source:&str, Families:&BBTreeSet<String>) -> GateFact {
 	GateFact {
 		Symbol,
 
-		NativeRPC:NativeRPCGate(Expression.as_deref()),
+		NativeRPC: NativeRPCGate(Expression.as_deref()),
 
 		Expression,
 
@@ -1327,13 +1446,13 @@ fn AdapterGateFactOf(Source:&str, Families:&BBTreeSet<String>) -> GateFact {
 	}
 }
 
-fn Mirror(Path:&str, Symbol:&str, Status:&str) -> Mirror {
+fn Mirror(Path: &str, Symbol: &str, Status: &str) -> Mirror {
 	Mirror {
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Symbol:Symbol.to_string(),
+		Symbol: Symbol.to_string(),
 
-		Status:Status.to_string(),
+		Status: Status.to_string(),
 	}
 }
 
@@ -1343,7 +1462,7 @@ fn Mirror(Path:&str, Symbol:&str, Status:&str) -> Mirror {
 ///
 /// Returns a message naming the source when a required fact or file is
 /// missing, unparsable or carries no StockRenderer ownership methods.
-pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
+pub fn Fn(Root: &std::path::Path) -> Result<Output, String> {
 	let MainThread_Rows = Store::Derived::Read::Fn(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
@@ -1434,9 +1553,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	.iter()
 	.map(|Symbol| {
 		RemovedSymbol {
-			Symbol:(*Symbol).to_string(),
+			Symbol: (*Symbol).to_string(),
 
-			Absent:!Statusbar.contains(*Symbol),
+			Absent: !Statusbar.contains(*Symbol),
 		}
 	})
 	.collect::<Vec<RemovedSymbol>>();
@@ -1466,13 +1585,13 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		DeriveConstant(&Diagnostics, "IsMountainTaskOwner");
 
 	let StatusbarGate = GateFact {
-		Symbol:"IgnoreOwnedEntry".to_string(),
+		Symbol: "IgnoreOwnedEntry".to_string(),
 
-		Expression:Some("no-op".to_string()),
+		Expression: Some("no-op".to_string()),
 
-		Present:StatusbarNoOp,
+		Present: StatusbarNoOp,
 
-		NativeRPC:true,
+		NativeRPC: true,
 	};
 
 	let LanguageGate = GateFactOf(
@@ -1489,7 +1608,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let TerminalGateSymbol = TerminalGate.Symbol.clone();
 
-	let mut Domains:Vec<DomainRow> = Vec::new();
+	let mut Domains: Vec<DomainRow> = Vec::new();
 
 	Domains.push(DomainRow {
 		Domain:"statusbar.entries".to_string(),
@@ -1763,7 +1882,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		InstallSites:Vec::new(),
 	});
 
-	let mut Paths:Vec<String> =
+	let mut Paths: Vec<String> =
 		Inputs.iter().map(|Path| (*Path).to_string()).collect();
 
 	Paths.sort();
@@ -1786,18 +1905,18 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		);
 	}
 
-	let AllMirrors:Vec<&Mirror> =
+	let AllMirrors: Vec<&Mirror> =
 		Domains.iter().flat_map(|Row| Row.Mirrors.iter()).collect();
 
 	let Summary = Summary {
-		Domains:Domains.len(),
+		Domains: Domains.len(),
 
-		Deleted:AllMirrors
+		Deleted: AllMirrors
 			.iter()
 			.filter(|Row| Row.Status.starts_with("deleted"))
 			.count(),
 
-		Gated:AllMirrors
+		Gated: AllMirrors
 			.iter()
 			.filter(|Row| {
 				Row.Status.starts_with("gated")
@@ -1806,40 +1925,40 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 			})
 			.count(),
 
-		Pending:AllMirrors
+		Pending: AllMirrors
 			.iter()
 			.filter(|Row| Row.Status.starts_with("pending"))
 			.count(),
 
-		ReportOnly:AllMirrors
+		ReportOnly: AllMirrors
 			.iter()
 			.filter(|Row| Row.Status.starts_with("report-only"))
 			.count(),
 
-		UpstreamLanguageMethods:LanguageMethods.len(),
+		UpstreamLanguageMethods: LanguageMethods.len(),
 
-		UpstreamDiagnosticsMethods:DiagnosticsMethods.len(),
+		UpstreamDiagnosticsMethods: DiagnosticsMethods.len(),
 
-		UpstreamDecorationMethods:DecorationMethods.len(),
+		UpstreamDecorationMethods: DecorationMethods.len(),
 	};
 
 	let mut Output = Output {
-		Schema:Schema.to_string(),
+		Schema: Schema.to_string(),
 
-		Domain:Domain_ID.to_string(),
+		Domain: Domain_ID.to_string(),
 
-		Version:Version.to_string(),
+		Version: Version.to_string(),
 
-		GeneratedBy:Generator.to_string(),
+		GeneratedBy: Generator.to_string(),
 
-		Regen:Regen.to_string(),
+		Regen: Regen.to_string(),
 
-		DerivedFrom:DerivedFrom {
-			UpstreamServices:ServicesPath.to_string(),
+		DerivedFrom: DerivedFrom {
+			UpstreamServices: ServicesPath.to_string(),
 
-			CocoonOwnershipPolicy:MainThreadProtocolRows.to_string(),
+			CocoonOwnershipPolicy: MainThreadProtocolRows.to_string(),
 
-			SkyBridgeDirectory:BridgeDirectory.to_string(),
+			SkyBridgeDirectory: BridgeDirectory.to_string(),
 		},
 
 		Summary,
@@ -1848,7 +1967,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 		Domains,
 
-		Digest:String::new(),
+		Digest: String::new(),
 	};
 
 	let Bytes = serde_json::to_vec(&Output)
@@ -1860,7 +1979,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 }
 
 /// Render the typed TypeScript projection consumed by Sky's static test.
-pub fn TypeScript(Output:&Output) -> String {
+pub fn TypeScript(Output: &Output) -> String {
 	let mut Text = Hosted::Provenance::Emit::Generator::New(
 		Generator, Version, Domain_ID, Regen,
 	)
@@ -1884,9 +2003,9 @@ pub fn TypeScript(Output:&Output) -> String {
 
 /// Build the generated artifact under `Input.Root`.
 pub fn Artifacts(
-	Input:&Input,
+	Input: &Input,
 
-	Output:&Output,
+	Output: &Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	vec![Hosted::Derivation::Artifact::New(
 		Input.Root.join(TS_Artifact),
@@ -1896,16 +2015,16 @@ pub fn Artifacts(
 
 /// One typed column for a derived StateAuthority row.
 fn Column(
-	Name:&str,
+	Name: &str,
 
-	Value:Store::Derived::Value::DerivedValueEnum,
+	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
-	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
+	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
 /// Build the typed `Derived::StateAuthority` rows for the redb store.
-pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
-	let SourceDigests:Vec<String> = Output
+pub fn Rows(Output: &Output) -> Vec<Store::Derived::Row::DerivedRowType> {
+	let SourceDigests: Vec<String> = Output
 		.SourceDigests
 		.iter()
 		.map(|(Path, Digest)| format!("{Path}={Digest}"))
@@ -1915,9 +2034,9 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 		.Domains
 		.iter()
 		.map(|Each| {
-			let Mirrors:Vec<&Mirror> = Each.Mirrors.iter().collect();
+			let Mirrors: Vec<&Mirror> = Each.Mirrors.iter().collect();
 
-			let Count = |Prefix:&str| -> u64 {
+			let Count = |Prefix: &str| -> u64 {
 				Mirrors
 					.iter()
 					.filter(|Row| Row.Status.starts_with(Prefix))
@@ -1936,7 +2055,9 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 			let Values = vec![
 				Column(
 					"Authority",
-					Store::Derived::Value::DerivedValueEnum::Text(Each.Authority.clone()),
+					Store::Derived::Value::DerivedValueEnum::Text(
+						Each.Authority.clone(),
+					),
 				),
 				Column(
 					"UpstreamServices",
@@ -2033,16 +2154,25 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 				),
 				Column(
 					"Deleted",
-					Store::Derived::Value::DerivedValueEnum::Unsigned(Count("deleted")),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Count(
+						"deleted",
+					)),
 				),
-				Column("Gated", Store::Derived::Value::DerivedValueEnum::Unsigned(Gated)),
+				Column(
+					"Gated",
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Gated),
+				),
 				Column(
 					"Pending",
-					Store::Derived::Value::DerivedValueEnum::Unsigned(Count("pending")),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Count(
+						"pending",
+					)),
 				),
 				Column(
 					"ReportOnly",
-					Store::Derived::Value::DerivedValueEnum::Unsigned(Count("report-only")),
+					Store::Derived::Value::DerivedValueEnum::Unsigned(Count(
+						"report-only",
+					)),
 				),
 				Column(
 					"SourceDigests",
@@ -2053,15 +2183,15 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 			];
 
 			Store::Derived::Row::DerivedRowType {
-				Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+				Kind: Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
-				Key:Each.Domain.clone(),
+				Key: Each.Domain.clone(),
 
 				Values,
 
-				Provenance:format!("{Generator}@{Version}"),
+				Provenance: format!("{Generator}@{Version}"),
 
-				Source_Digest:Output.Digest.clone(),
+				Source_Digest: Output.Digest.clone(),
 			}
 		})
 		.collect()
@@ -2069,9 +2199,9 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::DerivedRowType> {
 
 /// Publish typed StateAuthority rows to an explicit store path.
 pub fn Publish_To(
-	StorePath:&std::path::Path,
+	StorePath: &std::path::Path,
 
-	Output:&Output,
+	Output: &Output,
 ) -> Result<usize, String> {
 	let Rows = Rows(Output);
 
@@ -2079,7 +2209,7 @@ pub fn Publish_To(
 }
 
 /// Derive and publish the typed StateAuthority rows to `Target/Knowledge.redb`.
-pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
+pub fn Publish(Root: &std::path::Path) -> Result<usize, String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Input_Digest = Hosted::Derivation::Machine::New()
@@ -2128,9 +2258,9 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 
 				None => {
 					Hosted::Stage::Cache::Probe::Miss {
-						Cache:Hosted::Stage::Cache_Status::Uncached,
+						Cache: Hosted::Stage::Cache_Status::Uncached,
 
-						Why:Hosted::Stage::Why_Rebuilt::Uncacheable,
+						Why: Hosted::Stage::Why_Rebuilt::Uncacheable,
 					}
 				},
 			};
@@ -2250,10 +2380,10 @@ pub struct Domain;
 
 impl Domain {
 	/// Stable domain id (inherent mirror of the trait constant).
-	pub const ID:&'static str = Domain_ID;
+	pub const ID: &'static str = Domain_ID;
 
 	/// Semantic version (inherent mirror of the trait constant).
-	pub const VERSION:&'static str = Version;
+	pub const VERSION: &'static str = Version;
 }
 
 impl Hosted::Derivation::Domain for Domain {
@@ -2261,12 +2391,12 @@ impl Hosted::Derivation::Domain for Domain {
 
 	type Output = Output;
 
-	const ID:&'static str = Domain_ID;
+	const ID: &'static str = Domain_ID;
 
-	const VERSION:&'static str = Version;
+	const VERSION: &'static str = Version;
 
 	fn Fingerprint(
-		Input:&Self::Input,
+		Input: &Self::Input,
 	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
 	{
 		let mut Fingerprint = Hosted::Derivation::Fingerprint::New();
@@ -2304,26 +2434,26 @@ impl Hosted::Derivation::Domain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		_Context:&Hosted::Derivation::Context<'_>,
+		_Context: &Hosted::Derivation::Context<'_>,
 	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		Fn(&Input.Root)
 			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
 	fn Artifacts(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		Artifacts(Input, Output)
 	}
@@ -2335,7 +2465,7 @@ impl Hosted::Derivation::Domain for Domain {
 ///
 /// Returns the drift findings naming the derivation error or stale/missing
 /// artifact with the exact regeneration command.
-pub fn Check(Root:&std::path::Path) -> Result<(), String> {
+pub fn Check(Root: &std::path::Path) -> Result<(), String> {
 	let (Outcome, Measured) = Hosted::Stage::Measure(|| Check_Inner(Root));
 
 	let Detail = match &Outcome {
@@ -2365,7 +2495,7 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 	Outcome
 }
 
-fn Check_Inner(Root:&std::path::Path) -> Result<(), String> {
+fn Check_Inner(Root: &std::path::Path) -> Result<(), String> {
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;
@@ -2390,13 +2520,16 @@ fn Check_Inner(Root:&std::path::Path) -> Result<(), String> {
 mod Test {
 	use super::*;
 
-	fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-		static NEXT:std::sync::atomic::AtomicUsize =
+	fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+		static NEXT: std::sync::atomic::AtomicUsize =
 			std::sync::atomic::AtomicUsize::new(0);
 
 		let Temp = TestSupport::Scratch::Temp::Fn(
 			"land-state-authority-cache",
-			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+			&format!(
+				"{Label}-{}",
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			),
 		);
 
 		std::fs::create_dir_all(Temp.Root.join("Target"))
@@ -2407,21 +2540,21 @@ mod Test {
 
 	fn Row() -> Store::Derived::Row::DerivedRowType {
 		Store::Derived::Row::DerivedRowType {
-			Kind:Store::Derived::Kind::DerivedKindEnum::StateAuthority,
+			Kind: Store::Derived::Kind::DerivedKindEnum::StateAuthority,
 
-			Key:String::from("Authority"),
+			Key: String::from("Authority"),
 
-			Values:vec![Store::Derived::Column::DerivedColumn {
-				Name:String::from("Authority"),
+			Values: vec![Store::Derived::Column::DerivedColumn {
+				Name: String::from("Authority"),
 
-				Value:Store::Derived::Value::DerivedValueEnum::Text(String::from(
-					"Fixture",
-				)),
+				Value: Store::Derived::Value::DerivedValueEnum::Text(
+					String::from("Fixture"),
+				),
 			}],
 
-			Provenance:String::from("test@1"),
+			Provenance: String::from("test@1"),
 
-			Source_Digest:String::new(),
+			Source_Digest: String::new(),
 		}
 	}
 
@@ -2430,7 +2563,11 @@ mod Test {
 		let Temp = Temp("restore");
 
 		for &Relative in Inputs {
-			TestSupport::Scratch::Write::Fn(&Temp.Root, Relative, "// fixture input\n");
+			TestSupport::Scratch::Write::Fn(
+				&Temp.Root,
+				Relative,
+				"// fixture input\n",
+			);
 		}
 
 		let Root = &Temp.Root;
@@ -2546,7 +2683,7 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 		let Registrations =
 			ScanRegistrations(Source, &Policy.Channels).expect("registrations");
 
-		let Tokens:Vec<&str> =
+		let Tokens: Vec<&str> =
 			Registrations.iter().map(|(Token, ..)| Token.as_str()).collect();
 
 		assert_eq!(
@@ -2649,9 +2786,9 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 		assert_eq!(
 			DomMirrors,
 			vec![DomMirror {
-				Channel:String::from("SkyEvent.DiagnosticsChanged"),
+				Channel: String::from("SkyEvent.DiagnosticsChanged"),
 
-				DomEvent:Some(String::from("cel:diagnostics:changed")),
+				DomEvent: Some(String::from("cel:diagnostics:changed")),
 			}]
 		);
 	}
@@ -2754,9 +2891,9 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 		let DomMirrors = DomMirrorsFor(&Channels, &EventByChannel, &Mirrors);
 
 		assert!(DomMirrors.contains(&DomMirror {
-			Channel:String::from("SkyEvent.DiagnosticsChanged"),
+			Channel: String::from("SkyEvent.DiagnosticsChanged"),
 
-			DomEvent:Some(String::from("cel:diagnostics:changed")),
+			DomEvent: Some(String::from("cel:diagnostics:changed")),
 		}));
 
 		let Terminal = Read(

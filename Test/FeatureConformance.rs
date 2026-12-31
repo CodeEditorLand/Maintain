@@ -223,7 +223,7 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 	let Checked =
 		Machine.Check::<Domain>(&Input::New(&Root)).expect("check artifacts");
 
-	let Stale:Vec<String> = Checked
+	let Stale: Vec<String> = Checked
 		.iter()
 		.filter(|Each| Each.Changed)
 		.map(|Each| Each.Path.display().to_string())

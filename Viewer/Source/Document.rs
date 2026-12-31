@@ -27,7 +27,7 @@
 ///
 /// Returns `Err` when the current-thread runtime cannot be built or the view
 /// cannot be resolved.
-pub fn Fn(Text:&str) -> Result<String, String> {
+pub fn Fn(Text: &str) -> Result<String, String> {
 	let cx = Cx::new();
 
 	let Document = view! {
@@ -35,10 +35,11 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 	};
 
 	match match Hosted::Execution::Runtime::Current_Thread() {
-		Ok(Runtime) => Hosted::Execution::Runtime::Block_On_Owned(
-			&Runtime,
-			async { Document.single().await },
-		),
+		Ok(Runtime) => {
+			Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
+				Document.single().await
+			})
+		},
 
 		Err(Cause) => return Err(format!("document view: {Cause}")),
 	} {

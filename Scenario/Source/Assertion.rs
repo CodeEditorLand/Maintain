@@ -36,10 +36,10 @@
 //!   regular-expression evaluation happens here.
 
 /// Schema identifier of one verification outcome document.
-pub const OUTCOME_SCHEMA:&str = "land.verification.outcome/1";
+pub const OUTCOME_SCHEMA: &str = "land.verification.outcome/1";
 
 /// Schema identifier of the typed assertion vocabulary.
-pub const ASSERTION_SCHEMA:&str = "land.verification.assertion/1";
+pub const ASSERTION_SCHEMA: &str = "land.verification.assertion/1";
 
 /// One typed assertion over a JSON observation.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -50,15 +50,15 @@ pub enum Assertion {
 	Equal {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Optional JSON path; the root value when absent.
 		#[serde(rename = "path", default)]
-		Path:Option<String>,
+		Path: Option<String>,
 
 		/// Expected JSON value.
 		#[serde(rename = "expected")]
-		Expected:Value,
+		Expected: Value,
 	},
 
 	/// Ordered array equality at `path`.
@@ -66,15 +66,15 @@ pub enum Assertion {
 	ArrayEqual {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Optional JSON path; the root value when absent.
 		#[serde(rename = "path", default)]
-		Path:Option<String>,
+		Path: Option<String>,
 
 		/// Expected array elements in order.
 		#[serde(rename = "expected")]
-		Expected:Vec<Value>,
+		Expected: Vec<Value>,
 	},
 
 	/// Unordered array equality at `path`, honoring duplicate counts.
@@ -82,15 +82,15 @@ pub enum Assertion {
 	MultisetEqual {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Optional JSON path; the root value when absent.
 		#[serde(rename = "path", default)]
-		Path:Option<String>,
+		Path: Option<String>,
 
 		/// Expected array elements in any order.
 		#[serde(rename = "expected")]
-		Expected:Vec<Value>,
+		Expected: Vec<Value>,
 	},
 
 	/// Exact count of an array, object or string at `path`.
@@ -98,15 +98,15 @@ pub enum Assertion {
 	Count {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// JSON path of the countable value.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 
 		/// Expected count.
 		#[serde(rename = "expected")]
-		Expected:usize,
+		Expected: usize,
 	},
 
 	/// Uniqueness of the values of an array at `path`.
@@ -114,15 +114,15 @@ pub enum Assertion {
 	Unique {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// JSON path of the array.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 
 		/// Optional exact number of distinct values.
 		#[serde(rename = "expected", default)]
-		Expected:Option<usize>,
+		Expected: Option<usize>,
 	},
 
 	/// Uniqueness by one key of the objects in an array at `path`.
@@ -130,23 +130,23 @@ pub enum Assertion {
 	UniqueByKey {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// JSON path of the array.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 
 		/// Object key whose values must be unique.
 		#[serde(rename = "key")]
-		Key:String,
+		Key: String,
 
 		/// Optional exact number of distinct keys.
 		#[serde(rename = "expected", default)]
-		Expected:Option<usize>,
+		Expected: Option<usize>,
 
 		/// Skip elements whose key is absent, null or empty.
 		#[serde(rename = "allowMissing", default)]
-		Allow_Missing:bool,
+		Allow_Missing: bool,
 	},
 
 	/// The value at `path` exists and is not null.
@@ -154,11 +154,11 @@ pub enum Assertion {
 	Exists {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// JSON path that must resolve.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 	},
 
 	/// The value at `path` is absent or null.
@@ -166,11 +166,11 @@ pub enum Assertion {
 	Absent {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// JSON path that must not resolve to a value.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 	},
 
 	/// Numeric bounds at `path`; every provided bound must hold.
@@ -178,27 +178,27 @@ pub enum Assertion {
 	NumericBounds {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// JSON path of the number.
 		#[serde(rename = "path")]
-		Path:String,
+		Path: String,
 
 		/// Inclusive lower bound.
 		#[serde(rename = "minimum", default)]
-		Minimum:Option<f64>,
+		Minimum: Option<f64>,
 
 		/// Inclusive upper bound.
 		#[serde(rename = "maximum", default)]
-		Maximum:Option<f64>,
+		Maximum: Option<f64>,
 
 		/// Exclusive lower bound.
 		#[serde(rename = "exclusiveMinimum", default)]
-		Exclusive_Minimum:Option<f64>,
+		Exclusive_Minimum: Option<f64>,
 
 		/// Exclusive upper bound.
 		#[serde(rename = "exclusiveMaximum", default)]
-		Exclusive_Maximum:Option<f64>,
+		Exclusive_Maximum: Option<f64>,
 	},
 
 	/// A closed operator predicate over the JSON value at `path`.
@@ -206,19 +206,19 @@ pub enum Assertion {
 	Predicate {
 		/// Optional stable assertion identifier.
 		#[serde(rename = "id", default)]
-		ID:Option<String>,
+		ID: Option<String>,
 
 		/// Optional JSON path; the root value when absent.
 		#[serde(rename = "path", default)]
-		Path:Option<String>,
+		Path: Option<String>,
 
 		/// Closed predicate operator name.
 		#[serde(rename = "operator")]
-		Operator:String,
+		Operator: String,
 
 		/// Operator operand; omitted for `truthy` and `falsy`.
 		#[serde(rename = "operand", default)]
-		Operand:Option<Value>,
+		Operand: Option<Value>,
 	},
 }
 
@@ -379,31 +379,31 @@ impl Assertion {
 pub struct Evidence {
 	/// Stable assertion identifier (`id` or `assertions[index]`).
 	#[serde(rename = "id")]
-	pub ID:String,
+	pub ID: String,
 
 	/// Assertion kind.
 	#[serde(rename = "kind")]
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Selected JSON path, omitted for root assertions.
 	#[serde(rename = "path", default, skip_serializing_if = "Option::is_none")]
-	pub Path:Option<String>,
+	pub Path: Option<String>,
 
 	/// Canonical expected value.
 	#[serde(rename = "expected")]
-	pub Expected:Value,
+	pub Expected: Value,
 
 	/// Canonical observed value.
 	#[serde(rename = "actual")]
-	pub Actual:Value,
+	pub Actual: Value,
 
 	/// Whether the assertion passed.
 	#[serde(rename = "pass")]
-	pub Pass:bool,
+	pub Pass: bool,
 
 	/// Human-readable comparison summary.
 	#[serde(rename = "message")]
-	pub Message:String,
+	pub Message: String,
 }
 
 /// Counts for one outcome document.
@@ -411,15 +411,15 @@ pub struct Evidence {
 pub struct Outcome_Summary {
 	/// Total assertions evaluated.
 	#[serde(rename = "total")]
-	pub Total:usize,
+	pub Total: usize,
 
 	/// Assertions that passed.
 	#[serde(rename = "passed")]
-	pub Passed:usize,
+	pub Passed: usize,
 
 	/// Assertions that failed.
 	#[serde(rename = "failed")]
-	pub Failed:usize,
+	pub Failed: usize,
 }
 
 /// One `land.verification.outcome/1` document for a single step.
@@ -427,15 +427,15 @@ pub struct Outcome_Summary {
 pub struct Outcome {
 	/// Outcome schema identifier.
 	#[serde(rename = "schema")]
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Scenario identifier.
 	#[serde(rename = "scenarioId")]
-	pub Scenario_ID:String,
+	pub Scenario_ID: String,
 
 	/// Step identifier.
 	#[serde(rename = "stepId")]
-	pub Step_ID:String,
+	pub Step_ID: String,
 
 	/// Named observation the assertions read, when captured.
 	#[serde(
@@ -443,42 +443,42 @@ pub struct Outcome {
 		default,
 		skip_serializing_if = "Option::is_none"
 	)]
-	pub Observation:Option<String>,
+	pub Observation: Option<String>,
 
 	/// Outcome generation timestamp.
 	#[serde(rename = "generatedAt")]
-	pub Generated_At:String,
+	pub Generated_At: String,
 
 	/// Per-assertion evidence.
 	#[serde(rename = "results")]
-	pub Results:Vec<Evidence>,
+	pub Results: Vec<Evidence>,
 
 	/// Assertion counts.
 	#[serde(rename = "summary")]
-	pub Summary:Outcome_Summary,
+	pub Summary: Outcome_Summary,
 
 	/// `PASS` only when no assertion failed.
 	#[serde(rename = "verdict")]
-	pub Verdict:String,
+	pub Verdict: String,
 }
 
 /// Parses a JSON assertion array (or one assertion object) and validates it.
-pub fn Parse_List(Text:&str) -> Result<Vec<Assertion>, String> {
+pub fn Parse_List(Text: &str) -> Result<Vec<Assertion>, String> {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {
 		return Ok(Vec::new());
 	}
 
-	let Parsed:Value = serde_json::from_str(Trimmed)
+	let Parsed: Value = serde_json::from_str(Trimmed)
 		.map_err(|Error| format!("assertions JSON: {Error}"))?;
 
-	let mut Assertions:Vec<Assertion> = Vec::new();
+	let mut Assertions: Vec<Assertion> = Vec::new();
 
 	match Parsed {
 		Value::Array(Items) => {
 			for (Index, Item) in Items.into_iter().enumerate() {
-				let Assertion:Assertion = serde_json::from_value(Item)
+				let Assertion: Assertion = serde_json::from_value(Item)
 					.map_err(|Error| {
 						format!("assertion {}: {Error}", Index + 1)
 					})?;
@@ -490,7 +490,7 @@ pub fn Parse_List(Text:&str) -> Result<Vec<Assertion>, String> {
 		},
 
 		Value::Object(_) => {
-			let Assertion:Assertion = serde_json::from_value(Parsed)
+			let Assertion: Assertion = serde_json::from_value(Parsed)
 				.map_err(|Error| format!("assertion: {Error}"))?;
 
 			Assertion.Validate()?;
@@ -509,8 +509,8 @@ pub fn Parse_List(Text:&str) -> Result<Vec<Assertion>, String> {
 }
 
 /// Evaluates every assertion and returns one evidence row each.
-pub fn Evaluate(Actual:&Value, Assertions:&[Assertion]) -> Vec<Evidence> {
-	let mut Results:Vec<Evidence> = Vec::new();
+pub fn Evaluate(Actual: &Value, Assertions: &[Assertion]) -> Vec<Evidence> {
+	let mut Results: Vec<Evidence> = Vec::new();
 
 	for (Index, Rule) in Assertions.iter().enumerate() {
 		let ID = Rule
@@ -523,13 +523,13 @@ pub fn Evaluate(Actual:&Value, Assertions:&[Assertion]) -> Vec<Evidence> {
 		Results.push(Evidence {
 			ID,
 
-			Kind:Rule.Kind().to_string(),
+			Kind: Rule.Kind().to_string(),
 
-			Path:Rule.Path().map(str::to_string),
+			Path: Rule.Path().map(str::to_string),
 
 			Expected,
 
-			Actual:Observed,
+			Actual: Observed,
 
 			Pass,
 
@@ -542,15 +542,15 @@ pub fn Evaluate(Actual:&Value, Assertions:&[Assertion]) -> Vec<Evidence> {
 
 /// Evaluates one assertion list into a full outcome document.
 pub fn Evaluate_Outcome(
-	Actual:&Value,
+	Actual: &Value,
 
-	Assertions:&[Assertion],
+	Assertions: &[Assertion],
 
-	Scenario_ID:&str,
+	Scenario_ID: &str,
 
-	Step_ID:&str,
+	Step_ID: &str,
 
-	Observation:Option<&str>,
+	Observation: Option<&str>,
 ) -> Outcome {
 	let Results = Evaluate(Actual, Assertions);
 
@@ -561,26 +561,26 @@ pub fn Evaluate_Outcome(
 	let Failed = Total - Passed;
 
 	Outcome {
-		Schema:String::from(OUTCOME_SCHEMA),
+		Schema: String::from(OUTCOME_SCHEMA),
 
-		Scenario_ID:Scenario_ID.to_string(),
+		Scenario_ID: Scenario_ID.to_string(),
 
-		Step_ID:Step_ID.to_string(),
+		Step_ID: Step_ID.to_string(),
 
-		Observation:Observation.map(str::to_string),
+		Observation: Observation.map(str::to_string),
 
-		Generated_At:super::Report::Timestamp(),
+		Generated_At: super::Report::Timestamp(),
 
 		Results,
 
-		Summary:Outcome_Summary { Total, Passed, Failed },
+		Summary: Outcome_Summary { Total, Passed, Failed },
 
-		Verdict:String::from(if Failed == 0 { "PASS" } else { "FAIL" }),
+		Verdict: String::from(if Failed == 0 { "PASS" } else { "FAIL" }),
 	}
 }
 
 /// One-line summary plus every failed assertion message.
-pub fn Summary_Text(Outcome:&Outcome) -> String {
+pub fn Summary_Text(Outcome: &Outcome) -> String {
 	let mut Text = format!(
 		"assertions {}/{} passed",
 		Outcome.Summary.Passed, Outcome.Summary.Total
@@ -597,8 +597,8 @@ pub fn Summary_Text(Outcome:&Outcome) -> String {
 
 /// Evaluates one assertion rule against the observation.
 fn Evaluate_Rule(
-	Actual:&Value,
-	Rule:&Assertion,
+	Actual: &Value,
+	Rule: &Assertion,
 ) -> (Value, Value, bool, String) {
 	match Rule {
 		Assertion::Equal { Path, Expected, .. } => {
@@ -750,7 +750,7 @@ fn Evaluate_Rule(
 		Assertion::Unique { Path, Expected, .. } => {
 			match Resolve_Path(Actual, Path) {
 				Some(Value::Array(Items)) => {
-					let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
+					let mut Seen: BBTreeMap<String, usize> = BBTreeMap::new();
 
 					for Item in &Items {
 						*Seen.entry(Canonical(Item)).or_insert(0) += 1;
@@ -758,7 +758,7 @@ fn Evaluate_Rule(
 
 					let Distinct = Seen.len();
 
-					let Duplicates:Vec<Value> = Seen
+					let Duplicates: Vec<Value> = Seen
 						.iter()
 						.filter(|(_, Count)| **Count > 1)
 						.map(|(Key, _)| Parse_Canonical(Key))
@@ -828,14 +828,14 @@ fn Evaluate_Rule(
 
 			match Observed {
 				Some(Value::Array(Items)) => {
-					let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
+					let mut Seen: BBTreeMap<String, usize> = BBTreeMap::new();
 
 					let mut Missing = 0usize;
 
 					let mut Included = 0usize;
 
 					for Item in &Items {
-						let Candidate:Option<String> = match Item {
+						let Candidate: Option<String> = match Item {
 							Value::Object(Map) => {
 								match Map.get(Key) {
 									Some(Value::String(Text))
@@ -872,7 +872,7 @@ fn Evaluate_Rule(
 
 					let Distinct = Seen.len();
 
-					let Duplicates:Vec<Value> = Seen
+					let Duplicates: Vec<Value> = Seen
 						.iter()
 						.filter(|(_, Count)| **Count > 1)
 						.map(|(Key, _)| Value::String(Key.clone()))
@@ -1015,7 +1015,7 @@ fn Evaluate_Rule(
 
 					let mut Pass = true;
 
-					let mut Failures:Vec<String> = Vec::new();
+					let mut Failures: Vec<String> = Vec::new();
 
 					if let Some(Bound) = Minimum {
 						if Observed_Number < *Bound {
@@ -1126,9 +1126,9 @@ fn Evaluate_Rule(
 
 /// Validates one predicate's operator and operand shape.
 fn Validate_Predicate(
-	Operator:&str,
+	Operator: &str,
 
-	Operand:&Option<Value>,
+	Operand: &Option<Value>,
 ) -> Result<(), String> {
 	let Needs_Operand = !matches!(Operator, "truthy" | "falsy");
 
@@ -1185,11 +1185,11 @@ fn Validate_Predicate(
 
 /// Evaluates one closed predicate operator.
 fn Evaluate_Predicate(
-	Operator:&str,
+	Operator: &str,
 
-	Actual:&Value,
+	Actual: &Value,
 
-	Operand:&Option<Value>,
+	Operand: &Option<Value>,
 ) -> Result<(bool, String), String> {
 	match Operator {
 		"equals" => {
@@ -1381,7 +1381,7 @@ fn Evaluate_Predicate(
 }
 
 /// Resolves an optional path, returning the root value when absent.
-fn Resolve_Optional(Actual:&Value, Path:Option<&str>) -> Option<Value> {
+fn Resolve_Optional(Actual: &Value, Path: Option<&str>) -> Option<Value> {
 	match Path {
 		Some(Text) => Resolve_Path(Actual, Text),
 
@@ -1390,7 +1390,7 @@ fn Resolve_Optional(Actual:&Value, Path:Option<&str>) -> Option<Value> {
 }
 
 /// Resolves one JSON path to an owned value.
-pub fn Resolve_Path(Root:&Value, Path:&str) -> Option<Value> {
+pub fn Resolve_Path(Root: &Value, Path: &str) -> Option<Value> {
 	let Trimmed = Path.trim();
 
 	if Trimmed.is_empty() || Trimmed == "$" {
@@ -1438,7 +1438,7 @@ pub fn Resolve_Path(Root:&Value, Path:&str) -> Option<Value> {
 						return None;
 					};
 
-					let Matches:Vec<Value> = Items
+					let Matches: Vec<Value> = Items
 						.iter()
 						.filter(|Item| Match_Selector(Item, &Key, &Expected))
 						.cloned()
@@ -1461,16 +1461,16 @@ enum Selector {
 	/// Array filter returning the matching sub-array.
 	Filter {
 		/// Object key or `value` for primitive elements.
-		Key:String,
+		Key: String,
 
 		/// Expected scalar spelling.
-		Expected:String,
+		Expected: String,
 	},
 }
 
 /// Splits a path on dots outside brackets.
-fn Split_Path(Text:&str) -> Vec<String> {
-	let mut Segments:Vec<String> = Vec::new();
+fn Split_Path(Text: &str) -> Vec<String> {
+	let mut Segments: Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 
@@ -1508,10 +1508,10 @@ fn Split_Path(Text:&str) -> Vec<String> {
 }
 
 /// Parses one path segment into its property name and selectors.
-fn Parse_Segment(Segment:&str) -> Option<(String, Vec<Selector>)> {
+fn Parse_Segment(Segment: &str) -> Option<(String, Vec<Selector>)> {
 	let mut Name = String::new();
 
-	let mut Selectors:Vec<Selector> = Vec::new();
+	let mut Selectors: Vec<Selector> = Vec::new();
 
 	let mut Characters = Segment.chars();
 
@@ -1545,7 +1545,7 @@ fn Parse_Segment(Segment:&str) -> Option<(String, Vec<Selector>)> {
 }
 
 /// Parses one bracket selector.
-fn Parse_Selector(Text:&str) -> Option<Selector> {
+fn Parse_Selector(Text: &str) -> Option<Selector> {
 	let Trimmed = Text.trim();
 
 	if let Ok(Index) = Trimmed.parse::<usize>() {
@@ -1555,14 +1555,14 @@ fn Parse_Selector(Text:&str) -> Option<Selector> {
 	let (Key, Value) = Trimmed.split_once('=')?;
 
 	Some(Selector::Filter {
-		Key:Key.trim().to_string(),
+		Key: Key.trim().to_string(),
 
-		Expected:Unquote(Value.trim()),
+		Expected: Unquote(Value.trim()),
 	})
 }
 
 /// Strips matching quotes from a filter literal.
-fn Unquote(Text:&str) -> String {
+fn Unquote(Text: &str) -> String {
 	let Bytes = Text.as_bytes();
 
 	if Bytes.len() >= 2
@@ -1576,8 +1576,8 @@ fn Unquote(Text:&str) -> String {
 }
 
 /// Whether one array element matches a filter.
-fn Match_Selector(Item:&Value, Key:&str, Expected:&str) -> bool {
-	let Candidate:Option<String> = match Item {
+fn Match_Selector(Item: &Value, Key: &str, Expected: &str) -> bool {
+	let Candidate: Option<String> = match Item {
 		Value::Object(Map) => {
 			match Map.get(Key) {
 				Some(Value::String(Text)) => Some(Text.clone()),
@@ -1611,7 +1611,7 @@ fn Match_Selector(Item:&Value, Key:&str, Expected:&str) -> bool {
 }
 
 /// Whether an array/object/string contains the operand.
-fn Contains_Value(Actual:&Value, Operand:&Option<Value>) -> bool {
+fn Contains_Value(Actual: &Value, Operand: &Option<Value>) -> bool {
 	let Some(Expected) = Operand else {
 		return false;
 	};
@@ -1643,7 +1643,7 @@ fn Contains_Value(Actual:&Value, Operand:&Option<Value>) -> bool {
 }
 
 /// Whether one element's string form contains `Needle`.
-fn Match_Contains(Item:&Value, Needle:&str) -> bool {
+fn Match_Contains(Item: &Value, Needle: &str) -> bool {
 	match Item {
 		Value::String(Text) => Text.contains(Needle),
 
@@ -1652,7 +1652,7 @@ fn Match_Contains(Item:&Value, Needle:&str) -> bool {
 }
 
 /// JSON truthiness used by the `truthy` / `falsy` predicates.
-fn Truthy(Value:&Value) -> bool {
+fn Truthy(Value: &Value) -> bool {
 	match Value {
 		Value::Null => false,
 
@@ -1671,7 +1671,7 @@ fn Truthy(Value:&Value) -> bool {
 }
 
 /// JSON type name used by `type-is`.
-fn Type_Name(Value:&Value) -> &'static str {
+fn Type_Name(Value: &Value) -> &'static str {
 	match Value {
 		Value::Null => "null",
 
@@ -1688,30 +1688,30 @@ fn Type_Name(Value:&Value) -> &'static str {
 }
 
 /// The operand as text when it is a string.
-fn Operand_Text(Operand:&Option<Value>) -> Option<String> {
+fn Operand_Text(Operand: &Option<Value>) -> Option<String> {
 	Operand.as_ref().and_then(Value::as_str).map(str::to_string)
 }
 
 /// Canonical serialization used for multiset and uniqueness keys.
-fn Canonical(Value:&Value) -> String {
+fn Canonical(Value: &Value) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("null"))
 }
 
 /// Parses a canonical key back into a JSON value for evidence.
-fn Parse_Canonical(Text:&str) -> Value {
+fn Parse_Canonical(Text: &str) -> Value {
 	serde_json::from_str::<Value>(Text)
 		.unwrap_or_else(|_| Value::String(Text.to_string()))
 }
 
 /// Ordered-insensitive equality honoring duplicate counts.
-fn Multiset_Equal(Left:&[Value], Right:&[Value]) -> bool {
+fn Multiset_Equal(Left: &[Value], Right: &[Value]) -> bool {
 	if Left.len() != Right.len() {
 		return false;
 	}
 
-	let mut Left_Keys:Vec<String> = Left.iter().map(Canonical).collect();
+	let mut Left_Keys: Vec<String> = Left.iter().map(Canonical).collect();
 
-	let mut Right_Keys:Vec<String> = Right.iter().map(Canonical).collect();
+	let mut Right_Keys: Vec<String> = Right.iter().map(Canonical).collect();
 
 	Left_Keys.sort();
 
@@ -1721,7 +1721,7 @@ fn Multiset_Equal(Left:&[Value], Right:&[Value]) -> bool {
 }
 
 /// Refuses an empty required path.
-fn Require_Path(Kind:&str, Path:&str) -> Result<(), String> {
+fn Require_Path(Kind: &str, Path: &str) -> Result<(), String> {
 	if Path.trim().is_empty() {
 		return Err(format!("assertion {Kind} needs a path"));
 	}
@@ -1959,9 +1959,8 @@ pub fn JSON_Schema() -> String {
 	Text
 }
 
-
 /// Validates one Evidence row: ID is required.
-pub fn Validate_Evidence(Body:&Evidence) -> Result<(), String> {
+pub fn Validate_Evidence(Body: &Evidence) -> Result<(), String> {
 	if Body.ID.trim().is_empty() {
 		return Err(String::from("ScenarioEvidence: ID is required"));
 	}
@@ -1983,7 +1982,10 @@ pub type EvidenceContainer = Carrier::Row<EvidenceKind>;
 impl Evidence {
 	/// Wraps this Evidence row as one canonical Container row.
 	pub fn As_Container(&self) -> EvidenceContainer {
-		EvidenceContainer::From_Body(format!("ScenarioEvidence:{}", self.ID), self.clone())
+		EvidenceContainer::From_Body(
+			format!("ScenarioEvidence:{}", self.ID),
+			self.clone(),
+		)
 	}
 }
 
@@ -2000,12 +2002,15 @@ pub type Outcome_SummaryContainer = Carrier::Row<Outcome_SummaryKind>;
 impl Outcome_Summary {
 	/// Wraps this Outcome_Summary row as one canonical Container row.
 	pub fn As_Container(&self) -> Outcome_SummaryContainer {
-		Outcome_SummaryContainer::From_Body(format!("ScenarioOutcome_Summary:{}", self.Total), self.clone())
+		Outcome_SummaryContainer::From_Body(
+			format!("ScenarioOutcome_Summary:{}", self.Total),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Outcome row: Schema is required.
-pub fn Validate_Outcome(Body:&Outcome) -> Result<(), String> {
+pub fn Validate_Outcome(Body: &Outcome) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() {
 		return Err(String::from("ScenarioOutcome: Schema is required"));
 	}
@@ -2018,7 +2023,16 @@ Carrier::Define_Container_Kind!(
 	OutcomeKind,
 	"ScenarioOutcome",
 	Outcome,
-	Columns = ["Schema", "Scenario_ID", "Step_ID", "Observation", "Generated_At", "Results", "Summary", "Verdict"],
+	Columns = [
+		"Schema",
+		"Scenario_ID",
+		"Step_ID",
+		"Observation",
+		"Generated_At",
+		"Results",
+		"Summary",
+		"Verdict"
+	],
 	Validate = Validate_Outcome
 );
 /// Canonical Container row for one Outcome.
@@ -2027,7 +2041,10 @@ pub type OutcomeContainer = Carrier::Row<OutcomeKind>;
 impl Outcome {
 	/// Wraps this Outcome row as one canonical Container row.
 	pub fn As_Container(&self) -> OutcomeContainer {
-		OutcomeContainer::From_Body(format!("ScenarioOutcome:{}", self.Schema), self.clone())
+		OutcomeContainer::From_Body(
+			format!("ScenarioOutcome:{}", self.Schema),
+			self.clone(),
+		)
 	}
 }
 

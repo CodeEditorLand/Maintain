@@ -28,7 +28,7 @@ mod Digits;
 mod Release;
 
 /// The plain version a requirement names, or none when it names a range.
-pub fn Fn(Version:&str) -> Option<String> {
+pub fn Fn(Version: &str) -> Option<String> {
 	let Trimmed = Version.trim();
 
 	let Rest = match Trimmed.chars().next() {

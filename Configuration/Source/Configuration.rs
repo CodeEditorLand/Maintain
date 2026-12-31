@@ -37,43 +37,51 @@ pub mod Workbench;
 pub struct MaintainConfigurationRow {
 	/// The configuration format version.
 	#[serde(rename = "version")]
-	pub Version:String,
+	pub Version: String,
 
 	/// The workbench settings.
 	#[serde(rename = "workbench")]
-	pub Workbench:Option<Workbench::ConfigurationWorkbench>,
+	pub Workbench: Option<Workbench::ConfigurationWorkbench>,
 
 	/// The feature flags.
 	#[serde(rename = "features")]
-	pub Features:Option<BBTreeMap<String, ::ConfigurationCore::Feature::ConfigurationCoreFeature>>,
+	pub Features: Option<
+		BBTreeMap<
+			String,
+			::ConfigurationCore::Feature::ConfigurationCoreFeature,
+		>,
+	>,
 
 	/// The binary and signing settings.
 	#[serde(rename = "binary")]
-	pub Binary:Option<::ConfigurationCore::Binary::ConfigurationCoreBinary>,
+	pub Binary: Option<::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
 	/// The build and run profiles, by name.
 	#[serde(rename = "profiles")]
-	pub Profiles:BBTreeMap<String, Profile::ConfigurationProfileRow>,
+	pub Profiles: BBTreeMap<String, Profile::ConfigurationProfileRow>,
 
 	/// The template values every profile starts from.
 	#[serde(rename = "templates")]
-	pub Templates:Option<::ConfigurationCore::Template::ConfigurationCoreTemplate>,
+	pub Templates:
+		Option<::ConfigurationCore::Template::ConfigurationCoreTemplate>,
 
 	/// The environment variable prefix of each crate.
 	#[serde(rename = "env_prefixes")]
-	pub EnvironmentPrefixes:Option<BBTreeMap<String, String>>,
+	pub EnvironmentPrefixes: Option<BBTreeMap<String, String>>,
 
 	/// The build command templates, by profile kind.
 	#[serde(rename = "build_commands")]
-	pub BuildCommands:Option<BBTreeMap<String, String>>,
+	pub BuildCommands: Option<BBTreeMap<String, String>>,
 
 	/// The inventory of every environment variable the build knows.
 	#[serde(rename = "environment_variables")]
-	pub EnvironmentVariables:Option<::ConfigurationCore::Environment::Inventory::EnvironmentInventory>,
+	pub EnvironmentVariables: Option<
+		::ConfigurationCore::Environment::Inventory::EnvironmentInventory,
+	>,
 
 	/// The CLI settings.
 	#[serde(rename = "cli")]
-	pub CLI:Option<::ConfigurationCore::CLI::ConfigurationCoreCLI>,
+	pub CLI: Option<::ConfigurationCore::CLI::ConfigurationCoreCLI>,
 }
 
 use bbtree::unsync::BBTreeMap;

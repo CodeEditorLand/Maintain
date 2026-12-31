@@ -50,35 +50,35 @@ use DeriveFactKeys::FactKeys;
 
 /// A typed protocol fact carrying only the given channels.
 fn Protocol_Fact(
-	Channels:Vec<Store::Upstream::VSCodeProtocolChannel::Type>,
+	Channels: Vec<Store::Upstream::VSCodeProtocolChannel::Type>,
 ) -> Store::Upstream::VSCodeProtocol::Fact {
 	Store::Upstream::VSCodeProtocol::Fact {
 		Channels,
 
-		Shapes:Vec::new(),
+		Shapes: Vec::new(),
 
-		Methods:Vec::new(),
+		Methods: Vec::new(),
 
-		Aliases:Vec::new(),
+		Aliases: Vec::new(),
 
-		ProxyOrder:Vec::new(),
+		ProxyOrder: Vec::new(),
 
-		Proxies:Vec::new(),
+		Proxies: Vec::new(),
 
-		Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
-			Key:"protocol".to_string(),
+		Inventory: Store::Upstream::VSCodeProtocolInventory::Type {
+			Key: "protocol".to_string(),
 
-			Shapes:0,
+			Shapes: 0,
 
-			ShapeNames:Vec::new(),
+			ShapeNames: Vec::new(),
 
-			ShapeMethods:BBTreeMap::new(),
+			ShapeMethods: BBTreeMap::new(),
 
-			DollarMethods:0,
+			DollarMethods: 0,
 
-			RegisterMethods:0,
+			RegisterMethods: 0,
 
-			ProxyIdentifiers:0,
+			ProxyIdentifiers: 0,
 		},
 	}
 }
@@ -87,25 +87,25 @@ fn Protocol_Fact(
 fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
 	let Protocol = Protocol_Fact(vec![
 		Store::Upstream::VSCodeProtocolChannel::Type {
-			Name:"MainThreadQuickDiff".to_string(),
+			Name: "MainThreadQuickDiff".to_string(),
 
-			ContextKey:"MainThreadQuickDiff".to_string(),
+			ContextKey: "MainThreadQuickDiff".to_string(),
 
-			Shape:"MainThreadQuickDiffShape".to_string(),
+			Shape: "MainThreadQuickDiffShape".to_string(),
 
-			Methods:vec![
+			Methods: vec![
 				"$registerQuickDiffProvider".to_string(),
 				"$updateGroup".to_string(),
 			],
 		},
 		Store::Upstream::VSCodeProtocolChannel::Type {
-			Name:"MainThreadSCM".to_string(),
+			Name: "MainThreadSCM".to_string(),
 
-			ContextKey:"MainThreadSCM".to_string(),
+			ContextKey: "MainThreadSCM".to_string(),
 
-			Shape:"MainThreadSCMShape".to_string(),
+			Shape: "MainThreadSCMShape".to_string(),
 
-			Methods:vec![
+			Methods: vec![
 				"$registerSourceControl".to_string(),
 				"$updateGroup".to_string(),
 			],
@@ -136,13 +136,13 @@ fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
 	assert!(
 		FactKeys::SCMMethods::Fn(&Protocol_Fact(vec![
 			Store::Upstream::VSCodeProtocolChannel::Type {
-				Name:"MainThreadSCM".to_string(),
+				Name: "MainThreadSCM".to_string(),
 
-				ContextKey:"MainThreadSCM".to_string(),
+				ContextKey: "MainThreadSCM".to_string(),
 
-				Shape:"MainThreadSCMShape".to_string(),
+				Shape: "MainThreadSCMShape".to_string(),
 
-				Methods:Vec::new(),
+				Methods: Vec::new(),
 			},
 		]))
 		.expect_err("missing MainThreadQuickDiff is refused")
@@ -286,7 +286,7 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 		.expect("committed key artifacts match a fresh derivation");
 }
 
-fn Temp_Root(Tag:&str) -> std::path::PathBuf {
+fn Temp_Root(Tag: &str) -> std::path::PathBuf {
 	let Path = TestSupport::Scratch::Dir::Fn("land-factkeys", Tag);
 
 	std::fs::create_dir_all(Path.join("Target"))
@@ -302,19 +302,19 @@ fn Temp_Root(Tag:&str) -> std::path::PathBuf {
 	Store::Upstream::VSCodeProtocolInventory::Write(
 		&Store_Path,
 		&[Store::Upstream::VSCodeProtocolInventory::Type {
-			Key:"protocol".to_string(),
+			Key: "protocol".to_string(),
 
-			Shapes:0,
+			Shapes: 0,
 
-			ShapeNames:Vec::new(),
+			ShapeNames: Vec::new(),
 
-			ShapeMethods:BBTreeMap::new(),
+			ShapeMethods: BBTreeMap::new(),
 
-			DollarMethods:0,
+			DollarMethods: 0,
 
-			RegisterMethods:0,
+			RegisterMethods: 0,
 
-			ProxyIdentifiers:0,
+			ProxyIdentifiers: 0,
 		}],
 	)
 	.expect("writes protocol inventory");
@@ -323,22 +323,22 @@ fn Temp_Root(Tag:&str) -> std::path::PathBuf {
 		&Store_Path,
 		&[
 			Store::Upstream::VSCodeProtocolChannel::Type {
-				Name:"MainThreadSCM".to_string(),
+				Name: "MainThreadSCM".to_string(),
 
-				ContextKey:"MainThreadSCM".to_string(),
+				ContextKey: "MainThreadSCM".to_string(),
 
-				Shape:"MainThreadSCMShape".to_string(),
+				Shape: "MainThreadSCMShape".to_string(),
 
-				Methods:vec!["$updateGroup".to_string()],
+				Methods: vec!["$updateGroup".to_string()],
 			},
 			Store::Upstream::VSCodeProtocolChannel::Type {
-				Name:"MainThreadQuickDiff".to_string(),
+				Name: "MainThreadQuickDiff".to_string(),
 
-				ContextKey:"MainThreadQuickDiff".to_string(),
+				ContextKey: "MainThreadQuickDiff".to_string(),
 
-				Shape:"MainThreadQuickDiffShape".to_string(),
+				Shape: "MainThreadQuickDiffShape".to_string(),
 
-				Methods:vec!["$registerQuickDiffProvider".to_string()],
+				Methods: vec!["$registerQuickDiffProvider".to_string()],
 			},
 		],
 	)

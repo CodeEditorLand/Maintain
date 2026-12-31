@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules TerminalRegistry;
-//!   callers reach them through the external crate path `::CodegenTerminalRegistry::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   TerminalRegistry; callers reach them through the external crate path
+//!   `::CodegenTerminalRegistry::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

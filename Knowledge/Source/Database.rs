@@ -47,7 +47,7 @@ pub mod Write;
 
 /// One open knowledge database.
 pub struct KnowledgeDatabase {
-	Inner:redb::Database,
+	Inner: redb::Database,
 }
 
 /// Canonical Container row for one Type.

@@ -14,60 +14,73 @@
 #[derive(Debug, Clone)]
 pub struct ServiceGraphOptionsRow {
 	/// Emit the `Disable::Witness` impact warnings.
-	pub Witness:bool,
+	pub Witness: bool,
 
 	/// Override the vendored editor source root relative to the Land root.
-	pub EditorSource:Option<String>,
+	pub EditorSource: Option<String>,
 
 	/// Override the `CelServicesProbe` declaration path.
-	pub BagDeclaration:Option<String>,
+	pub BagDeclaration: Option<String>,
 
 	/// Override the `CELExposeAccessor` source path.
-	pub AccessorSource:Option<String>,
+	pub AccessorSource: Option<String>,
 
 	/// Override the shell directories scanned for `__CEL_SERVICES__` reads.
-	pub ReaderDirectories:Option<Vec<String>>,
+	pub ReaderDirectories: Option<Vec<String>>,
 
 	/// Override Mountain's authored Rust source root.
-	pub MountainSource:Option<String>,
+	pub MountainSource: Option<String>,
 
 	/// Include `unknown` sides in profile prune candidates.
-	pub IncludeUnknown:bool,
+	pub IncludeUnknown: bool,
 }
 
 impl Default for ServiceGraphOptionsRow {
 	fn default() -> Self {
 		Self {
-			Witness:true,
+			Witness: true,
 
-			EditorSource:None,
+			EditorSource: None,
 
-			BagDeclaration:None,
+			BagDeclaration: None,
 
-			AccessorSource:None,
+			AccessorSource: None,
 
-			ReaderDirectories:None,
+			ReaderDirectories: None,
 
-			MountainSource:None,
+			MountainSource: None,
 
-			IncludeUnknown:false,
+			IncludeUnknown: false,
 		}
 	}
 }
 
-/// Canonical ServiceGraphServiceGraphOptionsRow Container kind (`Body = Struct`).
+/// Canonical ServiceGraphServiceGraphOptionsRow Container kind (`Body =
+/// Struct`).
 Carrier::Define_Container_Kind!(
 	ServiceGraphOptionsRowKind,
 	"ServiceGraphServiceGraphOptionsRow",
 	ServiceGraphOptionsRow,
-	Columns = ["Witness", "EditorSource", "BagDeclaration", "AccessorSource", "ReaderDirectories", "MountainSource", "IncludeUnknown"]
+	Columns = [
+		"Witness",
+		"EditorSource",
+		"BagDeclaration",
+		"AccessorSource",
+		"ReaderDirectories",
+		"MountainSource",
+		"IncludeUnknown"
+	]
 );
 /// Canonical Container row for one ServiceGraphOptionsRow.
-pub type ServiceGraphOptionsRowContainer = Carrier::Row<ServiceGraphOptionsRowKind>;
+pub type ServiceGraphOptionsRowContainer =
+	Carrier::Row<ServiceGraphOptionsRowKind>;
 
 impl ServiceGraphOptionsRow {
 	/// Wraps this ServiceGraphOptionsRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphOptionsRowContainer {
-		ServiceGraphOptionsRowContainer::From_Body(format!("ServiceGraphServiceGraphOptionsRow:{}", self.Witness), self.clone())
+		ServiceGraphOptionsRowContainer::From_Body(
+			format!("ServiceGraphServiceGraphOptionsRow:{}", self.Witness),
+			self.clone(),
+		)
 	}
 }

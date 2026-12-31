@@ -22,7 +22,7 @@ pub struct Domain;
 #[derive(Debug, Clone)]
 pub struct Input {
 	/// Land repository root.
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Domain_Trait for Domain {
@@ -30,11 +30,11 @@ impl Domain_Trait for Domain {
 
 	type Output = super::Model::Map;
 
-	const ID:&'static str = super::Contract::Domain_ID;
+	const ID: &'static str = super::Contract::Domain_ID;
 
-	const VERSION:&'static str = super::Contract::Domain_Version;
+	const VERSION: &'static str = super::Contract::Domain_Version;
 
-	fn Fingerprint(Input:&Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Input) -> Result<Fingerprint, Error> {
 		let Map = super::Collect::Build(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
@@ -48,20 +48,20 @@ impl Domain_Trait for Domain {
 	}
 
 	fn Derive(
-		Input:&Input,
+		Input: &Input,
 
-		_Context:&Context<'_>,
+		_Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		super::Collect::Build(&Input.Root)
 			.map_err(|Why| Error::Fn(Self::ID, Why))
 	}
 
 	fn Provenance(
-		_Input:&Input,
+		_Input: &Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Certificate.Generator = super::Contract::Generator.to_string();
 
@@ -72,11 +72,11 @@ impl Domain_Trait for Domain {
 		Certificate.Outputs = Vec::new();
 
 		Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-			ID:String::from("Projections"),
+			ID: String::from("Projections"),
 
-			Ok:!Output.Packages.is_empty() && !Output.Crates.is_empty(),
+			Ok: !Output.Packages.is_empty() && !Output.Crates.is_empty(),
 
-			Detail:format!(
+			Detail: format!(
 				"packages={} crates={} exports={} tsconfig-paths={} \
 				 source-aliases={} workspace-dependencies={} crate-edges={}",
 				Output.Packages.len(),
@@ -113,8 +113,8 @@ impl Domain_Trait for Domain {
 		Certificate.Metadata = Metadata;
 	}
 
-	fn Artifacts(Input:&Input, Output:&Self::Output) -> Vec<Artifact> {
-		let mut Out:Vec<Artifact> = Vec::new();
+	fn Artifacts(Input: &Input, Output: &Self::Output) -> Vec<Artifact> {
+		let mut Out: Vec<Artifact> = Vec::new();
 
 		if let Ok(Texts) = super::Emit::Projected_Texts(&Input.Root, Output) {
 			for (Relative, Text) in Texts {

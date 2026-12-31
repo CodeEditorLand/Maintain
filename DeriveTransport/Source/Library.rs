@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Derive contexts Transport as modules;
-//!   callers reach them through the external crate path `::DeriveTransport::<Context>`.
+//! - Declares the self-contained Derive contexts Transport as modules; callers
+//!   reach them through the external crate path `::DeriveTransport::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

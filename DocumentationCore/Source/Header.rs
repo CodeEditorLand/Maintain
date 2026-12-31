@@ -23,7 +23,7 @@
 //!   root.
 
 /// Write `doc/_headers` into one tree when its bytes differ.
-pub fn Fn(LandRoot:&Path, Directory:&Path) -> ErrorResultType<()> {
+pub fn Fn(LandRoot: &Path, Directory: &Path) -> ErrorResultType<()> {
 	let Wanted = match Policy::Fn(LandRoot) {
 		Ok(Wanted) => Wanted,
 
@@ -53,6 +53,6 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> ErrorResultType<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{Policy, Tree};

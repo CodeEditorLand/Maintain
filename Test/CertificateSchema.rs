@@ -78,10 +78,10 @@ fn Sample_Certificate() -> Certificate {
 	let Input = Key::Of(&[b"sample-input"]);
 
 	let Dependencies = vec![Dependency {
-		Domain:String::from("Sample.Upstream"),
-		Version:String::from("1"),
-		Input:Key::Of(&[b"upstream-input"]),
-		Key:Key::Of(&[b"upstream-key"]),
+		Domain: String::from("Sample.Upstream"),
+		Version: String::from("1"),
+		Input: Key::Of(&[b"upstream-input"]),
+		Key: Key::Of(&[b"upstream-key"]),
 	}];
 
 	let Key_Final = Machine::Fold_Key(&Input, &Dependencies);
@@ -94,26 +94,26 @@ fn Sample_Certificate() -> Certificate {
 	);
 
 	Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Domain:String::from("Sample.Domain"),
-		Generator:String::from("Sample Generator"),
-		Version:String::from("1"),
+		Schema: Hosted::Certificate::Schema.to_string(),
+		Machine: Hosted::Derivation::MachineVersion.to_string(),
+		Domain: String::from("Sample.Domain"),
+		Generator: String::from("Sample Generator"),
+		Version: String::from("1"),
 		Input,
-		Key:Key_Final,
+		Key: Key_Final,
 		Dependencies,
-		Stages:vec![Stage {
-			Name:String::from("ingest"),
-			Key:Key::Of(&[b"stage-key"]),
-			Digest:Hosted::Digest::Bytes::Fn(b"stage-digest"),
+		Stages: vec![Stage {
+			Name: String::from("ingest"),
+			Key: Key::Of(&[b"stage-key"]),
+			Digest: Hosted::Digest::Bytes::Fn(b"stage-digest"),
 		}],
-		Inputs:vec![DigestRow::From_Bytes("src/input.txt", "File", b"input")],
-		Outputs:vec![
+		Inputs: vec![DigestRow::From_Bytes("src/input.txt", "File", b"input")],
+		Outputs: vec![
 			DigestRow::From_Bytes("out/result.txt", "File", b"result")
 				.With_Policy("CheckedIn"),
 		],
 
-		Findings:vec![Hosted::Derivation::Finding::New(
+		Findings: vec![Hosted::Derivation::Finding::New(
 			"Sample.Domain",
 			Severity::Note,
 			"SampleNote",
@@ -121,17 +121,17 @@ fn Sample_Certificate() -> Certificate {
 			Some("out/result.txt"),
 		)],
 
-		Invariants:vec![Invariant {
-			ID:String::from("sample-invariant"),
+		Invariants: vec![Invariant {
+			ID: String::from("sample-invariant"),
 
-			Ok:true,
+			Ok: true,
 
-			Detail:String::from("holds"),
+			Detail: String::from("holds"),
 		}],
 
-		Regen:String::from("cargo run -q -p Maintain -- Sample"),
+		Regen: String::from("cargo run -q -p Maintain -- Sample"),
 
-		Policy:String::from("CheckedIn"),
+		Policy: String::from("CheckedIn"),
 
 		Metadata,
 	}
@@ -217,7 +217,7 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 	Wrong_Key.Key = Key::Of(&[b"not-the-fold"]);
 
-	let Codes:Vec<String> = Hosted::Certificate::Verify(&Wrong_Key)
+	let Codes: Vec<String> = Hosted::Certificate::Verify(&Wrong_Key)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -228,7 +228,7 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 	Wrong_Schema.Schema = String::from("Land.Certificate/0");
 
-	let Codes:Vec<String> = Hosted::Certificate::Verify(&Wrong_Schema)
+	let Codes: Vec<String> = Hosted::Certificate::Verify(&Wrong_Schema)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -240,14 +240,14 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 	Unsorted.Dependencies.insert(
 		0,
 		Dependency {
-			Domain:String::from("Z.Later"),
-			Version:String::from("1"),
-			Input:Key::Of(&[b"z-in"]),
-			Key:Key::Of(&[b"z-key"]),
+			Domain: String::from("Z.Later"),
+			Version: String::from("1"),
+			Input: Key::Of(&[b"z-in"]),
+			Key: Key::Of(&[b"z-key"]),
 		},
 	);
 
-	let Codes:Vec<String> = Hosted::Certificate::Verify(&Unsorted)
+	let Codes: Vec<String> = Hosted::Certificate::Verify(&Unsorted)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -258,7 +258,7 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 	Bad_Digest.Outputs[0].SHA256 = String::from("not-a-digest");
 
-	let Codes:Vec<String> = Hosted::Certificate::Verify(&Bad_Digest)
+	let Codes: Vec<String> = Hosted::Certificate::Verify(&Bad_Digest)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -289,37 +289,37 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	let Base = Key::Of(&[b"fresh-input"]);
 
 	let Cert = Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
+		Schema: Hosted::Certificate::Schema.to_string(),
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
+		Machine: Hosted::Derivation::MachineVersion.to_string(),
 
-		Domain:String::from("Sample.Fresh"),
+		Domain: String::from("Sample.Fresh"),
 
-		Generator:String::from("Sample Fresh"),
+		Generator: String::from("Sample Fresh"),
 
-		Version:String::from("1"),
+		Version: String::from("1"),
 
-		Input:Base.clone(),
+		Input: Base.clone(),
 
-		Key:Base,
+		Key: Base,
 
-		Dependencies:Vec::new(),
+		Dependencies: Vec::new(),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Inputs:vec![Input_Row],
+		Inputs: vec![Input_Row],
 
-		Outputs:vec![Output_Row],
+		Outputs: vec![Output_Row],
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 
-		Invariants:Vec::new(),
+		Invariants: Vec::new(),
 
-		Regen:String::from("cargo run -q -p Maintain -- Sample"),
+		Regen: String::from("cargo run -q -p Maintain -- Sample"),
 
-		Policy:String::from("CheckedIn"),
+		Policy: String::from("CheckedIn"),
 
-		Metadata:BBTreeMap::new(),
+		Metadata: BBTreeMap::new(),
 	};
 
 	assert!(Hosted::Certificate::Verify(&Cert).is_empty());
@@ -333,7 +333,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	std::fs::write(Dir.join("src/input.txt"), "changed input")
 		.expect("tampers input");
 
-	let Codes:Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
+	let Codes: Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -345,7 +345,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 	std::fs::write(Dir.join("out/result.txt"), "drifted result")
 		.expect("tampers output");
 
-	let Codes:Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
+	let Codes: Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -354,7 +354,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 
 	std::fs::remove_file(Dir.join("out/result.txt")).expect("removes output");
 
-	let Codes:Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
+	let Codes: Vec<String> = Hosted::Certificate::Fresh(&Cert, &Dir)
 		.into_iter()
 		.map(|Each| Each.Code)
 		.collect();
@@ -368,7 +368,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 fn Committed_Domain_Certificates_Share_One_Schema() {
 	let Root = Repo_Root();
 
-	let mut Domains:Vec<String> = Vec::new();
+	let mut Domains: Vec<String> = Vec::new();
 
 	for (Relative, Domain, Generator) in [
 		(
@@ -441,11 +441,11 @@ impl Domain for Leaf {
 
 	type Output = String;
 
-	const ID:&'static str = "Test.Certificate.Leaf";
+	const ID: &'static str = "Test.Certificate.Leaf";
 
-	const VERSION:&'static str = "1";
+	const VERSION: &'static str = "1";
 
-	fn Fingerprint(_Input:&()) -> Result<Fingerprint, Error> {
+	fn Fingerprint(_Input: &()) -> Result<Fingerprint, Error> {
 		let mut Fp = Fingerprint::New();
 
 		Fp.Text("leaf");
@@ -453,11 +453,11 @@ impl Domain for Leaf {
 		Ok(Fp)
 	}
 
-	fn Derive(_Input:&(), _Context:&Context<'_>) -> Result<String, Error> {
+	fn Derive(_Input: &(), _Context: &Context<'_>) -> Result<String, Error> {
 		Ok(String::from("leaf"))
 	}
 
-	fn Provenance(_Input:&(), Output:&String, Certificate:&mut Certificate) {
+	fn Provenance(_Input: &(), Output: &String, Certificate: &mut Certificate) {
 		Certificate.Generator = String::from("Test Leaf");
 
 		Certificate.Regen = String::from("test leaf");
@@ -477,11 +477,11 @@ impl Domain for Upper {
 
 	type Output = String;
 
-	const ID:&'static str = "Test.Certificate.Upper";
+	const ID: &'static str = "Test.Certificate.Upper";
 
-	const VERSION:&'static str = "1";
+	const VERSION: &'static str = "1";
 
-	fn Fingerprint(_Input:&()) -> Result<Fingerprint, Error> {
+	fn Fingerprint(_Input: &()) -> Result<Fingerprint, Error> {
 		let mut Fp = Fingerprint::New();
 
 		Fp.Text("upper");
@@ -489,11 +489,11 @@ impl Domain for Upper {
 		Ok(Fp)
 	}
 
-	fn Derive(_Input:&(), Context:&Context<'_>) -> Result<String, Error> {
+	fn Derive(_Input: &(), Context: &Context<'_>) -> Result<String, Error> {
 		Ok(format!("{}:upper", Context.Derive::<Leaf>(&())?.Value))
 	}
 
-	fn Provenance(_Input:&(), Output:&String, Certificate:&mut Certificate) {
+	fn Provenance(_Input: &(), Output: &String, Certificate: &mut Certificate) {
 		Certificate.Generator = String::from("Test Upper");
 
 		Certificate.Regen = String::from("test upper");
@@ -561,7 +561,7 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 
 	let FactKeys = Machine
 		.Derive::<DeriveFactKeys::FactKeys::Domain::Domain>(
-			&DeriveFactKeys::FactKeys::Domain::Input { Root:Root.clone() },
+			&DeriveFactKeys::FactKeys::Domain::Input { Root: Root.clone() },
 		)
 		.expect("FactKeys derives");
 

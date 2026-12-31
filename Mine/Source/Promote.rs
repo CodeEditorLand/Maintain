@@ -22,7 +22,7 @@
 ///
 /// Returns an error string when the candidate is absent, not a `FactKind`,
 /// not `Admitted`, or when writing or reducing fails.
-pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
+pub fn Fn(Store: &Path, ID: &str) -> Result<String, String> {
 	let Candidates = Store::Knowledge::Candidate::Read(Store)?;
 
 	let One =
@@ -44,31 +44,31 @@ pub fn Fn(Store:&Path, ID:&str) -> Result<String, String> {
 	let Motif = One.Subject.clone();
 
 	let Row = Store::Knowledge::FactKind::Type {
-		Arg:String::from("0"),
+		Arg: String::from("0"),
 
-		Callee:Motif.clone(),
+		Callee: Motif.clone(),
 
-		Claimed:true,
+		Claimed: true,
 
-		Derivation:String::from("mined"),
+		Derivation: String::from("mined"),
 
-		Field:vec![
+		Field: vec![
 			String::from("ID"),
 			String::from("Module"),
 			String::from("Line"),
 		],
 
-		Form:String::from("Any"),
+		Form: String::from("Any"),
 
-		ID:Motif.clone(),
+		ID: Motif.clone(),
 
-		Key:String::from("ID"),
+		Key: String::from("ID"),
 
-		Node:String::from("CallExpression"),
+		Node: String::from("CallExpression"),
 
-		Side:String::from("both"),
+		Side: String::from("both"),
 
-		Value:String::from("Literal"),
+		Value: String::from("Literal"),
 	};
 
 	let mut Rows = M!(Store::Knowledge::FactKind::Read(Store) |> Default);

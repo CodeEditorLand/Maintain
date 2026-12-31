@@ -28,19 +28,19 @@ pub mod True;
 pub struct RunProfileModelConfiguration {
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload", default = "True::Fn")]
-	pub HotReload:bool,
+	pub HotReload: bool,
 
 	/// Whether watch mode is enabled.
 	#[serde(rename = "watch", default = "True::Fn")]
-	pub Watch:bool,
+	pub Watch: bool,
 
 	/// The port the live-reload client connects to.
 	#[serde(rename = "live_reload_port", default = "ReloadPort::Fn")]
-	pub LiveReloadPort:u16,
+	pub LiveReloadPort: u16,
 
 	/// The feature flags the profile turns on or off.
 	#[serde(rename = "features", default)]
-	pub Features:Option<BBTreeMap<String, bool>>,
+	pub Features: Option<BBTreeMap<String, bool>>,
 }
 
 use bbtree::unsync::BBTreeMap;

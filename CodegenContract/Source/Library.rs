@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the Contract context module; callers reach it through the external
-//!   crate path `::CodegenContract::Contract`.
+//! - Declares the Contract context module; callers reach it through the
+//!   external crate path `::CodegenContract::Contract`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

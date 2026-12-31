@@ -51,7 +51,7 @@ mod Resolve;
 /// Compiles the TypeScript template at `Input` with Rest to validate it and
 /// expands to the original TypeScript source as a string literal.
 #[proc_macro]
-pub fn Template(Input:TokenStream) -> TokenStream {
+pub fn Template(Input: TokenStream) -> TokenStream {
 	let Literal = match syn::parse::<syn::LitStr>(Input) {
 		Ok(Item) => Item,
 

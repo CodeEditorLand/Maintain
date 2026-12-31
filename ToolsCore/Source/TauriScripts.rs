@@ -12,8 +12,8 @@
 //! - `ipc-protocol.js` (substituted), `core.js` and `bundle.global.js` parse
 //!   through `Syntactic::TypeScript::Parse::File::Fn` (OXC); diagnostics fail
 //!   the check.
-//! - `Check(Root) -> ValidateModel::Report::Report` returns one `pass`/`error` entry
-//!   per named check (registered as `tauri-scripts`).
+//! - `Check(Root) -> ValidateModel::Report::Report` returns one `pass`/`error`
+//!   entry per named check (registered as `tauri-scripts`).
 //!
 //! ## Limits
 //!
@@ -29,10 +29,10 @@
 use std::path::{Path, PathBuf};
 
 /// The vendored Tauri workspace root.
-pub const TAURI_ROOT:&str = "Dependency/Tauri/Dependency/Tauri";
+pub const TAURI_ROOT: &str = "Dependency/Tauri/Dependency/Tauri";
 
 /// The template placeholders `ipc-protocol.js` must carry exactly once.
-pub const PLACEHOLDERS:&[&str] = &[
+pub const PLACEHOLDERS: &[&str] = &[
 	"__RAW_process_ipc_message_fn__",
 	"__TEMPLATE_invoke_key__",
 	"__TEMPLATE_os_name__",
@@ -42,7 +42,7 @@ pub const PLACEHOLDERS:&[&str] = &[
 /// Check the embedded Tauri runtime scripts and return the shared report.
 ///
 /// Registered as `tauri-scripts` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-scripts");
@@ -68,9 +68,9 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		},
 	};
 
-	let mut Embedded:Vec<String> = Vec::new();
+	let mut Embedded: Vec<String> = Vec::new();
 
-	let mut Scripts:Vec<PathBuf> = Vec::new();
+	let mut Scripts: Vec<PathBuf> = Vec::new();
 
 	CollectJs(&ScriptsDir, &mut Scripts);
 
@@ -82,7 +82,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		Embedded.push(format!("scripts/{Relative}"));
 	}
 
-	let mut Sources:Vec<PathBuf> = Vec::new();
+	let mut Sources: Vec<PathBuf> = Vec::new();
 
 	CollectJs(&TauriCrate.join("src"), &mut Sources);
 
@@ -202,7 +202,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 /// Substitute `process-ipc-message-fn.js` and the template values into the
 /// `ipc-protocol.js` template.
-pub fn SubstituteIPCTemplate(Template:&str, ProcessFn:&str) -> String {
+pub fn SubstituteIPCTemplate(Template: &str, ProcessFn: &str) -> String {
 	Template
 		.replacen("__RAW_process_ipc_message_fn__", ProcessFn, 1)
 		.replacen("__TEMPLATE_invoke_key__", "\"invoke-key\"", 1)
@@ -217,11 +217,11 @@ pub fn SubstituteIPCTemplate(Template:&str, ProcessFn:&str) -> String {
 /// Parse one JavaScript source with the shared OXC boundary and record the
 /// `parses: <Name>` check.
 fn ParseCheck(
-	Report:&mut ::ValidateModel::Report::Report,
+	Report: &mut ::ValidateModel::Report::Report,
 
-	Name:&str,
+	Name: &str,
 
-	Source:&str,
+	Source: &str,
 ) {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
@@ -232,7 +232,12 @@ fn ParseCheck(
 
 	let Detail = Diagnostics
 		.iter()
-		.map(|Each| format!("{}:{}: {}", Each.Body.Start, Each.Body.End, Each.Body.Message))
+		.map(|Each| {
+			format!(
+				"{}:{}: {}",
+				Each.Body.Start, Each.Body.End, Each.Body.Message
+			)
+		})
 		.collect::<Vec<_>>()
 		.join("; ");
 
@@ -241,34 +246,34 @@ fn ParseCheck(
 
 /// Collect every `.js` file below `Directory` in deterministic order through
 /// the shared `Hosted::Scan::Files` walker (links followed).
-fn CollectJs(Directory:&Path, Found:&mut Vec<PathBuf>) {
+fn CollectJs(Directory: &Path, Found: &mut Vec<PathBuf>) {
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&["js"],
+		Extensions: &["js"],
 
-		Suffixes:&[],
+		Suffixes: &[],
 
-		Skip_Directories:&[],
+		Skip_Directories: &[],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:None,
+		Skip_File: None,
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Found.extend(Hosted::Scan::Files::Fn(Directory, &Options));
 }
 
 /// Print the standalone `Tools TauriScripts` report and return its exit code.
-pub fn Run(Root:&Path) -> i32 {
+pub fn Run(Root: &Path) -> i32 {
 	let Report = Check(Root);
 
 	let mut Passed = 0usize;

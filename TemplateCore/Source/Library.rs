@@ -17,8 +17,9 @@
 //!
 //! ## Limits
 //!
-//! - Pure primitives only; `Docs`, `Profiles`, `Registry` (the Grammar::Template!
-//!   Element registry) and `Run` stay in Maintain's `Template` context.
+//! - Pure primitives only; `Docs`, `Profiles`, `Registry` (the
+//!   Grammar::Template! Element registry) and `Run` stay in Maintain's
+//!   `Template` context.
 
 #![allow(
 	non_snake_case,

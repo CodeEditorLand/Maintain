@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules SkyBridgeAdapters;
-//!   callers reach them through the external crate path `::CodegenSkyBridgeAdapters::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   SkyBridgeAdapters; callers reach them through the external crate path
+//!   `::CodegenSkyBridgeAdapters::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

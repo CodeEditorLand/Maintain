@@ -7,7 +7,7 @@
 ///
 /// `TauriDev=true` keeps Rest's owner classifier from rebuilding Mountain
 /// itself: Tauri dev owns the Mountain rebuild and app restart.
-pub fn Fn(Root:&Path, Port:u16, Variant:&str) -> Vec<(String, String)> {
+pub fn Fn(Root: &Path, Port: u16, Variant: &str) -> Vec<(String, String)> {
 	let Bin = Root.join("node_modules").join(".bin");
 
 	let Path = ::Runtime::Shell::Environment::Path::Fn(&[Bin]);

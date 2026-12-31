@@ -21,7 +21,7 @@ use super::{
 	Server,
 };
 
-static Counter:AtomicUsize = AtomicUsize::new(0);
+static Counter: AtomicUsize = AtomicUsize::new(0);
 
 fn Create_Temporary() -> PathBuf {
 	let ID = Counter.fetch_add(1, Ordering::SeqCst);
@@ -29,11 +29,11 @@ fn Create_Temporary() -> PathBuf {
 	TestSupport::Scratch::Dir::Fn("land-browser-host", &format!("{ID}"))
 }
 
-fn Write(Root:&Path, Relative:&str, Text:&str) {
+fn Write(Root: &Path, Relative: &str, Text: &str) {
 	TestSupport::Scratch::Write::Fn(Root, Relative, Text);
 }
 
-fn Exchange(Root:&Path, Raw:&str) -> String {
+fn Exchange(Root: &Path, Raw: &str) -> String {
 	let Listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
 
 	let Address = Listener.local_addr().expect("listener address");
@@ -68,8 +68,8 @@ fn maps_the_root_and_the_compiled_worker_host() {
 	assert_eq!(
 		MapPath::Fn("/"),
 		vec![Candidate {
-			Base:Base::Host,
-			Relative:String::from("index.html")
+			Base: Base::Host,
+			Relative: String::from("index.html")
 		}]
 	);
 
@@ -78,8 +78,8 @@ fn maps_the_root_and_the_compiled_worker_host() {
 			"/Static/Application/vs/workbench/api/worker/extensionHostWorkerMain.js"
 		),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from(
+			Base: Base::Tree,
+			Relative: String::from(
 				"out/vs/workbench/api/worker/extensionHostWorkerMain.js"
 			),
 		}]
@@ -90,8 +90,8 @@ fn maps_the_root_and_the_compiled_worker_host() {
 			"/Static/Application/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html"
 		),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from(
+			Base: Base::Tree,
+			Relative: String::from(
 				"out/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html"
 			),
 		}]
@@ -103,29 +103,34 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 	assert_eq!(
 		MapPath::Fn("/RestBundle/browser/workbench.entry.js"),
 		vec![Candidate {
-			Base:Base::Host,
-			Relative:String::from("RestBundle/browser/workbench.entry.js"),
+			Base: Base::Host,
+			Relative: String::from("RestBundle/browser/workbench.entry.js"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static/Bundled/browser/workbench-abc.js"),
 		vec![Candidate {
-			Base:Base::Host,
-			Relative:String::from("Static/Bundled/browser/workbench-abc.js"),
+			Base: Base::Host,
+			Relative: String::from("Static/Bundled/browser/workbench-abc.js"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Worker.js"),
-		vec![Candidate { Base:Base::Host, Relative:String::from("Worker.js") }]
+		vec![Candidate {
+			Base: Base::Host,
+			Relative: String::from("Worker.js")
+		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/vs/code/browser/workbench/workbench.js"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("out/vs/code/browser/workbench/workbench.js"),
+			Base: Base::Tree,
+			Relative: String::from(
+				"out/vs/code/browser/workbench/workbench.js"
+			),
 		}]
 	);
 
@@ -145,32 +150,32 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 	assert_eq!(
 		MapPath::Fn("/Static/Application/extensions/git/package.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("extensions/git/package.json"),
+			Base: Base::Tree,
+			Relative: String::from("extensions/git/package.json"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static/Application/product.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("product.json"),
+			Base: Base::Tree,
+			Relative: String::from("product.json"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static/node_modules/@xterm/xterm/package.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("node_modules/@xterm/xterm/package.json"),
+			Base: Base::Tree,
+			Relative: String::from("node_modules/@xterm/xterm/package.json"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static/node_modules.asar/@xterm/xterm/package.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from(
+			Base: Base::Tree,
+			Relative: String::from(
 				"node_modules.asar/@xterm/xterm/package.json"
 			),
 		}]
@@ -179,24 +184,24 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 	assert_eq!(
 		MapPath::Fn("/Static/extensions/git/package.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("extensions/git/package.json"),
+			Base: Base::Tree,
+			Relative: String::from("extensions/git/package.json"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static/extensions.manifest.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("extensions.manifest.json"),
+			Base: Base::Tree,
+			Relative: String::from("extensions.manifest.json"),
 		}]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static/other.js"),
 		vec![Candidate {
-			Base:Base::Host,
-			Relative:String::from("Static/other.js"),
+			Base: Base::Host,
+			Relative: String::from("Static/other.js"),
 		}]
 	);
 
@@ -204,12 +209,12 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 		MapPath::Fn("/product.json"),
 		vec![
 			Candidate {
-				Base:Base::Host,
-				Relative:String::from("product.json"),
+				Base: Base::Host,
+				Relative: String::from("product.json"),
 			},
 			Candidate {
-				Base:Base::Tree,
-				Relative:String::from("product.json"),
+				Base: Base::Tree,
+				Relative: String::from("product.json"),
 			},
 		]
 	);
@@ -217,16 +222,16 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 	assert_eq!(
 		MapPath::Fn("/Browser"),
 		vec![
-			Candidate { Base:Base::Host, Relative:String::from("Browser") },
-			Candidate { Base:Base::Tree, Relative:String::from("Browser") },
+			Candidate { Base: Base::Host, Relative: String::from("Browser") },
+			Candidate { Base: Base::Tree, Relative: String::from("Browser") },
 		]
 	);
 
 	assert_eq!(
 		MapPath::Fn("/Static%2FApplication%2Fproduct.json"),
 		vec![Candidate {
-			Base:Base::Tree,
-			Relative:String::from("product.json"),
+			Base: Base::Tree,
+			Relative: String::from("product.json"),
 		}]
 	);
 
@@ -235,7 +240,7 @@ fn maps_rest_bundle_bundled_static_worker_runtime_and_rest_aliases() {
 
 #[test]
 fn parses_host_and_port_and_ignores_rest_server_smoke_flags() {
-	let Arguments:Vec<String> = [
+	let Arguments: Vec<String> = [
 		"--start-server",
 		"--host",
 		"127.0.0.1",

@@ -16,12 +16,12 @@
 //!   When `Surfaces` names a Maintain-generated surface table, every
 //!   implemented file's surface id must appear in its rows (compact
 //!   `STRINGS`/columns or legacy `Surface: "..."` rows; filtered by `Family`);
-//!   a method tile `<Family>/<Shape>/$<method>` is
-//!   covered by its `<Family>/<Shape>` shape row. A missing row is a compile
-//!   error. Emits `Implemented` and `Missing` surface lists plus `include_str!`
-//!   watches for every scanned file and the data table. Rows are deduplicated
-//!   by Surface, so a table that repeats `SURFACES` rows in its `NATIVE`
-//!   handler table yields one row per distinct Surface.
+//!   a method tile `<Family>/<Shape>/$<method>` is covered by its
+//!   `<Family>/<Shape>` shape row. A missing row is a compile error. Emits
+//!   `Implemented` and `Missing` surface lists plus `include_str!` watches for
+//!   every scanned file and the data table. Rows are deduplicated by Surface,
+//!   so a table that repeats `SURFACES` rows in its `NATIVE` handler table
+//!   yields one row per distinct Surface.
 //! - `MUST` prefer `Template.rs` over `Source/Template.rs` when both exist
 //!   (mechanism: `if Legacy.is_file()`).
 //! - `MUST` emit a compile error naming the file for a missing/unreadable
@@ -77,7 +77,7 @@ pub(crate) mod Tree;
 /// produces a compile error (mechanism: `syn::parse` error converted with
 /// `to_compile_error`).
 #[proc_macro]
-pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
+pub fn Closed_Forms(Input: TokenStream) -> TokenStream {
 	crate::Closed::Expand::Fn(Input)
 }
 
@@ -104,7 +104,7 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 /// that is not valid Rust produces a compile error naming the file
 /// (mechanism: `syn::Error::to_compile_error`).
 #[proc_macro]
-pub fn Template(Input:TokenStream) -> TokenStream {
+pub fn Template(Input: TokenStream) -> TokenStream {
 	crate::Template::Expand::Fn(Input)
 }
 
@@ -127,7 +127,7 @@ pub fn Template(Input:TokenStream) -> TokenStream {
 /// surface lists and `include_str!` watches for every scanned file and the
 /// data table.
 #[proc_macro]
-pub fn ModuleTree(Input:TokenStream) -> TokenStream {
+pub fn ModuleTree(Input: TokenStream) -> TokenStream {
 	crate::Tree::Emit::Entry::Fn(Input)
 }
 

@@ -54,26 +54,29 @@ pub mod NPM;
 #[derive(Debug, Clone)]
 pub struct ManifestManifest {
 	/// The absolute path of the manifest file.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The absolute directory that owns the manifest.
-	pub Directory:PathBuf,
+	pub Directory: PathBuf,
 
 	/// The directory relative to the Land root, with forward slashes.
-	pub Scope:String,
+	pub Scope: String,
 
 	/// Which ecosystem owns the file.
-	pub Kind:Kind::ManifestKindEnum,
+	pub Kind: Kind::ManifestKindEnum,
 
 	/// Whether the file sits inside the vendored fork tree.
-	pub Dependent:bool,
+	pub Dependent: bool,
 }
 
-
 /// Validates one ManifestManifest row: Scope is required.
-pub fn Validate_ManifestManifest(Body:&ManifestManifest) -> Result<(), String> {
+pub fn Validate_ManifestManifest(
+	Body: &ManifestManifest,
+) -> Result<(), String> {
 	if Body.Scope.trim().is_empty() {
-		return Err(String::from("ManifestManifestManifest: Scope is required"));
+		return Err(String::from(
+			"ManifestManifestManifest: Scope is required",
+		));
 	}
 
 	Ok(())
@@ -93,7 +96,10 @@ pub type ManifestManifestContainer = Carrier::Row<ManifestManifestKind>;
 impl ManifestManifest {
 	/// Wraps this ManifestManifest row as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestManifestContainer {
-		ManifestManifestContainer::From_Body(format!("ManifestManifestManifest:{}", self.Scope), self.clone())
+		ManifestManifestContainer::From_Body(
+			format!("ManifestManifestManifest:{}", self.Scope),
+			self.clone(),
+		)
 	}
 }
 

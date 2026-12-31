@@ -4,8 +4,9 @@
 //!
 //! - `Proactor_Defines_Validator_Completes_With_Typed_Report`: a session over
 //!   the production registry runner resolves one registered validator by name,
-//!   returns the typed `ValidateModel::Report::Report`, records the typed verdict
-//!   (`Passed` + `Counts`) in the bounded ledger and settles the counters.
+//!   returns the typed `ValidateModel::Report::Report`, records the typed
+//!   verdict (`Passed` + `Counts`) in the bounded ledger and settles the
+//!   counters.
 //! - `Proactor_Suite_Matches_Synchronous_Run_For_Defines`: `Handle::Run`
 //!   through the session produces the same aggregated report (name,
 //!   `[<validator>]` row prefixing, row order, unknown `--Only` row) as
@@ -47,11 +48,12 @@
 
 use std::path::{Path, PathBuf};
 
-use ::ValidateModel::{
-	Options as Validator_Options,
-};
-use LibraryMaintain::Validate::{
-	Proactor::{Counters, Options, Record_Kind, Start},
+use ::ValidateModel::Options as Validator_Options;
+use LibraryMaintain::Validate::Proactor::{
+	Counters,
+	Options,
+	Record_Kind,
+	Start,
 };
 
 /// The repository root, the same locator the Deriver catalog test uses.
@@ -59,8 +61,8 @@ fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 fn Defines_Options() -> Validator_Options::ValidateModelOptionsRow {
 	Validator_Options::ValidateModelOptionsRow {
-		Root:Some(Root()),
-		Only:Some(vec![String::from("defines")]),
+		Root: Some(Root()),
+		Only: Some(vec![String::from("defines")]),
 		..Validator_Options::ValidateModelOptionsRow::default()
 	}
 }
@@ -102,7 +104,7 @@ async fn Proactor_Defines_Validator_Completes_With_Typed_Report() {
 
 	assert_eq!(
 		View.Counters,
-		Counters { Submitted:1, Completed:1, ..Counters::default() }
+		Counters { Submitted: 1, Completed: 1, ..Counters::default() }
 	);
 }
 
@@ -111,8 +113,8 @@ async fn Proactor_Suite_Matches_Synchronous_Run_For_Defines() {
 	let Handle = Start(Options::default(), |_| {});
 
 	let Bag = Validator_Options::ValidateModelOptionsRow {
-		Root:Some(Root()),
-		Only:Some(vec![
+		Root: Some(Root()),
+		Only: Some(vec![
 			String::from("defines"),
 			String::from("not-a-validator"),
 		]),

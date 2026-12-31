@@ -16,13 +16,13 @@
 
 /// Keys read from `__CEL_SERVICES__` by shell sources.
 pub fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Directories:&[String],
+	Directories: &[String],
 ) -> BBTreeMap<String, BBTreeSet<String>> {
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Readers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Readers: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Directory in Directories {
 		let Files = crate::WalkFiles::Fn(
@@ -51,13 +51,13 @@ pub fn Fn(
 	Readers
 }
 
-fn Keys(Text:&str, Path:&str) -> Vec<String> {
+fn Keys(Text: &str, Path: &str) -> Vec<String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Path);
 
 	let mut Collector =
-		Collector { Keys:Vec::new(), Marker:std::marker::PhantomData };
+		Collector { Keys: Vec::new(), Marker: std::marker::PhantomData };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
 
@@ -65,16 +65,16 @@ fn Keys(Text:&str, Path:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-	Keys:Vec<String>,
+	Keys: Vec<String>,
 
-	Marker:std::marker::PhantomData<&'a ()>,
+	Marker: std::marker::PhantomData<&'a ()>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_static_member_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::StaticMemberExpression<'a>,
 	) {
 		if IsServicesObject(&Node.object) {
 			let Key = Node.property.name.to_string();
@@ -92,7 +92,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_computed_member_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::ComputedMemberExpression<
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::ComputedMemberExpression<
 			'a,
 		>,
 	) {
@@ -117,7 +117,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 }
 
 fn IsServicesObject(
-	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
+	Object: &Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
 	match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {

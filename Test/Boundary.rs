@@ -19,13 +19,13 @@
 //!   a root workspace member with a Maintain dependency, no leaf depends on
 //!   Maintain, the leaf graph is acyclic, heavy dependencies live in their leaf
 //!   owners, and Implementation no longer depends on Codegen.
-//! - `Workspace_Dependency_Hygiene` proves no member repeats a workspace-enabled
-//!   feature, no external `[workspace.dependencies]` entry is unreferenced, and
-//!   every Prettier plugin and plugin devDependency agree between
-//!   `prettier.config.js` and the root `package.json`, and every Element
-//!   tsconfig `compilerOptions.types` package is declared and no `ts-node`
-//!   config lacks a `ts-node` dependency, with synthetic negative controls for
-//!   each rule.
+//! - `Workspace_Dependency_Hygiene` proves no member repeats a
+//!   workspace-enabled feature, no external `[workspace.dependencies]` entry is
+//!   unreferenced, and every Prettier plugin and plugin devDependency agree
+//!   between `prettier.config.js` and the root `package.json`, and every
+//!   Element tsconfig `compilerOptions.types` package is declared and no
+//!   `ts-node` config lacks a `ts-node` dependency, with synthetic negative
+//!   controls for each rule.
 //! - `Boundary::Manifest::Deps_Of::Fn` and
 //!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
 //!   npm dependencies.

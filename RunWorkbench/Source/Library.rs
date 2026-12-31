@@ -34,7 +34,7 @@
 pub mod Names;
 
 /// The name of the first workbench the environment enables.
-pub fn Fn(Environment:&BBTreeMap<String, String>) -> Option<String> {
+pub fn Fn(Environment: &BBTreeMap<String, String>) -> Option<String> {
 	for Name in Names::Const {
 		match Environment
 			.get(*Name)

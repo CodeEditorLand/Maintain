@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Host_Of`, `Owner_For_Value`, `Owner_Of`, `Operation_Class_Of`, `Tier_Default`,
-//!   `Surface_Kind_Of`, `Pattern_Of` and `Implementation_Of` are the one
-//!   derived classification of every FeatureCore capability from its declared
-//!   registry row (`Domain`, `Default`, `Strategy`, `Name`) and the
-//!   `Hosted::Environment::Registry` tier default. `Maintain::FeatureCore::ServicePlan`
-//!   and `DeriveTransport::Transport::Project::SurfaceDescriptor` both consume
-//!   this module; no second ownership table exists.
+//! - `Host_Of`, `Owner_For_Value`, `Owner_Of`, `Operation_Class_Of`,
+//!   `Tier_Default`, `Surface_Kind_Of`, `Pattern_Of` and `Implementation_Of`
+//!   are the one derived classification of every FeatureCore capability from
+//!   its declared registry row (`Domain`, `Default`, `Strategy`, `Name`) and
+//!   the `Hosted::Environment::Registry` tier default.
+//!   `Maintain::FeatureCore::ServicePlan` and
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor` both consume this
+//!   module; no second ownership table exists.
 //! - `Owner_Of` names the Rust host owner for a `RustNativeHostBoundary`
 //!   transport tier (`Mountain` for the Mountain channel boundary, `Vine` for
 //!   gRPC, `Mist` for the WebSocket tier); a stock upstream TypeScript shim
@@ -25,27 +26,27 @@
 //! - Pure classification only; no file reads, no writes and no budget lookup.
 //!   Operation timeouts/retries remain in `DecisionPolicy`.
 
-
 /// Host label: the capability's Rust host owner (`Mountain`/`Mist`/`Vine`).
-pub const Host_Rust:&str = "RustHost";
+pub const Host_Rust: &str = "RustHost";
 
 /// Host label: the stock VS Code TypeScript/Node owner.
-pub const Host_Stock:&str = "StockTSNode";
+pub const Host_Stock: &str = "StockTSNode";
 
-/// Host label: an external service or built-in provider outside the host boundary.
-pub const Host_External:&str = "ExternalService";
+/// Host label: an external service or built-in provider outside the host
+/// boundary.
+pub const Host_External: &str = "ExternalService";
 
 /// Host label: the capability is disabled.
-pub const Host_Disabled:&str = "Disabled";
+pub const Host_Disabled: &str = "Disabled";
 
 /// Owner label: no owner (disabled capability).
-pub const Owner_None:&str = "None";
+pub const Owner_None: &str = "None";
 
 /// Owner label: an external service or built-in provider.
-pub const Owner_External:&str = "External";
+pub const Owner_External: &str = "External";
 
 /// Parse the stable kebab-case strategy key used in generated tables.
-pub fn Strategy_Parse(Key:&str) -> Option<Strategy> {
+pub fn Strategy_Parse(Key: &str) -> Option<Strategy> {
 	match Key {
 		"upstream-typescript-shim" => Some(Strategy::UpstreamTypeScriptShim),
 
@@ -66,7 +67,7 @@ pub fn Strategy_Parse(Key:&str) -> Option<Strategy> {
 }
 
 /// Classify one capability from its tier default and strategy.
-pub fn Host_Of(Default:&str, Strategy:Strategy) -> &'static str {
+pub fn Host_Of(Default: &str, Strategy: Strategy) -> &'static str {
 	match Default {
 		"Disabled" => Host_Disabled,
 
@@ -97,7 +98,7 @@ pub fn Host_Of(Default:&str, Strategy:Strategy) -> &'static str {
 /// name the Rust host Element (`Mountain` for the Mountain channel boundary,
 /// `Vine` for gRPC, `Mist` for the Mist/WebSocket tier); only a stock shim
 /// transport names the renderer shim (`Wind`).
-pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
+pub fn Owner_For_Value(Domain: &str, Value: &str, Host: &str) -> &'static str {
 	if Host == Host_Disabled {
 		return Owner_None;
 	}
@@ -119,22 +120,24 @@ pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
 
 		"ExtensionHost" => "Cocoon",
 
-		"Transport" => match Value {
-			"Mist" => "Mist",
+		"Transport" => {
+			match Value {
+				"Mist" => "Mist",
 
-			"gRPC" => "Vine",
+				"gRPC" => "Vine",
 
-			"Mountain" => "Mountain",
+				"Mountain" => "Mountain",
 
-			"Disabled" => Owner_None,
+				"Disabled" => Owner_None,
 
-			_ => {
-				if Host == Host_Rust {
-					"Mountain"
-				} else {
-					"Wind"
-				}
-			},
+				_ => {
+					if Host == Host_Rust {
+						"Mountain"
+					} else {
+						"Wind"
+					}
+				},
+			}
 		},
 
 		"Diagnostics" => "Mist",
@@ -145,12 +148,16 @@ pub fn Owner_For_Value(Domain:&str, Value:&str, Host:&str) -> &'static str {
 
 /// The owner Element for one capability, derived from domain, tier default and
 /// strategy.
-pub fn Owner_Of(Domain:&str, Default:&str, Strategy:Strategy) -> &'static str {
+pub fn Owner_Of(
+	Domain: &str,
+	Default: &str,
+	Strategy: Strategy,
+) -> &'static str {
 	Owner_For_Value(Domain, Default, Host_Of(Default, Strategy))
 }
 
 /// The operation-budget class that governs one capability domain.
-pub fn Operation_Class_Of(Domain:&str) -> &'static str {
+pub fn Operation_Class_Of(Domain: &str) -> &'static str {
 	match Domain {
 		"Transport" => "Relay.Request",
 
@@ -165,7 +172,7 @@ pub fn Operation_Class_Of(Domain:&str) -> &'static str {
 /// The tier default of one capability: the `Tier<Name>` row of
 /// `Hosted::Environment::Registry`, falling back to the capability's declared
 /// default when the environment registry has no row.
-pub fn Tier_Default(Name:&str, Fallback:&str) -> String {
+pub fn Tier_Default(Name: &str, Fallback: &str) -> String {
 	let Key = format!("Tier{Name}");
 
 	Hosted::Environment::Registry::Find(&Key)
@@ -180,7 +187,12 @@ pub fn Tier_Default(Name:&str, Fallback:&str) -> String {
 /// `HostBoundaryIPC` channel boundary; durable storage is `State`; the
 /// extension host is `MainThreadProtocol`; the remaining host/workbench
 /// capabilities are `WorkbenchService`.
-pub fn Surface_Kind_Of(Name:&str, Domain:&str, Default:&str, Strategy:Strategy) -> Kind::Enum {
+pub fn Surface_Kind_Of(
+	Name: &str,
+	Domain: &str,
+	Default: &str,
+	Strategy: Strategy,
+) -> Kind::Enum {
 	let Host = Host_Of(Default, Strategy);
 
 	if Host == Host_Disabled {
@@ -188,10 +200,12 @@ pub fn Surface_Kind_Of(Name:&str, Domain:&str, Default:&str, Strategy:Strategy) 
 	}
 
 	match Domain {
-		"Transport" => match Default {
-			"gRPC" | "SharedMemory" => Kind::Enum::ExternalProtocol,
+		"Transport" => {
+			match Default {
+				"gRPC" | "SharedMemory" => Kind::Enum::ExternalProtocol,
 
-			_ => Kind::Enum::HostBoundaryIPC,
+				_ => Kind::Enum::HostBoundaryIPC,
+			}
 		},
 
 		"Host" => {
@@ -210,11 +224,16 @@ pub fn Surface_Kind_Of(Name:&str, Domain:&str, Default:&str, Strategy:Strategy) 
 
 /// The closed Pattern of one capability contract, derived from its kind and
 /// domain.
-pub fn Pattern_Of(Name:&str, Domain:&str, Default:&str, Strategy:Strategy) -> Pattern::Enum {
+pub fn Pattern_Of(
+	Name: &str,
+	Domain: &str,
+	Default: &str,
+	Strategy: Strategy,
+) -> Pattern::Enum {
 	match Surface_Kind_Of(Name, Domain, Default, Strategy) {
 		Kind::Enum::ExternalProtocol | Kind::Enum::MainThreadProtocol => {
 			Pattern::Enum::RequestResponse
-		}
+		},
 
 		Kind::Enum::State => Pattern::Enum::StateSnapshot,
 
@@ -226,13 +245,16 @@ pub fn Pattern_Of(Name:&str, Domain:&str, Default:&str, Strategy:Strategy) -> Pa
 			} else {
 				Pattern::Enum::Command
 			}
-		}
+		},
 	}
 }
 
 /// The implementation kind of one capability contract, derived from its host
 /// classification and strategy.
-pub fn Implementation_Of(Default:&str, Strategy:Strategy) -> State::Implementation::Enum {
+pub fn Implementation_Of(
+	Default: &str,
+	Strategy: Strategy,
+) -> State::Implementation::Enum {
 	let Host = Host_Of(Default, Strategy);
 
 	match Host {
@@ -248,12 +270,12 @@ pub fn Implementation_Of(Default:&str, Strategy:Strategy) -> State::Implementati
 			} else {
 				State::Implementation::Enum::Bridge
 			}
-		}
+		},
 	}
 }
 
 /// Whether an owner label names a Rust host Element.
-pub fn Is_Rust_Owner(Owner:&str) -> bool {
+pub fn Is_Rust_Owner(Owner: &str) -> bool {
 	matches!(
 		Owner,
 		"Mountain"
@@ -272,11 +294,10 @@ pub fn Is_Rust_Owner(Owner:&str) -> bool {
 
 /// Whether an owner label names a stock TypeScript/Node shim or an external
 /// service.
-pub fn Is_Stock_Owner(Owner:&str) -> bool {
+pub fn Is_Stock_Owner(Owner: &str) -> bool {
 	matches!(Owner, "Wind" | "Sky" | "Cocoon" | "External" | "None")
 }
 
 use Common::Surface::{Kind, Pattern, State};
 
 use crate::Model::Strategy;
-

@@ -40,16 +40,16 @@
 //! small set of canonical choices that those facts cannot determine.
 
 /// Default Mountain source root relative to the Land root.
-pub const MountainSource:&str = "Element/Mountain/Configuration/Source";
+pub const MountainSource: &str = "Element/Mountain/Configuration/Source";
 
 /// Rest protocol facts label relative to the Land root.
-pub const FactsPath:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
+pub const FactsPath: &str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 
 /// One typed protocol method fact row.
 pub type Method_Fact = Store::Upstream::VSCodeProtocolMethod::Type;
 
 /// Typed authored protocol policy owner path relative to the Land root.
-pub const PolicyPath:&str = super::MainThreadProtocol::Policy::Path;
+pub const PolicyPath: &str = super::MainThreadProtocol::Policy::Path;
 
 /// Where one derived or authored wire name came from.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -58,132 +58,132 @@ pub enum WireOrigin {
 	Default,
 
 	/// Inferred from one Mountain customer candidate.
-	Mountain { Evidence:Vec<String> },
+	Mountain { Evidence: Vec<String> },
 
 	/// Authored canonical choice validated against Mountain customers.
-	Authored { Reason:String, Provenance:String },
+	Authored { Reason: String, Provenance: String },
 }
 
 /// Where one payload mapping came from.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PayloadOrigin {
 	/// Inferred from parameter types or Mountain field readers.
-	Derived { Evidence:String },
+	Derived { Evidence: String },
 
 	/// Authored mapping validated against upstream parameters.
-	Authored { Reason:String, Provenance:String },
+	Authored { Reason: String, Provenance: String },
 }
 
 /// One typed authored exception.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Exception {
 	/// Stable key (`Shape/Method` or bare method name).
-	pub Key:String,
+	pub Key: String,
 
 	/// Kind of exception (`WireOverride`, `LegacyWire`, `PayloadShape`).
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Authored value (wire name or payload kind).
-	pub Value:String,
+	pub Value: String,
 
 	/// Human reason kept in the policy.
-	pub Reason:String,
+	pub Reason: String,
 
 	/// Policy provenance path.
-	pub Provenance:String,
+	pub Provenance: String,
 }
 
 /// One parsed Mountain match arm (top-level handler patterns).
 #[derive(Clone, Debug)]
 struct Arm {
-	File:String,
+	File: String,
 
-	Line:usize,
+	Line: usize,
 
-	End:usize,
+	End: usize,
 
-	Literals:Vec<String>,
+	Literals: Vec<String>,
 }
 
 /// One contiguous `//` comment block.
 #[derive(Clone, Debug)]
 struct Comment {
-	File:String,
+	File: String,
 
-	Start:usize,
+	Start: usize,
 
-	End:usize,
+	End: usize,
 
-	Text:String,
+	Text: String,
 }
 
 /// Index of Mountain customer wire literals, arms, comments and routes.
 #[derive(Clone, Debug, Default)]
 pub struct MountainIndex {
-	Files:BBTreeMap<String, String>,
+	Files: BBTreeMap<String, String>,
 
-	Literals:BBTreeMap<String, BBTreeSet<String>>,
+	Literals: BBTreeMap<String, BBTreeSet<String>>,
 
-	Arms:Vec<Arm>,
+	Arms: Vec<Arm>,
 
-	Comments:Vec<Comment>,
+	Comments: Vec<Comment>,
 
-	RouteGroups:BBTreeMap<String, BBTreeSet<String>>,
+	RouteGroups: BBTreeMap<String, BBTreeSet<String>>,
 
-	RouteAliases:BBTreeMap<String, BBTreeSet<String>>,
+	RouteAliases: BBTreeMap<String, BBTreeSet<String>>,
 
-	FieldReads:BBTreeSet<String>,
+	FieldReads: BBTreeSet<String>,
 }
 
 /// Complete inference result plus validation findings.
 #[derive(Clone, Debug, Default)]
 pub struct Inference {
 	/// Final wire name for every upstream `Shape/Method` key.
-	pub WireByKey:BBTreeMap<String, String>,
+	pub WireByKey: BBTreeMap<String, String>,
 
 	/// Origin of every wire name.
-	pub WireOrigins:BBTreeMap<String, WireOrigin>,
+	pub WireOrigins: BBTreeMap<String, WireOrigin>,
 
 	/// Derived minimal ambiguity set (`<Shape>.<bare>` wire rule).
-	pub AmbiguousNames:BBTreeSet<String>,
+	pub AmbiguousNames: BBTreeSet<String>,
 
 	/// Derived SCM surfaces (`$scm:<bare>` rule).
-	pub SCMSurfaces:BBTreeSet<String>,
+	pub SCMSurfaces: BBTreeSet<String>,
 
 	/// Payload mapping for every upstream method key that has a derived or
 	/// authored mapping; methods absent use `Positional`.
-	pub PayloadByKey:BBTreeMap<String, Value>,
+	pub PayloadByKey: BBTreeMap<String, Value>,
 
 	/// Payload mapping keyed by bare method name (legacy aliases included).
-	pub PayloadByMethod:BBTreeMap<String, Value>,
+	pub PayloadByMethod: BBTreeMap<String, Value>,
 
 	/// Origin for every payload row key.
-	pub PayloadOrigins:BBTreeMap<String, PayloadOrigin>,
+	pub PayloadOrigins: BBTreeMap<String, PayloadOrigin>,
 
 	/// Legacy payload aliases derived from matching wire names.
-	pub LegacyPayloadAliases:BBTreeMap<String, String>,
+	pub LegacyPayloadAliases: BBTreeMap<String, String>,
 
 	/// Typed authored exceptions that remain after inference.
-	pub Exceptions:Vec<Exception>,
+	pub Exceptions: Vec<Exception>,
 
 	/// Stale or invalid authored policy rows (hard errors).
-	pub Errors:Vec<String>,
+	pub Errors: Vec<String>,
 
 	/// Non-fatal drift/redundancy findings.
-	pub Findings:Vec<String>,
+	pub Findings: Vec<String>,
 
 	/// Counts for provenance/reporting.
-	pub InferredWireCount:usize,
+	pub InferredWireCount: usize,
 
-	pub AuthoredWireCount:usize,
+	pub AuthoredWireCount: usize,
 
-	pub InferredPayloadCount:usize,
+	pub InferredPayloadCount: usize,
 
-	pub AuthoredPayloadCount:usize,
+	pub AuthoredPayloadCount: usize,
 
-	pub LegacyAliasCount:usize,
+	pub LegacyAliasCount: usize,
 
-	pub AuthoredOwnershipCount:usize,
+	pub AuthoredOwnershipCount: usize,
 }
 
 /// Read all Mountain customer Rust sources and build the inference index.
@@ -192,14 +192,14 @@ pub struct Inference {
 ///
 /// Returns a message when the Mountain source directory or one of its `.rs`
 /// files cannot be read.
-pub fn ReadMountain(LandRoot:&Path) -> Result<MountainIndex, String> {
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
+pub fn ReadMountain(LandRoot: &Path) -> Result<MountainIndex, String> {
+	let mut Files: Vec<std::path::PathBuf> = Vec::new();
 
 	CollectFiles(&LandRoot.join(MountainSource), &mut Files)?;
 
 	Files.sort();
 
-	let mut Texts:Vec<(String, String)> = Vec::new();
+	let mut Texts: Vec<(String, String)> = Vec::new();
 
 	for Path in Files {
 		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
@@ -216,9 +216,9 @@ pub fn ReadMountain(LandRoot:&Path) -> Result<MountainIndex, String> {
 }
 
 fn CollectFiles(
-	Directory:&Path,
+	Directory: &Path,
 
-	Out:&mut Vec<std::path::PathBuf>,
+	Out: &mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Directory).map_err(|Why| {
 		format!(
@@ -245,13 +245,13 @@ fn CollectFiles(
 	Ok(())
 }
 
-fn NormalizePath(Path:&Path) -> String {
+fn NormalizePath(Path: &Path) -> String {
 	Path.to_string_lossy().replace('\\', "/").to_ascii_lowercase()
 }
 
 /// Build the index from already-read `(normalized path, text)` pairs. Tests
 /// use this to exercise inference without touching the filesystem.
-pub fn ParseMountainSources(Texts:&[(String, String)]) -> MountainIndex {
+pub fn ParseMountainSources(Texts: &[(String, String)]) -> MountainIndex {
 	let mut Index = MountainIndex::default();
 
 	for (File, Text) in Texts {
@@ -283,17 +283,17 @@ pub fn ParseMountainSources(Texts:&[(String, String)]) -> MountainIndex {
 	Index
 }
 
-fn IsHandler(File:&str) -> bool {
+fn IsHandler(File: &str) -> bool {
 	File.contains("/track/effect/createeffectforrequest/")
 		|| File.contains("/rpc/cocoon/cocoonservice/protocol/genericrequest/")
 		|| File
 			.contains("/rpc/cocoon/cocoonservice/protocol/genericnotification/")
 }
 
-fn ExtractQuoted(Text:&str) -> Vec<String> {
-	let Chars:Vec<char> = Text.chars().collect();
+fn ExtractQuoted(Text: &str) -> Vec<String> {
+	let Chars: Vec<char> = Text.chars().collect();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Position = 0usize;
 
@@ -442,8 +442,8 @@ fn ExtractQuoted(Text:&str) -> Vec<String> {
 	Out
 }
 
-fn ParseArms(File:&str, Text:&str, Index:&mut MountainIndex) {
-	let Lines:Vec<&str> = Text.lines().collect();
+fn ParseArms(File: &str, Text: &str, Index: &mut MountainIndex) {
+	let Lines: Vec<&str> = Text.lines().collect();
 
 	let mut Offset = 0usize;
 
@@ -466,7 +466,7 @@ fn ParseArms(File:&str, Text:&str, Index:&mut MountainIndex) {
 		{
 			let mut End = Offset;
 
-			let mut Literals:Vec<String> = Vec::new();
+			let mut Literals: Vec<String> = Vec::new();
 
 			while End < Lines.len() && End < Offset + 24 {
 				let Line = Lines[End];
@@ -493,17 +493,17 @@ fn ParseArms(File:&str, Text:&str, Index:&mut MountainIndex) {
 			}
 
 			if !Literals.is_empty() {
-				let mut Unique:BBTreeSet<String> = BBTreeSet::new();
+				let mut Unique: BBTreeSet<String> = BBTreeSet::new();
 
 				for Literal in Literals {
 					Unique.insert(Literal);
 				}
 
 				Index.Arms.push(Arm {
-					File:File.to_string(),
-					Line:Offset + 1,
-					End:End + 1,
-					Literals:Unique.into_iter().collect(),
+					File: File.to_string(),
+					Line: Offset + 1,
+					End: End + 1,
+					Literals: Unique.into_iter().collect(),
 				});
 			}
 
@@ -516,8 +516,8 @@ fn ParseArms(File:&str, Text:&str, Index:&mut MountainIndex) {
 	}
 }
 
-fn ParseComments(File:&str, Text:&str, Index:&mut MountainIndex) {
-	let Lines:Vec<&str> = Text.lines().collect();
+fn ParseComments(File: &str, Text: &str, Index: &mut MountainIndex) {
+	let Lines: Vec<&str> = Text.lines().collect();
 
 	let mut Offset = 0usize;
 
@@ -530,7 +530,7 @@ fn ParseComments(File:&str, Text:&str, Index:&mut MountainIndex) {
 
 		let Start = Offset;
 
-		let mut Block:Vec<&str> = Vec::new();
+		let mut Block: Vec<&str> = Vec::new();
 
 		while Offset < Lines.len() && Lines[Offset].trim().starts_with("//") {
 			Block.push(Lines[Offset]);
@@ -539,15 +539,15 @@ fn ParseComments(File:&str, Text:&str, Index:&mut MountainIndex) {
 		}
 
 		Index.Comments.push(Comment {
-			File:File.to_string(),
-			Start:Start + 1,
-			End:Offset,
-			Text:Block.join("\n"),
+			File: File.to_string(),
+			Start: Start + 1,
+			End: Offset,
+			Text: Block.join("\n"),
 		});
 	}
 }
 
-fn ParseRoutes(Text:&str, Index:&mut MountainIndex) {
+fn ParseRoutes(Text: &str, Index: &mut MountainIndex) {
 	let Bytes = Text.as_bytes();
 
 	let mut Offset = 0usize;
@@ -624,12 +624,12 @@ fn ParseRoutes(Text:&str, Index:&mut MountainIndex) {
 	}
 }
 
-fn SplitCamel(Text:&str) -> Vec<String> {
-	let mut Words:Vec<String> = Vec::new();
+fn SplitCamel(Text: &str) -> Vec<String> {
+	let mut Words: Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 
-	let Chars:Vec<char> = Text.chars().collect();
+	let Chars: Vec<char> = Text.chars().collect();
 
 	for (Position, Character) in Chars.iter().enumerate() {
 		if Character.is_ascii_uppercase()
@@ -656,7 +656,7 @@ fn SplitCamel(Text:&str) -> Vec<String> {
 	Words
 }
 
-fn MethodTokens(Method:&str) -> Vec<String> {
+fn MethodTokens(Method: &str) -> Vec<String> {
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
 	let Normalized = Bare.replace("WebviewView", "View");
@@ -664,7 +664,7 @@ fn MethodTokens(Method:&str) -> Vec<String> {
 	SplitCamel(&Normalized)
 }
 
-fn WireTokens(Wire:&str) -> Vec<String> {
+fn WireTokens(Wire: &str) -> Vec<String> {
 	let Bare = Wire.strip_prefix('$').unwrap_or(Wire);
 
 	let WithoutPrefix = match Bare.find(':') {
@@ -681,7 +681,7 @@ fn WireTokens(Wire:&str) -> Vec<String> {
 	)
 }
 
-fn TokensMatch(Method:&str, Wire:&str) -> bool {
+fn TokensMatch(Method: &str, Wire: &str) -> bool {
 	let MethodParts = MethodTokens(Method);
 
 	let WireParts = WireTokens(Wire);
@@ -699,14 +699,14 @@ fn TokensMatch(Method:&str, Wire:&str) -> bool {
 	false
 }
 
-fn IsWireShaped(Wire:&str) -> bool {
+fn IsWireShaped(Wire: &str) -> bool {
 	Wire.starts_with('$') || Wire.contains('.') || Wire.contains(':')
 }
 
 fn ShapeMethods(
-	Upstream:&BBTreeMap<String, (String, String, Method_Fact)>,
+	Upstream: &BBTreeMap<String, (String, String, Method_Fact)>,
 ) -> BBTreeMap<String, BBTreeSet<String>> {
-	let mut Out:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
 		Out.entry(Shape.clone())
@@ -718,13 +718,13 @@ fn ShapeMethods(
 }
 
 fn ShapeFiles(
-	Upstream:&BBTreeMap<String, (String, String, Method_Fact)>,
+	Upstream: &BBTreeMap<String, (String, String, Method_Fact)>,
 
-	Index:&MountainIndex,
+	Index: &MountainIndex,
 ) -> BBTreeMap<String, BBTreeSet<String>> {
 	let Shapes = ShapeMethods(Upstream);
 
-	let mut Out:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Shape in Shapes.keys() {
 		let Core = Shape
@@ -734,7 +734,7 @@ fn ShapeFiles(
 			.unwrap_or(Shape)
 			.to_ascii_lowercase();
 
-		let mut Files:BBTreeSet<String> = BBTreeSet::new();
+		let mut Files: BBTreeSet<String> = BBTreeSet::new();
 
 		for (File, Text) in &Index.Files {
 			if !IsHandler(File) {
@@ -763,7 +763,7 @@ fn ShapeFiles(
 	Out
 }
 
-fn RelativeSourcePath(File:&str) -> String {
+fn RelativeSourcePath(File: &str) -> String {
 	match File.find("/source/") {
 		Some(Position) => File[Position + "/source/".len()..].to_string(),
 
@@ -771,7 +771,7 @@ fn RelativeSourcePath(File:&str) -> String {
 	}
 }
 
-fn SourceDomain(File:&str) -> String {
+fn SourceDomain(File: &str) -> String {
 	let Relative = RelativeSourcePath(File);
 
 	if let Some(Position) = Relative.find("/createeffectforrequest/") {
@@ -801,11 +801,11 @@ fn SourceDomain(File:&str) -> String {
 /// appears in more than one non-route Mountain source (a wire collision such
 /// as `clear` or `show`).
 pub fn DeriveAmbiguousNames(
-	Upstream:&BBTreeMap<String, (String, String, Method_Fact)>,
+	Upstream: &BBTreeMap<String, (String, String, Method_Fact)>,
 
-	Index:&MountainIndex,
+	Index: &MountainIndex,
 ) -> BBTreeSet<String> {
-	let mut BareShapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut BareShapes: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
 		BareShapes
@@ -814,7 +814,7 @@ pub fn DeriveAmbiguousNames(
 			.insert(Shape.clone());
 	}
 
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+	let mut Out: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Bare, Shapes) in BareShapes {
 		let mut Qualified = false;
@@ -831,9 +831,9 @@ pub fn DeriveAmbiguousNames(
 			continue;
 		}
 
-		let mut HandlerDomains:BBTreeSet<String> = BBTreeSet::new();
+		let mut HandlerDomains: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut SourceDomains:BBTreeSet<String> = BBTreeSet::new();
+		let mut SourceDomains: BBTreeSet<String> = BBTreeSet::new();
 
 		if let Some(Files) = Index.Literals.get(&Bare) {
 			for File in Files {
@@ -863,7 +863,9 @@ pub fn DeriveAmbiguousNames(
 /// `ChannelRouteMap` routes the `$scm:` prefix), so every `$` method of a
 /// listed shape is relayed as `$scm:<bare>` regardless of which Mountain
 /// handler currently names that wire.
-pub fn DeriveSCMSurfaces(Policy:&ProtocolPolicy::MainThreadProtocolPolicy) -> BBTreeSet<String> {
+pub fn DeriveSCMSurfaces(
+	Policy: &ProtocolPolicy::MainThreadProtocolPolicy,
+) -> BBTreeSet<String> {
 	Policy
 		.WireDerivation
 		.SCMSurfaces
@@ -873,13 +875,13 @@ pub fn DeriveSCMSurfaces(Policy:&ProtocolPolicy::MainThreadProtocolPolicy) -> BB
 }
 
 fn DefaultWire(
-	Shape:&str,
+	Shape: &str,
 
-	Method:&str,
+	Method: &str,
 
-	Ambiguous:&BBTreeSet<String>,
+	Ambiguous: &BBTreeSet<String>,
 
-	SCMSurfaces:&BBTreeSet<String>,
+	SCMSurfaces: &BBTreeSet<String>,
 ) -> String {
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
@@ -895,27 +897,27 @@ fn DefaultWire(
 }
 
 fn WireCandidates(
-	Shape:&str,
+	Shape: &str,
 
-	Method:&str,
+	Method: &str,
 
-	Index:&MountainIndex,
+	Index: &MountainIndex,
 
-	ShapeFiles:&BBTreeMap<String, BBTreeSet<String>>,
+	ShapeFiles: &BBTreeMap<String, BBTreeSet<String>>,
 
-	AllShapeMethods:&BBTreeMap<String, BBTreeSet<String>>,
+	AllShapeMethods: &BBTreeMap<String, BBTreeSet<String>>,
 
-	Ambiguous:&BBTreeSet<String>,
+	Ambiguous: &BBTreeSet<String>,
 
-	SCMSurfaces:&BBTreeSet<String>,
+	SCMSurfaces: &BBTreeSet<String>,
 ) -> BBTreeMap<String, BBTreeSet<String>> {
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
 	let Default = DefaultWire(Shape, Method, Ambiguous, SCMSurfaces);
 
-	let mut Candidates:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Candidates: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
-	let mut Excluded:BBTreeSet<String> = BBTreeSet::new();
+	let mut Excluded: BBTreeSet<String> = BBTreeSet::new();
 
 	for Value in [
 		Default.as_str(),
@@ -938,7 +940,7 @@ fn WireCandidates(
 
 	let Files = ShapeFiles.get(Shape);
 
-	let mut Add = |Wire:&str, Source:String| {
+	let mut Add = |Wire: &str, Source: String| {
 		if Wire.is_empty() || Excluded.contains(Wire) || !IsWireShaped(Wire) {
 			return;
 		}
@@ -1047,7 +1049,7 @@ fn WireCandidates(
 	}
 
 	if Shape == "MainThreadFileSystemShape" {
-		let FSCandidates:BBTreeSet<String> = Candidates
+		let FSCandidates: BBTreeSet<String> = Candidates
 			.keys()
 			.filter(|Wire| Wire.starts_with("fs."))
 			.cloned()
@@ -1061,10 +1063,10 @@ fn WireCandidates(
 	Candidates
 }
 
-fn ExtractBackticked(Text:&str) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+fn ExtractBackticked(Text: &str) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
-	let Parts:Vec<&str> = Text.split('`').collect();
+	let Parts: Vec<&str> = Text.split('`').collect();
 
 	for (Position, Part) in Parts.iter().enumerate() {
 		if Position % 2 == 1
@@ -1078,7 +1080,7 @@ fn ExtractBackticked(Text:&str) -> Vec<String> {
 	Out
 }
 
-fn Params(Fact:&Method_Fact) -> Vec<Value> {
+fn Params(Fact: &Method_Fact) -> Vec<Value> {
 	Fact.Params
 		.iter()
 		.map(|Param| {
@@ -1092,22 +1094,22 @@ fn Params(Fact:&Method_Fact) -> Vec<Value> {
 		.collect()
 }
 
-fn ParamName(Param:&Value) -> String {
+fn ParamName(Param: &Value) -> String {
 	Param.get("name").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
-fn ParamType(Param:&Value) -> String {
+fn ParamType(Param: &Value) -> String {
 	Param.get("type").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 fn InferPayload(
-	Shape:&str,
+	Shape: &str,
 
-	Method:&str,
+	Method: &str,
 
-	Fact:&Method_Fact,
+	Fact: &Method_Fact,
 
-	Index:&MountainIndex,
+	Index: &MountainIndex,
 ) -> Option<(Value, String)> {
 	let Parameters = Params(Fact);
 
@@ -1142,7 +1144,7 @@ fn InferPayload(
 
 	if Shape == "MainThreadFileSystemShape" {
 		if let Some(Fields) = {
-			let Eliminated:Option<Vec<(&str, usize)>> = match Bare {
+			let Eliminated: Option<Vec<(&str, usize)>> = match Bare {
 				"delete" => Some(vec![("uri", 0), ("path", 0), ("options", 1)]),
 
 				"rename" | "copy" => {
@@ -1171,7 +1173,7 @@ fn InferPayload(
 		}
 	}
 
-	let Alias = |Name:&str| -> Option<Vec<String>> {
+	let Alias = |Name: &str| -> Option<Vec<String>> {
 		match (Shape, Bare, Name) {
 			(
 				"MainThreadTerminalServiceShape",
@@ -1235,9 +1237,9 @@ fn InferPayload(
 }
 
 fn PayloadEquals(
-	Authored:&ProtocolPolicy::PayloadShape,
+	Authored: &ProtocolPolicy::PayloadShape,
 
-	Derived:&Value,
+	Derived: &Value,
 ) -> bool {
 	match (
 		&Authored.Kind,
@@ -1275,7 +1277,7 @@ fn PayloadEquals(
 	}
 }
 
-fn ProvenancePath(Key:&str, Kind:&str) -> String {
+fn ProvenancePath(Key: &str, Kind: &str) -> String {
 	format!("{}#{Kind}.{Key}", ProtocolPolicy::Path)
 }
 
@@ -1289,11 +1291,11 @@ fn ProvenancePath(Key:&str, Kind:&str) -> String {
 /// handler accepts, or payload index out of range without an explicit drift
 /// flag).
 pub fn Infer(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&ProtocolPolicy::MainThreadProtocolPolicy,
+	Policy: &ProtocolPolicy::MainThreadProtocolPolicy,
 ) -> Result<Inference, String> {
 	let Index = ReadMountain(LandRoot)?;
 
@@ -1302,15 +1304,15 @@ pub fn Infer(
 
 /// Pure inference over an already-built Mountain index. Tests use this.
 pub fn InferWithIndex(
-	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&ProtocolPolicy::MainThreadProtocolPolicy,
+	Policy: &ProtocolPolicy::MainThreadProtocolPolicy,
 
-	Index:&MountainIndex,
+	Index: &MountainIndex,
 ) -> Result<Inference, String> {
 	let mut Result = Inference::default();
 
-	let mut Upstream:BBTreeMap<String, (String, String, Method_Fact)> =
+	let mut Upstream: BBTreeMap<String, (String, String, Method_Fact)> =
 		BBTreeMap::new();
 
 	for Shape in Facts.Shapes.iter() {
@@ -1394,7 +1396,7 @@ pub fn InferWithIndex(
 				Result.WireOrigins.insert(
 					Key.clone(),
 					WireOrigin::Mountain {
-						Evidence:Candidates
+						Evidence: Candidates
 							.values()
 							.next()
 							.map(|Each| Each.iter().cloned().collect())
@@ -1421,11 +1423,11 @@ pub fn InferWithIndex(
 				}
 
 				Result.Exceptions.push(Exception {
-					Key:Key.clone(),
-					Kind:"WireOverride".to_string(),
-					Value:WireName.clone(),
-					Reason:Override.Reason.to_string(),
-					Provenance:ProvenancePath(Key, "WireOverrides"),
+					Key: Key.clone(),
+					Kind: "WireOverride".to_string(),
+					Value: WireName.clone(),
+					Reason: Override.Reason.to_string(),
+					Provenance: ProvenancePath(Key, "WireOverrides"),
 				});
 			}
 
@@ -1439,7 +1441,7 @@ pub fn InferWithIndex(
 				Result.WireOrigins.insert(
 					Key.clone(),
 					WireOrigin::Mountain {
-						Evidence:Sources.iter().cloned().collect(),
+						Evidence: Sources.iter().cloned().collect(),
 					},
 				);
 
@@ -1500,11 +1502,11 @@ pub fn InferWithIndex(
 		Result.WireByKey.insert(Key.to_string(), WireName.clone());
 
 		Result.Exceptions.push(Exception {
-			Key:Key.to_string(),
-			Kind:"LegacyWire".to_string(),
-			Value:WireName,
+			Key: Key.to_string(),
+			Kind: "LegacyWire".to_string(),
+			Value: WireName,
 			Reason,
-			Provenance:ProvenancePath(Key, "LegacyWireRows"),
+			Provenance: ProvenancePath(Key, "LegacyWireRows"),
 		});
 	}
 
@@ -1546,11 +1548,11 @@ pub fn InferWithIndex(
 		}
 	}
 
-	let mut PayloadByKey:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut PayloadByKey: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut PayloadByMethod:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut PayloadByMethod: BBTreeMap<String, Value> = BBTreeMap::new();
 
-	let mut LegacyPayloadByMethod:BBTreeMap<String, Value> = BBTreeMap::new();
+	let mut LegacyPayloadByMethod: BBTreeMap<String, Value> = BBTreeMap::new();
 
 	for Mapping in PayloadPolicy.iter() {
 		let Key = Mapping.Method;
@@ -1612,7 +1614,7 @@ pub fn InferWithIndex(
 					Result.PayloadOrigins.insert(
 						Key.to_string(),
 						PayloadOrigin::Derived {
-							Evidence:format!("wire-alias:{AliasOf}->{Key}"),
+							Evidence: format!("wire-alias:{AliasOf}->{Key}"),
 						},
 					);
 
@@ -1625,17 +1627,17 @@ pub fn InferWithIndex(
 					Result.PayloadOrigins.insert(
 						Key.to_string(),
 						PayloadOrigin::Authored {
-							Reason:Reason.clone(),
-							Provenance:Provenance.clone(),
+							Reason: Reason.clone(),
+							Provenance: Provenance.clone(),
 						},
 					);
 
 					Result.AuthoredPayloadCount += 1;
 
 					Result.Exceptions.push(Exception {
-						Key:Key.to_string(),
-						Kind:"PayloadShape".to_string(),
-						Value:Kind.to_string(),
+						Key: Key.to_string(),
+						Kind: "PayloadShape".to_string(),
+						Value: Kind.to_string(),
 						Reason,
 						Provenance,
 					});
@@ -1645,7 +1647,7 @@ pub fn InferWithIndex(
 			continue;
 		}
 
-		let Targets:Vec<String> = if Key.contains('/') {
+		let Targets: Vec<String> = if Key.contains('/') {
 			if Upstream.contains_key(Key) {
 				vec![Key.to_string()]
 			} else {
@@ -1709,17 +1711,17 @@ pub fn InferWithIndex(
 			Result.PayloadOrigins.insert(
 				Key.to_string(),
 				PayloadOrigin::Authored {
-					Reason:Reason.clone(),
-					Provenance:Provenance.clone(),
+					Reason: Reason.clone(),
+					Provenance: Provenance.clone(),
 				},
 			);
 
 			Result.AuthoredPayloadCount += 1;
 
 			Result.Exceptions.push(Exception {
-				Key:Key.to_string(),
-				Kind:"PayloadShape".to_string(),
-				Value:Kind.to_string(),
+				Key: Key.to_string(),
+				Kind: "PayloadShape".to_string(),
+				Value: Kind.to_string(),
 				Reason,
 				Provenance,
 			});
@@ -1772,11 +1774,11 @@ pub fn InferWithIndex(
 }
 
 fn Validate_Ownership_Policy(
-	Upstream:&BBTreeMap<String, (String, String, Method_Fact)>,
+	Upstream: &BBTreeMap<String, (String, String, Method_Fact)>,
 
-	Policy:&ProtocolPolicy::MainThreadProtocolPolicy,
+	Policy: &ProtocolPolicy::MainThreadProtocolPolicy,
 
-	Result:&mut Inference,
+	Result: &mut Inference,
 ) {
 	let Ownership = &Policy.Ownership;
 
@@ -1830,10 +1832,10 @@ fn Validate_Ownership_Policy(
 		Result.AuthoredOwnershipCount += 1;
 
 		Result.Exceptions.push(Exception {
-			Key:Key.to_string(),
-			Kind:"OwnershipException".to_string(),
-			Value:Owner.to_string(),
-			Reason:Reason.to_string(),
+			Key: Key.to_string(),
+			Kind: "OwnershipException".to_string(),
+			Value: Owner.to_string(),
+			Reason: Reason.to_string(),
 			Provenance,
 		});
 	}
@@ -1881,10 +1883,10 @@ fn Validate_Ownership_Policy(
 		Result.AuthoredOwnershipCount += 1;
 
 		Result.Exceptions.push(Exception {
-			Key:Key.to_string(),
-			Kind:"RefreshRoute".to_string(),
-			Value:Route.SkyChannel.to_string(),
-			Reason:Reason.to_string(),
+			Key: Key.to_string(),
+			Kind: "RefreshRoute".to_string(),
+			Value: Route.SkyChannel.to_string(),
+			Reason: Reason.to_string(),
 			Provenance,
 		});
 	}
@@ -1950,19 +1952,19 @@ fn Validate_Ownership_Policy(
 		Result.AuthoredOwnershipCount += 1;
 
 		Result.Exceptions.push(Exception {
-			Key:Name.to_string(),
-			Kind:"RawMethodContract".to_string(),
-			Value:Owner.to_string(),
-			Reason:Reason.to_string(),
+			Key: Name.to_string(),
+			Kind: "RawMethodContract".to_string(),
+			Value: Owner.to_string(),
+			Reason: Reason.to_string(),
 			Provenance,
 		});
 	}
 }
 
 fn LegacyRowsWire(
-	Rows:&[ProtocolPolicy::LegacyWireRow],
+	Rows: &[ProtocolPolicy::LegacyWireRow],
 
-	MethodKey:&str,
+	MethodKey: &str,
 ) -> Option<String> {
 	for Row in Rows.iter() {
 		if Row.Key.ends_with(&format!("/{MethodKey}")) || Row.Key == MethodKey {
@@ -1974,13 +1976,13 @@ fn LegacyRowsWire(
 }
 
 fn CleanPayload(
-	Key:&str,
+	Key: &str,
 
-	Mapping:&ProtocolPolicy::PayloadShape,
+	Mapping: &ProtocolPolicy::PayloadShape,
 
-	Parameters:&[Value],
+	Parameters: &[Value],
 
-	Errors:&mut Vec<String>,
+	Errors: &mut Vec<String>,
 ) -> Option<Value> {
 	match &Mapping.Kind {
 		ProtocolPolicy::PayloadKind::Object(Source) => {
@@ -2055,95 +2057,95 @@ mod Tests {
 
 	fn EmptyPolicy() -> ProtocolPolicy::MainThreadProtocolPolicy {
 		ProtocolPolicy::MainThreadProtocolPolicy {
-			WireDerivation:ProtocolPolicy::WireDerivation {
-				SCMSurfaces:&[],
+			WireDerivation: ProtocolPolicy::WireDerivation {
+				SCMSurfaces: &[],
 
-				AmbiguousNames:&[],
+				AmbiguousNames: &[],
 
-				WireOverrides:&[],
+				WireOverrides: &[],
 
-				LegacyWireRows:&[],
+				LegacyWireRows: &[],
 
-				DefaultRule:ProtocolPolicy::DefaultWireRule,
+				DefaultRule: ProtocolPolicy::DefaultWireRule,
 			},
 
-			Ownership:ProtocolPolicy::Ownership {
-				Exceptions:&[],
+			Ownership: ProtocolPolicy::Ownership {
+				Exceptions: &[],
 
-				RefreshRoutes:&[],
+				RefreshRoutes: &[],
 
-				RawMethodContracts:&[],
+				RawMethodContracts: &[],
 			},
 
-			PayloadShapes:&[],
+			PayloadShapes: &[],
 		}
 	}
 
 	fn Sample_Method(
-		Owner:&str,
+		Owner: &str,
 
-		Method:&str,
+		Method: &str,
 
-		Params:Vec<(&str, &str, bool)>,
+		Params: Vec<(&str, &str, bool)>,
 
-		Return:&str,
+		Return: &str,
 	) -> Store::Upstream::VSCodeProtocolMethod::Type {
 		Store::Upstream::VSCodeProtocolMethod::Type {
-			Owner:Owner.to_string(),
+			Owner: Owner.to_string(),
 
-			OwnerKind:"Shape".to_string(),
+			OwnerKind: "Shape".to_string(),
 
-			Method:Method.to_string(),
+			Method: Method.to_string(),
 
-			Channel:Owner.to_string(),
+			Channel: Owner.to_string(),
 
-			Params:Params
+			Params: Params
 				.into_iter()
 				.map(|(Name, Type, Optional)| {
 					Store::Upstream::VSCodeProtocolMethod::VSCodeProtocolParam {
-						Name:Name.to_string(),
-						Type:Type.to_string(),
+						Name: Name.to_string(),
+						Type: Type.to_string(),
 						Optional,
-						Rest:false,
+						Rest: false,
 					}
 				})
 				.collect(),
 
-			ParamTypes:Vec::new(),
+			ParamTypes: Vec::new(),
 
-			Return:Return.to_string(),
+			Return: Return.to_string(),
 
-			ReturnNames:Vec::new(),
+			ReturnNames: Vec::new(),
 
-			ReturnOptionalThenable:false,
+			ReturnOptionalThenable: false,
 
-			ReturnVoid:Return == "void",
+			ReturnVoid: Return == "void",
 
-			TypeParams:Vec::new(),
+			TypeParams: Vec::new(),
 
-			Event:false,
+			Event: false,
 
-			Register:false,
+			Register: false,
 		}
 	}
 
 	fn Sample_Shape(
-		Name:&str,
+		Name: &str,
 
-		Methods:&[&str],
+		Methods: &[&str],
 	) -> Store::Upstream::VSCodeProtocolShape::Type {
 		Store::Upstream::VSCodeProtocolShape::Type {
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Methods:Methods.iter().map(|Each| Each.to_string()).collect(),
+			Methods: Methods.iter().map(|Each| Each.to_string()).collect(),
 		}
 	}
 
 	fn SampleFacts() -> Store::Upstream::VSCodeProtocol::Fact {
 		Store::Upstream::VSCodeProtocol::Fact {
-			Channels:Vec::new(),
+			Channels: Vec::new(),
 
-			Shapes:vec![
+			Shapes: vec![
 				Sample_Shape(
 					"MainThreadExampleShape",
 					&["$show", "$registerThing", "$createThing", "$saveAll"],
@@ -2158,7 +2160,7 @@ mod Tests {
 				),
 			],
 
-			Methods:vec![
+			Methods: vec![
 				Sample_Method(
 					"MainThreadExampleShape",
 					"$show",
@@ -2218,26 +2220,26 @@ mod Tests {
 				),
 			],
 
-			Aliases:Vec::new(),
+			Aliases: Vec::new(),
 
-			ProxyOrder:Vec::new(),
+			ProxyOrder: Vec::new(),
 
-			Proxies:Vec::new(),
+			Proxies: Vec::new(),
 
-			Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
-				Key:"protocol".to_string(),
+			Inventory: Store::Upstream::VSCodeProtocolInventory::Type {
+				Key: "protocol".to_string(),
 
-				Shapes:3,
+				Shapes: 3,
 
-				ShapeNames:Vec::new(),
+				ShapeNames: Vec::new(),
 
-				ShapeMethods:BBTreeMap::new(),
+				ShapeMethods: BBTreeMap::new(),
 
-				DollarMethods:0,
+				DollarMethods: 0,
 
-				RegisterMethods:0,
+				RegisterMethods: 0,
 
-				ProxyIdentifiers:0,
+				ProxyIdentifiers: 0,
 			},
 		}
 	}
@@ -2261,15 +2263,15 @@ mod Tests {
 		let Facts = SampleFacts();
 
 		let Policy = ProtocolPolicy::MainThreadProtocolPolicy {
-			WireDerivation:ProtocolPolicy::WireDerivation {
-				WireOverrides:&[ProtocolPolicy::WireOverride {
-					Key:"MainThreadExampleShape/$show",
+			WireDerivation: ProtocolPolicy::WireDerivation {
+				WireOverrides: &[ProtocolPolicy::WireOverride {
+					Key: "MainThreadExampleShape/$show",
 
-					Wire:"UserInterface.Show",
+					Wire: "UserInterface.Show",
 
-					Reason:"test",
+					Reason: "test",
 
-					Provenance:None,
+					Provenance: None,
 				}],
 
 				..EmptyPolicy().WireDerivation
@@ -2301,15 +2303,15 @@ mod Tests {
 		let Facts = SampleFacts();
 
 		let Policy = ProtocolPolicy::MainThreadProtocolPolicy {
-			WireDerivation:ProtocolPolicy::WireDerivation {
-				WireOverrides:&[ProtocolPolicy::WireOverride {
-					Key:"MainThreadExampleShape/$show",
+			WireDerivation: ProtocolPolicy::WireDerivation {
+				WireOverrides: &[ProtocolPolicy::WireOverride {
+					Key: "MainThreadExampleShape/$show",
 
-					Wire:"UserInterface.Removed",
+					Wire: "UserInterface.Removed",
 
-					Reason:"test",
+					Reason: "test",
 
-					Provenance:None,
+					Provenance: None,
 				}],
 
 				..EmptyPolicy().WireDerivation
@@ -2369,20 +2371,20 @@ mod Tests {
 		let Facts = SampleFacts();
 
 		let Policy = ProtocolPolicy::MainThreadProtocolPolicy {
-			PayloadShapes:&[ProtocolPolicy::PayloadShape {
-				Method:"$delete",
+			PayloadShapes: &[ProtocolPolicy::PayloadShape {
+				Method: "$delete",
 
-				Kind:ProtocolPolicy::PayloadKind::Object(&[("options", 5)]),
+				Kind: ProtocolPolicy::PayloadKind::Object(&[("options", 5)]),
 
-				Legacy:false,
+				Legacy: false,
 
-				AliasOf:"",
+				AliasOf: "",
 
-				AllowOutOfRangeArguments:false,
+				AllowOutOfRangeArguments: false,
 
-				Reason:"test",
+				Reason: "test",
 
-				Provenance:None,
+				Provenance: None,
 			}],
 
 			..EmptyPolicy()
@@ -2396,17 +2398,19 @@ mod Tests {
 	}
 }
 
-
 /// Validates one Exception row: Key is required.
-pub fn Validate_Exception(Body:&Exception) -> Result<(), String> {
+pub fn Validate_Exception(Body: &Exception) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
-		return Err(String::from("CodegenMainThreadProtocolException: Key is required"));
+		return Err(String::from(
+			"CodegenMainThreadProtocolException: Key is required",
+		));
 	}
 
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolException Container kind (`Body = Exception`).
+/// Canonical CodegenMainThreadProtocolException Container kind (`Body =
+/// Exception`).
 Carrier::Define_Container_Kind!(
 	ExceptionKind,
 	"CodegenMainThreadProtocolException",
@@ -2420,16 +2424,38 @@ pub type ExceptionContainer = Carrier::Row<ExceptionKind>;
 impl Exception {
 	/// Wraps this Exception row as one canonical Container row.
 	pub fn As_Container(&self) -> ExceptionContainer {
-		ExceptionContainer::From_Body(format!("CodegenMainThreadProtocolException:{}", self.Key), self.clone())
+		ExceptionContainer::From_Body(
+			format!("CodegenMainThreadProtocolException:{}", self.Key),
+			self.clone(),
+		)
 	}
 }
 
-/// Canonical CodegenMainThreadProtocolInference Container kind (`Body = Inference`).
+/// Canonical CodegenMainThreadProtocolInference Container kind (`Body =
+/// Inference`).
 Carrier::Define_Container_Kind!(
 	InferenceKind,
 	"CodegenMainThreadProtocolInference",
 	Inference,
-	Columns = ["WireByKey", "WireOrigins", "AmbiguousNames", "SCMSurfaces", "PayloadByKey", "PayloadByMethod", "PayloadOrigins", "LegacyPayloadAliases", "Exceptions", "Errors", "Findings", "InferredWireCount", "AuthoredWireCount", "InferredPayloadCount", "AuthoredPayloadCount", "LegacyAliasCount", "AuthoredOwnershipCount"]
+	Columns = [
+		"WireByKey",
+		"WireOrigins",
+		"AmbiguousNames",
+		"SCMSurfaces",
+		"PayloadByKey",
+		"PayloadByMethod",
+		"PayloadOrigins",
+		"LegacyPayloadAliases",
+		"Exceptions",
+		"Errors",
+		"Findings",
+		"InferredWireCount",
+		"AuthoredWireCount",
+		"InferredPayloadCount",
+		"AuthoredPayloadCount",
+		"LegacyAliasCount",
+		"AuthoredOwnershipCount"
+	]
 );
 /// Canonical Container row for one Inference.
 pub type InferenceContainer = Carrier::Row<InferenceKind>;
@@ -2437,17 +2463,31 @@ pub type InferenceContainer = Carrier::Row<InferenceKind>;
 impl Inference {
 	/// Wraps this Inference row as one canonical Container row.
 	pub fn As_Container(&self) -> InferenceContainer {
-		InferenceContainer::From_Body(format!("CodegenMainThreadProtocolInference:{}", self.InferredWireCount), self.clone())
+		InferenceContainer::From_Body(
+			format!(
+				"CodegenMainThreadProtocolInference:{}",
+				self.InferredWireCount
+			),
+			self.clone(),
+		)
 	}
 }
 
-
-/// Canonical CodegenMainThreadProtocolMountainIndex Container kind (`Body = MountainIndex`).
+/// Canonical CodegenMainThreadProtocolMountainIndex Container kind (`Body =
+/// MountainIndex`).
 Carrier::Define_Container_Kind!(
 	MountainIndexKind,
 	"CodegenMainThreadProtocolMountainIndex",
 	MountainIndex,
-	Columns = ["Files", "Literals", "Arms", "Comments", "RouteGroups", "RouteAliases", "FieldReads"]
+	Columns = [
+		"Files",
+		"Literals",
+		"Arms",
+		"Comments",
+		"RouteGroups",
+		"RouteAliases",
+		"FieldReads"
+	]
 );
 /// Canonical Container row for one MountainIndex.
 pub type MountainIndexContainer = Carrier::Row<MountainIndexKind>;
@@ -2455,7 +2495,10 @@ pub type MountainIndexContainer = Carrier::Row<MountainIndexKind>;
 impl MountainIndex {
 	/// Wraps this MountainIndex row as one canonical Container row.
 	pub fn As_Container(&self) -> MountainIndexContainer {
-		MountainIndexContainer::From_Body(String::from("CodegenMainThreadProtocolMountainIndex"), self.clone())
+		MountainIndexContainer::From_Body(
+			String::from("CodegenMainThreadProtocolMountainIndex"),
+			self.clone(),
+		)
 	}
 }
 

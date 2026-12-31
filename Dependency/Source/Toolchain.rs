@@ -18,7 +18,7 @@
 //! - `Rows()` is a pure projection; it never probes a tool or writes a file.
 
 /// The pinned requirement for one tool.
-pub fn Required(Tool:Tool) -> Requirement {
+pub fn Required(Tool: Tool) -> Requirement {
 	let Manifest = crate::Manifest::Static();
 
 	match Tool {
@@ -37,16 +37,13 @@ pub fn Required(Tool:Tool) -> Requirement {
 }
 
 /// Resolve one tool with its pinned requirement.
-pub fn Resolve(Tool:Tool) -> Resolution {
+pub fn Resolve(Tool: Tool) -> Resolution {
 	Hosted::Environment::Toolchain::Resolve::Fn(Tool, Required(Tool))
 }
 
 /// Every diagnostic from resolving every registered tool.
 pub fn Diagnostics() -> Vec<Diagnostic> {
-	Tool::ALL
-		.iter()
-		.flat_map(|Each| Resolve(*Each).Diagnostics)
-		.collect()
+	Tool::ALL.iter().flat_map(|Each| Resolve(*Each).Diagnostics).collect()
 }
 
 /// One Build Plan toolchain requirement row.
@@ -54,15 +51,15 @@ pub fn Diagnostics() -> Vec<Diagnostic> {
 pub struct Row {
 	/// Stable lowercase tool word.
 	#[serde(rename = "tool")]
-	pub Tool:&'static str,
+	pub Tool: &'static str,
 
 	/// Stable requirement text.
 	#[serde(rename = "required")]
-	pub Required:&'static str,
+	pub Required: &'static str,
 
 	/// First executable override variable, empty when none is registered.
 	#[serde(rename = "override")]
-	pub Override:&'static str,
+	pub Override: &'static str,
 }
 
 /// Every tool's requirement row in authored tool order.
@@ -75,9 +72,9 @@ pub fn Rows() -> Vec<Row> {
 				.unwrap_or("");
 
 			Row {
-				Tool:Each.As_Str(),
+				Tool: Each.As_Str(),
 
-				Required:Required(*Each).Text(),
+				Required: Required(*Each).Text(),
 
 				Override,
 			}
@@ -87,12 +84,12 @@ pub fn Rows() -> Vec<Row> {
 
 #[cfg(test)]
 mod Tests {
-	use super::{Required, Rows};
-
 	use Hosted::Environment::Toolchain::{
 		Requirement::Requirement,
 		Tool::Tool,
 	};
+
+	use super::{Required, Rows};
 
 	#[test]
 	fn Requirements_Come_From_The_Pinned_Manifest() {
@@ -144,9 +141,8 @@ mod Tests {
 	}
 }
 
-
 /// Validates one Row row: Tool is required.
-pub fn Validate_Row(Body:&Row) -> Result<(), String> {
+pub fn Validate_Row(Body: &Row) -> Result<(), String> {
 	if Body.Tool.trim().is_empty() {
 		return Err(String::from("DependencyRow: Tool is required"));
 	}
@@ -168,7 +164,10 @@ pub type RowContainer = Carrier::Row<RowKind>;
 impl Row {
 	/// Wraps this Row row as one canonical Container row.
 	pub fn As_Container(&self) -> RowContainer {
-		RowContainer::From_Body(format!("DependencyRow:{}", self.Tool), self.clone())
+		RowContainer::From_Body(
+			format!("DependencyRow:{}", self.Tool),
+			self.clone(),
+		)
 	}
 }
 

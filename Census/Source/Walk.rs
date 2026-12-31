@@ -15,11 +15,7 @@
 //!   comments and strings are counted too.
 
 /// Accumulate the counts for one directory tree into `Out`.
-pub(crate) fn Fn(
-	Directory:&Path,
-
-	Out:&mut Struct,
-) -> Result<(), String> {
+pub(crate) fn Fn(Directory: &Path, Out: &mut Struct) -> Result<(), String> {
 	let Entries = fs::read_dir(Directory).map_err(|Why| {
 		format!("cannot read `{}`: {Why}", Directory.display())
 	})?;
@@ -47,7 +43,8 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		let Text = M!(Take_Ok_Or(Hosted::Scan::File::Text(&Path), Text, _, continue));
+		let Text =
+			M!(Take_Ok_Or(Hosted::Scan::File::Text(&Path), Text, _, continue));
 
 		Out.Files += 1;
 

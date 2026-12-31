@@ -40,7 +40,7 @@ use super::{
 };
 
 /// Bind `Host:Port` and serve `Root` until the listener fails.
-pub fn Fn(Root:&Path, Host:&str, Port:u16) -> std::io::Result<()> {
+pub fn Fn(Root: &Path, Host: &str, Port: u16) -> std::io::Result<()> {
 	let Root = Root.to_path_buf();
 
 	let Host = Host.to_string();
@@ -49,11 +49,11 @@ pub fn Fn(Root:&Path, Host:&str, Port:u16) -> std::io::Result<()> {
 }
 
 async fn Serve_Async(
-	Root:PathBuf,
+	Root: PathBuf,
 
-	Host:String,
+	Host: String,
 
-	Port:u16,
+	Port: u16,
 ) -> std::io::Result<()> {
 	let Listener = tokio::net::TcpListener::bind((Host.as_str(), Port)).await?;
 
@@ -66,9 +66,9 @@ async fn Serve_Async(
 
 /// Accept connections from an already-bound listener until it fails.
 pub async fn Serve_Listener(
-	Listener:tokio::net::TcpListener,
+	Listener: tokio::net::TcpListener,
 
-	Root:PathBuf,
+	Root: PathBuf,
 ) -> std::io::Result<()> {
 	let Root = Arc::new(Root);
 
@@ -99,7 +99,7 @@ pub async fn Serve_Listener(
 }
 
 /// Answer one connection: GET/HEAD only, static file or 400/404/405.
-pub fn Handle(Stream:&mut TcpStream, Root:&Path) -> std::io::Result<()> {
+pub fn Handle(Stream: &mut TcpStream, Root: &Path) -> std::io::Result<()> {
 	let Some(Request) = Request::Read(Stream) else {
 		return Response::Write_Status(
 			Stream,
@@ -147,7 +147,7 @@ pub fn Handle(Stream:&mut TcpStream, Root:&Path) -> std::io::Result<()> {
 }
 
 /// Resolve the mapped candidates, then the extensionless page fallback.
-pub fn Match_File(Root:&Path, Pathname:&str) -> Option<PathBuf> {
+pub fn Match_File(Root: &Path, Pathname: &str) -> Option<PathBuf> {
 	for Each in MapPath::Fn(Pathname) {
 		if let Some(File) = Resolve::Fn(Root, &Each) {
 			return Some(File);
@@ -164,9 +164,9 @@ pub fn Match_File(Root:&Path, Pathname:&str) -> Option<PathBuf> {
 		if let Some(File) = Resolve::Fn(
 			Root,
 			&Candidate {
-				Base:Base::Host,
+				Base: Base::Host,
 
-				Relative:format!("{Clean}/index.html"),
+				Relative: format!("{Clean}/index.html"),
 			},
 		) {
 			return Some(File);
@@ -174,7 +174,7 @@ pub fn Match_File(Root:&Path, Pathname:&str) -> Option<PathBuf> {
 	}
 
 	let Index =
-		Candidate { Base:Base::Host, Relative:String::from("index.html") };
+		Candidate { Base: Base::Host, Relative: String::from("index.html") };
 
 	Resolve::Fn(Root, &Index)
 }

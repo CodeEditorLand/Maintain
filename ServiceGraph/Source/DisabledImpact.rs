@@ -14,16 +14,14 @@
 /// Services left without registrant by disabling `Modules` while outside
 /// consumers remain.
 pub fn Fn(
-	Graph:&crate::Graph::ServiceGraphGraphRow,
+	Graph: &crate::Graph::ServiceGraphGraphRow,
 
-	Modules:&[String],
+	Modules: &[String],
 ) -> Vec<crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry> {
-	let Disabled:BBTreeSet<String> = Modules
-		.iter()
-		.map(|Each| crate::NormalizeModule::Fn(Each))
-		.collect();
+	let Disabled: BBTreeSet<String> =
+		Modules.iter().map(|Each| crate::NormalizeModule::Fn(Each)).collect();
 
-	let mut Affected:Vec<(String, BBTreeSet<String>)> = Vec::new();
+	let mut Affected: Vec<(String, BBTreeSet<String>)> = Vec::new();
 
 	for Registration in &Graph.Registrations {
 		if !Disabled.contains(&Registration.registrant) {
@@ -59,7 +57,7 @@ pub fn Fn(
 			continue;
 		}
 
-		let Outside:BBTreeSet<String> = Graph
+		let Outside: BBTreeSet<String> = Graph
 			.Consumers
 			.iter()
 			.filter(|Consumer| {
@@ -74,13 +72,15 @@ pub fn Fn(
 			continue;
 		}
 
-		Impact.push(crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry {
-			service:Service,
+		Impact.push(
+			crate::DisabledImpactEntry::ServiceGraphDisabledImpactEntry {
+				service: Service,
 
-			registrants:DisabledRegistrants.into_iter().collect(),
+				registrants: DisabledRegistrants.into_iter().collect(),
 
-			consumersOutside:Outside.into_iter().collect(),
-		});
+				consumersOutside: Outside.into_iter().collect(),
+			},
+		);
 	}
 
 	Impact.sort_by(|Left, Right| Left.service.cmp(&Right.service));

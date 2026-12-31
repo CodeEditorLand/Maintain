@@ -22,22 +22,24 @@
 //!   decoded at load; exported interfaces, arrays, row order and values are
 //!   unchanged. `RenderAdapters::Fn(Rows:&[Route::Struct]) -> Type<String>`
 //!   renders `ReverseAdapters` the same way with a shared
-//!   `Key`/`Shape`/`Proxy`/`Parameters`/`Codecs` string pool, positional
-//!   rows and flat parameter/codec index arrays; the shared write stage gates
-//!   each changed `.ts` output once at its real path.
+//!   `Key`/`Shape`/`Proxy`/`Parameters`/`Codecs` string pool, positional rows
+//!   and flat parameter/codec index arrays; the shared write stage gates each
+//!   changed `.ts` output once at its real path.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and
-//!   the ExtHost protocol projection through `DeriveReverse::Reverse::Fn::Derive`,
-//!   render every output, write
+//!   the ExtHost protocol projection through
+//!   `DeriveReverse::Reverse::Fn::Derive`, render every output, write
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
-//!   `Generator::Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
-//!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
-//!   their bytes differ and `DryRun` is false; the changed authored policy is
-//!   type-checked once through `Table::Validate` because it is written
-//!   directly, while the shared write stage gates the emitted `.ts` outputs.
+//!   `Generator::Codegen::Engine::Emit::Write`, and write the `RouteFacts`
+//!   section of `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts`
+//!   only when their bytes differ and `DryRun` is false; the changed authored
+//!   policy is type-checked once through `Table::Validate` because it is
+//!   written directly, while the shared write stage gates the emitted `.ts`
+//!   outputs.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
-//!   (mechanism: `DeriveReverse::Reverse::Fn::Derive` ignores the generated section).
+//!   (mechanism: `DeriveReverse::Reverse::Fn::Derive` ignores the generated
+//!   section).
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
 //!   `Rows`).
@@ -63,8 +65,8 @@
 //!   authored sections.
 //!
 //! Because: the manifest and the fact section are pure projections of
-//! `DeriveReverse::Reverse`, so the build and `Codegen --Check` compare the same
-//! bytes.
+//! `DeriveReverse::Reverse`, so the build and `Codegen --Check` compare the
+//! same bytes.
 //!
 //! Schema index: `Reverse` declares its children and owns no definition of its
 //! own.

@@ -60,8 +60,8 @@
 //!   `DefineChannels!` invocation; macro-generated wires are invisible.
 //! - `Claims` parses only the legacy `Rows` const shape when given generated
 //!   claim text; the canonical claim rows are `Store::Upstream::EffectClaim`
-//!   rows (projected into SurfaceDescriptor Effect rows); `Claims`,
-//!   `Kinds`, `Matches` and `Domain` helpers are not evaluated.
+//!   rows (projected into SurfaceDescriptor Effect rows); `Claims`, `Kinds`,
+//!   `Matches` and `Domain` helpers are not evaluated.
 //! - `Routes` reads only string literals of the `Routes` static; a
 //!   `Store::Foundation::Vocabulary::IPC::<Name>` path key is not resolved to
 //!   its wire.

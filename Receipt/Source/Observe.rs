@@ -25,28 +25,28 @@
 /// Returns `Fault::Enum::Tree` when `Facts` cannot be loaded, and
 /// `Fault::Enum::Write` when the receipt cannot be serialised or written.
 pub fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Subject:&str,
+	Subject: &str,
 
-	Variant:&str,
+	Variant: &str,
 
-	Tree:&Path,
+	Tree: &Path,
 
-	Facts:&Path,
+	Facts: &Path,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
 	let Facts = ::Resolve::Load::Fn(Facts)
 		.map_err(|Each| Fault::ReceiptFaultEnum::Tree(format!("{Each}")))?;
 
 	let mut Observed = {
-		let Eliminated:Vec<Observed::ReceiptObserved> = Facts
+		let Eliminated: Vec<Observed::ReceiptObserved> = Facts
 			.Services
 			.par_iter()
 			.map(|Each| {
 				let At = Tree.join(&Each.Module);
 
 				Observed::ReceiptObserved {
-					Digest:match Hosted::Digest::Stream::Read(&At) {
+					Digest: match Hosted::Digest::Stream::Read(&At) {
 						Ok((Digest, _)) => Digest,
 
 						// A service whose module is absent is recorded as
@@ -54,7 +54,7 @@ pub fn Fn(
 						// indistinguishable from a row that passed.
 						Err(_) => String::from("absent"),
 					},
-					ID:Each.ID.clone(),
+					ID: Each.ID.clone(),
 				}
 			})
 			.collect();
@@ -67,13 +67,13 @@ pub fn Fn(
 	let Receipt = Type::ReceiptReceipt {
 		Observed,
 
-		Schema:Schema::Const.to_string(),
+		Schema: Schema::Const.to_string(),
 
-		Subject:Subject.to_string(),
+		Subject: Subject.to_string(),
 
-		Variant:Variant.to_string(),
+		Variant: Variant.to_string(),
 
-		Verdict:String::from("observed"),
+		Verdict: String::from("observed"),
 	};
 
 	super::Persist::Fn(Path, &Receipt)

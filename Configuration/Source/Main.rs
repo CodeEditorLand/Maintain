@@ -42,7 +42,7 @@
 /// keeps a per-thread free list, so a worker's allocation is not handed to
 /// another thread's arena on the next file.
 #[global_allocator]
-static Allocator:mimalloc::MiMalloc = mimalloc::MiMalloc;
+static Allocator: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 Hosted::CLI_Main!(CLI);
 

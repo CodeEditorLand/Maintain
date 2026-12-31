@@ -14,21 +14,20 @@
 //!
 //! - Does not validate a declared `RunConfig`; it is returned unchanged,
 //!   including a zero port.
-//! - Does not read the default from
-//!   `RunFallback::Port::DefaultLiveReloadPort`; the literal `3001`
-//!   is repeated here.
+//! - Does not read the default from `RunFallback::Port::DefaultLiveReloadPort`;
+//!   the literal `3001` is repeated here.
 
 /// The run settings of one profile, or the defaults.
-pub fn Fn(Profile:&Profile) -> RunProfileConfig {
+pub fn Fn(Profile: &Profile) -> RunProfileConfig {
 	Profile.RunConfig.clone().unwrap_or({
 		RunProfileConfig {
-			Features:None,
+			Features: None,
 
-			HotReload:true,
+			HotReload: true,
 
-			LiveReloadPort:3001,
+			LiveReloadPort: 3001,
 
-			Watch:true,
+			Watch: true,
 		}
 	})
 }

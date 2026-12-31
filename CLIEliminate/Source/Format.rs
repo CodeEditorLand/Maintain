@@ -28,7 +28,7 @@
 /// Returns `None` when the Land root cannot be resolved, the config path is
 /// not UTF-8, `rustfmt` cannot run, or its exit code is non-zero or its
 /// output is empty.
-pub fn Fn(Source:&str) -> Option<String> {
+pub fn Fn(Source: &str) -> Option<String> {
 	let Root = ::Runtime::Root::Fn::Fn().ok()?;
 
 	let Config = Root.join("rustfmt.toml");

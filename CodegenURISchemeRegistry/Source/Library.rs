@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules URISchemeRegistry;
-//!   callers reach them through the external crate path `::CodegenURISchemeRegistry::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   URISchemeRegistry; callers reach them through the external crate path
+//!   `::CodegenURISchemeRegistry::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

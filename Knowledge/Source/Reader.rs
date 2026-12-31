@@ -35,9 +35,9 @@ pub mod Read;
 
 /// One opened database, with the metadata that names it.
 pub struct KnowledgeReader {
-	Store:ReadOnly::KnowledgeReadOnly,
+	Store: ReadOnly::KnowledgeReadOnly,
 
-	Metadata:Record::Metadata::RecordMetadata,
+	Metadata: Record::Metadata::RecordMetadata,
 }
 
 use crate::{ReadOnly, Record};

@@ -16,7 +16,7 @@
 
 /// Top-level keys of the object literal assigned to
 /// `globalThis.__CEL_SERVICES__`.
-pub fn Fn(Text:&str) -> Vec<String> {
+pub fn Fn(Text: &str) -> Vec<String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -26,11 +26,11 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	);
 
 	let mut Collector = Collector {
-		Keys:Vec::new(),
+		Keys: Vec::new(),
 
-		Seen:BBTreeSet::new(),
+		Seen: BBTreeSet::new(),
 
-		Marker:std::marker::PhantomData,
+		Marker: std::marker::PhantomData,
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Collector);
@@ -39,18 +39,18 @@ pub fn Fn(Text:&str) -> Vec<String> {
 }
 
 struct Collector<'a> {
-	Keys:Vec<String>,
+	Keys: Vec<String>,
 
-	Seen:BBTreeSet<String>,
+	Seen: BBTreeSet<String>,
 
-	Marker:std::marker::PhantomData<&'a ()>,
+	Marker: std::marker::PhantomData<&'a ()>,
 }
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 	fn visit_assignment_expression(
 		&mut self,
 
-		Node:&Syntactic::TypeScript::Oxc::Ast::ast::AssignmentExpression<'a>,
+		Node: &Syntactic::TypeScript::Oxc::Ast::ast::AssignmentExpression<'a>,
 	) {
 		if Node.operator
 			== Syntactic::TypeScript::Oxc::Ast::ast::AssignmentOperator::Assign
@@ -111,7 +111,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 }
 
 fn PropertyName(
-	Key:&Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>,
+	Key: &Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey<'_>,
 ) -> Option<String> {
 	match Key {
 		Syntactic::TypeScript::Oxc::Ast::ast::PropertyKey::StaticIdentifier(Ident) => {

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Codegen generator family module Framework;
-//!   callers reach it through the external crate path `::CodegenFramework::Framework`.
+//!   callers reach it through the external crate path
+//!   `::CodegenFramework::Framework`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

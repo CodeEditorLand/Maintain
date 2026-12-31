@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen contexts Product as modules;
-//!   callers reach them through the external crate path `::CodegenProduct::<Context>`.
+//! - Declares the self-contained Codegen contexts Product as modules; callers
+//!   reach them through the external crate path `::CodegenProduct::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

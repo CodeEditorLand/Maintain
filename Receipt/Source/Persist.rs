@@ -11,14 +11,14 @@
 
 /// Write a receipt document, canonically.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Receipt:&Type::ReceiptReceipt,
+	Receipt: &Type::ReceiptReceipt,
 ) -> Result<Type::ReceiptReceipt, Fault::ReceiptFaultEnum> {
-	let Rendered = Hosted::Line::End::Fn(
-		&serde_json::to_string_pretty(Receipt)
-			.map_err(|Each| Fault::ReceiptFaultEnum::Write(format!("{Each}")))?,
-	);
+	let Rendered =
+		Hosted::Line::End::Fn(&serde_json::to_string_pretty(Receipt).map_err(
+			|Each| Fault::ReceiptFaultEnum::Write(format!("{Each}")),
+		)?);
 
 	Hosted::File::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
 		Fault::ReceiptFaultEnum::Write(format!("{}: {Each}", Path.display()))

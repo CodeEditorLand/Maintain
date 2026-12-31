@@ -16,8 +16,8 @@
 //!   validation call).
 //! - Each projection probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with the canonical
-//!   URI-scheme-row material, renderer identity and producer before rendering; a
-//!   hit whose existing output still has its recorded SHA-256 skips rendering
+//!   URI-scheme-row material, renderer identity and producer before rendering;
+//!   a hit whose existing output still has its recorded SHA-256 skips rendering
 //!   and writing, missed outputs render concurrently on the bounded ordered
 //!   pool, then write through the one write stage in declaration order and
 //!   record their pre-render markers on a real run.
@@ -29,7 +29,7 @@
 //!   and the generated TypeScript helpers own lookup and policy checks.
 
 /// Emit the Rust and TypeScript URI-scheme registry projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let Rows = Common::URI::Scheme::Table::Rows;
 
 	Common::URI::Scheme::Validate::Table(Rows).map_err(|Cause| {
@@ -54,8 +54,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Render: Box::new(move || Ok(Render_Rust(Rows).into_bytes())),
 			},
 			::CodegenOutput::Output::Batch::Job {
-				At: LandRoot
-					.join("Element/Common/TypeScript/Generated/URISchemeRegistry.ts"),
+				At: LandRoot.join(
+					"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
+				),
 				Producer,
 				Renderer: "Codegen::Generator::URISchemeRegistry::RenderTypeScript/1",
 				Material: Material.clone(),
@@ -78,7 +79,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 	)
 }
 
-fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
+fn Render_Rust(Rows: &[Common::URI::Scheme::Row::Row]) -> String {
 	let mut Out = String::from(
 		"//! # URISchemeRegistry: generated URI-scheme constants\n//!\n//! Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`;\n//! consume through `Common::Generated::URISchemeRegistry`. Do not edit by hand.\n\n",
 	);
@@ -104,9 +105,9 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 	Out
 }
 
-fn Render_TypeScript(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
+fn Render_TypeScript(Rows: &[Common::URI::Scheme::Row::Row]) -> String {
 	let mut Out = String::from({
-		let Eliminated:&str = r#"/**
+		let Eliminated: &str = r#"/**
  * # URISchemeRegistry: generated URI-scheme, authority/path, handler and origin policy table
  *
  * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.
@@ -182,31 +183,31 @@ export const URISchemes: readonly URISchemeRow[] = [
 		Eliminated
 	});
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Scheme_Index:Vec<u16> = Vec::new();
+	let mut Scheme_Index: Vec<u16> = Vec::new();
 
-	let mut Symbol_Index:Vec<u16> = Vec::new();
+	let mut Symbol_Index: Vec<u16> = Vec::new();
 
-	let mut Family_Index:Vec<u16> = Vec::new();
+	let mut Family_Index: Vec<u16> = Vec::new();
 
-	let mut Match_Index:Vec<u16> = Vec::new();
+	let mut Match_Index: Vec<u16> = Vec::new();
 
-	let mut Authority_Index:Vec<u16> = Vec::new();
+	let mut Authority_Index: Vec<u16> = Vec::new();
 
-	let mut Path_Index:Vec<u16> = Vec::new();
+	let mut Path_Index: Vec<u16> = Vec::new();
 
-	let mut Owner_Index:Vec<u16> = Vec::new();
+	let mut Owner_Index: Vec<u16> = Vec::new();
 
-	let mut Capabilities_Index:Vec<Vec<u16>> = Vec::new();
+	let mut Capabilities_Index: Vec<Vec<u16>> = Vec::new();
 
-	let mut Origins_Index:Vec<Vec<u16>> = Vec::new();
+	let mut Origins_Index: Vec<Vec<u16>> = Vec::new();
 
-	let mut Navigation_Index:Vec<u16> = Vec::new();
+	let mut Navigation_Index: Vec<u16> = Vec::new();
 
-	let mut Reserved_Index:Vec<u16> = Vec::new();
+	let mut Reserved_Index: Vec<u16> = Vec::new();
 
-	let mut Docs_Index:Vec<u16> = Vec::new();
+	let mut Docs_Index: Vec<u16> = Vec::new();
 
 	for Each in Rows {
 		Scheme_Index.push(Intern(&mut Pool, Each.Scheme));
@@ -217,21 +218,23 @@ export const URISchemes: readonly URISchemeRow[] = [
 
 		Match_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Match)));
 
-		Authority_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Authority)));
+		Authority_Index
+			.push(Intern(&mut Pool, &format!("{:?}", Each.Authority)));
 
 		Path_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Path)));
 
 		Owner_Index.push(Intern(&mut Pool, Each.Owner));
 
-		let mut Capability_Row:Vec<u16> = Vec::new();
+		let mut Capability_Row: Vec<u16> = Vec::new();
 
 		for Capability in Each.Capabilities.iter() {
-			Capability_Row.push(Intern(&mut Pool, &format!("{:?}", Capability)));
+			Capability_Row
+				.push(Intern(&mut Pool, &format!("{:?}", Capability)));
 		}
 
 		Capabilities_Index.push(Capability_Row);
 
-		let mut Origin_Row:Vec<u16> = Vec::new();
+		let mut Origin_Row: Vec<u16> = Vec::new();
 
 		for Origin in Each.Origins.iter() {
 			Origin_Row.push(Intern(&mut Pool, &format!("{:?}", Origin)));
@@ -239,7 +242,8 @@ export const URISchemes: readonly URISchemeRow[] = [
 
 		Origins_Index.push(Origin_Row);
 
-		Navigation_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Navigation)));
+		Navigation_Index
+			.push(Intern(&mut Pool, &format!("{:?}", Each.Navigation)));
 
 		Reserved_Index.push(if Each.Reserved { 1 } else { 0 });
 
@@ -257,15 +261,13 @@ export const URISchemes: readonly URISchemeRow[] = [
 	Out.push_str("const URISchemeRowsValues: readonly (readonly [number, number, number, number, number, number, number, readonly number[], readonly number[], number, 0 | 1, number])[] = [\n");
 
 	for (Index, Each) in Rows.iter().enumerate() {
-		let Capabilities:Vec<String> = Capabilities_Index[Index]
+		let Capabilities: Vec<String> = Capabilities_Index[Index]
 			.iter()
 			.map(|One| One.to_string())
 			.collect();
 
-		let Origins:Vec<String> = Origins_Index[Index]
-			.iter()
-			.map(|One| One.to_string())
-			.collect();
+		let Origins: Vec<String> =
+			Origins_Index[Index].iter().map(|One| One.to_string()).collect();
 
 		let _ = write!(
 			Out,
@@ -289,13 +291,14 @@ export const URISchemes: readonly URISchemeRow[] = [
 
 	Out.push_str("const DecodeURISchemeRow = (Values: readonly [number, number, number, number, number, number, number, readonly number[], readonly number[], number, 0 | 1, number]): URISchemeRow => {\n\tconst [Scheme, Symbol, Family, Match, Authority, Path, Owner, Capabilities, Origins, Navigation, Reserved, Docs] = Values;\n\n\treturn {\n\t\tScheme: URISchemeStrings[Scheme]!,\n\t\tSymbol: URISchemeStrings[Symbol]!,\n\t\tFamily: URISchemeStrings[Family]! as URISchemeFamily,\n\t\tMatch: URISchemeStrings[Match]! as URISchemeMatch,\n\t\tAuthority: URISchemeStrings[Authority]! as URISchemeAuthority,\n\t\tPath: URISchemeStrings[Path]! as URISchemePath,\n\t\tOwner: URISchemeStrings[Owner]!,\n\t\tCapabilities: Capabilities.map((Each) => URISchemeStrings[Each]! as URISchemeCapability),\n\t\tOrigins: Origins.map((Each) => URISchemeStrings[Each]! as URISchemeOrigin),\n\t\tNavigation: URISchemeStrings[Navigation]! as URISchemeNavigation,\n\t\tReserved: Reserved === 1,\n\t\tDocs: URISchemeStrings[Docs]!,\n\t};\n};\n\nexport const URISchemes: readonly URISchemeRow[] = URISchemeRowsValues.map(DecodeURISchemeRow);\n\n");
 
-	let mut Exact_Order:Vec<usize> = (0..Rows.len())
+	let mut Exact_Order: Vec<usize> = (0..Rows.len())
 		.filter(|Index| format!("{:?}", Rows[*Index].Match) == "Exact")
 		.collect();
 
-	Exact_Order.sort_by(|Left, Right| Rows[*Left].Scheme.cmp(Rows[*Right].Scheme));
+	Exact_Order
+		.sort_by(|Left, Right| Rows[*Left].Scheme.cmp(Rows[*Right].Scheme));
 
-	let Prefix_Order:Vec<usize> = (0..Rows.len())
+	let Prefix_Order: Vec<usize> = (0..Rows.len())
 		.filter(|Index| format!("{:?}", Rows[*Index].Match) == "Prefix")
 		.collect();
 
@@ -401,7 +404,7 @@ export const ValidateURISchemeAuthorityPath = (
 
 /// Render the compact scheme-symbol constants and policy predicate module.
 fn Render_TypeScript_Constants(
-	Rows:&[Common::URI::Scheme::Row::Row],
+	Rows: &[Common::URI::Scheme::Row::Row],
 ) -> String {
 	let mut Out = String::from(
 		"/**\n * # URISchemeRegistry/Constants: generated URI-scheme symbols and compact policy sets\n *\n * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.\n * Do not edit by hand. The main `URISchemeRegistry.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only and predicate\n * consumers import this compact module directly.\n */\n\n",
@@ -450,7 +453,7 @@ fn Render_TypeScript_Constants(
 }
 
 /// Intern one string into the shared pool and return its `u16` index.
-fn Intern(Pool:&mut Vec<String>, Value:&str) -> u16 {
+fn Intern(Pool: &mut Vec<String>, Value: &str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| Each == Value) {
 		return Index as u16;
 	}
@@ -463,5 +466,5 @@ use std::{fmt::Write as _, path::Path};
 
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };

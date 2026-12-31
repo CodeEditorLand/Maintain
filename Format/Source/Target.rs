@@ -22,12 +22,11 @@
 #[derive(Debug, Clone)]
 pub struct Struct {
 	/// The file the walk resolved.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The pass that owns it.
-	pub Kind:crate::Kind::FormatKindEnum,
+	pub Kind: crate::Kind::FormatKindEnum,
 }
-
 
 /// Canonical FormatTarget Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(

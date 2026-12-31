@@ -46,7 +46,7 @@ pub fn Fn() -> BBTreeMap<String, String> {
 			break;
 		};
 
-		let mut Pending:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Pending: BBTreeMap<String, String> = BBTreeMap::new();
 
 		let mut Valid = true;
 
@@ -71,10 +71,8 @@ pub fn Fn() -> BBTreeMap<String, String> {
 				Some((Key, Value)) => {
 					let CleanKey = Key.trim();
 
-					let CleanValue = Value
-						.trim()
-						.trim_matches('"')
-						.trim_matches('\'');
+					let CleanValue =
+						Value.trim().trim_matches('"').trim_matches('\'');
 
 					match SkipKeys.contains(&CleanKey) {
 						true => {
@@ -84,10 +82,8 @@ pub fn Fn() -> BBTreeMap<String, String> {
 						false => {},
 					}
 
-					Pending.insert(
-						CleanKey.to_string(),
-						CleanValue.to_string(),
-					);
+					Pending
+						.insert(CleanKey.to_string(), CleanValue.to_string());
 				},
 
 				None => {},
@@ -97,10 +93,7 @@ pub fn Fn() -> BBTreeMap<String, String> {
 		if Valid {
 			Report::Detail(
 				Word::Note,
-				&[&format!(
-					"Loading LSEnvironment vars from {}",
-					Source
-				)],
+				&[&format!("Loading LSEnvironment vars from {}", Source)],
 			);
 
 			EnvironmentVariables = Pending;
@@ -143,10 +136,7 @@ pub mod LandInspectEnvironmentVariable;
 
 pub mod LandDisableEnvironmentVariable;
 
-use std::{
-	fs,
-	path::PathBuf,
-};
+use std::{fs, path::PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use Evidential::Record::Word::Enum::RecordWord as Word;

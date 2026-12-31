@@ -57,7 +57,7 @@ mod Support;
 ///
 /// Returns `Err` when the store path cannot be resolved or a dispatched
 /// command fails; the failed command ends the session.
-pub fn Fn(Store:Option<String>) -> Result<(), String> {
+pub fn Fn(Store: Option<String>) -> Result<(), String> {
 	let Path = crate::Console::Support::Store_Path::Fn(Store)?;
 
 	println!("Land Console - store {}", Path.display());
@@ -139,7 +139,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 			None => {},
 		}
 
-		let Words:Vec<&str> = Trimmed.split_whitespace().collect();
+		let Words: Vec<&str> = Trimmed.split_whitespace().collect();
 
 		if Words.is_empty() {
 			continue;
@@ -171,7 +171,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 		let After = M!(Store::Foundation::Replay::Fn(&Path).map(|Each| Each.Digest) |> Default);
 
-		let Args:Vec<String> =
+		let Args: Vec<String> =
 			Words.iter().skip(1).map(|Each| Each.to_string()).collect();
 
 		let Verdict = match &Outcome {

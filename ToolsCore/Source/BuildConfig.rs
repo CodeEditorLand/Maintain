@@ -19,37 +19,37 @@
 //!   link one Store/Tabular artifact per profile.
 //! - Root `.cargo/config.toml` MUST equal the `TemplateCore` CargoConfig
 //!   projection: `Element/Maintain/TemplateCore/Source/CargoConfig/Head.toml`
-//!   followed by `Tail.toml`. Drift such as `[build] jobs` or
-//!   `[env] MAINTAIN_WORKERS` values is refused statically; regenerate with
-//!   `cargo run -q -p Maintain -- Template`.
+//!   followed by `Tail.toml`. Drift such as `[build] jobs` or `[env]
+//!   MAINTAIN_WORKERS` values is refused statically; regenerate with `cargo run
+//!   -q -p Maintain -- Template`.
 //! - The command binaries keep their dependency boundaries: `Store`, `Tabular`,
 //!   `Exchange` and `Rest` never depend on a higher Element crate, and
 //!   `Maintain`'s documented `Rest` edge stays the single upward edge.
 //! - Build-script and emitter sources watch only existing semantic inputs:
 //!   plain `Watch`/`Watch_Exact` and unguarded raw `cargo:rerun-if-changed`
 //!   prints are refused in build scripts/emitters (they must use
-//!   `Watch_Existing` or a guarded existing-path helper), `.git/index` is
-//!   never watched, and no `Watch_Existing` literal names an over-broad
+//!   `Watch_Existing` or a guarded existing-path helper), `.git/index` is never
+//!   watched, and no `Watch_Existing` literal names an over-broad
 //!   metadata/documentation/test/generated/platform directory.
 //! - `Identity` inventory filters package-root entries to semantic inputs
 //!   (`Semantic_Entry`) and snapshots only those entries (`In_Inventory`), so
 //!   documentation, tests and generated trees are neither watched nor hashed.
-//! - Workspace boundary invariants: member manifests declare no `[profile]`
-//!   or `[workspace]` table (the workspace manifest owns profiles and there is
-//!   one workspace); Substrate crates never depend on Element crates; no member
+//! - Workspace boundary invariants: member manifests declare no `[profile]` or
+//!   `[workspace]` table (the workspace manifest owns profiles and there is one
+//!   workspace); Substrate crates never depend on Element crates; no member
 //!   depends on the top-level `Maintain` consumer (leaf crates never depend on
 //!   their parent); and the normal/build dependency graph is acyclic.
 //! - Workspace graph completeness: every discovered crate manifest under
 //!   `Element/` and `Substrate/` (honouring `[workspace] exclude` and nested
 //!   workspaces) is listed in `[workspace] members` and every member has a
 //!   manifest; every member `workspace = true` dependency key resolves in
-//!   `[workspace.dependencies]`; every internal `[workspace.dependencies]`
-//!   path entry points at a current member and is referenced by at least one
-//!   member (no orphan leaf crates, missing keys or stale internal entries).
+//!   `[workspace.dependencies]`; every internal `[workspace.dependencies]` path
+//!   entry points at a current member and is referenced by at least one member
+//!   (no orphan leaf crates, missing keys or stale internal entries).
 //! - Semantic cache identity invariants: stage/generator/cache key sources
 //!   never put `CARGO_PKG_VERSION`, file modification time (`.modified()`),
-//!   file size (`file_size()`/`Meta.len`) or `rerun-if-changed` watches into
-//!   an identity, and carry explicit semantic schema/generator tags
+//!   file size (`file_size()`/`Meta.len`) or `rerun-if-changed` watches into an
+//!   identity, and carry explicit semantic schema/generator tags
 //!   (`land.stage-cache-producer/1`, `land.regenerate-checkpoint/1`,
 //!   `land-bundle-cache-key/1`, `Stage_Digests`, `Identity_From_Digests`).
 //!   `Hosted::Derivation::Incremental` is excluded by design: it is an opt-in
@@ -77,7 +77,8 @@
 //!   the Execute stage still runs the one Sky `prepublishOnly --filter=
 //!   @codeeditorland/sky --force` build before the Tauri CLI, and the tracked
 //!   `tauri.conf.json` still declares a non-empty hook Maintain overrides.
-//! - `Check(Root) -> ValidateModel::Report::Report` (registered as `build-config`).
+//! - `Check(Root) -> ValidateModel::Report::Report` (registered as
+//!   `build-config`).
 //!
 //! ## Limits
 //!
@@ -92,46 +93,46 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::BBTreeMap;
 
 /// The Cargo config path.
-const CARGO_CONFIG:&str = ".cargo/config.toml";
+const CARGO_CONFIG: &str = ".cargo/config.toml";
 
 /// The TemplateCore CargoConfig head source path.
-const CARGO_CONFIG_HEAD:&str =
+const CARGO_CONFIG_HEAD: &str =
 	"Element/Maintain/TemplateCore/Source/CargoConfig/Head.toml";
 
 /// The TemplateCore CargoConfig tail source path.
-const CARGO_CONFIG_TAIL:&str =
+const CARGO_CONFIG_TAIL: &str =
 	"Element/Maintain/TemplateCore/Source/CargoConfig/Tail.toml";
 
 /// The workspace manifest path.
-const MANIFEST:&str = "Cargo.toml";
+const MANIFEST: &str = "Cargo.toml";
 
 /// The tracked Tauri config path.
-const TAURI_CONFIG:&str = crate::TauriConfig::BASE;
+const TAURI_CONFIG: &str = crate::TauriConfig::BASE;
 
 /// The Maintain Tauri config override source.
-const OVERRIDE:&str = crate::TauriConfig::OVERRIDE_SOURCE;
+const OVERRIDE: &str = crate::TauriConfig::OVERRIDE_SOURCE;
 
 /// The Maintain Execute stage source.
-const EXECUTE:&str = crate::TauriConfig::EXECUTE_SOURCE;
+const EXECUTE: &str = crate::TauriConfig::EXECUTE_SOURCE;
 
 /// Check the build configuration invariants and return the shared report.
 ///
 /// Registered as `build-config` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("build-config");
 
-	let CargoConfigText = match Hosted::Scan::File::Text(&Root.join(CARGO_CONFIG))
-	{
-		Ok(Text) => Text,
+	let CargoConfigText =
+		match Hosted::Scan::File::Text(&Root.join(CARGO_CONFIG)) {
+			Ok(Text) => Text,
 
-		Err(Cause) => {
-			Report.Error("readable .cargo/config.toml", &Cause.to_string());
+			Err(Cause) => {
+				Report.Error("readable .cargo/config.toml", &Cause.to_string());
 
-			return Report;
-		},
-	};
+				return Report;
+			},
+		};
 
 	let ManifestText = match Hosted::Scan::File::Text(&Root.join(MANIFEST)) {
 		Ok(Text) => Text,
@@ -143,7 +144,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		},
 	};
 
-	let CargoConfig:toml::Value = match toml::from_str(&CargoConfigText) {
+	let CargoConfig: toml::Value = match toml::from_str(&CargoConfigText) {
 		Ok(Value) => Value,
 
 		Err(Cause) => {
@@ -153,7 +154,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		},
 	};
 
-	let Manifest:toml::Value = match toml::from_str(&ManifestText) {
+	let Manifest: toml::Value = match toml::from_str(&ManifestText) {
 		Ok(Value) => Value,
 
 		Err(Cause) => {
@@ -292,7 +293,8 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		"declare MountainComposition in Element/Mountain [build-dependencies]",
 	);
 
-	let Mountain_Packages = Manifest_Dependency_Packages(Root, "Element/Mountain");
+	let Mountain_Packages =
+		Manifest_Dependency_Packages(Root, "Element/Mountain");
 
 	Report.Check(
 		"Mountain has no Maintain dependency",
@@ -317,7 +319,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		),
 	);
 
-	const Mountain_Build_Allowed:&[&str] = &[
+	const Mountain_Build_Allowed: &[&str] = &[
 		"Hosted",
 		"MountainComposition",
 		"Syntactic",
@@ -326,7 +328,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		"tauri-build",
 	];
 
-	let Outside:Vec<&str> = Mountain_Build_List
+	let Outside: Vec<&str> = Mountain_Build_List
 		.iter()
 		.map(String::as_str)
 		.filter(|Each| !Mountain_Build_Allowed.contains(Each))
@@ -357,7 +359,8 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		&Identity_Detail,
 	);
 
-	let Workspace_Boundary_List = Workspace_Boundary_Violations(Root, &Workspace_Members);
+	let Workspace_Boundary_List =
+		Workspace_Boundary_Violations(Root, &Workspace_Members);
 
 	Report.Check(
 		"workspace dependency, feature and profile boundaries hold",
@@ -365,7 +368,8 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		&format!("{}", Workspace_Boundary_List.join("; ")),
 	);
 
-	let Workspace_Graph_List = Workspace_Graph_Violations(Root, &Workspace_Members);
+	let Workspace_Graph_List =
+		Workspace_Graph_Violations(Root, &Workspace_Members);
 
 	Report.Check(
 		"workspace members and internal dependency entries are complete",
@@ -400,11 +404,11 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	// ---- 2. Manifest keeps the documented release profile ----
 	let Release = Manifest.get("profile").and_then(|Each| Each.get("release"));
 
-	let ReleaseBool = |Key:&str| -> Option<bool> {
+	let ReleaseBool = |Key: &str| -> Option<bool> {
 		Release.and_then(|Each| Each.get(Key)).and_then(|Each| Each.as_bool())
 	};
 
-	let ReleaseInteger = |Key:&str| -> Option<i64> {
+	let ReleaseInteger = |Key: &str| -> Option<i64> {
 		Release
 			.and_then(|Each| Each.get(Key))
 			.and_then(|Each| Each.as_integer())
@@ -511,7 +515,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 /// Workspace member directories that still carry their own
 /// `.cargo/config.toml`.
-fn Element_Configs(Root:&Path, Members:&[String]) -> Vec<String> {
+fn Element_Configs(Root: &Path, Members: &[String]) -> Vec<String> {
 	let mut Out = Vec::new();
 
 	for Member in Members {
@@ -524,8 +528,8 @@ fn Element_Configs(Root:&Path, Members:&[String]) -> Vec<String> {
 }
 
 /// `[profile.dev.package.<hot>]` keys in the root Cargo config other than `*`.
-fn Hot_Packages(CargoConfig:&toml::Value) -> Vec<String> {
-	let mut Out:Vec<String> = CargoConfig
+fn Hot_Packages(CargoConfig: &toml::Value) -> Vec<String> {
+	let mut Out: Vec<String> = CargoConfig
 		.get("profile")
 		.and_then(|Each| Each.get("dev"))
 		.and_then(|Each| Each.get("package"))
@@ -545,7 +549,7 @@ fn Hot_Packages(CargoConfig:&toml::Value) -> Vec<String> {
 }
 
 /// One member manifest parsed as TOML.
-fn Member_Manifest(Root:&Path, Member:&str) -> Option<toml::Value> {
+fn Member_Manifest(Root: &Path, Member: &str) -> Option<toml::Value> {
 	let Text =
 		Hosted::Scan::File::Text(&Root.join(Member).join("Cargo.toml")).ok()?;
 
@@ -553,7 +557,7 @@ fn Member_Manifest(Root:&Path, Member:&str) -> Option<toml::Value> {
 }
 
 /// The package name a member manifest declares.
-fn Package_Name(Manifest:&toml::Value) -> Option<String> {
+fn Package_Name(Manifest: &toml::Value) -> Option<String> {
 	Manifest
 		.get("package")
 		.and_then(|Each| Each.get("name"))
@@ -563,10 +567,10 @@ fn Package_Name(Manifest:&toml::Value) -> Option<String> {
 
 /// Every dependency entry of one manifest across the normal, build, dev and
 /// target-specific tables: `(key, value)`.
-fn Dependencies(Manifest:&toml::Value) -> Vec<(String, toml::Value)> {
-	let mut Out:Vec<(String, toml::Value)> = Vec::new();
+fn Dependencies(Manifest: &toml::Value) -> Vec<(String, toml::Value)> {
+	let mut Out: Vec<(String, toml::Value)> = Vec::new();
 
-	let mut Collect = |Container:&toml::Value| {
+	let mut Collect = |Container: &toml::Value| {
 		for Table in ["dependencies", "build-dependencies", "dev-dependencies"]
 		{
 			if let Some(Entries) =
@@ -593,17 +597,17 @@ fn Dependencies(Manifest:&toml::Value) -> Vec<(String, toml::Value)> {
 }
 
 /// The package a dependency entry names (its `package` rename or its key).
-fn Dependency_Package<'a>(Key:&'a str, Value:&'a toml::Value) -> &'a str {
+fn Dependency_Package<'a>(Key: &'a str, Value: &'a toml::Value) -> &'a str {
 	Value.get("package").and_then(|Each| Each.as_str()).unwrap_or(Key)
 }
 
 /// The `[build-dependencies]` keys of Element/Mountain's manifest.
-fn Mountain_Build_Dependencies(Root:&Path) -> Vec<String> {
+fn Mountain_Build_Dependencies(Root: &Path) -> Vec<String> {
 	let Some(Manifest) = Member_Manifest(Root, "Element/Mountain") else {
 		return Vec::new();
 	};
 
-	let mut Out:Vec<String> = Manifest
+	let mut Out: Vec<String> = Manifest
 		.get("build-dependencies")
 		.and_then(|Each| Each.as_table())
 		.map(|Table| Table.keys().cloned().collect())
@@ -615,12 +619,12 @@ fn Mountain_Build_Dependencies(Root:&Path) -> Vec<String> {
 }
 
 /// Every dependency package name across the manifest's dependency tables.
-fn Manifest_Dependency_Packages(Root:&Path, Member:&str) -> Vec<String> {
+fn Manifest_Dependency_Packages(Root: &Path, Member: &str) -> Vec<String> {
 	let Some(Manifest) = Member_Manifest(Root, Member) else {
 		return Vec::new();
 	};
 
-	let mut Out:Vec<String> = Dependencies(&Manifest)
+	let mut Out: Vec<String> = Dependencies(&Manifest)
 		.into_iter()
 		.map(|(Key, Value)| Dependency_Package(&Key, &Value).to_string())
 		.collect();
@@ -634,8 +638,8 @@ fn Manifest_Dependency_Packages(Root:&Path, Member:&str) -> Vec<String> {
 
 /// Members that enable a feature on Store/Tabular, depend on them optionally,
 /// or declare optional features on Store/Tabular themselves.
-fn Feature_Split(Root:&Path, Members:&[String]) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+fn Feature_Split(Root: &Path, Members: &[String]) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Member in Members {
 		let Some(Manifest) = Member_Manifest(Root, Member) else {
@@ -685,8 +689,8 @@ fn Feature_Split(Root:&Path, Members:&[String]) -> Vec<String> {
 }
 
 /// Direct dependency boundary violations between the command-binary crates.
-fn Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
-	const RULES:&[(&str, &[&str])] = &[
+fn Boundary_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
+	const RULES: &[(&str, &[&str])] = &[
 		(
 			"Store",
 			&[
@@ -717,7 +721,7 @@ fn Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 		),
 	];
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Maintain_Rest = false;
 
@@ -759,7 +763,7 @@ fn Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 /// Package-root directories whose watches are over-broad metadata,
 /// documentation, test, generated/cache or platform payload trees and never
 /// a semantic build input.
-const EXCLUDED_WATCH_COMPONENTS:&[&str] = &[
+const EXCLUDED_WATCH_COMPONENTS: &[&str] = &[
 	".cargo",
 	".github",
 	".idea",
@@ -785,7 +789,7 @@ const EXCLUDED_WATCH_COMPONENTS:&[&str] = &[
 
 /// Emitter directories that run inside a build script and must obey the same
 /// existing-path and semantic-watch rules as the build scripts themselves.
-const WATCH_EMITTER_DIRECTORIES:&[&str] = &[
+const WATCH_EMITTER_DIRECTORIES: &[&str] = &[
 	"Substrate/Compositional/Source/Environment",
 	"Substrate/Constructive/Source/Emit",
 	"Substrate/Constructive/Source/Registry",
@@ -794,8 +798,8 @@ const WATCH_EMITTER_DIRECTORIES:&[&str] = &[
 
 /// Collect every `.rs` file under `Directory` as a `/`-separated
 /// Land-relative path.
-fn Collect_Rust_Files(Directory:&Path, Out:&mut Vec<String>, Root:&Path) {
-	let mut Paths:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory);
+fn Collect_Rust_Files(Directory: &Path, Out: &mut Vec<String>, Root: &Path) {
+	let mut Paths: Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory);
 
 	Paths.sort();
 
@@ -817,12 +821,14 @@ fn Collect_Rust_Files(Directory:&Path, Out:&mut Vec<String>, Root:&Path) {
 }
 
 /// Violations in one build-script or emitter source.
-fn Watch_Source_Violations(Relative:&str, Text:&str, Out:&mut Vec<String>) {
+fn Watch_Source_Violations(Relative: &str, Text: &str, Out: &mut Vec<String>) {
 	if Text.contains(".git/index") {
 		Out.push(format!("{Relative}: watches .git/index"));
 	}
 
-	if Text.contains("Directives.Watch(") || Text.contains("Directives.Watch_Exact(") {
+	if Text.contains("Directives.Watch(")
+		|| Text.contains("Directives.Watch_Exact(")
+	{
 		Out.push(format!(
 			"{Relative}: uses plain Watch/Watch_Exact instead of Watch_Existing"
 		));
@@ -873,8 +879,11 @@ fn Watch_Source_Violations(Relative:&str, Text:&str, Out:&mut Vec<String>) {
 /// Scan every member build script, its `Configuration/Build` helpers, the
 /// Mountain composition emitters and the shared build-script emitters for
 /// absent-path or over-broad watches.
-fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
-	let mut Files:Vec<String> = Vec::new();
+fn Build_Script_Watch_Violations(
+	Root: &Path,
+	Members: &[String],
+) -> Vec<String> {
+	let mut Files: Vec<String> = Vec::new();
 
 	for Member in Members {
 		let Some(Manifest) = Member_Manifest(Root, Member) else {
@@ -895,7 +904,7 @@ fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 				let Default = format!("{Member}/build.rs");
 
 				Root.join(&Default).is_file().then_some(Default)
-			}
+			},
 		};
 
 		let Some(Build) = Relative else {
@@ -929,7 +938,7 @@ fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 
 	Files.dedup();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Relative in Files {
 		if Relative.contains("/Test/")
@@ -953,7 +962,7 @@ fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 /// Static guard for the Identity semantic inventory filter: the inventory
 /// must filter root entries and exclude `.git/index`, and the snapshot must
 /// hash only the same semantic entries.
-fn Identity_Inventory_Guard(Root:&Path) -> (bool, String) {
+fn Identity_Inventory_Guard(Root: &Path) -> (bool, String) {
 	let Read = Hosted::Scan::File::Text(
 		&Root.join("Substrate/Identity/Source/Inventory/Read.rs"),
 	)
@@ -968,7 +977,7 @@ fn Identity_Inventory_Guard(Root:&Path) -> (bool, String) {
 	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
-	let mut Missing:Vec<&str> = Vec::new();
+	let mut Missing: Vec<&str> = Vec::new();
 
 	if !Read.contains("fn Semantic_Entry") {
 		Missing.push("Inventory::Read Semantic_Entry");
@@ -1002,11 +1011,14 @@ fn Identity_Inventory_Guard(Root:&Path) -> (bool, String) {
 
 /// Every dependency package a manifest names, optionally including
 /// dev-dependencies, across the normal, build and target-specific tables.
-fn Dependency_Packages(Manifest:&toml::Value, Include_Dev:bool) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+fn Dependency_Packages(
+	Manifest: &toml::Value,
+	Include_Dev: bool,
+) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
-	let mut Collect = |Container:&toml::Value| {
-		let Tables:&[&str] = match Include_Dev {
+	let mut Collect = |Container: &toml::Value| {
+		let Tables: &[&str] = match Include_Dev {
 			true => &["dependencies", "build-dependencies", "dev-dependencies"],
 
 			false => &["dependencies", "build-dependencies"],
@@ -1025,7 +1037,8 @@ fn Dependency_Packages(Manifest:&toml::Value, Include_Dev:bool) -> Vec<String> {
 
 	Collect(Manifest);
 
-	if let Some(Targets) = Manifest.get("target").and_then(|Each| Each.as_table())
+	if let Some(Targets) =
+		Manifest.get("target").and_then(|Each| Each.as_table())
 	{
 		for Target in Targets.values() {
 			Collect(Target);
@@ -1042,8 +1055,11 @@ fn Dependency_Packages(Manifest:&toml::Value, Include_Dev:bool) -> Vec<String> {
 /// Workspace boundary violations: member profile/workspace tables, Substrate
 /// to Element dependency inversion, dependencies on the top-level Maintain
 /// consumer, and normal/build dependency cycles.
-fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
-	let mut Names:Vec<(String, String)> = Vec::new();
+fn Workspace_Boundary_Violations(
+	Root: &Path,
+	Members: &[String],
+) -> Vec<String> {
+	let mut Names: Vec<(String, String)> = Vec::new();
 
 	for Member in Members {
 		if let Some(Manifest) = Member_Manifest(Root, Member) {
@@ -1053,16 +1069,16 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 		}
 	}
 
-	let Directory = |Package:&str| -> Option<String> {
+	let Directory = |Package: &str| -> Option<String> {
 		Names
 			.iter()
 			.find(|(Name, _)| Name.as_str() == Package)
 			.map(|(_, Member)| Member.clone())
 	};
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
-	let mut Edges:Vec<(String, Vec<String>)> = Vec::new();
+	let mut Edges: Vec<(String, Vec<String>)> = Vec::new();
 
 	for Member in Members {
 		let Some(Manifest) = Member_Manifest(Root, Member) else {
@@ -1087,7 +1103,8 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 
 		for Dependency in &All {
 			if let Some(Target) = Directory(Dependency) {
-				if Member.starts_with("Substrate/") && Target.starts_with("Element/")
+				if Member.starts_with("Substrate/")
+					&& Target.starts_with("Element/")
 				{
 					Out.push(format!(
 						"{Name} ({Member}): Substrate crate must not depend on Element crate {Dependency}"
@@ -1106,15 +1123,15 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 	}
 
 	fn Visit(
-		Node:&str,
+		Node: &str,
 
-		Edges:&[(String, Vec<String>)],
+		Edges: &[(String, Vec<String>)],
 
-		Color:&mut BBTreeMap<String, u8>,
+		Color: &mut BBTreeMap<String, u8>,
 
-		Stack:&mut Vec<String>,
+		Stack: &mut Vec<String>,
 
-		Out:&mut Vec<String>,
+		Out: &mut Vec<String>,
 	) {
 		Color.insert(Node.to_string(), 1);
 
@@ -1135,14 +1152,19 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 					0 => Visit(Dependency, Edges, Color, Stack, Out),
 
 					1 => {
-						let Start =
-							Stack.iter().position(|Each| Each == Dependency).unwrap_or(0);
+						let Start = Stack
+							.iter()
+							.position(|Each| Each == Dependency)
+							.unwrap_or(0);
 
 						let mut Path = Stack[Start..].to_vec();
 
 						Path.push(Dependency.clone());
 
-						Out.push(format!("dependency cycle: {}", Path.join(" -> ")));
+						Out.push(format!(
+							"dependency cycle: {}",
+							Path.join(" -> ")
+						));
 					},
 
 					_ => {},
@@ -1155,11 +1177,12 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 		Color.insert(Node.to_string(), 2);
 	}
 
-	let Names_List:Vec<String> = Edges.iter().map(|(Name, _)| Name.clone()).collect();
+	let Names_List: Vec<String> =
+		Edges.iter().map(|(Name, _)| Name.clone()).collect();
 
-	let mut Color:BBTreeMap<String, u8> = BBTreeMap::new();
+	let mut Color: BBTreeMap<String, u8> = BBTreeMap::new();
 
-	let mut Stack:Vec<String> = Vec::new();
+	let mut Stack: Vec<String> = Vec::new();
 
 	for Name in Names_List {
 		if Color.get(&Name).copied().unwrap_or(0) == 0 {
@@ -1171,7 +1194,7 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 }
 
 /// Strip line and block comments so contract prose does not trip token scans.
-fn Code_Text(Text:&str) -> String {
+fn Code_Text(Text: &str) -> String {
 	let Bytes = Text.as_bytes();
 
 	let mut Out = String::with_capacity(Text.len());
@@ -1212,10 +1235,10 @@ fn Code_Text(Text:&str) -> String {
 }
 
 /// Forbidden non-semantic identity tokens in one cache/generator key source.
-fn Cache_Source_Violations(Relative:&str, Text:&str) -> Vec<String> {
+fn Cache_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
 	let Code = Code_Text(Text);
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for (Token, Reason) in [
 		("CARGO_PKG_VERSION", "package version in cache identity"),
@@ -1244,8 +1267,8 @@ fn Cache_Source_Violations(Relative:&str, Text:&str) -> Vec<String> {
 
 /// Scan the stage/generator/cache key sources for non-semantic identity
 /// tokens and require their explicit semantic schema/generator markers.
-fn Cache_Identity_Violations(Root:&Path) -> Vec<String> {
-	const KEY_SOURCES:&[(&str, &[&str])] = &[
+fn Cache_Identity_Violations(Root: &Path) -> Vec<String> {
+	const KEY_SOURCES: &[(&str, &[&str])] = &[
 		(
 			"Substrate/Hosted/Source/Stage/Cache.rs",
 			&["land.stage-cache-producer/1", "land.stage-cache-source/1"],
@@ -1281,13 +1304,11 @@ fn Cache_Identity_Violations(Root:&Path) -> Vec<String> {
 		("Element/Rest/Configuration/Source/Fact/Scan/Cache/Key.rs", &[]),
 	];
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for &(Relative, Markers) in KEY_SOURCES {
 		let Ok(Text) = Hosted::Scan::File::Text(&Root.join(Relative)) else {
-			Out.push(format!(
-				"{Relative}: missing cache/generator key source"
-			));
+			Out.push(format!("{Relative}: missing cache/generator key source"));
 
 			continue;
 		};
@@ -1307,10 +1328,10 @@ fn Cache_Identity_Violations(Root:&Path) -> Vec<String> {
 }
 
 /// Duplicate cache layout literals or owner calls in one cache owner source.
-fn Cache_Layout_Source_Violations(Relative:&str, Text:&str) -> Vec<String> {
+fn Cache_Layout_Source_Violations(Relative: &str, Text: &str) -> Vec<String> {
 	let Code = Code_Text(Text);
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Prefix in [
 		"LAND_STAGE_CACHE",
@@ -1371,10 +1392,10 @@ fn Cache_Layout_Source_Violations(Relative:&str, Text:&str) -> Vec<String> {
 /// literal. Documented exceptions: `Hosted::Derivation::Incremental` uses the
 /// OS temp root and the Registry Reactor keeps its legacy
 /// `LAND_REACTOR_REGISTRY_*` knob adapter.
-fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
-	const LAYOUT:&str = "Substrate/Hosted/Source/Cache/Layout.rs";
+fn Cache_Layout_Violations(Root: &Path) -> Vec<String> {
+	const LAYOUT: &str = "Substrate/Hosted/Source/Cache/Layout.rs";
 
-	const LAYOUT_MARKERS:&[&str] = &[
+	const LAYOUT_MARKERS: &[&str] = &[
 		"pub enum Kind",
 		"Kind::Stage",
 		"Kind::Emit",
@@ -1410,7 +1431,7 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 		"LAND_MOUNTAIN_SCRIPT_CACHE",
 	];
 
-	const OWNERS:&[(&str, &[&str])] = &[
+	const OWNERS: &[(&str, &[&str])] = &[
 		(
 			"Substrate/Hosted/Source/Stage/Cache.rs",
 			&["Layout::Resolve", "Layout::Kind::Stage", "Layout::Limits"],
@@ -1445,11 +1466,7 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 		),
 		(
 			"Element/Mountain/Composition/Configuration/Source/Registry/SettleRegistries/Reactor.rs",
-			&[
-				"Layout::Resolve",
-				"Layout::Kind::Registry",
-				"Limits_From_Env",
-			],
+			&["Layout::Resolve", "Layout::Kind::Registry", "Limits_From_Env"],
 		),
 		(
 			"Element/Rest/Configuration/Source/Fact/Scan/Cache/Config/From_Env.rs",
@@ -1473,7 +1490,7 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 		),
 	];
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let Layout_Text = Hosted::Scan::File::Text(&Root.join(LAYOUT))
 		.ok()
@@ -1482,7 +1499,9 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 
 	for &Marker in LAYOUT_MARKERS {
 		if !Layout_Text.contains(Marker) {
-			Out.push(format!("{LAYOUT}: missing cache layout marker `{Marker}`"));
+			Out.push(format!(
+				"{LAYOUT}: missing cache layout marker `{Marker}`"
+			));
 		}
 	}
 
@@ -1525,7 +1544,7 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 }
 
 /// Static guard for package-scoped Identity revision and dependency identity.
-fn Identity_Scoped_Guard(Root:&Path) -> (bool, String) {
+fn Identity_Scoped_Guard(Root: &Path) -> (bool, String) {
 	let Digest = Hosted::Scan::File::Text(
 		&Root.join("Substrate/Identity/Source/Snapshot/Digest.rs"),
 	)
@@ -1554,7 +1573,7 @@ fn Identity_Scoped_Guard(Root:&Path) -> (bool, String) {
 	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
-	let mut Missing:Vec<&str> = Vec::new();
+	let mut Missing: Vec<&str> = Vec::new();
 
 	if !Digest.contains("&Snapshot.Tree") {
 		Missing.push("Snapshot::Digest seals Snapshot.Tree only");
@@ -1587,18 +1606,17 @@ fn Identity_Scoped_Guard(Root:&Path) -> (bool, String) {
 }
 
 /// Dependency keys a manifest references through `workspace = true`.
-fn Workspace_References(Manifest:&toml::Value) -> Vec<String> {
-	let mut Out:Vec<String> = Vec::new();
+fn Workspace_References(Manifest: &toml::Value) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
-	let mut Collect = |Container:&toml::Value| {
-		for Table in ["dependencies", "build-dependencies", "dev-dependencies"] {
+	let mut Collect = |Container: &toml::Value| {
+		for Table in ["dependencies", "build-dependencies", "dev-dependencies"]
+		{
 			if let Some(Entries) =
 				Container.get(Table).and_then(|Each| Each.as_table())
 			{
 				for (Key, Value) in Entries {
-					if Value
-						.get("workspace")
-						.and_then(|Each| Each.as_bool())
+					if Value.get("workspace").and_then(|Each| Each.as_bool())
 						== Some(true)
 					{
 						Out.push(Key.clone());
@@ -1610,7 +1628,8 @@ fn Workspace_References(Manifest:&toml::Value) -> Vec<String> {
 
 	Collect(Manifest);
 
-	if let Some(Targets) = Manifest.get("target").and_then(|Each| Each.as_table())
+	if let Some(Targets) =
+		Manifest.get("target").and_then(|Each| Each.as_table())
 	{
 		for Target in Targets.values() {
 			Collect(Target);
@@ -1628,15 +1647,15 @@ fn Workspace_References(Manifest:&toml::Value) -> Vec<String> {
 /// `Cargo.toml` (and is not a nested workspace); excluded prefixes prune the
 /// subtree, so documentation and node_modules trees are never walked.
 fn Walk_Crate_Directories(
-	Root:&Path,
+	Root: &Path,
 
-	Directory:&Path,
+	Directory: &Path,
 
-	Excluded:&[String],
+	Excluded: &[String],
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 
-	Is_Root:bool,
+	Is_Root: bool,
 ) {
 	if !Is_Root && !Directory.join("Cargo.toml").is_file() {
 		return;
@@ -1653,7 +1672,8 @@ fn Walk_Crate_Directories(
 	}
 
 	if !Is_Root {
-		if let Ok(Text) = Hosted::Scan::File::Text(&Directory.join("Cargo.toml"))
+		if let Ok(Text) =
+			Hosted::Scan::File::Text(&Directory.join("Cargo.toml"))
 		{
 			if toml::from_str::<toml::Value>(&Text)
 				.ok()
@@ -1667,7 +1687,7 @@ fn Walk_Crate_Directories(
 		Out.push(Relative_Text);
 	}
 
-	let mut Paths:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory);
+	let mut Paths: Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory);
 
 	Paths.sort();
 
@@ -1680,15 +1700,24 @@ fn Walk_Crate_Directories(
 
 /// Discover every crate manifest directory under `Element/` and `Substrate/`,
 /// honouring `[workspace] exclude` and nested workspaces.
-fn Discovered_Crate_Directories(Root:&Path, Manifest:&toml::Value) -> Vec<String> {
-	let Excluded:Vec<String> = Hosted::Workspace::Parse(Manifest)
+fn Discovered_Crate_Directories(
+	Root: &Path,
+	Manifest: &toml::Value,
+) -> Vec<String> {
+	let Excluded: Vec<String> = Hosted::Workspace::Parse(Manifest)
 		.map(|Each| Each.Excluded)
 		.unwrap_or_default();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Group in ["Substrate", "Element"] {
-		Walk_Crate_Directories(Root, &Root.join(Group), &Excluded, &mut Out, true);
+		Walk_Crate_Directories(
+			Root,
+			&Root.join(Group),
+			&Excluded,
+			&mut Out,
+			true,
+		);
 	}
 
 	Out.sort();
@@ -1702,15 +1731,15 @@ fn Discovered_Crate_Directories(Root:&Path, Manifest:&toml::Value) -> Vec<String
 /// `[workspace] members`, member `workspace = true` keys resolve in
 /// `[workspace.dependencies]`, and internal workspace dependency entries point
 /// at current members and are referenced by at least one member.
-fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
+fn Workspace_Graph_Violations(Root: &Path, Members: &[String]) -> Vec<String> {
 	let Root_Text = Hosted::Scan::File::Text(&Root.join("Cargo.toml"))
 		.ok()
 		.map(|Text| Text.to_string())
 		.unwrap_or_default();
 
-	let Root_Manifest:Option<toml::Value> = toml::from_str(&Root_Text).ok();
+	let Root_Manifest: Option<toml::Value> = toml::from_str(&Root_Text).ok();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	if let Some(Manifest) = &Root_Manifest {
 		for Each in Discovered_Crate_Directories(Root, Manifest) {
@@ -1734,7 +1763,7 @@ fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 		.and_then(|Each| Each.get("dependencies"))
 		.and_then(|Each| Each.as_table());
 
-	let mut Keys:Vec<String> = Root_Manifest
+	let mut Keys: Vec<String> = Root_Manifest
 		.as_ref()
 		.and_then(|Each| Hosted::Workspace::Parse(Each).ok())
 		.map(|Each| Each.Dependencies)
@@ -1742,7 +1771,7 @@ fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 
 	Keys.sort();
 
-	let mut Referenced:Vec<String> = Vec::new();
+	let mut Referenced: Vec<String> = Vec::new();
 
 	for Member in Members {
 		let Some(Manifest) = Member_Manifest(Root, Member) else {
@@ -1765,7 +1794,7 @@ fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 	Referenced.dedup();
 
 	if let Some(Table) = Dependencies {
-		let mut Internal:Vec<String> = Vec::new();
+		let mut Internal: Vec<String> = Vec::new();
 
 		for (Key, Value) in Table {
 			let Some(Path) = Value.get("path").and_then(|Each| Each.as_str())
@@ -1809,7 +1838,7 @@ fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 /// Drift between root `.cargo/config.toml` and the TemplateCore CargoConfig
 /// Head/Tail owner. The projection is the exact concatenation of the two
 /// authored TOML sources; any other content is stale or hand-edited.
-fn Cargo_Config_Projection_Violations(Root:&Path) -> Vec<String> {
+fn Cargo_Config_Projection_Violations(Root: &Path) -> Vec<String> {
 	let Head = std::fs::read_to_string(Root.join(CARGO_CONFIG_HEAD));
 
 	let Tail = std::fs::read_to_string(Root.join(CARGO_CONFIG_TAIL));
@@ -1837,11 +1866,7 @@ fn Cargo_Config_Projection_Violations(Root:&Path) -> Vec<String> {
 			}
 
 			if Line == 0 {
-				Line = Actual
-					.lines()
-					.count()
-					.min(Expected.lines().count())
-					+ 1;
+				Line = Actual.lines().count().min(Expected.lines().count()) + 1;
 			}
 
 			vec![format!(
@@ -1849,7 +1874,7 @@ fn Cargo_Config_Projection_Violations(Root:&Path) -> Vec<String> {
 			)]
 		},
 
-		(Err(Why), _, _) => {
+		(Err(Why), ..) => {
 			vec![format!("{CARGO_CONFIG_HEAD}: {Why}")]
 		},
 
@@ -1864,7 +1889,7 @@ fn Cargo_Config_Projection_Violations(Root:&Path) -> Vec<String> {
 }
 
 /// Whether `Value` has a table key `Key` anywhere below it.
-fn ContainsKey(Value:&toml::Value, Key:&str) -> bool {
+fn ContainsKey(Value: &toml::Value, Key: &str) -> bool {
 	match Value {
 		toml::Value::Table(Table) => {
 			Table.iter().any(|(Name, Child)| {
@@ -1881,7 +1906,7 @@ fn ContainsKey(Value:&toml::Value, Key:&str) -> bool {
 }
 
 /// Print the standalone `Tools BuildConfig` report and return its exit code.
-pub fn Run(Root:&Path) -> i32 {
+pub fn Run(Root: &Path) -> i32 {
 	let Report = Check(Root);
 
 	let mut Passed = 0usize;

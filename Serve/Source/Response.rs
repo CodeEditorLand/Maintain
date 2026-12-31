@@ -21,15 +21,15 @@ use std::{io::Write, net::TcpStream, path::Path};
 
 /// Write a complete response with a status, optional headers and a body.
 pub fn Write_Status(
-	Stream:&mut TcpStream,
+	Stream: &mut TcpStream,
 
-	Code:u16,
+	Code: u16,
 
-	Reason:&str,
+	Reason: &str,
 
-	Headers:&[(&str, &str)],
+	Headers: &[(&str, &str)],
 
-	Body:&[u8],
+	Body: &[u8],
 ) -> std::io::Result<()> {
 	let mut Head = format!(
 		"HTTP/1.1 {Code} {Reason}\r\nConnection: close\r\nContent-Length: {}\r\n",
@@ -51,11 +51,11 @@ pub fn Write_Status(
 
 /// Write a 200 response for one file; `HEAD` writes the headers only.
 pub fn Write_File(
-	Stream:&mut TcpStream,
+	Stream: &mut TcpStream,
 
-	Path:&Path,
+	Path: &Path,
 
-	Method:&str,
+	Method: &str,
 ) -> std::io::Result<()> {
 	let Size = std::fs::metadata(Path)?.len();
 

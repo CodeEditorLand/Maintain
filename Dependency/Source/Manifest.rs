@@ -15,39 +15,39 @@
 //!   `=` on a crate version, a duplicate crate/extension/gitlink pin, or a
 //!   Tauri version that disagrees between `Upstream`, the `tauri` crate pins
 //!   and the Tauri CLI pin.
-//! - `Render` writes the canonical key/value text whose SHA-256 is the
-//!   manifest provenance digest.
+//! - `Render` writes the canonical key/value text whose SHA-256 is the manifest
+//!   provenance digest.
 //!
 //! ## Limits
 //!
-//! - Does not read any target; `Project` reads the targets and `Drift`
-//!   compares them with this manifest.
+//! - Does not read any target; `Project` reads the targets and `Drift` compares
+//!   them with this manifest.
 //! - Does not verify a semantic version beyond a non-empty bare string; the
 //!   targets carry the exact version text.
 
 /// Schema tag of the typed dependency manifest.
-pub const Schema:&str = "Land.DependencyManifest/1";
+pub const Schema: &str = "Land.DependencyManifest/1";
 
 /// The one typed upstream and dependency pin manifest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DependencyManifest {
 	/// The schema tag.
-	pub Schema:&'static str,
+	pub Schema: &'static str,
 
 	/// The pinned upstream runtime and toolchain versions.
-	pub Upstream:Upstream::DependencyUpstream,
+	pub Upstream: Upstream::DependencyUpstream,
 
 	/// The pinned Cargo crate versions projected from the root `Cargo.toml`.
-	pub Crates:Vec<Crate_Pin::CratePin>,
+	pub Crates: Vec<Crate_Pin::CratePin>,
 
 	/// The pinned upstream product extensions.
-	pub Extensions:&'static [Extension::DependencyExtension],
+	pub Extensions: &'static [Extension::DependencyExtension],
 
 	/// The root gitlink pins.
-	pub Gitlinks:&'static [Gitlink::DependencyGitlink],
+	pub Gitlinks: &'static [Gitlink::DependencyGitlink],
 
 	/// The package-manager pins.
-	pub Package_Manager:Package_Manager::DependencyPackageManager,
+	pub Package_Manager: Package_Manager::DependencyPackageManager,
 }
 
 /// The authored non-Cargo manifest; `Load` adds the projected crate pins.
@@ -55,40 +55,40 @@ pub fn Static() -> DependencyManifest {
 	DependencyManifest {
 		Schema,
 
-		Upstream:Upstream::DependencyUpstream {
-			VSCodeRevision:"c3f5c41d66ddea451fbce015b1e5c5e0fd31ac99",
+		Upstream: Upstream::DependencyUpstream {
+			VSCodeRevision: "c3f5c41d66ddea451fbce015b1e5c5e0fd31ac99",
 
-			VSCodeVersion:"1.152.0",
+			VSCodeVersion: "1.152.0",
 
-			TauriVersion:"2.13.1",
+			TauriVersion: "2.13.1",
 
-			ElectronVersion:"45.8.2",
+			ElectronVersion: "45.8.2",
 
-			ElectronMSBuildID:"16369607",
+			ElectronMSBuildID: "16369607",
 
-			NodeVersion:"24.22.3",
+			NodeVersion: "24.22.3",
 
-			RustToolchain:"nightly",
+			RustToolchain: "nightly",
 		},
 
-		Crates:Vec::new(),
+		Crates: Vec::new(),
 
-		Extensions:crate::Extension::ROWS,
+		Extensions: crate::Extension::ROWS,
 
-		Gitlinks:crate::Gitlink::ROWS,
+		Gitlinks: crate::Gitlink::ROWS,
 
-		Package_Manager:Package_Manager::DependencyPackageManager {
-			PnpmVersion:"12.30.1",
+		Package_Manager: Package_Manager::DependencyPackageManager {
+			PnpmVersion: "12.30.1",
 
-			PnpmIntegrity:"sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
+			PnpmIntegrity: "sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
 
-			TauriCLI:"2.13.1",
+			TauriCLI: "2.13.1",
 
-			LockfileVersion:"9.0",
+			LockfileVersion: "9.0",
 
-			Overrides:Package_Manager::OVERRIDES,
+			Overrides: Package_Manager::OVERRIDES,
 
-			Package_Extensions:Package_Manager::PACKAGE_EXTENSIONS,
+			Package_Extensions: Package_Manager::PACKAGE_EXTENSIONS,
 		},
 	}
 }
@@ -99,16 +99,16 @@ pub fn Static() -> DependencyManifest {
 /// # Errors
 ///
 /// Returns the root manifest read/parse error.
-pub fn Load(Root:&Path) -> Result<DependencyManifest, String> {
+pub fn Load(Root: &Path) -> Result<DependencyManifest, String> {
 	Ok(DependencyManifest {
-		Crates:crate::Project::Cargo_Pins(Root)?,
+		Crates: crate::Project::Cargo_Pins(Root)?,
 
 		..Static()
 	})
 }
 
 /// Whether `Value` is exactly `Length` lowercase hexadecimal characters.
-fn Is_Hex(Value:&str, Length:usize) -> bool {
+fn Is_Hex(Value: &str, Length: usize) -> bool {
 	Value.len() == Length
 		&& Value
 			.bytes()
@@ -120,7 +120,7 @@ fn Is_Hex(Value:&str, Length:usize) -> bool {
 /// # Errors
 ///
 /// Returns the first malformed or inconsistent field.
-pub fn Validate(Manifest:&DependencyManifest) -> Result<(), String> {
+pub fn Validate(Manifest: &DependencyManifest) -> Result<(), String> {
 	if Manifest.Schema != Schema {
 		return Err(format!(
 			"schema is `{}`, expected `{Schema}`",
@@ -149,7 +149,7 @@ pub fn Validate(Manifest:&DependencyManifest) -> Result<(), String> {
 		}
 	}
 
-	let mut Crates:BBTreeSet<(&'static str, String)> = BBTreeSet::new();
+	let mut Crates: BBTreeSet<(&'static str, String)> = BBTreeSet::new();
 
 	for Pin in &Manifest.Crates {
 		if Pin.Name.is_empty() || Pin.Version.is_empty() {
@@ -206,7 +206,7 @@ pub fn Validate(Manifest:&DependencyManifest) -> Result<(), String> {
 		));
 	}
 
-	let mut Extension_Names:BBTreeSet<&'static str> = BBTreeSet::new();
+	let mut Extension_Names: BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Pin in Manifest.Extensions {
 		if Pin.Name.is_empty() || Pin.Version.is_empty() {
@@ -227,7 +227,7 @@ pub fn Validate(Manifest:&DependencyManifest) -> Result<(), String> {
 		}
 	}
 
-	let mut Gitlink_Paths:BBTreeSet<&'static str> = BBTreeSet::new();
+	let mut Gitlink_Paths: BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Pin in Manifest.Gitlinks {
 		if Pin.Path.is_empty() || Pin.URL.is_empty() || Pin.Branch.is_empty() {
@@ -283,8 +283,8 @@ pub fn Validate(Manifest:&DependencyManifest) -> Result<(), String> {
 }
 
 /// Render the canonical key/value text whose SHA-256 is the manifest digest.
-pub fn Render(Manifest:&DependencyManifest) -> String {
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Render(Manifest: &DependencyManifest) -> String {
+	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!("Schema={}", Manifest.Schema));
 
@@ -386,35 +386,48 @@ pub fn Render(Manifest:&DependencyManifest) -> String {
 #[cfg(test)]
 mod Tests {
 
+	/// Validates one DependencyManifest row: Schema is required.
+	pub fn Validate_DependencyManifest(
+		Body: &DependencyManifest,
+	) -> Result<(), String> {
+		if Body.Schema.trim().is_empty() {
+			return Err(String::from(
+				"DependencyDependencyManifest: Schema is required",
+			));
+		}
 
-/// Validates one DependencyManifest row: Schema is required.
-pub fn Validate_DependencyManifest(Body:&DependencyManifest) -> Result<(), String> {
-	if Body.Schema.trim().is_empty() {
-		return Err(String::from("DependencyDependencyManifest: Schema is required"));
+		Ok(())
 	}
 
-	Ok(())
-}
+	/// Canonical DependencyDependencyManifest Container kind (`Body = Struct`).
+	Carrier::Define_Container_Kind!(
+		DependencyManifestKind,
+		"DependencyDependencyManifest",
+		DependencyManifest,
+		Columns = [
+			"Schema",
+			"Upstream",
+			"Crates",
+			"Extensions",
+			"Gitlinks",
+			"Package_Manager"
+		],
+		Validate = Validate_DependencyManifest
+	);
+	/// Canonical Container row for one DependencyManifest.
+	pub type DependencyManifestContainer = Carrier::Row<DependencyManifestKind>;
 
-/// Canonical DependencyDependencyManifest Container kind (`Body = Struct`).
-Carrier::Define_Container_Kind!(
-	DependencyManifestKind,
-	"DependencyDependencyManifest",
-	DependencyManifest,
-	Columns = ["Schema", "Upstream", "Crates", "Extensions", "Gitlinks", "Package_Manager"],
-	Validate = Validate_DependencyManifest
-);
-/// Canonical Container row for one DependencyManifest.
-pub type DependencyManifestContainer = Carrier::Row<DependencyManifestKind>;
-
-impl DependencyManifest {
-	/// Wraps this DependencyManifest row as one canonical Container row.
-	pub fn As_Container(&self) -> DependencyManifestContainer {
-		DependencyManifestContainer::From_Body(format!("DependencyDependencyManifest:{}", self.Schema), self.clone())
+	impl DependencyManifest {
+		/// Wraps this DependencyManifest row as one canonical Container row.
+		pub fn As_Container(&self) -> DependencyManifestContainer {
+			DependencyManifestContainer::From_Body(
+				format!("DependencyDependencyManifest:{}", self.Schema),
+				self.clone(),
+			)
+		}
 	}
-}
 
-use bbtree::unsync::BBTreeSet;
+	use bbtree::unsync::BBTreeSet;
 
 	use super::*;
 
@@ -431,25 +444,24 @@ use bbtree::unsync::BBTreeSet;
 
 	#[test]
 	fn a_duplicate_crate_pin_is_refused() {
-		let Duplicate:Vec<Crate_Pin::CratePin> = vec![
+		let Duplicate: Vec<Crate_Pin::CratePin> = vec![
 			Crate_Pin::CratePin {
-				Name:String::from("tauri"),
+				Name: String::from("tauri"),
 
-				Version:String::from("2.13.1"),
+				Version: String::from("2.13.1"),
 
-				Section:Crate_Pin::Section::Workspace,
+				Section: Crate_Pin::Section::Workspace,
 			},
-
 			Crate_Pin::CratePin {
-				Name:String::from("tauri"),
+				Name: String::from("tauri"),
 
-				Version:String::from("2.13.1"),
+				Version: String::from("2.13.1"),
 
-				Section:Crate_Pin::Section::Workspace,
+				Section: Crate_Pin::Section::Workspace,
 			},
 		];
 
-		let Mutated = DependencyManifest { Crates:Duplicate, ..Static() };
+		let Mutated = DependencyManifest { Crates: Duplicate, ..Static() };
 
 		assert!(Validate(&Mutated).is_err());
 	}
@@ -457,8 +469,8 @@ use bbtree::unsync::BBTreeSet;
 	#[test]
 	fn a_short_revision_is_refused() {
 		let Mutated = DependencyManifest {
-			Upstream:Upstream::DependencyUpstream {
-				VSCodeRevision:"abc",
+			Upstream: Upstream::DependencyUpstream {
+				VSCodeRevision: "abc",
 
 				..Static().Upstream
 			},

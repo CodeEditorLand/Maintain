@@ -4,8 +4,8 @@
 //!
 //! - `Schema index`: declares the artefact categories `Registry` (channel,
 //!   event and route mirrors) and `Vocabulary` (define, handler and discard
-//!   mirrors), the shared helpers `Mirror` and `Read`, the `Artefact` shape
-//!   and the one entry point `Run`; owns no generator itself.
+//!   mirrors), the shared helpers `Mirror` and `Read`, the `Artefact` shape and
+//!   the one entry point `Run`; owns no generator itself.
 //! - `Artefact`: one rendered file before the write decision, its `Path` and
 //!   `Text`.
 //! - `MUST` every fact come from a `Derive` module and every TypeScript render

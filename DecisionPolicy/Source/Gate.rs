@@ -21,14 +21,14 @@
 use std::path::Path;
 
 /// Regeneration command named by every stale or missing artifact refusal.
-pub const Regen:&str = "cargo run -q -p Maintain -- DecisionPolicy";
+pub const Regen: &str = "cargo run -q -p Maintain -- DecisionPolicy";
 
 /// Run the validation gate and artifact freshness check.
 ///
 /// # Errors
 ///
 /// Returns the joined error findings and stale/missing artifact paths.
-pub fn Check(Root:&Path) -> Result<(), String> {
+pub fn Check(Root: &Path) -> Result<(), String> {
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<super::Derive::Domain>(&super::Derive::Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

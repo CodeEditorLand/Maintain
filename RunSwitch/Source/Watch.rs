@@ -11,7 +11,7 @@
 //! - Reads only the supplied map; does not read process environment or flags.
 
 /// Whether the environment enables watch mode.
-pub fn Fn(Environment:&BBTreeMap<String, String>) -> bool {
+pub fn Fn(Environment: &BBTreeMap<String, String>) -> bool {
 	Environment
 		.get(WatchEnvironmentVariable)
 		.map(|Value| Value == "true")
@@ -19,5 +19,4 @@ pub fn Fn(Environment:&BBTreeMap<String, String>) -> bool {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::RunFallback::Switch::WatchEnvironmentVariable::Const as WatchEnvironmentVariable;

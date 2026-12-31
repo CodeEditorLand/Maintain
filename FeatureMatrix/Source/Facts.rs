@@ -21,24 +21,24 @@ use bbtree::unsync::BBTreeMap;
 /// The VS Code knowledge counts the matrix publishes.
 #[derive(Clone, Debug, Default)]
 pub struct Knowledge {
-	pub Counts:BBTreeMap<String, usize>,
+	pub Counts: BBTreeMap<String, usize>,
 
-	pub ServicesBySide:BBTreeMap<String, usize>,
+	pub ServicesBySide: BBTreeMap<String, usize>,
 
-	pub ChannelsBySide:BBTreeMap<String, usize>,
+	pub ChannelsBySide: BBTreeMap<String, usize>,
 
-	pub CommandsBySide:BBTreeMap<String, usize>,
+	pub CommandsBySide: BBTreeMap<String, usize>,
 }
 
 impl Knowledge {
 	/// Number of rows in a fact table (`0` when absent).
-	pub fn Count(&self, Table:&str) -> usize {
+	pub fn Count(&self, Table: &str) -> usize {
 		*self.Counts.get(Table).unwrap_or(&0)
 	}
 
 	/// Rows of one sided table reachable from `Sides` (`both` and `unknown`
 	/// rows are always in scope).
-	pub fn Slice(&self, Table:&str, Sides:&[&str]) -> usize {
+	pub fn Slice(&self, Table: &str, Sides: &[&str]) -> usize {
 		let By_Side = match Table {
 			"services" => &self.ServicesBySide,
 
@@ -60,14 +60,15 @@ impl Knowledge {
 	}
 }
 
-/// Validates the knowledge counts: each sided table's side distribution sums to its row count.
-pub fn Validate_Knowledge(Body:&Knowledge) -> Result<(), String> {
+/// Validates the knowledge counts: each sided table's side distribution sums to
+/// its row count.
+pub fn Validate_Knowledge(Body: &Knowledge) -> Result<(), String> {
 	for (Table, By_Side) in [
 		("services", &Body.ServicesBySide),
 		("channels", &Body.ChannelsBySide),
 		("commands", &Body.CommandsBySide),
 	] {
-		let Distributed:usize = By_Side.values().copied().sum();
+		let Distributed: usize = By_Side.values().copied().sum();
 
 		if Distributed != Body.Count(Table) {
 			return Err(format!(
@@ -92,7 +93,8 @@ Common::Define_Notice_Kind!(
 pub type KnowledgeContainer = Common::Notice::Row<KnowledgeKind>;
 
 impl Knowledge {
-	/// Total fact rows across every scanned table, measured in Containers (1 row = 1 C).
+	/// Total fact rows across every scanned table, measured in Containers (1
+	/// row = 1 C).
 	pub fn Total(&self) -> Common::Notice::ContainerCount {
 		Common::Notice::ContainerCount::New(
 			self.Counts.values().copied().sum::<usize>() as u64,
@@ -110,9 +112,9 @@ impl Knowledge {
 
 /// The typed store rows for one scanned fact table, when it is store-backed.
 fn Store_Rows(
-	Store:&Path,
+	Store: &Path,
 
-	Table:&str,
+	Table: &str,
 ) -> Option<Result<Vec<serde_json::Value>, String>> {
 	match Table {
 		"services" => Some(Store::Contract::Service::JSON_Rows(Store)),
@@ -155,7 +157,7 @@ fn Store_Rows(
 ///
 /// Returns a message naming the fact table when its store rows cannot be read
 /// or the table is not store-backed.
-pub fn Read(Root:&Path) -> Result<Knowledge, String> {
+pub fn Read(Root: &Path) -> Result<Knowledge, String> {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let mut Knowledge = Knowledge::default();
@@ -169,7 +171,7 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			return Err(format!("{Table}: unknown fact table"));
 		};
 
-		let Rows:Vec<serde_json::Value> = Result.map_err(|Cause| {
+		let Rows: Vec<serde_json::Value> = Result.map_err(|Cause| {
 			format!("{Table} in {}: {Cause}", Store.display())
 		})?;
 
@@ -179,12 +181,13 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			continue;
 		}
 
-		let mut By_Side:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut By_Side: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Row in &Rows {
 			*By_Side
 				.entry(
-					Hosted::JSON::Field::Str::Fn(Row, "Side").unwrap_or("unknown")
+					Hosted::JSON::Field::Str::Fn(Row, "Side")
+						.unwrap_or("unknown")
 						.to_string(),
 				)
 				.or_insert(0) += 1;

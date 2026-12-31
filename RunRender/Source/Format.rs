@@ -14,8 +14,8 @@
 //! - Does not escape keys or values.
 
 /// Render a resolved environment for display.
-pub fn Fn(Environment:&BBTreeMap<String, String>) -> String {
-	let mut Lines:Vec<String> = Environment
+pub fn Fn(Environment: &BBTreeMap<String, String>) -> String {
+	let mut Lines: Vec<String> = Environment
 		.iter()
 		.map(|(Key, Value)| {
 			format!(

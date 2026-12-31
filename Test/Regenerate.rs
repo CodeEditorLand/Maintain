@@ -27,12 +27,12 @@
 //!   `maintain-regenerate`, and outcome rows come from the shared verification
 //!   ledger.
 //! - `FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings`: a recorded
-//!   checkpoint resumes under `Run_Stages_With`, while
-//!   `Run_Stages_Full_With` reruns the stage body uncached without overwriting
-//!   the checkpoint; the Full report JSON/JSONL carries `bypass`, stage rows,
-//!   null `impact`/`verification_prune`, `shard_provenance`/
-//!   `certificate_outcomes` keys and exactly one `kind=shard-provenance` and
-//!   one `kind=certificate-outcomes` JSONL line.
+//!   checkpoint resumes under `Run_Stages_With`, while `Run_Stages_Full_With`
+//!   reruns the stage body uncached without overwriting the checkpoint; the
+//!   Full report JSON/JSONL carries `bypass`, stage rows, null
+//!   `impact`/`verification_prune`, `shard_provenance`/ `certificate_outcomes`
+//!   keys and exactly one `kind=shard-provenance` and one
+//!   `kind=certificate-outcomes` JSONL line.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 //!
@@ -72,8 +72,8 @@ use LibraryMaintain::{
 	Regenerate::Checkpoint,
 };
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-maintain-regenerate",
@@ -101,15 +101,15 @@ fn Stages() -> [(&'static str, &'static str); 7] {
 }
 
 fn Stage_Digests(
-	Key:&str,
+	Key: &str,
 
-	Input:&str,
+	Input: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Generator:&str,
+	Generator: &str,
 
-	Options:&[(&str, &str)],
+	Options: &[(&str, &str)],
 ) -> Checkpoint::Digests {
 	Checkpoint::Digests::New(
 		&Hosted::Stage::Digest_Parts(&["land.test-stage-input/1", Key, Input]),
@@ -119,7 +119,7 @@ fn Stage_Digests(
 	)
 }
 
-fn Default_Digests(Key:&str) -> Checkpoint::Digests {
+fn Default_Digests(Key: &str) -> Checkpoint::Digests {
 	let Generator = Stages()
 		.iter()
 		.find(|(Each, _)| *Each == Key)
@@ -130,13 +130,13 @@ fn Default_Digests(Key:&str) -> Checkpoint::Digests {
 }
 
 fn Run_Stages<F>(
-	Root:&Path,
+	Root: &Path,
 
-	Digests_For:F,
+	Digests_For: F,
 
-	Log:&mut Vec<String>,
+	Log: &mut Vec<String>,
 
-	Gate_Passes:bool,
+	Gate_Passes: bool,
 ) -> Result<(), String>
 where
 	F: Fn(&str) -> Checkpoint::Digests, {
@@ -157,7 +157,7 @@ where
 	Ok(())
 }
 
-fn Logged(Log:&[String]) -> Vec<&str> {
+fn Logged(Log: &[String]) -> Vec<&str> {
 	Log.iter().map(String::as_str).collect()
 }
 
@@ -171,7 +171,7 @@ fn ResumeAfterGateFailureSkipsCompletedStages() {
 
 	let _Environment = Environment::Cache::Fn(Root, true);
 
-	let mut Log:Vec<String> = Vec::new();
+	let mut Log: Vec<String> = Vec::new();
 
 	let First = Run_Stages(Root, Default_Digests, &mut Log, false);
 
@@ -249,7 +249,7 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 		DAG::Implementation,
 	];
 
-	let Digests = |_Root:&Path, Node:DAG| {
+	let Digests = |_Root: &Path, Node: DAG| {
 		Some(Stage_Digests(
 			Node.ID(),
 			"input-v1",
@@ -259,7 +259,7 @@ fn PipelineResumeAfterGateFailureSkipsCompletedStages() {
 		))
 	};
 
-	let mut Log:Vec<String> = Vec::new();
+	let mut Log: Vec<String> = Vec::new();
 
 	let mut Gate_Passes = false;
 
@@ -321,7 +321,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 
 	let _Environment = Environment::Cache::Fn(Root, true);
 
-	let mut Log:Vec<String> = Vec::new();
+	let mut Log: Vec<String> = Vec::new();
 
 	Run_Stages(Root, Default_Digests, &mut Log, true).expect("cold run");
 
@@ -638,9 +638,9 @@ fn AlteredOutcomeRowIsAMiss() {
 	let Identity = Checkpoint::Identity(Key, &Digests).expect("identity");
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
-		At:Checkpoint::Outcome_At(Key),
+		At: Checkpoint::Outcome_At(Key),
 
-		Digest:String::from("0".repeat(64)),
+		Digest: String::from("0".repeat(64)),
 	}];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
@@ -673,10 +673,7 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 	// only when stage behavior changes, never `env!("CARGO_PKG_VERSION")`.
 	assert_eq!(::Manual::Run::Generator, "Maintain.Manual@2");
 
-	assert_eq!(
-		::TemplateCore::Stage::Generator,
-		"Maintain.Template@2"
-	);
+	assert_eq!(::TemplateCore::Stage::Generator, "Maintain.Template@2");
 
 	assert_eq!(
 		LibraryMaintain::Template::Profiles::Digest::Version,
@@ -722,7 +719,7 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 
 #[test]
 fn StageKeysAndOutcomeRowsAreSemantic() {
-	let mut Keys:Vec<&str> = DAG::All().iter().map(|Each| Each.ID()).collect();
+	let mut Keys: Vec<&str> = DAG::All().iter().map(|Each| Each.ID()).collect();
 
 	let Count = Keys.len();
 
@@ -785,11 +782,11 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert!(Checkpoint::Record(Root, Key, &Digests));
 
-	let Digests_Fn = |_Root:&Path, Node:DAG| -> Option<Checkpoint::Digests> {
+	let Digests_Fn = |_Root: &Path, Node: DAG| -> Option<Checkpoint::Digests> {
 		Some(Default_Digests(Node.ID()))
 	};
 
-	let mut Log:Vec<String> = Vec::new();
+	let mut Log: Vec<String> = Vec::new();
 
 	let Resumed = Pipeline::Run_Stages_With(
 		Root,
@@ -811,7 +808,7 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert!(Log.is_empty(), "a current checkpoint must skip the body");
 
-	let mut Log_Full:Vec<String> = Vec::new();
+	let mut Log_Full: Vec<String> = Vec::new();
 
 	let Full = Pipeline::Run_Stages_Full_With(
 		Root,
@@ -872,19 +869,18 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert!(Jsonl.lines().any(|Line| Line.contains("\"kind\":\"savings\"")));
 
-	let Rows:Vec<serde_json::Value> = Jsonl
+	let Rows: Vec<serde_json::Value> = Jsonl
 		.lines()
 		.map(|Line| serde_json::from_str(Line).expect("pipeline jsonl line"))
 		.collect();
 
-	assert!(Rows
-		.iter()
-		.any(|Each| Each["kind"] == "savings" && Each["bypass"] == true));
+	assert!(
+		Rows.iter()
+			.any(|Each| Each["kind"] == "savings" && Each["bypass"] == true)
+	);
 
 	assert_eq!(
-		Rows.iter()
-			.filter(|Each| Each["kind"] == "shard-provenance")
-			.count(),
+		Rows.iter().filter(|Each| Each["kind"] == "shard-provenance").count(),
 		1
 	);
 
@@ -895,13 +891,13 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 		1
 	);
 
-	assert!(Rows
-		.iter()
-		.any(|Each| Each["kind"] == "savings"
+	assert!(Rows.iter().any(|Each| {
+		Each["kind"] == "savings"
 			&& Each["impact"].is_null()
 			&& Each["verification_prune"].is_null()
 			&& Each["shard_provenance"].is_object()
-			&& Each["certificate_outcomes"].is_object()));
+			&& Each["certificate_outcomes"].is_object()
+	}));
 
 	let Savings = Full.Cache_Savings();
 
@@ -911,4 +907,3 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 }
 
 use TestSupport::{Environment, Serial};
-

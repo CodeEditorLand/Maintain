@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Model`, the one owner of the DTO domain id, version, producer, regen command and provenance generator.
-//! - `MUST NOT` depend on Maintain or any Codegen context crate; Contract and the DTO derivation/generator read these constants.
+//! - Declares `Model`, the one owner of the DTO domain id, version, producer,
+//!   regen command and provenance generator.
+//! - `MUST NOT` depend on Maintain or any Codegen context crate; Contract and
+//!   the DTO derivation/generator read these constants.
 //!
 //! ## Limits
 //!

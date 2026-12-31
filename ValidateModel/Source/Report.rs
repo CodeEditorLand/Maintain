@@ -65,58 +65,55 @@ impl Level {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Result {
 	/// Short check name.
-	pub Check:String,
+	pub Check: String,
 
 	/// Detail text, empty when there is none.
-	pub Detail:String,
+	pub Detail: String,
 
 	/// Severity.
-	pub Level:Level,
+	pub Level: Level,
 }
 
 /// Per-severity counts for one report.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Counts {
 	/// Number of `Error` rows.
-	pub Error:usize,
+	pub Error: usize,
 
 	/// Number of `Warning` rows.
-	pub Warning:usize,
+	pub Warning: usize,
 
 	/// Number of `Info` rows.
-	pub Info:usize,
+	pub Info: usize,
 
 	/// Number of `Pass` rows.
-	pub Pass:usize,
+	pub Pass: usize,
 }
 
 /// One named validator report.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Report {
 	/// Short validator name used in the summary line.
-	pub Name:String,
+	pub Name: String,
 
 	/// Ordered result rows.
-	pub Results:Vec<Result>,
+	pub Results: Vec<Result>,
 }
 
 /// Validates one validator result row: Check is required.
-pub fn Validate_Result(Body:&Result) -> std::result::Result<(), String> {
+pub fn Validate_Result(Body: &Result) -> std::result::Result<(), String> {
 	if Body.Check.trim().is_empty() {
-		return Err(String::from(
-			"validate result: Check is required",
-		));
+		return Err(String::from("validate result: Check is required"));
 	}
 
 	Ok(())
 }
 
-/// Validates one named validator report: Name is required and every result row carries a Check.
-pub fn Validate_Report(Body:&Report) -> std::result::Result<(), String> {
+/// Validates one named validator report: Name is required and every result row
+/// carries a Check.
+pub fn Validate_Report(Body: &Report) -> std::result::Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from(
-			"validate report: Name is required",
-		));
+		return Err(String::from("validate report: Name is required"));
 	}
 
 	for Each in &Body.Results {
@@ -161,21 +158,30 @@ pub type ReportContainer = Carrier::Row<ReportKind>;
 impl Result {
 	/// Wraps this result row as one canonical Container row.
 	pub fn As_Container(&self) -> ResultContainer {
-		ResultContainer::From_Body(format!("ValidateResult:{}", self.Check), self.clone())
+		ResultContainer::From_Body(
+			format!("ValidateResult:{}", self.Check),
+			self.clone(),
+		)
 	}
 }
 
 impl Counts {
 	/// Total rows across all severities, measured in Containers (1 row = 1 C).
 	pub fn Total(&self) -> Carrier::ContainerCount {
-		Carrier::ContainerCount::New((self.Error + self.Warning + self.Info + self.Pass) as u64)
+		Carrier::ContainerCount::New(
+			(self.Error + self.Warning + self.Info + self.Pass) as u64,
+		)
 	}
 
 	/// Error rows measured in Containers.
-	pub fn Error_Count(&self) -> Carrier::ContainerCount { Carrier::ContainerCount::New(self.Error as u64) }
+	pub fn Error_Count(&self) -> Carrier::ContainerCount {
+		Carrier::ContainerCount::New(self.Error as u64)
+	}
 
 	/// Warning rows measured in Containers.
-	pub fn Warning_Count(&self) -> Carrier::ContainerCount { Carrier::ContainerCount::New(self.Warning as u64) }
+	pub fn Warning_Count(&self) -> Carrier::ContainerCount {
+		Carrier::ContainerCount::New(self.Warning as u64)
+	}
 
 	/// Wraps these counts as one canonical Container row.
 	pub fn As_Container(&self) -> CountsContainer {
@@ -186,26 +192,29 @@ impl Counts {
 impl Report {
 	/// Wraps this report as one canonical Container row.
 	pub fn As_Container(&self) -> ReportContainer {
-		ReportContainer::From_Body(format!("ValidateReport:{}", self.Name), self.clone())
+		ReportContainer::From_Body(
+			format!("ValidateReport:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 impl Report {
 	/// Create an empty report for one validator name.
-	pub fn New(Name:&str) -> Self {
-		Self { Name:Name.to_string(), Results:Vec::new() }
+	pub fn New(Name: &str) -> Self {
+		Self { Name: Name.to_string(), Results: Vec::new() }
 	}
 
-	fn Push(&mut self, Level:Level, Check:&str, Detail:&str) {
+	fn Push(&mut self, Level: Level, Check: &str, Detail: &str) {
 		self.Results.push(Result {
-			Check:Check.to_string(),
-			Detail:Detail.to_string(),
+			Check: Check.to_string(),
+			Detail: Detail.to_string(),
 			Level,
 		});
 	}
 
 	/// Push a `Pass` when `Condition` holds, otherwise an `Error`.
-	pub fn Check(&mut self, Check:&str, Condition:bool, Detail:&str) {
+	pub fn Check(&mut self, Check: &str, Condition: bool, Detail: &str) {
 		match Condition {
 			true => self.Push(Level::Pass, Check, Detail),
 
@@ -214,27 +223,27 @@ impl Report {
 	}
 
 	/// Push an `Error` row.
-	pub fn Error(&mut self, Check:&str, Detail:&str) {
+	pub fn Error(&mut self, Check: &str, Detail: &str) {
 		self.Push(Level::Error, Check, Detail);
 	}
 
 	/// Push a `Warning` row.
-	pub fn Warn(&mut self, Check:&str, Detail:&str) {
+	pub fn Warn(&mut self, Check: &str, Detail: &str) {
 		self.Push(Level::Warning, Check, Detail);
 	}
 
 	/// Push an `Info` row.
-	pub fn Info(&mut self, Check:&str, Detail:&str) {
+	pub fn Info(&mut self, Check: &str, Detail: &str) {
 		self.Push(Level::Info, Check, Detail);
 	}
 
 	/// Push a `Pass` row.
-	pub fn Pass(&mut self, Check:&str, Detail:&str) {
+	pub fn Pass(&mut self, Check: &str, Detail: &str) {
 		self.Push(Level::Pass, Check, Detail);
 	}
 
 	/// Append every row of `Other` to this report, preserving order.
-	pub fn Extend(&mut self, Other:&Report) {
+	pub fn Extend(&mut self, Other: &Report) {
 		self.Results.extend(Other.Results.iter().cloned());
 	}
 
@@ -258,17 +267,17 @@ impl Report {
 	}
 
 	/// Whether the report passes: no errors, and no warnings under `Strict`.
-	pub fn Ok(&self, Strict:bool) -> bool {
+	pub fn Ok(&self, Strict: bool) -> bool {
 		let Counts = self.Counts();
 
 		Counts.Error == 0 && (!Strict || Counts.Warning == 0)
 	}
 
 	/// The `--JSON` object: `{ name, ok, strict, counts, results }`.
-	pub fn To_JSON(&self, Strict:bool) -> serde_json::Value {
+	pub fn To_JSON(&self, Strict: bool) -> serde_json::Value {
 		let Counts = self.Counts();
 
-		let Rows:Vec<serde_json::Value> = self
+		let Rows: Vec<serde_json::Value> = self
 			.Results
 			.iter()
 			.map(|Each| {
@@ -299,9 +308,9 @@ impl Report {
 	pub fn To_JSON_With(
 		&self,
 
-		Strict:bool,
+		Strict: bool,
 
-		Extra:Option<(&str, serde_json::Value)>,
+		Extra: Option<(&str, serde_json::Value)>,
 	) -> serde_json::Value {
 		let mut Value = self.To_JSON(Strict);
 
@@ -319,9 +328,9 @@ impl Report {
 	pub fn To_JSON_With_Extras(
 		&self,
 
-		Strict:bool,
+		Strict: bool,
 
-		Extras:&[(&str, serde_json::Value)],
+		Extras: &[(&str, serde_json::Value)],
 	) -> serde_json::Value {
 		let mut Value = self.To_JSON(Strict);
 
@@ -336,7 +345,7 @@ impl Report {
 
 	/// Canonical JSON lines of this report owner: one line per result row and
 	/// one final summary line (`kind: "summary"`).
-	pub fn To_JSONL(&self, Strict:bool) -> String {
+	pub fn To_JSONL(&self, Strict: bool) -> String {
 		let mut Out = String::new();
 
 		for Each in &self.Results {
@@ -383,13 +392,13 @@ impl Report {
 	pub fn Print_With_Extras(
 		&self,
 
-		JSON:bool,
+		JSON: bool,
 
-		Quiet:bool,
+		Quiet: bool,
 
-		Strict:bool,
+		Strict: bool,
 
-		Extras:&[(&str, serde_json::Value)],
+		Extras: &[(&str, serde_json::Value)],
 	) -> bool {
 		if !JSON {
 			return self.Print(false, Quiet, Strict);
@@ -397,8 +406,10 @@ impl Report {
 
 		let Passed = self.Ok(Strict);
 
-		let Text = serde_json::to_string_pretty(&self.To_JSON_With_Extras(Strict, Extras))
-			.unwrap_or_else(|_| String::from("{}"));
+		let Text = serde_json::to_string_pretty(
+			&self.To_JSON_With_Extras(Strict, Extras),
+		)
+		.unwrap_or_else(|_| String::from("{}"));
 
 		println!("{Text}");
 
@@ -410,13 +421,13 @@ impl Report {
 	pub fn Print_With(
 		&self,
 
-		JSON:bool,
+		JSON: bool,
 
-		Quiet:bool,
+		Quiet: bool,
 
-		Strict:bool,
+		Strict: bool,
 
-		Extra:Option<(&str, serde_json::Value)>,
+		Extra: Option<(&str, serde_json::Value)>,
 	) -> bool {
 		if !JSON {
 			return self.Print(false, Quiet, Strict);
@@ -434,7 +445,7 @@ impl Report {
 	}
 
 	/// Print the report and return whether it passed.
-	pub fn Print(&self, JSON:bool, Quiet:bool, Strict:bool) -> bool {
+	pub fn Print(&self, JSON: bool, Quiet: bool, Strict: bool) -> bool {
 		let Counts = self.Counts();
 
 		let Passed = self.Ok(Strict);

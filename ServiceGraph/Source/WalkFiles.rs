@@ -14,30 +14,30 @@
 
 /// Recursively list files under `Directory` whose name ends with an extension.
 pub fn Fn(
-	Directory:&std::path::Path,
+	Directory: &std::path::Path,
 
-	Extensions:&[&str],
+	Extensions: &[&str],
 ) -> Vec<std::path::PathBuf> {
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&[],
+		Extensions: &[],
 
-		Suffixes:Extensions,
+		Suffixes: Extensions,
 
-		Skip_Directories:&[],
+		Skip_Directories: &[],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:None,
+		Skip_File: None,
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Hosted::Scan::Files::Fn(Directory, &Options)

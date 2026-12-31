@@ -17,24 +17,21 @@
 /// Write the hot-reload, watch and live-reload-port switches into
 /// `Environment`.
 pub fn Fn(
-	Environment:&mut BBTreeMap<String, String>,
+	Environment: &mut BBTreeMap<String, String>,
 
-	HotReload:bool,
+	HotReload: bool,
 
-	Watch:bool,
+	Watch: bool,
 
-	LiveReloadPort:u16,
+	LiveReloadPort: u16,
 ) {
 	Environment.insert(
-		::RunFallback::Switch::HotReloadEnvironmentVariable::Const
-			.to_string(),
-
+		::RunFallback::Switch::HotReloadEnvironmentVariable::Const.to_string(),
 		HotReload.to_string(),
 	);
 
 	Environment.insert(
-		::RunFallback::Switch::WatchEnvironmentVariable::Const
-			.to_string(),
+		::RunFallback::Switch::WatchEnvironmentVariable::Const.to_string(),
 		Watch.to_string(),
 	);
 

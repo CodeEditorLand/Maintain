@@ -32,14 +32,14 @@
 //!   environment merging stay in `Common::Terminal::{Resolve,Environment}`.
 
 /// Emit the Rust and TypeScript terminal registry projections.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	Common::Terminal::Validate::Table().map_err(|Cause| {
 		RuntimeErrorEnum::Manifest(format!("terminal registry: {Cause}"))
 	})?;
 
 	let Producer = "Maintain Codegen TerminalRegistry";
 
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::ShellRows {
 		Parts.push(format!("shell\t{Each:?}"));
@@ -69,7 +69,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 		Parts.push(format!("persistence\t{Each:?}"));
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	let Material = Emit::Skip::Digest_Material(&Refs);
 
@@ -87,8 +87,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 				Render: Box::new(|| Ok(Render_Rust().into_bytes())),
 			},
 			::CodegenOutput::Output::Batch::Job {
-				At: LandRoot
-					.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
+				At: LandRoot.join(
+					"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
+				),
 				Producer,
 				Renderer: "Codegen::Generator::TerminalRegistry::RenderTypeScript/1",
 				Material: Material.clone(),
@@ -195,16 +196,16 @@ fn Render_Rust() -> String {
 	Out
 }
 
-fn Quote(Value:&str) -> String { format!("{:?}", Value) }
+fn Quote(Value: &str) -> String { format!("{:?}", Value) }
 
 /// Intern one registry string in the shared generated pool, returning its
 /// index.
 fn Intern(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Seen:&mut BBTreeMap<String, usize>,
+	Seen: &mut BBTreeMap<String, usize>,
 
-	Text:&str,
+	Text: &str,
 ) -> usize {
 	if let Some(At) = Seen.get(Text) {
 		return *At;
@@ -221,11 +222,11 @@ fn Intern(
 
 /// Map one string list to its comma-separated pool indices.
 fn Indices(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Seen:&mut BBTreeMap<String, usize>,
+	Seen: &mut BBTreeMap<String, usize>,
 
-	Values:&[&str],
+	Values: &[&str],
 ) -> String {
 	Values
 		.iter()
@@ -236,11 +237,11 @@ fn Indices(
 
 /// Map one nullable string to its pool index or `null`.
 fn Nullable(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Seen:&mut BBTreeMap<String, usize>,
+	Seen: &mut BBTreeMap<String, usize>,
 
-	Value:Option<&str>,
+	Value: Option<&str>,
 ) -> String {
 	match Value {
 		Some(Text) => Intern(Pool, Seen, Text).to_string(),
@@ -251,17 +252,17 @@ fn Nullable(
 
 /// Emit one packed table: positional row tuples decoded by its thin helper.
 fn Push_Table(
-	Out:&mut String,
+	Out: &mut String,
 
-	Name:&str,
+	Name: &str,
 
-	Type_Name:&str,
+	Type_Name: &str,
 
-	Tuple_Type:&str,
+	Tuple_Type: &str,
 
-	Rows:&[String],
+	Rows: &[String],
 
-	Decoder:&str,
+	Decoder: &str,
 ) {
 	let _ = write!(
 		Out,
@@ -271,17 +272,22 @@ fn Push_Table(
 }
 
 /// Emit one sorted row-order index array for binary-search lookups.
-fn Push_Order(Out:&mut String, Name:&str, Order:&[usize]) {
-	let Values:Vec<String> = Order.iter().map(|Each| Each.to_string()).collect();
+fn Push_Order(Out: &mut String, Name: &str, Order: &[usize]) {
+	let Values: Vec<String> =
+		Order.iter().map(|Each| Each.to_string()).collect();
 
-	let _ = write!(Out, "const {Name}: readonly number[] = [{}];\n\n", Values.join(", "));
+	let _ = write!(
+		Out,
+		"const {Name}: readonly number[] = [{}];\n\n",
+		Values.join(", ")
+	);
 }
 fn Render_TypeScript() -> String {
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Shells:Vec<String> = Vec::new();
+	let mut Shells: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::ShellRows {
 		Shells.push(format!(
@@ -321,10 +327,10 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let mut Profiles:Vec<String> = Vec::new();
+	let mut Profiles: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::ProfileRows {
-		let Environment:Vec<String> = Each
+		let Environment: Vec<String> = Each
 			.Environment
 			.iter()
 			.map(|(Key, Value)| {
@@ -351,7 +357,7 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let mut DefaultSteps:Vec<String> = Vec::new();
+	let mut DefaultSteps: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::DefaultStepRows {
 		DefaultSteps.push(format!(
@@ -366,7 +372,7 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let mut Environments:Vec<String> = Vec::new();
+	let mut Environments: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::EnvironmentRows {
 		Environments.push(format!(
@@ -382,7 +388,7 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let mut OSCs:Vec<String> = Vec::new();
+	let mut OSCs: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::OSCRows {
 		OSCs.push(format!(
@@ -401,7 +407,7 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let mut PTYBackends:Vec<String> = Vec::new();
+	let mut PTYBackends: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::PTYRows {
 		PTYBackends.push(format!(
@@ -416,7 +422,7 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let mut Persistence:Vec<String> = Vec::new();
+	let mut Persistence: Vec<String> = Vec::new();
 
 	for Each in Common::Terminal::Table::PersistenceRows {
 		Persistence.push(format!(
@@ -435,7 +441,7 @@ fn Render_TypeScript() -> String {
 		));
 	}
 
-	let Strings:Vec<String> =
+	let Strings: Vec<String> =
 		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
 	let Strings_Text = Strings.join("\n");
@@ -893,7 +899,8 @@ export interface TerminalPersistenceRow {
 };"#,
 	);
 
-	let mut Shell_Order:Vec<usize> = (0..Common::Terminal::Table::ShellRows.len()).collect();
+	let mut Shell_Order: Vec<usize> =
+		(0..Common::Terminal::Table::ShellRows.len()).collect();
 
 	Shell_Order.sort_by(|Left, Right| {
 		Common::Terminal::Table::ShellRows[*Left]
@@ -901,7 +908,8 @@ export interface TerminalPersistenceRow {
 			.cmp(Common::Terminal::Table::ShellRows[*Right].ID)
 	});
 
-	let mut Profile_Order:Vec<usize> = (0..Common::Terminal::Table::ProfileRows.len()).collect();
+	let mut Profile_Order: Vec<usize> =
+		(0..Common::Terminal::Table::ProfileRows.len()).collect();
 
 	Profile_Order.sort_by(|Left, Right| {
 		Common::Terminal::Table::ProfileRows[*Left]
@@ -909,7 +917,7 @@ export interface TerminalPersistenceRow {
 			.cmp(Common::Terminal::Table::ProfileRows[*Right].Name)
 	});
 
-	let mut Environment_Order:Vec<usize> =
+	let mut Environment_Order: Vec<usize> =
 		(0..Common::Terminal::Table::EnvironmentRows.len()).collect();
 
 	Environment_Order.sort_by(|Left, Right| {
@@ -918,7 +926,8 @@ export interface TerminalPersistenceRow {
 			.cmp(Common::Terminal::Table::EnvironmentRows[*Right].Symbol)
 	});
 
-	let mut PTY_Order:Vec<usize> = (0..Common::Terminal::Table::PTYRows.len()).collect();
+	let mut PTY_Order: Vec<usize> =
+		(0..Common::Terminal::Table::PTYRows.len()).collect();
 
 	PTY_Order.sort_by(|Left, Right| {
 		Common::Terminal::Table::PTYRows[*Left]
@@ -926,7 +935,7 @@ export interface TerminalPersistenceRow {
 			.cmp(Common::Terminal::Table::PTYRows[*Right].ID)
 	});
 
-	let mut Persistence_Order:Vec<usize> =
+	let mut Persistence_Order: Vec<usize> =
 		(0..Common::Terminal::Table::PersistenceRows.len()).collect();
 
 	Persistence_Order.sort_by(|Left, Right| {
@@ -1070,7 +1079,7 @@ fn Render_TypeScript_Constants() -> String {
 
 	Out.push_str("} as const;\n\n");
 
-	let mut Pairs:Vec<(&'static str, u8)> = Vec::new();
+	let mut Pairs: Vec<(&'static str, u8)> = Vec::new();
 
 	for Each in Common::Terminal::Table::ShellRows {
 		if let Some(Value) = Each.VanillaValue {
@@ -1100,5 +1109,5 @@ use std::{fmt::Write as _, path::Path};
 use bbtree::unsync::BBTreeMap;
 use ::Generator::{
 	Codegen::Engine::Emit,
-	Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType},
+	Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum},
 };

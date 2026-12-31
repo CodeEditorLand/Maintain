@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Run(Root) -> ValidateModel::Report::Report`: run `Validate::Fn` with default
-//!   options over `Root` and project every finding into the shared report:
-//!   `error` -> `Error`, `warning` -> `Warning`, plus one summary `Pass` row
-//!   when there are no errors. Refuses an analysis error as an `Error` row.
+//! - `Run(Root) -> ValidateModel::Report::Report`: run `Validate::Fn` with
+//!   default options over `Root` and project every finding into the shared
+//!   report: `error` -> `Error`, `warning` -> `Warning`, plus one summary
+//!   `Pass` row when there are no errors. Refuses an analysis error as an
+//!   `Error` row.
 //! - No finding is filtered or suppressed; the one stale-fact
 //!   `di-unresolved-registration` error must fail the harness until Rest facts
 //!   are refreshed at the root.
@@ -18,7 +19,7 @@
 //!   supplies the adapter.
 
 /// Run the static service-graph check and return a shared Validate report.
-pub fn Run(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
+pub fn Run(Root: &std::path::Path) -> ::ValidateModel::Report::Report {
 	let mut Report = ::ValidateModel::Report::Report::New("service-graph");
 
 	match crate::Validate::Fn(

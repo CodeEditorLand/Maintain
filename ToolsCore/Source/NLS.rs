@@ -16,12 +16,13 @@
 //!   length as the English one; empty strings are missing translations and
 //!   extra entries are unused translations, each reported by index and key.
 //! - Duplicate keys inside one module are legal and only counted.
-//! - `Check(Root) -> ValidateModel::Report::Report` (registered as `nls`) validates
-//!   discovered outputs; with no build output it reports an `info` skip.
+//! - `Check(Root) -> ValidateModel::Report::Report` (registered as `nls`)
+//!   validates discovered outputs; with no build output it reports an `info`
+//!   skip.
 //! - The same `nls` check verifies the committed typed projections emitted by
-//!   `ToolsCore::NLS::Projection` (extension manifest NLS bundles and the locale
-//!   registry) against the pinned upstream inputs and reports stale or missing
-//!   files with the exact regeneration command.
+//!   `ToolsCore::NLS::Projection` (extension manifest NLS bundles and the
+//!   locale registry) against the pinned upstream inputs and reports stale or
+//!   missing files with the exact regeneration command.
 //!
 //! ## Limits
 //!
@@ -40,12 +41,12 @@ use std::path::{Path, PathBuf};
 pub mod Projection;
 
 /// The compiled bundle root under Rest.
-pub const BUNDLE_ROOT:&str = "Element/Rest/Target/Bundle";
+pub const BUNDLE_ROOT: &str = "Element/Rest/Target/Bundle";
 
 /// Check the default discovered NLS outputs and return the shared report.
 ///
 /// Registered as `nls` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	let (mut Report, _) = ValidateTargets(Root, None, &[]);
 
 	Check_Projection(Root, &mut Report);
@@ -55,7 +56,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 /// Check the committed typed NLS projections against the pinned upstream
 /// inputs; never writes.
-fn Check_Projection(Root:&Path, Report:&mut ::ValidateModel::Report::Report) {
+fn Check_Projection(Root: &Path, Report: &mut ::ValidateModel::Report::Report) {
 	match Projection::Drift(Root) {
 		Ok(Drift) if Drift.is_empty() => {
 			Report.Check("NLS typed projections are current", true, "");
@@ -79,11 +80,11 @@ fn Check_Projection(Root:&Path, Report:&mut ::ValidateModel::Report::Report) {
 /// Validate the given (or discovered) output directories; returns the report
 /// and the number of targets considered.
 fn ValidateTargets(
-	Root:&Path,
+	Root: &Path,
 
-	Locale:Option<&Path>,
+	Locale: Option<&Path>,
 
-	Directories:&[PathBuf],
+	Directories: &[PathBuf],
 ) -> (::ValidateModel::Report::Report, usize) {
 	use ::ValidateModel::Report::Report;
 
@@ -135,7 +136,7 @@ fn ValidateTargets(
 }
 
 /// Discover compiled output directories that carry the NLS artefacts.
-fn Discover(Root:&Path) -> Vec<PathBuf> {
+fn Discover(Root: &Path) -> Vec<PathBuf> {
 	let BundleRoot = Root.join(BUNDLE_ROOT);
 
 	let mut Found = Vec::new();
@@ -169,13 +170,13 @@ fn Discover(Root:&Path) -> Vec<PathBuf> {
 
 /// Validate one compiled output directory.
 fn ValidateDir(
-	Root:&Path,
+	Root: &Path,
 
-	Out:&Path,
+	Out: &Path,
 
-	Locale:Option<&Path>,
+	Locale: Option<&Path>,
 
-	Report:&mut ::ValidateModel::Report::Report,
+	Report: &mut ::ValidateModel::Report::Report,
 ) {
 	let Label = Hosted::Path::Relative_Or::Fn(Root, Out);
 
@@ -387,7 +388,7 @@ fn ValidateDir(
 	let MetadataMessages =
 		Metadata.get("messages").and_then(|Each| Each.as_object());
 
-	let mut SeenModules:BBTreeSet<String> = BBTreeSet::new();
+	let mut SeenModules: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut KeysCount = 0usize;
 
@@ -395,7 +396,7 @@ fn ValidateDir(
 
 	let mut FlatIndex = 0usize;
 
-	let mut FirstMismatch:Option<usize> = None;
+	let mut FirstMismatch: Option<usize> = None;
 
 	let mut MissingModules = 0usize;
 
@@ -618,7 +619,7 @@ fn ValidateDir(
 	}
 
 	// Flat index -> [moduleId, key], in the same order as the message array.
-	let mut Slots:Vec<(String, Option<String>)> = Vec::new();
+	let mut Slots: Vec<(String, Option<String>)> = Vec::new();
 
 	for Row in RowItems {
 		let ModuleID = Row
@@ -753,7 +754,9 @@ fn ValidateDir(
 ///
 /// Returns the OXC diagnostic projection when the script does not parse, or a
 /// message when the assignment carries a non-string entry.
-pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
+pub fn ParseScriptMessages(
+	Source: &str,
+) -> Result<Option<Vec<String>>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Returned = Syntactic::TypeScript::Parse::File::Fn(
@@ -768,7 +771,10 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 		return Err(Diagnostics
 			.iter()
 			.map(|Each| {
-				format!("{}:{}: {}", Each.Body.Start, Each.Body.End, Each.Body.Message)
+				format!(
+					"{}:{}: {}",
+					Each.Body.Start, Each.Body.End, Each.Body.Message
+				)
 			})
 			.collect::<Vec<_>>()
 			.join("; "));
@@ -838,7 +844,7 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 }
 
 /// The key text of a `nls.keys.json` / `nls.metadata.json` key entry.
-fn KeyText(Value:&serde_json::Value) -> Option<String> {
+fn KeyText(Value: &serde_json::Value) -> Option<String> {
 	match Value {
 		serde_json::Value::String(Text) => Some(Text.clone()),
 
@@ -851,7 +857,7 @@ fn KeyText(Value:&serde_json::Value) -> Option<String> {
 }
 
 /// JavaScript `typeof` for the JSON values used in diagnostics.
-fn JsTypeof(Value:&serde_json::Value) -> &'static str {
+fn JsTypeof(Value: &serde_json::Value) -> &'static str {
 	match Value {
 		serde_json::Value::Null => "object",
 
@@ -866,7 +872,7 @@ fn JsTypeof(Value:&serde_json::Value) -> &'static str {
 }
 
 /// JavaScript `String(value)` rendering for diagnostics.
-fn JsDisplay(Value:&serde_json::Value) -> String {
+fn JsDisplay(Value: &serde_json::Value) -> String {
 	match Value {
 		serde_json::Value::String(Text) => Text.clone(),
 
@@ -881,7 +887,7 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 }
 
 /// Read and parse one JSON file.
-fn ReadJSONFile(Path:&Path) -> Result<serde_json::Value, String> {
+fn ReadJSONFile(Path: &Path) -> Result<serde_json::Value, String> {
 	serde_json::from_str(
 		&Hosted::Scan::File::Text(Path)
 			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
@@ -892,22 +898,22 @@ fn ReadJSONFile(Path:&Path) -> Result<serde_json::Value, String> {
 /// Validate explicit or discovered output directories and return the shared
 /// report. Reusable by the shared Deriver/gates without the CLI exit path.
 pub fn ValidateDirectories(
-	Root:&Path,
+	Root: &Path,
 
-	Locale:Option<&Path>,
+	Locale: Option<&Path>,
 
-	Directories:&[PathBuf],
+	Directories: &[PathBuf],
 ) -> ::ValidateModel::Report::Report {
 	ValidateTargets(Root, Locale, Directories).0
 }
 
 /// Run the `NLS` operation; returns the process exit code.
 pub fn Run(
-	Root:&Path,
+	Root: &Path,
 
-	Locale:Option<PathBuf>,
+	Locale: Option<PathBuf>,
 
-	Directories:Vec<PathBuf>,
+	Directories: Vec<PathBuf>,
 ) -> i32 {
 	let (mut Report, Targets) =
 		ValidateTargets(Root, Locale.as_deref(), &Directories);

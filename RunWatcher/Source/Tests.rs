@@ -10,7 +10,7 @@ use std::{
 use super::*;
 
 /// One unique scratch Land root, removed at the end of the test.
-fn Scratch_Root(Name:&str) -> PathBuf {
+fn Scratch_Root(Name: &str) -> PathBuf {
 	TestSupport::Scratch::Dir::Fn("land-run-watcher", Name)
 }
 
@@ -27,8 +27,7 @@ fn DetectsAddedModifiedAndRemovedFiles() {
 
 	assert!(Changed::Fn(&First, &First).is_empty(), "no change at rest");
 
-	std::fs::write(Scratch.join("a.txt"), "a longer body")
-		.expect("write a");
+	std::fs::write(Scratch.join("a.txt"), "a longer body").expect("write a");
 
 	std::fs::write(Scratch.join("b.txt"), "new").expect("write b");
 
@@ -77,7 +76,7 @@ fn SkipsBuildAndDependencyDirectories() {
 
 	let Map = Snapshot::Fn(&[Scratch.display().to_string()]);
 
-	let Keys:Vec<&String> = Map.keys().collect();
+	let Keys: Vec<&String> = Map.keys().collect();
 
 	assert_eq!(Keys.len(), 1, "only the source file is observed: {Keys:?}");
 

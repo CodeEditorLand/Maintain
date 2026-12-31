@@ -22,15 +22,26 @@
 ///
 /// Returns `Enum::Command` only when the docker child cannot be spawned; a
 /// missing binary, compose implementation or file warns and succeeds.
-pub fn Fn(LandRoot:&Path, Operation:Verb::TelemetryStackVerbEnum) -> ErrorResultType<()> {
+pub fn Fn(
+	LandRoot: &Path,
+	Operation: Verb::TelemetryStackVerbEnum,
+) -> ErrorResultType<()> {
 	let (Compose, Action) = match Operation {
-		Verb::TelemetryStackVerbEnum::Up => ("TelemetryStack/Compose.yaml", "up"),
+		Verb::TelemetryStackVerbEnum::Up => {
+			("TelemetryStack/Compose.yaml", "up")
+		},
 
-		Verb::TelemetryStackVerbEnum::Down => ("TelemetryStack/Compose.yaml", "down"),
+		Verb::TelemetryStackVerbEnum::Down => {
+			("TelemetryStack/Compose.yaml", "down")
+		},
 
-		Verb::TelemetryStackVerbEnum::ConsoleUp => ("TelemetryStack/Console.yaml", "up"),
+		Verb::TelemetryStackVerbEnum::ConsoleUp => {
+			("TelemetryStack/Console.yaml", "up")
+		},
 
-		Verb::TelemetryStackVerbEnum::ConsoleDown => ("TelemetryStack/Console.yaml", "down"),
+		Verb::TelemetryStackVerbEnum::ConsoleDown => {
+			("TelemetryStack/Console.yaml", "down")
+		},
 	};
 
 	let ComposeFile = LandRoot.join(Compose);
@@ -66,7 +77,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::TelemetryStackVerbEnum) -> ErrorResult
 
 	let ComposePath = ComposeFile.display().to_string();
 
-	let Args:Vec<&str> = match (Plugin, Action) {
+	let Args: Vec<&str> = match (Plugin, Action) {
 		(true, "up") => vec!["compose", "-f", &ComposePath, "up", "-d"],
 
 		(true, _) => vec!["compose", "-f", &ComposePath, "down"],

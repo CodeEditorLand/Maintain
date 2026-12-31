@@ -79,10 +79,10 @@ pub type Generation = Arc<AtomicU64>;
 /// One attached watcher: the shared change generation and its stop handle.
 pub struct Attachment {
 	/// The generation incremented for every detected batch.
-	pub Generation:Generation,
+	pub Generation: Generation,
 
 	/// The running watcher thread; dropping it stops and joins the thread.
-	Handle:Option<Handle::RunWatcherHandle>,
+	Handle: Option<Handle::RunWatcherHandle>,
 }
 
 /// Start a background watcher over `WatchDirs` with the default period.
@@ -91,9 +91,9 @@ pub struct Attachment {
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
 pub fn Fn(
-	WatchDirs:&[String],
+	WatchDirs: &[String],
 
-	Callback:impl Fn() + Send + 'static,
+	Callback: impl Fn() + Send + 'static,
 ) -> RunErrorResultType<()> {
 	match WatchDirs.is_empty() {
 		true => {
@@ -128,13 +128,13 @@ pub fn Fn(
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
 pub fn Start(
-	WatchDirs:&[String],
+	WatchDirs: &[String],
 
-	Callback:impl Fn() + Send + 'static,
+	Callback: impl Fn() + Send + 'static,
 
-	Every:std::time::Duration,
+	Every: std::time::Duration,
 ) -> RunErrorResultType<Handle::RunWatcherHandle> {
-	let Paths:Vec<String> = WatchDirs.to_vec();
+	let Paths: Vec<String> = WatchDirs.to_vec();
 
 	let Stop = Arc::new(AtomicBool::new(false));
 
@@ -144,9 +144,7 @@ pub fn Start(
 		Stop,
 		Hosted::Execution::Spawn::Thread(
 			"maintain-hot-reload-watcher",
-
 			0,
-
 			move || Loop(&Paths, Callback, Every, &Signal),
 		)
 		.map_err(|Cause| {
@@ -169,12 +167,12 @@ pub fn Start(
 /// # Errors
 ///
 /// Returns `Enum::ProcessStart` when the watcher thread cannot be spawned.
-pub fn Attach(Root:&std::path::Path) -> RunErrorResultType<Attachment> {
+pub fn Attach(Root: &std::path::Path) -> RunErrorResultType<Attachment> {
 	let Dirs = Candidates(Root);
 
 	let Signal = Root.join("Target/Run/reload.signal");
 
-	let Counter:Generation = Arc::new(AtomicU64::new(0));
+	let Counter: Generation = Arc::new(AtomicU64::new(0));
 
 	let Shared = Arc::clone(&Counter);
 
@@ -201,7 +199,7 @@ pub fn Attach(Root:&std::path::Path) -> RunErrorResultType<Attachment> {
 				&["Hot-reload watcher: no configuration paths to watch"],
 			);
 
-			return Ok(Attachment { Generation:Counter, Handle:None });
+			return Ok(Attachment { Generation: Counter, Handle: None });
 		},
 
 		false => {},
@@ -217,13 +215,13 @@ pub fn Attach(Root:&std::path::Path) -> RunErrorResultType<Attachment> {
 	);
 
 	Ok(Attachment {
-		Generation:Counter,
-		Handle:Some(Start(&Dirs, Callback, Period::Fn())?),
+		Generation: Counter,
+		Handle: Some(Start(&Dirs, Callback, Period::Fn())?),
 	})
 }
 
 /// The configuration paths under `Root` that exist and should be watched.
-pub fn Candidates(Root:&std::path::Path) -> Vec<String> {
+pub fn Candidates(Root: &std::path::Path) -> Vec<String> {
 	[Root.join(".vscode/land-config.json"), Root.join(".config/land")]
 		.into_iter()
 		.filter(|Each| Each.exists())
@@ -233,13 +231,13 @@ pub fn Candidates(Root:&std::path::Path) -> Vec<String> {
 
 /// Poll snapshots until the stop flag is set, reporting each changed batch.
 fn Loop(
-	WatchDirs:&[String],
+	WatchDirs: &[String],
 
-	Callback:impl Fn(),
+	Callback: impl Fn(),
 
-	Every:std::time::Duration,
+	Every: std::time::Duration,
 
-	Stop:&AtomicBool,
+	Stop: &AtomicBool,
 ) {
 	let mut Previous = Snapshot::Fn(WatchDirs);
 
@@ -281,7 +279,7 @@ fn Loop(
 }
 
 /// Sleep for `Every`, waking early when the stop flag is set.
-fn Sleep(Every:std::time::Duration, Stop:&AtomicBool) {
+fn Sleep(Every: std::time::Duration, Stop: &AtomicBool) {
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let Deadline = Clock.Uptime().saturating_add(Every);
@@ -315,5 +313,4 @@ use std::sync::{
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Runtime::Report;
-
-use ::RunError::{RunErrorRunError, Result::RunErrorResultType};
+use ::RunError::{Result::RunErrorResultType, RunErrorRunError};

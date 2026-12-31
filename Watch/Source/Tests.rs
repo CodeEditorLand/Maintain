@@ -39,7 +39,7 @@ fn EnvironmentPublishesTauriDevAndPutsNodeModulesBinFirstOnPath() {
 
 	let Pairs = Environment::Fn(Root, 8129, "Mountain");
 
-	let Get = |Key:&str| {
+	let Get = |Key: &str| {
 		Pairs
 			.iter()
 			.find(|(Name, _)| Name == Key)

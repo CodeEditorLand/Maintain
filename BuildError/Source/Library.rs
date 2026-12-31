@@ -1,6 +1,7 @@
 //! # BuildError: every way a build fails
 //!
-//! Classification (Container/Carrier/Ontology): closed error taxonomy — a typed Atom enum with no Container identity/status/provenance.
+//! Classification (Container/Carrier/Ontology): closed error taxonomy — a typed
+//! Atom enum with no Container identity/status/provenance.
 //!
 //! ## Contract
 //!
@@ -102,9 +103,6 @@ pub enum BuildError {
 	Target(String),
 }
 
-use std::{
-	io,
-	path::PathBuf,
-};
+use std::{io, path::PathBuf};
 
 use thiserror::Error;

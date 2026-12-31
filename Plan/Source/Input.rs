@@ -13,10 +13,10 @@
 pub struct PlanInputRow {
 	/// The input's key, pinned to the plan file's `ID` spelling.
 	#[serde(rename = "ID")]
-	pub ID:String,
+	pub ID: String,
 
 	/// The digest of the input bytes.
-	pub Digest:String,
+	pub Digest: String,
 }
 
 use serde::{Deserialize, Serialize};

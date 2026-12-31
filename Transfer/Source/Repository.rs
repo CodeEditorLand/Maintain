@@ -35,15 +35,15 @@ pub mod Check;
 /// Returns `Err` when `DestinationOrg` is empty or when the `gh` process
 /// cannot be started; a non-zero exit is reported, not returned.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	SourceOrg:&str,
+	SourceOrg: &str,
 
-	DestinationOrg:&str,
+	DestinationOrg: &str,
 
-	Repos:&[String],
+	Repos: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
 	if DestinationOrg.is_empty() {
 		return Err(RuntimeErrorEnum::Refused(
@@ -76,10 +76,7 @@ pub fn Fn(
 			},
 		}
 
-		match crate::Repository::Check::View::Fn(
-			LandRoot,
-			&Destination,
-		) {
+		match crate::Repository::Check::View::Fn(LandRoot, &Destination) {
 			true => {
 				Report::Detail(
 					Word::Skip,
@@ -95,10 +92,7 @@ pub fn Fn(
 		}
 
 		if DryRun {
-			crate::Repository::Check::Plan::Fn(
-				&Source,
-				DestinationOrg,
-			);
+			crate::Repository::Check::Plan::Fn(&Source, DestinationOrg);
 
 			continue;
 		}
@@ -154,5 +148,5 @@ pub fn Fn(
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::{Command, Report};

@@ -32,7 +32,7 @@ pub mod Read;
 
 /// One open knowledge database, without the right to write.
 pub struct KnowledgeReadOnly {
-	Inner:redb::ReadOnlyDatabase,
+	Inner: redb::ReadOnlyDatabase,
 }
 
 /// Canonical Container row for one Type.

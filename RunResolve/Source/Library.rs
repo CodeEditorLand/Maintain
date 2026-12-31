@@ -47,11 +47,11 @@
 /// Merge the environment from the template, the shell, the profile and the
 /// command line, in that order.
 pub fn Fn(
-	Profile:&Profile,
+	Profile: &Profile,
 
-	MergeShell:bool,
+	MergeShell: bool,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 ) -> RunErrorResultType<BBTreeMap<String, String>> {
 	let mut Environment = BBTreeMap::new();
 
@@ -89,7 +89,5 @@ pub mod MergeShellEnvironment;
 pub mod ShellVariables;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::RunError::Result::RunErrorResultType;
-
 use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;

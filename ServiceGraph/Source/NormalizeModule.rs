@@ -11,7 +11,7 @@
 //! - Extension and prefix normalization only; no file lookup or resolution.
 
 /// Normalize one module name to the service graph's `vs/...ts` source spelling.
-pub fn Fn(Module:&str) -> String {
+pub fn Fn(Module: &str) -> String {
 	let mut Result = crate::NormalizePath::Fn(Module);
 
 	if Result.ends_with(".js") {

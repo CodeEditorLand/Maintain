@@ -20,7 +20,7 @@ pub enum IconVariant {
 
 impl IconVariant {
 	/// Every exposed icon variant, in report order.
-	pub const All:&[Self] = &[
+	pub const All: &[Self] = &[
 		Self::Default,
 		Self::RustOnly,
 		Self::NodeFirst,
@@ -31,7 +31,7 @@ impl IconVariant {
 	];
 
 	/// Resolve the icon variant from the selected flavour overlays.
-	pub fn Of_Flavors(Flavor:&[String]) -> Self {
+	pub fn Of_Flavors(Flavor: &[String]) -> Self {
 		if Flavor.iter().any(|Each| Each.eq_ignore_ascii_case("Reactor")) {
 			return Self::Reactor;
 		}
@@ -60,7 +60,7 @@ impl IconVariant {
 	/// The build resolver publishes `IconVariant`; profile builds that do not
 	/// pass through the flavour resolver fall back to the shell's default
 	/// flavour.
-	pub fn Of_Environment(Environment:&BBTreeMap<String, String>) -> Self {
+	pub fn Of_Environment(Environment: &BBTreeMap<String, String>) -> Self {
 		if Environment.get("IconVariant").and_then(|Key| Self::From_Key(Key))
 			== Some(Self::Reactor)
 		{
@@ -119,9 +119,9 @@ impl IconVariant {
 	/// flavours describe routing and packaging, while these features select the
 	/// opt-in Reactor/Proactor core. `RestReactorBuild` is Rest's reactor gate;
 	/// every other recognized gate is Mountain's `Reactor*` family.
-	pub fn Of_Features(Features:&str) -> Option<Self> {
+	pub fn Of_Features(Features: &str) -> Option<Self> {
 		let Reactor = Features
-			.split(|Each:char| {
+			.split(|Each: char| {
 				Each == ',' || Each == '+' || Each.is_whitespace()
 			})
 			.map(str::trim)
@@ -136,7 +136,7 @@ impl IconVariant {
 	}
 
 	/// Parse one stable icon variant key.
-	pub fn From_Key(Key:&str) -> Option<Self> {
+	pub fn From_Key(Key: &str) -> Option<Self> {
 		if Key.eq_ignore_ascii_case("default") {
 			Some(Self::Default)
 		} else if Key.eq_ignore_ascii_case("rustonly") {

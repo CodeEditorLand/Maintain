@@ -48,7 +48,7 @@
 //!   `null` and assertions over them fail rather than pass silently.
 
 /// The DOM identity observer expression.
-pub const DOM_IDS:&str = r#"(() => {
+pub const DOM_IDS: &str = r#"(() => {
   const root = document.querySelector(".monaco-workbench");
   if (!root) return { rootPresent: false, ids: [] };
   const nodes = [root, ...root.querySelectorAll("[id]")];
@@ -58,7 +58,7 @@ pub const DOM_IDS:&str = r#"(() => {
 })()"#;
 
 /// The status bar observer expression.
-pub const STATUSBAR:&str = r#"(() => {
+pub const STATUSBAR: &str = r#"(() => {
   const items = Array.from(document.querySelectorAll(".statusbar-item"));
   const entries = items.map((item) => {
     const text = (item.textContent || "").replace(/\s+/g, " ").trim();
@@ -89,7 +89,7 @@ pub const STATUSBAR:&str = r#"(() => {
 })()"#;
 
 /// The source control observer expression.
-pub const SCM:&str = r#"(() => {
+pub const SCM: &str = r#"(() => {
   const services = globalThis.__CEL_SERVICES__ || {};
   const scm = services.SCM || services.SCMService || null;
   const view = services.SCMView || services.SCMViewService || null;
@@ -217,7 +217,7 @@ pub const SCM:&str = r#"(() => {
 })()"#;
 
 /// The editor model observer expression.
-pub const EDITORS:&str = r#"(() => {
+pub const EDITORS: &str = r#"(() => {
   const services = globalThis.__CEL_SERVICES__ || {};
   const models = services.Models ?? services.ModelService ?? null;
   const codeEditor = services.CodeEditor ?? services.CodeEditorService ?? null;
@@ -258,7 +258,7 @@ pub const EDITORS:&str = r#"(() => {
 })()"#;
 
 /// The language provider registry observer expression.
-pub const LANGUAGE_PROVIDERS:&str = r#"(() => {
+pub const LANGUAGE_PROVIDERS: &str = r#"(() => {
   const services = globalThis.__CEL_SERVICES__ || {};
   const languageFeatures = services.LanguageFeatures ?? null;
   const names = [
@@ -306,7 +306,7 @@ pub const LANGUAGE_PROVIDERS:&str = r#"(() => {
 })()"#;
 
 /// The session-scope restart observer expression.
-pub const SESSION_SCOPE:&str = r#"(() => {
+pub const SESSION_SCOPE: &str = r#"(() => {
   const services = globalThis.__CEL_SERVICES__ || {};
   const languageFeatures = services.LanguageFeatures ?? null;
   const providerNames = [
@@ -384,7 +384,7 @@ pub const SESSION_SCOPE:&str = r#"(() => {
 })()"#;
 
 /// The toast/notification observer expression.
-pub const NOTIFICATIONS:&str = r#"(() => {
+pub const NOTIFICATIONS: &str = r#"(() => {
   const ledger = globalThis.__LAND_CONFORMANCE__?.notifications ?? null;
   const toasts = Array.from(document.querySelectorAll(".notifications-toasts .notification-toast, .notifications-toasts .notification-list-item"))
     .map((node) => ({
@@ -396,7 +396,7 @@ pub const NOTIFICATIONS:&str = r#"(() => {
 })()"#;
 
 /// The dialog observer expression.
-pub const DIALOGS:&str = r#"(() => {
+pub const DIALOGS: &str = r#"(() => {
   const ledger = globalThis.__LAND_CONFORMANCE__?.dialogs ?? null;
   const dialogs = Array.from(document.querySelectorAll(".monaco-dialog-box, .dialog-shadow .monaco-dialog-box, .monaco-dialog-modal-block"))
     .map((node) => ({
@@ -408,7 +408,7 @@ pub const DIALOGS:&str = r#"(() => {
 })()"#;
 
 /// The command registry and conformance ledger observer expression.
-pub const COMMANDS:&str = r#"(() => {
+pub const COMMANDS: &str = r#"(() => {
   const services = globalThis.__CEL_SERVICES__ || {};
   let registered = [];
   try {
@@ -427,7 +427,7 @@ pub const COMMANDS:&str = r#"(() => {
 })()"#;
 
 /// The applied-effect ledger observer expression.
-pub const EFFECTS:&str = r#"(() => {
+pub const EFFECTS: &str = r#"(() => {
   const ledger = globalThis.__LAND_CONFORMANCE__?.effects ?? null;
   const entries = Array.isArray(ledger) ? ledger : (Array.isArray(ledger?.entries) ? ledger.entries : []);
   return {
@@ -440,7 +440,7 @@ pub const EFFECTS:&str = r#"(() => {
 })()"#;
 
 /// The terminal observer expression.
-pub const TERMINAL:&str = r#"(() => {
+pub const TERMINAL: &str = r#"(() => {
   const readLines = (node) => Array.from(node.querySelectorAll(".xterm-rows > div, .xterm-rows"))
     .map((row) => (row.textContent || "").replace(/\s+$/g, "").trim())
     .filter((line) => line.length > 0);
@@ -459,7 +459,7 @@ pub const TERMINAL:&str = r#"(() => {
 })()"#;
 
 /// The Sky webview bridge observer expression.
-pub const SKY_BRIDGE:&str = r#"(() => {
+pub const SKY_BRIDGE: &str = r#"(() => {
   const cleanup = window.__CEL_SKY_BRIDGE_CLEANUP__;
   const services = globalThis.__CEL_SERVICES__ || {};
   return {
@@ -489,7 +489,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 }
 
 /// The JavaScript expression of one named observer.
-pub fn Expression(Name:&str) -> Option<&'static str> {
+pub fn Expression(Name: &str) -> Option<&'static str> {
 	match Name {
 		"dom-ids" => Some(DOM_IDS),
 

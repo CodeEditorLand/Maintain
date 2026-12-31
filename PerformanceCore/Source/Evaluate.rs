@@ -23,7 +23,7 @@
 
 /// Index samples by benchmark ID.
 pub fn Sample_Map(
-	Samples:&[Hosted::Stage::Budget::Sample],
+	Samples: &[Hosted::Stage::Budget::Sample],
 ) -> BBTreeMap<String, Vec<u64>> {
 	let mut Out = BBTreeMap::new();
 
@@ -36,11 +36,11 @@ pub fn Sample_Map(
 
 /// Project recorded values into structured samples in catalog order.
 pub fn Build_Samples(
-	Rows:&[super::Model::Benchmark],
+	Rows: &[super::Model::Benchmark],
 
-	Values:&BBTreeMap<String, Vec<u64>>,
+	Values: &BBTreeMap<String, Vec<u64>>,
 
-	Sources:&BBTreeMap<String, Vec<String>>,
+	Sources: &BBTreeMap<String, Vec<String>>,
 ) -> Vec<Hosted::Stage::Budget::Sample> {
 	let mut Out = Vec::new();
 
@@ -57,13 +57,13 @@ pub fn Build_Samples(
 			Sources.get(Row.ID).map(|Each| Each.join("; ")).unwrap_or_default();
 
 		Out.push(Hosted::Stage::Budget::Sample {
-			Benchmark:Row.ID.to_string(),
+			Benchmark: Row.ID.to_string(),
 
-			Dimension:Row.Dimension.As_Str().to_string(),
+			Dimension: Row.Dimension.As_Str().to_string(),
 
-			Unit:Row.Unit.to_string(),
+			Unit: Row.Unit.to_string(),
 
-			Values:Sample_Values.clone(),
+			Values: Sample_Values.clone(),
 
 			Source,
 		});
@@ -74,11 +74,11 @@ pub fn Build_Samples(
 
 /// Evaluate every measured catalog row against the baseline samples.
 pub fn Evaluate_Rows(
-	Rows:&[super::Model::Benchmark],
+	Rows: &[super::Model::Benchmark],
 
-	Baseline:&BBTreeMap<String, Vec<u64>>,
+	Baseline: &BBTreeMap<String, Vec<u64>>,
 
-	Measured:&BBTreeMap<String, Vec<u64>>,
+	Measured: &BBTreeMap<String, Vec<u64>>,
 ) -> Vec<Hosted::Stage::Budget::Evaluation_Row> {
 	let mut Out = Vec::new();
 
@@ -103,15 +103,15 @@ pub fn Evaluate_Rows(
 			Policy.Evaluate_Samples(&Baseline_Values, Measured_Values);
 
 		Out.push(Hosted::Stage::Budget::Evaluation_Row {
-			Benchmark:Row.ID.to_string(),
+			Benchmark: Row.ID.to_string(),
 
-			Dimension:Row.Dimension.As_Str().to_string(),
+			Dimension: Row.Dimension.As_Str().to_string(),
 
-			Unit:Row.Unit.to_string(),
+			Unit: Row.Unit.to_string(),
 
-			Baseline:Baseline_Values,
+			Baseline: Baseline_Values,
 
-			Measured:Measured_Values.clone(),
+			Measured: Measured_Values.clone(),
 
 			Evaluation,
 		});
@@ -122,11 +122,11 @@ pub fn Evaluate_Rows(
 
 /// Assemble one structured report from baseline and measured samples.
 pub fn Build_Report(
-	Rows:&[super::Model::Benchmark],
+	Rows: &[super::Model::Benchmark],
 
-	Baseline:Vec<Hosted::Stage::Budget::Sample>,
+	Baseline: Vec<Hosted::Stage::Budget::Sample>,
 
-	Measured:Vec<Hosted::Stage::Budget::Sample>,
+	Measured: Vec<Hosted::Stage::Budget::Sample>,
 ) -> Hosted::Stage::Budget::Report {
 	let Baseline_Map = Sample_Map(&Baseline);
 
@@ -138,14 +138,14 @@ pub fn Build_Report(
 }
 
 /// Fail only on meaningful regressions; summarize every regressed row.
-pub fn Check(Report:&Hosted::Stage::Budget::Report) -> Result<(), String> {
+pub fn Check(Report: &Hosted::Stage::Budget::Report) -> Result<(), String> {
 	let Regressions = Report.Regressions();
 
 	if Regressions.is_empty() {
 		return Ok(());
 	}
 
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Parts: Vec<String> = Vec::new();
 
 	for Row in Regressions.iter().take(8) {
 		let Baseline =

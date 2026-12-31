@@ -11,20 +11,19 @@
 //!
 //! ## Limits
 //!
-//! - Relies on `proc-macro2`'s `span-locations` feature (declared by
-//!   Maintain's `proc-macro2` dependency); an out-of-range span yields an
-//!   empty slice.
+//! - Relies on `proc-macro2`'s `span-locations` feature (declared by Maintain's
+//!   `proc-macro2` dependency); an out-of-range span yields an empty slice.
 
 /// A parsed Rust source text with its line-start byte offsets.
 pub struct ServiceGraphRustSource<'a> {
-	pub Text:&'a str,
+	pub Text: &'a str,
 
-	pub Lines:Vec<usize>,
+	pub Lines: Vec<usize>,
 }
 
 impl<'a> ServiceGraphRustSource<'a> {
 	/// Index the line starts of `Text`.
-	pub fn New(Text:&'a str) -> Self {
+	pub fn New(Text: &'a str) -> Self {
 		let mut Lines = vec![0usize];
 
 		for (Index, Byte) in Text.bytes().enumerate() {
@@ -37,7 +36,7 @@ impl<'a> ServiceGraphRustSource<'a> {
 	}
 
 	/// The original text covered by `Span`.
-	pub fn Slice(&self, Span:proc_macro2::Span) -> &'a str {
+	pub fn Slice(&self, Span: proc_macro2::Span) -> &'a str {
 		let Start = Span.start();
 
 		let End = Span.end();
@@ -60,7 +59,7 @@ impl<'a> ServiceGraphRustSource<'a> {
 	}
 
 	/// The text covered by `Span`, whitespace collapsed and trimmed.
-	pub fn Collapse(&self, Span:proc_macro2::Span) -> String {
+	pub fn Collapse(&self, Span: proc_macro2::Span) -> String {
 		self.Slice(Span).split_whitespace().collect::<Vec<_>>().join(" ")
 	}
 }

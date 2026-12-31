@@ -15,53 +15,53 @@
 //!   in this model.
 
 /// Schema tag of the generated Rust projection.
-pub const Output_Schema:&str = "Land.LanguageAssociations/1";
+pub const Output_Schema: &str = "Land.LanguageAssociations/1";
 
 /// Schema tag of the authored supplemental manifest.
-pub const Supplemental_Schema:&str = "Land.LanguageAssociationsSupplemental/1";
+pub const Supplemental_Schema: &str = "Land.LanguageAssociationsSupplemental/1";
 
 /// One fingerprinted input file with its digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct InputDigest {
-	pub Path:String,
+	pub Path: String,
 
-	pub SHA256:String,
+	pub SHA256: String,
 
-	pub Bytes:u64,
+	pub Bytes: u64,
 }
 
 /// One lowercased extension suffix association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ExtensionRow {
-	pub Extension:String,
+	pub Extension: String,
 
-	pub Language:String,
+	pub Language: String,
 }
 
 /// One lowercased exact filename association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct FilenameRow {
-	pub Filename:String,
+	pub Filename: String,
 
-	pub Language:String,
+	pub Language: String,
 }
 
 /// One lowercased filename glob association in canonical registration order.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PatternRow {
-	pub Pattern:String,
+	pub Pattern: String,
 
-	pub Language:String,
+	pub Language: String,
 
-	pub OnPath:bool,
+	pub OnPath: bool,
 }
 
 /// One lowercased language id or alias mapped to its canonical language id.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct AliasRow {
-	pub Alias:String,
+	pub Alias: String,
 
-	pub Language:String,
+	pub Language: String,
 }
 
 /// Row counts of the typed tables.
@@ -76,57 +76,57 @@ pub struct AliasRow {
 	serde::Deserialize,
 )]
 pub struct Counts {
-	pub Extensions:usize,
+	pub Extensions: usize,
 
-	pub Filenames:usize,
+	pub Filenames: usize,
 
-	pub FilenamePatterns:usize,
+	pub FilenamePatterns: usize,
 
-	pub Aliases:usize,
+	pub Aliases: usize,
 
-	pub Languages:usize,
+	pub Languages: usize,
 
-	pub Supplemental:usize,
+	pub Supplemental: usize,
 }
 
 /// One non-fatal derivation finding.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Finding {
-	pub Severity:String,
+	pub Severity: String,
 
-	pub Code:String,
+	pub Code: String,
 
-	pub Message:String,
+	pub Message: String,
 
-	pub Subject:Option<String>,
+	pub Subject: Option<String>,
 }
 
 /// Typed output of the `Maintain.LanguageAssociations` derivation.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-	pub Schema:String,
+	pub Schema: String,
 
-	pub Digest:String,
+	pub Digest: String,
 
-	pub Extensions:Vec<ExtensionRow>,
+	pub Extensions: Vec<ExtensionRow>,
 
-	pub Filenames:Vec<FilenameRow>,
+	pub Filenames: Vec<FilenameRow>,
 
-	pub FilenamePatterns:Vec<PatternRow>,
+	pub FilenamePatterns: Vec<PatternRow>,
 
-	pub Aliases:Vec<AliasRow>,
+	pub Aliases: Vec<AliasRow>,
 
-	pub LanguageIDs:Vec<String>,
+	pub LanguageIDs: Vec<String>,
 
-	pub Counts:Counts,
+	pub Counts: Counts,
 
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 
-	pub Inputs:Vec<InputDigest>,
+	pub Inputs: Vec<InputDigest>,
 }
 
 /// Validates one fingerprinted input row: Path and SHA256 are required.
-pub fn Validate_Input_Digest(Body:&InputDigest) -> Result<(), String> {
+pub fn Validate_Input_Digest(Body: &InputDigest) -> Result<(), String> {
 	if Body.Path.trim().is_empty() || Body.SHA256.trim().is_empty() {
 		return Err(format!(
 			"language-association input `{}`: Path and SHA256 are required",
@@ -137,8 +137,9 @@ pub fn Validate_Input_Digest(Body:&InputDigest) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one extension association row: Extension and Language are required.
-pub fn Validate_Extension_Row(Body:&ExtensionRow) -> Result<(), String> {
+/// Validates one extension association row: Extension and Language are
+/// required.
+pub fn Validate_Extension_Row(Body: &ExtensionRow) -> Result<(), String> {
 	if Body.Extension.trim().is_empty() || Body.Language.trim().is_empty() {
 		return Err(format!(
 			"language-association extension `{}`: Extension and Language are required",
@@ -150,7 +151,7 @@ pub fn Validate_Extension_Row(Body:&ExtensionRow) -> Result<(), String> {
 }
 
 /// Validates one filename association row: Filename and Language are required.
-pub fn Validate_Filename_Row(Body:&FilenameRow) -> Result<(), String> {
+pub fn Validate_Filename_Row(Body: &FilenameRow) -> Result<(), String> {
 	if Body.Filename.trim().is_empty() || Body.Language.trim().is_empty() {
 		return Err(format!(
 			"language-association filename `{}`: Filename and Language are required",
@@ -161,8 +162,9 @@ pub fn Validate_Filename_Row(Body:&FilenameRow) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates one filename-pattern row: Pattern and Language are required and OnPath matches the glob.
-pub fn Validate_Pattern_Row(Body:&PatternRow) -> Result<(), String> {
+/// Validates one filename-pattern row: Pattern and Language are required and
+/// OnPath matches the glob.
+pub fn Validate_Pattern_Row(Body: &PatternRow) -> Result<(), String> {
 	if Body.Pattern.trim().is_empty() || Body.Language.trim().is_empty() {
 		return Err(format!(
 			"language-association filename pattern `{}`: Pattern and Language are required",
@@ -181,7 +183,7 @@ pub fn Validate_Pattern_Row(Body:&PatternRow) -> Result<(), String> {
 }
 
 /// Validates one alias row: Alias and Language are required.
-pub fn Validate_Alias_Row(Body:&AliasRow) -> Result<(), String> {
+pub fn Validate_Alias_Row(Body: &AliasRow) -> Result<(), String> {
 	if Body.Alias.trim().is_empty() || Body.Language.trim().is_empty() {
 		return Err(format!(
 			"language-association alias `{}`: Alias and Language are required",
@@ -193,7 +195,7 @@ pub fn Validate_Alias_Row(Body:&AliasRow) -> Result<(), String> {
 }
 
 /// Validates one non-fatal finding: Severity, Code and Message are required.
-pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
+pub fn Validate_Finding(Body: &Finding) -> Result<(), String> {
 	if Body.Severity.trim().is_empty()
 		|| Body.Code.trim().is_empty()
 		|| Body.Message.trim().is_empty()
@@ -207,8 +209,9 @@ pub fn Validate_Finding(Body:&Finding) -> Result<(), String> {
 	Ok(())
 }
 
-/// Validates the typed derivation output: schema tag, digest, table counts and sorted unique language ids.
-pub fn Validate_Output(Body:&Output) -> Result<(), String> {
+/// Validates the typed derivation output: schema tag, digest, table counts and
+/// sorted unique language ids.
+pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	if Body.Schema != Output_Schema {
 		return Err(format!(
 			"language-association output schema `{}`, expected `{Output_Schema}`",
@@ -247,7 +250,8 @@ pub fn Validate_Output(Body:&Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Container kind for one fingerprinted input row (`Body = InputDigest`).
+/// Canonical Container kind for one fingerprinted input row (`Body =
+/// InputDigest`).
 Carrier::Define_Container_Kind!(
 	InputDigestKind,
 	"LanguageAssociationInput",
@@ -258,7 +262,8 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one fingerprinted input.
 pub type InputDigestContainer = Carrier::Row<InputDigestKind>;
 
-/// Canonical Container kind for one extension association row (`Body = ExtensionRow`).
+/// Canonical Container kind for one extension association row (`Body =
+/// ExtensionRow`).
 Carrier::Define_Container_Kind!(
 	ExtensionRowKind,
 	"LanguageAssociationExtension",
@@ -269,7 +274,8 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one extension association.
 pub type ExtensionRowContainer = Carrier::Row<ExtensionRowKind>;
 
-/// Canonical Container kind for one filename association row (`Body = FilenameRow`).
+/// Canonical Container kind for one filename association row (`Body =
+/// FilenameRow`).
 Carrier::Define_Container_Kind!(
 	FilenameRowKind,
 	"LanguageAssociationFilename",
@@ -307,7 +313,14 @@ Carrier::Define_Container_Kind!(
 	CountsKind,
 	"LanguageAssociationCounts",
 	Counts,
-	Columns = ["Extensions", "Filenames", "FilenamePatterns", "Aliases", "Languages", "Supplemental"]
+	Columns = [
+		"Extensions",
+		"Filenames",
+		"FilenamePatterns",
+		"Aliases",
+		"Languages",
+		"Supplemental"
+	]
 );
 /// Canonical Container row for the row counts.
 pub type CountsContainer = Carrier::Row<CountsKind>;
@@ -328,7 +341,18 @@ Carrier::Define_Container_Kind!(
 	OutputKind,
 	"LanguageAssociationOutput",
 	Output,
-	Columns = ["Schema", "Digest", "Extensions", "Filenames", "FilenamePatterns", "Aliases", "LanguageIDs", "Counts", "Findings", "Inputs"],
+	Columns = [
+		"Schema",
+		"Digest",
+		"Extensions",
+		"Filenames",
+		"FilenamePatterns",
+		"Aliases",
+		"LanguageIDs",
+		"Counts",
+		"Findings",
+		"Inputs"
+	],
 	Validate = Validate_Output
 );
 /// Canonical Container row for the typed derivation output.
@@ -349,14 +373,20 @@ impl Counts {
 
 	/// Wraps these counts as one canonical Container row.
 	pub fn As_Container(&self) -> CountsContainer {
-		CountsContainer::From_Body(String::from("LanguageAssociations:Counts"), *self)
+		CountsContainer::From_Body(
+			String::from("LanguageAssociations:Counts"),
+			*self,
+		)
 	}
 }
 
 impl InputDigest {
 	/// Wraps this input row as one canonical Container row.
 	pub fn As_Container(&self) -> InputDigestContainer {
-		InputDigestContainer::From_Body(format!("Input:{}", self.Path), self.clone())
+		InputDigestContainer::From_Body(
+			format!("Input:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
@@ -404,7 +434,11 @@ impl Finding {
 	/// Wraps this finding as one canonical Container row.
 	pub fn As_Container(&self) -> FindingContainer {
 		FindingContainer::From_Body(
-			format!("Finding:{}:{}", self.Code, self.Subject.clone().unwrap_or_default()),
+			format!(
+				"Finding:{}:{}",
+				self.Code,
+				self.Subject.clone().unwrap_or_default()
+			),
 			self.clone(),
 		)
 	}
@@ -413,6 +447,9 @@ impl Finding {
 impl Output {
 	/// Wraps this derivation output as one canonical Container row.
 	pub fn As_Container(&self) -> OutputContainer {
-		OutputContainer::From_Body(String::from("LanguageAssociations:Output"), self.clone())
+		OutputContainer::From_Body(
+			String::from("LanguageAssociations:Output"),
+			self.clone(),
+		)
 	}
 }

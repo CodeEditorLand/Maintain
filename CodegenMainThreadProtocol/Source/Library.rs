@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen generator family modules MainThreadProtocol, MainThreadProtocolInference;
-//!   callers reach them through the external crate path `::CodegenMainThreadProtocol::<Family>`.
+//! - Declares the self-contained Codegen generator family modules
+//!   MainThreadProtocol, MainThreadProtocolInference; callers reach them
+//!   through the external crate path `::CodegenMainThreadProtocol::<Family>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

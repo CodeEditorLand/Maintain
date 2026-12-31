@@ -17,21 +17,21 @@
 //!   are never inspected for changes.
 
 /// Return the workspace topology drift findings for one root.
-pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
+pub fn Findings(Root: &Path) -> Result<Vec<super::Model::Finding>, String> {
 	let Map = super::Collect::Build(Root)?;
 
 	Ok(Map.Findings)
 }
 
 /// Fail with every topology finding; pass only when none remains.
-pub fn Fn(Root:&Path) -> Result<(), String> {
+pub fn Fn(Root: &Path) -> Result<(), String> {
 	let Findings = Findings(Root)?;
 
 	if Findings.is_empty() {
 		return Ok(());
 	}
 
-	let Lines:Vec<String> = Findings
+	let Lines: Vec<String> = Findings
 		.iter()
 		.map(|Each| {
 			format!("[{}] {}: {}", Each.Kind, Each.Subject, Each.Detail)
@@ -44,7 +44,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 /// Run the workspace topology validator and map every finding to a report
 /// error.
 pub fn Validate(
-	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
+	Options: &::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> ::ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 

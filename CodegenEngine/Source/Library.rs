@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen contexts Engine as modules;
-//!   callers reach them through the external crate path `::CodegenEngine::<Context>`.
+//! - Declares the self-contained Codegen contexts Engine as modules; callers
+//!   reach them through the external crate path `::CodegenEngine::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

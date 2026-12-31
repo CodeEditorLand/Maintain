@@ -14,7 +14,7 @@
 /// Rank a motif by how likely it names a declaration surface: `register*`,
 /// `define*`, `declare*`, `contribute*`, `provide*`, `appendMenu*` first,
 /// `create*` second, everything else last.
-pub fn Fn(Motif:&str) -> u8 {
+pub fn Fn(Motif: &str) -> u8 {
 	let Lower = Motif.to_lowercase();
 
 	if ["register", "define", "declare", "contribute", "provide", "appendmenu"]

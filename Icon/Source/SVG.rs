@@ -3,26 +3,26 @@
 /// The role fills and opacities one render writes into the template.
 #[derive(Debug, Clone)]
 pub struct Recipe {
-	pub Accent:String,
+	pub Accent: String,
 
-	pub Accent_Opacity:Option<String>,
+	pub Accent_Opacity: Option<String>,
 
-	pub Mark_Fill:String,
+	pub Mark_Fill: String,
 
-	pub Mark_Opacity:String,
+	pub Mark_Opacity: String,
 }
 
 impl Recipe {
 	/// The default recipe: the variant's accent, mark fill and mark opacity.
-	pub fn Of_Variant(Variant:crate::Variant::IconVariant) -> Self {
+	pub fn Of_Variant(Variant: crate::Variant::IconVariant) -> Self {
 		Self {
-			Accent:Variant.Accent().to_string(),
+			Accent: Variant.Accent().to_string(),
 
-			Accent_Opacity:None,
+			Accent_Opacity: None,
 
-			Mark_Fill:Variant.Mark_Fill().to_string(),
+			Mark_Fill: Variant.Mark_Fill().to_string(),
 
-			Mark_Opacity:Variant.Mark_Opacity().to_string(),
+			Mark_Opacity: Variant.Mark_Opacity().to_string(),
 		}
 	}
 }
@@ -36,9 +36,9 @@ impl Recipe {
 /// element carrying `data-icon-when="Bundled"` is kept only when the variant
 /// matches; comma-separated values are ORed and a leading `!` negates.
 pub fn Render(
-	Source:&str,
+	Source: &str,
 
-	Variant:crate::Variant::IconVariant,
+	Variant: crate::Variant::IconVariant,
 ) -> Result<String, String> {
 	Render_With(Source, Variant, &Recipe::Of_Variant(Variant))
 }
@@ -46,11 +46,11 @@ pub fn Render(
 /// Render the source with an explicit role recipe and restore the SVG
 /// namespace the XML parser strips from the attribute list.
 pub fn Render_With(
-	Source:&str,
+	Source: &str,
 
-	Variant:crate::Variant::IconVariant,
+	Variant: crate::Variant::IconVariant,
 
-	Recipe:&Recipe,
+	Recipe: &Recipe,
 ) -> Result<String, String> {
 	let Document =
 		M!((roxmltree::Document::parse(Source)) |> Context("icon SVG"))?;
@@ -81,11 +81,11 @@ pub fn Render_With(
 }
 
 fn Render_Node(
-	Node:roxmltree::Node<'_, '_>,
+	Node: roxmltree::Node<'_, '_>,
 
-	Variant:crate::Variant::IconVariant,
+	Variant: crate::Variant::IconVariant,
 
-	Recipe:&Recipe,
+	Recipe: &Recipe,
 ) -> Result<String, String> {
 	if let Some(When) = Node.attribute("data-icon-when") {
 		if !When_Matches(When, Variant) {
@@ -109,7 +109,7 @@ fn Render_Node(
 
 			let mut Has_Stroke = false;
 
-			let mut Attributes:Vec<Hosted::HTML::Attribute::HTMLAttribute> =
+			let mut Attributes: Vec<Hosted::HTML::Attribute::HTMLAttribute> =
 				Vec::new();
 
 			for Attribute in Node.attributes() {
@@ -176,7 +176,7 @@ fn Render_Node(
 				));
 			}
 
-			let mut Children:Vec<String> = Vec::new();
+			let mut Children: Vec<String> = Vec::new();
 
 			for Child in Node.children() {
 				Children.push(Render_Node(Child, Variant, Recipe)?);
@@ -205,7 +205,7 @@ fn Render_Node(
 	}
 }
 
-fn When_Matches(When:&str, Variant:crate::Variant::IconVariant) -> bool {
+fn When_Matches(When: &str, Variant: crate::Variant::IconVariant) -> bool {
 	for Part in When.split(',') {
 		let Part = Part.trim();
 
@@ -230,7 +230,7 @@ fn When_Matches(When:&str, Variant:crate::Variant::IconVariant) -> bool {
 }
 
 /// Validates one Recipe row: Accent is required.
-pub fn Validate_Recipe(Body:&Recipe) -> Result<(), String> {
+pub fn Validate_Recipe(Body: &Recipe) -> Result<(), String> {
 	if Body.Accent.trim().is_empty() {
 		return Err(String::from("IconRecipe: Accent is required"));
 	}
@@ -252,6 +252,9 @@ pub type RecipeContainer = Carrier::Row<RecipeKind>;
 impl Recipe {
 	/// Wraps this Recipe row as one canonical Container row.
 	pub fn As_Container(&self) -> RecipeContainer {
-		RecipeContainer::From_Body(format!("IconRecipe:{}", self.Accent), self.clone())
+		RecipeContainer::From_Body(
+			format!("IconRecipe:{}", self.Accent),
+			self.clone(),
+		)
 	}
 }

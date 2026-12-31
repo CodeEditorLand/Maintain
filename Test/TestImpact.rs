@@ -27,10 +27,10 @@
 //! - `Test::Shard::Run` delegates unchanged and dry-run plans to `Test::Impact`
 //!   and keeps shard partition grouping deterministic and memory-bounded.
 //! - `Test::Impact::Emit_Metrics` persists the unified performance metrics
-//!   report (`Performance::Metrics::Read_Report`) with `Verification` test/shard
-//!   counts, shared `Outcomes` ledger counts, test selection/execution and
-//!   Full/Release flags; failed runs persist failure telemetry and an unchanged
-//!   plan leaves the stored report untouched.
+//!   report (`Performance::Metrics::Read_Report`) with `Verification`
+//!   test/shard counts, shared `Outcomes` ledger counts, test
+//!   selection/execution and Full/Release flags; failed runs persist failure
+//!   telemetry and an unchanged plan leaves the stored report untouched.
 //! - `MUST` use temporary directories only and serialize environment mutation
 //!   through one guard that restores every variable.
 //!
@@ -70,10 +70,10 @@ use LibraryMaintain::{
 	Validate::Incremental,
 };
 
-const MANIFEST:&str = "[package]\nname = \"Maintain\"\nversion = \"0.0.0\"\n\n[[test]]\nname = \"Validate\"\npath = \"Test/Validate.rs\"\n";
+const MANIFEST: &str = "[package]\nname = \"Maintain\"\nversion = \"0.0.0\"\n\n[[test]]\nname = \"Validate\"\npath = \"Test/Validate.rs\"\n";
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
-	static NEXT:AtomicUsize = AtomicUsize::new(0);
+fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-test-impact",
@@ -85,59 +85,65 @@ fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 
 	Temp
 }
-fn Write_Manifests(Temp:&TestSupport::Scratch::Temp::Guard) {
+fn Write_Manifests(Temp: &TestSupport::Scratch::Temp::Guard) {
 	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Cargo.toml", MANIFEST);
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Maintain/CodegenContract/Cargo.toml",
 		"[package]\nname = \"CodegenContract\"\nversion = \"0.0.0\"\n",
 	);
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Maintain/Generator/Cargo.toml",
 		"[package]\nname = \"Generator\"\nversion = \"0.0.0\"\n",
 	);
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Maintain/Scenario/Cargo.toml",
 		"[package]\nname = \"Scenario\"\nversion = \"0.0.0\"\n",
 	);
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Common/Cargo.toml",
 		"[package]\nname = \"Common\"\nversion = \"0.0.0\"\n",
 	);
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Mountain/Cargo.toml",
 		"[package]\nname = \"Mountain\"\nversion = \"0.0.0\"\n",
 	);
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Substrate/Hosted/Cargo.toml",
 		"[package]\nname = \"Hosted\"\nversion = \"0.0.0\"\n",
 	);
 }
 
-fn TypeScript_Suite(Name:&str, Path:&str) -> Suite {
+fn TypeScript_Suite(Name: &str, Path: &str) -> Suite {
 	Suite {
-		Kind:Kind::TypeScript,
+		Kind: Kind::TypeScript,
 
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Package:String::from("Element/Common"),
+		Package: String::from("Element/Common"),
 
-		Package_Name:String::new(),
+		Package_Name: String::new(),
 
-		Target:String::new(),
+		Target: String::new(),
 
-		Filters:Vec::new(),
+		Filters: Vec::new(),
 
-		Negative_Controls:false,
+		Negative_Controls: false,
 
-		Reasons:Vec::new(),
+		Reasons: Vec::new(),
 	}
 }
 
@@ -149,13 +155,22 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 
 	Write_Manifests(&Temp);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Test/Validate.rs", "// fixture\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Maintain/Test/Validate.rs",
+		"// fixture\n",
+	);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/tests/SessionScope.test.ts", "// fixture\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/tests/SessionScope.test.ts",
+		"// fixture\n",
+	);
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Common/package.json",
 		"{\"devDependencies\":{\"vitest\":\"5.1.2\"}}\n",
 	);
@@ -164,7 +179,7 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 
 	let Unchanged = Impact::Build(
 		Root,
-		&Request { Changed_Files:Some(Vec::new()), ..Request::default() },
+		&Request { Changed_Files: Some(Vec::new()), ..Request::default() },
 	)
 	.expect("unchanged plan");
 
@@ -177,7 +192,7 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 	let Rust = Impact::Build(
 		Root,
 		&Request {
-			Changed_Files:Some(vec![String::from(
+			Changed_Files: Some(vec![String::from(
 				"Element/Maintain/Test/Validate.rs",
 			)]),
 
@@ -209,7 +224,7 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 	let Lib = Impact::Build(
 		Root,
 		&Request {
-			Changed_Files:Some(vec![String::from(
+			Changed_Files: Some(vec![String::from(
 				"Element/Maintain/Configuration/Source/Ownership/Contract.rs",
 			)]),
 
@@ -241,7 +256,7 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 	let Web = Impact::Build(
 		Root,
 		&Request {
-			Changed_Files:Some(vec![String::from(
+			Changed_Files: Some(vec![String::from(
 				"Element/Common/tests/SessionScope.test.ts",
 			)]),
 
@@ -276,7 +291,7 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 	let Fallback = Impact::Build(
 		Root,
 		&Request {
-			Changed_Files:Some(vec![String::from("Unmapped/Probe.bin")]),
+			Changed_Files: Some(vec![String::from("Unmapped/Probe.bin")]),
 
 			..Request::default()
 		},
@@ -292,9 +307,9 @@ fn Selects_Only_Affected_Rust_Vitest_TypeScript_And_Negative_Controls() {
 	let Owner = Impact::Build(
 		Root,
 		&Request {
-			Changed_Files:Some(Vec::new()),
+			Changed_Files: Some(Vec::new()),
 
-			Owners:vec![String::from("Common")],
+			Owners: vec![String::from("Common")],
 
 			..Request::default()
 		},
@@ -321,9 +336,17 @@ fn Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate() {
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 1;\n",
+	);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Other.ts", "export const other = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Other.ts",
+		"export const other = 1;\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -347,7 +370,11 @@ fn Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate() {
 	}));
 
 	// Test/input file change invalidates the cached pass.
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 2;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 2;\n",
+	);
 
 	assert!(!Impact::Cached(Root, &Suite, false));
 
@@ -356,7 +383,11 @@ fn Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate() {
 	assert!(Impact::Cached(Root, &Suite, false));
 
 	// Owner tree change invalidates the cached pass.
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Other.ts", "export const other = 2;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Other.ts",
+		"export const other = 2;\n",
+	);
 
 	assert!(!Impact::Cached(Root, &Suite, false));
 
@@ -366,7 +397,7 @@ fn Cached_Pass_Is_Reused_And_Input_Owner_Test_Digest_Changes_Invalidate() {
 
 	// Test digest change (filters) invalidates the cached pass.
 	let Filtered =
-		Suite { Filters:vec![String::from("extra title")], ..Suite.clone() };
+		Suite { Filters: vec![String::from("extra title")], ..Suite.clone() };
 
 	assert!(!Impact::Cached(Root, &Filtered, false));
 
@@ -382,7 +413,11 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 1;\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -394,17 +429,16 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 	);
 
 	let Selected = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:vec![Suite.Path.clone()],
+		Changed: vec![Suite.Path.clone()],
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	let Calls = std::cell::Cell::new(0usize);
@@ -434,7 +468,10 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 	})
 	.expect("passing run");
 
-	assert_eq!(Passed, Summary { Selected:1, Passed:1, Cached:0, Failed:0 });
+	assert_eq!(
+		Passed,
+		Summary { Selected: 1, Passed: 1, Cached: 0, Failed: 0 }
+	);
 
 	assert_eq!(Calls.get(), 2);
 
@@ -447,12 +484,19 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 	})
 	.expect("cached run");
 
-	assert_eq!(Reused, Summary { Selected:1, Passed:0, Cached:1, Failed:0 });
+	assert_eq!(
+		Reused,
+		Summary { Selected: 1, Passed: 0, Cached: 1, Failed: 0 }
+	);
 
 	assert_eq!(Calls.get(), 2);
 
 	// An input change invalidates the cached pass and reruns the suite.
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 3;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 3;\n",
+	);
 
 	let Again = Impact::Run_With(Root, &Selected, false, false, |_| {
 		Calls.set(Calls.get() + 1);
@@ -461,15 +505,15 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 	})
 	.expect("invalidated run");
 
-	assert_eq!(Again, Summary { Selected:1, Passed:1, Cached:0, Failed:0 });
+	assert_eq!(Again, Summary { Selected: 1, Passed: 1, Cached: 0, Failed: 0 });
 
 	assert_eq!(Calls.get(), 3);
 
 	// Negative controls always run, even when a pass marker exists.
 	let Control = Suite {
-		Name:String::from("ts-negative"),
+		Name: String::from("ts-negative"),
 
-		Negative_Controls:true,
+		Negative_Controls: true,
 
 		..Suite.clone()
 	};
@@ -479,17 +523,16 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 	assert!(Impact::Cached(Root, &Control, false));
 
 	let Control_Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:vec![Control.Path.clone()],
+		Changed: vec![Control.Path.clone()],
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Control.clone()],
+		Suites: vec![Control.clone()],
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	let Control_Run =
@@ -502,7 +545,7 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 
 	assert_eq!(
 		Control_Run,
-		Summary { Selected:1, Passed:1, Cached:0, Failed:0 }
+		Summary { Selected: 1, Passed: 1, Cached: 0, Failed: 0 }
 	);
 
 	assert_eq!(Calls.get(), 4);
@@ -518,17 +561,16 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 	assert!(!Impact::Record(Root, &Missing, false));
 
 	let Missing_Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Missing],
+		Suites: vec![Missing],
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	let Missing_Run =
@@ -541,7 +583,7 @@ fn Failed_Outcome_Is_Never_Cached_And_Negative_Controls_Always_Run() {
 
 	assert_eq!(
 		Missing_Run,
-		Summary { Selected:1, Passed:1, Cached:0, Failed:0 }
+		Summary { Selected: 1, Passed: 1, Cached: 0, Failed: 0 }
 	);
 
 	assert_eq!(Calls.get(), 5);
@@ -553,7 +595,8 @@ fn Full_And_Release_Run_Complete_Suites_Without_Caching() {
 
 	let Temp = Temp("full");
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Common/package.json",
 		"{\"devDependencies\":{\"vitest\":\"5.1.2\"}}\n",
 	);
@@ -566,8 +609,8 @@ fn Full_And_Release_Run_Complete_Suites_Without_Caching() {
 
 	for Plan_Request in [
 		Request::default(),
-		Request { Release:true, ..Request::default() },
-		Request { Full:true, ..Request::default() },
+		Request { Release: true, ..Request::default() },
+		Request { Full: true, ..Request::default() },
 	] {
 		let Selected = Impact::Build(Root, &Plan_Request).expect("full plan");
 
@@ -659,7 +702,11 @@ fn Vitest_Title_Selection_Passes_Escaped_Title_Pattern() {
 
 	Write_Manifests(&Temp);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/tests/SessionScope.test.ts", "// fixture\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/tests/SessionScope.test.ts",
+		"// fixture\n",
+	);
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
@@ -668,7 +715,7 @@ fn Vitest_Title_Selection_Passes_Escaped_Title_Pattern() {
 	let Plan = Impact::Build(
 		Root,
 		&Request {
-			Changed_Files:Some(vec![String::from(
+			Changed_Files: Some(vec![String::from(
 				"Element/Common/tests/SessionScope.test.ts",
 			)]),
 
@@ -707,11 +754,23 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 
 	let Temp = Temp("typecheck");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{\"compilerOptions\":{}}\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/tsconfig.json",
+		"{\"compilerOptions\":{}}\n",
+	);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 1;\n",
+	);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Other.ts", "export const other = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Other.ts",
+		"export const other = 1;\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -729,7 +788,8 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 	assert!(Impact::Cached(Root, &File, false));
 
 	// tsconfig project digest change invalidates the cached typecheck.
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Common/tsconfig.json",
 		"{\"compilerOptions\":{\"strict\":true}}\n",
 	);
@@ -741,7 +801,11 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 	assert!(Impact::Cached(Root, &File, false));
 
 	// Script file change invalidates the cached typecheck.
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 2;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 2;\n",
+	);
 
 	assert!(!Impact::Cached(Root, &File, false));
 
@@ -750,7 +814,11 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 	assert!(Impact::Cached(Root, &File, false));
 
 	// Another file in the owner tree invalidates through the owner digest.
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Other.ts", "export const other = 2;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Other.ts",
+		"export const other = 2;\n",
+	);
 
 	assert!(!Impact::Cached(Root, &File, false));
 
@@ -768,7 +836,8 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 
 	assert!(Impact::Cached(Root, &Project, false));
 
-	Scratch::Write::Fn(&Temp.Root, 
+	Scratch::Write::Fn(
+		&Temp.Root,
 		"Element/Common/tsconfig.json",
 		"{\"compilerOptions\":{\"strict\":false}}\n",
 	);
@@ -777,10 +846,14 @@ fn Typecheck_Cache_Invalidates_On_Script_And_Tsconfig_Change() {
 
 	// A script under a package without tsconfig is cacheable and adding a
 	// tsconfig invalidates it.
-	Scratch::Write::Fn(&Temp.Root, "Element/Other/Source/Thing.ts", "export const thing = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Other/Source/Thing.ts",
+		"export const thing = 1;\n",
+	);
 
 	let Bare = Suite {
-		Package:String::from("Element/Other"),
+		Package: String::from("Element/Other"),
 
 		..TypeScript_Suite(
 			"ts:Element/Other/Source/Thing.ts",
@@ -805,78 +878,77 @@ fn ShardPartitionsAreDeterministicAndMemoryBounded() {
 
 	let Suites = vec![
 		Suite {
-			Kind:Kind::Rust,
+			Kind: Kind::Rust,
 
-			Name:String::from("rust:Maintain:Validate"),
+			Name: String::from("rust:Maintain:Validate"),
 
-			Path:String::from("Element/Maintain/Test/Validate.rs"),
+			Path: String::from("Element/Maintain/Test/Validate.rs"),
 
-			Package:String::from("Element/Maintain"),
+			Package: String::from("Element/Maintain"),
 
-			Package_Name:String::from("Maintain"),
+			Package_Name: String::from("Maintain"),
 
-			Target:String::from("Validate"),
+			Target: String::from("Validate"),
 
-			Filters:Vec::new(),
+			Filters: Vec::new(),
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		},
 		Suite {
-			Kind:Kind::Rust,
+			Kind: Kind::Rust,
 
-			Name:String::from("rust:Maintain:Gate"),
+			Name: String::from("rust:Maintain:Gate"),
 
-			Path:String::from("Element/Maintain/Test/Gate.rs"),
+			Path: String::from("Element/Maintain/Test/Gate.rs"),
 
-			Package:String::from("Element/Maintain"),
+			Package: String::from("Element/Maintain"),
 
-			Package_Name:String::from("Maintain"),
+			Package_Name: String::from("Maintain"),
 
-			Target:String::from("Gate"),
+			Target: String::from("Gate"),
 
-			Filters:Vec::new(),
+			Filters: Vec::new(),
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		},
 		Suite {
-			Kind:Kind::Vitest,
+			Kind: Kind::Vitest,
 
-			Name:String::from(
+			Name: String::from(
 				"vitest:Element/Common/tests/SessionScope.test.ts",
 			),
 
-			Path:String::from("Element/Common/tests/SessionScope.test.ts"),
+			Path: String::from("Element/Common/tests/SessionScope.test.ts"),
 
-			Package:String::from("Element/Common"),
+			Package: String::from("Element/Common"),
 
-			Package_Name:String::new(),
+			Package_Name: String::new(),
 
-			Target:String::new(),
+			Target: String::new(),
 
-			Filters:Vec::new(),
+			Filters: Vec::new(),
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		},
 	];
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
 		Suites,
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	let First = LibraryMaintain::Test::Shard::Groups(&Plan);
@@ -885,7 +957,7 @@ fn ShardPartitionsAreDeterministicAndMemoryBounded() {
 
 	assert_eq!(First, Second);
 
-	let Names:Vec<String> = First
+	let Names: Vec<String> = First
 		.iter()
 		.flat_map(|(_, Members)| Members.iter().map(|Each| Each.Name.clone()))
 		.collect();
@@ -901,17 +973,17 @@ fn ShardPartitionsAreDeterministicAndMemoryBounded() {
 	}));
 
 	let Two_Gib = Hosted::Execution::Worker::Resources {
-		Parallelism:16,
+		Parallelism: 16,
 
-		Available_Memory_Bytes:Some(2 * 1024 * 1024 * 1024),
+		Available_Memory_Bytes: Some(2 * 1024 * 1024 * 1024),
 	};
 
 	assert_eq!(LibraryMaintain::Test::Shard::Resolve(Two_Gib, None), 1);
 
 	let Eight_Gib = Hosted::Execution::Worker::Resources {
-		Parallelism:16,
+		Parallelism: 16,
 
-		Available_Memory_Bytes:Some(8 * 1024 * 1024 * 1024),
+		Available_Memory_Bytes: Some(8 * 1024 * 1024 * 1024),
 	};
 
 	assert_eq!(LibraryMaintain::Test::Shard::Resolve(Eight_Gib, None), 4);
@@ -929,30 +1001,34 @@ fn ShardCacheOutcomesInvalidateWithTestAndOwnerChanges() {
 
 	Write_Manifests(&Temp);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Test/Validate.rs", "// fixture one\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Maintain/Test/Validate.rs",
+		"// fixture one\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
 	let Root = &Temp.Root;
 
 	let Suite = Suite {
-		Kind:Kind::Rust,
+		Kind: Kind::Rust,
 
-		Name:String::from("rust:Maintain:Validate"),
+		Name: String::from("rust:Maintain:Validate"),
 
-		Path:String::from("Element/Maintain/Test/Validate.rs"),
+		Path: String::from("Element/Maintain/Test/Validate.rs"),
 
-		Package:String::from("Element/Maintain"),
+		Package: String::from("Element/Maintain"),
 
-		Package_Name:String::from("Maintain"),
+		Package_Name: String::from("Maintain"),
 
-		Target:String::from("Validate"),
+		Target: String::from("Validate"),
 
-		Filters:Vec::new(),
+		Filters: Vec::new(),
 
-		Negative_Controls:false,
+		Negative_Controls: false,
 
-		Reasons:Vec::new(),
+		Reasons: Vec::new(),
 	};
 
 	assert!(!Impact::Cached(Root, &Suite, false));
@@ -961,7 +1037,11 @@ fn ShardCacheOutcomesInvalidateWithTestAndOwnerChanges() {
 
 	assert!(Impact::Cached(Root, &Suite, false));
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Test/Validate.rs", "// fixture two\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Maintain/Test/Validate.rs",
+		"// fixture two\n",
+	);
 
 	assert!(!Impact::Cached(Root, &Suite, false));
 
@@ -969,7 +1049,11 @@ fn ShardCacheOutcomesInvalidateWithTestAndOwnerChanges() {
 
 	assert!(Impact::Cached(Root, &Suite, false));
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Test/Other.rs", "// owner tree change\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Maintain/Test/Other.rs",
+		"// owner tree change\n",
+	);
 
 	assert!(!Impact::Cached(Root, &Suite, false));
 }
@@ -982,9 +1066,17 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 1;\n",
+	);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Other.ts", "export const other = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Other.ts",
+		"export const other = 1;\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -992,55 +1084,48 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 
 	let Input_Path = "Element/Common/Source/Clock.ts";
 
-	let Build_Identity =
-		|Stage:&str, Name:&str| -> Hosted::Stage::Cache::Identity {
-			let Row =
-				Incremental::Content_Digest(Root, "shared input", Input_Path)
-					.expect("input row");
+	let Build_Identity = |Stage: &str,
+	                      Name: &str|
+	 -> Hosted::Stage::Cache::Identity {
+		let Row = Incremental::Content_Digest(Root, "shared input", Input_Path)
+			.expect("input row");
 
-			let Owner_Row = Incremental::Content_Digest(
-				Root,
-				"shared owner",
-				"Element/Common",
-			)
-			.expect("owner row");
+		let Owner_Row =
+			Incremental::Content_Digest(Root, "shared owner", "Element/Common")
+				.expect("owner row");
 
-			let Input = Hosted::Stage::Digest_Parts(&[
-				Stage,
+		let Input = Hosted::Stage::Digest_Parts(&[
+			Stage,
+			Name,
+			Row.Kind.as_str(),
+			Row.SHA256.as_str(),
+		]);
 
-				Name,
+		let Owner = Hosted::Stage::Digest_Parts(&[
+			Owner_Row.Kind.as_str(),
+			Owner_Row.SHA256.as_str(),
+		]);
 
-				Row.Kind.as_str(),
+		let Generator =
+			Hosted::Stage::Digest_Parts(&["shared-test", Stage, Name]);
 
-				Row.SHA256.as_str(),
-			]);
+		let Configuration = Incremental::Configuration_Digest(
+			Stage,
+			Name,
+			&[("mode", "shared")],
+		);
 
-			let Owner = Hosted::Stage::Digest_Parts(&[
-				Owner_Row.Kind.as_str(),
-
-				Owner_Row.SHA256.as_str(),
-			]);
-
-			let Generator =
-				Hosted::Stage::Digest_Parts(&["shared-test", Stage, Name]);
-
-			let Configuration = Incremental::Configuration_Digest(
-				Stage,
-				Name,
-				&[("mode", "shared")],
-			);
-
-			Incremental::Identity_From_Digests(
-				&Incremental::Namespace_Of(Stage),
-				Stage,
-				Name,
-				&Input,
-				&Owner,
-				&Generator,
-				&Configuration,
-			)
-			.expect("shared identity")
-		};
+		Incremental::Identity_From_Digests(
+			&Incremental::Namespace_Of(Stage),
+			Stage,
+			Name,
+			&Input,
+			&Owner,
+			&Generator,
+			&Configuration,
+		)
+		.expect("shared identity")
+	};
 
 	let Gate = Build_Identity(Incremental::Stage_Gate, "SharedGateCheck");
 
@@ -1071,10 +1156,7 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 
 	assert!(Gate_First.Recorded);
 
-	assert!(matches!(
-		Gate_First.Cache,
-		Hosted::Stage::Cache_Status::Miss
-	));
+	assert!(matches!(Gate_First.Cache, Hosted::Stage::Cache_Status::Miss));
 
 	assert_eq!(Calls.get(), 1);
 
@@ -1091,10 +1173,7 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 		},
 	);
 
-	assert!(matches!(
-		Gate_Second.Cache,
-		Hosted::Stage::Cache_Status::Hit
-	));
+	assert!(matches!(Gate_Second.Cache, Hosted::Stage::Cache_Status::Hit));
 
 	assert!(!Gate_Second.Recorded);
 
@@ -1147,10 +1226,7 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 		},
 	);
 
-	assert!(matches!(
-		Test_Second.Cache,
-		Hosted::Stage::Cache_Status::Hit
-	));
+	assert!(matches!(Test_Second.Cache, Hosted::Stage::Cache_Status::Hit));
 
 	assert_eq!(Calls.get(), 3);
 
@@ -1193,9 +1269,9 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 	.With_Configuration("foreign-config");
 
 	let Foreign_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("derivation:Other#Output"),
+		At: String::from("derivation:Other#Output"),
 
-		Digest:Hosted::Stage::Digest_Parts(&["other"]),
+		Digest: Hosted::Stage::Digest_Parts(&["other"]),
 	}];
 
 	let Foreign_Digest = Hosted::Stage::Cache::Digest_Outputs(&Foreign_Outputs);
@@ -1214,13 +1290,14 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 		&Foreign_Marker,
 	));
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "foreign"));
+	assert!(
+		!Incremental::Outcomes(Root).iter().any(|Each| Each.Name == "foreign")
+	);
 
 	Scratch::Write::Fn(&Temp.Root, Input_Path, "export const clock = 2;\n");
 
-	let Gate_Changed = Build_Identity(Incremental::Stage_Gate, "SharedGateCheck");
+	let Gate_Changed =
+		Build_Identity(Incremental::Stage_Gate, "SharedGateCheck");
 
 	let Gate_Invalidated = Incremental::Run_Outcome(
 		Root,
@@ -1257,10 +1334,7 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 		},
 	);
 
-	assert!(matches!(
-		Gate_Hit.Cache,
-		Hosted::Stage::Cache_Status::Hit
-	));
+	assert!(matches!(Gate_Hit.Cache, Hosted::Stage::Cache_Status::Hit));
 
 	assert_eq!(Calls.get(), 4);
 
@@ -1281,9 +1355,11 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 
 	assert!(Failed.Output_Digest.is_none());
 
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "shared-failing"));
+	assert!(
+		!Incremental::Outcomes(Root)
+			.iter()
+			.any(|Each| Each.Name == "shared-failing")
+	);
 
 	let Passed = Incremental::Run_Outcome(
 		Root,
@@ -1315,17 +1391,16 @@ fn Shared_Outcome_Cache_Ledger_Spans_Validate_Gate_Test_And_Invalidates() {
 
 	assert!(Rerun.Result.is_ok());
 
-	assert!(matches!(
-		Rerun.Cache,
-		Hosted::Stage::Cache_Status::Hit
-	));
+	assert!(matches!(Rerun.Cache, Hosted::Stage::Cache_Status::Hit));
 
-	assert!(Incremental::Content_Digest(
-		Root,
-		"missing",
-		"Element/Common/Source/Missing.ts"
-	)
-	.is_err());
+	assert!(
+		Incremental::Content_Digest(
+			Root,
+			"missing",
+			"Element/Common/Source/Missing.ts"
+		)
+		.is_err()
+	);
 }
 
 #[test]
@@ -1335,92 +1410,89 @@ fn Shard_Run_Delegates_Unchanged_And_DryRun_Without_Spawning() {
 	let Root = Path::new(".");
 
 	let Empty = Plan {
-		Mode:Mode::Unchanged,
+		Mode: Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
-	let Unchanged = LibraryMaintain::Test::Shard::Run(Root, &Empty, false, false)
-		.expect("unchanged shard run");
+	let Unchanged =
+		LibraryMaintain::Test::Shard::Run(Root, &Empty, false, false)
+			.expect("unchanged shard run");
 
 	assert_eq!(
 		Unchanged,
-		Summary { Selected:0, Passed:0, Cached:0, Failed:0 }
+		Summary { Selected: 0, Passed: 0, Cached: 0, Failed: 0 }
 	);
 
 	let Suites = vec![
 		Suite {
-			Kind:Kind::Rust,
+			Kind: Kind::Rust,
 
-			Name:String::from("rust:Maintain:Validate"),
+			Name: String::from("rust:Maintain:Validate"),
 
-			Path:String::from("Element/Maintain/Test/Validate.rs"),
+			Path: String::from("Element/Maintain/Test/Validate.rs"),
 
-			Package:String::from("Element/Maintain"),
+			Package: String::from("Element/Maintain"),
 
-			Package_Name:String::from("Maintain"),
+			Package_Name: String::from("Maintain"),
 
-			Target:String::from("Validate"),
+			Target: String::from("Validate"),
 
-			Filters:Vec::new(),
+			Filters: Vec::new(),
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		},
-
 		Suite {
-			Kind:Kind::Vitest,
+			Kind: Kind::Vitest,
 
-			Name:String::from("vitest:Element/Common/tests/SessionScope.test.ts"),
+			Name: String::from(
+				"vitest:Element/Common/tests/SessionScope.test.ts",
+			),
 
-			Path:String::from("Element/Common/tests/SessionScope.test.ts"),
+			Path: String::from("Element/Common/tests/SessionScope.test.ts"),
 
-			Package:String::from("Element/Common"),
+			Package: String::from("Element/Common"),
 
-			Package_Name:String::new(),
+			Package_Name: String::new(),
 
-			Target:String::new(),
+			Target: String::new(),
 
-			Filters:vec![String::from(
+			Filters: vec![String::from(
 				"two restarts leave no stale handles, providers or terminal owners",
 			)],
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		},
 	];
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
 		Suites,
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	let Dry = LibraryMaintain::Test::Shard::Run(Root, &Plan, false, true)
 		.expect("dry-run shard run");
 
-	assert_eq!(
-		Dry,
-		Summary { Selected:2, Passed:2, Cached:0, Failed:0 }
-	);
+	assert_eq!(Dry, Summary { Selected: 2, Passed: 2, Cached: 0, Failed: 0 });
 }
 
 #[test]
@@ -1431,11 +1503,19 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 
 	Write_Manifests(&Temp);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Test/Validate.rs", "// fixture\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Maintain/Test/Validate.rs",
+		"// fixture\n",
+	);
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 1;\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -1451,17 +1531,16 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 	);
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:vec![Suite.Path.clone()],
+		Changed: vec![Suite.Path.clone()],
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	let Failed = Impact::Run_With(Root, &Plan, false, false, |_| {
@@ -1491,20 +1570,17 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 
 	assert_eq!(
 		Passed,
-		Summary { Selected:1, Passed:1, Cached:0, Failed:0 }
+		Summary { Selected: 1, Passed: 1, Cached: 0, Failed: 0 }
 	);
 
 	let Hit = Impact::Run_With(Root, &Plan, false, false, |_| Ok(()))
 		.expect("cached run");
 
-	assert_eq!(
-		Hit,
-		Summary { Selected:1, Passed:0, Cached:1, Failed:0 }
-	);
+	assert_eq!(Hit, Summary { Selected: 1, Passed: 0, Cached: 1, Failed: 0 });
 
 	let Records = Capture::All::Fn();
 
-	let Impact_Rows:Vec<&Hosted::Stage::Record> = Records
+	let Impact_Rows: Vec<&Hosted::Stage::Record> = Records
 		.iter()
 		.filter(|Each| {
 			Each.Stage == "Maintain.Test"
@@ -1527,13 +1603,13 @@ fn Impact_Run_With_Records_Test_Telemetry_And_Metrics_Verification() {
 			.With_Summary(&Passed);
 
 	let Sample = LibraryMaintain::Performance::Metrics::Sample {
-		Stages:Records.clone(),
+		Stages: Records.clone(),
 
-		Test:Some(Test_Selection),
+		Test: Some(Test_Selection),
 
-		Outcomes:Incremental::Outcomes(Root),
+		Outcomes: Incremental::Outcomes(Root),
 
-		Parallel_Lanes:Some(2),
+		Parallel_Lanes: Some(2),
 
 		..Default::default()
 	};
@@ -1605,11 +1681,19 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 
 	Write_Manifests(&Temp);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Maintain/Test/Validate.rs", "// fixture\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Maintain/Test/Validate.rs",
+		"// fixture\n",
+	);
 
 	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{}\n");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/Source/Clock.ts", "export const clock = 1;\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/Source/Clock.ts",
+		"export const clock = 1;\n",
+	);
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -1621,17 +1705,16 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 	);
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:vec![Suite.Path.clone()],
+		Changed: vec![Suite.Path.clone()],
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	// A failed suite records failure telemetry, never caches and persists a
@@ -1644,27 +1727,19 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 
 	assert!(Failed.is_err());
 
-	let Failed_Summary = Summary {
-		Selected:1,
-
-		Passed:0,
-
-		Cached:0,
-
-		Failed:1,
-	};
+	let Failed_Summary =
+		Summary { Selected: 1, Passed: 0, Cached: 0, Failed: 1 };
 
 	Impact::Emit_Metrics(Root, None, &Plan, &Failed_Summary, false, None)
 		.expect("persist failed metrics");
 
-	let Failed_Report = LibraryMaintain::Performance::Metrics::Read_Report(Root)
-		.expect("read failed report")
-		.expect("stored failed report");
+	let Failed_Report =
+		LibraryMaintain::Performance::Metrics::Read_Report(Root)
+			.expect("read failed report")
+			.expect("stored failed report");
 
-	let Verification = Failed_Report
-		.Verification
-		.as_ref()
-		.expect("failed verification row");
+	let Verification =
+		Failed_Report.Verification.as_ref().expect("failed verification row");
 
 	assert_eq!(Verification.Test_Runs, 1);
 
@@ -1692,10 +1767,7 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 	let Hit = Impact::Run_With(Root, &Plan, false, false, |_| Ok(()))
 		.expect("cached run");
 
-	assert_eq!(
-		Hit,
-		Summary { Selected:1, Passed:0, Cached:1, Failed:0 }
-	);
+	assert_eq!(Hit, Summary { Selected: 1, Passed: 0, Cached: 1, Failed: 0 });
 
 	Impact::Emit_Metrics(Root, None, &Plan, &Passed, false, Some(2))
 		.expect("persist passing metrics");
@@ -1736,29 +1808,23 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 
 	let Lines = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
 
-	assert!(Lines
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"verification\"")));
+	assert!(
+		Lines.lines().any(|Each| Each.contains("\"kind\":\"verification\""))
+	);
 
 	assert!(Lines.lines().any(|Each| Each.contains("\"kind\":\"test\"")));
 
 	// Release runs persist the release/full flags and cached-zero summary.
-	let Release_Summary = Summary {
-		Selected:1,
-
-		Passed:1,
-
-		Cached:0,
-
-		Failed:0,
-	};
+	let Release_Summary =
+		Summary { Selected: 1, Passed: 1, Cached: 0, Failed: 0 };
 
 	Impact::Emit_Metrics(Root, None, &Plan, &Release_Summary, true, None)
 		.expect("persist release metrics");
 
-	let Release_Report = LibraryMaintain::Performance::Metrics::Read_Report(Root)
-		.expect("read release report")
-		.expect("stored release report");
+	let Release_Report =
+		LibraryMaintain::Performance::Metrics::Read_Report(Root)
+			.expect("read release report")
+			.expect("stored release report");
 
 	let Test = Release_Report
 		.Verification
@@ -1776,17 +1842,16 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 
 	// An unchanged plan persists nothing and leaves the stored report intact.
 	let Unchanged = Plan {
-		Mode:Mode::Unchanged,
+		Mode: Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
-		Impact:Default::default(),
-
+		Notes: Vec::new(),
+		Impact: Default::default(),
 	};
 
 	Impact::Emit_Metrics(
@@ -1803,14 +1868,16 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 		.expect("read stored report")
 		.expect("stored report preserved");
 
-	assert!(Still
-		.Verification
-		.as_ref()
-		.expect("preserved verification")
-		.Test
-		.as_ref()
-		.expect("preserved test selection")
-		.Release);
+	assert!(
+		Still
+			.Verification
+			.as_ref()
+			.expect("preserved verification")
+			.Test
+			.as_ref()
+			.expect("preserved test selection")
+			.Release
+	);
 }
 
 #[test]
@@ -1824,35 +1891,37 @@ fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
 	let Root = &Temp.Root;
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:vec![LibraryMaintain::Build::Pipeline::Stage_Outcome {
-			Stage:LibraryMaintain::Build::Pipeline::Stage::Gate,
+		Stages: vec![LibraryMaintain::Build::Pipeline::Stage_Outcome {
+			Stage: LibraryMaintain::Build::Pipeline::Stage::Gate,
 
-			ID:LibraryMaintain::Build::Pipeline::Stage::Gate.ID().to_string(),
+			ID: LibraryMaintain::Build::Pipeline::Stage::Gate.ID().to_string(),
 
-			Status:LibraryMaintain::Build::Pipeline::Status::Ran,
+			Status: LibraryMaintain::Build::Pipeline::Status::Ran,
 
-			Cache:Some(Hosted::Stage::Cache_Status::Uncached),
+			Cache: Some(Hosted::Stage::Cache_Status::Uncached),
 
-			Why:Some(Hosted::Stage::Why_Rebuilt::Cache_Disabled),
+			Why: Some(Hosted::Stage::Why_Rebuilt::Cache_Disabled),
 
-			Changed:true,
+			Changed: true,
 
-			Detail:String::from("full"),
+			Detail: String::from("full"),
 		}],
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	LibraryMaintain::Performance::Metrics::Emit_Pipeline(Root, &Pipeline)
@@ -1893,54 +1962,58 @@ fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
 
 	let Lines = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
 
-	assert!(Lines.lines().any(|Each| Each.contains("\"kind\":\"pipeline\"")
-		&& Each.contains("\"Bypass\":true")));
+	assert!(Lines.lines().any(|Each| {
+		Each.contains("\"kind\":\"pipeline\"")
+			&& Each.contains("\"Bypass\":true")
+	}));
 
-	assert!(Lines
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"verification\"")));
+	assert!(
+		Lines.lines().any(|Each| Each.contains("\"kind\":\"verification\""))
+	);
 }
 
 #[test]
 fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 	let _Serial = Serial::Fn();
 
-	let Suite_Of = |Kind:Kind, Name:&str, Path:&str| Suite {
-		Kind,
+	let Suite_Of = |Kind: Kind, Name: &str, Path: &str| {
+		Suite {
+			Kind,
 
-		Name:Name.to_string(),
+			Name: Name.to_string(),
 
-		Path:Path.to_string(),
+			Path: Path.to_string(),
 
-		Package:match Kind == Kind::Rust {
-			true => String::from("Element/Maintain"),
+			Package: match Kind == Kind::Rust {
+				true => String::from("Element/Maintain"),
 
-			false => String::from("Element/Common"),
-		},
+				false => String::from("Element/Common"),
+			},
 
-		Package_Name:match Kind == Kind::Rust {
-			true => String::from("Maintain"),
+			Package_Name: match Kind == Kind::Rust {
+				true => String::from("Maintain"),
 
-			false => String::new(),
-		},
+				false => String::new(),
+			},
 
-		Target:String::new(),
+			Target: String::new(),
 
-		Filters:Vec::new(),
+			Filters: Vec::new(),
 
-		Negative_Controls:false,
+			Negative_Controls: false,
 
-		Reasons:Vec::new(),
+			Reasons: Vec::new(),
+		}
 	};
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![
+		Suites: vec![
 			Suite_Of(
 				Kind::Rust,
 				"rust:Maintain:Validate",
@@ -1973,9 +2046,9 @@ fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 			),
 		],
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	let First = LibraryMaintain::Test::Shard::Lanes(&Plan, 3);
@@ -1990,14 +2063,14 @@ fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 
 	assert_eq!(First[0].1.len(), 1);
 
-	let mut Names:Vec<String> = First
+	let mut Names: Vec<String> = First
 		.iter()
 		.flat_map(|(_, Members)| Members.iter().map(|Each| Each.Name.clone()))
 		.collect();
 
 	Names.sort();
 
-	let mut Expected:Vec<String> =
+	let mut Expected: Vec<String> =
 		Plan.Suites.iter().map(|Each| Each.Name.clone()).collect();
 
 	Expected.sort();
@@ -2014,7 +2087,8 @@ fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 }
 
 #[test]
-fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Digests() {
+fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Digests()
+ {
 	let _Serial = Serial::Fn();
 
 	let Temp = Temp("scenario-cache");
@@ -2029,7 +2103,11 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"cache-probe\"\nTitle = \"Cache probe\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
 	);
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{\"compilerOptions\":{}}\n");
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"Element/Common/tsconfig.json",
+		"{\"compilerOptions\":{}}\n",
+	);
 
 	Scratch::Write::Fn(&Temp.Root, "Override.txt", "one\n");
 
@@ -2052,10 +2130,7 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 	assert_eq!(Second.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	let Report = LibraryMaintain::Performance::Metrics::Emit_Verification(
-		Root,
-		None,
-		None,
-		None,
+		Root, None, None, None,
 	)
 	.expect("emit verification metrics");
 
@@ -2105,10 +2180,7 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 	assert_eq!(Fifth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	let After = LibraryMaintain::Performance::Metrics::Emit_Verification(
-		Root,
-		None,
-		None,
-		None,
+		Root, None, None, None,
 	)
 	.expect("emit metrics after override runs");
 
@@ -2127,9 +2199,11 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 
 	assert_eq!(Pruned.Failed, 0);
 
-	assert!(Pruned.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Pruned >= 1
-	}));
+	assert!(
+		Pruned.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-test" && Each.Pruned >= 1
+		})
+	);
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
@@ -2143,14 +2217,12 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 	assert_eq!(Sixth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	let Rehydrated = LibraryMaintain::Performance::Metrics::Emit_Verification(
-		Root,
-		None,
-		None,
-		None,
+		Root, None, None, None,
 	)
 	.expect("emit metrics after post-prune re-record");
 
-	let Verification = Rehydrated.Verification.as_ref().expect("verification row");
+	let Verification =
+		Rehydrated.Verification.as_ref().expect("verification row");
 
 	assert_eq!(Verification.Scenario_Runs, 6);
 
@@ -2164,7 +2236,8 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 }
 
 #[test]
-fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Owner() {
+fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Owner()
+ {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -2175,13 +2248,27 @@ fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Own
 
 	let Root = &Temp.Root;
 
-	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let A = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let C = TypeScript_Suite(
+		"ts:Element/Common/Source/C.ts",
+		"Element/Common/Source/C.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/C.ts",
+		"export const c = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &A, false));
 
@@ -2197,9 +2284,11 @@ fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Own
 	)
 	.expect("corrupt key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
@@ -2241,7 +2330,9 @@ fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Own
 	assert!(
 		LibraryMaintain::Test::Cache::Invalidate_Cross_Owner(
 			Root,
-			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs"
+			)],
 		) >= 1
 	);
 
@@ -2266,10 +2357,12 @@ fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Own
 
 	assert!(After.Invalidated >= 1);
 
-	assert!(After
-		.Namespaces
-		.iter()
-		.any(|Each| Each.Namespace == "maintain-test" && Each.Kept >= 1));
+	assert!(
+		After
+			.Namespaces
+			.iter()
+			.any(|Each| Each.Namespace == "maintain-test" && Each.Kept >= 1)
+	);
 
 	Incremental::Reset_Prune_State();
 }
@@ -2286,9 +2379,16 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -2347,19 +2447,34 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	let Root = &Temp.Root;
 
-	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let A = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let C = TypeScript_Suite(
+		"ts:Element/Common/Source/C.ts",
+		"Element/Common/Source/C.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/C.ts",
+		"export const c = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &A, false));
 
 	assert!(Impact::Record(Root, &C, false));
 
-	let Regenerate_Namespace = Incremental::Namespace_For_Stage("Maintain.Regenerate");
+	let Regenerate_Namespace =
+		Incremental::Namespace_For_Stage("Maintain.Regenerate");
 
 	let Stale_Regenerate = "retired-stage-key";
 
@@ -2435,9 +2550,11 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	)
 	.expect("corrupt key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Gate_Corrupt_Key = Hosted::Cache::Key::Key::Of(
 		"maintain-gate",
@@ -2447,9 +2564,11 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	)
 	.expect("gate corrupt key");
 
-	assert!(Manager
-		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
@@ -2502,9 +2621,11 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
 
-	assert!(Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 
 	let Again = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
 
@@ -2531,14 +2652,18 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Incremental::Last_Prune().is_none());
 
-	assert!(!Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		!Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 
 	assert!(
 		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
 			Root,
-			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs"
+			)],
 		) >= 1
 	);
 
@@ -2546,7 +2671,8 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Impact::Record(Root, &A, false));
 
-	LibraryMaintain::Build::Pipeline::Run_Stages(Root, &[]).expect("direct stages");
+	LibraryMaintain::Build::Pipeline::Run_Stages(Root, &[])
+		.expect("direct stages");
 
 	let Pruned = Incremental::Last_Prune().expect("direct prune snapshot");
 
@@ -2556,15 +2682,20 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 		Each.Namespace == "maintain-test" && Each.Stage == "Maintain.Test"
 	}));
 
-	LibraryMaintain::Build::Pipeline::Run_Stages_Full(Root, &[]).expect("full stages");
+	LibraryMaintain::Build::Pipeline::Run_Stages_Full(Root, &[])
+		.expect("full stages");
 
-	assert_eq!(Incremental::Last_Prune().expect("full run keeps snapshot"), Pruned);
+	assert_eq!(
+		Incremental::Last_Prune().expect("full run keeps snapshot"),
+		Pruned
+	);
 
 	Incremental::Reset_Prune_State();
 }
 
 #[test]
-fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() {
+fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once()
+{
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -2575,9 +2706,16 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -2591,9 +2729,11 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 	)
 	.expect("gate corrupt key");
 
-	assert!(Manager
-		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Shard_Stage = "Maintain.Provenance.Shard";
 
@@ -2645,16 +2785,13 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 		&Repo_Root,
 		&LibraryMaintain::Build::Watch::Batch::From_Paths(
 			&Repo_Root,
-			&[String::from(
-				"Element/Maintain/Configuration/Source/Gate.rs",
-			)],
+			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
 		),
 	)
 	.expect("selected watch plan");
 
-	Selected.Changed = vec![String::from(
-		"Element/Maintain/Configuration/Source/Registry.rs",
-	)];
+	Selected.Changed =
+		vec![String::from("Element/Maintain/Configuration/Source/Registry.rs")];
 
 	assert!(!Selected.Bypasses_Cache());
 
@@ -2675,7 +2812,9 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 
 	assert_eq!(Incremental::Last_Prune(), None);
 
-	assert!(LibraryMaintain::Build::Watch::Prune_Plan(Root, &Full, false).is_none());
+	assert!(
+		LibraryMaintain::Build::Watch::Prune_Plan(Root, &Full, false).is_none()
+	);
 
 	assert_eq!(Incremental::Last_Prune(), None);
 
@@ -2686,27 +2825,31 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 
 	assert!(Impact::Cached(Root, &Suite, false));
 
-	assert!(LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, true).is_none());
+	assert!(
+		LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, true)
+			.is_none()
+	);
 
 	assert!(
-		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Selected, false) >= 1
+		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Selected, false)
+			>= 1
 	);
 
 	assert!(!Impact::Cached(Root, &Suite, false));
 
 	assert!(Impact::Record(Root, &Suite, false));
 
-	let Pruned = LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, false)
-		.expect("cached prune report");
+	let Pruned =
+		LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, false)
+			.expect("cached prune report");
 
 	assert_eq!(Pruned.Failed, 0);
 
 	assert!(Pruned.Invalidated >= 1);
 
-	assert!(Pruned
-		.Namespaces
-		.iter()
-		.any(|Each| Each.Namespace == "maintain-test"));
+	assert!(
+		Pruned.Namespaces.iter().any(|Each| Each.Namespace == "maintain-test")
+	);
 
 	assert!(Pruned.Namespaces.iter().all(|Each| {
 		Each.Namespace != "maintain-gate"
@@ -2723,7 +2866,8 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Name == "retired-shard"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
@@ -2737,34 +2881,37 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Pruned);
 
 	let Test_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:vec![String::from(
+		Changed: vec![String::from(
 			"Element/Maintain/Configuration/Source/Registry.rs",
 		)],
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	{
-		let _Deferred = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+		let _Deferred =
+			LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
 
 		assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
 
-		let Inside = LibraryMaintain::Test::Cache::Maintain(Root, &Test_Plan, false);
+		let Inside =
+			LibraryMaintain::Test::Cache::Maintain(Root, &Test_Plan, false);
 
 		assert_eq!(Inside, Incremental::Prune_Report::default());
 	}
 
 	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
 
-	let Outside = LibraryMaintain::Test::Cache::Maintain(Root, &Test_Plan, false);
+	let Outside =
+		LibraryMaintain::Test::Cache::Maintain(Root, &Test_Plan, false);
 
 	assert_eq!(Outside.Failed, 0);
 
@@ -2772,7 +2919,8 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 }
 
 #[test]
-fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending() {
+fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending()
+ {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -2790,15 +2938,9 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 		.next()
 		.expect("active shard name");
 
-	let Record = |Stage:&str, Namespace:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Namespace: &str, Name: &str| -> bool {
 		let Identity = Incremental::Identity_From_Digests(
-			Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("provenance identity");
 
@@ -2823,9 +2965,10 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 
 	let Certificate_Stage = "Maintain.Provenance.Certificate";
 
-	let Certificate_Namespace = Incremental::Namespace_For_Stage(Certificate_Stage);
+	let Certificate_Namespace =
+		Incremental::Namespace_For_Stage(Certificate_Stage);
 
-	let Certificates:Vec<String> = LibraryMaintain::Registry::Ledger::Fn()
+	let Certificates: Vec<String> = LibraryMaintain::Registry::Ledger::Fn()
 		.Generators
 		.iter()
 		.filter(|Each| !Each.Certificate.is_empty())
@@ -2846,9 +2989,16 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 		"retired-certificate",
 	));
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -2862,9 +3012,11 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 	)
 	.expect("corrupt key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Report = LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
 
@@ -2872,11 +3024,14 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 
 	assert_eq!(Report.Corrupt, 1);
 
-	assert!(Report.Pruned >= match Certificates.is_empty() {
-		true => 2,
+	assert!(
+		Report.Pruned
+			>= match Certificates.is_empty() {
+				true => 2,
 
-		false => 3,
-	});
+				false => 3,
+			}
+	);
 
 	assert!(Report.Namespaces.iter().all(|Each| {
 		Each.Namespace == "maintain-provenance-shard"
@@ -2951,7 +3106,9 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 	assert!(
 		Incremental::Invalidate_Cross_Owner(
 			Root,
-			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs"
+			)],
 		) >= 1
 	);
 
@@ -2970,7 +3127,10 @@ fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending(
 
 	assert!(Consumed.Invalidated >= 1);
 
-	assert_eq!(Incremental::Last_Prune().expect("prune snapshot after clear"), Consumed);
+	assert_eq!(
+		Incremental::Last_Prune().expect("prune snapshot after clear"),
+		Consumed
+	);
 
 	Incremental::Reset_Prune_State();
 }
@@ -2989,17 +3149,11 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 
 	Hosted::Stage::Reset();
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
@@ -3014,9 +3168,16 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 
 	assert!(Record("Maintain.Validate.Certificate", "Certificate_A"));
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -3032,7 +3193,9 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 
 	assert_eq!(Report.Failed, 0);
 
-	assert!(Report.Namespaces.iter().any(|Each| Each.Namespace == "maintain-test"));
+	assert!(
+		Report.Namespaces.iter().any(|Each| Each.Namespace == "maintain-test")
+	);
 
 	assert!(Report.Namespaces.iter().all(|Each| {
 		!Incremental::Generic_Prune_Excluded_Namespaces
@@ -3047,13 +3210,16 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 		("maintain-validate", "Validator_A"),
 		("maintain-validate-certificate", "Certificate_A"),
 	] {
-		assert!(Manager
-			.Entries()
-			.iter()
-			.any(|Each| Each.Namespace == Namespace && Each.Name == Name));
+		assert!(
+			Manager
+				.Entries()
+				.iter()
+				.any(|Each| Each.Namespace == Namespace && Each.Name == Name)
+		);
 	}
 
-	let Generic_Snapshot = Incremental::Last_Prune().expect("generic prune snapshot");
+	let Generic_Snapshot =
+		Incremental::Last_Prune().expect("generic prune snapshot");
 
 	LibraryMaintain::Gate::Incremental::Prune_Owned(Root);
 
@@ -3061,15 +3227,15 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 
 	assert_ne!(Gate_Report, Generic_Snapshot);
 
-	assert!(Gate_Report
-		.Namespaces
-		.iter()
-		.all(|Each| Incremental::Gate_Owned_Namespaces
-			.contains(&Each.Namespace.as_str())));
-
-	assert!(Gate_Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-gate" && Each.Pruned >= 1
+	assert!(Gate_Report.Namespaces.iter().all(|Each| {
+		Incremental::Gate_Owned_Namespaces.contains(&Each.Namespace.as_str())
 	}));
+
+	assert!(
+		Gate_Report.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-gate" && Each.Pruned >= 1
+		})
+	);
 
 	assert!(Gate_Report.Namespaces.iter().any(|Each| {
 		Each.Namespace == "maintain-typescript-validity" && Each.Kept >= 1
@@ -3080,7 +3246,8 @@ fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-typescript-validity" && Each.Name == "TS_Project"
+		Each.Namespace == "maintain-typescript-validity"
+			&& Each.Name == "TS_Project"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
@@ -3123,9 +3290,16 @@ fn Gate_Cached_Selected_Names_Clears_Stale_Last_Prune_When_Prune_Owned_Skips() {
 
 	Hosted::Stage::Reset();
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -3191,7 +3365,8 @@ fn Gate_Cached_Selected_Names_Clears_Stale_Last_Prune_When_Prune_Owned_Skips() {
 	);
 
 	assert_eq!(
-		Incremental::Last_Prune().expect("reseeded prune before direct owned prune"),
+		Incremental::Last_Prune()
+			.expect("reseeded prune before direct owned prune"),
 		Reseeded_Again
 	);
 
@@ -3217,7 +3392,8 @@ fn Gate_Cached_Selected_Names_Clears_Stale_Last_Prune_When_Prune_Owned_Skips() {
 	);
 
 	assert_eq!(
-		Incremental::Last_Prune().expect("reseeded prune before empty-root owned prune"),
+		Incremental::Last_Prune()
+			.expect("reseeded prune before empty-root owned prune"),
 		Reseeded_Empty
 	);
 
@@ -3269,7 +3445,9 @@ fn Gate_Cached_Selected_Names_Clears_Stale_Last_Prune_When_Prune_Owned_Skips() {
 		"Keep_Gate",
 	));
 
-	assert!(Incremental::Invalidate(Root, "Maintain.Gate", "Throwaway_Gate") >= 1);
+	assert!(
+		Incremental::Invalidate(Root, "Maintain.Gate", "Throwaway_Gate") >= 1
+	);
 
 	assert!(Incremental::Last_Invalidated() >= 1);
 
@@ -3282,22 +3460,24 @@ fn Gate_Cached_Selected_Names_Clears_Stale_Last_Prune_When_Prune_Owned_Skips() {
 
 	assert!(Cached_Empty.is_empty());
 
-	let Repopulated = Incremental::Last_Prune().expect("cached gate prune snapshot");
+	let Repopulated =
+		Incremental::Last_Prune().expect("cached gate prune snapshot");
 
 	assert!(Repopulated.Namespaces.iter().all(|Each| {
 		Incremental::Gate_Owned_Namespaces.contains(&Each.Namespace.as_str())
 	}));
 
-	assert!(Repopulated.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-gate" && Each.Kept >= 1
-	}));
+	assert!(
+		Repopulated.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-gate" && Each.Kept >= 1
+		})
+	);
 
-	assert!(Hosted::Stage::Cache::Manager_Of(Root)
-		.Entries()
-		.iter()
-		.any(|Each| {
+	assert!(Hosted::Stage::Cache::Manager_Of(Root).Entries().iter().any(
+		|Each| {
 			Each.Namespace == "maintain-gate" && Each.Name == "Keep_Gate"
-		}));
+		}
+	));
 
 	assert!(Repopulated.Invalidated >= 1);
 
@@ -3326,28 +3506,34 @@ fn Test_Cache_Maintain_Skips_Full_DryRun_And_Deferred_Plans() {
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
-	let Changed = vec![String::from(
-		"Element/Maintain/Configuration/Source/Registry.rs",
-	)];
+	let Changed =
+		vec![String::from("Element/Maintain/Configuration/Source/Registry.rs")];
 
 	let Full_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Full,
+		Mode: Mode::Full,
 
-		Changed:Changed.clone(),
+		Changed: Changed.clone(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	assert_eq!(
@@ -3358,17 +3544,17 @@ fn Test_Cache_Maintain_Skips_Full_DryRun_And_Deferred_Plans() {
 	assert!(Impact::Cached(Root, &Suite, false));
 
 	let Unchanged_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Unchanged,
+		Mode: Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	assert_eq!(
@@ -3379,17 +3565,17 @@ fn Test_Cache_Maintain_Skips_Full_DryRun_And_Deferred_Plans() {
 	assert!(Impact::Cached(Root, &Suite, false));
 
 	let Selected_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
 		Changed,
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	assert_eq!(
@@ -3400,7 +3586,8 @@ fn Test_Cache_Maintain_Skips_Full_DryRun_And_Deferred_Plans() {
 	assert!(Impact::Cached(Root, &Suite, false));
 
 	{
-		let _Deferred = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+		let _Deferred =
+			LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
 
 		assert_eq!(
 			LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false),
@@ -3410,7 +3597,8 @@ fn Test_Cache_Maintain_Skips_Full_DryRun_And_Deferred_Plans() {
 
 	assert!(Impact::Cached(Root, &Suite, false));
 
-	let Maintained = LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false);
+	let Maintained =
+		LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false);
 
 	assert_eq!(Maintained.Failed, 0);
 
@@ -3453,28 +3641,36 @@ fn Unchanged_Test_Shard_Run_Does_Not_Maintain_Cache() {
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
 	let Unchanged = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Unchanged,
+		Mode: Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
-	let Summary = LibraryMaintain::Test::Shard::Run(Root, &Unchanged, false, false)
-		.expect("unchanged shard run");
+	let Summary =
+		LibraryMaintain::Test::Shard::Run(Root, &Unchanged, false, false)
+			.expect("unchanged shard run");
 
 	assert_eq!(Summary.Selected, 0);
 
@@ -3488,7 +3684,8 @@ fn Unchanged_Test_Shard_Run_Does_Not_Maintain_Cache() {
 }
 
 #[test]
-fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Rows() {
+fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Rows()
+ {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -3501,17 +3698,11 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 
 	Hosted::Stage::Reset();
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
@@ -3535,7 +3726,8 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 
 	assert!(Record("Maintain.Provenance.Shard", "retired-shard"));
 
-	let Active_Certificates = LibraryMaintain::Validate::Certificate::Active_Paths();
+	let Active_Certificates =
+		LibraryMaintain::Validate::Certificate::Active_Paths();
 
 	if let Some(Active_Certificate) = Active_Certificates.first() {
 		assert!(Record("Maintain.Validate.Certificate", Active_Certificate));
@@ -3547,9 +3739,16 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 
 	assert!(Record("Maintain.Test", "scenario:runner-selftest"));
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -3565,9 +3764,11 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 	)
 	.expect("gate corrupt key");
 
-	assert!(Manager
-		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	let Report = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
 		Root,
@@ -3578,11 +3779,15 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 	assert_eq!(Report.Failed, 0);
 
 	assert!(Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-regenerate" && Each.Pruned >= 1 && Each.Kept >= 1
+		Each.Namespace == "maintain-regenerate"
+			&& Each.Pruned >= 1
+			&& Each.Kept >= 1
 	}));
 
 	assert!(Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-provenance-shard" && Each.Pruned >= 1 && Each.Kept >= 1
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Pruned >= 1
+			&& Each.Kept >= 1
 	}));
 
 	assert!(Report.Namespaces.iter().any(|Each| {
@@ -3595,27 +3800,33 @@ fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Ro
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-regenerate" && Each.Name == "retired-stage-key"
+		Each.Namespace == "maintain-regenerate"
+			&& Each.Name == "retired-stage-key"
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Name == "retired-shard"
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:retired-manifest-id"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:runner-selftest"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-regenerate" && Each.Name == Active_Regenerate
+		Each.Namespace == "maintain-regenerate"
+			&& Each.Name == Active_Regenerate
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-provenance-shard" && Each.Name == Active_Shard
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Name == Active_Shard
 	}));
 
 	assert!(Impact::Cached(Root, &Suite, false));
@@ -3650,15 +3861,15 @@ fn Test_Impact_Plan_Print_Impact_Owner_Lines_Include_Closure_Owners() {
 	Impact.Owners.push(String::from("Element/Maintain"));
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
 		Impact,
 	};
@@ -3674,7 +3885,8 @@ fn Test_Impact_Plan_Print_Impact_Owner_Lines_Include_Closure_Owners() {
 }
 
 #[test]
-fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapshot() {
+fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapshot()
+ {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -3685,9 +3897,16 @@ fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapsho
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -3698,20 +3917,20 @@ fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapsho
 
 	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Pruned);
 
-	let Bypass = LibraryMaintain::Performance::Metrics::Emit_Verification_With_Bypass(
-		Root,
-		None,
-		None,
-		None,
-		true,
-	)
-	.expect("bypass emit");
+	let Bypass =
+		LibraryMaintain::Performance::Metrics::Emit_Verification_With_Bypass(
+			Root, None, None, None, true,
+		)
+		.expect("bypass emit");
 
 	assert!(Bypass.Verification_Prune.is_none());
 
 	assert!(Bypass.Package_Prune.is_none());
 
-	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+	assert_eq!(
+		Incremental::Last_Prune().expect("process snapshot retained"),
+		Pruned
+	);
 
 	let Release = LibraryMaintain::Performance::Metrics::Emit_Verification(
 		Root,
@@ -3728,9 +3947,13 @@ fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapsho
 
 	assert!(Release.Package_Prune.is_none());
 
-	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+	assert_eq!(
+		Incremental::Last_Prune().expect("process snapshot retained"),
+		Pruned
+	);
 
-	let mut Full = LibraryMaintain::Performance::Metrics::Test_Selection::default();
+	let mut Full =
+		LibraryMaintain::Performance::Metrics::Test_Selection::default();
 
 	Full.Full = true;
 
@@ -3746,13 +3969,13 @@ fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapsho
 
 	assert!(Full_Report.Package_Prune.is_none());
 
-	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+	assert_eq!(
+		Incremental::Last_Prune().expect("process snapshot retained"),
+		Pruned
+	);
 
 	let Normal = LibraryMaintain::Performance::Metrics::Emit_Verification(
-		Root,
-		None,
-		None,
-		None,
+		Root, None, None, None,
 	)
 	.expect("normal emit");
 
@@ -3775,9 +3998,16 @@ fn Emit_Process_Bypass_Clears_Sample_Prune_Without_Mutating_Snapshot() {
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -3788,26 +4018,24 @@ fn Emit_Process_Bypass_Clears_Sample_Prune_Without_Mutating_Snapshot() {
 
 	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Pruned);
 
-	let Bypass = LibraryMaintain::Performance::Metrics::Emit_Process_With_Bypass(
-		Root,
-		None,
-		None,
-		true,
-	)
-	.expect("bypass process emit");
+	let Bypass =
+		LibraryMaintain::Performance::Metrics::Emit_Process_With_Bypass(
+			Root, None, None, true,
+		)
+		.expect("bypass process emit");
 
 	assert!(Bypass.Verification_Prune.is_none());
 
 	assert!(Bypass.Package_Prune.is_none());
 
-	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+	assert_eq!(
+		Incremental::Last_Prune().expect("process snapshot retained"),
+		Pruned
+	);
 
-	let Normal = LibraryMaintain::Performance::Metrics::Emit_Process(
-		Root,
-		None,
-		None,
-	)
-	.expect("normal process emit");
+	let Normal =
+		LibraryMaintain::Performance::Metrics::Emit_Process(Root, None, None)
+			.expect("normal process emit");
 
 	assert_eq!(Normal.Verification_Prune.as_ref(), Some(&Pruned));
 
@@ -3828,9 +4056,16 @@ fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -3840,21 +4075,23 @@ fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
 	);
 
 	let Bypass_Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:true,
+		Bypass: true,
 
-		Verification_Prune:Some(Pruned.clone()),
+		Verification_Prune: Some(Pruned.clone()),
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	let Bypass = LibraryMaintain::Performance::Metrics::Emit_Pipeline(
@@ -3867,15 +4104,17 @@ fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
 
 	assert!(Bypass.Package_Prune.is_none());
 
-	assert!(Bypass
-		.Pipeline
-		.as_ref()
-		.expect("bypass pipeline row")
-		.Verification_Prune
-		.is_none());
+	assert!(
+		Bypass
+			.Pipeline
+			.as_ref()
+			.expect("bypass pipeline row")
+			.Verification_Prune
+			.is_none()
+	);
 
 	let Normal_Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Bypass:false,
+		Bypass: false,
 
 		..Bypass_Pipeline
 	};
@@ -3902,7 +4141,8 @@ fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
 }
 
 #[test]
-fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Active() {
+fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Active()
+ {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -3915,24 +4155,19 @@ fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Activ
 
 	Hosted::Stage::Reset();
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let Active_Certificates = LibraryMaintain::Validate::Certificate::Active_Paths();
+	let Active_Certificates =
+		LibraryMaintain::Validate::Certificate::Active_Paths();
 
 	if let Some(Active_Certificate) = Active_Certificates.first() {
 		assert!(Record("Maintain.Validate.Certificate", Active_Certificate));
@@ -3975,7 +4210,10 @@ fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Activ
 			Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
 		}));
 
-		assert!(Record("Maintain.Validate.Certificate", "retired-certificate-2"));
+		assert!(Record(
+			"Maintain.Validate.Certificate",
+			"retired-certificate-2"
+		));
 
 		let Generic = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
 			Root,
@@ -4011,30 +4249,38 @@ fn Prune_Maintenance_Prunes_Removed_Suites_And_Scenarios_And_Keeps_Active() {
 
 	Hosted::Stage::Reset();
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let A = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let C = TypeScript_Suite(
+		"ts:Element/Common/Source/C.ts",
+		"Element/Common/Source/C.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/C.ts",
+		"export const c = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &A, false));
 
@@ -4064,7 +4310,9 @@ fn Prune_Maintenance_Prunes_Removed_Suites_And_Scenarios_And_Keeps_Active() {
 
 	assert_eq!(Report.Failed, 0);
 
-	assert!(Report.Namespaces.iter().all(|Each| Each.Namespace == "maintain-test"));
+	assert!(
+		Report.Namespaces.iter().all(|Each| Each.Namespace == "maintain-test")
+	);
 
 	assert!(Report.Namespaces.iter().any(|Each| {
 		Each.Namespace == "maintain-test" && Each.Pruned >= 2 && Each.Kept >= 2
@@ -4077,7 +4325,8 @@ fn Prune_Maintenance_Prunes_Removed_Suites_And_Scenarios_And_Keeps_Active() {
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:retired-manifest-id"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
@@ -4117,26 +4366,27 @@ fn Test_Cache_Prune_Preserves_AdHoc_Scenario_Rows() {
 
 	let Root = &Temp.Root;
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let C = TypeScript_Suite(
+		"ts:Element/Common/Source/C.ts",
+		"Element/Common/Source/C.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/C.ts",
+		"export const c = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &C, false));
 
@@ -4161,7 +4411,8 @@ fn Test_Cache_Prune_Preserves_AdHoc_Scenario_Rows() {
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:custom-file-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:custom-file-id"
 	}));
 
 	Incremental::Reset_Prune_State();
@@ -4181,26 +4432,27 @@ fn Test_Cache_Prune_Except_Applies_Suite_Predicate_And_Excluded_Namespace() {
 
 	Hosted::Stage::Reset();
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let C = TypeScript_Suite(
+		"ts:Element/Common/Source/C.ts",
+		"Element/Common/Source/C.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/C.ts",
+		"export const c = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &C, false));
 
@@ -4218,9 +4470,11 @@ fn Test_Cache_Prune_Except_Applies_Suite_Predicate_And_Excluded_Namespace() {
 	)
 	.expect("gate corrupt key");
 
-	assert!(Manager
-		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
@@ -4252,7 +4506,8 @@ fn Test_Cache_Prune_Except_Applies_Suite_Predicate_And_Excluded_Namespace() {
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:custom-file-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:custom-file-id"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
@@ -4319,9 +4574,16 @@ fn Provenance_Prune_Outcomes_Is_NoOp_Under_Bypass_Scope() {
 
 	assert!(Incremental::Last_Invalidated() >= 1);
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -4353,7 +4615,8 @@ fn Provenance_Prune_Outcomes_Is_NoOp_Under_Bypass_Scope() {
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Name == "retired-shard"
 	}));
 
 	LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
@@ -4377,7 +4640,8 @@ fn Provenance_Prune_Outcomes_Is_NoOp_Under_Bypass_Scope() {
 	);
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Name == "retired-shard"
 	}));
 
 	Incremental::Reset_Prune_State();
@@ -4397,30 +4661,38 @@ fn Prune_And_Prune_Maintenance_Except_Are_NoOp_Under_Bypass_Scope() {
 
 	Hosted::Stage::Reset();
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let A = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let C = TypeScript_Suite(
+		"ts:Element/Common/Source/C.ts",
+		"Element/Common/Source/C.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/C.ts",
+		"export const c = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &A, false));
 
@@ -4435,9 +4707,16 @@ fn Prune_And_Prune_Maintenance_Except_Are_NoOp_Under_Bypass_Scope() {
 
 	assert!(Record("Maintain.Test", "scenario:retired-manifest-id"));
 
-	let B = TypeScript_Suite("ts:Element/Common/Source/B.ts", "Element/Common/Source/B.ts");
+	let B = TypeScript_Suite(
+		"ts:Element/Common/Source/B.ts",
+		"Element/Common/Source/B.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/B.ts", "export const b = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/B.ts",
+		"export const b = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &B, false));
 
@@ -4457,9 +4736,11 @@ fn Prune_And_Prune_Maintenance_Except_Are_NoOp_Under_Bypass_Scope() {
 	)
 	.expect("corrupt key");
 
-	assert!(Manager
-		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
-		.is_ok());
+	assert!(
+		Manager
+			.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok()
+	);
 
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
@@ -4522,7 +4803,8 @@ fn Prune_And_Prune_Maintenance_Except_Are_NoOp_Under_Bypass_Scope() {
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:retired-manifest-id"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
@@ -4565,7 +4847,8 @@ fn Prune_And_Prune_Maintenance_Except_Are_NoOp_Under_Bypass_Scope() {
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:retired-manifest-id"
 	}));
 
 	assert!(!Manager.Entries().iter().any(|Each| {
@@ -4593,26 +4876,27 @@ fn Invalidate_Hooks_Are_NoOp_Under_Bypass_Scope() {
 
 	let Root = &Temp.Root;
 
-	let Record = |Stage:&str, Name:&str| -> bool {
+	let Record = |Stage: &str, Name: &str| -> bool {
 		let Namespace = Incremental::Namespace_For_Stage(Stage);
 
 		let Identity = Incremental::Identity_From_Digests(
-			&Namespace,
-			Stage,
-			Name,
-			"input",
-			"owner",
-			"gen",
-			"config",
+			&Namespace, Stage, Name, "input", "owner", "gen", "config",
 		)
 		.expect("identity");
 
 		Incremental::Record(Root, &Identity, Stage, Name)
 	};
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
@@ -4630,7 +4914,10 @@ fn Invalidate_Hooks_Are_NoOp_Under_Bypass_Scope() {
 
 		assert_eq!(Incremental::Invalidate_Stage(Root, "Maintain.Test"), 0);
 
-		assert_eq!(Incremental::Invalidate(Root, "Maintain.Test", &Suite.Name), 0);
+		assert_eq!(
+			Incremental::Invalidate(Root, "Maintain.Test", &Suite.Name),
+			0
+		);
 
 		assert_eq!(
 			Incremental::Invalidate_Generator(
@@ -4665,12 +4952,14 @@ fn Invalidate_Hooks_Are_NoOp_Under_Bypass_Scope() {
 		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
 	}));
 
-	assert!(Incremental::Invalidate_Generator(
-		Root,
-		"Maintain.Test",
-		&Suite.Name,
-		"other-generator",
-	) >= 1);
+	assert!(
+		Incremental::Invalidate_Generator(
+			Root,
+			"Maintain.Test",
+			&Suite.Name,
+			"other-generator",
+		) >= 1
+	);
 
 	assert!(!Manager.Entries().iter().any(|Each| {
 		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
@@ -4700,12 +4989,14 @@ fn Invalidate_Hooks_Are_NoOp_Under_Bypass_Scope() {
 
 	assert!(Impact::Record(Root, &Suite, false));
 
-	assert!(Incremental::Invalidate_Cross_Owner(
-		Root,
-		&[String::from(
-			"Element/Maintain/Configuration/Source/Registry.rs",
-		)],
-	) >= 1);
+	assert!(
+		Incremental::Invalidate_Cross_Owner(
+			Root,
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs",
+			)],
+		) >= 1
+	);
 
 	assert!(!Manager.Entries().iter().any(|Each| {
 		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
@@ -4730,59 +5021,65 @@ fn Test_Cache_Maintain_Clears_Last_Prune_On_NoOp_Paths() {
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
-	let Changed = vec![String::from(
-		"Element/Maintain/Configuration/Source/Registry.rs",
-	)];
+	let Changed =
+		vec![String::from("Element/Maintain/Configuration/Source/Registry.rs")];
 
 	let Full_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Full,
+		Mode: Mode::Full,
 
-		Changed:Changed.clone(),
+		Changed: Changed.clone(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	let Unchanged_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Unchanged,
+		Mode: Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	let Selected_Plan = LibraryMaintain::Test::Impact::Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
 		Changed,
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
-	let Seed = |Label:&str| -> Incremental::Prune_Report {
+	let Seed = |Label: &str| -> Incremental::Prune_Report {
 		let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
 			Root,
 			LibraryMaintain::Test::Cache::Maximum_Entries,
@@ -4823,7 +5120,8 @@ fn Test_Cache_Maintain_Clears_Last_Prune_On_NoOp_Paths() {
 	let Deferred_Seeded = Seed("deferred seed");
 
 	{
-		let _Deferred = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+		let _Deferred =
+			LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
 
 		assert_eq!(
 			LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false),
@@ -4832,7 +5130,8 @@ fn Test_Cache_Maintain_Clears_Last_Prune_On_NoOp_Paths() {
 	}
 
 	assert_eq!(
-		Incremental::Last_Prune().expect("deferred scope preserves caller snapshot"),
+		Incremental::Last_Prune()
+			.expect("deferred scope preserves caller snapshot"),
 		Deferred_Seeded
 	);
 
@@ -4881,7 +5180,8 @@ fn Test_Cache_Maintain_Clears_Last_Prune_On_NoOp_Paths() {
 
 	assert!(Impact::Cached(Root, &Suite, false));
 
-	let Maintained = LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false);
+	let Maintained =
+		LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false);
 
 	assert_eq!(Maintained.Failed, 0);
 
@@ -4889,7 +5189,10 @@ fn Test_Cache_Maintain_Clears_Last_Prune_On_NoOp_Paths() {
 
 	assert_eq!(Incremental::Last_Invalidated(), 0);
 
-	assert_eq!(Incremental::Last_Prune().expect("selected prune snapshot"), Maintained);
+	assert_eq!(
+		Incremental::Last_Prune().expect("selected prune snapshot"),
+		Maintained
+	);
 
 	assert!(!Impact::Cached(Root, &Suite, false));
 
@@ -4903,12 +5206,14 @@ fn Defer_Maintenance_Scope_Nests_And_Restores() {
 	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
 
 	{
-		let _Outer = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+		let _Outer =
+			LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
 
 		assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
 
 		{
-			let _Inner = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+			let _Inner =
+				LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
 
 			assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
 		}
@@ -4978,7 +5283,8 @@ fn Bypass_Scope_Inherit_Propagates_To_Worker_Threads() {
 }
 
 #[test]
-fn Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record() {
+fn Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record()
+ {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
@@ -4989,24 +5295,31 @@ fn Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record(
 
 	let Root = &Temp.Root;
 
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let Suite = TypeScript_Suite(
+		"ts:Element/Common/Source/A.ts",
+		"Element/Common/Source/A.ts",
+	);
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+	Scratch::Write::Fn(
+		Root,
+		"Element/Common/Source/A.ts",
+		"export const a = 1;\n",
+	);
 
 	assert!(Impact::Record(Root, &Suite, false));
 
 	let Plan = Plan {
-		Mode:Mode::Selected,
+		Mode: Mode::Selected,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:vec![Suite.clone()],
+		Suites: vec![Suite.clone()],
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	let Calls = AtomicUsize::new(0);
@@ -5100,15 +5413,17 @@ fn Prune_Maintenance_Keeps_Active_Builtin_Scenario_Two_Output_Row() {
 
 	let Overrides = bbtree::unsync::BBTreeMap::new();
 
-	let Result = ::Scenario::Runner::Run(Root, "runner-selftest", false, &Overrides)
-		.expect("runner-selftest runs");
+	let Result =
+		::Scenario::Runner::Run(Root, "runner-selftest", false, &Overrides)
+			.expect("runner-selftest runs");
 
 	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:runner-selftest"
 	}));
 
 	let Removed_First = Incremental::Identity_From_Digests(
@@ -5137,22 +5452,26 @@ fn Prune_Maintenance_Keeps_Active_Builtin_Scenario_Two_Output_Row() {
 	assert_eq!(Pruned.Failed, 0);
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:retired-manifest-id"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:runner-selftest"
 	}));
 
 	let Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Outcomes.iter().any(|Each| {
-		Each.Name == "scenario:runner-selftest"
-	}));
+	assert!(
+		Outcomes.iter().any(|Each| { Each.Name == "scenario:runner-selftest" })
+	);
 
-	assert!(!Outcomes.iter().any(|Each| {
-		Each.Name == "scenario:retired-manifest-id"
-	}));
+	assert!(
+		!Outcomes
+			.iter()
+			.any(|Each| { Each.Name == "scenario:retired-manifest-id" })
+	);
 
 	let Removed_Identity = Incremental::Identity_From_Digests(
 		&Incremental::Namespace_For_Stage("Maintain.Test"),
@@ -5181,46 +5500,56 @@ fn Prune_Maintenance_Keeps_Active_Builtin_Scenario_Two_Output_Row() {
 	assert_eq!(Except_Report.Failed, 0);
 
 	assert!(!Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:retired-manifest-id"
 	}));
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:runner-selftest"
 	}));
 
 	let Outcomes_After = Incremental::Outcomes(Root);
 
-	assert!(Outcomes_After.iter().any(|Each| {
-		Each.Name == "scenario:runner-selftest"
-	}));
+	assert!(
+		Outcomes_After
+			.iter()
+			.any(|Each| { Each.Name == "scenario:runner-selftest" })
+	);
 
-	assert!(!Outcomes_After.iter().any(|Each| {
-		Each.Name == "scenario:retired-manifest-id"
-	}));
+	assert!(
+		!Outcomes_After
+			.iter()
+			.any(|Each| { Each.Name == "scenario:retired-manifest-id" })
+	);
 
-	let Generic_Report = Incremental::Prune(Root, "", None, Incremental::Maximum_Entries);
+	let Generic_Report =
+		Incremental::Prune(Root, "", None, Incremental::Maximum_Entries);
 
 	assert_eq!(Generic_Report.Failed, 0);
 
 	assert_eq!(Generic_Report.Corrupt, 0);
 
-	assert!(Generic_Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Kept >= 1
-	}));
+	assert!(
+		Generic_Report.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-test" && Each.Kept >= 1
+		})
+	);
 
 	assert!(Manager.Entries().iter().any(|Each| {
-		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+		Each.Namespace == "maintain-test"
+			&& Each.Name == "scenario:runner-selftest"
 	}));
 
 	let Final_Outcomes = Incremental::Outcomes(Root);
 
-	assert!(Final_Outcomes.iter().any(|Each| {
-		Each.Name == "scenario:runner-selftest"
-	}));
+	assert!(
+		Final_Outcomes
+			.iter()
+			.any(|Each| { Each.Name == "scenario:runner-selftest" })
+	);
 
 	Incremental::Reset_Prune_State();
 }
 
-use TestSupport::Stage::Capture;
-
-use TestSupport::{Environment, Scratch, Serial};
+use TestSupport::{Environment, Scratch, Serial, Stage::Capture};

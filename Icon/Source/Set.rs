@@ -1,8 +1,7 @@
 //! # Icon::Set: generate and publish one icon variant set
 
-
 /// Validates one IconSet row: Tray is required.
-pub fn Validate_IconSet(Body:&IconSet) -> Result<(), String> {
+pub fn Validate_IconSet(Body: &IconSet) -> Result<(), String> {
 	if Body.Tray.trim().is_empty() {
 		return Err(String::from("IconIconSet: Tray is required"));
 	}
@@ -24,7 +23,10 @@ pub type IconSetContainer = Carrier::Row<IconSetKind>;
 impl IconSet {
 	/// Wraps this IconSet row as one canonical Container row.
 	pub fn As_Container(&self) -> IconSetContainer {
-		IconSetContainer::From_Body(format!("IconIconSet:{}", self.Tray), self.clone())
+		IconSetContainer::From_Body(
+			format!("IconIconSet:{}", self.Tray),
+			self.clone(),
+		)
 	}
 }
 
@@ -60,36 +62,36 @@ pub enum Mode {
 /// The ordered files Tauri's effective configuration consumes.
 #[derive(Debug, Clone)]
 pub struct IconSet {
-	pub Variant:crate::Variant::IconVariant,
+	pub Variant: crate::Variant::IconVariant,
 
-	pub Directory:PathBuf,
+	pub Directory: PathBuf,
 
-	pub Files:Vec<String>,
+	pub Files: Vec<String>,
 
-	pub Bundle:Vec<String>,
+	pub Bundle: Vec<String>,
 
-	pub Tray:String,
+	pub Tray: String,
 }
 
 /// The outcome of one generation or check.
 #[derive(Debug, Clone)]
 pub struct Report {
-	pub Set:IconSet,
+	pub Set: IconSet,
 
-	pub Changed:Vec<String>,
+	pub Changed: Vec<String>,
 }
 
 /// Generate the platform set from the selected Land-local SVG.
 pub fn Generate(
-	Source:&Path,
+	Source: &Path,
 
-	Variant:crate::Variant::IconVariant,
+	Variant: crate::Variant::IconVariant,
 
-	Output:&Path,
+	Output: &Path,
 
-	Prefix:&str,
+	Prefix: &str,
 
-	Mode:Mode,
+	Mode: Mode,
 ) -> Result<Report, String> {
 	let Source_Text = Hosted::Scan::File::Text(Source).map_err(|Cause| {
 		format!("icon source {}: {Cause}", Source.display())
@@ -99,7 +101,7 @@ pub fn Generate(
 
 	let Tree = crate::Raster::Tree(&SVG)?;
 
-	let mut Entries:Vec<(String, Vec<u8>)> = Vec::new();
+	let mut Entries: Vec<(String, Vec<u8>)> = Vec::new();
 
 	for (Name, Size) in [
 		("32x32.png", 32),
@@ -128,10 +130,10 @@ pub fn Generate(
 
 	Entries.push((String::from("icon.icns"), crate::Raster::Icns(&Tree)?));
 
-	let Files:Vec<String> =
+	let Files: Vec<String> =
 		Entries.iter().map(|(Name, _)| Name.clone()).collect();
 
-	let Bundle:Vec<String> =
+	let Bundle: Vec<String> =
 		["32x32.png", "128x128.png", "128x128@2x.png", "icon.icns", "icon.ico"]
 			.iter()
 			.map(|Name| Prefixed(Prefix, Name))
@@ -140,13 +142,13 @@ pub fn Generate(
 	let Set = IconSet {
 		Variant,
 
-		Directory:Output.to_path_buf(),
+		Directory: Output.to_path_buf(),
 
 		Files,
 
 		Bundle,
 
-		Tray:Prefixed(Prefix, "icon.png"),
+		Tray: Prefixed(Prefix, "icon.png"),
 	};
 
 	let mut Changed = Vec::new();
@@ -176,7 +178,7 @@ pub fn Generate(
 	Ok(Report { Set, Changed })
 }
 
-fn Prefixed(Prefix:&str, Name:&str) -> String {
+fn Prefixed(Prefix: &str, Name: &str) -> String {
 	let Prefix = Prefix.trim_end_matches(['/', '\\']);
 
 	if Prefix.is_empty() {

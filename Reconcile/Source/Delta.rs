@@ -18,17 +18,17 @@ pub mod Empty;
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ReconcileDelta {
 	/// Selected, but nothing was observed for it.
-	pub Missing:Vec<String>,
+	pub Missing: Vec<String>,
 
 	/// Observed, but the plan does not select it.
-	pub Extra:Vec<String>,
+	pub Extra: Vec<String>,
 
 	/// Selected and observed, with a different digest than expected.
-	pub Changed:Vec<String>,
+	pub Changed: Vec<String>,
 }
 
 /// Validates one reconcile delta: every list is sorted and unique.
-pub fn Validate_Delta(Body:&ReconcileDelta) -> Result<(), String> {
+pub fn Validate_Delta(Body: &ReconcileDelta) -> Result<(), String> {
 	for (Label, List) in [
 		("Missing", &Body.Missing),
 		("Extra", &Body.Extra),
@@ -59,8 +59,9 @@ Carrier::Define_Container_Kind!(
 pub type DeltaContainer = Carrier::Row<DeltaKind>;
 
 impl ReconcileDelta {
-	/// Projects the three differences into the canonical Container delta measurement
-	/// (Extra containers added, Missing containers removed, Changed containers changed).
+	/// Projects the three differences into the canonical Container delta
+	/// measurement (Extra containers added, Missing containers removed, Changed
+	/// containers changed).
 	pub fn Measure(&self) -> Carrier::ContainerDelta {
 		Carrier::ContainerDelta::New(
 			Carrier::ContainerCount::New(self.Extra.len() as u64),

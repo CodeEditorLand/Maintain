@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - Declares `Model` (typed contribution-graph rows — nodes, edges, command
-//!   and context metadata, prune candidates and graph counts) and `Facts` (reads
-//!   the canonical Rest contribution fact and store-backed contribution rows,
-//!   returning the typed input facts plus SHA-256 input digests).
+//!   and context metadata, prune candidates and graph counts) and `Facts`
+//!   (reads the canonical Rest contribution fact and store-backed contribution
+//!   rows, returning the typed input facts plus SHA-256 input digests).
 //! - `MUST` keep both reachable from `Maintain` through the external crate path
 //!   (`::ContributionGraph::{Model, Facts}`); Maintain's `ContributionGraph`
 //!   keeps the graph computation, liveness, DCE, domain adapters, gate, render
 //!   and tests.
-//! - `MUST NOT` depend on `Maintain`; the model and inputs are pure data with no
-//!   registry, CLI or driver.
+//! - `MUST NOT` depend on `Maintain`; the model and inputs are pure data with
+//!   no registry, CLI or driver.
 //!
 //! ## Limits
 //!

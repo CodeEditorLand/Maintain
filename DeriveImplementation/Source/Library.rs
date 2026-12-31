@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the self-contained Derive contexts Implementation as modules;
-//!   callers reach them through the external crate path `::DeriveImplementation::<Context>`.
+//!   callers reach them through the external crate path
+//!   `::DeriveImplementation::<Context>`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits

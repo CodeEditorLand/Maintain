@@ -15,7 +15,9 @@
 //! - Does not merge or validate the environment.
 
 /// Keep only the variables a run owns.
-pub fn Fn(Environment:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
+pub fn Fn(
+	Environment: &BBTreeMap<String, String>,
+) -> BBTreeMap<String, String> {
 	Environment
 		.iter()
 		.filter(|(Key, _)| {

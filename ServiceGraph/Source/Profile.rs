@@ -13,11 +13,11 @@
 /// Per-profile reachability selection.
 #[derive(Debug, Clone, Default)]
 pub struct ServiceGraphProfile {
-	pub ReachableSides:Vec<String>,
+	pub ReachableSides: Vec<String>,
 
-	pub DisabledModules:Vec<String>,
+	pub DisabledModules: Vec<String>,
 
-	pub IncludeUnknown:bool,
+	pub IncludeUnknown: bool,
 }
 
 /// Canonical ServiceGraphServiceGraphProfile Container kind (`Body = Struct`).
@@ -33,6 +33,9 @@ pub type ServiceGraphProfileContainer = Carrier::Row<ServiceGraphProfileKind>;
 impl ServiceGraphProfile {
 	/// Wraps this ServiceGraphProfile row as one canonical Container row.
 	pub fn As_Container(&self) -> ServiceGraphProfileContainer {
-		ServiceGraphProfileContainer::From_Body(format!("ServiceGraphServiceGraphProfile:{}", self.IncludeUnknown), self.clone())
+		ServiceGraphProfileContainer::From_Body(
+			format!("ServiceGraphServiceGraphProfile:{}", self.IncludeUnknown),
+			self.clone(),
+		)
 	}
 }

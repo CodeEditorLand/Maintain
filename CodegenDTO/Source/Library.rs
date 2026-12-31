@@ -2,9 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Derivation` (the Maintain.Codegen.DTO derivation domain) and `Generator` (the DTO generator family).
-//! - Callers reach them through `::CodegenDTO::Derivation::DTO` and `::CodegenDTO::Generator::DTO`.
-//! - `MUST NOT` depend on Maintain; Contract, CodegenDTOModel and CodegenOutput are lower owners.
+//! - Declares `Derivation` (the Maintain.Codegen.DTO derivation domain) and
+//!   `Generator` (the DTO generator family).
+//! - Callers reach them through `::CodegenDTO::Derivation::DTO` and
+//!   `::CodegenDTO::Generator::DTO`.
+//! - `MUST NOT` depend on Maintain; Contract, CodegenDTOModel and CodegenOutput
+//!   are lower owners.
 //!
 //! ## Limits
 //!

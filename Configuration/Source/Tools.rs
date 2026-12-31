@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares the Maintain-side adapters: `TauriSurface` (generator +
-//!   validator for Mountain's Tauri ACL/CSP/MIME surface),
-//!   `TauriPatchBoundary` (vendored Tauri/Tao/Wry/plugin patch registry and
-//!   helper-module wiring) and `Derive` (the derivation adapters over the
-//!   pure tool validators). The pure utilities `BuildConfig`, `CoverageMatrix`,
-//!   `NLS`, `PruneIncremental`, `TauriConfig`, `TauriGlobalAPI` and
-//!   `TauriScripts` live in the `ToolsCore` leaf crate and are reached through
-//!   the external crate path `::ToolsCore::<Module>`.
+//! - Declares the Maintain-side adapters: `TauriSurface` (generator + validator
+//!   for Mountain's Tauri ACL/CSP/MIME surface), `TauriPatchBoundary` (vendored
+//!   Tauri/Tao/Wry/plugin patch registry and helper-module wiring) and `Derive`
+//!   (the derivation adapters over the pure tool validators). The pure
+//!   utilities `BuildConfig`, `CoverageMatrix`, `NLS`, `PruneIncremental`,
+//!   `TauriConfig`, `TauriGlobalAPI` and `TauriScripts` live in the `ToolsCore`
+//!   leaf crate and are reached through the external crate path
+//!   `::ToolsCore::<Module>`.
 //! - `Verb::Enum`: the closed set of `Maintain Tools <Name>` operations.
 //! - `Fn(<Verb>) -> Type<()>`: dispatch one operation; validators return exit
 //!   code 1 on findings, utilities keep their original exit codes.
@@ -47,7 +47,7 @@ pub enum Verb {
 	TauriSurface {
 		/// The surface operation to run.
 		#[command(subcommand)]
-		Operation:crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum,
+		Operation: crate::Tools::TauriSurface::Verb::TauriSurfaceVerbEnum,
 	},
 
 	/// Check embedded Tauri runtime scripts: tracking, placeholders, OXC parse.
@@ -71,24 +71,25 @@ pub enum Verb {
 	NLS {
 		/// A translated message array to compare with the English defaults.
 		#[arg(long = "Locale", alias = "locale")]
-		Locale:Option<std::path::PathBuf>,
+		Locale: Option<std::path::PathBuf>,
 
 		/// Compiled output directories; omitted, every bundle under
 		/// `Element/Rest/Target/Bundle` is discovered.
 		#[arg(value_name = "OutDir")]
-		Directories:Vec<std::path::PathBuf>,
+		Directories: Vec<std::path::PathBuf>,
 	},
 
 	/// Check or fix the derived tables of the VS Code API coverage matrix.
 	#[command(name = "CoverageMatrix")]
 	CoverageMatrix {
-		/// Rewrite the derived summary tables and the fact/certificate-derived section 6 gap register.
+		/// Rewrite the derived summary tables and the fact/certificate-derived
+		/// section 6 gap register.
 		#[arg(long = "Fix", alias = "fix")]
-		Fix:bool,
+		Fix: bool,
 
 		/// Check another copy of the matrix file.
 		#[arg(long = "Matrix", alias = "matrix")]
-		Matrix:Option<std::path::PathBuf>,
+		Matrix: Option<std::path::PathBuf>,
 	},
 }
 
@@ -101,7 +102,9 @@ pub enum Verb {
 /// Validators with findings exit the process with status 1 (matching the
 /// removed scripts). Target cache cleanup is only reachable through `Maintain
 /// Clean`.
-pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
+pub fn Fn(
+	Operation: Verb,
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	match Operation {

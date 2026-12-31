@@ -10,4 +10,4 @@
 //! - Separator replacement only; no canonicalization.
 
 /// Slash-normalize a path so Windows and POSIX runs compare equal.
-pub fn Fn(Path:&str) -> String { Hosted::Path::Slash::Fn(Path) }
+pub fn Fn(Path: &str) -> String { Hosted::Path::Slash::Fn(Path) }

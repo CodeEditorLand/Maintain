@@ -252,7 +252,7 @@ fn every_build_has_authored_text() {
 
 #[test]
 fn unknown_template_variable_is_refused() {
-	let Values:BBTreeMap<String, String> = BBTreeMap::new();
+	let Values: BBTreeMap<String, String> = BBTreeMap::new();
 
 	assert!(
 		Text::Resolve::Fn("{{Missing}}", &Values, "Test")
@@ -472,13 +472,13 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 #[test]
 fn metadata_digest_invalidates_manual_pages_and_whole_input() {
 	let A = ::Manual::Model::Catalog {
-		Profiles:Vec::new(),
-		Flavors:Vec::new(),
-		Shells:Vec::new(),
-		Presets:Vec::new(),
-		Icons:Vec::new(),
-		Templates:BBTreeMap::new(),
-		Metadata_Digest:String::from("a"),
+		Profiles: Vec::new(),
+		Flavors: Vec::new(),
+		Shells: Vec::new(),
+		Presets: Vec::new(),
+		Icons: Vec::new(),
+		Templates: BBTreeMap::new(),
+		Metadata_Digest: String::from("a"),
 	};
 
 	let mut B = A.clone();
@@ -498,10 +498,12 @@ fn metadata_digest_invalidates_manual_pages_and_whole_input() {
 
 	assert_eq!(A_Pages.len(), B_Pages.len());
 
-	assert!(A_Pages
-		.iter()
-		.zip(B_Pages.iter())
-		.all(|(Left, Right)| Left.Digest != Right.Digest));
+	assert!(
+		A_Pages
+			.iter()
+			.zip(B_Pages.iter())
+			.all(|(Left, Right)| Left.Digest != Right.Digest)
+	);
 
 	assert_eq!(Pages::Page_Count(&A), 7);
 

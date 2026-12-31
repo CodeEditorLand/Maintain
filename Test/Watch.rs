@@ -48,7 +48,7 @@ fn Repo_Root() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn Temp_Root(Name:&str) -> PathBuf {
+fn Temp_Root(Name: &str) -> PathBuf {
 	let Base = TestSupport::Scratch::Dir::Fn(
 		"land-watch-integration",
 		&format!("{Name}-{}", Hosted::Time::Now_Nanos::Fn()),
@@ -59,7 +59,7 @@ fn Temp_Root(Name:&str) -> PathBuf {
 	Base
 }
 
-fn Gate_Plan(Root:&Path) -> LibraryMaintain::Build::Watch::Plan {
+fn Gate_Plan(Root: &Path) -> LibraryMaintain::Build::Watch::Plan {
 	Map(
 		Root,
 		&Batch::From_Paths(
@@ -192,11 +192,11 @@ fn ChangedFilesMapToOnlyAffectedStagesShardsAndChecks() {
 	);
 
 	let Selector = LibraryMaintain::Build::Watch::Batch {
-		Paths:vec![String::from("Target/Knowledge.redb#Contract.Service")],
+		Paths: vec![String::from("Target/Knowledge.redb#Contract.Service")],
 
-		Offered:1,
+		Offered: 1,
 
-		Dropped:0,
+		Dropped: 0,
 	};
 
 	let Fact_Plan = Map(&Root, &Selector).expect("fact family plan");
@@ -300,7 +300,7 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 
 	let Temp = Temp_Root("run");
 
-	let mut Ran_Stages:Vec<Vec<String>> = Vec::new();
+	let mut Ran_Stages: Vec<Vec<String>> = Vec::new();
 
 	let Report = Run_With(
 		&Temp,
@@ -315,22 +315,22 @@ fn RunWithRunsOnlyPlannedStagesAndDryRunRunsNothing() {
 		},
 		|_| {
 			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
-				Name:String::from("gate"),
+				Name: String::from("gate"),
 
-				Passed:true,
+				Passed: true,
 
-				Detail:String::from("ok"),
+				Detail: String::from("ok"),
 			}]
 		},
 		|Tests| {
 			Ok(LibraryMaintain::Test::Impact::Summary {
-				Selected:Tests.Suites.len(),
+				Selected: Tests.Suites.len(),
 
-				Passed:Tests.Suites.len(),
+				Passed: Tests.Suites.len(),
 
-				Cached:0,
+				Cached: 0,
 
-				Failed:0,
+				Failed: 0,
 			})
 		},
 	)
@@ -396,16 +396,16 @@ fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
 
 	assert_eq!(
 		Watch_Loop.Submit(Hosted::Watch::Event {
-			Path:Root.join("Target").join("Knowledge.redb"),
-			Kind:Hosted::Watch::Kind::Modify,
+			Path: Root.join("Target").join("Knowledge.redb"),
+			Kind: Hosted::Watch::Kind::Modify,
 		}),
 		Hosted::Watch::Submit_Outcome::Ignored
 	);
 
 	assert_eq!(
 		Watch_Loop.Submit(Hosted::Watch::Event {
-			Path:Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
-			Kind:Hosted::Watch::Kind::Modify,
+			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
+			Kind: Hosted::Watch::Kind::Modify,
 		}),
 		Hosted::Watch::Submit_Outcome::Accepted
 	);
@@ -445,8 +445,10 @@ fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
 		0
 	);
 
-	assert!(LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
-		.is_none());
+	assert!(
+		LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
+			.is_none()
+	);
 
 	let Report = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, false)
 		.expect("unchanged run");
@@ -471,9 +473,11 @@ fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
 
 	assert!(LibraryMaintain::Validate::Incremental::Last_Prune().is_none());
 
-	assert!(!Hosted::Stage::Read()
-		.iter()
-		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+	assert!(
+		!Hosted::Stage::Read()
+			.iter()
+			.any(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+	);
 
 	let Entries = Hosted::Stage::Cache::Manager_Of(&Temp).Entries();
 
@@ -509,13 +513,14 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 		)
 		.expect("corrupt key");
 
-		assert!(Manager
-			.Write(&Key, &serde_json::json!({"Schema":"corrupt"}))
-			.is_ok());
+		assert!(
+			Manager
+				.Write(&Key, &serde_json::json!({"Schema":"corrupt"}))
+				.is_ok()
+		);
 	}
 
-	let Report =
-		LibraryMaintain::Build::Watch::Prune_Verification_Cache(&Temp);
+	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(&Temp);
 
 	assert_eq!(Report.Failed, 0);
 
@@ -528,10 +533,9 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 			&& Each.Namespace != "maintain-validate-certificate"
 	}));
 
-	assert!(Report
-		.Namespaces
-		.iter()
-		.any(|Each| Each.Namespace == "maintain-test"));
+	assert!(
+		Report.Namespaces.iter().any(|Each| Each.Namespace == "maintain-test")
+	);
 
 	let Remaining = Manager.Entries();
 
@@ -541,9 +545,11 @@ fn WatchPruneLeavesOwnedNamespacesToTheirOwnPasses() {
 		("maintain-validate", "Corrupt_Validate"),
 		("maintain-validate-certificate", "Corrupt_Certificate"),
 	] {
-		assert!(Remaining.iter().any(|Each| {
-			Each.Namespace == Namespace && Each.Name == Name
-		}));
+		assert!(
+			Remaining.iter().any(|Each| {
+				Each.Namespace == Namespace && Each.Name == Name
+			})
+		);
 	}
 
 	assert!(!Remaining.iter().any(|Each| {
@@ -599,75 +605,77 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 	);
 
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:2,
+		Pruned: 2,
 
-		Corrupt:1,
+		Corrupt: 1,
 
-		Failed:0,
+		Failed: 0,
 
-		Reclaimed_Bytes:1024,
+		Reclaimed_Bytes: 1024,
 
-		Invalidated:1,
+		Invalidated: 1,
 
 		..Default::default()
 	};
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:Some(Prune.clone()),
+		Verification_Prune: Some(Prune.clone()),
 
-		Impact:Some(Impact.clone()),
+		Impact: Some(Impact.clone()),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	let Report = LibraryMaintain::Build::Watch::Report {
-		Dry_Run:false,
+		Dry_Run: false,
 
-		Stages:0,
+		Stages: 0,
 
-		Pipeline:Some(Pipeline),
+		Pipeline: Some(Pipeline),
 
-		Verification:vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
-			Name:String::from("gate"),
+		Verification: vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
+			Name: String::from("gate"),
 
-			Passed:true,
+			Passed: true,
 
-			Detail:String::from("ok"),
+			Detail: String::from("ok"),
 		}],
 
-		Tests:LibraryMaintain::Test::Impact::Summary {
-			Selected:2,
+		Tests: LibraryMaintain::Test::Impact::Summary {
+			Selected: 2,
 
-			Passed:2,
+			Passed: 2,
 
-			Cached:1,
+			Cached: 1,
 
-			Failed:0,
+			Failed: 0,
 		},
 
-		Passed:true,
+		Passed: true,
 
-		Verification_Prune:Some(Prune.clone()),
+		Verification_Prune: Some(Prune.clone()),
 
-		Impact:Some(Impact.clone()),
+		Impact: Some(Impact.clone()),
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	let Json = Report.To_JSON();
@@ -719,7 +727,7 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 
 	assert_eq!(Lines, Report.To_JSONL());
 
-	let Rows:Vec<serde_json::Value> = Lines
+	let Rows: Vec<serde_json::Value> = Lines
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
 		.collect();
@@ -753,25 +761,25 @@ fn WatchPlanAndReportProjectImpactClosureAndVerificationPrune() {
 	assert_eq!(Rows[2]["passed"], true);
 
 	let Dry = LibraryMaintain::Build::Watch::Report {
-		Dry_Run:true,
+		Dry_Run: true,
 
-		Stages:3,
+		Stages: 3,
 
-		Pipeline:None,
+		Pipeline: None,
 
-		Verification:Vec::new(),
+		Verification: Vec::new(),
 
-		Tests:LibraryMaintain::Test::Impact::Summary::default(),
+		Tests: LibraryMaintain::Test::Impact::Summary::default(),
 
-		Passed:true,
+		Passed: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	let Dry_Json = Dry.To_JSON();
@@ -827,16 +835,17 @@ fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
 		.Checkpoint_Key()
 		.to_string();
 
-	let Stale_Identity = LibraryMaintain::Validate::Incremental::Identity_From_Digests(
-		&Namespace,
-		"Maintain.Regenerate",
-		Stale,
-		"input",
-		"owner",
-		"gen",
-		"config",
-	)
-	.expect("stale identity");
+	let Stale_Identity =
+		LibraryMaintain::Validate::Incremental::Identity_From_Digests(
+			&Namespace,
+			"Maintain.Regenerate",
+			Stale,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("stale identity");
 
 	assert!(LibraryMaintain::Validate::Incremental::Record(
 		Root,
@@ -845,16 +854,17 @@ fn WatchPruneRetiresStaleStageCheckpointsInOnePass() {
 		Stale,
 	));
 
-	let Active_Identity = LibraryMaintain::Validate::Incremental::Identity_From_Digests(
-		&Namespace,
-		"Maintain.Regenerate",
-		&Active,
-		"input",
-		"owner",
-		"gen",
-		"config",
-	)
-	.expect("active identity");
+	let Active_Identity =
+		LibraryMaintain::Validate::Incremental::Identity_From_Digests(
+			&Namespace,
+			"Maintain.Regenerate",
+			&Active,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("active identity");
 
 	assert!(LibraryMaintain::Validate::Incremental::Record(
 		Root,
@@ -911,21 +921,23 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 	});
 
 	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
-		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+		Selection: Some(
+			LibraryMaintain::Build::Pipeline::Selection::Regenerate,
+		),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:Some(Shard.clone()),
+		Shard_Provenance: Some(Shard.clone()),
 
-		Certificate_Outcomes:Some(Certificate.clone()),
+		Certificate_Outcomes: Some(Certificate.clone()),
 	};
 
 	let Pipeline_Json = Pipeline.To_JSON();
@@ -939,7 +951,7 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 		Some(0)
 	);
 
-	let Pipeline_Lines:Vec<serde_json::Value> = Pipeline
+	let Pipeline_Lines: Vec<serde_json::Value> = Pipeline
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -972,25 +984,25 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 	);
 
 	let Report = LibraryMaintain::Build::Watch::Report {
-		Dry_Run:false,
+		Dry_Run: false,
 
-		Stages:0,
+		Stages: 0,
 
-		Pipeline:Some(Pipeline),
+		Pipeline: Some(Pipeline),
 
-		Verification:Vec::new(),
+		Verification: Vec::new(),
 
-		Tests:LibraryMaintain::Test::Impact::Summary::default(),
+		Tests: LibraryMaintain::Test::Impact::Summary::default(),
 
-		Passed:true,
+		Passed: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:Some(Shard),
+		Shard_Provenance: Some(Shard),
 
-		Certificate_Outcomes:Some(Certificate),
+		Certificate_Outcomes: Some(Certificate),
 	};
 
 	let Json = Report.To_JSON();
@@ -1004,7 +1016,7 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 
 	assert_eq!(Json["pipeline"]["shard_provenance"]["error"], "unreadable");
 
-	let Lines:Vec<serde_json::Value> = Report
+	let Lines: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -1017,9 +1029,7 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 	assert_eq!(Lines[0]["shard_provenance"]["error"], "unreadable");
 
 	assert_eq!(
-		Lines[0]["certificate_outcomes"]["outcomes"]
-			.as_array()
-			.map(Vec::len),
+		Lines[0]["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
 		Some(0)
 	);
 
@@ -1030,32 +1040,30 @@ fn WatchAndPipelineReportsProjectShardProvenanceAndCertificateOutcomes() {
 	assert_eq!(Lines[2]["kind"], "certificate-outcomes");
 
 	assert_eq!(
-		Lines[2]["certificate_outcomes"]["outcomes"]
-			.as_array()
-			.map(Vec::len),
+		Lines[2]["certificate_outcomes"]["outcomes"].as_array().map(Vec::len),
 		Some(0)
 	);
 
 	let Dry = LibraryMaintain::Build::Watch::Report {
-		Dry_Run:true,
+		Dry_Run: true,
 
-		Stages:0,
+		Stages: 0,
 
-		Pipeline:None,
+		Pipeline: None,
 
-		Verification:Vec::new(),
+		Verification: Vec::new(),
 
-		Tests:LibraryMaintain::Test::Impact::Summary::default(),
+		Tests: LibraryMaintain::Test::Impact::Summary::default(),
 
-		Passed:true,
+		Passed: true,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	};
 
 	assert!(Dry.To_JSON()["shard_provenance"].is_null());
@@ -1087,17 +1095,17 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 	let mut Plan = Gate_Plan(&Root);
 
 	Plan.Tests = LibraryMaintain::Test::Impact::Plan {
-		Mode:LibraryMaintain::Test::Impact::Mode::Selected,
+		Mode: LibraryMaintain::Test::Impact::Mode::Selected,
 
-		Changed:Plan.Changed.clone(),
+		Changed: Plan.Changed.clone(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	assert!(!Plan.Is_Unchanged());
@@ -1142,8 +1150,9 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 
 	assert!(Stored.Package_Prune.is_none());
 
-	let Repopulated = LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
-		.expect("cached prune report");
+	let Repopulated =
+		LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
+			.expect("cached prune report");
 
 	assert_eq!(
 		LibraryMaintain::Validate::Incremental::Last_Prune()
@@ -1161,9 +1170,9 @@ fn FailedCachedCycleClearsStalePruneSnapshotsAndReportsNull() {
 #[test]
 fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
-		Scanned:1,
+		Scanned: 1,
 
-		Kept:1,
+		Kept: 1,
 
 		..Default::default()
 	};
@@ -1191,31 +1200,31 @@ fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 	});
 
 	let Report = LibraryMaintain::Build::Watch::Report {
-		Dry_Run:false,
+		Dry_Run: false,
 
-		Stages:0,
+		Stages: 0,
 
-		Pipeline:None,
+		Pipeline: None,
 
-		Verification:vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
-			Name:String::from("gate"),
+		Verification: vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
+			Name: String::from("gate"),
 
-			Passed:true,
+			Passed: true,
 
-			Detail:String::from("ok"),
+			Detail: String::from("ok"),
 		}],
 
-		Tests:LibraryMaintain::Test::Impact::Summary::default(),
+		Tests: LibraryMaintain::Test::Impact::Summary::default(),
 
-		Passed:true,
+		Passed: true,
 
-		Verification_Prune:Some(Prune),
+		Verification_Prune: Some(Prune),
 
-		Impact:Some(Impact),
+		Impact: Some(Impact),
 
-		Shard_Provenance:Some(Shard),
+		Shard_Provenance: Some(Shard),
 
-		Certificate_Outcomes:Some(Certificate),
+		Certificate_Outcomes: Some(Certificate),
 	};
 
 	let Json = Report.To_JSON();
@@ -1233,7 +1242,7 @@ fn WatchReportJSONLOrdersObservabilityImpactAndVerificationRows() {
 
 	assert!(Json["certificate_outcomes"].is_object());
 
-	let Rows:Vec<serde_json::Value> = Report
+	let Rows: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -1321,17 +1330,17 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 	Plan.Verification.Scenarios.clear();
 
 	Plan.Tests = LibraryMaintain::Test::Impact::Plan {
-		Mode:LibraryMaintain::Test::Impact::Mode::Selected,
+		Mode: LibraryMaintain::Test::Impact::Mode::Selected,
 
-		Changed:Plan.Changed.clone(),
+		Changed: Plan.Changed.clone(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	Plan.Changed = vec![String::from("Element/Common/Source/Other.ts")];
@@ -1385,7 +1394,7 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 
 	assert!(Json["certificate_outcomes"].is_object());
 
-	let Lines:Vec<serde_json::Value> = Report
+	let Lines: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Line| serde_json::from_str(Line).expect("watch jsonl line"))
@@ -1394,33 +1403,27 @@ fn SuccessfulChangedCyclePopulatesImpactPruneAndSnapshots() {
 	assert_eq!(Lines.len(), 4);
 
 	assert_eq!(
-		Lines.iter()
-			.filter(|Each| Each["kind"] == "shard-provenance")
-			.count(),
+		Lines.iter().filter(|Each| Each["kind"] == "shard-provenance").count(),
 		1
 	);
 
 	assert_eq!(
-		Lines.iter()
+		Lines
+			.iter()
 			.filter(|Each| Each["kind"] == "certificate-outcomes")
 			.count(),
 		1
 	);
 
-	assert_eq!(
-		Lines.iter()
-			.filter(|Each| Each["kind"] == "impact")
-			.count(),
-		1
-	);
+	assert_eq!(Lines.iter().filter(|Each| Each["kind"] == "impact").count(), 1);
 
-	assert!(Lines
-		.iter()
-		.any(|Each| Each["kind"] == "watch"
+	assert!(Lines.iter().any(|Each| {
+		Each["kind"] == "watch"
 			&& Each["impact"]["schema"] == "Land.ImpactClosure/1"
 			&& Each["verification_prune"]["failed"] == 0
 			&& Each["shard_provenance"].is_object()
-			&& Each["certificate_outcomes"].is_object()));
+			&& Each["certificate_outcomes"].is_object()
+	}));
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
 
@@ -1448,17 +1451,17 @@ fn BypassCycleRunClearsSnapshotsAndReportsNullPrune() {
 	Plan.Full_Fallback = true;
 
 	Plan.Tests = LibraryMaintain::Test::Impact::Plan {
-		Mode:LibraryMaintain::Test::Impact::Mode::Full,
+		Mode: LibraryMaintain::Test::Impact::Mode::Full,
 
-		Changed:Plan.Changed.clone(),
+		Changed: Plan.Changed.clone(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	assert!(Plan.Bypasses_Cache());
@@ -1541,11 +1544,11 @@ fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
 		LibraryMaintain::Build::Package::Cache::Maximum_Entries,
 	);
 
-	let Seeded_Validate =
-		LibraryMaintain::Validate::Incremental::Last_Prune().expect("seeded validate prune");
+	let Seeded_Validate = LibraryMaintain::Validate::Incremental::Last_Prune()
+		.expect("seeded validate prune");
 
-	let Seeded_Package =
-		LibraryMaintain::Build::Package::Cache::Last_Prune().expect("seeded package prune");
+	let Seeded_Package = LibraryMaintain::Build::Package::Cache::Last_Prune()
+		.expect("seeded package prune");
 
 	let Report = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, true)
 		.expect("dry run");
@@ -1574,9 +1577,11 @@ fn DryRunCycleLeavesSnapshotsAndMetricsUntouched() {
 		Some(Seeded_Package)
 	);
 
-	assert!(LibraryMaintain::Performance::Metrics::Read_Report(&Temp)
-		.expect("read metrics")
-		.is_none());
+	assert!(
+		LibraryMaintain::Performance::Metrics::Read_Report(&Temp)
+			.expect("read metrics")
+			.is_none()
+	);
 
 	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
 
@@ -1612,17 +1617,17 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 	Plan.Verification.Scenarios.clear();
 
 	Plan.Tests = LibraryMaintain::Test::Impact::Plan {
-		Mode:LibraryMaintain::Test::Impact::Mode::Full,
+		Mode: LibraryMaintain::Test::Impact::Mode::Full,
 
-		Changed:Plan.Changed.clone(),
+		Changed: Plan.Changed.clone(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Suites:Vec::new(),
+		Suites: Vec::new(),
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Impact:Default::default(),
+		Impact: Default::default(),
 	};
 
 	Plan.Full_Fallback = true;
@@ -1662,7 +1667,7 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 
 	assert!(Json["certificate_outcomes"].is_object());
 
-	let Lines:Vec<serde_json::Value> = Report
+	let Lines: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Line| serde_json::from_str(Line).expect("watch jsonl line"))
@@ -1671,33 +1676,27 @@ fn SuccessfulBypassCycleReportsImpactWithoutPrune() {
 	assert_eq!(Lines.len(), 4);
 
 	assert_eq!(
-		Lines.iter()
-			.filter(|Each| Each["kind"] == "shard-provenance")
-			.count(),
+		Lines.iter().filter(|Each| Each["kind"] == "shard-provenance").count(),
 		1
 	);
 
 	assert_eq!(
-		Lines.iter()
+		Lines
+			.iter()
 			.filter(|Each| Each["kind"] == "certificate-outcomes")
 			.count(),
 		1
 	);
 
-	assert_eq!(
-		Lines.iter()
-			.filter(|Each| Each["kind"] == "impact")
-			.count(),
-		1
-	);
+	assert_eq!(Lines.iter().filter(|Each| Each["kind"] == "impact").count(), 1);
 
-	assert!(Lines
-		.iter()
-		.any(|Each| Each["kind"] == "watch"
+	assert!(Lines.iter().any(|Each| {
+		Each["kind"] == "watch"
 			&& Each["impact"]["schema"] == "Land.ImpactClosure/1"
 			&& Each["verification_prune"].is_null()
 			&& Each["shard_provenance"].is_object()
-			&& Each["certificate_outcomes"].is_object()));
+			&& Each["certificate_outcomes"].is_object()
+	}));
 
 	let Stored = LibraryMaintain::Performance::Metrics::Read_Report(&Temp)
 		.expect("read metrics")
@@ -1733,9 +1732,9 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 	assert_eq!(
 		Watch_Loop.Submit(Hosted::Watch::Event {
-			Path:Root.join("Target").join("Knowledge.redb"),
+			Path: Root.join("Target").join("Knowledge.redb"),
 
-			Kind:Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Modify,
 		}),
 		Hosted::Watch::Submit_Outcome::Ignored
 	);
@@ -1756,9 +1755,9 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 	assert_eq!(
 		Watch_Loop.Submit(Hosted::Watch::Event {
-			Path:Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
+			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
 
-			Kind:Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Modify,
 		}),
 		Hosted::Watch::Submit_Outcome::Accepted
 	);
@@ -1816,9 +1815,9 @@ fn LoopPumpAgesEventsIntoReadyBatchAndDisposesClosed() {
 
 	assert_eq!(
 		Watch_Loop.Submit(Hosted::Watch::Event {
-			Path:Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
+			Path: Root.join("Element/Maintain/Configuration/Source/Gate.rs"),
 
-			Kind:Hosted::Watch::Kind::Modify,
+			Kind: Hosted::Watch::Kind::Modify,
 		}),
 		Hosted::Watch::Submit_Outcome::Closed
 	);
@@ -1847,11 +1846,11 @@ fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
 		},
 		|_| {
 			vec![LibraryMaintain::Gate::Outcome::GateOutcomeRow {
-				Name:String::from("gate"),
+				Name: String::from("gate"),
 
-				Passed:false,
+				Passed: false,
 
-				Detail:String::from("failed"),
+				Detail: String::from("failed"),
 			}]
 		},
 		|_| {
@@ -1874,10 +1873,7 @@ fn RunWithFailedVerificationStopsBeforeTestsAndReportsFailure() {
 
 	assert!(!Report.Verification[0].Passed);
 
-	assert_eq!(
-		Report.Tests,
-		LibraryMaintain::Test::Impact::Summary::default()
-	);
+	assert_eq!(Report.Tests, LibraryMaintain::Test::Impact::Summary::default());
 }
 
 #[test]
@@ -1976,8 +1972,11 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	let ID = Path.to_str().expect("scenario path").to_string();
 
-	let First =
-		LibraryMaintain::Build::Watch::Scenario_Outcomes(Root, &[ID.clone()], false);
+	let First = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+		Root,
+		&[ID.clone()],
+		false,
+	);
 
 	assert_eq!(First.len(), 1);
 
@@ -1987,8 +1986,11 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 
 	assert_eq!(First[0].Detail, "ok");
 
-	let Cached =
-		LibraryMaintain::Build::Watch::Scenario_Outcomes(Root, &[ID.clone()], false);
+	let Cached = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+		Root,
+		&[ID.clone()],
+		false,
+	);
 
 	assert_eq!(Cached.len(), 1);
 
@@ -2011,10 +2013,14 @@ fn ScenarioOutcomesRunSelftestScenarioAndHonorBypassCache() {
 		"Element/Maintain/Configuration/Source/Performance/Scenario/WatchFail.toml",
 	);
 
-	let Fail_ID = Fail_Path.to_str().expect("failing scenario path").to_string();
+	let Fail_ID =
+		Fail_Path.to_str().expect("failing scenario path").to_string();
 
-	let Failed =
-		LibraryMaintain::Build::Watch::Scenario_Outcomes(Root, &[Fail_ID], false);
+	let Failed = LibraryMaintain::Build::Watch::Scenario_Outcomes(
+		Root,
+		&[Fail_ID],
+		false,
+	);
 
 	assert_eq!(Failed.len(), 1);
 
@@ -2103,10 +2109,7 @@ fn RunWithUnchangedPlanSkipsLockAndExecutors() {
 
 	assert!(Report.Certificate_Outcomes.is_none());
 
-	assert_eq!(
-		Report.Tests,
-		LibraryMaintain::Test::Impact::Summary::default()
-	);
+	assert_eq!(Report.Tests, LibraryMaintain::Test::Impact::Summary::default());
 }
 
 #[test]
@@ -2161,17 +2164,29 @@ fn PlanAccessorsMatchStageWorkAndVerificationProjection() {
 
 	assert_eq!(
 		Plan.Gate_Names(),
-		Plan.Verification.Gates.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>()
+		Plan.Verification
+			.Gates
+			.iter()
+			.map(|Each| Each.Name.clone())
+			.collect::<Vec<_>>()
 	);
 
 	assert_eq!(
 		Plan.Scenario_Names(),
-		Plan.Verification.Scenarios.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>()
+		Plan.Verification
+			.Scenarios
+			.iter()
+			.map(|Each| Each.Name.clone())
+			.collect::<Vec<_>>()
 	);
 
 	assert_eq!(
 		Plan.Shard_Names(),
-		Plan.Verification.Shards.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>()
+		Plan.Verification
+			.Shards
+			.iter()
+			.map(|Each| Each.Name.clone())
+			.collect::<Vec<_>>()
 	);
 
 	assert_eq!(Plan.Closure_Shard_Names(), Plan.Shards);

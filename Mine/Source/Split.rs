@@ -24,12 +24,12 @@
 ///
 /// Returns an error string when `Units` is zero, when reading sessions fails,
 /// or when writing either output file fails.
-pub fn Fn(Store:&Path, Units:u32, Dir:&Path) -> Result<String, String> {
+pub fn Fn(Store: &Path, Units: u32, Dir: &Path) -> Result<String, String> {
 	if Units == 0 {
 		return Err(String::from("split needs a positive unit count"));
 	}
 
-	let Sessions:Vec<String> =
+	let Sessions: Vec<String> =
 		M!(Store::Knowledge::Session::Read(Store) |> Default)
 			.into_iter()
 			.map(|Each| Each.ID)

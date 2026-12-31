@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: one pinned crate: `Name`, bare `Version` (no leading `=`) and
-//!   `Section`, projected from the root `Cargo.toml`
-//!   `[workspace.dependencies]` and `[patch.crates-io]` tables by
-//!   `Dependency::Project`.
+//!   `Section`, projected from the root `Cargo.toml` `[workspace.dependencies]`
+//!   and `[patch.crates-io]` tables by `Dependency::Project`.
 //! - `Section::As_Str`: the canonical Cargo table spelling, either
 //!   `workspace.dependencies` or `patch.crates-io`.
 //! - `MUST` keep external crate names verbatim, including `oxc_*` and
@@ -43,17 +42,17 @@ impl Section {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CratePin {
 	/// The dependency key as written in `Cargo.toml`.
-	pub Name:String,
+	pub Name: String,
 
 	/// The pinned version without the leading `=`.
-	pub Version:String,
+	pub Version: String,
 
 	/// The Cargo table that pins it.
-	pub Section:Section,
+	pub Section: Section,
 }
 
 /// Validates one CratePin row: Name is required.
-pub fn Validate_CratePin(Body:&CratePin) -> Result<(), String> {
+pub fn Validate_CratePin(Body: &CratePin) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("DependencyCratePin: Name is required"));
 	}
@@ -75,6 +74,9 @@ pub type CratePinContainer = Carrier::Row<CratePinKind>;
 impl CratePin {
 	/// Wraps this CratePin row as one canonical Container row.
 	pub fn As_Container(&self) -> CratePinContainer {
-		CratePinContainer::From_Body(format!("DependencyCratePin:{}", self.Name), self.clone())
+		CratePinContainer::From_Body(
+			format!("DependencyCratePin:{}", self.Name),
+			self.clone(),
+		)
 	}
 }

@@ -38,13 +38,13 @@ pub enum Base {
 /// One candidate file relative to its base.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Candidate {
-	pub Base:Base,
+	pub Base: Base,
 
-	pub Relative:String,
+	pub Relative: String,
 }
 
 /// Map one request pathname to candidate files under `Host/` or the Rest tree.
-pub fn Fn(Pathname:&str) -> Vec<Candidate> {
+pub fn Fn(Pathname: &str) -> Vec<Candidate> {
 	let Clean = match Decode(Pathname) {
 		Some(Clean) => Clean,
 
@@ -161,15 +161,15 @@ pub fn Fn(Pathname:&str) -> Vec<Candidate> {
 	]
 }
 
-fn Make_Candidate(Staged:Base, Relative:&str) -> Candidate {
-	Candidate { Base:Staged, Relative:Relative.to_string() }
+fn Make_Candidate(Staged: Base, Relative: &str) -> Candidate {
+	Candidate { Base: Staged, Relative: Relative.to_string() }
 }
 
 /// Decode one percent-encoded pathname with `decodeURIComponent` semantics.
-fn Decode(Text:&str) -> Option<String> {
+fn Decode(Text: &str) -> Option<String> {
 	let Bytes = Text.as_bytes();
 
-	let mut Out:Vec<u8> = Vec::with_capacity(Bytes.len());
+	let mut Out: Vec<u8> = Vec::with_capacity(Bytes.len());
 
 	let mut Index = 0;
 
@@ -195,7 +195,7 @@ fn Decode(Text:&str) -> Option<String> {
 	String::from_utf8(Out).ok()
 }
 
-fn Parse_Hex(Byte:u8) -> Option<u8> {
+fn Parse_Hex(Byte: u8) -> Option<u8> {
 	match Byte {
 		b'0'..=b'9' => Some(Byte - b'0'),
 
@@ -208,7 +208,7 @@ fn Parse_Hex(Byte:u8) -> Option<u8> {
 }
 
 /// Validates one Candidate row: Relative is required.
-pub fn Validate_Candidate(Body:&Candidate) -> Result<(), String> {
+pub fn Validate_Candidate(Body: &Candidate) -> Result<(), String> {
 	if Body.Relative.trim().is_empty() {
 		return Err(String::from("ServeCandidate: Relative is required"));
 	}
@@ -230,6 +230,9 @@ pub type CandidateContainer = Carrier::Row<CandidateKind>;
 impl Candidate {
 	/// Wraps this Candidate row as one canonical Container row.
 	pub fn As_Container(&self) -> CandidateContainer {
-		CandidateContainer::From_Body(format!("ServeCandidate:{}", self.Relative), self.clone())
+		CandidateContainer::From_Body(
+			format!("ServeCandidate:{}", self.Relative),
+			self.clone(),
+		)
 	}
 }

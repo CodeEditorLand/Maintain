@@ -20,11 +20,12 @@
 //!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderers own the canonical provenance lines).
 //! - Each module probes the shared `Hosted::Stage::Cache` through
-//!   `Output::Batch::Verbatim`/`Emit::Skip::Begin` before rendering; a hit whose
-//!   existing output still has its recorded SHA-256 skips rendering and writing,
-//!   missed modules render concurrently on the bounded ordered pool, then write
-//!   verbatim through `Hosted::File::WriteChanged` in declaration order (or
-//!   compare on a dry run) and record their pre-render markers on a real run.
+//!   `Output::Batch::Verbatim`/`Emit::Skip::Begin` before rendering; a hit
+//!   whose existing output still has its recorded SHA-256 skips rendering and
+//!   writing, missed modules render concurrently on the bounded ordered pool,
+//!   then write verbatim through `Hosted::File::WriteChanged` in declaration
+//!   order (or compare on a dry run) and record their pre-render markers on a
+//!   real run.
 //! - Refuses a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -40,7 +41,7 @@
 //! registry projection.
 
 /// Emit the generated TypeScript diagnostic registry and its compact constants.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 	let At = LandRoot
 		.join("Element/Common/TypeScript/Function/DiagnosticRegistry.ts");
 
@@ -85,4 +86,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<bool> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

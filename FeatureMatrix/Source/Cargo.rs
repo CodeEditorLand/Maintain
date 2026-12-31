@@ -23,21 +23,21 @@ use bbtree::unsync::BBTreeMap;
 /// Mountain's feature table plus cfg-reference counts.
 #[derive(Clone, Debug)]
 pub struct Manifest {
-	pub Features:BBTreeMap<String, Vec<String>>,
+	pub Features: BBTreeMap<String, Vec<String>>,
 
-	pub Default:Vec<String>,
+	pub Default: Vec<String>,
 
-	pub CfgRefs:BBTreeMap<String, usize>,
+	pub CfgRefs: BBTreeMap<String, usize>,
 }
 
 impl Manifest {
 	/// Whether `Name` is a member of the `default` feature set.
-	pub fn Default_Member(&self, Name:&str) -> bool {
+	pub fn Default_Member(&self, Name: &str) -> bool {
 		self.Default.iter().any(|Each| Each == Name)
 	}
 
 	/// Whether `Name` is implied by the `ReactorBackend` umbrella.
-	pub fn Umbrella_Member(&self, Name:&str) -> bool {
+	pub fn Umbrella_Member(&self, Name: &str) -> bool {
 		self.Features
 			.get("ReactorBackend")
 			.map(|Each| Each.iter().any(|Member| Member == Name))
@@ -45,13 +45,13 @@ impl Manifest {
 	}
 
 	/// Number of `cfg(feature = "<Name>")` occurrences in Mountain's source.
-	pub fn Refs(&self, Name:&str) -> usize {
+	pub fn Refs(&self, Name: &str) -> usize {
 		*self.CfgRefs.get(Name).unwrap_or(&0)
 	}
 }
 
 /// Validates the manifest: every default member is a declared feature.
-pub fn Validate_Manifest(Body:&Manifest) -> Result<(), String> {
+pub fn Validate_Manifest(Body: &Manifest) -> Result<(), String> {
 	for Member in &Body.Default {
 		if !Body.Features.contains_key(Member) {
 			return Err(format!(
@@ -82,7 +82,10 @@ impl Manifest {
 
 	/// Wraps this manifest as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestContainer {
-		ManifestContainer::From_Body(String::from("FeatureMatrix:Manifest"), self.clone())
+		ManifestContainer::From_Body(
+			String::from("FeatureMatrix:Manifest"),
+			self.clone(),
+		)
 	}
 }
 
@@ -92,13 +95,13 @@ impl Manifest {
 ///
 /// Returns a message naming the manifest or tree when it cannot be read or
 /// parsed.
-pub fn Read(Root:&Path) -> Result<Manifest, String> {
+pub fn Read(Root: &Path) -> Result<Manifest, String> {
 	let At = Root.join(super::Contract::MountainManifest);
 
 	let Text = Hosted::Scan::File::Text(&At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
-	let Value:toml::Value = toml::from_str(&Text)
+	let Value: toml::Value = toml::from_str(&Text)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 	let Table = Value
@@ -106,7 +109,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 		.and_then(toml::Value::as_table)
 		.ok_or_else(|| format!("{}: missing [features] table", At.display()))?;
 
-	let Features:BBTreeMap<String, Vec<String>> = Table
+	let Features: BBTreeMap<String, Vec<String>> = Table
 		.iter()
 		.map(|(Name, Value)| {
 			(
@@ -129,25 +132,25 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 	Ok(Manifest {
 		Features,
 		Default,
-		CfgRefs:Cfg_Refs(&Root.join(super::Contract::MountainSource))?,
+		CfgRefs: Cfg_Refs(&Root.join(super::Contract::MountainSource))?,
 	})
 }
 
 /// Count `feature = "<Name>"` occurrences in every Rust source under `At`.
-fn Cfg_Refs(At:&Path) -> Result<BBTreeMap<String, usize>, String> {
-	let mut Out:BBTreeMap<String, usize> = BBTreeMap::new();
+fn Cfg_Refs(At: &Path) -> Result<BBTreeMap<String, usize>, String> {
+	let mut Out: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&["rs"],
-		Suffixes:&[],
-		Skip_Directories:&[],
-		Skip_Directory_Prefix:&[],
-		Skip_File:None,
-		Excluded:&[],
-		Root:None,
-		Max_Bytes:None,
-		Follow_Links:true,
-		Refuse_Errors:true,
+		Extensions: &["rs"],
+		Suffixes: &[],
+		Skip_Directories: &[],
+		Skip_Directory_Prefix: &[],
+		Skip_File: None,
+		Excluded: &[],
+		Root: None,
+		Max_Bytes: None,
+		Follow_Links: true,
+		Refuse_Errors: true,
 	};
 
 	let Files = Hosted::Scan::Files::Try(At, &Options)
@@ -159,80 +162,75 @@ fn Cfg_Refs(At:&Path) -> Result<BBTreeMap<String, usize>, String> {
 
 		let Bytes = Text.as_bytes();
 
-			let Needle = b"feature";
+		let Needle = b"feature";
 
-			let mut From = 0;
+		let mut From = 0;
 
-			while let Some(Offset) = Find(&Bytes[From..], Needle) {
-				let Start = From + Offset;
+		while let Some(Offset) = Find(&Bytes[From..], Needle) {
+			let Start = From + Offset;
 
-				let Mut = Start + Needle.len();
+			let Mut = Start + Needle.len();
 
-				// Skip identifiers such as `features` or `some_feature`.
-				let Preceding_Ok = Start == 0
-					|| !(Bytes[Start - 1].is_ascii_alphanumeric()
-						|| Bytes[Start - 1] == b'_');
+			// Skip identifiers such as `features` or `some_feature`.
+			let Preceding_Ok = Start == 0
+				|| !(Bytes[Start - 1].is_ascii_alphanumeric()
+					|| Bytes[Start - 1] == b'_');
 
-				let Following_Ok = Mut >= Bytes.len()
-					|| !(Bytes[Mut].is_ascii_alphanumeric()
-						|| Bytes[Mut] == b'_');
+			let Following_Ok = Mut >= Bytes.len()
+				|| !(Bytes[Mut].is_ascii_alphanumeric() || Bytes[Mut] == b'_');
 
-				if !Preceding_Ok || !Following_Ok {
-					From = Mut;
+			if !Preceding_Ok || !Following_Ok {
+				From = Mut;
 
-					continue;
-				}
-
-				let mut Index = Mut;
-
-				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
-				{
-					Index += 1;
-				}
-
-				if Index >= Bytes.len() || Bytes[Index] != b'=' {
-					From = Mut;
-
-					continue;
-				}
-
-				Index += 1;
-
-				while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace()
-				{
-					Index += 1;
-				}
-
-				if Index >= Bytes.len() || Bytes[Index] != b'"' {
-					From = Mut;
-
-					continue;
-				}
-
-				let Name_Start = Index + 1;
-
-				let mut End = Name_Start;
-
-				while End < Bytes.len() && Bytes[End] != b'"' {
-					End += 1;
-				}
-
-				if End > Name_Start {
-					if let Ok(Name) =
-						std::str::from_utf8(&Bytes[Name_Start..End])
-					{
-						*Out.entry(Name.to_string()).or_insert(0) += 1;
-					}
-				}
-
-				From = End;
+				continue;
 			}
+
+			let mut Index = Mut;
+
+			while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace() {
+				Index += 1;
+			}
+
+			if Index >= Bytes.len() || Bytes[Index] != b'=' {
+				From = Mut;
+
+				continue;
+			}
+
+			Index += 1;
+
+			while Index < Bytes.len() && Bytes[Index].is_ascii_whitespace() {
+				Index += 1;
+			}
+
+			if Index >= Bytes.len() || Bytes[Index] != b'"' {
+				From = Mut;
+
+				continue;
+			}
+
+			let Name_Start = Index + 1;
+
+			let mut End = Name_Start;
+
+			while End < Bytes.len() && Bytes[End] != b'"' {
+				End += 1;
+			}
+
+			if End > Name_Start {
+				if let Ok(Name) = std::str::from_utf8(&Bytes[Name_Start..End]) {
+					*Out.entry(Name.to_string()).or_insert(0) += 1;
+				}
+			}
+
+			From = End;
+		}
 	}
 
 	Ok(Out)
 }
 
 /// First occurrence of `Needle` in `Haystack`.
-fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
+fn Find(Haystack: &[u8], Needle: &[u8]) -> Option<usize> {
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }

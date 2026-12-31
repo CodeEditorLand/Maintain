@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` expose the bounded context's Maintain children and hold no definition
-//!   here (mechanism: module declarations only).
+//! - `MUST` expose the bounded context's Maintain children and hold no
+//!   definition here (mechanism: module declarations only).
 //! - `MUST` keep only the Build-dependent children (`Pages` and `Placement`) in
 //!   Maintain: the pure records and operations (`Ask`, `Claim`, `Dispatch`,
 //!   `Duplicate`, `Ingest`, `Publish`, `Reconcile`, `Round` and `Workaround`)
