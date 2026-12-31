@@ -197,43 +197,39 @@ const {Name}:&[u16] = &[
 		.map(|Row| Row.Identifier.as_str())
 		.unwrap_or("Notification");
 
-	// Build_Registry function - using format! with proper escaping
-	Out.push_str(&format!(
-		"const fn Build_Registry() -> [Entry; {{}}] {{
-	let mut Rows:[Entry; {{}}] = [Entry {{
+	// Build_Registry function - use template with replacement
+	let template = r#"
+const fn Build_Registry() -> [Entry; {{COUNT}}] {
+	let mut Rows:[Entry; {{COUNT}}] = [Entry {
 		Key:"",
-		Identifier:ServiceIdentifier::{{}},
+		Identifier:ServiceIdentifier::{{FIRST}},
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
-	}}];
+	}];
 
-",
-		Count, Count, First
-	));
+	let mut Index = 0usize;
 
-	// Loop body
-	Out.push_str(&format!(
-		"	let mut Index = 0usize;
-
-	while Index < {{}} {{
-		Rows[Index] = Entry {{
+	while Index < {{COUNT}} {
+		Rows[Index] = Entry {
 			Key:Text(STRINGS, KEY, Index),
 			Identifier:IDENTIFIERS[Index],
 			ServiceID:Text(STRINGS, SERVICE_ID, Index),
 			Symbol:Text(STRINGS, SYMBOL, Index),
 			Module:Text(STRINGS, MODULE, Index),
-		}};
+		};
 
 		Index += 1;
-	}}
+	}
 
 	Rows
-}}
-
-",
-		Count
-	));
+}"#;
+	
+	let rendered = template
+		.replace("{{COUNT}}", &Count.to_string())
+		.replace("{{FIRST}}", First);
+	
+	Out.push_str(&rendered);
 
 	Out.push_str(
 	r#"/// Every generated service row, in manifest order.

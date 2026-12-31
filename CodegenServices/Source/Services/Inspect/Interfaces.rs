@@ -18,10 +18,11 @@ pub fn Fn(Text:&str) -> Vec<String> {
 		Ok(Machine) => {
 			Machine
 				.Model
+				.Body
 				.Declarations
 				.iter()
-				.filter(|Each| Each.Kind == Kind::Interface)
-				.map(|Each| Each.Name.clone())
+				.filter(|Each| Each.Body.Kind == Kind::Interface)
+				.map(|Each| Each.Body.Name.clone())
 				.collect()
 		},
 
