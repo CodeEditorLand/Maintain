@@ -480,7 +480,7 @@ impl Row {
 	}
 }
 
-/// Canonical PerformanceDocumentationCollector Container kind (`Body =
+// Canonical PerformanceDocumentationCollector Container kind (`Body =
 // Collector`).
 Carrier::Define_Container_Kind!(
 	CollectorKind,

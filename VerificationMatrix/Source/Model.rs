@@ -637,7 +637,7 @@ pub fn Validate_Gate_Reference(Body: &Gate_Reference) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical VerificationMatrixGate_Reference Container kind (`Body =
+// Canonical VerificationMatrixGate_Reference Container kind (`Body =
 // Gate_Reference`).
 Carrier::Define_Container_Kind!(
 	Gate_ReferenceKind,
@@ -702,7 +702,7 @@ pub fn Validate_Test_Reference(Body: &Test_Reference) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical VerificationMatrixTest_Reference Container kind (`Body =
+// Canonical VerificationMatrixTest_Reference Container kind (`Body =
 // Test_Reference`).
 Carrier::Define_Container_Kind!(
 	Test_ReferenceKind,
@@ -737,7 +737,7 @@ pub fn Validate_Negative_Control(
 	Ok(())
 }
 
-/// Canonical VerificationMatrixNegative_Control Container kind (`Body =
+// Canonical VerificationMatrixNegative_Control Container kind (`Body =
 // Negative_Control`).
 Carrier::Define_Container_Kind!(
 	Negative_ControlKind,
@@ -772,7 +772,7 @@ pub fn Validate_Evidence_Reference(
 	Ok(())
 }
 
-/// Canonical VerificationMatrixEvidence_Reference Container kind (`Body =
+// Canonical VerificationMatrixEvidence_Reference Container kind (`Body =
 // Evidence_Reference`).
 Carrier::Define_Container_Kind!(
 	Evidence_ReferenceKind,
@@ -805,7 +805,7 @@ pub fn Validate_Probe_Reference(Body: &Probe_Reference) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical VerificationMatrixProbe_Reference Container kind (`Body =
+// Canonical VerificationMatrixProbe_Reference Container kind (`Body =
 // Probe_Reference`).
 Carrier::Define_Container_Kind!(
 	Probe_ReferenceKind,

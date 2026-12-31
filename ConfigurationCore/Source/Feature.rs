@@ -40,7 +40,7 @@ pub struct ConfigurationCoreFeature {
 	pub DependsOn: Option<Vec<String>>,
 }
 
-/// Canonical ConfigurationCoreConfigurationCoreFeature Container kind (`Body =
+// Canonical ConfigurationCoreConfigurationCoreFeature Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreFeatureKind,

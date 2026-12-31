@@ -49,7 +49,7 @@ pub struct ConfigurationCoreCLI {
 	pub ProfileAliases: BBTreeMap<String, String>,
 }
 
-/// Canonical ConfigurationCoreConfigurationCoreCLI Container kind (`Body =
+// Canonical ConfigurationCoreConfigurationCoreCLI Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreCLIKind,

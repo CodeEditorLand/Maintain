@@ -55,7 +55,7 @@ pub struct ConfigurationCoreBinary {
 	pub Updater: Option<Updater::BinaryUpdater>,
 }
 
-/// Canonical ConfigurationCoreConfigurationCoreBinary Container kind (`Body =
+// Canonical ConfigurationCoreConfigurationCoreBinary Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreBinaryKind,

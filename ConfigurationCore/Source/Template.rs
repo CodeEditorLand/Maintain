@@ -22,7 +22,7 @@ pub struct ConfigurationCoreTemplate {
 	pub Environment: BBTreeMap<String, String>,
 }
 
-/// Canonical ConfigurationCoreConfigurationCoreTemplate Container kind (`Body =
+// Canonical ConfigurationCoreConfigurationCoreTemplate Container kind (`Body =
 // Struct`).
 Carrier::Define_Container_Kind!(
 	ConfigurationCoreTemplateKind,

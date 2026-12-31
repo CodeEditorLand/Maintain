@@ -250,7 +250,7 @@ pub fn Validate_Output(Body: &Output) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical Container kind for one fingerprinted input row (`Body =
+// Canonical Container kind for one fingerprinted input row (`Body =
 // InputDigest`).
 Carrier::Define_Container_Kind!(
 	InputDigestKind,
@@ -262,7 +262,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one fingerprinted input.
 pub type InputDigestContainer = Carrier::Row<InputDigestKind>;
 
-/// Canonical Container kind for one extension association row (`Body =
+// Canonical Container kind for one extension association row (`Body =
 // ExtensionRow`).
 Carrier::Define_Container_Kind!(
 	ExtensionRowKind,
@@ -274,7 +274,7 @@ Carrier::Define_Container_Kind!(
 /// Canonical Container row for one extension association.
 pub type ExtensionRowContainer = Carrier::Row<ExtensionRowKind>;
 
-/// Canonical Container kind for one filename association row (`Body =
+// Canonical Container kind for one filename association row (`Body =
 // FilenameRow`).
 Carrier::Define_Container_Kind!(
 	FilenameRowKind,
