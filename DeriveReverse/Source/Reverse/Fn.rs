@@ -329,7 +329,7 @@ fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
 			.trim_start_matches(':')
 			.trim();
 
-		let Codec = Codec_Of(&Name, ErrorResultType);
+		let Codec = Codec_Of(&Name, Type);
 
 		Names.push(Name);
 
@@ -339,7 +339,7 @@ fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
 
 /// Select the existing DTO codec for one protocol parameter name and type.
 fn Codec_Of(Name:&str, Type:&str) -> String {
-	match (Name, ErrorResultType) {
+	match (Name, Type) {
 		("sourceControlHandle", "number") => String::from("SCMHandle"),
 
 		("historyItemId", "string") => String::from("SCMHistoryItemID"),
@@ -357,7 +357,7 @@ fn Codec_Of(Name:&str, Type:&str) -> String {
 		_ if Name == "token"
 			|| Name == "cancellation"
 			|| Name == "cancellationToken"
-			|| ErrorResultType.contains("CancellationToken") =>
+			|| Type.contains("CancellationToken") =>
 		{
 			String::from("Token")
 		},

@@ -10,7 +10,7 @@
 //! - A plain data shape; `Load::Fn` parses it and `Fn::Fn` ranks it.
 
 /// One service, as the producer derived it.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ResolveService {
 	/// The fact's own key, pinned to the producer's `ID` spelling.
 	#[serde(rename = "ID")]
