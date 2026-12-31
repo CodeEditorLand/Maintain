@@ -1,4 +1,4 @@
-﻿//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
+//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
 //!
 //! ## Contract
 //!
@@ -197,65 +197,48 @@ const {Name}:&[u16] = &[
 		.map(|Row| Row.Identifier.as_str())
 		.unwrap_or("Notification");
 
-	let _ = write!(
-		Out,
-		"const fn Build_Registry() -> [Entry; {}] {{
-	let mut Rows:[Entry; {}] = [Entry {{
+	// Build_Registry function signature and array initialization
+	Out.push_str("const fn Build_Registry() -> [Entry; ");
+	Out.push_str(&Count.to_string());
+	Out.push_str("] {
+	let mut Rows:[Entry; ");
+	Out.push_str(&Count.to_string());
+	Out.push_str("] = [Entry {
 		Key:"",
-		Identifier:ServiceIdentifier::{{}},
+		Identifier:ServiceIdentifier::");
+	Out.push_str(First);
+	Out.push_str(",
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
-	}}];
+	}];
 
-	let mut Index = 0usize;
+");
 
-	while Index < {} {{
-		Rows[Index] = Entry {{
+	// Loop body
+	Out.push_str("	let mut Index = 0usize;
+
+	while Index < ");
+	Out.push_str(&Count.to_string());
+	Out.push_str(" {
+		Rows[Index] = Entry {
 			Key:Text(STRINGS, KEY, Index),
 			Identifier:IDENTIFIERS[Index],
 			ServiceID:Text(STRINGS, SERVICE_ID, Index),
 			Symbol:Text(STRINGS, SYMBOL, Index),
 			Module:Text(STRINGS, MODULE, Index),
-		}};
+		};
 
-		Index += 1;		
-	}}
-
-	Rows
-}}
-
-
-	let mut Rows:[Entry; {}] = [Entry {{
-		Key:"",
-		Identifier:ServiceIdentifier::{{}},
-		ServiceID:"",
-		Symbol:"",
-		Module:"",
-	}}];
-
-	let mut Index = 0usize;
-
-	while Index < {} {{
-		Rows[Index] = Entry {{
-			Key:Text(STRINGS, KEY, Index),
-			Identifier:IDENTIFIERS[Index],
-			ServiceID:Text(STRINGS, SERVICE_ID, Index),
-			Symbol:Text(STRINGS, SYMBOL, Index),
-			Module:Text(STRINGS, MODULE, Index),
-		}};
-
-		Index += 1;		
-	}}
+		Index += 1;
+	}
 
 	Rows
 }}
 
-",
-		Count, Count, First, Count, Count
-	);
+");
 
-	Out.push_str(r#"/// Every generated service row, in manifest order.
+	Out.push_str(
+	r#"/// Every generated service row, in manifest order.
 pub const Registry:&[Entry] = &Build_Registry();
 //
 /// Look up one service row by its exact `__CEL_SERVICES__` bag key; `None` for an unknown key.
@@ -283,7 +266,7 @@ pub fn Lookup(Key:&str) -> Option<&'static Entry> {
 	/// Validates one Entry row: Key is required.
 	Out.push_str(
 		r#"
-/// Validates one Entry row: Key is required.
+// Validates one Entry row: Key is required.
 pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
 		return Err(String::from("CodegenServicesEntry: Key is required"));
