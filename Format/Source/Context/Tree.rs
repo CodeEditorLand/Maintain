@@ -131,6 +131,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 
 use std::path::Path;
 
+use prun::Crawl;
 use prun::Crawl::{
 	Entry::Struct as Entry,
 	Request::{

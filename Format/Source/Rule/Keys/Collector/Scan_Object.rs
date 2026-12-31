@@ -30,7 +30,7 @@ impl<'a> KeysCollector<'a> {
 			}
 		}
 
-		let mut Entries:Vec<Entry::KeysEntryRow> = Vec::new();
+		let mut Entries:Vec<KeysEntryRow> = Vec::new();
 
 		for Each in Groups {
 			match Each.is_empty() {
@@ -82,7 +82,7 @@ impl<'a> KeysCollector<'a> {
 				self.Source,
 			) {
 				Some((Start, End)) => {
-					Entries.push(Entry::KeysEntryRow {
+					Entries.push(KeysEntryRow {
 						Comment:None,
 
 						End,
@@ -100,7 +100,7 @@ impl<'a> KeysCollector<'a> {
 		use proc_macro2::{TokenStream, TokenTree};
 
 		match Entries.len() >= 2 {
-			true => self.Containers.push(Container::Struct { Entries }),
+			true => self.Containers.push(KeysObject_Literal { Entries }),
 
 			false => {},
 		}
