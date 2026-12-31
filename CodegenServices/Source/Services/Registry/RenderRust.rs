@@ -197,39 +197,15 @@ const {Name}:&[u16] = &[
 		.map(|Row| Row.Identifier.as_str())
 		.unwrap_or("Notification");
 
-	// Build_Registry function - use template with replacement
-	let template = r#"
-const fn Build_Registry() -> [Entry; {{COUNT}}] {
-	let mut Rows:[Entry; {{COUNT}}] = [Entry {
-		Key:"",
-		Identifier:ServiceIdentifier::{{FIRST}},
-		ServiceID:"",
-		Symbol:"",
-		Module:"",
-	}];
-
-	let mut Index = 0usize;
-
-	while Index < {{COUNT}} {
-		Rows[Index] = Entry {
-			Key:Text(STRINGS, KEY, Index),
-			Identifier:IDENTIFIERS[Index],
-			ServiceID:Text(STRINGS, SERVICE_ID, Index),
-			Symbol:Text(STRINGS, SYMBOL, Index),
-			Module:Text(STRINGS, MODULE, Index),
-		};
-
-		Index += 1;
-	}
-
-	Rows
-}"#;
-	
-	let rendered = template
-		.replace("{{COUNT}}", &Count.to_string())
-		.replace("{{FIRST}}", First);
-	
-	Out.push_str(&rendered);
+	// Build_Registry function - use template
+	let Build_Registry = ::Generator::Render::Template::Fill(
+		include_str!("Render/Build_Registry.template"),
+		&[
+			("COUNT", &Count.to_string()),
+			("FIRST", First),
+		],
+	);
+	Out.push_str(&Build_Registry);
 
 	Out.push_str(
 	r#"/// Every generated service row, in manifest order.

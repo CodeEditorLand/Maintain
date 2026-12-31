@@ -1,0 +1,26 @@
+// Build_Registry function template
+const fn Build_Registry() -> [Entry; __LAND_TEMPLATE_COUNT__] {
+	let mut Rows:[Entry; __LAND_TEMPLATE_COUNT__] = [Entry {
+		Key:"",
+		Identifier:ServiceIdentifier::__LAND_TEMPLATE_FIRST__,
+		ServiceID:"",
+		Symbol:"",
+		Module:"",
+	}];
+
+	let mut Index = 0usize;
+
+	while Index < __LAND_TEMPLATE_COUNT__ {
+		Rows[Index] = Entry {
+			Key:Text(STRINGS, KEY, Index),
+			Identifier:IDENTIFIERS[Index],
+			ServiceID:Text(STRINGS, SERVICE_ID, Index),
+			Symbol:Text(STRINGS, SYMBOL, Index),
+			Module:Text(STRINGS, MODULE, Index),
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
