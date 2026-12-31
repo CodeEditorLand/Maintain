@@ -5,7 +5,7 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model through
 //!   `DeriveTransport::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, project the canonical
-//!   `Common::Surface::Descriptor::Struct` rows through
+//!   `Common::Notice::NoticeBody` rows through
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` (including
 //!   the SkyEvent, SwallowPolicy and DisablePolicy policy rows formerly owned by
 //!   DispatchGraph), emit the universal Graph edges and type-shape catalog, and

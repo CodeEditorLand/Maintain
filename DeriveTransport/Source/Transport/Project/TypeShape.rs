@@ -45,7 +45,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Common::Surface::TypeShape::ShapeCatalog, St
 }
 
 /// Derives the catalog and projects its `SurfaceDescriptor` rows.
-pub fn Describe(LandRoot:&Path) -> Result<Vec<Common::Surface::Descriptor::Struct>, String> {
+pub fn Describe(LandRoot:&Path) -> Result<Vec<Common::Notice::NoticeBody>, String> {
 	Ok(Fn(LandRoot)?.Describe())
 }
 

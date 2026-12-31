@@ -51,7 +51,7 @@ pub struct EdgeRow {
 }
 
 /// Emits the typed universal Graph edges for every descriptor row.
-pub fn Edges(Rows: &[Descriptor::Struct]) -> Vec<EdgeRow> {
+pub fn Edges(Rows: &[Common::Notice::NoticeBody]) -> Vec<EdgeRow> {
 	let mut Out: Vec<EdgeRow> = Vec::with_capacity(Rows.len() * 12);
 
 	for Row in Rows {
@@ -167,7 +167,7 @@ pub fn Edges(Rows: &[Descriptor::Struct]) -> Vec<EdgeRow> {
 
 /// Validates rows and generated edges through the universal graph evaluator and
 /// requires the generated edges to equal the derived graph 1:1.
-pub fn Validate(Rows: &[Descriptor::Struct], Edges: &[EdgeRow]) -> Result<(), String> {
+pub fn Validate(Rows: &[Common::Notice::NoticeBody], Edges: &[EdgeRow]) -> Result<(), String> {
 	Common::Surface::Closure::Conform::Rows(Rows)?;
 
 	let Closure = ClosureGraph::Build(Rows)?;
@@ -415,13 +415,13 @@ pub fn RenderRust(Edges: &[EdgeRow]) -> String {
 
 	Out.push_str("/// Count of generated SurfaceDescriptor rows as a schema hook.\npub fn Row_Count() -> usize { ROW_COUNT }\n\n");
 
-	Out.push_str("Common::Schema_Instance_Generated!(GeneratedSurfaceSchema, Common::Surface::Descriptor::Struct, Common::Surface::Graph::NodeKind::Enum::SurfaceBoundary, \"SurfaceDescriptor\", &[\"ID\", \"Kind\", \"Pattern\", \"Owner\", \"Tier\", \"Capability\", \"State\", \"Implementation\", \"Verification\"], Rows, Row_Count);\n\n");
+	Out.push_str("Common::Schema_Instance_Generated!(GeneratedSurfaceSchema, Common::Notice::NoticeBody, Common::Surface::Graph::NodeKind::Enum::SurfaceBoundary, \"SurfaceDescriptor\", &[\"ID\", \"Kind\", \"Pattern\", \"Owner\", \"Tier\", \"Capability\", \"State\", \"Implementation\", \"Verification\"], Rows, Row_Count);\n\n");
 
 	Out.push_str("/// Generated schema instance alias (single generic primitive `Instance<S>`).\npub type GeneratedSurfaceInstance = Common::Surface::Schema::Instance<GeneratedSurfaceSchema>;\n\n");
 
 	Out.push_str("/// Compatibility alias: `GeneratedSurfaceRole` is `GeneratedSurfaceSchema`.\npub type GeneratedSurfaceRole = GeneratedSurfaceSchema;\n\n");
 
-	Out.push_str("/// The generated descriptor row for one address, if present.\npub fn Row_Of(ID:&str) -> Option<Common::Surface::Descriptor::Struct> { Rows().into_iter().find(|Row| Row.ID == ID) }\n\n");
+	Out.push_str("/// The generated descriptor row for one address, if present.\npub fn Row_Of(ID:&str) -> Option<Common::Notice::NoticeBody> { Rows().into_iter().find(|Row| Row.ID == ID) }\n\n");
 
 	Out.push_str("/// Owner label of one descriptor row (generic OwnerGate input).\npub fn Owner_Of(ID:&str) -> Option<String> { Row_Of(ID).map(|Row| Row.Owner) }\n\n");
 
@@ -480,6 +480,5 @@ pub fn RenderTs(Edges: &[EdgeRow]) -> String {
 use std::collections::BTreeSet;
 
 use Common::Surface::Closure::Graph as ClosureGraph;
-use Common::Surface::Descriptor;
 use Common::Surface::Graph::RelationKind;
 
