@@ -11,7 +11,7 @@
 //!   contract.
 
 /// Parse one `DefineTargets!` macro body into a unit enum's wire variants.
-pub fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
+pub fn Fn(Tokens:TokenStream) -> Vec<Raw_Variant> {
 	type List = syn::punctuated::Punctuated<Wire_Pair, syn::Token![,]>;
 
 	match List::parse_terminated.parse2(Tokens) {
@@ -37,7 +37,7 @@ pub fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 
 use syn::parse::Parser;
 
-use proc_macro2;
+use proc_macro2::TokenStream;
 
 use crate::DTO::Raw::{
 	Raw_Variant::RawRaw_Variant as Raw_Variant,
