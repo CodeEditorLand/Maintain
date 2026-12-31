@@ -266,8 +266,8 @@ fn One(
 	// The profile's own extension host is part of its resolved environment so
 	// a host that refuses or gates the route receives the preset's declared
 	// host instead of falling back to the `CocoonNode` default. `GroveWASM`
-	// profiles are experimental/unavailable: no runnable Grove host is
-	// launched (Cocoon refuses the row with `Cocoon:Hosting:WASM:Unsupported`).
+	// profiles now launch the Grove WASM extension host via the
+	// `ExtensionHostGrove` feature in Mountain.
 	Environment.insert(
 		String::from(Common::Domain::Route::Environment::ExtensionHost),
 		Preset_Row.ExtensionHost.clone(),

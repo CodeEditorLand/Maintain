@@ -28,7 +28,7 @@ pub fn Fn(Profile:&Resolved) -> Result<String, String> {
 
 	let Host_Note = match Profile.ExtensionHost.as_str() {
 		"GroveWASM" => {
-			"# Extension host: GroveWASM (experimental/unavailable: no runnable Grove host is launched; extensions disabled)\n"
+			"# Extension host: GroveWASM (Grove WASM extension host launched via ExtensionHostGrove feature)\n"
 		},
 
 		_ => "",

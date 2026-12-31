@@ -160,6 +160,11 @@ const SHARED_FILES:&[&str] = &[
 pub fn Targets(Directory:&Path) -> Type<Vec<Target>> {
 	let Manifest = Directory.join("Cargo.toml");
 
+	// TypeScript-only Elements (no Cargo.toml) have no Rust crates to document.
+	if !Manifest.is_file() {
+		return Ok(Vec::new());
+	}
+
 	let Text = Hosted::File::Read::Fn(&Manifest).map_err(|Why| {
 		Enum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
 	})?;
@@ -962,48 +967,25 @@ where
 	F: Fn(&Path, &[String]) -> Type<::Runtime::Command::Output::Struct>, {
 	let Targets = Targets(&Element.Directory)?;
 
+	// TypeScript-only Elements (no Cargo.toml, no Rust crates): skip entirely.
 	if Targets.is_empty() {
-		crate::Documentation::Render::Clean::Fn(&Element.Directory)?;
-
-		let Done = Execute(&Element.Directory, &Base_Arguments())?;
-
-		if Done.Code == 0 {
-			::DocumentationCore::Header::Fn(
-				LandRoot,
-				&Element.Directory,
-			)?;
-		}
-
 		return Ok(Pass {
 			Outcome:crate::Documentation::Render::Outcome::Struct {
 				Name:Element.Name.clone(),
-
-				Code:Done.Code,
-
-				Stdout:Done.Stdout,
-
-				Stderr:Done.Stderr,
-
+				Code:0,
+				Stdout:String::new(),
+				Stderr:String::new(),
 				Cache:Hosted::Stage::Cache_Status::Uncached,
-
 				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
-
 				Input_Digest:String::new(),
-
 				Output_Digest:None,
-
 				Changed:false,
 			},
-
 			Cache:Hosted::Stage::Cache_Status::Uncached,
-
 			Why:Hosted::Stage::Why_Rebuilt::Always_Run,
-
 			Input_Digest:String::new(),
-
 			Output_Digest:None,
-
-			Changed:Done.Code == 0,
+			Changed:false,
 		});
 	}
 

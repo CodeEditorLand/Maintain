@@ -1851,7 +1851,7 @@ fn ExtensionHost_Behavior(ExtensionHost: &str) -> String {
 
 		"GroveWASM" => {
 			String::from(
-				"No runnable Grove host is launched: GroveWASM profiles are experimental/unavailable and extensions are disabled.",
+				"Grove WASM extension host is launched via the ExtensionHostGrove feature.",
 			)
 		},
 
