@@ -44,11 +44,11 @@ pub fn Fn(Root: &Path) -> Result<(), String> {
 /// Run the workspace topology validator and map every finding to a report
 /// error.
 pub fn Validate(
-	Options: &::ValidateModel::Options::ValidateModelOptionsRow,
-) -> ::ValidateModel::Report::Report {
+	Options: &ValidateModel::Options::ValidateModelOptionsRow,
+) -> ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 
-	let mut Report = ::ValidateModel::Report::Report::New("workspace-topology");
+	let mut Report = ValidateModel::Report::Report::New("workspace-topology");
 
 	match super::Collect::Build(&Root) {
 		Err(Error) => Report.Error("build workspace topology", &Error),

@@ -380,3 +380,4 @@ fn Cargo_Update(Text: &str, Map: &super::Model::Map) -> Result<String, String> {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+use toml_edit;
