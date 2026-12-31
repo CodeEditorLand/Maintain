@@ -49,8 +49,8 @@ pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 		});
 	}
 
-	for &(Overlay, Preset) in Common::Domain::Route::Overlays::Const.iter() {
-		let (Route, Transport) = match Preset {
+	for Overlay in Common::Domain::Route::Overlays::Const.iter() {
+		let (Route, Transport) = match Overlay.Preset {
 			Some(Name) => {
 				(Name.to_string(), Preset_Transport(Name)?.to_string())
 			},
@@ -59,7 +59,7 @@ pub fn Fn() -> ErrorResultType<Vec<RouteRow>> {
 		};
 
 		Out.push(RouteRow {
-			ID:format!("Overlay/{Overlay}"),
+			ID:format!("Overlay/{}", Overlay.Name),
 
 			Kind:String::from("Overlay"),
 

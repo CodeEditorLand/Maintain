@@ -392,7 +392,9 @@ pub fn RenderTs(Edges:&[EdgeRow]) -> String {
 
 	Out.push_str("export const SurfaceCodecOf = (ID: string): string | undefined => SurfaceRowOf(ID)?.Body.Codec;\n\n");
 
-	Out.push_str("export const SurfaceRouteOf = (ID: string): string | undefined => { const Row = SurfaceRowOf(ID); return Row === undefined ? undefined : \`\${Row.Body.Kind}/\${Row.Body.Shape}\`; };\n\n");
+	Out.push_str("export const SurfaceRouteOf = (ID: string): string | undefined => { const Row = SurfaceRowOf(ID); return Row === undefined ? undefined : `${Row.Body.Kind}/${Row.Body.Shape}`; };
+
+");
 
 	Out.push_str("export const SurfaceEffectPolicyOf = (ID: string): string | undefined => SurfaceRowOf(ID)?.Body.EffectPolicy;\n\n");
 

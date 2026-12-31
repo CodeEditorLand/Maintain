@@ -129,7 +129,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Project::Model::ProjectModelRow> {
 
 	let mut Channels:Vec<ChannelRow> = Vec::new();
 
-	let mut Classified:Vec<ClassifiedRow> = Vec::new();
+	let mut Classified:Vec<Project::Classified::Row> = Vec::new();
 
 	let HandlerByWire:BBTreeMap<&str, &Extract::Record::Handler::RecordHandlerRow> =
 		Handlers.iter().map(|Each| (Each.WireName.as_str(), Each)).collect();

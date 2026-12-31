@@ -198,7 +198,7 @@ pub fn Fn(
 		// default and implementation policy are derived from FeatureCore::Service.
 		let mut Capability_Attributed = false;
 
-		if let Some(Capability) = Tier_Capability_Of(EntryRow.Body.Wire) {
+		if let Some(Capability) = Tier_Capability_Of(EntryRow.Body.Wire.AsStr()) {
 			if let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) {
 				Capability_Attributed = true;
 
@@ -243,7 +243,7 @@ pub fn Fn(
 		if Capability_Attributed
 			&& KindValue == Kind::Enum::WorkbenchService
 		{
-			if let Some(Capability) = Tier_Capability_Of(EntryRow.Body.Wire) {
+			if let Some(Capability) = Tier_Capability_Of(EntryRow.Body.Wire.AsStr()) {
 				if let Some(Cap) =
 					::FeatureCore::Registry::Find_Capability(Capability)
 				{
@@ -450,7 +450,7 @@ pub fn Fn(
 	.map_err(|Why| format!("surface-descriptor: MainThreadProtocol rows: {Why}"))?;
 
 	for Row in &Protocol_Rows {
-		let Shape = Cell_Text(Row, "Shape");
+		let Shape = Cell_Text_Value(Row, "Shape");
 
 		let Method = match Cell_Text(Row, "Method") {
 			true => Cell_Text_Value(Row, "Method"),
@@ -2726,7 +2726,7 @@ fn Language_Feature_Provider_Rows(
 		Out.push(Row);
 	}
 
-	Out
+	Ok(Out)
 }
 
 /// Parse the `ProviderType::Enum` variant names with explicit discriminants.
@@ -2974,12 +2974,12 @@ fn Entry_Kind(ID:&str, Manifest_Kind:Common::Transport::Manifest::Entry::Kind) -
 	};
 
 	if ID.starts_with("IPC/") {
-		let Command = match Manifest_Kind {
+		let PatternCommand = match Manifest_Kind {
 			Common::Transport::Manifest::Entry::Kind::ChannelCall => Pattern::Enum::Command,
 			_ => PatternValue,
 		};
 
-		return (Kind::Enum::HostBoundaryIPC, Command);
+		return (Kind::Enum::HostBoundaryIPC, PatternCommand);
 	}
 
 	if ID.starts_with("Handler/") {

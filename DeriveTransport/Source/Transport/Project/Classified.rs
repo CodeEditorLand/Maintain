@@ -95,15 +95,13 @@ pub fn Source_Of(Name:&str) -> Source {
 	Source::From_Body(format!("Source/{Name}"), SourceFields { Name:Name.to_string() })
 }
 
-impl Row {
-	/// Typed StoredIn Link from this classified row to its Source Container.
-	pub fn Source_Link(&self) -> Common::Notice::Link<Common::Notice::StoredIn> {
-		Common::Notice::Link::<Common::Notice::StoredIn>::New(
-			self.NoticeID.clone(),
-			format!("Source/{}", self.Body.Source),
-			self.Body.Source.clone(),
-		)
-	}
+/// Typed StoredIn Link from this classified row to its Source Container.
+pub fn Source_Link(Row:&Row) -> Common::Notice::Link<Common::Notice::StoredIn> {
+	Common::Notice::Link::<Common::Notice::StoredIn>::New(
+		Row.NoticeID.clone(),
+		format!("Source/{}", Row.Body.Source),
+		Row.Body.Source.clone(),
+	)
 }
 
 /// Builds one classified Container row with NoticeID = the source row ID.
