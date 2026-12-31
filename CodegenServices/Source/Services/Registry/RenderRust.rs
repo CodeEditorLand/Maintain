@@ -1,4 +1,4 @@
-//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
+﻿//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
 //!
 //! ## Contract
 //!
@@ -202,7 +202,7 @@ const {Name}:&[u16] = &[
 		"const fn Build_Registry() -> [Entry; {}] {{
 	let mut Rows:[Entry; {}] = [Entry {{
 		Key:"",
-		Identifier:ServiceIdentifier::{},
+		Identifier:ServiceIdentifier::{{}},
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
@@ -228,7 +228,7 @@ const {Name}:&[u16] = &[
 
 	let mut Rows:[Entry; {}] = [Entry {{
 		Key:"",
-		Identifier:ServiceIdentifier::{},
+		Identifier:ServiceIdentifier::{{}},
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
