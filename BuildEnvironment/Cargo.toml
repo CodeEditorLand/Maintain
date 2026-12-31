@@ -26,6 +26,7 @@ path = "Source/Library.rs"
 # --- Workspace crates ---
 Common = { workspace = true }
 Evidential = { workspace = true }
+Hosted = { workspace = true }
 Runtime = { workspace = true }
 
 # --- External crates ---
