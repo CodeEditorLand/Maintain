@@ -4,8 +4,9 @@
 //!
 //! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain
 //!   handler tree, read every handler export (`pub async fn handle_*`, and the
-//!   ARRT `pub [async] fn Fn` / `Route` exports outside the helper skip table)
-//!   through `DeriveHandler::Handler::Extract::Read::Join::Fn`, sort the rows by wire
+//!   ARRT `pub [async] fn Fn` / `Route` exports classified by dispatcher-derived
+//!   pins and vocabulary/channel resolution) through
+//!   `DeriveHandler::Handler::Extract::Read::Join::Fn`, sort the rows by wire
 //!   name and render the typed Rust `HandlerRegistry.rs` table; the same
 //!   artefact also carries the derived `WIRE_OWNERS` per-wire owner
 //!   classification and `STOCK_CHANNELS` stock main-process channel mapping
@@ -13,9 +14,9 @@
 //!   unmapped stock channel.
 //! - `MUST` derive the rows from `DeriveHandler::Handler::Extract::Read::Join::Fn`,
 //!   never from a regex over the file text (mechanism: the one extract call).
-//! - `MUST` fail on an ARRT module whose wire has no unique vocabulary/channel
-//!   match and no `DeriveHandler::Handler::Override` row (mechanism: the one
-//!   `Extract::Read::Join::Fn` call).
+//! - `MUST` fail on a dispatched ARRT module whose wire is ambiguous or has no
+//!   exact wire and no vocabulary/channel match (mechanism: the one
+//!   `WireTable::Derived` + `Extract::Read::Join::Fn` call).
 //! - `MUST` sort by `WireName` so the output is independent of walk order
 //!   (mechanism: `sort_by`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
@@ -24,11 +25,11 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC`
-//!   and `Common::IPC::Channel` by normalised module name; a module with no
-//!   unique match MUST have an explicit `DeriveHandler::Handler::Override` row, and a
-//!   module with neither fails generation instead of keeping a path-derived
-//!   wire.
+//! - The ARRT wire name resolves through dispatcher-derived pins
+//!   (`Extract::Record::Dispatch::Pins`) first, then
+//!   `Store::Foundation::Vocabulary::IPC` and `Common::IPC::Channel` by
+//!   normalised module name; a module exporting `Fn`/`Route` that is neither
+//!   pinned nor resolvable is a derived helper leaf (no hand skip table).
 //! - Does not verify the router dispatches a derived wire name.
 //!
 //! Because: the registry is a projection of one derived fact family, so the
@@ -40,5 +41,7 @@
 pub mod Constants;
 
 pub mod Fn;
+
+pub mod ModuleSchema;
 
 mod Render;

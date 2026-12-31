@@ -153,8 +153,6 @@ pub const REPORT_ORDER:&[&str] = &[
 	"Surface_Override",
 	"MistDNS",
 	"MistWebSocket",
-	"cocoon",
-	"grove",
 	"ReactorTerminal",
 	"ReactorConfiguration",
 	"ReactorCommands",
@@ -739,46 +737,6 @@ pub const FEATURES:&[FeatureRow] = &[
 		"Opt-in trace measurement",
 	)
 	.Hooks(&["feature-gate-honesty"]),
-
-	FeatureRow::New(
-		"cocoon",
-
-		"Mountain",
-
-		"ExtensionHost",
-
-		Strategy::Cocoon,
-
-		Policy::OptIn,
-
-		"Cocoon tier-gating feature",
-	)
-	.Impl(
-		"Cocoon extension-host tier",
-
-		"Same Cocoon host under ReactorBackend",
-	)
-	.Hooks(&["feature-gate-honesty"]),
-
-	FeatureRow::New(
-		"grove",
-
-		"Mountain",
-
-		"Workbench",
-
-		Strategy::UpstreamTypeScriptShim,
-
-		Policy::OptIn,
-
-		"Grove WASM extension-host tier gate (experimental/unavailable: declared only; no runnable Grove host is launched)",
-	)
-	.Impl(
-		"Unavailable: no runnable Grove host is launched; the Grove crate has a gRPC host server adapter (Grove Host) but no compiled host binary, no extension-host protocol client and Mountain has no Grove spawn path",
-
-		"Unavailable: the same Grove WASM host gap under ReactorBackend",
-	)
-	.Hooks(&["feature-gate-honesty", "grove-worker"]),
 
 	FeatureRow::New(
 		"Telemetry",

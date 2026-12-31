@@ -83,7 +83,7 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 	if Surface_Rows.is_empty() {
 		return Err(String::from(
-			"derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Surface`",
+			"derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Transport`",
 		));
 	}
 

@@ -129,6 +129,9 @@
 //! `Resolve_Expression` reads; `Helpers`, `HelperMacroTokens`, `Resolve`,
 //! `Module_Key` and `Common_Suffix` read and resolve live helper callers.
 
+#[path = "Extract/DomMirror.rs"]
+pub mod DomMirror;
+
 #[path = "Extract/Emit.rs"]
 pub mod Emit;
 

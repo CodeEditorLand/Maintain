@@ -40,7 +40,7 @@ fn Fn() {
 		"CodegenReverse",
 		"CodegenServices",
 		"CodegenSkyBridgeAdapters",
-		"CodegenSurface",
+		"CodegenTransport",
 		"CodegenSync",
 		"CodegenTier",
 		"CodegenTransport",

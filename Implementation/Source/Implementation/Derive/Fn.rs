@@ -29,7 +29,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	if Surface_Rows.is_empty() {
 		return Err(String::from(
-			"implementation: derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Surface`",
+			"implementation: derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Transport`",
 		));
 	}
 
@@ -1804,7 +1804,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
 				String::from(
-					"Element/Maintain/CodegenSurface/Source/Surface/Policy.rs",
+					"Element/Maintain/CodegenTransport/Source/Surface/Policy.rs",
 				),
 				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
@@ -1977,7 +1977,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 
 			Path:String::from(
-				"Element/Maintain/CodegenSurface/Source/Surface/Policy.rs",
+				"Element/Maintain/CodegenTransport/Source/Surface/Policy.rs",
 			),
 
 			Rows:OverrideRows.len(),
@@ -1997,7 +1997,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Status:format!(
 				"Typed policy source; {} = {} Discard / {} Native / {} Relay / {} \
 				 Passthrough; {} Relay rows shadowed by manual tiles; emitted to \
-				 Override/Surface/Surfaces.rs by Maintain.Codegen.Surface",
+				 Generated/Transport/SurfaceDescriptor.rs by Maintain.Codegen.Transport",
 				OverrideRows.len(),
 				OverrideDiscard,
 				OverrideNative,

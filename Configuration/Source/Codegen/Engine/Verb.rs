@@ -91,11 +91,6 @@ pub enum Enum {
 	#[value(name = "Protocol")]
 	Protocol,
 
-	/// Emit the Mountain surface table, contract, module index and override
-	/// mirror from the upstream surface facts and the typed surface policy.
-	#[value(name = "Surface")]
-	Surface,
-
 	/// Emit the Mountain ProviderType language-feature surface map from the
 	/// upstream schema and protocol facts and the typed policy.
 	#[value(name = "LanguageFeatureSurface")]

@@ -404,9 +404,10 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 			ChannelPrefixes:Channel_Prefixes(),
 
-			MountainOwnedRoutes:super::Parse::Pins(
-				Raw.get(MountainOwnedSource).map(String::as_str).unwrap_or(""),
-			),
+			MountainOwnedRoutes:Common::IPC::Channel::Route::Pinned
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect(),
 
 			ShimLevels:super::Parse::ShimLevels(
 				Raw.get(ShimLevelSource).map(String::as_str).unwrap_or(""),

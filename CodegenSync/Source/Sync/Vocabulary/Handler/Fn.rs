@@ -4,14 +4,15 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain handler
 //!   tree, read every handler export (`pub async fn handle_*`, and the ARRT
-//!   `pub [async] fn Fn` / `Route` exports outside the helper skip table)
-//!   through `DeriveHandler::Handler::Extract::Read::Join::Fn`, sort the rows by wire
-//!   name and render the typed Rust `HandlerRegistry.rs` table.
+//!   `pub [async] fn Fn` / `Route` exports classified by dispatcher-derived
+//!   pins and vocabulary/channel resolution) through
+//!   `DeriveHandler::Handler::Extract::Read::Join::Fn`, validate the derived
+//!   module rows through `Handler::ModuleSchema`, sort the rows by wire name
+//!   and render the typed Rust `HandlerRegistry.rs` table.
 //! - `MUST` derive the rows from `DeriveHandler::Handler::Extract::Read::Join::Fn`,
 //!   never from a regex over the file text (mechanism: the one extract call).
-//! - `MUST` fail on an ARRT module whose wire has no unique vocabulary/channel
-//!   match and no `DeriveHandler::Handler::Override` row (mechanism: the one
-//!   `Extract::Join::Fn` call).
+//! - `MUST` fail on a dispatched ARRT module whose wire is ambiguous or has no
+//!   exact wire and no vocabulary/channel match (mechanism: `WireTable::Derived`).
 //! - `MUST` sort by `WireName` so the output is independent of walk order
 //!   (mechanism: `sort_by`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
@@ -20,11 +21,11 @@
 //!
 //! ## Limits
 //!
-//! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC`
-//!   and `Common::IPC::Channel` by normalised module name; a module with no
-//!   unique match MUST have an explicit `DeriveHandler::Handler::Override` row, and a
-//!   module with neither fails generation instead of keeping a path-derived
-//!   wire.
+//! - The ARRT wire name resolves through dispatcher-derived pins
+//!   (`Extract::Record::Dispatch::Pins`) first, then
+//!   `Store::Foundation::Vocabulary::IPC` and `Common::IPC::Channel` by
+//!   normalised module name; a module exporting `Fn`/`Route` that is neither
+//!   pinned nor resolvable is a derived helper leaf (no hand skip table).
 //! - Does not verify the router dispatches a derived wire name.
 
 /// Render the handler registry from the derived handler facts.
@@ -37,14 +38,31 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
 
-	let Wires = ::DeriveHandler::Handler::Extract::Record::WireTable::Fn(
-		&super::super::super::Read::Fn(
-			&LandRoot.join(super::Constants::Vocabulary::Const),
-		)?,
-		&super::super::super::Read::Fn(
-			&LandRoot.join(super::Constants::Channel::Const),
-		)?,
-	);
+	let Vocabulary_Text = super::super::super::Read::Fn(
+		&LandRoot.join(super::Constants::Vocabulary::Const),
+	)?;
+
+	let Channel_Text = super::super::super::Read::Fn(
+		&LandRoot.join(super::Constants::Channel::Const),
+	)?;
+
+	let Dispatcher_Path = LandRoot
+		.join(::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher);
+
+	let Dispatcher_Text = std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
+		Enum::Manifest(format!(
+			"handler: cannot read `{}`: {Why}",
+			Dispatcher_Path.display()
+		))
+	})?;
+
+	let Wires = ::DeriveHandler::Handler::Extract::Record::WireTable::Derived(
+		&Vocabulary_Text,
+		&Channel_Text,
+		&Dispatcher_Text,
+		&Directory,
+	)
+	.map_err(Enum::Manifest)?;
 
 	// Every file is its own read and parse, so the scan runs on the pool and
 	// the handler list is merged in walk order before the stable sort.
@@ -70,6 +88,15 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 	let mut Found:Vec<Record::Struct> = PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
+
+	let Module_Rows = super::ModuleSchema::Rows(
+		&Found,
+		::DeriveHandler::Handler::Extract::Record::Dispatch::Dispatcher,
+	);
+
+	super::ModuleSchema::Validate_Rows(&Module_Rows).map_err(Enum::Manifest)?;
+
+	let _Instances = super::ModuleSchema::Instances(&Module_Rows);
 
 	let Owners = super::super::WireOwner::Fn::Fn(LandRoot, &Found)?;
 

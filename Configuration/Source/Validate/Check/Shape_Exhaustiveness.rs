@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Derives the canonical `Common::Surface::Descriptor::Struct` rows through
+//! - Derives the canonical `Common::Notice::NoticeBody` rows through
 //!   `DeriveTransport::Transport::Fn` and
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`, then checks
 //!   every canonical VS Code shape family has a descriptor row (fail closed):
@@ -585,6 +585,62 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				);
 			}
 
+			let Extra_Context_Keys = Fact
+				.ContextKeys
+				.iter()
+				.filter(|Context| {
+					!Common::Generated::ContextKey::CONTEXT_KEYS
+						.iter()
+						.any(|Key| *Key == Context.ID.as_str())
+				})
+				.count();
+
+			let Shape_Count = |Shape:&str| -> usize {
+				Rows.iter()
+					.filter(|Row| {
+						Row.Source == "Store::Upstream::Contribution"
+							&& Row.Shape == Shape
+					})
+					.count()
+			};
+
+			for (Shape, Expected) in [
+				("ConfigurationKey", Fact.ConfigurationKeys.len()),
+				("View", Fact.Views.len()),
+				("ViewContainer", Fact.ViewContainers.len()),
+				("ContextKey", Extra_Context_Keys),
+				("APIProposal", Fact.APIProposals.len()),
+				("WorkbenchModule", Fact.WorkbenchModules.len()),
+			] {
+				let Actual = Shape_Count(Shape);
+
+				if Actual != Expected {
+					Out.Error(
+						"unrepresented-shape",
+
+						&format!(
+							"contribution shape `{Shape}`: {Actual} SurfaceDescriptor row(s) != {Expected} canonical Contribution row(s)"
+						),
+					);
+				}
+			}
+
+			if !(Total > 0 && Represented == 0) {
+				Out.Pass(
+					"contribution-family-counts",
+
+					&format!(
+						"ConfigurationKey={} View={} ViewContainer={} ContextKey={} APIProposal={} WorkbenchModule={} rows match canonical Contribution counts",
+						Shape_Count("ConfigurationKey"),
+						Shape_Count("View"),
+						Shape_Count("ViewContainer"),
+						Shape_Count("ContextKey"),
+						Shape_Count("APIProposal"),
+						Shape_Count("WorkbenchModule"),
+					),
+				);
+			}
+
 			let mut Missing_Keys:Vec<String> = Vec::new();
 
 			for Context in &Fact.ContextKeys {
@@ -620,25 +676,29 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// --- Upstream version shape ---
 	match Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path) {
 		Ok(Manifest) => {
-			if Manifest.Version.trim().is_empty() {
+			let Version = Manifest.Upstream.Version.clone();
+
+			if Version.trim().is_empty() {
 				Out.Error("version-shape", "fact snapshot has no upstream version");
 			} else {
 				let Represented = Rows.iter().any(|Row| {
-					Row.Source == "Store::Upstream::FactSnapshot"
-						|| Row.Provenance.contains(&Manifest.Version)
+					(Row.Source == "Store::Upstream::FactSnapshot"
+						&& Row.Shape == "Version"
+						&& Row.Member == Version)
+						|| Row.Provenance.contains(&Version)
 				});
 
 				if !Represented {
 					Out.Error(
 						"version-shape",
 
-						&format!("upstream version `{}` is not represented in any SurfaceDescriptor row provenance/source; fold FactSnapshot version/digest provenance into SurfaceDescriptor (task-60/task-70)", Manifest.Version),
+						&format!("upstream version `{Version}` is not represented by a Version SurfaceDescriptor row (Source Store::Upstream::FactSnapshot) or provenance; fold FactSnapshot version/digest provenance into SurfaceDescriptor (task-60/task-70)"),
 					);
 				} else {
 					Out.Pass(
 						"version-shape",
 
-						&format!("upstream version `{}` represented in SurfaceDescriptor", Manifest.Version),
+						&format!("upstream version `{Version}` represented in SurfaceDescriptor"),
 					);
 				}
 			}
@@ -651,30 +711,98 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	match Store::Contract::Command::Read(&Store_Path) {
 		Ok(Commands) => {
 			if !Commands.is_empty() {
-				let Represented = Rows.iter().any(|Row| {
-					Row.Source == "Store::Contract::Command" || Row.Family == "Command"
-				});
+				let mut Unique:BBTreeSet<String> = BBTreeSet::new();
 
-				if !Represented {
+				for Command in &Commands {
+					if !Command.ID.is_empty() {
+						Unique.insert(Command.ID.clone());
+					}
+				}
+
+				let Actual = Rows
+					.iter()
+					.filter(|Row| {
+						Row.Source == "Store::Contract::Command" || Row.Family == "Command"
+					})
+					.count();
+
+				if Actual != Unique.len() {
 					Out.Error(
 						"unrepresented-shape",
 
 						&format!(
-							"{} VS Code command registration rows (Store::Contract::Command) have no SurfaceDescriptor rows; fold commands into DeriveTransport::Transport::Project::SurfaceDescriptor (task-70/task-52)",
-							Commands.len()
+							"{} VS Code command registration rows have {Actual} SurfaceDescriptor Command rows (expected {} unique command ids); fold commands into DeriveTransport::Transport::Project::SurfaceDescriptor (task-70/task-52)",
+							Commands.len(),
+							Unique.len()
 						),
 					);
 				} else {
 					Out.Pass(
 						"commands",
 
-						&format!("{} VS Code command rows represented in SurfaceDescriptor", Commands.len()),
+						&format!("{} VS Code command registrations represented by {} unique Command SurfaceDescriptor rows", Commands.len(), Unique.len()),
 					);
 				}
 			}
 		},
 
 		Err(Why) => Out.Error("commands", &format!("Store::Contract::Command: {Why}")),
+	}
+
+	// --- Menu items and keybinding rules ---
+	match Store::Inventory::Menu::Read(&Store_Path) {
+		Ok(Menu_Rows) => {
+			let Actual = Rows
+				.iter()
+				.filter(|Row| {
+					Row.Source == "Store::Inventory::Menu" && Row.Shape == "Menu"
+				})
+				.count();
+
+			if Actual != Menu_Rows.len() {
+				Out.Error(
+					"unrepresented-shape",
+
+					&format!("{} VS Code menu append rows have {Actual} SurfaceDescriptor Menu rows; fold menus into DeriveTransport::Transport::Project::SurfaceDescriptor (task-70/task-52)", Menu_Rows.len()),
+				);
+			} else if !Menu_Rows.is_empty() {
+				Out.Pass(
+					"contribution-menu",
+
+					&format!("{} VS Code menu append rows mapped to SurfaceDescriptor", Menu_Rows.len()),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("contribution-menu", &format!("Store::Inventory::Menu: {Why}")),
+	}
+
+	match Store::Inventory::Keybinding::Read(&Store_Path) {
+		Ok(Keybinding_Rows) => {
+			let Actual = Rows
+				.iter()
+				.filter(|Row| {
+					Row.Source == "Store::Inventory::Keybinding"
+						&& Row.Shape == "Keybinding"
+				})
+				.count();
+
+			if Actual != Keybinding_Rows.len() {
+				Out.Error(
+					"unrepresented-shape",
+
+					&format!("{} VS Code keybinding rows have {Actual} SurfaceDescriptor Keybinding rows; fold keybindings into DeriveTransport::Transport::Project::SurfaceDescriptor (task-70/task-52)", Keybinding_Rows.len()),
+				);
+			} else if !Keybinding_Rows.is_empty() {
+				Out.Pass(
+					"contribution-keybinding",
+
+					&format!("{} VS Code keybinding rows mapped to SurfaceDescriptor", Keybinding_Rows.len()),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("contribution-keybinding", &format!("Store::Inventory::Keybinding: {Why}")),
 	}
 
 	// --- vscode.d.ts declared schema kinds (TypeShape/taxonomy or descriptor representation) ---

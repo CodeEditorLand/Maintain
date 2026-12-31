@@ -27,7 +27,7 @@
 //! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
 //!   the Rust compile happens in Mountain.
 //! - Does not touch the surface table, contract, module index or RPC outputs;
-//!   `CodegenSurface::Surface` and `CodegenProtocol::Protocol` own
+//!   `CodegenTransport::Output::Transport::SurfaceDescriptor` and `CodegenProtocol::Protocol` own
 //!   those.
 //! - Single output stays on shared `Emit::Skip::Fn`/`Emit::Write`; the
 //!   TokenStream renderer is intentionally serial because

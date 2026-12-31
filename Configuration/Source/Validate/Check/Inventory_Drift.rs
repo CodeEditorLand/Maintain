@@ -47,9 +47,9 @@
 //!   throws on a missing or ambiguous route fact at load), so it is not
 //!   restated here; the generated reverse artifacts own that parity.
 //! - Generated table digests are not recomputed; row sets are compared.
-//! - The handler helper allowlist `DeriveHandler::Handler::Extract::Contract::Skip` is
-//!   an authored decomposition list, not a fact projection, and is not
-//!   classified here.
+//! - Handler helper-module exclusion is derived from the Mountain dispatcher
+//!   pins and vocabulary/channel resolution (`DeriveHandler::Handler::Extract::Record::Dispatch`),
+//!   so there is no authored helper allowlist to classify here.
 
 /// Run every inventory drift check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {

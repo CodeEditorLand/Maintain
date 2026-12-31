@@ -72,6 +72,8 @@ pub mod Reload_Lifecycle;
 
 pub mod Surface_Descriptor;
 
+pub mod Surface_Capability;
+
 pub mod Runtime_Ts;
 
 pub mod Session_Scope;

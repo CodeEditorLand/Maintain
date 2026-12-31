@@ -7,9 +7,10 @@
 //!   `Render::Template::Fill` with a shared segment pool over the `EmittedFrom`
 //!   emitter paths, one path table of segment indices, the channel name tuple
 //!   and positional rows (`[NameIndex, EmittedFromPathIndices,
-//!   ListenedFromSky]`) decoded at load. The exported `SkyChannelName` union,
-//!   `SkyChannels` rows (names, emitter paths, listener flag, order) and
-//!   `SkyChannelCount` are unchanged; the repeated path prefixes and per-row
+//!   ListenedFromSky, DomMirrorIndex]`) decoded at load. The exported
+//!   `SkyChannelName` union, `SkyChannels` rows (names, emitter paths,
+//!   listener flag, DomMirror DOM event name, order) and `SkyChannelCount`
+//!   are emitted from the same rows; the repeated path prefixes and per-row
 //!   field names are no longer emitted.
 //! - `MUST` run only on a pre-render miss: `Sync::Run::Fn` scans the rows
 //!   through `Rows::Fn`, probes `Emit::Skip::Begin` on the canonical row digest
@@ -34,6 +35,10 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 	let mut Names:Vec<String> = Vec::new();
 
 	let mut Name_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	let mut DomMirrors:Vec<String> = Vec::new();
+
+	let mut DomMirror_Index:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Rows:Vec<String> = Vec::new();
 
@@ -68,8 +73,14 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 			Path_IDs.push(Path_ID);
 		}
 
+		let DomMirror = Intern(
+			&mut DomMirrors,
+			&mut DomMirror_Index,
+			&Each.DomMirror,
+		);
+
 		Rows.push(format!(
-			"\t[{}, [{}], {}],",
+			"\t[{}, [{}], {}, {}],",
 			Name,
 			Path_IDs
 				.iter()
@@ -77,6 +88,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 				.collect::<Vec<String>>()
 				.join(", "),
 			u8::from(Each.ListenedFromSky),
+			DomMirror,
 		));
 	}
 
@@ -86,6 +98,9 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 	let Name_Lines:Vec<String> =
 		Names.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
+	let DomMirror_Lines:Vec<String> =
+		DomMirrors.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
+
 	let Count = Found.len().to_string();
 
 	let Segments_Text = Segment_Lines.join("\n");
@@ -93,6 +108,8 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 	let Paths_Text = Paths.join("\n");
 
 	let Names_Text = Name_Lines.join("\n");
+
+	let DomMirrors_Text = DomMirror_Lines.join("\n");
 
 	let Rows_Text = Rows.join("\n");
 
@@ -102,6 +119,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 			("SEGMENTS", Segments_Text.as_str()),
 			("PATHS", Paths_Text.as_str()),
 			("NAMES", Names_Text.as_str()),
+			("DOMMIRRORS", DomMirrors_Text.as_str()),
 			("ROWS", Rows_Text.as_str()),
 			("COUNT", Count.as_str()),
 		],

@@ -30,7 +30,7 @@ fn Fn() {
 	let Dts_Rows =
 		Store::Upstream::VSCodeDTSSurface::Read(&Store_Path).expect("vscode.d.ts rows");
 
-	let Capability_Rows:Vec<&Common::Surface::Descriptor::Struct> = Rows
+	let Capability_Rows:Vec<&Common::Notice::NoticeBody> = Rows
 		.iter()
 		.filter(|Row| Row.Family == "DisabledCapability")
 		.collect();
@@ -82,7 +82,7 @@ fn Fn() {
 	let Configuration_Keys = Store::Upstream::ContributionConfigurationKey::Read(&Store_Path)
 		.expect("configuration key rows");
 
-	let Policy_Rows:Vec<&Common::Surface::Descriptor::Struct> = Rows
+	let Policy_Rows:Vec<&Common::Notice::NoticeBody> = Rows
 		.iter()
 		.filter(|Row| Row.Family == "SettingsPolicy")
 		.collect();

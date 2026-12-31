@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Derives the canonical `Common::Surface::Descriptor::Struct` rows through
+//! - Derives the canonical `Common::Notice::NoticeBody` rows through
 //!   `DeriveTransport::Transport::Fn` and
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` and validates
 //!   every row through `Common::Surface::Validate::Rows`.
@@ -438,16 +438,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let _ = CountMarker;
 
-			for (Path, Fresh) in [
-				(
-					"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
-					Catalog.Render_Rust(),
-				),
-				(
-					"Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts",
-					Catalog.Render_Ts(),
-				),
-			] {
+			for (Path, Fresh) in [(
+				"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
+				Catalog.Render_Rust(),
+			)] {
 				match Hosted::Scan::File::Text(&Root.join(Path)) {
 					Ok(Text) if Text == Fresh => Out.Pass(
 						"type-shape-projection",

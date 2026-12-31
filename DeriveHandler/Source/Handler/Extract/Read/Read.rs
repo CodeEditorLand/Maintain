@@ -49,8 +49,7 @@ pub fn Fn(
 			.map(|Module| {
 				format!(
 					"{Path}: unresolved ARRT wire for module `{Module}` (no \
-					 unique vocabulary/channel match and no \
-					 DeriveHandler::Handler::Override row)"
+					 unique vocabulary/channel match and no dispatcher pin)"
 				)
 			})
 			.collect());
@@ -64,6 +63,5 @@ use crate::Handler::{
 		Read::ModuleOf::Fn as ModuleOf,
 		Record::{Collector::Struct as Collector, Wires::Struct as Wires},
 	},
-	Override,
 	Project::{Handler, Wire},
 };

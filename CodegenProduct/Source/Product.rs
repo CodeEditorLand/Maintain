@@ -36,4 +36,6 @@ pub mod Production;
 
 pub mod Read;
 
+pub mod RestBundle;
+
 pub mod Struct;

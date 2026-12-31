@@ -82,8 +82,37 @@ pub fn Fn(_Root:&Path) -> Result<Output, String> {
 		Decisions.insert(format!("{}/{}", Each.Kind, Each.Key), Each);
 	}
 
-	let Summary =
-		Summary { OperationClasses:Operation_Classes, Total:Decisions.len() };
+	let mut ChannelRouteSwallows:usize = 0;
+
+	let mut ChannelRouteTiers:usize = 0;
+
+	let mut ChannelRouteAliases:usize = 0;
+
+	for Each in Policy::Channel_Route_Decisions() {
+		match Each.Kind.as_str() {
+			"ChannelRouteSwallow" => ChannelRouteSwallows += 1,
+
+			"ChannelRouteTier" => ChannelRouteTiers += 1,
+
+			"ChannelRouteAlias" => ChannelRouteAliases += 1,
+
+			_ => {},
+		}
+
+		Decisions.insert(format!("{}/{}", Each.Kind, Each.Key), Each);
+	}
+
+	let Summary = Summary {
+		OperationClasses:Operation_Classes,
+
+		ChannelRouteSwallows,
+
+		ChannelRouteTiers,
+
+		ChannelRouteAliases,
+
+		Total:Decisions.len(),
+	};
 
 	let mut Output = Output {
 		Schema:String::from(super::Model::Schema),
@@ -183,6 +212,32 @@ pub fn Validate_Fn(Output:&Output) -> Vec<Finding> {
 		});
 	}
 
+	for (Kind, Expected) in [
+		("ChannelRouteSwallow", Output.Summary.ChannelRouteSwallows),
+		("ChannelRouteTier", Output.Summary.ChannelRouteTiers),
+		("ChannelRouteAlias", Output.Summary.ChannelRouteAliases),
+	] {
+		let Actual = Output
+			.Decisions
+			.values()
+			.filter(|Each| Each.Kind == Kind)
+			.count();
+
+		if Expected != Actual {
+			Findings.push(Finding {
+				Severity:String::from("Error"),
+
+				Code:String::from("decision-summary-drift"),
+
+				Message:format!(
+					"summary {Kind}={Expected} but rows={Actual}"
+				),
+
+				Subject:String::from("Summary"),
+			});
+		}
+	}
+
 	Findings
 }
 
@@ -210,6 +265,15 @@ impl DerivationDomain for Domain {
 			Part::Bare(
 				Input.Root.join("Substrate/Hosted/Source/Backoff/Policy.rs"),
 			),
+			Part::Bare(Input.Root.join(
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
+			)),
+			Part::Bare(Input.Root.join(
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
+			)),
+			Part::Bare(Input.Root.join(
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
+			)),
 		];
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(

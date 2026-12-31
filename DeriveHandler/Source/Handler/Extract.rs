@@ -11,15 +11,15 @@
 //!   name.
 //! - `MUST` recognise the symbol by its syntax (`syn::ItemFn`, `pub`
 //!   visibility, name), never by regex (mechanism: `syn` visitor).
-//! - `MUST` ignore a module listed by `Contract::Skip`; decomposition moved
-//!   shared helper leaves to public `Fn`/`Route` exports that are not ARRT
-//!   handlers.
+//! - `MUST` treat an ARRT export that is neither dispatcher-pinned nor
+//!   vocabulary/channel-resolvable as a derived helper leaf (skip it); no hand
+//!   skip list exists.
 //! - `MUST` keep the declaration order of the file (mechanism: `Vec`).
 //! - Refuses a source that does not parse with `Err(Vec<String>)` prefixed with
 //!   `Path` (mechanism: `Result`).
-//! - `MUST` refuse an ARRT export whose module has no unique vocabulary/channel
-//!   match and no `DeriveHandler::Handler::Override` row (mechanism: the `Unresolved`
-//!   collector and `Join`'s `Result`).
+//! - `MUST` refuse a dispatched ARRT module whose wire is ambiguous or has no
+//!   exact wire and no vocabulary/channel match (mechanism: `Record::Dispatch::Pins`
+//!   and `Join`'s `Result`).
 //!
 //! ## Limits
 //!
@@ -29,9 +29,9 @@
 //!   `Wires` table built from `Store::Foundation::Vocabulary::IPC` and
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
 //!   `LocalPTYCreateProcess` matches `Local_PTY_Create_Process`), trying the
-//!   whole module path and then each shorter suffix, then through the explicit
-//!   `DeriveHandler::Handler::Override` table (which wins over a suffix match), and
-//!   refuses a module with neither rather than inventing a path-derived wire.
+//!   whole module path and then each shorter suffix, with dispatcher-derived
+//!   pins (`Record::Dispatch::Pins`) winning over a suffix match; a module
+//!   with neither is a derived helper leaf rather than a path-derived wire.
 //! - Does not descend into trait default bodies or closures; only item
 //!   functions (including those nested in modules and `impl` blocks).
 //!

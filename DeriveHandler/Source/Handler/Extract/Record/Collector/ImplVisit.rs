@@ -6,13 +6,12 @@
 //!   per public item function: a legacy `pub async fn handle_*` symbol with the
 //!   wire name `Project::Wire` derives, and a Mountain ARRT `pub [async] fn Fn`
 //!   / `pub [async] fn Route` export under `WindServiceHandlers` with its
-//!   `::`-joined module path and resolved, pinned or path-derived wire name.
-//! - `MUST` refuse an ARRT export whose module has no unique vocabulary/channel
-//!   match and no `DeriveHandler::Handler::Override` row by collecting it in
-//!   `Unresolved`.
-//! - `MUST` ignore an export in a module listed by
-//!   `DeriveHandler::Handler::Extract::Contract::Skip`; those are shared helper leaves
-//!   that export a public `Fn`/`Route` but are not ARRT handler modules.
+//!   `::`-joined module path and resolved, dispatcher-pinned or path-derived
+//!   wire name.
+//! - `MUST` resolve an ARRT export's wire through the dispatcher-derived
+//!   `Wires::Pins` first, then the vocabulary/channel table (`Wires::Resolve`),
+//!   and otherwise treat the module as a derived helper leaf (skip it); no
+//!   hand-maintained skip or override list exists.
 //! - `MUST` keep declaration order (mechanism: `Vec` push order).
 //!
 //! ## Limits
@@ -42,39 +41,32 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 				}
 			} else if Exports.contains(&Name.as_str()) {
 				if let Some(Module) = &self.Module {
-					if Skip.contains(&Module.as_str()) {
-						return;
-					}
-
 					let Resolved = match self.Wires {
-						Some(Wires) => {
-							match crate::Handler::Override::Fn::Fn(Module) {
-								Some(Wire) => Some(Wire.to_string()),
+						Some(Wires) => match Wires.Pins.get(Module) {
+							Some(Wire) => Some(Wire.clone()),
 
-								None => Wires.Resolve(Module),
-							}
+							None => Wires.Resolve(Module),
 						},
 
 						None => Some(WireOf(Module)),
 					};
 
-					match Resolved {
-						Some(WireName) => {
-							self.Found.push(Handler::Struct {
-								FunctionName:Name,
+					let Some(WireName) = Resolved else {
+						// Derived helper leaf: exports Fn/Route but is neither
+						// dispatched by the Mountain dispatcher nor resolvable
+						// through the vocabulary/channel table.
+						return;
+					};
 
-								WireName,
+					self.Found.push(Handler::Struct {
+						FunctionName:Name,
 
-								File:self.File.clone(),
+						WireName,
 
-								Module:Module.clone(),
-							});
-						},
+						File:self.File.clone(),
 
-						None => {
-							self.Unresolved.push(Module.clone());
-						},
-					}
+						Module:Module.clone(),
+					});
 				}
 			}
 		}
@@ -85,10 +77,9 @@ impl<'ast> syn::visit::Visit<'ast> for Struct<'_> {
 
 use crate::Handler::{
 	Extract::{
-		Contract::{Exports::Const as Exports, Skip::Const as Skip},
+		Contract::Exports::Const as Exports,
 		Read::WireOf::Fn as WireOf,
 		Record::Collector::Struct,
 	},
-	Override,
 	Project::{Handler, Wire},
 };

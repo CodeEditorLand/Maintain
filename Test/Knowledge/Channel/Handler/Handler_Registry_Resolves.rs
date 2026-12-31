@@ -17,7 +17,20 @@ fn Fn() {
 	)
 	.expect("the channel table is readable");
 
-	let Wires = HandlerExtract::Record::WireTable::Fn(&Vocabulary, &Channel);
+	let Land = Root.join("../..");
+
+	let Dispatcher = std::fs::read_to_string(
+		Land.join(HandlerExtract::Record::Dispatch::Dispatcher),
+	)
+	.expect("the Mountain dispatcher is readable");
+
+	let Wires = HandlerExtract::Record::WireTable::Derived(
+		&Vocabulary,
+		&Channel,
+		&Dispatcher,
+		&Land.join("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers"),
+	)
+	.expect("the dispatcher pins derive");
 
 	let Rows =
 		DeriveTransport::Transport::Extract::Entry::Handlers::Fn(&Root.join("../.."))

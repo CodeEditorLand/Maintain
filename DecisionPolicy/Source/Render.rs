@@ -83,6 +83,42 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	Out.push_str("\nexport const ResolveOperationClass = (Class: string): OperationClassDecision => {\n\tconst Row = OperationClasses[Class];\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Unknown operation class: ${Class}`);\n\t}\n\n\treturn Row;\n};\n");
 
+	Out.push_str("export const ChannelRouteSwallows: readonly (readonly [string, string, string])[] = [\n");
+
+	for Row in Rows(Output, "ChannelRouteSwallow") {
+		let _ = write!(
+			Out,
+			"\t[{}, {}, {}],\n",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Channel"))),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Kind"))),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner")))
+		);
+	}
+
+	Out.push_str("];\n\nexport const ChannelRouteTiers: readonly (readonly [string, string])[] = [\n");
+
+	for Row in Rows(Output, "ChannelRouteTier") {
+		let _ = write!(
+			Out,
+			"\t[{}, {}],\n",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Capability")))
+		);
+	}
+
+	Out.push_str("];\n\nexport const ChannelRouteAliases: readonly (readonly [string, string])[] = [\n");
+
+	for Row in Rows(Output, "ChannelRouteAlias") {
+		let _ = write!(
+			Out,
+			"\t[{}, {}],\n",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix")))
+		);
+	}
+
+	Out.push_str("];\n");
+
 	Out
 }
 
@@ -120,9 +156,58 @@ pub fn Rust(Output:&Output) -> String {
 
 	Out.push_str("pub fn Operation_Timeout_Milliseconds(Class:&str) -> Option<u64> {\n\tOPERATION_CLASSES.iter().find(|Row| Row.0 == Class).map(|Row| Row.1)\n}\n\n");
 
-	Out.push_str("pub fn Operation_Retry_Milliseconds(Class:&str) -> Option<u64> {\n\tOPERATION_CLASSES.iter().find(|Row| Row.0 == Class).map(|Row| Row.2)\n}\n");
+	Out.push_str("pub fn Operation_Retry_Milliseconds(Class:&str) -> Option<u64> {\n\tOPERATION_CLASSES.iter().find(|Row| Row.0 == Class).map(|Row| Row.2)\n}\n\n");
+
+	Out.push_str("/// (Channel, Kind, Owner) channel route swallow policy rows\npub const CHANNEL_ROUTE_SWALLOWS:&[(&str, &str, &str)] = &[\n");
+
+	for Row in Rows(Output, "ChannelRouteSwallow") {
+		let _ = write!(
+			Out,
+			"\t({}, {}, {}),\n",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Channel"))),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Kind"))),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Owner")))
+		);
+	}
+
+	Out.push_str("];\n\n/// (Prefix, Capability) channel route tier policy rows\npub const CHANNEL_ROUTE_TIERS:&[(&str, &str)] = &[\n");
+
+	for Row in Rows(Output, "ChannelRouteTier") {
+		let _ = write!(
+			Out,
+			"\t({}, {}),\n",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Capability")))
+		);
+	}
+
+	Out.push_str("];\n\n/// (Channel, Prefix) channel route alias policy rows\npub const CHANNEL_ROUTE_ALIASES:&[(&str, &str)] = &[\n");
+
+	for Row in Rows(Output, "ChannelRouteAlias") {
+		let _ = write!(
+			Out,
+			"\t({}, {}),\n",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Parse_Field(&Row.Value, "Prefix")))
+		);
+	}
+
+	Out.push_str("];\n");
 
 	Out
+}
+
+/// Extract one `Name=Value` field from a decision value string.
+fn Parse_Field(Value:&str, Name:&str) -> String {
+	for Part in Value.split(';') {
+		if let Some(Rest) = Part.strip_prefix(Name) {
+			if let Some(Text) = Rest.strip_prefix('=') {
+				return Text.to_string();
+			}
+		}
+	}
+
+	String::new()
 }
 
 /// Build the two typed projection artifacts under `Input.Root`.

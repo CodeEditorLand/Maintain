@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `Struct`: The vocabulary and channel wire strings an ARRT handler can
-//!   resolve to.
+//!   resolve to, plus the dispatcher-derived `Pins` (module path -> exact wire)
+//!   and the derived helper classification (a module exporting `Fn`/`Route`
+//!   that is neither pinned nor resolvable is a helper leaf, not an ARRT
+//!   handler).
 //!
 //! ## Limits
 //!
@@ -22,6 +25,10 @@
 pub struct Struct {
 	/// Normalised name to exact wire string.
 	pub Map:BBTreeMap<String, String>,
+
+	/// Dispatcher-derived module path to exact wire pins (one source fact per
+	/// `Compositional::Trigger!` arm; replaces the removed hand override table).
+	pub Pins:BBTreeMap<String, String>,
 }
 
 #[path = "Wires/Resolve.rs"]

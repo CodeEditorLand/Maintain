@@ -1,39 +1,73 @@
-//! # Test::Knowledge::Channel::Handler::Handler_Unresolved_Refused: An ARRT module with neither a vocabulary/channel match nor an override row
+//! # Test::Knowledge::Channel::Handler::Handler_Unresolved_Refused: Derived dispatcher pins refuse ambiguous/no-wire arms and helper leaves are derived
 
-/// An ARRT module with neither a vocabulary/channel match nor an override row
-/// is refused; an override row resolves the module explicitly.
+/// Derived dispatcher pins refuse a module pinned to two different wires and a
+/// dispatched module with no exact wire and no vocabulary match; an ARRT export
+/// that is neither pinned nor resolvable is a derived helper leaf (no hand
+/// skip list), and an explicit dispatcher pin resolves the module.
 #[test]
 fn Fn() {
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
 	let Empty = HandlerExtract::Record::WireTable::Fn("", "");
 
-	assert!(
-		HandlerExtract::Read::Join::Fn(
-			"pub async fn Fn() {}\n",
-			&format!("{Base}/NoSuchModule.rs"),
-			&Empty,
-		)
-		.is_err(),
-		"an ARRT module with neither a vocabulary/channel match nor an override \
-		 row must fail generation"
-	);
-
-	let Pinned = HandlerExtract::Read::Join::Fn(
+	let Helper = HandlerExtract::Read::Join::Fn(
 		"pub async fn Fn() {}\n",
-		&format!("{Base}/Utilities/LocalhostURL/Get.rs"),
+		&format!("{Base}/NoSuchHelperModule.rs"),
 		&Empty,
 	)
-	.expect("an explicit override row resolves the module");
+	.expect("an unpinned/unresolvable ARRT export is a derived helper leaf");
 
-	assert_eq!(Pinned.len(), 1);
+	assert!(Helper.is_empty());
 
-	assert_eq!(Pinned[0].WireName, "utilities:localhostURL:get");
+	let Dispatcher = "Compositional::Trigger! { Match: command.as_str(), Rows: { \"one:wire\" => SomeHandler().await, \"two:wire\" => SomeHandler().await, } }";
+
+	let Modules = vec!["Some::Handler".to_string()];
+
+	let Ambiguous = HandlerExtract::Record::Dispatch::Pins(
+		Dispatcher,
+		"",
+		&Modules,
+		&|_| None,
+	);
+
+	assert!(Ambiguous.is_err(), "two wires for one module must fail generation");
+
+	let NoWire = "Compositional::Trigger! { Match: command.as_str(), Rows: { prefix if command.starts_with(\"x:\") => SomeHandler().await, } }";
+
+	assert!(
+		HandlerExtract::Record::Dispatch::Pins(NoWire, "", &Modules, &|_| None).is_err(),
+		"a dispatched module with no exact wire and no vocabulary match must fail generation"
+	);
+
+	let Pinned = HandlerExtract::Record::Dispatch::Pins(
+		"Compositional::Trigger! { Match: command.as_str(), Rows: { \"utilities:localhostURL:get\" => LocalhostURLGet().await, } }",
+		"",
+		&Modules,
+		&|_| None,
+	);
+
+	assert!(Pinned.is_err(), "an unresolved alias is not a pin");
+
+	let Wires = HandlerExtract::Record::WireTable::Fn("", "");
+
+	let mut Pinned_Wires = Wires;
+
+	Pinned_Wires
+		.Pins
+		.insert("Utilities::LocalhostURL::Get".to_string(), "utilities:localhostURL:get".to_string());
+
+	let Resolved = HandlerExtract::Read::Join::Fn(
+		"pub async fn Fn() {}\n",
+		&format!("{Base}/Utilities/LocalhostURL/Get.rs"),
+		&Pinned_Wires,
+	)
+	.expect("a dispatcher pin resolves the module");
+
+	assert_eq!(Resolved.len(), 1);
+
+	assert_eq!(Resolved[0].WireName, "utilities:localhostURL:get");
 }
 
 use std::path::PathBuf;
 
-use ::CodegenSync::Sync::Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror};
-use ::DeriveChannel::{Channel::Extract};
 use ::DeriveHandler::{Handler::Extract as HandlerExtract};
-use ::DeriveSkyChannel::{SkyChannel::Extract as SkyChannelExtract};

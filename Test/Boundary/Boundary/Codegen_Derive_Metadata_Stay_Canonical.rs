@@ -719,7 +719,7 @@ const Renderer_Identities:&[(&str, &str)] = &[
 	("CodegenReverse", "Codegen::Generator::Reverse::Render/1"),
 	("CodegenServices", "Codegen::Generator::Services::Registry::RenderRust/1"),
 	("CodegenSkyBridgeAdapters", "Codegen::Generator::SkyBridgeAdapters::Render/1"),
-	("CodegenSurface", "Codegen::Generator::Surface::Render::Contract/1"),
+	("CodegenTransport", "Codegen::Output::Transport::SurfaceDescriptor::RenderRust/1"),
 	("CodegenSync", "Codegen::Sync::Registry::Channel::RenderCompact/1"),
 	("CodegenTerminalRegistry", "Codegen::Generator::TerminalRegistry::RenderRust/1"),
 	("CodegenTier", "Codegen::Output::Tier::Render/1"),

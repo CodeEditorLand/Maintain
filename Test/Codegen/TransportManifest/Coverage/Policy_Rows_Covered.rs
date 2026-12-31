@@ -7,7 +7,7 @@
 fn Fn() {
 	let Rows = crate::Support::DescriptorRows::Fn();
 
-	let Swallow:Vec<&Common::Surface::Descriptor::Struct> = Rows
+	let Swallow:Vec<&Common::Notice::NoticeBody> = Rows
 		.iter()
 		.filter(|Row| Row.Family == "SwallowPolicy")
 		.collect();
@@ -54,7 +54,7 @@ fn Fn() {
 		);
 	}
 
-	let SkyEvent:Vec<&Common::Surface::Descriptor::Struct> = Rows
+	let SkyEvent:Vec<&Common::Notice::NoticeBody> = Rows
 		.iter()
 		.filter(|Row| Row.Family == "SkyEvent")
 		.collect();
@@ -84,18 +84,18 @@ fn Fn() {
 		assert_eq!(Row.TypeSignature, format!("SkyEvent<{}>", Row.Member));
 	}
 
-	let Disable:Vec<&Common::Surface::Descriptor::Struct> = Rows
+	let Disable:Vec<&Common::Notice::NoticeBody> = Rows
 		.iter()
 		.filter(|Row| Row.Family == "DisablePolicy")
 		.collect();
 
-	let Witness:Vec<&Common::Surface::Descriptor::Struct> = Disable
+	let Witness:Vec<&Common::Notice::NoticeBody> = Disable
 		.iter()
 		.copied()
 		.filter(|Row| Row.Shape == "DisableWitness")
 		.collect();
 
-	let Retained:Vec<&Common::Surface::Descriptor::Struct> = Disable
+	let Retained:Vec<&Common::Notice::NoticeBody> = Disable
 		.iter()
 		.copied()
 		.filter(|Row| Row.Shape == "DisableRetained")
@@ -140,7 +140,7 @@ fn Fn() {
 		assert_eq!(Row.Source, "Common::Disable::Policy", "disable decision source");
 	}
 
-	let Reverse:Vec<&Common::Surface::Descriptor::Struct> = Rows
+	let Reverse:Vec<&Common::Notice::NoticeBody> = Rows
 		.iter()
 		.filter(|Row| Row.Family == "Reverse")
 		.collect();

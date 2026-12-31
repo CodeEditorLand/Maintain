@@ -29,7 +29,7 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 	assert_eq!(Output.Version, super::Model::Version);
 
-	assert_eq!(Output.Version, "decision-policy/3");
+	assert_eq!(Output.Version, "decision-policy/4");
 
 	assert_eq!(
 		Output
@@ -41,9 +41,16 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 	);
 
 	for Row in Output.Decisions.values() {
-		assert_eq!(
-			Row.Kind, "OperationClass",
-			"unexpected decision family {}",
+		assert!(
+			matches!(
+				Row.Kind.as_str(),
+				"OperationClass"
+					| "ChannelRouteSwallow"
+					| "ChannelRouteTier"
+					| "ChannelRouteAlias"
+			),
+			"unexpected decision family {} {}",
+			Row.Kind,
 			Row.Key
 		);
 
@@ -79,7 +86,46 @@ fn Fn_Derives_Only_Operation_Class_Decisions() {
 
 	assert_eq!(Output.Summary.Total, Output.Decisions.len());
 
-	assert_eq!(Output.Summary.Total, 23);
+	assert_eq!(Output.Summary.Total, 92);
+
+	assert_eq!(Output.Summary.ChannelRouteSwallows, 41);
+
+	assert_eq!(Output.Summary.ChannelRouteTiers, 20);
+
+	assert_eq!(Output.Summary.ChannelRouteAliases, 8);
+
+	assert_eq!(
+		Output.Summary.ChannelRouteSwallows,
+		Common::IPC::Channel::Route::Swallow.len()
+	);
+
+	assert_eq!(
+		Output.Summary.ChannelRouteTiers,
+		Common::IPC::Channel::Route::Tier.len()
+	);
+
+	assert_eq!(
+		Output.Summary.ChannelRouteAliases,
+		Common::IPC::Channel::Route::Alias.len()
+	);
+
+	assert_eq!(
+		Output
+			.Decisions
+			.get("ChannelRouteTier/storage")
+			.expect("channel route tier row")
+			.Value,
+		"Capability=Storage"
+	);
+
+	assert_eq!(
+		Output
+			.Decisions
+			.get("ChannelRouteAlias/localGit")
+			.expect("channel route alias row")
+			.Value,
+		"Prefix=git"
+	);
 
 	assert_eq!(Output.Findings, Vec::new());
 }

@@ -23,6 +23,9 @@ pub struct Struct {
 
 	/// Whether Sky has a listener for the channel.
 	pub ListenedFromSky:bool,
+
+	/// The generated DOM mirror `cel:*` event name, or empty when none.
+	pub DomMirror:String,
 }
 
 use serde::{Deserialize, Serialize};

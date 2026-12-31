@@ -130,7 +130,7 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/CodegenReverse/Source",
 	"Element/Maintain/CodegenServices/Source",
 	"Element/Maintain/CodegenSkyBridgeAdapters/Source",
-	"Element/Maintain/CodegenSurface/Source",
+	"Element/Maintain/CodegenTransport/Source",
 	"Element/Maintain/CodegenTerminalRegistry/Source",
 	"Element/Maintain/CodegenURISchemeRegistry/Source",
 	"Element/Maintain/CodegenValueConverters/Source",

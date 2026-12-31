@@ -25,6 +25,8 @@ pub fn Fn(
 				ListenedFromSky:false,
 
 				Name:Each.Name.clone(),
+
+				DomMirror:String::new(),
 			}
 		});
 
@@ -43,6 +45,8 @@ pub fn Fn(
 					ListenedFromSky:false,
 
 					Name:Each.Name.clone(),
+
+					DomMirror:String::new(),
 				}
 			})
 			.ListenedFromSky = true;

@@ -72,6 +72,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		std::slice::from_ref(&Model),
 	);
 
+	::DeriveTransport::Transport::Project::SurfaceRows::Ensure(LandRoot)
+		.map_err(|Why| Enum::Manifest(format!("surface-rows: {Why}")))?;
+
 	let SurfaceRows =
 		::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, LandRoot)
 			.map_err(|Why| Enum::Manifest(format!("surface-descriptor: {Why}")))?;
@@ -100,6 +103,18 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		"type-shape-catalog",
 		&TypeShape_Catalog.Rows,
 	);
+
+	let Process_Rows = ::DeriveTransport::Transport::Project::Process::Fn(LandRoot)
+		.map_err(|Why| Enum::Manifest(format!("process: {Why}")))?;
+
+	Common::Surface::Schema::ProcessGraph::Coverage_Gate(&Process_Rows, &["MainThreadProtocol", "SurfaceDescriptor", "ExtensionAPI"])
+		.map_err(|Why| Enum::Manifest(format!("process-coverage: {Why}")))?;
+
+	let Process_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows("process", &Process_Rows);
+
+	let ProcessRustPath = LandRoot.join("Element/Mountain/Configuration/Generated/Transport/Process.rs");
+
+	let ProcessTsPath = LandRoot.join("Element/Wind/Source/Transport/Generated/Process.ts");
 
 	let SurfaceRustPath = LandRoot.join(
 		"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
@@ -180,15 +195,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				}),
 			},
 			::CodegenOutput::Output::Batch::Job {
-				At: LandRoot.join("Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts"),
+				At: ProcessRustPath,
 				Producer: super::Constants::Producer::Const,
-				Renderer: "Codegen::Output::Transport::TypeShape::RenderTs/1",
-				Material: TypeShape_Material,
+				Renderer: "Codegen::Output::Transport::Process::RenderRust/1",
+				Material: Process_Material.clone(),
 				Render: Box::new(|| {
-					Ok(::DeriveTransport::Transport::Project::TypeShape::Render_Ts(LandRoot)
-						.map_err(|Why| Enum::Manifest(format!("type-shape-catalog: {Why}")))?
-						.into_bytes())
+					let ProcessRust = ::DeriveTransport::Transport::Project::Process::RenderRust(&Process_Rows);
+					syn::parse_file(&ProcessRust).map_err(|Why| Enum::Manifest(format!("process: generated Rust does not parse: {Why}")))?;
+					Ok(ProcessRust.into_bytes())
 				}),
+			},
+			::CodegenOutput::Output::Batch::Job {
+				At: ProcessTsPath,
+				Producer: super::Constants::Producer::Const,
+				Renderer: "Codegen::Output::Transport::Process::RenderTs/1",
+				Material: Process_Material,
+				Render: Box::new(|| Ok(::DeriveTransport::Transport::Project::Process::RenderTs(&Process_Rows).into_bytes())),
 			},
 		],
 	)?;
@@ -217,6 +239,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		Store::Derived::Publish::Fn(&Store_Path, &Derived).map_err(|Why| {
 			Enum::Manifest(format!("surface-descriptor: publish: {Why}"))
+		})?;
+
+		let Process_Digest = Hosted::Digest::Bytes::Fn(format!("process:{}", Process_Rows.len()).as_bytes());
+
+		let Process_Derived = ::DeriveTransport::Transport::Project::Process::Derived_Rows(&Process_Rows, &Process_Digest);
+
+		Store::Derived::Publish::Fn(&Store_Path, &Process_Derived).map_err(|Why| {
+			Enum::Manifest(format!("process: publish: {Why}"))
 		})?;
 	}
 

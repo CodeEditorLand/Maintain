@@ -495,7 +495,7 @@ mod Tests {
 			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
 		);
 
-		std::fs::create_dir_all(Temp.Root.join("Element/Maintain/CodegenSurface/Source"))
+		std::fs::create_dir_all(Temp.Root.join("Element/Maintain/CodegenTransport/Source"))
 			.expect("create temporary root");
 
 		Temp
@@ -507,7 +507,7 @@ mod Tests {
 
 		let Root = &Temp.Root;
 
-		let Leaf = Root.join("Element/Maintain/CodegenSurface/Source/Surface.rs");
+		let Leaf = Root.join("Element/Maintain/CodegenTransport/Source/Surface.rs");
 
 		std::fs::write(&Leaf, "pub fn First() {}\n").expect("write leaf");
 

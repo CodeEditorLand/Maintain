@@ -1,20 +1,27 @@
-//! # DeriveChannel::Channel::Extract::RouteTable::Fn: Read the route metadata from one Rust module.
+//! # DeriveChannel::Channel::Extract::RouteTable::Fn: Read the route metadata from the generated DecisionPolicy projection.
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the route metadata from one Rust module.
+//! - `Fn`: reads the `ChannelRouteAlias` / `ChannelRouteTier` / `ChannelRouteSwallow`
+//!   policy rows from the generated Maintain DecisionPolicy Rust projection
+//!   (`Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs`)
+//!   as `CHANNEL_ROUTE_ALIASES`, `CHANNEL_ROUTE_TIERS` and `CHANNEL_ROUTE_SWALLOWS`;
+//!   `Predicate` rows still come from the Common `Route::Predicate` constant.
+//! - A missing generated projection or constant is an error naming the owner
+//!   (`Maintain DecisionPolicy`); no hand `Route::Alias/Tier/Swallow` table is read.
 //!
 //! ## Limits
 //!
 //! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
-/// Read the route metadata from one Rust module.
+/// Read the route metadata from the generated DecisionPolicy projection plus the
+/// Common `Route::Predicate` constant.
 ///
 /// # Errors
 ///
-/// Returns `Err` when `Text` does not parse, the `Route` module or its
-/// `Alias`/`Predicate` constants are absent, or a row is malformed.
+/// Returns `Err` when the generated projection is absent, a generated constant is
+/// missing or a row is malformed.
 pub fn Fn(
 	LandRoot:&StdPath,
 
@@ -72,25 +79,41 @@ pub fn Fn(
 		},
 	};
 
-	let AliasExpr = Constant(LandRoot, &Items, &Directory, "Alias")?
-		.ok_or_else(|| vec![format!("{Path}: no `Route::Alias` constant")])?;
-
 	let PredicateExpr = Constant(LandRoot, &Items, &Directory, "Predicate")?
 		.ok_or_else(|| {
 			vec![format!("{Path}: no `Route::Predicate` constant")]
 		})?;
 
-	let TierExpr = Constant(LandRoot, &Items, &Directory, "Tier")?
-		.ok_or_else(|| vec![format!("{Path}: no `Route::Tier` constant")])?;
+	let Generated = "Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs";
 
-	let SwallowExpr = Constant(LandRoot, &Items, &Directory, "Swallow")?
-		.ok_or_else(|| vec![format!("{Path}: no `Route::Swallow` constant")])?;
+	let Parsed = ParseModule(LandRoot, Generated)?;
+
+	let AliasExpr = Const::Fn(&Parsed.items, "CHANNEL_ROUTE_ALIASES")
+		.ok_or_else(|| {
+			vec![format!(
+				"{Generated}: no CHANNEL_ROUTE_ALIASES constant; run `Maintain DecisionPolicy`"
+			)]
+		})?;
+
+	let TierExpr = Const::Fn(&Parsed.items, "CHANNEL_ROUTE_TIERS")
+		.ok_or_else(|| {
+			vec![format!(
+				"{Generated}: no CHANNEL_ROUTE_TIERS constant; run `Maintain DecisionPolicy`"
+			)]
+		})?;
+
+	let SwallowExpr = Const::Fn(&Parsed.items, "CHANNEL_ROUTE_SWALLOWS")
+		.ok_or_else(|| {
+			vec![format!(
+				"{Generated}: no CHANNEL_ROUTE_SWALLOWS constant; run `Maintain DecisionPolicy`"
+			)]
+		})?;
 
 	Ok((
-		Aliases(&AliasExpr, Path)?,
+		Aliases(AliasExpr, Generated)?,
 		Predicates(&PredicateExpr, Path)?,
-		Tiers(&TierExpr, Path)?,
-		Swallows(&SwallowExpr, Path)?,
+		Tiers(TierExpr, Generated)?,
+		Swallows(SwallowExpr, Generated)?,
 	))
 }
 

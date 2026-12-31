@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Exports`, `Skip`, `Tree`.
+//! - `Schema index`: declares `Exports` and `Tree` (helper-module exclusion is derived from the dispatcher pins/vocabulary resolution, not a hand list).
 //!
 //! ## Limits
 //!
@@ -10,9 +10,6 @@
 
 #[path = "Contract/Exports.rs"]
 pub mod Exports;
-
-#[path = "Contract/Skip.rs"]
-pub mod Skip;
 
 #[path = "Contract/Tree.rs"]
 pub mod Tree;

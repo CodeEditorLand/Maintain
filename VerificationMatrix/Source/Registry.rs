@@ -3401,6 +3401,36 @@ pub fn Rows() -> &'static [Row] {
 			],
 		},
 		Row {
+			ID:"contract.surface-capability",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every capability routed by Common::IPC::Channel::Route::Tier has one Service row and attributed IPC/handler/surface SurfaceDescriptor rows with derived capability, tier default, OwnerGate/Tier guard, Rust host owner/implementation/state and concrete tests/derived source anchors.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
+
+			Structural_Gates:&[Validator("surface-capability")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
+					"NegativeControlRejectsMisattributedCapabilityRow",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs#NegativeControlRejectsMisattributedCapabilityRow",
+				),
+			],
+		},
+		Row {
 			ID:"contract.type-shape-self-description",
 
 			Kind:Invariant_Kind::Contract_Invariant,
@@ -3656,7 +3686,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 			Declare_File("Element/Maintain/CodegenReverse/Source"),
 			Declare_File("Element/Maintain/CodegenServices/Source"),
 			Declare_File("Element/Maintain/CodegenSkyBridgeAdapters/Source"),
-			Declare_File("Element/Maintain/CodegenSurface/Source"),
+			Declare_File("Element/Maintain/CodegenTransport/Source"),
 			Declare_File("Element/Maintain/CodegenTerminalRegistry/Source"),
 			Declare_File("Element/Maintain/CodegenURISchemeRegistry/Source"),
 			Declare_File("Element/Maintain/CodegenValueConverters/Source"),

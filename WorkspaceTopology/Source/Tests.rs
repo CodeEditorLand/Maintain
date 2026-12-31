@@ -270,7 +270,7 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 		"Element/Maintain/CodegenReverse",
 		"Element/Maintain/CodegenServices",
 		"Element/Maintain/CodegenSkyBridgeAdapters",
-		"Element/Maintain/CodegenSurface",
+		"Element/Maintain/CodegenTransport",
 		"Element/Maintain/CodegenTerminalRegistry",
 		"Element/Maintain/CodegenURISchemeRegistry",
 		"Element/Maintain/CodegenValueConverters",

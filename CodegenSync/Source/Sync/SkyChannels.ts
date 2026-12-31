@@ -12,7 +12,10 @@ const SkyChannelPaths: readonly (readonly number[])[] = [
 // Every channel wire name, in row order.
 const SkyChannelNames = [__LAND_TEMPLATE_NAMES__] as const;
 
-// Positional rows: [Name index, EmittedFrom path indices, ListenedFromSky].
+// Every generated DOM mirror event name, in row order.
+const SkyChannelDomMirrors: readonly string[] = [__LAND_TEMPLATE_DOMMIRRORS__];
+
+// Positional rows: [Name index, EmittedFrom path indices, ListenedFromSky, DomMirror index].
 const SkyChannelRowValues = [__LAND_TEMPLATE_ROWS__] as const;
 
 export type SkyChannelName = (typeof SkyChannelNames)[number];
@@ -23,6 +26,8 @@ interface SkyChannelRow {
 	readonly EmittedFrom: readonly string[];
 
 	readonly ListenedFromSky: boolean;
+
+	readonly DomMirror: string;
 }
 
 const SkyChannelPath = (Index: number): string =>
@@ -31,6 +36,8 @@ const SkyChannelPath = (Index: number): string =>
 const DecodeSkyChannelRow = (
 	Values: (typeof SkyChannelRowValues)[number],
 ): SkyChannelRow => ({
+	DomMirror: SkyChannelDomMirrors[Values[3]]!,
+
 	EmittedFrom: Values[1].map(SkyChannelPath),
 
 	ListenedFromSky: Values[2] === 1,

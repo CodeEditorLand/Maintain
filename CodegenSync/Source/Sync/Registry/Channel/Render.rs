@@ -10,8 +10,10 @@
 //! - `Compact(Source:&str, Pairs:&[(String, String)], Startup:&[(String,
 //!   String)]) -> String`: render `Channel.Constants.ts` with
 //!   `ChannelRoutePrefixes` (the unique prefixes before `:` in wire order,
-//!   matching `ChannelRoute`'s `Wire.slice(0, Wire.indexOf(":"))` projection)
-//!   and one `export const <Name> = "<Wire>";` per startup channel.
+//!   matching `ChannelRoute`'s `Wire.slice(0, Wire.indexOf(":"))` projection),
+//!   `ChannelRouteMountainOwned` (the prefixes pinned to Mountain from
+//!   `Common::IPC::Channel::Route::Pinned`) and one
+//!   `export const <Name> = "<Wire>";` per startup channel.
 //! - `MUST` derive every value from the sorted table pairs; no routing or
 //!   channel data is authored here.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
@@ -67,6 +69,17 @@ pub fn Compact(
 	}
 
 	Out.push_str("];\n");
+
+	let Pinned:Vec<String> = Common::IPC::Channel::Route::Pinned
+		.iter()
+		.map(|Each| Quote(Each))
+		.collect();
+
+	let _ = writeln!(
+		Out,
+		"\nexport const ChannelRouteMountainOwned: readonly string[] = [{}];",
+		Pinned.join(", ")
+	);
 
 	for (Name, Wire) in Startup {
 		let _ = write!(Out, "\nexport const {Name} = {};\n", Quote(Wire));

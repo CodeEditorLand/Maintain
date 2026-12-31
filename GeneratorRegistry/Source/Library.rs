@@ -382,7 +382,7 @@ pub fn Splice_Allow() -> &'static [&'static str] {
 		"Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
 		// Surface: `format!` in the fact, policy and derived-store refusal
 		// messages only.
-		"Element/Maintain/CodegenSurface/Source/Surface/Fn.rs",
+		"Element/Maintain/CodegenTransport/Source/Surface/Fn.rs",
 		// LanguageFeatureSurface: `format!` in the fact, source and derived
 		// refusal messages only.
 		"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
@@ -467,13 +467,21 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Rest/Target/Microsoft/VSCode/extensions/*/package.json",
 				"Element/Rest/Configuration/Source/Exclude/Family.rs",
 				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
+				"Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
+				"Element/Rest/Configuration/Source/Bundle/Manifest/Model/Manifest.rs",
+				"Element/Rest/Configuration/Source/Bundle/Manifest/Model/Runtime.rs",
+				"Element/Rest/Configuration/Source/Bundle/Manifest/Constants/Manifest_Schema.rs",
+				"Element/Common/Configuration/Source/Bundle/Manifest/Model/File.rs",
 			],
 
-			Outputs:&["Element/Sky/Public/product.json"],
+			Outputs:&[
+				"Element/Sky/Public/product.json",
+				"Element/Common/TypeScript/Generated/RestBundle.ts",
+			],
 
 			Renderer:"JSON",
 
-			Effect:"Merge the resolved Product* variables into product.json when the bytes differ",
+			Effect:"Merge the resolved Product* variables into product.json when the bytes differ and render the Rest bundle manifest typed TypeScript projection from the Rest bundle owner schema",
 
 			Gate:"CodegenCheck",
 
@@ -906,7 +914,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 				"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
 				"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
-				"Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts",
 			],
 
 			Renderer:"tsrs",
@@ -1833,58 +1840,6 @@ pub fn Generators() -> &'static [Generator] {
 			Gate:"CodegenCheck",
 
 			Verb:"Protocol",
-		},
-		Generator {
-			ID:"Maintain.Codegen.Surface",
-
-			Owner:"Maintain",
-
-			Producer:"Maintain Codegen Surface",
-
-			Source:"Element/Maintain/CodegenSurface/Source/Surface/Fn.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Codegen.Surface/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -q -p Maintain -- Codegen Surface",
-
-			Policy:"Mixed",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Registered",
-
-			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeProtocol, #Upstream.VSCodeSchema and #Upstream.VSCodeDTSSurface plus the typed CodegenSurface::Surface::Policy owner (default provider/match/state/tile prefix, node builtins, recorded parity shortcuts and authored override rows); emits Mountain Generated/Surface/Surfaces.rs, Contract.rs, slim Module.rs and Override/Surface/Surfaces.rs and publishes the typed Derived::Surface rows",
-
-			Inputs:&[
-				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-				"Target/Knowledge.redb#Upstream.VSCodeSchema",
-				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
-				"Element/Maintain/CodegenSurface/Source/Surface/Policy.rs",
-				"Element/Maintain/CodegenSurface/Source/Surface/Surfaces.md",
-				"Element/Maintain/CodegenSurface/Source/Surface/Contract.md",
-				"Element/Maintain/CodegenSurface/Source/Surface/Module.md",
-				"Element/Maintain/CodegenSurface/Source/Surface/OverrideSurfaces.md",
-			],
-
-			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
-				"Element/Mountain/Configuration/Generated/Surface/Contract.rs",
-				"Element/Mountain/Configuration/Generated/Surface/Module.rs",
-				"Element/Mountain/Configuration/Override/Surface/Surfaces.rs",
-				"Target/Knowledge.redb#DerivedSurface",
-			],
-
-			Renderer:"Quote",
-
-			Effect:"Emit Mountain's generated surface table, surface contract, slim module index and authored override mirror from the upstream surface facts and the typed surface policy when bytes differ, and publish the same rows as typed Derived::Surface rows",
-
-			Gate:"CodegenCheck",
-
-			Verb:"Surface",
 		},
 		Generator {
 			ID:"Maintain.Codegen.LanguageFeatureSurface",

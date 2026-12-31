@@ -206,7 +206,7 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 
 	let Capabilities = Registry::Capabilities();
 
-	assert!(Features.len() >= 80, "registry has {} features", Features.len());
+	assert!(Features.len() >= 78, "registry has {} features", Features.len());
 
 	assert_eq!(Capabilities.len(), 33);
 
@@ -370,28 +370,22 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 }
 
 #[test]
-fn Grove_Row_Reports_Experimental_Unavailable_Host() {
-	let Row = Registry::Find_Feature("grove").expect("grove row registered");
+fn Declared_Only_Cocoon_And_Grove_Features_Are_Removed() {
+	// `cocoon` and `grove` had no Mountain consumer after the unreachable
+	// `RPC::Service::Windows` tree was deleted: `grove` was declared-only and
+	// unavailable, and `cocoon` gated no code. The rows, Cargo feature
+	// declarations and report-order entries are removed together.
+	for Name in ["cocoon", "grove"] {
+		assert!(
+			Registry::Find_Feature(Name).is_none(),
+			"{Name} must not be a declared FeatureCore feature"
+		);
 
-	assert_eq!(Row.Owner, "Mountain");
-
-	assert!(
-		Row.Summary.contains("experimental/unavailable"),
-		"grove summary must not claim a working Grove WASM host: {}",
-		Row.Summary
-	);
-
-	assert!(
-		Row.NonReactor.contains("no runnable Grove host is launched"),
-		"grove non-reactor implementation must state the host is not launched: {}",
-		Row.NonReactor
-	);
-
-	assert!(
-		Row.Reactor.contains("Unavailable"),
-		"grove reactor implementation must stay unavailable: {}",
-		Row.Reactor
-	);
+		assert!(
+			!Registry::REPORT_ORDER.contains(&Name),
+			"{Name} must not be in the report order"
+		);
+	}
 }
 
 #[test]

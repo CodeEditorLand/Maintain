@@ -10,8 +10,8 @@
 //!   shared contract.
 
 /// Read every handler symbol in one Rust module, resolving ARRT wires
-/// through a vocabulary/channel table or the explicit override table, and
-/// refusing a module with neither.
+/// through the dispatcher-derived pins or the vocabulary/channel table, and
+/// treating a module with neither as a derived helper leaf.
 ///
 /// # Errors
 ///
@@ -29,6 +29,5 @@ pub fn Fn(
 
 use crate::Handler::{
 	Extract::{Read::Read::Fn as Read, Record::Wires::Struct as Wires},
-	Override,
 	Project::{Handler, Wire},
 };

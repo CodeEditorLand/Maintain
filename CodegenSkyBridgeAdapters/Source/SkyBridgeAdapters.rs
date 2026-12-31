@@ -773,6 +773,37 @@ fn Render_Family(
 			) && Row.Origin == "ExtHost"
 		});
 
+	// Descriptor-derived effect/origin policy: one typed row per family from
+	// the same generated method rows (Origin + Guard) that drive the guard
+	// helpers. Unstamped legacy frames are compatible with Mountain-origin
+	// relays (`LegacyCompatibleOrigin` = MountainNative, never yield to stock),
+	// so old relay frames still execute in Sky without shape sniffing.
+	let Origin_Label = match Rows.first() {
+		Some(First) if Rows.iter().all(|Row| Row.Origin == First.Origin) => {
+			First.Origin.clone()
+		},
+
+		_ => String::from("Any"),
+	};
+
+	let Uniform_Guard = match Rows.first().and_then(|Row| Row.Guard.clone()) {
+		Some(First) if Rows.iter().all(|Row| Row.Guard.as_ref() == Some(&First)) => {
+			Some(First)
+		},
+
+		_ => None,
+	};
+
+	let Guard_Json = match &Uniform_Guard {
+		Some((Condition, YieldTo)) => format!(
+			"{{ \"Condition\": {}, \"YieldTo\": {} }}",
+			Quote(Condition),
+			Quote(YieldTo),
+		),
+
+		None => String::from("null"),
+	};
+
 	let mut Out = String::new();
 
 	// --- payload DTO decoders ---------------------------------------------
@@ -828,6 +859,15 @@ export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns:
 		Out,
 		"export const Sky{Family}StockOwnsExtHost: boolean = {Stock_Owns};\n\n\
 export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}StockOwnsExtHost && IsNativeExtensionHostRPC();\n\n"
+	);
+
+	let _ = write!(
+		Out,
+		"export const Sky{Family}EffectPolicy: SkyBridgeEffectPolicyRow = {{\n\tFamily: {},\n\tGuard: {},\n\tOrigin: {},\n\tYieldToStock: {},\n\tLegacyCompatibleOrigin: \"MountainNative\",\n\tLegacyYieldsToStock: false\n}};\n\n",
+		Quote(Family),
+		Guard_Json,
+		Quote(&Origin_Label),
+		Native_Yield_To_Stock,
 	);
 
 	// --- language-feature provider registration rows ---------------------
@@ -1008,6 +1048,8 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	Properties
 		.push(format!("\tNativeYieldToStock: Sky{Family}NativeYieldToStock"));
+
+	Properties.push(format!("\tEffectPolicy: Sky{Family}EffectPolicy"));
 
 	Properties.push(format!("\tChannels: Sky{Family}Channels"));
 
@@ -1195,6 +1237,14 @@ export interface SkyBridgeGuard {\n\
 \treadonly Condition: \"NativeExtensionHostRPC\" | \"OriginExtHost\";\n\
 \treadonly YieldTo: \"Stock\" | \"Mountain\";\n\
 }\n\n\
+"export interface SkyBridgeEffectPolicyRow {\n\
+"\treadonly Family: string;\n\
+"\treadonly Guard: SkyBridgeGuard | null;\n\
+"\treadonly Origin: SkyBridgeOrigin;\n\
+"\treadonly YieldToStock: boolean;\n\
+"\treadonly LegacyCompatibleOrigin: SkyBridgeOrigin;\n\
+"\treadonly LegacyYieldsToStock: boolean;\n\
+"}\n\n\
 export interface SkyBridgeParameter {\n\
 \treadonly Name: string;\n\
 \treadonly Type: string;\n\
@@ -1517,6 +1567,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 				let mut Shared_Imports = vec![
 					"SkyBridgeProviderMintedOwnerPrefix".to_string(),
 					"type SkyBridgeChannelRow".to_string(),
+					"type SkyBridgeEffectPolicyRow".to_string(),
 				];
 
 				if Family == "SCM" {

@@ -31,10 +31,12 @@
 //! - `Render::Fn(Found:&[Channel::Struct]) -> Type<String>`: fill the sibling
 //!   `SkyChannels.ts` template through `Render::Template::Fill`: a shared
 //!   segment pool over the `EmittedFrom` paths, one path table of segment
-//!   indices, the channel name tuple and positional rows decoded at load by
-//!   `DecodeSkyChannelRow`. `SkyChannelName` derives from the generated name
-//!   tuple instead of a second generated union, and the exported rows keep
-//!   their names, emitter paths, listener flags and order.
+//!   indices, the channel name tuple, the DOM mirror pool and positional rows
+//!   (`[NameIndex, EmittedFromPathIndices, ListenedFromSky, DomMirrorIndex]`)
+//!   decoded at load by `DecodeSkyChannelRow`. `SkyChannelName` derives from
+//!   the generated name tuple instead of a second generated union, and the
+//!   exported rows keep their names, emitter paths, listener flags, DomMirror
+//!   event names and order.
 //! - `Warn::Fn(Found:&[Channel::Struct])`: print every channel with an emitter
 //!   and no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,

@@ -350,21 +350,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Run:Run_Protocol,
 		},
 		Codegen_Verb {
-			Enum:crate::Codegen::Engine::Verb::Enum::Surface,
-
-			Name:"Surface",
-
-			Description:"Emit the Mountain surface table, contract, module index and override mirror from the upstream surface facts and the typed surface policy.",
-
-			Operation_Order:Some(11),
-
-			Non_Operation:"",
-
-			Enum_Order:16,
-
-			Run:Run_Surface,
-		},
-		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::LanguageFeatureSurface,
 
 			Name:"LanguageFeatureSurface",
@@ -1202,7 +1187,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/CodegenReverse/Source"),
 				Declare_File("Element/Maintain/CodegenServices/Source"),
 				Declare_File("Element/Maintain/CodegenSkyBridgeAdapters/Source"),
-				Declare_File("Element/Maintain/CodegenSurface/Source"),
+				Declare_File("Element/Maintain/CodegenTransport/Source"),
 				Declare_File("Element/Maintain/CodegenTerminalRegistry/Source"),
 				Declare_File("Element/Maintain/CodegenURISchemeRegistry/Source"),
 				Declare_File("Element/Maintain/CodegenValueConverters/Source"),
@@ -2234,6 +2219,27 @@ pub fn Validators() -> &'static [Validator] {
 			],
 
 			Run:crate::Validate::Check::Surface_Descriptor::Run,
+		},
+		Validator {
+			Name:"surface-capability",
+
+			Description:"Routed capability attribution over SurfaceDescriptor rows: every Common::IPC::Channel::Route::Tier routed IPC/handler/surface member carries the derived capability, tier default, OwnerGate/Tier guard, Rust host owner/implementation/state and concrete tests/derived source anchors, with one Service row per routed capability",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Capability.rs",
+				),
+				Declare_File(
+					"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+				),
+				Declare_File(
+					"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
+				),
+				Declare_File("Element/Maintain/FeatureCore/Source/Service.rs"),
+				Declare_File("Element/Maintain/FeatureCore/Source/Registry.rs"),
+			],
+
+			Run:crate::Validate::Check::Surface_Capability::Run,
 		},
 		Validator {
 			Name:"hand-defined",
@@ -3700,7 +3706,13 @@ pub fn Validate() -> Vec<Finding> {
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenProduct::Product::Merge::Fn::Fn(Root, DryRun).map(|Each| Each.Changed)
+	let Mutated =
+		::CodegenProduct::Product::Merge::Fn::Fn(Root, DryRun).map(|Each| Each.Changed)?;
+
+	let Projected = ::CodegenProduct::Product::RestBundle::Fn(Root, DryRun)
+		.map_err(::Generator::Runtime::Error::Enum::Manifest)?;
+
+	Ok(Mutated || Projected)
 }
 
 fn Run_Identity(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -3743,9 +3755,6 @@ fn Run_Protocol(Root:&Path, DryRun:bool) -> Type<bool> {
 	::CodegenProtocol::Protocol::Fn::Fn(Root, DryRun)
 }
 
-fn Run_Surface(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenSurface::Surface::Fn::Fn(Root, DryRun)
-}
 
 fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> Type<bool> {
 	::CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn::Fn(Root, DryRun)

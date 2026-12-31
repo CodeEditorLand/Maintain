@@ -172,7 +172,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 
 	let Listens:Vec<Listen::Struct> = SkyFound.into_iter().flatten().collect();
 
-	let Channels = crate::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
+	let mut Channels = crate::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
+
+	let DomMirrors = crate::SkyChannel::Extract::DomMirror::Fn(LandRoot)?;
+
+	for Row in &mut Channels {
+		Row.DomMirror =
+			DomMirrors.get(&Row.Name).cloned().unwrap_or_default();
+	}
 
 	Ok(Channels)
 }

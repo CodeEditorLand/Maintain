@@ -4,10 +4,13 @@
 //!
 //! - `Output` holds one `BBTreeMap<String, Decision>` keyed by `Kind/Key` plus
 //!   `Summary`, `Findings` and the canonical `Digest`.
-//! - Rows cover only the non-inferable `OperationClass` timeout/retry policy:
-//!   the 23 authored rows shared with `Hosted::Backoff::Policy`. Feature
-//!   strategies, capability defaults and per-profile capability tiers are owned
-//!   by the existing `Maintain.FeatureCore` projections, never re-emitted here.
+//! - Rows cover the non-inferable `OperationClass` timeout/retry policy (the
+//!   23 authored rows shared with `Hosted::Backoff::Policy`) and the channel
+//!   route policy families `ChannelRouteSwallow` / `ChannelRouteTier` /
+//!   `ChannelRouteAlias` projected from the Common `IPC::Channel::Route`
+//!   tables. Feature strategies, capability defaults and per-profile capability
+//!   tiers are owned by the existing `Maintain.FeatureCore` projections, never
+//!   re-emitted here.
 //!   RPC method ownership is NOT modelled here:
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
@@ -29,7 +32,7 @@ pub const Schema:&str = "Land.DecisionPolicy/1";
 pub const Domain:&str = "Maintain.DecisionPolicy";
 
 /// Bump when a semantic change alters the emitted decisions or certificate.
-pub const Version:&str = "decision-policy/3";
+pub const Version:&str = "decision-policy/4";
 
 /// Generated TypeScript projection under Common's generated package tree,
 /// consumed through
@@ -75,6 +78,12 @@ pub struct Decision {
 )]
 pub struct Summary {
 	pub OperationClasses:usize,
+
+	pub ChannelRouteSwallows:usize,
+
+	pub ChannelRouteTiers:usize,
+
+	pub ChannelRouteAliases:usize,
 
 	pub Total:usize,
 }

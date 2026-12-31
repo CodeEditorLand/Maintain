@@ -235,33 +235,6 @@ const Baseline:&[Allowed] = &[
 		Follow_Up:"",
 	},
 
-	Allowed {
-		Path:"Element/Maintain/DeriveHandler/Source/Handler/Extract/Contract/Skip.rs",
-
-		Symbol:"Const",
-
-		Reason:"authored helper-module decomposition allowlist; documented in inventory-drift limits",
-
-		Owner:"DeriveHandler",
-
-		Replacement:"Maintain.DeriveHandler",
-
-		Follow_Up:"task-69",
-	},
-
-	Allowed {
-		Path:"Element/Maintain/DeriveHandler/Source/Handler/Override/Table.rs",
-
-		Symbol:"Const",
-
-		Reason:"authored handler override allowlist",
-
-		Owner:"DeriveHandler",
-
-		Replacement:"Maintain.DeriveHandler",
-
-		Follow_Up:"task-69",
-	},
 
 	Allowed {
 		Path:"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",

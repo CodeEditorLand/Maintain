@@ -16,3 +16,6 @@ pub mod Wires;
 
 #[path = "Record/WireTable.rs"]
 pub mod WireTable;
+
+#[path = "Record/Dispatch.rs"]
+pub mod Dispatch;

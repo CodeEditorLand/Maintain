@@ -32,7 +32,6 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 	("Reverse", Verb::Enum::Reverse),
 	("MainThreadProtocol", Verb::Enum::MainThreadProtocol),
 	("Protocol", Verb::Enum::Protocol),
-	("Surface", Verb::Enum::Surface),
 	("LanguageFeatureSurface", Verb::Enum::LanguageFeatureSurface),
 	("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters),
 	("Services", Verb::Enum::Services),

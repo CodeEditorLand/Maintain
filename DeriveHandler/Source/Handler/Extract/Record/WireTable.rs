@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn`: Read the vocabulary constant names and the channel variant names
-//!   into a
+//!   into a wire table with empty dispatcher pins (fixtures and unit tests).
+//! - `Derived`: the same table plus dispatcher-derived module pins from
+//!   `Extract::Record::Dispatch::Pins`; used by CodegenSync Handler.
 //!
 //! ## Limits
 //!
@@ -17,7 +19,8 @@
 /// literals under `mod IPC` are taken; the channel source is read through
 /// `DeriveChannel::Channel::Extract` so the `Variant => "wire"` table keeps one
 /// owner. An unparseable source yields an empty table rather than an error;
-/// `Join` then refuses an ARRT module that `Override` does not pin.
+/// `Derived` adds the dispatcher-derived pins and `Join` treats an ARRT module
+/// that is neither pinned nor resolvable as a derived helper leaf.
 pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
 
@@ -78,8 +81,82 @@ pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {
 		}
 	}
 
-	Wires { Map }
+	Wires { Map, Pins:BBTreeMap::new() }
 }
+
+/// Build the wire table and derive the ARRT module pins from the Mountain
+/// dispatcher source (`Dispatch::Pins`), walking `Handler_Root` for the module
+/// paths under the ARRT handler tree.
+///
+/// # Errors
+///
+/// Returns the dispatcher refusal (ambiguous wire, no exact wire for a
+/// dispatched module, or unparseable dispatcher source).
+pub fn Derived(
+	Vocabulary:&str,
+
+	Channel:&str,
+
+	Dispatcher:&str,
+
+	Handler_Root:&Path,
+) -> Result<Wires, String> {
+	let mut Table = Fn(Vocabulary, Channel);
+
+	let mut Modules:Vec<String> = Vec::new();
+
+	Walk(Handler_Root, Handler_Root, &mut Modules);
+
+	Modules.sort();
+
+	Modules.dedup();
+
+	let Pins = super::Dispatch::Pins(Dispatcher, Vocabulary, &Modules, &|Module| {
+		Table.Resolve(Module)
+	})?;
+
+	Table.Pins = Pins;
+
+	Ok(Table)
+}
+
+/// Collect the `::`-joined module path of every `.rs` file under `Directory`.
+fn Walk(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Walk(&Path, Root, Out);
+
+			continue;
+		}
+
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
+
+		let Ok(Relative) = Path.strip_prefix(Root) else {
+			continue;
+		};
+
+		let Stem = Relative.with_extension("");
+
+		let Segments:Vec<String> = Stem
+			.components()
+			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
+			.collect();
+
+		if !Segments.is_empty() {
+			Out.push(Segments.join("::"));
+		}
+	}
+}
+
+use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
@@ -88,6 +165,5 @@ use crate::Handler::{
 		Read::Normalise::Fn as Normalise,
 		Record::Wires::Struct as Wires,
 	},
-	Override,
 	Project::{Handler, Wire},
 };

@@ -51,6 +51,9 @@ pub mod Process;
 #[path = "Project/SurfaceDescriptor.rs"]
 pub mod SurfaceDescriptor;
 
+#[path = "Project/SurfaceRows.rs"]
+pub mod SurfaceRows;
+
 #[path = "Project/SurfaceGraph.rs"]
 pub mod SurfaceGraph;
 

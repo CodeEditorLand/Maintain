@@ -29,7 +29,13 @@
 //!   - `DisablePolicy` rows project `Common::Disable::Policy` (3 Witness
 //!     selections + 2 Retained suffixes) as `Implementation::Disabled`,
 //!     `State::Owned`, `Verification::None` owned disable decisions
-//!     (`Owner` Rest, `Source` `Common::Disable::Policy`).
+//!     (`Owner` Rest, `Source` `Common::Disable::Policy`);
+//!   - `BuiltInShippingPolicy` rows (`BuiltInPolicy::Rows`) project one row per
+//!     upstream built-in extension and one per upstream `product.json`
+//!     `builtInExtensions` pin from `Store::Upstream::ContributionExtension`,
+//!     the typed `Rest::Exclude::BuiltIn` shipping decision and upstream
+//!     `product.json` (`proposals` grant policy,
+//!     `builtInExtensionsEnabledWithAutoUpdates`, package-closure fields).
 //! - `Derived::Rows` maps the same rows to `Store::Derived::Kind::SurfaceDescriptor`
 //!   rows plus one `Summary` measurement row, one `RowKind = Edge` row per
 //!   universal Graph edge and one `GraphSummary` row; `RenderRust` and `RenderTs`
@@ -58,6 +64,8 @@ use ::FeatureCore::Model::Strategy as FeatureStrategy;
 use ::FeatureCore::Service;
 
 use Common::Surface::{Descriptor, Kind, Measurement, Pattern, State, Validate};
+
+pub mod BuiltInPolicy;
 
 pub mod EnvironmentIdentity;
 
@@ -161,20 +169,6 @@ pub fn Fn(
 
 		Row.Owner = EntryRow.Owner.AsStr().to_string();
 
-		if let Some(Capability) = Tier_Capability_Of(EntryRow.Wire) {
-			if let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) {
-				Row.Capability = Capability.to_string();
-
-				Row.Tier = Service::Tier_Default(Cap.Name, Cap.Default);
-
-				Row.Guard = format!(
-					"OwnerGate:{};Tier:{}",
-					Service::Host_Of(Cap.Default, Cap.Strategy),
-					Cap.TierGate.Key()
-				);
-			}
-		}
-
 		Row.ReplyPolicy = match EntryRow.Kind {
 			Common::Transport::Manifest::Entry::Kind::Request
 			| Common::Transport::Manifest::Entry::Kind::ChannelCall => "Reply".to_string(),
@@ -193,6 +187,30 @@ pub fn Fn(
 		Row.Capability = Capability_Of_Kind(KindValue).to_string();
 
 		Row.Tier = Tier_Of_Kind(KindValue).to_string();
+
+		// Capability attribution from the single IPC route-tier owner
+		// (`Common::IPC::Channel::Route::Tier`) and the canonical FeatureCore
+		// capability row. Applies to IPC wires and handler entries (including
+		// bare camelCase handler wires such as `treeView`); owner, guard, tier
+		// default and implementation policy are derived from FeatureCore::Service.
+		let mut Capability_Attributed = false;
+
+		if let Some(Capability) = Tier_Capability_Of(EntryRow.Wire) {
+			if let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) {
+				Capability_Attributed = true;
+
+				Row.Capability = Capability.to_string();
+
+				Row.Tier = Service::Tier_Default(Cap.Name, Cap.Default);
+
+				Row.Guard = format!(
+					"OwnerGate:{};Tier:{}",
+					Service::Host_Of(Cap.Default, Cap.Strategy),
+					Cap.TierGate.Key()
+				);
+
+			}
+		}
 
 		Row.Family = match EntryRow.ID.starts_with("IPC/") {
 			true => "IPC",
@@ -216,6 +234,37 @@ pub fn Fn(
 
 		Row.Weight = 1;
 
+		// Handler entries (WorkbenchService rows) whose wire maps to a
+		// Rust-host capability carry the derived Rust owner, native
+		// implementation and Implemented state after the generic defaults.
+		if Capability_Attributed
+			&& KindValue == Kind::Enum::WorkbenchService
+		{
+			if let Some(Capability) = Tier_Capability_Of(EntryRow.Wire) {
+				if let Some(Cap) =
+					::FeatureCore::Registry::Find_Capability(Capability)
+				{
+					if Service::Host_Of(Cap.Default, Cap.Strategy)
+						== Service::Host_Rust
+					{
+						Row.Owner = Service::Owner_Of(
+							Cap.Domain,
+							Cap.Default,
+							Cap.Strategy,
+						)
+						.to_string();
+
+						Row.Implementation = Service::Implementation_Of(
+							Cap.Default,
+							Cap.Strategy,
+						);
+
+						Row.State = State::Lifecycle::Enum::Implemented;
+					}
+				}
+			}
+		}
+
 		if EntryRow.ID.starts_with("IPC/") {
 			Covered_Wires.insert(EntryRow.Handler.Wire.clone());
 
@@ -223,8 +272,10 @@ pub fn Fn(
 				match Class.as_str() {
 					"MountainHandler" | "MountainPrefixArm" => {
 						Row.Owner = String::from("Mountain");
-						Row.Guard = String::from("OwnerGate");
-						Row.Tier = String::from("Mountain");
+						if !Capability_Attributed {
+							Row.Guard = String::from("OwnerGate");
+							Row.Tier = String::from("Mountain");
+						}
 						Row.Implementation = State::Implementation::Enum::Native;
 						Row.State = State::Lifecycle::Enum::Implemented;
 						Row.Tests = format!("wire-owner:{}", Detail);
@@ -233,7 +284,9 @@ pub fn Fn(
 						Row.Owner = String::from("Node");
 						Row.Guard = String::from("Tier");
 						Row.Tier = String::from("Node");
-						Row.Capability = Detail.clone();
+						if !Capability_Attributed {
+							Row.Capability = Detail.clone();
+						}
 						Row.Implementation = State::Implementation::Enum::Bridge;
 						Row.State = State::Lifecycle::Enum::Owned;
 						Row.Tests = format!("wire-owner:{}", Detail);
@@ -699,6 +752,20 @@ pub fn Fn(
 
 		Out.Tier = "Stock".to_string();
 
+		if let Some(Capability) = Capability_Of_Surface_Member(&Member) {
+			if let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) {
+				Out.Capability = Capability.to_string();
+
+				Out.Tier = Service::Tier_Default(Cap.Name, Cap.Default);
+
+				Out.Guard = format!(
+					"OwnerGate:{};Tier:{}",
+					Service::Host_Of(Cap.Default, Cap.Strategy),
+					Cap.TierGate.Key()
+				);
+			}
+		}
+
 		Out.Family = "Surface".to_string();
 
 		Out.Source = "Store::Derived::Surface".to_string();
@@ -781,6 +848,20 @@ pub fn Fn(
 		Out.Capability = "TierWorkbench".to_string();
 
 		Out.Tier = "Stock".to_string();
+
+		if let Some(Capability) = Capability_Of_Surface_Member(&Member) {
+			if let Some(Cap) = ::FeatureCore::Registry::Find_Capability(Capability) {
+				Out.Capability = Capability.to_string();
+
+				Out.Tier = Service::Tier_Default(Cap.Name, Cap.Default);
+
+				Out.Guard = format!(
+					"OwnerGate:{};Tier:{}",
+					Service::Host_Of(Cap.Default, Cap.Strategy),
+					Cap.TierGate.Key()
+				);
+			}
+		}
 
 		Out.Family = "SurfaceNative".to_string();
 
@@ -1005,6 +1086,12 @@ pub fn Fn(
 
 		Rows.push(Out);
 	}
+
+	// --- LanguageFeatures provider kinds and ExtHost reverse protocols: one
+	// Provider/ProviderRegistration row per ProviderType kind and per derived
+	// ExtHost proxy, from upstream VS Code facts (protocol shapes, schema
+	// methods, d.ts surface and the Common ProviderType variants) ---
+	Rows.extend(Language_Feature_Provider_Rows(&Store_Path, LandRoot)?);
 
 	// --- ObjectOwnership families ---
 	for OwnershipRow in Common::ObjectOwnership::Table::Rows {
@@ -2257,6 +2344,8 @@ pub fn Fn(
 	}
 	Rows.extend(EnvironmentIdentity::Rows(&Provenance));
 
+	Rows.extend(BuiltInPolicy::Rows(&Store_Path, LandRoot, &Provenance)?);
+
 	Rows.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
 
 	Validate::Rows(&Rows)?;
@@ -2355,13 +2444,448 @@ fn Tier_Capability_Of(Wire:&str) -> Option<&'static str> {
 		.next()
 		.unwrap_or("");
 
-	Common::IPC::Channel::Route::Tier
+	let Exact = Common::IPC::Channel::Route::Tier
 		.iter()
 		.find(|(Name, _)| *Name == Prefix)
+		.map(|(_, Capability)| *Capability);
+
+	if Exact.is_some() {
+		return Exact;
+	}
+
+	// Bare camelCase handler wires (`treeView`) carry no separator; match the
+	// longest route-tier prefix they start with.
+	Common::IPC::Channel::Route::Tier
+		.iter()
+		.filter(|(Name, _)| !Name.is_empty() && Wire.starts_with(*Name))
+		.max_by_key(|(Name, _)| Name.len())
 		.map(|(_, Capability)| *Capability)
 }
 
+/// Derive the capability of a `VSCodeAPI/<namespace>/<member>` surface row from
+/// the canonical FeatureCore capability names (`create<Capability>` or an exact
+/// member name), never from a hand-maintained per-surface table.
+fn Capability_Of_Surface_Member(Member:&str) -> Option<&'static str> {
+	let Leaf = Member.rsplit('/').next().unwrap_or(Member);
+
+	let Leaf = Leaf.split('#').next().unwrap_or(Leaf);
+
+	::FeatureCore::Registry::Capabilities()
+		.iter()
+		.find(|Cap| {
+			Leaf == Cap.Name || Leaf.strip_prefix("create") == Some(Cap.Name)
+		})
+		.map(|Cap| Cap.Name)
+}
+
 /// Build one descriptor row with the shared defaults.
+/// Derive the LanguageFeatures provider kind and ExtHost protocol rows from
+/// upstream VS Code facts: protocol shapes (`ExtHostLanguageFeaturesShape`,
+/// `MainThreadLanguageFeaturesShape`, `ExtHost*` proxies), schema `languages`
+/// register methods, `vscode.d.ts` surface pairs and the Common `ProviderType`
+/// enum variants. No provider list, method list or API key is authored here.
+fn Language_Feature_Provider_Rows(
+	Store_Path:&Path,
+
+	LandRoot:&Path,
+) -> Result<Vec<Descriptor::Struct>, String> {
+	let Protocol = Store::Upstream::VSCodeProtocol::Read(Store_Path).map_err(|Why| {
+		format!("surface-descriptor: language-feature protocol facts: {Why}")
+	})?;
+
+	let Schema = Store::Upstream::VSCodeSchema::Read(Store_Path).map_err(|Why| {
+		format!("surface-descriptor: language-feature schema facts: {Why}")
+	})?;
+
+	let Dts = Store::Upstream::VSCodeDTSSurface::Read(Store_Path).map_err(|Why| {
+		format!("surface-descriptor: language-feature d.ts facts: {Why}")
+	})?;
+
+	let Provider_Source = std::fs::read_to_string(LandRoot.join(
+		"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs",
+	))
+	.map_err(|Why| format!("surface-descriptor: ProviderType source: {Why}"))?;
+
+	let Variants = Provider_Type_Variants(&Provider_Source)?;
+
+	let Tier = ::FeatureCore::Registry::Find_Capability("LanguageFeatures")
+		.map(|Each| Each.Default.to_string())
+		.filter(|Each| !Each.is_empty())
+		.unwrap_or_else(|| String::from("Mountain"));
+
+	let Provide_Methods:Vec<String> = Protocol
+		.Shape_Methods("ExtHostLanguageFeaturesShape")
+		.into_iter()
+		.map(|Each| Each.Method.clone())
+		.filter(|Name| Name.starts_with("$provide") || Name.starts_with("$prepare"))
+		.collect();
+
+	let Register_Methods:Vec<String> = Protocol
+		.Shape_Methods("MainThreadLanguageFeaturesShape")
+		.into_iter()
+		.map(|Each| Each.Method.clone())
+		.filter(|Name| Name.starts_with("$register"))
+		.collect();
+
+	let Language_APIs:Vec<String> = Schema
+		.Methods
+		.iter()
+		.filter(|Each| {
+			Each.Owner == "languages"
+				&& Each.Name.starts_with("register")
+				&& Each.Name.ends_with("Provider")
+		})
+		.map(|Each| Each.Name.clone())
+		.collect();
+
+	let Language_Dts:Vec<String> = Dts
+		.iter()
+		.filter(|Each| {
+			Each.Namespace == "languages"
+				&& Each.Name.starts_with("register")
+				&& Each.Name.ends_with("Provider")
+		})
+		.map(|Each| Each.Name.clone())
+		.collect();
+
+	let Provide_For = Assign_Methods(&Provide_Methods, &Variants, &["provide", "prepare"], &[]);
+
+	let Register_For = Assign_Methods(&Register_Methods, &Variants, &["register"], &["provider", "support"]);
+
+	let API_For = Assign_Methods(&Language_APIs, &Variants, &["register"], &["provider"]);
+
+	let Dts_For = Assign_Methods(&Language_Dts, &Variants, &["register"], &["provider"]);
+
+	let Provenance = "Maintain.Codegen.Transport@SurfaceDescriptor/1";
+
+	let Tests = "Element/Maintain/Test/Codegen/TransportManifest";
+
+	let mut Out:Vec<Descriptor::Struct> = Vec::new();
+
+	for Variant in &Variants {
+		let Provides = Provide_For.get(Variant).cloned().unwrap_or_default();
+
+		let Registers = Register_For.get(Variant).cloned().unwrap_or_default();
+
+		let APIs = API_For.get(Variant).cloned().unwrap_or_default();
+
+		let Api = APIs.first().or_else(|| Dts_For.get(Variant).and_then(|Each| Each.first()));
+
+		let Surface = Api.map(|Name| format!("VSCodeAPI/languages/{Name}"));
+
+		let mut Row = Base(
+			Kind::Enum::Provider,
+			Pattern::Enum::ProviderRegistration,
+			"LanguageFeatures",
+			Variant,
+			Provenance,
+		);
+
+		Row.TypeSignature = format!(
+			"Provider<{Variant}>(register: [{}]; invoke: [{}])",
+			Registers.join(", "),
+			Provides.join(", ")
+		);
+
+		Row.Direction = "Bidirectional".to_string();
+
+		Row.Request = Provides.first().cloned().unwrap_or_default();
+
+		Row.Response = "ProviderResult".to_string();
+
+		Row.Handle = "ProviderHandle".to_string();
+
+		Row.Key = Api
+			.map(|Name| format!("languages.{Name}"))
+			.unwrap_or_default();
+
+		Row.Codec = "Hosted::Boundary".to_string();
+
+		Row.Owner = "Mountain".to_string();
+
+		Row.ReplyPolicy = "Reply".to_string();
+
+		Row.EffectPolicy = "None".to_string();
+
+		Row.Guard = "OwnerGate".to_string();
+
+		Row.SessionScope = "Session".to_string();
+
+		Row.Capability = "LanguageFeatures".to_string();
+
+		Row.Tier = Tier.clone();
+
+		Row.Family = "LanguageFeaturesProvider".to_string();
+
+		Row.Source = "Store::Upstream::VSCodeProtocol+VSCodeSchema+VSCodeDTSSurface"
+			.to_string();
+
+		Row.Tests = Tests.to_string();
+
+		let (StateValue, Implementation) = match (Provides.is_empty(), Surface.is_some()) {
+			(false, true) => (
+				State::Lifecycle::Enum::Described,
+				State::Implementation::Enum::Native,
+			),
+
+			(false, false) => (
+				State::Lifecycle::Enum::Described,
+				State::Implementation::Enum::Bridge,
+			),
+
+			(true, _) => (
+				State::Lifecycle::Enum::Declared,
+				State::Implementation::Enum::Missing,
+			),
+		};
+
+		Row.State = StateValue;
+
+		Row.Implementation = Implementation;
+
+		Row.Verification = State::Verification::Enum::Static;
+
+		Row.Weight = 1 + Provides.len() as u32 + Registers.len() as u32;
+
+		Out.push(Row);
+	}
+
+	for Proxy in &Protocol.ProxyOrder {
+		if !Proxy.Name.starts_with("ExtHost") || Proxy.Name == "ExtHostLanguageFeatures" {
+			continue;
+		}
+
+		let Shape = format!("{}Shape", Proxy.Name);
+
+		let Methods:Vec<String> = Protocol
+			.Shape_Methods(&Shape)
+			.into_iter()
+			.map(|Each| Each.Method.clone())
+			.collect();
+
+		let mut Row = Base(
+			Kind::Enum::Provider,
+			Pattern::Enum::ProviderRegistration,
+			"LanguageFeaturesProtocol",
+			&Proxy.Name,
+			Provenance,
+		);
+
+		Row.TypeSignature = format!(
+			"Protocol<{}>(methods: [{}])",
+			Shape,
+			Methods.join(", ")
+		);
+
+		Row.Direction = "Bidirectional".to_string();
+
+		Row.Request = Shape;
+
+		Row.Response = "ExtHostReply".to_string();
+
+		Row.Codec = "Hosted::Boundary".to_string();
+
+		Row.Owner = "Mountain".to_string();
+
+		Row.ReplyPolicy = "Reply".to_string();
+
+		Row.EffectPolicy = "None".to_string();
+
+		Row.Guard = "OwnerGate".to_string();
+
+		Row.SessionScope = "Session".to_string();
+
+		Row.Capability = "LanguageFeatures".to_string();
+
+		Row.Tier = Tier.clone();
+
+		Row.Family = "LanguageFeaturesProtocol".to_string();
+
+		Row.Source = "Store::Upstream::VSCodeProtocol".to_string();
+
+		Row.Tests = Tests.to_string();
+
+		Row.State = State::Lifecycle::Enum::Described;
+
+		Row.Implementation = State::Implementation::Enum::Bridge;
+
+		Row.Verification = State::Verification::Enum::Static;
+
+		Row.Weight = 1 + Methods.len() as u32;
+
+		Out.push(Row);
+	}
+
+	Out
+}
+
+/// Parse the `ProviderType::Enum` variant names with explicit discriminants.
+fn Provider_Type_Variants(Text:&str) -> Result<Vec<String>, String> {
+	let File = syn::parse_file(Text).map_err(|Error| {
+		format!("surface-descriptor: ProviderType source is not valid Rust: {Error}")
+	})?;
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Item in File.items {
+		let syn::Item::Enum(Item) = Item else {
+			continue;
+		};
+
+		if Item.ident != "Enum" {
+			continue;
+		}
+
+		for Variant in Item.variants {
+			if Variant.discriminant.is_some() {
+				Out.push(Variant.ident.to_string());
+			}
+		}
+	}
+
+	if Out.is_empty() {
+		return Err(String::from("surface-descriptor: ProviderType source has no Enum variants"));
+	}
+
+	Ok(Out)
+}
+
+/// Assign each fact method to the variant whose words match best (longest word
+/// count, then longest label), so `DocumentRangeSemanticTokens` wins over
+/// `SemanticTokens` for the range method and `DocumentRangeFormatting` wins
+/// over `DocumentFormatting` for the range formatting method.
+fn Assign_Methods(
+	Methods:&[String],
+
+	Variants:&[String],
+
+	Strips:&[&str],
+
+	Suffixes:&[&str],
+) -> std::collections::BTreeMap<String, Vec<String>> {
+	let mut Out:std::collections::BTreeMap<String, Vec<String>> =
+		std::collections::BTreeMap::new();
+
+	let mut Seen:std::collections::BTreeSet<(String, String)> =
+		std::collections::BTreeSet::new();
+
+	for Method in Methods {
+		let Words = Method_Words(Method, Strips, Suffixes);
+
+		let mut Best:Option<(usize, &String)> = None;
+
+		for Variant in Variants {
+			let Variant_Words = Variant_Words(Variant);
+
+			if Variant_Words.is_empty() {
+				continue;
+			}
+
+			if Words_Match(&Variant_Words, &Words) {
+				let Score = Variant_Words.len() * 100 + Variant.len();
+
+				if Best.map(|(Each, _)| Score > Each).unwrap_or(true) {
+					Best = Some((Score, Variant));
+				}
+			}
+		}
+
+		if let Some((_, Variant)) = Best {
+			if Seen.insert((Variant.clone(), Method.clone())) {
+				Out.entry(Variant.clone()).or_default().push(Method.clone());
+			}
+		}
+	}
+
+	Out
+}
+
+/// Split a CamelCase identifier into lowercase words.
+fn Split_Words(Text:&str) -> Vec<String> {
+	let mut Words:Vec<String> = Vec::new();
+
+	let mut Current = String::new();
+
+	let mut Previous_Lower = false;
+
+	for Character in Text.chars() {
+		if Character == '$' || Character == '_' || Character == '-' {
+			if !Current.is_empty() {
+				Words.push(Current.to_ascii_lowercase());
+
+				Current.clear();
+			}
+
+			Previous_Lower = false;
+
+			continue;
+		}
+
+		if Character.is_ascii_uppercase() && Previous_Lower && !Current.is_empty() {
+			Words.push(Current.to_ascii_lowercase());
+
+			Current.clear();
+		}
+
+		Previous_Lower = Character.is_ascii_lowercase() || Character.is_ascii_digit();
+
+		Current.push(Character);
+	}
+
+	if !Current.is_empty() {
+		Words.push(Current.to_ascii_lowercase());
+	}
+
+	Words
+}
+
+fn Variant_Words(Variant:&str) -> Vec<String> { Split_Words(Variant) }
+
+fn Method_Words(Method:&str, Strips:&[&str], Suffixes:&[&str]) -> Vec<String> {
+	let mut Words = Split_Words(Method);
+
+	if let Some(First) = Words.first().cloned() {
+		if Strips.contains(&First.as_str()) {
+			Words.remove(0);
+		}
+	}
+
+	if let Some(Last) = Words.last().cloned() {
+		if Suffixes.contains(&Last.as_str()) {
+			Words.pop();
+		}
+	}
+
+	Words
+}
+
+fn Word_Matches(Left:&str, Right:&str) -> bool {
+	Left == Right
+		|| Left == format!("{Right}s")
+		|| Left == format!("{Right}es")
+		|| Right == format!("{Left}s")
+		|| Right == format!("{Left}es")
+}
+
+fn Words_Match(Variant:&[String], Method:&[String]) -> bool {
+	if Method.is_empty() {
+		return false;
+	}
+
+	let Missing_Document = Variant.len() > 1
+		&& Variant.iter().any(|Each| Each == "document")
+		&& !Method.iter().any(|Each| Each == "document");
+
+	Variant.iter().all(|Word| {
+		if Missing_Document && Word == "document" {
+			return true;
+		}
+
+		Method.iter().any(|Each| Word_Matches(Word, Each))
+	})
+}
+
+/// Build one base descriptor row for a surface member.
 fn Base(
 	Surface_Kind:Kind::Enum,
 	Pattern_Value:Pattern::Enum,
@@ -2808,6 +3332,105 @@ pub fn RenderRust(Rows:&[Descriptor::Struct]) -> String {
 	Out
 }
 
+/// Decode the generated `NATIVE_HOST_METHODS` table from `HandlerRegistry.rs`
+/// into `(wire, method, class, detail)` rows.
+fn Native_Host_Method_Map(
+	LandRoot:&Path,
+) -> Vec<(String, String, String, String)> {
+	let mut Out:Vec<(String, String, String, String)> = Vec::new();
+
+	let Path = LandRoot.join(
+		"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
+	);
+
+	let Ok(Text) = std::fs::read_to_string(&Path) else {
+		return Out;
+	};
+
+	let Ok(File) = syn::parse_file(&Text) else {
+		return Out;
+	};
+
+	let mut Strings:Vec<String> = Vec::new();
+
+	let mut Wires:Vec<u16> = Vec::new();
+
+	let mut Methods:Vec<u16> = Vec::new();
+
+	let mut Classes:Vec<u16> = Vec::new();
+
+	let mut Details:Vec<u16> = Vec::new();
+
+	for Item in &File.items {
+		let syn::Item::Const(Constant) = Item else {
+			continue;
+		};
+
+		let Name = Constant.ident.to_string();
+
+		let Expr = match &*Constant.expr {
+			syn::Expr::Reference(Each) => &*Each.expr,
+			Each => Each,
+		};
+
+		let syn::Expr::Array(Array) = Expr else {
+			continue;
+		};
+
+		match Name.as_str() {
+			"NATIVE_HOST_STRINGS" => {
+				for Each in &Array.elems {
+					if let syn::Expr::Lit(Literal) = Each {
+						if let syn::Lit::Str(Value) = &Literal.lit {
+							Strings.push(Value.value());
+						}
+					}
+				}
+			}
+			"NATIVE_HOST_WIRE"
+			| "NATIVE_HOST_METHOD"
+			| "NATIVE_HOST_CLASS"
+			| "NATIVE_HOST_DETAIL" => {
+				let mut Values:Vec<u16> = Vec::new();
+				for Each in &Array.elems {
+					if let syn::Expr::Lit(Literal) = Each {
+						if let syn::Lit::Int(Value) = &Literal.lit {
+							if let Ok(Index) = Value.base10_parse::<u16>() {
+								Values.push(Index);
+							}
+						}
+					}
+				}
+				match Name.as_str() {
+					"NATIVE_HOST_WIRE" => Wires = Values,
+					"NATIVE_HOST_METHOD" => Methods = Values,
+					"NATIVE_HOST_CLASS" => Classes = Values,
+					_ => Details = Values,
+				}
+			}
+			_ => {}
+		}
+	}
+
+	let Read = |Column:&Vec<u16>, Index:usize| -> String {
+		Column
+			.get(Index)
+			.and_then(|At| Strings.get(*At as usize))
+			.cloned()
+			.unwrap_or_default()
+	};
+
+	for Index in 0..Wires.len() {
+		Out.push((
+			Read(&Wires, Index),
+			Read(&Methods, Index),
+			Read(&Classes, Index),
+			Read(&Details, Index),
+		));
+	}
+
+	Out
+}
 /// Decode the generated `WIRE_OWNERS` table from `HandlerRegistry.rs` into
 /// `wire -> (class, detail)`.
 fn Wire_Owner_Map(LandRoot:&Path) -> std::collections::BTreeMap<String, (String, String)> {
