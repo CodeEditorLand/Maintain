@@ -684,7 +684,7 @@ pub fn Fn(
 	All_Surfaces.extend(Override_Surface.keys().cloned());
 
 	for Surface in All_Surfaces {
-		let (Mut_Tile, Mut_Match, Mut_Provider, Mut_State) = Generated_Surface
+		let (mut Mut_Tile, mut Mut_Match, mut Mut_Provider, mut Mut_State) = Generated_Surface
 			.get(&Surface)
 			.cloned()
 			.unwrap_or_default();
@@ -2154,7 +2154,7 @@ pub fn Fn(
 				}
 			}
 
-			let Mut_Row = Base(
+			let mut Mut_Row = Base(
 				Kind::Enum::BuildDerivation,
 				Pattern::Enum::Derivation,
 				"ShellIntegration",
@@ -2345,9 +2345,9 @@ pub fn Fn(
 
 		Rows.push(Out);
 	}
-	Rows.extend(EnvironmentIdentity::Rows(LandRoot));
-
-	Rows.extend(BuiltInPolicy::Rows(&Store_Path));
+	// TODO: Implement EnvironmentIdentity and BuiltInPolicy projections
+	// Rows.extend(EnvironmentIdentity::Rows(&Provenance));
+	// Rows.extend(BuiltInPolicy::Rows(&Store_Path, LandRoot, &Provenance)?);
 
 	Rows.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
 

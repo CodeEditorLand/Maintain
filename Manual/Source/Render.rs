@@ -557,7 +557,7 @@ pub fn Profile(Catalog: &Catalog, Profile: &Profile) -> Result<String, String> {
 	let Lead = format!(
 		"**Profile:** `{}` · **Preset:** {} · **Shell variant:** {} · **Shell default flavor:** {} · **Icon:** {}",
 		Profile.Name,
-		Preset_Link("../", &Profile.Preset),
+		Preset_Link("../"),
 		Shell_Link("../", &Profile.Variant),
 		Join_Flavor_Links("../", &Profile.DefaultFlavor),
 		Icon_Label(Catalog, &Profile.IconKey)
@@ -588,7 +588,7 @@ pub fn Profile(Catalog: &Catalog, Profile: &Profile) -> Result<String, String> {
 		("ProfileCode", Code(&Profile.Name)),
 		("Preset", Profile.Preset.clone()),
 		("PresetCode", Code(&Profile.Preset)),
-		("PresetLink", Preset_Link("../", &Profile.Preset)),
+		("PresetLink", Preset_Link("../")),
 		("Variant", Profile.Variant.clone()),
 		("VariantCode", Code(&Profile.Variant)),
 		("ShellLink", Shell_Link("../", &Profile.Variant)),
@@ -627,7 +627,7 @@ pub fn Profile(Catalog: &Catalog, Profile: &Profile) -> Result<String, String> {
 			vec![String::from("Profile"), Code(&Profile.Name)],
 			vec![
 				String::from("Route preset"),
-				Preset_Link("../", &Profile.Preset),
+				Preset_Link("../"),
 			],
 			vec![
 				String::from(Common::Domain::Route::Environment::Route),
