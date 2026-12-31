@@ -69,6 +69,20 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 		})
 		.collect();
 
+	let Registration_Arms:Vec<TokenStream> = Derived
+		.Registrations
+		.iter()
+		.map(|Pair| {
+			let Variant = Hosted::Code::Ident::Fn(&Pair.Key);
+
+			let Wire = &Pair.Value;
+
+			quote::quote! {
+				(#Wire, ProviderType::Enum::#Variant)
+			}
+		})
+		.collect();
+
 	let Function = Hosted::Code::Ident::Fn(Constants::Interface);
 
 	Hosted::Code::Pretty::Fn(
@@ -96,6 +110,13 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 					_ => None,
 				}
 			}
+
+			/// Legacy snake-case provider registration wires `(wire, kind)`,
+			/// derived from the ProviderType surface and the owned legacy wire
+			/// policy; compiled in every build (not gated by `Surface_Generated`).
+			pub const Const:&[(&str, ProviderType::Enum)] = &[
+				#(#Registration_Arms,)*
+			];
 		},
 		&Header,
 	)

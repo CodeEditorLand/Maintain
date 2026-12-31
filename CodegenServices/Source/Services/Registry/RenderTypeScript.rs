@@ -53,6 +53,10 @@ export function ReadCelService<Key extends CelServiceKeyName>(Key?: Key, Bag?: a
 	if (Key === undefined) return Bag ?? (globalThis as any).__CEL_SERVICES__;
 	return Bag?.[Key] ?? (globalThis as any).__CEL_SERVICES__?.[Key];
 }
+/** Typed service-value lookup: same bag read as `ReadCelService`, typed at the call site by the workbench service interface. */
+export function ReadCelServiceValue<Value = unknown>(Key: CelServiceKeyName, Bag?: any): Value | undefined {
+	return ReadCelService(Key, Bag) as Value | undefined;
+}
 "#,
 	);
 

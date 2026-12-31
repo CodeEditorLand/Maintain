@@ -3329,6 +3329,8 @@ pub fn RenderRust(Rows:&[Descriptor::Struct]) -> String {
 
 	Out.push_str(&super::SurfaceGraph::RenderRust(&super::SurfaceGraph::Edges(Rows)));
 
+	Out.push_str("// Notice aliases: every generated row/edge is a Notice/Channel alias (task-196).\npub type NoticeSurfaceDescriptor = Common::Notice::SurfaceDescriptor;\npub type NoticeSurfaceRow = Common::Notice::SurfaceDescriptor;\npub type NoticeChannel = Common::Notice::NoticeChannel;\npub type NoticeChannelNotice = Common::Notice::ChannelNotice;\npub use Common::Notice::{Channel, ChannelKind, ChannelId, ChannelKey, ChannelSubject, Route, Table, Dispatch, Policy, Filter, Subscriber, Direction, Scope, Correlation, Sequence, Retention, Backpressure, Ack, Reply, Wire, Codec, Event, Message};\n");
+
 	Out
 }
 
@@ -3567,5 +3569,6 @@ pub fn RenderTs(Rows:&[Descriptor::Struct]) -> String {
 	Out.push_str("];\n\n");
 	Out.push_str(&format!("export const SurfaceDescriptorCount = {};\n", Rows.len()));
 	Out.push_str(&super::SurfaceGraph::RenderTs(&super::SurfaceGraph::Edges(Rows)));
+	Out.push_str("// Notice aliases: generated rows/edges are Notice/Channel aliases (task-196).\nexport type NoticeSurfaceDescriptor = SurfaceDescriptorRow;\nexport type NoticeSurfaceRow = SurfaceDescriptorRow;\nexport type NoticeGraphEdge = SurfaceGraphEdgeRow;\nexport type ChannelKind = string;\nexport type ChannelId = string;\nexport type ChannelKey = string;\nexport type Route = string;\nexport type Table = string;\nexport type Dispatch = string;\nexport type Policy = string;\nexport type Filter = string;\nexport type Subscriber = string;\nexport type Direction = string;\nexport type Scope = string;\nexport type Correlation = string;\nexport type Sequence = number;\nexport type Retention = string;\nexport type Backpressure = string;\nexport type Ack = string;\nexport type Reply = string;\nexport type Wire = string;\nexport type Codec = string;\nexport type Event = string;\nexport type Message = string;\nexport interface NoticeChannel { readonly ChannelKind: ChannelKind; readonly ChannelId: ChannelId; readonly Route: Route; readonly Table: Table; readonly Dispatch: Dispatch; readonly Policy: Policy; readonly Filter: Filter; readonly Subscriber: Subscriber; readonly Direction: Direction; readonly Scope: Scope; readonly Correlation: Correlation; readonly Sequence: Sequence; readonly Retention: Retention; readonly Backpressure: Backpressure; readonly Ack: Ack; readonly Reply: Reply; readonly Wire: Wire; readonly Codec: Codec; readonly Event: Event; readonly Message: Message; }\n");
 	Out
 }

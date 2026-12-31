@@ -117,7 +117,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		LandRoot,
 		&LandRoot.join(Constants::Target),
 		Constants::Producer,
-		"Codegen::Generator::LanguageFeatureSurface::Render::Map/2",
+		"Codegen::Generator::LanguageFeatureSurface::Render::Map/3",
 		&Material,
 		DryRun,
 		|| Ok(super::Render::Map(&Derived).into_bytes()),

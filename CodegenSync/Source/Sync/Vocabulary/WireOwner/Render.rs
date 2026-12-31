@@ -180,7 +180,15 @@ pub fn Fn(Owners:&super::Rows) -> String {
 		"const fn Build_Native_Host_Methods() -> [NativeHostMethod; {Count}] {{\n\tlet mut Rows: [NativeHostMethod; {Count}] = [NativeHostMethod {{\n\t\tWire: \"\",\n\t\tMethod: \"\",\n\t\tClass: \"\",\n\t\tDetail: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = NativeHostMethod {{\n\t\t\tWire: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_WIRE, Index),\n\t\t\tMethod: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_METHOD, Index),\n\t\t\tClass: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_CLASS, Index),\n\t\t\tDetail: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_DETAIL, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
-	Text.push_str("/// Every upstream nativeHost method owner row, sorted by method.\npub const NATIVE_HOST_METHODS: &[NativeHostMethod] = &Build_Native_Host_Methods();\n");
+	Text.push_str("/// Every upstream nativeHost method owner row, sorted by method.\npub const NATIVE_HOST_METHODS: &[NativeHostMethod] = &Build_Native_Host_Methods();\n\n");
+
+	Text.push_str("/// State-changing notification methods (derived from the GenericNotification dispatcher result signatures and the generated RPC method facts).\npub const STATE_CHANGING_NOTIFICATIONS: &[&str] = &[\n");
+
+	for Row in &Owners.Notifications {
+		let _ = writeln!(Text, "\t{},", Rust_String(&Row.Method));
+	}
+
+	Text.push_str("];\n");
 
 	Text
 }

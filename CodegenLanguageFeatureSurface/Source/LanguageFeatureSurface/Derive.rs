@@ -48,6 +48,9 @@ pub struct Struct {
 
 	/// Prepare operation -> exact `ExtHostLanguageFeaturesShape` method arms.
 	pub Prepares:Vec<Pair>,
+
+	/// ProviderType variant -> legacy snake-case registration wire arms.
+	pub Registrations:Vec<Pair>,
 }
 
 /// Derive and gate the language-feature surface arm tables.
@@ -182,7 +185,67 @@ pub fn Fn(
 		});
 	}
 
-	Ok(Struct { Variants, Surfaces, Provides, Prepares })
+	let MainThread_Methods:Vec<String> = Protocol
+		.Inventory
+		.ShapeMethods
+		.get("MainThreadLanguageFeaturesShape")
+		.cloned()
+		.unwrap_or_default();
+
+	let mut Aliases:BBTreeMap<&str, &str> = BBTreeMap::new();
+
+	for (Variant, Wire, _Reason) in Authored.LegacyWireAliases {
+		Aliases.insert(*Variant, *Wire);
+	}
+
+	let mut Registrations:Vec<Pair> = Vec::new();
+
+	for Variant in &Variants {
+		let Has_Surface = Surfaces.iter().any(|Pair| Pair.Key == *Variant);
+
+		let Has_Provide = Provides.iter().any(|Pair| Pair.Key == *Variant);
+
+		let Has_Alias = Aliases.contains_key(Variant.as_str());
+
+		let Snake = Snake_Case(Variant);
+
+		let Has_Register = MainThread_Methods.iter().any(|Method| {
+			let Token = Register_Token(Method);
+
+			!Token.is_empty()
+				&& (Snake == Token
+					|| Snake.ends_with(&format!("_{Token}"))
+					|| Token.ends_with(&format!("_{Snake}")))
+		});
+
+		if !(Has_Surface || Has_Provide || Has_Alias || Has_Register) {
+			continue;
+		}
+
+		let Wire = match Aliases.get(Variant.as_str()) {
+			Some(Wire) => (*Wire).to_string(),
+
+			None => match Surfaces.iter().find(|Pair| Pair.Key == *Variant) {
+				Some(Pair) => {
+					let Method = Pair.Value.rsplit('/').next().unwrap_or("");
+
+					let Core = Method
+						.strip_prefix("register")
+						.unwrap_or(Method)
+						.strip_suffix("Provider")
+						.unwrap_or(Method);
+
+					format!("register_{}_provider", Snake_Case(Core))
+				},
+
+				None => format!("register_{}_provider", Snake),
+			},
+		};
+
+		Registrations.push(Pair { Key:Variant.clone(), Value:Wire });
+	}
+
+	Ok(Struct { Variants, Surfaces, Provides, Prepares, Registrations })
 }
 
 fn Validate_Policy(
@@ -246,6 +309,33 @@ fn Validate_Policy(
 		if !Seen_Prepares.insert(*Operation) {
 			return Err(format!(
 				"LanguageFeatureSurfacePolicy.PrepareMethods: duplicate operation `{Operation}`"
+			));
+		}
+	}
+
+	let mut Seen_Aliases:BBTreeSet<&str> = BBTreeSet::new();
+
+	for (Variant, Wire, Reason) in Authored.LegacyWireAliases {
+		if Variant.is_empty()
+			|| Wire.is_empty()
+			|| Reason.is_empty()
+			|| !Wire.starts_with("register_")
+			|| !Wire.ends_with("_provider")
+		{
+			return Err(String::from(
+				"LanguageFeatureSurfacePolicy.LegacyWireAliases: variant, legacy wire (register_*_provider) and reason must be non-empty",
+			));
+		}
+
+		if !Seen_Aliases.insert(*Variant) {
+			return Err(format!(
+				"LanguageFeatureSurfacePolicy.LegacyWireAliases: duplicate variant `{Variant}`"
+			));
+		}
+
+		if !Variants.iter().any(|Name| Name.as_str() == *Variant) {
+			return Err(format!(
+				"LanguageFeatureSurfacePolicy.LegacyWireAliases: variant `{Variant}` is not a ProviderType variant"
 			));
 		}
 	}
@@ -426,6 +516,55 @@ fn Parse_Variants(Text:&str) -> Result<Vec<String>, String> {
 	}
 
 	Ok(Out)
+}
+
+/// Snake-case a CamelCase/PascalCase identifier, keeping acronym boundaries
+/// (`URIHandler` -> `uri_handler`, `ExternalURIOpener` -> `external_uri_opener`).
+fn Snake_Case(Text:&str) -> String {
+	let Chars:Vec<char> = Text.chars().collect();
+
+	let mut Out = String::new();
+
+	for (Index, &Character) in Chars.iter().enumerate() {
+		if Character.is_ascii_uppercase() {
+			let Previous = if Index > 0 { Some(Chars[Index - 1]) } else { None };
+
+			let Next = Chars.get(Index + 1).copied();
+
+			let Boundary = match Previous {
+				Some(Each) if Each.is_ascii_lowercase() || Each.is_ascii_digit() => true,
+
+				Some(Each) if Each.is_ascii_uppercase() => {
+					matches!(Next, Some(Following) if Following.is_ascii_lowercase())
+				},
+
+				_ => false,
+			};
+
+			if Boundary && !Out.is_empty() && !Out.ends_with('_') {
+				Out.push('_');
+			}
+
+			Out.push(Character.to_ascii_lowercase());
+		} else {
+			Out.push(Character);
+		}
+	}
+
+	Out
+}
+
+/// Normalize a `MainThreadLanguageFeaturesShape` register method
+/// (`$registerCallHierarchyProvider`) to its snake-case kind token
+/// (`call_hierarchy`).
+fn Register_Token(Method:&str) -> String {
+	let Core = Method.strip_prefix("$register").unwrap_or(Method);
+
+	let Core = Core.strip_suffix("Provider").unwrap_or(Core);
+
+	let Core = Core.strip_suffix("Support").unwrap_or(Core);
+
+	Snake_Case(Core)
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

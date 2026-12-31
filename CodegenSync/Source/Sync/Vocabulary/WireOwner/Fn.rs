@@ -78,7 +78,17 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 
 	let NativeHost = Native_Host_Methods(LandRoot)?;
 
-	Ok(super::Rows { Wires, Stock, NativeHost })
+	let Notifications = State_Changing_Notifications(LandRoot)?;
+
+	Ok(super::Rows {
+		Wires,
+
+		Stock,
+
+		NativeHost,
+
+		Notifications,
+	})
 }
 
 /// Derive one row per upstream `ICommonNativeHostService` method from the Rest
@@ -436,6 +446,293 @@ pub fn Stock_Rows(LandRoot:&Path) -> Type<Vec<super::StockRow>> {
 	Ok(Stock)
 }
 
+/// Derive the state-changing notification method set from the GenericNotification
+/// dispatcher result signatures and the generated RPC method facts.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when a source or the derived Protocol rows cannot be
+/// read, when a state-changing arm pattern cannot be resolved, or when the
+/// derived set is empty.
+pub fn State_Changing_Notifications(LandRoot:&Path) -> Type<Vec<super::NotificationRow>> {
+	let Dispatcher_Path = LandRoot.join(super::Constants::GenericNotificationDispatcher);
+
+	let Dispatcher_Text = std::fs::read_to_string(&Dispatcher_Path).map_err(|Why| {
+		Enum::Manifest(format!(
+			"wire-owner: cannot read `{}`: {Why}",
+			Dispatcher_Path.display()
+		))
+	})?;
+
+	let Vocabulary_Path = LandRoot.join(super::super::Handler::Constants::Vocabulary::Const);
+
+	let Vocabulary_Text = std::fs::read_to_string(&Vocabulary_Path).map_err(|Why| {
+		Enum::Manifest(format!(
+			"wire-owner: cannot read `{}`: {Why}",
+			Vocabulary_Path.display()
+		))
+	})?;
+
+	let Mechanism = Module_Map(&Vocabulary_Text, "Mechanism");
+
+	let mut From_Dispatcher:Vec<String> = Vec::new();
+
+	Collect_Notification_Methods(&Dispatcher_Text, &Mechanism, &mut From_Dispatcher)?;
+
+	From_Dispatcher.sort();
+
+	From_Dispatcher.dedup();
+
+	let Effect_Path = LandRoot.join(super::Constants::SecretsEffect);
+
+	let Effect_Text = std::fs::read_to_string(&Effect_Path).map_err(|Why| {
+		Enum::Manifest(format!(
+			"wire-owner: cannot read `{}`: {Why}",
+			Effect_Path.display()
+		))
+	})?;
+
+	let mut Mutators:Vec<String> = Vec::new();
+
+	Collect_Effect_Mutators(&Effect_Text, &mut Mutators)?;
+
+	Mutators.sort();
+
+	Mutators.dedup();
+
+	let Knowledge = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Protocol_Rows =
+		Store::Derived::Read::Fn(&Knowledge, Store::Derived::Kind::Enum::Protocol)
+			.map_err(|Why| {
+				Enum::Manifest(format!("wire-owner: derived Protocol rows: {Why}"))
+			})?;
+
+	if Protocol_Rows.is_empty() {
+		return Err(Enum::Manifest(String::from(
+			"wire-owner: derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`",
+		)));
+	}
+
+	let mut Protocol_Methods:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in &Protocol_Rows {
+		let Method = Cell_Text(Row, "Method");
+
+		if !Method.is_empty() {
+			Protocol_Methods.insert(Method);
+		}
+	}
+
+	let mut Rows:Vec<super::NotificationRow> = Vec::new();
+
+	for Method in &From_Dispatcher {
+		Rows.push(super::NotificationRow {
+			Method:Method.clone(),
+
+			Evidence:String::from("GenericNotification:StateChanging|Degraded"),
+		});
+	}
+
+	for Method in &Mutators {
+		if From_Dispatcher.contains(Method) {
+			continue;
+		}
+
+		let Dollar = format!("${}", Method);
+
+		if Protocol_Methods.iter().any(|Each| Each == &Dollar || Each == Method) {
+			Rows.push(super::NotificationRow {
+				Method:Method.clone(),
+
+				Evidence:String::from("SecretsEffect+DerivedProtocol"),
+			});
+		}
+	}
+
+	if Rows.is_empty() {
+		return Err(Enum::Manifest(String::from(
+			"wire-owner: state-changing notification set is empty",
+		)));
+	}
+
+	Rows.sort_by(|Left, Right| Left.Method.cmp(&Right.Method));
+
+	Ok(Rows)
+}
+
+struct Notification_Visitor<'a> {
+	Mechanism:&'a BBTreeMap<String, String>,
+
+	Out:&'a mut Vec<String>,
+}
+
+impl<'a> syn::visit::Visit<'a> for Notification_Visitor<'a> {
+	fn visit_expr_match(&mut self, Node:&'a syn::ExprMatch) {
+		for Arm in &Node.arms {
+			let Compact = Arm.body.to_token_stream().to_string().replace(' ', "");
+
+			if Compact.contains("Notification::StateChanging")
+				|| Compact.contains("Notification::Degraded")
+			{
+				let Names = Pattern_Names(&Arm.pat, self.Mechanism);
+
+				if Names.is_empty() {
+					self.Out.push(String::from("<unresolved>"));
+				} else {
+					self.Out.extend(Names);
+				}
+			}
+		}
+
+		syn::visit::visit_expr_match(self, Node);
+	}
+}
+
+struct Effect_Visitor<'a> {
+	Out:&'a mut Vec<String>,
+}
+
+impl<'a> syn::visit::Visit<'a> for Effect_Visitor<'a> {
+	fn visit_expr_match(&mut self, Node:&'a syn::ExprMatch) {
+		for Arm in &Node.arms {
+			let Compact = Arm.body.to_token_stream().to_string().replace(' ', "");
+
+			if Compact.contains("json!(\"set\")") || Compact.contains("json!(\"delete\")") {
+				self.Out
+					.extend(Pattern_Names(&Arm.pat, &BBTreeMap::new()));
+			}
+		}
+
+		syn::visit::visit_expr_match(self, Node);
+	}
+}
+
+fn Collect_Notification_Methods(
+	Text:&str,
+
+	Mechanism:&BBTreeMap<String, String>,
+
+	Out:&mut Vec<String>,
+) -> Type<()> {
+	let File = syn::parse_file(Text).map_err(|Why| {
+		Enum::Manifest(format!(
+			"wire-owner: GenericNotification dispatcher: {Why}"
+		))
+	})?;
+
+	let Before = Out.len();
+
+	let mut Visitor = Notification_Visitor { Mechanism, Out };
+
+	Visitor.visit_file(&File);
+
+	if Visitor.Out.len() == Before || Visitor.Out.iter().any(|Each| Each == "<unresolved>") {
+		return Err(Enum::Manifest(String::from(
+			"wire-owner: GenericNotification dispatcher has a state-changing arm with no resolvable method name",
+		)));
+	}
+
+	Visitor.Out.retain(|Each| Each != "<unresolved>");
+
+	Ok(())
+}
+
+fn Collect_Effect_Mutators(Text:&str, Out:&mut Vec<String>) -> Type<()> {
+	let File = syn::parse_file(Text).map_err(|Why| {
+		Enum::Manifest(format!("wire-owner: Secrets effect: {Why}"))
+	})?;
+
+	let mut Visitor = Effect_Visitor { Out };
+
+	Visitor.visit_file(&File);
+
+	if Visitor.Out.is_empty() {
+		return Err(Enum::Manifest(String::from(
+			"wire-owner: Secrets effect has no set/delete arm",
+		)));
+	}
+
+	Ok(())
+}
+
+fn Pattern_Names(Pattern:&syn::Pat, Mechanism:&BBTreeMap<String, String>) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	match Pattern {
+		syn::Pat::Lit(Literal) => {
+			if let syn::Lit::Str(Value) = &Literal.lit {
+				Out.push(Value.value());
+			}
+		}
+
+		syn::Pat::Or(Or) => {
+			for Case in &Or.cases {
+				Out.extend(Pattern_Names(Case, Mechanism));
+			}
+		}
+
+		syn::Pat::Path(Path) => {
+			if let Some(Ident) = Path.path.segments.last() {
+				if let Some(Value) = Mechanism.get(&Ident.ident.to_string()) {
+					Out.push(Value.clone());
+				}
+			}
+		}
+
+		syn::Pat::Paren(Paren) => Out.extend(Pattern_Names(&Paren.pat, Mechanism)),
+
+		syn::Pat::Reference(Reference) => {
+			Out.extend(Pattern_Names(&Reference.pat, Mechanism));
+		}
+
+		_ => {},
+	}
+
+	Out
+}
+
+fn Cell_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+	match Row.Values.iter().find(|Each| Each.Name == Name) {
+		Some(Column) => match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Text.clone(),
+
+			_ => String::new(),
+		},
+
+		None => String::new(),
+	}
+}
+
+fn Module_Map(Text:&str, Module_Name:&str) -> BBTreeMap<String, String> {
+	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
+
+	let Ok(File) = syn::parse_file(Text) else {
+		return Map;
+	};
+
+	for Item in &File.items {
+		if let syn::Item::Mod(Module) = Item {
+			if !Module.ident.eq(Module_Name) {
+				continue;
+			}
+
+			if let Some((_, Items)) = &Module.content {
+				for Each in Items {
+					if let syn::Item::Const(Constant) = Each {
+						if let syn::Expr::Lit(Literal) = &*Constant.expr {
+							if let syn::Lit::Str(Value) = &Literal.lit {
+								Map.insert(Constant.ident.to_string(), Value.value());
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	Map
+}
 /// One parsed `MountainIPCInvoke` dispatch arm.
 #[derive(Debug, Clone, Default)]
 struct Arm {
@@ -539,36 +836,7 @@ fn Routes_To_Node(Tier:&str, Tier_Defaults:&BBTreeMap<String, String>) -> bool {
 
 /// Read the `Store::Foundation::Vocabulary::IPC` constant map.
 fn Vocabulary_Map(Text:&str) -> BBTreeMap<String, String> {
-	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
-
-	let Ok(File) = syn::parse_file(Text) else {
-		return Map;
-	};
-
-	for Item in &File.items {
-		if let syn::Item::Mod(Module) = Item {
-			if !Module.ident.eq("IPC") {
-				continue;
-			}
-
-			if let Some((_, Items)) = &Module.content {
-				for Each in Items {
-					if let syn::Item::Const(Constant) = Each {
-						if let syn::Expr::Lit(Literal) = &*Constant.expr {
-							if let syn::Lit::Str(Value) = &Literal.lit {
-								Map.insert(
-									Constant.ident.to_string(),
-									Value.value(),
-								);
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	Map
+	Module_Map(Text, "IPC")
 }
 
 /// Read the default of every `Tier*` capability from the FeatureCore registry.
@@ -942,6 +1210,36 @@ mod Tests {
 	}
 
 	#[test]
+	fn State_Changing_Notifications_Read_Dispatcher_And_Effect_Signatures() {
+		let Dispatcher = "async fn Fn() { match Method { Store::Foundation::Vocabulary::Mechanism::Register_Command => { Notification::Degraded(Method); }, \"storeSecret\" => { return Notification::StateChanging(Method, Outcome); }, \"delivered\" => { Notification::Delivered(Method); } } }";
+
+		let mut Mechanism:BBTreeMap<String, String> = BBTreeMap::new();
+
+		Mechanism.insert(
+			String::from("Register_Command"),
+			String::from("registerCommand"),
+		);
+
+		let mut Out:Vec<String> = Vec::new();
+
+		Collect_Notification_Methods(Dispatcher, &Mechanism, &mut Out)
+			.expect("dispatcher");
+
+		assert!(Out.contains(&String::from("registerCommand")));
+		assert!(Out.contains(&String::from("storeSecret")));
+		assert!(!Out.contains(&String::from("delivered")));
+
+		let Effect = "fn Fn() { match MethodName { \"setPassword\" => { Run_Secret(provider, vec![json!(\"set\"), json!(FullKey)]); }, \"getPassword\" => { Run_Secret(provider, vec![json!(\"get\"), json!(FullKey)]); } } }";
+
+		let mut Mutators:Vec<String> = Vec::new();
+
+		Collect_Effect_Mutators(Effect, &mut Mutators).expect("effect");
+
+		assert!(Mutators.contains(&String::from("setPassword")));
+		assert!(!Mutators.contains(&String::from("getPassword")));
+	}
+
+	#[test]
 	fn Tier_Defaults_Read_Every_FeatureCore_Capability() {
 		let Defaults = Tier_Defaults();
 
@@ -962,3 +1260,4 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use ::DeriveHandler::Handler::Project::Handler as Record;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+use quote::ToTokens;

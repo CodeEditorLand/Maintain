@@ -6,8 +6,14 @@
 //!   `Maintain.Codegen.LanguageFeatureSurface` reads: the `ProviderType`
 //!   variant -> `ILanguageFeaturesService` field table (`VariantFields`), the
 //!   variant -> `ExtHostLanguageFeaturesShape` provide method table
-//!   (`ProvideMethods`) and the prepare operation -> protocol method table
-//!   (`PrepareMethods`).
+//!   (`ProvideMethods`), the prepare operation -> protocol method table
+//!   (`PrepareMethods`) and the owned legacy wire policy
+//!   (`LegacyWireAliases`): the few ProviderType variants whose legacy
+//!   snake-case notification wire differs from the derived
+//!   `register_<snake(surface method)>_provider` name, each row carrying its
+//!   reason. Every other variant's wire is derived from its upstream
+//!   `languages.register*Provider` surface (or its variant label when no
+//!   surface exists); no wire table is authored.
 //! - `Authored`: the single typed policy value; it is hashed into the
 //!   derivation source digest.
 //! - `Path`: the authored policy path named by provenance and registry rows.
@@ -28,6 +34,11 @@ pub struct Type {
 
 	/// Prepare operation -> exact `ExtHostLanguageFeaturesShape` method.
 	pub PrepareMethods:&'static [(&'static str, &'static str)],
+
+	/// Owned legacy wire policy rows `(ProviderType variant, legacy wire,
+	/// reason)` for the variants whose legacy snake-case notification wire is
+	/// not the derived `register_<snake(surface method)>_provider` spelling.
+	pub LegacyWireAliases:&'static [(&'static str, &'static str, &'static str)],
 }
 
 /// The authored language-feature surface policy path.
@@ -110,5 +121,33 @@ pub const Authored:Type = Type {
 		("PrepareCallHierarchy", "$prepareCallHierarchy"),
 		("PrepareRename", "$resolveRenameLocation"),
 		("PrepareTypeHierarchy", "$prepareTypeHierarchy"),
+	],
+
+	LegacyWireAliases:&[
+		(
+			"WorkspaceSymbol",
+			"register_work_space_symbol_provider",
+			"legacy wire spelling keeps the historical work_space token",
+		),
+		(
+			"DocumentFormatting",
+			"register_document_formatting_provider",
+			"legacy wire omits the Edit suffix of the upstream API method",
+		),
+		(
+			"DocumentRangeFormatting",
+			"register_document_range_formatting_provider",
+			"legacy wire omits the Edit suffix of the upstream API method",
+		),
+		(
+			"OnTypeFormatting",
+			"register_on_type_formatting_provider",
+			"legacy wire omits the Edit suffix of the upstream API method",
+		),
+		(
+			"SemanticTokens",
+			"register_semantic_tokens_provider",
+			"legacy wire omits the Document prefix of the upstream API method",
+		),
 	],
 };

@@ -53,8 +53,10 @@
 //!   stage gates each changed `.ts` output once at its real path.
 //! - Does not publish a new redb row kind; ownership/wire rows stay owned by
 //!   `MainThreadProtocol` and are consumed here as typed derived rows.
-//! - The policy names Sky channels, DOM relays, registry keys and payload field
-//!   paths; all protocol method facts come from Rest.
+//! - The policy names DOM relays, registry keys and payload field paths; Sky
+//!   channels derive from the generated SurfaceDescriptor SkyEvent rows (the
+//!   former policy Channels overlay was retired in task-185); all protocol
+//!   method facts come from Rest.
 
 mod Constants {
 	pub const Facts:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
@@ -1609,6 +1611,100 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 		Modules.push((Relative, Family_Module));
 	}
 
+	// --- installer order and channel ownership rows ----------------------
+	if Wanted.contains("SkyBridgeAdapters/InstallerOrder.ts") {
+		let mut Installers_Out = String::new();
+
+		Installers_Out.push_str(&Module_Header);
+
+		Installers_Out.push_str(
+			"export interface SkyBridgeInstallerRow {\n\treadonly Name: string;\n\treadonly Order: number;\n\treadonly Phase: \"Parallel\" | \"After\";\n\treadonly Families: readonly string[];\n\treadonly Channels: readonly string[];\n}\n\n"
+		);
+
+		let mut Installers_List:Vec<Value> = Policy
+			.get("Installers")
+			.and_then(Value::as_array)
+			.cloned()
+			.unwrap_or_default();
+
+		Installers_List.sort_by_key(|Row| {
+			Row.get("Order").and_then(Value::as_u64).unwrap_or(0)
+		});
+
+		let mut Seen_Names:BBTreeSet<String> = BBTreeSet::new();
+
+		let mut Rows_Text:Vec<String> = Vec::new();
+
+		for Row in &Installers_List {
+			let Name = Str(Row, "Name");
+
+			let Order = Row.get("Order").and_then(Value::as_u64).unwrap_or(0);
+
+			let Phase = Str(Row, "Phase");
+
+			if Name.is_empty() || !Seen_Names.insert(Name.clone()) {
+				Errors.push(format!("Installers: missing or duplicate installer name `{Name}`"));
+
+				continue;
+			}
+
+			if Phase != "Parallel" && Phase != "After" {
+				Errors.push(format!("Installers.{Name}: Phase must be Parallel or After"));
+
+				continue;
+			}
+
+			let Families_List:Vec<String> = Row
+				.get("Families")
+				.and_then(Value::as_array)
+				.map(|Each| {
+					Each.iter().filter_map(Value::as_str).map(str::to_string).collect()
+				})
+				.unwrap_or_default();
+
+			let mut Channels_List:Vec<String> = Vec::new();
+
+			for Fam in &Families_List {
+				if let Some(Fam_Policy) = Families.get(Fam.as_str()) {
+					if let Some(Chans) = Fam_Policy.get("Channels").and_then(Value::as_array) {
+						for Chan in Chans {
+							let Channel = Str(Chan, "Channel");
+
+							if !Channel.is_empty() && !Channels_List.contains(&Channel) {
+								Channels_List.push(Channel);
+							}
+						}
+					}
+				}
+			}
+
+			let Fam_Text = Families_List.iter().map(|F| Quote(F)).collect::<Vec<_>>().join(", ");
+
+			let Chan_Text = Channels_List.iter().map(|C| Quote(C)).collect::<Vec<_>>().join(", ");
+
+			Rows_Text.push(format!(
+				"\t{{\n\t\tName: {},\n\t\tOrder: {},\n\t\tPhase: {},\n\t\tFamilies: [{}],\n\t\tChannels: [{}]\n\t}}",
+				Quote(&Name),
+				Order,
+				Quote(&Phase),
+				Fam_Text,
+				Chan_Text
+			));
+		}
+
+		if Installers_List.is_empty() {
+			Errors.push(String::from("Installers: policy declares no installer order rows"));
+		}
+
+		let _ = write!(
+			Installers_Out,
+			"export const SkyBridgeInstallers: readonly SkyBridgeInstallerRow[] = [\n{}\n];\n",
+			Rows_Text.join(",\n")
+		);
+
+		Modules.push(("SkyBridgeAdapters/InstallerOrder.ts".to_string(), Installers_Out));
+	}
+
 	if !Errors.is_empty() {
 		return Err(Errors.join("; "));
 	}
@@ -1653,6 +1749,8 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	Barrel.push_str("export * from \"./SkyBridgeAdapters/Shared.js\";\n\n");
 
 	Barrel.push_str("export * from \"./SkyBridgeAdapters/MethodRows.js\";\n\n");
+
+	Barrel.push_str("export * from \"./SkyBridgeAdapters/InstallerOrder.js\";\n\n");
 
 	for Family in Constants::Family_Order {
 		let _ = write!(

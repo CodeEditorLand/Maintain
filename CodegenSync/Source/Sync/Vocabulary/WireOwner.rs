@@ -20,6 +20,11 @@
 //!   or when a Rest stock channel is neither a Land wire domain, an
 //!   `Common::IPC::Channel::Route::Alias` key nor a typed disable row in
 //!   `Common::IPC::Channel::Route::StockChannel`.
+//! - `State_Changing_Notifications(LandRoot)`: derives the state-changing
+//!   notification method set from the GenericNotification dispatcher arms whose
+//!   handler result propagates (`Notification::StateChanging`/`Degraded`) plus
+//!   the secret-mutating Secrets effect arms that have a generated RPC method
+//!   row (`Derived::Protocol`); emitted as `STATE_CHANGING_NOTIFICATIONS`.
 //! - `Native_Host_Methods(LandRoot)`: derives one row per upstream
 //!   `ICommonNativeHostService` method from the Rest `schemas` fact (interface
 //!   members plus transitive `Extends`) and the Mountain `NativeHost::Router`
@@ -96,7 +101,18 @@ pub struct NativeHostRow {
 	pub Detail:String,
 }
 
-/// Every derived wire-owner, stock-channel and nativeHost-method row.
+/// One derived state-changing notification method row.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct NotificationRow {
+	/// The notification method name.
+	pub Method:String,
+
+	/// The deriving owner evidence (`GenericNotification` dispatcher result
+	/// signature or `SecretsEffect` + generated RPC method row).
+	pub Evidence:String,
+}
+
+/// Every derived wire-owner, stock-channel, nativeHost-method and notification row.
 #[derive(Debug, Clone, Default)]
 pub struct Rows {
 	/// One row per Common IPC wire, in registry order.
@@ -107,6 +123,9 @@ pub struct Rows {
 
 	/// One row per upstream `ICommonNativeHostService` method, sorted by method.
 	pub NativeHost:Vec<NativeHostRow>,
+
+	/// One row per state-changing notification method, sorted by method.
+	pub Notifications:Vec<NotificationRow>,
 }
 
 /// The canonical class labels in gate order.

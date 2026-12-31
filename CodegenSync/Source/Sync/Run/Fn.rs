@@ -173,6 +173,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Native_Host_Methods =
 		crate::Sync::Vocabulary::WireOwner::Fn::Native_Host_Methods(LandRoot)?;
 
+	let State_Changing =
+		crate::Sync::Vocabulary::WireOwner::Fn::State_Changing_Notifications(
+			LandRoot,
+		)?;
+
 	let Handler_Material = Emit::Skip::Digest_Material(&[
 		&Directory_Material(LandRoot, Handler::Constants::Source::Const),
 		&Emit::Skip::Digest_File(
@@ -198,6 +203,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			crate::Sync::Vocabulary::WireOwner::Constants::NativeHostRouter,
 		)),
 		&Emit::Skip::Digest_Rows("sync-native-host-methods", &Native_Host_Methods),
+		&Emit::Skip::Digest_File(&LandRoot.join(
+			crate::Sync::Vocabulary::WireOwner::Constants::GenericNotificationDispatcher,
+		)),
+		&Emit::Skip::Digest_File(&LandRoot.join(
+			crate::Sync::Vocabulary::WireOwner::Constants::SecretsEffect,
+		)),
+		&Emit::Skip::Digest_Rows("sync-state-changing-notifications", &State_Changing),
 	]);
 
 	let SkyEvent_Material = Emit::Skip::Digest_File(

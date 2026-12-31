@@ -3,15 +3,6 @@
 	"Families": {
 		"Diagnostics": {
 			"Shape": "MainThreadDiagnosticsShape",
-			"Channels": [
-				{
-					"Key": "Changed",
-					"Channel": "sky://diagnostics/changed",
-					"SkyEvent": "DiagnosticsChanged",
-					"Relay": "cel:diagnostics:changed",
-					"RoundTrip": false
-				}
-			],
 			"Payloads": [
 				{
 					"Name": "Changed",
@@ -39,18 +30,6 @@
 		},
 		"LanguageFeatures": {
 			"Shape": "MainThreadLanguageFeaturesShape",
-			"Channels": [
-				{
-					"Key": "CancelRequest",
-					"Channel": "language:cancelRequest",
-					"RoundTrip": false
-				},
-				{
-					"Key": "GetRegistrationMetadata",
-					"Channel": "language:getRegistrationMetadata",
-					"RoundTrip": false
-				}
-			],
 			"Providers": [
 				{
 					"RegistryKey": "hoverProvider",
@@ -269,5 +248,121 @@
 				"MainThreadCustomEditorsShape"
 			]
 		}
-	}
+	},
+	"Installers": [
+		{
+			"Name": "InstallEditorAndOutput",
+			"Order": 1,
+			"Phase": "Parallel",
+			"Families": ["EditorAndOutput"]
+		},
+		{
+			"Name": "InstallStatusbar+InstallDeadChannelListeners",
+			"Order": 2,
+			"Phase": "Parallel",
+			"Families": []
+		},
+		{
+			"Name": "InstallCommands",
+			"Order": 3,
+			"Phase": "Parallel",
+			"Families": ["Commands"]
+		},
+		{
+			"Name": "InstallWebView",
+			"Order": 4,
+			"Phase": "Parallel",
+			"Families": ["WebView"]
+		},
+		{
+			"Name": "InstallTasksAndDecorations",
+			"Order": 5,
+			"Phase": "Parallel",
+			"Families": ["Task"]
+		},
+		{
+			"Name": "InstallTests",
+			"Order": 6,
+			"Phase": "Parallel",
+			"Families": ["Testing"]
+		},
+		{
+			"Name": "InstallProgressTerminalWorkSpace",
+			"Order": 7,
+			"Phase": "Parallel",
+			"Families": ["Terminal"]
+		},
+		{
+			"Name": "InstallSimpleRelays",
+			"Order": 8,
+			"Phase": "Parallel",
+			"Families": ["Dialogs", "Messages"]
+		},
+		{
+			"Name": "InstallLanguageTokenization",
+			"Order": 9,
+			"Phase": "Parallel",
+			"Families": ["LanguageFeatures"]
+		},
+		{
+			"Name": "InstallDiagnostics",
+			"Order": 10,
+			"Phase": "Parallel",
+			"Families": ["Diagnostics"]
+		},
+		{
+			"Name": "InstallBootMarks",
+			"Order": 11,
+			"Phase": "Parallel",
+			"Families": []
+		},
+		{
+			"Name": "InstallTreeView",
+			"Order": 12,
+			"Phase": "Parallel",
+			"Families": []
+		},
+		{
+			"Name": "InstallDebug",
+			"Order": 13,
+			"Phase": "Parallel",
+			"Families": ["Debug"]
+		},
+		{
+			"Name": "InstallEditorOperations",
+			"Order": 14,
+			"Phase": "Parallel",
+			"Families": ["EditorOperations"]
+		},
+		{
+			"Name": "InstallUIRequests",
+			"Order": 15,
+			"Phase": "Parallel",
+			"Families": ["Dialogs", "Messages"]
+		},
+		{
+			"Name": "InstallComments",
+			"Order": 16,
+			"Phase": "Parallel",
+			"Families": []
+		},
+		{
+			"Name": "InstallNotebooks",
+			"Order": 17,
+			"Phase": "Parallel",
+			"Families": []
+		},
+		{
+			"Name": "InstallAccessibility",
+			"Order": 18,
+			"Phase": "Parallel",
+			"Families": []
+		},
+		{
+			"Name": "InstallFanOut",
+			"Order": 19,
+			"Phase": "After",
+			"Families": []
+		}
+	]
 }
