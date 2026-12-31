@@ -2026,3 +2026,9 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 	CapabilityRow::New(
 		"SchemeAssets",
+		"SchemeAssets",
+		"Embedded",
+		&["FileSystem", "Hybrid"],
+		"Scheme assets embedded tier",
+	),
+];
