@@ -12,7 +12,7 @@
 //!   `devDependencies`) projected as the workspace version of the target
 //!   package. `External_Pins`: published `@codeeditorland/*` pins that are
 //!   deliberately not workspace links and stay verbatim (`Wind`, `Sky`,
-//!   `Cocoon` and `Echo` pin published `@codeeditorland/common@0.0.6`; `Rest`
+//!   `Cocoon` and `Echo` pin published `@codeeditorland/common@0.0.1`; `Rest`
 //!   optional platform binaries).
 //! - `Tsconfigs` and `Base_Tsconfigs`: the complete projected
 //!   `compilerOptions.paths` of each TypeScript consumer, including the
@@ -293,7 +293,7 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Name: "@codeeditorland/common",
 
-		Specifier: "0.0.6",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
 		Package: "Sky",
@@ -302,7 +302,7 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Name: "@codeeditorland/common",
 
-		Specifier: "0.0.6",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
 		Package: "Cocoon",
@@ -311,7 +311,7 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Name: "@codeeditorland/common",
 
-		Specifier: "0.0.6",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
 		Package: "Echo",
@@ -320,7 +320,7 @@ pub const External_Pins: &[Pin_Spec] = &[
 
 		Name: "@codeeditorland/common",
 
-		Specifier: "0.0.6",
+		Specifier: "0.0.1",
 	},
 	Pin_Spec {
 		Package: "Rest",
