@@ -1,4 +1,4 @@
-//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
+﻿//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
 //!
 //! ## Contract
 //!
@@ -18,29 +18,6 @@
 //! - Does not write the module; `Run::Fn` owns the write through
 //!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance banner.
 //!
-
-/// One row of the typed service registry: the `__CEL_SERVICES__` bag key and its Rest fact identity.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Entry {
-	/// The exact `__CEL_SERVICES__` bag key.
-	pub Key:&'static str,
-
-	/// The generated Rust identifier for the key.
-	pub Identifier:ServiceIdentifier,
-
-	/// The Rest `services` fact ID behind the key, or an empty string for an authored key.
-	pub ServiceID:&'static str,
-
-	/// The upstream service symbol, or an empty string for an authored key.
-	pub Symbol:&'static str,
-
-	/// The tree-relative module declaring the service, or an empty string for an authored key.
-	pub Module:&'static str,
-}
-
-/// Generated service identifiers: one variant per `__CEL_SERVICES__` bag key, in manifest order.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ServiceIdentifier {
 
 /// Render the typed service registry as Rust.
 pub fn Fn(Rows:&[Row]) -> String {
@@ -242,7 +219,33 @@ const {Name}:&[u16] = &[
 			Module:Text(STRINGS, MODULE, Index),
 		}};
 
-		Index += 1;
+		Index += 1;		
+	}}
+
+	Rows
+}}
+
+
+	let mut Rows:[Entry; {}] = [Entry {{
+		Key:"",
+		Identifier:ServiceIdentifier::{},
+		ServiceID:"",
+		Symbol:"",
+		Module:"",
+	}}; {}];
+
+	let mut Index = 0usize;
+
+	while Index < {} {{
+		Rows[Index] = Entry {{
+			Key:Text(STRINGS, KEY, Index),
+			Identifier:IDENTIFIERS[Index],
+			ServiceID:Text(STRINGS, SERVICE_ID, Index),
+			Symbol:Text(STRINGS, SYMBOL, Index),
+			Module:Text(STRINGS, MODULE, Index),
+		}};
+
+		Index += 1;		
 	}}
 
 	Rows
@@ -278,20 +281,9 @@ pub fn Lookup(Key:&str) -> Option<&'static Entry> {
 "#,
 	);
 
-	Out
-}
-
-/// Intern one string into the shared pool and return its `u16` index.
-fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
-	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
-		return Index as u16;
-	}
-
-	Pool.push(Value);
-
-	(Pool.len() - 1) as u16
-}
-
+	/// Validates one Entry row: Key is required.
+	Out.push_str(
+		r#"
 /// Validates one Entry row: Key is required.
 pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
 	if Body.Key.trim().is_empty() {
@@ -300,7 +292,12 @@ pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
 
 	Ok(())
 }
+"#,
+	);
 
+	// Canonical CodegenServicesEntry Container kind (`Body = Entry`).
+	Out.push_str(
+		r#"
 // Canonical CodegenServicesEntry Container kind (`Body = Entry`).
 Carrier::Define_Container_Kind!(
 	EntryKind,
@@ -317,6 +314,22 @@ impl Entry {
 	pub fn As_Container(&self) -> EntryContainer {
 		EntryContainer::From_Body(format!("CodegenServicesEntry:{}", self.Key), self.clone())
 	}
+}
+"#,
+	);
+
+	Out
+}
+
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
 }
 
 use std::fmt::Write as _;
