@@ -37,6 +37,8 @@ pub fn Fn(Tokens:proc_macro2::TokenStream) -> Vec<Raw_Variant> {
 
 use syn::parse::Parser;
 
+use proc_macro2;
+
 use crate::DTO::Raw::{
 	Raw_Variant::RawRaw_Variant as Raw_Variant,
 	Wire_Pair::RawWire_Pair as Wire_Pair,
