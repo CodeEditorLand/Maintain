@@ -17,6 +17,30 @@
 //!
 //! - Does not write the module; `Run::Fn` owns the write through
 //!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance banner.
+//!
+
+/// One row of the typed service registry: the `__CEL_SERVICES__` bag key and its Rest fact identity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Entry {
+	/// The exact `__CEL_SERVICES__` bag key.
+	pub Key:&'static str,
+
+	/// The generated Rust identifier for the key.
+	pub Identifier:ServiceIdentifier,
+
+	/// The Rest `services` fact ID behind the key, or an empty string for an authored key.
+	pub ServiceID:&'static str,
+
+	/// The upstream service symbol, or an empty string for an authored key.
+	pub Symbol:&'static str,
+
+	/// The tree-relative module declaring the service, or an empty string for an authored key.
+	pub Module:&'static str,
+}
+
+/// Generated service identifiers: one variant per `__CEL_SERVICES__` bag key, in manifest order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ServiceIdentifier {
 
 /// Render the typed service registry as Rust.
 pub fn Fn(Rows:&[Row]) -> String {
@@ -56,18 +80,27 @@ pub enum ServiceIdentifier {
 	for Row in Rows {
 		let _ = write!(
 			Out,
-			"\t/// `{}` from the services manifest.\n\t{},\n",
+			"	/// `{}` from the services manifest.
+	{},
+",
 			Row.Key, Row.Identifier
 		);
 	}
 
-	Out.push_str("}\n\n/// Every generated identifier in manifest order.\nconst IDENTIFIERS:&[ServiceIdentifier] = &[\n");
+	Out.push_str("}
+
+/// Every generated identifier in manifest order.
+const IDENTIFIERS:&[ServiceIdentifier] = &[
+");
 
 	for Row in Rows {
-		let _ = write!(Out, "\tServiceIdentifier::{},\n", Row.Identifier);
+		let _ = write!(Out, "	ServiceIdentifier::{},
+", Row.Identifier);
 	}
 
-	Out.push_str("];\n\n");
+	Out.push_str("];
+
+");
 
 	Out.push_str(
 		r#"impl ServiceIdentifier {
@@ -139,14 +172,19 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	});
 
 	Out.push_str(
-		"/// Shared service string pool.\nconst STRINGS:&[&'static str] = &[\n",
+		"/// Shared service string pool.
+const STRINGS:&[&'static str] = &[
+",
 	);
 
 	for Value in &Pool {
-		let _ = write!(Out, "\t{:?},\n", Value);
+		let _ = write!(Out, "	{:?},
+", Value);
 	}
 
-	Out.push_str("];\n\n");
+	Out.push_str("];
+
+");
 
 	for (Name, Values) in [
 		("KEY", &Keys),
@@ -157,17 +195,22 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 	] {
 		let _ = write!(
 			Out,
-			"/// Packed column {Name} in row order.\nconst {Name}:&[u16] = &[\n"
+			"/// Packed column {Name} in row order.
+const {Name}:&[u16] = &[
+"
 		);
 
 		for Chunk in Values.chunks(16) {
 			let Line:Vec<String> =
 				Chunk.iter().map(|Each| Each.to_string()).collect();
 
-			let _ = write!(Out, "\t{},\n", Line.join(", "));
+			let _ = write!(Out, "	{},
+", Line.join(", "));
 		}
 
-		Out.push_str("];\n\n");
+		Out.push_str("];
+
+");
 	}
 
 	let Count = Rows.len();
@@ -179,7 +222,33 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 
 	let _ = write!(
 		Out,
-		"const fn Build_Registry() -> [Entry; {}] {{\n\tlet mut Rows:[Entry; {}] = [Entry {{\n\t\tKey:\"\",\n\t\tIdentifier:ServiceIdentifier::{},\n\t\tServiceID:\"\",\n\t\tSymbol:\"\",\n\t\tModule:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Entry {{\n\t\t\tKey:Text(STRINGS, KEY, Index),\n\t\t\tIdentifier:IDENTIFIERS[Index],\n\t\t\tServiceID:Text(STRINGS, SERVICE_ID, Index),\n\t\t\tSymbol:Text(STRINGS, SYMBOL, Index),\n\t\t\tModule:Text(STRINGS, MODULE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
+		"const fn Build_Registry() -> [Entry; {}] {{
+	let mut Rows:[Entry; {}] = [Entry {{
+		Key:"",
+		Identifier:ServiceIdentifier::{},
+		ServiceID:"",
+		Symbol:"",
+		Module:"",
+	}}; {}];
+
+	let mut Index = 0usize;
+
+	while Index < {} {{
+		Rows[Index] = Entry {{
+			Key:Text(STRINGS, KEY, Index),
+			Identifier:IDENTIFIERS[Index],
+			ServiceID:Text(STRINGS, SERVICE_ID, Index),
+			Symbol:Text(STRINGS, SYMBOL, Index),
+			Module:Text(STRINGS, MODULE, Index),
+		}};
+
+		Index += 1;
+	}}
+
+	Rows
+}}
+
+",
 		Count, Count, First, Count, Count
 	);
 
@@ -222,7 +291,6 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 
 	(Pool.len() - 1) as u16
 }
-
 
 /// Validates one Entry row: Key is required.
 pub fn Validate_Entry(Body:&Entry) -> Result<(), String> {
