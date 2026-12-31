@@ -37,7 +37,7 @@ pub const Dispatcher:&str = "Element/Mountain/Configuration/Source/IPC/WindServi
 /// pinned to two different wires, or a dispatched module has no exact wire and
 /// no vocabulary/channel match.
 pub fn Pins(
-	Dispatcher:&str,
+	Dispatcher_:&str,
 
 	Vocabulary:&str,
 
@@ -47,12 +47,12 @@ pub fn Pins(
 ) -> Result<BBTreeMap<String, String>, String> {
 	let Vocabulary_Map = Vocabulary_Map(Vocabulary);
 
-	let File = syn::parse_file(Dispatcher)
+	let File = syn::parse_file(Dispatcher_)
 		.map_err(|Why| format!("dispatcher parse: {Why}"))?;
 
 	let (Aliases, Globs) = Imports(&File, Modules);
 
-	let Stream:proc_macro2::TokenStream = Dispatcher
+	let Stream:proc_macro2::TokenStream = Dispatcher_
 		.parse()
 		.map_err(|Why| format!("dispatcher tokens: {Why}"))?;
 

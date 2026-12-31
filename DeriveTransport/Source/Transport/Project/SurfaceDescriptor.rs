@@ -2345,9 +2345,9 @@ pub fn Fn(
 
 		Rows.push(Out);
 	}
-	Rows.extend(EnvironmentIdentity::Rows(&Provenance));
+	Rows.extend(EnvironmentIdentity::Rows(LandRoot));
 
-	Rows.extend(BuiltInPolicy::Rows(&Store_Path, LandRoot, &Provenance)?);
+	Rows.extend(BuiltInPolicy::Rows(&Store_Path));
 
 	Rows.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
 

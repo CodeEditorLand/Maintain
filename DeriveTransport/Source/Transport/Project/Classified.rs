@@ -106,7 +106,7 @@ pub fn Source_Link(Row:&Row) -> Common::Notice::Link<Common::Notice::StoredIn> {
 
 /// Builds one classified Container row with NoticeID = the source row ID.
 pub fn New(Source:String, ID:String, Reason:String) -> Row {
-	Row::From_Body(ID, ProjectClassified { Source, ID, Reason })
+	Row::From_Body(ID.clone(), ProjectClassified { Source, ID, Reason })
 }
 
 /// Projects the distinct Source Container rows referenced by classified rows.

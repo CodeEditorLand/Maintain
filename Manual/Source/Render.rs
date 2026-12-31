@@ -23,7 +23,7 @@ pub fn Index(Catalog: &Catalog) -> Result<String, String> {
 		128,
 	);
 
-	let mut Values = Common("Land Build Manual", &Icon, "");
+	let mut Values = Common_Page_Values("Land Build Manual", &Icon, "");
 
 	Values.insert(
 		String::from("Lead"),
@@ -473,7 +473,7 @@ pub fn Profiles(Catalog: &Catalog) -> Result<String, String> {
 	let Icon =
 		Icon_Image(Catalog, "default", "../Assets/Icons", "Build profiles", 96);
 
-	let mut Values = Common("Build profiles", &Icon, "../");
+	let mut Values = Common_Page_Values("Build profiles", &Icon, "../");
 
 	Values.insert(
 		String::from("Lead"),
@@ -552,7 +552,7 @@ pub fn Profile(Catalog: &Catalog, Profile: &Profile) -> Result<String, String> {
 		128,
 	);
 
-	let mut Values = Common(&Title, &Icon, "../");
+	let mut Values = Common_Page_Values(&Title, &Icon, "../");
 
 	let Lead = format!(
 		"**Profile:** `{}` · **Preset:** {} · **Shell variant:** {} · **Shell default flavor:** {} · **Icon:** {}",
@@ -751,7 +751,7 @@ pub fn Profile(Catalog: &Catalog, Profile: &Profile) -> Result<String, String> {
 pub fn Flavors(Catalog: &Catalog) -> Result<String, String> {
 	let Icon = Icon_Image(Catalog, "default", "../Assets/Icons", "Flavors", 96);
 
-	let mut Values = Common("Flavors", &Icon, "../");
+	let mut Values = Common_Page_Values("Flavors", &Icon, "../");
 
 	Values.insert(
 		String::from("Lead"),
@@ -824,7 +824,7 @@ pub fn Flavor(Catalog: &Catalog, Flavor: &Flavor) -> Result<String, String> {
 		128,
 	);
 
-	let mut Values = Common(&Title, &Icon, "../");
+	let mut Values = Common_Page_Values(&Title, &Icon, "../");
 
 	let Overlay = match Flavor.Overlay.as_deref() {
 		Some(File) => Code(File),
@@ -1035,7 +1035,7 @@ pub fn Shells(Catalog: &Catalog) -> Result<String, String> {
 	let Icon =
 		Icon_Image(Catalog, "default", "../Assets/Icons", "Shell variants", 96);
 
-	let mut Values = Common("Shell variants", &Icon, "../");
+	let mut Values = Common_Page_Values("Shell variants", &Icon, "../");
 
 	Values.insert(
 		String::from("Lead"),
@@ -1108,7 +1108,7 @@ pub fn Shell(Catalog: &Catalog, Shell: &Shell) -> Result<String, String> {
 		128,
 	);
 
-	let mut Values = Common(&Title, &Icon, "../");
+	let mut Values = Common_Page_Values(&Title, &Icon, "../");
 
 	let Lead = format!(
 		"**Default flavor:** {} · **Icon:** {} · **Shell page:** {} · **Workbench entry:** {}",
@@ -1262,7 +1262,7 @@ pub fn Shell(Catalog: &Catalog, Shell: &Shell) -> Result<String, String> {
 
 /// Render the route-preset reference.
 pub fn Presets(Catalog: &Catalog) -> Result<String, String> {
-	let mut Values = Common("Route presets", "", "");
+	let mut Values = Common_Page_Values("Route presets", "", "");
 
 	Values.insert(
 		String::from("Lead"),
@@ -1330,7 +1330,7 @@ pub fn Reactor(Catalog: &Catalog) -> Result<String, String> {
 	let Icon =
 		Icon_Image(Catalog, "reactor", "Assets/Icons", "Reactor icon", 128);
 
-	let mut Values = Common("Reactor and Proactor cores", &Icon, "");
+	let mut Values = Common_Page_Values("Reactor and Proactor cores", &Icon, "");
 
 	let Reactor_Icon = Catalog.Icons.iter().find(|Each| Each.Key == "reactor");
 
@@ -1508,7 +1508,7 @@ pub fn Reactor(Catalog: &Catalog) -> Result<String, String> {
 	Render_Template(Catalog, "Reactor", Values)
 }
 
-fn Common(
+fn Common_Page_Values(
 	Title: &str,
 	Icon: &str,
 	Nav_Prefix: &str,

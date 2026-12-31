@@ -37,10 +37,24 @@ pub struct KnowledgeReadOnly {
 
 /// Canonical Container row for one Type.
 pub type TypeContainer = Carrier::Row<TypeKind>;
+use crate::Record::Artefact::TypeKind;
+
 
 impl KnowledgeReadOnly {
 	/// Wraps this Type row as one canonical Container row.
 	pub fn As_Container(&self) -> TypeContainer {
-		TypeContainer::From_Body(String::from("KnowledgeType"), self.clone())
+		use crate::Record::Artefact::RecordArtefact;
+		TypeContainer::From_Body(
+			String::from("KnowledgeType"),
+			RecordArtefact {
+				Schema: String::from("Knowledge"),
+				Element: String::from("Knowledge"),
+				Kind: String::from("ReadOnly"),
+				At: String::from(""),
+				Digest: String::from(""),
+				Variant: String::from(""),
+				Round: 0,
+			},
+		)
 	}
 }

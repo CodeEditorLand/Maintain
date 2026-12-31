@@ -37,7 +37,7 @@ pub struct Page {
 }
 
 /// The closed set of manual page renderers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Kind {
 	Index,
 
