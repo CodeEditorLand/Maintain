@@ -149,5 +149,15 @@ pub const Authored:Type = Type {
 			"register_semantic_tokens_provider",
 			"legacy wire omits the Document prefix of the upstream API method",
 		),
+		(
+			"InlineEdit",
+			"register_inline_edit_provider",
+			"provider kind has no upstream register method; the legacy wire is retained",
+		),
+		(
+			"MappedEdits",
+			"register_mapped_edits_provider",
+			"provider kind has no upstream register method; the legacy wire is retained",
+		),
 	],
 };

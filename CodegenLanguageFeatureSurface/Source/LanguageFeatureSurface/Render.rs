@@ -111,9 +111,7 @@ pub fn Map(Derived:&Derive::Struct) -> String {
 				}
 			}
 
-			/// Legacy snake-case provider registration wires `(wire, kind)`,
-			/// derived from the ProviderType surface and the owned legacy wire
-			/// policy; compiled in every build (not gated by `Surface_Generated`).
+			#[doc = "Legacy snake-case provider registration wires `(wire, kind)`, derived from the ProviderType surface and the owned legacy wire policy; compiled in every build (not gated by `Surface_Generated`)."]
 			pub const Const:&[(&str, ProviderType::Enum)] = &[
 				#(#Registration_Arms,)*
 			];
