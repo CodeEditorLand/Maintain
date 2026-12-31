@@ -197,45 +197,43 @@ const {Name}:&[u16] = &[
 		.map(|Row| Row.Identifier.as_str())
 		.unwrap_or("Notification");
 
-	// Build_Registry function signature and array initialization
-	Out.push_str("const fn Build_Registry() -> [Entry; ");
-	Out.push_str(&Count.to_string());
-	Out.push_str("] {
-	let mut Rows:[Entry; ");
-	Out.push_str(&Count.to_string());
-	Out.push_str("] = [Entry {
+	// Build_Registry function - using format! with proper escaping
+	Out.push_str(&format!(
+		"const fn Build_Registry() -> [Entry; {{}}] {{
+	let mut Rows:[Entry; {{}}] = [Entry {{
 		Key:"",
-		Identifier:ServiceIdentifier::");
-	Out.push_str(First);
-	Out.push_str(",
+		Identifier:ServiceIdentifier::{{}},
 		ServiceID:"",
 		Symbol:"",
 		Module:"",
-	}];
+	}}];
 
-");
+",
+		Count, Count, First
+	));
 
 	// Loop body
-	Out.push_str("	let mut Index = 0usize;
+	Out.push_str(&format!(
+		"	let mut Index = 0usize;
 
-	while Index < ");
-	Out.push_str(&Count.to_string());
-	Out.push_str(" {
-		Rows[Index] = Entry {
+	while Index < {{}} {{
+		Rows[Index] = Entry {{
 			Key:Text(STRINGS, KEY, Index),
 			Identifier:IDENTIFIERS[Index],
 			ServiceID:Text(STRINGS, SERVICE_ID, Index),
 			Symbol:Text(STRINGS, SYMBOL, Index),
 			Module:Text(STRINGS, MODULE, Index),
-		};
+		}};
 
 		Index += 1;
-	}
+	}}
 
 	Rows
 }}
 
-");
+",
+		Count
+	));
 
 	Out.push_str(
 	r#"/// Every generated service row, in manifest order.
