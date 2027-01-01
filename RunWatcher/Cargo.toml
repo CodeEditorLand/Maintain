@@ -29,5 +29,8 @@ Hosted = { workspace = true }
 RunError = { workspace = true }
 Runtime = { workspace = true }
 
+# --- External crates ---
+bbtree = { workspace = true }
+
 [dev-dependencies]
 TestSupport = { workspace = true }

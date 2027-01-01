@@ -2,15 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Scans the closed VS Code fact-domain owners for hand-defined tables
+//! - Scans the closed VS Code fact-domain owners and the OtherElements
+//!   converted table surfaces for hand-defined tables
 //!   (`const`/`static` slice/array literals with at least three string rows)
-//!   and hand-counted numeric pins, outside generated files and tests:
-//!   `Element/Maintain/FeatureCore/Source`,
+//!   outside generated files and tests: `Element/Maintain/FeatureCore/Source`,
 //!   `Element/Maintain/DecisionPolicy/Source`,
 //!   `Element/Maintain/DeriveHandler/Source`,
 //!   `Element/Common/Configuration/Source/Workbench/IPC/Channel/Route`,
-//!   `Element/Common/Configuration/Source/Provider` and
-//!   `Element/Common/Configuration/Source/ObjectOwnership`.
+//!   `Element/Common/Configuration/Source/Provider`,
+//!   `Element/Common/Configuration/Source/ObjectOwnership`; plus the converted
+//!   OtherElements surfaces: Grove APIBridge method registration, Exchange
+//!   dialect operations, Air MIME classification and configuration schema, and
+//!   Vine route table.
 //! - Every detected table must match an owned `Baseline` entry (path and
 //!   symbol, or `*` for every table in the file); an unregistered table is an
 //!   `Error` naming the path, symbol and the derivation owner to use instead.
@@ -113,7 +116,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				"hand-defined-table",
 
 				&format!(
-					"{Path}: hand-defined table `{Symbol}` in a VS Code fact domain; derive it from upstream facts (Rest -> Store::Upstream -> Maintain Derive/Codegen -> SurfaceDescriptor/typed projection) or register an owned exception in Hand_Defined::Baseline with reason, owner, replacement and follow-up"
+					"{Path}: hand-defined table `{Symbol}` in a closed fact-domain owner; derive it from upstream facts (Rest -> Store::Upstream -> Maintain Derive/Codegen -> SurfaceDescriptor/typed projection) or consume the existing shared owner (Hosted/Common/typed schema rows) instead of a local table"
 				),
 			);
 		}
@@ -171,6 +174,11 @@ const Domains:&[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route",
 	"Element/Common/Configuration/Source/Provider",
 	"Element/Common/Configuration/Source/ObjectOwnership",
+	"Element/Grove/Configuration/Source/Host/Runtime/APIBridge/APIBridgeImpl/Methods/Registration",
+	"Element/Exchange/Configuration/Source/Dialects",
+	"Element/Air/Configuration/Source/Indexing/Process/ProcessContent/Detect",
+	"Element/Air/Configuration/Source/Configuration/Schema",
+	"Element/Vine/Configuration/Source/Route/Table",
 ];
 
 /// Directories never scanned: generated outputs, documentation and tests.
