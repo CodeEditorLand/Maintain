@@ -12,8 +12,8 @@
 //! - Inputs: `Store::Upstream::{VSCodeAPI, VSCodeDTSSurface, EffectClaim}`,
 //!   `Store::Derived::{Surface, Protocol, MainThreadProtocol, Container,
 //!   FeatureArea, FeatureCoverage, ReactorConformanceCertificate}`,
-//!   `FeatureCore::Derive::Fn` + `FeatureCore::ServicePlan::Rows` and
-//!   `GapRegister::Derive`. No hand-authored table, status, count, row or link
+//!   `GapRegister::Derive` and the `Derived.Container` native/bridge surface
+//!   rows. No hand-authored table, status, count, row or link
 //!   list is trusted from the document.
 //! - Status vocabulary: per-operation status maps from the effective
 //!   `Derived.Surface` provider to the closed `Common::Surface::State::
@@ -227,11 +227,7 @@ fn Effective_Providers(
 ///
 /// Returns a message when the knowledge store, a required fact, a required
 /// derived row kind or the gap register is absent or unreadable.
-pub(super) fn Document(
-	Root:&Path,
-	Core:Option<&::FeatureCore::Model::Core>,
-	Service_Plan:Option<&[::FeatureCore::ServicePlan::ServicePlanRow]>,
-) -> Result<Rendered, String> {
+pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	use Common::Surface::State::{Implementation, Verification};
 
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -315,9 +311,6 @@ pub(super) fn Document(
 
 	let Effect_Claims = Store::Upstream::EffectClaim::Read(&Store_Path)
 		.map_err(|Why| format!("upstream EffectClaim rows: {Why}"))?;
-
-	let Core = Core;
-	let Service_Plan = Service_Plan;
 
 	let Gap_Rows = super::GapRegister::Derive(Root)
 		.map_err(|Why| format!("gap register: {Why}"))?
@@ -887,38 +880,48 @@ pub(super) fn Document(
 
 	Out.push(String::new());
 
-	Out.push(String::from("Rust host-boundary services from `FeatureCore::ServicePlan::Rows`"));
+	Out.push(String::from("Native host-boundary surface rows from `Derived.Container`"));
 
-	Out.push(String::from("(capabilities whose host class is `RustHost`)."));
+	Out.push(String::from("(`Implementation` `Native` or `Bridge`, owner plane named per row)."));
 
 	Out.push(String::new());
 
 	let Native_Headers:Vec<String> = vec![
-		String::from("Service"),
-
-		String::from("Domain"),
+		String::from("Surface"),
 
 		String::from("Owner"),
 
-		String::from("Strategy"),
+		String::from("Implementation"),
 
-		String::from("Rationale"),
+		String::from("Capability"),
+
+		String::from("Family"),
+
+		String::from("Verification"),
 ];
 
-	let Native_Rows:Vec<Vec<String>> = Service_Plan
+	let Native_Rows:Vec<Vec<String>> = Container_Rows
 		.iter()
-		.filter(|Each| Each.Host == Service::Host_Rust)
-		.map(|Each| {
+		.filter(|Row| {
+			!Row.Column_Text("Owner").is_empty()
+				&& matches!(
+					Row.Column_Text("Implementation").as_str(),
+					"Native" | "Bridge"
+				)
+		})
+		.map(|Row| {
 			vec![
-				Clean(&Each.Service),
+				Clean(&Row.Column_Text("ID")),
 
-				Clean(&Each.Domain),
+				Clean(&Row.Column_Text("Owner")),
 
-				Clean(Each.Owner),
+				Clean(&Row.Column_Text("Implementation")),
 
-				Clean(Each.Strategy),
+				Clean(&Row.Column_Text("Capability")),
 
-				Clean(&Each.Rationale),
+				Clean(&Row.Column_Text("Family")),
+
+				Clean(&Row.Column_Text("Verification")),
 			]
 		})
 		.collect();
@@ -1258,5 +1261,3 @@ use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use ::FeatureCore::Service;
-use ::FeatureCoverage::Model::CoverageClass;

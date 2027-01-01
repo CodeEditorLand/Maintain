@@ -196,14 +196,8 @@ pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
 	Ok((Evaluation.Operations, Evaluation.Groups))
 }
 
-/// Run the `CoverageMatrix` operation with pre-computed FeatureCore Core and ServicePlan; returns the process exit code.
-pub fn Run_With_Core(
-	Root:&Path,
-	Matrix:Option<PathBuf>,
-	Fix:bool,
-	Core:&::FeatureCore::Model::Core,
-	Service_Plan:&[::FeatureCore::ServicePlan::ServicePlanRow],
-) -> i32 {
+/// Run the `CoverageMatrix` operation; returns the process exit code.
+pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	let Path = match Matrix {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -271,7 +265,7 @@ pub fn Run_With_Core(
 		}
 	}
 
-	let Evaluation = Evaluate_With_Core(Root, &Path, Core, Service_Plan);
+	let Evaluation = Evaluate_At(Root, &Path);
 
 	if !Evaluation.Errors.is_empty() {
 		for Error in &Evaluation.Errors {
@@ -418,24 +412,14 @@ fn Record_Fix(
 }
 
 /// Evaluate one matrix file: structural errors only, without a root.
-fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path, None, None) }
+fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path) }
 
 /// Evaluate one matrix against the Rest facts and Maintain derived rows.
 fn Evaluate_At(Root:&Path, Path:&Path) -> Evaluation {
-	Evaluate_Inner(Some(Root), Path, None, None)
+	Evaluate_Inner(Some(Root), Path)
 }
 
-/// Evaluate with pre-computed FeatureCore Core and ServicePlan.
-pub fn Evaluate_With_Core(Root:&Path, Path:&Path, Core:&::FeatureCore::Model::Core, Service_Plan:&[::FeatureCore::ServicePlan::ServicePlanRow]) -> Evaluation {
-	Evaluate_Inner(Some(Root), Path, Some(Core), Some(Service_Plan))
-}
-
-fn Evaluate_Inner(
-	Root:Option<&Path>,
-	Path:&Path,
-	Core:Option<&::FeatureCore::Model::Core>,
-	Service_Plan:Option<&[::FeatureCore::ServicePlan::ServicePlanRow]>,
-) -> Evaluation {
+fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 	let mut Evaluation = Evaluation {
 		Path:Path.to_path_buf(),
 
@@ -530,7 +514,7 @@ fn Evaluate_Inner(
 		return Evaluation;
 	};
 
-	match Render::Document(Root, Core, Service_Plan) {
+	match Render::Document(Root) {
 		Ok(Document) => {
 			Evaluation.Operations = Document.Operations;
 
