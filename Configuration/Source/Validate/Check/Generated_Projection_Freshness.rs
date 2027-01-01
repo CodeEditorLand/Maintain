@@ -138,7 +138,7 @@ pub fn Check_Stale_Names(
 /// Compares one generated file with its fresh render.
 pub fn Check_Fresh(Path:&str, Actual:Result<String, String>, Fresh:&str) -> Option<String> {
 	match Actual {
-		Ok(Text) if Text == Fresh => None,
+		Ok(Text) if Text.as_ref() == Fresh.as_str() => None,
 		Ok(_) => Some(format!("generated-projection-freshness: '{Path}' differs from its fresh render; regenerate via Maintain Codegen DTO in the authorized verification phase (task-161), never hand-edit")),
 		Err(Why) => Some(format!("generated-projection-freshness: '{Path}' is unreadable: {Why}")),
 	}

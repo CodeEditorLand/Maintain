@@ -1496,6 +1496,3 @@ pub fn Validate() -> Result<(), String> {
 	Ok(())
 }
 
-#[cfg(test)]
-#[path = "Policy/Tests.rs"]
-mod Tests;

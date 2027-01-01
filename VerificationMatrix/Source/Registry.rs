@@ -206,6 +206,13 @@ const PROBE_EXTENSION_HOST_CLEAN: &[Probe_Reference] = &[Probe(
 	CONFORMANCE_NEGATIVE,
 )];
 
+const PROBE_EXTENSION_SUITES: &[Probe_Reference] = &[Probe(
+	"conformance-extension-suites",
+	"extension-suites.passed-all",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
 const PROBE_SESSION_SCOPE_RESTART: &[Probe_Reference] = &[Probe(
 	"conformance-session-scope-restart",
 	"restart-two-session-scope",
@@ -2408,6 +2415,27 @@ pub fn Rows() -> &'static [Row] {
 			Vitest_Tests: &[],
 
 			Packaged_Probes: PROBE_EXTENSION_HOST_CLEAN,
+
+			Evidence: &[],
+
+			Negative_Controls: CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID: "ui.extension-suites",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "Every Rest-staged upstream extension-host suite starts in the packaged app with its manifest launch argv and exits with the test runner success code.",
+
+			Source: "Element/Maintain/Scenario/Source/Builtin.rs#CONFORMANCE_EXTENSION_SUITES",
+
+			Structural_Gates: &[],
+
+			Unit_Tests: SCENARIO_TESTS,
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: PROBE_EXTENSION_SUITES,
 
 			Evidence: &[],
 

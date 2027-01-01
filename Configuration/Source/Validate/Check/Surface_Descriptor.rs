@@ -418,7 +418,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					let Path = "Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs";
 
 					match Hosted::Scan::File::Text(&Root.join(Path)) {
-						Ok(Text) if Text == Fresh => Out.Pass(
+						Ok(Text) if Text.as_ref() == Fresh.as_str() => Out.Pass(
 							"type-descriptor-projection",
 							&format!("{Path} equals the fresh TypeDescriptorCatalog projection"),
 						),
