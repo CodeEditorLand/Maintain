@@ -8,7 +8,7 @@ pub(crate) fn Fn(
 
 	Ecosystem:Option<Kind::ManifestKindEnum>,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) {
 	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem) {
 		for Target in

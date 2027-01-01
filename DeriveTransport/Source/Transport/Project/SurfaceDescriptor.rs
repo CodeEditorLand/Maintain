@@ -2213,74 +2213,124 @@ pub fn Fn(
 		}
 	}
 
-	// --- Chat/LM disabled capability rows: Land ships no chat model backend
-	// and the product declares no `defaultChatAgent`; the capability is an
-	// explicit owned Disabled decision (never Missing/Stub), derived from the
-	// upstream vscode.d.ts namespaces and the product document.
-	let Product_Path = LandRoot.join("Element/Sky/Public/product.json");
-
-	let Product_Declares_Default_Chat_Agent = Hosted::Scan::File::Text(&Product_Path)
-		.ok()
-		.and_then(|Text| {
-			serde_json::from_str::<serde_json::Value>(Text.as_ref()).ok()
-		})
-		.and_then(|Value| Value.get("defaultChatAgent").cloned())
-		.map(|Value| !Value.is_null())
-		.unwrap_or(false);
-
-	if !Product_Declares_Default_Chat_Agent {
-		for (Namespace, Capability) in [("chat", "Chat"), ("lm", "LanguageModel")] {
-			if !Dts_Rows.iter().any(|Row| Row.Namespace == Namespace) {
-				continue;
-			}
-
-			let mut Out = Base(
-				Kind::Enum::WorkbenchService,
-				Pattern::Enum::LocalOnly,
-				"Capability",
-				Capability,
-				"Store::Upstream::VSCodeDTSSurface+Element/Sky/Public/product.json",
-			);
-
-			Out.TypeSignature = format!(
-				"DisabledCapability<{Capability}>(no model backend; no defaultChatAgent)"
-			);
-
-			Out.Direction = "Local".to_string();
-
-			Out.Codec = "None".to_string();
-
-			Out.Owner = "StockRenderer".to_string();
-
-			Out.ReplyPolicy = "None".to_string();
-
-			Out.EffectPolicy = "Disabled".to_string();
-
-			Out.Guard = "OwnerGate".to_string();
-
-			Out.SessionScope = "Global".to_string();
-
-			Out.Capability = format!("Tier{Capability}");
-
-			Out.Tier = "Stock".to_string();
-
-			Out.Family = "DisabledCapability".to_string();
-
-			Out.Source = "Store::Upstream::VSCodeDTSSurface;Element/Sky/Public/product.json"
-				.to_string();
-
-			Out.Tests = "Element/Wind/Test/ResolveConfiguration.test.ts".to_string();
-
-			Out.State = State::Lifecycle::Enum::Owned;
-
-			Out.Implementation = State::Implementation::Enum::Disabled;
-
-			Out.Verification = State::Verification::Enum::None;
-
-			Out.Weight = 2;
-
-			Rows.push(Out);
+	// --- Chat/LanguageModel capability rows: the stock workbench and the
+	// extension host own chat and language models 1:1. Upstream vscode.d.ts
+	// namespaces declare the capability; the workbench activates it only when an
+	// installed extension registers a default chat participant with a model
+	// provider, so the honest unavailable state is stock behavior. Land ships no
+	// `defaultChatAgent`, no Copilot extension (Rest's `Exclude::BuiltIn`
+	// `Decision::Proprietary`) and no model backend. These rows are stock
+	// capabilities, never disabled.
+	for (Namespace, Capability) in [("chat", "Chat"), ("lm", "LanguageModel")] {
+		if !Dts_Rows.iter().any(|Row| Row.Namespace == Namespace) {
+			continue;
 		}
+
+		let mut Out = Base(
+			Kind::Enum::WorkbenchService,
+			Pattern::Enum::LocalOnly,
+			"Capability",
+			Capability,
+			"Store::Upstream::VSCodeDTSSurface",
+		);
+
+		Out.TypeSignature = format!(
+			"StockCapability<{Capability}>(stock workbench + ext-host providers; no defaultChatAgent; no Land model backend)"
+		);
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "None".to_string();
+
+		Out.Owner = "StockRenderer".to_string();
+
+		Out.ReplyPolicy = "None".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Window".to_string();
+
+		Out.Capability = format!("Tier{Capability}");
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "Capability".to_string();
+
+		Out.Source = "Store::Upstream::VSCodeDTSSurface".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest/Contract/ChatAI_Policy_Covered.rs"
+			.to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 2;
+
+		Rows.push(Out);
+	}
+
+	// --- AgentHost disabled capability row: the stock agent-host channels live
+	// in the Electron shared process and electron-browser main process. Land
+	// ships neither, so the remote agent-host session feature is one explicit
+	// typed Disabled capability derived from the channel table (never
+	// Missing/Stub and never a silent no-op).
+	let Agent_Host_Channels:usize = Common::IPC::Channel::Route::StockChannel::Const
+		.iter()
+		.filter(|(_, Reason)| *Reason == "AgentHostAbsent")
+		.count();
+
+	if Agent_Host_Channels > 0 {
+		let mut Out = Base(
+			Kind::Enum::WorkbenchService,
+			Pattern::Enum::LocalOnly,
+			"Capability",
+			"AgentHost",
+			"Common::IPC::Channel::Route::StockChannel",
+		);
+
+		Out.TypeSignature = format!(
+			"DisabledCapability<AgentHost>({Agent_Host_Channels} stock main-process agent-host channels: Electron shared-process and electron-browser services not shipped)"
+		);
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "None".to_string();
+
+		Out.Owner = "None".to_string();
+
+		Out.ReplyPolicy = "None".to_string();
+
+		Out.EffectPolicy = "Disabled".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Global".to_string();
+
+		Out.Capability = "TierAgentHost".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "DisabledCapability".to_string();
+
+		Out.Source = "Common::IPC::Channel::Route::StockChannel".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest/Contract/ChatAI_Policy_Covered.rs"
+			.to_string();
+
+		Out.State = State::Lifecycle::Enum::Owned;
+
+		Out.Implementation = State::Implementation::Enum::Disabled;
+
+		Out.Verification = State::Verification::Enum::None;
+
+		Out.Weight = 2;
+
+		Rows.push(Out);
 	}
 
 	// --- Settings-policy rows: upstream-derived setting keys injected into
@@ -2291,10 +2341,7 @@ pub fn Fn(
 	let Configuration_Keys = Store::Upstream::ContributionConfigurationKey::Read(&Store_Path)
 		.map_err(|Why| format!("surface-descriptor: configuration key rows: {Why}"))?;
 
-	for (Symbol, Policy, Value) in [
-		("ChatAIDisabledSettingId", "ChatAIDisabled", "true"),
-		("WORKSPACE_TRUST_ENABLED", "WorkspaceTrustDisabled", "false"),
-	] {
+	for (Symbol, Policy, Value) in [("WORKSPACE_TRUST_ENABLED", "WorkspaceTrustDisabled", "false")] {
 		let Some(Key_Row) = Configuration_Keys.iter().find(|Row| Row.Symbol == Symbol) else {
 			continue;
 		};

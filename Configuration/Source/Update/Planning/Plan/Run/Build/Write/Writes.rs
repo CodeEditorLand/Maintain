@@ -10,7 +10,7 @@ pub(crate) fn Fn(
 
 	Ecosystem:Option<Kind::ManifestKindEnum>,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) {
 	let Rewrite = Resolved.Mode == Mode::PolicyModeEnum::Latest;
 

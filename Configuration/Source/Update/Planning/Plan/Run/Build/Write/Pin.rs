@@ -14,7 +14,7 @@ pub(crate) fn Fn(
 
 	Rewrite:bool,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) {
 	if Resolved
 		.Registry

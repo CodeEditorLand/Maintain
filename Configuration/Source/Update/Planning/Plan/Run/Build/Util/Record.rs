@@ -10,7 +10,7 @@ pub(crate) fn Fn(
 
 	Parsed:bool,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) -> bool {
 	match Refuse::Fn(Resolved, Target, Name, Parsed) {
 		Some(Refusal) => {

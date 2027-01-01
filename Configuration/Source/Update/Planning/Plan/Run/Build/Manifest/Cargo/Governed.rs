@@ -12,7 +12,7 @@ pub(crate) fn Fn(
 
 	Rewrite:bool,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) {
 	let Latest = M!(Take_Some_Or(
 		Resolved.Registry.EffectiveLatest.get(&Entry.Name),

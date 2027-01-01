@@ -6,7 +6,7 @@ pub(crate) fn Fn(
 
 	Target:&::Manifest::ManifestManifest,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) {
 	let Package = match NPM::Fn(&Target.Path) {
 		Ok(Some(Package)) => Some(Package),

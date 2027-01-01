@@ -10,7 +10,7 @@ pub(crate) fn Fn(
 
 	Rewrite:bool,
 
-	Out:&mut Struct,
+	Out:&mut PlanningPlanRow,
 ) {
 	let File = M!(Take_Ok(Cargo::Fn(&Target.Path), File, _, {
 		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
