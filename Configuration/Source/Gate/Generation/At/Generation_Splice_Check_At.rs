@@ -730,7 +730,7 @@ fn Is_Refusal(Text:&str) -> bool {
 		"unknown",
 	]
 	.iter()
-	.any(|Prefix| Lower.starts_with(Prefix))
+	.any(|Prefix| Lower.starts_with(*Prefix))
 }
 
 fn Has_Marker(Text:&str, Rust:bool, TypeScript:bool) -> bool {
@@ -765,7 +765,7 @@ fn Has_Marker(Text:&str, Rust:bool, TypeScript:bool) -> bool {
 			"struct ",
 		]
 		.iter()
-		.any(|Marker| Text.contains(Marker))
+		.any(|Marker| Text.contains(*Marker))
 	{
 		return true;
 	}
@@ -793,7 +793,7 @@ fn Has_Marker(Text:&str, Rust:bool, TypeScript:bool) -> bool {
 			"const ",
 		]
 		.iter()
-		.any(|Marker| Text.contains(Marker))
+		.any(|Marker| Text.contains(*Marker))
 	{
 		return true;
 	}
