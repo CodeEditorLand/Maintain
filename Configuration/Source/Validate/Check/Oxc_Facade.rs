@@ -39,7 +39,6 @@
 //!   new direct imports from being introduced.
 
 use bbtree::unsync::BBTreeMap;
-
 use ::ValidateModel::{
 	Options,
 	Report,
@@ -56,102 +55,74 @@ use ::ValidateModel::{
 };
 
 /// Relative path of the ratchet baseline.
-pub const Baseline_Relative:&str =
+pub const Baseline_Relative: &str =
 	"Element/Maintain/Configuration/Validate/Baseline/oxc-facade.json";
 
 /// Production roots scanned by the ratchet.
-const Roots:&[&str] = &["Element", "Substrate"];
+const Roots: &[&str] = &["Element", "Substrate"];
 
 /// Directories never scanned as production Rust.
-const Ignore_Directories:&[&str] = &[
+const Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"node_modules",
-
 	".git",
-
 	"Test",
-
 	"Tests",
-
 	"tests",
-
 	"Generated",
-
 	"dist",
-
 	"Documentation",
-
 	"fixtures",
-
 	".turbo",
-
 	".astro",
-
 	"coverage",
 ];
 
 /// Allowed direct-toolkit path prefixes (relative POSIX path, reason).
-pub const Allowed_Prefixes:&[(&str, &str)] = &[(
+pub const Allowed_Prefixes: &[(&str, &str)] = &[(
 	"Substrate/Syntactic/",
-
 	"the Syntactic facade owns the upstream OXC/tsrs/lightningcss dependencies",
 )];
 
 /// Ratchet rule names in baseline/report order.
-pub const Rule_Names:&[&str] = &[
+pub const Rule_Names: &[&str] = &[
 	"direct_import_files",
-
 	"direct_import_lines",
-
 	"ast_visit_files",
-
 	"qualified_path_lines",
 ];
 
 /// Scope buckets for the baseline's per-scope file counts.
-pub const Scope_Names:&[&str] = &[
+pub const Scope_Names: &[&str] = &[
 	"Element/Rest",
-
 	"Element/Maintain",
-
 	"Element/Other",
-
 	"Substrate",
-
 	"Other",
 ];
 
-fn Is_Test_File(Name:&str) -> bool {
-
+fn Is_Test_File(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	Lower == "test.rs"
 		|| Lower == "tests.rs"
 		|| Lower.ends_with("_test.rs")
-
 		|| Lower.ends_with("_tests.rs")
-
 		|| Lower.ends_with(".test.rs")
-
 		|| Lower.ends_with(".tests.rs")
-
 		|| Lower.ends_with("-test.rs")
-
 		|| Lower.ends_with("-tests.rs")
 }
 
 /// Build scripts are the one non-facade exception: they run before the crate
 /// and may need a direct OXC dependency when a facade build-dependency is not
 /// wanted.
-fn Is_Allowed_Build_Script(Relative:&str) -> bool {
-
+fn Is_Allowed_Build_Script(Relative: &str) -> bool {
 	Relative.rsplit('/').next().unwrap_or(Relative) == "build.rs"
 		|| Relative.contains("/Configuration/Build/")
 }
 
-fn Scope_Of(Relative:&str) -> &'static str {
-
+fn Scope_Of(Relative: &str) -> &'static str {
 	let mut Parts = Relative.split('/');
 
 	let First = Parts.next().unwrap_or("");
@@ -169,54 +140,50 @@ fn Scope_Of(Relative:&str) -> &'static str {
 	}
 }
 
-fn Is_Allowed(Relative:&str) -> bool {
-
+fn Is_Allowed(Relative: &str) -> bool {
 	Allowed_Prefixes.iter().any(|(Prefix, _)| Relative.starts_with(*Prefix))
-
 		|| Is_Allowed_Build_Script(Relative)
 }
 
 /// Accumulated ratchet counts for one scan.
 #[derive(Debug, Default)]
 pub struct Counts {
-
 	/// Files with at least one direct `use`/`extern crate` line.
-	pub Direct_Import_Files:usize,
+	pub Direct_Import_Files: usize,
 
 	/// Direct `use`/`extern crate` lines.
-	pub Direct_Import_Lines:usize,
+	pub Direct_Import_Lines: usize,
 
 	/// Files that still name `oxc_ast_visit` directly.
-	pub Ast_Visit_Files:usize,
+	pub Ast_Visit_Files: usize,
 
 	/// Non-import code lines with an inline upstream crate path.
-	pub Qualified_Path_Lines:usize,
+	pub Qualified_Path_Lines: usize,
 
 	/// Production files that use the facade (`Oxc`/`Traverse`).
-	pub Facade_Files:usize,
+	pub Facade_Files: usize,
 
 	/// Production Rust files scanned.
-	pub Files_Scanned:usize,
+	pub Files_Scanned: usize,
 
 	/// Files skipped by the allowlist.
-	pub Files_Allowed:usize,
+	pub Files_Allowed: usize,
 
 	/// Per-scope direct-import file counts.
-	pub Scopes:BBTreeMap<String, usize>,
+	pub Scopes: BBTreeMap<String, usize>,
 
 	/// Sample paths for files with direct imports.
-	pub Direct_Samples:Vec<String>,
+	pub Direct_Samples: Vec<String>,
 
 	/// Sample `path:line` entries for inline qualified paths.
-	pub Qualified_Samples:Vec<String>,
+	pub Qualified_Samples: Vec<String>,
 
 	/// Sample paths for direct `oxc_ast_visit` files.
-	pub Ast_Visit_Samples:Vec<String>,
+	pub Ast_Visit_Samples: Vec<String>,
 }
 
 /// Scan one production Rust source and add its counts.
-pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
-
+pub fn Scan_Text(Relative: &str, Text: &str, Counts: &mut Counts) {
 	// Four fixed patterns compiled once through the shared bounded
 	// `Hosted::Regex::Cache` instead of recompiling per scanned file.
 	let Ok(Use_Regex) = Hosted::Regex::Cache::Fn(
@@ -306,9 +273,7 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 			if Counts.Qualified_Samples.len() < 12 {
 				Counts.Qualified_Samples.push(format!(
 					"{Relative}:{}: {}",
-
 					Index + 1,
-
 					Trimmed
 				));
 			}
@@ -339,23 +304,22 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 }
 
 /// Scan every production Rust source under `Root`.
-pub fn Scan(Root:&std::path::Path) -> Counts {
-
+pub fn Scan(Root: &std::path::Path) -> Counts {
 	let mut Counts = Counts::default();
 
-	let Ignore = |Name:&str| Is_Test_File(Name);
+	let Ignore = |Name: &str| Is_Test_File(Name);
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
 		Ignore_Directories,
 
-		Ignore_File:Some(&Ignore),
+		Ignore_File: Some(&Ignore),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Directory in Roots {
 		let Start = Root.join(Directory);
@@ -381,7 +345,7 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 	// on the shared Maintain pool and merge the per-file counts in walk order
 	// below, preserving the 12-sample caps and scope counts of a sequential
 	// pass.
-	let Outcomes:Vec<Option<Counts>> =
+	let Outcomes: Vec<Option<Counts>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
 			let Outcome = match Read_Text(File) {
 				Ok(Text) => {
@@ -400,16 +364,18 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(Relative, File)| match Read_Text(File) {
-					Ok(Text) => {
-						let mut Local = Counts::default();
+				.map(|(Relative, File)| {
+					match Read_Text(File) {
+						Ok(Text) => {
+							let mut Local = Counts::default();
 
-						Scan_Text(Relative, &Text, &mut Local);
+							Scan_Text(Relative, &Text, &mut Local);
 
-						Some(Local)
-					},
+							Some(Local)
+						},
 
-					Err(_) => None,
+						Err(_) => None,
+					}
 				})
 				.collect()
 		});
@@ -457,8 +423,7 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 	Counts
 }
 
-fn Rule_Value(Counts:&Counts, Name:&str) -> usize {
-
+fn Rule_Value(Counts: &Counts, Name: &str) -> usize {
 	match Name {
 		"direct_import_files" => Counts.Direct_Import_Files,
 
@@ -473,11 +438,10 @@ fn Rule_Value(Counts:&Counts, Name:&str) -> usize {
 }
 
 fn Baseline_Number(
-	Rules:&serde_json::Map<String, serde_json::Value>,
+	Rules: &serde_json::Map<String, serde_json::Value>,
 
-	Name:&str,
+	Name: &str,
 ) -> f64 {
-
 	match Rules.get(Name) {
 		Some(serde_json::Value::Number(Number)) => {
 			Number.as_f64().unwrap_or(0.0)
@@ -492,8 +456,7 @@ fn Baseline_Number(
 }
 
 /// Run the OXC facade import ratchet; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("oxc-facade");
@@ -518,7 +481,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Name in Rule_Names {
 			Rule_Counts.insert(
 				(*Name).to_string(),
-
 				serde_json::json!(Rule_Value(&Counts, *Name)),
 			);
 		}
@@ -528,7 +490,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Name in Scope_Names {
 			Scope_Counts.insert(
 				(*Name).to_string(),
-
 				serde_json::json!(
 					Counts.Scopes.get(*Name).copied().unwrap_or(0)
 				),
@@ -552,7 +513,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		return Report;
 	}
 
-	let mut Rules:Option<serde_json::Map<String, serde_json::Value>> = None;
+	let mut Rules: Option<serde_json::Map<String, serde_json::Value>> = None;
 
 	if Is_File(&Baseline_Path) {
 		match Read_JSON(&Baseline_Path) {

@@ -5,16 +5,15 @@
 /// Returns the steps folded so far and the first refusal, or `Ok(())` when
 /// every step ran.
 pub fn Fn<Context>(
-	Plan:&[Store::Workflow::Step::Type],
+	Plan: &[Store::Workflow::Step::Type],
 
-	Context:&Context,
+	Context: &Context,
 
-	Handler_For:fn(&str) -> Option<Handler<Context>>,
+	Handler_For: fn(&str) -> Option<Handler<Context>>,
 
-	Name:&str,
+	Name: &str,
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
-
-	let mut Steps:Vec<Store::Workflow::Step::Type> = Plan.to_vec();
+	let mut Steps: Vec<Store::Workflow::Step::Type> = Plan.to_vec();
 
 	for Step in Plan {
 		let Hook = Step.ID.rsplit('/').next().unwrap_or("");
@@ -25,17 +24,11 @@ pub fn Fn<Context>(
 					Ok(One) => {
 						match Store::Workflow::Procedure::Advance::Fn(
 							&Steps,
-
 							Hook,
-
 							"Ran",
-
 							&One.Digest,
-
 							&One.Command,
-
 							&One.Gate,
-
 							&One.Receipt,
 						) {
 							Ok(Next) => Steps = Next,
@@ -77,8 +70,5 @@ pub fn Fn<Context>(
 	(Steps, Ok(()))
 }
 
-use crate::Build::Driver::Procedure::{
-	Handler::ProcedureHandlerType as Handler,
-};
-
+use crate::Build::Driver::Procedure::Handler::ProcedureHandlerType as Handler;
 use self::Fn as Run;

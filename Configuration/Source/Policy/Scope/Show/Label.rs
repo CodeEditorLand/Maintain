@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The word the table prints for one ecosystem.
-pub fn Fn(Kind:&Kind::ManifestKindEnum) -> &'static str {
-
+pub fn Fn(Kind: &Kind::ManifestKindEnum) -> &'static str {
 	match Kind {
 		Kind::ManifestKindEnum::Cargo => "cargo",
 

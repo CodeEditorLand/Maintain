@@ -47,7 +47,6 @@
 /// How a scanned JSON path is classified by the boundary policy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Class {
-
 	/// External wire boundary or export manifest: JSON is the contract.
 	External,
 
@@ -61,228 +60,182 @@ pub enum Class {
 /// One explicit boundary rule: a relative path pattern and its justification.
 #[derive(Debug, Clone, Copy)]
 pub struct Rule {
-
 	/// Relative path pattern: `*` within one segment, `**` across segments.
-	pub Pattern:&'static str,
+	pub Pattern: &'static str,
 
 	/// Classification when the pattern matches.
-	pub Class:Class,
+	pub Class: Class,
 
 	/// Owning Element or Maintain domain that must migrate a legacy artifact.
-	pub Owner:&'static str,
+	pub Owner: &'static str,
 
 	/// Why the rule exists and what the owner must do.
-	pub Justification:&'static str,
+	pub Justification: &'static str,
 }
 
 /// The explicit allowlist and legacy ratchet, in match order.
-pub const Rules:&[Rule] = &[
+pub const Rules: &[Rule] = &[
 	Rule {
+		Pattern: "Element/Maintain/Configuration/Validate/**/*.json",
 
-		Pattern:"Element/Maintain/Configuration/Validate/**/*.json",
+		Class: Class::Fixture,
 
-		Class:Class::Fixture,
+		Owner: "Maintain.Validate",
 
-		Owner:"Maintain.Validate",
-
-		Justification:"Validator harness configuration (Derivations.json fact/profile-matrix metadata, no catalog copy) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
+		Justification: "Validator harness configuration (Derivations.json fact/profile-matrix metadata, no catalog copy) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
 	},
-
 	Rule {
+		Pattern: "**/BUILD.json",
 
-		Pattern:"**/BUILD.json",
+		Class: Class::External,
 
-		Class:Class::External,
+		Owner: "build package",
 
-		Owner:"build package",
-
-		Justification:"Build/export manifest at the package boundary: an allowed external manifest.",
+		Justification: "Build/export manifest at the package boundary: an allowed external manifest.",
 	},
-
 	Rule {
+		Pattern: "**/package.json",
 
-		Pattern:"**/package.json",
+		Class: Class::External,
 
-		Class:Class::External,
+		Owner: "upstream package",
 
-		Owner:"upstream package",
-
-		Justification:"Upstream/package manifest input: an external wire boundary.",
+		Justification: "Upstream/package manifest input: an external wire boundary.",
 	},
-
 	Rule {
+		Pattern: ".config/land/generated/feature-core/Certificate.json",
 
-		Pattern:".config/land/generated/feature-core/Certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.FeatureCore",
 
-		Owner:"Maintain.FeatureCore",
-
-		Justification:"Canonical Land.Certificate/1 provenance document only; the feature/capability/profile rows are typed Rust/TS projections (Mountain Manifest.rs, Sky Defines.ts, Maintain Profile_Descriptors.rs) and LibraryStore::Derived::FeatureGraph rows, no JSON matrix or per-profile snapshots are emitted.",
+		Justification: "Canonical Land.Certificate/1 provenance document only; the feature/capability/profile rows are typed Rust/TS projections (Mountain Manifest.rs, Sky Defines.ts, Maintain Profile_Descriptors.rs) and LibraryStore::Derived::FeatureGraph rows, no JSON matrix or per-profile snapshots are emitted.",
 	},
-
 	Rule {
+		Pattern: ".config/land/generated/feature-matrix/Certificate.json",
 
-		Pattern:".config/land/generated/feature-matrix/Certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.FeatureMatrix",
 
-		Owner:"Maintain.FeatureMatrix",
-
-		Justification:"Canonical Land.Certificate/1 provenance document only; the feature-gate/knowledge view is a typed in-memory view over the FeatureCore graph, no JSON matrix is emitted.",
+		Justification: "Canonical Land.Certificate/1 provenance document only; the feature-gate/knowledge view is a typed in-memory view over the FeatureCore graph, no JSON matrix is emitted.",
 	},
-
 	Rule {
+		Pattern: ".config/land/generated/feature-conformance/Certificate.json",
 
-		Pattern:".config/land/generated/feature-conformance/Certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.FeatureConformance",
 
-		Owner:"Maintain.FeatureConformance",
-
-		Justification:"Canonical Land.Certificate/1 provenance document only; the conformance matrix is a typed view over the FeatureCore graph with a human-readable Report.md, no JSON matrix is emitted.",
+		Justification: "Canonical Land.Certificate/1 provenance document only; the conformance matrix is a typed view over the FeatureCore graph with a human-readable Report.md, no JSON matrix is emitted.",
 	},
-
 	Rule {
+		Pattern: ".config/land/generated/knowledge-dce/Certificate.json",
 
-		Pattern:".config/land/generated/knowledge-dce/Certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.KnowledgeDCE",
 
-		Owner:"Maintain.KnowledgeDCE",
-
-		Justification:"Canonical Land.Certificate/1 provenance document only; the plan and state are typed Derived::KnowledgeDCEPlan and Derived::KnowledgeDCEState rows in Target/Knowledge.redb (KnowledgeDCE::Rows), no JSON plan/state artifact is emitted.",
+		Justification: "Canonical Land.Certificate/1 provenance document only; the plan and state are typed Derived::KnowledgeDCEPlan and Derived::KnowledgeDCEState rows in Target/Knowledge.redb (KnowledgeDCE::Rows), no JSON plan/state artifact is emitted.",
 	},
-
 	Rule {
+		Pattern: ".config/land/generated/contribution-graph/Certificate.json",
 
-		Pattern:".config/land/generated/contribution-graph/Certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.ContributionGraph",
 
-		Owner:"Maintain.ContributionGraph",
-
-		Justification:"Canonical Land.Certificate/1 provenance document only; the contribution graph report is typed Derived::ContributionGraphReport rows in Target/Knowledge.redb (Render::Rows/Publish), no JSON report is emitted.",
+		Justification: "Canonical Land.Certificate/1 provenance document only; the contribution graph report is typed Derived::ContributionGraphReport rows in Target/Knowledge.redb (Render::Rows/Publish), no JSON report is emitted.",
 	},
-
 	Rule {
+		Pattern: ".config/land/generated/platform-freeze/*.json",
 
-		Pattern:".config/land/generated/platform-freeze/*.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Store.Freeze.Platform",
 
-		Owner:"Store.Freeze.Platform",
-
-		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
+		Justification: "Platform-freeze certificate; keep provenance with the typed output.",
 	},
-
 	Rule {
+		Pattern: "Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
 
-		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.Tools.TauriSurface",
 
-		Owner:"Maintain.Tools.TauriSurface",
-
-		Justification:"Derivation certificate for generated Tauri artifacts.",
+		Justification: "Derivation certificate for generated Tauri artifacts.",
 	},
-
 	Rule {
+		Pattern: "Element/**/Generated/**/*.certificate.json",
 
-		Pattern:"Element/**/Generated/**/*.certificate.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.Derivation",
 
-		Owner:"Maintain.Derivation",
-
-		Justification:"Per-domain Land.Certificate/1 documents (Asset, Fact, IPC, ReactorConformance); provenance for outputs that move to typed projections or redb rows.",
+		Justification: "Per-domain Land.Certificate/1 documents (Asset, Fact, IPC, ReactorConformance); provenance for outputs that move to typed projections or redb rows.",
 	},
-
 	Rule {
+		Pattern: "Element/Sky/Source/Generated/**/*.json",
 
-		Pattern:"Element/Sky/Source/Generated/**/*.json",
+		Class: Class::Legacy,
 
-		Class:Class::Legacy,
+		Owner: "Maintain.Codegen.DTO",
 
-		Owner:"Maintain.Codegen.DTO",
-
-		Justification:"DTO derivation certificate alongside the generated typed DTO projections.",
+		Justification: "DTO derivation certificate alongside the generated typed DTO projections.",
 	},
 ];
 
 /// Roots walked for `.json` artifacts outside `Element/**/Generated/**`.
-const Configuration_Roots:&[&str] = &[
+const Configuration_Roots: &[&str] = &[
 	Common::Profile::Layout::Build::GeneratedDirectory::Const,
-
 	"Element/Maintain/Model",
-
 	"Element/Maintain/Configuration/Validate",
 ];
 
 /// Directory names never descended into while looking for generated artifacts.
-const Element_Ignore_Directories:&[&str] = &[
+const Element_Ignore_Directories: &[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	".git",
-
 	".turbo",
-
 	".astro",
-
 	"dist",
-
 	"coverage",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"TestHarness",
-
 	"Harness",
-
 	"fixtures",
-
 	"Fixtures",
-
 	"__fixtures__",
-
 	"vendor",
-
 	"Vendor",
-
 	"Dependency",
-
 	"doc",
 ];
 
 /// Directory names never descended into under `.config/land`.
-const Configuration_Ignore_Directories:&[&str] =
+const Configuration_Ignore_Directories: &[&str] =
 	&["node_modules", "Target", "target", ".git", "dist", "coverage", ".turbo"];
 
 /// Report internal JSON artifacts that are new, and ratchet the legacy ones.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("json-boundary");
 
-	let mut JSON_Files:Vec<String> = Vec::new();
+	let mut JSON_Files: Vec<String> = Vec::new();
 
 	let Element_Options = Walk_Options {
-		Extensions:Some(&[".json"]),
+		Extensions: Some(&[".json"]),
 
-		Ignore_Directories:Element_Ignore_Directories,
+		Ignore_Directories: Element_Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	for File in Walk(&Root.join("Element"), &Element_Options) {
@@ -294,13 +247,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	let Configuration_Options = Walk_Options {
-		Extensions:Some(&[".json"]),
+		Extensions: Some(&[".json"]),
 
-		Ignore_Directories:Configuration_Ignore_Directories,
+		Ignore_Directories: Configuration_Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	for Prefix in Configuration_Roots {
@@ -313,23 +266,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	JSON_Files.dedup();
 
-	let mut New_Files:Vec<String> = Vec::new();
+	let mut New_Files: Vec<String> = Vec::new();
 
-	let mut Legacy:BBTreeMap<usize, (usize, u64)> = BBTreeMap::new();
+	let mut Legacy: BBTreeMap<usize, (usize, u64)> = BBTreeMap::new();
 
-	let mut Allowed:usize = 0;
+	let mut Allowed: usize = 0;
 
 	// Each JSON artifact is classified independently (rule match plus
 	// metadata size); classify concurrently on the shared Maintain pool and
 	// fold in sorted path order below so New_Files, Allowed and Legacy ratchets
 	// keep the sequential order.
-	let Classified:Vec<(u8, usize, u64)> =
+	let Classified: Vec<(u8, usize, u64)> =
 		::Runtime::Pool::Ordered::Fn::Fn(&JSON_Files, |Relative| {
 			let Classified = match Rules
 				.iter()
 				.enumerate()
 				.find(|(_, Rule)| Pattern_Matches(Rule.Pattern, Relative))
-
 			{
 				Some((Index, Rule)) => {
 					match Rule.Class {
@@ -355,12 +307,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			JSON_Files
 				.iter()
 				.map(|Relative| {
-					match Rules
-						.iter()
-						.enumerate()
-						.find(|(_, Rule)| {
-							Pattern_Matches(Rule.Pattern, Relative)
-						}) {
+					match Rules.iter().enumerate().find(|(_, Rule)| {
+						Pattern_Matches(Rule.Pattern, Relative)
+					}) {
 						Some((Index, Rule)) => {
 							match Rule.Class {
 								Class::Legacy => {
@@ -425,9 +374,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let Legacy_Files:usize = Legacy.values().map(|Each| Each.0).sum();
+	let Legacy_Files: usize = Legacy.values().map(|Each| Each.0).sum();
 
-	let Legacy_Bytes:u64 = Legacy.values().map(|Each| Each.1).sum();
+	let Legacy_Bytes: u64 = Legacy.values().map(|Each| Each.1).sum();
 
 	if Legacy_Files > 0 {
 		Out.Warn(
@@ -442,10 +391,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if let Some(Rule) = Rules.get(*Index) {
 				Out.Info(
 					"legacy-owner",
-
 					&format!(
 						"{}: {Count} artifact(s), {Bytes} bytes - {}",
-
 						Rule.Owner, Rule.Justification
 					),
 				);
@@ -454,16 +401,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	let Script_Options = Walk_Options {
-		Extensions:Some(&[".mjs", ".js", ".cjs"]),
+		Extensions: Some(&[".mjs", ".js", ".cjs"]),
 
-		Ignore_Directories:Configuration_Ignore_Directories,
+		Ignore_Directories: Configuration_Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Scripts:Vec<String> =
+	let mut Scripts: Vec<String> =
 		Walk(&Root.join(".config/land"), &Script_Options)
 			.into_iter()
 			.map(|File| Relative_To(&Root, &File))
@@ -474,7 +421,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Scripts.is_empty() {
 		Out.Pass(
 			"no-maintained-config-script",
-
 			"no maintained .mjs/.js/.cjs scripts under .config/land",
 		);
 	} else {
@@ -493,17 +439,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// Whether a relative path matches a `Rules` pattern.
-pub fn Pattern_Matches(Pattern:&str, Relative:&str) -> bool {
+pub fn Pattern_Matches(Pattern: &str, Relative: &str) -> bool {
+	let Pattern_Segments: Vec<&str> = Pattern.split('/').collect();
 
-	let Pattern_Segments:Vec<&str> = Pattern.split('/').collect();
-
-	let Path_Segments:Vec<&str> = Relative.split('/').collect();
+	let Path_Segments: Vec<&str> = Relative.split('/').collect();
 
 	Segments_Match(&Pattern_Segments, &Path_Segments)
 }
 
-fn Segments_Match(Pattern:&[&str], Path:&[&str]) -> bool {
-
+fn Segments_Match(Pattern: &[&str], Path: &[&str]) -> bool {
 	let Some((First, Rest)) = Pattern.split_first() else {
 		return Path.is_empty();
 	};
@@ -526,11 +470,10 @@ fn Segments_Match(Pattern:&[&str], Path:&[&str]) -> bool {
 
 /// Whether a single path segment matches a pattern where `*` matches any run
 /// of characters within the segment.
-fn Wildcard_Match(Pattern:&str, Name:&str) -> bool {
+fn Wildcard_Match(Pattern: &str, Name: &str) -> bool {
+	let Pattern_Chars: Vec<char> = Pattern.chars().collect();
 
-	let Pattern_Chars:Vec<char> = Pattern.chars().collect();
-
-	let Name_Chars:Vec<char> = Name.chars().collect();
+	let Name_Chars: Vec<char> = Name.chars().collect();
 
 	let mut Reachable =
 		vec![vec![false; Name_Chars.len() + 1]; Pattern_Chars.len() + 1];
@@ -550,7 +493,6 @@ fn Wildcard_Match(Pattern:&str, Name:&str) -> bool {
 					Reachable[Pattern_Index][Name_Index + 1] = true;
 				}
 			} else if Name_Index < Name_Chars.len()
-
 				&& Pattern_Chars[Pattern_Index] == Name_Chars[Name_Index]
 			{
 				Reachable[Pattern_Index + 1][Name_Index + 1] = true;
@@ -562,7 +504,6 @@ fn Wildcard_Match(Pattern:&str, Name:&str) -> bool {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::ValidateModel::{
 	Options,
 	Report,

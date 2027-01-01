@@ -12,7 +12,6 @@
 
 /// Check a qualified provider and require the provider list to be qualified.
 pub fn Fn() -> Result<(), String> {
-
 	let Qualification =
 		Composite::Material::Provider::Qualification::ProviderQualification::New(
 			"Notation/Seal",
@@ -22,15 +21,13 @@ pub fn Fn() -> Result<(), String> {
 
 	Qualification.Check()?;
 
-	let Provider = Composite::Material::Provider::Provider::ProviderProvider::New(
-		"GateProvider",
-
-		"Notation/Seal",
-
-		"Maintain::Gate",
-
-		Qualification,
-	);
+	let Provider =
+		Composite::Material::Provider::Provider::ProviderProvider::New(
+			"GateProvider",
+			"Notation/Seal",
+			"Maintain::Gate",
+			Qualification,
+		);
 
 	Provider.Check()?;
 

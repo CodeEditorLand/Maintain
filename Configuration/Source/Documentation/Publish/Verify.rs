@@ -7,25 +7,25 @@
 //!   - layout: the aggregate tree owns the Land-root `Documentation/Rust/doc`
 //!     directory, an Element tree under `Element/<Name>` owns
 //!     `Element/<Name>/Documentation/Rust/doc` and never the aggregate doc
-//!     directory; no cache artifact (`doc-cache`, `.land-cache`, `debug/`) is in
-//!     the publish inventory; `index.html` and `_headers` are present;
-//!   - headers: the manifest `_headers` text equals `Policy::Fn` and its digest;
-//!     the typed `Cache_Policy` projection validates CORS, frame-ancestor CSP,
-//!     `! X-Frame-Options`, revalidating HTML and immutable static/search-index
-//!     cache rules and matches the manifest;
+//!     directory; no cache artifact (`doc-cache`, `.land-cache`, `debug/`) is
+//!     in the publish inventory; `index.html` and `_headers` are present;
+//!   - headers: the manifest `_headers` text equals `Policy::Fn` and its
+//!     digest; the typed `Cache_Policy` projection validates CORS,
+//!     frame-ancestor CSP, `! X-Frame-Options`, revalidating HTML and immutable
+//!     static/search-index cache rules and matches the manifest;
 //!   - host: `Base_URL` and every aggregate link URL match `Host::Validate`
 //!     (`rust.documentation.editor.land` and per-Element
 //!     `rust.documentation.<element>.editor.land` on `editor.land`);
 //!   - hashes: every inventory row re-hashes through `Hosted::Digest::File` to
 //!     the recorded SHA-256 and byte length, `Files_Digest` equals the current
-//!     tree digest, the inventory is sorted/unique and non-empty, and `Cache_Key`
-//!     matches the manifest fields;
+//!     tree digest, the inventory is sorted/unique and non-empty, and
+//!     `Cache_Key` matches the manifest fields;
 //!   - shared metadata: an Element tree under `Element/<Name>` with crate
 //!     targets must have complete shared rustdoc metadata
 //!     (`Render::Crate::Shared_Complete`);
 //!   - aggregate links: the manifest links every covered Element host and the
-//!     aggregate `index.html` contains every link URL; non-aggregate trees carry
-//!     no links;
+//!     aggregate `index.html` contains every link URL; non-aggregate trees
+//!     carry no links;
 //!   - when `Expected` is supplied, every manifest field matches the recorded
 //!     publish manifest (a changed file, header, host, link or key fails).
 //!
@@ -36,9 +36,9 @@
 
 /// Verify one tree's publish manifest and compare it with an expected manifest.
 pub fn Fn(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Expected:Option<&Manifest::Struct>,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Expected: Option<&Manifest::Struct>,
 ) -> Result<Manifest::Struct, String> {
 	let Manifest = Manifest::Fn(LandRoot, Target)?;
 
@@ -50,16 +50,19 @@ pub fn Fn(
 		return Err("publish manifest tree mismatch".to_string());
 	}
 
-	crate::Documentation::Publish::Host::Validate(&Target.Name, &Manifest.Base_URL)?;
+	crate::Documentation::Publish::Host::Validate(
+		&Target.Name,
+		&Manifest.Base_URL,
+	)?;
 
-	let Doc = Target
-		.Directory
-		.join(::DocumentationCore::Tree::Path)
-		.join("doc");
+	let Doc =
+		Target.Directory.join(::DocumentationCore::Tree::Path).join("doc");
 
 	if Target.Name == crate::Documentation::Render::Aggregate::Const {
 		if Target.Directory != LandRoot {
-			return Err("aggregate tree directory is not the Land root".to_string());
+			return Err(
+				"aggregate tree directory is not the Land root".to_string()
+			);
 		}
 
 		if Manifest.Directory != "Documentation/Rust/doc" {
@@ -69,7 +72,7 @@ pub fn Fn(
 			));
 		}
 	} else if let Ok(Relative) = Target.Directory.strip_prefix(LandRoot) {
-		let Parts:Vec<String> = Relative
+		let Parts: Vec<String> = Relative
 			.components()
 			.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
 			.collect();
@@ -82,10 +85,10 @@ pub fn Fn(
 				));
 			}
 
-			if Doc == LandRoot.join(::DocumentationCore::Tree::Path).join("doc") {
-				return Err(
-					"element tree merged into aggregate doc directory".to_string(),
-				);
+			if Doc == LandRoot.join(::DocumentationCore::Tree::Path).join("doc")
+			{
+				return Err("element tree merged into aggregate doc directory"
+					.to_string());
 			}
 
 			let Expected_Directory =
@@ -98,8 +101,9 @@ pub fn Fn(
 				));
 			}
 
-			let Targets = crate::Documentation::Render::Crate::Targets(&Target.Directory)
-				.map_err(|Why| Why.to_string())?;
+			let Targets =
+				crate::Documentation::Render::Crate::Targets(&Target.Directory)
+					.map_err(|Why| Why.to_string())?;
 
 			if !Targets.is_empty()
 				&& !crate::Documentation::Render::Crate::Shared_Complete(Target)
@@ -121,7 +125,9 @@ pub fn Fn(
 	}
 
 	let Cache_Policy =
-		crate::Documentation::Publish::Cache_Policy::From_Headers(&Manifest.Headers)?;
+		crate::Documentation::Publish::Cache_Policy::From_Headers(
+			&Manifest.Headers,
+		)?;
 
 	if Cache_Policy != Manifest.Cache_Policy {
 		return Err("_headers cache policy mismatch".to_string());
@@ -153,7 +159,10 @@ pub fn Fn(
 			|| Row.Path.contains(".land-cache")
 			|| Row.Path.starts_with("debug/")
 		{
-			return Err(format!("cache artifact in publish tree: {}", Row.Path));
+			return Err(format!(
+				"cache artifact in publish tree: {}",
+				Row.Path
+			));
 		}
 
 		let At = Doc.join(&Row.Path);
@@ -184,9 +193,11 @@ pub fn Fn(
 		let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])
 			.map_err(|Why| Why.to_string())?;
 
-		let Covered:Vec<&::DocumentationCore::Scope::DocumentationScope> = All
+		let Covered: Vec<&::DocumentationCore::Scope::DocumentationScope> = All
 			.iter()
-			.filter(|Each| Each.Name != crate::Documentation::Render::Aggregate::Const)
+			.filter(|Each| {
+				Each.Name != crate::Documentation::Render::Aggregate::Const
+			})
 			.collect();
 
 		if Manifest.Links.len() != Covered.len() {
@@ -212,7 +223,9 @@ pub fn Fn(
 		}
 
 		for Link in &Manifest.Links {
-			crate::Documentation::Publish::Host::Validate(&Link.Name, &Link.URL)?;
+			crate::Documentation::Publish::Host::Validate(
+				&Link.Name, &Link.URL,
+			)?;
 		}
 	} else if !Manifest.Links.is_empty() {
 		return Err("non-aggregate tree carries links".to_string());
@@ -231,7 +244,10 @@ pub fn Fn(
 			|| Expected.Links != Manifest.Links
 			|| Expected.Cache_Key != Manifest.Cache_Key
 		{
-			return Err(format!("publish manifest changed for {}", Target.Name));
+			return Err(format!(
+				"publish manifest changed for {}",
+				Target.Name
+			));
 		}
 	}
 
@@ -240,5 +256,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::Documentation::Publish::Manifest;
 use ::DocumentationCore::Scope::DocumentationScope;
+
+use crate::Documentation::Publish::Manifest;

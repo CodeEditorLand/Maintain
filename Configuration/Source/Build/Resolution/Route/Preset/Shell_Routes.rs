@@ -5,8 +5,7 @@
 /// when the store rows are absent/unreadable). The one `OnceLock` cache lives
 /// here; `Shells` and `Route_Of` derive from this owner.
 pub(crate) fn Fn() -> &'static [(String, &'static str)] {
-
-	static ROUTES:OnceLock<Vec<(String, &'static str)>> = OnceLock::new();
+	static ROUTES: OnceLock<Vec<(String, &'static str)>> = OnceLock::new();
 
 	ROUTES.get_or_init(|| {
 		let Fact = Route_Shell_Fact();
@@ -22,7 +21,6 @@ pub(crate) fn Fn() -> &'static [(String, &'static str)] {
 			.map(|Row| {
 				(
 					Row.Variant.clone(),
-
 					Box::leak(Row.RouteID.clone().into_boxed_str())
 						as &'static str,
 				)

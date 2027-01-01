@@ -39,29 +39,26 @@ use super::{Compute, Facts, Model::Output, Render};
 /// Input of the command-wire domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// The command-wire derivation domain.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
 
-	const ID:&'static str = Render::Domain_ID;
+	const ID: &'static str = Render::Domain_ID;
 
-	const VERSION:&'static str = Render::Domain_Version;
+	const VERSION: &'static str = Render::Domain_Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		let mut Fp = Fingerprint::New();
 
 		Fp.Text(Self::ID);
@@ -80,9 +77,9 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Output =
 			Compute::Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -90,11 +87,8 @@ impl DerivationDomain for Domain {
 		for Problem in &Output.Problems {
 			Context.Finding(
 				Severity::Error,
-
 				"command-wire",
-
 				Problem.clone(),
-
 				None,
 			);
 		}
@@ -103,24 +97,24 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp_Provenance(Input, Output, Certificate);
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		Render::Artifacts(Input, Output)
 	}
 }
@@ -132,9 +126,8 @@ impl DerivationDomain for Domain {
 ///
 /// Returns the machine error for a refused input or derivation.
 pub fn Derive(
-	Root:&Path,
+	Root: &Path,
 ) -> Result<Hosted::Derivation::Outcome<Output>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
@@ -145,8 +138,9 @@ pub fn Derive(
 /// # Errors
 ///
 /// Returns the machine error for a refused input, derivation or write.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Output>, Error> {
-
+pub fn Emit(
+	Root: &Path,
+) -> Result<Hosted::Derivation::Emission<Output>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

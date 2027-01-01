@@ -30,7 +30,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::FeatureCore::{
 	Model::{
 		self,
@@ -51,8 +50,7 @@ use ::FeatureCore::{
 ///
 /// Returns a message naming the source when configuration, pairings or a
 /// profile environment cannot be resolved.
-pub fn All(Root:&Path) -> Result<Vec<FeatureSnapshot>, String> {
-
+pub fn All(Root: &Path) -> Result<Vec<FeatureSnapshot>, String> {
 	let Config =
 		crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
 			.map_err(|Each| format!("Land configuration: {Each}"))?;
@@ -69,64 +67,50 @@ pub fn All(Root:&Path) -> Result<Vec<FeatureSnapshot>, String> {
 
 /// Whether one registry feature row is available in one profile/flavor.
 pub fn Available(
-	Row:&FeatureRow,
+	Row: &FeatureRow,
 
-	Profile:&crate::Template::Profiles::Resolve::Resolved,
+	Profile: &crate::Template::Profiles::Resolve::Resolved,
 
-	Capabilities:&BBTreeMap<String, String>,
+	Capabilities: &BBTreeMap<String, String>,
 ) -> bool {
-
 	if matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
-
 		&& !Profile.Reactor
 	{
 		return false;
 	}
 
 	if !Row.Hosts.is_empty()
-
 		&& !Row.Hosts.iter().any(|Each| *Each == Profile.Shell)
-
 	{
 		return false;
 	}
 
 	if !Row.Workbenches.is_empty()
-
 		&& !Row.Workbenches.iter().any(|Each| *Each == Profile.Workbench)
-
 	{
 		return false;
 	}
 
 	if !Row.ExtensionHosts.is_empty()
-
 		&& !Row.ExtensionHosts.iter().any(|Each| *Each == Profile.ExtensionHost)
-
 	{
 		return false;
 	}
 
 	if !Row.Transports.is_empty()
-
 		&& !Row.Transports.iter().any(|Each| *Each == Profile.Transport)
-
 	{
 		return false;
 	}
 
 	if !Row.Profiles.is_empty()
-
 		&& !Row.Profiles.iter().any(|Each| *Each == Profile.Base)
-
 	{
 		return false;
 	}
 
 	if !Row.Flavors.is_empty()
-
 		&& !Row.Flavors.iter().any(|Each| *Each == Profile.Flavor)
-
 	{
 		return false;
 	}
@@ -135,9 +119,7 @@ pub fn Available(
 		match Requirement.split_once('=') {
 			Some((Capability, Value)) => {
 				if Capabilities.get(Capability).map(String::as_str)
-
 					!= Some(Value)
-
 				{
 					return false;
 				}
@@ -153,10 +135,9 @@ pub fn Available(
 /// The resolved capability values of one profile (environment `Tier<Name>` or
 /// the registry default).
 pub fn Capabilities_Of(
-	Profile:&crate::Template::Profiles::Resolve::Resolved,
+	Profile: &crate::Template::Profiles::Resolve::Resolved,
 ) -> BBTreeMap<String, String> {
-
-	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Row in Registry::Capabilities() {
 		let Key = format!("Tier{}", Row.Name);
@@ -175,9 +156,7 @@ pub fn Capabilities_Of(
 	// routes that select them; every other route resolves typed Disabled.
 	super::RoutePolicy::Apply_Capabilities(
 		&mut Out,
-
 		&Profile.ExtensionHost,
-
 		&Profile.Transport,
 	);
 
@@ -186,12 +165,11 @@ pub fn Capabilities_Of(
 
 /// Resolve one generated profile/flavor into its feature snapshot.
 pub fn Snapshot(
-	Profile:&crate::Template::Profiles::Resolve::Resolved,
+	Profile: &crate::Template::Profiles::Resolve::Resolved,
 ) -> FeatureSnapshot {
-
 	let Capabilities = Capabilities_Of(Profile);
 
-	let Derived:Vec<String> = Registry::Tier_Feature_Of(|Key| {
+	let Derived: Vec<String> = Registry::Tier_Feature_Of(|Key| {
 		Profile.Environment.get(Key).map(String::as_str)
 	})
 	.into_iter()
@@ -203,9 +181,9 @@ pub fn Snapshot(
 	// into its umbrella members, exactly what Cargo compiles when those
 	// features are enabled. This is the one place both non-reactor and reactor
 	// plans route through the same core.
-	let CargoFeatures:Vec<String> = Effective_Features(Profile);
+	let CargoFeatures: Vec<String> = Effective_Features(Profile);
 
-	let mut Defines:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Defines: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Name, Value) in &Capabilities {
 		Defines.insert(format!("__LandTier_{Name}__"), Value.clone());
@@ -213,13 +191,12 @@ pub fn Snapshot(
 
 	Defines.insert(
 		String::from("__LandReactorBackend__"),
-
 		Profile.Reactor.to_string(),
 	);
 
-	let mut Features:Vec<SnapshotFeature> = Vec::new();
+	let mut Features: Vec<SnapshotFeature> = Vec::new();
 
-	let mut Conformance:Vec<Model::ConformanceHook> = Vec::new();
+	let mut Conformance: Vec<Model::ConformanceHook> = Vec::new();
 
 	for Row in Registry::Features() {
 		// Generated profiles never pass `--no-default-features`: Cargo's
@@ -247,7 +224,6 @@ pub fn Snapshot(
 			(true, false) => {
 				(
 					Availability::Unavailable,
-
 					String::from(
 						"enabled under FeatureCore; route branch inactive for this profile flavor",
 					),
@@ -257,7 +233,6 @@ pub fn Snapshot(
 			(false, true) => {
 				(
 					Availability::Unavailable,
-
 					match Row.Policy {
 						Policy::Default => {
 							String::from(
@@ -277,7 +252,6 @@ pub fn Snapshot(
 			(false, false) => {
 				(
 					Availability::Unavailable,
-
 					String::from("not available for this profile/flavor"),
 				)
 			},
@@ -296,11 +270,11 @@ pub fn Snapshot(
 		};
 
 		Features.push(SnapshotFeature {
-			ID:Row.ID.to_string(),
-			Owner:Row.Owner.to_string(),
+			ID: Row.ID.to_string(),
+			Owner: Row.Owner.to_string(),
 			Enabled,
-			Reachable:Enabled || Active,
-			Strategy:Row.Strategy,
+			Reachable: Enabled || Active,
+			Strategy: Row.Strategy,
 			Availability,
 			Implementation,
 			Reason,
@@ -308,47 +282,47 @@ pub fn Snapshot(
 
 		if Enabled {
 			Conformance.push(Model::ConformanceHook {
-				Feature:Row.ID.to_string(),
-				Family:Row.TestHooks.join(","),
+				Feature: Row.ID.to_string(),
+				Family: Row.TestHooks.join(","),
 				Availability,
-				NonReactor:Row.NonReactor.to_string(),
-				Reactor:Row.Reactor.to_string(),
+				NonReactor: Row.NonReactor.to_string(),
+				Reactor: Row.Reactor.to_string(),
 			});
 		}
 	}
 
 	FeatureSnapshot {
-		Schema:super::Contract::SnapshotSchema.to_string(),
+		Schema: super::Contract::SnapshotSchema.to_string(),
 
-		Profile:Profile.Name.clone(),
+		Profile: Profile.Name.clone(),
 
-		Base:Profile.Base.clone(),
+		Base: Profile.Base.clone(),
 
-		Flavor:Profile.Flavor.clone(),
+		Flavor: Profile.Flavor.clone(),
 
-		Shell:Profile.Shell.clone(),
+		Shell: Profile.Shell.clone(),
 
-		Workbench:Profile.Workbench.clone(),
+		Workbench: Profile.Workbench.clone(),
 
-		ExtensionHost:Profile.ExtensionHost.clone(),
+		ExtensionHost: Profile.ExtensionHost.clone(),
 
-		Transport:Profile.Transport.clone(),
+		Transport: Profile.Transport.clone(),
 
-		Classification:match Profile.Shell.as_str() {
+		Classification: match Profile.Shell.as_str() {
 			"Electron" => Model::Electron_Compatibility.to_string(),
 
 			_ => String::new(),
 		},
 
-		Reactor:Profile.Reactor,
+		Reactor: Profile.Reactor,
 
-		CargoProfile:Profile.Cargo_Profile.clone(),
+		CargoProfile: Profile.Cargo_Profile.clone(),
 
 		CargoFeatures,
 
-		ProfileFeatures:Profile.Features.clone(),
+		ProfileFeatures: Profile.Features.clone(),
 
-		DerivedFeatures:Derived,
+		DerivedFeatures: Derived,
 
 		Capabilities,
 
@@ -368,9 +342,8 @@ pub fn Snapshot(
 /// (`FeatureCore` -> five route gates, `ReactorBackend` -> its umbrella
 /// members).
 pub fn Effective_Features(
-	Profile:&crate::Template::Profiles::Resolve::Resolved,
+	Profile: &crate::Template::Profiles::Resolve::Resolved,
 ) -> Vec<String> {
-
 	let Derived = Registry::Tier_Feature_Of(|Key| {
 		Profile.Environment.get(Key).map(String::as_str)
 	});
@@ -417,10 +390,9 @@ pub fn Effective_Features(
 
 /// Expand a sequence of raw features through the registry `Requires` closure.
 pub fn Expand_Features<'a>(
-	Features:impl Iterator<Item = &'a str>,
+	Features: impl Iterator<Item = &'a str>,
 ) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Feature in Features {
 		Expand(Feature, &mut Out);
@@ -431,8 +403,7 @@ pub fn Expand_Features<'a>(
 
 /// Append `ID` and every registered feature it requires (recursively) to
 /// `Out` unless already present.
-fn Expand(ID:&str, Out:&mut Vec<String>) {
-
+fn Expand(ID: &str, Out: &mut Vec<String>) {
 	if Out.iter().any(|Each| Each == ID) {
 		return;
 	}
@@ -450,8 +421,7 @@ fn Expand(ID:&str, Out:&mut Vec<String>) {
 
 /// The availability state of an enabled non-reactor feature selected by its
 /// strategy.
-fn Strategy_Availability(Strategy:Strategy) -> Availability {
-
+fn Strategy_Availability(Strategy: Strategy) -> Availability {
 	match Strategy {
 		Strategy::UpstreamTypeScriptShim => Availability::UpstreamShim,
 
@@ -470,8 +440,7 @@ fn Strategy_Availability(Strategy:Strategy) -> Availability {
 /// reactor features report `Reactor`; other features follow their strategy.
 /// Shared by profile resolution and the generated `FeatureDef` rows so the
 /// runtime snapshot resolver never re-derives it in Mountain.
-pub fn Availability_Of(Row:&FeatureRow) -> Availability {
-
+pub fn Availability_Of(Row: &FeatureRow) -> Availability {
 	match Is_Reactor_Feature(Row) {
 		true => Availability::Reactor,
 
@@ -482,8 +451,7 @@ pub fn Availability_Of(Row:&FeatureRow) -> Availability {
 /// The implementation an enabled feature row runs on its active path:
 /// reactor features use the reactor implementation, other features the
 /// non-reactor implementation. Shared with the generated `FeatureDef` rows.
-pub fn Implementation_Of(Row:&FeatureRow) -> &'static str {
-
+pub fn Implementation_Of(Row: &FeatureRow) -> &'static str {
 	match Availability_Of(Row) {
 		Availability::Reactor => Row.Reactor,
 
@@ -494,24 +462,20 @@ pub fn Implementation_Of(Row:&FeatureRow) -> &'static str {
 /// Whether one registry feature row is a reactor-slice feature (its Reactor
 /// implementation is a compiled Cargo feature rather than the non-reactor
 /// path).
-pub fn Is_Reactor_Feature(Row:&FeatureRow) -> bool {
-
+pub fn Is_Reactor_Feature(Row: &FeatureRow) -> bool {
 	matches!(
 		Row.Policy,
-
 		Policy::Reactor | Policy::ReactorUmbrella | Policy::BuildOnly
 	) || Row.Domain == "Reactor"
 }
 
 /// Whether one capability row is declared (helper for callers holding only a
 /// name).
-pub fn Has_Capability(Name:&str) -> bool {
-
+pub fn Has_Capability(Name: &str) -> bool {
 	Registry::Find_Capability(Name).is_some()
 }
 
 /// The allowed values of one capability, or an empty list when unknown.
-pub fn Capability_Values(Row:&CapabilityRow) -> Vec<String> {
-
+pub fn Capability_Values(Row: &CapabilityRow) -> Vec<String> {
 	Row.Values.iter().map(|Each| (*Each).to_string()).collect()
 }

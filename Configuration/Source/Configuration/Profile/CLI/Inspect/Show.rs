@@ -16,17 +16,16 @@
 
 /// Show the details of one resolved profile.
 pub fn From_Plan(
-	Context:&crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	Indent:&str,
+	Indent: &str,
 
-	Workbench_Details:bool,
+	Workbench_Details: bool,
 
-	Build_Command:bool,
+	Build_Command: bool,
 ) -> ErrorResultType<()> {
-
 	let Entry = &Context.Entry;
 
 	println!("\nProfile:: {}", Context.Plan.Profile.as_str().green());
@@ -80,7 +79,7 @@ pub fn From_Plan(
 
 	match &Entry.Environment {
 		Some(Environment) => {
-			let mut SortedEnvironment:Vec<_> = Environment.iter().collect();
+			let mut SortedEnvironment: Vec<_> = Environment.iter().collect();
 
 			SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
 
@@ -99,7 +98,7 @@ pub fn From_Plan(
 
 			println!("\n{Indent}Enabled:");
 
-			let mut SortedFeatures:Vec<_> =
+			let mut SortedFeatures: Vec<_> =
 				Features.iter().filter(|(_, Enabled)| **Enabled).collect();
 
 			SortedFeatures.sort_by_key(|(Key, _)| Key.as_str());
@@ -116,10 +115,8 @@ pub fn From_Plan(
 	if Build_Command {
 		println!(
 			"\nBuild Command: {}",
-
 			crate::Configuration::Profile::CLI::Inspect::Command::Fn(
 				&Context.Plan.Base,
-
 				Config
 			)
 		);
@@ -131,7 +128,6 @@ pub fn From_Plan(
 }
 
 use colored::Colorize;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Configuration;

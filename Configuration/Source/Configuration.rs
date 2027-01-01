@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `MaintainConfigurationRow`: the typed `land-config.json` root: `Version`, `Workbench`,
-//!   `Features`, `Binary`, `Profiles`, `Templates`, `EnvironmentPrefixes`,
-//!   `BuildCommands`, `EnvironmentVariables` and `CLI`.
+//! - `MaintainConfigurationRow`: the typed `land-config.json` root: `Version`,
+//!   `Workbench`, `Features`, `Binary`, `Profiles`, `Templates`,
+//!   `EnvironmentPrefixes`, `BuildCommands`, `EnvironmentVariables` and `CLI`.
 //! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
 //!   (mechanism: per-field attributes).
 //! - `Schema index`: declares `Build`, `Load`, `Profile` and `Workbench` beside
-//!   `MaintainConfigurationRow`; the schema-only sections `Binary`, `CLI`, `Environment`,
-//!   `Feature`, `Output::Format`, `Parse` and `Template` live in the
-//!   `ConfigurationCore` leaf crate and are reached through
+//!   `MaintainConfigurationRow`; the schema-only sections `Binary`, `CLI`,
+//!   `Environment`, `Feature`, `Output::Format`, `Parse` and `Template` live in
+//!   the `ConfigurationCore` leaf crate and are reached through
 //!   `::ConfigurationCore::<Module>`.
 //!
 //! ## Limits
@@ -35,7 +35,6 @@ pub mod Workbench;
 /// The configuration loaded from `land-config.json`.
 #[derive(Debug, Deserialize, Clone)]
 pub struct MaintainConfigurationRow {
-
 	/// The configuration format version.
 	#[serde(rename = "version")]
 	pub Version: String,
@@ -49,11 +48,8 @@ pub struct MaintainConfigurationRow {
 	pub Features: Option<
 		BBTreeMap<
 			String,
-
 			::ConfigurationCore::Feature::ConfigurationCoreFeature,
-
 		>,
-
 	>,
 
 	/// The binary and signing settings.
@@ -81,7 +77,6 @@ pub struct MaintainConfigurationRow {
 	#[serde(rename = "environment_variables")]
 	pub EnvironmentVariables: Option<
 		::ConfigurationCore::Environment::Inventory::EnvironmentInventory,
-
 	>,
 
 	/// The CLI settings.
@@ -90,5 +85,4 @@ pub struct MaintainConfigurationRow {
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::Deserialize;

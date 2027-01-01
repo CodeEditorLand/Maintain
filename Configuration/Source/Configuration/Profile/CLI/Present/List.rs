@@ -11,50 +11,46 @@
 
 /// List every profile the configuration declares.
 pub fn Fn(
-	Title:&str,
+	Title: &str,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	Verbose:bool,
+	Verbose: bool,
 
-	Indent:&str,
+	Indent: &str,
 
-	Verbose_Indent:&str,
+	Verbose_Indent: &str,
 
-	Bundlers:bool,
+	Bundlers: bool,
 ) -> ErrorResultType<()> {
-
 	println!("\n{Title}");
 
 	println!("{}\n", "=".repeat(50));
 
 	// Group the profiles by kind.
-	let mut DebugProfiles:Vec<_> = Config
+	let mut DebugProfiles: Vec<_> = Config
 		.Profiles
 		.iter()
 		.filter(|(Key, _)| crate::Configuration::Profile::Kind::Is_Debug(Key))
 		.collect();
 
-	let mut ReleaseProfiles:Vec<_> = Config
+	let mut ReleaseProfiles: Vec<_> = Config
 		.Profiles
 		.iter()
 		.filter(|(Key, _)| {
 			crate::Configuration::Profile::Kind::Is_Production(Key)
-
 				|| Key.starts_with("web")
 		})
 		.collect();
 
-	let mut BundlerProfiles:Vec<_> = match Bundlers {
+	let mut BundlerProfiles: Vec<_> = match Bundlers {
 		true => {
 			Config
 				.Profiles
 				.iter()
 				.filter(|(Key, _)| {
 					Key.contains("bundler")
-
 						|| Key.contains("swc")
-
 						|| Key.contains("oxc")
 				})
 				.collect()
@@ -81,9 +77,7 @@ pub fn Fn(
 			.and_then(|Settings| Settings.DefaultProfile.as_ref())
 			.map(|Text| Text.as_str())
 			.unwrap_or("")
-
 			== Name.as_str()
-
 		{
 			true => " [RECOMMENDED]",
 
@@ -92,11 +86,8 @@ pub fn Fn(
 
 		println!(
 			"{Indent}{:<20} - {}{}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description"),
-
 			Marker.bright_magenta()
 		);
 
@@ -114,15 +105,12 @@ pub fn Fn(
 					for (Feature, Enabled) in Features {
 						println!(
 							"{Verbose_Indent}{:>20} {} = {}",
-
 							Feature.cyan(),
-
 							(match *Enabled {
 								true => "[X]",
 
 								false => "[ ]",
 							}),
-
 							Enabled
 						);
 					}
@@ -139,9 +127,7 @@ pub fn Fn(
 	for (Name, Entry) in &ReleaseProfiles {
 		println!(
 			"{Indent}{:<20} - {}",
-
 			Name.green(),
-
 			Entry.Description.as_deref().unwrap_or("No description")
 		);
 
@@ -166,9 +152,7 @@ pub fn Fn(
 			for (Name, Entry) in &BundlerProfiles {
 				println!(
 					"{Indent}{:<20} - {}",
-
 					Name.green(),
-
 					Entry.Description.as_deref().unwrap_or("No description")
 				);
 			}
@@ -187,9 +171,7 @@ pub fn Fn(
 					for (AliasName, Target) in &CLIConfig.ProfileAliases {
 						println!(
 							"{Indent}{:<10} -> {}",
-
 							AliasName.cyan(),
-
 							Target
 						);
 					}
@@ -206,7 +188,6 @@ pub fn Fn(
 }
 
 use colored::Colorize;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{

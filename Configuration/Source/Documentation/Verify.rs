@@ -48,10 +48,10 @@
 //! owns the cache identity, and `Full::Fn` bypasses the cache.
 
 /// Semantic stage id of cached verification pass outcomes.
-pub const Stage:&str = "Maintain.Documentation.Verify";
+pub const Stage: &str = "Maintain.Documentation.Verify";
 
 /// Source owner path recorded on each verify stage record.
-pub const Owner:&str =
+pub const Owner: &str =
 	"Element/Maintain/Configuration/Source/Documentation/Verify.rs";
 
 pub mod Full;
@@ -61,33 +61,33 @@ pub mod Identity;
 mod Check;
 
 struct Checked_Tree {
-	Cached:bool,
+	Cached: bool,
 
-	Result:Result<(), String>,
+	Result: Result<(), String>,
 
-	Identity:Option<Hosted::Stage::Cache::Identity>,
+	Identity: Option<Hosted::Stage::Cache::Identity>,
 
-	Cache:Hosted::Stage::Cache_Status,
+	Cache: Hosted::Stage::Cache_Status,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Input_Digest:Option<String>,
+	Input_Digest: Option<String>,
 
-	Publish:Option<Publish::Manifest::Struct>,
+	Publish: Option<Publish::Manifest::Struct>,
 
-	Publish_Cache:Hosted::Stage::Cache_Status,
+	Publish_Cache: Hosted::Stage::Cache_Status,
 
-	Publish_Why:Hosted::Stage::Why_Rebuilt,
+	Publish_Why: Hosted::Stage::Why_Rebuilt,
 
-	Publish_Changed:bool,
+	Publish_Changed: bool,
 }
 
 fn Verify_Content(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
-	Wanted:&str,
-	Cache:bool,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
+	Wanted: &str,
+	Cache: bool,
 ) -> (
 	Result<(), String>,
 	Option<Publish::Manifest::Struct>,
@@ -99,15 +99,19 @@ fn Verify_Content(
 
 	if let Err(Cause) = Check_Result {
 		let (Cache, Why) = match Cache {
-			true => (
-				Hosted::Stage::Cache_Status::Miss,
-				Hosted::Stage::Why_Rebuilt::Output_Changed,
-			),
+			true => {
+				(
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Output_Changed,
+				)
+			},
 
-			false => (
-				Hosted::Stage::Cache_Status::Uncached,
-				Hosted::Stage::Why_Rebuilt::Always_Run,
-			),
+			false => {
+				(
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+				)
+			},
 		};
 
 		return (Err(Cause), None, Cache, Why, false);
@@ -118,30 +122,37 @@ fn Verify_Content(
 	match Publish::Verify::Fn(LandRoot, Target, Expected.as_ref()) {
 		Ok(Manifest) => {
 			let (Publish_Cache, Publish_Why, Changed) = match Cache {
-				false => (
-					Hosted::Stage::Cache_Status::Uncached,
-					Hosted::Stage::Why_Rebuilt::Always_Run,
-					false,
-				),
-
-				true => match Expected.is_some() {
-					true => (
-						Hosted::Stage::Cache_Status::Hit,
-						Hosted::Stage::Why_Rebuilt::Current,
+				false => {
+					(
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Always_Run,
 						false,
-					),
+					)
+				},
 
-					false => (
-						Hosted::Stage::Cache_Status::Miss,
-						Hosted::Stage::Why_Rebuilt::Cold,
-						true,
-					),
+				true => {
+					match Expected.is_some() {
+						true => {
+							(
+								Hosted::Stage::Cache_Status::Hit,
+								Hosted::Stage::Why_Rebuilt::Current,
+								false,
+							)
+						},
+
+						false => {
+							(
+								Hosted::Stage::Cache_Status::Miss,
+								Hosted::Stage::Why_Rebuilt::Cold,
+								true,
+							)
+						},
+					}
 				},
 			};
 
 			(
 				Ok(()),
-
 				match Cache {
 					true => Some(Manifest),
 
@@ -155,21 +166,29 @@ fn Verify_Content(
 
 		Err(Cause) => {
 			let (Publish_Cache, Publish_Why) = match Cache {
-				false => (
-					Hosted::Stage::Cache_Status::Uncached,
-					Hosted::Stage::Why_Rebuilt::Always_Run,
-				),
+				false => {
+					(
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Always_Run,
+					)
+				},
 
-				true => match Expected.is_some() {
-					true => (
-						Hosted::Stage::Cache_Status::Miss,
-						Hosted::Stage::Why_Rebuilt::Output_Changed,
-					),
+				true => {
+					match Expected.is_some() {
+						true => {
+							(
+								Hosted::Stage::Cache_Status::Miss,
+								Hosted::Stage::Why_Rebuilt::Output_Changed,
+							)
+						},
 
-					false => (
-						Hosted::Stage::Cache_Status::Miss,
-						Hosted::Stage::Why_Rebuilt::Cold,
-					),
+						false => {
+							(
+								Hosted::Stage::Cache_Status::Miss,
+								Hosted::Stage::Why_Rebuilt::Cold,
+							)
+						},
+					}
 				},
 			};
 
@@ -179,11 +198,11 @@ fn Verify_Content(
 }
 
 fn Check_Tree(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
-	Wanted:&str,
-	Cache:bool,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
+	Wanted: &str,
+	Cache: bool,
 ) -> (Checked_Tree, Hosted::Stage::Measured) {
 	Hosted::Stage::Measure(|| {
 		let Identity = match Cache {
@@ -197,25 +216,25 @@ fn Check_Tree(
 
 			if Probe.Is_Hit() {
 				return Checked_Tree {
-					Cached:true,
+					Cached: true,
 
-					Result:Ok(()),
+					Result: Ok(()),
 
-					Identity:None,
+					Identity: None,
 
-					Cache:Hosted::Stage::Cache_Status::Hit,
+					Cache: Hosted::Stage::Cache_Status::Hit,
 
-					Why:Hosted::Stage::Why_Rebuilt::Current,
+					Why: Hosted::Stage::Why_Rebuilt::Current,
 
-					Input_Digest:Some(Each.Input_Digest.clone()),
+					Input_Digest: Some(Each.Input_Digest.clone()),
 
-					Publish:None,
+					Publish: None,
 
-					Publish_Cache:Hosted::Stage::Cache_Status::Hit,
+					Publish_Cache: Hosted::Stage::Cache_Status::Hit,
 
-					Publish_Why:Hosted::Stage::Why_Rebuilt::Current,
+					Publish_Why: Hosted::Stage::Why_Rebuilt::Current,
 
-					Publish_Changed:false,
+					Publish_Changed: false,
 				};
 			}
 
@@ -229,7 +248,7 @@ fn Check_Tree(
 			};
 
 			return Checked_Tree {
-				Cached:false,
+				Cached: false,
 
 				Result,
 
@@ -243,11 +262,11 @@ fn Check_Tree(
 
 				Publish_Changed,
 
-				Cache:Probe.Cache(),
+				Cache: Probe.Cache(),
 
-				Why:Probe.Why(),
+				Why: Probe.Why(),
 
-				Input_Digest:Some(Each.Input_Digest.clone()),
+				Input_Digest: Some(Each.Input_Digest.clone()),
 			};
 		}
 
@@ -255,11 +274,11 @@ fn Check_Tree(
 			Verify_Content(LandRoot, Target, Active, Wanted, Cache);
 
 		Checked_Tree {
-			Cached:false,
+			Cached: false,
 
 			Result,
 
-			Identity:None,
+			Identity: None,
 
 			Publish,
 
@@ -269,23 +288,23 @@ fn Check_Tree(
 
 			Publish_Changed,
 
-			Cache:Hosted::Stage::Cache_Status::Uncached,
+			Cache: Hosted::Stage::Cache_Status::Uncached,
 
-			Why:match Cache {
+			Why: match Cache {
 				true => Hosted::Stage::Why_Rebuilt::Uncacheable,
 
 				false => Hosted::Stage::Why_Rebuilt::Always_Run,
 			},
 
-			Input_Digest:None,
+			Input_Digest: None,
 		}
 	})
 }
 
 fn Run(
-	LandRoot:&Path,
-	Targets:&[DocumentationScope],
-	Cache:bool,
+	LandRoot: &Path,
+	Targets: &[DocumentationScope],
+	Cache: bool,
 ) -> ErrorResultType<()> {
 	let Active = ::DocumentationCore::Active::Fn()?;
 
@@ -309,19 +328,21 @@ fn Run(
 	// Every tree is independent; identity digests, cache probes and checks run
 	// on the pool and are reported in plan order. Passing outcomes are recorded
 	// and stage telemetry is emitted on the main thread in plan order. The
-	// full/release bypass scope is thread-local and rayon workers do not inherit
-	// it, so capture it before dispatch and re-enter it on each worker.
+	// full/release bypass scope is thread-local and rayon workers do not
+	// inherit it, so capture it before dispatch and re-enter it on each worker.
 	let Bypass = Incremental::Bypass_Active();
 
-	let Checked =
-		::Runtime::Pool::Ordered::Fn::Fn(Targets, |Target:&DocumentationScope| {
+	let Checked = ::Runtime::Pool::Ordered::Fn::Fn(
+		Targets,
+		|Target: &DocumentationScope| {
 			let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
 
 			Ok::<
 				(Checked_Tree, Hosted::Stage::Measured),
 				::Generator::Runtime::Error::RuntimeErrorEnum,
 			>(Check_Tree(LandRoot, Target, &Active, &Wanted, Cache))
-		})?;
+		},
+	)?;
 
 	for (Target, (Each, Measured)) in Targets.iter().zip(Checked) {
 		let Success = Each.Result.is_ok();
@@ -340,13 +361,13 @@ fn Run(
 			Detail = Detail.With_Output(Manifest.Cache_Key.as_str());
 		}
 
-		let _ = ::Generator::Stage::Record(&Stage_Name, Owner, Measured, Detail);
+		let _ =
+			::Generator::Stage::Record(&Stage_Name, Owner, Measured, Detail);
 
 		let Publish_Stage_Name =
 			format!("Maintain.Documentation.Publish.{}", Target.Name);
 
-		let Publish_Owner =
-			"Element/Maintain/Configuration/Source/Documentation/Publish/Verify.rs";
+		let Publish_Owner = "Element/Maintain/Configuration/Source/Documentation/Publish/Verify.rs";
 
 		let mut Publish_Detail =
 			Hosted::Stage::Detail::New(Each.Publish_Cache, Each.Publish_Why)
@@ -354,7 +375,8 @@ fn Run(
 				.With_Success(Success);
 
 		if let Some(Manifest) = &Each.Publish {
-			Publish_Detail = Publish_Detail.With_Output(Manifest.Cache_Key.as_str());
+			Publish_Detail =
+				Publish_Detail.With_Output(Manifest.Cache_Key.as_str());
 		}
 
 		let _ = ::Generator::Stage::Record(
@@ -437,7 +459,10 @@ fn Run(
 
 /// Report, per tree, whether it was built by the active rustdoc, reusing
 /// cached passing outcomes for unchanged trees.
-pub fn Fn(LandRoot:&Path, Targets:&[DocumentationScope]) -> ErrorResultType<()> {
+pub fn Fn(
+	LandRoot: &Path,
+	Targets: &[DocumentationScope],
+) -> ErrorResultType<()> {
 	Run(LandRoot, Targets, true)
 }
 
@@ -446,8 +471,6 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
-
 use ::DocumentationCore::{Policy, Scope::DocumentationScope};
-use crate::Documentation::{Publish};
 
-use crate::Validate::Incremental;
+use crate::{Documentation::Publish, Validate::Incremental};

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Report::ModelReportRow, bool)`: print one `kind` count line per pass in
-//!   `Order::Const`, then when `Report.Outcomes` is non-empty print `changed`
-//!   and `skipped` totals and, when `Detailed`, one `write` line per changed
-//!   path.
+//! - `Fn(&Report::ModelReportRow, bool)`: print one `kind` count line per pass
+//!   in `Order::Const`, then when `Report.Outcomes` is non-empty print
+//!   `changed` and `skipped` totals and, when `Detailed`, one `write` line per
+//!   changed path.
 //! - `MUST` print a count for all six passes in the fixed `Order::Const`
 //!   (mechanism: loop over `Order::Const`).
 //! - `MUST` name each pass with the clap value name `--Only` accepts
@@ -40,14 +40,11 @@ mod Name;
 /// `Detailed` names every rewritten file when outcomes are present. A dry
 /// run passes `true`, and so does a run that is about to report a failure; a
 /// clean run passes `false` and omits the per-file rows.
-pub fn Fn(Report:&Report::ModelReportRow, Detailed:bool) {
-
+pub fn Fn(Report: &Report::ModelReportRow, Detailed: bool) {
 	for Each in crate::Model::Show::Order::Const {
 		println!(
 			"kind\t{}\t{}",
-
 			crate::Model::Show::Name::Fn(&Each),
-
 			crate::Model::Show::Tally::Fn(&Report.Targets, Each)
 		);
 	}
@@ -74,19 +71,15 @@ pub fn Fn(Report:&Report::ModelReportRow, Detailed:bool) {
 
 			println!(
 				"changed\t{}",
-
 				Report.Outcomes.iter().filter(|Each| Each.Changed).count()
 			);
 
 			println!(
 				"skipped\t{}",
-
 				Report.Outcomes.iter().filter(|Each| Each.Skipped).count()
 			);
 		},
 	}
 }
 
-use crate::{
-	Model::Report,
-};
+use crate::Model::Report;

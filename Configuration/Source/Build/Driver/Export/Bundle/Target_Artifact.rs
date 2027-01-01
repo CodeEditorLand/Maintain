@@ -7,22 +7,21 @@
 /// each relative path in order. When none exists the first workspace
 /// candidate is returned so callers report a stable expected path.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Level:&str,
+	Level: &str,
 
-	Relatives:&[String],
+	Relatives: &[String],
 
-	Matches:impl Fn(&std::path::Path) -> bool,
+	Matches: impl Fn(&std::path::Path) -> bool,
 ) -> std::path::PathBuf {
-
 	let Workspace = Root
 		.join(Common::Profile::Layout::Build::TargetDirectory::Const)
 		.join(Level);
 
 	let Standalone = Root.join("Element/Mountain/Target").join(Level);
 
-	let mut Candidates:Vec<std::path::PathBuf> = Vec::new();
+	let mut Candidates: Vec<std::path::PathBuf> = Vec::new();
 
 	for Relative in Relatives {
 		Candidates.push(Workspace.join(Relative));

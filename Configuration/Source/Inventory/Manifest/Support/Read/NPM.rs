@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The name and version one `package.json` declares.
-pub fn Fn(At:&Path) -> ErrorResultType<(Option<String>, Option<String>)> {
-
+pub fn Fn(At: &Path) -> ErrorResultType<(Option<String>, Option<String>)> {
 	let File = ::Manifest::NPM::Fn(At)?;
 
 	let File = M!(Take_Some_Or(File, Each, return Ok((None, None))));
@@ -20,7 +19,6 @@ pub fn Fn(At:&Path) -> ErrorResultType<(Option<String>, Option<String>)> {
 		crate::Inventory::Manifest::Support::Read::Field::Fn(
 			&File.Data, "name",
 		),
-
 		crate::Inventory::Manifest::Support::Read::Field::Fn(
 			&File.Data, "version",
 		),
@@ -30,5 +28,4 @@ pub fn Fn(At:&Path) -> ErrorResultType<(Option<String>, Option<String>)> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Manifest::Kind;

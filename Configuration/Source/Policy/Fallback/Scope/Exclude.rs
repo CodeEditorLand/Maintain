@@ -5,8 +5,8 @@
 //! - `Const`: the 15 directory names a walk skips at any depth, the default for
 //!   `scope.exclude`.
 //! - `MUST` be the one default for that key: `Policy::Defaults::Fn` reads it.
-//! - `Dependency` stays skipped unless `Dangerous::PolicyDangerous::Dependents` is true,
-//!   which re-opens it only so a named repo can be reached (mechanism:
+//! - `Dependency` stays skipped unless `Dangerous::PolicyDangerous::Dependents`
+//!   is true, which re-opens it only so a named repo can be reached (mechanism:
 //!   `Policy::Scope::Discover::Fences`).
 //!
 //! ## Limits
@@ -19,34 +19,20 @@
 
 /// The directory names a walk skips at any depth; `Dependency` is re-opened
 /// only when `Dangerous::PolicyDangerous::Dependents` is true.
-pub const Const:[&str; 15] = [
+pub const Const: [&str; 15] = [
 	"Dependency",
-
 	"Documentation",
-
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"dist",
-
 	"build",
-
 	"Archive",
-
 	"Generated",
-
 	".turbo",
-
 	".astro",
-
 	".next",
-
 	".swc",
-
 	".parcel-cache",
-
 	".git",
 ];

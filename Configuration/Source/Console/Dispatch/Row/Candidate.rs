@@ -11,13 +11,12 @@
 
 /// One candidate: candidate <id>.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: candidate <id>");
 
@@ -37,25 +36,15 @@ pub(crate) fn Fn(
 		"{} status={} kind={} subject={} score={} why={} evidence={} \
 		 gate={} tool={} input={} output={}",
 		One.ID,
-
 		One.Status,
-
 		One.Kind,
-
 		One.Subject,
-
 		One.Score,
-
 		One.Why,
-
 		One.Evidence.join(","),
-
 		One.Gate,
-
 		One.Tool,
-
 		One.Input,
-
 		One.Output
 	);
 

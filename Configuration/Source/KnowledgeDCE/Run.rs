@@ -37,9 +37,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;
-
 use ::Generator::KnowledgeDCE::Contract::{
 	ArtifactDirectory,
 	Join,
@@ -57,36 +55,30 @@ use super::{
 /// Run options: `Write` (default true) and `Services` (default true).
 #[derive(Clone, Debug)]
 pub struct Options {
+	pub Write: bool,
 
-	pub Write:bool,
-
-	pub Services:bool,
+	pub Services: bool,
 }
 
 impl Default for Options {
-
-	fn default() -> Self { Options { Write:true, Services:true } }
+	fn default() -> Self { Options { Write: true, Services: true } }
 }
 
 /// One keyed stage record.
 #[derive(Clone, Debug)]
 pub struct Stage {
+	pub Name: String,
 
-	pub Name:String,
+	pub Key: String,
 
-	pub Key:String,
-
-	pub Digest:String,
+	pub Digest: String,
 }
 
 impl Stage {
-
 	pub fn JSON(&self) -> Value {
 		::Generator::KnowledgeDCE::JSON::Object(vec![
 			("Name", Value::String(self.Name.clone())),
-
 			("Key", Value::String(self.Key.clone())),
-
 			("Digest", Value::String(self.Digest.clone())),
 		])
 	}
@@ -95,69 +87,64 @@ impl Stage {
 /// The emitted text of every artifact.
 #[derive(Clone, Debug)]
 pub struct Texts {
+	pub Plan: String,
 
-	pub Plan:String,
+	pub Certificate: String,
 
-	pub Certificate:String,
+	pub State: String,
 
-	pub State:String,
-
-	pub RouteDispatch:String,
+	pub RouteDispatch: String,
 }
 
 /// The absolute path of every artifact.
 #[derive(Clone, Debug)]
 pub struct Paths {
+	pub Certificate: PathBuf,
 
-	pub Certificate:PathBuf,
-
-	pub RouteDispatch:PathBuf,
+	pub RouteDispatch: PathBuf,
 }
 
 /// Whether each artifact was written on this run.
 #[derive(Clone, Debug, Default)]
 pub struct Written {
+	pub Certificate: bool,
 
-	pub Certificate:bool,
-
-	pub RouteDispatch:bool,
+	pub RouteDispatch: bool,
 }
 
 /// The complete result of one machine run.
 pub struct RunOutcome {
+	pub Root: PathBuf,
 
-	pub Root:PathBuf,
+	pub Ok: bool,
 
-	pub Ok:bool,
+	pub Plan: Value,
 
-	pub Plan:Value,
+	pub Certificate: Value,
 
-	pub Certificate:Value,
+	pub State: Value,
 
-	pub State:Value,
+	pub Texts: Texts,
 
-	pub Texts:Texts,
+	pub Paths: Paths,
 
-	pub Paths:Paths,
+	pub Written: Written,
 
-	pub Written:Written,
+	pub Invariants: Vec<Invariant>,
 
-	pub Invariants:Vec<Invariant>,
+	pub Stages: Vec<Stage>,
 
-	pub Stages:Vec<Stage>,
+	pub Services: Option<ServicesOutcome>,
 
-	pub Services:Option<ServicesOutcome>,
+	pub Graph: Graph,
 
-	pub Graph:Graph,
+	pub Decisions: Decisions,
 
-	pub Decisions:Decisions,
-
-	pub Ingested:Ingested,
+	pub Ingested: Ingested,
 }
 
 /// Read the previous content-addressed state, if any.
-pub fn ReadState(Root:&Path) -> Option<Value> {
-
+pub fn ReadState(Root: &Path) -> Option<Value> {
 	super::Rows::Read_State(Root).ok().flatten()
 }
 
@@ -167,8 +154,7 @@ pub fn ReadState(Root:&Path) -> Option<Value> {
 ///
 /// Returns a message naming the source path when an input cannot be read or
 /// parsed, or when an artifact cannot be staged or committed.
-pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
-
+pub fn Fn(Root: &Path, Options: &Options) -> Result<RunOutcome, String> {
 	let Previous = ReadState(Root);
 
 	let Ingested = super::Ingest::Fn(Root)?;
@@ -191,13 +177,12 @@ pub fn Fn(Root:&Path, Options:&Options) -> Result<RunOutcome, String> {
 /// environment cannot be parsed, or when an artifact cannot be staged or
 /// committed.
 pub fn Fn_Ingested(
-	Root:&Path,
+	Root: &Path,
 
-	Options:&Options,
+	Options: &Options,
 
-	Ingested:&Ingested,
+	Ingested: &Ingested,
 ) -> Result<RunOutcome, String> {
-
 	let Previous = ReadState(Root);
 
 	Prepared(Root, Options, Previous, Ingested)
@@ -205,15 +190,14 @@ pub fn Fn_Ingested(
 
 /// The machine body once the previous state and the ingest snapshot exist.
 fn Prepared(
-	Root:&Path,
+	Root: &Path,
 
-	Options:&Options,
+	Options: &Options,
 
-	Previous:Option<Value>,
+	Previous: Option<Value>,
 
-	Ingested:&Ingested,
+	Ingested: &Ingested,
 ) -> Result<RunOutcome, String> {
-
 	let Graph = Graph::Build(&Ingested.Values);
 
 	let Decisions = DecideProfiles(&Graph, &Ingested.Values);
@@ -222,11 +206,8 @@ fn Prepared(
 		true => {
 			Some(super::Services::Analyze(
 				Root,
-
 				Ingested,
-
 				&Decisions,
-
 				Previous.as_ref(),
 			))
 		},
@@ -255,9 +236,9 @@ fn Prepared(
 	let ArtifactRoot = Join(Root, ArtifactDirectory);
 
 	let Paths = Paths {
-		Certificate:ArtifactRoot.join("Certificate.json"),
+		Certificate: ArtifactRoot.join("Certificate.json"),
 
-		RouteDispatch:Join(Root, RouteDispatchGenerated),
+		RouteDispatch: Join(Root, RouteDispatchGenerated),
 	};
 
 	let Written = match Options.Write {
@@ -269,11 +250,8 @@ fn Prepared(
 	if Options.Write {
 		super::Rows::Publish_Derived(
 			Root,
-
 			&Plan,
-
 			&State,
-
 			&::Generator::KnowledgeDCE::JSON::SHA256(&Texts.Plan),
 		)?;
 	}
@@ -281,8 +259,8 @@ fn Prepared(
 	let Passed = Invariants.iter().all(|Each| Each.Ok);
 
 	Ok(RunOutcome {
-		Root:Root.to_path_buf(),
-		Ok:Passed,
+		Root: Root.to_path_buf(),
+		Ok: Passed,
 		Plan,
 		Certificate,
 		State,
@@ -294,16 +272,15 @@ fn Prepared(
 		Services,
 		Graph,
 		Decisions,
-		Ingested:Ingested.clone(),
+		Ingested: Ingested.clone(),
 	})
 }
 
 /// A helper for callers that want the artifact directory under a root.
-pub fn Artifact_Root(Root:&Path) -> PathBuf { Join(Root, ArtifactDirectory) }
+pub fn Artifact_Root(Root: &Path) -> PathBuf { Join(Root, ArtifactDirectory) }
 
 /// A helper for callers that want the digest map as a JSON value.
-pub fn Digests_JSON(Digests:&BBTreeMap<String, String>) -> Value {
-
+pub fn Digests_JSON(Digests: &BBTreeMap<String, String>) -> Value {
 	::Generator::KnowledgeDCE::JSON::StrMap(Digests)
 }
 
@@ -311,11 +288,9 @@ pub fn Digests_JSON(Digests:&BBTreeMap<String, String>) -> Value {
 /// temporary files through `Hosted::File::Transaction`, then rename them into
 /// place. A failure rolls every destination back to its previous bytes and
 /// removes the staged temporaries.
-fn Write_All(Paths:&Paths, Texts:&Texts) -> Result<Written, String> {
-
-	let Candidates:[(&Path, &str, &str); 2] = [
+fn Write_All(Paths: &Paths, Texts: &Texts) -> Result<Written, String> {
+	let Candidates: [(&Path, &str, &str); 2] = [
 		(&Paths.Certificate, &Texts.Certificate, "Certificate"),
-
 		(&Paths.RouteDispatch, &Texts.RouteDispatch, "RouteDispatch"),
 	];
 

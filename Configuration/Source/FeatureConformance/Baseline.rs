@@ -56,7 +56,6 @@ use super::{
 mod Projection {
 	include!(concat!(
 		env!("CARGO_MANIFEST_DIR"),
-
 		"/Configuration/FeatureConformance/Baseline.rs"
 	));
 }
@@ -68,8 +67,7 @@ mod Projection {
 /// # Errors
 ///
 /// Returns a message when the baseline cannot be serialised.
-pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
-
+pub fn Digest_Of(Baseline: &Baseline) -> Result<String, String> {
 	let mut Copy = Baseline.clone();
 
 	Copy.Digest.clear();
@@ -86,9 +84,8 @@ pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
 /// # Errors
 ///
 /// Returns a message when the baseline digest cannot be computed.
-pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
-
-	let mut Cells:Vec<BaselineCell> = Vec::new();
+pub fn Build(Matrix: &Matrix) -> Result<Baseline, String> {
+	let mut Cells: Vec<BaselineCell> = Vec::new();
 
 	for Row in &Matrix.Features {
 		for Cell in &Row.Cells {
@@ -105,15 +102,15 @@ pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
 	Cells.sort();
 
 	let mut Baseline = Baseline {
-		Schema:Baseline_Schema.to_string(),
+		Schema: Baseline_Schema.to_string(),
 
-		Domain:Contract::DomainID.to_string(),
+		Domain: Contract::DomainID.to_string(),
 
-		Version:Contract::Version.to_string(),
+		Version: Contract::Version.to_string(),
 
 		Cells,
 
-		Digest:String::new(),
+		Digest: String::new(),
 	};
 
 	Baseline.Digest = Digest_Of(&Baseline)?;
@@ -121,70 +118,67 @@ pub fn Build(Matrix:&Matrix) -> Result<Baseline, String> {
 	Ok(Baseline)
 }
 
-fn Cell_Of(Kind:&str, Key:&str, Cell:&CellRow) -> BaselineCell {
-
+fn Cell_Of(Kind: &str, Key: &str, Cell: &CellRow) -> BaselineCell {
 	BaselineCell {
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 
-		ID:Key.to_string(),
+		ID: Key.to_string(),
 
-		Plan:Cell.Plan,
+		Plan: Cell.Plan,
 
-		Flavor:Cell.Flavor,
+		Flavor: Cell.Flavor,
 
-		Availability:Cell.Availability.clone(),
+		Availability: Cell.Availability.clone(),
 
-		Strategy:Cell.Strategy.clone(),
+		Strategy: Cell.Strategy.clone(),
 
-		Selection:Cell.Selection.clone(),
+		Selection: Cell.Selection.clone(),
 	}
 }
 
 /// Convert one compact typed projection row into an owned baseline cell.
 fn Cell_From_Row(
-	Row:&(&str, &str, Plan, Flavor, &str, &str, &str),
+	Row: &(&str, &str, Plan, Flavor, &str, &str, &str),
 ) -> BaselineCell {
-
 	BaselineCell {
-		Kind:Row.0.to_string(),
+		Kind: Row.0.to_string(),
 
-		ID:Row.1.to_string(),
+		ID: Row.1.to_string(),
 
-		Plan:Row.2,
+		Plan: Row.2,
 
-		Flavor:Row.3,
+		Flavor: Row.3,
 
-		Availability:Row.4.to_string(),
+		Availability: Row.4.to_string(),
 
-		Strategy:Row.5.to_string(),
+		Strategy: Row.5.to_string(),
 
-		Selection:Row.6.to_string(),
+		Selection: Row.6.to_string(),
 	}
 }
 
 /// Build one typed baseline from the compact generated projection fields.
 pub fn From_Rows(
-	Schema:&str,
+	Schema: &str,
 
-	Domain:&str,
+	Domain: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Digest:&str,
+	Digest: &str,
 
-	Rows:&[(&str, &str, Plan, Flavor, &str, &str, &str)],
+	Rows: &[(&str, &str, Plan, Flavor, &str, &str, &str)],
 ) -> Baseline {
-
 	Baseline {
-		Schema:Schema.to_string(),
+		Schema: Schema.to_string(),
 
-		Domain:Domain.to_string(),
+		Domain: Domain.to_string(),
 
-		Version:Version.to_string(),
+		Version: Version.to_string(),
 
-		Cells:Rows.iter().map(Cell_From_Row).collect(),
+		Cells: Rows.iter().map(Cell_From_Row).collect(),
 
-		Digest:Digest.to_string(),
+		Digest: Digest.to_string(),
 	}
 }
 
@@ -194,8 +188,7 @@ pub fn From_Rows(
 ///
 /// Returns a message naming the baseline path when the typed projection has the
 /// wrong schema or domain, or its digest does not match its cells.
-pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
-
+pub fn Read(Root: &Path) -> Result<Option<Baseline>, String> {
 	let At = Contract::Join(Root, Contract::BaselinePath);
 
 	if !Projection::Present {
@@ -204,24 +197,17 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 
 	let Baseline = From_Rows(
 		Projection::Schema,
-
 		Projection::Domain,
-
 		Projection::Version,
-
 		Projection::Digest,
-
 		Projection::Cells,
 	);
 
 	if Baseline.Schema != Baseline_Schema {
 		return Err(format!(
 			"{}: schema `{}` is not `{Baseline_Schema}`; regenerate with `{}`",
-
 			At.display(),
-
 			Baseline.Schema,
-
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -229,13 +215,9 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 	if Baseline.Domain != Contract::DomainID {
 		return Err(format!(
 			"{}: domain `{}` is not `{}`; regenerate with `{}`",
-
 			At.display(),
-
 			Baseline.Domain,
-
 			Contract::DomainID,
-
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -245,11 +227,8 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 	if Baseline.Digest != Expected {
 		return Err(format!(
 			"{}: baseline digest `{}` does not match its cells (`{Expected}`); regenerate with `{}`",
-
 			At.display(),
-
 			Baseline.Digest,
-
 			Contract::Accept_Baseline_Regen
 		));
 	}
@@ -262,8 +241,7 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 /// # Errors
 ///
 /// Returns a message when the baseline cannot be built or written.
-pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
-
+pub fn Write(Root: &Path, Matrix: &Matrix) -> Result<Baseline, String> {
 	let Baseline = Build(Matrix)?;
 
 	let Text = super::Render::Baseline_Projection(&Baseline);
@@ -283,20 +261,17 @@ pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
 }
 
 /// The baseline path under `Root`.
-pub fn Path_Of(Root:&Path) -> PathBuf {
-
+pub fn Path_Of(Root: &Path) -> PathBuf {
 	Contract::Join(Root, Contract::BaselinePath)
 }
 
-fn Available(Availability:&str) -> bool {
-
+fn Available(Availability: &str) -> bool {
 	!matches!(Availability, "Unavailable" | "Unclassified" | "")
 }
 
 /// Compare the fresh matrix against the accepted baseline.
-pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
-
-	let mut Out:Vec<RegressionRow> = Vec::new();
+pub fn Diff(Baseline: &Baseline, Matrix: &Matrix) -> Vec<RegressionRow> {
+	let mut Out: Vec<RegressionRow> = Vec::new();
 
 	for Old in &Baseline.Cells {
 		let Current =
@@ -307,22 +282,18 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 
 			None => {
 				Out.push(RegressionRow {
-					Kind:Old.Kind.clone(),
-					ID:Old.ID.clone(),
-					Plan:Old.Plan,
-					Flavor:Old.Flavor,
-					Baseline:Old.Availability.clone(),
-					Current:String::from("Missing"),
-					Status:String::from(Contract::Regression_Dropped),
-					Reason:format!(
+					Kind: Old.Kind.clone(),
+					ID: Old.ID.clone(),
+					Plan: Old.Plan,
+					Flavor: Old.Flavor,
+					Baseline: Old.Availability.clone(),
+					Current: String::from("Missing"),
+					Status: String::from(Contract::Regression_Dropped),
+					Reason: format!(
 						"`{}` {} is absent from the fresh matrix (was {} in {})",
-
 						Old.ID,
-
 						Old.Kind,
-
 						Old.Availability,
-
 						Old.Plan.Label()
 					),
 				});
@@ -337,28 +308,21 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 
 		if Was_Available && !Is_Available {
 			Out.push(RegressionRow {
-				Kind:Old.Kind.clone(),
-				ID:Old.ID.clone(),
-				Plan:Old.Plan,
-				Flavor:Old.Flavor,
-				Baseline:Old.Availability.clone(),
-				Current:Current.Availability.clone(),
-				Status:String::from(Contract::Regression_Lost),
-				Reason:format!(
+				Kind: Old.Kind.clone(),
+				ID: Old.ID.clone(),
+				Plan: Old.Plan,
+				Flavor: Old.Flavor,
+				Baseline: Old.Availability.clone(),
+				Current: Current.Availability.clone(),
+				Status: String::from(Contract::Regression_Lost),
+				Reason: format!(
 					"`{}` {} was {} in {} / {} and is now {} ({})",
-
 					Old.ID,
-
 					Old.Kind,
-
 					Old.Availability,
-
 					Old.Plan.Label(),
-
 					Old.Flavor.Label(),
-
 					Current.Availability,
-
 					Current.Policy
 				),
 			});
@@ -371,24 +335,19 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 				&& Current.Selection != Contract::Selection_Default
 			{
 				Out.push(RegressionRow {
-					Kind:Old.Kind.clone(),
-					ID:Old.ID.clone(),
-					Plan:Old.Plan,
-					Flavor:Old.Flavor,
-					Baseline:Old.Availability.clone(),
-					Current:Current.Availability.clone(),
-					Status:String::from(Contract::Regression_DefaultLost),
-					Reason:format!(
+					Kind: Old.Kind.clone(),
+					ID: Old.ID.clone(),
+					Plan: Old.Plan,
+					Flavor: Old.Flavor,
+					Baseline: Old.Availability.clone(),
+					Current: Current.Availability.clone(),
+					Status: String::from(Contract::Regression_DefaultLost),
+					Reason: format!(
 						"`{}` {} was on by default in {} / {} and is now {}",
-
 						Old.ID,
-
 						Old.Kind,
-
 						Old.Plan.Label(),
-
 						Old.Flavor.Label(),
-
 						Current.Selection
 					),
 				});
@@ -398,24 +357,19 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 				&& Current.Availability == Contract::Availability_Degraded
 			{
 				Out.push(RegressionRow {
-					Kind:Old.Kind.clone(),
-					ID:Old.ID.clone(),
-					Plan:Old.Plan,
-					Flavor:Old.Flavor,
-					Baseline:Old.Availability.clone(),
-					Current:Current.Availability.clone(),
-					Status:String::from(Contract::Regression_Degraded),
-					Reason:format!(
+					Kind: Old.Kind.clone(),
+					ID: Old.ID.clone(),
+					Plan: Old.Plan,
+					Flavor: Old.Flavor,
+					Baseline: Old.Availability.clone(),
+					Current: Current.Availability.clone(),
+					Status: String::from(Contract::Regression_Degraded),
+					Reason: format!(
 						"`{}` {} was {} in {} / {} and is now Degraded",
-
 						Old.ID,
-
 						Old.Kind,
-
 						Old.Availability,
-
 						Old.Plan.Label(),
-
 						Old.Flavor.Label()
 					),
 				});
@@ -423,26 +377,20 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 
 			if Old.Strategy != Current.Strategy {
 				Out.push(RegressionRow {
-					Kind:Old.Kind.clone(),
-					ID:Old.ID.clone(),
-					Plan:Old.Plan,
-					Flavor:Old.Flavor,
-					Baseline:Old.Strategy.clone(),
-					Current:Current.Strategy.clone(),
-					Status:String::from(Contract::Regression_StrategyChanged),
-					Reason:format!(
+					Kind: Old.Kind.clone(),
+					ID: Old.ID.clone(),
+					Plan: Old.Plan,
+					Flavor: Old.Flavor,
+					Baseline: Old.Strategy.clone(),
+					Current: Current.Strategy.clone(),
+					Status: String::from(Contract::Regression_StrategyChanged),
+					Reason: format!(
 						"`{}` {} strategy in {} / {} changed from {} to {}",
-
 						Old.ID,
-
 						Old.Kind,
-
 						Old.Plan.Label(),
-
 						Old.Flavor.Label(),
-
 						Old.Strategy,
-
 						Current.Strategy
 					),
 				});
@@ -453,24 +401,16 @@ pub fn Diff(Baseline:&Baseline, Matrix:&Matrix) -> Vec<RegressionRow> {
 	Out.sort_by(|Left, Right| {
 		(
 			Left.Kind.as_str(),
-
 			Left.ID.as_str(),
-
 			Left.Plan,
-
 			Left.Flavor,
-
 			Left.Status.as_str(),
 		)
 			.cmp(&(
 				Right.Kind.as_str(),
-
 				Right.ID.as_str(),
-
 				Right.Plan,
-
 				Right.Flavor,
-
 				Right.Status.as_str(),
 			))
 	});

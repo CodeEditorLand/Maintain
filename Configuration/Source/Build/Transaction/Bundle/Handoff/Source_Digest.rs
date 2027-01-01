@@ -1,8 +1,7 @@
 //! # Build::Transaction::Bundle::Handoff::Source_Digest: Digest the compiled Rest inputs: `out`, extensions, product and manifest.
 
 /// Digest the compiled Rest inputs: `out`, extensions, product and manifest.
-pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
-
+pub(crate) fn Fn(LandRoot: &Path) -> ErrorResultType<String> {
 	let Rest = LandRoot.join("Element/Rest/Target/Microsoft/VSCode");
 
 	let Out = Rest.join("out");
@@ -15,7 +14,7 @@ pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
 		)));
 	}
 
-	let mut Parts:Vec<String> =
+	let mut Parts: Vec<String> =
 		vec![Store::Runtime::Publish::Digest::Fn(&Out).map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!("Rest out digest: {Cause}"))
 		})?];
@@ -27,7 +26,11 @@ pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
 
 		if At.is_file() {
 			Parts.push(Store::Runtime::Publish::Digest::Fn(&At).map_err(
-				|Cause| RuntimeErrorEnum::Refused(format!("Rest {Name} digest: {Cause}")),
+				|Cause| {
+					RuntimeErrorEnum::Refused(format!(
+						"Rest {Name} digest: {Cause}"
+					))
+				},
 			)?);
 		}
 	}
@@ -36,28 +39,20 @@ pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<String> {
 
 	if Extensions.is_dir() {
 		Parts.push(Store::Runtime::Publish::Digest::Fn(&Extensions).map_err(
-			|Cause| RuntimeErrorEnum::Refused(format!("Rest extensions digest: {Cause}")),
+			|Cause| {
+				RuntimeErrorEnum::Refused(format!(
+					"Rest extensions digest: {Cause}"
+				))
+			},
 		)?);
 	}
 
 	Ok(Kernel::Identity::DigestOf::Fn(&Parts.join("|")))
 }
 
-use std::path::{
-	Path,
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use crate::Build::{
-	Transaction::Bundle::{
-		Contract::{
-			Handoff::ContractHandoff as Handoff,
-		},
-	},
-};
-
+use crate::Build::Transaction::Bundle::Contract::Handoff::ContractHandoff as Handoff;
 use self::Fn as Source_Digest;

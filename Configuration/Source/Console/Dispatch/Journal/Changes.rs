@@ -11,16 +11,15 @@
 
 /// Change journal (optional path prefix).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = M!(Words.get(1).copied() |> Default);
 
-	let Rows:Vec<Store::Knowledge::Change::Type> =
+	let Rows: Vec<Store::Knowledge::Change::Type> =
 		Store::Knowledge::Change::Read(&Path)?
 			.into_iter()
 			.filter(|Each| Filter.is_empty() || Each.Path.starts_with(Filter))

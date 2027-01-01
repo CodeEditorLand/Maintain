@@ -4,8 +4,8 @@
 //!
 //! - `MaintainPolicy`: the complete policy every verb reads; each key takes its
 //!   `Policy::Fallback` default and `Policy::Defaults::Fn` constructs it.
-//! - `MUST` keep one mode type: `Mode::PolicyModeEnum` is the only place the three modes
-//!   exist.
+//! - `MUST` keep one mode type: `Mode::PolicyModeEnum` is the only place the
+//!   three modes exist.
 //! - `MUST` keep the wire spelling: `#[serde(rename_all = "camelCase")]`, with
 //!   `$schema` for `Schema` and `npm` for `NPM` (mechanism: serde attributes).
 //! - `Schema` and `Comment` are the only optional fields; both default to
@@ -48,7 +48,6 @@ pub mod Verify;
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct MaintainPolicy {
-
 	/// The schema the file declares for an editor.
 	#[serde(rename = "$schema", default)]
 	pub Schema: Option<String>,

@@ -10,8 +10,7 @@
 //!   contract.
 
 /// Whether the bytes are a file this pass will not read as text.
-pub fn Fn(Bytes:&[u8]) -> bool {
-
+pub fn Fn(Bytes: &[u8]) -> bool {
 	let Head = &Bytes[..Bytes.len().min(crate::Rule::LineEnding::Span::Const)];
 
 	Head.contains(&0)

@@ -14,4 +14,4 @@
 ///
 /// Leaves headroom under the 8,191-character `cmd.exe` limit for the program
 /// path, flags and quoting.
-pub const Const:usize = 7000;
+pub const Const: usize = 7000;

@@ -31,37 +31,33 @@ use Hosted::Derivation::{
 	Error,
 	Fingerprint,
 };
+use ::AssetTables::{Compute, Facts};
 
 use super::Render;
-
-use ::AssetTables::{Compute, Facts};
 
 /// Input of the asset-table domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// The asset-table derivation domain.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = ::AssetTables::Model::Output;
 
-	const ID:&'static str = "Maintain.AssetTables";
+	const ID: &'static str = "Maintain.AssetTables";
 
-	const VERSION:&'static str = "asset-tables/2";
+	const VERSION: &'static str = "asset-tables/2";
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		let mut Out = Fingerprint::New();
 
 		Out.Text(Self::ID);
@@ -111,7 +107,6 @@ impl DerivationDomain for Domain {
 				Err(Why) => {
 					return Err(Error::Input(
 						Self::ID,
-
 						format!("{}: {Why}", File.display()),
 					));
 				},
@@ -146,9 +141,9 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Facts =
 			Facts::Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -165,11 +160,8 @@ impl DerivationDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Each.Subject.as_deref(),
 			);
 		}
@@ -178,24 +170,24 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp_Provenance(Input, Output, Certificate);
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		Render::Artifacts(Input, Output)
 	}
 }
@@ -203,17 +195,17 @@ impl DerivationDomain for Domain {
 /// Derive the asset tables through the shared catalog machine without writing
 /// artifacts.
 pub fn Derive(
-	Root:&Path,
+	Root: &Path,
 ) -> Result<Hosted::Derivation::Outcome<::AssetTables::Model::Output>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
 
 /// Derive and write changed artifacts write-if-changed through the shared
 /// catalog machine.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<::AssetTables::Model::Output>, Error> {
-
+pub fn Emit(
+	Root: &Path,
+) -> Result<Hosted::Derivation::Emission<::AssetTables::Model::Output>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

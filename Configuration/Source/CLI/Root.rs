@@ -30,7 +30,7 @@
 pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::CLIVerbEnumType>,
+	pub Verb: Option<crate::CLI::Verb::CLIVerbEnumType>,
 }
 
 use clap::Parser;

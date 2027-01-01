@@ -1,40 +1,26 @@
 //! # Build::Package::Probe::Tests: negative-control packages for the hardened probe
 
 use std::{
-	path::{
-		Path,
-		PathBuf,
-	},
-	time::{
-		SystemTime,
-		UNIX_EPOCH,
-	},
+	path::{Path, PathBuf},
+	time::{SystemTime, UNIX_EPOCH},
 };
 
 use serde_json::json;
 
 use super::Probe_Package;
-
 use crate::Build::Package::{
 	Checksum,
 	Emit,
-	Schema::{
-		Executable_Facts,
-		Node_Facts,
-		Package_Manifest,
-		Package_Source,
-	},
+	Schema::{Executable_Facts, Node_Facts, Package_Manifest, Package_Source},
 	Verify,
 };
 
 struct Temp {
-
-	Path:PathBuf,
+	Path: PathBuf,
 }
 
 impl Temp {
-
-	fn New(Name:&str) -> Self {
+	fn New(Name: &str) -> Self {
 		let Unique = SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -42,7 +28,6 @@ impl Temp {
 
 		let Path = std::env::temp_dir().join(format!(
 			"land-package-probe-{Name}-{}-{Unique}",
-
 			std::process::id()
 		));
 
@@ -51,7 +36,7 @@ impl Temp {
 		Self { Path }
 	}
 
-	fn Write(&self, Relative:&str, Bytes:&[u8]) {
+	fn Write(&self, Relative: &str, Bytes: &[u8]) {
 		let Full = self.Path.join(Relative);
 
 		if let Some(Parent) = Full.parent() {
@@ -63,89 +48,86 @@ impl Temp {
 }
 
 impl Drop for Temp {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Path); }
 }
 
 fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
-fn Facts(Temp:&Temp) -> Package_Source {
-
+fn Facts(Temp: &Temp) -> Package_Source {
 	Package_Source {
-		Land_Root:Temp.Path.display().to_string(),
+		Land_Root: Temp.Path.display().to_string(),
 
-		Build_Kind:String::from("product"),
+		Build_Kind: String::from("product"),
 
-		Source:String::from("Tauri"),
+		Source: String::from("Tauri"),
 
-		Variant:String::from("Bundled"),
+		Variant: String::from("Bundled"),
 
-		Flavor:String::from("Bundled"),
+		Flavor: String::from("Bundled"),
 
-		Profile:String::from("debug-bundled"),
+		Profile: String::from("debug-bundled"),
 
-		Target:String::from("debug"),
+		Target: String::from("debug"),
 
-		Commit:String::from("0123456789abcdef0123456789abcdef01234567"),
+		Commit: String::from("0123456789abcdef0123456789abcdef01234567"),
 
-		Command:String::from(
+		Command: String::from(
 			"Maintain Build --Profile debug-bundled -- --no-bundle",
 		),
 
-		Host:String::from("win-x64"),
+		Host: String::from("win-x64"),
 
-		Package_Root:Temp.Path.display().to_string(),
+		Package_Root: Temp.Path.display().to_string(),
 
-		App_Root:Temp.Path.join("app").display().to_string(),
+		App_Root: Temp.Path.join("app").display().to_string(),
 
-		Target_Dir:String::from("Target/debug"),
+		Target_Dir: String::from("Target/debug"),
 
-		Map_Kind:String::from("tauriResources"),
+		Map_Kind: String::from("tauriResources"),
 
-		Map:json!({
+		Map: json!({
 			"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"Cocoon/Target/Bootstrap/Implementation/Cocoon"
 		}),
 
-		Destinations:vec![String::from(
+		Destinations: vec![String::from(
 			"Cocoon/Target/Bootstrap/Implementation/Cocoon",
 		)],
 
-		Executable:Some(Executable_Facts {
-			Name:String::from("Mountain.exe"),
+		Executable: Some(Executable_Facts {
+			Name: String::from("Mountain.exe"),
 
-			Override:false,
+			Override: false,
 
-			Source:None,
+			Source: None,
 		}),
 
-		Executable_Path:None,
+		Executable_Path: None,
 
-		Node:Node_Facts {
-			Name:String::from("node.exe"),
+		Node: Node_Facts {
+			Name: String::from("node.exe"),
 
-			Source:String::from(
+			Source: String::from(
 				"Element/SideCar/x86_64-pc-windows-msvc/NODE/24/node.exe",
 			),
 
-			Source_Version_Directory:String::from(
+			Source_Version_Directory: String::from(
 				"Element/SideCar/x86_64-pc-windows-msvc/NODE/24",
 			),
 
-			Version:String::from("v24.24.0"),
+			Version: String::from("v24.24.0"),
 		},
 
-		HTTP_Entrypoint:None,
+		HTTP_Entrypoint: None,
 
-		HTTP_Entrypoint_Present:false,
+		HTTP_Entrypoint_Present: false,
 
-		Test:None,
+		Test: None,
 
-		Notes:vec![String::from("fixture")],
+		Notes: vec![String::from("fixture")],
 	}
 }
 
-fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
-
+fn Fixture(Name: &str) -> (Temp, Package_Manifest) {
 	let Temp = Temp::New(Name);
 
 	Temp.Write("app/Mountain.exe", b"mountain-executable-fixture");
@@ -154,7 +136,6 @@ fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/workbench.js",
-
 		b"console.log('workbench');\n",
 	);
 
@@ -162,7 +143,6 @@ fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
 
 	Temp.Write(
 		"app/out/vs/workbench/fixtures/üm laut汉语/汉语.txt",
-
 		"汉语\n".as_bytes(),
 	);
 
@@ -181,8 +161,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Manifest) {
 	(Temp, Manifest)
 }
 
-fn Report_JSON(Package_Root:&Path) -> String {
-
+fn Report_JSON(Package_Root: &Path) -> String {
 	let Report = Verify::Verify_Package(Package_Root);
 
 	serde_json::to_string_pretty(&Report).expect("render verify report")
@@ -190,7 +169,6 @@ fn Report_JSON(Package_Root:&Path) -> String {
 
 #[test]
 fn Probe_Accepts_Valid_Package_And_Matches_Manifest_Digest() {
-
 	let (Temp, _Manifest) = Fixture("valid");
 
 	let Report = Verify::Verify_Package(&Temp.Path);
@@ -214,20 +192,17 @@ fn Probe_Accepts_Valid_Package_And_Matches_Manifest_Digest() {
 
 	assert_eq!(
 		Outcome.Packaged_Manifest_SHA256.as_deref(),
-
 		Some(Packaged.as_str())
 	);
 
 	assert_eq!(
 		Outcome.Reported_Manifest_SHA256.as_deref(),
-
 		Some(Packaged.as_str())
 	);
 }
 
 #[test]
 fn Probe_Rejects_Tampered_Package_Content() {
-
 	let (Temp, _Manifest) = Fixture("tampered-content");
 
 	let JSON = Report_JSON(&Temp.Path);
@@ -247,7 +222,6 @@ fn Probe_Rejects_Tampered_Package_Content() {
 
 #[test]
 fn Probe_Rejects_Report_Manifest_Digest_Mismatch() {
-
 	let (Temp, _Manifest) = Fixture("digest-mismatch");
 
 	let mut Report = Verify::Verify_Package(&Temp.Path);
@@ -276,7 +250,6 @@ fn Probe_Rejects_Report_Manifest_Digest_Mismatch() {
 
 #[test]
 fn Probe_Rejects_Unverified_Report() {
-
 	let (Temp, _Manifest) = Fixture("unverified-report");
 
 	let mut Report = Verify::Verify_Package(&Temp.Path);
@@ -303,7 +276,6 @@ fn Probe_Rejects_Unverified_Report() {
 
 #[test]
 fn Probe_Rejects_Manifest_Changed_After_Report() {
-
 	let (Temp, _Manifest) = Fixture("stale-report");
 
 	let JSON = Report_JSON(&Temp.Path);
@@ -332,7 +304,6 @@ fn Probe_Rejects_Manifest_Changed_After_Report() {
 
 #[test]
 fn Probe_Rejects_Missing_Build_JSON() {
-
 	let (Temp, _Manifest) = Fixture("missing-manifest");
 
 	let JSON = Report_JSON(&Temp.Path);
@@ -356,7 +327,6 @@ fn Probe_Rejects_Missing_Build_JSON() {
 
 #[test]
 fn Probe_Rejects_Unlisted_Package_File() {
-
 	let (Temp, _Manifest) = Fixture("unlisted-file");
 
 	Temp.Write("app/unlisted.txt", b"extra");
@@ -374,7 +344,6 @@ fn Probe_Rejects_Unlisted_Package_File() {
 
 #[test]
 fn Probe_Rejects_Checksum_File_With_BOM() {
-
 	let (Temp, _Manifest) = Fixture("checksum-bom");
 
 	let Sums_Path = Temp.Path.join("SHA256SUMS.txt");

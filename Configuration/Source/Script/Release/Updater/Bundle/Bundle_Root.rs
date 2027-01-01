@@ -1,11 +1,9 @@
 //! # Script::Release::Updater::Bundle::Bundle_Root: The first existing bundle root for the configured tier.
 
 /// The first existing bundle root for the configured tier.
-pub(crate) fn Fn(LandRoot:&Path, Level:&str) -> ErrorResultType<PathBuf> {
-
+pub(crate) fn Fn(LandRoot: &Path, Level: &str) -> ErrorResultType<PathBuf> {
 	let Candidates = [
 		LandRoot.join(format!("Element/Mountain/Target/{Level}/bundle")),
-
 		LandRoot.join(format!("Target/{Level}/bundle")),
 	];
 
@@ -22,12 +20,6 @@ pub(crate) fn Fn(LandRoot:&Path, Level:&str) -> ErrorResultType<PathBuf> {
 	)))
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

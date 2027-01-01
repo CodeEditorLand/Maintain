@@ -4,15 +4,15 @@
 //!
 //! - `Fn`: Discover every emitter the tree declares:
 //!   `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
-//!   source file under `Codegen/`), the `MountainComposition` pipeline emitters,
-//!   every catalog derivation row (`Section::Generators` rows resolve to their
-//!   `Generator` row; `Section::Artifacts` rows resolve to their declared
-//!   artifact family), every `Other_Artifacts()` family, and every Element
-//!   Cargo build script (`build = "..."` in a workspace member manifest). A
-//!   pipeline emitter is recognized whether it is called directly or wrapped
-//!   inline in a `Timed(..., || ...)` closure; directive-only underscore
-//!   emitters are skipped, and an unmapped or repeated emitter is refused.
-//!   The Exchange catalog and generation summaries are typed in-memory
+//!   source file under `Codegen/`), the `MountainComposition` pipeline
+//!   emitters, every catalog derivation row (`Section::Generators` rows resolve
+//!   to their `Generator` row; `Section::Artifacts` rows resolve to their
+//!   declared artifact family), every `Other_Artifacts()` family, and every
+//!   Element Cargo build script (`build = "..."` in a workspace member
+//!   manifest). A pipeline emitter is recognized whether it is called directly
+//!   or wrapped inline in a `Timed(..., || ...)` closure; directive-only
+//!   underscore emitters are skipped, and an unmapped or repeated emitter is
+//!   refused. The Exchange catalog and generation summaries are typed in-memory
 //!   projections with no emitted artifact, so they have no generator row to
 //!   discover.
 //!
@@ -29,15 +29,16 @@ pub fn Fn(
 
 	String,
 
-> {
-
+>{
 	let mut Out:Vec<
 		crate::Gate::Generation::Discover::Generation_Discovered::DiscoverGeneration_Discovered,
 
 	> = Vec::new();
 
 	// Maintain Codegen: the one `All::Operations` list the build and gate run.
-	for &(Name, _Operation) in crate::Codegen::Engine::All::Operations::Const.iter() {
+	for &(Name, _Operation) in
+		crate::Codegen::Engine::All::Operations::Const.iter()
+	{
 		let Producer = match Name {
 			"Contract" => String::from("Maintain"),
 
@@ -80,7 +81,8 @@ pub fn Fn(
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
 	})?;
 
-	let mut Seen_Mountain:bbtree::unsync::BBTreeSet<String> = bbtree::unsync::BBTreeSet::new();
+	let mut Seen_Mountain: bbtree::unsync::BBTreeSet<String> =
+		bbtree::unsync::BBTreeSet::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -97,9 +99,7 @@ pub fn Fn(
 			"PrewarmEnvironment" => {
 				(
 					"Maintain.Build.Mountain.Environment",
-
 					"Element/Mountain/Composition/Configuration/Source/Config/Environment.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -107,9 +107,7 @@ pub fn Fn(
 			"EmitEditorModel" => {
 				(
 					"Maintain.Build.Mountain.EditorModel",
-
 					"Element/Mountain/Composition/Configuration/Source/Model.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -117,9 +115,7 @@ pub fn Fn(
 			"EmitTrackModel" => {
 				(
 					"Maintain.Build.Mountain.TrackModel",
-
 					"Element/Mountain/Composition/Configuration/Source/Model.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -127,9 +123,7 @@ pub fn Fn(
 			"EmitCfgFlags" => {
 				(
 					"Maintain.Build.Mountain.Cfg",
-
 					"Element/Mountain/Composition/Configuration/Source/Config/Cfg.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -137,9 +131,7 @@ pub fn Fn(
 			"EmitAgentDirectories" => {
 				(
 					"Maintain.Build.Mountain.Agent",
-
 					"Element/Mountain/Composition/Configuration/Source/Fact/Agent/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -147,9 +139,7 @@ pub fn Fn(
 			"EmitConstants" => {
 				(
 					"Maintain.Build.Mountain.Constants",
-
 					"Element/Mountain/Composition/Configuration/Source/Fact/Constants/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -157,9 +147,7 @@ pub fn Fn(
 			"EmitTauriConfig" => {
 				(
 					"Maintain.Build.Mountain.TauriConfig",
-
 					"Element/Mountain/Composition/Configuration/Source/Fact/TauriConfig/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -167,27 +155,23 @@ pub fn Fn(
 			"EmitLifecycle" => {
 				(
 					"Maintain.Build.Mountain.Lifecycle",
-
 					"Element/Mountain/Composition/Configuration/Source/Fact/Lifecycle/Fn.rs",
-
 					"Mountain Build",
 				)
 			},
 
-			"EmitCommands" => (
-				"Maintain.Build.Mountain.Commands",
-
-				"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
-
-				::MountainComposition::Fact::Commands::Producer,
-			),
+			"EmitCommands" => {
+				(
+					"Maintain.Build.Mountain.Commands",
+					"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
+					::MountainComposition::Fact::Commands::Producer,
+				)
+			},
 
 			"SettleExpandedRegistries" => {
 				(
 					"Maintain.Build.Mountain.ExpandedRegistries",
-
 					"Element/Mountain/Composition/Configuration/Source/Registry.rs",
-
 					"Model from Knowledge.redb",
 				)
 			},
@@ -195,9 +179,7 @@ pub fn Fn(
 			"SettleRegistries" => {
 				(
 					"Maintain.Build.Mountain.Registries",
-
 					"Element/Mountain/Composition/Configuration/Source/Registry.rs",
-
 					"Model from Knowledge.redb",
 				)
 			},
@@ -205,9 +187,7 @@ pub fn Fn(
 			"Configure_Tauri" => {
 				(
 					"Maintain.Build.Mountain.Tauri",
-
 					"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
-
 					"Mountain Build",
 				)
 			},
@@ -244,7 +224,6 @@ pub fn Fn(
 		if Ledger.ID.is_empty() {
 			return Err(format!(
 				"derivation `{}` has no resolved ledger row",
-
 				Each.ID
 			));
 		}
@@ -323,15 +302,14 @@ fn Build_Scripts(
 
 	String,
 
-> {
-
+>{
 	let Root = LandRoot.join("Cargo.toml");
 
 	let Text = Hosted::Scan::File::Text(&Root).map_err(|Each| {
 		format!("workspace manifest {}: {Each}", Root.display())
 	})?;
 
-	let mut Members:Vec<String> = Vec::new();
+	let mut Members: Vec<String> = Vec::new();
 
 	let mut Inside = false;
 
@@ -339,22 +317,32 @@ fn Build_Scripts(
 		let Trimmed = Line.trim();
 
 		if !Inside {
-			if Trimmed.starts_with("members = [") { Inside = true; }
+			if Trimmed.starts_with("members = [") {
+				Inside = true;
+			}
 
 			continue;
 		}
 
-		if Trimmed.starts_with(']') { break; }
+		if Trimmed.starts_with(']') {
+			break;
+		}
 
-		let Some(Start) = Trimmed.find('"') else { continue; };
+		let Some(Start) = Trimmed.find('"') else {
+			continue;
+		};
 
-		let Rest = &Trimmed[Start+1..];
+		let Rest = &Trimmed[Start + 1..];
 
-		let Some(End) = Rest.find('"') else { continue; };
+		let Some(End) = Rest.find('"') else {
+			continue;
+		};
 
 		let Member = &Rest[..End];
 
-		if Member.starts_with("Element/") { Members.push(Member.to_string()); }
+		if Member.starts_with("Element/") {
+			Members.push(Member.to_string());
+		}
 	}
 
 	let mut Out = Vec::new();
@@ -362,9 +350,11 @@ fn Build_Scripts(
 	for Member in Members {
 		let Manifest = LandRoot.join(&Member).join("Cargo.toml");
 
-		let Ok(Manifest_Text) = Hosted::Scan::File::Text(&Manifest) else { continue; };
+		let Ok(Manifest_Text) = Hosted::Scan::File::Text(&Manifest) else {
+			continue;
+		};
 
-		let mut Build:Option<String> = None;
+		let mut Build: Option<String> = None;
 
 		for Line in Manifest_Text.lines() {
 			let Trimmed = Line.trim();
@@ -376,7 +366,9 @@ fn Build_Scripts(
 			}
 		}
 
-		let Some(Build) = Build else { continue; };
+		let Some(Build) = Build else {
+			continue;
+		};
 
 		let Source = format!("{Member}/{Build}");
 
@@ -403,16 +395,20 @@ fn Build_Scripts(
 /// generator from the single `GeneratorRegistry::Generators()` ledger row that
 /// owns its `Verb` link; discovery names that exact `Source` file and never a
 /// hand-maintained Codegen* base-directory list.
-fn Codegen_Source(LandRoot:&Path, Name:&'static str) -> Result<String, String> {
-
-	let Row = ::GeneratorRegistry::Find_Generator_By_Verb(Name).ok_or_else(|| {
-		format!("codegen generator `{Name}` has no GeneratorRegistry::Generators row")
-	})?;
+fn Codegen_Source(
+	LandRoot: &Path,
+	Name: &'static str,
+) -> Result<String, String> {
+	let Row =
+		::GeneratorRegistry::Find_Generator_By_Verb(Name).ok_or_else(|| {
+			format!(
+				"codegen generator `{Name}` has no GeneratorRegistry::Generators row"
+			)
+		})?;
 
 	if !LandRoot.join(Row.Source).is_file() {
 		return Err(format!(
 			"codegen generator `{Name}` source `{}` does not exist",
-
 			Row.Source
 		));
 	}
@@ -425,8 +421,7 @@ fn Codegen_Source(LandRoot:&Path, Name:&'static str) -> Result<String, String> {
 /// closure; the wrapped form's call follows the closure bars (and an optional
 /// opening brace). Directive-only underscore emitters and non-emitter calls
 /// return `None`.
-fn Emitter_Name(Line:&str) -> Option<&str> {
-
+fn Emitter_Name(Line: &str) -> Option<&str> {
 	let Candidate = match Line.strip_prefix("Timed(") {
 		Some(Rest) => {
 			let Closure = Rest.split_once("||")?.1.trim_start();
@@ -445,7 +440,6 @@ fn Emitter_Name(Line:&str) -> Option<&str> {
 		|| Name.starts_with("Settle")
 		|| Name.starts_with("Prewarm")
 		|| Name == "Configure_Tauri")
-
 	{
 		return None;
 	}

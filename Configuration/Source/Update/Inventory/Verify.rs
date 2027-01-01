@@ -26,13 +26,12 @@
 
 /// Run the policy's resolution check, or report that there is none.
 pub fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	if Resolved.Verify.Command.is_empty() {
 		println!("\tnote\tno verify command in the policy");
 
@@ -49,11 +48,8 @@ pub fn Fn(
 
 	let Done = Command::Limit::Fn::Fn(
 		&Shell,
-
 		&["-c", Resolved.Verify.Command.as_str()],
-
 		LandRoot,
-
 		Resolved.Verify.Timeout,
 	)?;
 
@@ -62,12 +58,13 @@ pub fn Fn(
 	match Done.Code {
 		0 => Ok(()),
 
-		Code => Err(RuntimeErrorEnum::Refused(format!("verify exited {}", Code))),
+		Code => {
+			Err(RuntimeErrorEnum::Refused(format!("verify exited {}", Code)))
+		},
 	}
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;

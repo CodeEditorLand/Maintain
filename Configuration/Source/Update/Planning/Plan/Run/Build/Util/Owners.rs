@@ -2,12 +2,10 @@
 
 /// Every Cargo manifest that owns a workspace, in discovery order.
 pub(crate) fn Fn(
-	Targets:&[::Manifest::ManifestManifest],
+	Targets: &[::Manifest::ManifestManifest],
 ) -> Vec<&::Manifest::ManifestManifest> {
-
 	crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-
 		Kind::ManifestKindEnum::Cargo,
 	)
 	.into_iter()
@@ -18,13 +16,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::RuntimeErrorEnum;
+use ::Manifest::{Cargo, Kind};
 
-use ::Manifest::{
-	Cargo,
-	Kind,
-};
-
-use crate::Update::Planning::{
-	Plan::PlanningPlanRow,
-	Workspace,
-};
+use crate::Update::Planning::{Plan::PlanningPlanRow, Workspace};

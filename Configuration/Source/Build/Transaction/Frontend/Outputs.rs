@@ -32,7 +32,7 @@
 //!   re-verifies the actual restored tree digest before trusting it.
 
 /// Format tag of the output manifest digest.
-const TAG:&str = "land-frontend-outputs/1";
+const TAG: &str = "land-frontend-outputs/1";
 
 /// Digest of the output tree's metadata manifest: every entry's normalized
 /// relative path, kind (`d` directory, `f` file) and, for files, byte length,
@@ -41,19 +41,18 @@ const TAG:&str = "land-frontend-outputs/1";
 ///
 /// This is a validity check, not a content digest: walking the ~39k-entry
 /// `Target/frontend` tree is cheap, while re-hashing its 1.6 GB is not.
-pub(crate) fn Fn(Output:&std::path::Path) -> Option<String> {
-
+pub(crate) fn Fn(Output: &std::path::Path) -> Option<String> {
 	if !std::fs::symlink_metadata(Output).ok()?.is_dir() {
 		return None;
 	}
 
-	let mut Entries:Vec<(String, String)> = Vec::new();
+	let mut Entries: Vec<(String, String)> = Vec::new();
 
 	Walk(Output, Output, &mut Entries);
 
 	Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(TAG.as_bytes());
 
@@ -72,18 +71,17 @@ pub(crate) fn Fn(Output:&std::path::Path) -> Option<String> {
 /// return its recorded digest and file rows, or `None` when the tree is absent,
 /// empty, unstorable or inconsistent with a fresh tree digest.
 pub(crate) fn Capture_Sky(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Sky:&std::path::Path,
+	Sky: &std::path::Path,
 ) -> Option<(String, Vec<Hosted::Stage::Cache::Output>)> {
-
 	let Files = Sky_Digest::Relative_Files(Sky);
 
 	if Files.is_empty() {
 		return None;
 	}
 
-	let mut Rows:Vec<Hosted::Stage::Cache::Output> =
+	let mut Rows: Vec<Hosted::Stage::Cache::Output> =
 		Vec::with_capacity(Files.len());
 
 	for Rel in Files {
@@ -95,7 +93,7 @@ pub(crate) fn Capture_Sky(
 			return None;
 		}
 
-		Rows.push(Hosted::Stage::Cache::Output { At:Rel, Digest });
+		Rows.push(Hosted::Stage::Cache::Output { At: Rel, Digest });
 	}
 
 	let Recorded = Sky_Digest::From_Rows(&Rows);
@@ -107,13 +105,12 @@ pub(crate) fn Capture_Sky(
 /// Restore the Sky pages tree named by `Marker` from verified objects and
 /// verify the restored tree digest equals the recorded Sky digest.
 pub(crate) fn Restore_Sky(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Sky:&std::path::Path,
+	Sky: &std::path::Path,
 
-	Marker:&Record,
+	Marker: &Record,
 ) -> bool {
-
 	if Marker.Sky == "-" || Marker.Sky_Files.is_empty() {
 		return false;
 	}
@@ -131,12 +128,11 @@ pub(crate) fn Restore_Sky(
 
 /// Remove files below `Sky` not named by `Rows`; returns how many were removed.
 pub(crate) fn Remove_Stale(
-	Sky:&std::path::Path,
+	Sky: &std::path::Path,
 
-	Rows:&[Hosted::Stage::Cache::Output],
+	Rows: &[Hosted::Stage::Cache::Output],
 ) -> u64 {
-
-	let Allowed:BBTreeSet<&str> =
+	let Allowed: BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.At.as_str()).collect();
 
 	let mut Removed = 0u64;
@@ -148,15 +144,14 @@ pub(crate) fn Remove_Stale(
 
 /// Walk `Dir`, deleting files whose root-relative path is not allowed.
 fn Prune(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Allowed:&BBTreeSet<&str>,
+	Allowed: &BBTreeSet<&str>,
 
-	Removed:&mut u64,
+	Removed: &mut u64,
 ) {
-
 	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
@@ -170,9 +165,7 @@ fn Prune(
 			};
 
 			if !Allowed.contains(Rel.as_str())
-
 				&& std::fs::remove_file(&Path).is_ok()
-
 			{
 				*Removed += 1;
 			}
@@ -182,13 +175,12 @@ fn Prune(
 
 /// Collect `(relative path, manifest line)` for one directory tree.
 fn Walk(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Out:&mut Vec<(String, String)>,
+	Out: &mut Vec<(String, String)>,
 ) {
-
 	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
@@ -210,7 +202,4 @@ fn Walk(
 
 use bbtree::unsync::BBTreeSet;
 
-use super::{
-	Marker::Marker as Record,
-	Sky_Digest,
-};
+use super::{Marker::Marker as Record, Sky_Digest};

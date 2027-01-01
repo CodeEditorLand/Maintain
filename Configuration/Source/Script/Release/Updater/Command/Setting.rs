@@ -1,8 +1,7 @@
 //! # Script::Release::Updater::Command::Setting: One environment setting, or the shell's default.
 
 /// One environment setting, or the shell's default.
-pub(crate) fn Fn(Key:&str, Fallback:&str) -> String {
-
+pub(crate) fn Fn(Key: &str, Fallback: &str) -> String {
 	match Hosted::Environment::Read::String(Key) {
 		Some(Value) if !Value.is_empty() => Value,
 

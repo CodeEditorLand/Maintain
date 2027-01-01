@@ -1,13 +1,14 @@
 //! # Build::Driver::CLI::Resolve::VariantBuild: Build one shell variant through the single-name resolution path.
 
 /// Build one shell variant through the single-name resolution path.
-pub(crate) fn Fn(Argument:&BuildArgumentRow, Config:&Configuration::MaintainConfigurationRow) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(
+	Argument: &BuildArgumentRow,
+	Config: &Configuration::MaintainConfigurationRow,
+) -> ErrorResultType<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Shell = match crate::Build::Resolution::Variant::Resolution::Resolve::Fn(
 		&LandRoot,
-
 		Some(
 			Argument
 				.Variant
@@ -15,9 +16,7 @@ pub(crate) fn Fn(Argument:&BuildArgumentRow, Config:&Configuration::MaintainConf
 				.or(Argument.Flavor.as_deref())
 				.unwrap_or("Mountain"),
 		),
-
 		Argument.Flavor.as_deref(),
-
 		Argument.Profile.as_deref(),
 	) {
 		Ok(Resolution) => Resolution,
@@ -50,7 +49,7 @@ pub(crate) fn Fn(Argument:&BuildArgumentRow, Config:&Configuration::MaintainConf
 	// The resolved variant shell environment is supplied beside the canonical
 	// plan (it may extend the composed Cargo/Air features); the plan remains
 	// the one resolver and the explicit `--Env` pairs stay validated overrides.
-	let Supplied:Vec<(String, String)> = Shell
+	let Supplied: Vec<(String, String)> = Shell
 		.Environment
 		.iter()
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
@@ -58,33 +57,19 @@ pub(crate) fn Fn(Argument:&BuildArgumentRow, Config:&Configuration::MaintainConf
 
 	crate::Build::Driver::CLI::Resolve::Build::With_Supplied_Environment(
 		&Effective,
-
 		&ProfileName,
-
 		Config,
-
 		false,
-
 		&Supplied,
 	)
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	Build::Driver::CLI::Resolve::Build::Fn as Build,
+	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as VariantBuild;

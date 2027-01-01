@@ -10,4 +10,4 @@
 //!   contract.
 
 /// How many files one `shfmt` call receives.
-pub const Const:usize = 50;
+pub const Const: usize = 50;

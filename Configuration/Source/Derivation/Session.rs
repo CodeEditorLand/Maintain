@@ -92,13 +92,11 @@ use ::Reactor::{
 	},
 	RequestKey,
 };
-
 use Hosted::Derivation::{Certificate, Emitted, Error, Machine};
 
 /// Which catalog entry point a request runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
-
 	/// `Entry::Run`: derive and return the certificate.
 	Derive,
 
@@ -112,7 +110,6 @@ pub enum Kind {
 /// The typed value returned by one catalog entry point.
 #[derive(Clone, Debug)]
 pub enum Reply {
-
 	Derived(Certificate),
 
 	Emitted(Vec<Emitted>),
@@ -123,44 +120,41 @@ pub enum Reply {
 /// Bounds and deadline of one derivation session.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
-	pub Capacity:usize,
+	pub Capacity: usize,
 
 	/// Bounded completion mailbox of the forwarding proactor (clamped
 	/// `1..=4096`).
-	pub Completion_Capacity:usize,
+	pub Completion_Capacity: usize,
 
 	/// Maximum admitted operations holding a permit (clamped `1..=64`).
-	pub Max_In_Flight:usize,
+	pub Max_In_Flight: usize,
 
 	/// Total deadline of one operation.
-	pub Timeout:Duration,
+	pub Timeout: Duration,
 
 	/// Bounded outcome ledger capacity (`0..=1024`; zero retains nothing and
 	/// counts every record as dropped).
-	pub Ledger:usize,
+	pub Ledger: usize,
 }
 
 impl Default for Options {
-
 	fn default() -> Self {
 		Options {
-			Capacity:64,
+			Capacity: 64,
 
-			Completion_Capacity:64,
+			Completion_Capacity: 64,
 
-			Max_In_Flight:4,
+			Max_In_Flight: 4,
 
-			Timeout:Duration::from_secs(3600),
+			Timeout: Duration::from_secs(3600),
 
-			Ledger:64,
+			Ledger: 64,
 		}
 	}
 }
 
 impl Options {
-
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -177,17 +171,17 @@ impl Options {
 	/// Translate the session bounds into the shared broker's bounds.
 	fn Broker(&self) -> BrokerOptions {
 		BrokerOptions {
-			capacity:self.Capacity,
+			capacity: self.Capacity,
 
-			completion_capacity:self.Completion_Capacity,
+			completion_capacity: self.Completion_Capacity,
 
-			max_in_flight:self.Max_In_Flight,
+			max_in_flight: self.Max_In_Flight,
 
-			timeout:self.Timeout,
+			timeout: self.Timeout,
 
-			ledger:self.Ledger,
+			ledger: self.Ledger,
 
-			ledger_rejected:false,
+			ledger_rejected: false,
 		}
 	}
 }
@@ -195,41 +189,39 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
-
 	/// Operations admitted to the broker (one per distinct flight key).
-	pub Submitted:u64,
+	pub Submitted: u64,
 
 	/// Duplicate requests that joined an existing in-flight operation.
-	pub Coalesced:u64,
+	pub Coalesced: u64,
 
 	/// Operations settled `Completed(Ok(_))`.
-	pub Completed:u64,
+	pub Completed: u64,
 
 	/// Operations settled with a `Hosted::Derivation::Error`.
-	pub Failed:u64,
+	pub Failed: u64,
 
 	/// Operations settled `Cancelled`.
-	pub Cancelled:u64,
+	pub Cancelled: u64,
 
 	/// Operations settled `TimedOut`.
-	pub Timed_Out:u64,
+	pub Timed_Out: u64,
 
 	/// Admissions refused because the in-flight bound was reached or the
 	/// runtime was closed.
-	pub Rejected:u64,
+	pub Rejected: u64,
 
 	/// Completions ignored because their operation key or generation was no
 	/// longer live.
-	pub Stale:u64,
+	pub Stale: u64,
 
 	/// In-flight entries superseded by `Invalidate` or `Shutdown`.
-	pub Invalidated:u64,
+	pub Invalidated: u64,
 }
 
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
-
 	/// The operation returned `Ok(Reply)`.
 	Completed,
 
@@ -252,104 +244,101 @@ pub enum Record_Kind {
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+	pub Op: RequestKey,
 
-	pub Op:RequestKey,
+	pub ID: String,
 
-	pub ID:String,
+	pub Root: PathBuf,
 
-	pub Root:PathBuf,
-
-	pub Kind:Kind,
+	pub Kind: Kind,
 
 	/// Session generation the operation was admitted under.
-	pub Generation:u64,
+	pub Generation: u64,
 
-	pub Outcome:Record_Kind,
+	pub Outcome: Record_Kind,
 
 	/// The refusal/cancellation message, when the row is not a success.
-	pub Message:Option<String>,
+	pub Message: Option<String>,
 }
 
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	Started {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		ID:String,
+		ID: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Kind:Kind,
+		Kind: Kind,
 	},
 
 	Coalesced {
-		ID:String,
+		ID: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Kind:Kind,
+		Kind: Kind,
 	},
 
 	Settled {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		ID:String,
+		ID: String,
 
-		Kind:Kind,
+		Kind: Kind,
 
-		Outcome:Record_Kind,
+		Outcome: Record_Kind,
 
-		Message:Option<String>,
+		Message: Option<String>,
 	},
 
 	Stale {
-		Op:RequestKey,
+		Op: RequestKey,
 	},
 
 	Rejected {
-		ID:String,
+		ID: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Kind:Kind,
+		Kind: Kind,
 	},
 
 	Invalidated {
-		Generation:u64,
+		Generation: u64,
 
-		Superseded:usize,
+		Superseded: usize,
 	},
 
 	Shutdown {
-		Cancelled:usize,
+		Cancelled: usize,
 	},
 }
 
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
+	pub Generation: u64,
 
-	pub Generation:u64,
+	pub In_Flight: usize,
 
-	pub In_Flight:usize,
+	pub Closed: bool,
 
-	pub Closed:bool,
+	pub Max_In_Flight: usize,
 
-	pub Max_In_Flight:usize,
-
-	pub Counters:Counters,
+	pub Counters: Counters,
 
 	/// Retained ledger rows, oldest first.
-	pub Ledger:Vec<Record>,
+	pub Ledger: Vec<Record>,
 
 	/// Cumulative ledger evictions.
-	pub Ledger_Dropped:u64,
+	pub Ledger_Dropped: u64,
 
 	/// `Operations::metrics()` while the runtime is alive; `None` after
 	/// shutdown.
-	pub Runtime:Option<::Reactor::MetricsSnapshot>,
+	pub Runtime: Option<::Reactor::MetricsSnapshot>,
 }
 
 /// The logical single-flight key: entry point, catalog id and root.
@@ -358,14 +347,12 @@ type Flight_Key = (Kind, String, PathBuf);
 /// Which machine a session drives: the shared catalog machine or a caller's.
 #[derive(Clone)]
 enum Engine {
-
 	Shared(&'static Machine),
 
 	Owned(Arc<Machine>),
 }
 
 impl Engine {
-
 	fn Machine(&self) -> &Machine {
 		match self {
 			Engine::Shared(Machine) => *Machine,
@@ -377,15 +364,14 @@ impl Engine {
 
 /// The blocking worker: resolve the catalog row and call its entry point.
 fn Run_Work(
-	Engine:&Engine,
+	Engine: &Engine,
 
-	ID:&str,
+	ID: &str,
 
-	Root:&Path,
+	Root: &Path,
 
-	Kind:Kind,
+	Kind: Kind,
 ) -> Result<Reply, Error> {
-
 	let Entry = crate::Derivation::Catalog::Find(ID).ok_or_else(|| {
 		Error::Fn("Derivation.Session", format!("unknown derivation id `{ID}`"))
 	})?;
@@ -409,8 +395,7 @@ fn Run_Work(
 }
 
 /// Map a broker record kind into the session's closed outcome vocabulary.
-fn Map_Outcome(Kind:BrokerRecordKind) -> Option<Record_Kind> {
-
+fn Map_Outcome(Kind: BrokerRecordKind) -> Option<Record_Kind> {
 	match Kind {
 		BrokerRecordKind::Completed => Some(Record_Kind::Completed),
 
@@ -432,13 +417,12 @@ fn Map_Outcome(Kind:BrokerRecordKind) -> Option<Record_Kind> {
 
 /// Format the session's ledger/event message for a broker cause and error.
 fn Message_Of(
-	Cause:RecordCause,
+	Cause: RecordCause,
 
-	Error:Option<&Error>,
+	Error: Option<&Error>,
 
-	Timeout:Duration,
+	Timeout: Duration,
 ) -> Option<String> {
-
 	match Cause {
 		RecordCause::Completed => None,
 
@@ -448,7 +432,6 @@ fn Message_Of(
 			Some(
 				Error::Fn(
 					"Derivation.Session",
-
 					"derivation request was cancelled",
 				)
 				.to_string(),
@@ -459,7 +442,6 @@ fn Message_Of(
 			Some(
 				Error::Fn(
 					"Derivation.Session",
-
 					format!("derivation exceeded the {:?} deadline", Timeout),
 				)
 				.to_string(),
@@ -485,11 +467,10 @@ fn Message_Of(
 
 /// Project one broker ledger row into the session's public record.
 fn Map_Record(
-	Row:BrokerRecord<Flight_Key, Error>,
+	Row: BrokerRecord<Flight_Key, Error>,
 
-	Timeout:Duration,
+	Timeout: Duration,
 ) -> Option<Record> {
-
 	let Outcome = Map_Outcome(Row.kind)?;
 
 	let (Kind, ID, Root) = match Row.key {
@@ -501,11 +482,11 @@ fn Map_Record(
 	let Message = Message_Of(Row.cause, Row.error.as_ref(), Timeout);
 
 	Some(Record {
-		Op:Row.op.unwrap_or_default(),
+		Op: Row.op.unwrap_or_default(),
 		ID,
 		Root,
 		Kind,
-		Generation:Row.generation,
+		Generation: Row.generation,
 		Outcome,
 		Message,
 	})
@@ -513,58 +494,59 @@ fn Map_Record(
 
 /// Project one broker snapshot into the session's public snapshot.
 fn Map_Snapshot(
-	Source:BrokerSnapshot<Flight_Key, Error>,
+	Source: BrokerSnapshot<Flight_Key, Error>,
 
-	Timeout:Duration,
+	Timeout: Duration,
 ) -> Snapshot {
-
 	Snapshot {
-		Generation:Source.generation,
+		Generation: Source.generation,
 
-		In_Flight:Source.in_flight,
+		In_Flight: Source.in_flight,
 
-		Closed:Source.closed,
+		Closed: Source.closed,
 
-		Max_In_Flight:Source.max_in_flight,
+		Max_In_Flight: Source.max_in_flight,
 
-		Counters:Counters {
-			Submitted:Source.counters.submitted.Value(),
+		Counters: Counters {
+			Submitted: Source.counters.submitted.Value(),
 
-			Coalesced:Source.counters.coalesced.Value(),
+			Coalesced: Source.counters.coalesced.Value(),
 
-			Completed:Source.counters.completed.Value(),
+			Completed: Source.counters.completed.Value(),
 
-			Failed:Source.counters.failed.Value(),
+			Failed: Source.counters.failed.Value(),
 
-			Cancelled:Source.counters.cancelled.Value(),
+			Cancelled: Source.counters.cancelled.Value(),
 
-			Timed_Out:Source.counters.timed_out.Value(),
+			Timed_Out: Source.counters.timed_out.Value(),
 
-			Rejected:Source.counters.rejected.Value(),
+			Rejected: Source.counters.rejected.Value(),
 
-			Stale:Source.counters.stale.Value(),
+			Stale: Source.counters.stale.Value(),
 
-			Invalidated:Source.counters.invalidated.Value(),
+			Invalidated: Source.counters.invalidated.Value(),
 		},
 
-		Ledger:Source
+		Ledger: Source
 			.ledger
 			.into_iter()
 			.filter_map(|Row| Map_Record(Row, Timeout))
 			.collect(),
 
-		Ledger_Dropped:Source.ledger_dropped,
+		Ledger_Dropped: Source.ledger_dropped,
 
-		Runtime:Source.runtime,
+		Runtime: Source.runtime,
 	}
 }
 
 /// Project one broker transition event into the session's public event.
-fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
-
+fn Map_Event(
+	Source: BrokerEvent<Flight_Key, Error>,
+	Timeout: Duration,
+) -> Event {
 	match Source {
 		BrokerEvent::Started { key: (Kind, ID, Root), op, generation: _ } => {
-			Event::Started { Op:op, ID, Root, Kind }
+			Event::Started { Op: op, ID, Root, Kind }
 		},
 
 		BrokerEvent::Coalesced { key: (Kind, ID, Root), op: _ } => {
@@ -603,7 +585,7 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 			};
 
 			Event::Settled {
-				Op:op,
+				Op: op,
 
 				ID,
 
@@ -611,22 +593,25 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 
 				Outcome,
 
-				Message:Message_Of(cause, error.as_ref(), Timeout),
+				Message: Message_Of(cause, error.as_ref(), Timeout),
 			}
 		},
 
-		BrokerEvent::Stale { op } => Event::Stale { Op:op },
+		BrokerEvent::Stale { op } => Event::Stale { Op: op },
 
 		BrokerEvent::Rejected { key: (Kind, ID, Root), reason: _ } => {
 			Event::Rejected { ID, Root, Kind }
 		},
 
 		BrokerEvent::Invalidated { generation, superseded } => {
-			Event::Invalidated { Generation:generation, Superseded:superseded }
+			Event::Invalidated {
+				Generation: generation,
+				Superseded: superseded,
+			}
 		},
 
 		BrokerEvent::Shutdown { cancelled } => {
-			Event::Shutdown { Cancelled:cancelled }
+			Event::Shutdown { Cancelled: cancelled }
 		},
 	}
 }
@@ -634,27 +619,24 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 /// Cheap cloneable handle to one running derivation session.
 #[derive(Clone)]
 pub struct Handle {
-
-	Inner:Arc<Handle_Inner>,
+	Inner: Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
-
 	/// The canonical keyed single-flight broker that owns session state.
-	Broker:BrokerHandle<Flight_Key, Reply, Error>,
+	Broker: BrokerHandle<Flight_Key, Reply, Error>,
 
 	/// Which machine the blocking workers drive.
-	Engine:Engine,
+	Engine: Engine,
 
 	/// Normalized total deadline used to format timeout messages.
-	Timeout:Duration,
+	Timeout: Duration,
 
 	/// Normalized permit bound used to format capacity messages.
-	Max_In_Flight:usize,
+	Max_In_Flight: usize,
 }
 
 impl Handle {
-
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
 		Map_Snapshot(self.Inner.Broker.snapshot(), self.Inner.Timeout)
@@ -664,14 +646,13 @@ impl Handle {
 	pub fn is_closed(&self) -> bool { self.Inner.Broker.is_closed() }
 
 	/// Map a broker failure into the session's typed domain error.
-	fn Map_Error(&self, Failure:JobError<Error>) -> Error {
+	fn Map_Error(&self, Failure: JobError<Error>) -> Error {
 		match Failure {
 			JobError::Failed(Why) | JobError::Degraded(Why) => Why,
 
 			JobError::Cancelled => {
 				Error::Fn(
 					"Derivation.Session",
-
 					"derivation request was cancelled",
 				)
 			},
@@ -679,10 +660,8 @@ impl Handle {
 			JobError::TimedOut => {
 				Error::Fn(
 					"Derivation.Session",
-
 					format!(
 						"derivation exceeded the {:?} deadline",
-
 						self.Inner.Timeout
 					),
 				)
@@ -691,7 +670,6 @@ impl Handle {
 			JobError::Overloaded => {
 				Error::Fn(
 					"Derivation.Session",
-
 					format!(
 						"derivation session is at capacity ({} in flight); retry \
 						 later",
@@ -703,7 +681,6 @@ impl Handle {
 			JobError::Superseded => {
 				Error::Fn(
 					"Derivation.Session",
-
 					"derivation request superseded by invalidation",
 				)
 			},
@@ -711,7 +688,6 @@ impl Handle {
 			JobError::Shutdown => {
 				Error::Fn(
 					"Derivation.Session",
-
 					"derivation session is shutting down",
 				)
 			},
@@ -719,7 +695,6 @@ impl Handle {
 			JobError::Closed => {
 				Error::Fn(
 					"Derivation.Session",
-
 					match self.Inner.Broker.is_closed() {
 						true => "session is shut down",
 
@@ -733,24 +708,23 @@ impl Handle {
 	async fn Run(
 		&self,
 
-		ID:String,
+		ID: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Kind:Kind,
+		Kind: Kind,
 	) -> Result<Reply, Error> {
-		let Key:Flight_Key = (Kind, ID.clone(), Root.clone());
+		let Key: Flight_Key = (Kind, ID.clone(), Root.clone());
 
 		let Engine = self.Inner.Engine.clone();
 
 		let Outcome = self
 			.Inner
 			.Broker
-			.submit(Key, move |_Token:CancelToken| {
+			.submit(Key, move |_Token: CancelToken| {
 				async move {
 					let Task = Hosted::Execution::Spawn::Blocking(
 						Hosted::Execution::Lane::ExecutionLane::Background,
-
 						move || Run_Work(&Engine, &ID, &Root, Kind),
 					)
 					.await;
@@ -758,7 +732,6 @@ impl Handle {
 					Task.await.map_err(|Why| {
 						Error::Fn(
 							"Derivation.Session",
-
 							format!("derivation worker failed: {Why}"),
 						)
 					})?
@@ -778,9 +751,9 @@ impl Handle {
 	pub async fn Derive(
 		&self,
 
-		ID:impl Into<String>,
+		ID: impl Into<String>,
 
-		Root:impl Into<PathBuf>,
+		Root: impl Into<PathBuf>,
 	) -> Result<Certificate, Error> {
 		match self.Run(ID.into(), Root.into(), Kind::Derive).await? {
 			Reply::Derived(Certificate) => Ok(Certificate),
@@ -788,7 +761,6 @@ impl Handle {
 			_ => {
 				Err(Error::Fn(
 					"Derivation.Session",
-
 					"session returned the wrong reply variant",
 				))
 			},
@@ -804,9 +776,9 @@ impl Handle {
 	pub async fn Emit(
 		&self,
 
-		ID:impl Into<String>,
+		ID: impl Into<String>,
 
-		Root:impl Into<PathBuf>,
+		Root: impl Into<PathBuf>,
 	) -> Result<Vec<Emitted>, Error> {
 		match self.Run(ID.into(), Root.into(), Kind::Emit).await? {
 			Reply::Emitted(Emitted) => Ok(Emitted),
@@ -814,7 +786,6 @@ impl Handle {
 			_ => {
 				Err(Error::Fn(
 					"Derivation.Session",
-
 					"session returned the wrong reply variant",
 				))
 			},
@@ -830,9 +801,9 @@ impl Handle {
 	pub async fn Check(
 		&self,
 
-		ID:impl Into<String>,
+		ID: impl Into<String>,
 
-		Root:impl Into<PathBuf>,
+		Root: impl Into<PathBuf>,
 	) -> Result<Vec<String>, Error> {
 		match self.Run(ID.into(), Root.into(), Kind::Check).await? {
 			Reply::Checked(Stale) => Ok(Stale),
@@ -840,7 +811,6 @@ impl Handle {
 			_ => {
 				Err(Error::Fn(
 					"Derivation.Session",
-
 					"session returned the wrong reply variant",
 				))
 			},
@@ -868,7 +838,7 @@ impl Handle {
 	/// # Errors
 	///
 	/// Returns a closed-session message when the actor is gone.
-	pub async fn Cancel(&self, Op:RequestKey) -> Result<bool, String> {
+	pub async fn Cancel(&self, Op: RequestKey) -> Result<bool, String> {
 		self.Inner
 			.Broker
 			.cancel(Op)
@@ -894,16 +864,13 @@ impl Handle {
 ///
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
-	Options:Options,
+	Options: Options,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(
 		Options,
-
 		Engine::Shared(crate::Derivation::Catalog::Shared_Machine()),
-
 		Sink,
 	)
 }
@@ -912,24 +879,22 @@ pub fn Start(
 ///
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start_With(
-	Options:Options,
+	Options: Options,
 
-	Machine:Arc<Machine>,
+	Machine: Arc<Machine>,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(Options, Engine::Owned(Machine), Sink)
 }
 
 fn Launch(
-	Options:Options,
+	Options: Options,
 
-	Engine:Engine,
+	Engine: Engine,
 
-	mut Sink:impl FnMut(Event) + Send + 'static,
+	mut Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	let Options = Options.Normalized();
 
 	let Timeout = Options.Timeout;
@@ -942,18 +907,22 @@ fn Launch(
 		});
 
 	Handle {
-		Inner:Arc::new(Handle_Inner { Broker, Engine, Timeout, Max_In_Flight }),
+		Inner: Arc::new(Handle_Inner {
+			Broker,
+			Engine,
+			Timeout,
+			Max_In_Flight,
+		}),
 	}
 }
 
 /// Environment switch for the opt-in derivation session.
-pub const Gate_Env:&str = "LAND_REACTOR_DERIVATIONS";
+pub const Gate_Env: &str = "LAND_REACTOR_DERIVATIONS";
 
 /// Whether the opt-in derivation session is requested
 /// (`LAND_REACTOR_DERIVATIONS` truthy: `1`, `true`, `on`, `yes` or `enabled`).
 /// Off by default, so the synchronous `Catalog` helpers stay the default path.
 pub fn Requested() -> bool {
-
 	Hosted::Environment::Read::String(Gate_Env)
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
@@ -979,7 +948,6 @@ mod Tests {
 		// second joins it before the blocking task can settle.
 		let (First, Second) = tokio::join!(
 			Handle.Derive("tools.build-config", Root.clone()),
-
 			Handle.Derive("tools.build-config", Root.clone()),
 		);
 
@@ -987,9 +955,7 @@ mod Tests {
 
 		assert_eq!(
 			First.expect("first derive").Key,
-
 			Second.Key,
-
 			"both callers share one outcome"
 		);
 
@@ -1024,7 +990,6 @@ mod Tests {
 		// invalidation supersedes the admitted flight in the same batch.
 		let (Run, Invalidate) = tokio::join!(
 			Handle.Derive("tools.build-config", Root),
-
 			Handle.Invalidate(),
 		);
 
@@ -1073,7 +1038,6 @@ mod Tests {
 
 		assert!(View.Ledger.iter().any(|Each| {
 			Each.Message.as_deref()
-
 				== Some("derivation request superseded by invalidation")
 		}));
 	}

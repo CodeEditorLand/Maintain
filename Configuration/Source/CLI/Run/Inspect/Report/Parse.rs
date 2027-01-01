@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Summarise one source file: its declarations and imports.
-pub fn Fn(At:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(At: Option<String>) -> ErrorResultType<()> {
 	let At = At.ok_or_else(|| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Parse needs --At <file>",
@@ -21,18 +20,16 @@ pub fn Fn(At:Option<String>) -> ErrorResultType<()> {
 
 	let Summary =
 		Syntactic::Fn::Fn(std::path::Path::new(&At)).map_err(|Each| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}"))
+			::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!(
+				"{Each}"
+			))
 		})?;
 
 	println!(
 		"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
-
 		Summary.Body.Language,
-
 		Summary.Body.Bytes,
-
 		Summary.Body.Items.len(),
-
 		Summary.Body.Imports.len()
 	);
 
@@ -48,9 +45,7 @@ pub fn Fn(At:Option<String>) -> ErrorResultType<()> {
 		true => {
 			match ::Generator::TypeCheck::Fn(
 				std::path::Path::new(&At),
-
 				false,
-
 				true,
 			) {
 				Ok(Checked) => {
@@ -63,17 +58,11 @@ pub fn Fn(At:Option<String>) -> ErrorResultType<()> {
 					for Each in &Checked.Body.Diagnostics {
 						println!(
 							"  {}({},{}): {} {}: {}",
-
 							Each.Body.Path,
-
 							Each.Body.Line,
-
 							Each.Body.Column,
-
 							Each.Body.Severity,
-
 							Each.Body.Code,
-
 							Each.Body.Message
 						);
 					}

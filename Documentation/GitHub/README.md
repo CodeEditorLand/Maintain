@@ -55,13 +55,13 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
   tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs` are the
   generator registry: 39 generators and 196 outputs owned by
-  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. A
+  [Maintain][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭. A
   generator-section derivation projects its ledger row from the single
   `Generators()` row, and a codegen verb derives its ledger id from that same
   `Verb` link. `Registry::Ledger::Fn()` decodes the same
   `Registry::Projection::Rows()` that `Registry::Projection::Publish` publishes
   as `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
-  [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which
+  [`Exchange`][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which
   returns the typed generation summary in memory with no generated JSON.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
@@ -72,7 +72,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   and selects the `reactor` icon. A real build takes `Target/Build.lock` and the
   shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`, runs
   the `Maintain Codegen Sync` operation before `Prepare`, compiles
-  [`Wind`][Wind] 🍃 first, compiles [Cocoon][Cocoon] 🦋 when the route spawns
+  [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the route spawns
   the extension host, and starts the child build through the environment
   passthrough verb. Build subcommands are `Build`, `ListProfiles`,
   `ShowProfile`, `ValidateProfile` and `Resolve`.
@@ -197,11 +197,11 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   decide a maintenance act; the gate is a static boundary check over
   [Maintain][Maintain] 💪🏻 itself and every workspace Element (root `Cargo.toml`
   `[workspace] exclude` research assets skipped).
-- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
+- [`Rest`][Rest] ⛱️ owns the compiled VS Code tree consumed by [`Cocoon`][Cocoon] 🦋
   and [`Sky`][Sky] 🌌. There is no separate compiled-tree Element, and
   [Maintain][Maintain] 💪🏻 does not invoke a shell script for that step.
 - The [Vine][Vine] 🌿 gRPC contract between [Mountain][Mountain] ⛰️ and
-  [Cocoon][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
+  [`Cocoon`][Cocoon] 🦋 is loopback-only, token-authenticated and optionally
   TLS-wrapped.
 - Telemetry is OTLP-only and dev-opt-in; `Record` gates
   [Mountain][Mountain] ⛰️'s dev-log file sink, not an OTLP payload mirror. Span

@@ -12,8 +12,7 @@
 
 /// Propose a feature, element and rail for one declaration from the
 /// capabilities and routes the store holds.
-pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
+pub(crate) fn Fn(Store: &Path, Rest: &str) -> Result<(), String> {
 	let Name = Rest.trim();
 
 	if Name.is_empty() {
@@ -42,14 +41,13 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		})
 		.map(|One| One.ID.clone());
 
-	let mut Owner:Option<String> = None;
+	let mut Owner: Option<String> = None;
 
-	let Matching_Routes:Vec<String> = Routes
+	let Matching_Routes: Vec<String> = Routes
 		.iter()
 		.filter(|One| {
 			One.Handler == Each.Name
 				|| One.Command.ends_with(&Each.Name)
-
 				|| One.Command.contains(&Each.Name)
 		})
 		.map(|One| {
@@ -79,7 +77,7 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		},
 	};
 
-	let mut Rails:Vec<String> = Vec::new();
+	let mut Rails: Vec<String> = Vec::new();
 
 	match &Capability {
 		Some(One) => {
@@ -95,13 +93,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		"proposed feature: ID={} Element={} Capability={} \
 		 Reducer=Rail::Reduce Macro={}/Macro Checks=Rails_Current Rails={}",
 		Each.Name,
-
 		Element,
-
 		Capability.unwrap_or_else(|| String::from("hole")),
-
 		Element,
-
 		if Rails.is_empty() { String::from("hole") } else { Rails.join(",") }
 	);
 

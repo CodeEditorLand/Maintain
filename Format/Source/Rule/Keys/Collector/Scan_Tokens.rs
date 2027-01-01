@@ -11,9 +11,8 @@
 //!   shared contract.
 
 impl<'a> KeysCollector<'a> {
-
 	/// Walk a token stream for brace groups that hold `key: value` entries.
-	pub(super) fn Scan_Tokens(&mut self, Tokens:&proc_macro2::TokenStream) {
+	pub(super) fn Scan_Tokens(&mut self, Tokens: &proc_macro2::TokenStream) {
 		use proc_macro2::{Delimiter, TokenTree};
 
 		for Tree in Tokens.clone() {

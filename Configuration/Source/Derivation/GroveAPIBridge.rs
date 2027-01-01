@@ -5,119 +5,133 @@
 //! - `Rows(Root) -> Result<Vec<Row>, String>`: reads the typed
 //!   `Store::Upstream::VSCodeDTSSurface` rows from `Target/Knowledge.redb` and
 //!   derives one built-in method row per upstream namespace function, property,
-//!   variable or event in surface source-index order (events become `Event`, all
-//!   other value members become `Api`; overloads keep the first surface row and
-//!   `Policy::Exclusions` members are dropped); appends one row per `Policy::Rows`
-//!   policy row for the bridge and handle surfaces upstream does not expose. Every
-//!   derived row records the `Upstream.VSCodeDTSSurface/<Index:05>` origin and the
-//!   leading upstream JSDoc summary; every policy row records the
+//!   variable or event in surface source-index order (events become `Event`,
+//!   all other value members become `Api`; overloads keep the first surface row
+//!   and `Policy::Exclusions` members are dropped); appends one row per
+//!   `Policy::Rows` policy row for the bridge and handle surfaces upstream does
+//!   not expose. Every derived row records the
+//!   `Upstream.VSCodeDTSSurface/<Index:05>` origin and the leading upstream
+//!   JSDoc summary; every policy row records the
 //!   `Grove.APIBridge.Policy/<Name>` origin and its policy description.
-//! - `Domain` implements `Hosted::Derivation::Domain` id `Maintain.GroveAPIBridge`
-//!   version `grove-api-bridge/1`: `Fingerprint` keys on the domain identity, the
-//!   `VSCodeDTSSurface` row set and the typed policy rows; `Derive` returns the
-//!   typed rows and the rendered
-//!   `Element/Grove/Configuration/Generated/BuiltinMethods.rs` projection (`quote!`
-//!   rows under a generated-file header through `Hosted::Code::Try_Pretty`);
-//!   `Artifacts` emits that one file; `Provenance` stamps the canonical
-//!   `Land.Certificate/1` fields.
-//! - `MUST` derive namespace members only from the upstream surface fact rows and
-//!   keep the bridge, handle and absent-from-surface members as declared
+//! - `Domain` implements `Hosted::Derivation::Domain` id
+//!   `Maintain.GroveAPIBridge` version `grove-api-bridge/1`: `Fingerprint` keys
+//!   on the domain identity, the `VSCodeDTSSurface` row set and the typed
+//!   policy rows; `Derive` returns the typed rows and the rendered
+//!   `Element/Grove/Configuration/Generated/BuiltinMethods.rs` projection
+//!   (`quote!` rows under a generated-file header through
+//!   `Hosted::Code::Try_Pretty`); `Artifacts` emits that one file; `Provenance`
+//!   stamps the canonical `Land.Certificate/1` fields.
+//! - `MUST` derive namespace members only from the upstream surface fact rows
+//!   and keep the bridge, handle and absent-from-surface members as declared
 //!   `Policy::Rows` rows (mechanism: `Rows` iterates the fact rows and
 //!   `Policy::Rows`).
-//! - Refuses an unreadable fact store, an empty surface, an empty or unknown surface
-//!   member kind, a missing JSDoc summary, an invalid policy, a duplicate row name,
-//!   an empty row set and a projection the strict renderer refuses as `Err` naming
-//!   the cause.
+//! - Refuses an unreadable fact store, an empty surface, an empty or unknown
+//!   surface member kind, a missing JSDoc summary, an invalid policy, a
+//!   duplicate row name, an empty row set and a projection the strict renderer
+//!   refuses as `Err` naming the cause.
 //!
 //! ## Limits
 //!
-//! - Derives and renders only; `Machine::Emit` owns the write-if-changed step and
-//!   `Maintain Validate`/the `derivations` validator owns freshness.
-//! - Upstream JSDoc summaries are flattened to their first paragraph; handle method
-//!   descriptions stay typed Grove policy.
+//! - Derives and renders only; `Machine::Emit` owns the write-if-changed step
+//!   and `Maintain Validate`/the `derivations` validator owns freshness.
+//! - Upstream JSDoc summaries are flattened to their first paragraph; handle
+//!   method descriptions stay typed Grove policy.
 
 /// Stable derivation domain id.
-pub const Domain_ID:&str = "Maintain.GroveAPIBridge";
+pub const Domain_ID: &str = "Maintain.GroveAPIBridge";
 
 /// Derivation version; bump when rows or the projection can change.
-pub const Domain_Version:&str = "grove-api-bridge/1";
+pub const Domain_Version: &str = "grove-api-bridge/1";
 
 /// Exact catalog command that regenerates the projection.
-pub const Regen_Command:&str = "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.GroveAPIBridge";
+pub const Regen_Command: &str = "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.GroveAPIBridge";
 
-/// Generated Grove built-in API method projection path relative to the Land root.
-pub const Target:&str = "Element/Grove/Configuration/Generated/BuiltinMethods.rs";
+/// Generated Grove built-in API method projection path relative to the Land
+/// root.
+pub const Target: &str =
+	"Element/Grove/Configuration/Generated/BuiltinMethods.rs";
 
 /// Provenance producer stamped on the generated projection.
-pub const Producer:&str = "Maintain GroveAPIBridge";
+pub const Producer: &str = "Maintain GroveAPIBridge";
 
 /// Output schema label of the generated projection.
-pub const Output_Schema:&str = "land.grove-api-bridge-rows/1";
+pub const Output_Schema: &str = "land.grove-api-bridge-rows/1";
 
 // Closed built-in API method family shared with the generated Grove rows.
-Common::Notice::Define_Closed_Module!(Shape, Default = Api, Bridge, Api, Event, Handle);
+Common::Notice::Define_Closed_Module!(
+	Shape,
+	Default = Api,
+	Bridge,
+	Api,
+	Event,
+	Handle
+);
 
 /// Typed input of the Grove APIBridge derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
-
 	/// Land repository root.
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 /// One derived built-in API method row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
-
 	/// Built-in method name as dispatched by `DispatchBuiltin`.
-	pub Name:String,
+	pub Name: String,
 
 	/// One-line method description surfaced by `GetMethods`.
-	pub Description:String,
+	pub Description: String,
 
 	/// Built-in method family.
-	pub Shape:Shape::Enum,
+	pub Shape: Shape::Enum,
 
 	/// Provenance identity of this row.
-	pub Origin:String,
+	pub Origin: String,
 }
 
 /// Typed output of the Grove APIBridge derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Output {
-
 	/// Derived built-in API method rows in registration order.
-	pub Rows:Vec<Row>,
+	pub Rows: Vec<Row>,
 
 	/// Rendered generated `BuiltinMethods.rs` projection text.
-	pub Rust_Text:String,
+	pub Rust_Text: String,
 
 	/// Number of rows derived from upstream surface facts.
-	pub Upstream:usize,
+	pub Upstream: usize,
 
 	/// Number of rows declared as Grove policy.
-	pub Policy:usize,
+	pub Policy: usize,
 }
 
 /// The Grove APIBridge derivation domain registered with `Hosted::Derivation`.
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
 
-	const ID:&'static str = Domain_ID;
+	const ID: &'static str = Domain_ID;
 
-	const VERSION:&'static str = Domain_Version;
+	const VERSION: &'static str = Domain_Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error> {
-		let Store_Path = Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	fn Fingerprint(
+		Input: &Self::Input,
+	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
+	{
+		let Store_Path =
+			Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-		let Surface = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path).map_err(|Why| {
-			Hosted::Derivation::Error::Fn(Self::ID, format!("grove api bridge: surface facts not read: {Why}"))
-		})?;
+		let Surface = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path)
+			.map_err(|Why| {
+				Hosted::Derivation::Error::Fn(
+					Self::ID,
+					format!("grove api bridge: surface facts not read: {Why}"),
+				)
+			})?;
 
 		Policy::Validate()
 			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))?;
@@ -157,63 +171,101 @@ impl Hosted::Derivation::Domain for Domain {
 		Ok(Fp)
 	}
 
-	fn Derive(Input:&Self::Input, _Context:&Hosted::Derivation::Context<'_>) -> Result<Self::Output, Hosted::Derivation::Error> {
+	fn Derive(
+		Input: &Self::Input,
+		_Context: &Hosted::Derivation::Context<'_>,
+	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		let Derived_Rows = Rows(&Input.Root)
 			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))?;
 
 		let Rust_Text = Render(&Derived_Rows)
 			.map_err(|Why| Hosted::Derivation::Error::Fn(Self::ID, Why))?;
 
-		let Upstream = Derived_Rows.iter().filter(|Each| Each.Origin.starts_with("Upstream.VSCodeDTSSurface/")).count();
+		let Upstream = Derived_Rows
+			.iter()
+			.filter(|Each| {
+				Each.Origin.starts_with("Upstream.VSCodeDTSSurface/")
+			})
+			.count();
 
 		let Policy_Count = Derived_Rows.len() - Upstream;
 
-		Ok(Output { Rows:Derived_Rows, Rust_Text, Upstream, Policy:Policy_Count })
+		Ok(Output {
+			Rows: Derived_Rows,
+			Rust_Text,
+			Upstream,
+			Policy: Policy_Count,
+		})
 	}
 
-	fn Provenance(_Input:&Self::Input, Output:&Self::Output, Certificate:&mut Hosted::Derivation::Certificate) {
+	fn Provenance(
+		_Input: &Self::Input,
+		Output: &Self::Output,
+		Certificate: &mut Hosted::Derivation::Certificate,
+	) {
 		Certificate.Generator = Producer.to_string();
 
 		Certificate.Regen = Regen_Command.to_string();
 
 		Certificate.Policy = "CheckedIn".to_string();
 
-		Certificate.Metadata.insert(String::from("Rows"), serde_json::json!(Output.Rows.len()));
+		Certificate
+			.Metadata
+			.insert(String::from("Rows"), serde_json::json!(Output.Rows.len()));
 
-		Certificate.Metadata.insert(String::from("Upstream"), serde_json::json!(Output.Upstream));
+		Certificate.Metadata.insert(
+			String::from("Upstream"),
+			serde_json::json!(Output.Upstream),
+		);
 
-		Certificate.Metadata.insert(String::from("Policy"), serde_json::json!(Output.Policy));
+		Certificate
+			.Metadata
+			.insert(String::from("Policy"), serde_json::json!(Output.Policy));
 
-		Certificate.Metadata.insert(String::from("Schema"), serde_json::json!(Output_Schema));
+		Certificate
+			.Metadata
+			.insert(String::from("Schema"), serde_json::json!(Output_Schema));
 	}
 
-	fn Artifacts(_Input:&Self::Input, Output:&Self::Output) -> Vec<Hosted::Derivation::Artifact> {
-		vec![Hosted::Derivation::Artifact::New(Target, Output.Rust_Text.clone())]
+	fn Artifacts(
+		_Input: &Self::Input,
+		Output: &Self::Output,
+	) -> Vec<Hosted::Derivation::Artifact> {
+		vec![Hosted::Derivation::Artifact::New(
+			Target,
+			Output.Rust_Text.clone(),
+		)]
 	}
 }
 
-/// Derives the built-in API method rows from the upstream surface facts and the typed policy.
+/// Derives the built-in API method rows from the upstream surface facts and the
+/// typed policy.
 ///
 /// # Errors
 ///
-/// Returns a message when the policy is invalid, the upstream surface fact is unreadable or empty, a
-/// value member has no JSDoc summary, a policy name repeats a row or no rows derive.
-pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
-
+/// Returns a message when the policy is invalid, the upstream surface fact is
+/// unreadable or empty, a value member has no JSDoc summary, a policy name
+/// repeats a row or no rows derive.
+pub fn Rows(Root: &Path) -> Result<Vec<Row>, String> {
 	Policy::Validate()?;
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Surface = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path)
-		.map_err(|Why| format!("grove api bridge: surface facts not read: {Why}"))?;
+		.map_err(|Why| {
+			format!("grove api bridge: surface facts not read: {Why}")
+		})?;
 
 	if Surface.is_empty() {
-		return Err(String::from("grove api bridge: the upstream VSCodeDTSSurface fact table is empty"));
+		return Err(String::from(
+			"grove api bridge: the upstream VSCodeDTSSurface fact table is empty",
+		));
 	}
 
-	let mut Out:Vec<Row> = Vec::new();
+	let mut Out: Vec<Row> = Vec::new();
 
-	let mut Seen:Vec<String> = Vec::new();
+	let mut Seen: Vec<String> = Vec::new();
 
 	for Each in &Surface {
 		let Kind = Each.Kind.as_str();
@@ -249,7 +301,9 @@ pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
 		let Description = Summary(&Each.Documentation);
 
 		if Description.is_empty() {
-			return Err(format!("grove api bridge: upstream member `{Name}` has no JSDoc summary"));
+			return Err(format!(
+				"grove api bridge: upstream member `{Name}` has no JSDoc summary"
+			));
 		}
 
 		let Row_Shape = match Kind {
@@ -262,42 +316,48 @@ pub fn Rows(Root:&Path) -> Result<Vec<Row>, String> {
 
 		Seen.push(Name.clone());
 
-		Out.push(Row { Name, Description, Shape:Row_Shape, Origin });
+		Out.push(Row { Name, Description, Shape: Row_Shape, Origin });
 	}
 
 	for Each in Policy::Rows {
 		if Seen.iter().any(|Existing| Existing.as_str() == Each.Name) {
-			return Err(format!("grove api bridge: policy `{}` repeats a derived or policy method name", Each.Name));
+			return Err(format!(
+				"grove api bridge: policy `{}` repeats a derived or policy method name",
+				Each.Name
+			));
 		}
 
 		Out.push(Row {
-			Name:Each.Name.to_string(),
+			Name: Each.Name.to_string(),
 
-			Description:Each.Description.to_string(),
+			Description: Each.Description.to_string(),
 
-			Shape:Each.Shape,
+			Shape: Each.Shape,
 
-			Origin:format!("Grove.APIBridge.Policy/{}", Each.Name),
+			Origin: format!("Grove.APIBridge.Policy/{}", Each.Name),
 		});
 
 		Seen.push(Each.Name.to_string());
 	}
 
 	if Out.is_empty() {
-		return Err(String::from("grove api bridge: no built-in API method rows derived"));
+		return Err(String::from(
+			"grove api bridge: no built-in API method rows derived",
+		));
 	}
 
 	Ok(Out)
 }
 
-/// Renders the generated Grove `BuiltinMethods.rs` projection from the derived rows.
+/// Renders the generated Grove `BuiltinMethods.rs` projection from the derived
+/// rows.
 ///
 /// # Errors
 ///
-/// Returns a message when the strict Rust renderer refuses the generated tokens.
-pub fn Render(Rows:&[Row]) -> Result<String, String> {
-
-	let mut Row_Tokens:Vec<TokenStream> = Vec::with_capacity(Rows.len());
+/// Returns a message when the strict Rust renderer refuses the generated
+/// tokens.
+pub fn Render(Rows: &[Row]) -> Result<String, String> {
+	let mut Row_Tokens: Vec<TokenStream> = Vec::with_capacity(Rows.len());
 
 	for Row in Rows {
 		let Name = Row.Name.as_str();
@@ -335,8 +395,7 @@ pub fn Render(Rows:&[Row]) -> Result<String, String> {
 }
 
 /// Flattens one raw upstream JSDoc block into its first-paragraph summary.
-fn Summary(Documentation:&str) -> String {
-
+fn Summary(Documentation: &str) -> String {
 	let Text = Documentation.trim();
 
 	let Some(Text) = Text.strip_prefix("/**") else {
@@ -345,7 +404,7 @@ fn Summary(Documentation:&str) -> String {
 
 	let Text = Text.strip_suffix("*/").unwrap_or(Text);
 
-	let mut Lines:Vec<&str> = Vec::new();
+	let mut Lines: Vec<&str> = Vec::new();
 
 	for Line in Text.lines() {
 		let mut Each = Line.trim_start();
@@ -375,8 +434,7 @@ fn Summary(Documentation:&str) -> String {
 }
 
 /// Resolves `{@link target label}` tags in one JSDoc summary.
-fn Links(Text:&str) -> String {
-
+fn Links(Text: &str) -> String {
 	let mut Out = String::new();
 
 	let mut Rest = Text;
@@ -424,10 +482,11 @@ fn Links(Text:&str) -> String {
 			Some("link" | "linkcode" | "linkplain") => {
 				let Target_Text = Words.next().unwrap_or("");
 
-				let Label:Vec<&str> = Words.collect();
+				let Label: Vec<&str> = Words.collect();
 
 				if Label.is_empty() {
-					let Leaf = Target_Text.rsplit('/').next().unwrap_or(Target_Text);
+					let Leaf =
+						Target_Text.rsplit('/').next().unwrap_or(Target_Text);
 
 					let Leaf = Leaf.rsplit('#').next().unwrap_or(Leaf);
 
@@ -453,5 +512,4 @@ pub mod Policy;
 use std::path::{Path, PathBuf};
 
 use proc_macro2::TokenStream;
-
 use quote::quote;

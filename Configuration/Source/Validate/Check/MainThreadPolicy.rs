@@ -4,20 +4,20 @@
 //!
 //! - `Run`: reads the Rest protocol facts and the typed authored policy owner
 //!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`), calls
-//!   `CodegenMainThreadProtocol::MainThreadProtocolInference::Infer`, reports every
-//!   inference error (stale wire override, stale legacy row, legacy row now
-//!   upstream, payload index out of range without a drift flag, stale or
+//!   `CodegenMainThreadProtocol::MainThreadProtocolInference::Infer`, reports
+//!   every inference error (stale wire override, stale legacy row, legacy row
+//!   now upstream, payload index out of range without a drift flag, stale or
 //!   implicit ownership exception, implicit Split, or raw relay plus Mountain
 //!   forwarding without an explicit non-overlapping side-effect contract) as an
 //!   `Error`, every non-fatal finding as a `Warning`, and one `Pass` row with
 //!   the inferred/authored counts.
 //! - `Run` also runs the generated-contract structural conformance dry run
-//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, true)`): every upstream
-//!   `MainThread*Shape` method must derive one row with an explicit ownership
-//!   contract, no row may be an implicit Split, and raw relay plus Mountain
-//!   forwarding is refused unless the row is an explicit Split with `SideEffect
-//!   = NonOverlapping`. A dry run writes neither the generated TypeScript
-//!   projection nor the derived redb rows.
+//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, true)`): every
+//!   upstream `MainThread*Shape` method must derive one row with an explicit
+//!   ownership contract, no row may be an implicit Split, and raw relay plus
+//!   Mountain forwarding is refused unless the row is an explicit Split with
+//!   `SideEffect = NonOverlapping`. A dry run writes neither the generated
+//!   TypeScript projection nor the derived redb rows.
 //! - `MUST NOT` write policy or generated output (mechanism: read-only calls).
 //!
 //! ## Limits
@@ -27,8 +27,7 @@
 //!   run.
 
 /// Run the MainThread policy inference/validation check.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("main-thread-policy");
@@ -41,7 +40,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => {
 			Output.Error(
 				"read facts",
-
 				&format!("vscode protocol rows not read: {Why}"),
 			);
 
@@ -51,9 +49,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match ::CodegenMainThreadProtocol::MainThreadProtocolInference::Infer(
 		&Root,
-
 		&Facts,
-
 		&Policy::Authored,
 	) {
 		Err(Error) => Output.Error("policy inference", &Error),
@@ -111,5 +107,4 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 use ::CodegenMainThreadProtocol::MainThreadProtocol::Policy;
-
 use ::ValidateModel::{Options, Report};

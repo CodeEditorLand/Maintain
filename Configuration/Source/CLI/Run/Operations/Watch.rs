@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Run the Rest live provider for Tauri dev.
-pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(Port: Option<u16>, Variant: Option<String>) -> ErrorResultType<()> {
 	::Watch::Run::Fn(Port, Variant)
 }
 

@@ -1,8 +1,7 @@
 //! # Update::Planning::Refuse::Rule::Unreadable: The reason a manifest cannot be planned against at all.
 
 /// The reason a manifest cannot be planned against at all.
-pub(crate) fn Fn(Kind:&Kind::ManifestKindEnum) -> &'static str {
-
+pub(crate) fn Fn(Kind: &Kind::ManifestKindEnum) -> &'static str {
 	match Kind {
 		Kind::ManifestKindEnum::Cargo => "not readable as a Cargo manifest",
 

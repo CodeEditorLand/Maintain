@@ -10,8 +10,7 @@
 //!   the shared contract.
 
 /// `Line` without its leading visibility qualifier, or `Line` itself.
-pub fn Fn(Line:&str) -> &str {
-
+pub fn Fn(Line: &str) -> &str {
 	let Rest = M!(Let_Some(Line.strip_prefix("pub"), Rest, {
 		return Line;
 	}));

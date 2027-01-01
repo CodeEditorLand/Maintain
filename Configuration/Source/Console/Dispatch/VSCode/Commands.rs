@@ -11,13 +11,12 @@
 
 /// Derived VSCode commands (optional substring).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	crate::Console::Support::List_Commands::Fn(&Path, Words.get(1).copied())?;
 
 	Ok(())

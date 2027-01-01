@@ -28,12 +28,10 @@
 //!   matrix as the new ratchet; never called by `Machine::Emit`.
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;
 
 /// Derive, emit or check the feature x strategy x flavor conformance matrix.
-pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool, AcceptBaseline: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = Hosted::Derivation::Machine::New();
@@ -52,12 +50,13 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
 				&crate::FeatureConformance::Derive::Input::New(&LandRoot),
 			)
 			.map_err(|Why| {
-				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					Why.to_string(),
+				)
 			})?;
 
 		let Baseline = crate::FeatureConformance::Baseline::Write(
 			&LandRoot,
-
 			&Outcome.Value,
 		)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
@@ -66,16 +65,16 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
 			crate::Derivation::Catalog::Emit_One(ID, &Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						Why.to_string(),
+					)
 				})?;
 
 		let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
 		println!(
 			"feature conformance: baseline accepted at {} (digest {}), {Changed} artifact(s) changed",
-
 			crate::FeatureConformance::Contract::BaselinePath,
-
 			Baseline.Digest
 		);
 
@@ -94,7 +93,9 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> ErrorResultType<()> {
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, &Machine, &LandRoot)
 		.ok_or_else(Missing)?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();

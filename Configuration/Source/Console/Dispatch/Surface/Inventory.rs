@@ -13,13 +13,12 @@
 /// What VSCode exposes (derived facts) vs what Land implements
 /// (routes/capabilities/features).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Commands = M!(::Generator::Fact::Read::Fn(&Path, "commands", Store::Contract::Command::Read) |> Default).len();
 
 	let Services = M!(::Generator::Fact::Read::Fn(&Path, "services", Store::Contract::Service::Read) |> Default).len();
@@ -59,17 +58,11 @@ pub(crate) fn Fn(
 		"  authored  routes {} ({} routed, {} stub)  capabilities {} \
 		 ({} compiled)  features {} ({} typed)",
 		Routes.len(),
-
 		Routed,
-
 		Stub,
-
 		Capabilities.len(),
-
 		Compiled,
-
 		Features.len(),
-
 		Typed
 	);
 
@@ -81,9 +74,7 @@ pub(crate) fn Fn(
 		} else {
 			0.0
 		}),
-
 		Capabilities.len(),
-
 		Services
 	);
 

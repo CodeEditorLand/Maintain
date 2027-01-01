@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// List every crate and package with its name and version.
-pub fn Fn(Fork:bool, Org:String, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Fork: bool, Org: String, DryRun: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Fork {
@@ -27,5 +26,4 @@ pub fn Fn(Fork:bool, Org:String, DryRun:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

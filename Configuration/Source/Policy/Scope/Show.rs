@@ -30,27 +30,22 @@ mod Label;
 ///
 /// Returns an error when `Policy::Scope::Discover::Fn` cannot list manifests.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Only:Option<Kind::ManifestKindEnum>,
+	Only: Option<Kind::ManifestKindEnum>,
 ) -> ErrorResultType<()> {
-
 	let Found = crate::Update::Contract::Ecosystem::Fn(
 		&crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?,
-
 		Only,
 	);
 
 	for Each in &Found {
 		println!(
 			"{}\t{}\t{}",
-
 			crate::Policy::Scope::Show::Label::Fn(&Each.Kind),
-
 			Each.Scope,
-
 			Each.Path.display()
 		);
 	}
@@ -63,5 +58,4 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Manifest::Kind;

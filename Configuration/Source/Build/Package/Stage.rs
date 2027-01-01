@@ -72,8 +72,8 @@
 //!   collection and package verification's app-byte re-read: it reads the
 //!   existing manifest/checksum bytes and replays the exact report through
 //!   `Verify::Verify_Package_Known` using the copy probe's content-addressed
-//!   app rows. The `Maintain.Package` stage record carries the full-stage
-//!   cache status, why-rebuilt, input/output digests and changed flag; the
+//!   app rows. The `Maintain.Package` stage record carries the full-stage cache
+//!   status, why-rebuilt, input/output digests and changed flag; the
 //!   `Maintain.Package.Copy` record carries the copy counts in `Copy_Decision`.
 //! - `Stage_Package` runs one best-effort bounded
 //!   `Build::Package::Cache::Prune` after a successful stage unless the shared
@@ -96,33 +96,31 @@
 
 /// Semantic generator identity of the package copy stage; bump when copy
 /// semantics change (never on an unrelated package-version bump).
-pub const Generator:&str = "Maintain.Package.Copy@1";
+pub const Generator: &str = "Maintain.Package.Copy@1";
 
 /// Semantic generator identity of the full package stage (manifest emit,
 /// checksum coverage and verification).
-pub const Stage_Generator:&str = "Maintain.Package.Stage@1";
+pub const Stage_Generator: &str = "Maintain.Package.Stage@1";
 
 /// The package request shared by the build paths and the package CLI.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Request {
-
 	/// Whether packaging was requested (`--Package` or `Build Package Stage`).
-	pub Requested:bool,
+	pub Requested: bool,
 
 	/// The explicit package root; defaults to
 	/// `<BuiltRoot>/<Host>/<Plan.Staging>`.
-	pub Package_Root:Option<PathBuf>,
+	pub Package_Root: Option<PathBuf>,
 
 	/// The explicit built-packages root; defaults to `<LandRoot>/built`.
-	pub Built_Root:Option<PathBuf>,
+	pub Built_Root: Option<PathBuf>,
 
 	/// An explicit executable override recorded as the Tauri executable
 	/// source.
-	pub Exe_Path:Option<PathBuf>,
+	pub Exe_Path: Option<PathBuf>,
 }
 
 impl Request {
-
 	/// The opt-out request used when packaging was not requested.
 	pub fn Off() -> Self { Self::default() }
 }
@@ -130,21 +128,20 @@ impl Request {
 /// The result of staging one portable package.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Outcome {
-
 	/// The written manifest.
-	pub Manifest:Package_Manifest,
+	pub Manifest: Package_Manifest,
 
 	/// Uppercase SHA-256 of the written `BUILD.json` bytes.
-	pub Manifest_SHA256:String,
+	pub Manifest_SHA256: String,
 
 	/// Uppercase SHA-256 of the written `SHA256SUMS.txt` bytes.
-	pub Sums_SHA256:String,
+	pub Sums_SHA256: String,
 
 	/// Number of checksum rows written.
-	pub Sums_Entries:usize,
+	pub Sums_Entries: usize,
 
 	/// The verification report of the written package.
-	pub Verification:Verify_Report,
+	pub Verification: Verify_Report,
 }
 
 /// Cache decision and per-file counts of the `app/` copy materialization; the
@@ -153,24 +150,23 @@ pub struct Outcome {
 #[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Copy_Decision {
-
 	/// Cache outcome of the copy stage (`Hit`, `Miss`, `Skip` or `Uncached`).
-	pub(super) Cache:Hosted::Stage::Cache_Status,
+	pub(super) Cache: Hosted::Stage::Cache_Status,
 
 	/// Why the copy ran or was skipped.
-	pub(super) Why:Hosted::Stage::Why_Rebuilt,
+	pub(super) Why: Hosted::Stage::Why_Rebuilt,
 
 	/// Unchanged files reused from the previous `app/` tree.
-	pub(super) Reused:usize,
+	pub(super) Reused: usize,
 
 	/// Changed or new files copied from the package source.
-	pub(super) Copied:usize,
+	pub(super) Copied: usize,
 
 	/// Previous `app/` files dropped because the source no longer has them.
-	pub(super) Removed:usize,
+	pub(super) Removed: usize,
 
 	/// Semantic copy-input digest when the copy input was fingerprintable.
-	pub(super) Input_Digest:Option<String>,
+	pub(super) Input_Digest: Option<String>,
 }
 
 /// Cache decision and digests of the full package stage; the package tests
@@ -178,43 +174,40 @@ pub(super) struct Copy_Decision {
 #[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Stage_Decision {
-
 	/// Cache outcome of the full package stage (`Hit`, `Miss`, `Skip` or
 	/// `Uncached`).
-	pub(super) Cache:Hosted::Stage::Cache_Status,
+	pub(super) Cache: Hosted::Stage::Cache_Status,
 
 	/// Why the full package stage ran or was skipped.
-	pub(super) Why:Hosted::Stage::Why_Rebuilt,
+	pub(super) Why: Hosted::Stage::Why_Rebuilt,
 
 	/// Semantic input digest of the full package stage.
-	pub(super) Input_Digest:Option<String>,
+	pub(super) Input_Digest: Option<String>,
 
 	/// Semantic output digest over `BUILD.json`, `SHA256SUMS.txt` and `app/`.
-	pub(super) Output_Digest:Option<String>,
+	pub(super) Output_Digest: Option<String>,
 
 	/// Whether the stage emitted or rewrote package outputs.
-	pub(super) Changed:bool,
+	pub(super) Changed: bool,
 }
 
 /// Materialized package tree rows and content digest.
 struct Materialized {
+	Files: BBTreeMap<String, String>,
 
-	Files:BBTreeMap<String, String>,
-
-	App_Digest:String,
+	App_Digest: String,
 }
 
 /// Derive, copy, emit and verify one portable package.
 pub fn Stage_Package(
-	Root:&Path,
+	Root: &Path,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Request:&Request,
+	Request: &Request,
 ) -> Result<Outcome, String> {
-
 	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
 		let Source = match Source::Derive(Root, Plan, Environment, Request) {
 			Ok(Source) => Source,
@@ -222,32 +215,32 @@ pub fn Stage_Package(
 			Err(Why) => {
 				return (
 					Err(Why),
-
 					Stage_Decision {
-						Cache:Hosted::Stage::Cache_Status::Uncached,
-						Why:Hosted::Stage::Why_Rebuilt::Unknown,
-						Input_Digest:None,
-						Output_Digest:None,
-						Changed:false,
+						Cache: Hosted::Stage::Cache_Status::Uncached,
+						Why: Hosted::Stage::Why_Rebuilt::Unknown,
+						Input_Digest: None,
+						Output_Digest: None,
+						Changed: false,
 					},
 				);
 			},
 		};
 
-		let (Outcome, _Copy, Decision) = Stage_Source_With_Decisions(&Source, Plan);
+		let (Outcome, _Copy, Decision) =
+			Stage_Source_With_Decisions(&Source, Plan);
 
 		(Outcome, Decision)
 	});
 
 	let Detail = match (&Outcome, &Decision) {
 		(Ok(Result), Decision) => {
-			let Output_Digest = Decision.Output_Digest.clone().unwrap_or_else(|| {
-				Hosted::Stage::Digest_Parts(&[
-					Result.Manifest_SHA256.as_str(),
-
-					Result.Sums_SHA256.as_str(),
-				])
-			});
+			let Output_Digest =
+				Decision.Output_Digest.clone().unwrap_or_else(|| {
+					Hosted::Stage::Digest_Parts(&[
+						Result.Manifest_SHA256.as_str(),
+						Result.Sums_SHA256.as_str(),
+					])
+				});
 
 			let mut Detail =
 				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
@@ -276,11 +269,8 @@ pub fn Stage_Package(
 
 	::Generator::Stage::Record(
 		"Maintain.Package",
-
 		"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -295,47 +285,40 @@ pub fn Stage_Package(
 /// only when the shared cache is enabled and no full/release/forced bypass
 /// scope is active, so uncached runs never mutate cache state.
 pub(super) fn Automatic_Prune_Active() -> bool {
-
 	Hosted::Cache::Enabled::Fn()
-
 		&& !crate::Validate::Incremental::Bypass_Active()
 }
 
 /// Run the automatic bounded package-cache prune for one successful stage when
 /// `Automatic_Prune_Active()` holds; best effort and never fails the stage.
-pub(super) fn Run_Automatic_Prune(Root:&Path) {
-
+pub(super) fn Run_Automatic_Prune(Root: &Path) {
 	if !Automatic_Prune_Active() {
 		return;
 	}
 
 	let _ = crate::Build::Package::Cache::Prune(
 		Root,
-
 		None,
-
 		crate::Build::Package::Cache::Maximum_Entries,
 	);
 }
 
 /// Copy, emit and verify an already derived package source.
 pub fn Stage_Source(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 ) -> Result<Outcome, String> {
-
 	Stage_Source_With_Decisions(Source, Plan).0
 }
 
 /// Copy, emit and verify one already derived package source and return the
 /// copy cache decision alongside the outcome (the package test seam).
 pub(super) fn Stage_Source_With_Decision(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 ) -> (Result<Outcome, String>, Copy_Decision) {
-
 	let (Outcome, Copy, _Stage) = Stage_Source_With_Decisions(Source, Plan);
 
 	(Outcome, Copy)
@@ -344,22 +327,18 @@ pub(super) fn Stage_Source_With_Decision(
 /// Copy, emit and verify one already derived package source and return both
 /// the copy and full-stage cache decisions (the package test seam).
 pub(super) fn Stage_Source_With_Decisions(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 ) -> (Result<Outcome, String>, Copy_Decision, Stage_Decision) {
-
 	let ((Outcome, Copy, Stage), Measured) = Hosted::Stage::Measure(|| {
 		Stage_Source_With_Decisions_Measured(Source, Plan)
 	});
 
 	crate::Performance::Metrics::Package::Record_Stage(
 		Stage.Cache,
-
 		Stage.Why,
-
 		Stage.Changed,
-
 		Measured.Wall_Millis,
 	);
 
@@ -368,11 +347,10 @@ pub(super) fn Stage_Source_With_Decisions(
 
 /// Measured body of `Stage_Source_With_Decisions`.
 fn Stage_Source_With_Decisions_Measured(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 ) -> (Result<Outcome, String>, Copy_Decision, Stage_Decision) {
-
 	let Package_Root = PathBuf::from(&Source.Package_Root);
 
 	let Previous = Read_Previous_Manifest(&Package_Root);
@@ -384,15 +362,15 @@ fn Stage_Source_With_Decisions_Measured(
 
 		Err(Why) => {
 			let Stage = Stage_Decision {
-				Cache:Decision.Cache,
+				Cache: Decision.Cache,
 
-				Why:Decision.Why,
+				Why: Decision.Why,
 
-				Input_Digest:None,
+				Input_Digest: None,
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:true,
+				Changed: true,
 			};
 
 			return (Err(Why), Decision, Stage);
@@ -416,29 +394,25 @@ fn Stage_Source_With_Decisions_Measured(
 
 	let mut Stage_Why = Decision.Why;
 
-	let mut Stage_Identity:Option<Hosted::Stage::Cache::Identity> = None;
+	let mut Stage_Identity: Option<Hosted::Stage::Cache::Identity> = None;
 
-	let mut Stage_Manager:Option<Hosted::Cache::Manager::Manager> = None;
+	let mut Stage_Manager: Option<Hosted::Cache::Manager::Manager> = None;
 
-	let mut Stage_Root:Option<PathBuf> = None;
+	let mut Stage_Root: Option<PathBuf> = None;
 
 	if let Some(Input) = Stage_Input.as_deref() {
 		if let Some(Root) = std::fs::canonicalize(&Source.Land_Root)
 			.ok()
 			.filter(|Each| Each.is_dir() && Each.file_name().is_some())
-
 		{
 			let Slot = format!(
 				"package-{}",
-
 				Hosted::Stage::Digest_Text(&Source.Package_Root)
 			);
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-package-stage",
-
 				&Slot,
-
 				Stage_Generator,
 			)
 			.With_Input(Input)
@@ -452,21 +426,14 @@ fn Stage_Source_With_Decisions_Measured(
 
 			let Probe = Hosted::Stage::Cache::Probe_Restore(
 				&Manager,
-
 				&Root,
-
 				&Identity,
-
 				|Outputs| {
 					Package_Outputs_Current(
 						Outputs,
-
 						&Manifest_Path,
-
 						&Sums_Path,
-
 						&App_Root_Text,
-
 						&Current_App_Digest,
 					)
 				},
@@ -485,35 +452,29 @@ fn Stage_Source_With_Decisions_Measured(
 					let Manifest =
 						serde_json::from_reader::<_, Package_Manifest>(
 							std::io::BufReader::new(
-								std::fs::File::open(&Manifest_Path).map_err(|Why| {
-									format!("read BUILD.json: {Why}")
-								})?,
+								std::fs::File::open(&Manifest_Path).map_err(
+									|Why| format!("read BUILD.json: {Why}"),
+								)?,
 							),
 						)
 						.map_err(|Why| format!("BUILD.json parse: {Why}"))?;
 
 					let Manifest_SHA256 = Manifest_Digest.to_ascii_uppercase();
 
-					let Sums_SHA256 =
-						Hosted::Digest::Stream::Read(&Sums_Path)
-							.map_err(|Why| {
-								format!("read SHA256SUMS.txt: {Why}")
-							})?
-							.0
-							.to_ascii_uppercase();
+					let Sums_SHA256 = Hosted::Digest::Stream::Read(&Sums_Path)
+						.map_err(|Why| format!("read SHA256SUMS.txt: {Why}"))?
+						.0
+						.to_ascii_uppercase();
 
 					let Verification = Verify::Verify_Package_Known(
 						Path::new(&Source.Package_Root),
-
 						&Files,
 					);
 
 					if !Verification.Verified {
 						return Err(format!(
 							"package verification failed for {}: {}",
-
 							Source.Package_Root,
-
 							Verification.Errors.join("; ")
 						));
 					}
@@ -522,7 +483,7 @@ fn Stage_Source_With_Decisions_Measured(
 						Manifest,
 						Manifest_SHA256,
 						Sums_SHA256,
-						Sums_Entries:Verification.Sums.Entries as usize,
+						Sums_Entries: Verification.Sums.Entries as usize,
 						Verification,
 					})
 				})();
@@ -530,23 +491,19 @@ fn Stage_Source_With_Decisions_Measured(
 				if let Ok(Outcome) = Hit {
 					let Output_Digest = Stage_Output_Digest(
 						&Outcome.Manifest_SHA256,
-
 						&Outcome.Sums_SHA256,
-
 						&App_Digest,
 					);
 
 					return (
 						Ok(Outcome),
-
 						Decision.clone(),
-
 						Stage_Decision {
-							Cache:Hosted::Stage::Cache_Status::Hit,
-							Why:Hosted::Stage::Why_Rebuilt::Current,
-							Input_Digest:Stage_Input.clone(),
-							Output_Digest:Some(Output_Digest),
-							Changed:false,
+							Cache: Hosted::Stage::Cache_Status::Hit,
+							Why: Hosted::Stage::Why_Rebuilt::Current,
+							Input_Digest: Stage_Input.clone(),
+							Output_Digest: Some(Output_Digest),
+							Changed: false,
 						},
 					);
 				}
@@ -574,11 +531,8 @@ fn Stage_Source_With_Decisions_Measured(
 			Some((Digest, Bytes, Manifest)) => {
 				let Candidate = Emit::Build_Manifest_With(
 					Source,
-
 					Plan,
-
 					&Manifest.Created_At,
-
 					Some(&Files),
 				)?;
 
@@ -586,7 +540,6 @@ fn Stage_Source_With_Decisions_Measured(
 
 				let Same = Text.len() as u64 == *Bytes
 					&& Hosted::Digest::Bytes::Fn(Text.as_bytes()).as_str()
-
 						== Digest.as_str();
 
 				if Same {
@@ -609,21 +562,19 @@ fn Stage_Source_With_Decisions_Measured(
 		if !Verification.Verified {
 			return Err(format!(
 				"package verification failed for {}: {}",
-
 				Source.Package_Root,
-
 				Verification.Errors.join("; ")
 			));
 		}
 
 		Ok(Outcome {
-			Manifest:Emitted.Manifest,
+			Manifest: Emitted.Manifest,
 
-			Manifest_SHA256:Emitted.Manifest_SHA256,
+			Manifest_SHA256: Emitted.Manifest_SHA256,
 
-			Sums_SHA256:Emitted.Sums_SHA256,
+			Sums_SHA256: Emitted.Sums_SHA256,
 
-			Sums_Entries:Emitted.Sums_Entries,
+			Sums_Entries: Emitted.Sums_Entries,
 
 			Verification,
 		})
@@ -633,36 +584,28 @@ fn Stage_Source_With_Decisions_Measured(
 		Ok(Outcome) => {
 			let Output_Digest = Stage_Output_Digest(
 				&Outcome.Manifest_SHA256,
-
 				&Outcome.Sums_SHA256,
-
 				&App_Digest,
 			);
 
-			if let (Some(Identity), Some(Manager), Some(Root)) = (
-				&Stage_Identity,
-
-				&Stage_Manager,
-
-				&Stage_Root,
-			) {
+			if let (Some(Identity), Some(Manager), Some(Root)) =
+				(&Stage_Identity, &Stage_Manager, &Stage_Root)
+			{
 				let Outputs = vec![
 					Hosted::Stage::Cache::Output {
-						At:Manifest_Path.display().to_string(),
+						At: Manifest_Path.display().to_string(),
 
-						Digest:Outcome.Manifest_SHA256.to_ascii_lowercase(),
+						Digest: Outcome.Manifest_SHA256.to_ascii_lowercase(),
 					},
-
 					Hosted::Stage::Cache::Output {
-						At:Sums_Path.display().to_string(),
+						At: Sums_Path.display().to_string(),
 
-						Digest:Outcome.Sums_SHA256.to_ascii_lowercase(),
+						Digest: Outcome.Sums_SHA256.to_ascii_lowercase(),
 					},
-
 					Hosted::Stage::Cache::Output {
-						At:Source.App_Root.clone(),
+						At: Source.App_Root.clone(),
 
-						Digest:App_Digest.clone(),
+						Digest: App_Digest.clone(),
 					},
 				];
 
@@ -671,11 +614,8 @@ fn Stage_Source_With_Decisions_Measured(
 
 				let Marker = Hosted::Stage::Cache::Marker::New(
 					"Maintain.Package.Stage",
-
 					Identity,
-
 					&Marker_Output_Digest,
-
 					Outputs,
 				);
 
@@ -686,53 +626,52 @@ fn Stage_Source_With_Decisions_Measured(
 
 			(
 				Ok(Outcome),
-
 				Decision,
-
 				Stage_Decision {
-					Cache:Stage_Cache,
-					Why:Stage_Why,
-					Input_Digest:Stage_Input,
-					Output_Digest:Some(Output_Digest),
-					Changed:true,
+					Cache: Stage_Cache,
+					Why: Stage_Why,
+					Input_Digest: Stage_Input,
+					Output_Digest: Some(Output_Digest),
+					Changed: true,
 				},
 			)
 		},
 
-		Err(Why) => (
-			Err(Why),
-
-			Decision,
-
-			Stage_Decision {
-				Cache:Stage_Cache,
-				Why:Stage_Why,
-				Input_Digest:Stage_Input,
-				Output_Digest:None,
-				Changed:true,
-			},
-		),
+		Err(Why) => {
+			(
+				Err(Why),
+				Decision,
+				Stage_Decision {
+					Cache: Stage_Cache,
+					Why: Stage_Why,
+					Input_Digest: Stage_Input,
+					Output_Digest: None,
+					Changed: true,
+				},
+			)
+		},
 	}
 }
 
 /// Semantic input digest of the full package stage.
 fn Stage_Input_Digest(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 
-	Copy_Input:&str,
+	Copy_Input: &str,
 ) -> String {
-
 	let Source_Digest = Hosted::Stage::Digest_Text(&format!("{:?}", Source));
 
 	let Plan_Projection =
-		serde_json::to_string(&Plan_Metadata::From_Plan(Plan)).unwrap_or_default();
+		serde_json::to_string(&Plan_Metadata::From_Plan(Plan))
+			.unwrap_or_default();
 
 	let Plan_Digest = Hosted::Stage::Digest_Text(&Plan_Projection);
 
 	let Product_Digest =
-		match ::CodegenProduct::Product::Read::Fn(Path::new(&Source.Land_Root)) {
+		match ::CodegenProduct::Product::Read::Fn(Path::new(&Source.Land_Root))
+		{
 			Ok(Document) => Hosted::Stage::Digest_Text(&Document.Text),
 
 			Err(_) => String::from("absent"),
@@ -740,33 +679,25 @@ fn Stage_Input_Digest(
 
 	Hosted::Stage::Digest_Parts(&[
 		"land.package-stage-input/1",
-
 		&Source_Digest,
-
 		Copy_Input,
-
 		&Plan_Digest,
-
 		&Product_Digest,
 	])
 }
 
 /// Semantic output digest of the full package stage.
 fn Stage_Output_Digest(
-	Manifest_SHA256:&str,
+	Manifest_SHA256: &str,
 
-	Sums_SHA256:&str,
+	Sums_SHA256: &str,
 
-	App_Digest:&str,
+	App_Digest: &str,
 ) -> String {
-
 	Hosted::Stage::Digest_Parts(&[
 		"land.package-stage-output/1",
-
 		Manifest_SHA256,
-
 		Sums_SHA256,
-
 		App_Digest,
 	])
 }
@@ -774,17 +705,16 @@ fn Stage_Output_Digest(
 /// Verify the recorded package stage outputs against the current files and
 /// the copy stage's content-addressed app-tree digest.
 fn Package_Outputs_Current(
-	Outputs:&[Hosted::Stage::Cache::Output],
+	Outputs: &[Hosted::Stage::Cache::Output],
 
-	Manifest_Path:&Path,
+	Manifest_Path: &Path,
 
-	Sums_Path:&Path,
+	Sums_Path: &Path,
 
-	App_Root:&str,
+	App_Root: &str,
 
-	App_Digest:&str,
+	App_Digest: &str,
 ) -> Hosted::Stage::Cache::Output_State {
-
 	if Outputs.is_empty() {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -837,7 +767,9 @@ fn Package_Outputs_Current(
 						}
 					},
 
-					Err(_) => return Hosted::Stage::Cache::Output_State::Missing,
+					Err(_) => {
+						return Hosted::Stage::Cache::Output_State::Missing;
+					},
 				}
 			},
 
@@ -857,9 +789,8 @@ fn Package_Outputs_Current(
 /// Read the previous manifest digest, byte length and parsed record when
 /// present.
 fn Read_Previous_Manifest(
-	Package_Root:&Path,
+	Package_Root: &Path,
 ) -> Option<(String, u64, Package_Manifest)> {
-
 	let Manifest_Path = Package_Root.join(Manifest_File);
 
 	let (Digest, Bytes) = Hosted::Digest::Stream::Read(&Manifest_Path).ok()?;
@@ -875,8 +806,7 @@ fn Read_Previous_Manifest(
 }
 
 /// Keep only file rows (dropping directory rows) as a relative-path map.
-fn Files_From_Rows(Rows:&[(String, String)]) -> BBTreeMap<String, String> {
-
+fn Files_From_Rows(Rows: &[(String, String)]) -> BBTreeMap<String, String> {
 	Rows.iter()
 		.filter(|(_, SHA)| SHA.as_str() != "directory")
 		.map(|(Relative, SHA)| (Relative.clone(), SHA.clone()))
@@ -885,20 +815,18 @@ fn Files_From_Rows(Rows:&[(String, String)]) -> BBTreeMap<String, String> {
 
 /// Materialize without a usable cache entry and capture the current rows.
 fn Materialize_Uncached(
-	Source:&Package_Source,
+	Source: &Package_Source,
 ) -> (Result<Materialized, String>, Copy::Stats) {
-
 	match Copy::Fn_With_Plan(Source) {
 		Ok((Stats, Plan)) => {
 			let (Rows, Tree) = Digest::Plan_Output_Rows(&Plan);
 
 			(
 				Ok(Materialized {
-					Files:Files_From_Rows(&Rows),
+					Files: Files_From_Rows(&Rows),
 
-					App_Digest:Tree,
+					App_Digest: Tree,
 				}),
-
 				Stats,
 			)
 		},
@@ -917,14 +845,12 @@ fn Materialize_Uncached(
 /// or unfingerprintable input runs the incremental copy uncached so its own
 /// error remains the reported cause.
 fn Materialize(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 ) -> (Result<Materialized, String>, Copy_Decision) {
-
 	let (
 		(Outcome, Cache, Why, Input_Digest, Output_Digest, Changed, Stats),
-
 		Measured,
 	) = Hosted::Stage::Measure(|| {
 		let Root = std::fs::canonicalize(&Source.Land_Root)
@@ -936,17 +862,11 @@ fn Materialize(
 
 			return (
 				Outcome,
-
 				Hosted::Stage::Cache_Status::Skip,
-
 				Hosted::Stage::Why_Rebuilt::Uncacheable,
-
 				None,
-
 				None,
-
 				true,
-
 				Stats,
 			);
 		};
@@ -956,17 +876,11 @@ fn Materialize(
 
 			return (
 				Outcome,
-
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Cache_Disabled,
-
 				None,
-
 				None,
-
 				true,
-
 				Stats,
 			);
 		}
@@ -979,17 +893,11 @@ fn Materialize(
 
 				return (
 					Outcome,
-
 					Hosted::Stage::Cache_Status::Skip,
-
 					Hosted::Stage::Why_Rebuilt::Uncacheable,
-
 					None,
-
 					None,
-
 					true,
-
 					Stats,
 				);
 			},
@@ -1002,9 +910,7 @@ fn Materialize(
 
 		let Identity = Hosted::Stage::Cache::Identity::New(
 			"maintain-package-copy",
-
 			&Slot,
-
 			Generator,
 		)
 		.With_Input(&Input_Digest)
@@ -1012,7 +918,7 @@ fn Materialize(
 
 		let Manager = Hosted::Stage::Cache::Manager_Of(&Root);
 
-		let Captured:std::cell::RefCell<Option<Vec<(String, String)>>> =
+		let Captured: std::cell::RefCell<Option<Vec<(String, String)>>> =
 			std::cell::RefCell::new(None);
 
 		let Decision =
@@ -1023,44 +929,42 @@ fn Materialize(
 		let (Existing, App_Digest) = match Captured.borrow().as_ref() {
 			Some(Rows) => (Files_From_Rows(Rows), Digest::Rows_Digest(Rows)),
 
-			None => (
-				Copy::Existing_Files(Path::new(&Source.App_Root)),
-
-				Digest::Output(Path::new(&Source.App_Root)).unwrap_or_default(),
-			),
+			None => {
+				(
+					Copy::Existing_Files(Path::new(&Source.App_Root)),
+					Digest::Output(Path::new(&Source.App_Root))
+						.unwrap_or_default(),
+				)
+			},
 		};
 
 		if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
-			let Reused_Bytes:u64 = Existing
+			let Reused_Bytes: u64 = Existing
 				.keys()
 				.filter_map(|Relative| {
-					std::fs::metadata(Path::new(&Source.App_Root).join(Relative))
-						.ok()
+					std::fs::metadata(
+						Path::new(&Source.App_Root).join(Relative),
+					)
+					.ok()
 				})
 				.map(|Meta| Meta.len())
 				.sum();
 
 			let Stats = Copy::Stats {
-				Reused:Existing.len(),
-				Copied:0,
-				Removed:0,
+				Reused: Existing.len(),
+				Copied: 0,
+				Removed: 0,
 				Reused_Bytes,
-				Copied_Bytes:0,
+				Copied_Bytes: 0,
 			};
 
 			return (
-				Ok(Materialized { Files:Existing, App_Digest }),
-
+				Ok(Materialized { Files: Existing, App_Digest }),
 				Hosted::Stage::Cache_Status::Hit,
-
 				Hosted::Stage::Why_Rebuilt::Current,
-
 				Some(Input_Digest),
-
 				Some(Marker.Output_Digest.clone()),
-
 				false,
-
 				Stats,
 			);
 		}
@@ -1072,9 +976,9 @@ fn Materialize(
 				let (Rows, Tree) = Digest::Plan_Output_Rows(&Copy_Plan);
 
 				let Outputs = vec![Hosted::Stage::Cache::Output {
-					At:Source.App_Root.clone(),
+					At: Source.App_Root.clone(),
 
-					Digest:Tree.clone(),
+					Digest: Tree.clone(),
 				}];
 
 				let Output_Digest =
@@ -1082,11 +986,8 @@ fn Materialize(
 
 				let Marker = Hosted::Stage::Cache::Marker::New(
 					"Maintain.Package.Copy",
-
 					&Identity,
-
 					&Output_Digest,
-
 					Outputs,
 				);
 
@@ -1096,13 +997,11 @@ fn Materialize(
 
 				(
 					Ok(Materialized {
-						Files:Files_From_Rows(&Rows),
+						Files: Files_From_Rows(&Rows),
 
-						App_Digest:Tree,
+						App_Digest: Tree,
 					}),
-
 					Some(Output_Digest),
-
 					Stats,
 				)
 			},
@@ -1117,21 +1016,13 @@ fn Materialize(
 
 	crate::Performance::Metrics::Package::Record_Copy(
 		Cache,
-
 		Why,
-
 		Changed,
-
 		Stats.Reused as u64,
-
 		Stats.Copied as u64,
-
 		Stats.Removed as u64,
-
 		Stats.Reused_Bytes,
-
 		Stats.Copied_Bytes,
-
 		Measured.Wall_Millis,
 	);
 
@@ -1165,23 +1056,19 @@ fn Materialize(
 
 	::Generator::Stage::Record(
 		"Maintain.Package.Copy",
-
 		"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
-
 		Measured,
-
 		Detail,
 	);
 
 	(
 		Outcome,
-
 		Copy_Decision {
 			Cache,
 			Why,
-			Reused:Stats.Reused,
-			Copied:Stats.Copied,
-			Removed:Stats.Removed,
+			Reused: Stats.Reused,
+			Copied: Stats.Copied,
+			Removed: Stats.Removed,
 			Input_Digest,
 		},
 	)
@@ -1190,14 +1077,13 @@ fn Materialize(
 /// Digest of the copy-relevant configuration: package source shape, labels,
 /// resource destinations, output roots and the canonical plan staging shape.
 fn Configuration(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 ) -> String {
-
 	let Map = match Source.Map.as_object() {
 		Some(Entries) => {
-			let mut Sorted:Vec<(&String, &serde_json::Value)> =
+			let mut Sorted: Vec<(&String, &serde_json::Value)> =
 				Entries.iter().collect();
 
 			Sorted.sort_by(|Left, Right| Left.0.cmp(Right.0));
@@ -1207,7 +1093,6 @@ fn Configuration(
 				.map(|(Key, Value)| {
 					format!(
 						"{Key}\t{}",
-
 						Value
 							.as_str()
 							.map(str::to_string)
@@ -1226,45 +1111,26 @@ fn Configuration(
 
 	::Generator::Provenance::Digest::Configuration_Digest(&[
 		("stage", "maintain-package-copy"),
-
 		("source", Source.Source.as_str()),
-
 		("buildKind", Source.Build_Kind.as_str()),
-
 		("variant", Source.Variant.as_str()),
-
 		("flavor", Source.Flavor.as_str()),
-
 		("profile", Source.Profile.as_str()),
-
 		("target", Source.Target.as_str()),
-
 		("mapKind", Source.Map_Kind.as_str()),
-
 		("map", Map.as_str()),
-
 		("packageRoot", Source.Package_Root.as_str()),
-
 		("appRoot", Source.App_Root.as_str()),
-
 		("executable", Executable),
-
 		("node", Source.Node.Name.as_str()),
-
 		("staging", Plan.Staging.as_str()),
-
 		("outDir", Plan.Out_Directory.as_str()),
-
 		("shell", Plan.Shell.as_str()),
-
 		("cargoProfile", Plan.Cargo_Profile.as_str()),
 	])
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 

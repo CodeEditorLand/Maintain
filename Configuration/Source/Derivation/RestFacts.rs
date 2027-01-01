@@ -38,39 +38,36 @@ use Hosted::Derivation::{
 /// Typed input of the RestFacts derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 /// Typed in-memory output of the RestFacts derivation.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+	pub Fresh: bool,
 
-	pub Fresh:bool,
+	pub Tables: usize,
 
-	pub Tables:usize,
+	pub Rows: usize,
 
-	pub Rows:usize,
+	pub Files: usize,
 
-	pub Files:usize,
-
-	pub Problems:Vec<String>,
+	pub Problems: Vec<String>,
 }
 
 /// The RestFacts domain registered with `Hosted::Derivation`.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
 
-	const ID:&'static str = "Maintain.RestFacts";
+	const ID: &'static str = "Maintain.RestFacts";
 
-	const VERSION:&'static str = "1";
+	const VERSION: &'static str = "1";
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		let mut Fp = Fingerprint::New();
 
 		Fp.Text(Self::ID);
@@ -84,10 +81,8 @@ impl DerivationDomain for Domain {
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
-
 					format!(
 						"{Why} (regenerate: {})",
-
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -106,10 +101,8 @@ impl DerivationDomain for Domain {
 			.map_err(|Why| {
 				Error::Input(
 					Self::ID,
-
 					format!(
 						"store snapshot: {Why} (regenerate: {})",
-
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -117,40 +110,25 @@ impl DerivationDomain for Domain {
 
 		for Name in [
 			"Service",
-
 			"Consumer",
-
 			"Channel",
-
 			"Schema",
-
 			"Proxy",
-
 			"Condition",
-
 			"Command",
-
 			"Keybinding",
-
 			"ExtensionPoint",
-
 			"Menu",
-
 			"StateFamily",
-
 			"Event",
-
 			"Surface",
-
 			"Mined",
 		] {
 			let Digest = Store_Snapshot.Digest(Name).map_err(|Why| {
 				Error::Input(
 					Self::ID,
-
 					format!(
 						"store table {Name}: {Why} (regenerate: {})",
-
 						::Generator::Fact::Regen_Instruction()
 					),
 				)
@@ -165,18 +143,18 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		_Context:&Context<'_>,
+		_Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Report = ::Facts::Check::Fn(&Input.Root, false);
 
 		Ok(Output {
-			Fresh:Report.Fresh,
-			Tables:Report.Tables,
-			Rows:Report.Rows,
-			Files:Report.Files,
-			Problems:Report
+			Fresh: Report.Fresh,
+			Tables: Report.Tables,
+			Rows: Report.Rows,
+			Files: Report.Files,
+			Problems: Report
 				.Problems
 				.iter()
 				.map(|Each| format!("[{}] {}", Each.Code, Each.Detail))
@@ -185,11 +163,11 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Provenance(
-		_Input:&Self::Input,
+		_Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Certificate,
+		Certificate: &mut Certificate,
 	) {
 		Certificate.Generator = String::from("Maintain.RestFacts");
 
@@ -202,7 +180,6 @@ impl DerivationDomain for Domain {
 
 		Certificate.Metadata.insert(
 			String::from("Fresh"),
-
 			serde_json::Value::Bool(Output.Fresh),
 		);
 
@@ -221,27 +198,26 @@ impl DerivationDomain for Domain {
 		for Problem in &Output.Problems {
 			Certificate.Findings.push(Hosted::Derivation::Finding::New(
 				Self::ID,
-
 				Severity::Error,
-
 				"facts-stale",
-
 				Problem.clone(),
-
 				None,
 			));
 		}
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(_Input:&Self::Input, _Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(
+		_Input: &Self::Input,
+		_Output: &Self::Output,
+	) -> Vec<Artifact> {
 		Vec::new()
 	}
 }

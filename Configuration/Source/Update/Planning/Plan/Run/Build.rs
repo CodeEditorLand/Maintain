@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Resolved>, <Targets>, <Ecosystem>, <Intent>) ->
-//!   Type<Plan::PlanningPlanRow>`: builds the ordered actions, refusals and notes one
-//!   mode and one intent decide, reading the manifests, the lock file and the
-//!   policy.
+//!   Type<Plan::PlanningPlanRow>`: builds the ordered actions, refusals and
+//!   notes one mode and one intent decide, reading the manifests, the lock file
+//!   and the policy.
 //! - `MUST` read only: a plan names writes and never performs one (mechanism:
 //!   no write call in this file).
 //! - `MUST` take modes from `Policy::Mode::PolicyModeEnum` and intents from
 //!   `Intent::ModelIntent`, never a string (mechanism: parameter types).
-//! - `MUST` record every entry seen and left alone as a `Refusal::ModelRefusal` with
-//!   its reason (mechanism: `Util::Record::Fn` calls `Refuse::Fn`).
+//! - `MUST` record every entry seen and left alone as a `Refusal::ModelRefusal`
+//!   with its reason (mechanism: `Util::Record::Fn` calls `Refuse::Fn`).
 //! - `MUST` take a chained dependency's version from `registry.effectiveLatest`
 //!   or leave it alone with a note (mechanism:
 //!   `Manifest::Cargo::Governed::Fn`).
@@ -63,27 +63,26 @@ pub mod Write;
 /// Returns `Err` when the lock file cannot be read, or `Enum::Refused` when
 /// the intent is `Pin` under `outdated` mode.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::ManifestManifest],
+	Targets: &[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::ManifestKindEnum>,
+	Ecosystem: Option<Kind::ManifestKindEnum>,
 
-	Intent:Intent::ModelIntent,
+	Intent: Intent::ModelIntent,
 ) -> ErrorResultType<PlanningPlanRow> {
-
 	let mut Out = PlanningPlanRow {
-		Actions:Vec::new(),
+		Actions: Vec::new(),
 
-		Mode:Resolved.Mode,
+		Mode: Resolved.Mode,
 
-		Notes:Vec::new(),
+		Notes: Vec::new(),
 
-		Refusals:Vec::new(),
+		Refusals: Vec::new(),
 
-		Summary:String::new(),
+		Summary: String::new(),
 	};
 
 	match Intent {
@@ -106,7 +105,7 @@ pub fn Fn(
 				.to_string();
 
 			Out.Notes.push(Note::ModelNote {
-				Text:"mode outdated: install the committed tree before \
+				Text: "mode outdated: install the committed tree before \
 				      updating anything"
 					.to_string(),
 			});
@@ -141,11 +140,8 @@ pub fn Fn(
 
 	Out.Summary = format!(
 		"{}: {} action(s), {} refusal(s)",
-
 		Resolved.Mode,
-
 		Out.Actions.len(),
-
 		Out.Refusals.len()
 	);
 
@@ -154,16 +150,8 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
-use ::Manifest::{
-	Cargo,
-	Kind,
-	Lock,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
+use ::Manifest::{Cargo, Kind, Lock};
 
 use crate::{
 	Policy::Mode,
@@ -171,10 +159,7 @@ use crate::{
 		Contract::Ecosystem,
 		Planning::{
 			Plan::{
-				Model::{
-					Intent,
-					Note,
-				},
+				Model::{Intent, Note},
 				PlanningPlanRow,
 			},
 			Refuse,

@@ -2,154 +2,120 @@
 //!
 //! ## Contract
 //!
-//! - Canonical owner: `Maintain::Functionality::{Catalog, Validate, Measure}` and
-//!   `Maintain::Functionality::Claims::{Validate_All, Validate_Claim_Rows, Unresolved_Anchor_Rows}`
-//!   over `Carrier::FunctionalityModel` (`Functionality = Container<FunctionalityKind>`,
-//!   `FunctionalityRegistry = Container<FunctionalityRegistryKind>`, closed
-//!   `FunctionalityFamily`/`FunctionalityPlane`/`FunctionalityPrimitive`/`FunctionalityGeneration`).
-//! - Fails closed on: duplicate functionality IDs, empty ID/name/owner/source/capability, closed
-//!   family/plane/primitive label drift, rows in `Missing`/`Stub`/`FallbackOnly` state without an
-//!   explicit `Placeholder` Container, orphan or mismatched placeholders, missing evidence anchors,
-//!   duplicate `(Kind, Subject)` claims and unresolved generator/derivation gate anchors.
-//! - Emits and asserts the procedural contract coverage (`Carrier::Contract_Law_Rows`,
-//!   `Contract_Coverage`, `Contract_Law_Coverage`): closed-family round-trip rows derived from
-//!   `Define_Closed_Module!` metadata across core Carrier, Ontology and Functionality families,
-//!   FunctionalityRegistry→TypeRegistry descriptor projection, absence, measurement additivity
-//!   and coverage monotonicity; incomplete required contract law coverage fails closed.
-//! - Reports the Container single-unit measurement (`Count`, `Weight`, `Coverage`, `Fulfillment`,
-//!   `Support_Score`, `Disabled`) from `Functionality::Measure()`; every quantity is
-//!   `ContainerCount`/`ContainerRatio`/`ContainerScore` and the ratio denominators equal the
-//!   measured Container count.
-//! - Covers the persisted `Store::Derived::Kind::FunctionalityRegistry` projection owned by
-//!   `Derivation::Functionality`: the declared v2 schema (`Producer Maintain.Functionality`,
-//!   canonical slot set and descriptors), every canonical derived row (schema, row, typed
-//!   rebuild, duplicate key, `Codec` encode/decode round trip), the row-count equality with
-//!   `Functionality::Catalog`, and, when `Target/Knowledge.redb` exists, equality of the
-//!   persisted rows with the fresh derivation (publish idempotence is exercised by the Store
-//!   `Derived` test and by the write-if-changed `Publish_Rows` owner).
-//! - Registered in `Validate/Check.rs` and `Registry::Validators` as `functionality-registry`;
-//!   the Gate row `FunctionalityRegistryCheck` in `Registry::Derivation_Gates` runs `Gate`, so the
-//!   validator is reachable from `Maintain Validate` and `Gate::Fn`.
+//! - Canonical owner: `Maintain::Functionality::{Catalog, Validate, Measure}`
+//!   and `Maintain::Functionality::Claims::{Validate_All, Validate_Claim_Rows,
+//!   Unresolved_Anchor_Rows}` over `Carrier::FunctionalityModel`
+//!   (`Functionality = Container<FunctionalityKind>`, `FunctionalityRegistry =
+//!   Container<FunctionalityRegistryKind>`, closed
+//!   `FunctionalityFamily`/`FunctionalityPlane`/`FunctionalityPrimitive`/
+//!   `FunctionalityGeneration`).
+//! - Fails closed on: duplicate functionality IDs, empty
+//!   ID/name/owner/source/capability, closed family/plane/primitive label
+//!   drift, rows in `Missing`/`Stub`/`FallbackOnly` state without an explicit
+//!   `Placeholder` Container, orphan or mismatched placeholders, missing
+//!   evidence anchors, duplicate `(Kind, Subject)` claims and unresolved
+//!   generator/derivation gate anchors.
+//! - Emits and asserts the procedural contract coverage
+//!   (`Carrier::Contract_Law_Rows`, `Contract_Coverage`,
+//!   `Contract_Law_Coverage`): closed-family round-trip rows derived from
+//!   `Define_Closed_Module!` metadata across core Carrier, Ontology and
+//!   Functionality families, FunctionalityRegistry→TypeRegistry descriptor
+//!   projection, absence, measurement additivity and coverage monotonicity;
+//!   incomplete required contract law coverage fails closed.
+//! - Reports the Container single-unit measurement (`Count`, `Weight`,
+//!   `Coverage`, `Fulfillment`, `Support_Score`, `Disabled`) from
+//!   `Functionality::Measure()`; every quantity is
+//!   `ContainerCount`/`ContainerRatio`/`ContainerScore` and the ratio
+//!   denominators equal the measured Container count.
+//! - Covers the persisted `Store::Derived::Kind::FunctionalityRegistry`
+//!   projection owned by `Derivation::Functionality`: the declared v2 schema
+//!   (`Producer Maintain.Functionality`, canonical slot set and descriptors),
+//!   every canonical derived row (schema, row, typed rebuild, duplicate key,
+//!   `Codec` encode/decode round trip), the row-count equality with
+//!   `Functionality::Catalog`, and, when `Target/Knowledge.redb` exists,
+//!   equality of the persisted rows with the fresh derivation (publish
+//!   idempotence is exercised by the Store `Derived` test and by the
+//!   write-if-changed `Publish_Rows` owner).
+//! - Registered in `Validate/Check.rs` and `Registry::Validators` as
+//!   `functionality-registry`; the Gate row `FunctionalityRegistryCheck` in
+//!   `Registry::Derivation_Gates` runs `Gate`, so the validator is reachable
+//!   from `Maintain Validate` and `Gate::Fn`.
 //!
 //! ## Limits
 //!
-//! - Static projection over Maintain owner tables plus pure typed row algebra; no compile,
-//!   regeneration or runtime probe.
+//! - Static projection over Maintain owner tables plus pure typed row algebra;
+//!   no compile, regeneration or runtime probe.
 
 /// Closed functionality family labels (must equal `FunctionalityFamily::ALL`).
-pub const Closed_Families:&[&str] = &[
+pub const Closed_Families: &[&str] = &[
 	"Command",
-
 	"Query",
-
 	"Handler",
-
 	"Provider",
-
 	"Service",
-
 	"Effect",
-
 	"State",
-
 	"View",
-
 	"Renderer",
-
 	"Compiler",
-
 	"Scheduler",
-
 	"Transport",
-
 	"Validator",
-
 	"Generator",
-
 	"Test",
-
 	"Tooling",
-
 	"Build",
-
 	"Projection",
-
 	"Store",
-
 	"Resolver",
-
 	"Channel",
-
 	"Policy",
-
 	"Extension",
-
 	"Agency",
-
 	"Workbench",
-
 	"Component",
-
 	"Format",
-
 	"Documentation",
 ];
 
 /// Closed functionality plane labels (must equal `FunctionalityPlane::ALL`).
-pub const Closed_Planes:&[&str] = &["Build", "Product", "Crate", "Element", "Substrate"];
+pub const Closed_Planes: &[&str] =
+	&["Build", "Product", "Crate", "Element", "Substrate"];
 
-/// Closed functionality primitive labels (must equal `FunctionalityPrimitive::ALL`).
-pub const Closed_Primitives:&[&str] = &[
+/// Closed functionality primitive labels (must equal
+/// `FunctionalityPrimitive::ALL`).
+pub const Closed_Primitives: &[&str] = &[
 	"Container",
-
 	"Link",
-
 	"Facet",
-
 	"Channel",
-
 	"Placeholder",
-
 	"Atom",
-
 	"Measurement",
-
 	"Queue",
-
 	"Lane",
-
 	"Scheduler",
-
 	"Cache",
-
 	"Store",
-
 	"Validator",
-
 	"Gate",
-
 	"Generator",
-
 	"Projector",
-
 	"Resolver",
-
 	"Cursor",
-
 	"Router",
-
 	"Dispatcher",
 ];
 
 /// Expected entity label of a Functionality Placeholder Container.
-pub const Placeholder_Expected:&str = "Functionality";
+pub const Placeholder_Expected: &str = "Functionality";
 
 /// Expected owning Container of a Functionality Placeholder Container.
-pub const Placeholder_Expected_Container:&str = "FunctionalityRegistry";
+pub const Placeholder_Expected_Container: &str = "FunctionalityRegistry";
 
-/// Placeholder state required for one Functionality lifecycle state, or `None` when implemented.
-pub fn Placeholder_State(State:NoticeStatus::Enum) -> Option<&'static str> {
-
+/// Placeholder state required for one Functionality lifecycle state, or `None`
+/// when implemented.
+pub fn Placeholder_State(State: NoticeStatus::Enum) -> Option<&'static str> {
 	match State {
 		NoticeStatus::Enum::Missing => Some("Missing"),
 
@@ -161,15 +127,19 @@ pub fn Placeholder_State(State:NoticeStatus::Enum) -> Option<&'static str> {
 	}
 }
 
-/// Builds the explicit Placeholder Containers for functionality rows in Missing/Stub/FallbackOnly states.
-pub fn Placeholders(Rows:&[Functionality]) -> Vec<Placeholder> {
-
-	let mut Out:Vec<Placeholder> = Vec::new();
+/// Builds the explicit Placeholder Containers for functionality rows in
+/// Missing/Stub/FallbackOnly states.
+pub fn Placeholders(Rows: &[Functionality]) -> Vec<Placeholder> {
+	let mut Out: Vec<Placeholder> = Vec::new();
 
 	for Row in Rows {
-		let Some(Required_State) = Placeholder_State(Row.Body.State) else { continue; };
+		let Some(Required_State) = Placeholder_State(Row.Body.State) else {
+			continue;
+		};
 
-		let Some(State) = PlaceholderState::From_Str(Required_State) else { continue; };
+		let Some(State) = PlaceholderState::From_Str(Required_State) else {
+			continue;
+		};
 
 		let Fallback = match Row.Body.State {
 			NoticeStatus::Enum::FallbackOnly => Row.Body.Source.clone(),
@@ -178,32 +148,31 @@ pub fn Placeholders(Rows:&[Functionality]) -> Vec<Placeholder> {
 		};
 
 		let Body = PlaceholderFields::Struct {
-			Slot:Row.Body.ID.clone(),
+			Slot: Row.Body.ID.clone(),
 
-			Expected:String::from(Placeholder_Expected),
+			Expected: String::from(Placeholder_Expected),
 
-			ExpectedContainer:String::from(Placeholder_Expected_Container),
+			ExpectedContainer: String::from(Placeholder_Expected_Container),
 
 			State,
 
-			Resolution:String::new(),
+			Resolution: String::new(),
 
 			Fallback,
 
-			Required:true,
+			Required: true,
 
-			Cardinality:String::from("1"),
+			Cardinality: String::from("1"),
 
-			Constraints:String::new(),
+			Constraints: String::new(),
 
-			Origin:Default::default(),
+			Origin: Default::default(),
 
-			Provenance:Row.Body.Source.clone(),
+			Provenance: Row.Body.Source.clone(),
 		};
 
 		Out.push(Placeholder::From_Body(
 			format!("Placeholder:{}", Row.Body.ID),
-
 			Body,
 		));
 	}
@@ -212,36 +181,35 @@ pub fn Placeholders(Rows:&[Functionality]) -> Vec<Placeholder> {
 }
 
 /// Refuses a label outside a closed family label set.
-pub fn Label_Error(Label:&str, Field:&str, Closed:&[&str]) -> Option<String> {
-
+pub fn Label_Error(
+	Label: &str,
+	Field: &str,
+	Closed: &[&str],
+) -> Option<String> {
 	match Closed.contains(&Label) {
 		true => None,
 
-		false => Some(format!(
-			"functionality-registry: {Field} label `{Label}` is outside the closed set"
-		)),
+		false => {
+			Some(format!(
+				"functionality-registry: {Field} label `{Label}` is outside the closed set"
+			))
+		},
 	}
 }
 
-/// Verifies the closed family/plane/primitive label sets round-trip against the canonical enums.
+/// Verifies the closed family/plane/primitive label sets round-trip against the
+/// canonical enums.
 pub fn Check_Closed_Labels() -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Errors:Vec<String> = Vec::new();
+	let Families: Vec<&str> =
+		FunctionalityFamily::ALL.iter().map(|Each| Each.As_Str()).collect();
 
-	let Families:Vec<&str> = FunctionalityFamily::ALL
-		.iter()
-		.map(|Each| Each.As_Str())
-		.collect();
+	let Planes: Vec<&str> =
+		FunctionalityPlane::ALL.iter().map(|Each| Each.As_Str()).collect();
 
-	let Planes:Vec<&str> = FunctionalityPlane::ALL
-		.iter()
-		.map(|Each| Each.As_Str())
-		.collect();
-
-	let Primitives:Vec<&str> = FunctionalityPrimitive::ALL
-		.iter()
-		.map(|Each| Each.As_Str())
-		.collect();
+	let Primitives: Vec<&str> =
+		FunctionalityPrimitive::ALL.iter().map(|Each| Each.As_Str()).collect();
 
 	if Families.as_slice() != Closed_Families {
 		Errors.push(String::from(
@@ -288,16 +256,16 @@ pub fn Check_Closed_Labels() -> Vec<String> {
 	Errors
 }
 
-/// Enforces duplicate IDs, required fields, closed labels, evidence anchors and Placeholder coverage.
+/// Enforces duplicate IDs, required fields, closed labels, evidence anchors and
+/// Placeholder coverage.
 pub fn Check_Functionality_Rows(
-	Rows:&[Functionality],
+	Rows: &[Functionality],
 
-	Placeholders:&[Placeholder],
+	Placeholders: &[Placeholder],
 ) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Errors:Vec<String> = Vec::new();
-
-	let mut Seen:BBTreeMap<String, ()> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, ()> = BBTreeMap::new();
 
 	for Row in Rows {
 		if let Err(Why) = Row.Validate() {
@@ -307,7 +275,6 @@ pub fn Check_Functionality_Rows(
 		if Seen.insert(Row.Body.ID.clone(), ()).is_some() {
 			Errors.push(format!(
 				"functionality-registry: duplicate functionality id `{}`",
-
 				Row.Body.ID
 			));
 		}
@@ -315,16 +282,13 @@ pub fn Check_Functionality_Rows(
 		if Row.Body.Evidence.trim().is_empty() {
 			Errors.push(format!(
 				"functionality-registry: `{}` has no evidence anchor",
-
 				Row.Body.ID
 			));
 		}
 
 		for (Label, Field, Closed) in [
 			(Row.Body.Family.As_Str(), "family", Closed_Families),
-
 			(Row.Body.Plane.As_Str(), "plane", Closed_Planes),
-
 			(Row.Body.Primitive.As_Str(), "primitive", Closed_Primitives),
 		] {
 			if let Some(Error) = Label_Error(Label, Field, Closed) {
@@ -336,9 +300,8 @@ pub fn Check_Functionality_Rows(
 			continue;
 		};
 
-		let Matching = Placeholders
-			.iter()
-			.find(|Each| Each.Body.Slot == Row.Body.ID);
+		let Matching =
+			Placeholders.iter().find(|Each| Each.Body.Slot == Row.Body.ID);
 
 		let Some(Placeholder) = Matching else {
 			Errors.push(format!(
@@ -365,7 +328,8 @@ pub fn Check_Functionality_Rows(
 		}
 
 		if Placeholder.Body.Expected != Placeholder_Expected
-			|| Placeholder.Body.ExpectedContainer != Placeholder_Expected_Container
+			|| Placeholder.Body.ExpectedContainer
+				!= Placeholder_Expected_Container
 			|| !Placeholder.Body.Required
 		{
 			Errors.push(format!(
@@ -404,9 +368,10 @@ pub fn Check_Functionality_Rows(
 }
 
 /// Validates the canonical FunctionalityRegistry derived rows and declaration.
-pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<String> {
-
-	let mut Errors:Vec<String> = Vec::new();
+pub fn Check_Derived_Rows(
+	Rows: &[Store::Derived::Row::DerivedRowType],
+) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
 	let Kind = Store::Derived::Kind::DerivedKindEnum::FunctionalityRegistry;
 
@@ -432,11 +397,8 @@ pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<St
 
 	for Required in [
 		Slot::Enum::Identity,
-
 		Slot::Enum::Body,
-
 		Slot::Enum::Status,
-
 		Slot::Enum::Origin,
 	] {
 		if !Slots.contains(&Required) {
@@ -452,39 +414,43 @@ pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<St
 		));
 	}
 
-	let mut Seen:BBTreeMap<String, ()> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, ()> = BBTreeMap::new();
 
 	for Row in Rows {
 		if Row.Kind != Kind {
 			Errors.push(format!(
 				"functionality-registry: derived row `{}` belongs to kind `{}`",
-
 				Row.Key,
-
 				Row.Kind.Name()
 			));
 		}
 
 		if let Err(Why) = Row.Validate() {
-			Errors.push(format!("functionality-registry: derived row `{}`: {Why}", Row.Key));
+			Errors.push(format!(
+				"functionality-registry: derived row `{}`: {Why}",
+				Row.Key
+			));
 		}
 
 		if let Err(Why) = Store::Derived::Schema::Validate::Fn(Row) {
 			Errors.push(format!(
 				"functionality-registry: derived row `{}` schema: {Why}",
-
 				Row.Key
 			));
 		}
 
-		if let Err(Why) = crate::Derivation::Functionality::Functionality_From_Row(Row) {
-			Errors.push(format!("functionality-registry: derived row `{}`: {Why}", Row.Key));
+		if let Err(Why) =
+			crate::Derivation::Functionality::Functionality_From_Row(Row)
+		{
+			Errors.push(format!(
+				"functionality-registry: derived row `{}`: {Why}",
+				Row.Key
+			));
 		}
 
 		if Seen.insert(Row.Key.clone(), ()).is_some() {
 			Errors.push(format!(
 				"functionality-registry: duplicate derived row key `{}`",
-
 				Row.Key
 			));
 		}
@@ -517,34 +483,35 @@ pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<St
 	Errors
 }
 
-/// Compares persisted FunctionalityRegistry derived rows with the fresh derivation rows.
+/// Compares persisted FunctionalityRegistry derived rows with the fresh
+/// derivation rows.
 pub fn Check_Persisted_Rows(
-	Store_Path:&Path,
+	Store_Path: &Path,
 
-	Expected:&[Store::Derived::Row::DerivedRowType],
+	Expected: &[Store::Derived::Row::DerivedRowType],
 ) -> Vec<String> {
-
 	match Store::Derived::Read::Fn(
 		Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::FunctionalityRegistry,
 	) {
 		Ok(Stored) => {
-			let mut Missing:Vec<String> = Vec::new();
+			let mut Missing: Vec<String> = Vec::new();
 
-			let mut Mutated:Vec<String> = Vec::new();
+			let mut Mutated: Vec<String> = Vec::new();
 
 			for Row in Expected {
 				match Stored.iter().find(|Each| Each.Key == Row.Key) {
 					None => Missing.push(Row.Key.clone()),
 
-					Some(Stored_Row) if Stored_Row != Row => Mutated.push(Row.Key.clone()),
+					Some(Stored_Row) if Stored_Row != Row => {
+						Mutated.push(Row.Key.clone())
+					},
 
 					Some(_) => {},
 				}
 			}
 
-			let Extra:Vec<String> = Stored
+			let Extra: Vec<String> = Stored
 				.iter()
 				.filter(|Row| !Expected.iter().any(|Each| Each.Key == Row.Key))
 				.map(|Row| Row.Key.clone())
@@ -559,13 +526,16 @@ pub fn Check_Persisted_Rows(
 			}
 		},
 
-		Err(Why) => vec![format!("functionality-registry: persisted derived rows: {Why}")],
+		Err(Why) => {
+			vec![format!(
+				"functionality-registry: persisted derived rows: {Why}"
+			)]
+		},
 	}
 }
 
 /// Runs the Functionality Catalog/Validate/Measure and claim-anchor gates.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("functionality-registry");
@@ -580,20 +550,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	let Rows:Vec<Functionality> = Registry.Rows().into_iter().cloned().collect();
+	let Rows: Vec<Functionality> =
+		Registry.Rows().into_iter().cloned().collect();
 
 	let Placeholders = Placeholders(&Rows);
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
 	Errors.extend(Check_Closed_Labels());
 
 	let Contract = std::panic::catch_unwind(|| {
 		(
 			Common::Notice::Contract_Law_Rows(),
-
 			Common::Notice::Contract_Coverage(),
-
 			Common::Notice::Contract_Law_Coverage(),
 		)
 	});
@@ -601,37 +570,57 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Contract {
 		Ok((Contract_Rows, Coverage, Law_Coverage)) => {
 			for Violation in Common::Notice::Evaluate_Law_Rows(&Contract_Rows) {
-				Errors.push(format!("functionality-registry: contract law: {Violation}"));
+				Errors.push(format!(
+					"functionality-registry: contract law: {Violation}"
+				));
 			}
 
 			match Coverage {
 				Ok(Coverage) => {
 					if let Err(Why) = Coverage.Validate() {
-						Errors.push(format!("functionality-registry: contract coverage: {Why}"));
-					} else if Coverage.Body.Ratio.Numerator != Coverage.Body.Ratio.Denominator {
+						Errors.push(format!(
+							"functionality-registry: contract coverage: {Why}"
+						));
+					} else if Coverage.Body.Ratio.Numerator
+						!= Coverage.Body.Ratio.Denominator
+					{
 						Errors.push(format!(
 							"functionality-registry: contract coverage {}/{} is incomplete",
-
-							Coverage.Body.Ratio.Numerator, Coverage.Body.Ratio.Denominator
+							Coverage.Body.Ratio.Numerator,
+							Coverage.Body.Ratio.Denominator
 						));
 					}
-				}
+				},
 
-				Err(Why) => Errors.push(format!("functionality-registry: contract coverage: {Why}")),
+				Err(Why) => {
+					Errors.push(format!(
+						"functionality-registry: contract coverage: {Why}"
+					))
+				},
 			}
 
 			match Law_Coverage {
 				Ok(Law_Coverage) => {
 					if let Err(Why) = Law_Coverage.Validate() {
-						Errors.push(format!("functionality-registry: contract law coverage: {Why}"));
+						Errors.push(format!(
+							"functionality-registry: contract law coverage: {Why}"
+						));
 					}
-				}
+				},
 
-				Err(Why) => Errors.push(format!("functionality-registry: contract law coverage: {Why}")),
+				Err(Why) => {
+					Errors.push(format!(
+						"functionality-registry: contract law coverage: {Why}"
+					))
+				},
 			}
-		}
+		},
 
-		Err(_) => Errors.push(String::from("functionality-registry: contract coverage evaluation panicked")),
+		Err(_) => {
+			Errors.push(String::from(
+				"functionality-registry: contract coverage evaluation panicked",
+			))
+		},
 	}
 
 	Errors.extend(Check_Functionality_Rows(&Rows, &Placeholders));
@@ -641,9 +630,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Derived_Rows.len() != Rows.len() {
 				Errors.push(format!(
 					"functionality-registry: {} derived rows do not equal the {} catalog rows",
-
 					Derived_Rows.len(),
-
 					Rows.len()
 				));
 			}
@@ -658,7 +645,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		},
 
-		Err(Why) => Errors.push(format!("functionality-registry: derived rows: {Why}")),
+		Err(Why) => {
+			Errors.push(format!("functionality-registry: derived rows: {Why}"))
+		},
 	}
 
 	if let Err(Why) = crate::Functionality::Validate() {
@@ -731,18 +720,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// Gate form: runs only this validator and fails on the first Error row.
-pub fn Gate(Root:&std::path::Path) -> Result<(), String> {
-
+pub fn Gate(Root: &std::path::Path) -> Result<(), String> {
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
-		Root:Some(Root.to_path_buf()),
+		Root: Some(Root.to_path_buf()),
 
-		Only:Some(vec![String::from("functionality-registry")]),
+		Only: Some(vec![String::from("functionality-registry")]),
 		..::ValidateModel::Options::ValidateModelOptionsRow::default()
 	};
 
 	let Report = crate::Validate::Run_Gated(&Options);
 
-	let Errors:Vec<String> = Report
+	let Errors: Vec<String> = Report
 		.Results
 		.iter()
 		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
@@ -752,13 +740,13 @@ pub fn Gate(Root:&std::path::Path) -> Result<(), String> {
 	match Errors.is_empty() {
 		true => Ok(()),
 
-		false => Err(format!(
-			"functionality-registry: {} problem(s): {}",
-
-			Errors.len(),
-
-			Errors.join("; ")
-		)),
+		false => {
+			Err(format!(
+				"functionality-registry: {} problem(s): {}",
+				Errors.len(),
+				Errors.join("; ")
+			))
+		},
 	}
 }
 
@@ -766,18 +754,13 @@ pub fn Gate(Root:&std::path::Path) -> Result<(), String> {
 mod Test {
 	use super::*;
 
-	fn Row(ID:&str) -> Functionality {
+	fn Row(ID: &str) -> Functionality {
 		let mut Row = Functionality::New(
 			ID,
-
 			ID,
-
 			FunctionalityFamily::Enum::Validator,
-
 			FunctionalityPlane::Enum::Build,
-
 			"Maintain",
-
 			"Element/Maintain/Configuration/Source/Registry.rs",
 		);
 
@@ -786,16 +769,15 @@ mod Test {
 		Row
 	}
 
-	fn Claim(Kind:&str, Subject:&str) -> Claim {
+	fn Claim(Kind: &str, Subject: &str) -> Claim {
 		Claim::From_Body(
 			format!("Claim:{Kind}:{Subject}"),
-
 			ClaimFields {
-				ID:format!("Claim:{Kind}:{Subject}"),
-				Kind:Kind.to_string(),
-				Owner:String::from("Maintain"),
-				Subject:Subject.to_string(),
-				Anchor:String::from("anchor"),
+				ID: format!("Claim:{Kind}:{Subject}"),
+				Kind: Kind.to_string(),
+				Owner: String::from("Maintain"),
+				Subject: Subject.to_string(),
+				Anchor: String::from("anchor"),
 			},
 		)
 	}
@@ -804,11 +786,16 @@ mod Test {
 	fn NegativeControlRejectsDuplicateEmptyUnanchoredAndPlaceholderRows() {
 		let Good = vec![Row("Functionality:A"), Row("Functionality:B")];
 
-		assert!(Check_Functionality_Rows(&Good, &Placeholders(&Good)).is_empty());
+		assert!(
+			Check_Functionality_Rows(&Good, &Placeholders(&Good)).is_empty()
+		);
 
 		let Duplicate = vec![Row("Functionality:A"), Row("Functionality:A")];
 
-		assert!(!Check_Functionality_Rows(&Duplicate, &Placeholders(&Duplicate)).is_empty());
+		assert!(
+			!Check_Functionality_Rows(&Duplicate, &Placeholders(&Duplicate))
+				.is_empty()
+		);
 
 		let mut Empty_Owner = Row("Functionality:A");
 
@@ -832,7 +819,9 @@ mod Test {
 
 		Empty_Capabilities.Body.Capabilities.clear();
 
-		assert!(!Check_Functionality_Rows(&[Empty_Capabilities], &[]).is_empty());
+		assert!(
+			!Check_Functionality_Rows(&[Empty_Capabilities], &[]).is_empty()
+		);
 
 		let mut Empty_Evidence = Row("Functionality:A");
 
@@ -846,13 +835,21 @@ mod Test {
 
 		assert!(!Check_Functionality_Rows(&[Missing.clone()], &[]).is_empty());
 
-		assert!(Check_Functionality_Rows(&[Missing.clone()], &Placeholders(&[Missing.clone()])).is_empty());
+		assert!(
+			Check_Functionality_Rows(
+				&[Missing.clone()],
+				&Placeholders(&[Missing.clone()])
+			)
+			.is_empty()
+		);
 
 		let mut Wrong = Placeholders(&[Missing.clone()]);
 
 		Wrong[0].Body.State = PlaceholderState::Enum::Stub;
 
-		assert!(!Check_Functionality_Rows(&[Missing.clone()], &Wrong).is_empty());
+		assert!(
+			!Check_Functionality_Rows(&[Missing.clone()], &Wrong).is_empty()
+		);
 
 		let Orphan = Placeholders(&[Missing]);
 
@@ -863,32 +860,46 @@ mod Test {
 	fn NegativeControlRejectsDuplicateClaimsAndUnresolvedAnchors() {
 		let Distinct = vec![Claim("Validator", "A"), Claim("Check", "A")];
 
-		assert!(crate::Functionality::Claims::Validate_Claim_Rows(&Distinct).is_ok());
+		assert!(
+			crate::Functionality::Claims::Validate_Claim_Rows(&Distinct)
+				.is_ok()
+		);
 
 		let Duplicate = vec![Claim("Validator", "A"), Claim("Validator", "A")];
 
-		assert!(crate::Functionality::Claims::Validate_Claim_Rows(&Duplicate).is_err());
+		assert!(
+			crate::Functionality::Claims::Validate_Claim_Rows(&Duplicate)
+				.is_err()
+		);
 
-		assert!(crate::Functionality::Claims::Unresolved_Anchor_Rows(
-			&Distinct,
+		assert!(
+			crate::Functionality::Claims::Unresolved_Anchor_Rows(
+				&Distinct,
+				&[("generator", "G", "A")],
+			)
+			.is_empty()
+		);
 
-			&[("generator", "G", "A")],
-		)
-		.is_empty());
-
-		assert!(!crate::Functionality::Claims::Unresolved_Anchor_Rows(
-			&Distinct,
-
-			&[("generator", "G", "MissingGate")],
-		)
-		.is_empty());
+		assert!(
+			!crate::Functionality::Claims::Unresolved_Anchor_Rows(
+				&Distinct,
+				&[("generator", "G", "MissingGate")],
+			)
+			.is_empty()
+		);
 	}
 
 	#[test]
 	fn NegativeControlRejectsInvalidDerivedRows() {
-		let Good = vec![crate::Derivation::Functionality::Row_Of(&Row("Functionality:A"))];
+		let Good = vec![crate::Derivation::Functionality::Row_Of(&Row(
+			"Functionality:A",
+		))];
 
-		assert!(Check_Derived_Rows(&Good).is_empty(), "valid derived row passes: {:?}", Check_Derived_Rows(&Good));
+		assert!(
+			Check_Derived_Rows(&Good).is_empty(),
+			"valid derived row passes: {:?}",
+			Check_Derived_Rows(&Good)
+		);
 
 		let mut Wrong_Key = Good[0].clone();
 
@@ -902,7 +913,9 @@ mod Test {
 
 		assert!(!Check_Derived_Rows(&[Wrong_Kind]).is_empty());
 
-		assert!(!Check_Derived_Rows(&[Good[0].clone(), Good[0].clone()]).is_empty());
+		assert!(
+			!Check_Derived_Rows(&[Good[0].clone(), Good[0].clone()]).is_empty()
+		);
 	}
 
 	#[test]
@@ -915,14 +928,15 @@ mod Test {
 
 		assert!(Label_Error("Invented", "plane", Closed_Planes).is_some());
 
-		assert!(Label_Error("Invented", "primitive", Closed_Primitives).is_some());
+		assert!(
+			Label_Error("Invented", "primitive", Closed_Primitives).is_some()
+		);
 	}
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::Notice::{
 	ContainerCount,
 	Functionality,
@@ -935,7 +949,6 @@ use Common::Notice::{
 	PlaceholderState,
 	Slot,
 };
-
 use ::ValidateModel::{Options, Report};
 
 use crate::Functionality::Claims::{Claim, ClaimFields};

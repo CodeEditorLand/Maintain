@@ -28,8 +28,9 @@
 //! ## Limits
 //!
 //! - Does not compile or bundle; it resolves the inputs the build consumes.
-//! - Reads the `.env.Land*` files through `CodegenProduct::Product::Environment` and
-//!   then applies only the flavor overlay files named by the resolution.
+//! - Reads the `.env.Land*` files through
+//!   `CodegenProduct::Product::Environment` and then applies only the flavor
+//!   overlay files named by the resolution.
 //! - Does not infer a shell from a workbench flag when no variant is named.
 
 pub mod Route;

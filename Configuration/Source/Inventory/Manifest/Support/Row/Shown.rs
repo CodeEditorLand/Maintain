@@ -10,9 +10,6 @@
 //!   contract.
 
 /// The word the table prints for a value a manifest did not declare.
-pub fn Fn(Value:Option<&str>) -> &str { M!(Take_Some_Or(Value, Each, "-")) }
+pub fn Fn(Value: Option<&str>) -> &str { M!(Take_Some_Or(Value, Each, "-")) }
 
-use toml_edit::{
-	TableLike,
-	Value,
-};
+use toml_edit::{TableLike, Value};

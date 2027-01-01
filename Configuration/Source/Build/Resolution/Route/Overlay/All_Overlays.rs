@@ -6,11 +6,10 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Overlay_Row>> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Overlay_Row>> {
 	let Tables = Tables(LandRoot)?;
 
-	let mut Names:Vec<String> =
+	let mut Names: Vec<String> =
 		Tables.Overlays.iter().map(|Each| Each.Name.clone()).collect();
 
 	for Entry in &Tables.Overlays {
@@ -23,7 +22,7 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Overlay_Row>> {
 
 	Names.sort();
 
-	let mut Out:Vec<Overlay_Row> = Vec::new();
+	let mut Out: Vec<Overlay_Row> = Vec::new();
 
 	for Name in Names {
 		let (Preset, Row) =
@@ -33,29 +32,19 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Overlay_Row>> {
 				))
 			})?;
 
-		Out.push(Overlay_Row { Overlay:Name, Preset, Row });
+		Out.push(Overlay_Row { Overlay: Name, Preset, Row });
 	}
 
 	Ok(Out)
 }
 
-use std::{
-	path::Path,
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::Resolution::Route::{
-	Overlay::{
-		Resolve_Overlay::Fn as Resolve_Overlay,
-	},
-	Parse::{
-		RECORD::Const as RECORD,
-		Tables::Fn as Tables,
-	},
+	Overlay::Resolve_Overlay::Fn as Resolve_Overlay,
+	Parse::{RECORD::Const as RECORD, Tables::Fn as Tables},
 	Table::{
 		Overlay::TableOverlayRow as Overlay,
 		Overlay_Row::TableOverlay_Row as Overlay_Row,
@@ -63,5 +52,4 @@ use crate::Build::Resolution::Route::{
 		Tables::TableTables as Tables,
 	},
 };
-
 use self::Fn as All_Overlays;

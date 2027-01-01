@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// How many registry lookups may run at the same time.
-pub const Const:u32 = 12;
+pub const Const: u32 = 12;

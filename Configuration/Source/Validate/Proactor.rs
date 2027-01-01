@@ -11,10 +11,10 @@
 //!   `Checker::Run(Options)` - no validator logic is duplicated here.
 //! - Typed `Command::Job { Name, Root, Options, Options_Key, Lane, Reply }`
 //!   runs one registered validator. The reply is the existing typed
-//!   `ValidateModel::Report::Report` (`Name` + ordered `Result` rows with `Level`),
-//!   never text or a `bool`. Unknown names, panics, overload, cancellation and
-//!   timeouts are typed `Err(String)` refusals; a panic is caught in the worker
-//!   and returned as `validator panicked: <message>`.
+//!   `ValidateModel::Report::Report` (`Name` + ordered `Result` rows with
+//!   `Level`), never text or a `bool`. Unknown names, panics, overload,
+//!   cancellation and timeouts are typed `Err(String)` refusals; a panic is
+//!   caught in the worker and returned as `validator panicked: <message>`.
 //! - `Handle::{Validator, Validator_In}` run one validator; `Handle::{Run,
 //!   Run_In}` run the selected validators in `Registry::All` order through the
 //!   session and assemble the same aggregated `Report::Report` that
@@ -103,7 +103,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Reactor::{
 	Actor::{
 		Outbox,
@@ -121,9 +120,7 @@ use ::Reactor::{
 	SubmitError,
 	spawn_operations,
 };
-
 use tokio::sync::oneshot;
-
 use ::ValidateModel::Report as Report_Model;
 
 /// The typed validator result returned by one job (the existing report model).
@@ -132,7 +129,6 @@ pub type Report = Report_Model::Report;
 /// The concurrency class of one validation job.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Lane {
-
 	/// A single validator requested directly by a caller (for example
 	/// `--Only <name>`), kept responsive ahead of bulk suites.
 	Interactive,
@@ -146,7 +142,6 @@ pub enum Lane {
 }
 
 impl Lane {
-
 	/// The spelling used in capacity messages and ledger rows.
 	pub fn As_Str(self) -> &'static str {
 		match self {
@@ -161,11 +156,13 @@ impl Lane {
 
 /// A validation job body: run one named validator with the given options.
 pub type Runner = Arc<
-	dyn Fn(&str, &::ValidateModel::Options::ValidateModelOptionsRow) -> Result<Report, String>
+	dyn Fn(
+			&str,
+			&::ValidateModel::Options::ValidateModelOptionsRow,
+		) -> Result<Report, String>
 		+ Send
 		+ Sync
 		+ 'static,
-
 >;
 
 /// The production runner: resolve one registry row and run it, converting a
@@ -177,11 +174,10 @@ pub fn Registry_Runner() -> Runner { Arc::new(Run_Registry) }
 /// Unknown names and panics are typed `Err(String)` refusals. The read-only
 /// facts guard is entered by the session worker around every job body.
 pub fn Run_Registry(
-	Name:&str,
+	Name: &str,
 
-	Options:&::ValidateModel::Options::ValidateModelOptionsRow,
+	Options: &::ValidateModel::Options::ValidateModelOptionsRow,
 ) -> Result<Report, String> {
-
 	let Checker = crate::Validate::Registry::Find(Name)
 		.ok_or_else(|| format!("unknown validator `{Name}`"))?;
 
@@ -200,8 +196,7 @@ pub fn Run_Registry(
 }
 
 /// Extract the message from a caught panic payload.
-fn Panic_Text(Cause:&(dyn std::any::Any + Send)) -> String {
-
+fn Panic_Text(Cause: &(dyn std::any::Any + Send)) -> String {
 	match Cause.downcast_ref::<&str>() {
 		Some(Message) => (*Message).to_string(),
 
@@ -218,60 +213,57 @@ fn Panic_Text(Cause:&(dyn std::any::Any + Send)) -> String {
 /// Bounds, lanes and deadline of one validation session.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
-	pub Capacity:usize,
+	pub Capacity: usize,
 
 	/// Bounded completion mailbox of the forwarding proactor (clamped
 	/// `1..=4096`).
-	pub Completion_Capacity:usize,
+	pub Completion_Capacity: usize,
 
 	/// Maximum admitted operations holding an `Operations` permit (clamped
 	/// `1..=64`). The global backstop above the per-lane caps.
-	pub Max_In_Flight:usize,
+	pub Max_In_Flight: usize,
 
 	/// Maximum in-flight jobs in `Lane::Interactive` (clamped `1..=64`).
-	pub Interactive_Capacity:usize,
+	pub Interactive_Capacity: usize,
 
 	/// Maximum in-flight jobs in `Lane::Normal` (clamped `1..=64`).
-	pub Normal_Capacity:usize,
+	pub Normal_Capacity: usize,
 
 	/// Maximum in-flight jobs in `Lane::Background` (clamped `1..=64`).
-	pub Background_Capacity:usize,
+	pub Background_Capacity: usize,
 
 	/// Total deadline of one validation job.
-	pub Timeout:Duration,
+	pub Timeout: Duration,
 
 	/// Bounded outcome ledger capacity (`0..=1024`; zero retains nothing and
 	/// counts every record as dropped).
-	pub Ledger:usize,
+	pub Ledger: usize,
 }
 
 impl Default for Options {
-
 	fn default() -> Self {
 		Options {
-			Capacity:64,
+			Capacity: 64,
 
-			Completion_Capacity:64,
+			Completion_Capacity: 64,
 
-			Max_In_Flight:4,
+			Max_In_Flight: 4,
 
-			Interactive_Capacity:2,
+			Interactive_Capacity: 2,
 
-			Normal_Capacity:2,
+			Normal_Capacity: 2,
 
-			Background_Capacity:1,
+			Background_Capacity: 1,
 
-			Timeout:Duration::from_secs(3600),
+			Timeout: Duration::from_secs(3600),
 
-			Ledger:64,
+			Ledger: 64,
 		}
 	}
 }
 
 impl Options {
-
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -292,7 +284,7 @@ impl Options {
 	}
 
 	/// The configured capacity of one lane.
-	fn Lane_Capacity(&self, Lane:Lane) -> usize {
+	fn Lane_Capacity(&self, Lane: Lane) -> usize {
 		match Lane {
 			Lane::Interactive => self.Interactive_Capacity,
 
@@ -306,42 +298,40 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
-
 	/// Operations admitted to `Operations` (one per distinct flight key).
-	pub Submitted:u64,
+	pub Submitted: u64,
 
 	/// Duplicate requests that joined an existing in-flight operation.
-	pub Coalesced:u64,
+	pub Coalesced: u64,
 
 	/// Operations settled `Completed(Ok(_))` with a typed report.
-	pub Completed:u64,
+	pub Completed: u64,
 
 	/// Operations settled with a refusal (unknown validator, panic, worker
 	/// failure).
-	pub Failed:u64,
+	pub Failed: u64,
 
 	/// Operations settled `Cancelled`.
-	pub Cancelled:u64,
+	pub Cancelled: u64,
 
 	/// Operations settled `TimedOut`.
-	pub Timed_Out:u64,
+	pub Timed_Out: u64,
 
 	/// Admissions refused because a lane cap or the in-flight permit bound was
 	/// reached, or the runtime was closed.
-	pub Rejected:u64,
+	pub Rejected: u64,
 
 	/// Completions ignored because their operation key or generation was no
 	/// longer live.
-	pub Stale:u64,
+	pub Stale: u64,
 
 	/// In-flight entries superseded by `Invalidate` or `Shutdown`.
-	pub Invalidated:u64,
+	pub Invalidated: u64,
 }
 
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
-
 	/// The operation returned `Ok(Report)`.
 	Completed,
 
@@ -365,182 +355,176 @@ pub enum Record_Kind {
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+	pub Op: RequestKey,
 
-	pub Op:RequestKey,
+	pub Name: String,
 
-	pub Name:String,
+	pub Root: PathBuf,
 
-	pub Root:PathBuf,
+	pub Options_Key: String,
 
-	pub Options_Key:String,
-
-	pub Lane:Lane,
+	pub Lane: Lane,
 
 	/// Session generation the operation was admitted under.
-	pub Generation:u64,
+	pub Generation: u64,
 
-	pub Outcome:Record_Kind,
+	pub Outcome: Record_Kind,
 
 	/// Typed verdict of a `Completed` row: `Report::Ok(false)` (no error
 	/// rows); `None` for every non-completed outcome.
-	pub Passed:Option<bool>,
+	pub Passed: Option<bool>,
 
 	/// Severity counts of a `Completed` row; `None` otherwise.
-	pub Counts:Option<Report_Model::Counts>,
+	pub Counts: Option<Report_Model::Counts>,
 
 	/// The refusal/cancellation message, when the row is not a success.
-	pub Message:Option<String>,
+	pub Message: Option<String>,
 }
 
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	Started {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Name:String,
+		Name: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Lane:Lane,
+		Lane: Lane,
 	},
 
 	Coalesced {
-		Name:String,
+		Name: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Lane:Lane,
+		Lane: Lane,
 	},
 
 	Settled {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Name:String,
+		Name: String,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Outcome:Record_Kind,
+		Outcome: Record_Kind,
 
-		Passed:Option<bool>,
+		Passed: Option<bool>,
 
-		Message:Option<String>,
+		Message: Option<String>,
 	},
 
 	Stale {
-		Op:RequestKey,
+		Op: RequestKey,
 	},
 
 	Rejected {
-		Name:String,
+		Name: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		Lane:Lane,
+		Lane: Lane,
 	},
 
 	Invalidated {
-		Generation:u64,
+		Generation: u64,
 
-		Superseded:usize,
+		Superseded: usize,
 	},
 
 	Shutdown {
-		Cancelled:usize,
+		Cancelled: usize,
 	},
 }
 
 /// Per-lane in-flight counts published in a snapshot.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Lane_Counts {
+	pub Interactive: usize,
 
-	pub Interactive:usize,
+	pub Normal: usize,
 
-	pub Normal:usize,
-
-	pub Background:usize,
+	pub Background: usize,
 }
 
 /// One live job as seen through `Handle::Snapshot()` / `Handle::Subscribe()`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct In_Flight_View {
+	pub Op: RequestKey,
 
-	pub Op:RequestKey,
+	pub Name: String,
 
-	pub Name:String,
+	pub Root: PathBuf,
 
-	pub Root:PathBuf,
+	pub Options_Key: String,
 
-	pub Options_Key:String,
+	pub Lane: Lane,
 
-	pub Lane:Lane,
-
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Number of callers coalesced onto this operation, including the first.
-	pub Waiters:usize,
+	pub Waiters: usize,
 }
 
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
+	pub Generation: u64,
 
-	pub Generation:u64,
+	pub In_Flight: usize,
 
-	pub In_Flight:usize,
+	pub Closed: bool,
 
-	pub Closed:bool,
+	pub Max_In_Flight: usize,
 
-	pub Max_In_Flight:usize,
-
-	pub In_Flight_By_Lane:Lane_Counts,
+	pub In_Flight_By_Lane: Lane_Counts,
 
 	/// Live jobs in deterministic `(Name, Root, Options_Key)` order.
-	pub Progress:Vec<In_Flight_View>,
+	pub Progress: Vec<In_Flight_View>,
 
-	pub Counters:Counters,
+	pub Counters: Counters,
 
 	/// Retained ledger rows, oldest first.
-	pub Ledger:Vec<Record>,
+	pub Ledger: Vec<Record>,
 
 	/// Cumulative ledger evictions.
-	pub Ledger_Dropped:u64,
+	pub Ledger_Dropped: u64,
 
 	/// `Operations::metrics()` while the runtime is alive; `None` after
 	/// shutdown.
-	pub Runtime:Option<::Reactor::MetricsSnapshot>,
+	pub Runtime: Option<::Reactor::MetricsSnapshot>,
 }
 
 /// Typed commands accepted by the session actor.
 pub enum Command {
-
 	Job {
-		Name:String,
+		Name: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
 		Options: ::ValidateModel::Options::ValidateModelOptionsRow,
 
-		Options_Key:String,
+		Options_Key: String,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Reply:oneshot::Sender<Result<Report, String>>,
+		Reply: oneshot::Sender<Result<Report, String>>,
 	},
 
 	Invalidate {
-		Reply:oneshot::Sender<u64>,
+		Reply: oneshot::Sender<u64>,
 	},
 
 	Cancel {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Reply:oneshot::Sender<bool>,
+		Reply: oneshot::Sender<bool>,
 	},
 
 	Cancel_All {
-		Reply:oneshot::Sender<usize>,
+		Reply: oneshot::Sender<usize>,
 	},
 
 	/// Internal completion routed from the forwarding proactor.
@@ -552,20 +536,19 @@ pub enum Command {
 
 /// One in-flight operation plus every caller coalesced onto it.
 struct Flight {
+	Op: RequestKey,
 
-	Op:RequestKey,
+	Generation: u64,
 
-	Generation:u64,
+	Lane: Lane,
 
-	Lane:Lane,
+	Name: String,
 
-	Name:String,
+	Root: PathBuf,
 
-	Root:PathBuf,
+	Options_Key: String,
 
-	Options_Key:String,
-
-	Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
+	Waiters: Vec<oneshot::Sender<Result<Report, String>>>,
 }
 
 type Flight_Key = (String, PathBuf, String);
@@ -573,9 +556,8 @@ type Flight_Key = (String, PathBuf, String);
 type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 
 fn Slot_Lock(
-	Slot:&Mutex<Option<ReactorHandle<Command>>>,
+	Slot: &Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
-
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
@@ -583,23 +565,17 @@ fn Slot_Lock(
 ///
 /// `JSON`, `Quiet` and `Only` change only printing or selection, not what a
 /// validator computes; `Root` is a separate part of the flight key.
-pub fn Fingerprint(Options:&::ValidateModel::Options::ValidateModelOptionsRow) -> String {
-
+pub fn Fingerprint(
+	Options: &::ValidateModel::Options::ValidateModelOptionsRow,
+) -> String {
 	format!(
 		"strict={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
-
 		Options.Strict,
-
 		Options.Update_Baseline,
-
 		Options.Directory,
-
 		Options.Max_Total_Bytes,
-
 		Options.Max_File_Bytes,
-
 		Options.Require,
-
 		Options.Production,
 	)
 }
@@ -608,7 +584,6 @@ pub fn Fingerprint(Options:&::ValidateModel::Options::ValidateModelOptionsRow) -
 struct Forward;
 
 impl ProactorTrait for Forward {
-
 	type Completion = Completion<Report, String>;
 
 	type Event = Completion<Report, String>;
@@ -616,9 +591,9 @@ impl ProactorTrait for Forward {
 	fn completed(
 		&mut self,
 
-		Completion:Self::Completion,
+		Completion: Self::Completion,
 
-		out:&mut Outbox<Self::Event>,
+		out: &mut Outbox<Self::Event>,
 	) {
 		out.push(Completion);
 	}
@@ -626,46 +601,44 @@ impl ProactorTrait for Forward {
 
 /// The single owner of validation session state.
 struct Owner {
+	Options: Options,
 
-	Options:Options,
+	Runner: Runner,
 
-	Runner:Runner,
+	Operations: Option<Operations<Report, String>>,
 
-	Operations:Option<Operations<Report, String>>,
+	Forward_Task: Option<tokio::task::JoinHandle<()>>,
 
-	Forward_Task:Option<tokio::task::JoinHandle<()>>,
+	Actor_Slot: Actor_Slot,
 
-	Actor_Slot:Actor_Slot,
+	View: Latest<Arc<Snapshot>>,
 
-	View:Latest<Arc<Snapshot>>,
+	In_Flight: BBTreeMap<Flight_Key, Flight>,
 
-	In_Flight:BBTreeMap<Flight_Key, Flight>,
+	Generation: u64,
 
-	Generation:u64,
+	Ledger: Ring<Record>,
 
-	Ledger:Ring<Record>,
+	Counters: Counters,
 
-	Counters:Counters,
-
-	Closed:bool,
+	Closed: bool,
 }
 
 impl Owner {
-
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
-		let mut Progress:Vec<In_Flight_View> = self
+		let mut Progress: Vec<In_Flight_View> = self
 			.In_Flight
 			.values()
 			.map(|Flight| {
 				In_Flight_View {
-					Op:Flight.Op,
-					Name:Flight.Name.clone(),
-					Root:Flight.Root.clone(),
-					Options_Key:Flight.Options_Key.clone(),
-					Lane:Flight.Lane,
-					Generation:Flight.Generation,
-					Waiters:Flight.Waiters.len(),
+					Op: Flight.Op,
+					Name: Flight.Name.clone(),
+					Root: Flight.Root.clone(),
+					Options_Key: Flight.Options_Key.clone(),
+					Lane: Flight.Lane,
+					Generation: Flight.Generation,
+					Waiters: Flight.Waiters.len(),
 				}
 			})
 			.collect();
@@ -674,9 +647,7 @@ impl Owner {
 			(Left.Name.as_str(), Left.Root.as_path(), Left.Options_Key.as_str())
 				.cmp(&(
 					Right.Name.as_str(),
-
 					Right.Root.as_path(),
-
 					Right.Options_Key.as_str(),
 				))
 		});
@@ -694,35 +665,35 @@ impl Owner {
 		}
 
 		let Snapshot = Snapshot {
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			In_Flight:self.In_Flight.len(),
+			In_Flight: self.In_Flight.len(),
 
-			Closed:self.Closed,
+			Closed: self.Closed,
 
-			Max_In_Flight:self.Options.Max_In_Flight,
+			Max_In_Flight: self.Options.Max_In_Flight,
 
-			In_Flight_By_Lane:Lanes,
+			In_Flight_By_Lane: Lanes,
 
 			Progress,
 
-			Counters:self.Counters,
+			Counters: self.Counters,
 
-			Ledger:self.Ledger.iter().cloned().collect(),
+			Ledger: self.Ledger.iter().cloned().collect(),
 
-			Ledger_Dropped:self.Ledger.dropped(),
+			Ledger_Dropped: self.Ledger.dropped(),
 
-			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
+			Runtime: self.Operations.as_ref().map(|Each| Each.metrics()),
 		};
 
 		self.View.publish(Arc::new(Snapshot));
 	}
 
 	/// Append one row to the bounded outcome ledger.
-	fn Record(&mut self, Record:Record) { let _ = self.Ledger.push(Record); }
+	fn Record(&mut self, Record: Record) { let _ = self.Ledger.push(Record); }
 
 	/// Remove the live flight owning `Op`, if any.
-	fn Take_Flight(&mut self, Op:RequestKey) -> Option<Flight> {
+	fn Take_Flight(&mut self, Op: RequestKey) -> Option<Flight> {
 		let Key = self
 			.In_Flight
 			.iter()
@@ -732,20 +703,20 @@ impl Owner {
 	}
 
 	/// Record a completion that no live flight (or no live generation) owns.
-	fn Stale_Completion(&mut self, Op:RequestKey, out:&mut Outbox<Event>) {
+	fn Stale_Completion(&mut self, Op: RequestKey, out: &mut Outbox<Event>) {
 		self.Counters.Stale += 1;
 
 		self.Record(Record {
 			Op,
-			Name:String::new(),
-			Root:PathBuf::new(),
-			Options_Key:String::new(),
-			Lane:Lane::Normal,
-			Generation:self.Generation,
-			Outcome:Record_Kind::Stale,
-			Passed:None,
-			Counts:None,
-			Message:Some(String::from(
+			Name: String::new(),
+			Root: PathBuf::new(),
+			Options_Key: String::new(),
+			Lane: Lane::Normal,
+			Generation: self.Generation,
+			Outcome: Record_Kind::Stale,
+			Passed: None,
+			Counts: None,
+			Message: Some(String::from(
 				"completion for a stale or unknown operation",
 			)),
 		});
@@ -761,28 +732,26 @@ impl Owner {
 	fn Settle(
 		&mut self,
 
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Flight:Flight,
+		Flight: Flight,
 
-		Outcome:Operation_Outcome<Report, String>,
+		Outcome: Operation_Outcome<Report, String>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
-		let (Kind, Reply):(Record_Kind, Result<Report, String>) = match Outcome
+		let (Kind, Reply): (Record_Kind, Result<Report, String>) = match Outcome
 		{
 			Operation_Outcome::Completed(Value) => {
 				(Record_Kind::Completed, Ok(Value))
 			},
 
 			Operation_Outcome::Failed(Why)
-
 			| Operation_Outcome::Degraded(Why) => (Record_Kind::Failed, Err(Why)),
 
 			Operation_Outcome::Cancelled => {
 				(
 					Record_Kind::Cancelled,
-
 					Err(String::from("validation request was cancelled")),
 				)
 			},
@@ -790,10 +759,8 @@ impl Owner {
 			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
-
 					Err(format!(
 						"validation request exceeded the {:?} deadline",
-
 						self.Options.Timeout
 					)),
 				)
@@ -822,22 +789,22 @@ impl Owner {
 
 		self.Record(Record {
 			Op,
-			Name:Flight.Name.clone(),
-			Root:Flight.Root,
-			Options_Key:Flight.Options_Key,
-			Lane:Flight.Lane,
-			Generation:Flight.Generation,
-			Outcome:Kind,
+			Name: Flight.Name.clone(),
+			Root: Flight.Root,
+			Options_Key: Flight.Options_Key,
+			Lane: Flight.Lane,
+			Generation: Flight.Generation,
+			Outcome: Kind,
 			Passed,
 			Counts,
-			Message:Message.clone(),
+			Message: Message.clone(),
 		});
 
 		out.push(Event::Settled {
 			Op,
-			Name:Flight.Name,
-			Lane:Flight.Lane,
-			Outcome:Kind,
+			Name: Flight.Name,
+			Lane: Flight.Lane,
+			Outcome: Kind,
 			Passed,
 			Message,
 		});
@@ -854,19 +821,19 @@ impl Owner {
 	fn Run(
 		&mut self,
 
-		Name:String,
+		Name: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
 		Options: ::ValidateModel::Options::ValidateModelOptionsRow,
 
-		Options_Key:String,
+		Options_Key: String,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Reply:oneshot::Sender<Result<Report, String>>,
+		Reply: oneshot::Sender<Result<Report, String>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = Reply
@@ -898,8 +865,8 @@ impl Owner {
 			self.Counters.Rejected += 1;
 
 			out.push(Event::Rejected {
-				Name:Name.clone(),
-				Root:Root.clone(),
+				Name: Name.clone(),
+				Root: Root.clone(),
 				Lane,
 			});
 
@@ -935,7 +902,6 @@ impl Owner {
 			async move {
 				let Task = Hosted::Execution::Spawn::Blocking(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					move || {
 						// Every validation job runs read-only: enter the
 						// thread-local facts guard on the blocking worker
@@ -952,7 +918,6 @@ impl Owner {
 				Task.await
 					.map_err(|Why| format!("validator worker failed: {Why}"))?
 			},
-
 			self.Options.Timeout,
 		) {
 			Ok(Handle) => Handle,
@@ -961,8 +926,8 @@ impl Owner {
 				self.Counters.Rejected += 1;
 
 				out.push(Event::Rejected {
-					Name:Name.clone(),
-					Root:Root.clone(),
+					Name: Name.clone(),
+					Root: Root.clone(),
 					Lane,
 				});
 
@@ -1000,15 +965,14 @@ impl Owner {
 
 		self.In_Flight.insert(
 			Key,
-
 			Flight {
 				Op,
-				Generation:self.Generation,
+				Generation: self.Generation,
 				Lane,
-				Name:Name.clone(),
-				Root:Root.clone(),
+				Name: Name.clone(),
+				Root: Root.clone(),
 				Options_Key,
-				Waiters:vec![Reply],
+				Waiters: vec![Reply],
 			},
 		);
 
@@ -1023,13 +987,13 @@ impl Owner {
 	fn Supersede(
 		&mut self,
 
-		Reason:&str,
+		Reason: &str,
 
-		Outcome:Record_Kind,
+		Outcome: Record_Kind,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> usize {
-		let Flights:Vec<Flight> = std::mem::take(&mut self.In_Flight)
+		let Flights: Vec<Flight> = std::mem::take(&mut self.In_Flight)
 			.into_iter()
 			.map(|(_, Flight)| Flight)
 			.collect();
@@ -1040,16 +1004,16 @@ impl Owner {
 			self.Counters.Invalidated += 1;
 
 			self.Record(Record {
-				Op:Flight.Op,
-				Name:Flight.Name.clone(),
-				Root:Flight.Root,
-				Options_Key:Flight.Options_Key,
-				Lane:Flight.Lane,
-				Generation:Flight.Generation,
+				Op: Flight.Op,
+				Name: Flight.Name.clone(),
+				Root: Flight.Root,
+				Options_Key: Flight.Options_Key,
+				Lane: Flight.Lane,
+				Generation: Flight.Generation,
 				Outcome,
-				Passed:None,
-				Counts:None,
-				Message:Some(Reason.to_string()),
+				Passed: None,
+				Counts: None,
+				Message: Some(Reason.to_string()),
 			});
 
 			for Waiter in Flight.Waiters {
@@ -1059,7 +1023,6 @@ impl Owner {
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					async move {
 						let _ = Operations.cancel(Flight.Op).await;
 					},
@@ -1072,12 +1035,11 @@ impl Owner {
 }
 
 impl ReactorTrait for Owner {
-
 	type Command = Command;
 
 	type Event = Event;
 
-	fn handle(&mut self, Message:Command, out:&mut Outbox<Event>) {
+	fn handle(&mut self, Message: Command, out: &mut Outbox<Event>) {
 		match Message {
 			Command::Job { Name, Root, Options, Options_Key, Lane, Reply } => {
 				self.Run(Name, Root, Options, Options_Key, Lane, Reply, out);
@@ -1104,14 +1066,12 @@ impl ReactorTrait for Owner {
 
 				let Superseded = self.Supersede(
 					"validation request superseded by invalidation",
-
 					Record_Kind::Invalidated,
-
 					out,
 				);
 
 				out.push(Event::Invalidated {
-					Generation:self.Generation,
+					Generation: self.Generation,
 					Superseded,
 				});
 
@@ -1130,7 +1090,6 @@ impl ReactorTrait for Owner {
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
-
 						async move {
 							let _ = Reply.send(Operations.cancel(Op).await);
 						},
@@ -1150,7 +1109,6 @@ impl ReactorTrait for Owner {
 				if Hosted::Execution::Runtime::Available() {
 					let _ = Hosted::Execution::Spawn::Owned(
 						Hosted::Execution::Lane::ExecutionLane::Background,
-
 						async move {
 							let _ = Reply.send(Operations.cancel_all().await);
 						},
@@ -1171,9 +1129,7 @@ impl ReactorTrait for Owner {
 
 				let Cancelled = self.Supersede(
 					"validation proactor is shutting down",
-
 					Record_Kind::Invalidated,
-
 					out,
 				);
 
@@ -1202,19 +1158,16 @@ impl ReactorTrait for Owner {
 /// Cheap cloneable handle to one running validation session.
 #[derive(Clone)]
 pub struct Handle {
-
-	Inner:Arc<Handle_Inner>,
+	Inner: Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
+	Actor: ReactorHandle<Command>,
 
-	Actor:ReactorHandle<Command>,
-
-	View:Latest<Arc<Snapshot>>,
+	View: Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
-
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -1225,7 +1178,6 @@ impl Drop for Handle_Inner {
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -1237,7 +1189,6 @@ impl Drop for Handle_Inner {
 }
 
 impl Handle {
-
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot { (**self.Inner.View.borrow()).clone() }
 
@@ -1259,9 +1210,9 @@ impl Handle {
 	pub async fn Validator(
 		&self,
 
-		Name:impl Into<String>,
+		Name: impl Into<String>,
 
-		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
+		Options: &::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Result<Report, String> {
 		self.Validator_In(Lane::Normal, Name, Options).await
 	}
@@ -1276,11 +1227,11 @@ impl Handle {
 	pub async fn Validator_In(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Name:impl Into<String>,
+		Name: impl Into<String>,
 
-		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
+		Options: &::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Result<Report, String> {
 		let Name = Name.into();
 
@@ -1297,7 +1248,7 @@ impl Handle {
 			.send(Command::Job {
 				Name,
 				Root,
-				Options:Options.clone(),
+				Options: Options.clone(),
 				Options_Key,
 				Lane,
 				Reply,
@@ -1315,7 +1266,7 @@ impl Handle {
 	pub async fn Run(
 		&self,
 
-		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
+		Options: &::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Report {
 		self.Run_In(Lane::Normal, Options).await
 	}
@@ -1324,28 +1275,28 @@ impl Handle {
 	pub async fn Run_In(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Options:&::ValidateModel::Options::ValidateModelOptionsRow,
+		Options: &::ValidateModel::Options::ValidateModelOptionsRow,
 	) -> Report {
 		let Only = Options.Only_Names();
 
 		let Checkers = crate::Validate::Registry::All();
 
-		let Known:Vec<String> =
+		let Known: Vec<String> =
 			Checkers.iter().map(|Each| Each.Name.to_string()).collect();
 
-		let mut Results:Vec<Report_Model::Result> = Vec::new();
+		let mut Results: Vec<Report_Model::Result> = Vec::new();
 
-		let mut Ran:Vec<String> = Vec::new();
+		let mut Ran: Vec<String> = Vec::new();
 
 		if let Some(Only) = &Only {
 			for Name in Only {
 				if !Known.iter().any(|Each| Each == Name) {
 					Results.push(Report_Model::Result {
-						Check:format!("[validate] unknown validator '{Name}'"),
-						Detail:format!("known: {}", Known.join(", ")),
-						Level:Report_Model::Level::Error,
+						Check: format!("[validate] unknown validator '{Name}'"),
+						Detail: format!("known: {}", Known.join(", ")),
+						Level: Report_Model::Level::Error,
 					});
 				}
 			}
@@ -1364,9 +1315,9 @@ impl Handle {
 
 					for Each in Validator_Report.Results {
 						Results.push(Report_Model::Result {
-							Check:format!("[{}] {}", Checker.Name, Each.Check),
-							Detail:Each.Detail,
-							Level:Each.Level,
+							Check: format!("[{}] {}", Checker.Name, Each.Check),
+							Detail: Each.Detail,
+							Level: Each.Level,
 						});
 					}
 				},
@@ -1374,12 +1325,10 @@ impl Handle {
 				Err(Why) => {
 					let (Check, Detail) = match Why
 						.strip_prefix("validator panicked: ")
-
 					{
 						Some(Detail) => {
 							(
 								format!("[{}] validator crashed", Checker.Name),
-
 								Detail.to_string(),
 							)
 						},
@@ -1387,7 +1336,6 @@ impl Handle {
 						None => {
 							(
 								format!("[{}] validator failed", Checker.Name),
-
 								Why,
 							)
 						},
@@ -1396,14 +1344,14 @@ impl Handle {
 					Results.push(Report_Model::Result {
 						Check,
 						Detail,
-						Level:Report_Model::Level::Error,
+						Level: Report_Model::Level::Error,
 					});
 				},
 			}
 		}
 
 		Report_Model::Report {
-			Name:format!("validate ({})", Ran.join(", ")),
+			Name: format!("validate ({})", Ran.join(", ")),
 
 			Results,
 		}
@@ -1433,7 +1381,7 @@ impl Handle {
 	/// # Errors
 	///
 	/// Returns a closed-session message when the actor is gone.
-	pub async fn Cancel(&self, Op:RequestKey) -> Result<bool, String> {
+	pub async fn Cancel(&self, Op: RequestKey) -> Result<bool, String> {
 		let (Reply, Response) = oneshot::channel();
 
 		self.Inner
@@ -1468,13 +1416,12 @@ impl Handle {
 }
 
 /// Environment switch for the opt-in validation proactor.
-pub const Gate_Env:&str = "LAND_REACTOR_VALIDATE";
+pub const Gate_Env: &str = "LAND_REACTOR_VALIDATE";
 
 /// Whether the opt-in validation proactor is requested (`LAND_REACTOR_VALIDATE`
 /// truthy: `1`, `true`, `on`, `yes` or `enabled`). Off by default, so the
 /// synchronous `Validate::Run` stays the default path.
 pub fn Requested() -> bool {
-
 	Hosted::Environment::Read::String(Gate_Env)
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
@@ -1485,8 +1432,7 @@ pub fn Requested() -> bool {
 /// Falls back to `Validate::Run` when already inside a Tokio runtime (a
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
-pub fn Run(Bag:&::ValidateModel::Options::ValidateModelOptionsRow) -> Report {
-
+pub fn Run(Bag: &::ValidateModel::Options::ValidateModelOptionsRow) -> Report {
 	if Hosted::Execution::Runtime::Available() {
 		return crate::Validate::Run(Bag);
 	}
@@ -1507,7 +1453,6 @@ pub fn Run(Bag:&::ValidateModel::Options::ValidateModelOptionsRow) -> Report {
 		.Results
 		.iter()
 		.any(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
-
 	{
 		crate::Validate::Prune_Ledger(Bag);
 	}
@@ -1519,11 +1464,10 @@ pub fn Run(Bag:&::ValidateModel::Options::ValidateModelOptionsRow) -> Report {
 ///
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
-	Options:Options,
+	Options: Options,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(Options, Registry_Runner(), Sink)
 }
 
@@ -1531,130 +1475,117 @@ pub fn Start(
 ///
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start_With(
-	Options:Options,
+	Options: Options,
 
-	Runner:Runner,
+	Runner: Runner,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(Options, Runner, Sink)
 }
 
 fn Launch(
-	Options:Options,
+	Options: Options,
 
-	Runner:Runner,
+	Runner: Runner,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	let Options = Options.Normalized();
 
-	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
-		Generation:0,
-		In_Flight:0,
-		Closed:false,
-		Max_In_Flight:Options.Max_In_Flight,
-		In_Flight_By_Lane:Lane_Counts::default(),
-		Progress:Vec::new(),
-		Counters:Counters::default(),
-		Ledger:Vec::new(),
-		Ledger_Dropped:0,
-		Runtime:None,
+	let View: Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
+		Generation: 0,
+		In_Flight: 0,
+		Closed: false,
+		Max_In_Flight: Options.Max_In_Flight,
+		In_Flight_By_Lane: Lane_Counts::default(),
+		Progress: Vec::new(),
+		Counters: Counters::default(),
+		Ledger: Vec::new(),
+		Ledger_Dropped: 0,
+		Runtime: None,
 	}));
 
-	let Slot:Actor_Slot = Arc::new(Mutex::new(None));
+	let Slot: Actor_Slot = Arc::new(Mutex::new(None));
 
 	let Slot_For_Sink = Arc::clone(&Slot);
 
-	let (Operations, Forward_Task) = spawn_operations::<
-		Report,
+	let (Operations, Forward_Task) =
+		spawn_operations::<Report, String, Forward, _>(
+			Forward,
+			Options.Completion_Capacity,
+			Options.Max_In_Flight,
+			move |Completion| {
+				let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
+					return;
+				};
 
-		String,
+				let Retry = Actor.clone();
 
-		Forward,
+				match Actor.try_send(Command::Completed(Completion)) {
+					Ok(()) => {},
 
-		_,
+					Err(tokio::sync::mpsc::error::TrySendError::Full(
+						Pending,
+					)) => {
+						// At most `Max_In_Flight` completions can need this
+						// bounded fallback: each in-flight operation settles
+						// exactly once.
+						let _ = Hosted::Execution::Spawn::Owned(
+							Hosted::Execution::Lane::ExecutionLane::Background,
+							async move {
+								let _ = Retry.send(Pending).await;
+							},
+						);
+					},
 
-	>(
-		Forward,
-
-		Options.Completion_Capacity,
-
-		Options.Max_In_Flight,
-
-		move |Completion| {
-			let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
-				return;
-			};
-
-			let Retry = Actor.clone();
-
-			match Actor.try_send(Command::Completed(Completion)) {
-				Ok(()) => {},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Full(Pending)) => {
-					// At most `Max_In_Flight` completions can need this
-					// bounded fallback: each in-flight operation settles
-					// exactly once.
-					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::ExecutionLane::Background,
-
-						async move {
-							let _ = Retry.send(Pending).await;
-						},
-					);
-				},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
-			}
-		},
-	);
+					Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {
+					},
+				}
+			},
+		);
 
 	let (Actor, _Runner) = spawn(
 		Owner {
-			Options:Options.clone(),
+			Options: Options.clone(),
 			Runner,
-			Operations:Some(Operations),
-			Forward_Task:Some(Forward_Task),
-			Actor_Slot:Arc::clone(&Slot),
-			View:View.clone(),
-			In_Flight:BBTreeMap::new(),
-			Generation:0,
-			Ledger:Ring::new(Options.Ledger),
-			Counters:Counters::default(),
-			Closed:false,
+			Operations: Some(Operations),
+			Forward_Task: Some(Forward_Task),
+			Actor_Slot: Arc::clone(&Slot),
+			View: View.clone(),
+			In_Flight: BBTreeMap::new(),
+			Generation: 0,
+			Ledger: Ring::new(Options.Ledger),
+			Counters: Counters::default(),
+			Closed: false,
 		},
-
 		Options.Capacity,
-
 		Sink,
 	);
 
 	*Slot_Lock(&Slot) = Some(Actor.clone());
 
-	Handle { Inner:Arc::new(Handle_Inner { Actor, View }) }
+	Handle { Inner: Arc::new(Handle_Inner { Actor, View }) }
 }
 
 #[cfg(test)]
 mod Tests {
 	use std::sync::{Condvar, Mutex as Std_Mutex};
 
-	use super::*;
-
 	use ::ValidateModel::Options as Validator_Options;
+
+	use super::*;
 
 	fn Bag() -> Validator_Options::ValidateModelOptionsRow {
 		Validator_Options::ValidateModelOptionsRow {
-			Root:Some(
+			Root: Some(
 				std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
 			),
 			..Validator_Options::ValidateModelOptionsRow::default()
 		}
 	}
 
-	fn Pass_Report(Name:&str) -> Report {
+	fn Pass_Report(Name: &str) -> Report {
 		let mut Report = Report_Model::Report::New(Name);
 
 		Report.Pass("ok", "");
@@ -1664,23 +1595,26 @@ mod Tests {
 
 	fn Pass_Runner() -> Runner {
 		Arc::new(
-			|Name:&str,
+			|Name: &str,
 
-			 _Options:&Validator_Options::ValidateModelOptionsRow|
+			 _Options: &Validator_Options::ValidateModelOptionsRow|
 			 -> Result<Report, String> { Ok(Pass_Report(Name)) },
 		)
 	}
 
 	/// Deterministic release gate for a blocking fake validator; no sleeps.
 	struct Gate {
-		Open:Std_Mutex<bool>,
+		Open: Std_Mutex<bool>,
 
-		Signal:Condvar,
+		Signal: Condvar,
 	}
 
 	impl Gate {
 		fn New() -> Arc<Self> {
-			Arc::new(Gate { Open:Std_Mutex::new(false), Signal:Condvar::new() })
+			Arc::new(Gate {
+				Open: Std_Mutex::new(false),
+				Signal: Condvar::new(),
+			})
 		}
 
 		fn Wait(&self) {
@@ -1726,12 +1660,12 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Job {
-				Name:String::from("profiles"),
-				Root:Root.clone(),
-				Options:Bag.clone(),
-				Options_Key:Key.clone(),
-				Lane:Lane::Normal,
-				Reply:First_Tx,
+				Name: String::from("profiles"),
+				Root: Root.clone(),
+				Options: Bag.clone(),
+				Options_Key: Key.clone(),
+				Lane: Lane::Normal,
+				Reply: First_Tx,
 			})
 			.expect("enqueue first");
 
@@ -1739,12 +1673,12 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Job {
-				Name:String::from("profiles"),
+				Name: String::from("profiles"),
 				Root,
-				Options:Bag.clone(),
-				Options_Key:Key,
-				Lane:Lane::Normal,
-				Reply:Second_Tx,
+				Options: Bag.clone(),
+				Options_Key: Key,
+				Lane: Lane::Normal,
+				Reply: Second_Tx,
 			})
 			.expect("enqueue second");
 
@@ -1800,19 +1734,19 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Job {
-				Name:String::from("profiles"),
+				Name: String::from("profiles"),
 				Root,
-				Options:Bag.clone(),
-				Options_Key:Key,
-				Lane:Lane::Normal,
-				Reply:Run_Tx,
+				Options: Bag.clone(),
+				Options_Key: Key,
+				Lane: Lane::Normal,
+				Reply: Run_Tx,
 			})
 			.expect("enqueue run");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::Invalidate { Reply:Invalidate_Tx })
+			.try_send(Command::Invalidate { Reply: Invalidate_Tx })
 			.expect("enqueue invalidate");
 
 		let Refused = Run_Rx
@@ -1865,10 +1799,10 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Runner:Runner = Arc::new(
-			move |Name:&str,
+		let Runner: Runner = Arc::new(
+			move |Name: &str,
 
-			      _Options:&Validator_Options::ValidateModelOptionsRow|
+			      _Options: &Validator_Options::ValidateModelOptionsRow|
 			      -> Result<Report, String> {
 				if Name == "slow" {
 					Held.Wait();
@@ -1880,13 +1814,11 @@ mod Tests {
 
 		let Handle = Start_With(
 			Options {
-				Normal_Capacity:1,
-				Max_In_Flight:4,
+				Normal_Capacity: 1,
+				Max_In_Flight: 4,
 				..Options::default()
 			},
-
 			Runner,
-
 			|_| {},
 		);
 
@@ -1939,7 +1871,6 @@ mod Tests {
 
 		assert_eq!(
 			First.await.expect("join").expect("first validator").Name,
-
 			"slow"
 		);
 
@@ -1957,7 +1888,6 @@ mod Tests {
 				.await
 				.expect("the lane slot must be released after settlement")
 				.Name,
-
 			"other"
 		);
 	}
@@ -1968,10 +1898,10 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Runner:Runner = Arc::new(
-			move |Name:&str,
+		let Runner: Runner = Arc::new(
+			move |Name: &str,
 
-			      _Options:&Validator_Options::ValidateModelOptionsRow|
+			      _Options: &Validator_Options::ValidateModelOptionsRow|
 			      -> Result<Report, String> {
 				if Name == "slow" {
 					Held.Wait();
@@ -1983,15 +1913,13 @@ mod Tests {
 
 		let Handle = Start_With(
 			Options {
-				Max_In_Flight:1,
-				Interactive_Capacity:4,
-				Normal_Capacity:4,
-				Background_Capacity:4,
+				Max_In_Flight: 1,
+				Interactive_Capacity: 4,
+				Normal_Capacity: 4,
+				Background_Capacity: 4,
 				..Options::default()
 			},
-
 			Runner,
-
 			|_| {},
 		);
 
@@ -2028,7 +1956,6 @@ mod Tests {
 
 		assert_eq!(
 			First.await.expect("join").expect("first validator").Name,
-
 			"slow"
 		);
 
@@ -2046,7 +1973,6 @@ mod Tests {
 				.await
 				.expect("the permit must be released after settlement")
 				.Name,
-
 			"other"
 		);
 	}
@@ -2054,10 +1980,8 @@ mod Tests {
 	#[tokio::test]
 	async fn Zero_Timeout_Settles_TimedOut() {
 		let Handle = Start_With(
-			Options { Timeout:Duration::ZERO, ..Options::default() },
-
+			Options { Timeout: Duration::ZERO, ..Options::default() },
 			Pass_Runner(),
-
 			|_| {},
 		);
 
@@ -2082,8 +2006,7 @@ mod Tests {
 
 		assert_eq!(
 			View.Counters,
-
-			Counters { Timed_Out:1, ..Counters::default() }
+			Counters { Timed_Out: 1, ..Counters::default() }
 		);
 	}
 
@@ -2093,10 +2016,10 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Runner:Runner = Arc::new(
-			move |Name:&str,
+		let Runner: Runner = Arc::new(
+			move |Name: &str,
 
-			      _Options:&Validator_Options::ValidateModelOptionsRow|
+			      _Options: &Validator_Options::ValidateModelOptionsRow|
 			      -> Result<Report, String> {
 				Held.Wait();
 
@@ -2163,7 +2086,6 @@ mod Tests {
 
 		assert!(
 			Error.contains("unknown validator `no-such-validator`"),
-
 			"{Error}"
 		);
 
@@ -2189,10 +2111,10 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Read_Only_Facts_Guard_Is_Entered_On_The_Worker_Thread() {
-		let Runner:Runner = Arc::new(
-			|Name:&str,
+		let Runner: Runner = Arc::new(
+			|Name: &str,
 
-			 _Options:&Validator_Options::ValidateModelOptionsRow|
+			 _Options: &Validator_Options::ValidateModelOptionsRow|
 			 -> Result<Report, String> {
 				if !::Facts::Read_Only::Active() {
 					return Err(String::from(
@@ -2210,7 +2132,6 @@ mod Tests {
 				.await
 				.expect("guarded validator")
 				.Name,
-
 			"guarded"
 		);
 
@@ -2221,10 +2142,10 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Suite_Preserves_Registry_Order_And_Prefixes_Rows() {
-		let Runner:Runner = Arc::new(
-			|Name:&str,
+		let Runner: Runner = Arc::new(
+			|Name: &str,
 
-			 _Options:&Validator_Options::ValidateModelOptionsRow|
+			 _Options: &Validator_Options::ValidateModelOptionsRow|
 			 -> Result<Report, String> {
 				let mut Report = Report_Model::Report::New(Name);
 
@@ -2238,17 +2159,17 @@ mod Tests {
 
 		let Report = Handle.Run(&Bag()).await;
 
-		let Expected:Vec<&'static str> = crate::Validate::Registry::All()
+		let Expected: Vec<&'static str> = crate::Validate::Registry::All()
 			.into_iter()
 			.map(|Each| Each.Name)
 			.collect();
 
 		assert_eq!(Report.Name, format!("validate ({})", Expected.join(", ")));
 
-		let Observed:Vec<String> =
+		let Observed: Vec<String> =
 			Report.Results.iter().map(|Each| Each.Check.clone()).collect();
 
-		let Wanted:Vec<String> =
+		let Wanted: Vec<String> =
 			Expected.iter().map(|Name| format!("[{Name}] ok")).collect();
 
 		assert_eq!(Observed, Wanted);
@@ -2276,13 +2197,12 @@ mod Tests {
 		let Handle = Start_With(Options::default(), Pass_Runner(), |_| {});
 
 		let Bag = Validator_Options::ValidateModelOptionsRow {
-			Root:Some(
+			Root: Some(
 				std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
 			),
 
-			Only:Some(vec![
+			Only: Some(vec![
 				String::from("profiles"),
-
 				String::from("does-not-exist"),
 			]),
 			..Validator_Options::ValidateModelOptionsRow::default()
@@ -2294,7 +2214,6 @@ mod Tests {
 
 		assert_eq!(
 			Report.Results[0].Check,
-
 			"[validate] unknown validator 'does-not-exist'"
 		);
 

@@ -25,21 +25,20 @@
 
 /// The backup of one file, restored when the guard is dropped.
 pub struct TransactionGuard {
-
 	/// The path to the file that will be modified.
-	Path:PathBuf,
+	Path: PathBuf,
 
 	/// The path to the backup file this guard created.
-	Store:PathBuf,
+	Store: PathBuf,
 
 	/// Whether a backup was actually created.
-	Active:bool,
+	Active: bool,
 
 	/// Whether the guard is armed to restore on drop.
-	Armed:bool,
+	Armed: bool,
 
 	/// A note for the log.
-	Note:String,
+	Note: String,
 }
 
 pub mod BackupSuffix;
@@ -54,15 +53,9 @@ pub mod Disarm;
 
 pub mod Drop;
 
-use std::{
-	fs,
-	path::PathBuf,
-};
+use std::{fs, path::PathBuf};
 
 use ::Runtime::Report;
-
 use ::BuildError::BuildError;
 
-use crate::Build::{
-	Transaction::Guard::BackupSuffix::Const as BackupSuffix,
-};
+use crate::Build::Transaction::Guard::BackupSuffix::Const as BackupSuffix;

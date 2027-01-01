@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot)` / `Check(LandRoot, Ledger)`: every generated `.rs`/`.ts`/
-//!   `.md` output outside `Target/` carries the producer banner; section-spliced
-//!   authored files are skipped.
+//!   `.md` output outside `Target/` carries the producer banner;
+//!   section-spliced authored files are skipped.
 //! - Per-file pass outcomes are cached through `Outcome_Cache` (shared
 //!   `maintain-gate` verification ledger, slot
 //!   `GenerationProvenanceCheck/<relative path>`): content SHA-256 + producer/
@@ -18,29 +18,30 @@
 //! - One leaf of `Gate::Generation::At`; the parent module owns the shared
 //!   contract.
 
-const Check_Name:&str = "GenerationProvenanceCheck";
+const Check_Name: &str = "GenerationProvenanceCheck";
 
-const Owner:&str = "Element/Maintain/Configuration/Source/Provenance/Header.rs";
+const Owner: &str =
+	"Element/Maintain/Configuration/Source/Provenance/Header.rs";
 
-const Schema:&str = "land.generation-provenance/1";
+const Schema: &str = "land.generation-provenance/1";
 
-fn Generator() -> String { format!("Maintain.Gate.GenerationProvenanceCheck@{Schema}") }
+fn Generator() -> String {
+	format!("Maintain.Gate.GenerationProvenanceCheck@{Schema}")
+}
 
 /// The generation provenance check at an explicit root: every generated
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
-pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
+pub fn Fn(LandRoot: &Path) -> Result<(), String> {
 	Check(LandRoot, &crate::Registry::Ledger::Fn())
 }
 
 /// The generation provenance check over an explicit ledger view.
 pub fn Check(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
+	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
-
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
 			continue;
@@ -64,11 +65,8 @@ pub fn Check(
 			if !crate::Provenance::Header::Applies(Path) {
 				crate::Provenance::Header::Fn(
 					LandRoot,
-
 					Path,
-
 					&Row.Producer,
-
 					&Row.Version,
 				)
 				.map_err(|Why| format!("{Why} ({})", Row.ID))?;
@@ -81,11 +79,8 @@ pub fn Check(
 			let Ok(Digest) = Hosted::Digest::File::Fn(&At) else {
 				crate::Provenance::Header::Fn(
 					LandRoot,
-
 					Path,
-
 					&Row.Producer,
-
 					&Row.Version,
 				)
 				.map_err(|Why| format!("{Why} ({})", Row.ID))?;
@@ -95,31 +90,20 @@ pub fn Check(
 
 			let Configuration = [
 				("check", Check_Name),
-
 				("producer", Row.Producer.as_str()),
-
 				("version", Row.Version.as_str()),
-
 				("schema", Schema),
 			];
 
 			if let Ok(Probe) = super::Outcome_Cache::Probe(
 				LandRoot,
-
 				Check_Name,
-
 				Path,
-
 				&Digest,
-
 				Owner,
-
 				&Generator(),
-
 				&Configuration,
-			)
-
-			{
+			) {
 				if Probe.Is_Hit() {
 					continue;
 				}
@@ -127,27 +111,18 @@ pub fn Check(
 
 			match crate::Provenance::Header::Fn(
 				LandRoot,
-
 				Path,
-
 				&Row.Producer,
-
 				&Row.Version,
 			) {
 				Ok(()) => {
 					let _ = super::Outcome_Cache::Record(
 						LandRoot,
-
 						Check_Name,
-
 						Path,
-
 						&Digest,
-
 						Owner,
-
 						&Generator(),
-
 						&Configuration,
 					);
 				},
@@ -155,17 +130,11 @@ pub fn Check(
 				Err(Why) => {
 					let _ = super::Outcome_Cache::Invalidate(
 						LandRoot,
-
 						Check_Name,
-
 						Path,
-
 						&Digest,
-
 						Owner,
-
 						&Generator(),
-
 						&Configuration,
 					);
 

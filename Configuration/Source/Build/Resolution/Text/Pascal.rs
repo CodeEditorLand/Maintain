@@ -19,8 +19,7 @@
 //! of the case and are not renamed.
 
 /// Convert delimiter-separated text to PascalCase.
-pub fn Fn(Text:&str) -> String {
-
+pub fn Fn(Text: &str) -> String {
 	Text.split(['-', '_'])
 		.filter(|Segment| !Segment.is_empty())
 		.map(|Segment| {

@@ -13,40 +13,32 @@
 
 /// Build or verify the rustdoc tree of every Element.
 pub fn Fn(
-	Operation:Option<::DocumentationCore::Verb::DocumentationVerb>,
+	Operation: Option<::DocumentationCore::Verb::DocumentationVerb>,
 
-	Only:Vec<String>,
+	Only: Vec<String>,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Full:bool,
+	Full: bool,
 
-	Release:bool,
+	Release: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Operation = M!(Take_Some_Or(
 		Operation,
-
 		Chosen,
-
 		::DocumentationCore::Verb::DocumentationVerb::Render
 	));
 
 	crate::Documentation::Run::Fn(
 		&LandRoot,
-
 		Operation,
-
 		&Only,
-
 		DryRun,
-
 		Full || Release,
 	)
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

@@ -10,11 +10,11 @@
 /// its ordered `bundle.icon` list and `app.trayIcon.iconPath`; Tauri's JSON
 /// Patch merge preserves the base tray fields.
 /// When `.vscode/land-config.json` enables `binary.updater` with a non-empty
-/// `pubkey` and endpoints, the override also emits `bundle.createUpdaterArtifacts:
-/// true` and `plugins.updater` (endpoints, pubkey, passive Windows install
-/// mode) from that single owner; otherwise the tracked
-/// `createUpdaterArtifacts: false` is preserved so unsigned bundle builds do
-/// not demand `TAURI_SIGNING_PRIVATE_KEY`.
+/// `pubkey` and endpoints, the override also emits
+/// `bundle.createUpdaterArtifacts: true` and `plugins.updater` (endpoints,
+/// pubkey, passive Windows install mode) from that single owner; otherwise the
+/// tracked `createUpdaterArtifacts: false` is preserved so unsigned bundle
+/// builds do not demand `TAURI_SIGNING_PRIVATE_KEY`.
 ///
 /// The override also carries the product version
 /// (`Common::Generated::BuildInfo::Version`, projected from
@@ -40,11 +40,10 @@
 /// selected host row is absent. The caller refuses the build or run instead
 /// of silently dropping `--config`.
 pub(crate) fn Fn(
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Icons:Option<&::Icon::Set::IconSet>,
+	Icons: Option<&::Icon::Set::IconSet>,
 ) -> Result<String, String> {
-
 	let CWD = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
 	})?;
@@ -64,7 +63,6 @@ pub(crate) fn Fn(
 	// bundles and the package copies cannot disagree.
 	let Merged = crate::Build::Resolution::Host::Tauri_Environment::Fn(
 		&CWD,
-
 		Environment,
 	)
 	.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
@@ -118,14 +116,13 @@ pub(crate) fn Fn(
 /// name or a projection failure refuses the build rather than silently
 /// falling back to the aggregate grant.
 fn Apply_Profile_Capability(
-	CWD:&std::path::Path,
+	CWD: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Config:&mut serde_json::Value,
+	Config: &mut serde_json::Value,
 ) -> Result<(), String> {
-
-	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
+	let Flag = |Value: &str| matches!(Value, "1" | "true" | "TRUE" | "True");
 
 	if !(Environment
 		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
@@ -136,7 +133,6 @@ fn Apply_Profile_Capability(
 		)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false))
-
 	{
 		return Ok(());
 	}
@@ -157,7 +153,7 @@ fn Apply_Profile_Capability(
 		crate::Tools::TauriSurface::ProfileProjectionFor(CWD, &Profile)
 			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
-	let mut Capability:serde_json::Value =
+	let mut Capability: serde_json::Value =
 		serde_json::from_str(&Projection.CapabilityJSON).map_err(|Cause| {
 			format!("TauriConfigOverride: profile capability: {Cause}")
 		})?;
@@ -182,17 +178,15 @@ fn Apply_Profile_Capability(
 /// `helpers::run_hook` treats `HookCommand::Script("")` as no hook, so an
 /// empty string disables it without a config schema change. `tauri dev`
 /// never runs `beforeBuildCommand`, so the shared Run override is unaffected.
-fn Blank_Before_Build(Config:&mut serde_json::Value) {
-
+fn Blank_Before_Build(Config: &mut serde_json::Value) {
 	Config["build"]["beforeBuildCommand"] = serde_json::json!("");
 }
 
 fn Apply_Icons(
-	Config:&mut serde_json::Value,
+	Config: &mut serde_json::Value,
 
-	Icons:Option<&::Icon::Set::IconSet>,
+	Icons: Option<&::Icon::Set::IconSet>,
 ) {
-
 	if let Some(Icons) = Icons {
 		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
 
@@ -211,8 +205,7 @@ fn Apply_Icons(
 /// bundle build never demands `TAURI_SIGNING_PRIVATE_KEY`. The endpoints,
 /// public key and Windows install mode come from that one owner, never from a
 /// second table in `tauri.conf.json`.
-fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
-
+fn Apply_Updater(Config: &mut serde_json::Value, CWD: &std::path::Path) {
 	let Loaded = crate::Configuration::Load::Fn(
 		&CWD.join(".vscode").join("land-config.json"),
 	)
@@ -220,7 +213,6 @@ fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
 
 	Apply_Updater_Settings(
 		Config,
-
 		Loaded
 			.as_ref()
 			.and_then(|Each| Each.Binary.as_ref())
@@ -229,11 +221,10 @@ fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
 }
 
 fn Apply_Updater_Settings(
-	Config:&mut serde_json::Value,
+	Config: &mut serde_json::Value,
 
-	Updater:Option<&::ConfigurationCore::Binary::Updater::BinaryUpdater>,
+	Updater: Option<&::ConfigurationCore::Binary::Updater::BinaryUpdater>,
 ) {
-
 	let Some(Updater) = Updater else {
 		return;
 	};
@@ -247,7 +238,6 @@ fn Apply_Updater_Settings(
 		.as_deref()
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
-
 	else {
 		return;
 	};
@@ -273,8 +263,7 @@ mod tests {
 	use std::path::PathBuf;
 
 	use bbtree::unsync::BBTreeMap;
-
-	use ::Icon::{Set::IconSet as IconSet, Variant::IconVariant as IconVariant};
+	use ::Icon::{Set::IconSet, Variant::IconVariant};
 
 	use super::{Apply_Icons, Apply_Updater_Settings, Blank_Before_Build};
 
@@ -301,29 +290,26 @@ mod tests {
 
 		Apply_Icons(
 			&mut Config,
-
 			Some(&IconSet {
-				Variant:IconVariant::RustOnly,
+				Variant: IconVariant::RustOnly,
 
-				Directory:PathBuf::new(),
+				Directory: PathBuf::new(),
 
-				Files:Vec::new(),
+				Files: Vec::new(),
 
-				Bundle:vec![String::from("Target/Icon/rustonly/32x32.png")],
+				Bundle: vec![String::from("Target/Icon/rustonly/32x32.png")],
 
-				Tray:String::from("Target/Icon/rustonly/icon.png"),
+				Tray: String::from("Target/Icon/rustonly/icon.png"),
 			}),
 		);
 
 		assert_eq!(
 			Config["bundle"]["icon"][0],
-
 			"Target/Icon/rustonly/32x32.png"
 		);
 
 		assert_eq!(
 			Config["app"]["trayIcon"]["iconPath"],
-
 			"Target/Icon/rustonly/icon.png"
 		);
 
@@ -332,13 +318,13 @@ mod tests {
 
 	#[test]
 	fn updater_override_requires_enabled_pubkey_and_endpoint() {
-		let Updater = |Enabled:bool, Pubkey:&str, Endpoints:Vec<String>| {
+		let Updater = |Enabled: bool, Pubkey: &str, Endpoints: Vec<String>| {
 			::ConfigurationCore::Binary::Updater::BinaryUpdater {
-				Enabled:Some(Enabled),
+				Enabled: Some(Enabled),
 
-				Endpoints:Some(Endpoints),
+				Endpoints: Some(Endpoints),
 
-				Pubkey:Some(Pubkey.to_string()),
+				Pubkey: Some(Pubkey.to_string()),
 			}
 		};
 
@@ -348,8 +334,11 @@ mod tests {
 
 		Apply_Updater_Settings(
 			&mut Config,
-
-			Some(&Updater(true, "", vec![String::from("https://releases.editor.land")])),
+			Some(&Updater(
+				true,
+				"",
+				vec![String::from("https://releases.editor.land")],
+			)),
 		);
 
 		assert!(Config["bundle"]["createUpdaterArtifacts"].is_null());
@@ -358,27 +347,19 @@ mod tests {
 
 		Apply_Updater_Settings(
 			&mut Config,
-
 			Some(&Updater(
 				true,
-
 				"RWQAAQIDBAUGBw==",
-
 				vec![String::from("https://releases.editor.land")],
 			)),
 		);
 
 		assert_eq!(Config["bundle"]["createUpdaterArtifacts"], true);
 
-		assert_eq!(
-			Config["plugins"]["updater"]["pubkey"],
-
-			"RWQAAQIDBAUGBw=="
-		);
+		assert_eq!(Config["plugins"]["updater"]["pubkey"], "RWQAAQIDBAUGBw==");
 
 		assert_eq!(
 			Config["plugins"]["updater"]["endpoints"][0],
-
 			"https://releases.editor.land"
 		);
 	}
@@ -387,26 +368,15 @@ mod tests {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-};
+use ::Generator::Runtime::Error::RuntimeErrorEnum;
 
 use crate::{
 	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-		Stage::{
-			Execute::Fn as Execute,
-			Server::Fn as Server,
-		},
+		Resolve::Build::Fn as Build,
+		Stage::{Execute::Fn as Execute, Server::Fn as Server},
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as TauriConfigOverride;

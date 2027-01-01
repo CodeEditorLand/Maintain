@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Active, Elements, Build_Tree) -> ErrorResultType<Vec<Outcome>>`: probe
-//!   every Element tree in plan order, keep current trees as `Current` outcomes
-//!   without scheduling them, and run only affected trees through
-//!   `Step::Finish` on `Pool::Blocking::Within::Fn` bounded by `Within::Fn`.
+//! - `Fn(LandRoot, Active, Elements, Build_Tree) ->
+//!   ErrorResultType<Vec<Outcome>>`: probe every Element tree in plan order,
+//!   keep current trees as `Current` outcomes without scheduling them, and run
+//!   only affected trees through `Step::Finish` on `Pool::Blocking::Within::Fn`
+//!   bounded by `Within::Fn`.
 //! - `MUST` return outcomes in the input plan order and preserve each Element's
 //!   separate `Documentation/Rust` target directory (the builder owns the
 //!   target directory).
@@ -18,24 +19,25 @@
 
 /// Plan every tree and build only the affected ones.
 pub fn Fn<F>(
-	LandRoot:&Path,
-	Active:&str,
-	Elements:&[DocumentationScope],
-	Build_Tree:F,
+	LandRoot: &Path,
+	Active: &str,
+	Elements: &[DocumentationScope],
+	Build_Tree: F,
 ) -> ErrorResultType<Vec<crate::Documentation::Render::Outcome::Struct>>
 where
 	F: Fn(
 			&Path,
 			&DocumentationScope,
-		) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
+		)
+			-> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
 		+ Clone
 		+ Send
 		+ Sync
 		+ 'static, {
-	let mut Done:Vec<Option<crate::Documentation::Render::Outcome::Struct>> =
+	let mut Done: Vec<Option<crate::Documentation::Render::Outcome::Struct>> =
 		vec![None; Elements.len()];
 
-	let mut Affected:Vec<(usize, DocumentationScope, Plan::Enum)> = Vec::new();
+	let mut Affected: Vec<(usize, DocumentationScope, Plan::Enum)> = Vec::new();
 
 	for (Index, Target) in Elements.iter().enumerate() {
 		let Input = Input::Fn(LandRoot, Target)?;
@@ -56,7 +58,7 @@ where
 
 		let Built = Pool::Blocking::Within::Fn(
 			Affected,
-			Arc::new(move |Item:&(usize, DocumentationScope, Plan::Enum)| {
+			Arc::new(move |Item: &(usize, DocumentationScope, Plan::Enum)| {
 				let (Index, Target, Decision) = Item;
 
 				let Outcome = Step::Finish(
@@ -76,7 +78,7 @@ where
 		}
 	}
 
-	let mut Out:Vec<crate::Documentation::Render::Outcome::Struct> =
+	let mut Out: Vec<crate::Documentation::Render::Outcome::Struct> =
 		Vec::with_capacity(Done.len());
 
 	for Each in Done {
@@ -90,7 +92,6 @@ use std::{path::Path, sync::Arc};
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 use ::Runtime::Pool;
-
 use ::DocumentationCore::Scope::DocumentationScope;
 
 use crate::Documentation::Render::{Input, Plan, Step};

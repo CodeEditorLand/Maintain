@@ -12,13 +12,12 @@
 
 /// Claims: element, needs, readiness (optional element filter).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).map(|Each| Each.to_lowercase());
 
 	for (Element, Need) in crate::Console::Support::Claims::Fn(&Path) {
@@ -32,15 +31,15 @@ pub(crate) fn Fn(
 			None => {},
 		}
 
-		let Borrowed:Vec<Store::Runtime::Poll::Need::PollNeed> = Need
+		let Borrowed: Vec<Store::Runtime::Poll::Need::PollNeed> = Need
 			.iter()
 			.map(|(From, Kind, Variant)| {
 				Store::Runtime::Poll::Need::PollNeed {
-					From:From.as_str(),
+					From: From.as_str(),
 
-					Kind:Kind.as_str(),
+					Kind: Kind.as_str(),
 
-					Variant:Variant.as_str(),
+					Variant: Variant.as_str(),
 				}
 			})
 			.collect();

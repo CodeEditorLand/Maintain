@@ -11,13 +11,12 @@
 
 /// Run a registered reducer (Reducer::Run).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: reduce <reducer> (reducers)");
 

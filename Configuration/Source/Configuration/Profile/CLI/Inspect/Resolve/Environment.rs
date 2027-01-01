@@ -17,8 +17,7 @@
 use bbtree::unsync::BBTreeMap;
 
 /// Render the resolved environment as sorted shell assignments.
-pub fn Fn(Model:&super::Model::ResolveModelRow) -> String {
-
+pub fn Fn(Model: &super::Model::ResolveModelRow) -> String {
 	let mut Out = String::new();
 
 	for (Key, Value) in &Model.Environment {
@@ -35,8 +34,7 @@ pub fn Fn(Model:&super::Model::ResolveModelRow) -> String {
 }
 
 /// Render a shell variable name bare when it is a valid identifier.
-fn Key_Word(Key:&str) -> String {
-
+fn Key_Word(Key: &str) -> String {
 	let mut Chars = Key.chars();
 
 	if match Chars.next() {
@@ -53,8 +51,7 @@ fn Key_Word(Key:&str) -> String {
 }
 
 /// Single-quote one shell word, escaping embedded single quotes.
-fn Quote(Word:&str) -> String {
-
+fn Quote(Word: &str) -> String {
 	let mut Out = String::with_capacity(Word.len() + 2);
 
 	Out.push('\'');
@@ -81,15 +78,15 @@ mod Tests {
 	fn RendersSortedQuotedAssignments() {
 		assert_eq!(
 			Fn(&super::super::Model::ResolveModelRow {
-				Name:String::from("debug"),
+				Name: String::from("debug"),
 
-				Route:None,
+				Route: None,
 
-				Description:None,
+				Description: None,
 
-				Workbench:None,
+				Workbench: None,
 
-				Environment:{
+				Environment: {
 					let mut Map = BBTreeMap::new();
 
 					Map.insert(String::from("Zeta"), String::from("a b"));
@@ -101,13 +98,12 @@ mod Tests {
 					Map
 				},
 
-				Environment_Declared:true,
+				Environment_Declared: true,
 
-				Features:BBTreeMap::new(),
+				Features: BBTreeMap::new(),
 
-				Features_Declared:false,
+				Features_Declared: false,
 			}),
-
 			"Alpha='it'\\''s'\nEmpty=''\nZeta='a b'\n"
 		);
 	}

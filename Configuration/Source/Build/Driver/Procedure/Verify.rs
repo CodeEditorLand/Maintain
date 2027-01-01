@@ -2,18 +2,17 @@
 
 /// The `verify` hook every procedure shares: refresh the derived tables and
 /// run the store checks, reporting the zero-diagnostic outcome.
-pub fn Fn(Knowledge:&Path) -> Result<Outcome, String> {
-
+pub fn Fn(Knowledge: &Path) -> Result<Outcome, String> {
 	crate::Build::Driver::Export::Store::Refresh_Store::Fn(Knowledge)?;
 
 	Ok(Outcome {
-		Command:String::from("Store::Build::Check::Run::Fn"),
+		Command: String::from("Store::Build::Check::Run::Fn"),
 
-		Digest:Projective::File::Digest_Of::Fn("checks=0"),
+		Digest: Projective::File::Digest_Of::Fn("checks=0"),
 
-		Gate:String::from("0 diagnostics"),
+		Gate: String::from("0 diagnostics"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
@@ -23,5 +22,4 @@ use crate::Build::Driver::Procedure::{
 	Outcome::ProcedureOutcomeRow as Outcome,
 	Run::Fn as Run,
 };
-
 use self::Fn as Verify;

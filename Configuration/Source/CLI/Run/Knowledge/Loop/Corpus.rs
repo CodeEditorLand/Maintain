@@ -12,15 +12,14 @@
 
 /// Export recorded Console sessions as redacted JSONL (one file per session).
 pub fn Fn(
-	Session:Option<String>,
+	Session: Option<String>,
 
-	Out:Option<String>,
+	Out: Option<String>,
 
-	Split:Option<u32>,
+	Split: Option<u32>,
 
-	Store:Option<String>,
+	Store: Option<String>,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -32,7 +31,7 @@ pub fn Fn(
 
 	let Path = std::path::Path::new(&Store);
 
-	let Sessions:Vec<String> = match Session {
+	let Sessions: Vec<String> = match Session {
 		Some(One) => vec![One],
 
 		None => {
@@ -52,15 +51,15 @@ pub fn Fn(
 	if let Err(Why) = std::fs::create_dir_all(&Dir) {
 		Hosted::BestEffort_Stderr!(
 			"session directory {}: {Why}\n",
-
 			Dir.display()
 		);
 	}
 
 	match Split {
 		Some(Units) => {
-			let Text = ::Mine::Split::Fn(Path, Units, &Dir)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
+			let Text = ::Mine::Split::Fn(Path, Units, &Dir).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge,
+			)?;
 
 			println!("{Text}");
 
@@ -102,5 +101,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

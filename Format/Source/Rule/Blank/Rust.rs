@@ -44,8 +44,9 @@ pub mod Transform;
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
-
+pub fn Fn(
+	Target: &Target::Struct,
+) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	if !crate::Rule::Blank::Rust::Support::Rule::Keep::Fn(&Target.Path) {
 		return Ok(Outcome::FormatOutcomeRow::Skipped(Target));
 	}
@@ -54,11 +55,8 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> 
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
-
 		Text,
-
 		_,
-
 		return Ok(Outcome::FormatOutcomeRow::Skipped(Target))
 	));
 
@@ -73,13 +71,8 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> 
 	Ok(Outcome::FormatOutcomeRow::Changed(Target))
 }
 
-use std::{
-	fs,
-};
+use std::fs;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use crate::{
-	Outcome,
-	Target,
-};
+use crate::{Outcome, Target};

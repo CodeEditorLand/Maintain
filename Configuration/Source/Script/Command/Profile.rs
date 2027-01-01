@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <Chosen>, <Name>, <DryRun>) -> Type<()>`: runs one
-//!   `Action::ContractActionEnum` against `.vscode/land-config.json` or one of the two static
-//!   tables.
+//!   `Action::ContractActionEnum` against `.vscode/land-config.json` or one of
+//!   the two static tables.
 //! - `MUST` read the profiles from `Configuration::Load::Workspace`, never a
 //!   second list (mechanism: `Source::Load::Fn`).
 //! - `MUST` refuse a missing profile name for `Query::Show::Fn` and
@@ -39,15 +39,14 @@ pub mod Tables;
 /// Returns `Enum::Refused` when the configuration cannot be loaded, when a
 /// required profile name is missing, or when the profile is unknown.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Chosen:Action::ContractActionEnum,
+	Chosen: Action::ContractActionEnum,
 
-	Name:Option<&str>,
+	Name: Option<&str>,
 
-	_DryRun:bool,
+	_DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	match Chosen {
 		Action::ContractActionEnum::List => {
 			crate::Script::Command::Profile::Query::List::Fn(LandRoot)
@@ -77,6 +76,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{Configuration, Script::Contract::Action};

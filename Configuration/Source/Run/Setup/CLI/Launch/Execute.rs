@@ -7,23 +7,21 @@
 //!   attach the polling watcher when hot reload or watch mode is enabled, and
 //!   stream the child to exit, restarting it on the debounced change generation
 //!   through `Runtime::Command::Stream::Supervised`.
-//! - `MUST` refresh `Target/Run/reload.signal` through
-//!   `RunWatcher::Attach` when a
-//!   watched configuration input changes.
+//! - `MUST` refresh `Target/Run/reload.signal` through `RunWatcher::Attach`
+//!   when a watched configuration input changes.
 //! - `MUST` keep the plain `Runtime::Command::Stream::Fn` when neither hot
 //!   reload nor watch mode is enabled (mechanism: the `None` arm of `Reload`).
 
 /// Start the development command with the resolved environment.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	_Config:&Configuration::MaintainConfigurationRow,
+	_Config: &Configuration::MaintainConfigurationRow,
 
-	EnvironmentVariables:&BBTreeMap<String, String>,
+	EnvironmentVariables: &BBTreeMap<String, String>,
 
-	RunArgs:&[String],
+	RunArgs: &[String],
 ) -> ErrorResultType<()> {
-
 	// Whether the profile kind is a debug run.
 	let IsDebug = crate::Configuration::Profile::Kind::Is_Debug(Name);
 
@@ -40,7 +38,6 @@ pub(crate) fn Fn(
 
 	crate::Build::Driver::CLI::Environment::Publish_Environment::Fn(
 		&LandRoot,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -48,12 +45,13 @@ pub(crate) fn Fn(
 	// Tauri uses, including routes that do not start a Tauri child.
 	::Icon::Workbench::Publish(
 		&LandRoot,
-
 		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
 			&EnvironmentVariables,
 		),
 	)
-	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("workbench icon: {Cause}")))?;
+	.map_err(|Cause| {
+		RuntimeErrorEnum::Refused(format!("workbench icon: {Cause}"))
+	})?;
 
 	// The command a development run starts.
 	let RunCommand = match IsDebug {
@@ -62,7 +60,7 @@ pub(crate) fn Fn(
 		false => "pnpm dev",
 	};
 
-	let mut CommandArgs:Vec<String> =
+	let mut CommandArgs: Vec<String> =
 		RunCommand.split_whitespace().map(|Item| Item.to_string()).collect();
 
 	CommandArgs.extend(RunArgs.iter().cloned());
@@ -75,7 +73,6 @@ pub(crate) fn Fn(
 		CommandArgs.extend(
 			crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
 				&LandRoot,
-
 				&EnvironmentVariables,
 			)?,
 		);
@@ -87,9 +84,7 @@ pub(crate) fn Fn(
 	// leaving a caller-supplied `--features`/`-f` untouched.
 	crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
 		&mut CommandArgs,
-
 		"dev",
-
 		EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 	);
 
@@ -98,19 +93,16 @@ pub(crate) fn Fn(
 	// refreshes the reload signal file on a change and restarts the child on
 	// the debounced change generation, exactly as the standalone run does.
 	// When neither switch is enabled no watcher or supervisor is used.
-	let Reload = match ::RunSwitch::HotReload::Fn(
-		&EnvironmentVariables,
-	) || ::RunSwitch::Watch::Fn(
-		&EnvironmentVariables,
-	) {
-		true => Some(
-	::RunWatcher::Attach(
-				&LandRoot,
-			)
-			.map_err(|Cause| {
-				RuntimeErrorEnum::Refused(format!("hot-reload watcher: {Cause}"))
-			})?,
-		),
+	let Reload = match ::RunSwitch::HotReload::Fn(&EnvironmentVariables)
+		|| ::RunSwitch::Watch::Fn(&EnvironmentVariables)
+	{
+		true => {
+			Some(::RunWatcher::Attach(&LandRoot).map_err(|Cause| {
+				RuntimeErrorEnum::Refused(format!(
+					"hot-reload watcher: {Cause}"
+				))
+			})?)
+		},
 
 		false => None,
 	};
@@ -131,14 +123,14 @@ pub(crate) fn Fn(
 		false => {},
 	}
 
-	let (ShellCommand, Args) = CommandArgs
-		.split_first()
-		.ok_or_else(|| RuntimeErrorEnum::Refused("Empty command".to_string()))?;
+	let (ShellCommand, Args) = CommandArgs.split_first().ok_or_else(|| {
+		RuntimeErrorEnum::Refused("Empty command".to_string())
+	})?;
 
-	let SeamArgs:Vec<&str> = Args.iter().map(|Item| Item.as_str()).collect();
+	let SeamArgs: Vec<&str> = Args.iter().map(|Item| Item.as_str()).collect();
 
 	// Pass every resolved variable to the child.
-	let mut SeamEnvironment:Vec<(&str, &str)> = EnvironmentVariables
+	let mut SeamEnvironment: Vec<(&str, &str)> = EnvironmentVariables
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
@@ -154,15 +146,10 @@ pub(crate) fn Fn(
 
 			Stream::Supervised(
 				ShellCommand.as_str(),
-
 				&SeamArgs,
-
 				&SeamCWD,
-
 				&SeamEnvironment,
-
 				&**Generation,
-
 				&Policy,
 			)
 		},
@@ -170,11 +157,8 @@ pub(crate) fn Fn(
 		None => {
 			Stream::Fn(
 				ShellCommand.as_str(),
-
 				&SeamArgs,
-
 				&SeamCWD,
-
 				&SeamEnvironment,
 			)
 		},
@@ -182,7 +166,6 @@ pub(crate) fn Fn(
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Command(format!(
 			"Failed to execute run command ({}): {}",
-
 			ShellCommand, Cause
 		))
 	})?;
@@ -195,20 +178,17 @@ pub(crate) fn Fn(
 		},
 
 		false => {
-			Err(RuntimeErrorEnum::Command(format!("Run failed with exit code: {}", Code)))
+			Err(RuntimeErrorEnum::Command(format!(
+				"Run failed with exit code: {}",
+				Code
+			)))
 		},
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command::Stream;
 
 use crate::{

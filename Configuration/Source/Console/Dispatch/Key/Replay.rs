@@ -11,13 +11,12 @@
 
 /// Replay inputs and state digest.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let State = Store::Foundation::Replay::Fn(&Path)?;
 
 	for (Name, Digest) in &State.Inputs {

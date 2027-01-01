@@ -41,20 +41,18 @@ mod Chunk;
 ///
 /// Returns `Err` when `prettier` cannot be started or the pool fails; a
 /// non-zero exit code is printed, not returned.
-pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, Paths: &[PathBuf]) -> ErrorResultType<()> {
 	let Root = LandRoot.to_path_buf();
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> =
+			let Eliminated: Vec<Vec<PathBuf>> =
 				crate::Program::TypeScript::Chunk::Fn(Paths);
 
 			Eliminated
 		},
-
-		Arc::new(move |Each:&Vec<PathBuf>| -> ErrorResultType<()> {
-			let mut Args:Vec<String> = vec![
+		Arc::new(move |Each: &Vec<PathBuf>| -> ErrorResultType<()> {
+			let mut Args: Vec<String> = vec![
 				"--write".to_string(),
 				"--ignore-path".to_string(),
 				".prettierignore".to_string(),
@@ -64,7 +62,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
 				Args.push(At.display().to_string());
 			}
 
-			let Borrowed:Vec<&str> =
+			let Borrowed: Vec<&str> =
 				Args.iter().map(|Argument| Argument.as_str()).collect();
 
 			let Done = Command::Run::Fn("prettier", &Borrowed, &Root)?;
@@ -92,5 +90,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::{Command, Pool};

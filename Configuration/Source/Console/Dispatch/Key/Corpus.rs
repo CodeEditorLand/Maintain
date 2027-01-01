@@ -12,13 +12,12 @@
 
 /// One session's turns as JSONL (redacted corpus export): corpus <session>.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: corpus <session>");
 

@@ -15,20 +15,18 @@
 
 /// Validate one resolved profile's configuration.
 pub fn From_Plan(
-	Context:&crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	Indent:&str,
+	Indent: &str,
 
-	Check_Workbench:bool,
+	Check_Workbench: bool,
 ) -> ErrorResultType<()> {
-
 	let Entry = &Context.Entry;
 
 	println!(
 		"\nValidating Profile:: {}",
-
 		Context.Plan.Profile.as_str().green()
 	);
 
@@ -60,12 +58,9 @@ pub fn From_Plan(
 										Issues.push(format!(
 											concat!(
 												"Workbench '{}' not ",
-
 												"defined in workbench ",
-
 												"configuration"
 											),
-
 											Workbench
 										));
 									},
@@ -112,7 +107,6 @@ pub fn From_Plan(
 				false => {
 					println!(
 						"\n{} Warnings:",
-
 						Warnings.len().to_string().yellow()
 					);
 
@@ -142,7 +136,6 @@ pub fn From_Plan(
 }
 
 use colored::Colorize;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Configuration;

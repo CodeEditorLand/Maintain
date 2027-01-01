@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationWorkbench`: the workbench settings: `Default`, `Available` and `Features`,
-//!   all optional; `Features` maps a workbench type to its `Feature::WorkbenchFeatureRow`.
+//! - `ConfigurationWorkbench`: the workbench settings: `Default`, `Available`
+//!   and `Features`, all optional; `Features` maps a workbench type to its
+//!   `Feature::WorkbenchFeatureRow`.
 //! - `MUST` pin the serde keys to the shipped spellings `default`, `available`
 //!   and `features` (mechanism: `#[serde(rename = "...")]`).
 //! - Declares the workbench relations `Default` and `Feature`.
@@ -22,20 +23,18 @@ pub mod Feature;
 /// The workbench settings of the configuration file.
 #[derive(Debug, Deserialize, Clone)]
 pub struct ConfigurationWorkbench {
-
 	/// The workbench type used when a profile names none.
 	#[serde(rename = "default")]
-	pub Default:Option<String>,
+	pub Default: Option<String>,
 
 	/// The workbench types the file declares.
 	#[serde(rename = "available")]
-	pub Available:Option<Vec<String>>,
+	pub Available: Option<Vec<String>>,
 
 	/// The feature set of each workbench type.
 	#[serde(rename = "features")]
-	pub Features:Option<BBTreeMap<String, Feature::WorkbenchFeatureRow>>,
+	pub Features: Option<BBTreeMap<String, Feature::WorkbenchFeatureRow>>,
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::Deserialize;

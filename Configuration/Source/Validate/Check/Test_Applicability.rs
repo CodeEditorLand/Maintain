@@ -44,68 +44,60 @@ use std::path::Path;
 use ::ValidateModel::{Options, Report, Repository::Read_JSON};
 
 /// Relative path of the authored upstream-test applicability profile.
-pub const Profile_Relative:&str =
+pub const Profile_Relative: &str =
 	"Element/Rest/Test/Upstream/Applicability/land.json";
 
 /// Schema id accepted by the runtime applicability reader.
-pub const Schema:&str = "land.test.applicability.v1";
+pub const Schema: &str = "land.test.applicability.v1";
 
 /// Closed vocabulary of applicability classes.
-pub const Classes:&[&str] = &[
+pub const Classes: &[&str] = &[
 	"intentional-variant",
-
 	"intentional-branding",
-
 	"environment-prerequisite",
-
 	"known-upstream-defect",
 ];
 
 /// Keys accepted inside a rule's `requires` block.
-const Requires_Keys:&[&str] =
+const Requires_Keys: &[&str] =
 	&["brandProfile", "variant", "capabilities", "fixture"];
 
 /// Counts of a structurally valid profile.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Summary {
-
 	/// Number of rules.
-	pub Rules:usize,
+	pub Rules: usize,
 
 	/// Exact titles declared across rules.
-	pub Titles:usize,
+	pub Titles: usize,
 
 	/// Title patterns declared across rules.
-	pub Patterns:usize,
+	pub Patterns: usize,
 
 	/// Rules carrying a non-empty `requires` block.
-	pub Conditional:usize,
+	pub Conditional: usize,
 }
 
-fn Non_Empty_String(Value:Option<&serde_json::Value>) -> bool {
-
+fn Non_Empty_String(Value: Option<&serde_json::Value>) -> bool {
 	Value
 		.and_then(serde_json::Value::as_str)
 		.map(|Text| !Text.is_empty())
 		.unwrap_or(false)
 }
 
-fn Non_Empty_Trimmed(Value:Option<&serde_json::Value>) -> bool {
-
+fn Non_Empty_Trimmed(Value: Option<&serde_json::Value>) -> bool {
 	Value
 		.and_then(serde_json::Value::as_str)
 		.map(|Text| !Text.trim().is_empty())
 		.unwrap_or(false)
 }
 
-fn String_Or_List(Value:&serde_json::Value) -> bool {
-
+fn String_Or_List(Value: &serde_json::Value) -> bool {
 	match Value {
 		serde_json::Value::String(Text) => !Text.is_empty(),
 
 		serde_json::Value::Array(Items) => {
 			!Items.is_empty()
-
 				&& Items.iter().all(|Each| Non_Empty_String(Some(Each)))
 		},
 
@@ -114,13 +106,12 @@ fn String_Or_List(Value:&serde_json::Value) -> bool {
 }
 
 fn Validate_Requires(
-	Requires:&serde_json::Value,
+	Requires: &serde_json::Value,
 
-	Label:&str,
+	Label: &str,
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) -> bool {
-
 	match Requires {
 		serde_json::Value::Null => return false,
 
@@ -129,7 +120,6 @@ fn Validate_Requires(
 				if !Requires_Keys.contains(&Key.as_str()) {
 					Problems.push(format!(
 						"applicability rule {Label}: unknown requires key {Key:?} (allowed: {})",
-
 						Requires_Keys.join(", ")
 					));
 				}
@@ -183,7 +173,6 @@ fn Validate_Requires(
 							.and_then(serde_json::Value::as_str)
 							.map(Hosted::Digest::Is_Valid::Fn)
 							.unwrap_or(false)
-
 						{
 							Problems.push(format!(
 								"applicability rule {Label}: requires.fixture.sha256 must be a 64-character hex SHA-256"
@@ -213,15 +202,14 @@ fn Validate_Requires(
 }
 
 fn Validate_Rule(
-	Rule:&serde_json::Value,
+	Rule: &serde_json::Value,
 
-	Index:usize,
+	Index: usize,
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 
-	Summary:&mut Summary,
+	Summary: &mut Summary,
 ) -> Option<String> {
-
 	let Table = match Rule.as_object() {
 		Some(Table) => Table,
 
@@ -257,11 +245,9 @@ fn Validate_Rule(
 		.and_then(serde_json::Value::as_str)
 		.map(|Class| Classes.contains(&Class))
 		.unwrap_or(false)
-
 	{
 		Problems.push(format!(
 			"applicability rule {Label}: class must be one of {}",
-
 			Classes.join(", ")
 		));
 	}
@@ -278,15 +264,15 @@ fn Validate_Rule(
 		));
 	}
 
-	let mut Titles:Vec<String> = Vec::new();
+	let mut Titles: Vec<String> = Vec::new();
 
-	let mut Patterns:Vec<String> = Vec::new();
+	let mut Patterns: Vec<String> = Vec::new();
 
-	let mut Add_Title = |Title:Option<&serde_json::Value>,
+	let mut Add_Title = |Title: Option<&serde_json::Value>,
 
-	                     Titles:&mut Vec<String>,
+	                     Titles: &mut Vec<String>,
 
-	                     Problems:&mut Vec<String>| {
+	                     Problems: &mut Vec<String>| {
 		match Title {
 		Some(serde_json::Value::String(Text)) if !Text.is_empty() => {
 			if Titles.contains(Text) {
@@ -325,11 +311,11 @@ fn Validate_Rule(
 	}
 
 	let mut Add_Pattern =
-		|Pattern:Option<&serde_json::Value>,
+		|Pattern: Option<&serde_json::Value>,
 
-		 Patterns:&mut Vec<String>,
+		 Patterns: &mut Vec<String>,
 
-		 Problems:&mut Vec<String>| {
+		 Problems: &mut Vec<String>| {
 			match Pattern {
 		Some(serde_json::Value::String(Text)) if !Text.is_empty() => {
 			if Patterns.contains(Text) {
@@ -400,10 +386,9 @@ fn Validate_Rule(
 
 /// Validate one parsed applicability profile; returns every structural problem.
 pub fn Validate_Profile(
-	Value:&serde_json::Value,
+	Value: &serde_json::Value,
 ) -> Result<Summary, Vec<String>> {
-
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	let mut Summary = Summary::default();
 
@@ -423,9 +408,7 @@ pub fn Validate_Profile(
 		Other => {
 			Problems.push(format!(
 				"applicability profile has schema {:?}; expected {:?}",
-
 				Other.unwrap_or("<missing>"),
-
 				Schema
 			))
 		},
@@ -443,12 +426,11 @@ pub fn Validate_Profile(
 		},
 	};
 
-	let mut IDs:Vec<String> = Vec::new();
+	let mut IDs: Vec<String> = Vec::new();
 
 	for (Index, Rule) in Rules.iter().enumerate() {
 		if let Some(ID) =
 			Validate_Rule(Rule, Index, &mut Problems, &mut Summary)
-
 		{
 			if IDs.contains(&ID) {
 				Problems.push(format!(
@@ -468,16 +450,14 @@ pub fn Validate_Profile(
 }
 
 /// Validate one applicability profile file; returns every structural problem.
-pub fn Validate_File(Path:&Path) -> Result<Summary, Vec<String>> {
-
+pub fn Validate_File(Path: &Path) -> Result<Summary, Vec<String>> {
 	let Value = Read_JSON(Path).map_err(|Error| vec![Error])?;
 
 	Validate_Profile(&Value)
 }
 
 /// Run the test-applicability static check; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("test-applicability");

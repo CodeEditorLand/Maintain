@@ -2,8 +2,7 @@
 
 /// Find the first entry with an `app` extension directly inside one bundle
 /// directory.
-pub(crate) fn Fn(Bundle:&Path) -> ErrorResultType<Option<PathBuf>> {
-
+pub(crate) fn Fn(Bundle: &Path) -> ErrorResultType<Option<PathBuf>> {
 	let Entries = match fs::read_dir(Bundle) {
 		Ok(Entries) => Entries,
 
@@ -14,7 +13,7 @@ pub(crate) fn Fn(Bundle:&Path) -> ErrorResultType<Option<PathBuf>> {
 		Err(Cause) => return Err(RuntimeErrorEnum::IO(Cause)),
 	};
 
-	let mut Apps:Vec<PathBuf> = Vec::new();
+	let mut Apps: Vec<PathBuf> = Vec::new();
 
 	for Each in Entries {
 		let Entry = Each.map_err(RuntimeErrorEnum::IO)?;
@@ -33,13 +32,7 @@ pub(crate) fn Fn(Bundle:&Path) -> ErrorResultType<Option<PathBuf>> {
 
 use std::{
 	fs,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 };
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

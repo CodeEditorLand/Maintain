@@ -11,13 +11,12 @@
 
 /// Rail touch journal.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = Store::Flow::Rail::Read_Touches::Fn(&Path)?;
 
 	println!("{} touch(es)", Rows.len());
@@ -25,7 +24,6 @@ pub(crate) fn Fn(
 	for Each in Rows.iter().rev().take(16) {
 		println!(
 			"  {:<44} {} {} #{}",
-
 			Each.Rail, Each.Event, Each.State, Each.Seq
 		);
 	}

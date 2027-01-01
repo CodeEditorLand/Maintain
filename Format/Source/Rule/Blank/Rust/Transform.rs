@@ -10,11 +10,10 @@
 //!   contract.
 
 /// The source with a blank line after every boundary that earns one.
-pub fn Fn(Source:&str) -> String {
+pub fn Fn(Source: &str) -> String {
+	let Lines: Vec<&str> = Source.split('\n').collect();
 
-	let Lines:Vec<&str> = Source.split('\n').collect();
-
-	let mut Out:Vec<&str> = Vec::with_capacity(Lines.len() * 2);
+	let mut Out: Vec<&str> = Vec::with_capacity(Lines.len() * 2);
 
 	let mut State = State::BlankStateRow::default();
 
@@ -49,7 +48,6 @@ pub fn Fn(Source:&str) -> String {
 		}
 
 		let Blank = Line.trim_end().is_empty()
-
 			&& !Scanned.String
 			&& !State.Block
 			&& !Inside;
@@ -71,7 +69,6 @@ pub fn Fn(Source:&str) -> String {
 				|| crate::Rule::Blank::Rust::Support::Scan::Comment::Line::Fn(
 					Line,
 				))
-
 			|| State.InImport
 			|| Scanned.String
 		{
@@ -112,11 +109,8 @@ pub fn Fn(Source:&str) -> String {
 
 		if Insert::Fn(
 			&State,
-
 			Scanned.Last,
-
 			Next,
-
 			crate::Rule::Blank::Rust::Support::Scan::OpenBraceMaxDepth::Const,
 		) {
 			Out.push("");
@@ -126,8 +120,4 @@ pub fn Fn(Source:&str) -> String {
 	Out.join("\n")
 }
 
-use crate::Rule::Blank::{
-	Insert,
-	State,
-	Step,
-};
+use crate::Rule::Blank::{Insert, State, Step};

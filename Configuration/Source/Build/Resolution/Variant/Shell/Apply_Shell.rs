@@ -4,23 +4,15 @@
 /// `LandRoute`. The boot flag and pack name come from the one canonical shell
 /// table (`Common::Domain::RouteShell::Table`); the workbench flag is the
 /// shell's workbench dimension.
-pub fn Fn(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
-
+pub fn Fn(Shell: &str, Environment: &mut BBTreeMap<String, String>) {
 	for Key in [
 		"Browser",
-
 		"BrowserProxy",
-
 		"Electron",
-
 		"Mountain",
-
 		"Wind",
-
 		"Pack",
-
 		"Boot",
-
 		Common::Domain::Route::Environment::Route,
 	] {
 		Environment.remove(Key);
@@ -58,13 +50,15 @@ pub fn Fn(Shell:&str, Environment:&mut BBTreeMap<String, String>) {
 
 	Environment.insert("Variant".to_string(), Shell.to_string());
 
-	Environment.insert(Common::Domain::Route::Environment::Route.to_string(), Route_Of(Shell).to_string());
+	Environment.insert(
+		Common::Domain::Route::Environment::Route.to_string(),
+		Route_Of(Shell).to_string(),
+	);
 
 	Environment.insert("Pack".to_string(), Pack.to_string());
 
 	Environment.insert(
 		"Boot".to_string(),
-
 		match Boot {
 			true => "true".to_string(),
 

@@ -2,19 +2,17 @@
 
 /// Apply one `.env.Land.<Flavor>` overlay to the resolved environment.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Environment:&mut BBTreeMap<String, String>,
+	Environment: &mut BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
-
 	let At = LandRoot.join(format!(".env.Land.{Name}"));
 
 	let Text = Hosted::Scan::File::Text(&At).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"Flavor overlay {Name} is unreadable at {}: {Cause}",
-
 			At.display()
 		))
 	})?;
@@ -31,9 +29,7 @@ pub(crate) fn Fn(
 		let (Key, Value) = Trimmed.split_once('=').ok_or_else(|| {
 			RuntimeErrorEnum::Refused(format!(
 				"{}:{}: expected key=value",
-
 				At.display(),
-
 				Index + 1
 			))
 		})?;
@@ -46,22 +42,13 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::path::{
-	Path,
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::Resolution::Variant::{
 	Overlay::Unquote::Fn as Unquote,
-	Resolution::{
-		Resolution::ResolutionResolutionRow as Resolution,
-	},
+	Resolution::Resolution::ResolutionResolutionRow as Resolution,
 };
-
 use self::Fn as Apply_Overlay;

@@ -42,11 +42,13 @@ pub mod Verb {
 }
 
 /// Derive, emit or check the VS Code contribution graph projections.
-pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Operation: Option<Verb::ContributionGraphVerbEnum>,
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	let Check = matches!(Operation, Some(Verb::ContributionGraphVerbEnum::Check));
+	let Check =
+		matches!(Operation, Some(Verb::ContributionGraphVerbEnum::Check));
 
 	match Check {
 		true => ::Facts::Ensure::Check(&LandRoot),
@@ -61,9 +63,7 @@ pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<
 
 			let Emitted = crate::Derivation::Catalog::Emit_One(
 				ID,
-
 				crate::Derivation::Catalog::Shared_Machine(),
-
 				&LandRoot,
 			)
 			.ok_or_else(|| {
@@ -72,7 +72,9 @@ pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<
 				))
 			})?
 			.map_err(|Why| {
-				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					Why.to_string(),
+				)
 			})?;
 
 			let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -86,8 +88,9 @@ pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<
 			// regenerated during a check.
 			let _Read_Only = ::Facts::Read_Only::Enter();
 
-			crate::ContributionGraph::Gate::Check(&LandRoot)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			crate::ContributionGraph::Gate::Check(&LandRoot).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 
 			println!("contribution graph: current");
 		},
@@ -97,5 +100,4 @@ pub fn Fn(Operation:Option<Verb::ContributionGraphVerbEnum>) -> ErrorResultType<
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

@@ -11,13 +11,12 @@
 
 /// Keys whose id contains the needle (any family).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: key <needle>");
 
@@ -28,7 +27,7 @@ pub(crate) fn Fn(
 
 	let Rows = M!(Store::Inventory::Key::Read(&Path) |> Default);
 
-	let Hits:Vec<_> = Rows
+	let Hits: Vec<_> = Rows
 		.iter()
 		.filter(|Each| Each.ID.to_lowercase().contains(&Needle))
 		.collect();

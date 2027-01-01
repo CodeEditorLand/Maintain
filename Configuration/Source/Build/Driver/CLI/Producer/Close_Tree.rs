@@ -7,13 +7,12 @@
 ///
 /// Returns the junction or producer refusal as a message.
 pub(crate) fn Fn(
-	Knowledge:&std::path::Path,
+	Knowledge: &std::path::Path,
 
-	Need:&Store::Runtime::Poll::Need::PollNeed<'_>,
+	Need: &Store::Runtime::Poll::Need::PollNeed<'_>,
 
-	Engine:&super::Rest_Producer::ProducerRest_Producer,
+	Engine: &super::Rest_Producer::ProducerRest_Producer,
 ) -> Result<(), String> {
-
 	match crate::Build::Driver::Export::Store::Absent::Fn(Knowledge) {
 		true => {
 			Store::Runtime::Junction::Producer::JunctionProducer::Produce(

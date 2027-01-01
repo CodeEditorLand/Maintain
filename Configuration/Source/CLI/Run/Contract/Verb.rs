@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractVerbEnumType`: the closed set of five development-run subcommands: `Run`,
-//!   `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
+//! - `ContractVerbEnumType`: the closed set of five development-run
+//!   subcommands: `Run`, `ListProfiles`, `ShowProfile`, `ValidateProfile` and
+//!   `Resolve`.
 //! - `MUST` each variant state its `#[command(name = ...)]` and every long flag
 //!   be PascalCase.
 //! - Refuses a malformed profile in the `Run` subcommand when clap parses it
@@ -22,21 +23,20 @@
 /// The development-run subcommands.
 #[derive(Subcommand, Debug, Clone)]
 pub enum ContractVerbEnumType {
-
 	/// Execute a development run with the specified profile.
 	#[command(name = "Run")]
 	Run {
 		/// The run profile to use.
 		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]
-		Profile:String,
+		Profile: String,
 
 		/// Rebuild and restart the development server on a change.
 		#[arg(long = "HotReload", default_value = "true", aliases = ["hotreload", "hot-reload"])]
-		HotReload:bool,
+		HotReload: bool,
 
 		/// Print the resolved configuration and run nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
-		DryRun:bool,
+		DryRun: bool,
 	},
 
 	/// List every available run profile.
@@ -44,21 +44,21 @@ pub enum ContractVerbEnumType {
 	ListProfiles {
 		/// Show detailed information for each profile.
 		#[arg(long = "Verbose", short = 'v', alias = "verbose")]
-		Verbose:bool,
+		Verbose: bool,
 	},
 
 	/// Show the details of one run profile.
 	#[command(name = "ShowProfile")]
 	ShowProfile {
 		/// The profile to show.
-		Profile:String,
+		Profile: String,
 	},
 
 	/// Validate one run profile.
 	#[command(name = "ValidateProfile")]
 	ValidateProfile {
 		/// The profile to validate.
-		Profile:String,
+		Profile: String,
 	},
 
 	/// Show the environment resolution of one profile.
@@ -66,7 +66,7 @@ pub enum ContractVerbEnumType {
 	Resolve {
 		/// The profile to resolve.
 		#[arg(long = "Profile", short = 'p', alias = "profile")]
-		Profile:String,
+		Profile: String,
 
 		/// The output format.
 		#[arg(
@@ -75,10 +75,9 @@ pub enum ContractVerbEnumType {
 			default_value = "Table",
 			alias = "format"
 		)]
-		Format:Format::OutputFormat,
+		Format: Format::OutputFormat,
 	},
 }
 
 use clap::Subcommand;
-
 use ::ConfigurationCore::{Output::Format, Parse::Profile};

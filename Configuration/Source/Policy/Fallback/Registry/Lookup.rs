@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The lookup used for everything outside the chain.
-pub const Const:&str = "ncu";
+pub const Const: &str = "ncu";

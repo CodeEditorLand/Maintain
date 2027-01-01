@@ -38,13 +38,12 @@ pub mod Reduce;
 pub mod Action;
 
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Form =
 		M!(Take_Some_Or(crate::Console::Commands::Classify(Words[0]), Each, {
 			println!("unknown command `{}`; type `help`", Words[0]);

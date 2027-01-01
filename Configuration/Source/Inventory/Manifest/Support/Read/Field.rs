@@ -10,8 +10,7 @@
 //!   contract.
 
 /// One string field of a parsed JSON document.
-pub fn Fn(Data:&serde_json::Value, Name:&str) -> Option<String> {
-
+pub fn Fn(Data: &serde_json::Value, Name: &str) -> Option<String> {
 	match Data.get(Name) {
 		Some(serde_json::Value::String(Each)) => Some(Each.clone()),
 
@@ -19,7 +18,4 @@ pub fn Fn(Data:&serde_json::Value, Name:&str) -> Option<String> {
 	}
 }
 
-use toml_edit::{
-	TableLike,
-	Value,
-};
+use toml_edit::{TableLike, Value};

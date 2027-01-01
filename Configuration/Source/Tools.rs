@@ -42,7 +42,6 @@ pub mod TauriSurface;
 /// The `Maintain Tools` operations, one per migrated utility.
 #[derive(clap::Subcommand, Debug, Clone)]
 pub enum Verb {
-
 	/// Generate or validate Mountain's Tauri security surface (ACL, CSP, MIME).
 	#[command(name = "TauriSurface")]
 	TauriSurface {
@@ -106,7 +105,6 @@ pub enum Verb {
 pub fn Fn(
 	Operation: Verb,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
-
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	match Operation {

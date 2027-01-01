@@ -2,27 +2,27 @@
 //!
 //! ## Contract
 //!
-//! - `BuildVerbEnum`: the six subcommands `Build`, `ListProfiles`, `ShowProfile`,
-//!   `ValidateProfile`, `Resolve`, `Plan` and `Package`.
+//! - `BuildVerbEnum`: the six subcommands `Build`, `ListProfiles`,
+//!   `ShowProfile`, `ValidateProfile`, `Resolve`, `Plan` and `Package`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.
-//! - Refuses an invalid `--Profile` when `ConfigurationCore::Parse::Profile::Fn`
-//!   returns `Err` (mechanism: clap `value_parser`).
+//! - Refuses an invalid `--Profile` when
+//!   `ConfigurationCore::Parse::Profile::Fn` returns `Err` (mechanism: clap
+//!   `value_parser`).
 
 /// The build subcommands.
 #[derive(Subcommand, Debug, Clone)]
 pub enum BuildVerbEnum {
-
 	/// Execute a build with the specified profile.
 	#[command(name = "Build")]
 	Build {
 		/// The build profile to use.
 		#[arg(long = "Profile", short = 'p', value_parser = Profile::Fn, alias = "profile")]
-		Profile:String,
+		Profile: String,
 
 		/// Print the resolved configuration and build nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
-		DryRun:bool,
+		DryRun: bool,
 	},
 
 	/// List every available build profile.
@@ -30,21 +30,21 @@ pub enum BuildVerbEnum {
 	ListProfiles {
 		/// Show detailed information for each profile.
 		#[arg(long = "Verbose", short = 'v', alias = "verbose")]
-		Verbose:bool,
+		Verbose: bool,
 	},
 
 	/// Show the details of one build profile.
 	#[command(name = "ShowProfile")]
 	ShowProfile {
 		/// The profile to show.
-		Profile:String,
+		Profile: String,
 	},
 
 	/// Validate one build profile.
 	#[command(name = "ValidateProfile")]
 	ValidateProfile {
 		/// The profile to validate.
-		Profile:String,
+		Profile: String,
 	},
 
 	/// Show the environment resolution of one profile.
@@ -52,7 +52,7 @@ pub enum BuildVerbEnum {
 	Resolve {
 		/// The profile to resolve.
 		#[arg(long = "Profile", short = 'p', alias = "profile")]
-		Profile:String,
+		Profile: String,
 
 		/// The output format.
 		#[arg(
@@ -61,7 +61,7 @@ pub enum BuildVerbEnum {
 			default_value = "Table",
 			alias = "format"
 		)]
-		Format:Format::OutputFormat,
+		Format: Format::OutputFormat,
 	},
 
 	/// Print the canonical JSON build plan for one generated profile.
@@ -69,7 +69,7 @@ pub enum BuildVerbEnum {
 	Plan {
 		/// The generated profile to plan.
 		#[arg(long = "Profile", short = 'p', alias = "profile")]
-		Profile:String,
+		Profile: String,
 	},
 
 	/// Emit, verify or project a portable package manifest.
@@ -77,10 +77,9 @@ pub enum BuildVerbEnum {
 	Package {
 		/// The package-manifest operation.
 		#[command(subcommand)]
-		Command:crate::Build::Package::CLI::Verb::CLIVerbEnumType,
+		Command: crate::Build::Package::CLI::Verb::CLIVerbEnumType,
 	},
 }
 
 use clap::Subcommand;
-
 use ::ConfigurationCore::{Output::Format, Parse::Profile};

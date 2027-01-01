@@ -35,69 +35,59 @@
 //!   it on every recorded or repaired entry.
 
 /// Record/key format version; bump when the record semantics change.
-pub(crate) const FORMAT:&str = "land-bundle-cache/2";
+pub(crate) const FORMAT: &str = "land-bundle-cache/2";
 
 /// Cache namespace in `Hosted::Cache::Manager`.
-const NAMESPACE:&str = "maintain-bundle";
+const NAMESPACE: &str = "maintain-bundle";
 
-/// Prefix of sibling temp files written by this cache (objects and outputs); the
-/// shared manager sweeps the same prefix below the cache root.
-pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
+/// Prefix of sibling temp files written by this cache (objects and outputs);
+/// the shared manager sweeps the same prefix below the cache root.
+pub(crate) const TEMP_PREFIX: &str = Hosted::Cache::Manager::Temp_Prefix;
 
 /// One recorded output file of the bundle: relative path, size and SHA-256.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct File_Row {
+	pub(crate) Path: String,
 
-	pub(crate) Path:String,
+	pub(crate) Size: u64,
 
-	pub(crate) Size:u64,
-
-	pub(crate) Digest:String,
+	pub(crate) Digest: String,
 }
 
 /// One recorded bundle result: the input fingerprint, the manifest digest and
 /// the manifest's output files.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Marker {
+	pub(crate) Fingerprint: String,
 
-	pub(crate) Fingerprint:String,
+	pub(crate) Manifest: String,
 
-	pub(crate) Manifest:String,
-
-	pub(crate) Files:Vec<File_Row>,
+	pub(crate) Files: Vec<File_Row>,
 }
 
 /// Whether `Path` is a safe relative path below the bundle directory.
-fn Valid_Path(Path:&str) -> bool {
-
+fn Valid_Path(Path: &str) -> bool {
 	crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(Path)
 }
 
 /// Whether `Marker` is a complete, internally consistent record for
 /// `Fingerprint`: canonical digests, safe unique output paths and a non-empty
 /// file list.
-fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
-
+fn Valid(Marker: &Marker, Fingerprint: &str) -> bool {
 	if Marker.Fingerprint != Fingerprint
 		|| !Hosted::Digest::Is_Canonical::Fn(Fingerprint)
-
 		|| !Hosted::Digest::Is_Canonical::Fn(&Marker.Manifest)
-
 		|| Marker.Files.is_empty()
-
 	{
 		return false;
 	}
 
-	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Marker.Files {
 		if !Valid_Path(&Each.Path)
-
 			|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
-
 			|| !Seen.insert(Each.Path.as_str())
-
 		{
 			return false;
 		}
@@ -107,44 +97,40 @@ fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
 }
 
 /// The manager key for one input fingerprint.
-pub(crate) fn Key_Of(Fingerprint:&str) -> Option<Hosted::Cache::Key::Key> {
-
+pub(crate) fn Key_Of(Fingerprint: &str) -> Option<Hosted::Cache::Key::Key> {
 	Hosted::Cache::Key::Key::Of(NAMESPACE, Fingerprint, FORMAT, Fingerprint)
 		.ok()
 }
 
 /// The manager for `Dir` under `Grace` and `Max_Records` (`0` unbounded).
 pub(crate) fn Manager_Of(
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Grace:std::time::Duration,
+	Grace: std::time::Duration,
 
-	Max_Records:usize,
+	Max_Records: usize,
 ) -> Hosted::Cache::Manager::Manager {
-
 	let Limits = Hosted::Cache::Limits {
-		Temp_Grace:Grace,
+		Temp_Grace: Grace,
 
-		Max_Entries:Max_Records,
+		Max_Entries: Max_Records,
 
-		Max_Age:None,
+		Max_Age: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
 		..Hosted::Cache::Limits::default()
 	};
 
 	Hosted::Cache::Manager::Manager::New(
 		Dir,
-
 		Hosted::Cache::Policy::CachePolicyRow::Persistent().With_Limits(Limits),
 	)
 }
 
 /// Read the record for `Fingerprint`; missing, stale, malformed or mismatched
 /// is `None`.
-pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
-
+pub(crate) fn Read(Dir: &std::path::Path, Fingerprint: &str) -> Option<Marker> {
 	let Key = Key_Of(Fingerprint)?;
 
 	let Manager = Manager_Of(Dir, std::time::Duration::from_secs(300), 0);
@@ -173,13 +159,12 @@ pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
 /// Atomically record `Marker` in `Dir` through the shared manager and prune
 /// stale temp files older than `Grace`. Returns `(recorded, pruned)`.
 pub(crate) fn Write(
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Marker:&Marker,
+	Marker: &Marker,
 
-	Grace:std::time::Duration,
+	Grace: std::time::Duration,
 ) -> (bool, u64) {
-
 	let Some(Key) = Key_Of(&Marker.Fingerprint) else {
 		return (false, 0);
 	};
@@ -190,12 +175,10 @@ pub(crate) fn Write(
 
 	(
 		Recorded,
-
 		Manager.Collect_Keeping(&Key).Temps_Removed
 			+ Hosted::Cache::Object::Sweep_Temps(Dir, Grace)
 			+ Hosted::Cache::Object::Sweep_Temps(
 				&Dir.join(Hosted::Cache::Object::Directory),
-
 				Grace,
 			),
 	)
@@ -204,15 +187,14 @@ pub(crate) fn Write(
 /// Take an advisory lease on `Fingerprint`'s slot for the duration of one
 /// in-flight hit, repair or capture.
 pub(crate) fn Lease(
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Fingerprint:&str,
+	Fingerprint: &str,
 
-	Grace:std::time::Duration,
+	Grace: std::time::Duration,
 
-	Max_Records:usize,
+	Max_Records: usize,
 ) -> Option<Hosted::Cache::Lease::Guard> {
-
 	let Key = Key_Of(Fingerprint)?;
 
 	Manager_Of(Dir, Grace, Max_Records).Lease(&Key)
@@ -220,20 +202,20 @@ pub(crate) fn Lease(
 
 /// Keep the `Keep` entry and at most `Max_Records` newest others, delete
 /// content-addressed objects no remaining record references once they are older
-/// than `Grace`, and return the number of record, object and temp files removed.
+/// than `Grace`, and return the number of record, object and temp files
+/// removed.
 pub(crate) fn Collect(
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Keep:&str,
+	Keep: &str,
 
-	Max_Records:usize,
+	Max_Records: usize,
 
-	Grace:std::time::Duration,
+	Grace: std::time::Duration,
 ) -> u64 {
-
 	let Manager = Manager_Of(Dir, Grace, Max_Records);
 
-	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
+	let Content = |Entries: &[Hosted::Cache::Entry::Entry]| {
 		let mut Objects = BBTreeSet::new();
 
 		for Entry in Entries {
@@ -241,8 +223,8 @@ pub(crate) fn Collect(
 				continue;
 			}
 
-			let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload.clone())
-
+			let Ok(Parsed) =
+				serde_json::from_value::<Marker>(Entry.Payload.clone())
 			else {
 				continue;
 			};
@@ -261,7 +243,7 @@ pub(crate) fn Collect(
 		Hosted::Cache::Collect::Content { Objects, ..Default::default() }
 	};
 
-	let Content_Ref:&dyn Fn(
+	let Content_Ref: &dyn Fn(
 		&[Hosted::Cache::Entry::Entry],
 	) -> Hosted::Cache::Collect::Content = &Content;
 
@@ -269,19 +251,18 @@ pub(crate) fn Collect(
 
 	let Report = Hosted::Cache::Collect::Run(
 		&Manager,
-
 		Hosted::Cache::Collect::Options {
-			Label:Hosted::Cache::Layout::Kind::Bundle.Directory(),
+			Label: Hosted::Cache::Layout::Kind::Bundle.Directory(),
 
-			Keep:Keep_Key.as_ref(),
+			Keep: Keep_Key.as_ref(),
 
-			Dead:None,
+			Dead: None,
 
-			Content:Content_Ref,
+			Content: Content_Ref,
 
-			Sweep_Objects:true,
+			Sweep_Objects: true,
 
-			Sweep_Trees:false,
+			Sweep_Trees: false,
 		},
 	);
 

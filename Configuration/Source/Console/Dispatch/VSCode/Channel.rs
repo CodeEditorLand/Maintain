@@ -11,13 +11,12 @@
 
 /// One channel (service, side, module:line).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: channel <id>");
 
@@ -26,13 +25,12 @@ pub(crate) fn Fn(
 
 	let Rows = ::Generator::Fact::Read::Fn(
 		&Path,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)?;
 
-	let Found:Vec<_> = Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
+	let Found: Vec<_> =
+		Rows.iter().filter(|Each| Each.ID == Words[1]).collect();
 
 	if Found.is_empty() {
 		println!("channel `{}` is absent", Words[1]);
@@ -41,15 +39,10 @@ pub(crate) fn Fn(
 	for Each in Found {
 		println!(
 			"{} service={} side={} at {}:{}",
-
 			Each.ID,
-
 			Each.Service,
-
 			Each.Side,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

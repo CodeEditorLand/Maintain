@@ -11,9 +11,9 @@
 //!   `Build::Resolution::Plan::Resolve`, then calls
 //!   `Build::Package::Stage::Stage_Package` (derive -> cached incremental copy
 //!   -> cached manifest/checksum emit or known-digest verify -> atomic
-//!   `BUILD.json` + `SHA256SUMS.txt` -> verify) and prints the measured
-//!   counts, hashes, verification result and written paths. It writes nothing
-//!   when the plan, source, copy or verification is refused.
+//!   `BUILD.json` + `SHA256SUMS.txt` -> verify) and prints the measured counts,
+//!   hashes, verification result and written paths. It writes nothing when the
+//!   plan, source, copy or verification is refused.
 //! - `Verify` calls `Build::Package::Verify::Verify_Package`; `--JSON` prints
 //!   the typed `land.package-verify/1` report for external verifiers. A failed
 //!   verification returns `Enum::Refused` so the process exits non-zero.
@@ -42,24 +42,24 @@ pub mod Verb {
 		Stage {
 			/// The build profile to stage.
 			#[arg(long = "Profile", short = 'p', alias = "profile")]
-			Profile:String,
+			Profile: String,
 
 			/// The explicit package root; defaults to
 			/// `<BuiltRoot>/<Host>/<Plan.Staging>`.
 			#[arg(long = "PackageRoot", alias = "packageroot")]
-			Package_Root:Option<PathBuf>,
+			Package_Root: Option<PathBuf>,
 
 			/// The built-packages root; defaults to `<LandRoot>/built`.
 			#[arg(long = "BuiltRoot", alias = "builtroot")]
-			Built_Root:Option<PathBuf>,
+			Built_Root: Option<PathBuf>,
 
 			/// Override the packaged executable with an explicit path.
 			#[arg(long = "ExePath", alias = "exepath")]
-			Exe_Path:Option<PathBuf>,
+			Exe_Path: Option<PathBuf>,
 
 			/// The Land checkout root used to resolve the canonical plan.
 			#[arg(long = "LandRoot", alias = "landroot")]
-			Land_Root:Option<PathBuf>,
+			Land_Root: Option<PathBuf>,
 		},
 
 		/// Verify BUILD.json, SHA256SUMS.txt, counts and hashes.
@@ -68,11 +68,11 @@ pub mod Verb {
 			/// The package directory holding BUILD.json, app/ and
 			/// SHA256SUMS.txt.
 			#[arg(long = "PackageRoot", alias = "packageroot")]
-			Package_Root:PathBuf,
+			Package_Root: PathBuf,
 
 			/// Print the typed verification report as JSON.
 			#[arg(long = "JSON", alias = "json")]
-			JSON:bool,
+			JSON: bool,
 		},
 
 		/// Compare the packaged manifest digest with a captured Verify --JSON
@@ -82,16 +82,16 @@ pub mod Verb {
 			/// The package directory holding BUILD.json, app/ and
 			/// SHA256SUMS.txt.
 			#[arg(long = "PackageRoot", alias = "packageroot")]
-			Package_Root:PathBuf,
+			Package_Root: PathBuf,
 
 			/// The captured `Maintain Build Package Verify --JSON` report
 			/// file.
 			#[arg(long = "VerifyReport", alias = "verifyreport")]
-			Verify_Report:PathBuf,
+			Verify_Report: PathBuf,
 
 			/// Print the typed probe report as JSON.
 			#[arg(long = "JSON", alias = "json")]
-			JSON:bool,
+			JSON: bool,
 		},
 
 		/// Project every package below a built root into ledger rows.
@@ -99,19 +99,19 @@ pub mod Verb {
 		Ledger {
 			/// The built root to scan for package roots carrying BUILD.json.
 			#[arg(long = "Root", alias = "root")]
-			Root:PathBuf,
+			Root: PathBuf,
 
 			/// Write the ledger projection JSON to this path.
 			#[arg(long = "Out", alias = "out")]
-			Out:Option<PathBuf>,
+			Out: Option<PathBuf>,
 
 			/// Re-hash every package and carry the verification result.
 			#[arg(long = "Verify", alias = "verify")]
-			Verify:bool,
+			Verify: bool,
 
 			/// Print the ledger projection as JSON.
 			#[arg(long = "JSON", alias = "json")]
-			JSON:bool,
+			JSON: bool,
 		},
 	}
 
@@ -120,11 +120,10 @@ pub mod Verb {
 
 /// Dispatch one `Build Package` subcommand.
 pub fn Run(
-	Command:&Verb::CLIVerbEnumType,
+	Command: &Verb::CLIVerbEnumType,
 
-	Config:&crate::Configuration::MaintainConfigurationRow,
+	Config: &crate::Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<()> {
-
 	match Command {
 		Verb::CLIVerbEnumType::Stage {
 			Profile,
@@ -145,13 +144,9 @@ pub fn Run(
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&Root,
-
 				Profile,
-
 				&[],
-
 				&[],
-
 				Config,
 			)
 			.map_err(|Why| {
@@ -161,22 +156,19 @@ pub fn Run(
 			})?;
 
 			let Request = crate::Build::Package::Stage::Request {
-				Requested:true,
+				Requested: true,
 
-				Package_Root:Package_Root.clone(),
+				Package_Root: Package_Root.clone(),
 
-				Built_Root:Built_Root.clone(),
+				Built_Root: Built_Root.clone(),
 
-				Exe_Path:Exe_Path.clone(),
+				Exe_Path: Exe_Path.clone(),
 			};
 
 			let Outcome = crate::Build::Package::Stage::Stage_Package(
 				&Root,
-
 				&Context.Plan,
-
 				&Context.Environment,
-
 				&Request,
 			)
 			.map_err(RuntimeErrorEnum::Refused)?;
@@ -189,11 +181,8 @@ pub fn Run(
 
 			println!(
 				"Counts: files={}, directories={}, bytes={}",
-
 				Manifest.Counts.Files,
-
 				Manifest.Counts.Directories,
-
 				Manifest.Counts.Bytes
 			);
 
@@ -207,7 +196,6 @@ pub fn Run(
 
 			println!(
 				"Checksums: {} entries, SHA-256 {}",
-
 				Outcome.Sums_Entries, Outcome.Sums_SHA256
 			);
 
@@ -215,13 +203,11 @@ pub fn Run(
 
 			println!(
 				"Wrote: {}",
-
 				Path::new(&Manifest.Package_Root).join(Manifest_File).display()
 			);
 
 			println!(
 				"Wrote: {}",
-
 				Path::new(&Manifest.Package_Root).join(Sums_File).display()
 			);
 
@@ -235,7 +221,9 @@ pub fn Run(
 			if *JSON {
 				let Text =
 					serde_json::to_string_pretty(&Report).map_err(|Why| {
-						RuntimeErrorEnum::Refused(format!("render verify report: {Why}"))
+						RuntimeErrorEnum::Refused(format!(
+							"render verify report: {Why}"
+						))
 					})?;
 
 				println!("{Text}");
@@ -244,7 +232,6 @@ pub fn Run(
 
 				println!(
 					"Verified: {}",
-
 					match Report.Verified {
 						true => "true",
 
@@ -265,13 +252,9 @@ pub fn Run(
 				if let Some(Counts) = &Report.Counts {
 					println!(
 						"Counts: files={} directories={} bytes={} match={}",
-
 						Counts.Actual.Files,
-
 						Counts.Actual.Directories,
-
 						Counts.Actual.Bytes,
-
 						Counts.Matched
 					);
 				}
@@ -280,13 +263,9 @@ pub fn Run(
 					"Checksums: entries={} checked={} bad={} missing={} \
 					 unlisted={}",
 					Report.Sums.Entries,
-
 					Report.Sums.Checked,
-
 					Report.Sums.Bad,
-
 					Report.Sums.Missing,
-
 					Report.Sums.Unlisted
 				);
 			}
@@ -297,9 +276,7 @@ pub fn Run(
 				false => {
 					Err(RuntimeErrorEnum::Refused(format!(
 						"package verification failed with {} error(s) for {}",
-
 						Report.Errors.len(),
-
 						Report.Package_Root
 					)))
 				},
@@ -311,21 +288,21 @@ pub fn Run(
 				Hosted::Scan::File::Text(Verify_Report).map_err(|Why| {
 					RuntimeErrorEnum::Refused(format!(
 						"read verify report {}: {Why}",
-
 						Verify_Report.display()
 					))
 				})?;
 
 			let Outcome = crate::Build::Package::Probe::Probe_Package(
 				Package_Root,
-
 				&Text,
 			);
 
 			if *JSON {
 				let Text =
 					serde_json::to_string_pretty(&Outcome).map_err(|Why| {
-						RuntimeErrorEnum::Refused(format!("render probe report: {Why}"))
+						RuntimeErrorEnum::Refused(format!(
+							"render probe report: {Why}"
+						))
 					})?;
 
 				println!("{Text}");
@@ -336,19 +313,16 @@ pub fn Run(
 
 				println!(
 					"Manifest SHA-256: {:?}",
-
 					Outcome.Packaged_Manifest_SHA256
 				);
 
 				println!(
 					"Reported SHA-256: {:?}",
-
 					Outcome.Reported_Manifest_SHA256
 				);
 
 				println!(
 					"Manifest digest matched: {}",
-
 					Outcome.Manifest_Digest_Matched
 				);
 
@@ -365,9 +339,7 @@ pub fn Run(
 				false => {
 					Err(RuntimeErrorEnum::Refused(format!(
 						"package probe failed with {} finding(s) for {}",
-
 						Outcome.Findings.len(),
-
 						Outcome.Package_Root
 					)))
 				},
@@ -382,7 +354,6 @@ pub fn Run(
 			if let Some(Path_Out) = Out {
 				crate::Build::Package::Ledger::Write_Ledger(
 					Path_Out,
-
 					&Projection,
 				)
 				.map_err(RuntimeErrorEnum::Refused)?;
@@ -391,7 +362,9 @@ pub fn Run(
 			if *JSON {
 				let Text = serde_json::to_string_pretty(&Projection).map_err(
 					|Why| {
-						RuntimeErrorEnum::Refused(format!("render package ledger: {Why}"))
+						RuntimeErrorEnum::Refused(format!(
+							"render package ledger: {Why}"
+						))
 					},
 				)?;
 
@@ -410,13 +383,9 @@ pub fn Run(
 
 					println!(
 						"  {} profile={} verified={:?} errors={}",
-
 						Row.ID,
-
 						Profile,
-
 						Row.Verified,
-
 						Row.Errors.len()
 					);
 				}
@@ -431,17 +400,8 @@ pub fn Run(
 	}
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use super::Schema::{
-	Manifest_File,
-	Sums_File,
-};
+use super::Schema::{Manifest_File, Sums_File};

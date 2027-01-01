@@ -5,13 +5,12 @@
 /// path calls this before `pnpm tauri dev`; `Maintain Build` performs the same
 /// steps with its full child environment.
 pub(crate) fn Fn(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	IsDebug:bool,
+	IsDebug: bool,
 ) -> ErrorResultType<()> {
-
 	let MaintainBinary =
 		Constructive::Requirement::Binary::Fn("Maintain", LandRoot, !IsDebug);
 
@@ -21,7 +20,7 @@ pub(crate) fn Fn(
 	let RestBinary =
 		Constructive::Requirement::Binary::Fn("Rest", LandRoot, !IsDebug);
 
-	let mut Pairs:Vec<(&str, &str)> = Environment
+	let mut Pairs: Vec<(&str, &str)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
@@ -40,11 +39,8 @@ pub(crate) fn Fn(
 	// intact. With the env unset this runs the unchanged stage directly.
 	crate::Build::Transaction::Frontend::Run::Fn(
 		LandRoot,
-
 		Environment,
-
 		Some(std::path::Path::new(&MaintainBinary)),
-
 		|| {
 			println!("\nPreparing Sky pages and embedded frontend...");
 
@@ -57,7 +53,9 @@ pub(crate) fn Fn(
 
 			let SkyCode = Stream::Fn("pnpm", &SkyArgs, LandRoot, &Pairs)
 				.map_err(|Cause| {
-					RuntimeErrorEnum::Command(format!("Failed to build Sky pages: {Cause}"))
+					RuntimeErrorEnum::Command(format!(
+						"Failed to build Sky pages: {Cause}"
+					))
 				})?;
 
 			if SkyCode != 0 {
@@ -66,40 +64,27 @@ pub(crate) fn Fn(
 				)));
 			}
 
-			::MountainComposition::Pipeline::Prepare_Frontend::Fn(
-				LandRoot,
-			)
-			.map_err(|Cause| {
-				RuntimeErrorEnum::Refused(format!("frontend preparation: {Cause}"))
-			})
+			::MountainComposition::Pipeline::Prepare_Frontend::Fn(LandRoot)
+				.map_err(|Cause| {
+					RuntimeErrorEnum::Refused(format!(
+						"frontend preparation: {Cause}"
+					))
+				})
 		},
-
 		|| {
-			::MountainComposition::Pipeline::Prepare_Frontend::Fn(
-				LandRoot,
-			)
-			.map_err(|Cause| {
-				RuntimeErrorEnum::Refused(format!("frontend preparation: {Cause}"))
-			})
+			::MountainComposition::Pipeline::Prepare_Frontend::Fn(LandRoot)
+				.map_err(|Cause| {
+					RuntimeErrorEnum::Refused(format!(
+						"frontend preparation: {Cause}"
+					))
+				})
 		},
 	)
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command::Stream;
 
-use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
 use self::Fn as Prepare_Embedded_Frontend;

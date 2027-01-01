@@ -12,8 +12,7 @@
 ///
 /// Returns a message naming the refresh step when a reducer, boundary derive
 /// or boundary write fails for a reason other than the store lock.
-pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
-
+pub(crate) fn Fn(Knowledge: &std::path::Path) -> Result<(), String> {
 	if Absent(Knowledge) {
 		return Ok(());
 	}
@@ -43,22 +42,10 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 	}
 }
 
-use crate::Build::Driver::{
-	Export::{
-		Contract::Context::ContractContextRowType as Context,
-		Hook::{
-			Build::Fn as Build,
-			Derive::Fn as Derive,
-		},
-		Pipeline::{
-			Run::Fn as Run,
-		},
-		Store::{
-			Absent::Fn as Absent,
-			Locked::Fn as Locked,
-			Retry::Fn as Retry,
-		},
-	},
+use crate::Build::Driver::Export::{
+	Contract::Context::ContractContextRowType as Context,
+	Hook::{Build::Fn as Build, Derive::Fn as Derive},
+	Pipeline::Run::Fn as Run,
+	Store::{Absent::Fn as Absent, Locked::Fn as Locked, Retry::Fn as Retry},
 };
-
 use self::Fn as Refresh_Derived;

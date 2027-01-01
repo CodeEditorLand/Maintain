@@ -1,16 +1,15 @@
 //! # Script::Release::Updater::Decode::Decode_Base64: Decode standard base64 (whitespace ignored); `None` for malformed input.
 
 /// Decode standard base64 (whitespace ignored); `None` for malformed input.
-pub(crate) fn Fn(Text:&str) -> Option<Vec<u8>> {
-
-	let Cleaned:Vec<u8> =
+pub(crate) fn Fn(Text: &str) -> Option<Vec<u8>> {
+	let Cleaned: Vec<u8> =
 		Text.bytes().filter(|Each| !Each.is_ascii_whitespace()).collect();
 
 	if Cleaned.is_empty() || Cleaned.len() % 4 != 0 {
 		return None;
 	}
 
-	let Digit = |Byte:u8| -> Option<u8> {
+	let Digit = |Byte: u8| -> Option<u8> {
 		match Byte {
 			b'A'..=b'Z' => Some(Byte - b'A'),
 
@@ -26,7 +25,7 @@ pub(crate) fn Fn(Text:&str) -> Option<Vec<u8>> {
 		}
 	};
 
-	let mut Out:Vec<u8> = Vec::with_capacity(Cleaned.len() / 4 * 3);
+	let mut Out: Vec<u8> = Vec::with_capacity(Cleaned.len() / 4 * 3);
 
 	for Chunk in Cleaned.chunks_exact(4) {
 		let Pad = Chunk.iter().filter(|Each| **Each == b'=').count();

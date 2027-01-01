@@ -2,1400 +2,1400 @@
 //!
 //! ## Contract
 //!
-//! - `Rules() -> &'static [Rule]`: every exclusion concept once, grouped by `Group`, carrying
-//!   its exact projection into `.prettierignore` (`Prettier`), `rustfmt.toml` (`Rustfmt`),
-//!   `.vscode/settings.json` (`Files_Exclude`, `Watcher_Exclude`, `Search_Exclude`,
-//!   `Format_Files`, `Excluded_Folder`), the Format walk (`Prune`, `Suffix`, `Vendored`) and
+//! - `Rules() -> &'static [Rule]`: every exclusion concept once, grouped by
+//!   `Group`, carrying its exact projection into `.prettierignore`
+//!   (`Prettier`), `rustfmt.toml` (`Rustfmt`), `.vscode/settings.json`
+//!   (`Files_Exclude`, `Watcher_Exclude`, `Search_Exclude`, `Format_Files`,
+//!   `Excluded_Folder`), the Format walk (`Prune`, `Suffix`, `Vendored`) and
 //!   its `Name`.
-//! - `MUST` stay the only authored exclusion table: `Render`, `Digest`, `Validate`, `Project`,
-//!   the Format walk and every mirror derive from these rows.
+//! - `MUST` stay the only authored exclusion table: `Render`, `Digest`,
+//!   `Validate`, `Project`, the Format walk and every mirror derive from these
+//!   rows.
 //!
 //! ## Limits
 //!
-//! - Owns authored rows only; rendering, validation and projection stay in the sibling modules.
+//! - Owns authored rows only; rendering, validation and projection stay in the
+//!   sibling modules.
 //!
 //! Schema index: `Source` declares the one exclusion rule table.
 
 /// Every exclusion concept in canonical order.
 pub fn Rules() -> &'static [Rule] {
-
-	static ROWS:&[Rule] = &[
+	static ROWS: &[Rule] = &[
 		Rule {
-			Name:"vendored-fork",
+			Name: "vendored-fork",
 
-			Group:Group::Vendored,
+			Group: Group::Vendored,
 
-			Prettier:&["Dependency/*/Dependency/*/", "**/Dependency/*/Dependency/*/"],
+			Prettier: &[
+				"Dependency/*/Dependency/*/",
+				"**/Dependency/*/Dependency/*/",
+			],
 
-			Rustfmt:&["Dependency/"],
+			Rustfmt: &["Dependency/"],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&["**/Dependency/*/Dependency/*/**"],
+			Watcher_Exclude: &["**/Dependency/*/Dependency/*/**"],
 
-			Search_Exclude:&[("**/Dependency/*/Dependency/*/**", true)],
+			Search_Exclude: &[("**/Dependency/*/Dependency/*/**", true)],
 
-			Format_Files:&["**/Dependency/*/Dependency/*/**/*"],
+			Format_Files: &["**/Dependency/*/Dependency/*/**/*"],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:true,
+			Vendored: true,
 		},
-
 		Rule {
-			Name:"cargo-target",
+			Name: "cargo-target",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["Target", "target", "**/Target", "**/target"],
+			Prettier: &["Target", "target", "**/Target", "**/target"],
 
-			Rustfmt:&["Target/", "target/", "**/Target/", "**/target/"],
+			Rustfmt: &["Target/", "target/", "**/Target/", "**/target/"],
 
-			Files_Exclude:&[("**/Target", false), ("**/target", false)],
+			Files_Exclude: &[("**/Target", false), ("**/target", false)],
 
-			Watcher_Exclude:&["**/Target/**", "**/target/**"],
+			Watcher_Exclude: &["**/Target/**", "**/target/**"],
 
-			Search_Exclude:&[("**/Target", true), ("**/target", true)],
+			Search_Exclude: &[("**/Target", true), ("**/target", true)],
 
-			Format_Files:&["**/Target/**/*", "**/target/**/*"],
+			Format_Files: &["**/Target/**/*", "**/target/**/*"],
 
-			Excluded_Folder:&["Target", "target"],
+			Excluded_Folder: &["Target", "target"],
 
-			Prune:&["Target", "target"],
+			Prune: &["Target", "target"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"cargo-fingerprint",
+			Name: "cargo-fingerprint",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["**/.fingerprint", "**/.fingerprint/**"],
+			Prettier: &["**/.fingerprint", "**/.fingerprint/**"],
 
-			Rustfmt:&["**/.fingerprint/"],
+			Rustfmt: &["**/.fingerprint/"],
 
-			Files_Exclude:&[("**/.fingerprint", true)],
+			Files_Exclude: &[("**/.fingerprint", true)],
 
-			Watcher_Exclude:&["**/.fingerprint/**"],
+			Watcher_Exclude: &["**/.fingerprint/**"],
 
-			Search_Exclude:&[("**/.fingerprint", true)],
+			Search_Exclude: &[("**/.fingerprint", true)],
 
-			Format_Files:&["**/.fingerprint/**/*"],
+			Format_Files: &["**/.fingerprint/**/*"],
 
-			Excluded_Folder:&[".fingerprint"],
+			Excluded_Folder: &[".fingerprint"],
 
-			Prune:&[".fingerprint"],
+			Prune: &[".fingerprint"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"cargo-incremental",
+			Name: "cargo-incremental",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["**/incremental", "**/incremental/**"],
+			Prettier: &["**/incremental", "**/incremental/**"],
 
-			Rustfmt:&["**/incremental/"],
+			Rustfmt: &["**/incremental/"],
 
-			Files_Exclude:&[("**/incremental", true)],
+			Files_Exclude: &[("**/incremental", true)],
 
-			Watcher_Exclude:&["**/incremental/**"],
+			Watcher_Exclude: &["**/incremental/**"],
 
-			Search_Exclude:&[("**/incremental", true)],
+			Search_Exclude: &[("**/incremental", true)],
 
-			Format_Files:&["**/incremental/**/*"],
+			Format_Files: &["**/incremental/**/*"],
 
-			Excluded_Folder:&["incremental"],
+			Excluded_Folder: &["incremental"],
 
-			Prune:&["incremental"],
+			Prune: &["incremental"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"cargo-deps",
+			Name: "cargo-deps",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["**/deps", "**/deps/**"],
+			Prettier: &["**/deps", "**/deps/**"],
 
-			Rustfmt:&["**/deps/"],
+			Rustfmt: &["**/deps/"],
 
-			Files_Exclude:&[("**/deps", true)],
+			Files_Exclude: &[("**/deps", true)],
 
-			Watcher_Exclude:&["**/deps/**"],
+			Watcher_Exclude: &["**/deps/**"],
 
-			Search_Exclude:&[("**/deps", true)],
+			Search_Exclude: &[("**/deps", true)],
 
-			Format_Files:&["**/deps/**/*"],
+			Format_Files: &["**/deps/**/*"],
 
-			Excluded_Folder:&["deps"],
+			Excluded_Folder: &["deps"],
 
-			Prune:&["deps"],
+			Prune: &["deps"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"tauri-codegen-assets",
+			Name: "tauri-codegen-assets",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["**/tauri-codegen-assets", "**/tauri-codegen-assets/**"],
+			Prettier: &[
+				"**/tauri-codegen-assets",
+				"**/tauri-codegen-assets/**",
+			],
 
-			Rustfmt:&["**/tauri-codegen-assets/"],
+			Rustfmt: &["**/tauri-codegen-assets/"],
 
-			Files_Exclude:&[("**/tauri-codegen-assets", true)],
+			Files_Exclude: &[("**/tauri-codegen-assets", true)],
 
-			Watcher_Exclude:&["**/tauri-codegen-assets/**"],
+			Watcher_Exclude: &["**/tauri-codegen-assets/**"],
 
-			Search_Exclude:&[("**/tauri-codegen-assets", true)],
+			Search_Exclude: &[("**/tauri-codegen-assets", true)],
 
-			Format_Files:&["**/tauri-codegen-assets/**/*"],
+			Format_Files: &["**/tauri-codegen-assets/**/*"],
 
-			Excluded_Folder:&["tauri-codegen-assets"],
+			Excluded_Folder: &["tauri-codegen-assets"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[&["tauri-codegen-assets"]],
+			Suffix: &[&["tauri-codegen-assets"]],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"build-script-autogenerated",
+			Name: "build-script-autogenerated",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["**/autogenerated", "**/autogenerated/**"],
+			Prettier: &["**/autogenerated", "**/autogenerated/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/autogenerated/**/*"],
+			Format_Files: &["**/autogenerated/**/*"],
 
-			Excluded_Folder:&["autogenerated"],
+			Excluded_Folder: &["autogenerated"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"build-script-build",
+			Name: "build-script-build",
 
-			Group:Group::CargoOutput,
+			Group: Group::CargoOutput,
 
-			Prettier:&["**/build", "**/build/**"],
+			Prettier: &["**/build", "**/build/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/build/**/*"],
+			Format_Files: &["**/build/**/*"],
 
-			Excluded_Folder:&["build"],
+			Excluded_Folder: &["build"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"rustdoc-doc",
+			Name: "rustdoc-doc",
 
-			Group:Group::Rustdoc,
+			Group: Group::Rustdoc,
 
-			Prettier:&["**/Documentation/Rust/doc/**"],
+			Prettier: &["**/Documentation/Rust/doc/**"],
 
-			Rustfmt:&["**/Documentation/Rust/doc/"],
+			Rustfmt: &["**/Documentation/Rust/doc/"],
 
-			Files_Exclude:&[("**/Documentation/Rust/doc", true)],
+			Files_Exclude: &[("**/Documentation/Rust/doc", true)],
 
-			Watcher_Exclude:&["**/Documentation/Rust/doc/**"],
+			Watcher_Exclude: &["**/Documentation/Rust/doc/**"],
 
-			Search_Exclude:&[("**/Documentation/Rust/doc", true)],
+			Search_Exclude: &[("**/Documentation/Rust/doc", true)],
 
-			Format_Files:&["**/Documentation/Rust/doc/**/*"],
+			Format_Files: &["**/Documentation/Rust/doc/**/*"],
 
-			Excluded_Folder:&["doc"],
+			Excluded_Folder: &["doc"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[&["Documentation", "Rust", "doc"]],
+			Suffix: &[&["Documentation", "Rust", "doc"]],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"rustdoc-debug",
+			Name: "rustdoc-debug",
 
-			Group:Group::Rustdoc,
+			Group: Group::Rustdoc,
 
-			Prettier:&["**/Documentation/Rust/debug/**"],
+			Prettier: &["**/Documentation/Rust/debug/**"],
 
-			Rustfmt:&["**/Documentation/Rust/debug/"],
+			Rustfmt: &["**/Documentation/Rust/debug/"],
 
-			Files_Exclude:&[("**/Documentation/Rust/debug", true)],
+			Files_Exclude: &[("**/Documentation/Rust/debug", true)],
 
-			Watcher_Exclude:&["**/Documentation/Rust/debug/**"],
+			Watcher_Exclude: &["**/Documentation/Rust/debug/**"],
 
-			Search_Exclude:&[("**/Documentation/Rust/debug", true)],
+			Search_Exclude: &[("**/Documentation/Rust/debug", true)],
 
-			Format_Files:&["**/Documentation/Rust/debug/**/*"],
+			Format_Files: &["**/Documentation/Rust/debug/**/*"],
 
-			Excluded_Folder:&["debug"],
+			Excluded_Folder: &["debug"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[&["Documentation", "Rust", "debug"]],
+			Suffix: &[&["Documentation", "Rust", "debug"]],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"rustdoc-release",
+			Name: "rustdoc-release",
 
-			Group:Group::Rustdoc,
+			Group: Group::Rustdoc,
 
-			Prettier:&["**/Documentation/Rust/release/**"],
+			Prettier: &["**/Documentation/Rust/release/**"],
 
-			Rustfmt:&["**/Documentation/Rust/release/"],
+			Rustfmt: &["**/Documentation/Rust/release/"],
 
-			Files_Exclude:&[("**/Documentation/Rust/release", true)],
+			Files_Exclude: &[("**/Documentation/Rust/release", true)],
 
-			Watcher_Exclude:&["**/Documentation/Rust/release/**"],
+			Watcher_Exclude: &["**/Documentation/Rust/release/**"],
 
-			Search_Exclude:&[("**/Documentation/Rust/release", true)],
+			Search_Exclude: &[("**/Documentation/Rust/release", true)],
 
-			Format_Files:&["**/Documentation/Rust/release/**/*"],
+			Format_Files: &["**/Documentation/Rust/release/**/*"],
 
-			Excluded_Folder:&["release"],
+			Excluded_Folder: &["release"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[&["Documentation", "Rust", "release"]],
+			Suffix: &[&["Documentation", "Rust", "release"]],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-astro",
+			Name: "javascript-astro",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".astro", "**/.astro", "**/.astro/**"],
+			Prettier: &[".astro", "**/.astro", "**/.astro/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.astro", true)],
+			Files_Exclude: &[("**/.astro", true)],
 
-			Watcher_Exclude:&["**/.astro/**"],
+			Watcher_Exclude: &["**/.astro/**"],
 
-			Search_Exclude:&[("**/.astro", true)],
+			Search_Exclude: &[("**/.astro", true)],
 
-			Format_Files:&["**/.astro/**/*"],
+			Format_Files: &["**/.astro/**/*"],
 
-			Excluded_Folder:&[".astro"],
+			Excluded_Folder: &[".astro"],
 
-			Prune:&[".astro"],
+			Prune: &[".astro"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-cache",
+			Name: "javascript-cache",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".cache", "**/.cache", "**/.cache/**"],
+			Prettier: &[".cache", "**/.cache", "**/.cache/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.cache", true)],
+			Files_Exclude: &[("**/.cache", true)],
 
-			Watcher_Exclude:&["**/.cache/**"],
+			Watcher_Exclude: &["**/.cache/**"],
 
-			Search_Exclude:&[("**/.cache", true)],
+			Search_Exclude: &[("**/.cache", true)],
 
-			Format_Files:&["**/.cache/**/*"],
+			Format_Files: &["**/.cache/**/*"],
 
-			Excluded_Folder:&[".cache"],
+			Excluded_Folder: &[".cache"],
 
-			Prune:&[".cache"],
+			Prune: &[".cache"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-eslintcache",
+			Name: "javascript-eslintcache",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".eslintcache", "**/.eslintcache"],
+			Prettier: &[".eslintcache", "**/.eslintcache"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.eslintcache", true)],
+			Files_Exclude: &[("**/.eslintcache", true)],
 
-			Watcher_Exclude:&["**/.eslintcache/**"],
+			Watcher_Exclude: &["**/.eslintcache/**"],
 
-			Search_Exclude:&[("**/.eslintcache", true)],
+			Search_Exclude: &[("**/.eslintcache", true)],
 
-			Format_Files:&["**/.eslintcache/**/*"],
+			Format_Files: &["**/.eslintcache/**/*"],
 
-			Excluded_Folder:&[".eslintcache"],
+			Excluded_Folder: &[".eslintcache"],
 
-			Prune:&[".eslintcache"],
+			Prune: &[".eslintcache"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-next",
+			Name: "javascript-next",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".next", "**/.next", "**/.next/**"],
+			Prettier: &[".next", "**/.next", "**/.next/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.next", true)],
+			Files_Exclude: &[("**/.next", true)],
 
-			Watcher_Exclude:&["**/.next/**"],
+			Watcher_Exclude: &["**/.next/**"],
 
-			Search_Exclude:&[("**/.next", true)],
+			Search_Exclude: &[("**/.next", true)],
 
-			Format_Files:&["**/.next/**/*"],
+			Format_Files: &["**/.next/**/*"],
 
-			Excluded_Folder:&[".next"],
+			Excluded_Folder: &[".next"],
 
-			Prune:&[".next"],
+			Prune: &[".next"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-parcel-cache",
+			Name: "javascript-parcel-cache",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".parcel-cache", "**/.parcel-cache", "**/.parcel-cache/**"],
+			Prettier: &[
+				".parcel-cache",
+				"**/.parcel-cache",
+				"**/.parcel-cache/**",
+			],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.parcel-cache", true)],
+			Files_Exclude: &[("**/.parcel-cache", true)],
 
-			Watcher_Exclude:&["**/.parcel-cache/**"],
+			Watcher_Exclude: &["**/.parcel-cache/**"],
 
-			Search_Exclude:&[("**/.parcel-cache", true)],
+			Search_Exclude: &[("**/.parcel-cache", true)],
 
-			Format_Files:&["**/.parcel-cache/**/*"],
+			Format_Files: &["**/.parcel-cache/**/*"],
 
-			Excluded_Folder:&[".parcel-cache"],
+			Excluded_Folder: &[".parcel-cache"],
 
-			Prune:&[".parcel-cache"],
+			Prune: &[".parcel-cache"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-swc",
+			Name: "javascript-swc",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".swc", "**/.swc", "**/.swc/**"],
+			Prettier: &[".swc", "**/.swc", "**/.swc/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.swc", true)],
+			Files_Exclude: &[("**/.swc", true)],
 
-			Watcher_Exclude:&["**/.swc/**"],
+			Watcher_Exclude: &["**/.swc/**"],
 
-			Search_Exclude:&[("**/.swc", true)],
+			Search_Exclude: &[("**/.swc", true)],
 
-			Format_Files:&["**/.swc/**/*"],
+			Format_Files: &["**/.swc/**/*"],
 
-			Excluded_Folder:&[".swc"],
+			Excluded_Folder: &[".swc"],
 
-			Prune:&[".swc"],
+			Prune: &[".swc"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-turbo",
+			Name: "javascript-turbo",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&[".turbo", "**/.turbo", "**/.turbo/**"],
+			Prettier: &[".turbo", "**/.turbo", "**/.turbo/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.turbo", true)],
+			Files_Exclude: &[("**/.turbo", true)],
 
-			Watcher_Exclude:&["**/.turbo/**"],
+			Watcher_Exclude: &["**/.turbo/**"],
 
-			Search_Exclude:&[("**/.turbo", true)],
+			Search_Exclude: &[("**/.turbo", true)],
 
-			Format_Files:&["**/.turbo/**/*"],
+			Format_Files: &["**/.turbo/**/*"],
 
-			Excluded_Folder:&[".turbo"],
+			Excluded_Folder: &[".turbo"],
 
-			Prune:&[".turbo"],
+			Prune: &[".turbo"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"javascript-dist",
+			Name: "javascript-dist",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&["dist", "**/dist", "**/dist/**"],
+			Prettier: &["dist", "**/dist", "**/dist/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&["**/dist/**"],
+			Watcher_Exclude: &["**/dist/**"],
 
-			Search_Exclude:&[("**/dist", true)],
+			Search_Exclude: &[("**/dist", true)],
 
-			Format_Files:&["**/dist/**/*"],
+			Format_Files: &["**/dist/**/*"],
 
-			Excluded_Folder:&["dist"],
+			Excluded_Folder: &["dist"],
 
-			Prune:&["dist"],
+			Prune: &["dist"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-vscode-dir",
+			Name: "editor-vscode-dir",
 
-			Group:Group::JavaScriptCache,
+			Group: Group::JavaScriptCache,
 
-			Prettier:&["**/.vscode", "**/.vscode/**"],
+			Prettier: &["**/.vscode", "**/.vscode/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[".vscode"],
+			Excluded_Folder: &[".vscode"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"generated-dir",
+			Name: "generated-dir",
 
-			Group:Group::Generated,
+			Group: Group::Generated,
 
-			Prettier:&["**/Generated", "**/Generated/**"],
+			Prettier: &["**/Generated", "**/Generated/**"],
 
-			Rustfmt:&["**/Generated/"],
+			Rustfmt: &["**/Generated/"],
 
-			Files_Exclude:&[("**/Generated", false)],
+			Files_Exclude: &[("**/Generated", false)],
 
-			Watcher_Exclude:&["**/Generated/**"],
+			Watcher_Exclude: &["**/Generated/**"],
 
-			Search_Exclude:&[("**/Generated", true)],
+			Search_Exclude: &[("**/Generated", true)],
 
-			Format_Files:&["**/Generated/**/*"],
+			Format_Files: &["**/Generated/**/*"],
 
-			Excluded_Folder:&["Generated"],
+			Excluded_Folder: &["Generated"],
 
-			Prune:&["Generated"],
+			Prune: &["Generated"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"generated-dot-dir",
+			Name: "generated-dot-dir",
 
-			Group:Group::Generated,
+			Group: Group::Generated,
 
-			Prettier:&["**/.generated", "**/.generated/**"],
+			Prettier: &["**/.generated", "**/.generated/**"],
 
-			Rustfmt:&["**/.generated/"],
+			Rustfmt: &["**/.generated/"],
 
-			Files_Exclude:&[("**/.generated", true)],
+			Files_Exclude: &[("**/.generated", true)],
 
-			Watcher_Exclude:&["**/.generated/**"],
+			Watcher_Exclude: &["**/.generated/**"],
 
-			Search_Exclude:&[("**/.generated", true)],
+			Search_Exclude: &[("**/.generated", true)],
 
-			Format_Files:&["**/.generated/**/*"],
+			Format_Files: &["**/.generated/**/*"],
 
-			Excluded_Folder:&[".generated"],
+			Excluded_Folder: &[".generated"],
 
-			Prune:&[".generated"],
+			Prune: &[".generated"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"generated-gen-dir",
+			Name: "generated-gen-dir",
 
-			Group:Group::Generated,
+			Group: Group::Generated,
 
-			Prettier:&["**/gen", "**/gen/**"],
+			Prettier: &["**/gen", "**/gen/**"],
 
-			Rustfmt:&["**/gen/"],
+			Rustfmt: &["**/gen/"],
 
-			Files_Exclude:&[("**/gen", true)],
+			Files_Exclude: &[("**/gen", true)],
 
-			Watcher_Exclude:&["**/gen/**"],
+			Watcher_Exclude: &["**/gen/**"],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/gen/**/*"],
+			Format_Files: &["**/gen/**/*"],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&["gen"],
+			Prune: &["gen"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"generated-lower-dir",
+			Name: "generated-lower-dir",
 
-			Group:Group::Generated,
+			Group: Group::Generated,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/generated/**/*"],
+			Format_Files: &["**/generated/**/*"],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"generated-mountain-ipc",
+			Name: "generated-mountain-ipc",
 
-			Group:Group::Generated,
+			Group: Group::Generated,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&["Element/Mountain/Configuration/Source/IPC/Generated"],
+			Rustfmt: &["Element/Mountain/Configuration/Source/IPC/Generated"],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"rest-compile-maps",
+			Name: "rest-compile-maps",
 
-			Group:Group::RestCompile,
+			Group: Group::RestCompile,
 
-			Prettier:&["Element/*/Configuration/*.js.map"],
+			Prettier: &["Element/*/Configuration/*.js.map"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/Element/*/Configuration/*.js.map", "**/Element/*/Configuration/*.js"],
+			Format_Files: &[
+				"**/Element/*/Configuration/*.js.map",
+				"**/Element/*/Configuration/*.js",
+			],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"shell-scripts",
+			Name: "shell-scripts",
 
-			Group:Group::Shell,
+			Group: Group::Shell,
 
-			Prettier:&["*.sh", "*.bash", "**/*.sh", "**/*.bash"],
+			Prettier: &["*.sh", "*.bash", "**/*.sh", "**/*.bash"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"sidecar-node",
+			Name: "sidecar-node",
 
-			Group:Group::Frozen,
+			Group: Group::Frozen,
 
-			Prettier:&["**/SideCar/*/NODE", "**/SideCar/*/NODE/**", "**/Element/SideCar/*/NODE", "**/Element/SideCar/*/NODE/**"],
+			Prettier: &[
+				"**/SideCar/*/NODE",
+				"**/SideCar/*/NODE/**",
+				"**/Element/SideCar/*/NODE",
+				"**/Element/SideCar/*/NODE/**",
+			],
 
-			Rustfmt:&["**/SideCar/*/NODE/"],
+			Rustfmt: &["**/SideCar/*/NODE/"],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&["**/SideCar/*/NODE/**"],
+			Watcher_Exclude: &["**/SideCar/*/NODE/**"],
 
-			Search_Exclude:&[("**/SideCar/*/NODE", true)],
+			Search_Exclude: &[("**/SideCar/*/NODE", true)],
 
-			Format_Files:&["**/Element/SideCar/*/NODE/**/*", "**/SideCar/*/NODE/**/*"],
+			Format_Files: &[
+				"**/Element/SideCar/*/NODE/**/*",
+				"**/SideCar/*/NODE/**/*",
+			],
 
-			Excluded_Folder:&["NODE"],
+			Excluded_Folder: &["NODE"],
 
-			Prune:&["NODE"],
+			Prune: &["NODE"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"frozen-bin",
+			Name: "frozen-bin",
 
-			Group:Group::Frozen,
+			Group: Group::Frozen,
 
-			Prettier:&["**/bin", "**/bin/**"],
+			Prettier: &["**/bin", "**/bin/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/bin/**/*"],
+			Format_Files: &["**/bin/**/*"],
 
-			Excluded_Folder:&["bin"],
+			Excluded_Folder: &["bin"],
 
-			Prune:&["bin"],
+			Prune: &["bin"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"frozen-vendor",
+			Name: "frozen-vendor",
 
-			Group:Group::Frozen,
+			Group: Group::Frozen,
 
-			Prettier:&["vendor"],
+			Prettier: &["vendor"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/vendor", true)],
+			Files_Exclude: &[("**/vendor", true)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-noise",
+			Name: "editor-noise",
 
-			Group:Group::Environment,
+			Group: Group::Environment,
 
-			Prettier:&[".DS_Store", "~*.docx", "~*.tmp"],
+			Prettier: &[".DS_Store", "~*.docx", "~*.tmp"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.DS_Store", true)],
+			Files_Exclude: &[("**/.DS_Store", true)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"env-local",
+			Name: "env-local",
 
-			Group:Group::Environment,
+			Group: Group::Environment,
 
-			Prettier:&[".env.development.local", ".env.local", ".env.production.local", ".env.test.local"],
+			Prettier: &[
+				".env.development.local",
+				".env.local",
+				".env.production.local",
+				".env.test.local",
+			],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"lockfiles",
+			Name: "lockfiles",
 
-			Group:Group::Environment,
+			Group: Group::Environment,
 
-			Prettier:&["Cargo.lock", "package-lock.json", "pnpm-lock.yaml"],
+			Prettier: &["Cargo.lock", "package-lock.json", "pnpm-lock.yaml"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"logs",
+			Name: "logs",
 
-			Group:Group::Environment,
+			Group: Group::Environment,
 
-			Prettier:&[".pnpm-debug.log", "debug.log", "npm-debug.log*", "yarn-debug.log*", "yarn-error.log*"],
+			Prettier: &[
+				".pnpm-debug.log",
+				"debug.log",
+				"npm-debug.log*",
+				"yarn-debug.log*",
+				"yarn-error.log*",
+			],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"node-modules",
+			Name: "node-modules",
 
-			Group:Group::Environment,
+			Group: Group::Environment,
 
-			Prettier:&["node_modules"],
+			Prettier: &["node_modules"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/node_modules", true)],
+			Files_Exclude: &[("**/node_modules", true)],
 
-			Watcher_Exclude:&["**/node_modules/**"],
+			Watcher_Exclude: &["**/node_modules/**"],
 
-			Search_Exclude:&[("**/node_modules", true)],
+			Search_Exclude: &[("**/node_modules", true)],
 
-			Format_Files:&["**/node_modules/**/*"],
+			Format_Files: &["**/node_modules/**/*"],
 
-			Excluded_Folder:&["node_modules"],
+			Excluded_Folder: &["node_modules"],
 
-			Prune:&["node_modules"],
+			Prune: &["node_modules"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"github-metadata",
+			Name: "github-metadata",
 
-			Group:Group::GitHub,
+			Group: Group::GitHub,
 
-			Prettier:&["**/.github/**"],
+			Prettier: &["**/.github/**"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"graphviz",
+			Name: "graphviz",
 
-			Group:Group::Graphviz,
+			Group: Group::Graphviz,
 
-			Prettier:&["Knowledge.dot", "Knowledge.svg"],
+			Prettier: &["Knowledge.dot", "Knowledge.svg"],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"vcs-metadata",
+			Name: "vcs-metadata",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.git", true), ("**/.hg", true), ("**/.svn", true)],
+			Files_Exclude: &[
+				("**/.git", true),
+				("**/.hg", true),
+				("**/.svn", true),
+			],
 
-			Watcher_Exclude:&["**/.git/modules/**", "**/.git/objects/**", "**/.git/subtree-cache/**"],
+			Watcher_Exclude: &[
+				"**/.git/modules/**",
+				"**/.git/objects/**",
+				"**/.git/subtree-cache/**",
+			],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[".git"],
+			Excluded_Folder: &[".git"],
 
-			Prune:&[".git"],
+			Prune: &[".git"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-ruby-lsp",
+			Name: "editor-ruby-lsp",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.ruby-lsp", true)],
+			Files_Exclude: &[("**/.ruby-lsp", true)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-trunk",
+			Name: "editor-trunk",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/.trunk/*actions/", true), ("**/.trunk/*logs/", true), ("**/.trunk/*notifications/", true), ("**/.trunk/*out/", true), ("**/.trunk/*plugins/", true)],
+			Files_Exclude: &[
+				("**/.trunk/*actions/", true),
+				("**/.trunk/*logs/", true),
+				("**/.trunk/*notifications/", true),
+				("**/.trunk/*out/", true),
+				("**/.trunk/*plugins/", true),
+			],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-cvs",
+			Name: "editor-cvs",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/CVS", true)],
+			Files_Exclude: &[("**/CVS", true)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-thumbs",
+			Name: "editor-thumbs",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/Thumbs.db", true)],
+			Files_Exclude: &[("**/Thumbs.db", true)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-cache-dir",
+			Name: "editor-cache-dir",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/cache", false)],
+			Files_Exclude: &[("**/cache", false)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-temp",
+			Name: "editor-temp",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[("**/temp", true), ("**/tmp", true)],
+			Files_Exclude: &[("**/temp", true), ("**/tmp", true)],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-cargo-registry",
+			Name: "editor-cargo-registry",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&["**/.cargo/registry/**"],
+			Watcher_Exclude: &["**/.cargo/registry/**"],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-search-noise",
+			Name: "editor-search-noise",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[("**/*.code-search", true), ("**/*.d.ts", true), ("**/Documentation", false)],
+			Search_Exclude: &[
+				("**/*.code-search", true),
+				("**/*.d.ts", true),
+				("**/Documentation", false),
+			],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-documentation-module",
+			Name: "editor-documentation-module",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&["**/Documentation/Module/**/*"],
+			Format_Files: &["**/Documentation/Module/**/*"],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-chrome-folder",
+			Name: "editor-chrome-folder",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[".chrome"],
+			Excluded_Folder: &[".chrome"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-output-folder",
+			Name: "editor-output-folder",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&["out"],
+			Excluded_Folder: &["out"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-permissions-folder",
+			Name: "editor-permissions-folder",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&["permissions"],
+			Excluded_Folder: &["permissions"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"editor-commands-folder",
+			Name: "editor-commands-folder",
 
-			Group:Group::Editor,
+			Group: Group::Editor,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&["commands"],
+			Excluded_Folder: &["commands"],
 
-			Prune:&[],
+			Prune: &[],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"walk-archive",
+			Name: "walk-archive",
 
-			Group:Group::WalkOnly,
+			Group: Group::WalkOnly,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&["Archive"],
+			Prune: &["Archive"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
-
 		Rule {
-			Name:"walk-tauri-config",
+			Name: "walk-tauri-config",
 
-			Group:Group::WalkOnly,
+			Group: Group::WalkOnly,
 
-			Prettier:&[],
+			Prettier: &[],
 
-			Rustfmt:&[],
+			Rustfmt: &[],
 
-			Files_Exclude:&[],
+			Files_Exclude: &[],
 
-			Watcher_Exclude:&[],
+			Watcher_Exclude: &[],
 
-			Search_Exclude:&[],
+			Search_Exclude: &[],
 
-			Format_Files:&[],
+			Format_Files: &[],
 
-			Excluded_Folder:&[],
+			Excluded_Folder: &[],
 
-			Prune:&["tauri.conf.json"],
+			Prune: &["tauri.conf.json"],
 
-			Suffix:&[],
+			Suffix: &[],
 
-			Vendored:false,
+			Vendored: false,
 		},
 	];
 

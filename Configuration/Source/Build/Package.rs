@@ -12,12 +12,11 @@
 //!   plan, per-file digests and the complete `app/` tree digest with bounded
 //!   ordered-pool hashing), `Stage` (derive -> cached incremental copy ->
 //!   full-stage cache hit or manifest write-if-changed -> known-digest verify),
-//!   `Checksum` (deterministic sorted
-//!   SHA-256 sums with known-digest reuse), `Emit` (plan projection, counts,
-//!   hashes and write-if-changed `BUILD.json`/`SHA256SUMS.txt`), `Verify`
-//!   (read-only package verification), `Ledger` (typed export-ledger
-//!   projection) and `Probe` (hardened manifest-digest and fresh-verification
-//!   probe).
+//!   `Checksum` (deterministic sorted SHA-256 sums with known-digest reuse),
+//!   `Emit` (plan projection, counts, hashes and write-if-changed
+//!   `BUILD.json`/`SHA256SUMS.txt`), `Verify` (read-only package verification),
+//!   `Ledger` (typed export-ledger projection) and `Probe` (hardened
+//!   manifest-digest and fresh-verification probe).
 //! - `Cache` owns bounded GC/pruning, cross-owner invalidation and corruption
 //!   recovery for the two package stage-cache namespaces through
 //!   `Hosted::Stage::Cache` (`Collect_With_Dead`, `Manager_Of`) and

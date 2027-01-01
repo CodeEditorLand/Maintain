@@ -3,15 +3,16 @@
 //! ## Contract
 //!
 //! - `Const`: the workspace tree's name (`aggregate`).
-//! - `Input(LandRoot) -> ErrorResultType<String>`: the aggregate tree's input digest over
-//!   the sorted names of every covered Element tree; content changes inside a
-//!   tree do not change the index bytes, only the tree set does.
+//! - `Input(LandRoot) -> ErrorResultType<String>`: the aggregate tree's input
+//!   digest over the sorted names of every covered Element tree; content
+//!   changes inside a tree do not change the index bytes, only the tree set
+//!   does.
 //! - `Html(Active, Targets) -> String`: the aggregate index page linking each
 //!   Element's published rustdoc host
 //!   (`https://rust.documentation.<element>.editor.land/`) and carrying the
 //!   active rustdoc version line so `Verify` accepts the aggregate tree.
-//! - `Build(LandRoot, Target, Active) -> ErrorResultType<Outcome>`: clean the aggregate
-//!   `doc/` directory, write the index page through
+//! - `Build(LandRoot, Target, Active) -> ErrorResultType<Outcome>`: clean the
+//!   aggregate `doc/` directory, write the index page through
 //!   `Hosted::File::WriteChanged`, and write `_headers` through `Header::Fn`.
 //! - `MUST NOT` invoke `cargo doc` for the aggregate tree: the whole-workspace
 //!   aggregate is the union of the per-Element trees, so the cheap index
@@ -23,13 +24,13 @@
 //!   contract.
 
 /// The workspace tree's name.
-pub const Const:&str = "aggregate";
+pub const Const: &str = "aggregate";
 
 /// The aggregate tree's input digest over the covered Element names.
-pub fn Input(LandRoot:&Path) -> ErrorResultType<String> {
+pub fn Input(LandRoot: &Path) -> ErrorResultType<String> {
 	let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
-	let mut Parts:Vec<String> = vec!["documentation-aggregate/1".to_string()];
+	let mut Parts: Vec<String> = vec!["documentation-aggregate/1".to_string()];
 
 	for Target in All {
 		if Target.Name == Const {
@@ -39,13 +40,13 @@ pub fn Input(LandRoot:&Path) -> ErrorResultType<String> {
 		Parts.push(Target.Name);
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Ok(Hosted::Stage::Digest_Parts(&Refs))
 }
 
 /// The aggregate index page linking each Element tree.
-pub fn Html(Active:&str, Targets:&[DocumentationScope]) -> String {
+pub fn Html(Active: &str, Targets: &[DocumentationScope]) -> String {
 	let mut Links = String::new();
 
 	for Target in Targets {
@@ -72,9 +73,9 @@ pub fn Html(Active:&str, Targets:&[DocumentationScope]) -> String {
 
 /// Build the cheap aggregate index tree from the per-tree outputs.
 pub fn Build(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
 ) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct> {
 	let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
@@ -97,28 +98,27 @@ pub fn Build(
 	::DocumentationCore::Header::Fn(LandRoot, &Target.Directory)?;
 
 	Ok(crate::Documentation::Render::Outcome::Struct {
-		Name:Target.Name.clone(),
+		Name: Target.Name.clone(),
 
-		Code:0,
+		Code: 0,
 
-		Stdout:String::new(),
+		Stdout: String::new(),
 
-		Stderr:String::new(),
+		Stderr: String::new(),
 
-		Cache:Hosted::Stage::Cache_Status::Uncached,
+		Cache: Hosted::Stage::Cache_Status::Uncached,
 
-		Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+		Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 
-		Input_Digest:String::new(),
+		Input_Digest: String::new(),
 
-		Output_Digest:None,
+		Output_Digest: None,
 
-		Changed:false,
+		Changed: false,
 	})
 }
 
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
-
 use ::DocumentationCore::Scope::DocumentationScope;

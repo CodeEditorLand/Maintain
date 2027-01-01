@@ -11,11 +11,11 @@
 //!     `Stage_Trace`, stores it as `performance/metrics-report`, and prints it
 //!     (`--JSON` prints the JSON report). Text output includes the
 //!     `shard-provenance` roots and per-shard run/hit/miss/recomputed/failed
-//!     totals plus the `certificate-cache` collector and
-//!     `certificate-outcomes` rows whenever the verification report carries
-//!     them, plus the `verification-prune` and `package-prune` snapshots when
-//!     present. Trace-only `--Metrics --Sample stage-trace=...` reports attach
-//!     the current per-shard roots from `Provenance::Shard::Snapshot(Root)`, the
+//!     totals plus the `certificate-cache` collector and `certificate-outcomes`
+//!     rows whenever the verification report carries them, plus the
+//!     `verification-prune` and `package-prune` snapshots when present.
+//!     Trace-only `--Metrics --Sample stage-trace=...` reports attach the
+//!     current per-shard roots from `Provenance::Shard::Snapshot(Root)`, the
 //!     process-local certificate collector snapshot and the shared ledger
 //!     outcomes (real telemetry, never fabricated counts). When the `Pipeline`
 //!     row carries `Impact`/`Verification_Prune` context, additive
@@ -29,8 +29,8 @@
 //!     `outcome-stage`, `shard-root`, `shard-provenance-idle`,
 //!     `certificate-outcome`, `certificate-row`, `fact-scan-detail`,
 //!     `scan-cache-detail`, `documentation-why`, `package-why`,
-//!     `pipeline-savings`, `stage-detail`, `stage-why`, `test-detail`)
-//!     and prune-namespace/pipeline shard-certificate detail lines project
+//!     `pipeline-savings`, `stage-detail`, `stage-why`, `test-detail`) and
+//!     prune-namespace/pipeline shard-certificate detail lines project
 //!     remaining row sub-fields; an additive `schema: <tag>` line exposes the
 //!     report schema tag (JSONL rows remain kind-self-describing, so no
 //!     `schema` JSONL kind is added and trace-only stays fanout-only); text
@@ -67,9 +67,9 @@
 //!   - `--DryRun`: evaluates and prints without writing; `--JSON` prints the
 //!     machine-readable catalog or report.
 //! - `MUST` use `Hosted::Stage::Budget::Report` for every report write/read,
-//!   `PerformanceCore::Store` for storage and `Hosted::Stage::Budget::Policy` for
-//!   every comparison; no absolute host-specific thresholds and no build/launch
-//!   orchestration.
+//!   `PerformanceCore::Store` for storage and `Hosted::Stage::Budget::Policy`
+//!   for every comparison; no absolute host-specific thresholds and no
+//!   build/launch orchestration.
 //!
 //! ## Limits
 //!
@@ -82,29 +82,28 @@
 
 /// Run the `Maintain Performance` verb.
 pub fn Fn(
-	Sample:Vec<String>,
+	Sample: Vec<String>,
 
-	Baseline:Option<std::path::PathBuf>,
+	Baseline: Option<std::path::PathBuf>,
 
-	Output:Option<std::path::PathBuf>,
+	Output: Option<std::path::PathBuf>,
 
-	AcceptBaseline:bool,
+	AcceptBaseline: bool,
 
-	Check:bool,
+	Check: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	Plan:bool,
+	Plan: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Metrics:bool,
+	Metrics: bool,
 
-	MetricsBaseline:bool,
+	MetricsBaseline: bool,
 
-	MetricsOutput:Option<std::path::PathBuf>,
+	MetricsOutput: Option<std::path::PathBuf>,
 ) -> ErrorResultType<()> {
-
 	let Root = Root::Fn::Fn()?;
 
 	let Rows = ::PerformanceCore::Catalog::Rows();
@@ -115,11 +114,11 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let mut Values:BBTreeMap<String, Vec<u64>> = BBTreeMap::new();
+	let mut Values: BBTreeMap<String, Vec<u64>> = BBTreeMap::new();
 
-	let mut Sources:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut Sources: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	let mut Trace_Paths:Vec<std::path::PathBuf> = Vec::new();
+	let mut Trace_Paths: Vec<std::path::PathBuf> = Vec::new();
 
 	for Entry in &Sample {
 		let (ID, Path_Text) = match Entry.split_once('=') {
@@ -181,19 +180,12 @@ pub fn Fn(
 	if Metrics || MetricsBaseline || MetricsOutput.is_some() {
 		return Handle_Metrics(
 			&Root,
-
 			&Trace_Paths,
-
 			Metrics,
-
 			MetricsBaseline,
-
 			MetricsOutput,
-
 			Check,
-
 			JSON,
-
 			DryRun,
 		)
 		.map_err(RuntimeErrorEnum::Refused);
@@ -203,23 +195,30 @@ pub fn Fn(
 		if !Path.exists() {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"baseline report {} does not exist",
-
 				Path.display()
 			)));
 		}
 
-		Some(Hosted::Stage::Budget::Report::Read(Path).map_err(RuntimeErrorEnum::Refused)?)
+		Some(
+			Hosted::Stage::Budget::Report::Read(Path)
+				.map_err(RuntimeErrorEnum::Refused)?,
+		)
 	} else {
-		::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Baseline_Name)
-			.map_err(RuntimeErrorEnum::Refused)?
+		::PerformanceCore::Store::Read(
+			&Root,
+			::PerformanceCore::Contract::Baseline_Name,
+		)
+		.map_err(RuntimeErrorEnum::Refused)?
 	};
 
 	if AcceptBaseline {
 		let Measured = if !Values.is_empty() {
 			::PerformanceCore::Evaluate::Build_Samples(Rows, &Values, &Sources)
-		} else if let Some(Existing) =
-			::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Report_Name)
-				.map_err(RuntimeErrorEnum::Refused)?
+		} else if let Some(Existing) = ::PerformanceCore::Store::Read(
+			&Root,
+			::PerformanceCore::Contract::Report_Name,
+		)
+		.map_err(RuntimeErrorEnum::Refused)?
 		{
 			Existing.Measured
 		} else if let Some(Path) = &Output {
@@ -238,27 +237,28 @@ pub fn Fn(
 			)));
 		};
 
-		let Baseline_Values = ::PerformanceCore::Evaluate::Sample_Map(&Measured);
+		let Baseline_Values =
+			::PerformanceCore::Evaluate::Sample_Map(&Measured);
 
 		let Evaluations = ::PerformanceCore::Evaluate::Evaluate_Rows(
 			Rows,
-
 			&Baseline_Values,
-
 			&Baseline_Values,
 		);
 
 		let Report = Hosted::Stage::Budget::Report::New(
 			Measured.clone(),
-
 			Measured,
-
 			Evaluations,
 		);
 
 		if !DryRun {
-			::PerformanceCore::Store::Write(&Root, ::PerformanceCore::Contract::Baseline_Name, &Report)
-				.map_err(RuntimeErrorEnum::Refused)?;
+			::PerformanceCore::Store::Write(
+				&Root,
+				::PerformanceCore::Contract::Baseline_Name,
+				&Report,
+			)
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 			if let Some(Path) = &Output {
 				Report.Write(Path).map_err(RuntimeErrorEnum::Refused)?;
@@ -267,11 +267,11 @@ pub fn Fn(
 
 		Print_Report(
 			&Report,
-
 			JSON,
-
-			&format!("performance/{}", ::PerformanceCore::Contract::Baseline_Name),
-
+			&format!(
+				"performance/{}",
+				::PerformanceCore::Contract::Baseline_Name
+			),
 			DryRun,
 		);
 
@@ -279,19 +279,27 @@ pub fn Fn(
 	}
 
 	if !Values.is_empty() {
-		let Measured = ::PerformanceCore::Evaluate::Build_Samples(Rows, &Values, &Sources);
+		let Measured =
+			::PerformanceCore::Evaluate::Build_Samples(Rows, &Values, &Sources);
 
 		let Baseline_Samples = Baseline_Report
 			.as_ref()
 			.map(|Each| Each.Measured.clone())
 			.unwrap_or_default();
 
-		let Report =
-			::PerformanceCore::Evaluate::Build_Report(Rows, Baseline_Samples, Measured);
+		let Report = ::PerformanceCore::Evaluate::Build_Report(
+			Rows,
+			Baseline_Samples,
+			Measured,
+		);
 
 		if !DryRun {
-			::PerformanceCore::Store::Write(&Root, ::PerformanceCore::Contract::Report_Name, &Report)
-				.map_err(RuntimeErrorEnum::Refused)?;
+			::PerformanceCore::Store::Write(
+				&Root,
+				::PerformanceCore::Contract::Report_Name,
+				&Report,
+			)
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 			if let Some(Path) = &Output {
 				Report.Write(Path).map_err(RuntimeErrorEnum::Refused)?;
@@ -300,24 +308,28 @@ pub fn Fn(
 
 		Print_Report(
 			&Report,
-
 			JSON,
-
-			&format!("performance/{}", ::PerformanceCore::Contract::Report_Name),
-
+			&format!(
+				"performance/{}",
+				::PerformanceCore::Contract::Report_Name
+			),
 			DryRun,
 		);
 
 		if Check {
-			::PerformanceCore::Evaluate::Check(&Report).map_err(RuntimeErrorEnum::Refused)?;
+			::PerformanceCore::Evaluate::Check(&Report)
+				.map_err(RuntimeErrorEnum::Refused)?;
 		}
 
 		return Ok(());
 	}
 
 	if Check {
-		let Stored = ::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Report_Name)
-			.map_err(RuntimeErrorEnum::Refused)?;
+		let Stored = ::PerformanceCore::Store::Read(
+			&Root,
+			::PerformanceCore::Contract::Report_Name,
+		)
+		.map_err(RuntimeErrorEnum::Refused)?;
 
 		let Report = if let Some(Stored) = Stored {
 			Some(Stored)
@@ -338,7 +350,6 @@ pub fn Fn(
 			if let Some(Path) = &Output {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"performance report {} does not exist",
-
 					Path.display()
 				)));
 			}
@@ -348,13 +359,11 @@ pub fn Fn(
 			if JSON {
 				println!(
 					"{}",
-
 					serde_json::json!({"Schema": ::PerformanceCore::Contract::Schema, "Status":"no-recorded-report"})
 				);
 			} else {
 				println!(
 					"performance: no recorded report in performance/{}; run Performance --Sample ... first",
-
 					::PerformanceCore::Contract::Report_Name
 				);
 			}
@@ -369,40 +378,42 @@ pub fn Fn(
 
 		let Evaluated = ::PerformanceCore::Evaluate::Build_Report(
 			Rows,
-
 			Baseline_Samples,
-
 			Report.Measured,
 		);
 
 		Print_Report(
 			&Evaluated,
-
 			JSON,
-
-			&format!("performance/{}", ::PerformanceCore::Contract::Report_Name),
-
+			&format!(
+				"performance/{}",
+				::PerformanceCore::Contract::Report_Name
+			),
 			DryRun,
 		);
 
-		::PerformanceCore::Evaluate::Check(&Evaluated).map_err(RuntimeErrorEnum::Refused)?;
+		::PerformanceCore::Evaluate::Check(&Evaluated)
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		super::Metrics::Check(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
 		return Ok(());
 	}
 
-	let Stored = ::PerformanceCore::Store::Read(&Root, ::PerformanceCore::Contract::Report_Name)
-		.map_err(RuntimeErrorEnum::Refused)?;
+	let Stored = ::PerformanceCore::Store::Read(
+		&Root,
+		::PerformanceCore::Contract::Report_Name,
+	)
+	.map_err(RuntimeErrorEnum::Refused)?;
 
 	if let Some(Report) = Stored {
 		Print_Report(
 			&Report,
-
 			JSON,
-
-			&format!("performance/{}", ::PerformanceCore::Contract::Report_Name),
-
+			&format!(
+				"performance/{}",
+				::PerformanceCore::Contract::Report_Name
+			),
 			DryRun,
 		);
 	} else if let Some(Path) = &Output {
@@ -422,27 +433,27 @@ pub fn Fn(
 }
 
 fn Handle_Metrics(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Trace_Paths:&[std::path::PathBuf],
+	Trace_Paths: &[std::path::PathBuf],
 
-	Metrics:bool,
+	Metrics: bool,
 
-	MetricsBaseline:bool,
+	MetricsBaseline: bool,
 
-	MetricsOutput:Option<std::path::PathBuf>,
+	MetricsOutput: Option<std::path::PathBuf>,
 
-	Check:bool,
+	Check: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> Result<(), String> {
-
 	let Report = if !Trace_Paths.is_empty() {
 		let mut Sample = super::Metrics::Sample_From_Traces(Trace_Paths)?;
 
-		if let Ok((Roots, Root_All)) = crate::Provenance::Shard::Snapshot(Root) {
+		if let Ok((Roots, Root_All)) = crate::Provenance::Shard::Snapshot(Root)
+		{
 			Sample.Shard_Roots = Roots;
 
 			Sample.Shard_Root_All = Root_All;
@@ -523,8 +534,7 @@ fn Handle_Metrics(
 	Ok(())
 }
 
-fn Print_Metrics(Report:&super::Metrics::Report, JSON:bool) {
-
+fn Print_Metrics(Report: &super::Metrics::Report, JSON: bool) {
 	if JSON {
 		print!("{}", super::Metrics::Render_JSON(Report));
 
@@ -538,11 +548,10 @@ fn Print_Metrics(Report:&super::Metrics::Report, JSON:bool) {
 /// schema line, stage/cache/fact/scan/documentation/selection/verification/
 /// prune/package/execution/pipeline rows and their additive detail lines in
 /// fixed order.
-pub fn Report_Text(Report:&super::Metrics::Report) -> String {
-
+pub fn Report_Text(Report: &super::Metrics::Report) -> String {
 	let mut Out = String::new();
 
-	fn Push(Out:&mut String, Line:&str) {
+	fn Push(Out: &mut String, Line: &str) {
 		Out.push_str(Line);
 
 		Out.push('\n');
@@ -550,16 +559,11 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 
 	Push(
 		&mut Out,
-
 		&format!(
 			"performance metrics: stages={} owners={} runs={} failed={}",
-
 			Report.Fanout.Stages,
-
 			Report.Fanout.Owners,
-
 			Report.Fanout.Runs,
-
 			Report.Fanout.Failed,
 		),
 	);
@@ -569,30 +573,18 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	for Stage in &Report.Stages {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  {} [{}] runs={} hits={} repairs={} misses={} skips={} uncached={} failed={} wall={}ms rebuild={}ms",
-
 				Stage.Stage,
-
 				Stage.Owner,
-
 				Stage.Runs,
-
 				Stage.Hits,
-
 				Stage.Repairs,
-
 				Stage.Misses,
-
 				Stage.Skips,
-
 				Stage.Uncached,
-
 				Stage.Failed,
-
 				Stage.Wall_Millis,
-
 				Stage.Rebuild_Wall_Millis,
 			),
 		);
@@ -605,24 +597,15 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Cache) = &Report.Cache {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  cache: hits={} misses={} repairs={} skips={} evicted={} corrupt={} compaction_no_progress={} compaction_failed={}",
-
 				Cache.Hits,
-
 				Cache.Misses,
-
 				Cache.Repairs,
-
 				Cache.Skips,
-
 				Cache.Evicted,
-
 				Cache.Corrupt,
-
 				Cache.Compaction_No_Progress,
-
 				Cache.Compaction_Failed,
 			),
 		);
@@ -639,26 +622,16 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Fact) = &Report.Fact_Scan {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  fact-scan: files={} cached={} parsed={} index_hits={} index_misses={} removed={} renamed={} garbage_collected={} bytes_read={}",
-
 				Fact.Files,
-
 				Fact.Cached,
-
 				Fact.Parsed,
-
 				Fact.Index_Hits,
-
 				Fact.Index_Misses,
-
 				Fact.Removed,
-
 				Fact.Renamed,
-
 				Fact.Garbage_Collected,
-
 				Fact.Bytes_Read,
 			),
 		);
@@ -669,18 +642,12 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Side_Pass) = &Report.Side_Pass {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  side-pass-cache: hits={} misses={} derived={} published={} pruned={}",
-
 				Side_Pass.Hits,
-
 				Side_Pass.Misses,
-
 				Side_Pass.Derived,
-
 				Side_Pass.Published,
-
 				Side_Pass.Pruned,
 			),
 		);
@@ -689,28 +656,17 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Scan) = &Report.Scan {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  scan-cache: file_hits={} file_misses={} text_hits={} text_misses={} parsed_hits={} parsed_misses={} parsed_errors={} directory_hits={} directory_misses={} directory_errors={}",
-
 				Scan.File_Hits,
-
 				Scan.File_Misses,
-
 				Scan.Text_Hits,
-
 				Scan.Text_Misses,
-
 				Scan.Parsed_Hits,
-
 				Scan.Parsed_Misses,
-
 				Scan.Parsed_Errors,
-
 				Scan.Directory_Hits,
-
 				Scan.Directory_Misses,
-
 				Scan.Directory_Errors,
 			),
 		);
@@ -729,18 +685,12 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Selection) = &Report.Selection {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  selection: mode={} selected={} outcome_runs={} outcome_hits={} outcome_executed={}",
-
 				Selection.Selection.Mode,
-
 				Selection.Selection.Selected_Total,
-
 				Selection.Outcome_Runs,
-
 				Selection.Outcome_Hits,
-
 				Selection.Outcome_Executed,
 			),
 		);
@@ -748,32 +698,19 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 		if let Some(Impact) = &Selection.Selection.Impact {
 			Push(
 				&mut Out,
-
 				&format!(
 					"  selection-impact: mode={} full_fallback={} owners={} fact_families={} producers={} artifacts={} stages={} shards={} cross_owner={} cross_shard={} reasons={} total={}",
-
 					Impact.Mode,
-
 					Impact.Full_Fallback,
-
 					Impact.Owners.Value(),
-
 					Impact.Fact_Families.Value(),
-
 					Impact.Producers.Value(),
-
 					Impact.Artifacts.Value(),
-
 					Impact.Stages.Value(),
-
 					Impact.Shards.Value(),
-
 					Impact.Cross_Owner.Value(),
-
 					Impact.Cross_Shard.Value(),
-
 					Impact.Reasons.Value(),
-
 					Impact.Total.Value(),
 				),
 			);
@@ -785,52 +722,29 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Verification) = &Report.Verification {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  verification: test_runs={} test_hits={} test_misses={} test_uncached={} test_failed={} test_wall={}ms test_rebuild={}ms shard_runs={} shard_failed={} scenario_runs={} scenario_hits={} scenario_misses={} scenario_uncached={} scenario_failed={} scenario_wall={}ms parallel_lanes={} outcomes={} validate={} gate={} test={} scenario={} other={}",
-
 				Verification.Test_Runs,
-
 				Verification.Test_Hits,
-
 				Verification.Test_Misses,
-
 				Verification.Test_Uncached,
-
 				Verification.Test_Failed,
-
 				Verification.Test_Wall_Millis,
-
 				Verification.Test_Rebuild_Wall_Millis,
-
 				Verification.Shard_Runs,
-
 				Verification.Shard_Failed,
-
 				Verification.Scenario_Runs,
-
 				Verification.Scenario_Hits,
-
 				Verification.Scenario_Misses,
-
 				Verification.Scenario_Uncached,
-
 				Verification.Scenario_Failed,
-
 				Verification.Scenario_Wall_Millis,
-
 				Verification.Parallel_Lanes,
-
 				Verification.Outcomes_Total,
-
 				Verification.Outcomes_Validate,
-
 				Verification.Outcomes_Gate,
-
 				Verification.Outcomes_Test,
-
 				Verification.Outcomes_Scenario,
-
 				Verification.Outcomes_Other,
 			),
 		);
@@ -838,32 +752,19 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 		if let Some(Test) = &Verification.Test {
 			Push(
 				&mut Out,
-
 				&format!(
 					"  test: mode={} full={} release={} selected={} executed={} passed={} cached={} failed={} rust={} vitest={} typescript={} negative_controls={}",
-
 					Test.Mode,
-
 					Test.Full,
-
 					Test.Release,
-
 					Test.Selected_Suites,
-
 					Test.Executed,
-
 					Test.Passed,
-
 					Test.Cached,
-
 					Test.Failed,
-
 					Test.Rust_Suites,
-
 					Test.Vitest_Suites,
-
 					Test.TypeScript_Suites,
-
 					Test.Negative_Controls,
 				),
 			);
@@ -872,32 +773,20 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 		}
 
 		if !Verification.Shard_Roots.is_empty()
-
 			|| !Verification.Shard_Provenance.is_empty()
-
 		{
 			Push(
 				&mut Out,
-
 				&format!(
 					"  shard-provenance: roots={} root_all={} rows={} runs={} hits={} misses={} recomputed={} failed={} wall={}ms",
-
 					Verification.Shard_Roots.len(),
-
 					Verification.Shard_Root_All,
-
 					Verification.Shard_Provenance.len(),
-
 					Verification.Shard_Provenance_Runs,
-
 					Verification.Shard_Provenance_Hits,
-
 					Verification.Shard_Provenance_Misses,
-
 					Verification.Shard_Provenance_Recomputed,
-
 					Verification.Shard_Provenance_Failed,
-
 					Verification.Shard_Provenance_Wall_Millis,
 				),
 			);
@@ -909,26 +798,16 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 
 				Push(
 					&mut Out,
-
 					&format!(
 						"    shard {} root={} runs={} hits={} misses={} uncached={} recomputed={} failed={} wall={}ms",
-
 						Shard.Shard,
-
 						Shard.Root,
-
 						Shard.Runs,
-
 						Shard.Hits,
-
 						Shard.Misses,
-
 						Shard.Uncached,
-
 						Shard.Recomputed,
-
 						Shard.Failed,
-
 						Shard.Wall_Millis,
 					),
 				);
@@ -938,18 +817,12 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 		if let Some(Certificate) = &Verification.Certificate {
 			Push(
 				&mut Out,
-
 				&format!(
 					"  certificate-cache: hits={} misses={} rechecks={} recorded={} certificates={}",
-
 					Certificate.Hits,
-
 					Certificate.Misses,
-
 					Certificate.Rechecks,
-
 					Certificate.Recorded,
-
 					Certificate.Certificates.len(),
 				),
 			);
@@ -958,18 +831,12 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 		if !Verification.Certificate_Outcomes.is_empty() {
 			Push(
 				&mut Out,
-
 				&format!(
 					"  certificate-outcomes: rows={} hits={} misses={} passed={} failed={}",
-
 					Verification.Certificate_Outcomes.len(),
-
 					Verification.Certificate_Outcome_Hits,
-
 					Verification.Certificate_Outcome_Misses,
-
 					Verification.Certificate_Outcome_Passed,
-
 					Verification.Certificate_Outcome_Failed,
 				),
 			);
@@ -983,24 +850,15 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Prune) = &Report.Verification_Prune {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  verification-prune: scanned={} kept={} pruned={} corrupt={} failed={} reclaimed_bytes={} invalidated={} namespaces={}",
-
 				Prune.Scanned,
-
 				Prune.Kept,
-
 				Prune.Pruned,
-
 				Prune.Corrupt,
-
 				Prune.Failed,
-
 				Prune.Reclaimed_Bytes,
-
 				Prune.Invalidated,
-
 				Prune.Namespaces.len(),
 			),
 		);
@@ -1021,24 +879,15 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 	if let Some(Prune) = &Report.Package_Prune {
 		Push(
 			&mut Out,
-
 			&format!(
 				"  package-prune: scanned={} kept={} pruned={} corrupt={} failed={} objects_removed={} reclaimed_bytes={} invalidated={}",
-
 				Prune.Scanned,
-
 				Prune.Kept,
-
 				Prune.Pruned,
-
 				Prune.Corrupt,
-
 				Prune.Failed,
-
 				Prune.Objects_Removed,
-
 				Prune.Reclaimed_Bytes,
-
 				Prune.Invalidated,
 			),
 		);
@@ -1065,9 +914,8 @@ pub fn Report_Text(Report:&super::Metrics::Report) -> String {
 /// closure, verification-prune and shard-provenance/certificate-outcome
 /// context; empty when the row carries none so existing `Print_Metrics` text
 /// is unchanged.
-pub fn Pipeline_Row_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Pipeline_Row_Text(Row: &super::Metrics::Pipeline_Row) -> Vec<String> {
+	let mut Lines: Vec<String> = Vec::new();
 
 	if let Some(Impact) = &Row.Impact {
 		Lines.push(format!(
@@ -1138,9 +986,7 @@ pub fn Pipeline_Row_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String> {
 	if let Some(Certificate) = &Row.Certificate_Outcomes {
 		Lines.push(format!(
 			"  pipeline-certificate-outcomes: rows={} collector={}",
-
 			Certificate["outcomes"].as_array().map(Vec::len).unwrap_or(0),
-
 			Certificate["collector"].is_null() == false,
 		));
 	}
@@ -1149,247 +995,138 @@ pub fn Pipeline_Row_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String> {
 }
 
 /// Additive deterministic text line for one shared cache-layout family row.
-pub fn Cache_Layout_Row_Text(Row:&super::Metrics::Cache_Layout_Row) -> String {
-
+pub fn Cache_Layout_Row_Text(Row: &super::Metrics::Cache_Layout_Row) -> String {
 	format!(
 		"  cache-layout: kind={} namespace={} limits_prefix={} present={} entries={} entry_bytes={} objects={} object_bytes={} trees={} tree_bytes={} leases={} lease_bytes={} other={} other_bytes={} total_files={} total_bytes={} collects={} updated={} last_evicted={} last_expired={} last_corrupt_removed={} last_temps_removed={} last_objects_removed={}",
-
 		Row.Kind,
-
 		Row.Namespace.as_deref().unwrap_or("-"),
-
 		Row.Limits_Prefix.as_deref().unwrap_or("-"),
-
 		Row.Present,
-
 		Row.Entries,
-
 		Row.Entry_Bytes,
-
 		Row.Objects,
-
 		Row.Object_Bytes,
-
 		Row.Trees,
-
 		Row.Tree_Bytes,
-
 		Row.Leases,
-
 		Row.Lease_Bytes,
-
 		Row.Other,
-
 		Row.Other_Bytes,
-
 		Row.Total_Files,
-
 		Row.Total_Bytes,
-
 		Row.Collects,
-
 		Row.Updated,
-
 		Row.Last_Evicted,
-
 		Row.Last_Expired,
-
 		Row.Last_Corrupt_Removed,
-
 		Row.Last_Temps_Removed,
-
 		Row.Last_Objects_Removed,
 	)
 }
 
 /// Additive deterministic text line for the documentation cache row.
-pub fn Documentation_Row_Text(Row:&super::Metrics::Documentation::Row) -> String {
-
+pub fn Documentation_Row_Text(
+	Row: &super::Metrics::Documentation::Row,
+) -> String {
 	format!(
 		"  documentation: template_index_hits={} template_index_misses={} template_card_hits={} template_card_misses={} manual_tree_hits={} manual_tree_misses={} manual_page_hits={} manual_page_misses={} manual_icon_hits={} manual_icon_misses={} coverage_matrix_fix_hits={} coverage_matrix_fix_misses={} documentation_hits={} documentation_misses={} documentation_repairs={} documentation_uncached={} documentation_changed={} documentation_failures={} publish_hits={} publish_misses={} publish_repairs={} publish_verified={} publish_failures={} documentation_gc_runs={} documentation_gc_pruned={} publish_gc_pruned={} reused_pages={} rendered_pages={} reused_cards={} rendered_cards={} reused_icons={} rendered_icons={} uncached={} changed={}",
-
 		Row.Template_Index_Hits,
-
 		Row.Template_Index_Misses,
-
 		Row.Template_Card_Hits,
-
 		Row.Template_Card_Misses,
-
 		Row.Manual_Tree_Hits,
-
 		Row.Manual_Tree_Misses,
-
 		Row.Manual_Page_Hits,
-
 		Row.Manual_Page_Misses,
-
 		Row.Manual_Icon_Hits,
-
 		Row.Manual_Icon_Misses,
-
 		Row.Coverage_Matrix_Fix_Hits,
-
 		Row.Coverage_Matrix_Fix_Misses,
-
 		Row.Documentation_Hits,
-
 		Row.Documentation_Misses,
-
 		Row.Documentation_Repairs,
-
 		Row.Documentation_Uncached,
-
 		Row.Documentation_Changed,
-
 		Row.Documentation_Failures,
-
 		Row.Publish_Hits,
-
 		Row.Publish_Misses,
-
 		Row.Publish_Repairs,
-
 		Row.Publish_Verified,
-
 		Row.Publish_Failures,
-
 		Row.Documentation_Gc_Runs,
-
 		Row.Documentation_Gc_Pruned,
-
 		Row.Publish_Gc_Pruned,
-
 		Row.Reused_Pages,
-
 		Row.Rendered_Pages,
-
 		Row.Reused_Cards,
-
 		Row.Rendered_Cards,
-
 		Row.Reused_Icons,
-
 		Row.Rendered_Icons,
-
 		Row.Uncached,
-
 		Row.Changed,
 	)
 }
 
 /// Additive deterministic text line for the package copy/stage metrics row.
-pub fn Package_Row_Text(Row:&super::Metrics::Package::Row) -> String {
-
+pub fn Package_Row_Text(Row: &super::Metrics::Package::Row) -> String {
 	format!(
 		"  package: copy_hits={} copy_repairs={} copy_misses={} copy_skips={} copy_uncached={} stage_hits={} stage_repairs={} stage_misses={} stage_skips={} stage_uncached={} reused={} copied={} removed={} reused_bytes={} copied_bytes={} copy_wall={}ms copy_wall_max={}ms stage_wall={}ms stage_wall_max={}ms copy_changed={} stage_changed={}",
-
 		Row.Copy_Hits,
-
 		Row.Copy_Repairs,
-
 		Row.Copy_Misses,
-
 		Row.Copy_Skips,
-
 		Row.Copy_Uncached,
-
 		Row.Stage_Hits,
-
 		Row.Stage_Repairs,
-
 		Row.Stage_Misses,
-
 		Row.Stage_Skips,
-
 		Row.Stage_Uncached,
-
 		Row.Reused,
-
 		Row.Copied,
-
 		Row.Removed,
-
 		Row.Reused_Bytes,
-
 		Row.Copied_Bytes,
-
 		Row.Copy_Wall_Millis,
-
 		Row.Copy_Wall_Millis_Max,
-
 		Row.Stage_Wall_Millis,
-
 		Row.Stage_Wall_Millis_Max,
-
 		Row.Copy_Changed,
-
 		Row.Stage_Changed,
 	)
 }
 
 /// Additive deterministic text line for the execution lane row.
-pub fn Execution_Row_Text(Row:&super::Metrics::Execution_Row) -> String {
-
+pub fn Execution_Row_Text(Row: &super::Metrics::Execution_Row) -> String {
 	format!(
 		"  execution: tracked={} direct={} interactive_capacity={} interactive_active={} interactive_waiting={} interactive_submitted={} interactive_completed={} interactive_panicked={} interactive_dropped={} interactive_rejected={} interactive_blocking={} normal_capacity={} normal_active={} normal_waiting={} normal_submitted={} normal_completed={} normal_panicked={} normal_dropped={} normal_rejected={} normal_blocking={} background_capacity={} background_active={} background_waiting={} background_submitted={} background_completed={} background_panicked={} background_dropped={} background_rejected={} background_blocking={}",
-
 		Row.Tracked,
-
 		Row.Direct,
-
 		Row.Interactive.Capacity,
-
 		Row.Interactive.Active,
-
 		Row.Interactive.Waiting,
-
 		Row.Interactive.Submitted,
-
 		Row.Interactive.Completed,
-
 		Row.Interactive.Panicked,
-
 		Row.Interactive.Dropped,
-
 		Row.Interactive.Rejected,
-
 		Row.Interactive.Blocking,
-
 		Row.Normal.Capacity,
-
 		Row.Normal.Active,
-
 		Row.Normal.Waiting,
-
 		Row.Normal.Submitted,
-
 		Row.Normal.Completed,
-
 		Row.Normal.Panicked,
-
 		Row.Normal.Dropped,
-
 		Row.Normal.Rejected,
-
 		Row.Normal.Blocking,
-
 		Row.Background.Capacity,
-
 		Row.Background.Active,
-
 		Row.Background.Waiting,
-
 		Row.Background.Submitted,
-
 		Row.Background.Completed,
-
 		Row.Background.Panicked,
-
 		Row.Background.Dropped,
-
 		Row.Background.Rejected,
-
 		Row.Background.Blocking,
 	)
 }
@@ -1397,19 +1134,16 @@ pub fn Execution_Row_Text(Row:&super::Metrics::Execution_Row) -> String {
 /// Additive deterministic text lines for a `Pipeline_Row`'s summary and
 /// per-stage status rows; `Print_Metrics` prints them before
 /// `Pipeline_Row_Text`.
-pub fn Pipeline_Row_Detail_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Pipeline_Row_Detail_Text(
+	Row: &super::Metrics::Pipeline_Row,
+) -> Vec<String> {
+	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!(
 		"  pipeline: selection={} passed={} bypass={} summary={}",
-
 		Row.Selection.as_deref().unwrap_or("-"),
-
 		Row.Passed,
-
 		Row.Bypass,
-
 		Row.Summary,
 	));
 
@@ -1474,9 +1208,7 @@ pub fn Pipeline_Row_Detail_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String
 			for Each in Roots {
 				Lines.push(format!(
 					"    pipeline-shard-provenance-root shard={} root={}",
-
 					Each["shard"].as_str().unwrap_or("-"),
-
 					Each["root"].as_str().unwrap_or("-"),
 				));
 			}
@@ -1500,10 +1232,14 @@ pub fn Pipeline_Row_Detail_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String
 					Each["passed"].as_bool().unwrap_or(false),
 				));
 
-				if ["generator", "input_digest", "configuration_digest", "output_digest"]
-					.iter()
-					.any(|Key| Each.get(*Key).is_some())
-
+				if [
+					"generator",
+					"input_digest",
+					"configuration_digest",
+					"output_digest",
+				]
+				.iter()
+				.any(|Key| Each.get(*Key).is_some())
 				{
 					Lines.push(format!(
 						"    pipeline-shard-outcome-detail stage={} name={} generator={} input_digest={} configuration_digest={} output_digest={}",
@@ -1573,7 +1309,6 @@ pub fn Pipeline_Row_Detail_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String
 
 			if let Some(Rows) =
 				Cache.get("Certificates").and_then(|Each| Each.as_array())
-
 			{
 				for Each in Rows {
 					Lines.push(format!(
@@ -1614,10 +1349,8 @@ pub fn Pipeline_Row_Detail_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String
 					.unwrap_or(0),
 			));
 
-			if let Some(Rows) = Collector
-				.get("Certificates")
-				.and_then(|Each| Each.as_array())
-
+			if let Some(Rows) =
+				Collector.get("Certificates").and_then(|Each| Each.as_array())
 			{
 				for Each in Rows {
 					Lines.push(format!(
@@ -1691,9 +1424,8 @@ pub fn Pipeline_Row_Detail_Text(Row:&super::Metrics::Pipeline_Row) -> Vec<String
 
 /// Additive deterministic detail lines for the cache row: remaining counter
 /// fields plus one line per fact-cache shard row.
-pub fn Cache_Row_Detail_Text(Cache:&super::Metrics::Cache_Row) -> Vec<String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Cache_Row_Detail_Text(Cache: &super::Metrics::Cache_Row) -> Vec<String> {
+	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!(
 		"  cache-detail: writes={} expired={} corrupt_removed={} temps={} objects={} leased_refused={} locked_refused={} pruned={} compaction_evaluations={} compactions={} compaction_skipped={} compaction_reclaimed_bytes={} compaction_last_reclaimable_bytes={} compaction_last_reclaimed_bytes={} garbage_removed={} garbage_errors={} migration_migrated={} migration_kept={} migration_undecodable={} migration_rolled_back={} migration_index_repaired={} migration_index_removed={} migration_manifest_repaired={} corruption_isolated={}",
@@ -1795,33 +1527,23 @@ pub fn Cache_Row_Detail_Text(Cache:&super::Metrics::Cache_Row) -> Vec<String> {
 }
 
 /// Additive deterministic detail line for the remaining selection columns.
-pub fn Selection_Row_Detail_Text(Selection:&super::Metrics::Selection_Row) -> String {
-
+pub fn Selection_Row_Detail_Text(
+	Selection: &super::Metrics::Selection_Row,
+) -> String {
 	let Plan = &Selection.Selection;
 
 	format!(
 		"  selection-detail: changed_files={} rows={} generators={} validators={} gates={} unit_tests={} vitest_tests={} scenarios={} probes={} shards={} selected_total={}",
-
 		Plan.Changed_Files,
-
 		Plan.Selected_Rows,
-
 		Plan.Selected_Generators,
-
 		Plan.Selected_Validators,
-
 		Plan.Selected_Gates,
-
 		Plan.Selected_Unit_Tests,
-
 		Plan.Selected_Vitest_Tests,
-
 		Plan.Selected_Scenarios,
-
 		Plan.Selected_Probes,
-
 		Plan.Selected_Shards,
-
 		Plan.Selected_Total,
 	)
 }
@@ -1830,10 +1552,9 @@ pub fn Selection_Row_Detail_Text(Selection:&super::Metrics::Selection_Row) -> St
 /// scalar counters plus per-test-why, per-outcome-stage, per-shard-root and
 /// per-certificate-outcome rows carried by the report.
 pub fn Verification_Row_Detail_Text(
-	Verification:&super::Metrics::Verification_Row,
+	Verification: &super::Metrics::Verification_Row,
 ) -> Vec<String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!(
 		"  verification-detail: test_skips={} test_changed={} test_hit_wall={}ms test_rebuild_wall={}ms shard_wall={}ms scenario_rebuild_wall={}ms outcomes_hits={} outcomes_misses={} outcomes_repairs={} outcomes_skips={} outcomes_uncached={} outcomes_passed={} outcomes_failed={}",
@@ -1868,7 +1589,6 @@ pub fn Verification_Row_Detail_Text(
 	for Why in &Verification.Test_Why {
 		Lines.push(format!(
 			"    test-why reason={} count={}",
-
 			Why.Reason, Why.Count,
 		));
 	}
@@ -1876,17 +1596,13 @@ pub fn Verification_Row_Detail_Text(
 	for Stage in &Verification.Outcome_Stages {
 		Lines.push(format!(
 			"    outcome-stage {} total={} hits={} misses={} passed={}",
-
 			Stage.Stage, Stage.Total, Stage.Hits, Stage.Misses, Stage.Passed,
 		));
 	}
 
 	for Root in &Verification.Shard_Roots {
-		Lines.push(format!(
-			"    shard-root {} root={}",
-
-			Root.Shard, Root.Root,
-		));
+		Lines
+			.push(format!("    shard-root {} root={}", Root.Shard, Root.Root,));
 	}
 
 	for Shard in &Verification.Shard_Provenance {
@@ -1935,16 +1651,7 @@ pub fn Verification_Row_Detail_Text(
 		for Row in &Certificate.Certificates {
 			Lines.push(format!(
 				"    certificate-row {} hits={} misses={} rechecks={} recorded={}",
-
-				Row.Name,
-
-				Row.Hits,
-
-				Row.Misses,
-
-				Row.Rechecks,
-
-				Row.Recorded,
+				Row.Name, Row.Hits, Row.Misses, Row.Rechecks, Row.Recorded,
 			));
 		}
 	}
@@ -1953,84 +1660,55 @@ pub fn Verification_Row_Detail_Text(
 }
 
 /// Additive deterministic detail line for the remaining fact-scan fields.
-pub fn Fact_Row_Detail_Text(Fact:&super::Metrics::Fact_Row) -> String {
-
+pub fn Fact_Row_Detail_Text(Fact: &super::Metrics::Fact_Row) -> String {
 	format!(
 		"  fact-scan-detail: scanned={} skipped={} symbols_cached={} symbols_parsed={} bytes_cached={} cache_writes={} cache_errors={} pruned={} index_updates={} manifest_writes={} cache_enabled={} cache_read_only={} threads={} read_ms={} symbols_ms={} collect_ms={} merge_ms={}",
-
 		Fact.Scanned,
-
 		Fact.Skipped,
-
 		Fact.Symbols_Cached,
-
 		Fact.Symbols_Parsed,
-
 		Fact.Bytes_Cached,
-
 		Fact.Cache_Writes,
-
 		Fact.Cache_Errors,
-
 		Fact.Pruned,
-
 		Fact.Index_Updates,
-
 		Fact.Manifest_Writes,
-
 		Fact.Cache_Enabled,
-
 		Fact.Cache_Read_Only,
-
 		Fact.Threads,
-
 		Fact.Read_Ms,
-
 		Fact.Symbols_Ms,
-
 		Fact.Collect_Ms,
-
 		Fact.Merge_Ms,
 	)
 }
 
 /// Additive deterministic detail line for the remaining scanner-cache fields.
-pub fn Scan_Row_Detail_Text(Scan:&super::Metrics::Scan_Row) -> String {
-
+pub fn Scan_Row_Detail_Text(Scan: &super::Metrics::Scan_Row) -> String {
 	format!(
 		"  scan-cache-detail: parsed_persisted_hits={} parsed_persisted_misses={} parsed_writes={} directory_persisted_hits={} directory_persisted_misses={} directory_writes={} gc_runs={} gc_removed={} gc_kept={} gc_errors={}",
-
 		Scan.Parsed_Persisted_Hits,
-
 		Scan.Parsed_Persisted_Misses,
-
 		Scan.Parsed_Writes,
-
 		Scan.Directory_Persisted_Hits,
-
 		Scan.Directory_Persisted_Misses,
-
 		Scan.Directory_Writes,
-
 		Scan.Gc_Runs,
-
 		Scan.Gc_Removed,
-
 		Scan.Gc_Kept,
-
 		Scan.Gc_Errors,
 	)
 }
 
 /// Additive deterministic why-rebuilt lines for the package row histograms.
-pub fn Package_Row_Why_Text(Package:&super::Metrics::Package::Row) -> Vec<String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Package_Row_Why_Text(
+	Package: &super::Metrics::Package::Row,
+) -> Vec<String> {
+	let mut Lines: Vec<String> = Vec::new();
 
 	for Why in &Package.Copy_Why {
 		Lines.push(format!(
 			"    package-why copy reason={} count={}",
-
 			Why.Reason, Why.Count,
 		));
 	}
@@ -2038,7 +1716,6 @@ pub fn Package_Row_Why_Text(Package:&super::Metrics::Package::Row) -> Vec<String
 	for Why in &Package.Stage_Why {
 		Lines.push(format!(
 			"    package-why stage reason={} count={}",
-
 			Why.Reason, Why.Count,
 		));
 	}
@@ -2049,16 +1726,14 @@ pub fn Package_Row_Why_Text(Package:&super::Metrics::Package::Row) -> Vec<String
 /// Additive deterministic why-rebuilt lines for the documentation row
 /// histogram.
 pub fn Documentation_Row_Why_Text(
-	Documentation:&super::Metrics::Documentation::Row,
+	Documentation: &super::Metrics::Documentation::Row,
 ) -> Vec<String> {
-
 	Documentation
 		.Why
 		.iter()
 		.map(|Why| {
 			format!(
 				"    documentation-why reason={} count={}",
-
 				Why.Reason, Why.Count,
 			)
 		})
@@ -2067,9 +1742,8 @@ pub fn Documentation_Row_Why_Text(
 
 /// Additive deterministic detail lines for one stage row: remaining timing and
 /// change fields plus per-why lines.
-pub fn Stage_Row_Detail_Text(Stage:&super::Metrics::Stage_Row) -> Vec<String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Stage_Row_Detail_Text(Stage: &super::Metrics::Stage_Row) -> Vec<String> {
+	let mut Lines: Vec<String> = Vec::new();
 
 	Lines.push(format!(
 		"    stage-detail {} [{}] changed={} wall_max={}ms cpu={}ms peak_memory_max={} hit_wall={}ms rebuild_wall={}ms",
@@ -2094,7 +1768,6 @@ pub fn Stage_Row_Detail_Text(Stage:&super::Metrics::Stage_Row) -> Vec<String> {
 	for Why in &Stage.Why {
 		Lines.push(format!(
 			"    stage-why reason={} count={}",
-
 			Why.Reason, Why.Count,
 		));
 	}
@@ -2103,29 +1776,25 @@ pub fn Stage_Row_Detail_Text(Stage:&super::Metrics::Stage_Row) -> Vec<String> {
 }
 
 /// Additive deterministic detail line for the remaining test-selection fields.
-pub fn Test_Selection_Detail_Text(Test:&super::Metrics::Test_Selection) -> String {
-
+pub fn Test_Selection_Detail_Text(
+	Test: &super::Metrics::Test_Selection,
+) -> String {
 	format!(
 		"  test-detail: changed_files={} unmapped_files={}",
-
-		Test.Changed_Files,
-
-		Test.Unmapped_Files,
+		Test.Changed_Files, Test.Unmapped_Files,
 	)
 }
 
 /// Additive deterministic text line exposing the report schema tag.
-pub fn Schema_Text(Report:&super::Metrics::Report) -> String {
-
+pub fn Schema_Text(Report: &super::Metrics::Report) -> String {
 	format!("schema: {}", Report.Schema)
 }
 
 /// Additive deterministic per-namespace lines for one verification prune
 /// report; empty when the report carries no per-namespace rows.
 pub fn Verification_Prune_Detail_Text(
-	Prune:&crate::Validate::Incremental::Prune_Report,
+	Prune: &crate::Validate::Incremental::Prune_Report,
 ) -> Vec<String> {
-
 	Prune
 		.Namespaces
 		.iter()
@@ -2151,11 +1820,12 @@ pub fn Verification_Prune_Detail_Text(
 		.collect()
 }
 
-fn Print_Plan(JSON:bool) {
-
+fn Print_Plan(JSON: bool) {
 	if JSON {
-		let Text = serde_json::to_string_pretty(&::PerformanceCore::Catalog::Plan_JSON())
-			.unwrap_or_else(|_| String::from("{}"));
+		let Text = serde_json::to_string_pretty(
+			&::PerformanceCore::Catalog::Plan_JSON(),
+		)
+		.unwrap_or_else(|_| String::from("{}"));
 
 		println!("{Text}");
 
@@ -2167,38 +1837,28 @@ fn Print_Plan(JSON:bool) {
 	for Row in ::PerformanceCore::Catalog::Rows() {
 		println!(
 			"{} dimension={} unit={} tolerance={}bp/{}bp minSamples={} source={} extract={} - {}",
-
 			Row.ID,
-
 			Row.Dimension.As_Str(),
-
 			Row.Unit,
-
 			Row.Regression_Basis_Points,
-
 			Row.Improvement_Basis_Points,
-
 			Row.Minimum_Samples,
-
 			Row.Source.As_Str(),
-
 			Row.Extract.Label(),
-
 			Row.Title,
 		);
 	}
 }
 
 fn Print_Report(
-	Report:&Hosted::Stage::Budget::Report,
+	Report: &Hosted::Stage::Budget::Report,
 
-	JSON:bool,
+	JSON: bool,
 
-	Location:&str,
+	Location: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 ) {
-
 	if JSON {
 		print!("{}", Report.Render_JSON());
 
@@ -2207,11 +1867,8 @@ fn Print_Report(
 
 	println!(
 		"performance report {} verdict={}{}",
-
 		Location,
-
 		Report.Overall_Verdict().As_Str(),
-
 		if DryRun { " (dry-run)" } else { "" },
 	);
 
@@ -2238,32 +1895,20 @@ fn Print_Report(
 
 		println!(
 			"  [{}] {} ({}, {}): baseline={} measured={} ratio={} tolerance={}bp samples={}/{}",
-
 			Row.Evaluation.Verdict.As_Str(),
-
 			Row.Benchmark,
-
 			Row.Dimension,
-
 			Row.Unit,
-
 			Baseline,
-
 			Measured,
-
 			Ratio,
-
 			Row.Evaluation.Tolerance_Basis_Points,
-
 			Row.Evaluation.Baseline_Samples,
-
 			Row.Evaluation.Measured_Samples,
 		);
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Root;

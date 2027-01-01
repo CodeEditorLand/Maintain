@@ -15,7 +15,6 @@
 
 /// Run the contribution graph freshness and invariant gate.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 

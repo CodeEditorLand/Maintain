@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// How many seconds that command may run.
-pub const Const:u64 = 900;
+pub const Const: u64 = 900;

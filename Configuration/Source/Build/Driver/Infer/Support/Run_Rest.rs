@@ -2,11 +2,10 @@
 
 /// Run one child command in the Rest directory with the profile environment,
 /// refusing a non-zero exit by name.
-pub(crate) fn Fn(Context:&Context, Args:&[&str]) -> Result<(), String> {
-
+pub(crate) fn Fn(Context: &Context, Args: &[&str]) -> Result<(), String> {
 	let Directory = Context.Root.join("Element/Rest");
 
-	let Pairs:Vec<(&str, &str)> = Context
+	let Pairs: Vec<(&str, &str)> = Context
 		.Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
@@ -30,13 +29,8 @@ pub(crate) fn Fn(Context:&Context, Args:&[&str]) -> Result<(), String> {
 	}
 }
 
-use crate::Build::Driver::{
-	Infer::{
-		Contract::Context::ContractContextRowType as Context,
-		Pipeline::{
-			Run::Fn as Run,
-		},
-	},
+use crate::Build::Driver::Infer::{
+	Contract::Context::ContractContextRowType as Context,
+	Pipeline::Run::Fn as Run,
 };
-
 use self::Fn as Run_Rest;

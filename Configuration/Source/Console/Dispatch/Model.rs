@@ -18,5 +18,4 @@ pub mod Inspect;
 pub mod Compose;
 
 pub use Inspect::*;
-
 pub use Compose::*;

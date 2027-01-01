@@ -11,23 +11,20 @@
 
 /// Apply the explicit flag overrides to a resolved environment.
 pub fn Fn(
-	mut Environment:BBTreeMap<String, String>,
+	mut Environment: BBTreeMap<String, String>,
 
-	Workbench:&Option<String>,
+	Workbench: &Option<String>,
 
-	NodeVersion:&Option<String>,
+	NodeVersion: &Option<String>,
 
-	EnvironmentName:&Option<String>,
+	EnvironmentName: &Option<String>,
 
-	Dependency:&Option<String>,
+	Dependency: &Option<String>,
 ) -> BBTreeMap<String, String> {
-
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
-			for Name in
-	::RunWorkbench::Names::Const
-			{
+			for Name in ::RunWorkbench::Names::Const {
 				Environment.remove(*Name);
 			}
 

@@ -2,11 +2,10 @@
 
 /// Make a member name usable as a Rust identifier: drop a leading `*`, keep
 /// ASCII alphanumerics and `_`, map anything else to `_`.
-pub(crate) fn Fn(Name:&str) -> String {
-
+pub(crate) fn Fn(Name: &str) -> String {
 	let Trimmed = Name.trim_start_matches('*');
 
-	let Clean:String = Trimmed
+	let Clean: String = Trimmed
 		.chars()
 		.map(|Each| {
 			match Each.is_ascii_alphanumeric() || Each == '_' {

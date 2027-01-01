@@ -4,8 +4,7 @@
 /// configured `binary` block asks for through `Verify_Distribution`, then
 /// refresh the derived tables and run the store checks through
 /// `Refresh_Store`, reporting the zero-diagnostic outcome.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	if Distribution_Configured(Context) {
 		let Path = Bundle_Path(Context);
 
@@ -22,19 +21,10 @@ use crate::Build::Driver::{
 			Distribution_Configured::Fn as Distribution_Configured,
 		},
 		Contract::Context::ContractContextRowType as Context,
-		Distribution::{
-			Verify_Distribution::Fn as Verify_Distribution,
-		},
-		Hook::{
-			Build::Fn as Build,
-		},
-		Store::{
-			Refresh_Store::Fn as Refresh_Store,
-		},
+		Distribution::Verify_Distribution::Fn as Verify_Distribution,
+		Hook::Build::Fn as Build,
+		Store::Refresh_Store::Fn as Refresh_Store,
 	},
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 };
-
 use self::Fn as Verify;

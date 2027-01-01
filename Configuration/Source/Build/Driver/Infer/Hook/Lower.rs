@@ -2,13 +2,11 @@
 
 /// The `lower` hook: derive the `Editor` plan from the pinned source
 /// (`vs/editor/common/core/position.ts` -> `Position`) with
-/// `DeriveRun::Run::Entry::Fn::Fn` into a plan file, ingest it as the `Editor` row
-/// (`Store::Build::Plan::Ingest`) and digest it.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+/// `DeriveRun::Run::Entry::Fn::Fn` into a plan file, ingest it as the `Editor`
+/// row (`Store::Build::Plan::Ingest`) and digest it.
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	M!(Guard(
 		Context.Knowledge.is_file(),
-
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
@@ -54,29 +52,22 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		}));
 
 	Ok(Outcome {
-		Command:String::from("DeriveRun::Run + Store::Build::Plan::Ingest"),
+		Command: String::from("DeriveRun::Run + Store::Build::Plan::Ingest"),
 
-		Digest:Plan.Digest.clone(),
+		Digest: Plan.Digest.clone(),
 
-		Gate:String::from("plan Editor ingested"),
+		Gate: String::from("plan Editor ingested"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 use crate::Build::Driver::{
 	Infer::{
 		Contract::Context::ContractContextRowType as Context,
-		Pipeline::{
-			Run::Fn as Run,
-		},
-		Support::{
-			Upstream_Revision::Fn as Upstream_Revision,
-		},
+		Pipeline::Run::Fn as Run,
+		Support::Upstream_Revision::Fn as Upstream_Revision,
 	},
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 };
-
 use self::Fn as Lower;

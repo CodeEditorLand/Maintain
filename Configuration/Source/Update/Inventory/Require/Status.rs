@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RequireStatusRow`: the five facts one probe reports: `Name`, `Version`, `Present`,
-//!   `Why` and `Install`.
+//! - `RequireStatusRow`: the five facts one probe reports: `Name`, `Version`,
+//!   `Present`, `Why` and `Install`.
 //! - `MUST` keep `Name` as the name a maintainer knows the entry by, with its
 //!   version suffix when the entry is a pinned package (mechanism:
 //!   `Update::Inventory::Tool::Inventory::Inspect::Fn` formats packages as
@@ -24,19 +24,18 @@
 /// What one entry of the inventory reports when probed.
 #[derive(Debug, Clone)]
 pub struct RequireStatusRow {
-
 	/// The name a maintainer knows the entry by, with its version if pinned.
-	pub Name:String,
+	pub Name: String,
 
 	/// The version the program reported, or empty when it is absent.
-	pub Version:String,
+	pub Version: String,
 
 	/// Whether the probe found the program.
-	pub Present:bool,
+	pub Present: bool,
 
 	/// Why the update pass cannot run without it.
-	pub Why:String,
+	pub Why: String,
 
 	/// The install command for this platform, or empty for a manual step.
-	pub Install:String,
+	pub Install: String,
 }

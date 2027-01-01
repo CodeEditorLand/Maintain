@@ -4,8 +4,8 @@
 //!
 //! - `Fn(&Path) -> Type<Vec<Target::Struct>>`: walk `LandRoot` with ignore
 //!   files read, prune `Exclusion::Prune::Fn` names, `Exclusion::Suffix::Fn`
-//!   suffixes and `Exclusion::Vendored::Fn` `Dependency/<Vendor>/Dependency/<Fork>`
-//!   paths, skip generated files, add
+//!   suffixes and `Exclusion::Vendored::Fn`
+//!   `Dependency/<Vendor>/Dependency/<Fork>` paths, skip generated files, add
 //!   each file's `Dispatch` pass, a `Markdown` pass for Markdown files, and
 //!   `Dos2Unix`, then sort by path.
 //! - `MUST` exclude a file whose head carries the generator stamp from every
@@ -15,7 +15,8 @@
 //!   `Keep::Fn` tests the last path segment against the one exclusion
 //!   descriptor).
 //! - `MUST` read the tree's ignore files and walk dotfiles (mechanism:
-//!   `Request.Respect = Respect::Ignore`; no dotfile entry in `Exclusion::Prune`).
+//!   `Request.Respect = Respect::Ignore`; no dotfile entry in
+//!   `Exclusion::Prune`).
 //! - Refuses a `Policy::Fallback` exclude list and a `Model` rule (mechanism:
 //!   `Exclusion::Prune`, `Exclusion::Suffix`, `Exclusion::Vendored` and
 //!   `Generated` decide).
@@ -42,8 +43,7 @@
 mod Keep;
 
 /// Every file of the tree rooted at `LandRoot`, with its pass, by path.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Target::Struct>> {
 	let Base = LandRoot.to_path_buf();
 
 	let mut Request = Request::Fn(Base.clone());
@@ -57,13 +57,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 
 	let Walk = Crawl::Fn(
 		&Request,
-
 		// `Keep::Fn` is asked about the file as well as the directory: a file
 		// named `bin` or `target` is as much a build artefact as a directory
 		// is.
-		|Entry:&Entry| crate::Context::Tree::Keep::Fn(&Base, Entry.Path),
-
-		|Entry:&Entry| {
+		|Entry: &Entry| crate::Context::Tree::Keep::Fn(&Base, Entry.Path),
+		|Entry: &Entry| {
 			Entry.File && crate::Context::Tree::Keep::Fn(&Base, Entry.Path)
 		},
 	);
@@ -71,11 +69,10 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 	// Every file is one bounded head read and one path classification, so the
 	// targets are built on the pool and merged in walk order; the stable sort
 	// below keeps a Markdown file's two passes in the order they were pushed.
-	let PerFile:Vec<Vec<Target::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let PerFile: Vec<Vec<Target::Struct>> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Walk.Paths,
-
-		|At:&std::path::PathBuf| -> ErrorResultType<Vec<Target::Struct>> {
-			let mut Out:Vec<Target::Struct> = Vec::new();
+		|At: &std::path::PathBuf| -> ErrorResultType<Vec<Target::Struct>> {
+			let mut Out: Vec<Target::Struct> = Vec::new();
 
 			// A file that says it is generated is not a target of any pass,
 			// not even of the line-ending rule: its bytes are the digest a
@@ -89,8 +86,8 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 			match Dispatch::Fn(At) {
 				Some(Pass) => {
 					Out.push(Target::Struct {
-						Kind:Pass,
-						Path:At.to_path_buf(),
+						Kind: Pass,
+						Path: At.to_path_buf(),
 					});
 
 					match Pass {
@@ -98,12 +95,11 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 							match (At)
 								.extension()
 								.and_then(|Each| Each.to_str())
-
 							{
 								Some("md") | Some("markdown") => {
 									Out.push(Target::Struct {
-										Kind:Kind::FormatKindEnum::Markdown,
-										Path:At.to_path_buf(),
+										Kind: Kind::FormatKindEnum::Markdown,
+										Path: At.to_path_buf(),
 									});
 								},
 
@@ -119,15 +115,16 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 			}
 
 			Out.push(Target::Struct {
-				Kind:Kind::FormatKindEnum::Dos2Unix,
-				Path:At.to_path_buf(),
+				Kind: Kind::FormatKindEnum::Dos2Unix,
+				Path: At.to_path_buf(),
 			});
 
 			Ok(Out)
 		},
 	)?;
 
-	let mut Found:Vec<Target::Struct> = PerFile.into_iter().flatten().collect();
+	let mut Found: Vec<Target::Struct> =
+		PerFile.into_iter().flatten().collect();
 
 	Found.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
@@ -136,23 +133,17 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Target::Struct>> {
 
 use std::path::Path;
 
-use prun::Crawl;
-
-use prun::Crawl::{
-	Entry::Struct as Entry,
-	Request::{
-		Respect,
-		Struct as Request,
+use prun::{
+	Crawl,
+	Crawl::{
+		Entry::Struct as Entry,
+		Request::{Respect, Struct as Request},
 	},
 };
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
-	Context::{
-		Dispatch,
-		Generated,
-	},
+	Context::{Dispatch, Generated},
 	Kind,
 	Target,
 };

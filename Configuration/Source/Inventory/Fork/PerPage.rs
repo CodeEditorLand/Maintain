@@ -9,4 +9,4 @@
 //! - One leaf of `Inventory::Fork`; the parent module owns the shared contract.
 
 /// How many repositories one page holds.
-pub const Const:usize = 100;
+pub const Const: usize = 100;

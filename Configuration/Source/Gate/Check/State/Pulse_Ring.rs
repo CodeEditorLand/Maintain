@@ -12,16 +12,29 @@
 
 /// Push three entries into a two-slot ring and require bound and drop count.
 pub fn Fn() -> Result<(), String> {
-
 	let mut Ring = Pulse::Capture::Ring::New::Fn(2);
 
-	Pulse::Capture::Ring::Push::Fn(&mut Ring, Evidential::Record::Word::Enum::RecordWord::Note, &["one"]);
+	Pulse::Capture::Ring::Push::Fn(
+		&mut Ring,
+		Evidential::Record::Word::Enum::RecordWord::Note,
+		&["one"],
+	);
 
-	Pulse::Capture::Ring::Push::Fn(&mut Ring, Evidential::Record::Word::Enum::RecordWord::Note, &["two"]);
+	Pulse::Capture::Ring::Push::Fn(
+		&mut Ring,
+		Evidential::Record::Word::Enum::RecordWord::Note,
+		&["two"],
+	);
 
-	Pulse::Capture::Ring::Push::Fn(&mut Ring, Evidential::Record::Word::Enum::RecordWord::Note, &["three"]);
+	Pulse::Capture::Ring::Push::Fn(
+		&mut Ring,
+		Evidential::Record::Word::Enum::RecordWord::Note,
+		&["three"],
+	);
 
-	match Pulse::Capture::Ring::Len::Fn(&Ring) == 2 && Pulse::Capture::Ring::Dropped_Count::Fn(&Ring) == 1 {
+	match Pulse::Capture::Ring::Len::Fn(&Ring) == 2
+		&& Pulse::Capture::Ring::Dropped_Count::Fn(&Ring) == 1
+	{
 		true => Ok(()),
 
 		false => Err(String::from("dev ring did not bound its entries")),

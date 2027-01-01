@@ -8,7 +8,8 @@
 //!   (`Define_Codegen_Verb_Table!`) together with `All::Operations::Const` and
 //!   `Registry::Codegen_Verbs()`; no second hand list exists.
 //! - `MUST` each variant state its `#[value(name = "...")]` spelling
-//!   (mechanism: explicit attribute per variant emitted by the one declaration).
+//!   (mechanism: explicit attribute per variant emitted by the one
+//!   declaration).
 //! - Refuses a free-form operation name when clap parses the argument
 //!   (mechanism: `ValueEnum` over these variants).
 //!

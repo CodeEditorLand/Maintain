@@ -2,38 +2,43 @@
 
 /// Scan every JavaScript file of one bundle, and report one result.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Directory:&Path,
+	Directory: &Path,
 
-	DryRun:bool,
-) -> ErrorResultType<(Common::Notice::ContainerCount, Common::Notice::ContainerCount)> {
-
+	DryRun: bool,
+) -> ErrorResultType<(
+	Common::Notice::ContainerCount,
+	Common::Notice::ContainerCount,
+)> {
 	if !Directory.is_dir() {
 		println!("  skip\t{}\tnot built\t{}", Name, Directory.display());
 
-		return Ok((Common::Notice::ContainerCount::Zero(), Common::Notice::ContainerCount::Zero()));
+		return Ok((
+			Common::Notice::ContainerCount::Zero(),
+			Common::Notice::ContainerCount::Zero(),
+		));
 	}
 
 	if DryRun {
 		println!("  plan\tinspect\t{}", Directory.display());
 
-		return Ok((Common::Notice::ContainerCount::Zero(), Common::Notice::ContainerCount::Zero()));
+		return Ok((
+			Common::Notice::ContainerCount::Zero(),
+			Common::Notice::ContainerCount::Zero(),
+		));
 	}
 
 	let Found = ::Runtime::Walk::Fn::Fn(
 		Directory,
-
 		// The two trees are pruned at the directory rather than filtered by
 		// path after every entry has already been paid for.
-		|Entry:&Entry| {
+		|Entry: &Entry| {
 			Entry.Name != "node_modules" && Entry.Name != "Documentation"
 		},
-
-		|Entry:&Entry| {
+		|Entry: &Entry| {
 			Entry.File
 				&& (Entry.Path).extension().and_then(|Each| Each.to_str())
-
 					== Some("js")
 		},
 	);
@@ -42,8 +47,7 @@ pub(crate) fn Fn(
 	// on the pool and the offenders are collected in walk order.
 	let Clean = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Found.Paths,
-
-		|At:&PathBuf| -> ErrorResultType<bool> {
+		|At: &PathBuf| -> ErrorResultType<bool> {
 			let Bytes = fs::read(At).map_err(RuntimeErrorEnum::IO)?;
 
 			Ok(crate::Test::Telemetry::Match::Hits::Fn(&Bytes).is_empty())
@@ -52,7 +56,7 @@ pub(crate) fn Fn(
 
 	let Files = Common::Notice::ContainerCount::New(Found.Paths.len() as u64);
 
-	let Offenders:Vec<PathBuf> = Found
+	let Offenders: Vec<PathBuf> = Found
 		.Paths
 		.iter()
 		.zip(Clean)
@@ -69,7 +73,10 @@ pub(crate) fn Fn(
 		true => {
 			println!("  pass\t{}\t{}\tfiles", Name, Files.Value());
 
-			Ok((Common::Notice::ContainerCount::One(), Common::Notice::ContainerCount::Zero()))
+			Ok((
+				Common::Notice::ContainerCount::One(),
+				Common::Notice::ContainerCount::Zero(),
+			))
 		},
 
 		false => {
@@ -83,7 +90,10 @@ pub(crate) fn Fn(
 				}
 			}
 
-			Ok((Common::Notice::ContainerCount::One(), Common::Notice::ContainerCount::One()))
+			Ok((
+				Common::Notice::ContainerCount::One(),
+				Common::Notice::ContainerCount::One(),
+			))
 		},
 	}
 }
@@ -93,6 +103,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Walk::Entry::WalkEntryRow as Entry;

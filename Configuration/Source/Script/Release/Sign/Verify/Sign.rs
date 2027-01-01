@@ -2,30 +2,24 @@
 
 /// The `codesign` step the shell ran.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Entitlements:&Path,
+	Entitlements: &Path,
 
-	App:&Path,
+	App: &Path,
 
-	Identity:&str,
+	Identity: &str,
 
-	HardenedRuntime:bool,
+	HardenedRuntime: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
-	let mut Arguments:Vec<String> = vec![
+	let mut Arguments: Vec<String> = vec![
 		"--force".to_string(),
-
 		"--deep".to_string(),
-
 		"--sign".to_string(),
-
 		Identity.to_string(),
-
 		"--entitlements".to_string(),
-
 		Entitlements.display().to_string(),
 	];
 
@@ -45,5 +39,4 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Command;

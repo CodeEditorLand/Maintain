@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ModelRefusal`: one entry the pass saw and did not touch: `File`, `Name` and
-//!   `Reason`.
+//! - `ModelRefusal`: one entry the pass saw and did not touch: `File`, `Name`
+//!   and `Reason`.
 //! - `MUST` carry a non-empty reason naming the rule that refused the entry
 //!   (mechanism: `Reason: String`).
 //! - `MUST` use `*` in `Name` when the whole file is refused (mechanism:
@@ -18,15 +18,14 @@
 /// One entry the pass saw and did not touch, with the reason.
 #[derive(Debug, Clone)]
 pub struct ModelRefusal {
-
 	/// The manifest the entry sits in.
-	pub File:PathBuf,
+	pub File: PathBuf,
 
 	/// The dependency name, or `*` when the whole file is refused.
-	pub Name:String,
+	pub Name: String,
 
 	/// Which rule refused the entry, and what it would need to allow it.
-	pub Reason:String,
+	pub Reason: String,
 }
 
 use std::path::PathBuf;

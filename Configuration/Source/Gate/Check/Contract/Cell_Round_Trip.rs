@@ -11,7 +11,6 @@
 
 /// Round-trip a cell through text and require equal value and digest.
 pub fn Fn() -> Result<(), String> {
-
 	let Cell = Compositional::Graph::Structure::Cell::New::Fn(
 		"gate".to_string(),
 
@@ -34,15 +33,12 @@ pub fn Fn() -> Result<(), String> {
 
 	let Text = Compositional::Graph::Structure::Cell::Text::Fn(&Cell);
 
-	let Parsed =
-		Compositional::Graph::Structure::Cell::Parse::Fn(&Text)
-			.ok_or_else(|| String::from("cell did not parse"))?;
+	let Parsed = Compositional::Graph::Structure::Cell::Parse::Fn(&Text)
+		.ok_or_else(|| String::from("cell did not parse"))?;
 
 	match Parsed == Cell
 		&& Compositional::Graph::Structure::Cell::Digest::Fn(&Parsed)
-
 			== Compositional::Graph::Structure::Cell::Digest::Fn(&Cell)
-
 	{
 		true => Ok(()),
 

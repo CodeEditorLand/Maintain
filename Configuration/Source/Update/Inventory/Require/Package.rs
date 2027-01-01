@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RequirePackage`: one pinned package: `Name`, `Kind`, `Version`, `Why`, `Probe`
-//!   and per-platform `Installers`.
+//! - `RequirePackage`: one pinned package: `Name`, `Kind`, `Version`, `Why`,
+//!   `Probe` and per-platform `Installers`.
 //! - `MUST` pin an exact `Version` string given to the installer, never a range
 //!   (mechanism: `Version: String`).
 //! - `MUST` keep `Probe` a program plus arguments, never a command line
@@ -24,29 +24,27 @@
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RequirePackage {
-
 	/// The package name as its registry knows it.
-	pub Name:String,
+	pub Name: String,
 
 	/// Which installer owns this package.
-	pub Kind:Kind::RequireKindEnum,
+	pub Kind: Kind::RequireKindEnum,
 
 	/// The version the installer is given.
-	pub Version:String,
+	pub Version: String,
 
 	/// Why the availability layer cannot run without it.
-	pub Why:String,
+	pub Why: String,
 
 	/// The program and the arguments that prove it is present.
-	pub Probe:Vec<String>,
+	pub Probe: Vec<String>,
 
 	/// The install command per platform, keyed by the platform word.
 	#[serde(default)]
-	pub Installers:BBTreeMap<String, String>,
+	pub Installers: BBTreeMap<String, String>,
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 use super::Kind;

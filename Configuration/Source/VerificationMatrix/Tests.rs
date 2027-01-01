@@ -11,46 +11,44 @@
 //!   `VerificationMatrix::Gate::Check` inside `Gate::Fn`.
 //! - `MUST NOT` write to the repository or execute a packaged probe.
 
-const NO_GATES:&[Gate_Reference] = &[];
+const NO_GATES: &[Gate_Reference] = &[];
 
-const NO_TESTS:&[Test_Reference] = &[];
+const NO_TESTS: &[Test_Reference] = &[];
 
-const NO_EVIDENCE:&[Evidence_Reference] = &[];
+const NO_EVIDENCE: &[Evidence_Reference] = &[];
 
-const NO_CONTROLS:&[Negative_Control] = &[];
+const NO_CONTROLS: &[Negative_Control] = &[];
 
-fn Empty_Row(ID:&'static str) -> Row {
-
+fn Empty_Row(ID: &'static str) -> Row {
 	Row {
 		ID,
 
-		Kind:Invariant_Kind::Contract_Invariant,
+		Kind: Invariant_Kind::Contract_Invariant,
 
-		Statement:"test invariant",
+		Statement: "test invariant",
 
-		Source:"test",
+		Source: "test",
 
-		Structural_Gates:NO_GATES,
+		Structural_Gates: NO_GATES,
 
-		Unit_Tests:NO_TESTS,
+		Unit_Tests: NO_TESTS,
 
-		Vitest_Tests:NO_TESTS,
+		Vitest_Tests: NO_TESTS,
 
-		Packaged_Probes:{
-			let Eliminated:&[Probe_Reference] = &[];
+		Packaged_Probes: {
+			let Eliminated: &[Probe_Reference] = &[];
 
 			Eliminated
 		},
 
-		Evidence:NO_EVIDENCE,
+		Evidence: NO_EVIDENCE,
 
-		Negative_Controls:NO_CONTROLS,
+		Negative_Controls: NO_CONTROLS,
 	}
 }
 
 #[test]
 fn Uncovered_Row_Is_Rejected() {
-
 	let Row = Empty_Row("test.uncovered");
 
 	let Matrix = Evaluate::Derive(&[Row], &[]);
@@ -64,43 +62,42 @@ fn Uncovered_Row_Is_Rejected() {
 
 #[test]
 fn Probe_Without_Negative_Control_Fails() {
+	const EVIDENCE: &[Evidence_Reference] = &[Evidence_Reference {
+		Schema: "land.verification.outcome/1",
 
-	const EVIDENCE:&[Evidence_Reference] = &[Evidence_Reference {
-		Schema:"land.verification.outcome/1",
-
-		Path:"<Output stem>.outcomes.json",
+		Path: "<Output stem>.outcomes.json",
 	}];
 
-	const PROBES:&[Probe_Reference] = &[Probe_Reference {
-		Scenario:"runner-negative-control",
+	const PROBES: &[Probe_Reference] = &[Probe_Reference {
+		Scenario: "runner-negative-control",
 
-		Token:"expect",
+		Token: "expect",
 
-		Evidence:EVIDENCE,
+		Evidence: EVIDENCE,
 
-		Negative_Controls:NO_CONTROLS,
+		Negative_Controls: NO_CONTROLS,
 	}];
 
 	let Row = Row {
-		ID:"test.probe",
+		ID: "test.probe",
 
-		Kind:Invariant_Kind::Contract_Invariant,
+		Kind: Invariant_Kind::Contract_Invariant,
 
-		Statement:"test probe",
+		Statement: "test probe",
 
-		Source:"test",
+		Source: "test",
 
-		Structural_Gates:NO_GATES,
+		Structural_Gates: NO_GATES,
 
-		Unit_Tests:NO_TESTS,
+		Unit_Tests: NO_TESTS,
 
-		Vitest_Tests:NO_TESTS,
+		Vitest_Tests: NO_TESTS,
 
-		Packaged_Probes:PROBES,
+		Packaged_Probes: PROBES,
 
-		Evidence:NO_EVIDENCE,
+		Evidence: NO_EVIDENCE,
 
-		Negative_Controls:NO_CONTROLS,
+		Negative_Controls: NO_CONTROLS,
 	};
 
 	let Matrix = Evaluate::Derive(&[Row], &[]);
@@ -109,7 +106,6 @@ fn Probe_Without_Negative_Control_Fails() {
 
 	assert_eq!(
 		Matrix.Findings[0].Kind,
-
 		Finding_Kind::Probe_Without_Negative_Control
 	);
 
@@ -120,51 +116,50 @@ fn Probe_Without_Negative_Control_Fails() {
 
 #[test]
 fn Probe_With_Negative_Control_Passes() {
-
-	const CONTROLS:&[Negative_Control] = &[Negative_Control {
+	const CONTROLS: &[Negative_Control] = &[Negative_Control {
 		Kind: ::VerificationMatrix::Model::Control_Kind::Scenario,
 
-		Reference:"runner-negative-control",
+		Reference: "runner-negative-control",
 	}];
 
-	const EVIDENCE:&[Evidence_Reference] = &[Evidence_Reference {
-		Schema:"land.verification.outcome/1",
+	const EVIDENCE: &[Evidence_Reference] = &[Evidence_Reference {
+		Schema: "land.verification.outcome/1",
 
-		Path:"<Output stem>.outcomes.json",
+		Path: "<Output stem>.outcomes.json",
 	}];
 
 	let Row = Row {
-		ID:"test.probe-with-control",
+		ID: "test.probe-with-control",
 
-		Kind:Invariant_Kind::Contract_Invariant,
+		Kind: Invariant_Kind::Contract_Invariant,
 
-		Statement:"test probe with control",
+		Statement: "test probe with control",
 
-		Source:"test",
+		Source: "test",
 
-		Structural_Gates:NO_GATES,
+		Structural_Gates: NO_GATES,
 
-		Unit_Tests:NO_TESTS,
+		Unit_Tests: NO_TESTS,
 
-		Vitest_Tests:NO_TESTS,
+		Vitest_Tests: NO_TESTS,
 
-		Packaged_Probes:{
-			let Eliminated:&[Probe_Reference] = &[Probe_Reference {
-				Scenario:"conformance-statusbar-prettier",
+		Packaged_Probes: {
+			let Eliminated: &[Probe_Reference] = &[Probe_Reference {
+				Scenario: "conformance-statusbar-prettier",
 
-				Token:"status-item-once",
+				Token: "status-item-once",
 
-				Evidence:EVIDENCE,
+				Evidence: EVIDENCE,
 
-				Negative_Controls:CONTROLS,
+				Negative_Controls: CONTROLS,
 			}];
 
 			Eliminated
 		},
 
-		Evidence:NO_EVIDENCE,
+		Evidence: NO_EVIDENCE,
 
-		Negative_Controls:NO_CONTROLS,
+		Negative_Controls: NO_CONTROLS,
 	};
 
 	let Matrix = Evaluate::Derive(&[Row], &[]);
@@ -180,16 +175,12 @@ fn Probe_With_Negative_Control_Passes() {
 
 #[test]
 fn Every_Probe_Names_A_Negative_Control() {
-
 	let Matrix = Evaluate::Derive(super::Rows(), Registry::Gaps());
 
 	assert_eq!(
 		Matrix.Coverage.Total_Probes.Value(),
-
 		Matrix.Coverage.Probes_With_Negative_Control.Value(),
-
 		"every packaged probe must name a negative control: {}",
-
 		Matrix.Coverage.Summary()
 	);
 
@@ -198,22 +189,20 @@ fn Every_Probe_Names_A_Negative_Control() {
 
 /// Synthetic open gap so the typing invariant stays exercised while the
 /// registry itself has no missing-check gaps.
-const SYNTHETIC_GAP:Gap = Gap {
+const SYNTHETIC_GAP: Gap = Gap {
+	ID: "bugclass.synthetic-gap",
 
-	ID:"bugclass.synthetic-gap",
+	Statement: "synthetic gap for the typing invariant",
 
-	Statement:"synthetic gap for the typing invariant",
+	Module: "Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs",
 
-	Module:"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs",
-
-	Reason:"synthetic gap proves the typing invariant without an open registry gap",
+	Reason: "synthetic gap proves the typing invariant without an open registry gap",
 };
 
-fn Collect_Gap_Violations(Rows:&[Row], Gaps:&[Gap]) -> Vec<String> {
+fn Collect_Gap_Violations(Rows: &[Row], Gaps: &[Gap]) -> Vec<String> {
+	let Row_IDs: BBTreeSet<&str> = Rows.iter().map(|Row| Row.ID).collect();
 
-	let Row_IDs:BBTreeSet<&str> = Rows.iter().map(|Row| Row.ID).collect();
-
-	let mut Violations:Vec<String> = Vec::new();
+	let mut Violations: Vec<String> = Vec::new();
 
 	for Gap in Gaps {
 		if !Gap.ID.starts_with("bugclass.") {
@@ -228,7 +217,6 @@ fn Collect_Gap_Violations(Rows:&[Row], Gaps:&[Gap]) -> Vec<String> {
 		if Row_IDs.contains(Gap.ID) {
 			Violations.push(format!(
 				"gap `{}` is claimed as a covered matrix row",
-
 				Gap.ID
 			));
 		}
@@ -239,22 +227,17 @@ fn Collect_Gap_Violations(Rows:&[Row], Gaps:&[Gap]) -> Vec<String> {
 
 #[test]
 fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
-
 	assert_eq!(
 		Collect_Gap_Violations(super::Rows(), Registry::Gaps()),
-
 		Vec::<String>::new(),
-
 		"registered gaps must be typed and unclaimed"
 	);
 
-	const SYNTHETIC_GAPS:&[Gap] = &[SYNTHETIC_GAP];
+	const SYNTHETIC_GAPS: &[Gap] = &[SYNTHETIC_GAP];
 
 	assert_eq!(
 		Collect_Gap_Violations(super::Rows(), SYNTHETIC_GAPS),
-
 		Vec::<String>::new(),
-
 		"the synthetic gap must be typed and unclaimed"
 	);
 
@@ -262,33 +245,28 @@ fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
 
 	assert_eq!(
 		Collect_Gap_Violations(&Claiming, SYNTHETIC_GAPS),
-
 		vec![String::from(
 			"gap `bugclass.synthetic-gap` is claimed as a covered matrix row"
 		)],
-
 		"a row claiming a gap id must be reported"
 	);
 
-	const UNTYPED:&[Gap] = &[Gap {
-		ID:"synthetic-gap",
+	const UNTYPED: &[Gap] = &[Gap {
+		ID: "synthetic-gap",
 
-		Statement:"untyped synthetic gap",
+		Statement: "untyped synthetic gap",
 
-		Module:"",
+		Module: "",
 
-		Reason:"",
+		Reason: "",
 	}];
 
 	assert_eq!(
 		Collect_Gap_Violations(super::Rows(), UNTYPED),
-
 		vec![
 			String::from("gap id is not typed as bugclass: synthetic-gap"),
-
 			String::from("gap has an empty reason: synthetic-gap"),
 		],
-
 		"an untyped gap with an empty reason must be reported"
 	);
 
@@ -309,7 +287,6 @@ fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
 
 #[test]
 fn Render_Markdown_Is_Deterministic() {
-
 	let Matrix = Evaluate::Derive(super::Rows(), Registry::Gaps());
 
 	let First = Render::Markdown(&Matrix);
@@ -330,27 +307,27 @@ fn Render_Markdown_Is_Deterministic() {
 
 	assert!(
 		Render::Markdown(&Empty).ends_with("## Missing-Check Gaps\n\nNone.\n"),
-
 		"empty gaps must render as None."
 	);
 }
 
 #[test]
 fn Unmapped_Derivation_Gates_Are_Rejected() {
-
 	let Matrix = Evaluate::Derive(&[], &[]);
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
 	super::Gate::Validate_Derivation_Gate_Coverage(&Matrix, &mut Errors);
 
 	for Gate in crate::Registry::Derivation_Gates() {
 		assert!(
-			Errors.iter().any(|Each| Each.contains(Gate.Name)
-				&& Each.contains("is not mapped by any verification matrix row")),
-
+			Errors.iter().any(|Each| {
+				Each.contains(Gate.Name)
+					&& Each.contains(
+						"is not mapped by any verification matrix row",
+					)
+			}),
 			"missing derivation-gate coverage error for `{}`: {Errors:?}",
-
 			Gate.Name
 		);
 	}
@@ -358,20 +335,21 @@ fn Unmapped_Derivation_Gates_Are_Rejected() {
 
 #[test]
 fn Unmapped_Validators_Are_Rejected() {
-
 	let Matrix = Evaluate::Derive(&[], &[]);
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
 	super::Gate::Validate_Validator_Coverage(&Matrix, &mut Errors);
 
 	for Validator in crate::Registry::Validators() {
 		assert!(
-			Errors.iter().any(|Each| Each.contains(Validator.Name)
-				&& Each.contains("is not mapped by any verification matrix row")),
-
+			Errors.iter().any(|Each| {
+				Each.contains(Validator.Name)
+					&& Each.contains(
+						"is not mapped by any verification matrix row",
+					)
+			}),
 			"missing validator coverage error for `{}`: {Errors:?}",
-
 			Validator.Name
 		);
 	}
@@ -379,7 +357,6 @@ fn Unmapped_Validators_Are_Rejected() {
 
 #[test]
 fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
-
 	let Rows = super::Rows();
 
 	let Validators = crate::Registry::Validators();
@@ -388,46 +365,44 @@ fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 
 	assert_eq!(
 		Rows.len(),
-
 		Registry::Rows().len() + Validators.len() + Gates.len(),
-
 		"full rows must be the authored rows plus one generated coverage row per registered validator and derivation gate"
 	);
 
 	for Validator in Validators {
 		assert!(
-			Rows.iter().any(|Row| Row.ID == Validator.Name
-				&& Row.Kind == Validator.Kind
-				&& Row.Statement == Validator.Description
-				&& Row.Source == Validator.Source
-				&& Row.Structural_Gates.len() == 1
-				&& Row.Structural_Gates[0].Kind == Gate_Kind::Validator
-				&& Row.Structural_Gates[0].Name == Validator.Name
-				&& Row.Unit_Tests == Validator.Unit_Tests
-				&& Row.Vitest_Tests == Validator.Vitest_Tests
-				&& Row.Negative_Controls == Validator.Negative_Controls),
-
+			Rows.iter().any(|Row| {
+				Row.ID == Validator.Name
+					&& Row.Kind == Validator.Kind
+					&& Row.Statement == Validator.Description
+					&& Row.Source == Validator.Source
+					&& Row.Structural_Gates.len() == 1
+					&& Row.Structural_Gates[0].Kind == Gate_Kind::Validator
+					&& Row.Structural_Gates[0].Name == Validator.Name
+					&& Row.Unit_Tests == Validator.Unit_Tests
+					&& Row.Vitest_Tests == Validator.Vitest_Tests
+					&& Row.Negative_Controls == Validator.Negative_Controls
+			}),
 			"validator `{}` must have one generated coverage row",
-
 			Validator.Name
 		);
 	}
 
 	for Gate in Gates {
 		assert!(
-			Rows.iter().any(|Row| Row.ID == Gate.Name
-				&& Row.Kind == Gate.Kind
-				&& Row.Statement == Gate.Description
-				&& Row.Source == Gate.Source
-				&& Row.Structural_Gates.len() == 1
-				&& Row.Structural_Gates[0].Kind == Gate_Kind::Gate
-				&& Row.Structural_Gates[0].Name == Gate.Name
-				&& Row.Unit_Tests == Gate.Unit_Tests
-				&& Row.Vitest_Tests == Gate.Vitest_Tests
-				&& Row.Negative_Controls == Gate.Negative_Controls),
-
+			Rows.iter().any(|Row| {
+				Row.ID == Gate.Name
+					&& Row.Kind == Gate.Kind
+					&& Row.Statement == Gate.Description
+					&& Row.Source == Gate.Source
+					&& Row.Structural_Gates.len() == 1
+					&& Row.Structural_Gates[0].Kind == Gate_Kind::Gate
+					&& Row.Structural_Gates[0].Name == Gate.Name
+					&& Row.Unit_Tests == Gate.Unit_Tests
+					&& Row.Vitest_Tests == Gate.Vitest_Tests
+					&& Row.Negative_Controls == Gate.Negative_Controls
+			}),
 			"derivation gate `{}` must have one generated coverage row",
-
 			Gate.Name
 		);
 	}
@@ -436,26 +411,23 @@ fn Generated_Rows_Cover_Every_Registered_Validator_And_Derivation_Gate() {
 
 	assert!(
 		Matrix.Findings.is_empty(),
-
 		"full matrix findings: {:?}",
-
 		Matrix.Findings
 	);
 }
 
 #[test]
 fn Generated_Rows_Own_Derivation_Gate_Anchors_And_Remove_Authored_Rows() {
-
 	let Authored = Registry::Rows();
 
 	for Gate in crate::Registry::Derivation_Gates() {
 		assert!(
-			Authored.iter().all(|Row| Row.Structural_Gates.iter().all(|Each| {
-				!(Each.Kind == Gate_Kind::Gate && Each.Name == Gate.Name)
-			})),
-
+			Authored.iter().all(|Row| {
+				Row.Structural_Gates.iter().all(|Each| {
+					!(Each.Kind == Gate_Kind::Gate && Each.Name == Gate.Name)
+				})
+			}),
 			"derivation gate `{}` must be owned by its generated descriptor row, not an authored row",
-
 			Gate.Name
 		);
 	}
@@ -463,10 +435,10 @@ fn Generated_Rows_Own_Derivation_Gate_Anchors_And_Remove_Authored_Rows() {
 	let Rows = super::Rows();
 
 	for Gate in crate::Registry::Derivation_Gates() {
-		let Row = Rows
-			.iter()
-			.find(|Row| Row.ID == Gate.Name)
-			.unwrap_or_else(|| panic!("missing generated row for `{}`", Gate.Name));
+		let Row =
+			Rows.iter().find(|Row| Row.ID == Gate.Name).unwrap_or_else(|| {
+				panic!("missing generated row for `{}`", Gate.Name)
+			});
 
 		assert_eq!(Row.Kind, Gate.Kind);
 
@@ -482,12 +454,10 @@ fn Generated_Rows_Own_Derivation_Gate_Anchors_And_Remove_Authored_Rows() {
 
 #[test]
 fn Generated_Rows_Are_Deterministic_And_Descriptors_Validate() {
-
 	let Descriptors = super::Descriptors();
 
 	assert_eq!(
 		Descriptors.len(),
-
 		crate::Registry::Validators().len()
 			+ crate::Registry::Derivation_Gates().len()
 	);
@@ -497,18 +467,19 @@ fn Generated_Rows_Are_Deterministic_And_Descriptors_Validate() {
 			.unwrap_or_else(|Why| panic!("{Why}"));
 	}
 
-	let First = Render::JSON(&Evaluate::Derive(super::Rows(), Registry::Gaps()))
-		.expect("first matrix JSON");
+	let First =
+		Render::JSON(&Evaluate::Derive(super::Rows(), Registry::Gaps()))
+			.expect("first matrix JSON");
 
-	let Second = Render::JSON(&Evaluate::Derive(super::Rows(), Registry::Gaps()))
-		.expect("second matrix JSON");
+	let Second =
+		Render::JSON(&Evaluate::Derive(super::Rows(), Registry::Gaps()))
+			.expect("second matrix JSON");
 
 	assert_eq!(First, Second);
 }
 
 #[test]
 fn Render_JSON_Carries_The_Schema_And_Coverage() {
-
 	let Matrix = Evaluate::Derive(super::Rows(), Registry::Gaps());
 
 	let Text = Render::JSON(&Matrix).expect("matrix JSON");
@@ -521,7 +492,6 @@ fn Render_JSON_Carries_The_Schema_And_Coverage() {
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use ::VerificationMatrix::{
 	Evaluate,
 	Model::{

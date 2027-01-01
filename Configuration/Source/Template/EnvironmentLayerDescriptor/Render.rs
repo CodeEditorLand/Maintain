@@ -2,31 +2,36 @@
 //!
 //! ## Contract
 //!
-//! - `Chunks(&[Chunk]) -> String`: renders each `Text` chunk followed by a newline and each
-//!   `Entry` as `Key=Value` (or `#Key=Value` when inactive) followed by a newline, so the
-//!   result is byte-identical to the authored environment file it replaces.
-//! - `Layer(&Layer) -> String` / `Sample(&Layer) -> Option<String>`: render one layer's dev file
-//!   and its `.Sample` fallback (`None` for `Sample::Absent`; `Same` renders the dev chunks).
-//! - `Inventory() -> String`: render the interior of the land-config `environment_variables`
-//!   object: each `Source::Inventory()` layer comment block and key, with the
-//!   `Hosted::Environment::Vocabulary::External_Rows()` rows whose `Layer` matches rendered
-//!   under it in vocabulary order, fields in canonical order, tab indentation, arrays wrapped
-//!   past the 80-column budget, ending with a newline.
-//! - `Gitignore() -> String`: render the `.gitignore` generated-region body: one line per dev
-//!   layer whose `Sample` is not `Absent`, so every generated local override stays ignored.
-//! - `Profile_Aliases() -> String` / `Environment_Prefixes() -> String`: render the interior of
-//!   the land-config `profile_aliases` and `env_prefixes` objects ending with a newline.
-//! - `MUST` derive every byte from `Source` and `Hosted::Environment::Vocabulary`; no variable
-//!   name, value, alias or description is repeated here.
+//! - `Chunks(&[Chunk]) -> String`: renders each `Text` chunk followed by a
+//!   newline and each `Entry` as `Key=Value` (or `#Key=Value` when inactive)
+//!   followed by a newline, so the result is byte-identical to the authored
+//!   environment file it replaces.
+//! - `Layer(&Layer) -> String` / `Sample(&Layer) -> Option<String>`: render one
+//!   layer's dev file and its `.Sample` fallback (`None` for `Sample::Absent`;
+//!   `Same` renders the dev chunks).
+//! - `Inventory() -> String`: render the interior of the land-config
+//!   `environment_variables` object: each `Source::Inventory()` layer comment
+//!   block and key, with the `Hosted::Environment::Vocabulary::External_Rows()`
+//!   rows whose `Layer` matches rendered under it in vocabulary order, fields
+//!   in canonical order, tab indentation, arrays wrapped past the 80-column
+//!   budget, ending with a newline.
+//! - `Gitignore() -> String`: render the `.gitignore` generated-region body:
+//!   one line per dev layer whose `Sample` is not `Absent`, so every generated
+//!   local override stays ignored.
+//! - `Profile_Aliases() -> String` / `Environment_Prefixes() -> String`: render
+//!   the interior of the land-config `profile_aliases` and `env_prefixes`
+//!   objects ending with a newline.
+//! - `MUST` derive every byte from `Source` and
+//!   `Hosted::Environment::Vocabulary`; no variable name, value, alias or
+//!   description is repeated here.
 //!
 //! ## Limits
 //!
-//! - Rendering only; it does not validate the descriptor (that is `Validate::Fn`) or write
-//!   files (that is `Project::Fn`).
+//! - Rendering only; it does not validate the descriptor (that is
+//!   `Validate::Fn`) or write files (that is `Project::Fn`).
 
 /// Render one chunk list as the exact file text.
-pub fn Chunks(Chunks:&[super::Model::Chunk]) -> String {
-
+pub fn Chunks(Chunks: &[super::Model::Chunk]) -> String {
 	let mut Out = String::new();
 
 	for Each in Chunks {
@@ -57,11 +62,11 @@ pub fn Chunks(Chunks:&[super::Model::Chunk]) -> String {
 }
 
 /// Render the dev file of one layer.
-pub fn Layer(Layer:&super::Model::Layer) -> String { Chunks(Layer.Chunks) }
+pub fn Layer(Layer: &super::Model::Layer) -> String { Chunks(Layer.Chunks) }
 
-/// Render the `.Sample` fallback of one layer, when the descriptor declares one.
-pub fn Sample(Layer:&super::Model::Layer) -> Option<String> {
-
+/// Render the `.Sample` fallback of one layer, when the descriptor declares
+/// one.
+pub fn Sample(Layer: &super::Model::Layer) -> Option<String> {
 	match Layer.Sample {
 		super::Model::Sample::Same => Some(Chunks(Layer.Chunks)),
 
@@ -73,7 +78,6 @@ pub fn Sample(Layer:&super::Model::Layer) -> Option<String> {
 
 /// Render the interior of the land-config `environment_variables` object.
 pub fn Inventory() -> String {
-
 	let Layers = super::Source::Inventory();
 
 	let Rows = Hosted::Environment::Vocabulary::External_Rows();
@@ -115,9 +119,9 @@ pub fn Inventory() -> String {
 	Out
 }
 
-/// Render the `.gitignore` generated-region body: every dev layer with a `.Sample` fallback.
+/// Render the `.gitignore` generated-region body: every dev layer with a
+/// `.Sample` fallback.
 pub fn Gitignore() -> String {
-
 	let mut Out = String::new();
 
 	for Layer in super::Source::Layers() {
@@ -135,18 +139,15 @@ pub fn Gitignore() -> String {
 
 /// Render the interior of the land-config `profile_aliases` object.
 pub fn Profile_Aliases() -> String {
-
 	Pairs(super::Source::Profile_Aliases(), 3)
 }
 
 /// Render the interior of the land-config `env_prefixes` object.
 pub fn Environment_Prefixes() -> String {
-
 	Pairs(super::Source::Environment_Prefixes(), 2)
 }
 
-fn Pairs(Rows:&[(&'static str, &'static str)], Indent:usize) -> String {
-
+fn Pairs(Rows: &[(&'static str, &'static str)], Indent: usize) -> String {
 	let mut Out = String::new();
 
 	for (Index, (Name, Value)) in Rows.iter().enumerate() {
@@ -166,9 +167,8 @@ fn Pairs(Rows:&[(&'static str, &'static str)], Indent:usize) -> String {
 	Out
 }
 
-fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
-
-	let mut Parts:Vec<String> = Vec::new();
+fn Fields(Entry: &Hosted::Environment::Vocabulary::External_Row) -> String {
+	let mut Parts: Vec<String> = Vec::new();
 
 	if let Some(Value) = Entry.Config_Path {
 		Parts.push(format!("\t\t\t\t\"config_path\": {}", Quote(Value)));
@@ -178,11 +178,8 @@ fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
 		Parts.push(format!("\t\t\t\t\"default\": {}", Quote(Value)));
 	}
 
-	Parts.push(format!(
-		"\t\t\t\t\"description\": {}",
-
-		Quote(Entry.Description)
-	));
+	Parts
+		.push(format!("\t\t\t\t\"description\": {}", Quote(Entry.Description)));
 
 	if Entry.Sensitive {
 		Parts.push(String::from("\t\t\t\t\"sensitive\": true"));
@@ -193,7 +190,6 @@ fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
 	if !Entry.Values.is_empty() {
 		let Inline = format!(
 			"\t\t\t\t\"values\": [{}]",
-
 			Entry
 				.Values
 				.iter()
@@ -226,19 +222,19 @@ fn Fields(Entry:&Hosted::Environment::Vocabulary::External_Row) -> String {
 	Parts.join(",\n")
 }
 
-fn Width(Text:&str) -> usize {
-
+fn Width(Text: &str) -> usize {
 	Text.chars()
-		.map(|Each| match Each {
-			'\t' => 4,
+		.map(|Each| {
+			match Each {
+				'\t' => 4,
 
-			_ => 1,
+				_ => 1,
+			}
 		})
 		.sum()
 }
 
-fn Quote(Value:&str) -> String {
-
+fn Quote(Value: &str) -> String {
 	let mut Out = String::with_capacity(Value.len() + 2);
 
 	Out.push('"');

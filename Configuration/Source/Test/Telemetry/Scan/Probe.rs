@@ -1,8 +1,10 @@
 //! # Test::Telemetry::Scan::Probe: Scan one binary, or report that it was not built.
 
 /// Scan one binary, or report that it was not built.
-pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<Option<Vec<String>>> {
-
+pub(crate) fn Fn(
+	At: &Path,
+	DryRun: bool,
+) -> ErrorResultType<Option<Vec<String>>> {
 	if !At.is_file() {
 		return Ok(None);
 	}
@@ -18,12 +20,6 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<Option<Vec<String>>> 
 	Ok(Some(crate::Test::Telemetry::Match::Hits::Fn(&Bytes)))
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

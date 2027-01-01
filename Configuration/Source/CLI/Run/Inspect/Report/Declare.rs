@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Parse authored Error declarations and print their codes.
-pub fn Fn(Path:std::path::PathBuf, All:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Path: std::path::PathBuf, All: bool) -> ErrorResultType<()> {
 	let Text = crate::CLI::Run::Contract::ReadFile::Fn(&Path)?;
 
 	if All {
@@ -21,15 +20,17 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> ErrorResultType<()> {
 
 		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::RecordWord::Kind,
-
 			&["Declarations", &Rows.len().to_string()],
 		);
 
 		for Each in &Rows {
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Note,
-
-				&[&Each.Body.Kind, &Each.Body.Name, &Each.Body.Field.len().to_string()],
+				&[
+					&Each.Body.Kind,
+					&Each.Body.Name,
+					&Each.Body.Field.len().to_string(),
+				],
 			);
 		}
 
@@ -41,14 +42,12 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> ErrorResultType<()> {
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
-
 		&["Errors", &Errors.len().to_string()],
 	);
 
 	for Each in &Errors {
 		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::RecordWord::Note,
-
 			&[&Each.Name, &Each.Code, &Each.Message],
 		);
 	}

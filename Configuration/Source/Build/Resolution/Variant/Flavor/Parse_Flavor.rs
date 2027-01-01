@@ -1,9 +1,8 @@
 //! # Build::Resolution::Variant::Flavor::Parse_Flavor: Parse a `+` or `,` separated flavor expression into canonical names.
 
 /// Parse a `+` or `,` separated flavor expression into canonical names.
-pub(crate) fn Fn(Spec:&str) -> ErrorResultType<Vec<String>> {
-
-	let mut Out:Vec<String> = Vec::new();
+pub(crate) fn Fn(Spec: &str) -> ErrorResultType<Vec<String>> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Raw in Spec.split(['+', ',']) {
 		let Name = Raw.trim();
@@ -19,7 +18,6 @@ pub(crate) fn Fn(Spec:&str) -> ErrorResultType<Vec<String>> {
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Refused(format!(
 					"Unknown Flavor '{Name}'. Known flavors: {}",
-
 					Flavors.join(", ")
 				))
 			})?;
@@ -32,18 +30,10 @@ pub(crate) fn Fn(Spec:&str) -> ErrorResultType<Vec<String>> {
 	Ok(Out)
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::Resolution::Variant::{
-	Flavor::{
-		Flavors::Const as Flavors,
-	},
-	Resolution::{
-		Resolution::ResolutionResolutionRow as Resolution,
-	},
+	Flavor::Flavors::Const as Flavors,
+	Resolution::Resolution::ResolutionResolutionRow as Resolution,
 };
-
 use self::Fn as Parse_Flavor;

@@ -7,15 +7,14 @@
 /// Returns `Enum::Command` when the current directory or child process cannot
 /// be resolved, when the child cannot start, or when the child exits non-zero.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	EnvironmentVariables:&BBTreeMap<String, String>,
+	EnvironmentVariables: &BBTreeMap<String, String>,
 
-	BuildArgs:&[String],
+	BuildArgs: &[String],
 ) -> ErrorResultType<()> {
-
 	let mut EnvironmentVariables = EnvironmentVariables.clone();
 
 	// The command this profile kind runs.
@@ -32,7 +31,7 @@ pub(crate) fn Fn(
 	// The command comes from the profile (`BuildCommands`) or the kind's
 	// fallback, never a literal in this orchestrator: a profile that names a
 	// non-Tauri command runs that command instead of `pnpm tauri build`.
-	let mut CommandArgs:Vec<String> =
+	let mut CommandArgs: Vec<String> =
 		BuildCommand.split_whitespace().map(|Each| Each.to_string()).collect();
 
 	let IsTauri = BuildCommand.contains("tauri");
@@ -50,9 +49,7 @@ pub(crate) fn Fn(
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Name,
-
 		Route.as_ref(),
-
 		&EnvironmentVariables,
 	)?;
 
@@ -68,35 +65,28 @@ pub(crate) fn Fn(
 	// `/Static/Application`.
 	::Icon::Workbench::Publish(
 		&SeamCWD,
-
 		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
 			&EnvironmentVariables,
 		),
 	)
-	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("workbench icon: {Cause}")))?;
+	.map_err(|Cause| {
+		RuntimeErrorEnum::Refused(format!("workbench icon: {Cause}"))
+	})?;
 
 	if Decision.Mode == "bundled" {
 		let Handoff = crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
 			&SeamCWD,
-
 			&Decision,
-
 			&mut EnvironmentVariables,
-
 			&RestBinary,
-
 			Release,
 		)?;
 
 		println!(
 			"Bundle: {} mode={} variant={} manifest={}",
-
 			Handoff.Build_ID,
-
 			Handoff.Mode,
-
 			Handoff.Variant,
-
 			Handoff.Manifest.display()
 		);
 	}
@@ -134,9 +124,7 @@ pub(crate) fn Fn(
 	// `--features`/`-f` untouched.
 	crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
 		&mut CommandArgs,
-
 		"build",
-
 		EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 	);
 
@@ -148,7 +136,6 @@ pub(crate) fn Fn(
 		true => {
 			let Icons = crate::Build::Driver::CLI::Stage::Icon::Fn(
 				&SeamCWD,
-
 				&EnvironmentVariables,
 			)?;
 
@@ -226,11 +213,11 @@ pub(crate) fn Fn(
 	let StoreBinary =
 		Constructive::Requirement::Binary::Fn("Store", &SeamCWD, !IsDebug);
 
-	let SeamArgs:Vec<&str> =
+	let SeamArgs: Vec<&str> =
 		MaintainArgs.iter().map(|Item| Item.as_str()).collect();
 
 	// Pass every resolved variable to the child.
-	let mut SeamEnvironment:Vec<(&str, &str)> = EnvironmentVariables
+	let mut SeamEnvironment: Vec<(&str, &str)> = EnvironmentVariables
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
@@ -275,11 +262,8 @@ pub(crate) fn Fn(
 		// stage directly.
 		crate::Build::Transaction::Frontend::Run::Fn(
 			&SeamCWD,
-
 			&EnvironmentVariables,
-
 			Some(std::path::Path::new(&MaintainBinary)),
-
 			|| {
 				println!("\nPreparing Sky pages and embedded frontend...");
 
@@ -304,21 +288,20 @@ pub(crate) fn Fn(
 					)));
 				}
 
-				::MountainComposition::Pipeline::Prepare_Frontend::Fn(
-					&SeamCWD,
-				)
-				.map_err(|Cause| {
-					RuntimeErrorEnum::Refused(format!("frontend preparation: {Cause}"))
-				})
+				::MountainComposition::Pipeline::Prepare_Frontend::Fn(&SeamCWD)
+					.map_err(|Cause| {
+						RuntimeErrorEnum::Refused(format!(
+							"frontend preparation: {Cause}"
+						))
+					})
 			},
-
 			|| {
-				::MountainComposition::Pipeline::Prepare_Frontend::Fn(
-					&SeamCWD,
-				)
-				.map_err(|Cause| {
-					RuntimeErrorEnum::Refused(format!("frontend preparation: {Cause}"))
-				})
+				::MountainComposition::Pipeline::Prepare_Frontend::Fn(&SeamCWD)
+					.map_err(|Cause| {
+						RuntimeErrorEnum::Refused(format!(
+							"frontend preparation: {Cause}"
+						))
+					})
 			},
 		)?;
 
@@ -331,30 +314,22 @@ pub(crate) fn Fn(
 	// `Static/extensions` cannot shadow the tree this build just placed.
 	if IsTauri {
 		::MountainComposition::Tauri::Clear_Resource_Destination::Report(
-			&SeamCWD,
-
-			IsDebug,
+			&SeamCWD, IsDebug,
 		)
 		.map_err(RuntimeErrorEnum::Refused)?;
 	}
 
 	let Code = Stream::Measured(
 		"Maintain.Cargo",
-
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
-
 		MaintainBinary.as_str(),
-
 		&SeamArgs,
-
 		&SeamCWD,
-
 		&SeamEnvironment,
 	)
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Command(format!(
 			"Failed to execute Maintain binary ({}): {}",
-
 			MaintainBinary, Cause
 		))
 	})?;
@@ -367,20 +342,17 @@ pub(crate) fn Fn(
 		},
 
 		false => {
-			Err(RuntimeErrorEnum::Command(format!("Build failed with exit code: {}", Code)))
+			Err(RuntimeErrorEnum::Command(format!(
+				"Build failed with exit code: {}",
+				Code
+			)))
 		},
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command::Stream;
 
 use crate::{
@@ -389,22 +361,15 @@ use crate::{
 			Compile_Air::Fn as Compile_Air,
 			Compile_Cocoon::Fn as Compile_Cocoon,
 		},
-		Environment::{
-			Publish_Environment::Fn as Publish_Environment,
-		},
-		Resolve::{
-			Build::Fn as Build,
-		},
+		Environment::Publish_Environment::Fn as Publish_Environment,
+		Resolve::Build::Fn as Build,
 		Stage::{
 			Stage_Sidecar::Fn as Stage_Sidecar,
 			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as Execute;

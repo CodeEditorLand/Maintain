@@ -13,13 +13,12 @@
 /// Code mode: chain Console commands with `;`; `abilities` reads the registry
 /// dynamically.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	println!("code mode: enter `code` or use `: <command>`");
 
 	Ok(())

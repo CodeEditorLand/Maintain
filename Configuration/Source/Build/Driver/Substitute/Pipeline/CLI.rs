@@ -12,11 +12,10 @@
 /// the plan cannot be derived, the service is undeclared, the fold refuses, or
 /// a store read, write, settle, receipt, reduction or key refresh fails.
 pub fn Fn(
-	Service:&str,
+	Service: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
-
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -27,32 +26,30 @@ pub fn Fn(
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Substitute")
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
-				"substitute plan refused: port `Procedure/Substitute` is not \
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				String::from(
+					"substitute plan refused: port `Procedure/Substitute` is not \
 				 declared",
-			))
+				),
+			)
 		})?;
 
-	let Plan = Store::Workflow::Procedure::Plan::Fn(&Port, &Profile, Service)
-		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+	let Plan =
+		Store::Workflow::Procedure::Plan::Fn(&Port, &Profile, Service)
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	if DryRun {
 		println!(
 			"substitute plan {}",
-
 			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
 		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"substitute step {}/{} {} digest={}",
-
 				Index + 1,
-
 				Plan.len(),
-
 				Step.ID,
-
 				&Step.Digest[..12]
 			);
 		}
@@ -64,9 +61,7 @@ pub fn Fn(
 
 	let Services = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"services",
-
 		Store::Contract::Service::Read,
 	)
 	.map_err(|Cause| {
@@ -79,13 +74,15 @@ pub fn Fn(
 		Services
 			.into_iter()
 			.find(|Each| format!("{}@{}", Each.ID, Each.Module) == Service),
-
 		Row,
-
 		{
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"substitute {Service}: service is not declared in the store"
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!(
+						"substitute {Service}: service is not declared in the store"
+					),
+				),
+			);
 		}
 	));
 
@@ -104,9 +101,7 @@ pub fn Fn(
 
 	let Consumers = ::Generator::Fact::Read::Fn(
 		&Knowledge,
-
 		"consumers",
-
 		Store::Projection::Consumer::Read,
 	)
 	.map_err(|Cause| {
@@ -115,57 +110,53 @@ pub fn Fn(
 		))
 	})?;
 
-	let mut Mix:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Mix: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for One in Consumers.iter().filter(|Each| Each.Service == Service) {
 		*Mix.entry(One.Context.clone()).or_default() += 1;
 	}
 
 	let Context = Context {
-		Consumers:Mix,
+		Consumers: Mix,
 
-		Dependents:Row.Dependents,
+		Dependents: Row.Dependents,
 
-		Environment:Vec::new(),
+		Environment: Vec::new(),
 
 		Holes,
 
-		Knowledge:Knowledge.clone(),
+		Knowledge: Knowledge.clone(),
 
-		Module:Row.Module,
+		Module: Row.Module,
 
-		Rest:Constructive::Requirement::Binary::Fn("Rest", &Root, false),
+		Rest: Constructive::Requirement::Binary::Fn("Rest", &Root, false),
 
-		Root:Root.clone(),
+		Root: Root.clone(),
 
-		Service:String::from(Service),
+		Service: String::from(Service),
 
-		Side:Row.Side,
+		Side: Row.Side,
 
-		Symbol:Row.Symbol,
+		Symbol: Row.Symbol,
 	};
 
 	let (Steps, Outcome) = Run(&Plan, &Context);
 
 	crate::Build::Driver::Procedure::Finish::Fn(
 		&Knowledge,
-
 		&Steps,
-
 		Outcome,
-
 		Knowledge.is_file(),
-
 		&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
-			Name:"substitute",
+			Name: "substitute",
 
-			Procedure:"Procedure/Substitute",
+			Procedure: "Procedure/Substitute",
 
-			Receipt_Prefix:"substitute",
+			Receipt_Prefix: "substitute",
 
-			Subject:Service,
+			Subject: Service,
 
-			Scope:Service,
+			Scope: Service,
 		},
 	)?;
 
@@ -175,21 +166,11 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 
 use crate::Build::Driver::{
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 	Substitute::{
-		Contract::{
-			Context::ContractContextRowType as Context,
-		},
-		Hook::{
-			Contract::Fn as Contract,
-			Settle::Fn as Settle,
-		},
-		Pipeline::{
-			Run::Fn as Run,
-		},
+		Contract::Context::ContractContextRowType as Context,
+		Hook::{Contract::Fn as Contract, Settle::Fn as Settle},
+		Pipeline::Run::Fn as Run,
 	},
 };
-
 use self::Fn as CLI;

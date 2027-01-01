@@ -29,12 +29,10 @@
 //!   carrying the file stamp and the parse error, never a silent omission.
 
 /// Project every package below `Root` into typed ledger rows.
-pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
-
+pub fn Project_Ledger(Root: &Path, Verify: bool) -> Result<Ledger, String> {
 	if !Root.is_dir() {
 		return Err(format!(
 			"ledger root is not a directory: {}",
-
 			Root.display()
 		));
 	}
@@ -43,13 +41,13 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 		format!("canonicalize ledger root {}: {Why}", Root.display())
 	})?;
 
-	let mut Packages:Vec<PathBuf> = Vec::new();
+	let mut Packages: Vec<PathBuf> = Vec::new();
 
 	Collect_Package_Roots(&Root_Full, &mut Packages)?;
 
 	Packages.sort();
 
-	let mut Artifacts:Vec<Ledger_Row> = Vec::with_capacity(Packages.len());
+	let mut Artifacts: Vec<Ledger_Row> = Vec::with_capacity(Packages.len());
 
 	for Package_Root in Packages {
 		let Relative = Hosted::Path::Relative::Fn(&Root_Full, &Package_Root)
@@ -68,25 +66,25 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 
 		let Manifest_Path = Package_Root.join(Manifest_File);
 
-		let mut Errors:Vec<String> = Vec::new();
+		let mut Errors: Vec<String> = Vec::new();
 
-		let mut Warnings:Vec<String> = Vec::new();
+		let mut Warnings: Vec<String> = Vec::new();
 
-		let mut Build_JSON:Option<File_Stamp> = None;
+		let mut Build_JSON: Option<File_Stamp> = None;
 
-		let mut Identity:Option<Ledger_Identity> = None;
+		let mut Identity: Option<Ledger_Identity> = None;
 
-		let mut Counts:Option<Counts> = None;
+		let mut Counts: Option<Counts> = None;
 
 		match Hosted::Digest::Stream::Read(&Manifest_Path) {
 			Ok((Digest, Bytes)) => {
 				Build_JSON = Some(File_Stamp {
 					Bytes,
 
-					SHA256:Digest.to_ascii_uppercase(),
+					SHA256: Digest.to_ascii_uppercase(),
 				});
 
-				let Parsed:Result<Package_Manifest, String> =
+				let Parsed: Result<Package_Manifest, String> =
 					std::fs::File::open(&Manifest_Path)
 						.map_err(|Why| Why.to_string())
 						.and_then(|Handle| {
@@ -101,7 +99,6 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 						if Manifest.Schema != Schema_ID {
 							Errors.push(format!(
 								"BUILD.json schema '{}' != '{Schema_ID}'",
-
 								Manifest.Schema
 							));
 						}
@@ -113,33 +110,33 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 						}
 
 						Identity = Some(Ledger_Identity {
-							Schema:Manifest.Schema.clone(),
+							Schema: Manifest.Schema.clone(),
 
-							Created_At:Manifest.Created_At.clone(),
+							Created_At: Manifest.Created_At.clone(),
 
-							Build_Kind:Manifest.Build_Kind.clone(),
+							Build_Kind: Manifest.Build_Kind.clone(),
 
-							Source:Manifest.Source.clone(),
+							Source: Manifest.Source.clone(),
 
-							Variant:Manifest.Variant.clone(),
+							Variant: Manifest.Variant.clone(),
 
-							Flavor:Manifest.Flavor.clone(),
+							Flavor: Manifest.Flavor.clone(),
 
-							Profile:Manifest.Profile.clone(),
+							Profile: Manifest.Profile.clone(),
 
-							Target:Manifest.Target.clone(),
+							Target: Manifest.Target.clone(),
 
-							Commit:Manifest.Commit.clone(),
+							Commit: Manifest.Commit.clone(),
 
-							Host:Manifest.Host.clone(),
+							Host: Manifest.Host.clone(),
 
-							Features:Manifest.Features.clone(),
+							Features: Manifest.Features.clone(),
 
-							Executable_SHA256:Manifest
+							Executable_SHA256: Manifest
 								.Executable_SHA256
 								.clone(),
 
-							HTTP_Entrypoint:Manifest.HTTP_Entrypoint.clone(),
+							HTTP_Entrypoint: Manifest.HTTP_Entrypoint.clone(),
 						});
 
 						Counts = Some(Manifest.Counts.clone());
@@ -154,7 +151,6 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 			Err(Why) => {
 				Errors.push(format!(
 					"BUILD.json unreadable at {}: {Why}",
-
 					Manifest_Path.display()
 				));
 			},
@@ -166,34 +162,31 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 
 		let mut Sums_Lines = 0u64;
 
-		let Sums_Read = Hosted::Digest::Stream::Read_Chunks(
-			&Sums_Path,
-
-			|Chunk| {
+		let Sums_Read =
+			Hosted::Digest::Stream::Read_Chunks(&Sums_Path, |Chunk| {
 				Sums_Stream.Update(Chunk);
 
 				Sums_Lines +=
-					Chunk.iter().filter(|Each| **Each == b'\n').count()
-
-						as u64;
+					Chunk.iter().filter(|Each| **Each == b'\n').count() as u64;
 
 				Ok(())
-			},
-		);
+			});
 
 		let SHA256_Sums = match Sums_Read {
-			Ok(Bytes) => Some(Ledger_Sums {
-				Bytes,
+			Ok(Bytes) => {
+				Some(Ledger_Sums {
+					Bytes,
 
-				SHA256:Sums_Stream.Finish().to_ascii_uppercase(),
+					SHA256: Sums_Stream.Finish().to_ascii_uppercase(),
 
-				Lines:Sums_Lines,
-			}),
+					Lines: Sums_Lines,
+				})
+			},
 
 			Err(_) => None,
 		};
 
-		let mut Verified:Option<bool> = None;
+		let mut Verified: Option<bool> = None;
 
 		if Verify {
 			let Report =
@@ -209,7 +202,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 		Artifacts.push(Ledger_Row {
 			ID,
 
-			Package_Path:Package_Root.display().to_string(),
+			Package_Path: Package_Root.display().to_string(),
 
 			Identity,
 
@@ -228,27 +221,27 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 	}
 
 	Ok(Ledger {
-		Schema:Ledger_Schema_ID.to_string(),
+		Schema: Ledger_Schema_ID.to_string(),
 
-		Generated_At:chrono::Local::now()
+		Generated_At: chrono::Local::now()
 			.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, false),
 
-		Root:Root_Full.display().to_string(),
+		Root: Root_Full.display().to_string(),
 
 		Artifacts,
 	})
 }
 
 /// Write one ledger projection as UTF-8 without BOM and a trailing newline.
-pub fn Write_Ledger(Out:&Path, Projection:&Ledger) -> Result<(), String> {
-
+pub fn Write_Ledger(Out: &Path, Projection: &Ledger) -> Result<(), String> {
 	let mut Text = serde_json::to_string_pretty(Projection)
 		.map_err(|Why| format!("render package ledger: {Why}"))?;
 
 	Text.push('\n');
 
-	Hosted::File::WriteChangedBytes::Fn(Out, Text.as_bytes())
-		.map_err(|Why| format!("write package ledger {}: {Why}", Out.display()))?;
+	Hosted::File::WriteChangedBytes::Fn(Out, Text.as_bytes()).map_err(
+		|Why| format!("write package ledger {}: {Why}", Out.display()),
+	)?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(Out);
 
@@ -256,11 +249,10 @@ pub fn Write_Ledger(Out:&Path, Projection:&Ledger) -> Result<(), String> {
 }
 
 fn Collect_Package_Roots(
-	At:&Path,
+	At: &Path,
 
-	Out:&mut Vec<PathBuf>,
+	Out: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
-
 	if At.join(Manifest_File).is_file() {
 		Out.push(At.to_path_buf());
 
@@ -270,7 +262,7 @@ fn Collect_Package_Roots(
 	let Entries = std::fs::read_dir(At)
 		.map_err(|Why| format!("read directory {}: {Why}", At.display()))?;
 
-	let mut Paths:Vec<PathBuf> = Vec::new();
+	let mut Paths: Vec<PathBuf> = Vec::new();
 
 	for Entry in Entries {
 		let Entry = Entry
@@ -280,7 +272,6 @@ fn Collect_Package_Roots(
 			.file_type()
 			.map_err(|Why| format!("stat {}: {Why}", Entry.path().display()))?
 			.is_dir()
-
 		{
 			Paths.push(Entry.path());
 		}
@@ -295,10 +286,7 @@ fn Collect_Package_Roots(
 	Ok(())
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use super::Schema::{
 	Counts,

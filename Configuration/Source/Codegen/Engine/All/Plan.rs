@@ -19,10 +19,9 @@
 //!   through the bounded ordered `Runtime::Pool::Ordered::Each::Fn` executor,
 //!   returning one `(name, out)` row per operation in wave order and the first
 //!   failure in that wave's input order; a failing wave stops later waves.
-//! - `MUST` derive every edge from the single
-//!   `GeneratorRegistry::Generators()` and `Operations::Const` owners; no
-//!   hand-maintained lane table (mechanism: `Declarations()` reads the registry
-//!   rows).
+//! - `MUST` derive every edge from the single `GeneratorRegistry::Generators()`
+//!   and `Operations::Const` owners; no hand-maintained lane table (mechanism:
+//!   `Declarations()` reads the registry rows).
 //! - `MUST` keep `Operations::Const` order inside every wave and return every
 //!   operation exactly once (mechanism: index order and one level per row).
 //! - `MUST` use the shared Maintain worker topology; no local thread, pool or
@@ -42,26 +41,24 @@
 
 /// One declared codegen verb, normalized from the generation registry.
 struct Declaration {
+	Name: &'static str,
 
-	Name:&'static str,
+	Operation: Verb::Enum,
 
-	Operation:Verb::Enum,
+	Inputs: Vec<String>,
 
-	Inputs:Vec<String>,
+	Outputs: Vec<String>,
 
-	Outputs:Vec<String>,
+	Redb_Write: bool,
 
-	Redb_Write:bool,
-
-	Redb_Read:bool,
+	Redb_Read: bool,
 }
 
 /// Partition `Operations::Const` into dependency-safe waves.
 pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
-
 	let Declared = Declarations();
 
-	let mut Levels:Vec<usize> = vec![0; Declared.len()];
+	let mut Levels: Vec<usize> = vec![0; Declared.len()];
 
 	for Later in 0..Declared.len() {
 		for Earlier in 0..Later {
@@ -71,7 +68,7 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 		}
 	}
 
-	let mut Waves:Vec<Vec<(&'static str, Verb::Enum)>> =
+	let mut Waves: Vec<Vec<(&'static str, Verb::Enum)>> =
 		match Levels.iter().copied().max() {
 			Some(Maximum) => vec![Vec::new(); Maximum + 1],
 
@@ -92,16 +89,14 @@ pub fn Waves() -> Vec<Vec<(&'static str, Verb::Enum)>> {
 /// Returns the first failure of the earliest failing wave in that wave's input
 /// order, naming the operation through the caller's `Work` error.
 pub fn Run<Out, Work>(
-	Waves:&[Vec<(&'static str, Verb::Enum)>],
+	Waves: &[Vec<(&'static str, Verb::Enum)>],
 
-	Work:Work,
+	Work: Work,
 ) -> ErrorResultType<Vec<(&'static str, Out)>>
 where
 	Out: Send,
-
 	Work: Fn(&'static str, Verb::Enum) -> ErrorResultType<Out> + Sync, {
-
-	let mut Results:Vec<(&'static str, Out)> = Vec::new();
+	let mut Results: Vec<(&'static str, Out)> = Vec::new();
 
 	for Wave in Waves {
 		let Done =
@@ -116,10 +111,9 @@ where
 }
 
 fn Declarations() -> Vec<Declaration> {
-
 	let Generators = ::GeneratorRegistry::Generators();
 
-	let mut Out:Vec<Declaration> = Vec::new();
+	let mut Out: Vec<Declaration> = Vec::new();
 
 	for (Name, Operation) in super::Operations::Const.iter() {
 		let Row = Generators.iter().find(|Each| Each.Verb == *Name);
@@ -128,7 +122,6 @@ fn Declarations() -> Vec<Declaration> {
 			Some(Row) => {
 				(
 					Row.Inputs.iter().map(|Each| Clean_Input(*Each)).collect(),
-
 					Row.Outputs
 						.iter()
 						.map(|Each| Clean_Output(*Each))
@@ -150,9 +143,9 @@ fn Declarations() -> Vec<Declaration> {
 		});
 
 		Out.push(Declaration {
-			Name:*Name,
+			Name: *Name,
 
-			Operation:*Operation,
+			Operation: *Operation,
 
 			Inputs,
 
@@ -167,12 +160,9 @@ fn Declarations() -> Vec<Declaration> {
 	Out
 }
 
-fn Conflicts(Left:&Declaration, Right:&Declaration) -> bool {
-
+fn Conflicts(Left: &Declaration, Right: &Declaration) -> bool {
 	if Left.Outputs.iter().any(|Each| Each.starts_with("Substrate/"))
-
 		|| Right.Outputs.iter().any(|Each| Each.starts_with("Substrate/"))
-
 	{
 		return true;
 	}
@@ -197,9 +187,7 @@ fn Conflicts(Left:&Declaration, Right:&Declaration) -> bool {
 		for Right_Output in &Right.Outputs {
 			if Left_Output == Right_Output
 				|| Left_Output.starts_with(format!("{Right_Output}/").as_str())
-
 				|| Right_Output.starts_with(format!("{Left_Output}/").as_str())
-
 			{
 				return true;
 			}
@@ -207,12 +195,10 @@ fn Conflicts(Left:&Declaration, Right:&Declaration) -> bool {
 	}
 
 	(Left.Redb_Write && (Right.Redb_Write || Right.Redb_Read))
-
 		|| (Right.Redb_Write && Left.Redb_Read)
 }
 
-fn Selector_Matches(Output:&str, Input:&str) -> bool {
-
+fn Selector_Matches(Output: &str, Input: &str) -> bool {
 	let Output = Output.trim();
 
 	let Input = Input.trim();
@@ -250,12 +236,10 @@ fn Selector_Matches(Output:&str, Input:&str) -> bool {
 	}
 
 	crate::Ownership::Collect::Input_Matches(Input, Output)
-
 		|| crate::Ownership::Collect::Input_Matches(Output, Input)
 }
 
-fn Clean_Input(Raw:&str) -> String {
-
+fn Clean_Input(Raw: &str) -> String {
 	let mut Text = Raw.trim();
 
 	if Text.ends_with(')') {
@@ -267,8 +251,7 @@ fn Clean_Input(Raw:&str) -> String {
 	Hosted::Path::Slash::Fn(Text).trim_end_matches('/').to_string()
 }
 
-fn Clean_Output(Raw:&str) -> String {
-
+fn Clean_Output(Raw: &str) -> String {
 	let Trimmed = Raw.trim();
 
 	if Trimmed.starts_with("Target/Knowledge.redb#") {
@@ -282,11 +265,12 @@ fn Clean_Output(Raw:&str) -> String {
 
 #[cfg(test)]
 mod Test {
-	use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+	use ::Generator::Runtime::Error::{
+		Result::ErrorResultType,
+		RuntimeErrorEnum,
+	};
 
-	use super::{Conflicts, Declarations, Run, Waves};
-
-	use super::super::super::Verb;
+	use super::{super::super::Verb, Conflicts, Declarations, Run, Waves};
 
 	#[test]
 	fn WavesAreDeterministicCompleteAndIndependent() {
@@ -298,7 +282,7 @@ mod Test {
 
 		let Declared = Declarations();
 
-		let mut Seen:Vec<&'static str> = Vec::new();
+		let mut Seen: Vec<&'static str> = Vec::new();
 
 		for Wave in &First {
 			for (Index, (Name, _)) in Wave.iter().enumerate() {
@@ -317,7 +301,6 @@ mod Test {
 
 					assert!(
 						!Conflicts(Left, Right),
-
 						"{Name} and {Other} conflict inside one wave"
 					);
 				}
@@ -326,7 +309,7 @@ mod Test {
 			}
 		}
 
-		let mut Expected:Vec<&'static str> = super::super::Operations::Const
+		let mut Expected: Vec<&'static str> = super::super::Operations::Const
 			.iter()
 			.map(|(Name, _)| *Name)
 			.collect();
@@ -342,12 +325,13 @@ mod Test {
 	fn RunPreservesWaveOrderAndReportsFirstFailureInWaveOrder() {
 		let Waves = Waves();
 
-		let Names:Vec<&'static str> =
+		let Names: Vec<&'static str> =
 			Waves.iter().flatten().map(|(Name, _)| *Name).collect();
 
-		let Work = |Name:&'static str, _:Verb::Enum| -> ErrorResultType<usize> {
-			Ok(Names.iter().position(|Each| *Each == Name).unwrap_or(0))
-		};
+		let Work =
+			|Name: &'static str, _: Verb::Enum| -> ErrorResultType<usize> {
+				Ok(Names.iter().position(|Each| *Each == Name).unwrap_or(0))
+			};
 
 		let First = Run(&Waves, &Work).expect("first run");
 
@@ -366,21 +350,22 @@ mod Test {
 
 		let Later = Pair[1].0;
 
-		let Failed =
-			Run(&Waves, |Name:&'static str, _:Verb::Enum| -> ErrorResultType<()> {
+		let Failed = Run(
+			&Waves,
+			|Name: &'static str, _: Verb::Enum| -> ErrorResultType<()> {
 				if Name == Earlier || Name == Later {
 					Err(RuntimeErrorEnum::Refused(Name.to_string()))
 				} else {
 					Ok(())
 				}
-			})
-			.expect_err("the failing wave must fail");
+			},
+		)
+		.expect_err("the failing wave must fail");
 
 		let Message = Failed.to_string();
 
 		assert!(
 			Message.contains(Earlier),
-
 			"the earlier wave member is reported: {Message}"
 		);
 	}

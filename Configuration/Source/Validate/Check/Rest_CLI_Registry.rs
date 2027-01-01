@@ -2,49 +2,45 @@
 //!
 //! ## Contract
 //!
-//! - `Check_Script(Text)` verifies `Element/Rest/Configuration/Source/prepublishOnly.sh` equals the
-//!   `Rest::CLI::Parser::Registry::Render_Prepublish_Script()` projection and validates every
-//!   `"$Rest" ...` command through `Rest::CLI::Parser::Registry::Validate_Invocation`.
-//! - `Check_Source(Path, Text)` scans Maintain Rest invocation sources for raw Rest verb string
-//!   literals and raw `--Flag` string literals; callers must use
-//!   `Rest::CLI::Parser::Registry::{Verb, Command}`.
-//! - `Run(Options)` validates the Rest CLI registry itself, the prepublish script and the closed
-//!   Maintain Rest invocation site list; any failure is a fail-closed Error row.
+//! - `Check_Script(Text)` verifies
+//!   `Element/Rest/Configuration/Source/prepublishOnly.sh` equals the
+//!   `Rest::CLI::Parser::Registry::Render_Prepublish_Script()` projection and
+//!   validates every `"$Rest" ...` command through
+//!   `Rest::CLI::Parser::Registry::Validate_Invocation`.
+//! - `Check_Source(Path, Text)` scans Maintain Rest invocation sources for raw
+//!   Rest verb string literals and raw `--Flag` string literals; callers must
+//!   use `Rest::CLI::Parser::Registry::{Verb, Command}`.
+//! - `Run(Options)` validates the Rest CLI registry itself, the prepublish
+//!   script and the closed Maintain Rest invocation site list; any failure is a
+//!   fail-closed Error row.
 //!
 //! ## Limits
 //!
-//! - Static text scan of the generated script and the closed Rest call site list; no compile or runtime probe.
+//! - Static text scan of the generated script and the closed Rest call site
+//!   list; no compile or runtime probe.
 
 /// Maintain sources that construct or label Rest CLI invocations.
-pub const Rest_Call_Sites:&[&str] = &[
+pub const Rest_Call_Sites: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Build/Driver/Infer/Hook/Parse.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Driver/Infer/Hook/Project.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Driver/Infer/Support/Run_Rest.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Driver/Export/Hook/Compile.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Driver/CLI/Producer/Rest_Producer/ImplProducer.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Wind.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Cocoon.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Handoff/Ensure.rs",
-
 	"Element/Maintain/Watch/Source/Verb.rs",
 ];
 
 /// Generated prepublish script path relative to the Land root.
-pub const Prepublish_Script:&str = "Element/Rest/Configuration/Source/prepublishOnly.sh";
+pub const Prepublish_Script: &str =
+	"Element/Rest/Configuration/Source/prepublishOnly.sh";
 
 /// Extracts Rust string literals outside line and block comments.
-fn String_Literals(Text:&str) -> Vec<String> {
+fn String_Literals(Text: &str) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
-	let mut Out:Vec<String> = Vec::new();
-
-	let Chars:Vec<char> = Text.chars().collect();
+	let Chars: Vec<char> = Text.chars().collect();
 
 	let mut Index = 0usize;
 
@@ -124,7 +120,10 @@ fn String_Literals(Text:&str) -> Vec<String> {
 				if *Next == '\\' {
 					let mut End = Index + 2;
 
-					while End < Chars.len() && End < Index + 8 && Chars[End] != '\'' {
+					while End < Chars.len()
+						&& End < Index + 8
+						&& Chars[End] != '\''
+					{
 						End += 1;
 					}
 
@@ -151,10 +150,10 @@ fn String_Literals(Text:&str) -> Vec<String> {
 	Out
 }
 
-/// Checks the generated prepublish script projection and every Rest command in it.
-pub fn Check_Script(Text:&str) -> Vec<String> {
-
-	let mut Errors:Vec<String> = Vec::new();
+/// Checks the generated prepublish script projection and every Rest command in
+/// it.
+pub fn Check_Script(Text: &str) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
 	let Normalized = Text.replace("\r\n", "\n");
 
@@ -165,7 +164,11 @@ pub fn Check_Script(Text:&str) -> Vec<String> {
 			}
 		},
 
-		Err(Why) => Errors.push(format!("rest-cli-registry: cannot render prepublishOnly.sh: {Why}")),
+		Err(Why) => {
+			Errors.push(format!(
+				"rest-cli-registry: cannot render prepublishOnly.sh: {Why}"
+			))
+		},
 	}
 
 	let mut Commands = 0usize;
@@ -179,10 +182,12 @@ pub fn Check_Script(Text:&str) -> Vec<String> {
 
 		Commands += 1;
 
-		let Tokens:Vec<&str> = Trimmed.split_whitespace().collect();
+		let Tokens: Vec<&str> = Trimmed.split_whitespace().collect();
 
 		if Tokens.len() < 2 {
-			Errors.push(String::from("rest-cli-registry: malformed Rest command in prepublishOnly.sh"));
+			Errors.push(String::from(
+				"rest-cli-registry: malformed Rest command in prepublishOnly.sh",
+			));
 
 			continue;
 		}
@@ -191,22 +196,26 @@ pub fn Check_Script(Text:&str) -> Vec<String> {
 
 		let Args = &Tokens[2..];
 
-		if let Err(Why) = Rest::CLI::Parser::Registry::Validate_Invocation(Verb, Args) {
+		if let Err(Why) =
+			Rest::CLI::Parser::Registry::Validate_Invocation(Verb, Args)
+		{
 			Errors.push(format!("rest-cli-registry: prepublishOnly.sh: {Why}"));
 		}
 	}
 
 	if Commands == 0 {
-		Errors.push(String::from("rest-cli-registry: prepublishOnly.sh declares no Rest Compile command"));
+		Errors.push(String::from(
+			"rest-cli-registry: prepublishOnly.sh declares no Rest Compile command",
+		));
 	}
 
 	Errors
 }
 
-/// Checks Maintain Rest invocation source text for raw Rest verbs and raw flag literals.
-pub fn Check_Source(Path:&str, Text:&str) -> Vec<String> {
-
-	let mut Errors:Vec<String> = Vec::new();
+/// Checks Maintain Rest invocation source text for raw Rest verbs and raw flag
+/// literals.
+pub fn Check_Source(Path: &str, Text: &str) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
 	let Verbs = Rest::CLI::Parser::Registry::Verb_Names();
 
@@ -235,9 +244,9 @@ pub fn Check_Source(Path:&str, Text:&str) -> Vec<String> {
 	Errors
 }
 
-/// Runs the Rest CLI registry projection, prepublish script and Maintain call-site gates.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+/// Runs the Rest CLI registry projection, prepublish script and Maintain
+/// call-site gates.
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("rest-cli-registry");
@@ -267,10 +276,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		},
 
-		Err(Why) => Out.Error("prepublish-script", &format!("cannot read {Prepublish_Script}: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"prepublish-script",
+				&format!("cannot read {Prepublish_Script}: {Why}"),
+			)
+		},
 	}
 
-	let mut Call_Errors:Vec<String> = Vec::new();
+	let mut Call_Errors: Vec<String> = Vec::new();
 
 	for Relative in Rest_Call_Sites {
 		let Path = Root.join(Relative);
@@ -278,12 +292,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		match std::fs::read_to_string(&Path) {
 			Ok(Text) => Call_Errors.extend(Check_Source(Relative, &Text)),
 
-			Err(Why) => Call_Errors.push(format!("rest-cli-registry: cannot read {Relative}: {Why}")),
+			Err(Why) => {
+				Call_Errors.push(format!(
+					"rest-cli-registry: cannot read {Relative}: {Why}"
+				))
+			},
 		}
 	}
 
 	if Call_Errors.is_empty() {
-		Out.Pass("rest-callsites", &format!("{} Maintain Rest call site(s) use the typed Rest CLI registry projection", Rest_Call_Sites.len()));
+		Out.Pass(
+			"rest-callsites",
+			&format!(
+				"{} Maintain Rest call site(s) use the typed Rest CLI registry projection",
+				Rest_Call_Sites.len()
+			),
+		);
 	} else {
 		for Error in Call_Errors {
 			Out.Error("rest-callsites", &Error);
@@ -299,7 +323,8 @@ mod Test {
 
 	#[test]
 	fn PositiveControl_Generated_Script_And_Registered_Calls_Pass() {
-		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script().expect("render script");
+		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script()
+			.expect("render script");
 
 		assert!(Check_Script(&Script).is_empty());
 
@@ -307,8 +332,10 @@ mod Test {
 	}
 
 	#[test]
-	fn NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected() {
-		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script().expect("render script");
+	fn NegativeControl_Unregistered_Compile_Flag_And_Raw_Rest_Verb_Are_Rejected()
+	 {
+		let Script = Rest::CLI::Parser::Registry::Render_Prepublish_Script()
+			.expect("render script");
 
 		let Bad_Flag = Script.replace("--Parallel", "--Unregistered");
 
@@ -318,13 +345,31 @@ mod Test {
 
 		assert!(!Check_Script(&Bad_Verb).is_empty());
 
-		assert!(!Check_Source("Sample.rs", "fn F() { let _ = \"Fact\"; }").is_empty());
+		assert!(
+			!Check_Source("Sample.rs", "fn F() { let _ = \"Fact\"; }")
+				.is_empty()
+		);
 
-		assert!(!Check_Source("Sample.rs", "fn F() { let _ = \"--Input\"; }").is_empty());
+		assert!(
+			!Check_Source("Sample.rs", "fn F() { let _ = \"--Input\"; }")
+				.is_empty()
+		);
 
-		assert!(!Check_Source("Sample.rs", "fn F() { let _ = \"--Unregistered\"; }").is_empty());
+		assert!(
+			!Check_Source(
+				"Sample.rs",
+				"fn F() { let _ = \"--Unregistered\"; }"
+			)
+			.is_empty()
+		);
 
-		assert!(Check_Source("Sample.rs", "// \"Fact\" and \"--Input\" in comments are ignored").is_empty());
+		assert!(
+			Check_Source(
+				"Sample.rs",
+				"// \"Fact\" and \"--Input\" in comments are ignored"
+			)
+			.is_empty()
+		);
 	}
 }
 

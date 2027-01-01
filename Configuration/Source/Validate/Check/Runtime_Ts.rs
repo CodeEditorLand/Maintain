@@ -34,7 +34,6 @@
 //!   dependency edge that reaches them but their own manifests are not read.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{
 	Options,
 	Parse,
@@ -52,52 +51,38 @@ use ::ValidateModel::{
 };
 
 /// Client trees scanned for runtime TS compile/parse APIs.
-const Client_Roots:&[&str] = &[
+const Client_Roots: &[&str] = &[
 	"Element/Sky/Source",
-
 	"Element/Sky/Public",
-
 	"Element/Wind/Source",
-
 	"Element/Worker/Source",
-
 	"Element/Cocoon/Source",
 ];
 
 /// Package manifests whose runtime dependencies must not ship TypeScript.
-const Runtime_Packages:&[&str] = &[
+const Runtime_Packages: &[&str] = &[
 	"Element/Sky/package.json",
-
 	"Element/Wind/package.json",
-
 	"Element/Worker/package.json",
-
 	"Element/Cocoon/package.json",
-
 	"Element/Rest/package.json",
 ];
 
 /// Crates whose job is parsing/transpiling/type-checking TypeScript.
-fn Is_Parser_Family(Name:&str) -> bool {
-
+fn Is_Parser_Family(Name: &str) -> bool {
 	Name.starts_with("oxc_")
-
 		|| Name.starts_with("tsrs_")
-
 		|| matches!(
 			Name,
-
 			"Compile" | "Eliminate" | "Style" | "Syntactic" | "Typecheck"
 		)
 }
 
-fn Is_Astro(Path:&std::path::Path) -> bool {
-
+fn Is_Astro(Path: &std::path::Path) -> bool {
 	Path.extension().and_then(|Each| Each.to_str()) == Some("astro")
 }
 
-fn Is_Test_File(Name:&str) -> bool {
-
+fn Is_Test_File(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	for Marker in [".test.", ".spec."] {
@@ -111,7 +96,6 @@ fn Is_Test_File(Name:&str) -> bool {
 
 			let Rest =
 				match Rest.strip_prefix('j').or_else(|| Rest.strip_prefix('t'))
-
 				{
 					Some(Rest) => Rest,
 
@@ -133,8 +117,7 @@ fn Is_Test_File(Name:&str) -> bool {
 	false
 }
 
-fn Is_Runtime_Test_Rs(Name:&str) -> bool {
-
+fn Is_Runtime_Test_Rs(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	if !Lower.ends_with(".rs") {
@@ -146,21 +129,15 @@ fn Is_Runtime_Test_Rs(Name:&str) -> bool {
 	Stem == "test"
 		|| Stem == "tests"
 		|| Stem.ends_with("_test")
-
 		|| Stem.ends_with("_tests")
-
 		|| Stem.ends_with("-test")
-
 		|| Stem.ends_with("-tests")
-
 		|| Stem.ends_with(".test")
-
 		|| Stem.ends_with(".tests")
 }
 
 /// Run the runtime TypeScript checks; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("runtime-ts");
@@ -169,7 +146,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Root_Cargo_Path = Root.join("Cargo.toml");
 
-	let mut Root_Cargo:Option<toml::Value> = None;
+	let mut Root_Cargo: Option<toml::Value> = None;
 
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path) {
@@ -185,14 +162,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let mut Alias_To_Package:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Alias_To_Package: BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Dependencies) = Root_Cargo
 		.as_ref()
 		.and_then(|Manifest| Manifest.get("workspace"))
 		.and_then(|Workspace| Workspace.get("dependencies"))
 		.and_then(toml::Value::as_table)
-
 	{
 		for (Alias, Spec) in Dependencies {
 			let Package_Name = Spec
@@ -205,7 +181,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let Members:Vec<String> = Root_Cargo
+	let Members: Vec<String> = Root_Cargo
 		.as_ref()
 		.and_then(|Manifest| Manifest.get("workspace"))
 		.and_then(|Workspace| Workspace.get("members"))
@@ -219,7 +195,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		})
 		.unwrap_or_default();
 
-	let mut Crates:BBTreeMap<String, (BBTreeSet<String>, String)> =
+	let mut Crates: BBTreeMap<String, (BBTreeSet<String>, String)> =
 		BBTreeMap::new();
 
 	for Member in &Members {
@@ -234,7 +210,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		};
 
 		let Manifest = match Parse::TOML(&Text, &format!("{Member}/Cargo.toml"))
-
 		{
 			Ok(Value) => Value,
 
@@ -250,14 +225,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			.and_then(|Package| Package.get("name"))
 			.and_then(toml::Value::as_str)
 			.map(str::to_string)
-
 		else {
 			continue;
 		};
 
-		let mut Normal_Deps:BBTreeSet<String> = BBTreeSet::new();
+		let mut Normal_Deps: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Tables:Vec<&toml::Value> = Vec::new();
+		let mut Tables: Vec<&toml::Value> = Vec::new();
 
 		if let Some(Table) = Manifest.get("dependencies") {
 			Tables.push(Table);
@@ -265,7 +239,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		if let Some(Targets) =
 			Manifest.get("target").and_then(toml::Value::as_table)
-
 		{
 			for Target in Targets.values() {
 				if let Some(Table) = Target.get("dependencies") {
@@ -297,17 +270,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Crates.contains_key(Start) {
 		Report.Error(
 			"Element/Mountain is a workspace member",
-
 			"'Mountain' not found in Cargo.toml [workspace].members",
 		);
 	} else {
-		let mut Parents:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Parents: BBTreeMap<String, String> = BBTreeMap::new();
 
-		let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+		let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 		Seen.insert(Start.to_string());
 
-		let mut Queue:std::collections::VecDeque<String> =
+		let mut Queue: std::collections::VecDeque<String> =
 			std::collections::VecDeque::new();
 
 		Queue.push_back(Start.to_string());
@@ -328,14 +300,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		}
 
-		let mut Parser_Hits:Vec<(String, Vec<String>)> = Vec::new();
+		let mut Parser_Hits: Vec<(String, Vec<String>)> = Vec::new();
 
 		for Name in &Seen {
 			if !Is_Parser_Family(Name) {
 				continue;
 			}
 
-			let mut Chain:Vec<String> = Vec::new();
+			let mut Chain: Vec<String> = Vec::new();
 
 			let mut At = Name.clone();
 
@@ -378,10 +350,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Info(
 			"dependency closure",
-
 			&format!(
 				"{} crate(s) reachable from Mountain through normal [dependencies]",
-
 				Seen.len()
 			),
 		);
@@ -391,33 +361,27 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Runtime_Source = Root.join("Element/Mountain/Configuration/Source");
 
-	let mut Runtime_Findings:Vec<(String, String, bool, bool, String, usize)> =
+	let mut Runtime_Findings: Vec<(String, String, bool, bool, String, usize)> =
 		Vec::new();
 
-	let Ignore_Test = |Name:&str| Is_Runtime_Test_Rs(Name);
+	let Ignore_Test = |Name: &str| Is_Runtime_Test_Rs(Name);
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:&[
+		Ignore_Directories: &[
 			"Target",
-
 			"node_modules",
-
 			"Generated",
-
 			"Test",
-
 			"Tests",
-
 			"tests",
-
 			"Documentation",
 		],
 
-		Ignore_File:Some(&Ignore_Test),
+		Ignore_File: Some(&Ignore_Test),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	let Runtime_Candidates = Walk(&Runtime_Source, &Walk_Options);
@@ -425,43 +389,43 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// Each runtime Rust source file is parsed independently; scan concurrently
 	// on the shared Maintain pool and fold in walk order below so findings and
 	// parse warnings keep the exact sequential order.
-	let Runtime_Scans:Vec<
-		Option<Result<Vec<(String, String, bool, bool, String, usize)>, String>>,
-
+	let Runtime_Scans: Vec<
+		Option<
+			Result<Vec<(String, String, bool, bool, String, usize)>, String>,
+		>,
 	> = ::Runtime::Pool::Ordered::Fn::Fn(&Runtime_Candidates, |File| {
 		let Relative = Relative_To(&Root, File);
 
 		let Scan = match Read_Text(File) {
-			Ok(Text) => Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
-				Ok(Hits) => Ok(Hits
-					.into_iter()
-					.map(|Hit| {
-						let Is_Debug_Host = Relative
-							.contains("/Binary/Host/Debug/")
+			Ok(Text) => {
+				Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
+					Ok(Hits) => {
+						Ok(Hits
+							.into_iter()
+							.map(|Hit| {
+								let Is_Debug_Host = Relative
+									.contains("/Binary/Host/Debug/")
+									|| Relative
+										.contains("/Binary/Host/DebugREPL/");
 
-							|| Relative.contains("/Binary/Host/DebugREPL/");
+								let Is_Wrapper =
+									Relative.ends_with("/Library/Script.rs");
 
-						let Is_Wrapper =
-							Relative.ends_with("/Library/Script.rs");
+								(
+									Hit.ID,
+									Relative.clone(),
+									Is_Debug_Host,
+									Is_Wrapper,
+									Relative.clone(),
+									Hit.Line,
+								)
+							})
+							.collect())
+					},
 
-						(
-							Hit.ID,
-
-							Relative.clone(),
-
-							Is_Debug_Host,
-
-							Is_Wrapper,
-
-							Relative.clone(),
-
-							Hit.Line,
-						)
-					})
-					.collect()),
-
-				Err(Error) => Err(format!("{Relative}: {Error}")),
-			}),
+					Err(Error) => Err(format!("{Relative}: {Error}")),
+				})
+			},
 
 			Err(_) => None,
 		};
@@ -477,36 +441,32 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				match Read_Text(File) {
 					Ok(Text) => {
 						Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
-							Ok(Hits) => Ok(Hits
-								.into_iter()
-								.map(|Hit| {
-									let Is_Debug_Host = Relative
-										.contains("/Binary/Host/Debug/")
+							Ok(Hits) => {
+								Ok(Hits
+									.into_iter()
+									.map(|Hit| {
+										let Is_Debug_Host = Relative
+											.contains("/Binary/Host/Debug/")
+											|| Relative.contains(
+												"/Binary/Host/DebugREPL/",
+											);
 
-										|| Relative.contains("/Binary/Host/DebugREPL/");
+										let Is_Wrapper = Relative
+											.ends_with("/Library/Script.rs");
 
-									let Is_Wrapper = Relative
-										.ends_with("/Library/Script.rs");
-
-									(
-										Hit.ID,
-
-										Relative.clone(),
-
-										Is_Debug_Host,
-
-										Is_Wrapper,
-
-										Relative.clone(),
-
-										Hit.Line,
-									)
-								})
-								.collect()),
-
-							Err(Error) => {
-								Err(format!("{Relative}: {Error}"))
+										(
+											Hit.ID,
+											Relative.clone(),
+											Is_Debug_Host,
+											Is_Wrapper,
+											Relative.clone(),
+											Hit.Line,
+										)
+									})
+									.collect())
 							},
+
+							Err(Error) => Err(format!("{Relative}: {Error}")),
 						})
 					},
 
@@ -524,16 +484,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		match Outcome {
 			Ok(Hits) => Runtime_Findings.extend(Hits),
 
-			Err(Error) => {
-				Report.Warn("runtime source parse skipped", &Error)
-			},
+			Err(Error) => Report.Warn("runtime source parse skipped", &Error),
 		}
 	}
 
 	if Runtime_Findings.is_empty() {
 		Report.Pass(
 			"Mountain runtime source has no TypeScript parse/bind/transpile call sites",
-
 			"",
 		);
 	} else {
@@ -545,7 +502,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if *Is_Debug_Host {
 				Report.Warn(
 					"debug-host runtime TypeScript bind",
-
 					&format!(
 						"{Where}: confirm this module is cfg-gated out of product builds"
 					),
@@ -561,7 +517,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else {
 				Report.Error(
 					"runtime TypeScript parse/bind/transpile in product runtime source",
-
 					&Where,
 				);
 			}
@@ -570,41 +525,34 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 3. Client runtime modules and package dependencies ----------------
 
-	let mut Client_Violations:Vec<String> = Vec::new();
+	let mut Client_Violations: Vec<String> = Vec::new();
 
-	let mut Client_Files:usize = 0;
+	let mut Client_Files: usize = 0;
 
-	let Ignore_Client = |Name:&str| Is_Test_File(Name);
+	let Ignore_Client = |Name: &str| Is_Test_File(Name);
 
 	let Client_Walk_Options = Walk_Options {
-		Extensions:Some(&[
+		Extensions: Some(&[
 			".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro",
 		]),
 
-		Ignore_Directories:&[
+		Ignore_Directories: &[
 			"Target",
-
 			"node_modules",
-
 			"Generated",
-
 			"Test",
-
 			"TestHarness",
-
 			"tests",
-
 			"dist",
-
 			"Documentation",
 		],
 
-		Ignore_File:Some(&Ignore_Client),
+		Ignore_File: Some(&Ignore_Client),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Client_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Client_Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Root_Relative in Client_Roots {
 		let Directory = Root.join(Root_Relative);
@@ -621,60 +569,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// Each client module is parsed independently; scan concurrently on the
 	// shared Maintain pool and fold in walk order below so violation rows,
 	// parsed counts and parse warnings keep the exact sequential order.
-	let Client_Scans:Vec<Option<(Vec<String>, Option<String>)>> =
-		::Runtime::Pool::Ordered::Fn::Fn(&Client_Candidates, |(Relative, File)| {
-			let Scan = match Read_Text(File) {
-				Ok(Text) => {
-					let (Parse_Text, Parse_Path) = match Is_Astro(File) {
-						true => {
-							(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
-						},
-
-						false => (Text.clone(), Relative.clone()),
-					};
-
-					Some(
-						match Parse::Extract_Runtime_Ts_Hits(&Parse_Text, &Parse_Path)
-						{
-							Ok(Hits) => (
-								Hits.into_iter()
-									.map(|Hit| {
-										format!(
-											"{Relative}:{} {}",
-
-											Line_At(&Parse_Text, Hit.Index),
-
-											Hit.ID
-										)
-									})
-									.collect(),
-
-								None,
-							),
-
-							Err(Error) => {
-								(Vec::new(), Some(format!("{Relative}: {Error}")))
-							},
-						},
-					)
-				},
-
-				Err(_) => None,
-			};
-
-			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
-		})
-		.unwrap_or_else(|_| {
-			Client_Candidates
-				.iter()
-				.map(|(Relative, File)| match Read_Text(File) {
+	let Client_Scans: Vec<Option<(Vec<String>, Option<String>)>> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&Client_Candidates,
+			|(Relative, File)| {
+				let Scan = match Read_Text(File) {
 					Ok(Text) => {
 						let (Parse_Text, Parse_Path) = match Is_Astro(File) {
-							true => (
-								Parse::Astro_Masked(&Text),
-
-								String::from("AstroFile.ts"),
-							),
+							true => {
+								(
+									Parse::Astro_Masked(&Text),
+									String::from("AstroFile.ts"),
+								)
+							},
 
 							false => (Text.clone(), Relative.clone()),
 						};
@@ -682,35 +589,97 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						Some(
 							match Parse::Extract_Runtime_Ts_Hits(
 								&Parse_Text,
-
 								&Parse_Path,
 							) {
-								Ok(Hits) => (
-									Hits.into_iter()
-										.map(|Hit| {
-											format!(
-												"{Relative}:{} {}",
+								Ok(Hits) => {
+									(
+										Hits.into_iter()
+											.map(|Hit| {
+												format!(
+													"{Relative}:{} {}",
+													Line_At(
+														&Parse_Text,
+														Hit.Index
+													),
+													Hit.ID
+												)
+											})
+											.collect(),
+										None,
+									)
+								},
 
-												Line_At(&Parse_Text, Hit.Index),
-
-												Hit.ID
-											)
-										})
-										.collect(),
-
-									None,
-								),
-
-								Err(Error) => (
-									Vec::new(),
-
-									Some(format!("{Relative}: {Error}")),
-								),
+								Err(Error) => {
+									(
+										Vec::new(),
+										Some(format!("{Relative}: {Error}")),
+									)
+								},
 							},
 						)
 					},
 
 					Err(_) => None,
+				};
+
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan)
+			},
+		)
+		.unwrap_or_else(|_| {
+			Client_Candidates
+				.iter()
+				.map(|(Relative, File)| {
+					match Read_Text(File) {
+						Ok(Text) => {
+							let (Parse_Text, Parse_Path) = match Is_Astro(File)
+							{
+								true => {
+									(
+										Parse::Astro_Masked(&Text),
+										String::from("AstroFile.ts"),
+									)
+								},
+
+								false => (Text.clone(), Relative.clone()),
+							};
+
+							Some(
+								match Parse::Extract_Runtime_Ts_Hits(
+									&Parse_Text,
+									&Parse_Path,
+								) {
+									Ok(Hits) => {
+										(
+											Hits.into_iter()
+												.map(|Hit| {
+													format!(
+														"{Relative}:{} {}",
+														Line_At(
+															&Parse_Text,
+															Hit.Index
+														),
+														Hit.ID
+													)
+												})
+												.collect(),
+											None,
+										)
+									},
+
+									Err(Error) => {
+										(
+											Vec::new(),
+											Some(format!(
+												"{Relative}: {Error}"
+											)),
+										)
+									},
+								},
+							)
+						},
+
+						Err(_) => None,
+					}
 				})
 				.collect()
 		});
@@ -731,9 +700,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"client runtime modules were scanned for TypeScript parsing APIs",
-
 		Client_Files > 0,
-
 		&format!("{Client_Files} file(s) scanned"),
 	);
 
@@ -747,7 +714,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Violation in &Client_Violations {
 			Report.Error(
 				"runtime TypeScript compile/parse in client module",
-
 				Violation,
 			);
 		}
@@ -773,7 +739,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let Dependencies =
 			Parsed.get("dependencies").and_then(serde_json::Value::as_object);
 
-		let Offenders:Vec<&str> =
+		let Offenders: Vec<&str> =
 			["typescript", "@babel/parser", "@swc/core", "esbuild"]
 				.iter()
 				.copied()

@@ -1,11 +1,10 @@
 //! # Script::Command::Profile::Query::List: List every build profile the configuration declares.
 
 /// List every build profile the configuration declares.
-pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(LandRoot: &Path) -> ErrorResultType<()> {
 	let Config = crate::Script::Command::Profile::Source::Load::Fn(LandRoot)?;
 
-	let mut Names:Vec<&String> = Config.Profiles.keys().collect();
+	let mut Names: Vec<&String> = Config.Profiles.keys().collect();
 
 	Names.sort();
 
@@ -20,11 +19,8 @@ pub(crate) fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
 
 		println!(
 			"  {:<24} - {} [{}]",
-
 			Name,
-
 			Entry.Description.as_deref().unwrap_or("-"),
-
 			Entry.Workbench.as_deref().unwrap_or("-")
 		);
 	}

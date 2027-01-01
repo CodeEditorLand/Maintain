@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Print the review worklist: proposed candidates and unclaimed mined motifs.
-pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(Store: Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -26,21 +25,18 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 
 	let Candidates = M!(Store::Knowledge::Candidate::Read(Path) |> Default);
 
-	let Proposed:Vec<_> =
+	let Proposed: Vec<_> =
 		Candidates.iter().filter(|Each| Each.Status == "Proposed").collect();
 
 	println!(
 		"review: {} proposed, {} admitted candidate(s)",
-
 		Proposed.len(),
-
 		Candidates.iter().filter(|Each| Each.Status == "Admitted").count()
 	);
 
 	for Each in &Proposed {
 		println!(
 			"  {:<28} kind={:<8} score={} subject={} gate={}",
-
 			Each.ID, Each.Kind, Each.Score, Each.Subject, Each.Gate
 		);
 	}
@@ -56,7 +52,6 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 	for Each in &Open {
 		println!(
 			"  {:<32} count={} modules={} sample={}",
-
 			Each.Motif, Each.Count, Each.Modules, Each.Sample
 		);
 	}
@@ -65,5 +60,4 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

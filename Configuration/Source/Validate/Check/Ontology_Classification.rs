@@ -3,131 +3,118 @@
 //! ## Contract
 //!
 //! - Canonical owner: the Canonical Type Ontology layer lives inside the
-//!   Container/Carrier algebra (domain-neutral Substrate core, re-exported by the
-//!   canonical Common owner): `TypeID`, `FamilyID`, `TypeDescriptor`, `TypeRegistry`,
-//!   `TypeGraph`, `TypeRelation`, `TypeInstance`, `TypeSchema`, `TypeField`,
-//!   `TypeLink`, `TypeRole`, `Capability`, `MetaType`, `TypeFamily`, `TypeCategory`,
-//!   `UniversalType`.
+//!   Container/Carrier algebra (domain-neutral Substrate core, re-exported by
+//!   the canonical Common owner): `TypeID`, `FamilyID`, `TypeDescriptor`,
+//!   `TypeRegistry`, `TypeGraph`, `TypeRelation`, `TypeInstance`, `TypeSchema`,
+//!   `TypeField`, `TypeLink`, `TypeRole`, `Capability`, `MetaType`,
+//!   `TypeFamily`, `TypeCategory`, `UniversalType`.
 //! - `TypeDescriptor` is a Container row with typed fields/facets/relations; no
 //!   stringly `HashMap<String, String>` property bag is allowed anywhere in the
 //!   Ontology owner.
 //! - Relations are `Link<R>` edges over closed `TypeRelation` markers (`IsA`,
 //!   `InstanceOf`, `DerivedFrom`, `EmanatesFrom`, `Contains`, `PartOf`,
 //!   `TransformsInto`, `DependsOn`, `EquivalentTo`, `Opposes`, `References`,
-//!   `RefersTo`, `Issues`, `Describes`, `StoredIn`, `Notifies`, plus `Provides`,
-//!   `Requires`, `MapsTo`, `Generates`, `Checks`, `Resolves`); no inheritance tree
-//!   (classification by family/category/role/capability facets, depth <= 1).
+//!   `RefersTo`, `Issues`, `Describes`, `StoredIn`, `Notifies`, plus
+//!   `Provides`, `Requires`, `MapsTo`, `Generates`, `Checks`, `Resolves`); no
+//!   inheritance tree (classification by family/category/role/capability
+//!   facets, depth <= 1).
 //! - Closed classification labels: `MetaType` (`Entity`, `Process`, `State`,
 //!   `Event`, `Relation`, `Property`, `Structure`, `Function`, `Constraint`,
-//!   `Modality`, `Information`, `Semantic`, `Cognitive`); `TypeRole` (`Container`,
-//!   `Contained`, `Origin`, `Manifestation`, `Observer`, `Communicator`,
-//!   `Recipient`, `Actor`, `Subject`); `Capability` (`Contain`, `Store`, `Organize`,
-//!   `Notify`, `Announce`, `Transform`, `Separate`, `Generate`, `Observe`,
-//!   `Reference`).
-//! - The migration manifest is typed (no JSON manifest under the Ontology owner).
-//! - Closed classification labels are read from the canonical `MetaType`, `TypeFamily`,
-//!   `TypeRole`, `Capability` and `TypeRelation` closed families and Link-based relations
-//!   are proven through the typed `TypeLink<R>` alias; no lexical label or `Link<`
-//!   token scan exists.
-//! - `Check_Classification_Rows` enforces closed classification labels, non-empty
-//!   families/roles/capabilities, Link-based relations, no stringly properties and
-//!   no inheritance tree; covered by the generated VerificationMatrix coverage row
-//!   `ontology-classification`; negative controls live in the module tests.
+//!   `Modality`, `Information`, `Semantic`, `Cognitive`); `TypeRole`
+//!   (`Container`, `Contained`, `Origin`, `Manifestation`, `Observer`,
+//!   `Communicator`, `Recipient`, `Actor`, `Subject`); `Capability` (`Contain`,
+//!   `Store`, `Organize`, `Notify`, `Announce`, `Transform`, `Separate`,
+//!   `Generate`, `Observe`, `Reference`).
+//! - The migration manifest is typed (no JSON manifest under the Ontology
+//!   owner).
+//! - Closed classification labels are read from the canonical `MetaType`,
+//!   `TypeFamily`, `TypeRole`, `Capability` and `TypeRelation` closed families
+//!   and Link-based relations are proven through the typed `TypeLink<R>` alias;
+//!   no lexical label or `Link<` token scan exists.
+//! - `Check_Classification_Rows` enforces closed classification labels,
+//!   non-empty families/roles/capabilities, Link-based relations, no stringly
+//!   properties and no inheritance tree; covered by the generated
+//!   VerificationMatrix coverage row `ontology-classification`; negative
+//!   controls live in the module tests.
 //!
 //! ## Limits
 //!
-//! - Static source scan of the Ontology owner plus pure typed classification-row
-//!   checks; no compile, regeneration or runtime probe.
+//! - Static source scan of the Ontology owner plus pure typed
+//!   classification-row checks; no compile, regeneration or runtime probe.
 
 /// Canonical directories scanned for the Ontology owner.
-const Canonical_Roots:&[&str] =
+const Canonical_Roots: &[&str] =
 	&["Substrate", "Element/Common/Configuration/Source"];
 
-/// Scopes whose real `.rs` module files must be covered by the migration module inventory.
-const Coverage_Scopes:&[&str] = &[
+/// Scopes whose real `.rs` module files must be covered by the migration module
+/// inventory.
+const Coverage_Scopes: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Validate/",
-
 	"Substrate/Factory/Source/",
 ];
 
-/// Parent module routers outside a coverage scope that declare children inside one.
-const Coverage_Routers:&[&str] = &["Element/Maintain/Configuration/Source/Validate.rs"];
+/// Parent module routers outside a coverage scope that declare children inside
+/// one.
+const Coverage_Routers: &[&str] =
+	&["Element/Maintain/Configuration/Source/Validate.rs"];
 
 /// Required Canonical Type Ontology symbols.
-pub const Required_Symbols:&[&str] = &[
+pub const Required_Symbols: &[&str] = &[
 	"TypeID",
-
 	"FamilyID",
-
 	"TypeDescriptor",
-
 	"TypeRegistry",
-
 	"TypeGraph",
-
 	"TypeRelation",
-
 	"TypeInstance",
-
 	"TypeSchema",
-
 	"TypeField",
-
 	"TypeLink",
-
 	"TypeRole",
-
 	"Capability",
-
 	"MetaType",
-
 	"TypeFamily",
-
 	"TypeCategory",
-
 	"UniversalType",
 ];
 
 /// One classification row for a type descriptor.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClassificationRow {
-
 	/// Type name (canonical TypeID label).
-	pub TypeName:String,
+	pub TypeName: String,
 
 	/// TypeFamily labels (closed).
-	pub Families:Vec<String>,
+	pub Families: Vec<String>,
 
 	/// TypeCategory labels.
-	pub Categories:Vec<String>,
+	pub Categories: Vec<String>,
 
 	/// TypeRole labels (closed).
-	pub Roles:Vec<String>,
+	pub Roles: Vec<String>,
 
 	/// Capability labels (closed).
-	pub Capabilities:Vec<String>,
+	pub Capabilities: Vec<String>,
 
 	/// MetaType label (closed).
-	pub Meta_Type:String,
+	pub Meta_Type: String,
 
 	/// Whether the descriptor uses a stringly property bag.
-	pub Stringly_Properties:bool,
+	pub Stringly_Properties: bool,
 
 	/// Whether every relation is a Link<R> edge.
-	pub Relation_Link_Based:bool,
+	pub Relation_Link_Based: bool,
 
 	/// Inheritance depth; values above 1 are an inheritance tree.
-	pub Inheritance_Depth:u32,
+	pub Inheritance_Depth: u32,
 }
 
-/// Compile-time proof that canonical ontology relations are `TypeLink<R> = Link<R>` edges.
+/// Compile-time proof that canonical ontology relations are `TypeLink<R> =
+/// Link<R>` edges.
 fn Relations_Are_Link_Based() -> bool {
-
 	let Link = TypeLink::<Contains>::New(
 		String::from("Type:A"),
-
 		String::from("Type:B"),
-
 		String::from("relation"),
 	);
 
@@ -137,25 +124,26 @@ fn Relations_Are_Link_Based() -> bool {
 }
 
 /// Enforces the Canonical Type Ontology classification laws over typed rows.
-pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
+pub fn Check_Classification_Rows(Rows: &[ClassificationRow]) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Errors:Vec<String> = Vec::new();
-
-	let Meta_Type_Labels:Vec<&'static str> =
+	let Meta_Type_Labels: Vec<&'static str> =
 		MetaType::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
 
-	let Family_Labels:Vec<&'static str> =
+	let Family_Labels: Vec<&'static str> =
 		TypeFamily::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
 
-	let Role_Labels:Vec<&'static str> =
+	let Role_Labels: Vec<&'static str> =
 		TypeRole::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
 
-	let Capability_Labels:Vec<&'static str> =
+	let Capability_Labels: Vec<&'static str> =
 		Capability::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
 
 	for Row in Rows {
 		if Row.TypeName.trim().is_empty() {
-			Errors.push(String::from("ontology-classification: classification row has an empty TypeName"));
+			Errors.push(String::from(
+				"ontology-classification: classification row has an empty TypeName",
+			));
 
 			continue;
 		}
@@ -163,7 +151,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		if !Meta_Type_Labels.contains(&Row.Meta_Type.as_str()) {
 			Errors.push(format!(
 				"ontology-classification: `{}` MetaType `{}` is not closed",
-
 				Row.TypeName, Row.Meta_Type
 			));
 		}
@@ -171,7 +158,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		if Row.Families.is_empty() {
 			Errors.push(format!(
 				"ontology-classification: `{}` declares no TypeFamily",
-
 				Row.TypeName
 			));
 		}
@@ -180,7 +166,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 			if !Family_Labels.contains(&Family.as_str()) {
 				Errors.push(format!(
 					"ontology-classification: `{}` TypeFamily `{Family}` is not closed",
-
 					Row.TypeName
 				));
 			}
@@ -189,7 +174,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		if Row.Categories.is_empty() {
 			Errors.push(format!(
 				"ontology-classification: `{}` declares no TypeCategory",
-
 				Row.TypeName
 			));
 		}
@@ -197,7 +181,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		if Row.Roles.is_empty() {
 			Errors.push(format!(
 				"ontology-classification: `{}` declares no TypeRole",
-
 				Row.TypeName
 			));
 		}
@@ -206,7 +189,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 			if !Role_Labels.contains(&Role.as_str()) {
 				Errors.push(format!(
 					"ontology-classification: `{}` TypeRole `{Role}` is not closed",
-
 					Row.TypeName
 				));
 			}
@@ -215,7 +197,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		if Row.Capabilities.is_empty() {
 			Errors.push(format!(
 				"ontology-classification: `{}` declares no Capability",
-
 				Row.TypeName
 			));
 		}
@@ -224,7 +205,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 			if !Capability_Labels.contains(&Capability.as_str()) {
 				Errors.push(format!(
 					"ontology-classification: `{}` Capability `{Capability}` is not closed",
-
 					Row.TypeName
 				));
 			}
@@ -241,7 +221,6 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		if !Row.Relation_Link_Based {
 			Errors.push(format!(
 				"ontology-classification: `{}` relations are not Link<R> edges",
-
 				Row.TypeName
 			));
 		}
@@ -259,15 +238,13 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 }
 
 /// Runs the Canonical Type Ontology classification and migration gates.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("ontology-classification");
 
-	let Filter = |Relative:&str| {
+	let Filter = |Relative: &str| {
 		!Is_Test_Path(Relative)
-
 			&& (Relative.contains("Ontology")
 				|| Relative.contains("TypeDescriptor")
 				|| Relative.contains("TypeRegistry")
@@ -295,11 +272,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		return Out;
 	}
 
-	let mut Rows:Vec<ClassificationRow> = Vec::new();
+	let mut Rows: Vec<ClassificationRow> = Vec::new();
 
-	let Stringly_Files:Vec<&SourceFile> = Files
+	let Stringly_Files: Vec<&SourceFile> = Files
 		.iter()
-		.filter(|Each| !Is_Generated(&Each.Text) && Has_Stringly_Map(&Each.Text))
+		.filter(|Each| {
+			!Is_Generated(&Each.Text) && Has_Stringly_Map(&Each.Text)
+		})
 		.collect();
 
 	let Link_Based = Relations_Are_Link_Based();
@@ -324,21 +303,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Reexported {
 			Out.Error(
 				"ontology-reexport",
-
-				&format!("Ontology symbol `{Symbol}` is not re-exported by the canonical owner"),
+				&format!(
+					"Ontology symbol `{Symbol}` is not re-exported by the canonical owner"
+				),
 			);
 		}
 
 		Rows.push(ClassificationRow {
-			TypeName:(*Symbol).to_string(),
-			Families:vec![String::from("Structure")],
-			Categories:vec![String::from("Structure")],
-			Roles:vec![String::from("Container")],
-			Capabilities:vec![String::from("Contain")],
-			Meta_Type:String::from("Structure"),
-			Stringly_Properties:false,
-			Relation_Link_Based:Link_Based,
-			Inheritance_Depth:0,
+			TypeName: (*Symbol).to_string(),
+			Families: vec![String::from("Structure")],
+			Categories: vec![String::from("Structure")],
+			Roles: vec![String::from("Container")],
+			Capabilities: vec![String::from("Contain")],
+			Meta_Type: String::from("Structure"),
+			Stringly_Properties: false,
+			Relation_Link_Based: Link_Based,
+			Inheritance_Depth: 0,
 		});
 	}
 
@@ -346,22 +326,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		MetaType::Enum::ALL
 			.iter()
 			.all(|Each| MetaType::Enum::From_Str(Each.As_Str()) == Some(*Each)),
-
-		TypeFamily::Enum::ALL
-			.iter()
-			.all(|Each| TypeFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)),
-
+		TypeFamily::Enum::ALL.iter().all(|Each| {
+			TypeFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)
+		}),
 		TypeRole::Enum::ALL
 			.iter()
 			.all(|Each| TypeRole::Enum::From_Str(Each.As_Str()) == Some(*Each)),
-
-		Capability::Enum::ALL
-			.iter()
-			.all(|Each| Capability::Enum::From_Str(Each.As_Str()) == Some(*Each)),
-
-		TypeRelation::Enum::ALL
-			.iter()
-			.all(|Each| TypeRelation::Enum::From_Str(Each.As_Str()) == Some(*Each)),
+		Capability::Enum::ALL.iter().all(|Each| {
+			Capability::Enum::From_Str(Each.As_Str()) == Some(*Each)
+		}),
+		TypeRelation::Enum::ALL.iter().all(|Each| {
+			TypeRelation::Enum::From_Str(Each.As_Str()) == Some(*Each)
+		}),
 	]
 	.iter()
 	.all(|Each| *Each);
@@ -376,29 +352,29 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	for File in &Stringly_Files {
 		Rows.push(ClassificationRow {
-			TypeName:File.Relative.clone(),
-			Families:vec![String::from("Structure")],
-			Categories:vec![String::from("Structure")],
-			Roles:vec![String::from("Container")],
-			Capabilities:vec![String::from("Contain")],
-			Meta_Type:String::from("Structure"),
-			Stringly_Properties:true,
-			Relation_Link_Based:Link_Based,
-			Inheritance_Depth:0,
+			TypeName: File.Relative.clone(),
+			Families: vec![String::from("Structure")],
+			Categories: vec![String::from("Structure")],
+			Roles: vec![String::from("Container")],
+			Capabilities: vec![String::from("Contain")],
+			Meta_Type: String::from("Structure"),
+			Stringly_Properties: true,
+			Relation_Link_Based: Link_Based,
+			Inheritance_Depth: 0,
 		});
 	}
 
 	if !Link_Based {
 		Rows.push(ClassificationRow {
-			TypeName:String::from("TypeRelation"),
-			Families:vec![String::from("Relation")],
-			Categories:vec![String::from("Relation")],
-			Roles:vec![String::from("Contained")],
-			Capabilities:vec![String::from("Reference")],
-			Meta_Type:String::from("Relation"),
-			Stringly_Properties:false,
-			Relation_Link_Based:false,
-			Inheritance_Depth:0,
+			TypeName: String::from("TypeRelation"),
+			Families: vec![String::from("Relation")],
+			Categories: vec![String::from("Relation")],
+			Roles: vec![String::from("Contained")],
+			Capabilities: vec![String::from("Reference")],
+			Meta_Type: String::from("Relation"),
+			Stringly_Properties: false,
+			Relation_Link_Based: false,
+			Inheritance_Depth: 0,
 		});
 	}
 
@@ -407,7 +383,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for Relative in Json_Files {
 		Out.Error(
 			"typed-manifest",
-
 			&format!(
 				"{Relative}: Ontology migration manifest must be a typed registry, not JSON"
 			),
@@ -420,13 +395,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match ::DeriveTransport::Transport::Project::TypeShape::Fn(&Root) {
 		Ok(Registry) => {
-			if let Err(Why) = Common::Notice::Validation::Validate_Registry_Body(&Registry.Body) {
+			if let Err(Why) = Common::Notice::Validation::Validate_Registry_Body(
+				&Registry.Body,
+			) {
 				Out.Error("ontology-registry", &Why);
 			}
 
 			let Graph = Registry.Graph();
 
-			if let Err(Why) = Common::Notice::Validation::Validate_Graph_Body(&Graph.Body) {
+			if let Err(Why) =
+				Common::Notice::Validation::Validate_Graph_Body(&Graph.Body)
+			{
 				Out.Error("ontology-graph", &Why);
 			}
 
@@ -442,7 +421,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				);
 			}
 
-			match ::DeriveTransport::Transport::Project::TypeShape::Render_Rust(&Root) {
+			match ::DeriveTransport::Transport::Project::TypeShape::Render_Rust(
+				&Root,
+			) {
 				Ok(Fresh) => {
 					let Path = "Element/Common/Configuration/Source/Generated/TypeDescriptorCatalog.rs";
 
@@ -465,23 +446,30 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 							&format!("{Path}: {Error}"),
 						),
 					}
-				}
+				},
 
 				Err(Why) => Out.Error("type-descriptor-projection", &Why),
 			}
-		}
+		},
 
 		Err(Why) => Out.Error("ontology-registry", &Why),
 	}
 
 	match Common::Notice::Migration::Validation::Validate_Manifest() {
-		Ok(()) => Out.Pass("migration-manifest", "typed migration manifest entries validate"),
+		Ok(()) => {
+			Out.Pass(
+				"migration-manifest",
+				"typed migration manifest entries validate",
+			)
+		},
 
 		Err(Why) => Out.Error("migration-manifest", &Why),
 	}
 
 	match Common::Notice::Migration::Validation::Validate_Modules() {
-		Ok(()) => Out.Pass("migration-modules", "typed module inventory validates"),
+		Ok(()) => {
+			Out.Pass("migration-modules", "typed module inventory validates")
+		},
 
 		Err(Why) => Out.Error("migration-modules", &Why),
 	}
@@ -528,25 +516,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// Lists any `.json` file under the Ontology owner directories.
-fn Json_Manifests(Root:&std::path::Path) -> Vec<String> {
-
+fn Json_Manifests(Root: &std::path::Path) -> Vec<String> {
 	let Options = Walk_Options {
-		Extensions:Some(&[".json"]),
+		Extensions: Some(&[".json"]),
 
-		Ignore_Directories:Ignore_Directories,
+		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Start_Relative in [
 		"Element/Common/Configuration/Source/Ontology",
-
 		"Substrate/Carrier/Source/Ontology",
-
 		"Substrate/Ontology",
 	] {
 		let Start = Root.join(Start_Relative);
@@ -565,21 +550,21 @@ fn Json_Manifests(Root:&std::path::Path) -> Vec<String> {
 	Out
 }
 
-/// Validates that real out-of-line module declarations under the audited scopes resolve to
-/// `ModuleFileRow` entries and that every scoped inventory row names an existing file.
-fn Migration_Module_Coverage(Root:&std::path::Path) -> Result<String, String> {
-
+/// Validates that real out-of-line module declarations under the audited scopes
+/// resolve to `ModuleFileRow` entries and that every scoped inventory row names
+/// an existing file.
+fn Migration_Module_Coverage(Root: &std::path::Path) -> Result<String, String> {
 	let Settings = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:Ignore_Directories,
+		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Present:Vec<String> = Vec::new();
+	let mut Present: Vec<String> = Vec::new();
 
 	for Scope in Coverage_Scopes {
 		for File in Walk(&Root.join(Scope.trim_end_matches('/')), &Settings) {
@@ -591,11 +576,12 @@ fn Migration_Module_Coverage(Root:&std::path::Path) -> Result<String, String> {
 
 	Present.dedup();
 
-	let mut Scanned:Vec<String> = Coverage_Routers.iter().map(|Each| (*Each).to_string()).collect();
+	let mut Scanned: Vec<String> =
+		Coverage_Routers.iter().map(|Each| (*Each).to_string()).collect();
 
 	Scanned.extend(Present.iter().cloned());
 
-	let mut Required:Vec<String> = Vec::new();
+	let mut Required: Vec<String> = Vec::new();
 
 	for Relative in &Scanned {
 		let Text = match Read_Text(&Root.join(Relative.as_str())) {
@@ -615,37 +601,50 @@ fn Migration_Module_Coverage(Root:&std::path::Path) -> Result<String, String> {
 
 	Required.dedup();
 
-	let Required_Refs:Vec<&str> = Required.iter().map(|Each| Each.as_str()).collect();
+	let Required_Refs: Vec<&str> =
+		Required.iter().map(|Each| Each.as_str()).collect();
 
-	let Present_Refs:Vec<&str> = Present.iter().map(|Each| Each.as_str()).collect();
+	let Present_Refs: Vec<&str> =
+		Present.iter().map(|Each| Each.as_str()).collect();
 
-	Common::Notice::Migration::Validation::Validate_Module_Coverage(&Required_Refs, &Present_Refs, Coverage_Scopes)?;
+	Common::Notice::Migration::Validation::Validate_Module_Coverage(
+		&Required_Refs,
+		&Present_Refs,
+		Coverage_Scopes,
+	)?;
 
 	Ok(format!(
 		"{} real module file(s) under audited scope resolve to ModuleFileRow entries; {} file(s) exist on disk",
-
 		Required.len(),
-
 		Present.len()
 	))
 }
 
-/// Every out-of-line `mod Name;` declaration in one Rust source resolved to a forward-slash
-/// Land-root-relative path; inline modules and attributes other than `#[path]` are skipped.
-fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Vec<String>, String> {
-
+/// Every out-of-line `mod Name;` declaration in one Rust source resolved to a
+/// forward-slash Land-root-relative path; inline modules and attributes other
+/// than `#[path]` are skipped.
+fn Module_Declarations(
+	File: &str,
+	Text: &str,
+	Root: &std::path::Path,
+) -> Result<Vec<String>, String> {
 	let Tokens = Tokenize(Text).map_err(|Why| format!("{File}: {Why}"))?;
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Index = 0usize;
 
-	let mut Pending_Path:Option<String> = None;
+	let mut Pending_Path: Option<String> = None;
 
 	while Index < Tokens.len() {
 		let Token = &Tokens[Index];
 
-		if Token.Kind == Token_Kind::Punct && Token.Text == "#" && Index + 1 < Tokens.len() && Tokens[Index + 1].Kind == Token_Kind::Punct && Tokens[Index + 1].Text == "[" {
+		if Token.Kind == Token_Kind::Punct
+			&& Token.Text == "#"
+			&& Index + 1 < Tokens.len()
+			&& Tokens[Index + 1].Kind == Token_Kind::Punct
+			&& Tokens[Index + 1].Text == "["
+		{
 			let mut Depth = 0usize;
 
 			let mut Cursor = Index + 1;
@@ -677,7 +676,13 @@ fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Ve
 			}
 
 			for Each in (Index + 1)..End {
-				if Tokens[Each].Kind == Token_Kind::Ident && Tokens[Each].Text == "path" && Each + 2 < End && Tokens[Each + 1].Kind == Token_Kind::Punct && Tokens[Each + 1].Text == "=" && Tokens[Each + 2].Kind == Token_Kind::String {
+				if Tokens[Each].Kind == Token_Kind::Ident
+					&& Tokens[Each].Text == "path"
+					&& Each + 2 < End
+					&& Tokens[Each + 1].Kind == Token_Kind::Punct
+					&& Tokens[Each + 1].Text == "="
+					&& Tokens[Each + 2].Kind == Token_Kind::String
+				{
 					Pending_Path = Some(Tokens[Each + 2].Text.clone());
 
 					break;
@@ -692,7 +697,10 @@ fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Ve
 		if Token.Kind == Token_Kind::Ident && Token.Text == "pub" {
 			Index += 1;
 
-			if Index < Tokens.len() && Tokens[Index].Kind == Token_Kind::Punct && Tokens[Index].Text == "(" {
+			if Index < Tokens.len()
+				&& Tokens[Index].Kind == Token_Kind::Punct
+				&& Tokens[Index].Text == "("
+			{
 				let mut Depth = 0usize;
 
 				while Index < Tokens.len() {
@@ -721,11 +729,23 @@ fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Ve
 			continue;
 		}
 
-		if Token.Kind == Token_Kind::Ident && Token.Text == "mod" && Index + 1 < Tokens.len() && Tokens[Index + 1].Kind == Token_Kind::Ident {
+		if Token.Kind == Token_Kind::Ident
+			&& Token.Text == "mod"
+			&& Index + 1 < Tokens.len()
+			&& Tokens[Index + 1].Kind == Token_Kind::Ident
+		{
 			let Name = Tokens[Index + 1].Text.clone();
 
-			if Index + 2 < Tokens.len() && Tokens[Index + 2].Kind == Token_Kind::Punct && Tokens[Index + 2].Text == ";" {
-				Out.push(Resolve_Module_File(File, &Name, Pending_Path.as_deref(), Root)?);
+			if Index + 2 < Tokens.len()
+				&& Tokens[Index + 2].Kind == Token_Kind::Punct
+				&& Tokens[Index + 2].Text == ";"
+			{
+				Out.push(Resolve_Module_File(
+					File,
+					&Name,
+					Pending_Path.as_deref(),
+					Root,
+				)?);
 
 				Index += 3;
 
@@ -734,7 +754,10 @@ fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Ve
 				continue;
 			}
 
-			if Index + 2 < Tokens.len() && Tokens[Index + 2].Kind == Token_Kind::Punct && Tokens[Index + 2].Text == "{" {
+			if Index + 2 < Tokens.len()
+				&& Tokens[Index + 2].Kind == Token_Kind::Punct
+				&& Tokens[Index + 2].Text == "{"
+			{
 				Index += 3;
 
 				Pending_Path = None;
@@ -751,18 +774,32 @@ fn Module_Declarations(File:&str, Text:&str, Root:&std::path::Path) -> Result<Ve
 	Ok(Out)
 }
 
-/// Resolves one out-of-line `mod Name;` declaration to its forward-slash target path.
-fn Resolve_Module_File(File:&str, Name:&str, Attr:Option<&str>, Root:&std::path::Path) -> Result<String, String> {
+/// Resolves one out-of-line `mod Name;` declaration to its forward-slash target
+/// path.
+fn Resolve_Module_File(
+	File: &str,
+	Name: &str,
+	Attr: Option<&str>,
+	Root: &std::path::Path,
+) -> Result<String, String> {
+	let Directory = match File.rfind('/') {
+		Some(Index) => &File[..Index],
+		None => "",
+	};
 
-	let Directory = match File.rfind('/') { Some(Index) => &File[..Index], None => "" };
-
-	let Stem = match File.rfind('/') { Some(Index) => &File[Index + 1..], None => File };
+	let Stem = match File.rfind('/') {
+		Some(Index) => &File[Index + 1..],
+		None => File,
+	};
 
 	let Stem = Stem.strip_suffix(".rs").unwrap_or(Stem);
 
 	let Candidate = match Attr {
 		Some(Value) => {
-			let Joined = match Directory.is_empty() { true => Value.to_string(), false => format!("{Directory}/{Value}") };
+			let Joined = match Directory.is_empty() {
+				true => Value.to_string(),
+				false => format!("{Directory}/{Value}"),
+			};
 
 			let Normalized = Normalize_Module_Path(&Joined);
 
@@ -795,20 +832,25 @@ fn Resolve_Module_File(File:&str, Name:&str, Attr:Option<&str>, Root:&std::path:
 	match Root.join(&Candidate).is_file() {
 		true => Ok(Candidate),
 
-		false => Err(format!("{File}: `mod {Name}` resolves to missing module file `{Candidate}`")),
+		false => {
+			Err(format!(
+				"{File}: `mod {Name}` resolves to missing module file `{Candidate}`"
+			))
+		},
 	}
 }
 
 /// Normalizes `.`/`..` segments of one relative module path to forward slashes.
-fn Normalize_Module_Path(Value:&str) -> String {
-
-	let mut Parts:Vec<&str> = Vec::new();
+fn Normalize_Module_Path(Value: &str) -> String {
+	let mut Parts: Vec<&str> = Vec::new();
 
 	for Part in Value.split(|Each| Each == '/' || Each == '\\') {
 		match Part {
 			"" | "." => {},
 
-			".." => { let _ = Parts.pop(); },
+			".." => {
+				let _ = Parts.pop();
+			},
 
 			_ => Parts.push(Part),
 		}
@@ -823,23 +865,23 @@ mod Test {
 
 	fn Good() -> ClassificationRow {
 		ClassificationRow {
-			TypeName:String::from("Container"),
+			TypeName: String::from("Container"),
 
-			Families:vec![String::from("Structure")],
+			Families: vec![String::from("Structure")],
 
-			Categories:vec![String::from("Structure")],
+			Categories: vec![String::from("Structure")],
 
-			Roles:vec![String::from("Container"), String::from("Origin")],
+			Roles: vec![String::from("Container"), String::from("Origin")],
 
-			Capabilities:vec![String::from("Contain"), String::from("Store")],
+			Capabilities: vec![String::from("Contain"), String::from("Store")],
 
-			Meta_Type:String::from("Structure"),
+			Meta_Type: String::from("Structure"),
 
-			Stringly_Properties:false,
+			Stringly_Properties: false,
 
-			Relation_Link_Based:true,
+			Relation_Link_Based: true,
 
-			Inheritance_Depth:0,
+			Inheritance_Depth: 0,
 		}
 	}
 
@@ -852,86 +894,108 @@ mod Test {
 			Validation,
 		};
 
-		assert!(Validation::Validate_Status_Compatibility(
-			MigrationStatus::Enum::Unclassified,
+		assert!(
+			Validation::Validate_Status_Compatibility(
+				MigrationStatus::Enum::Unclassified,
+				CompatibilityRequirement::Enum::Unchanged,
+			)
+			.is_err()
+		);
 
-			CompatibilityRequirement::Enum::Unchanged,
-		)
-		.is_err());
+		assert!(
+			Validation::Validate_Status_Compatibility(
+				MigrationStatus::Enum::Reviewed,
+				CompatibilityRequirement::Enum::DeleteSuperseded,
+			)
+			.is_err()
+		);
 
-		assert!(Validation::Validate_Status_Compatibility(
-			MigrationStatus::Enum::Reviewed,
+		assert!(
+			Validation::Validate_Status_Compatibility(
+				MigrationStatus::Enum::Deprecated,
+				CompatibilityRequirement::Enum::CanonicalAlias,
+			)
+			.is_err()
+		);
 
-			CompatibilityRequirement::Enum::DeleteSuperseded,
-		)
-		.is_err());
-
-		assert!(Validation::Validate_Status_Compatibility(
-			MigrationStatus::Enum::Deprecated,
-
-			CompatibilityRequirement::Enum::CanonicalAlias,
-		)
-		.is_err());
-
-		assert!(Validation::Validate_Status_Compatibility(
-			MigrationStatus::Enum::Migrated,
-
-			CompatibilityRequirement::Enum::CanonicalAlias,
-		)
-		.is_ok());
+		assert!(
+			Validation::Validate_Status_Compatibility(
+				MigrationStatus::Enum::Migrated,
+				CompatibilityRequirement::Enum::CanonicalAlias,
+			)
+			.is_ok()
+		);
 
 		let Empty = FieldTransitionRow::Struct {
-			OldName:"",
+			OldName: "",
 
-			OldType:"",
+			OldType: "",
 
-			NewName:"",
+			NewName: "",
 
-			NewType:"",
+			NewType: "",
 
-			Change:FieldChange::Enum::Renamed,
+			Change: FieldChange::Enum::Renamed,
 
-			Rationale:"",
+			Rationale: "",
 		};
 
 		assert!(Validation::Validate_Field_Transition(&Empty).is_err());
 
 		let Missing_Rationale = FieldTransitionRow::Struct {
-			OldName:"Old",
+			OldName: "Old",
 
-			OldType:"usize",
+			OldType: "usize",
 
-			NewName:"New",
+			NewName: "New",
 
-			NewType:"ContainerCount",
+			NewType: "ContainerCount",
 
-			Change:FieldChange::Enum::Retyped,
+			Change: FieldChange::Enum::Retyped,
 
-			Rationale:"",
+			Rationale: "",
 		};
 
-		assert!(Validation::Validate_Field_Transition(&Missing_Rationale).is_err());
+		assert!(
+			Validation::Validate_Field_Transition(&Missing_Rationale).is_err()
+		);
 	}
 
 	#[test]
-	fn NegativeControlRejectsInvalidClassificationSelfParentDuplicateFieldUnresolvedTargetAndCycle() {
-		use Common::Notice::{Capability, MetaType, TypeCategory, TypeDescriptor, TypeDescriptorRow, TypeFamily, TypeField, TypeRegistry, TypeRelation, TypeRelationRow, TypeRole, Validation};
+	fn NegativeControlRejectsInvalidClassificationSelfParentDuplicateFieldUnresolvedTargetAndCycle()
+	 {
+		use Common::Notice::{
+			Capability,
+			MetaType,
+			TypeCategory,
+			TypeDescriptor,
+			TypeDescriptorRow,
+			TypeFamily,
+			TypeField,
+			TypeRegistry,
+			TypeRelation,
+			TypeRelationRow,
+			TypeRole,
+			Validation,
+		};
 
-		let Base = |ID:&str| TypeDescriptorRow::Struct {
-			TypeID:ID.to_string(),
+		let Base = |ID: &str| {
+			TypeDescriptorRow::Struct {
+				TypeID: ID.to_string(),
 
-			Name:ID.to_string(),
+				Name: ID.to_string(),
 
-			Family:TypeFamily::Enum::Structure,
+				Family: TypeFamily::Enum::Structure,
 
-			Category:TypeCategory::Enum::Container,
+				Category: TypeCategory::Enum::Container,
 
-			MetaType:MetaType::Enum::Structure,
+				MetaType: MetaType::Enum::Structure,
 
-			Roles:vec![TypeRole::Enum::Container],
+				Roles: vec![TypeRole::Enum::Container],
 
-			Capabilities:vec![Capability::Enum::Contain],
-			..TypeDescriptorRow::Struct::default()
+				Capabilities: vec![Capability::Enum::Contain],
+				..TypeDescriptorRow::Struct::default()
+			}
 		};
 
 		let mut Invalid = Base("Type:Invalid");
@@ -949,9 +1013,16 @@ mod Test {
 		let mut Duplicate = Base("Type:Duplicate");
 
 		Duplicate.Fields = vec![
-			TypeField { Name:"X".to_string(), Type:"String".to_string(), ..Default::default() },
-
-			TypeField { Name:"X".to_string(), Type:"String".to_string(), ..Default::default() },
+			TypeField {
+				Name: "X".to_string(),
+				Type: "String".to_string(),
+				..Default::default()
+			},
+			TypeField {
+				Name: "X".to_string(),
+				Type: "String".to_string(),
+				..Default::default()
+			},
 		];
 
 		assert!(Validation::Validate_Descriptor_Body(&Duplicate).is_err());
@@ -960,21 +1031,21 @@ mod Test {
 
 		Unresolved.Relations = vec![TypeRelationRow::Struct::New(
 			"Type:Unresolved".to_string(),
-
 			"Type:Missing".to_string(),
-
 			TypeRelation::Enum::Contains,
-
 			String::new(),
 		)];
 
-		let Unresolved_Registry = TypeRegistry::From_Descriptors(vec![TypeDescriptor::From_Body(
-			"Type:Unresolved".to_string(),
+		let Unresolved_Registry =
+			TypeRegistry::From_Descriptors(vec![TypeDescriptor::From_Body(
+				"Type:Unresolved".to_string(),
+				Unresolved,
+			)]);
 
-			Unresolved,
-		)]);
-
-		assert!(Validation::Validate_Registry_Body(&Unresolved_Registry.Body).is_err());
+		assert!(
+			Validation::Validate_Registry_Body(&Unresolved_Registry.Body)
+				.is_err()
+		);
 
 		let mut A = Base("Type:A");
 
@@ -986,17 +1057,16 @@ mod Test {
 
 		let Cycle = TypeRegistry::From_Descriptors(vec![
 			TypeDescriptor::From_Body("Type:A".to_string(), A),
-
 			TypeDescriptor::From_Body("Type:B".to_string(), B),
 		]);
 
 		assert!(Validation::Validate_Registry_Body(&Cycle.Body).is_err());
 
-		let Good = TypeRegistry::From_Descriptors(vec![TypeDescriptor::From_Body(
-			"Type:Good".to_string(),
-
-			Base("Type:Good"),
-		)]);
+		let Good =
+			TypeRegistry::From_Descriptors(vec![TypeDescriptor::From_Body(
+				"Type:Good".to_string(),
+				Base("Type:Good"),
+			)]);
 
 		assert!(Validation::Validate_Registry_Body(&Good.Body).is_ok());
 	}
@@ -1049,10 +1119,11 @@ mod Test {
 	}
 }
 
-use ::ValidateModel::{Options, Report};
-
-use ::ValidateModel::Repository::{Is_Directory, Read_Text, Relative_To, Walk, Walk_Options};
-
+use ::ValidateModel::{
+	Options,
+	Report,
+	Repository::{Is_Directory, Read_Text, Relative_To, Walk, Walk_Options},
+};
 use Common::Notice::{
 	Capability,
 	Contains,
@@ -1073,5 +1144,4 @@ use super::Container_Scan::{
 	Read_Tree,
 	SourceFile,
 };
-
 use crate::Validate::Rust_Source::{Token_Kind, Tokenize};

@@ -11,13 +11,12 @@
 
 /// FactKind rows: id, node, callee, arg, fields, claimed.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Knowledge::FactKind::Read(&Path) |> Default);
 
 	println!("{} fact kind(s)", Rows.len());
@@ -25,17 +24,11 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<24} node={} callee={} arg={} fields={} claimed={}",
-
 			Each.ID,
-
 			Each.Node,
-
 			Each.Callee,
-
 			Each.Arg,
-
 			Each.Field.join(","),
-
 			Each.Claimed
 		);
 	}

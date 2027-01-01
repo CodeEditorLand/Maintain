@@ -38,30 +38,27 @@
 /// One content-addressed row of the generated-artifact manifest.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
-
 	/// SHA-256 of the artifact bytes (`Hosted::Digest::File`).
-	pub Digest:String,
+	pub Digest: String,
 
 	/// Byte length of the content.
-	pub Bytes:u64,
+	pub Bytes: u64,
 
 	/// Sorted Land-relative paths holding exactly this content.
-	pub Paths:Vec<String>,
+	pub Paths: Vec<String>,
 }
 
 /// The typed content-addressed artifact manifest (`Land.ArtifactManifest/1`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manifest {
-
 	/// Manifest schema tag (`Contract::Manifest_Schema`).
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Content-addressed rows sorted by digest.
-	pub Entries:Vec<Entry>,
+	pub Entries: Vec<Entry>,
 }
 
 impl Manifest {
-
 	/// Number of distinct content digests in the manifest.
 	pub fn Len(&self) -> usize { self.Entries.len() }
 
@@ -69,7 +66,7 @@ impl Manifest {
 	pub fn Is_Empty(&self) -> bool { self.Entries.is_empty() }
 
 	/// The content digest of one artifact path, when it is in the manifest.
-	pub fn Digest_Of(&self, Path:&str) -> Option<&str> {
+	pub fn Digest_Of(&self, Path: &str) -> Option<&str> {
 		self.Entries
 			.iter()
 			.find(|Each| Each.Paths.iter().any(|One| One == Path))
@@ -77,7 +74,7 @@ impl Manifest {
 	}
 
 	/// Every artifact path holding one content digest.
-	pub fn Paths_Of(&self, Digest:&str) -> Option<&[String]> {
+	pub fn Paths_Of(&self, Digest: &str) -> Option<&[String]> {
 		self.Entries
 			.iter()
 			.find(|Each| Each.Digest == Digest)
@@ -95,15 +92,13 @@ impl Manifest {
 }
 
 /// Whether one artifact path lives under a generated root.
-fn Is_Generated(Path:&str) -> bool {
-
+fn Is_Generated(Path: &str) -> bool {
 	Path.starts_with(".config/land/generated/") || Path.contains("/Generated/")
 }
 
 /// Build the content-addressed manifest of checked-in generated artifacts.
-pub fn Build(Root:&Path, Map:&super::Model::Map) -> Manifest {
-
-	let mut By_Digest:BBTreeMap<String, Entry> = BBTreeMap::new();
+pub fn Build(Root: &Path, Map: &super::Model::Map) -> Manifest {
+	let mut By_Digest: BBTreeMap<String, Entry> = BBTreeMap::new();
 
 	for Row in &Map.Artifacts {
 		if !Row.Exists || Row.Kind != "File" || !Is_Generated(&Row.Path) {
@@ -136,14 +131,13 @@ pub fn Build(Root:&Path, Map:&super::Model::Map) -> Manifest {
 			None => {
 				By_Digest.insert(
 					Digest.clone(),
-
-					Entry { Digest, Bytes, Paths:vec![Row.Path.clone()] },
+					Entry { Digest, Bytes, Paths: vec![Row.Path.clone()] },
 				);
 			},
 		}
 	}
 
-	let mut Entries:Vec<Entry> =
+	let mut Entries: Vec<Entry> =
 		By_Digest.iter().map(|(_, Each)| Each.clone()).collect();
 
 	for Each in &mut Entries {
@@ -152,19 +146,18 @@ pub fn Build(Root:&Path, Map:&super::Model::Map) -> Manifest {
 
 	Entries.sort_by(|Left, Right| Left.Digest.cmp(&Right.Digest));
 
-	Manifest { Schema:String::from(super::Contract::Manifest_Schema), Entries }
+	Manifest { Schema: String::from(super::Contract::Manifest_Schema), Entries }
 }
 
 /// One duplicate-content finding per path of every duplicate group.
 pub fn Findings(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 ) -> Vec<super::Model::Finding> {
-
 	let Manifest = Build(Root, Map);
 
-	let mut Out:Vec<super::Model::Finding> = Vec::new();
+	let mut Out: Vec<super::Model::Finding> = Vec::new();
 
 	for Entry in Manifest.Duplicates() {
 		for Path in &Entry.Paths {
@@ -175,7 +168,7 @@ pub fn Findings(
 				.map(|Each| Each.Producer.clone())
 				.unwrap_or_default();
 
-			let Others:Vec<&str> = Entry
+			let Others: Vec<&str> = Entry
 				.Paths
 				.iter()
 				.filter(|Each| *Each != Path)
@@ -212,11 +205,11 @@ mod Test {
 	use super::{Build, Findings};
 
 	struct Fixture {
-		Root:std::path::PathBuf,
+		Root: std::path::PathBuf,
 	}
 
 	impl Fixture {
-		fn New(Name:&str) -> Self {
+		fn New(Name: &str) -> Self {
 			let Root = std::env::temp_dir()
 				.join(format!("land-manifest-{}-{Name}", std::process::id()));
 
@@ -227,7 +220,7 @@ mod Test {
 			Fixture { Root }
 		}
 
-		fn Write(&self, Relative:&str, Text:&str) {
+		fn Write(&self, Relative: &str, Text: &str) {
 			let At = self.Root.join(Relative);
 
 			if let Some(Parent) = At.parent() {
@@ -242,52 +235,52 @@ mod Test {
 		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 	}
 
-	fn Artifact(Path:&str, Producer:&str) -> super::super::Model::Artifact {
+	fn Artifact(Path: &str, Producer: &str) -> super::super::Model::Artifact {
 		super::super::Model::Artifact {
-			Path:Path.to_string(),
+			Path: Path.to_string(),
 
-			Kind:String::from("File"),
+			Kind: String::from("File"),
 
-			Owner:String::from("Maintain"),
+			Owner: String::from("Maintain"),
 
-			Crate:String::from("LibraryMaintain"),
+			Crate: String::from("LibraryMaintain"),
 
-			Host:String::from("Maintain"),
+			Host: String::from("Maintain"),
 
-			Producer:Producer.to_string(),
+			Producer: Producer.to_string(),
 
-			Consumers:Vec::new(),
+			Consumers: Vec::new(),
 
-			Storage:String::from("CheckedIn"),
+			Storage: String::from("CheckedIn"),
 
-			Format:String::from("TypedTypeScript"),
+			Format: String::from("TypedTypeScript"),
 
-			Freshness:String::from("none"),
+			Freshness: String::from("none"),
 
-			Certificate:String::new(),
+			Certificate: String::new(),
 
-			Gate:String::from("Test"),
+			Gate: String::from("Test"),
 
-			Declared:true,
+			Declared: true,
 
-			Exists:true,
+			Exists: true,
 		}
 	}
 
-	fn Map(Paths:&[(&str, &str)]) -> super::super::Model::Map {
+	fn Map(Paths: &[(&str, &str)]) -> super::super::Model::Map {
 		super::super::Model::Map {
-			Schema:String::from("Land.Ownership/1"),
+			Schema: String::from("Land.Ownership/1"),
 
-			Generator:String::from("Maintain Test"),
+			Generator: String::from("Maintain Test"),
 
-			Producers:Vec::new(),
+			Producers: Vec::new(),
 
-			Artifacts:Paths
+			Artifacts: Paths
 				.iter()
 				.map(|(Path, Producer)| Artifact(*Path, *Producer))
 				.collect(),
 
-			Findings:Vec::new(),
+			Findings: Vec::new(),
 		}
 	}
 
@@ -307,13 +300,9 @@ mod Test {
 
 		let Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
-
 			("Element/Wind/Source/Generated/Beta.ts", "Maintain.Test.B"),
-
 			("Element/Sky/Source/Generated/Gamma.ts", "Maintain.Test.C"),
-
 			("Element/Sky/capabilities/default.json", "Maintain.Test.D"),
-
 			("Target/Knowledge/Plan/Alpha.ts", "Maintain.Test.A"),
 		]);
 
@@ -329,10 +318,8 @@ mod Test {
 
 		assert_eq!(
 			Duplicates[0].Paths,
-
 			vec![
 				String::from("Element/Sky/Source/Generated/Alpha.ts"),
-
 				String::from("Element/Wind/Source/Generated/Beta.ts"),
 			]
 		);
@@ -362,7 +349,6 @@ mod Test {
 
 		let Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
-
 			("Element/Sky/Source/Generated/Beta.ts", "Maintain.Test.B"),
 		]);
 
@@ -385,7 +371,6 @@ mod Test {
 
 		let Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
-
 			("Element/Wind/Source/Generated/Beta.ts", "Maintain.Test.B"),
 		]);
 
@@ -419,7 +404,6 @@ mod Test {
 
 		let mut Map = Map(&[
 			("Element/Sky/Source/Generated/Alpha.ts", "Maintain.Test.A"),
-
 			("Element/Wind/Source/Generated/Beta.ts", "Maintain.Test.B"),
 		]);
 

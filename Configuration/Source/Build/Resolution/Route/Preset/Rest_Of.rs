@@ -1,8 +1,7 @@
 //! # Build::Resolution::Route::Preset::Rest_Of: The Rest `Product` flavour for a preset's compile set.
 
 /// The Rest `Product` flavour for a preset's compile set.
-pub(crate) fn Fn(Preset:&Preset) -> String {
-
+pub(crate) fn Fn(Preset: &Preset) -> String {
 	if Preset.Compile.contains("Server") {
 		return "Server".to_string();
 	}
@@ -30,10 +29,5 @@ pub(crate) fn Fn(Preset:&Preset) -> String {
 	"Static".to_string()
 }
 
-use crate::Build::Resolution::Route::{
-	Table::{
-		Preset::TablePreset as Preset,
-	},
-};
-
+use crate::Build::Resolution::Route::Table::Preset::TablePreset as Preset;
 use self::Fn as Rest_Of;

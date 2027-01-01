@@ -10,17 +10,12 @@
 //!   contract.
 
 /// The order the per-pass counts print in.
-pub const Const:[Kind::FormatKindEnum; 6] = [
+pub const Const: [Kind::FormatKindEnum; 6] = [
 	Kind::FormatKindEnum::Dos2Unix,
-
 	Kind::FormatKindEnum::Shell,
-
 	Kind::FormatKindEnum::Markdown,
-
 	Kind::FormatKindEnum::Prettier,
-
 	Kind::FormatKindEnum::Python,
-
 	Kind::FormatKindEnum::Rust,
 ];
 

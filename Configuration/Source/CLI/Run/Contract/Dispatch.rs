@@ -47,8 +47,7 @@
 ///
 /// Returns `Generator::Runtime::Error::Enum` from the selected context, a
 /// missing required flag, or a refused gate, replay or digest check.
-pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
-
+pub fn Fn(Verb: Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
 			Hosted::Execution::Topology::Topology::Maintain().Rayon,
@@ -58,7 +57,9 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 	match Verb {
 		Some(CLIVerbEnumType::Explore { Store }) => Explore::Fn(Store),
 
-		Some(CLIVerbEnumType::Dispatch { Cap, Store }) => Dispatch::Fn(Cap, Store),
+		Some(CLIVerbEnumType::Dispatch { Cap, Store }) => {
+			Dispatch::Fn(Cap, Store)
+		},
 
 		Some(CLIVerbEnumType::Review { Store }) => Review::Fn(Store),
 
@@ -82,13 +83,20 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::Place { Store }) => Place::Fn(Store),
 
-		Some(CLIVerbEnumType::Pages { Variant, Store }) => Pages::Fn(Variant, Store),
+		Some(CLIVerbEnumType::Pages { Variant, Store }) => {
+			Pages::Fn(Variant, Store)
+		},
 
 		Some(CLIVerbEnumType::Workaround { Store }) => Workaround::Fn(Store),
 
-		Some(CLIVerbEnumType::Claim { Element, From, Kind, Variant, All, Store }) => {
-			Claim::Fn(Element, From, Kind, Variant, All, Store)
-		},
+		Some(CLIVerbEnumType::Claim {
+			Element,
+			From,
+			Kind,
+			Variant,
+			All,
+			Store,
+		}) => Claim::Fn(Element, From, Kind, Variant, All, Store),
 
 		Some(CLIVerbEnumType::Parse { At }) => Parse::Fn(At),
 
@@ -98,9 +106,13 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::Duplicates { Store }) => Duplicates::Fn(Store),
 
-		Some(CLIVerbEnumType::Publish { Element, Kind, At, Variant, Store }) => {
-			Publish::Fn(Element, Kind, At, Variant, Store)
-		},
+		Some(CLIVerbEnumType::Publish {
+			Element,
+			Kind,
+			At,
+			Variant,
+			Store,
+		}) => Publish::Fn(Element, Kind, At, Variant, Store),
 
 		Some(CLIVerbEnumType::Ask { Element, Kind, Digest, Store }) => {
 			Ask::Fn(Element, Kind, Digest, Store)
@@ -136,13 +148,20 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Plan::Fn(Variant, Facts, Out, Check)
 		},
 
-		Some(CLIVerbEnumType::Receipt { Subject, Variant, Tree, Facts, Out, Show }) => {
-			Receipt::Fn(Subject, Variant, Tree, Facts, Out, Show)
-		},
+		Some(CLIVerbEnumType::Receipt {
+			Subject,
+			Variant,
+			Tree,
+			Facts,
+			Out,
+			Show,
+		}) => Receipt::Fn(Subject, Variant, Tree, Facts, Out, Show),
 
 		Some(CLIVerbEnumType::Verify { A, B }) => Verify::Fn(A, B),
 
-		Some(CLIVerbEnumType::Reconcile { Plan, Receipt }) => Reconcile::Fn(Plan, Receipt),
+		Some(CLIVerbEnumType::Reconcile { Plan, Receipt }) => {
+			Reconcile::Fn(Plan, Receipt)
+		},
 
 		Some(CLIVerbEnumType::Policy) => Policy::Fn(),
 
@@ -169,31 +188,12 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Outcomes,
 			JSON,
 			JSONL,
-		}) => Gate::Fn(
-			Out,
-
-			Changed,
-
-			Affected,
-
-			Owner,
-
-			Generator,
-
-			Shard,
-
-			Plan,
-
-			Full,
-
-			Release,
-
-			Outcomes,
-
-			JSON,
-
-			JSONL,
-		),
+		}) => {
+			Gate::Fn(
+				Out, Changed, Affected, Owner, Generator, Shard, Plan, Full,
+				Release, Outcomes, JSON, JSONL,
+			)
+		},
 
 		Some(CLIVerbEnumType::Census { Tree, Out, ByCrate }) => {
 			Census::Fn(Tree, Out, ByCrate)
@@ -249,19 +249,30 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Implementation::Fn(DryRun, Check)
 		},
 
-		Some(CLIVerbEnumType::Documentation { Operation, Only, DryRun, Full, Release }) => {
-			Documentation::Fn(Operation, Only, DryRun, Full, Release)
-		},
+		Some(CLIVerbEnumType::Documentation {
+			Operation,
+			Only,
+			DryRun,
+			Full,
+			Release,
+		}) => Documentation::Fn(Operation, Only, DryRun, Full, Release),
 
 		Some(CLIVerbEnumType::Template { DryRun, Check, Out }) => {
 			Template::Fn(DryRun, Check, Out)
 		},
 
-		Some(CLIVerbEnumType::Manual { DryRun, Check }) => Manual::Fn(DryRun, Check),
-
-		Some(CLIVerbEnumType::Regenerate { DryRun, Full, Release, Outcomes, JSON, JSONL }) => {
-			Regenerate::Run::Fn(DryRun, Full, Release, Outcomes, JSON, JSONL)
+		Some(CLIVerbEnumType::Manual { DryRun, Check }) => {
+			Manual::Fn(DryRun, Check)
 		},
+
+		Some(CLIVerbEnumType::Regenerate {
+			DryRun,
+			Full,
+			Release,
+			Outcomes,
+			JSON,
+			JSONL,
+		}) => Regenerate::Run::Fn(DryRun, Full, Release, Outcomes, JSON, JSONL),
 
 		Some(CLIVerbEnumType::Derive {
 			Source,
@@ -287,7 +298,9 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::Integration { Apply }) => Integration::Fn(Apply),
 
-		Some(CLIVerbEnumType::List { Fork, Org, DryRun }) => List::Fn(Fork, Org, DryRun),
+		Some(CLIVerbEnumType::List { Fork, Org, DryRun }) => {
+			List::Fn(Fork, Org, DryRun)
+		},
 
 		Some(CLIVerbEnumType::Test {
 			Check,
@@ -309,35 +322,20 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			Test::Fn(
 				Check,
-
 				DryRun,
-
 				Telemetry,
-
 				Target,
-
 				Scenario,
-
 				Scenario_Schema,
-
 				Output,
-
 				Scenario_Argument,
-
 				Changed,
-
 				Affected,
-
 				Owner,
-
 				Generator,
-
 				Shard,
-
 				Full,
-
 				Release,
-
 				Plan,
 			)
 		},
@@ -353,17 +351,11 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			Transfer::Fn(
 				Source,
-
 				Destination,
-
 				Repository,
-
 				SourceOrg,
-
 				DestinationOrg,
-
 				DryRun,
-
 				Apply,
 			)
 		},
@@ -376,7 +368,9 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::Build { Argument }) => Build::Fn(Argument),
 
-		Some(CLIVerbEnumType::Infer { DryRun }) => crate::Build::Driver::Infer::Fn(DryRun),
+		Some(CLIVerbEnumType::Infer { DryRun }) => {
+			crate::Build::Driver::Infer::Fn(DryRun)
+		},
 
 		Some(CLIVerbEnumType::Substitute { Service, DryRun }) => {
 			Substitute::Fn(Service, DryRun)
@@ -384,15 +378,21 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 
 		Some(CLIVerbEnumType::Run { Argument }) => Run::Fn(Argument),
 
-		Some(CLIVerbEnumType::Watch { Port, Variant }) => Watch::Fn(Port, Variant),
+		Some(CLIVerbEnumType::Watch { Port, Variant }) => {
+			Watch::Fn(Port, Variant)
+		},
 
 		Some(CLIVerbEnumType::Serve { Root, Host, Port, Arguments }) => {
 			Serve::Fn(Root, Host, Port, Arguments)
 		},
 
-		Some(CLIVerbEnumType::Eliminate { Argument }) => Eliminate::Fn(Argument),
+		Some(CLIVerbEnumType::Eliminate { Argument }) => {
+			Eliminate::Fn(Argument)
+		},
 
-		Some(CLIVerbEnumType::TelemetryStack { Operation }) => TelemetryStack::Fn(Operation),
+		Some(CLIVerbEnumType::TelemetryStack { Operation }) => {
+			TelemetryStack::Fn(Operation)
+		},
 
 		Some(CLIVerbEnumType::FactKeys { Check }) => FactKeys::Fn(Check),
 
@@ -408,11 +408,17 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Ownership::Fn(Check, AcceptSizeBaseline)
 		},
 
-		Some(CLIVerbEnumType::WorkspaceTopology { Check }) => WorkspaceTopology::Fn(Check),
+		Some(CLIVerbEnumType::WorkspaceTopology { Check }) => {
+			WorkspaceTopology::Fn(Check)
+		},
 
-		Some(CLIVerbEnumType::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
+		Some(CLIVerbEnumType::DecisionPolicy { Check }) => {
+			DecisionPolicy::Fn(Check)
+		},
 
-		Some(CLIVerbEnumType::StateAuthority { Check }) => StateAuthority::Fn(Check),
+		Some(CLIVerbEnumType::StateAuthority { Check }) => {
+			StateAuthority::Fn(Check)
+		},
 
 		Some(CLIVerbEnumType::Facts { Check }) => Facts::Fn(Check),
 
@@ -420,13 +426,19 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			ContributionGraph::Fn(Operation)
 		},
 
-		Some(CLIVerbEnumType::Derivations { Operation }) => Derivations::Fn(Operation),
+		Some(CLIVerbEnumType::Derivations { Operation }) => {
+			Derivations::Fn(Operation)
+		},
 
-		Some(CLIVerbEnumType::FeatureMatrix { Check }) => FeatureMatrix::Fn(Check),
+		Some(CLIVerbEnumType::FeatureMatrix { Check }) => {
+			FeatureMatrix::Fn(Check)
+		},
 
 		Some(CLIVerbEnumType::FeatureCore { Check }) => FeatureCore::Fn(Check),
 
-		Some(CLIVerbEnumType::FeatureCoverage { Check }) => FeatureCoverage::Fn(Check),
+		Some(CLIVerbEnumType::FeatureCoverage { Check }) => {
+			FeatureCoverage::Fn(Check)
+		},
 
 		Some(CLIVerbEnumType::FeatureConformance { Check, AcceptBaseline }) => {
 			FeatureConformance::Fn(Check, AcceptBaseline)
@@ -441,7 +453,9 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			Root,
 		}) => ServiceGraph::Fn(JSON, Out, Disabled, Sides, NoWitness, Root),
 
-		Some(CLIVerbEnumType::Tools { Operation }) => crate::Tools::Fn(Operation),
+		Some(CLIVerbEnumType::Tools { Operation }) => {
+			crate::Tools::Fn(Operation)
+		},
 
 		Some(CLIVerbEnumType::Clean {
 			Operation,
@@ -470,7 +484,7 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 			};
 
 			Clean::Fn(::ToolsCore::PruneIncremental::Options {
-				Scope:Operation,
+				Scope: Operation,
 				Apply,
 				Force,
 				Keep,
@@ -505,43 +519,24 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			crate::Validate::Command::Fn(
 				Only,
-
 				Strict,
-
 				JSON,
-
 				Quiet,
-
 				UpdateBaseline,
-
 				Directory,
-
 				MaxTotalBytes,
-
 				MaxFileBytes,
-
 				Require,
-
 				Production,
-
 				Changed,
-
 				Affected,
-
 				Owner,
-
 				Generator,
-
 				Shard,
-
 				Plan,
-
 				Full,
-
 				Release,
-
 				Outcomes,
-
 				JSONL,
 			)
 		},
@@ -563,25 +558,15 @@ pub fn Fn(Verb:Option<CLIVerbEnumType>) -> ErrorResultType<()> {
 		}) => {
 			crate::Performance::Command::Fn(
 				Sample,
-
 				Baseline,
-
 				Output,
-
 				AcceptBaseline,
-
 				Check,
-
 				JSON,
-
 				Plan,
-
 				DryRun,
-
 				Metrics,
-
 				MetricsBaseline,
-
 				MetricsOutput,
 			)
 		},

@@ -20,15 +20,15 @@ pub enum Enum {
 	/// The tree needs its builder scheduled.
 	Affected {
 		/// The tree's content address.
-		Identity:Hosted::Stage::Cache::Identity,
+		Identity: Hosted::Stage::Cache::Identity,
 
 		/// Cache outcome of the probe.
-		Cache:Hosted::Stage::Cache_Status,
+		Cache: Hosted::Stage::Cache_Status,
 
 		/// Why the tree needs rebuilding.
-		Why:Hosted::Stage::Why_Rebuilt,
+		Why: Hosted::Stage::Why_Rebuilt,
 
 		/// SHA-256 of the tree's input digest.
-		Input_Digest:String,
+		Input_Digest: String,
 	},
 }

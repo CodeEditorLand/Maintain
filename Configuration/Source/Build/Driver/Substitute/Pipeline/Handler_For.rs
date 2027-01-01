@@ -2,8 +2,7 @@
 
 /// Resolve one substitution hook to its handler, or `None` when the hook is
 /// not one of the six non-retire hooks the runner wires.
-pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
-
+pub fn Fn(Hook: &str) -> Option<Handler<Context>> {
 	match Hook {
 		"resolve" => Some(Resolve as Handler<Context>),
 
@@ -22,13 +21,9 @@ pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
 }
 
 use crate::Build::Driver::{
-	Procedure::{
-		Handler::ProcedureHandlerType as Handler,
-	},
+	Procedure::Handler::ProcedureHandlerType as Handler,
 	Substitute::{
-		Contract::{
-			Context::ContractContextRowType as Context,
-		},
+		Contract::Context::ContractContextRowType as Context,
 		Hook::{
 			Contract::Fn as Contract,
 			Lower::Fn as Lower,
@@ -39,5 +34,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Handler_For;

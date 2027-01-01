@@ -1,8 +1,7 @@
 //! # Build::Transaction::Edit::JSON::DedupeJSON: Remove duplicate array entries anywhere in a JSON tree.
 
 /// Remove duplicate array entries anywhere in a JSON tree.
-pub(crate) fn Fn(Value:&mut JSONValue) -> bool {
-
+pub(crate) fn Fn(Value: &mut JSONValue) -> bool {
 	match Value {
 		JSONValue::Array(Items) => {
 			let mut Changed = false;
@@ -17,7 +16,7 @@ pub(crate) fn Fn(Value:&mut JSONValue) -> bool {
 				}
 			}
 
-			let mut Seen:Vec<JSONValue> = Vec::with_capacity(Items.len());
+			let mut Seen: Vec<JSONValue> = Vec::with_capacity(Items.len());
 
 			let mut Index = 0;
 

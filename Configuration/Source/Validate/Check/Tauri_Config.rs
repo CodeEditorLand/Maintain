@@ -20,9 +20,10 @@
 //!   4. Root `[patch.crates-io]` tauri paths exist.
 //! - `MUST` read manifests with the `toml` crate, the three Tauri configs
 //!   through the shared `ToolsCore::TauriConfig::Configs::Read` read model (the
-//!   same parser `Tools::TauriSurface`, `ToolsCore::BuildConfig` and `ToolsCore::TauriGlobalAPI`
-//!   use), and plugin references through `syn` (mechanism: `Parse::TOML`,
-//!   `ToolsCore::TauriConfig`, `Parse::Extract_Tauri_Plugins`).
+//!   same parser `Tools::TauriSurface`, `ToolsCore::BuildConfig` and
+//!   `ToolsCore::TauriGlobalAPI` use), and plugin references through `syn`
+//!   (mechanism: `Parse::TOML`, `ToolsCore::TauriConfig`,
+//!   `Parse::Extract_Tauri_Plugins`).
 //! - `MUST NOT` write; default mode fails on hard errors and reports tracked
 //!   DCE debt as warnings (`--Strict` makes warnings fail).
 //!
@@ -34,7 +35,6 @@
 //!   discovery; the manifest checks still run.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{
 	Options,
 	Parse,
@@ -52,38 +52,30 @@ use ::ValidateModel::{
 };
 
 /// Features that must remain enabled in every Mountain build.
-const Required_Tauri_Features:&[&str] =
+const Required_Tauri_Features: &[&str] =
 	&["common-controls-v6", "custom-protocol", "image-png", "tray-icon", "wry"];
 
 /// Features that pull unused runtime weight into product builds.
-const Forbidden_In_Product:&[&str] = &[
+const Forbidden_In_Product: &[&str] = &[
 	"config-json5",
-
 	"config-toml",
-
 	"devtools",
-
 	"dynamic-acl",
-
 	"isolation",
-
 	"protocol-asset",
-
 	"rustls-tls",
 ];
 
 fn Read_TOML(
-	Report:&mut Report::Report,
+	Report: &mut Report::Report,
 
-	Label:&str,
+	Label: &str,
 
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 ) -> Option<toml::Value> {
-
 	if !Is_File(Path) {
 		Report.Error(
 			&format!("read {Label}"),
-
 			&format!("{} is missing", Path.display()),
 		);
 
@@ -112,8 +104,7 @@ fn Read_TOML(
 }
 
 /// Run the Tauri configuration checks; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("tauri-config");
@@ -127,9 +118,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Mountain_Manifest = Read_TOML(
 		&mut Report,
-
 		"Element/Mountain/Cargo.toml",
-
 		&Mountain.join("Cargo.toml"),
 	);
 
@@ -148,7 +137,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.and_then(|Each| Each.get("tauri"))
 		.and_then(toml::Value::as_table);
 
-	let Enabled_Tauri_Features:Vec<String> = Tauri_Dep
+	let Enabled_Tauri_Features: Vec<String> = Tauri_Dep
 		.and_then(|Each| Each.get("features"))
 		.and_then(toml::Value::as_array)
 		.map(|Array| {
@@ -162,9 +151,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Vendored_Manifest = Read_TOML(
 		&mut Report,
-
 		"Dependency/Tauri/.../crates/tauri/Cargo.toml",
-
 		&Tauri_Crate.join("Cargo.toml"),
 	);
 
@@ -175,7 +162,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	};
 
 	if !Vendored_Features.is_empty() {
-		let Unknown:Vec<String> = Enabled_Tauri_Features
+		let Unknown: Vec<String> = Enabled_Tauri_Features
 			.iter()
 			.filter(|Feature| !Vendored_Features.contains_key(Feature.as_str()))
 			.cloned()
@@ -195,7 +182,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			&Unknown_Detail,
 		);
 
-		let Missing_Required:Vec<&str> = Required_Tauri_Features
+		let Missing_Required: Vec<&str> = Required_Tauri_Features
 			.iter()
 			.copied()
 			.filter(|Feature| {
@@ -216,7 +203,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			.as_str(),
 		);
 
-		let Forbidden:Vec<&String> = Enabled_Tauri_Features
+		let Forbidden: Vec<&String> = Enabled_Tauri_Features
 			.iter()
 			.filter(|Feature| Forbidden_In_Product.contains(&Feature.as_str()))
 			.collect();
@@ -224,7 +211,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Forbidden.is_empty() {
 			Report.Pass(
 				"no release-DCE-forbidden tauri features are enabled",
-
 				"",
 			);
 		} else {
@@ -249,7 +235,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if !Vendored_Features.contains_key(Target) {
 					Report.Error(
 						"Mountain feature references unknown tauri feature",
-
 						&format!("{Feature_Name} -> {Item}"),
 					);
 				}
@@ -258,17 +243,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	} else {
 		Report.Warn(
 			"vendored tauri manifest",
-
 			&format!(
 				"{} missing or has no [features]; feature checks skipped",
-
 				Tauri_Crate.join("Cargo.toml").display()
 			),
 		);
 	}
 
 	// Plugin crates: declared vs used in Mountain source.
-	let Declared_Plugins:Vec<String> = Dependencies
+	let Declared_Plugins: Vec<String> = Dependencies
 		.map(|Each| {
 			Each.keys()
 				.filter(|Key| Key.starts_with("tauri-plugin-"))
@@ -277,29 +260,32 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		})
 		.unwrap_or_default();
 
-	let mut Used_Plugins:BBTreeSet<String> = BBTreeSet::new();
+	let mut Used_Plugins: BBTreeSet<String> = BBTreeSet::new();
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:&["Target", "node_modules", "Generated", "Test"],
+		Ignore_Directories: &["Target", "node_modules", "Generated", "Test"],
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	// Each Mountain Rust source is parsed independently; extract plugins
 	// concurrently on the shared Maintain pool and fold into the set below.
-	let Rust_Files = Walk(&Mountain.join("Configuration/Source"), &Walk_Options);
+	let Rust_Files =
+		Walk(&Mountain.join("Configuration/Source"), &Walk_Options);
 
-	let Plugins_By_File:Vec<Vec<String>> =
+	let Plugins_By_File: Vec<Vec<String>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |File| {
-			let Plugins:Vec<String> = match Read_Text(File) {
-				Ok(Text) => match Parse::Extract_Tauri_Plugins(&Text) {
-					Ok(Plugins) => Plugins.into_iter().collect(),
+			let Plugins: Vec<String> = match Read_Text(File) {
+				Ok(Text) => {
+					match Parse::Extract_Tauri_Plugins(&Text) {
+						Ok(Plugins) => Plugins.into_iter().collect(),
 
-					Err(_) => Vec::new(),
+						Err(_) => Vec::new(),
+					}
 				},
 
 				Err(_) => Vec::new(),
@@ -310,14 +296,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.unwrap_or_else(|_| {
 			Rust_Files
 				.iter()
-				.map(|File| match Read_Text(File) {
-					Ok(Text) => match Parse::Extract_Tauri_Plugins(&Text) {
-						Ok(Plugins) => Plugins.into_iter().collect::<Vec<String>>(),
+				.map(|File| {
+					match Read_Text(File) {
+						Ok(Text) => {
+							match Parse::Extract_Tauri_Plugins(&Text) {
+								Ok(Plugins) => {
+									Plugins.into_iter().collect::<Vec<String>>()
+								},
+
+								Err(_) => Vec::new(),
+							}
+						},
 
 						Err(_) => Vec::new(),
-					},
-
-					Err(_) => Vec::new(),
+					}
 				})
 				.collect()
 		});
@@ -342,7 +334,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Used_Plugins.contains(Plugin) {
 			Report.Warn(
 				"declared tauri-plugin crate is not referenced in Mountain source",
-
 				Plugin,
 			);
 		}
@@ -357,12 +348,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"every used tauri-plugin crate is declared in Element/Mountain/Cargo.toml",
-
 		Used_Plugins.iter().all(|Plugin| Declared_Plugins.contains(Plugin)),
-
 		&format!(
 			"used=[{Used_List}] declared=[{}]",
-
 			Declared_Sorted.join(", ")
 		),
 	);
@@ -423,14 +411,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		),
 	);
 
-	let mut Patch_Checked:usize = 0;
+	let mut Patch_Checked: usize = 0;
 
 	if let Some(Patches) = Root_Cargo
 		.as_ref()
 		.and_then(|Manifest| Manifest.get("patch"))
 		.and_then(|Patch| Patch.get("crates-io"))
 		.and_then(toml::Value::as_table)
-
 	{
 		for (Crate, Spec) in Patches {
 			if !Crate.starts_with("tauri") {
@@ -443,7 +430,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if !Exists(&Root.join(Path)) {
 					Report.Error(
 						"root Cargo.toml [patch.crates-io] tauri path exists",
-
 						&format!("{Crate} -> {Path}"),
 					);
 				}
@@ -453,19 +439,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Info(
 		"root tauri patches",
-
 		&format!("{Patch_Checked} vendored tauri patch path(s) checked"),
 	);
 
 	// ---- 2. Tauri configs and assets --------------------------------------
 
-	let Full_Configs:&[&str] = &["tauri.conf.json", "tauri.conf.prod.json"];
+	let Full_Configs: &[&str] = &["tauri.conf.json", "tauri.conf.prod.json"];
 
-	let Config_Files:&[&str] = &[
+	let Config_Files: &[&str] = &[
 		"tauri.conf.json",
-
 		"tauri.conf.prod.json",
-
 		"tauri.microsoftstore.conf.json",
 	];
 
@@ -490,7 +473,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let Some(Config) = Config_Option else {
 			if let Some(Error) =
 				Shared_Configs.Errors.iter().find(|Each| Each.contains(File))
-
 			{
 				Report.Error(&format!("parse {File}"), Error);
 			} else {
@@ -503,17 +485,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Report.Pass(&format!("parse {File}"), "");
 
 		if Full_Configs.contains(File) {
-			let Missing:Vec<&str> = [
+			let Missing: Vec<&str> = [
 				"app",
-
 				"build",
-
 				"bundle",
-
 				"identifier",
-
 				"productName",
-
 				"version",
 			]
 			.iter()
@@ -531,9 +508,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Check(
 				&format!("{File} carries the full Tauri config shape"),
-
 				Missing.is_empty(),
-
 				match Missing.is_empty() {
 					true => String::new(),
 
@@ -545,7 +520,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Bundle = Config.get("bundle");
 
-		let Icons:Vec<&str> = Bundle
+		let Icons: Vec<&str> = Bundle
 			.and_then(|Each| Each.get("icon"))
 			.and_then(serde_json::Value::as_array)
 			.map(|Array| {
@@ -556,14 +531,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Icon in Icons {
 			Report.Check(
 				&format!("{File} icon Element/Mountain/{Icon} exists"),
-
 				Is_File(&Mountain.join(Icon)),
-
 				"",
 			);
 		}
 
-		let External_Bins:Vec<&str> = Bundle
+		let External_Bins: Vec<&str> = Bundle
 			.and_then(|Each| Each.get("externalBin"))
 			.and_then(serde_json::Value::as_array)
 			.map(|Array| {
@@ -581,7 +554,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			let Base = Entry.rsplit('/').next().unwrap_or(Entry);
 
-			let Siblings:Vec<String> = List_Directory(&Directory)
+			let Siblings: Vec<String> = List_Directory(&Directory)
 				.into_iter()
 				.map(|(Name, ..)| Name)
 				.collect();
@@ -589,22 +562,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			let Present = Siblings.iter().any(|Each| {
 				Each == Base
 					|| *Each == format!("{Base}.exe")
-
 					|| Each.starts_with(&format!("{Base}-"))
 			});
 
 			Report.Check(
 				&format!("{File} externalBin '{Entry}' has a staged binary"),
-
 				Present,
-
 				match Present {
 					true => String::new(),
 
 					false => {
 						format!(
 							"no {Base}, {Base}.exe or {Base}-* in {}",
-
 							Directory.display()
 						)
 					},
@@ -617,13 +586,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			.and_then(|Each| Each.get("licenseFile"))
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
-
 		{
 			Report.Check(
 				&format!("{File} licenseFile '{License}' exists"),
-
 				Is_File(&Mountain.join(License)),
-
 				"",
 			);
 		}
@@ -633,13 +599,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			.and_then(|Each| Each.get("entitlements"))
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
-
 		{
 			Report.Check(
 				&format!("{File} macOS entitlements '{Entitlements}' exists"),
-
 				Is_File(&Resolve(&Mountain, Entitlements)),
-
 				"",
 			);
 		}
@@ -649,23 +612,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			.and_then(|Each| Each.get("frontendDist"))
 			.and_then(serde_json::Value::as_str)
 			.filter(|Each| !Each.is_empty())
-
 		{
 			let Target = Resolve(&Mountain, Frontend_Dist);
 
 			if Is_Directory(&Target) {
 				Report.Pass(
 					&format!("{File} frontendDist exists ({Frontend_Dist})"),
-
 					"",
 				);
 			} else {
 				Report.Warn(
 					&format!("{File} frontendDist"),
-
 					&format!(
 						"{Frontend_Dist} ({}) is not built yet",
-
 						Target.display()
 					),
 				);
@@ -673,7 +632,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		for Feature in {
-			let Eliminated:Vec<&str> = Config
+			let Eliminated: Vec<&str> = Config
 				.get("build")
 				.and_then(|Each| Each.get("features"))
 				.and_then(serde_json::Value::as_array)
@@ -688,9 +647,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				&format!(
 					"{File} build.features '{Feature}' is declared in Mountain Cargo.toml"
 				),
-
 				Mountain_Features.contains_key(Feature),
-
 				"",
 			);
 		}

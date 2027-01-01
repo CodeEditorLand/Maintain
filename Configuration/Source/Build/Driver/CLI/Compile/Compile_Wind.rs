@@ -21,8 +21,8 @@
 //!   (`Maintain.Wind.Compile@1`).
 //! - `Identity(Root, Environment, Release, Input_Digest, Rewrite_Digest) ->
 //!   Result<Identity, String>`: the `Hosted::Stage::Cache` identity over the
-//!   Wind input digest, the Rest rewrite digest and the configuration digest
-//!   of the stage, release mode and resolved build environment.
+//!   Wind input digest, the Rest rewrite digest and the configuration digest of
+//!   the stage, release mode and resolved build environment.
 //! - `Fingerprint_Of(Root) -> Result<Fingerprint, String>`: the semantic output
 //!   fingerprint (directory digests of `Configuration` and `Target`, recursive
 //!   `Target/IPC` digest and the combined digest); `Output_Digest` returns the
@@ -35,13 +35,12 @@
 /// Compile Wind (Rest compile + tsc) so its `Target/IPC` tables are current
 /// before any consumer (Rest tree, polyfill bundle) reads them.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Release:bool,
+	Release: bool,
 ) -> ErrorResultType<()> {
-
 	let WindDirectory = Root.join("Element/Wind");
 
 	// Same child `PATH` rule as Cocoon: host separator and the resolved shell
@@ -63,7 +62,7 @@ pub(crate) fn Fn(
 		},
 	};
 
-	let mut Extra:Vec<(String, String)> = Environment
+	let mut Extra: Vec<(String, String)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
 		.collect();
@@ -72,14 +71,15 @@ pub(crate) fn Fn(
 
 	Extra.push((String::from("PATH"), WindPath));
 
-	let Specification =
-		Hosted::Process::Specification::New(::Runtime::Shell::Resolve::Program::Fn())
-			.With_Arguments(["Source/prepublishOnly.sh"])
-			.With_WorkingDirectory(WindDirectory.clone())
-			.With_Environment(Extra)
-			.With_Stdin(Hosted::Process::Stdin::Inherit)
-			.With_Stdout(Hosted::Process::Output::Inherit)
-			.With_Stderr(Hosted::Process::Output::Inherit);
+	let Specification = Hosted::Process::Specification::New(
+		::Runtime::Shell::Resolve::Program::Fn(),
+	)
+	.With_Arguments(["Source/prepublishOnly.sh"])
+	.With_WorkingDirectory(WindDirectory.clone())
+	.With_Environment(Extra)
+	.With_Stdin(Hosted::Process::Stdin::Inherit)
+	.With_Stdout(Hosted::Process::Output::Inherit)
+	.With_Stderr(Hosted::Process::Output::Inherit);
 
 	let Cancel = Hosted::Process::Cancellation::New();
 
@@ -91,7 +91,6 @@ pub(crate) fn Fn(
 	if !Outcome.Success {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"wind prepublishOnly failed: exit code {:?}",
-
 			Outcome.ExitCode
 		)));
 	}
@@ -100,40 +99,38 @@ pub(crate) fn Fn(
 }
 
 /// Semantic generator identity of the Wind compile stage.
-pub const Generator:&str = "Maintain.Wind.Compile@1";
+pub const Generator: &str = "Maintain.Wind.Compile@1";
 
 /// Semantic content fingerprint of Wind's compiled outputs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Fingerprint {
-
-	/// `Hosted::Digest::Tree::Directory` digest of `Element/Wind/Configuration`.
-	pub(crate) Configuration:String,
+	/// `Hosted::Digest::Tree::Directory` digest of
+	/// `Element/Wind/Configuration`.
+	pub(crate) Configuration: String,
 
 	/// `Hosted::Digest::Tree::Directory` digest of `Element/Wind/Target`.
-	pub(crate) Target:String,
+	pub(crate) Target: String,
 
 	/// Recursive `Wind_IPC_Digest` of `Element/Wind/Target/IPC`.
-	pub(crate) IPC:String,
+	pub(crate) IPC: String,
 
 	/// Combined semantic output digest over the three digests.
-	pub(crate) Combined:String,
+	pub(crate) Combined: String,
 }
 
 impl Fingerprint {
-
 	/// Stage-cache output rows for the two directory outputs.
 	pub(crate) fn Rows(&self) -> Vec<Hosted::Stage::Cache::Output> {
 		vec![
 			Hosted::Stage::Cache::Output {
-				At:String::from("Element/Wind/Configuration"),
+				At: String::from("Element/Wind/Configuration"),
 
-				Digest:self.Configuration.clone(),
+				Digest: self.Configuration.clone(),
 			},
-
 			Hosted::Stage::Cache::Output {
-				At:String::from("Element/Wind/Target"),
+				At: String::from("Element/Wind/Target"),
 
-				Digest:self.Target.clone(),
+				Digest: self.Target.clone(),
 			},
 		]
 	}
@@ -141,31 +138,27 @@ impl Fingerprint {
 
 /// The `Hosted::Stage::Cache` identity of one Wind compile run.
 pub(crate) fn Identity(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Release:bool,
+	Release: bool,
 
-	Input_Digest:&str,
+	Input_Digest: &str,
 
-	Rewrite_Digest:&str,
+	Rewrite_Digest: &str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
-
 	let Stage_Root =
 		std::fs::canonicalize(Root).unwrap_or_else(|_| Root.to_path_buf());
 
 	let Slot = format!(
 		"wind-{}",
-
 		Hosted::Stage::Digest_Text(&Stage_Root.display().to_string())
 	);
 
 	let Input = Hosted::Stage::Digest_Parts(&[
 		"land.wind-compile-input/1",
-
 		Input_Digest,
-
 		Rewrite_Digest,
 	]);
 
@@ -178,25 +171,20 @@ pub(crate) fn Identity(
 	let Configuration =
 		::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", "maintain-wind-compile"),
-
 			(
 				"release",
-
 				match Release {
 					true => "release",
 
 					false => "debug",
 				},
 			),
-
 			("environment", Environment_Text.as_str()),
 		]);
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-wind-compile",
-
 		&Slot,
-
 		Generator,
 	)
 	.With_Input(&Input)
@@ -211,13 +199,12 @@ pub(crate) fn Identity(
 
 /// Verify the recorded Wind directory output rows against a fresh fingerprint.
 pub(crate) fn Outputs_Current(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Outputs:&[Hosted::Stage::Cache::Output],
+	Outputs: &[Hosted::Stage::Cache::Output],
 
-	Capture:&std::cell::RefCell<Option<Fingerprint>>,
+	Capture: &std::cell::RefCell<Option<Fingerprint>>,
 ) -> Hosted::Stage::Cache::Output_State {
-
 	if Outputs.is_empty() {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -233,11 +220,8 @@ pub(crate) fn Outputs_Current(
 	let IPC = Root.join("Element/Wind/Target/IPC");
 
 	if std::fs::symlink_metadata(&Configuration).is_err()
-
 		|| std::fs::symlink_metadata(&Target).is_err()
-
 		|| std::fs::symlink_metadata(&IPC).is_err()
-
 	{
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -286,11 +270,10 @@ pub(crate) fn Outputs_Current(
 }
 
 /// Digest of Wind's compile inputs without running Rest Compile or tsc.
-pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
-
+pub(crate) fn Input_Digest(Root: &std::path::Path) -> Result<String, String> {
 	let Source = Root.join("Element/Wind/Source");
 
-	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+	let mut Paths: Vec<std::path::PathBuf> = Vec::new();
 
 	super::Collect_Rewrite_Sources::Fn(&Source, &mut Paths)?;
 
@@ -300,9 +283,7 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 		if !Path.is_file() {
 			return Err(format!(
 				"wind input {} is missing: {}",
-
 				Name,
-
 				Path.display()
 			));
 		}
@@ -310,7 +291,7 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 		Paths.push(Path);
 	}
 
-	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
+	let mut Entries: Vec<(String, std::path::PathBuf)> = Paths
 		.into_iter()
 		.map(|Path| (Spatial::Path::Relative_Or::Fn(Root, &Path), Path))
 		.collect();
@@ -343,16 +324,14 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 
 /// Digest of Wind's compiled outputs: `Configuration/`, `Target/` and the
 /// recursive `Target/IPC` tables; refuses missing or unreadable outputs.
-pub(crate) fn Output_Digest(Root:&std::path::Path) -> Result<String, String> {
-
+pub(crate) fn Output_Digest(Root: &std::path::Path) -> Result<String, String> {
 	Fingerprint_Of(Root).map(|Each| Each.Combined)
 }
 
 /// Semantic fingerprint of Wind's compiled outputs.
 pub(crate) fn Fingerprint_Of(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<Fingerprint, String> {
-
 	let Configuration = Root.join("Element/Wind/Configuration");
 
 	let Target = Root.join("Element/Wind/Target");
@@ -361,7 +340,6 @@ pub(crate) fn Fingerprint_Of(
 		Hosted::Digest::Tree::Directory(&Configuration).map_err(|Why| {
 			format!(
 				"wind configuration output {}: {Why}",
-
 				Configuration.display()
 			)
 		})?;
@@ -380,9 +358,9 @@ pub(crate) fn Fingerprint_Of(
 	let Combined = Hosted::Digest::Fnv64::Fn(Material.as_bytes());
 
 	Ok(Fingerprint {
-		Configuration:Configuration_Digest,
+		Configuration: Configuration_Digest,
 
-		Target:Target_Digest,
+		Target: Target_Digest,
 
 		IPC,
 
@@ -393,12 +371,7 @@ pub(crate) fn Fingerprint_Of(
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command::Stream;
 
 use crate::{
@@ -407,14 +380,9 @@ use crate::{
 			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
 			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
 		},
-		Resolve::{
-			Build::Fn as Build,
-		},
+		Resolve::Build::Fn as Build,
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
 };
-
 use self::Fn as Compile_Wind;

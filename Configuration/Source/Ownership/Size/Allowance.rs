@@ -25,69 +25,59 @@
 /// One authored relative explanation for intentional size growth.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Allowance {
-
 	/// Tracked category the explanation applies to.
-	pub Category:super::Model::Category,
+	pub Category: super::Model::Category,
 
 	/// Stable entry identity (producer id or path-derived id).
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Maximum allowed relative growth above the accepted baseline, in basis
 	/// points (10_000 = 100% growth).
-	pub Maximum_Basis_Points:u32,
+	pub Maximum_Basis_Points: u32,
 
 	/// Explicit human reason the growth is expected and accepted.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 
 	/// Expiry calendar date (`YYYY-MM-DD`, UTC); an expired explanation fails.
-	pub Expires:&'static str,
+	pub Expires: &'static str,
 }
 
 /// Authored explanations; add rows only with a real reason and a future expiry.
-pub static Allowances:&[Allowance] = &[];
+pub static Allowances: &[Allowance] = &[];
 
 /// Find the explanation row for one `(Category, ID)`.
 pub fn Find<'a>(
-	Rows:&'a [Allowance],
+	Rows: &'a [Allowance],
 
-	Category:super::Model::Category,
+	Category: super::Model::Category,
 
-	ID:&str,
+	ID: &str,
 ) -> Option<&'a Allowance> {
-
 	Rows.iter().find(|Each| Each.Category == Category && Each.ID == ID)
 }
 
 /// Whether one allowance row is justified, unexpired and at least the category
 /// tolerance.
-pub fn Is_Usable(Allowance:&Allowance, Today:&str) -> bool {
-
+pub fn Is_Usable(Allowance: &Allowance, Today: &str) -> bool {
 	!Allowance.Reason.trim().is_empty()
-
 		&& Is_ISO_Date(Allowance.Expires)
-
 		&& !Is_Expired(Allowance.Expires, Today)
-
 		&& Allowance.Maximum_Basis_Points
 			>= Allowance.Category.Tolerance_Basis_Points()
 }
 
 /// Validate every authored allowance row against `Today`.
-pub fn Validate(Rows:&[Allowance], Today:&str) -> Vec<super::Model::Finding> {
+pub fn Validate(Rows: &[Allowance], Today: &str) -> Vec<super::Model::Finding> {
+	let mut Out: Vec<super::Model::Finding> = Vec::new();
 
-	let mut Out:Vec<super::Model::Finding> = Vec::new();
-
-	let mut Seen:BBTreeSet<(super::Model::Category, &str)> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<(super::Model::Category, &str)> = BBTreeSet::new();
 
 	for Each in Rows {
 		if Each.ID.trim().is_empty() {
 			Out.push(super::Model::Finding::New(
 				"SizeAllowanceInvalid",
-
 				Each.Category,
-
 				Each.ID,
-
 				String::from("allowance row has an empty ID"),
 			));
 		}
@@ -95,16 +85,11 @@ pub fn Validate(Rows:&[Allowance], Today:&str) -> Vec<super::Model::Finding> {
 		if !Seen.insert((Each.Category, Each.ID)) {
 			Out.push(super::Model::Finding::New(
 				"SizeAllowanceDuplicate",
-
 				Each.Category,
-
 				Each.ID,
-
 				format!(
 					"duplicate allowance row for `{}` `{}`",
-
 					Each.Category.Label(),
-
 					Each.ID
 				),
 			));

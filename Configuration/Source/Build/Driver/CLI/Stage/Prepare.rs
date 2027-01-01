@@ -5,23 +5,23 @@
 //! - `Fn(Environment) -> Type<()>`: resolve the Land root, release flag and
 //!   explicit test-build identity, then run the Wind compile stage and the
 //!   Rest/Tree stage through the shared `Hosted::Stage::Cache` manager:
-//!   - Wind: `Compile_Wind::Input_Digest` (Wind Source/Configuration, Source/**,
-//!     generated protocol intake, tsconfig/package manifests) and
+//!   - Wind: `Compile_Wind::Input_Digest` (Wind Source/Configuration,
+//!     Source/**, generated protocol intake, tsconfig/package manifests) and
 //!     `Rest_Rewrite_Digest` are computed without compiling; the stage identity
 //!     (`maintain-wind-compile`, `Maintain.Wind.Compile@1`) is probed with
 //!     `Probe_Restore` over the recorded `Element/Wind/Configuration` and
-//!     `Element/Wind/Target` directory digests (`Compile_Wind::Outputs_Current`,
-//!     which also refuses missing/empty `Target/IPC`). A verified hit skips
-//!     `Compile_Wind`; a miss/repair runs it, records the semantic output
-//!     marker and emits one `Maintain.Wind.Compile` stage record with cache
-//!     status, why-rebuilt, input and output digests.
-//!   - Rest tree: the marker key
-//!     `Product|LandBundleMode|wind-input=<Wind input>|wind-output=<Wind
-//!     output>|<Rest rewrite>|test=<identity>` is combined with the Wind
-//!     input/output and rewrite digests into the
+//!     `Element/Wind/Target` directory digests
+//!     (`Compile_Wind::Outputs_Current`, which also refuses missing/empty
+//!     `Target/IPC`). A verified hit skips `Compile_Wind`; a miss/repair runs
+//!     it, records the semantic output marker and emits one
+//!     `Maintain.Wind.Compile` stage record with cache status, why-rebuilt,
+//!     input and output digests.
+//!   - Rest tree: the marker key `Product|LandBundleMode|wind-input=<Wind
+//!     input>|wind-output=<Wind output>|<Rest rewrite>|test=<identity>` is
+//!     combined with the Wind input/output and rewrite digests into the
 //!     `maintain-rest-tree`/`Maintain.Rest.Tree@1` identity; `Probe_Restore`
-//!     verifies the marker file output row and that the Rest tree exists. A
-//!     hit skips the Rest producer; a miss polls the store junction, runs
+//!     verifies the marker file output row and that the Rest tree exists. A hit
+//!     skips the Rest producer; a miss polls the store junction, runs
 //!     `Rest_Producer`/`Close_Tree`, writes the marker and records the stage
 //!     marker and one `Maintain.Rest.Tree` stage record.
 //! - The test identity keeps product and test-staged trees distinct; Wind
@@ -32,8 +32,9 @@
 //! - Refuses a producer that runs and leaves the need waiting when the store
 //!   exists (mechanism: `Result` from `Store::Runtime::Junction::Close::Fn`);
 //!   without a store the producer runs directly.
-pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(
+	Environment: &BBTreeMap<String, String>,
+) -> ErrorResultType<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 	})?;
@@ -78,21 +79,19 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 	let BundleMode =
 		Environment.get("LandBundleMode").cloned().unwrap_or_default();
 
-	let WindInputDigest = Wind_Input_Digest(&Root).map_err(RuntimeErrorEnum::Refused)?;
+	let WindInputDigest =
+		Wind_Input_Digest(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
-	let RewriteDigest = Rest_Rewrite_Digest(&Root).map_err(RuntimeErrorEnum::Refused)?;
+	let RewriteDigest =
+		Rest_Rewrite_Digest(&Root).map_err(RuntimeErrorEnum::Refused)?;
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(&Stage_Root);
 
 	let Wind_Identity = Wind_Stage_Identity(
 		&Root,
-
 		Environment,
-
 		Release,
-
 		&WindInputDigest,
-
 		&RewriteDigest,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
@@ -174,48 +173,41 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 	);
 
 	let Wind_Detail = match &Wind_Result {
-		Ok((Cache, Why, Fingerprint, Changed)) => Hosted::Stage::Detail::New(
-			*Cache,
-			*Why,
-		)
-		.With_Input(Wind_Identity.Input_Digest.clone())
-		.With_Output(Fingerprint.Combined.clone())
-		.With_Changed(*Changed),
+		Ok((Cache, Why, Fingerprint, Changed)) => {
+			Hosted::Stage::Detail::New(*Cache, *Why)
+				.With_Input(Wind_Identity.Input_Digest.clone())
+				.With_Output(Fingerprint.Combined.clone())
+				.With_Changed(*Changed)
+		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Input(Wind_Identity.Input_Digest.clone())
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Input(Wind_Identity.Input_Digest.clone())
+			.With_Success(false)
+		},
 	};
 
 	::Generator::Stage::Record(
 		"Maintain.Wind.Compile",
-
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Wind.rs",
-
 		Wind_Measured,
-
 		Wind_Detail,
 	);
 
-	let (_, _, Wind_Output, _) = Wind_Result.map_err(RuntimeErrorEnum::Refused)?;
+	let (_, _, Wind_Output, _) =
+		Wind_Result.map_err(RuntimeErrorEnum::Refused)?;
 
 	let WindOutputDigest = Wind_Output.Combined.clone();
 
 	let MarkerValue = Marker_Value(
 		&Product,
-
 		&BundleMode,
-
 		&WindInputDigest,
-
 		&WindOutputDigest,
-
 		&RewriteDigest,
-
 		&TestIdentity,
 	);
 
@@ -225,19 +217,12 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 
 	let Rest_Identity = Rest_Stage_Identity(
 		&Root,
-
 		&Product,
-
 		&BundleMode,
-
 		&TestIdentity,
-
 		&WindInputDigest,
-
 		&WindOutputDigest,
-
 		&RewriteDigest,
-
 		Environment,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
@@ -371,49 +356,40 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 	);
 
 	let Rest_Detail = match &Rest_Result {
-		Ok((Cache, Why, Changed, Output)) => Hosted::Stage::Detail::New(
-			*Cache,
-			*Why,
-		)
-		.With_Input(Rest_Identity.Input_Digest.clone())
-		.With_Output(Output.clone())
-		.With_Changed(*Changed),
+		Ok((Cache, Why, Changed, Output)) => {
+			Hosted::Stage::Detail::New(*Cache, *Why)
+				.With_Input(Rest_Identity.Input_Digest.clone())
+				.With_Output(Output.clone())
+				.With_Changed(*Changed)
+		},
 
-		Err(_) => Hosted::Stage::Detail::New(
-			Hosted::Stage::Cache_Status::Miss,
-
-			Hosted::Stage::Why_Rebuilt::Unknown,
-		)
-		.With_Input(Rest_Identity.Input_Digest.clone())
-		.With_Success(false),
+		Err(_) => {
+			Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Input(Rest_Identity.Input_Digest.clone())
+			.With_Success(false)
+		},
 	};
 
 	::Generator::Stage::Record(
 		"Maintain.Rest.Tree",
-
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Prepare.rs",
-
 		Rest_Measured,
-
 		Rest_Detail,
 	);
 
-	let (Rest_Cache, _, _, _) = Rest_Result.map_err(RuntimeErrorEnum::Refused)?;
+	let (Rest_Cache, ..) = Rest_Result.map_err(RuntimeErrorEnum::Refused)?;
 
 	if Rest_Cache == Hosted::Stage::Cache_Status::Hit {
 		Print_Reuse(
 			&Product,
-
 			&BundleMode,
-
 			&WindInputDigest,
-
 			&WindOutputDigest,
-
 			&RewriteDigest,
-
 			&TestIdentity,
-
 			&Marker,
 		);
 	}
@@ -423,39 +399,34 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> ErrorResultType<()> 
 
 /// The `Hosted::Stage::Cache` identity of one Rest/Tree run.
 fn Rest_Stage_Identity(
-	Root:&Path,
+	Root: &Path,
 
-	Product:&str,
+	Product: &str,
 
-	BundleMode:&str,
+	BundleMode: &str,
 
-	TestIdentity:&str,
+	TestIdentity: &str,
 
-	WindInputDigest:&str,
+	WindInputDigest: &str,
 
-	WindOutputDigest:&str,
+	WindOutputDigest: &str,
 
-	RewriteDigest:&str,
+	RewriteDigest: &str,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
-
 	let Stage_Root =
 		std::fs::canonicalize(Root).unwrap_or_else(|_| Root.to_path_buf());
 
 	let Slot = format!(
 		"rest-tree-{}",
-
 		Hosted::Stage::Digest_Text(&Stage_Root.display().to_string())
 	);
 
 	let Input = Hosted::Stage::Digest_Parts(&[
 		"land.rest-tree-input/1",
-
 		WindInputDigest,
-
 		WindOutputDigest,
-
 		RewriteDigest,
 	]);
 
@@ -468,21 +439,15 @@ fn Rest_Stage_Identity(
 	let Configuration =
 		::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", "maintain-rest-tree"),
-
 			("product", Product),
-
 			("bundleMode", BundleMode),
-
 			("test", TestIdentity),
-
 			("environment", Environment_Text.as_str()),
 		]);
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		"maintain-rest-tree",
-
 		&Slot,
-
 		"Maintain.Rest.Tree@1",
 	)
 	.With_Input(&Input)
@@ -496,26 +461,26 @@ fn Rest_Stage_Identity(
 }
 
 /// The single Rest/Tree marker file output row recorded in the stage cache.
-fn Rest_Stage_Output(MarkerValue:&str) -> Hosted::Stage::Cache::Output {
-
+fn Rest_Stage_Output(MarkerValue: &str) -> Hosted::Stage::Cache::Output {
 	Hosted::Stage::Cache::Output {
-		At:String::from(crate::Build::Driver::CLI::Producer::Tree_Marker::Relative),
+		At: String::from(
+			crate::Build::Driver::CLI::Producer::Tree_Marker::Relative,
+		),
 
-		Digest:Hosted::Digest::Bytes::Fn(MarkerValue.as_bytes()),
+		Digest: Hosted::Digest::Bytes::Fn(MarkerValue.as_bytes()),
 	}
 }
 
 /// Verify the Rest/Tree marker row, marker content and Rest tree existence.
 fn Rest_Outputs_Current(
-	Outputs:&[Hosted::Stage::Cache::Output],
+	Outputs: &[Hosted::Stage::Cache::Output],
 
-	Rest_Tree:&Path,
+	Rest_Tree: &Path,
 
-	Marker:&Path,
+	Marker: &Path,
 
-	MarkerValue:&str,
+	MarkerValue: &str,
 ) -> Hosted::Stage::Cache::Output_State {
-
 	if Outputs.is_empty() {
 		return Hosted::Stage::Cache::Output_State::Missing;
 	}
@@ -542,7 +507,10 @@ fn Rest_Outputs_Current(
 
 	let Expected = Rest_Stage_Output(MarkerValue);
 
-	if Outputs.len() != 1 || Outputs[0].At != Expected.At || Outputs[0].Digest != Expected.Digest {
+	if Outputs.len() != 1
+		|| Outputs[0].At != Expected.At
+		|| Outputs[0].Digest != Expected.Digest
+	{
 		return Hosted::Stage::Cache::Output_State::Changed;
 	}
 
@@ -553,7 +521,6 @@ fn Rest_Outputs_Current(
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Reuse {
-
 	/// Wind outputs are current and the Rest tree exists: skip both.
 	Skip,
 
@@ -568,63 +535,49 @@ enum Reuse {
 /// Classify the current package state from the marker and Wind output state.
 #[cfg(test)]
 fn Decide(
-	Marker:&Path,
+	Marker: &Path,
 
-	MarkerValue:&str,
+	MarkerValue: &str,
 
-	Wind_Output_Current:bool,
+	Wind_Output_Current: bool,
 
-	Rest_Tree:&Path,
+	Rest_Tree: &Path,
 ) -> Reuse {
-
 	let Matched = Wind_Output_Current
 		&& Hosted::Scan::File::Text(Marker).ok().as_deref()
-
 			== Some(MarkerValue);
 
 	if !Matched {
 		return Reuse::Compile;
 	}
 
-	if Rest_Tree.exists() {
-		Reuse::Skip
-	} else {
-		Reuse::Produce
-	}
+	if Rest_Tree.exists() { Reuse::Skip } else { Reuse::Produce }
 }
 
 /// Print the Rest/Tree reuse line with both Wind digests.
 fn Print_Reuse(
-	Product:&str,
+	Product: &str,
 
-	BundleMode:&str,
+	BundleMode: &str,
 
-	WindInputDigest:&str,
+	WindInputDigest: &str,
 
-	WindOutputDigest:&str,
+	WindOutputDigest: &str,
 
-	RewriteDigest:&str,
+	RewriteDigest: &str,
 
-	TestIdentity:&str,
+	TestIdentity: &str,
 
-	Marker:&Path,
+	Marker: &Path,
 ) {
-
 	println!(
 		"\nReusing: Rest/Tree for Product={} mode={} wind-input={} wind-output={} rewrite={} test={} (marker {})",
-
 		Product,
-
 		BundleMode,
-
 		WindInputDigest,
-
 		WindOutputDigest,
-
 		RewriteDigest,
-
 		TestIdentity,
-
 		Marker.display()
 	);
 }
@@ -632,19 +585,18 @@ fn Print_Reuse(
 /// The `Rest/Tree` reuse key: product, bundle mode, Wind input and output
 /// digests, the Rest rewrite digest and the explicit test-build identity.
 fn Marker_Value(
-	Product:&str,
+	Product: &str,
 
-	BundleMode:&str,
+	BundleMode: &str,
 
-	WindInputDigest:&str,
+	WindInputDigest: &str,
 
-	WindOutputDigest:&str,
+	WindOutputDigest: &str,
 
-	RewriteDigest:&str,
+	RewriteDigest: &str,
 
-	TestIdentity:&str,
+	TestIdentity: &str,
 ) -> String {
-
 	format!(
 		"{Product}|{BundleMode}|wind-input={WindInputDigest}|wind-output={WindOutputDigest}|{RewriteDigest}|test={TestIdentity}"
 	)
@@ -657,14 +609,21 @@ mod Tests {
 		time::{SystemTime, UNIX_EPOCH},
 	};
 
-	use super::{Decide, Marker_Value, Reuse, Rest_Stage_Identity, Rest_Stage_Output, Rest_Outputs_Current};
+	use super::{
+		Decide,
+		Marker_Value,
+		Rest_Outputs_Current,
+		Rest_Stage_Identity,
+		Rest_Stage_Output,
+		Reuse,
+	};
 
 	struct Temp {
-		Path:PathBuf,
+		Path: PathBuf,
 	}
 
 	impl Temp {
-		fn New(Name:&str) -> Self {
+		fn New(Name: &str) -> Self {
 			let Unique = SystemTime::now()
 				.duration_since(UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -672,7 +631,6 @@ mod Tests {
 
 			let Path = std::env::temp_dir().join(format!(
 				"land-wind-reuse-{Name}-{}-{Unique}",
-
 				std::process::id()
 			));
 
@@ -681,7 +639,7 @@ mod Tests {
 			Self { Path }
 		}
 
-		fn Write(&self, Relative:&str, Bytes:&[u8]) {
+		fn Write(&self, Relative: &str, Bytes: &[u8]) {
 			let Full = self.Path.join(Relative);
 
 			if let Some(Parent) = Full.parent() {
@@ -696,18 +654,16 @@ mod Tests {
 		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Path); }
 	}
 
-	fn Fixture(Name:&str) -> (Temp, PathBuf, PathBuf) {
+	fn Fixture(Name: &str) -> (Temp, PathBuf, PathBuf) {
 		let Temp = Temp::New(Name);
 
 		Temp.Write(
 			"Element/Wind/Source/Configuration/Route.ts",
-
 			b"export const route = 1;\n",
 		);
 
 		Temp.Write(
 			"Element/Wind/Source/Service/Generated/IPCStat.ts",
-
 			b"export const ipc = 1;\n",
 		);
 
@@ -715,37 +671,31 @@ mod Tests {
 
 		Temp.Write(
 			"Element/Wind/package.json",
-
 			b"{\"name\":\"@codeeditorland/wind\"}\n",
 		);
 
 		Temp.Write(
 			"Element/Wind/Configuration/Route.js",
-
 			b"export const route = 1;\n",
 		);
 
 		Temp.Write(
 			"Element/Wind/Target/Export.js",
-
 			b"export const wind = 1;\n",
 		);
 
 		Temp.Write(
 			"Element/Wind/Target/IPC/Channel.js",
-
 			b"export const channel = 1;\n",
 		);
 
 		Temp.Write(
 			"Element/Wind/Target/IPC/Generated/ChannelEvent.js",
-
 			b"export const event = 1;\n",
 		);
 
 		Temp.Write(
 			"Element/Rest/Target/Microsoft/VSCode/out/vs/placeholder.js",
-
 			b"workbench();\n",
 		);
 
@@ -758,26 +708,25 @@ mod Tests {
 		(Temp, Marker, Rest_Tree)
 	}
 
-	fn Marker_For(Root:&Path, TestIdentity:&str) -> String {
+	fn Marker_For(Root: &Path, TestIdentity: &str) -> String {
 		let WindInput =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(Root)
-				.expect("wind input digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(
+				Root,
+			)
+			.expect("wind input digest");
 
 		let WindOutput =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(Root)
-				.expect("wind output digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(
+				Root,
+			)
+			.expect("wind output digest");
 
 		Marker_Value(
 			"Full",
-
 			"bundled",
-
 			&WindInput,
-
 			&WindOutput,
-
 			"rewrite",
-
 			TestIdentity,
 		)
 	}
@@ -786,29 +735,19 @@ mod Tests {
 	fn Marker_Key_Tracks_Test_Identity() {
 		let Product = Marker_Value(
 			"Full",
-
 			"bundled",
-
 			"wind-input",
-
 			"wind-output",
-
 			"rewrite",
-
 			"product",
 		);
 
 		let Test = Marker_Value(
 			"Full",
-
 			"bundled",
-
 			"wind-input",
-
 			"wind-output",
-
 			"rewrite",
-
 			"test-abc",
 		);
 
@@ -816,18 +755,12 @@ mod Tests {
 
 		assert_ne!(
 			Test,
-
 			Marker_Value(
 				"Full",
-
 				"bundled",
-
 				"wind-input",
-
 				"wind-output",
-
 				"rewrite",
-
 				"test-def",
 			)
 		);
@@ -851,14 +784,13 @@ mod Tests {
 
 		assert_eq!(
 			Decide(&Marker, &MarkerValue, true, &Rest_Tree),
-
 			Reuse::Skip
 		);
 
-		// A changed Wind source changes the input digest and forces Compile_Wind.
+		// A changed Wind source changes the input digest and forces
+		// Compile_Wind.
 		Temp.Write(
 			"Element/Wind/Source/Configuration/Route.ts",
-
 			b"export const route = 2;\n",
 		);
 
@@ -868,24 +800,26 @@ mod Tests {
 
 		assert_eq!(
 			Decide(&Marker, &Changed_Source, true, &Rest_Tree),
-
 			Reuse::Compile
 		);
 
 		// The generated IPC intake under Source is part of the input digest.
 		let Input_Before =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(&Temp.Path)
-				.expect("wind input digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(
+				&Temp.Path,
+			)
+			.expect("wind input digest");
 
 		Temp.Write(
 			"Element/Wind/Source/Service/Generated/IPCStat.ts",
-
 			b"export const ipc = 2;\n",
 		);
 
 		let Input_After =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(&Temp.Path)
-				.expect("wind input digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(
+				&Temp.Path,
+			)
+			.expect("wind input digest");
 
 		assert_ne!(Input_Before, Input_After);
 
@@ -896,22 +830,14 @@ mod Tests {
 
 		std::fs::write(&Marker, &Current).expect("write current marker");
 
-		assert_eq!(
-			Decide(&Marker, &Current, true, &Rest_Tree),
-
-			Reuse::Produce
-		);
+		assert_eq!(Decide(&Marker, &Current, true, &Rest_Tree), Reuse::Produce);
 
 		// The test identity changes the marker key.
 		let Test = Marker_For(&Temp.Path, "test-abc");
 
 		assert_ne!(Test, Current);
 
-		assert_eq!(
-			Decide(&Marker, &Test, true, &Rest_Tree),
-
-			Reuse::Compile
-		);
+		assert_eq!(Decide(&Marker, &Test, true, &Rest_Tree), Reuse::Compile);
 	}
 
 	#[test]
@@ -924,7 +850,6 @@ mod Tests {
 
 		assert_eq!(
 			Decide(&Marker, &MarkerValue, true, &Rest_Tree),
-
 			Reuse::Skip
 		);
 
@@ -933,12 +858,13 @@ mod Tests {
 				.expect("wind IPC digest");
 
 		let Output_Before =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(&Temp.Path)
-				.expect("wind output digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(
+				&Temp.Path,
+			)
+			.expect("wind output digest");
 
 		Temp.Write(
 			"Element/Wind/Target/IPC/Generated/ChannelEvent.js",
-
 			b"export const event = 2;\n",
 		);
 
@@ -947,8 +873,10 @@ mod Tests {
 				.expect("wind IPC digest");
 
 		let Output_After =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(&Temp.Path)
-				.expect("wind output digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(
+				&Temp.Path,
+			)
+			.expect("wind output digest");
 
 		assert_ne!(Ipc_Before, Ipc_After);
 
@@ -960,7 +888,6 @@ mod Tests {
 
 		assert_eq!(
 			Decide(&Marker, &Changed_Output, true, &Rest_Tree),
-
 			Reuse::Compile
 		);
 
@@ -968,13 +895,14 @@ mod Tests {
 			.expect("remove IPC output");
 
 		assert!(
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(&Temp.Path)
-				.is_err()
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Output_Digest(
+				&Temp.Path
+			)
+			.is_err()
 		);
 
 		assert_eq!(
 			Decide(&Marker, &MarkerValue, false, &Rest_Tree),
-
 			Reuse::Compile
 		);
 	}
@@ -985,27 +913,36 @@ mod Tests {
 			return;
 		}
 
-		let (Temp, _, _) = Fixture("wind-stage");
+		let (Temp, ..) = Fixture("wind-stage");
 
 		let Root = &Temp.Path;
 
-		let Environment:bbtree::unsync::BBTreeMap<String, String> =
+		let Environment: bbtree::unsync::BBTreeMap<String, String> =
 			bbtree::unsync::BBTreeMap::new();
 
 		let Input =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(Root)
-				.expect("wind input digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(
+				Root,
+			)
+			.expect("wind input digest");
 
-		let Identity = crate::Build::Driver::CLI::Compile::Compile_Wind::Identity(
-			Root, &Environment, false, &Input, "rewrite",
-		)
-		.expect("wind identity");
+		let Identity =
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Identity(
+				Root,
+				&Environment,
+				false,
+				&Input,
+				"rewrite",
+			)
+			.expect("wind identity");
 
 		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 		let Fingerprint =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Fingerprint_Of(Root)
-				.expect("wind fingerprint");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Fingerprint_Of(
+				Root,
+			)
+			.expect("wind fingerprint");
 
 		let Outputs = Fingerprint.Rows();
 
@@ -1013,11 +950,8 @@ mod Tests {
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
 			"Maintain.Wind.Compile",
-
 			&Identity,
-
 			&Output_Digest,
-
 			Outputs,
 		);
 
@@ -1025,18 +959,17 @@ mod Tests {
 			&Manager, Root, &Identity, &Marker,
 		));
 
-		let Captured:std::cell::RefCell<Option<crate::Build::Driver::CLI::Compile::Compile_Wind::Fingerprint>> =
-			std::cell::RefCell::new(None);
+		let Captured: std::cell::RefCell<
+			Option<
+				crate::Build::Driver::CLI::Compile::Compile_Wind::Fingerprint,
+			>,
+		> = std::cell::RefCell::new(None);
 
-		let Hit = Hosted::Stage::Cache::Probe(
-			&Manager,
-
-			&Identity,
-
-			|Rows| {
-				crate::Build::Driver::CLI::Compile::Compile_Wind::Outputs_Current(Root, Rows, &Captured)
-			},
-		);
+		let Hit = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Rows| {
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Outputs_Current(
+				Root, Rows, &Captured,
+			)
+		});
 
 		assert!(Hit.Is_Hit());
 
@@ -1045,15 +978,12 @@ mod Tests {
 		// Changed Wind output bytes are detected against the recorded rows.
 		Temp.Write(
 			"Element/Wind/Target/IPC/Generated/ChannelEvent.js",
-
 			b"export const event = 2;\n",
 		);
 
 		let Changed = Hosted::Stage::Cache::Probe(
 			&Manager,
-
 			&Identity,
-
 			|Rows| {
 				crate::Build::Driver::CLI::Compile::Compile_Wind::Outputs_Current(Root, Rows, &Captured)
 			},
@@ -1061,10 +991,8 @@ mod Tests {
 
 		assert_eq!(
 			(Changed.Cache(), Changed.Why()),
-
 			(
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Output_Changed,
 			)
 		);
@@ -1072,11 +1000,8 @@ mod Tests {
 		// A verified restore repairs the changed output from the cache objects.
 		let Restored = Hosted::Stage::Cache::Probe_Restore(
 			&Manager,
-
 			Root,
-
 			&Identity,
-
 			|Rows| {
 				crate::Build::Driver::CLI::Compile::Compile_Wind::Outputs_Current(Root, Rows, &Captured)
 			},
@@ -1086,34 +1011,38 @@ mod Tests {
 
 		assert_eq!(
 			std::fs::read(
-				Temp.Path.join("Element/Wind/Target/IPC/Generated/ChannelEvent.js")
+				Temp.Path
+					.join("Element/Wind/Target/IPC/Generated/ChannelEvent.js")
 			)
 			.expect("restored wind output"),
-
 			b"export const event = 1;\n"
 		);
 
 		// A changed Wind input changes the stage identity (Input_Changed).
 		Temp.Write(
 			"Element/Wind/Source/Configuration/Route.ts",
-
 			b"export const route = 2;\n",
 		);
 
 		let Changed_Input =
-			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(Root)
-				.expect("wind input digest");
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Input_Digest(
+				Root,
+			)
+			.expect("wind input digest");
 
-		let Changed_Identity = crate::Build::Driver::CLI::Compile::Compile_Wind::Identity(
-			Root, &Environment, false, &Changed_Input, "rewrite",
-		)
-		.expect("wind identity");
+		let Changed_Identity =
+			crate::Build::Driver::CLI::Compile::Compile_Wind::Identity(
+				Root,
+				&Environment,
+				false,
+				&Changed_Input,
+				"rewrite",
+			)
+			.expect("wind identity");
 
 		let Stale = Hosted::Stage::Cache::Probe(
 			&Manager,
-
 			&Changed_Identity,
-
 			|Rows| {
 				crate::Build::Driver::CLI::Compile::Compile_Wind::Outputs_Current(Root, Rows, &Captured)
 			},
@@ -1121,10 +1050,8 @@ mod Tests {
 
 		assert_eq!(
 			(Stale.Cache(), Stale.Why()),
-
 			(
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Input_Changed,
 			)
 		);
@@ -1140,7 +1067,7 @@ mod Tests {
 
 		let Root = &Temp.Path;
 
-		let Environment:bbtree::unsync::BBTreeMap<String, String> =
+		let Environment: bbtree::unsync::BBTreeMap<String, String> =
 			bbtree::unsync::BBTreeMap::new();
 
 		let MarkerValue = Marker_For(Root, "product");
@@ -1149,19 +1076,12 @@ mod Tests {
 
 		let Identity = Rest_Stage_Identity(
 			Root,
-
 			"Full",
-
 			"bundled",
-
 			"product",
-
 			"wind-input",
-
 			"wind-output",
-
 			"rewrite",
-
 			&Environment,
 		)
 		.expect("rest identity");
@@ -1174,11 +1094,8 @@ mod Tests {
 
 		let Entry = Hosted::Stage::Cache::Marker::New(
 			"Maintain.Rest.Tree",
-
 			&Identity,
-
 			&Output_Digest,
-
 			Outputs,
 		);
 
@@ -1186,37 +1103,29 @@ mod Tests {
 			&Manager, Root, &Identity, &Entry,
 		));
 
-		let Hit = Hosted::Stage::Cache::Probe(
-			&Manager,
-
-			&Identity,
-
-			|Rows| {
-				super::Rest_Outputs_Current(Rows, &Rest_Tree, &Marker, &MarkerValue)
-			},
-		);
+		let Hit = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Rows| {
+			super::Rest_Outputs_Current(Rows, &Rest_Tree, &Marker, &MarkerValue)
+		});
 
 		assert!(Hit.Is_Hit());
 
 		// A missing Rest tree is refused (Output_Missing).
 		std::fs::remove_dir_all(&Rest_Tree).expect("remove rest tree");
 
-		let Missing = Hosted::Stage::Cache::Probe(
-			&Manager,
-
-			&Identity,
-
-			|Rows| {
-				super::Rest_Outputs_Current(Rows, &Rest_Tree, &Marker, &MarkerValue)
-			},
-		);
+		let Missing =
+			Hosted::Stage::Cache::Probe(&Manager, &Identity, |Rows| {
+				super::Rest_Outputs_Current(
+					Rows,
+					&Rest_Tree,
+					&Marker,
+					&MarkerValue,
+				)
+			});
 
 		assert_eq!(
 			(Missing.Cache(), Missing.Why()),
-
 			(
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Output_Missing,
 			)
 		);
@@ -1224,58 +1133,41 @@ mod Tests {
 		// A changed marker value changes the stage identity (Input_Changed).
 		let Changed_Identity = Rest_Stage_Identity(
 			Root,
-
 			"Full",
-
 			"bundled",
-
 			"product",
-
 			"wind-input",
-
 			"wind-output-changed",
-
 			"rewrite",
-
 			&Environment,
 		)
 		.expect("rest identity");
 
-		let Stale = Hosted::Stage::Cache::Probe(
-			&Manager,
-
-			&Changed_Identity,
-
-			|Rows| {
-				super::Rest_Outputs_Current(Rows, &Rest_Tree, &Marker, &MarkerValue)
-			},
-		);
+		let Stale =
+			Hosted::Stage::Cache::Probe(&Manager, &Changed_Identity, |Rows| {
+				super::Rest_Outputs_Current(
+					Rows,
+					&Rest_Tree,
+					&Marker,
+					&MarkerValue,
+				)
+			});
 
 		assert_eq!(
 			(Stale.Cache(), Stale.Why()),
-
 			(
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Input_Changed,
 			)
 		);
 	}
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
 	Build::Driver::CLI::{
@@ -1292,15 +1184,10 @@ use crate::{
 			Wind_IPC_Digest::Fn as Wind_IPC_Digest,
 		},
 		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
-		Resolve::{
-			Build::Fn as Build,
-		},
-		Stage::{
-			Server::Fn as Server,
-		},
+		Resolve::Build::Fn as Build,
+		Stage::Server::Fn as Server,
 	},
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as Prepare;

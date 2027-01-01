@@ -12,15 +12,14 @@
 
 /// Freeze a resolution into an immutable plan for one variant.
 pub fn Fn(
-	Variant:String,
+	Variant: String,
 
-	Facts:Option<String>,
+	Facts: Option<String>,
 
-	Out:Option<String>,
+	Out: Option<String>,
 
-	Check:bool,
+	Check: bool,
 ) -> ErrorResultType<()> {
-
 	let Out = Out.ok_or_else(|| {
 		::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
 			"Plan needs --Out <plan.json>",
@@ -28,21 +27,18 @@ pub fn Fn(
 	})?;
 
 	if Check {
-		let Plan = ::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(
-			|Each| {
-				::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}"))
-			},
-		)?;
+		let Plan =
+			::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(|Each| {
+				::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(
+					format!("{Each}"),
+				)
+			})?;
 
 		println!(
 			"plan {} variant={} inputs={} selection={}",
-
 			Plan.Schema,
-
 			Plan.Variant,
-
 			Plan.Inputs.len(),
-
 			Plan.Selection.len()
 		);
 
@@ -55,52 +51,52 @@ pub fn Fn(
 		))
 	})?;
 
-	let Queue = ::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
-		|Each| ::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}")),
-	)?;
+	let Queue =
+		::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(|Each| {
+			::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!(
+				"{Each}"
+			))
+		})?;
 
-	let (Digest_Text, _) = Hosted::Digest::Stream::Read(std::path::Path::new(&Facts))
-		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?;
+	let (Digest_Text, _) =
+		Hosted::Digest::Stream::Read(std::path::Path::new(&Facts))
+			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?;
 
 	let Inputs = vec![::Plan::Input::PlanInputRow {
-		ID:Facts.clone(),
+		ID: Facts.clone(),
 
-		Digest:Digest_Text,
+		Digest: Digest_Text,
 	}];
 
 	let Selection = Queue
 		.iter()
 		.map(|Each| {
 			::Plan::Selection::PlanSelection {
-				Digest:String::new(),
+				Digest: String::new(),
 
 				// Nothing is expected of a subject until it is observed
 				// once.
-				ID:Each.ID.clone(),
+				ID: Each.ID.clone(),
 			}
 		})
 		.collect();
 
 	let Plan = ::Plan::Write::Fn(
 		std::path::Path::new(&Out),
-
 		&Variant,
-
 		Inputs,
-
 		Selection,
 	)
 	.map_err(|Each| {
-		::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!("{Each}"))
+		::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(format!(
+			"{Each}"
+		))
 	})?;
 
 	println!(
 		"plan written: {} (variant {}, {} selected)",
-
 		Out,
-
 		Plan.Variant,
-
 		Plan.Selection.len()
 	);
 

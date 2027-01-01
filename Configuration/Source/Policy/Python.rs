@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `PolicyPython`: the manager that owns `requirements.txt` and the packages a pass
-//!   leaves alone.
+//! - `PolicyPython`: the manager that owns `requirements.txt` and the packages
+//!   a pass leaves alone.
 //! - `Manager` MUST be `uv` for a write: only `uv` runs `uv lock --upgrade`;
 //!   every other value, `none` included, is report-only (mechanism:
 //!   `Update::Planning::Plan::Run::Build::Manifest::Ecosystem::Python::Fn`
@@ -25,23 +25,22 @@
 #[schemars(rename = "Python")]
 #[serde(rename_all = "camelCase")]
 pub struct PolicyPython {
-
 	/// The manager that owns the requirements; `uv` writes, any other value
 	/// is report-only.
 	#[serde(default)]
-	pub Manager:String,
+	pub Manager: String,
 
 	/// Packages the pass must leave at their current version.
 	#[serde(default)]
-	pub Reject:Vec<String>,
+	pub Reject: Vec<String>,
 
 	/// Packages the pass may move even when another rule refuses them.
 	#[serde(default)]
-	pub Allow:Vec<String>,
+	pub Allow: Vec<String>,
 
 	/// The prose the file carries for a human reader.
 	#[serde(default)]
-	pub Comment:Option<String>,
+	pub Comment: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

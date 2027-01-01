@@ -2,8 +2,7 @@
 
 /// The bundle path the `package` and `verify` hooks inspect: the server tree
 /// for the `web-browser` profile, the host's Mountain bundle otherwise.
-pub(crate) fn Fn(Context:&Context) -> PathBuf {
-
+pub(crate) fn Fn(Context: &Context) -> PathBuf {
 	let Level = Tier(Context);
 
 	match Context.Profile == "web-browser" {
@@ -14,7 +13,7 @@ pub(crate) fn Fn(Context:&Context) -> PathBuf {
 			// Windows an NSIS/MSI installer directory and Linux a deb/rpm/
 			// appimage directory. A macOS-only path would refuse every
 			// package step on the other hosts.
-			let Bundles:&[&str] = match std::env::consts::OS {
+			let Bundles: &[&str] = match std::env::consts::OS {
 				"macos" => &["bundle/macos/Mountain.app"],
 
 				"windows" => &["bundle/nsis", "bundle/msi"],
@@ -27,16 +26,13 @@ pub(crate) fn Fn(Context:&Context) -> PathBuf {
 			// a standalone crate build writes under `Element/Mountain/Target`.
 			// The shared artefact locator prefers the workspace target and
 			// falls back to the standalone one.
-			let Relatives:Vec<String> =
+			let Relatives: Vec<String> =
 				Bundles.iter().map(|Each| (*Each).to_string()).collect();
 
 			crate::Build::Driver::Export::Bundle::Target_Artifact::Fn(
 				&Context.Root,
-
 				Level,
-
 				&Relatives,
-
 				|Each| Each.exists(),
 			)
 		},
@@ -45,16 +41,9 @@ pub(crate) fn Fn(Context:&Context) -> PathBuf {
 
 use std::path::PathBuf;
 
-use crate::Build::Driver::{
-	Export::{
-		Bundle::{
-			Tier::Fn as Tier,
-		},
-		Contract::Context::ContractContextRowType as Context,
-		Hook::{
-			Build::Fn as Build,
-		},
-	},
+use crate::Build::Driver::Export::{
+	Bundle::Tier::Fn as Tier,
+	Contract::Context::ContractContextRowType as Context,
+	Hook::Build::Fn as Build,
 };
-
 use self::Fn as Bundle_Path;

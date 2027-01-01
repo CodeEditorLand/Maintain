@@ -11,28 +11,21 @@
 
 /// Round-trip a manifest with one record and require its check.
 pub fn Fn() -> Result<(), String> {
-
 	let mut Manifest = Factory::Report::Manifest::ReportManifest::New();
 
 	Manifest.Push(Factory::Report::Record::New::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Expanded,
-
 		"gate",
-
 		0,
-
 		"Source/Gate.rs:1:1",
-
 		"Out/Gate.rs:1:1",
-
 		"origin",
-
 		"in",
-
 		"out",
 	));
 
-	let Parsed = Factory::Report::Manifest::ReportManifest::Parse(&Manifest.Text())?;
+	let Parsed =
+		Factory::Report::Manifest::ReportManifest::Parse(&Manifest.Text())?;
 
 	match Parsed == Manifest {
 		true => Parsed.Check(),

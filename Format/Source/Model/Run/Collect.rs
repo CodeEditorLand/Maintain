@@ -10,9 +10,11 @@
 //!   contract.
 
 /// The paths of one pass, in walk order.
-pub fn Fn(Targets:&[Target::Struct], Pass:Kind::FormatKindEnum) -> Vec<PathBuf> {
-
-	let mut Out:Vec<PathBuf> = Vec::new();
+pub fn Fn(
+	Targets: &[Target::Struct],
+	Pass: Kind::FormatKindEnum,
+) -> Vec<PathBuf> {
+	let mut Out: Vec<PathBuf> = Vec::new();
 
 	for Each in Targets {
 		if Each.Kind == Pass {
@@ -23,11 +25,6 @@ pub fn Fn(Targets:&[Target::Struct], Pass:Kind::FormatKindEnum) -> Vec<PathBuf> 
 	Out
 }
 
-use std::path::{
-	PathBuf,
-};
+use std::path::PathBuf;
 
-use crate::{
-	Kind,
-	Target,
-};
+use crate::{Kind, Target};

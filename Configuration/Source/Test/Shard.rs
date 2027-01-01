@@ -13,8 +13,8 @@
 //! - `Lanes(Plan, Bound) -> Vec<(String, Vec<Suite>)>`: bounded execution
 //!   partitions over `Groups`: non-empty shard groups stay one sequential
 //!   partition, while the unsharded group splits its independent vitest and
-//!   TypeScript suites round-robin across at most `Bound` lanes (`lane:<n>`) and
-//!   keeps unsharded Rust suites in one sequential partition; `Bound <= 1`
+//!   TypeScript suites round-robin across at most `Bound` lanes (`lane:<n>`)
+//!   and keeps unsharded Rust suites in one sequential partition; `Bound <= 1`
 //!   returns `Groups(Plan)`. `Run` uses `Lanes(Plan, Workers())` and folds
 //!   results in canonical plan index order regardless of lane completion order.
 //! - `Resolve(Resources, Override) -> usize` / `Workers() -> usize`: the
@@ -50,10 +50,11 @@
 //!
 //! ## Limits
 //!
-//! - Mechanism-only exception: `Test::Shard` owns bounded lane partitioning and the
-//!   `Cached` ContainerCount measurement, not a parallel row type; selected suites,
-//!   plans and summaries are the canonical `Test::Impact` Container rows
-//!   (`TestImpactSuite`/`TestImpactPlan`/`TestImpactSummary`) and `Summary::Measure`.
+//! - Mechanism-only exception: `Test::Shard` owns bounded lane partitioning and
+//!   the `Cached` ContainerCount measurement, not a parallel row type; selected
+//!   suites, plans and summaries are the canonical `Test::Impact` Container
+//!   rows (`TestImpactSuite`/`TestImpactPlan`/`TestImpactSummary`) and
+//!   `Summary::Measure`.
 //! - Child process output from concurrent shard groups can interleave on the
 //!   terminal; this module's own status lines are printed in canonical order.
 //! - A failure in one shard does not cancel another shard already running in
@@ -61,8 +62,7 @@
 //!   one reported after every lane settles.
 
 /// The knowledge shards one selected test suite maps to.
-pub fn Suite_Shards(Suite:&Impact::Suite) -> Vec<String> {
-
+pub fn Suite_Shards(Suite: &Impact::Suite) -> Vec<String> {
 	let Path = match Suite.Path.is_empty() {
 		true => Suite.Package.as_str(),
 
@@ -73,11 +73,10 @@ pub fn Suite_Shards(Suite:&Impact::Suite) -> Vec<String> {
 }
 
 /// Partition a test plan's suites into deterministic shard groups.
-pub fn Groups(Plan:&Impact::Plan) -> Vec<(String, Vec<Impact::Suite>)> {
+pub fn Groups(Plan: &Impact::Plan) -> Vec<(String, Vec<Impact::Suite>)> {
+	let mut By_Name: BBTreeMap<String, Impact::Suite> = BBTreeMap::new();
 
-	let mut By_Name:BBTreeMap<String, Impact::Suite> = BBTreeMap::new();
-
-	let mut Names:Vec<String> = Vec::new();
+	let mut Names: Vec<String> = Vec::new();
 
 	for Suite in &Plan.Suites {
 		if !By_Name.contains_key(&Suite.Name) {
@@ -110,18 +109,17 @@ pub fn Groups(Plan:&Impact::Plan) -> Vec<(String, Vec<Impact::Suite>)> {
 /// at most `Bound` lanes round-robin in suite order, while unsharded Rust
 /// suites stay one sequential partition. `Bound <= 1` returns `Groups(Plan)`.
 pub fn Lanes(
-	Plan:&Impact::Plan,
+	Plan: &Impact::Plan,
 
-	Bound:usize,
+	Bound: usize,
 ) -> Vec<(String, Vec<Impact::Suite>)> {
-
 	let Groups = Groups(Plan);
 
 	if Bound <= 1 {
 		return Groups;
 	}
 
-	let mut Out:Vec<(String, Vec<Impact::Suite>)> = Vec::new();
+	let mut Out: Vec<(String, Vec<Impact::Suite>)> = Vec::new();
 
 	for (Shard, Members) in Groups {
 		if !Shard.is_empty() {
@@ -130,9 +128,9 @@ pub fn Lanes(
 			continue;
 		}
 
-		let mut Sequential:Vec<Impact::Suite> = Vec::new();
+		let mut Sequential: Vec<Impact::Suite> = Vec::new();
 
-		let mut Independent:Vec<Impact::Suite> = Vec::new();
+		let mut Independent: Vec<Impact::Suite> = Vec::new();
 
 		for Suite in Members {
 			match Suite.Kind {
@@ -160,7 +158,7 @@ pub fn Lanes(
 
 		let Lane_Count = Lane_Count.min(Independent.len()).max(1);
 
-		let mut Split:Vec<Vec<Impact::Suite>> = vec![Vec::new(); Lane_Count];
+		let mut Split: Vec<Vec<Impact::Suite>> = vec![Vec::new(); Lane_Count];
 
 		for (Position, Suite) in Independent.into_iter().enumerate() {
 			Split[Position % Lane_Count].push(Suite);
@@ -182,16 +180,13 @@ pub fn Lanes(
 
 /// The memory-aware worker bound for concurrent shard partitions.
 pub fn Resolve(
-	Resources:Hosted::Execution::Worker::Resources,
+	Resources: Hosted::Execution::Worker::Resources,
 
-	Override:Option<u64>,
+	Override: Option<u64>,
 ) -> usize {
-
 	Hosted::Execution::Worker::Resolve(
 		Hosted::Execution::Worker::Workload::Cargo,
-
 		Resources,
-
 		Override,
 	)
 	.max(1)
@@ -199,10 +194,8 @@ pub fn Resolve(
 
 /// The memory-aware worker bound for the current host.
 pub fn Workers() -> usize {
-
 	Hosted::Execution::Worker::Resolve_Environment(
 		Hosted::Execution::Worker::Workload::Cargo,
-
 		Hosted::Environment::Typed::ReadMaintainWorkers(),
 	)
 	.max(1)
@@ -215,15 +208,14 @@ pub fn Workers() -> usize {
 /// Returns the first failing suite's runner error in canonical shard/suite
 /// order; failed suites are never recorded and always re-run.
 pub fn Run(
-	Root:&Path,
+	Root: &Path,
 
-	Plan:&Impact::Plan,
+	Plan: &Impact::Plan,
 
-	Check:bool,
+	Check: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> Result<Impact::Summary, String> {
-
 	if Plan.Mode == Impact::Mode::Unchanged {
 		return Impact::Run(Root, Plan, Check, DryRun);
 	}
@@ -236,26 +228,23 @@ pub fn Run(
 
 	let _ = super::Cache::Maintain(Root, Plan, DryRun);
 
-	let mut Identities:Vec<Option<Hosted::Stage::Cache::Identity>> =
+	let mut Identities: Vec<Option<Hosted::Stage::Cache::Identity>> =
 		vec![None; Plan.Suites.len()];
 
-	let mut States:Vec<(
+	let mut States: Vec<(
 		Hosted::Stage::Cache_Status,
-
 		Hosted::Stage::Why_Rebuilt,
 	)> = vec![
 		(
 			Hosted::Stage::Cache_Status::Uncached,
-
 			Hosted::Stage::Why_Rebuilt::Always_Run,
 		);
-
 		Plan.Suites.len()
 	];
 
-	let mut Scheduled:Vec<bool> = vec![false; Plan.Suites.len()];
+	let mut Scheduled: Vec<bool> = vec![false; Plan.Suites.len()];
 
-	let mut Pre_Lines:Vec<String> = Vec::new();
+	let mut Pre_Lines: Vec<String> = Vec::new();
 
 	let mut Cached = Common::Notice::ContainerCount::Zero();
 
@@ -268,7 +257,12 @@ pub fn Run(
 			match Impact::Identity(Root, Suite, Check) {
 				Ok(Each) => {
 					let (Decision, Measured) = Hosted::Stage::Measure(|| {
-						Incremental::Probe(Root, &Each, Impact::Stage, &Suite.Name)
+						Incremental::Probe(
+							Root,
+							&Each,
+							Impact::Stage,
+							&Suite.Name,
+						)
 					});
 
 					if Decision.Is_Hit() {
@@ -276,21 +270,13 @@ pub fn Run(
 
 						Impact::Record_Telemetry(
 							"Maintain.Test",
-
 							"Element/Maintain/Configuration/Source/Test/Shard.rs",
-
 							Hosted::Stage::Cache_Status::Hit,
-
 							Hosted::Stage::Why_Rebuilt::Current,
-
 							Measured,
-
 							true,
-
 							false,
-
 							Some(Each.Input_Digest.as_str()),
-
 							Some(Output.as_str()),
 						);
 
@@ -316,16 +302,16 @@ pub fn Run(
 		Scheduled[Index] = true;
 	}
 
-	let mut Index_By_Name:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Index_By_Name: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for (Index, Suite) in Plan.Suites.iter().enumerate() {
 		Index_By_Name.insert(Suite.Name.clone(), Index);
 	}
 
-	let mut Partitioned:Vec<Vec<(usize, Impact::Suite)>> = Vec::new();
+	let mut Partitioned: Vec<Vec<(usize, Impact::Suite)>> = Vec::new();
 
 	for (_, Members) in &Partitions {
-		let mut Items:Vec<(usize, Impact::Suite)> = Vec::new();
+		let mut Items: Vec<(usize, Impact::Suite)> = Vec::new();
 
 		for Suite in Members {
 			if let Some(Index) = Index_By_Name.get(&Suite.Name) {
@@ -342,11 +328,8 @@ pub fn Run(
 
 	println!(
 		"test-impact\tmode={}\tsuites={}\tshards={}",
-
 		Plan.Mode.Label(),
-
 		Plan.Suites.len(),
-
 		Partitioned.len()
 	);
 
@@ -354,7 +337,7 @@ pub fn Run(
 		println!("{Line}");
 	}
 
-	let mut Done:Vec<Option<(Result<(), String>, Hosted::Stage::Measured)>> =
+	let mut Done: Vec<Option<(Result<(), String>, Hosted::Stage::Measured)>> =
 		vec![None; Plan.Suites.len()];
 
 	if Partitioned.len() <= 1 {
@@ -378,25 +361,26 @@ pub fn Run(
 
 		let Settled = ::Runtime::Pool::Blocking::Within::Fn(
 			Partitioned,
-
 			Arc::new(
-				move |Items:&Vec<(usize, Impact::Suite)>|
-				 -> ErrorResultType<
+				move |Items: &Vec<(usize, Impact::Suite)>| -> ErrorResultType<
 					Vec<(usize, Result<(), String>, Hosted::Stage::Measured)>,
-
 				> {
-					let mut Results:Vec<(
+					let mut Results: Vec<(
 						usize,
-
 						Result<(), String>,
-
 						Hosted::Stage::Measured,
 					)> = Vec::new();
 
 					for (Index, Suite) in Items {
-						let (Outcome, Measured) = Hosted::Stage::Measure(|| {
-							Impact::Execute(&Root_Owned, Suite, Check, DryRun)
-						});
+						let (Outcome, Measured) =
+							Hosted::Stage::Measure(|| {
+								Impact::Execute(
+									&Root_Owned,
+									Suite,
+									Check,
+									DryRun,
+								)
+							});
 
 						let Failed = Outcome.is_err();
 
@@ -410,7 +394,6 @@ pub fn Run(
 					Ok(Results)
 				},
 			),
-
 			Workers(),
 		)
 		.map_err(|Why| Why.to_string())?;
@@ -423,14 +406,14 @@ pub fn Run(
 	}
 
 	let mut Total = Impact::Summary {
-		Selected:Plan.Suites.len(),
+		Selected: Plan.Suites.len(),
 
-		Cached:Cached.Value() as usize,
+		Cached: Cached.Value() as usize,
 
 		..Impact::Summary::default()
 	};
 
-	let mut First_Failure:Option<String> = None;
+	let mut First_Failure: Option<String> = None;
 
 	for (Index, Suite) in Plan.Suites.iter().enumerate() {
 		if !Scheduled[Index] {
@@ -439,9 +422,8 @@ pub fn Run(
 
 		let (Cache, Why_State) = States[Index];
 
-		let Input_Digest = Identities[Index]
-			.as_ref()
-			.map(|Each| Each.Input_Digest.clone());
+		let Input_Digest =
+			Identities[Index].as_ref().map(|Each| Each.Input_Digest.clone());
 
 		match &Done[Index] {
 			Some((Ok(()), Measured)) => {
@@ -451,11 +433,8 @@ pub fn Run(
 					Some(Each) => {
 						let Written = Incremental::Record(
 							Root,
-
 							Each,
-
 							Impact::Stage,
-
 							&Suite.Name,
 						);
 
@@ -473,20 +452,13 @@ pub fn Run(
 
 				Impact::Record_Telemetry(
 					"Maintain.Test",
-
 					"Element/Maintain/Configuration/Source/Test/Shard.rs",
-
 					Cache,
-
 					Why_State,
-
 					*Measured,
 					true,
-
 					Recorded,
-
 					Input_Digest.as_deref(),
-
 					Some(Output.as_str()),
 				);
 			},
@@ -496,20 +468,13 @@ pub fn Run(
 
 				Impact::Record_Telemetry(
 					"Maintain.Test",
-
 					"Element/Maintain/Configuration/Source/Test/Shard.rs",
-
 					Cache,
-
 					Why_State,
-
 					*Measured,
 					false,
-
 					false,
-
 					Input_Digest.as_deref(),
-
 					None,
 				);
 
@@ -534,45 +499,43 @@ mod Tests {
 	use Hosted::Execution::Worker::Resources;
 
 	use super::{Groups, Resolve};
-
 	use crate::Test::Impact::{Kind, Mode, Plan, Suite};
 
-	fn Suite_Of(Name:&str, Path:&str) -> Suite {
+	fn Suite_Of(Name: &str, Path: &str) -> Suite {
 		Suite {
-			Kind:Kind::Rust,
+			Kind: Kind::Rust,
 
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Path:Path.to_string(),
+			Path: Path.to_string(),
 
-			Package:"Element/Maintain".to_string(),
+			Package: "Element/Maintain".to_string(),
 
-			Package_Name:"Maintain".to_string(),
+			Package_Name: "Maintain".to_string(),
 
-			Target:"Test".to_string(),
+			Target: "Test".to_string(),
 
-			Filters:Vec::new(),
+			Filters: Vec::new(),
 
-			Negative_Controls:false,
+			Negative_Controls: false,
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		}
 	}
 
-	fn Plan_Of(Suites:Vec<Suite>) -> Plan {
+	fn Plan_Of(Suites: Vec<Suite>) -> Plan {
 		Plan {
-			Mode:Mode::Selected,
+			Mode: Mode::Selected,
 
-			Changed:Vec::new(),
+			Changed: Vec::new(),
 
-			Unmapped:Vec::new(),
+			Unmapped: Vec::new(),
 
 			Suites,
 
-			Notes:Vec::new(),
+			Notes: Vec::new(),
 
-			Impact:Default::default(),
-
+			Impact: Default::default(),
 		}
 	}
 
@@ -580,13 +543,10 @@ mod Tests {
 	fn Groups_Preserve_Canonical_Shard_And_Suite_Order() {
 		let Plan = Plan_Of(vec![
 			Suite_Of("a", "Element/Maintain/Test/Validate.rs"),
-
 			Suite_Of(
 				"b",
-
 				"Element/Maintain/Configuration/Source/Test/Shard.rs",
 			),
-
 			Suite_Of("c", "Element/Maintain/Test/Validate.rs"),
 		]);
 
@@ -596,7 +556,7 @@ mod Tests {
 
 		assert_eq!(First, Second);
 
-		let Flat:Vec<String> = First
+		let Flat: Vec<String> = First
 			.iter()
 			.flat_map(|(_, Suites)| Suites.iter().map(|Each| Each.Name.clone()))
 			.collect();
@@ -607,7 +567,6 @@ mod Tests {
 
 		assert_eq!(
 			Sorted,
-
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 
@@ -621,24 +580,25 @@ mod Tests {
 	#[test]
 	fn Resolve_Bounds_Concurrent_Partitions_By_Measured_Memory() {
 		let Two_Gib = Resources {
-			Parallelism:16,
+			Parallelism: 16,
 
-			Available_Memory_Bytes:Some(2 * 1024 * 1024 * 1024),
+			Available_Memory_Bytes: Some(2 * 1024 * 1024 * 1024),
 		};
 
 		assert_eq!(Resolve(Two_Gib, None), 1);
 
 		let Eight_Gib = Resources {
-			Parallelism:16,
+			Parallelism: 16,
 
-			Available_Memory_Bytes:Some(8 * 1024 * 1024 * 1024),
+			Available_Memory_Bytes: Some(8 * 1024 * 1024 * 1024),
 		};
 
 		assert_eq!(Resolve(Eight_Gib, None), 4);
 
 		assert_eq!(Resolve(Eight_Gib, Some(2)), 2);
 
-		let Unknown = Resources { Parallelism:8, Available_Memory_Bytes:None };
+		let Unknown =
+			Resources { Parallelism: 8, Available_Memory_Bytes: None };
 
 		assert_eq!(Resolve(Unknown, None), 8);
 	}
@@ -647,7 +607,6 @@ mod Tests {
 use std::{path::Path, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{Test::Impact, Validate, Validate::Incremental};

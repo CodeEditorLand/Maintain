@@ -27,22 +27,21 @@ pub mod Show;
 #[schemars(rename = "Scope")]
 #[serde(rename_all = "camelCase")]
 pub struct PolicyScopeRow {
-
 	/// Directories to start from, relative to the Land root.
 	#[serde(default)]
-	pub Roots:Vec<String>,
+	pub Roots: Vec<String>,
 
 	/// Directories to add to the roots without editing them.
 	#[serde(default)]
-	pub Extra:Vec<String>,
+	pub Extra: Vec<String>,
 
 	/// Directory names the walk never enters.
 	#[serde(default)]
-	pub Exclude:Vec<String>,
+	pub Exclude: Vec<String>,
 
 	/// The prose the file carries for a human reader.
 	#[serde(default)]
-	pub Comment:Option<String>,
+	pub Comment: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -42,8 +42,7 @@ pub mod Chunk;
 ///
 /// Returns `Err` when `cargo fmt` or `rustfmt` cannot be started or the pool
 /// fails; non-zero exit codes are printed, not returned.
-pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, Paths: &[PathBuf]) -> ErrorResultType<()> {
 	if Paths.is_empty() {
 		return Ok(());
 	}
@@ -64,14 +63,13 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> =
+			let Eliminated: Vec<Vec<PathBuf>> =
 				crate::Program::Rust::Chunk::Fn(Paths);
 
 			Eliminated
 		},
-
-		Arc::new(move |Each:&Vec<PathBuf>| -> ErrorResultType<()> {
-			let mut Args:Vec<String> = vec![
+		Arc::new(move |Each: &Vec<PathBuf>| -> ErrorResultType<()> {
+			let mut Args: Vec<String> = vec![
 				"--edition".to_string(),
 				"2024".to_string(),
 				"--config".to_string(),
@@ -82,7 +80,7 @@ pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
 				Args.push(At.display().to_string());
 			}
 
-			let Borrowed:Vec<&str> =
+			let Borrowed: Vec<&str> =
 				Args.iter().map(|Argument| Argument.as_str()).collect();
 
 			let Done = Command::Run::Fn("rustfmt", &Borrowed, &Root)?;
@@ -110,5 +108,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::{Command, Pool};

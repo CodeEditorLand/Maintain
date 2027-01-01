@@ -13,17 +13,16 @@
 
 /// Declare one artefact: digest the address and write the record.
 pub fn Fn(
-	Element:Option<String>,
+	Element: Option<String>,
 
-	Kind:String,
+	Kind: String,
 
-	At:Option<String>,
+	At: Option<String>,
 
-	Variant:String,
+	Variant: String,
 
-	Store:Option<String>,
+	Store: Option<String>,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -47,22 +46,16 @@ pub fn Fn(
 
 	let Artefact = ::KnowledgeCore::Publish::Fn(
 		std::path::Path::new(&Store),
-
 		&Element,
-
 		&Kind,
-
 		&At,
-
 		&Variant,
-
 		0,
 	)
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
 	println!(
 		"published {} {} at {} digest {}",
-
 		Artefact.Element, Artefact.Kind, Artefact.At, Artefact.Digest
 	);
 
@@ -70,5 +63,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

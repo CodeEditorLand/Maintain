@@ -4,8 +4,7 @@
 /// of the eight non-retire hooks owned by
 /// `Store::Workflow::Procedure::Export_Handlers::Const` (the single hook-name
 /// owner shared with `Build::Coordinator::Stage_Kind::From_Hook`).
-pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
-
+pub fn Fn(Hook: &str) -> Option<Handler<Context>> {
 	if !Store::Workflow::Procedure::Export_Handlers::Const.contains(&Hook) {
 		return None;
 	}
@@ -45,9 +44,6 @@ use crate::Build::Driver::{
 			Verify::Fn as Verify,
 		},
 	},
-	Procedure::{
-		Handler::ProcedureHandlerType as Handler,
-	},
+	Procedure::Handler::ProcedureHandlerType as Handler,
 };
-
 use self::Fn as Handler_For;

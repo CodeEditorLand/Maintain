@@ -100,19 +100,16 @@ pub mod Verify;
 /// `Enum::IO` when a copy, strip or sign step cannot touch the filesystem; and
 /// `Enum::Command` when `xattr`, `codesign`, `spctl`, `signtool` or `gpg`
 /// exits non-zero.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 	let Mountain = LandRoot.join(
 		crate::Script::Release::Sign::Support::Command::Setting::Fn(
 			"MountainDir",
-
 			"Element/Mountain",
 		),
 	);
 
 	let Level = crate::Script::Release::Sign::Support::Command::Setting::Fn(
 		"BundleLevel",
-
 		"debug",
 	);
 
@@ -157,9 +154,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;

@@ -27,20 +27,18 @@
 ///
 /// Returns a message when the route preset cannot be read or does not exist.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Profile:&str,
+	Profile: &str,
 
-	Preset:Option<&str>,
+	Preset: Option<&str>,
 
-	Reactor:bool,
+	Reactor: bool,
 
-	Supplied:Option<&str>,
+	Supplied: Option<&str>,
 ) -> Result<Vec<String>, String> {
-
 	Ok(Compose(
 		Reactor,
-
 		match Preset {
 			Some(Name) => {
 				crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
@@ -51,11 +49,8 @@ pub fn Fn(
 
 			None => false,
 		},
-
 		Supplied,
-
 		super::Features::Debug_REPL(Profile),
-
 		super::Features::DevLog(Profile),
 	))
 }
@@ -64,23 +59,18 @@ pub fn Fn(
 /// route tables. `Supplied` still wins its position after the Reactor
 /// umbrella and before the preset gates, exactly as `Fn` composes them.
 pub fn From_Descriptor(
-	Descriptor:&crate::Build::Resolution::Profile_Descriptor::Descriptor,
+	Descriptor: &crate::Build::Resolution::Profile_Descriptor::Descriptor,
 
-	Supplied:Option<&str>,
+	Supplied: Option<&str>,
 ) -> Vec<String> {
-
 	Compose(
 		Descriptor.Reactor,
-
 		super::Features::Is_Rest_Shell(Descriptor.Shell),
-
 		Supplied,
-
 		// The descriptor has no separate DebugREPL flag: every debug profile
 		// (DevLog) is runtime-probed. Compose keeps DebugREPL Mountain-only,
 		// so Rest-kind debug descriptors never claim it.
 		Descriptor.DevLog,
-
 		Descriptor.DevLog,
 	)
 }
@@ -94,17 +84,16 @@ pub fn From_Descriptor(
 ///
 /// Returns a message when the Rest manifest cannot be read or parsed.
 pub fn Rest_Features(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Features:&[String],
+	Features: &[String],
 ) -> Result<Vec<String>, String> {
-
 	let At = LandRoot.join("Element/Rest/Cargo.toml");
 
 	let Text = Hosted::Scan::File::Text(&At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
-	let Value:toml::Value = toml::from_str(&Text)
+	let Value: toml::Value = toml::from_str(&Text)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 	let Table = Value
@@ -130,19 +119,17 @@ pub fn Rest_Features(
 /// `AirFeatures` override and follows the same comma-separated,
 /// deduplicated rules as the Mountain feature list.
 pub fn Air_Features(
-	Reactor:bool,
+	Reactor: bool,
 
-	Rest_Kind:bool,
+	Rest_Kind: bool,
 
-	Supplied:Option<&str>,
+	Supplied: Option<&str>,
 ) -> Vec<String> {
-
-	let mut Features:Vec<String> = Vec::new();
+	let mut Features: Vec<String> = Vec::new();
 
 	if let Some(Supplied) = Supplied {
 		for Feature in
 			Supplied.split(',').map(str::trim).filter(|Each| !Each.is_empty())
-
 		{
 			Add(&mut Features, Feature);
 		}
@@ -157,25 +144,23 @@ pub fn Air_Features(
 
 /// Pure composition over an already-resolved route feature list.
 fn Compose(
-	Reactor:bool,
+	Reactor: bool,
 
-	Rest_Kind:bool,
+	Rest_Kind: bool,
 
-	Supplied:Option<&str>,
+	Supplied: Option<&str>,
 
-	Debug_REPL:bool,
+	Debug_REPL: bool,
 
-	DevLog:bool,
+	DevLog: bool,
 ) -> Vec<String> {
-
-	let mut Features:Vec<String> = Vec::new();
+	let mut Features: Vec<String> = Vec::new();
 
 	Add(&mut Features, super::Features::Core_Feature);
 
 	if let Some(Supplied) = Supplied {
 		for Feature in
 			Supplied.split(',').map(str::trim).filter(|Each| !Each.is_empty())
-
 		{
 			Add(&mut Features, Feature);
 		}
@@ -205,8 +190,7 @@ fn Compose(
 }
 
 /// Append `Feature` unless it is already present.
-fn Add(Features:&mut Vec<String>, Feature:&str) {
-
+fn Add(Features: &mut Vec<String>, Feature: &str) {
 	if !Features.iter().any(|Known| Known == Feature) {
 		Features.push(Feature.to_string());
 	}
@@ -220,29 +204,20 @@ mod Tests {
 	fn Core_Is_First_And_Supplied_Features_Are_Deduplicated() {
 		let Features = Compose(
 			true,
-
 			false,
-
 			Some(" FeatureCore, Custom ,ReactorBackend"),
-
 			true,
-
 			true,
 		);
 
 		assert_eq!(
 			vec![
 				"FeatureCore".to_string(),
-
 				"Custom".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			Features
 		);
 	}
@@ -254,18 +229,14 @@ mod Tests {
 		assert_eq!(
 			vec![
 				"FeatureCore".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			Features
 		);
 
 		assert_eq!(
 			vec!["FeatureCore".to_string()],
-
 			Compose(false, false, None, false, false)
 		);
 	}
@@ -277,35 +248,28 @@ mod Tests {
 		assert_eq!(
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"RestReactorBuild".to_string(),
-
 				"DevLog".to_string(),
 			],
-
 			Features
 		);
 
 		assert!(
 			!Compose(true, true, None, true, true)
 				.contains(&"DebugREPL".to_string()),
-
 			"Rest-kind debug profiles never claim Mountain-only DebugREPL"
 		);
 
 		assert!(
 			!Compose(true, false, None, true, true)
 				.contains(&"RestReactorBuild".to_string()),
-
 			"Tauri/Electron reactor profiles never select the Rest gate"
 		);
 
 		assert!(
 			!Compose(false, true, None, true, true)
 				.contains(&"RestReactorBuild".to_string()),
-
 			"Rest base profiles stay non-Reactor"
 		);
 	}
@@ -314,11 +278,8 @@ mod Tests {
 	fn Debug_Profiles_Include_DebugREPL_And_Release_Profiles_Never_Do() {
 		for Profile in [
 			"debug",
-
 			"debug-bundled-reactor",
-
 			"debug-electron",
-
 			"debug-electron-reactor",
 		] {
 			let Debug_REPL = super::super::Features::Debug_REPL(Profile);
@@ -328,98 +289,68 @@ mod Tests {
 			assert!(
 				Compose(
 					Profile.ends_with("-reactor"),
-
 					false,
-
 					None,
-
 					Debug_REPL,
-
 					super::super::Features::DevLog(Profile),
 				)
 				.contains(&"DebugREPL".to_string()),
-
 				"{Profile} selects DebugREPL so the REPL probes can drive it"
 			);
 		}
 
 		for Profile in [
 			"debug-browser-bundled",
-
 			"debug-browser-bundled-reactor",
-
 			"debug-grove-web",
-
 			"debug-grove-web-reactor",
-
 			"debug-headless",
-
 			"debug-headless-reactor",
-
 			"debug-server-node",
-
 			"debug-server-node-reactor",
 		] {
 			let Rest_Kind = Profile.contains("browser-bundled")
-
 				|| Profile.contains("grove-web")
-
 				|| Profile.contains("headless")
-
 				|| Profile.contains("server-node");
 
 			assert!(Rest_Kind, "{Profile} is a Rest-kind debug profile");
 
 			let Features = Compose(
 				Profile.ends_with("-reactor"),
-
 				Rest_Kind,
-
 				None,
-
 				super::super::Features::Debug_REPL(Profile),
-
 				super::super::Features::DevLog(Profile),
 			);
 
 			assert!(
 				!Features.contains(&"DebugREPL".to_string()),
-
 				"{Profile} must not claim Mountain-only DebugREPL"
 			);
 
 			assert!(
 				Features.contains(&"DevLog".to_string()),
-
 				"{Profile} keeps DevLog"
 			);
 		}
 
 		for Profile in [
 			"production",
-
 			"production-bundled-reactor",
-
 			"release-electron",
-
 			"web-browser",
-
 			"oxc-bundle",
 		] {
 			assert!(
 				!Compose(
 					Profile.ends_with("-reactor"),
-
 					Profile.contains("web-browser"),
-
 					None,
-
 					super::super::Features::Debug_REPL(Profile),
-
 					super::super::Features::DevLog(Profile),
 				)
 				.contains(&"DebugREPL".to_string()),
-
 				"{Profile} never carries the research-preview DebugREPL gate"
 			);
 		}
@@ -429,29 +360,23 @@ mod Tests {
 	fn Desktop_Reactor_Profiles_Select_Air_Reactor_Indexing() {
 		assert_eq!(
 			vec!["ReactorIndexing".to_string()],
-
 			Air_Features(true, false, None),
-
 			"desktop -reactor profiles compile the Air ReactorIndexer"
 		);
 
 		assert!(
 			Air_Features(false, false, None).is_empty(),
-
 			"base profiles keep the legacy Air indexing path"
 		);
 
 		assert!(
 			Air_Features(true, true, None).is_empty(),
-
 			"Rest-kind -reactor profiles build no Air sidecar"
 		);
 
 		assert_eq!(
 			vec!["ReactorIndexing".to_string(), "Custom".to_string()],
-
 			Air_Features(true, false, Some(" ReactorIndexing, Custom ,")),
-
 			"explicit AirFeatures are trimmed and deduplicated"
 		);
 	}

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ResolveModelRow`: the resolved profile name, the optional Route/Variant summary,
-//!   the description, the workbench, and the profile's environment and features
-//!   as sorted maps.
+//! - `ResolveModelRow`: the resolved profile name, the optional Route/Variant
+//!   summary, the description, the workbench, and the profile's environment and
+//!   features as sorted maps.
 //! - `From_Plan(&Plan::Context, Route) -> Struct`: project the profile the
 //!   canonical plan resolved into the format-neutral shape, and include the
 //!   Route/Variant summary when `Route` is true and the plan resolved a Route
@@ -21,39 +21,37 @@
 
 /// One profile resolution in a format-neutral shape.
 pub struct ResolveModelRow {
-
 	/// The resolved profile name after alias following.
-	pub Name:String,
+	pub Name: String,
 
 	/// The Route/Variant summary, when requested and mapped.
-	pub Route:Option<String>,
+	pub Route: Option<String>,
 
 	/// The profile description.
-	pub Description:Option<String>,
+	pub Description: Option<String>,
 
 	/// The profile workbench.
-	pub Workbench:Option<String>,
+	pub Workbench: Option<String>,
 
 	/// The declared environment, sorted by key.
-	pub Environment:BBTreeMap<String, String>,
+	pub Environment: BBTreeMap<String, String>,
 
 	/// Whether the profile declares an `env` block.
-	pub Environment_Declared:bool,
+	pub Environment_Declared: bool,
 
 	/// The declared features, sorted by name.
-	pub Features:BBTreeMap<String, bool>,
+	pub Features: BBTreeMap<String, bool>,
 
 	/// Whether the profile declares a `features` block.
-	pub Features_Declared:bool,
+	pub Features_Declared: bool,
 }
 
 /// Project one resolved profile into its format-neutral shape.
 pub fn From_Plan(
-	Context:&crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context,
 
-	Route:bool,
+	Route: bool,
 ) -> ResolveModelRow {
-
 	let Resolved = Context.Plan.Profile.clone();
 
 	let Entry = &Context.Entry;
@@ -77,7 +75,6 @@ pub fn From_Plan(
 				Map.iter()
 					.map(|(Key, Value)| (Key.clone(), Value.clone()))
 					.collect(),
-
 				true,
 			)
 		},
@@ -89,7 +86,6 @@ pub fn From_Plan(
 		Some(Map) => {
 			(
 				Map.iter().map(|(Key, Value)| (Key.clone(), *Value)).collect(),
-
 				true,
 			)
 		},
@@ -98,13 +94,13 @@ pub fn From_Plan(
 	};
 
 	ResolveModelRow {
-		Name:Resolved,
+		Name: Resolved,
 
-		Route:Route_Summary,
+		Route: Route_Summary,
 
-		Description:Entry.Description.clone(),
+		Description: Entry.Description.clone(),
 
-		Workbench:Entry.Workbench.clone(),
+		Workbench: Entry.Workbench.clone(),
 
 		Environment,
 

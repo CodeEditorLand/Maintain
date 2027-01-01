@@ -12,7 +12,7 @@
 //!   to the target name when the directory is outside the root.
 
 /// One tree's root-relative doc directory.
-pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> String {
+pub fn Fn(LandRoot: &Path, Target: &DocumentationScope) -> String {
 	let Relative = match Target.Directory.strip_prefix(LandRoot) {
 		Ok(Relative) => Relative.to_path_buf(),
 
@@ -29,7 +29,7 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> String {
 
 	let Doc = Relative.join(::DocumentationCore::Tree::Path).join("doc");
 
-	let Parts:Vec<String> = Doc
+	let Parts: Vec<String> = Doc
 		.components()
 		.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
 		.collect();

@@ -13,18 +13,16 @@
 /// the old marker. The marker key is test-aware (`Prepare`), and a server
 /// build receives the same normalized test environment from `Build`.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
-
 	let Root = std::env::current_dir().map_err(|Cause| {
 		RuntimeErrorEnum::Command(format!("current directory: {Cause}"))
 	})?;
 
 	let Release = crate::Build::Resolution::Profile_Descriptor::Is_Release(
 		Name,
-
 		Environment,
 	);
 
@@ -34,7 +32,7 @@ pub(crate) fn Fn(
 	// `RestReactorBuild` and a base profile compiles it without. Without this
 	// step the profile would publish RestReactorBuild while reusing whatever
 	// feature set the previous Rest.exe happened to be built with.
-	let Features:Vec<String> = Environment
+	let Features: Vec<String> = Environment
 		.get("CargoFeatures")
 		.map(|Each| {
 			Each.split(',')
@@ -50,7 +48,9 @@ pub(crate) fn Fn(
 			&Root, &Features,
 		)
 		.map_err(|Cause| {
-			RuntimeErrorEnum::Refused(format!("Rest features for profile {Name}: {Cause}"))
+			RuntimeErrorEnum::Refused(format!(
+				"Rest features for profile {Name}: {Cause}"
+			))
 		})?;
 
 	// The Rest test stage is compile-time opt-in (`TestStage`, default off).
@@ -74,7 +74,7 @@ pub(crate) fn Fn(
 
 	let Program = Constructive::Requirement::Binary::Fn("Rest", &Root, Release);
 
-	let Pairs:Vec<(&str, &str)> = Environment
+	let Pairs: Vec<(&str, &str)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
@@ -84,25 +84,25 @@ pub(crate) fn Fn(
 	let Variant = M!(Environment.get("Product").cloned() |> Default);
 
 	let Engine = Rest_Producer {
-		Directory:Root.join("Element/Rest"),
+		Directory: Root.join("Element/Rest"),
 
-		Environment:Pairs
+		Environment: Pairs
 			.iter()
 			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
 			.collect(),
 
-		Program:Program.clone(),
+		Program: Program.clone(),
 	};
 
 	crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-
 		&crate::Build::Driver::CLI::Producer::Tree_Need::Fn(&Variant),
-
 		&Engine,
 	)
 	.map_err(|Cause| {
-		RuntimeErrorEnum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
+		RuntimeErrorEnum::Refused(format!(
+			"Rest/Tree for profile {Name}: {Cause}"
+		))
 	})?;
 
 	let Marker = crate::Build::Driver::CLI::Producer::Tree_Marker::Fn(&Root);
@@ -123,9 +123,7 @@ pub(crate) fn Fn(
 	// their own `serve.js` (`out/server-main.js`) and are left untouched.
 	let Browser_Shell =
 		Environment.get("LandBundleVariant").map(String::as_str)
-
 			== Some("browser")
-
 			&& Environment.get("Product").map(String::as_str) == Some("Static");
 
 	if Browser_Shell {
@@ -136,9 +134,7 @@ pub(crate) fn Fn(
 		// build its Pack-selected workbench instead and read the compiled Rest
 		// tree.
 		if Browser_Environment.get("LandBundleMode").map(String::as_str)
-
 			== Some("bundled")
-
 		{
 			let Route =
 				crate::Build::Resolution::Route::Profile::For_Profile::Fn(
@@ -147,34 +143,24 @@ pub(crate) fn Fn(
 
 			let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 				Name,
-
 				Route.as_ref(),
-
 				&Browser_Environment,
 			)?;
 
 			let Handoff =
 				crate::Build::Transaction::Bundle::Handoff::Ensure::Fn(
 					&Root,
-
 					&Decision,
-
 					&mut Browser_Environment,
-
 					&Program,
-
 					Release,
 				)?;
 
 			println!(
 				"Bundle: {} mode={} variant={} manifest={}",
-
 				Handoff.Build_ID,
-
 				Handoff.Mode,
-
 				Handoff.Variant,
-
 				Handoff.Manifest.display()
 			);
 		}
@@ -195,18 +181,15 @@ pub(crate) fn Fn(
 		Browser_Environment
 			.insert(String::from("MAINTAIN_CLI_MERGED"), String::from("true"));
 
-		let SkyPairs:Vec<(&str, &str)> = Browser_Environment
+		let SkyPairs: Vec<(&str, &str)> = Browser_Environment
 			.iter()
 			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 			.collect();
 
 		let SkyArgs = [
 			"run",
-
 			"prepublishOnly",
-
 			"--filter=@codeeditorland/sky",
-
 			"--force",
 		];
 
@@ -248,22 +231,18 @@ pub(crate) fn Fn(
 
 		println!(
 			"Browser host: {}",
-
-			::Serve::Launcher::Stage(
-				&RestTree,
-
-				Path::new(&MaintainBinary),
-			)
-			.map_err(|Cause| {
-				RuntimeErrorEnum::Command(format!("Browser host for {Name}: {Cause}"))
-			})?
-			.display()
+			::Serve::Launcher::Stage(&RestTree, Path::new(&MaintainBinary),)
+				.map_err(|Cause| {
+					RuntimeErrorEnum::Command(format!(
+						"Browser host for {Name}: {Cause}"
+					))
+				})?
+				.display()
 		);
 	}
 
 	println!(
 		"\n{}\nThe server tree is at Element/Rest/Target/Microsoft/VSCode.",
-
 		"Build completed successfully!".green()
 	);
 
@@ -271,8 +250,7 @@ pub(crate) fn Fn(
 }
 
 /// Replace `To` with a copy of every file under `From`.
-fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
-
+fn Copy_Tree(From: &Path, To: &Path) -> std::io::Result<()> {
 	if To.exists() {
 		std::fs::remove_dir_all(To)?;
 	}
@@ -286,7 +264,6 @@ fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
 			Err(Cause) => {
 				return Err(std::io::Error::new(
 					std::io::ErrorKind::Other,
-
 					Cause,
 				));
 			},
@@ -312,18 +289,17 @@ fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
 /// `-reactor` Rest-kind profile rebuilds Rest's own crate with the gate on or
 /// off.
 fn Ensure_Rest(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Release:bool,
+	Release: bool,
 
-	Features:&[String],
+	Features: &[String],
 
-	Name:&str,
+	Name: &str,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
-
-	let mut Arguments:Vec<String> =
+	let mut Arguments: Vec<String> =
 		vec![String::from("build"), String::from("-p"), String::from("Rest")];
 
 	if !Features.is_empty() {
@@ -338,11 +314,8 @@ fn Ensure_Rest(
 
 	println!(
 		"\nEnsuring Rest binary features [{}] for profile {} ({})",
-
 		Features.join(","),
-
 		Name,
-
 		match Release {
 			true => "release",
 
@@ -352,42 +325,26 @@ fn Ensure_Rest(
 
 	crate::Build::Driver::CLI::Compile::Cargo::Fn(
 		Root,
-
 		&Arguments,
-
 		Environment,
-
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Server.rs",
 	)
 }
 
-use std::path::{
-	Path,
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command::Stream;
 
 use crate::{
 	Build::Driver::CLI::{
 		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
-		Resolve::{
-			Build::Fn as Build,
-		},
-		Stage::{
-			Prepare::Fn as Prepare,
-		},
+		Resolve::Build::Fn as Build,
+		Stage::Prepare::Fn as Prepare,
 	},
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as Server;

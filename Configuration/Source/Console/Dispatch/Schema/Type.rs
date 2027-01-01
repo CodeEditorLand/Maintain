@@ -11,13 +11,12 @@
 
 /// One VSCode declaration (members, extends, holes).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: type <Name>");
 
@@ -26,9 +25,7 @@ pub(crate) fn Fn(
 
 	crate::Code::Entry::Eval::Fn(
 		&Path,
-
 		&format!("type {}", Words[1..].join(" ")),
-
 		Watched,
 	)?;
 

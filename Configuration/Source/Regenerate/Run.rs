@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(DryRun, Full, Release, Outcomes, JSON, JSONL) -> Type<()>`:
-//!   - `DryRun == true`: print every stage in `Stage::RegenerateStageEnum::All()` order with
-//!     its owner, exact command and expected green/red states and change
-//!     nothing.
-//!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` -
-//!     the one stage DAG/checkpoint orchestrator. `--Full` and `--Release`
-//!     bypass every checkpoint cache and never narrow: they call
+//!   - `DryRun == true`: print every stage in
+//!     `Stage::RegenerateStageEnum::All()` order with its owner, exact command
+//!     and expected green/red states and change nothing.
+//!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` - the
+//!     one stage DAG/checkpoint orchestrator. `--Full` and `--Release` bypass
+//!     every checkpoint cache and never narrow: they call
 //!     `Build::Pipeline::Run_Full` (no checkpoint probe/record, every stage
 //!     body runs) and then run `Documentation::Run::Verify(&Root, &[], true)`
 //!     uncached as the release documentation check.
@@ -21,16 +21,15 @@
 //!     per-shard Merkle roots, shard/certificate outcomes and certificate
 //!     collector) and `certificate_outcomes`
 //!     (`Validate::Certificate::Outcomes_JSON`) keys; `savings` keeps
-//!     `cache`/`regenerate`/`selection:null`
-//!     and adds additive `impact` closure counts. `--JSONL` prints the report's
-//!     canonical JSON lines (which include the Pipeline report's `kind=savings`
+//!     `cache`/`regenerate`/`selection:null` and adds additive `impact` closure
+//!     counts. `--JSONL` prints the report's canonical JSON lines (which
+//!     include the Pipeline report's `kind=savings`
 //!     `shard_provenance`/`certificate_outcomes` keys and one
 //!     `kind=shard-provenance` / `kind=certificate-outcomes` line each when
 //!     present), plus the shared outcomes JSONL, one `impact` line and (when a
-//!     prune ran) one `verification-prune` line. `--Outcomes`
-//!     prints the shared verification outcomes, selection/cache savings summary
-//!     and (when a prune ran) a `VERIFICATION-PRUNE` line. Plain text output is
-//!     unchanged.
+//!     prune ran) one `verification-prune` line. `--Outcomes` prints the shared
+//!     verification outcomes, selection/cache savings summary and (when a prune
+//!     ran) a `VERIFICATION-PRUNE` line. Plain text output is unchanged.
 //! - `MUST` use the existing owners through the DAG: `Facts::Rest::Run`,
 //!   `Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
@@ -47,30 +46,26 @@
 
 /// Print or execute the one ordered regeneration pipeline.
 pub fn Fn(
-	DryRun:bool,
+	DryRun: bool,
 
-	Full:bool,
+	Full: bool,
 
-	Release:bool,
+	Release: bool,
 
-	Outcomes:bool,
+	Outcomes: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	JSONL:bool,
+	JSONL: bool,
 ) -> ErrorResultType<()> {
-
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	if DryRun {
 		for Stage in super::Stage::RegenerateStageEnum::All() {
 			println!(
 				"regenerate: [{}/{}] {}",
-
 				Stage.Order(),
-
 				super::Stage::RegenerateStageEnum::All().len(),
-
 				Stage.Label()
 			);
 
@@ -89,17 +84,19 @@ pub fn Fn(
 	let Force = Full || Release;
 
 	let Report = match Force {
-		true => crate::Build::Pipeline::Run_Full(
-			&Root,
+		true => {
+			crate::Build::Pipeline::Run_Full(
+				&Root,
+				crate::Build::Pipeline::Selection::Regenerate,
+			)
+		},
 
-			crate::Build::Pipeline::Selection::Regenerate,
-		),
-
-		false => crate::Build::Pipeline::Run(
-			&Root,
-
-			crate::Build::Pipeline::Selection::Regenerate,
-		),
+		false => {
+			crate::Build::Pipeline::Run(
+				&Root,
+				crate::Build::Pipeline::Selection::Regenerate,
+			)
+		},
 	}
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -110,14 +107,15 @@ pub fn Fn(
 	let (Closure, Impact_Error) = match Report.Impact.clone() {
 		Some(Closure) => (Some(Closure), None),
 
-		None => match crate::Validate::Impact::Query_Request(
-			&Root,
+		None => {
+			match crate::Validate::Impact::Query_Request(
+				&Root,
+				&crate::Validate::Select::Request::default(),
+			) {
+				Ok(Query) => (Some(Query.Closure()), None),
 
-			&crate::Validate::Select::Request::default(),
-		) {
-			Ok(Query) => (Some(Query.Closure()), None),
-
-			Err(Why) => (None, Some(Why)),
+				Err(Why) => (None, Some(Why)),
+			}
 		},
 	};
 
@@ -126,14 +124,20 @@ pub fn Fn(
 
 		(None, Some(Why)) => serde_json::json!({ "error": Why }),
 
-		(None, None) => serde_json::json!({ "error": "impact closure unavailable" }),
+		(None, None) => {
+			serde_json::json!({ "error": "impact closure unavailable" })
+		},
 	};
 
 	let Savings_Impact = match &Closure {
-		Some(Closure) => serde_json::to_value(
-			crate::Performance::Metrics::Impact_Selection::From_Closure(Closure),
-		)
-		.unwrap_or(serde_json::Value::Null),
+		Some(Closure) => {
+			serde_json::to_value(
+				crate::Performance::Metrics::Impact_Selection::From_Closure(
+					Closure,
+				),
+			)
+			.unwrap_or(serde_json::Value::Null)
+		},
 
 		None => serde_json::Value::Null,
 	};
@@ -148,7 +152,6 @@ pub fn Fn(
 
 			Object.insert(
 				String::from("verification_prune"),
-
 				Prune
 					.as_ref()
 					.map(|Each| Each.To_JSON())
@@ -157,25 +160,21 @@ pub fn Fn(
 
 			Object.insert(
 				String::from("outcomes"),
-
 				crate::Validate::Incremental::Outcomes_JSON(&Root),
 			);
 
 			Object.insert(
 				String::from("shard_provenance"),
-
 				crate::Provenance::Shard::Report_JSON(&Root),
 			);
 
 			Object.insert(
 				String::from("certificate_outcomes"),
-
 				crate::Validate::Certificate::Outcomes_JSON(&Root),
 			);
 
 			Object.insert(
 				String::from("savings"),
-
 				serde_json::json!({
 					"cache": crate::Validate::Incremental::Cache_Savings(&Root),
 					"impact": Savings_Impact,
@@ -194,33 +193,29 @@ pub fn Fn(
 
 		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&Root));
 
-		if let Ok(Line) =
-			serde_json::to_string(&serde_json::json!({"impact":Impact,"kind":"impact"}))
-
-		{
+		if let Ok(Line) = serde_json::to_string(
+			&serde_json::json!({"impact":Impact,"kind":"impact"}),
+		) {
 			println!("{Line}");
 		}
 
 		if let Some(Prune) = &Prune {
 			println!(
 				"{}",
-
 				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
 			);
 		}
 	} else if Outcomes {
-		crate::Validate::Incremental::Print_Outcomes(&Root, false, false, false);
+		crate::Validate::Incremental::Print_Outcomes(
+			&Root, false, false, false,
+		);
 
 		println!(
 			"SAVINGS {}",
-
 			crate::Validate::Incremental::Savings_Summary(
 				&Root,
-
 				None,
-
 				&Hosted::Stage::Read(),
-
 				"Maintain.Regenerate",
 			)
 		);

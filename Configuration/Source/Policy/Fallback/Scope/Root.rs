@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The directories a walk starts from.
-pub const Const:[&str; 2] = [".", "Element"];
+pub const Const: [&str; 2] = [".", "Element"];

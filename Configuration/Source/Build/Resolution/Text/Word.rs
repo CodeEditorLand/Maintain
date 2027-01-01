@@ -17,8 +17,7 @@
 //! of the case and are not renamed.
 
 /// Convert a PascalCase name to its lowercase words.
-pub fn Fn(Text:&str) -> Vec<String> {
-
+pub fn Fn(Text: &str) -> Vec<String> {
 	match Text.is_empty() {
 		true => {
 			return Vec::new();
@@ -97,7 +96,6 @@ mod Tests {
 
 		assert_eq!(
 			Fn("MyAwesomeAppName"),
-
 			vec!["my", "awesome", "app", "name"]
 		);
 	}

@@ -2,20 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - Fn evaluates the canonical Carrier Ontology SelfSolution register through Common::Notice:
-//!   register validation, Scope:Land exactness, complete coverage, zero Missing/Stub/FallbackOnly,
-//!   digest-keyed fixed point, VS Code Rust/Node parity, realization conformance, certificates
-//!   with resolved evidence and an explicit residual gap Placeholder whenever the scope is not
-//!   yet exact. Any violated law fails closed with a self-solution diagnostic.
+//! - Fn evaluates the canonical Carrier Ontology SelfSolution register through
+//!   Common::Notice: register validation, Scope:Land exactness, complete
+//!   coverage, zero Missing/Stub/FallbackOnly, digest-keyed fixed point, VS
+//!   Code Rust/Node parity, realization conformance, certificates with resolved
+//!   evidence and an explicit residual gap Placeholder whenever the scope is
+//!   not yet exact. Any violated law fails closed with a self-solution
+//!   diagnostic.
 //!
 //! ## Limits
 //!
-//! - Read-only pure evaluation over the canonical register; no writes, no regeneration and no
-//!   runtime probe. Verification is deferred to the authorized verification phase.
+//! - Read-only pure evaluation over the canonical register; no writes, no
+//!   regeneration and no runtime probe. Verification is deferred to the
+//!   authorized verification phase.
 
 /// Runs the self-solution fixed-point/parity/conformance/exactness gate.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -29,30 +31,37 @@ pub fn Fn() -> Result<(), String> {
 
 	match crate::Functionality::Catalog() {
 		Ok(Catalog) => {
-			let Rows:Vec<Common::Notice::Functionality> = Catalog.Rows().iter().map(|Each| (*Each).clone()).collect();
+			let Rows: Vec<Common::Notice::Functionality> =
+				Catalog.Rows().iter().map(|Each| (*Each).clone()).collect();
 
-			let (Extra, Gaps) = Common::Notice::Functionality_Requirements(&Rows);
+			let (Extra, Gaps) =
+				Common::Notice::Functionality_Requirements(&Rows);
 
-			Common::Notice::Extend_Register_With_Gaps(&mut Register, Extra, Vec::new(), Gaps)
-				.map_err(|Why| format!("self-solution functionality extension: {Why}"))?;
+			Common::Notice::Extend_Register_With_Gaps(
+				&mut Register,
+				Extra,
+				Vec::new(),
+				Gaps,
+			)
+			.map_err(|Why| {
+				format!("self-solution functionality extension: {Why}")
+			})?;
 		},
 
-		Err(Why) => return Err(format!("self-solution functionality catalog: {Why}")),
+		Err(Why) => {
+			return Err(format!("self-solution functionality catalog: {Why}"));
+		},
 	}
 
 	let Report = Common::Notice::Check_Exactness(&Register, "Scope:Land")
 		.map_err(|Why| format!("self-solution exactness: {Why}"))?;
 
-	Report
-		.Validate()
-		.map_err(|Why| format!("self-solution report: {Why}"))?;
+	Report.Validate().map_err(|Why| format!("self-solution report: {Why}"))?;
 
 	if Report.Body.Covered.Value() != Report.Body.Required.Value() {
 		return Err(format!(
 			"self-solution coverage {}/{} is not complete",
-
 			Report.Body.Covered.Value(),
-
 			Report.Body.Required.Value()
 		));
 	}
@@ -63,11 +72,8 @@ pub fn Fn() -> Result<(), String> {
 	{
 		return Err(format!(
 			"self-solution target scope holds {} Missing, {} Stub and {} FallbackOnly Container(s)",
-
 			Report.Body.Missing.Value(),
-
 			Report.Body.Stub.Value(),
-
 			Report.Body.FallbackOnly.Value()
 		));
 	}
@@ -87,7 +93,11 @@ pub fn Fn() -> Result<(), String> {
 			}
 		},
 
-		None => return Err(String::from("self-solution fixed point row does not resolve")),
+		None => {
+			return Err(String::from(
+				"self-solution fixed point row does not resolve",
+			));
+		},
 	}
 
 	if !Report.Body.ParityHolds {

@@ -9,8 +9,7 @@
 //! - Prints only; reads the resolved policy.
 
 /// Print the policy fields a reader checks first.
-pub(in crate::Debug) fn Fn(Resolved:&crate::Policy::MaintainPolicy) {
-
+pub(in crate::Debug) fn Fn(Resolved: &crate::Policy::MaintainPolicy) {
 	println!("scope.roots\t{}", Resolved.Scope.Roots.join(", "));
 
 	println!("scope.extra\t{}", Resolved.Scope.Extra.join(", "));

@@ -5,10 +5,10 @@
 //! - `Rust(&Output)`: renders the typed MIME, theme, icon, asset and gallery
 //!   rows into `Element/Mountain/Configuration/Generated/Asset/Tables.rs` with
 //!   the producer banner, schema tag, table digest, row counts, one shared
-//!   `STRINGS` pool, numeric column tuples and const builders for the
-//!   `'static` row tables (`MIME_ROWS`, `THEME_ROWS`, `ICON_ROWS`,
-//!   `ASSET_ROWS`, `GALLERY_ROWS`) preserving their row types and order.
-//!   Deterministic: no timestamps, stable row order, trailing newline.
+//!   `STRINGS` pool, numeric column tuples and const builders for the `'static`
+//!   row tables (`MIME_ROWS`, `THEME_ROWS`, `ICON_ROWS`, `ASSET_ROWS`,
+//!   `GALLERY_ROWS`) preserving their row types and order. Deterministic: no
+//!   timestamps, stable row order, trailing newline.
 //! - `TypeScript(&Output)`: renders the typed built-in theme rows into
 //!   `Element/Sky/Source/Generated/Asset/Themes.ts` (`THEME_SCHEMA`,
 //!   `THEME_DIGEST`, `THEME_COUNT`, `ThemeRow`, `THEME_ROWS`) as one shared
@@ -33,73 +33,67 @@
 
 use std::fmt::Write as _;
 
-use super::Derive::Domain;
-
 use ::AssetTables::{
 	Compute,
 	Model::{Counts, Output, Output_Schema},
 };
 
+use super::Derive::Domain;
+
 /// Stable domain id of the asset-table derivation.
-pub const Asset_Tables_Domain_ID:&str = "Maintain.AssetTables";
+pub const Asset_Tables_Domain_ID: &str = "Maintain.AssetTables";
 
 /// Semantic version of the asset-table derivation.
-pub const Asset_Tables_Version:&str = "asset-tables/2";
+pub const Asset_Tables_Version: &str = "asset-tables/2";
 
 /// Producer name carried by the generated banners and certificate.
-pub const Asset_Tables_Generator:&str = "Maintain AssetTables";
+pub const Asset_Tables_Generator: &str = "Maintain AssetTables";
 
 /// Exact regeneration command recorded in the certificate and ledger.
-pub const Asset_Tables_Regen:&str = "cargo run -q -p Maintain -- AssetTables";
+pub const Asset_Tables_Regen: &str = "cargo run -q -p Maintain -- AssetTables";
 
 /// Repository-relative path of the generated Rust MIME table.
-pub const Asset_Tables_Rust_Path:&str =
+pub const Asset_Tables_Rust_Path: &str =
 	"Element/Mountain/Configuration/Generated/Asset/Tables.rs";
 
 /// Repository-relative path of the generated TypeScript theme table.
-pub const Asset_Tables_TypeScript_Path:&str =
+pub const Asset_Tables_TypeScript_Path: &str =
 	"Element/Sky/Source/Generated/Asset/Themes.ts";
 
 /// Repository-relative path of the generated certificate.
-pub const Asset_Tables_Certificate_Path:&str =
+pub const Asset_Tables_Certificate_Path: &str =
 	"Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json";
 
 /// Source note carried by the generated Rust table.
-pub const Asset_Tables_Rust_Source:&str = "Source: Substrate/Hosted/Source/MIME/FromExtension.rs + Target/Knowledge.redb (Store::Upstream::Contribution* rows) + Element/Mountain/app-icon*.svg + theme files + Element/Sky/Public/product.json";
+pub const Asset_Tables_Rust_Source: &str = "Source: Substrate/Hosted/Source/MIME/FromExtension.rs + Target/Knowledge.redb (Store::Upstream::Contribution* rows) + Element/Mountain/app-icon*.svg + theme files + Element/Sky/Public/product.json";
 
 /// Source note carried by the generated TypeScript table.
-pub const Asset_Tables_TypeScript_Source:&str = "Source: Target/Knowledge.redb (Store::Upstream::Contribution* rows) + Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls.json";
+pub const Asset_Tables_TypeScript_Source: &str = "Source: Target/Knowledge.redb (Store::Upstream::Contribution* rows) + Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls.json";
 
 /// Typed provenance identity of the generated asset tables.
 pub fn Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		Asset_Tables_Generator,
-
 		Asset_Tables_Version,
-
 		Asset_Tables_Domain_ID,
-
 		Asset_Tables_Regen,
 	)
 }
 
-fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
+fn Rust_Str(Text: &str) -> String { format!("{:?}", Text) }
 
-fn TypeScript_Str(Text:&str) -> String {
-
+fn TypeScript_Str(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| String::from("\"\""))
 }
 
 /// Intern one string in the shared generated theme pool, returning its index.
 fn Intern(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Index:&mut BBTreeMap<String, usize>,
+	Index: &mut BBTreeMap<String, usize>,
 
-	Text:&str,
+	Text: &str,
 ) -> usize {
-
 	if let Some(At) = Index.get(Text) {
 		return *At;
 	}
@@ -114,8 +108,7 @@ fn Intern(
 }
 
 /// Render the generated Rust asset tables.
-pub fn Rust(Output:&Output) -> String {
-
+pub fn Rust(Output: &Output) -> String {
 	let mut Counts_Text = String::new();
 
 	let Counts {
@@ -152,9 +145,9 @@ pub fn Rust(Output:&Output) -> String {
 
 	let _ = writeln!(Counts_Text, "\tGallery:{Gallery},");
 
-	let mut Pool:Vec<String> = Vec::new();
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut MIME_Columns = String::new();
 
@@ -167,12 +160,8 @@ pub fn Rust(Output:&Output) -> String {
 
 		let _ = writeln!(
 			MIME_Columns,
-
 			"\t({Extension}, {MediaType}, {Bare}, {}, {}),",
-
-			Row.Cacheable,
-
-			Row.AssetRequest
+			Row.Cacheable, Row.AssetRequest
 		);
 	}
 
@@ -199,16 +188,15 @@ pub fn Rust(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Icon_Columns,
-
 			"\t({Key}, {Label}, {Source}, {Accent}, {MarkFill}, {MarkOpacity}, {CodeIcon}, {TitlebarDark}, {TitlebarLight}),"
 		);
 	}
 
 	let mut Asset_Columns = String::new();
 
-	let mut Consumer_Sets:Vec<Vec<usize>> = Vec::new();
+	let mut Consumer_Sets: Vec<Vec<usize>> = Vec::new();
 
-	let mut Consumer_Index:BBTreeMap<Vec<usize>, usize> = BBTreeMap::new();
+	let mut Consumer_Index: BBTreeMap<Vec<usize>, usize> = BBTreeMap::new();
 
 	for Row in &Output.Assets {
 		let Path = Intern(&mut Pool, &mut Index, &Row.Path);
@@ -217,7 +205,7 @@ pub fn Rust(Output:&Output) -> String {
 
 		let SHA256 = Intern(&mut Pool, &mut Index, &Row.SHA256);
 
-		let mut Consumers:Vec<usize> = Vec::new();
+		let mut Consumers: Vec<usize> = Vec::new();
 
 		for Consumer in &Row.Consumers {
 			Consumers.push(Intern(&mut Pool, &mut Index, Consumer));
@@ -239,12 +227,8 @@ pub fn Rust(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Asset_Columns,
-
 			"\t({Path}, {Kind}, {}, {SHA256}, {}, {Set}),",
-
-			Row.Bytes,
-
-			Row.Present
+			Row.Bytes, Row.Present
 		);
 	}
 
@@ -257,11 +241,7 @@ pub fn Rust(Output:&Output) -> String {
 
 		let Consumer = Intern(&mut Pool, &mut Index, &Row.Consumer);
 
-		let _ = writeln!(
-			Gallery_Columns,
-
-			"\t({Key}, {Value}, {Consumer}),"
-		);
+		let _ = writeln!(Gallery_Columns, "\t({Key}, {Value}, {Consumer}),");
 	}
 
 	let mut Theme_Columns = String::new();
@@ -289,7 +269,6 @@ pub fn Rust(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Theme_Columns,
-
 			"\t({ExtensionID}, {Publisher}, {Name}, {Directory}, {Kind}, {ID}, {Label}, {RawLabel}, {Path}, {UITheme}),"
 		);
 	}
@@ -303,7 +282,7 @@ pub fn Rust(Output:&Output) -> String {
 	let mut Consumer_Sets_Text = String::new();
 
 	for Set in &Consumer_Sets {
-		let Indices:Vec<String> =
+		let Indices: Vec<String> =
 			Set.iter().map(|At| format!("STRINGS[{At}]")).collect();
 
 		let _ = writeln!(Consumer_Sets_Text, "\t&[{}],", Indices.join(", "));
@@ -328,49 +307,32 @@ pub fn Rust(Output:&Output) -> String {
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
-
 		&[
 			("HEADER", Header.as_str()),
-
 			("SCHEMA", Schema.as_str()),
-
 			("DIGEST", Digest.as_str()),
-
 			("COUNTS", Counts_Text.as_str()),
-
 			("STRINGS", Strings.as_str()),
-
 			("MIME_COLUMNS", MIME_Columns.as_str()),
-
 			("THEME_COLUMNS", Theme_Columns.as_str()),
-
 			("ICON_COLUMNS", Icon_Columns.as_str()),
-
 			("ASSET_COLUMNS", Asset_Columns.as_str()),
-
 			("GALLERY_COLUMNS", Gallery_Columns.as_str()),
-
 			("ASSET_CONSUMER_SETS", Consumer_Sets_Text.as_str()),
-
 			("MIME_COUNT", MIME_Count.as_str()),
-
 			("THEME_COUNT", Theme_Count.as_str()),
-
 			("ICON_COUNT", Icon_Count.as_str()),
-
 			("ASSET_COUNT", Asset_Count.as_str()),
-
 			("GALLERY_COUNT", Gallery_Count.as_str()),
 		],
 	)
 }
 
 /// Render the generated TypeScript theme table.
-pub fn TypeScript(Output:&Output) -> String {
+pub fn TypeScript(Output: &Output) -> String {
+	let mut Pool: Vec<String> = Vec::new();
 
-	let mut Pool:Vec<String> = Vec::new();
-
-	let mut Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Rows = String::new();
 
@@ -397,7 +359,6 @@ pub fn TypeScript(Output:&Output) -> String {
 
 		let _ = writeln!(
 			Rows,
-
 			"\t[{ExtensionID}, {Publisher}, {Name}, {Directory}, {Kind}, {ID}, {Label}, {RawLabel}, {Path}, {UITheme}],"
 		);
 	}
@@ -419,26 +380,19 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
-
 		&[
 			("HEADER", Header.as_str()),
-
 			("SCHEMA", Schema.as_str()),
-
 			("DIGEST", Digest.as_str()),
-
 			("COUNT", Count.as_str()),
-
 			("STRINGS", Strings.as_str()),
-
 			("ROWS", Rows.as_str()),
 		],
 	)
 }
 
 /// Computed structural invariants of the typed tables.
-pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
-
+pub fn Invariants(Output: &Output) -> Vec<Hosted::Certificate::Invariant> {
 	use Hosted::Certificate::Invariant;
 
 	let Digest_Ok = Compute::Digest_Of(Output) == Output.Digest;
@@ -446,50 +400,33 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 	let Schema_Ok = Output.Schema == Output_Schema;
 
 	let Counts_Ok = Output.Counts.MIME == Output.MIME.len()
-
 		&& Output.Counts.Themes == Output.Themes.len()
-
 		&& Output.Counts.Cacheable
 			== Output.MIME.iter().filter(|Row| Row.Cacheable).count()
-
 		&& Output.Counts.AssetRequest
 			== Output.MIME.iter().filter(|Row| Row.AssetRequest).count()
-
 		&& Output.Counts.Icons == Output.Icons.len()
-
 		&& Output.Counts.Assets == Output.Assets.len()
-
 		&& Output.Counts.Gallery == Output.Gallery.len();
 
 	let MIME_Ok = !Output.MIME.is_empty()
-
 		&& Output.MIME.iter().all(|Row| {
 			!Row.Extension.is_empty()
-
 				&& Row.Extension == Row.Extension.to_ascii_lowercase()
-
 				&& !Row.MediaType.is_empty()
-
 				&& !Row.Bare.is_empty()
-
 				&& Row.MediaType.starts_with(Row.Bare.as_str())
 		});
 
 	let Themes_Ok = Output.Themes.iter().all(|Row| {
 		!Row.ExtensionID.is_empty()
-
 			&& !Row.Publisher.is_empty()
-
 			&& !Row.Name.is_empty()
-
 			&& !Row.Directory.is_empty()
-
 			&& matches!(
 				Row.Kind.as_str(),
-
 				"theme" | "iconTheme" | "productIconTheme"
 			)
-
 			&& !Row.ID.is_empty()
 	}) && Output
 		.Themes
@@ -497,7 +434,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 		.all(|Pair| Pair[0].ExtensionID <= Pair[1].ExtensionID);
 
 	let Theme_Extensions = {
-		let mut Seen:Vec<&str> = Vec::new();
+		let mut Seen: Vec<&str> = Vec::new();
 
 		for Row in &Output.Themes {
 			if !Seen.contains(&Row.ExtensionID.as_str()) {
@@ -510,45 +447,31 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	let Counts_Themes_Ok = Output.Counts.ThemeExtensions == Theme_Extensions;
 
-	let mut Icon_Keys:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Icon_Keys: BBTreeSet<&str> = BBTreeSet::new();
 
 	let Icons_Ok = !Output.Icons.is_empty()
-
 		&& Output.Icons.iter().all(|Row| {
 			::Icon::Variant::IconVariant::From_Key(&Row.Key).is_some()
-
 				&& Row.Key == Row.Key.to_ascii_lowercase()
-
 				&& !Row.Label.is_empty()
-
 				&& !Row.Source.is_empty()
-
 				&& !Row.CodeIcon.is_empty()
-
 				&& !Row.TitlebarDark.is_empty()
-
 				&& !Row.TitlebarLight.is_empty()
-
 				&& Icon_Keys.insert(Row.Key.as_str())
 		});
 
 	let Assets_Ok = !Output.Assets.is_empty()
-
 		&& Output.Assets.iter().all(|Row| {
 			!Row.Path.is_empty()
-
 				&& !Row.Kind.is_empty()
-
 				&& !Row.Consumers.is_empty()
-
 				&& Row.Present
 				&& Row.SHA256.len() == 64
 		})
-
 		&& Output.Assets.windows(2).all(|Pair| Pair[0].Path < Pair[1].Path);
 
 	let Gallery_Ok = !Output.Gallery.is_empty()
-
 		&& Output
 			.Gallery
 			.iter()
@@ -558,69 +481,54 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	vec![
 		Invariant {
-			ID:String::from("Schema"),
+			ID: String::from("Schema"),
 
-			Ok:Schema_Ok,
+			Ok: Schema_Ok,
 
-			Detail:Output.Schema.clone(),
+			Detail: Output.Schema.clone(),
 		},
-
 		Invariant {
-			ID:String::from("Digest"),
+			ID: String::from("Digest"),
 
-			Ok:Digest_Ok,
+			Ok: Digest_Ok,
 
-			Detail:Output.Digest.clone(),
+			Detail: Output.Digest.clone(),
 		},
-
 		Invariant {
-			ID:String::from("Counts"),
+			ID: String::from("Counts"),
 
-			Ok:Counts_Ok && Counts_Themes_Ok,
+			Ok: Counts_Ok && Counts_Themes_Ok,
 
-			Detail:format!(
+			Detail: format!(
 				"mime={} themes={} themeExtensions={} cacheable={} assetRequest={}",
-
 				Output.Counts.MIME,
-
 				Output.Counts.Themes,
-
 				Output.Counts.ThemeExtensions,
-
 				Output.Counts.Cacheable,
-
 				Output.Counts.AssetRequest
 			),
 		},
-
 		Invariant {
-			ID:String::from("Tables"),
+			ID: String::from("Tables"),
 
-			Ok:MIME_Ok && Themes_Ok,
+			Ok: MIME_Ok && Themes_Ok,
 
-			Detail:format!(
+			Detail: format!(
 				"mime={} themes={} themeExtensions={} mimeValid={MIME_Ok} themesValid={Themes_Ok}",
-
 				Output.MIME.len(),
-
 				Output.Themes.len(),
-
 				Theme_Extensions
 			),
 		},
-
 		Invariant {
-			ID:String::from("Graph"),
+			ID: String::from("Graph"),
 
-			Ok:Graph_Ok,
+			Ok: Graph_Ok,
 
-			Detail:format!(
+			Detail: format!(
 				"icons={} assets={} gallery={} iconsValid={Icons_Ok} assetsValid={Assets_Ok} galleryValid={Gallery_Ok}",
-
 				Output.Icons.len(),
-
 				Output.Assets.len(),
-
 				Output.Gallery.len()
 			),
 		},
@@ -629,15 +537,14 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 /// Fill the canonical provenance fields from the typed output.
 pub fn Stamp(
-	_Input:&super::Derive::Input,
+	_Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 
-	Outputs:&[(&str, &str)],
+	Outputs: &[(&str, &str)],
 
-	Certificate:&mut Hosted::Derivation::Certificate,
+	Certificate: &mut Hosted::Derivation::Certificate,
 ) {
-
 	Hosted::Provenance::Emit::Attach(&Generator(), Certificate);
 
 	Certificate.Inputs = Output
@@ -645,11 +552,11 @@ pub fn Stamp(
 		.iter()
 		.map(|Each| {
 			Hosted::Certificate::DigestRow {
-				Path:Each.Path.clone(),
-				Kind:Each.Kind.clone(),
-				SHA256:Each.SHA256.clone(),
-				Bytes:Each.Bytes,
-				Policy:String::new(),
+				Path: Each.Path.clone(),
+				Kind: Each.Kind.clone(),
+				SHA256: Each.SHA256.clone(),
+				Bytes: Each.Bytes,
+				Policy: String::new(),
 			}
 		})
 		.collect();
@@ -668,32 +575,27 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
-
 		serde_json::to_value(&Output.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
-
 		serde_json::Value::String(Output.Digest.clone()),
 	);
 
 	Metadata.insert(
 		String::from("AbsentOptionalInputs"),
-
 		serde_json::to_value(&Output.Absent_Optional_Inputs)
 			.unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Findings"),
-
 		serde_json::Value::from(Output.Findings.len() as u64),
 	);
 
 	Metadata.insert(
 		String::from("Schema"),
-
 		serde_json::Value::String(Output.Schema.clone()),
 	);
 
@@ -705,7 +607,6 @@ pub fn Stamp(
 		.map(|Each| {
 			Hosted::Derivation::Finding::New(
 				Asset_Tables_Domain_ID,
-
 				match Each.Severity.as_str() {
 					"Error" => Hosted::Derivation::Severity::Error,
 
@@ -713,11 +614,8 @@ pub fn Stamp(
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Each.Subject.as_deref(),
 			)
 		})
@@ -728,13 +626,12 @@ pub fn Stamp(
 
 /// Render the canonical `Land.Certificate/1` provenance document.
 pub fn Certificate_Text(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 
-	Outputs:&[(&str, &str)],
+	Outputs: &[(&str, &str)],
 ) -> String {
-
 	let Key = Hosted::Derivation::Machine::New()
 		.Key_Of::<Domain>(Input)
 		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
@@ -750,28 +647,23 @@ pub fn Certificate_Text(
 
 /// Fill the engine certificate with the same fields as the committed one.
 pub fn Stamp_Provenance(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 
-	Certificate:&mut Hosted::Derivation::Certificate,
+	Certificate: &mut Hosted::Derivation::Certificate,
 ) {
-
 	let Rust_Text = Rust(Output);
 
 	let TypeScript_Text = TypeScript(Output);
 
 	Stamp(
 		Input,
-
 		Output,
-
 		&[
 			(Asset_Tables_Rust_Path, Rust_Text.as_str()),
-
 			(Asset_Tables_TypeScript_Path, TypeScript_Text.as_str()),
 		],
-
 		Certificate,
 	);
 }
@@ -779,23 +671,19 @@ pub fn Stamp_Provenance(
 /// Build the generated Rust and TypeScript tables and certificate under
 /// `Input.Root`.
 pub fn Artifacts(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
-
 	let Rust_Text = Rust(Output);
 
 	let TypeScript_Text = TypeScript(Output);
 
 	let Certificate_Text = Certificate_Text(
 		Input,
-
 		Output,
-
 		&[
 			(Asset_Tables_Rust_Path, Rust_Text.as_str()),
-
 			(Asset_Tables_TypeScript_Path, TypeScript_Text.as_str()),
 		],
 	);
@@ -803,19 +691,14 @@ pub fn Artifacts(
 	vec![
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Asset_Tables_Rust_Path),
-
 			Rust_Text,
 		),
-
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Asset_Tables_TypeScript_Path),
-
 			TypeScript_Text,
 		),
-
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Asset_Tables_Certificate_Path),
-
 			Certificate_Text,
 		),
 	]

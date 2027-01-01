@@ -11,13 +11,12 @@
 
 /// Switch the active composition, reduce rails.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: select <composition>");
 
@@ -54,13 +53,9 @@ pub(crate) fn Fn(
 
 	let (Rails, Touches) = Store::Flow::Rail::Reduce::Fn(
 		&Capabilities,
-
 		&Compositions,
-
 		&Routes,
-
 		Words[1],
-
 		&Existing,
 	)?;
 
@@ -76,28 +71,22 @@ pub(crate) fn Fn(
 			.join(";"),
 	);
 
-	let Touch_Keys:Vec<String> = Touches
+	let Touch_Keys: Vec<String> = Touches
 		.iter()
 		.map(|Each| format!("{}#{}", Each.Rail, Each.Seq))
 		.collect();
 
 	let _ = Store::Flow::Reduction::Append::Fn(
 		&Path,
-
 		"Rail::Reduce",
-
 		&Digest,
-
 		&Touch_Keys,
 	);
 
 	println!(
 		"selected {} \\ {} rail(s), {} touch(es)",
-
 		Words[1],
-
 		Rails.len(),
-
 		Touches.len()
 	);
 

@@ -2,18 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Result<(), String>`: refuses an empty rule name, a duplicate rule name, a rule with
-//!   no projection at all, an empty or multi-line pattern in any projection, a duplicate
-//!   `.prettierignore` pattern, `rustfmt.toml` entry, `files.watcherExclude` key, `files.exclude`
-//!   or `search.exclude` key, `formatFiles.excludedFolders` entry or Format walk prune name, a
-//!   duplicate walk suffix or vendored rule, and a group with a prettier projection but no comment
-//!   prose.
-//! - `MUST` run before every projection (`Project::Fn` calls it first) so an inconsistent
-//!   descriptor is refused instead of overwriting the mirrors.
+//! - `Fn() -> Result<(), String>`: refuses an empty rule name, a duplicate rule
+//!   name, a rule with no projection at all, an empty or multi-line pattern in
+//!   any projection, a duplicate `.prettierignore` pattern, `rustfmt.toml`
+//!   entry, `files.watcherExclude` key, `files.exclude` or `search.exclude`
+//!   key, `formatFiles.excludedFolders` entry or Format walk prune name, a
+//!   duplicate walk suffix or vendored rule, and a group with a prettier
+//!   projection but no comment prose.
+//! - `MUST` run before every projection (`Project::Fn` calls it first) so an
+//!   inconsistent descriptor is refused instead of overwriting the mirrors.
 //!
 //! ## Limits
 //!
-//! - Pure descriptor invariants only; it does not read the filesystem or the mirror files.
+//! - Pure descriptor invariants only; it does not read the filesystem or the
+//!   mirror files.
 
 /// Validate the one authored exclusion descriptor.
 ///
@@ -22,31 +24,30 @@
 /// Returns the first violated descriptor invariant as a message.
 pub fn Fn() -> Result<(), String> { Check(super::Source::Rules()) }
 
-/// Validate one exclusion descriptor rule slice. The authored source is the only
-/// production caller; negative controls pass mutated slices.
+/// Validate one exclusion descriptor rule slice. The authored source is the
+/// only production caller; negative controls pass mutated slices.
 ///
 /// # Errors
 ///
 /// Returns the first violated descriptor invariant as a message.
-pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
+pub fn Check(Rules: &[super::Model::Rule]) -> Result<(), String> {
+	let mut Names: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Prettier: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Prettier:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Rustfmt: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Rustfmt:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Files: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Files:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Watcher: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Watcher:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Search: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Search:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Folders: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Folders:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Prune: BBTreeSet<&str> = BBTreeSet::new();
 
-	let mut Prune:BBTreeSet<&str> = BBTreeSet::new();
-
-	let mut Suffixes:BBTreeSet<String> = BBTreeSet::new();
+	let mut Suffixes: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Vendored = 0usize;
 
@@ -54,35 +55,24 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 		if Rule.Name.is_empty() || !Names.insert(Rule.Name) {
 			return Err(format!(
 				"exclusion descriptor: rule `{}` is empty or duplicated",
-
 				Rule.Name
 			));
 		}
 
 		let Has_Projection = !Rule.Prettier.is_empty()
-
 			|| !Rule.Rustfmt.is_empty()
-
 			|| !Rule.Files_Exclude.is_empty()
-
 			|| !Rule.Watcher_Exclude.is_empty()
-
 			|| !Rule.Search_Exclude.is_empty()
-
 			|| !Rule.Format_Files.is_empty()
-
 			|| !Rule.Excluded_Folder.is_empty()
-
 			|| !Rule.Prune.is_empty()
-
 			|| !Rule.Suffix.is_empty()
-
 			|| Rule.Vendored;
 
 		if !Has_Projection {
 			return Err(format!(
 				"exclusion descriptor: rule `{}` projects nothing",
-
 				Rule.Name
 			));
 		}
@@ -91,7 +81,6 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Pattern.trim().is_empty() || Pattern.contains('\n') {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an empty or multi-line prettier pattern",
-
 					Rule.Name
 				));
 			}
@@ -107,7 +96,6 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Entry.trim().is_empty() || Entry.contains('\n') {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an empty or multi-line rustfmt entry",
-
 					Rule.Name
 				));
 			}
@@ -144,10 +132,10 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 		}
 
 		for Key in Rule.Format_Files {
-			if Key.trim().is_empty() || Key.contains(',') || Key.contains('\n') {
+			if Key.trim().is_empty() || Key.contains(',') || Key.contains('\n')
+			{
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an invalid formatFiles fragment",
-
 					Rule.Name
 				));
 			}
@@ -173,7 +161,6 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if Parts.is_empty() || Parts.iter().any(|Each| Each.is_empty()) {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` has an empty suffix segment",
-
 					Rule.Name
 				));
 			}
@@ -181,7 +168,6 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 			if !Suffixes.insert(Parts.join("/")) {
 				return Err(format!(
 					"exclusion descriptor: rule `{}` repeats a walk suffix",
-
 					Rule.Name
 				));
 			}
@@ -202,13 +188,10 @@ pub fn Check(Rules:&[super::Model::Rule]) -> Result<(), String> {
 		if Rules
 			.iter()
 			.any(|Each| Each.Group == *Group && !Each.Prettier.is_empty())
-
 			&& Group.Comment().trim().is_empty()
-
 		{
 			return Err(format!(
 				"exclusion descriptor: group `{}` has a prettier projection without comment prose",
-
 				Group.Title()
 			));
 		}

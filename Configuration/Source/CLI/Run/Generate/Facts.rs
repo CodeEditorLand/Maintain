@@ -24,8 +24,7 @@
 //! - Never runs cargo; the Rest binary must already be built.
 
 /// Verify or refresh the Rest fact tree.
-pub fn Fn(Check:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	#[cfg(feature = "Reactor")]
@@ -49,7 +48,6 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 
 	println!(
 		"facts: {}",
-
 		match Outcome.Regenerated {
 			true => "regenerated",
 
@@ -63,30 +61,29 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 /// `Maintain Facts` / `Maintain Facts --Check` through one `Facts::Proactor`
 /// handle on a current-thread runtime.
 #[cfg(feature = "Reactor")]
-fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
-
+fn Proactor_Fn(LandRoot: &std::path::Path, Check: bool) -> ErrorResultType<()> {
 	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"facts proactor runtime: {Why}"
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!("facts proactor runtime: {Why}"),
+				),
+			);
 		},
 	};
 
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = ::Facts::Proactor::Start(
 			::Facts::Proactor::Options::default(),
-
 			|_| {},
 		);
 
 		if Check {
-			Handle
-				.Check(LandRoot)
-				.await
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			Handle.Check(LandRoot).await.map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 
 			println!("facts: fresh");
 
@@ -100,7 +97,6 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
 
 		println!(
 			"facts: {}",
-
 			match Outcome.Regenerated {
 				true => "regenerated",
 
@@ -113,5 +109,4 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

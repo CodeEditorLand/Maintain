@@ -12,13 +12,12 @@
 
 /// Admit, refuse or retire a candidate.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Form = Words[0];
 
 	let Status = match Form {
@@ -51,7 +50,6 @@ pub(crate) fn Fn(
 		Ok(One) => {
 			println!(
 				"candidate {} -> {} tool={} input={}",
-
 				One.ID, One.Status, One.Tool, One.Input
 			)
 		},

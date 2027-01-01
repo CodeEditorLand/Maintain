@@ -14,7 +14,8 @@
 //!   - `Element/Sky/Source/Generated/FeatureCore/Defines.ts`
 //!   - `Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`
 //!   - `Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`
-//!   - `Element/Mountain/Configuration/Generated/FeatureCore/ProfileSurfaces.rs`
+//!   - `Element/Mountain/Configuration/Generated/FeatureCore/ProfileSurfaces.
+//!     rs`
 //!   - `Element/Common/TypeScript/Generated/FeatureCore/ProfileSurfaces.ts`
 //! - `Graph::Rows` projects the canonical rows into typed `FeatureGraph` redb
 //!   rows (published by `Graph::Publish` at the emit/build boundary); no
@@ -29,15 +30,14 @@
 //!   Surface source trees) and the store family digests the SurfaceDescriptor
 //!   projection reads (Service/Channel/Command/Proxy/Schema/Event/Surface/
 //!   EffectClaim/VSCodeAPI/VSCodeDTSSurface).
-//! - `Fn` requires the derived MainThreadProtocol rows in `Target/Knowledge.redb`
-//!   (published by `Maintain Codegen MainThreadProtocol`); run `Maintain Build`
-//!   or that codegen verb before standalone `Maintain FeatureCore` on a fresh
-//!   store.
+//! - `Fn` requires the derived MainThreadProtocol rows in
+//!   `Target/Knowledge.redb` (published by `Maintain Codegen
+//!   MainThreadProtocol`); run `Maintain Build` or that codegen verb before
+//!   standalone `Maintain FeatureCore` on a fresh store.
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use ::FeatureCore::{
 	Model::{
 		Capability_Def,
@@ -57,13 +57,11 @@ use super::{Contract, Render, Resolve, Validate};
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// Derive the unified feature core from `Root`.
@@ -72,35 +70,32 @@ impl Input {
 ///
 /// Returns a message naming the source when a profile, manifest or
 /// configuration cannot be read or resolved.
-pub fn Fn(Root:&Path) -> Result<Core, String> {
+pub fn Fn(Root: &Path) -> Result<Core, String> {
+	let Profiles: Vec<FeatureSnapshot> = Resolve::All(Root)?;
 
-	let Profiles:Vec<FeatureSnapshot> = Resolve::All(Root)?;
-
-	let Manifests:BBTreeMap<String, Vec<String>> =
+	let Manifests: BBTreeMap<String, Vec<String>> =
 		Registry::Read_Manifests(Root)?;
 
 	let Features = Registry::Features();
 
 	let Capabilities = Registry::Capabilities();
 
-	let (Invariants, Gaps):(Vec<InvariantRow>, Vec<GapRow>) =
+	let (Invariants, Gaps): (Vec<InvariantRow>, Vec<GapRow>) =
 		Validate::Fn(Features, Capabilities, &Profiles, &Manifests);
 
-	let Native_Strategies:usize = Features
+	let Native_Strategies: usize = Features
 		.iter()
 		.filter(|Each| Each.Strategy.Is_Native())
 		.count()
-
 		+ Capabilities.iter().filter(|Each| Each.Strategy.Is_Native()).count();
 
-	let Upstream_Shim_Strategies:usize = Features
+	let Upstream_Shim_Strategies: usize = Features
 		.iter()
 		.filter(|Each| {
 			Each.Strategy
 				== ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
 		})
 		.count()
-
 		+ Capabilities
 			.iter()
 			.filter(|Each| {
@@ -110,36 +105,36 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 			.count();
 
 	let Counts = CountsRow {
-		Profiles:Profiles.len(),
+		Profiles: Profiles.len(),
 
-		Features:Features.len(),
+		Features: Features.len(),
 
-		Capabilities:Capabilities.len(),
+		Capabilities: Capabilities.len(),
 
-		ReactorProfiles:Profiles.iter().filter(|Each| Each.Reactor).count(),
+		ReactorProfiles: Profiles.iter().filter(|Each| Each.Reactor).count(),
 
-		EnabledFeatures:Profiles
+		EnabledFeatures: Profiles
 			.iter()
 			.map(|Each| Each.Features.iter().filter(|Row| Row.Enabled).count())
 			.sum(),
 
-		NativeStrategies:Native_Strategies,
+		NativeStrategies: Native_Strategies,
 
-		UpstreamShimStrategies:Upstream_Shim_Strategies,
+		UpstreamShimStrategies: Upstream_Shim_Strategies,
 	};
 
 	let mut Core = Core {
-		Schema:Contract::Schema.to_string(),
+		Schema: Contract::Schema.to_string(),
 
-		Version:Contract::Version.to_string(),
+		Version: Contract::Version.to_string(),
 
-		Domain:Contract::DomainID.to_string(),
+		Domain: Contract::DomainID.to_string(),
 
-		Classification:Runtime_Classification.to_string(),
+		Classification: Runtime_Classification.to_string(),
 
-		Features:Features.iter().map(Feature_Def).collect(),
+		Features: Features.iter().map(Feature_Def).collect(),
 
-		Capabilities:Capabilities.iter().map(Capability_Def).collect(),
+		Capabilities: Capabilities.iter().map(Capability_Def).collect(),
 
 		Profiles,
 
@@ -149,7 +144,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 		Counts,
 
-		Digest:String::new(),
+		Digest: String::new(),
 	};
 
 	Core.Invariants.push(super::Graph::Invariant(&Core));
@@ -201,22 +196,21 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
-
 	type Input = Input;
 
 	type Output = Core;
 
-	const ID:&'static str = Contract::DomainID;
+	const ID: &'static str = Contract::DomainID;
 
-	const VERSION:&'static str = Contract::Version;
+	const VERSION: &'static str = Contract::Version;
 
 	fn Fingerprint(
-		Input:&Self::Input,
+		Input: &Self::Input,
 	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
 	{
 		use Hosted::Derivation::Incremental::Part;
 
-		let mut Parts:Vec<Part> = Vec::new();
+		let mut Parts: Vec<Part> = Vec::new();
 
 		Parts.push(Part::Text(Contract::DomainID));
 
@@ -250,38 +244,26 @@ impl Hosted::Derivation::Domain for Domain {
 			.map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
-
 					format!("store snapshot: {Cause}"),
 				)
 			})?;
 
 		for Family in [
 			"Service",
-
 			"Channel",
-
 			"Command",
-
 			"Proxy",
-
 			"Schema",
-
 			"Event",
-
 			"Surface",
-
 			"EffectClaim",
-
 			"EffectClaimSnapshot",
-
 			"VSCodeAPI",
-
 			"VSCodeDTSSurface",
 		] {
 			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
-
 					format!("store table {Family}: {Cause}"),
 				)
 			})?;
@@ -293,19 +275,16 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Hosted::Derivation::Context,
+		Context: &Hosted::Derivation::Context,
 	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		let Core = Fn(&Input.Root)
 			.map_err(|Cause| Hosted::Derivation::Error::Fn(Self::ID, Cause))?;
@@ -313,11 +292,8 @@ impl Hosted::Derivation::Domain for Domain {
 		for Each in &Core.Gaps {
 			Context.Finding(
 				Hosted::Derivation::Severity::Note,
-
 				"feature-core-gap",
-
 				Each.Detail.as_str(),
-
 				Some(Each.ID.as_str()),
 			);
 		}
@@ -325,98 +301,103 @@ impl Hosted::Derivation::Domain for Domain {
 		Ok(Core)
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp(Input, Output, Certificate);
 	}
 
 	fn Artifacts(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		let Dir = Contract::Join(&Input.Root, Contract::ArtifactDirectory);
 
-		let mut Out:Vec<Hosted::Derivation::Artifact> = Vec::new();
+		let mut Out: Vec<Hosted::Derivation::Artifact> = Vec::new();
 
 		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(&Input.Root, Contract::RuntimeModule),
+			Path: Contract::Join(&Input.Root, Contract::RuntimeModule),
 
-			Text:Render::Render_Rust(Output),
+			Text: Render::Render_Rust(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(&Input.Root, Contract::DefinesModule),
+			Path: Contract::Join(&Input.Root, Contract::DefinesModule),
 
-			Text:Render::Render_TS(Output),
+			Text: Render::Render_TS(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(
+			Path: Contract::Join(
 				&Input.Root,
-
 				Contract::CapabilityTypeScriptModule,
 			),
 
-			Text:Render::Render_Capability_TS(Output),
+			Text: Render::Render_Capability_TS(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(&Input.Root, Contract::RuntimeTypeScriptModule),
-
-			Text:Render::Render_Runtime_TS(Output),
-		});
-
-		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(&Input.Root, Contract::ServicePlanModule),
-
-			Text:super::ServicePlan::Render_Rust(Output),
-		});
-
-		Out.push(Hosted::Derivation::Artifact {
-			Path:Contract::Join(
+			Path: Contract::Join(
 				&Input.Root,
+				Contract::RuntimeTypeScriptModule,
+			),
 
+			Text: Render::Render_Runtime_TS(Output),
+		});
+
+		Out.push(Hosted::Derivation::Artifact {
+			Path: Contract::Join(&Input.Root, Contract::ServicePlanModule),
+
+			Text: super::ServicePlan::Render_Rust(Output),
+		});
+
+		Out.push(Hosted::Derivation::Artifact {
+			Path: Contract::Join(
+				&Input.Root,
 				Contract::ServicePlanTypeScriptModule,
 			),
 
-			Text:super::ServicePlan::Render_TS(Output),
+			Text: super::ServicePlan::Render_TS(Output),
 		});
 
-		if let Ok(Matrix) = super::ProfileSurfaces::Matrix_Of(Output, &Input.Root) {
+		if let Ok(Matrix) =
+			super::ProfileSurfaces::Matrix_Of(Output, &Input.Root)
+		{
 			Out.push(Hosted::Derivation::Artifact {
-				Path:Contract::Join(&Input.Root, Contract::ProfileSurfacesModule),
+				Path: Contract::Join(
+					&Input.Root,
+					Contract::ProfileSurfacesModule,
+				),
 
-				Text:super::ProfileSurfaces::Render_Rust(&Matrix),
+				Text: super::ProfileSurfaces::Render_Rust(&Matrix),
 			});
 
 			Out.push(Hosted::Derivation::Artifact {
-				Path:Contract::Join(
+				Path: Contract::Join(
 					&Input.Root,
-
 					Contract::ProfileSurfacesTypeScriptModule,
 				),
 
-				Text:super::ProfileSurfaces::Render_TS(&Matrix),
+				Text: super::ProfileSurfaces::Render_TS(&Matrix),
 			});
 		}
 
 		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
 			Out.push(Hosted::Derivation::Artifact {
-				Path:Dir.join("Certificate.json"),
+				Path: Dir.join("Certificate.json"),
 
 				Text,
 			});

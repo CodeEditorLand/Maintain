@@ -53,156 +53,148 @@
 //!   package layout.
 
 /// The plan document schema identifier.
-pub const Schema_ID:&str = "land.build-plan/1";
+pub const Schema_ID: &str = "land.build-plan/1";
 
 /// One canonical build plan for a generated route profile.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ResolutionPlanRow {
-
 	/// The plan schema identifier.
 	#[serde(rename = "schema")]
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The generated profile name, including the `-reactor` suffix.
 	#[serde(rename = "profile")]
-	pub Profile:String,
+	pub Profile: String,
 
 	/// The base route profile name (without `-reactor`).
 	#[serde(rename = "base")]
-	pub Base:String,
+	pub Base: String,
 
 	/// Whether this is the Reactor variation of `Base`.
 	#[serde(rename = "reactor")]
-	pub Reactor:bool,
+	pub Reactor: bool,
 
 	/// The canonical Cargo feature list composed for this profile.
 	#[serde(rename = "features")]
-	pub Features:Vec<String>,
+	pub Features: Vec<String>,
 
 	/// The Air sidecar's Cargo feature list (`ReactorIndexing` for desktop
 	/// Reactor profiles, empty otherwise).
 	#[serde(rename = "airFeatures")]
-	pub Air_Features:Vec<String>,
+	pub Air_Features: Vec<String>,
 
 	/// The route preset name (`Bundled`, `WorkerBrowser`, `ServerNode`, ...).
 	#[serde(rename = "route")]
-	pub Route:String,
+	pub Route: String,
 
 	/// The Wind route id (`R14`, `R23`, ...).
 	#[serde(rename = "landRoute")]
-	pub Land_Route:String,
+	pub Land_Route: String,
 
 	/// The canonical shell variant (`Bundled/Workbench`, `Mountain`, ...).
 	#[serde(rename = "variant")]
-	pub Variant:String,
+	pub Variant: String,
 
 	/// The bundle variant the `LandBundle*` plan row publishes.
 	#[serde(rename = "bundleVariant")]
-	pub Bundle_Variant:String,
+	pub Bundle_Variant: String,
 
 	/// The product flavour table key (`IWTNMMMMMM`, ...).
 	#[serde(rename = "flavor")]
-	pub Flavor:String,
+	pub Flavor: String,
 
 	/// The resolved icon variant key (`bundled`, `reactor`, ...).
 	#[serde(rename = "icon")]
-	pub Icon:String,
+	pub Icon: String,
 
 	/// The compiled artifact output directory relative to the Land root.
 	#[serde(rename = "outDir")]
-	pub Out_Directory:String,
+	pub Out_Directory: String,
 
 	/// The package staging path relative to the package root.
 	#[serde(rename = "staging")]
-	pub Staging:String,
+	pub Staging: String,
 
 	/// Whether the profile must carry the `DebugREPL` gate for runtime probes.
 	#[serde(rename = "requiresDebugRepl")]
-	pub Requires_Debug_REPL:bool,
+	pub Requires_Debug_REPL: bool,
 
 	/// The `LandBundleMode` value (`bundled` or `modules`).
 	#[serde(rename = "bundleMode")]
-	pub Bundle_Mode:String,
+	pub Bundle_Mode: String,
 
 	/// The canonical build command lines for this profile.
 	#[serde(rename = "commands")]
-	pub Commands:Vec<String>,
+	pub Commands: Vec<String>,
 
 	/// The Cargo compiler profile (`dev` or `release`).
 	#[serde(rename = "cargoProfile")]
-	pub Cargo_Profile:String,
+	pub Cargo_Profile: String,
 
 	/// Whether this is a release build.
 	#[serde(rename = "release")]
-	pub Release:bool,
+	pub Release: bool,
 
 	/// The route preset's shell dimension (`Tauri`, `Electron`, `Browser`,
 	/// `Node`).
 	#[serde(rename = "shell")]
-	pub Shell:String,
+	pub Shell: String,
 
 	/// The route preset name (same as `route`; kept for matrix consumers).
 	#[serde(rename = "preset")]
-	pub Preset:String,
+	pub Preset: String,
 
 	/// The package path relative to the package root (same as `staging`).
 	#[serde(rename = "packagePath")]
-	pub Package_Path:String,
+	pub Package_Path: String,
 
 	/// The resolved `LandBundleBuildID` for the base route plan row.
 	#[serde(rename = "buildId")]
-	pub Build_ID:String,
+	pub Build_ID: String,
 
 	/// The pinned toolchain requirements for the profile's build tools.
 	#[serde(rename = "toolchain")]
-	pub Toolchain:Vec<::Dependency::Toolchain::Row>,
+	pub Toolchain: Vec<::Dependency::Toolchain::Row>,
 }
 
 /// The resolved build context: the canonical plan plus the pieces the build
 /// driver and CLI presenters consume without resolving anything again.
 pub struct Context {
-
 	/// The canonical build plan for the requested profile.
-	pub Plan:ResolutionPlanRow,
+	pub Plan: ResolutionPlanRow,
 
 	/// The configured profile entry, or the Route-record entry synthesized for
 	/// a generated route profile.
-	pub Entry:Profile,
+	pub Entry: Profile,
 
 	/// The resolved Route/Variant row, when the profile maps onto the Route
 	/// record.
-	pub Route:Option<Route_Row>,
+	pub Route: Option<Route_Row>,
 
 	/// The resolved `LandBundle*` Decision row for the base profile.
-	pub Decision:Decision_Row,
+	pub Decision: Decision_Row,
 
 	/// The canonical resolved environment before shell merging, Node runtime
 	/// selection, upstream-test flags and environment-derived tier features.
-	pub Environment:BBTreeMap<String, String>,
+	pub Environment: BBTreeMap<String, String>,
 
 	/// Whether the profile builds the Rest server tree (`Browser`/`Node`
 	/// shells, or a configured web-shaped profile).
-	pub Server_Shell:bool,
+	pub Server_Shell: bool,
 }
 
 impl Context {
-
 	/// Publish the resolved Route row, Decision row, Cargo features, icon key
 	/// and Air features into one build environment. Caller-owned layers (the
 	/// shell environment, `--Env`, Node runtime selection, test flags and
 	/// environment-derived tier features) stay outside this canonical set.
-	pub fn Publish(&self, Environment:&mut BBTreeMap<String, String>) {
+	pub fn Publish(&self, Environment: &mut BBTreeMap<String, String>) {
 		Publish_Resolved(
 			&self.Route,
-
 			&self.Decision,
-
 			&self.Plan.Features,
-
 			&self.Plan.Icon,
-
 			&self.Plan.Air_Features,
-
 			Environment,
 		);
 	}
@@ -215,13 +207,12 @@ impl Context {
 /// Returns `Enum::Refused` when the profile is unknown or the resolved
 /// artifacts disagree with each other.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 ) -> ErrorResultType<ResolutionPlanRow> {
-
 	let Configuration = Workspace_Configuration(LandRoot)?;
 
 	Ok(Resolve(LandRoot, Name, Overrides, &[], &Configuration)?.Plan)
@@ -235,15 +226,14 @@ pub fn Fn(
 /// Returns `Enum::Refused` when the profile is unknown or the resolved
 /// artifacts disagree with each other.
 pub fn With_Configuration(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 
-	Configuration:&Configuration::MaintainConfigurationRow,
+	Configuration: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<ResolutionPlanRow> {
-
 	Ok(Resolve(LandRoot, Name, Overrides, &[], Configuration)?.Plan)
 }
 
@@ -261,17 +251,16 @@ pub fn With_Configuration(
 /// absent or disagrees with the canonical resolver, a required gate is missing
 /// from the FeatureCore closure, or a manual override conflicts with the plan.
 pub fn Resolve(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Name:&str,
+	Name: &str,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 
-	Supplied:&[(String, String)],
+	Supplied: &[(String, String)],
 
-	Configuration:&Configuration::MaintainConfigurationRow,
+	Configuration: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<Context> {
-
 	let Suffix =
 		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix;
 
@@ -283,7 +272,6 @@ pub fn Resolve(
 
 			false => Name,
 		},
-
 		Configuration,
 	);
 
@@ -295,36 +283,24 @@ pub fn Resolve(
 
 	if let Some(Descriptor) =
 		crate::Build::Resolution::Profile_Descriptor::Find(&Effective)
-
 	{
 		return Resolve_Generated(
 			LandRoot,
-
 			&Effective,
-
 			Descriptor,
-
 			Overrides,
-
 			Supplied,
-
 			Configuration,
 		);
 	}
 
 	Resolve_Custom(
 		LandRoot,
-
 		&Effective,
-
 		&Resolved_Base,
-
 		Requested_Reactor,
-
 		Overrides,
-
 		Supplied,
-
 		Configuration,
 	)
 }
@@ -343,19 +319,18 @@ pub fn Resolve(
 /// when a required gate is missing from the FeatureCore closure, or when a
 /// manual override conflicts with the plan.
 fn Resolve_Generated(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Name:&str,
+	Name: &str,
 
 	Descriptor:&'static crate::Build::Resolution::Profile_Descriptor::Descriptor,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 
-	Supplied:&[(String, String)],
+	Supplied: &[(String, String)],
 
-	Configuration:&Configuration::MaintainConfigurationRow,
+	Configuration: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<Context> {
-
 	let TOML_Path = LandRoot
 		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const)
 		.join(format!("{Name}.toml"));
@@ -363,16 +338,14 @@ fn Resolve_Generated(
 	let TOML_Text = Hosted::Scan::File::Text(&TOML_Path).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"build plan: read {}: {Cause}",
-
 			TOML_Path.display()
 		))
 	})?;
 
-	let TOML_Value:toml::Value =
+	let TOML_Value: toml::Value =
 		toml::from_str(&TOML_Text).map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!(
 				"build plan: parse {}: {Cause}",
-
 				TOML_Path.display()
 			))
 		})?;
@@ -400,7 +373,7 @@ fn Resolve_Generated(
 			))
 		})?;
 
-	let Get = |Key:&str| -> Option<String> {
+	let Get = |Key: &str| -> Option<String> {
 		Environment_Table
 			.get(Key)
 			.and_then(toml::Value::as_str)
@@ -423,7 +396,7 @@ fn Resolve_Generated(
 			))
 		})?;
 
-	let Closure:Vec<String> = Snapshot.CargoFeatures.clone();
+	let Closure: Vec<String> = Snapshot.CargoFeatures.clone();
 
 	if Closure.is_empty() {
 		return Err(RuntimeErrorEnum::Refused(format!(
@@ -434,14 +407,10 @@ fn Resolve_Generated(
 
 	let Snapshot_Identity = [
 		("Profile", Name, Snapshot.Profile.as_str()),
-
 		("Base", Descriptor.Base, Snapshot.Base.as_str()),
-
 		(
 			"CargoProfile",
-
 			Descriptor.Cargo_Profile,
-
 			Snapshot.CargoProfile.as_str(),
 		),
 	];
@@ -471,7 +440,7 @@ fn Resolve_Generated(
 			None,
 		);
 
-	let Descriptor_Features:Vec<String> =
+	let Descriptor_Features: Vec<String> =
 		Descriptor.Features.iter().map(|Each| Each.to_string()).collect();
 
 	if Descriptor_Features != Canonical_Features {
@@ -481,7 +450,7 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let TOML_Features:Vec<String> = Get("CargoFeatures")
+	let TOML_Features: Vec<String> = Get("CargoFeatures")
 		.unwrap_or_default()
 		.split(',')
 		.map(str::trim)
@@ -497,12 +466,10 @@ fn Resolve_Generated(
 	}
 
 	if Canonical_Features.first().map(String::as_str) != Some("FeatureCore")
-
 		|| Canonical_Features
 			.iter()
 			.filter(|Each| Each.as_str() == "FeatureCore")
 			.count()
-
 			!= 1
 	{
 		return Err(RuntimeErrorEnum::Refused(format!(
@@ -511,7 +478,7 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let Closure_Set:BBTreeSet<&str> =
+	let Closure_Set: BBTreeSet<&str> =
 		Closure.iter().map(String::as_str).collect();
 
 	for Feature in &Canonical_Features {
@@ -519,7 +486,6 @@ fn Resolve_Generated(
 		// FeatureCore registry closure; every other feature must be implied.
 		if Feature.as_str() != "DebugREPL"
 			&& !Closure_Set.contains(Feature.as_str())
-
 		{
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: feature '{Feature}' is missing from the \
@@ -542,7 +508,7 @@ fn Resolve_Generated(
 			Descriptor.Shell,
 		);
 
-	let Has = |Feature:&str| -> bool {
+	let Has = |Feature: &str| -> bool {
 		Canonical_Features.iter().any(|Each| Each.as_str() == Feature)
 	};
 
@@ -619,7 +585,7 @@ fn Resolve_Generated(
 		None => Canonical_Features.clone(),
 	};
 
-	let TOML_Air_Features:Vec<String> = Get("AirFeatures")
+	let TOML_Air_Features: Vec<String> = Get("AirFeatures")
 		.unwrap_or_default()
 		.split(',')
 		.map(str::trim)
@@ -630,9 +596,7 @@ fn Resolve_Generated(
 	let Expected_Air =
 		crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
 			Descriptor.Reactor,
-
 			Rest_Kind,
-
 			None,
 		);
 
@@ -643,7 +607,7 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let mut Air_Rows:Vec<String> = Snapshot
+	let mut Air_Rows: Vec<String> = Snapshot
 		.Features
 		.iter()
 		.filter(|Row| Row.Enabled && Row.Owner == "Air")
@@ -664,9 +628,7 @@ fn Resolve_Generated(
 	}
 
 	if (Get("LAND_REACTOR_INDEXING").as_deref() == Some("1"))
-
 		!= !TOML_Air_Features.is_empty()
-
 	{
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"build plan: {Name}: LAND_REACTOR_INDEXING does not match \
@@ -695,31 +657,40 @@ fn Resolve_Generated(
 		),
 	};
 
-	let Identity_Pairs:[(&str, String); 13] = [
+	let Identity_Pairs: [(&str, String); 13] = [
 		("LandPreset", Descriptor.Preset.to_string()),
-
-		(Common::Domain::Route::Environment::Route, Descriptor.LandRoute.to_string()),
-
+		(
+			Common::Domain::Route::Environment::Route,
+			Descriptor.LandRoute.to_string(),
+		),
 		("Variant", Descriptor.Variant.to_string()),
-
 		("Product", Descriptor.Product.to_string()),
-
-		(Common::Domain::Route::Environment::Shell, Descriptor.Shell.to_string()),
-
-		(Common::Domain::Route::Environment::Workbench, Descriptor.Workbench.to_string()),
-
-		(Common::Domain::Route::Environment::Compile, Descriptor.Preset_Compile.to_string()),
-
-		(Common::Domain::Route::Environment::Transport, Descriptor.Transport.to_string()),
-
-		(Common::Domain::Route::Environment::ExtensionHost, Descriptor.ExtensionHost.to_string()),
-
+		(
+			Common::Domain::Route::Environment::Shell,
+			Descriptor.Shell.to_string(),
+		),
+		(
+			Common::Domain::Route::Environment::Workbench,
+			Descriptor.Workbench.to_string(),
+		),
+		(
+			Common::Domain::Route::Environment::Compile,
+			Descriptor.Preset_Compile.to_string(),
+		),
+		(
+			Common::Domain::Route::Environment::Transport,
+			Descriptor.Transport.to_string(),
+		),
+		(
+			Common::Domain::Route::Environment::ExtensionHost,
+			Descriptor.ExtensionHost.to_string(),
+		),
 		("Pack", Descriptor.Pack.to_string()),
-
 		("Boot", Descriptor.Boot.to_string()),
-
-		(Common::Domain::Route::Environment::Profile, Descriptor.Base.to_string()),
-
+		(
+			Common::Domain::Route::Environment::Profile,
+			Descriptor.Base.to_string(),
+		),
 		("LandBundleProfile", Descriptor.Base.to_string()),
 	];
 
@@ -747,37 +718,25 @@ fn Resolve_Generated(
 	// plan row the build and bundle stages resolve.
 	let Route_Row = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		LandRoot,
-
 		Descriptor.Base,
 	)?;
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Descriptor.Base,
-
 		Route_Row.as_ref(),
-
 		&BBTreeMap::new(),
 	)?;
 
-	let Decision_Pairs:[(&str, String); 10] = [
+	let Decision_Pairs: [(&str, String); 10] = [
 		("LandBundleMode", Decision.Mode.clone()),
-
 		("LandBundleVariant", Decision.Variant.clone()),
-
 		("LandBundleRoute", Decision.Route.clone()),
-
 		("LandBundleBase", Decision.Base.clone()),
-
 		("LandBundleBuildID", Decision.BuildID.clone()),
-
 		("LandBundleProfile", Decision.Profile.clone()),
-
 		("LandBundleEntry", Decision.Entry.clone()),
-
 		("LandBundleRelease", Decision.Release.to_string()),
-
 		("LandBundleShims", Decision.Shims.join(" ")),
-
 		("LandBundleOverlays", Decision.Overlays.join(" ")),
 	];
 
@@ -792,7 +751,7 @@ fn Resolve_Generated(
 	}
 
 	// Manual overrides may not silently change the canonical plan.
-	let Expected_For = |Key:&str| -> Option<String> {
+	let Expected_For = |Key: &str| -> Option<String> {
 		match Key {
 			"CargoFeatures" => Some(Canonical_Features.join(",")),
 
@@ -846,11 +805,10 @@ fn Resolve_Generated(
 		}
 	}
 
-	let Icon =
-		::Icon::Variant::IconVariant::From_Key(Descriptor.Icon).ok_or_else(|| {
+	let Icon = ::Icon::Variant::IconVariant::From_Key(Descriptor.Icon)
+		.ok_or_else(|| {
 			RuntimeErrorEnum::Refused(format!(
 				"build plan: {Name}: unknown descriptor icon key '{}'",
-
 				Descriptor.Icon
 			))
 		})?;
@@ -883,13 +841,13 @@ fn Resolve_Generated(
 		Features.iter().any(|Each| Each.as_str() == "DebugREPL");
 
 	let Plan = ResolutionPlanRow {
-		Schema:String::from(Schema_ID),
+		Schema: String::from(Schema_ID),
 
-		Profile:Name.to_string(),
+		Profile: Name.to_string(),
 
-		Base:Descriptor.Base.to_string(),
+		Base: Descriptor.Base.to_string(),
 
-		Reactor:Descriptor.Reactor,
+		Reactor: Descriptor.Reactor,
 
 		Requires_Debug_REPL,
 
@@ -897,37 +855,37 @@ fn Resolve_Generated(
 
 		Air_Features,
 
-		Route:Descriptor.Preset.to_string(),
+		Route: Descriptor.Preset.to_string(),
 
-		Land_Route:Descriptor.LandRoute.to_string(),
+		Land_Route: Descriptor.LandRoute.to_string(),
 
-		Variant:Descriptor.Variant.to_string(),
+		Variant: Descriptor.Variant.to_string(),
 
-		Bundle_Variant:Decision.Variant.clone(),
+		Bundle_Variant: Decision.Variant.clone(),
 
-		Flavor:Descriptor.Flavor.to_string(),
+		Flavor: Descriptor.Flavor.to_string(),
 
-		Icon:Descriptor.Icon.to_string(),
+		Icon: Descriptor.Icon.to_string(),
 
 		Out_Directory,
 
-		Staging:Staging.clone(),
+		Staging: Staging.clone(),
 
-		Bundle_Mode:Decision.Mode.clone(),
+		Bundle_Mode: Decision.Mode.clone(),
 
 		Commands,
 
-		Cargo_Profile:Descriptor.Cargo_Profile.to_string(),
+		Cargo_Profile: Descriptor.Cargo_Profile.to_string(),
 
-		Release:Decision.Release,
+		Release: Decision.Release,
 
-		Shell:Descriptor.Shell.to_string(),
+		Shell: Descriptor.Shell.to_string(),
 
-		Preset:Descriptor.Preset.to_string(),
+		Preset: Descriptor.Preset.to_string(),
 
-		Package_Path:Staging,
+		Package_Path: Staging,
 
-		Build_ID:Decision.BuildID.clone(),
+		Build_ID: Decision.BuildID.clone(),
 
 		Toolchain: ::Dependency::Toolchain::Rows(),
 	};
@@ -937,23 +895,14 @@ fn Resolve_Generated(
 
 	let Environment = Canonical_Environment(
 		&Entry,
-
 		Configuration,
-
 		Descriptor.Base,
-
 		&Route_Row,
-
 		Overrides,
-
 		Supplied,
-
 		&Decision,
-
 		&Plan.Features,
-
 		&Plan.Icon,
-
 		&Plan.Air_Features,
 	);
 
@@ -962,13 +911,13 @@ fn Resolve_Generated(
 
 		Entry,
 
-		Route:Route_Row,
+		Route: Route_Row,
 
 		Decision,
 
 		Environment,
 
-		Server_Shell:Rest_Kind,
+		Server_Shell: Rest_Kind,
 	})
 }
 
@@ -977,24 +926,22 @@ fn Resolve_Generated(
 /// shared feature composer remain the owners; this path only unifies them into
 /// the same plan shape as a generated profile.
 fn Resolve_Custom(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Effective:&str,
+	Effective: &str,
 
-	Resolved_Base:&str,
+	Resolved_Base: &str,
 
-	Requested_Reactor:bool,
+	Requested_Reactor: bool,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 
-	Supplied:&[(String, String)],
+	Supplied: &[(String, String)],
 
-	Configuration:&Configuration::MaintainConfigurationRow,
+	Configuration: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<Context> {
-
 	let Route_Row = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		LandRoot,
-
 		Resolved_Base,
 	)?;
 
@@ -1007,7 +954,6 @@ fn Resolve_Custom(
 		Some(Row) => {
 			crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 				LandRoot,
-
 				&Row.Preset,
 			)?
 			.map(|Each| Each.Shell)
@@ -1021,7 +967,6 @@ fn Resolve_Custom(
 		Some(Row) => {
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 				LandRoot,
-
 				&Row.Preset,
 			)?
 		},
@@ -1031,13 +976,9 @@ fn Resolve_Custom(
 
 	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 		&Entry,
-
 		Configuration,
-
 		false,
-
 		&[],
-
 		crate::Build::Driver::CLI::Environment::Relevant::Fn,
 	);
 
@@ -1056,7 +997,6 @@ fn Resolve_Custom(
 	if let Some(Row) = &Route_Row {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
-
 		{
 			Environment.insert(Key.to_string(), Value);
 		}
@@ -1064,23 +1004,18 @@ fn Resolve_Custom(
 
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		Resolved_Base,
-
 		Entry.Features.is_some(),
-
 		&mut Environment,
 	);
 
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Resolved_Base,
-
 		Route_Row.as_ref(),
-
 		&Environment,
 	)?;
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Environment_Pairs::Fn(&Decision)
-
 	{
 		Environment.insert(Key.to_string(), Value);
 	}
@@ -1089,16 +1024,14 @@ fn Resolve_Custom(
 
 	let Features = crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
 		LandRoot,
-
 		Resolved_Base,
-
 		Route_Row.as_ref().map(|Row| Row.Preset.as_str()),
-
 		Requested_Reactor,
-
 		Supplied_Cargo.as_deref(),
 	)
-	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("route features: {Cause}")))?;
+	.map_err(|Cause| {
+		RuntimeErrorEnum::Refused(format!("route features: {Cause}"))
+	})?;
 
 	if !Features.is_empty() {
 		Environment.insert(String::from("CargoFeatures"), Features.join(","));
@@ -1114,9 +1047,7 @@ fn Resolve_Custom(
 
 				== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
 				}),
-
 			Server_Shell,
-
 			Supplied_Air,
 		);
 
@@ -1129,14 +1060,16 @@ fn Resolve_Custom(
 			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
 	}
 
-	let Icon_Key =
-		::Icon::Variant::IconVariant::Of_Environment(&Environment).Key().to_string();
+	let Icon_Key = ::Icon::Variant::IconVariant::Of_Environment(&Environment)
+		.Key()
+		.to_string();
 
-	let Icon = ::Icon::Variant::IconVariant::From_Key(&Icon_Key).ok_or_else(|| {
-		RuntimeErrorEnum::Refused(format!(
-			"build plan: {Effective}: unknown icon key '{Icon_Key}'"
-		))
-	})?;
+	let Icon =
+		::Icon::Variant::IconVariant::From_Key(&Icon_Key).ok_or_else(|| {
+			RuntimeErrorEnum::Refused(format!(
+				"build plan: {Effective}: unknown icon key '{Icon_Key}'"
+			))
+		})?;
 
 	Environment.insert(String::from("IconVariant"), Icon_Key.clone());
 
@@ -1193,51 +1126,51 @@ fn Resolve_Custom(
 		Features.iter().any(|Each| Each.as_str() == "DebugREPL");
 
 	let Plan = ResolutionPlanRow {
-		Schema:String::from(Schema_ID),
+		Schema: String::from(Schema_ID),
 
-		Profile:Effective.to_string(),
+		Profile: Effective.to_string(),
 
-		Base:Resolved_Base.to_string(),
+		Base: Resolved_Base.to_string(),
 
-		Reactor:Requested_Reactor,
+		Reactor: Requested_Reactor,
 
-		Features:Features.clone(),
+		Features: Features.clone(),
 
-		Air_Features:Air_Features.clone(),
+		Air_Features: Air_Features.clone(),
 
-		Route:Route_Name.clone(),
+		Route: Route_Name.clone(),
 
-		Land_Route:Decision.LandRoute.clone(),
+		Land_Route: Decision.LandRoute.clone(),
 
 		Variant,
 
-		Bundle_Variant:Decision.Variant.clone(),
+		Bundle_Variant: Decision.Variant.clone(),
 
 		Flavor,
 
-		Icon:Icon_Key,
+		Icon: Icon_Key,
 
 		Out_Directory,
 
-		Staging:Staging.clone(),
+		Staging: Staging.clone(),
 
 		Requires_Debug_REPL,
 
-		Bundle_Mode:Decision.Mode.clone(),
+		Bundle_Mode: Decision.Mode.clone(),
 
 		Commands,
 
 		Cargo_Profile,
 
-		Release:Decision.Release,
+		Release: Decision.Release,
 
 		Shell,
 
-		Preset:Route_Name.clone(),
+		Preset: Route_Name.clone(),
 
-		Package_Path:Staging,
+		Package_Path: Staging,
 
-		Build_ID:Decision.BuildID.clone(),
+		Build_ID: Decision.BuildID.clone(),
 
 		Toolchain: ::Dependency::Toolchain::Rows(),
 	};
@@ -1247,7 +1180,7 @@ fn Resolve_Custom(
 
 		Entry,
 
-		Route:Route_Row,
+		Route: Route_Row,
 
 		Decision,
 
@@ -1259,36 +1192,36 @@ fn Resolve_Custom(
 
 /// Load the workspace configuration, or the empty configuration the build CLI
 /// uses when no default configuration file exists.
-fn Workspace_Configuration(LandRoot:&Path) -> ErrorResultType<Configuration::MaintainConfigurationRow> {
-
+fn Workspace_Configuration(
+	LandRoot: &Path,
+) -> ErrorResultType<Configuration::MaintainConfigurationRow> {
 	let At = LandRoot.join(".vscode/land-config.json");
 
 	match crate::Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
-
 	{
 		Ok(Configuration) => Ok(Configuration),
 
 		Err(Cause) if !At.exists() => {
 			Ok(Configuration::MaintainConfigurationRow {
-				Version:String::new(),
+				Version: String::new(),
 
-				Workbench:None,
+				Workbench: None,
 
-				Features:None,
+				Features: None,
 
-				Binary:None,
+				Binary: None,
 
-				Profiles:BBTreeMap::new(),
+				Profiles: BBTreeMap::new(),
 
-				Templates:None,
+				Templates: None,
 
-				EnvironmentPrefixes:None,
+				EnvironmentPrefixes: None,
 
-				BuildCommands:None,
+				BuildCommands: None,
 
-				EnvironmentVariables:None,
+				EnvironmentVariables: None,
 
-				CLI:None,
+				CLI: None,
 			})
 		},
 
@@ -1304,20 +1237,19 @@ fn Workspace_Configuration(LandRoot:&Path) -> ErrorResultType<Configuration::Mai
 /// when the file declares it, otherwise the Route-record entry synthesized for
 /// a route-only profile.
 fn Entry_For(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Configuration:&Configuration::MaintainConfigurationRow,
+	Configuration: &Configuration::MaintainConfigurationRow,
 
-	Resolved:&str,
+	Resolved: &str,
 
-	Route:&Option<Route_Row>,
+	Route: &Option<Route_Row>,
 ) -> ErrorResultType<Profile> {
-
 	match (Configuration.Profiles.get(Resolved).cloned(), Route) {
 		(Some(Found), _) => Ok(Found),
 
 		(None, Some(Row)) => {
-			let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
+			let mut Environment: BBTreeMap<String, String> = BBTreeMap::new();
 
 			for (Key, Value) in
 				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(
@@ -1327,17 +1259,16 @@ fn Entry_For(
 			}
 
 			Ok(Profile {
-				Description:Some(format!(
+				Description: Some(format!(
 					"Route profile for preset {} (single Route record)",
-
 					Row.Preset
 				)),
 
-				Workbench:Some(Row.Variant.clone()),
+				Workbench: Some(Row.Variant.clone()),
 
-				Environment:Some(Environment),
+				Environment: Some(Environment),
 
-				Features:None,
+				Features: None,
 			})
 		},
 
@@ -1351,7 +1282,6 @@ fn Entry_For(
 					.cloned()
 					.collect::<Vec<_>>()
 					.join(", "),
-
 				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
 					LandRoot
 				) {
@@ -1370,36 +1300,31 @@ fn Entry_For(
 
 /// Compose the canonical resolved environment from the plan's resolved pieces.
 fn Canonical_Environment(
-	Entry:&Profile,
+	Entry: &Profile,
 
-	Configuration:&Configuration::MaintainConfigurationRow,
+	Configuration: &Configuration::MaintainConfigurationRow,
 
-	Base:&str,
+	Base: &str,
 
-	Route:&Option<Route_Row>,
+	Route: &Option<Route_Row>,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 
-	Supplied:&[(String, String)],
+	Supplied: &[(String, String)],
 
-	Decision:&Decision_Row,
+	Decision: &Decision_Row,
 
-	Features:&[String],
+	Features: &[String],
 
-	Icon:&str,
+	Icon: &str,
 
-	Air_Features:&[String],
+	Air_Features: &[String],
 ) -> BBTreeMap<String, String> {
-
 	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 		Entry,
-
 		Configuration,
-
 		false,
-
 		&[],
-
 		crate::Build::Driver::CLI::Environment::Relevant::Fn,
 	);
 
@@ -1417,13 +1342,18 @@ fn Canonical_Environment(
 
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		Base,
-
 		Entry.Features.is_some(),
-
 		&mut Environment,
 	);
 
-	Publish_Resolved(Route, Decision, Features, Icon, Air_Features, &mut Environment);
+	Publish_Resolved(
+		Route,
+		Decision,
+		Features,
+		Icon,
+		Air_Features,
+		&mut Environment,
+	);
 
 	Environment
 }
@@ -1432,23 +1362,21 @@ fn Canonical_Environment(
 /// Air features into one build environment. The one shared projection used by
 /// both `Context::Publish` and `Canonical_Environment` so the two never drift.
 fn Publish_Resolved(
-	Route:&Option<Route_Row>,
+	Route: &Option<Route_Row>,
 
-	Decision:&Decision_Row,
+	Decision: &Decision_Row,
 
-	Features:&[String],
+	Features: &[String],
 
-	Icon:&str,
+	Icon: &str,
 
-	Air_Features:&[String],
+	Air_Features: &[String],
 
-	Environment:&mut BBTreeMap<String, String>,
+	Environment: &mut BBTreeMap<String, String>,
 ) {
-
 	if let Some(Row) = Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
-
 		{
 			Environment.insert(Key.to_string(), Value);
 		}
@@ -1456,7 +1384,6 @@ fn Publish_Resolved(
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Environment_Pairs::Fn(Decision)
-
 	{
 		Environment.insert(Key.to_string(), Value);
 	}
@@ -1479,11 +1406,10 @@ fn Publish_Resolved(
 
 /// The last value one supplied variant environment sets for `Key`.
 fn Supplied_Value<'a>(
-	Supplied:&'a [(String, String)],
+	Supplied: &'a [(String, String)],
 
-	Key:&str,
+	Key: &str,
 ) -> Option<&'a str> {
-
 	Supplied
 		.iter()
 		.rev()
@@ -1496,18 +1422,16 @@ fn Supplied_Value<'a>(
 /// # Errors
 ///
 /// Returns a message when the plan cannot be serialized.
-pub fn JSON(Plan:&ResolutionPlanRow) -> Result<String, String> {
-
+pub fn JSON(Plan: &ResolutionPlanRow) -> Result<String, String> {
 	serde_json::to_string_pretty(Plan)
 		.map_err(|Cause| format!("build plan JSON: {Cause}"))
 }
 
 /// Normalize one override value for comparison with the canonical value.
-fn Normalize(Key:&str, Value:&str) -> String {
-
+fn Normalize(Key: &str, Value: &str) -> String {
 	match Key {
 		"CargoFeatures" | "AirFeatures" => {
-			let mut Parts:Vec<&str> = Value
+			let mut Parts: Vec<&str> = Value
 				.split(',')
 				.map(str::trim)
 				.filter(|Each| !Each.is_empty())
@@ -1531,57 +1455,32 @@ fn Normalize(Key:&str, Value:&str) -> String {
 }
 
 /// The plan-critical environment keys a manual override may not contradict.
-const Critical_Keys:&[&str] = &[
+const Critical_Keys: &[&str] = &[
 	"CargoFeatures",
-
 	"AirFeatures",
-
 	"IconVariant",
-
 	"LAND_REACTOR_INDEXING",
-
 	Common::Domain::Route::Environment::Profile,
-
 	"LandBundleProfile",
-
 	"LandBundleMode",
-
 	"LandBundleVariant",
-
 	"LandBundleRoute",
-
 	"LandBundleBase",
-
 	"LandBundleBuildID",
-
 	"LandBundleRelease",
-
 	"LandBundleEntry",
-
 	"LandBundleShims",
-
 	"LandBundleOverlays",
-
 	"LandPreset",
-
 	Common::Domain::Route::Environment::Route,
-
 	"Variant",
-
 	"Product",
-
 	"Pack",
-
 	"Boot",
-
 	Common::Domain::Route::Environment::Shell,
-
 	Common::Domain::Route::Environment::Workbench,
-
 	Common::Domain::Route::Environment::Compile,
-
 	Common::Domain::Route::Environment::Transport,
-
 	Common::Domain::Route::Environment::ExtensionHost,
 ];
 
@@ -1602,12 +1501,9 @@ mod Tests {
 
 		assert_eq!(
 			Plan.Features,
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			]
 		);
@@ -1630,7 +1526,6 @@ mod Tests {
 
 		assert_eq!(
 			Plan.Commands,
-
 			vec![
 				"Maintain Build --Profile debug-bundled -- --no-bundle"
 					.to_string()
@@ -1647,14 +1542,10 @@ mod Tests {
 
 		assert_eq!(
 			Plan.Features,
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			]
 		);
@@ -1681,7 +1572,6 @@ mod Tests {
 
 		assert_eq!(
 			Browser.Features,
-
 			vec!["FeatureCore".to_string(), "DevLog".to_string()]
 		);
 
@@ -1689,19 +1579,16 @@ mod Tests {
 
 		assert_eq!(
 			Browser.Out_Directory,
-
 			"Element/Rest/Target/Microsoft/VSCode"
 		);
 
 		assert_eq!(
 			Browser.Staging,
-
 			"WorkerBrowser/Bundled/debug-browser-bundled"
 		);
 
 		assert_eq!(
 			Browser.Commands,
-
 			vec!["Maintain Build --Profile debug-browser-bundled".to_string()]
 		);
 
@@ -1712,7 +1599,6 @@ mod Tests {
 
 		assert_eq!(
 			Server.Out_Directory,
-
 			"Element/Rest/Target/Microsoft/VSCode"
 		);
 
@@ -1738,47 +1624,36 @@ mod Tests {
 		assert!(
 			Fn(
 				&Root,
-
 				"debug-bundled-reactor",
-
 				&[(
 					String::from("CargoFeatures"),
-
 					String::from("FeatureCore,DevLog"),
 				)],
 			)
 			.is_err(),
-
 			"missing DebugREPL must be refused"
 		);
 
 		assert!(
 			Fn(
 				&Root,
-
 				"debug-bundled-reactor",
-
 				&[(
 					String::from("CargoFeatures"),
-
 					String::from("FeatureCore,ReactorBackend,DebugREPL,DevLog"),
 				)],
 			)
 			.is_ok(),
-
 			"matching override is accepted"
 		);
 
 		assert!(
 			Fn(
 				&Root,
-
 				"debug-bundled",
-
 				&[(String::from("Compiler"), String::from("Rest"))],
 			)
 			.is_ok(),
-
 			"non-critical override is ignored"
 		);
 	}
@@ -1791,36 +1666,23 @@ mod Tests {
 
 		let Text = JSON(&Plan).expect("serialize");
 
-		let Value:serde_json::Value =
+		let Value: serde_json::Value =
 			serde_json::from_str(&Text).expect("valid JSON");
 
 		for Key in [
 			"profile",
-
 			"base",
-
 			"features",
-
 			"airFeatures",
-
 			"route",
-
 			"variant",
-
 			"flavor",
-
 			"icon",
-
 			"outDir",
-
 			"staging",
-
 			"requiresDebugRepl",
-
 			"bundleMode",
-
 			"commands",
-
 			"toolchain",
 		] {
 			assert!(Value.get(Key).is_some(), "missing JSON key {Key}");
@@ -1850,14 +1712,10 @@ mod Tests {
 
 		assert_eq!(
 			Variation.Features,
-
 			vec![
 				"FeatureCore".to_string(),
-
 				"ReactorBackend".to_string(),
-
 				"DebugREPL".to_string(),
-
 				"DevLog".to_string(),
 			]
 		);
@@ -1898,7 +1756,6 @@ mod Tests {
 
 		assert_eq!(
 			Context.Entry.Workbench.as_deref(),
-
 			Some("Bundled/Workbench")
 		);
 
@@ -1908,25 +1765,21 @@ mod Tests {
 
 		assert_eq!(
 			Context.Environment.get("CargoFeatures").map(String::as_str),
-
 			Some("FeatureCore,ReactorBackend,DebugREPL,DevLog")
 		);
 
 		assert_eq!(
 			Context.Environment.get("IconVariant").map(String::as_str),
-
 			Some("reactor")
 		);
 
 		assert_eq!(
 			Context.Environment.get("AirFeatures").map(String::as_str),
-
 			Some("ReactorIndexing")
 		);
 
 		assert_eq!(
 			Context.Environment.get("LandBundleMode").map(String::as_str),
-
 			Some("bundled")
 		);
 
@@ -1945,15 +1798,14 @@ mod Tests {
 
 		Configuration.Profiles.insert(
 			String::from("custom-plan-profile"),
-
 			crate::Configuration::Profile::ConfigurationProfileRow {
-				Description:Some(String::from("custom profile")),
+				Description: Some(String::from("custom profile")),
 
-				Workbench:Some(String::from("Mountain")),
+				Workbench: Some(String::from("Mountain")),
 
-				Environment:Some(BBTreeMap::new()),
+				Environment: Some(BBTreeMap::new()),
 
-				Features:None,
+				Features: None,
 			},
 		);
 
@@ -1977,7 +1829,6 @@ mod Tests {
 
 		assert_eq!(
 			Context.Plan.Staging,
-
 			"custom-plan-profile/Default/custom-plan-profile"
 		);
 	}
@@ -1993,7 +1844,6 @@ mod Tests {
 
 		assert!(
 			Text.contains("Profile 'no-such-profile' not found."),
-
 			"{Text}"
 		);
 	}
@@ -2014,20 +1864,14 @@ mod Tests {
 
 		for Duplicate in [
 			"Profile_Descriptor::Apply",
-
 			"Cargo_Features::Fn(",
-
 			"Cargo_Features::Air_Features",
-
 			"Decision::Resolve::Fn",
-
 			"For_Profile::Fn",
-
 			"Route::Output::Environment_Pairs::Fn",
 		] {
 			assert!(
 				!Build.contains(Duplicate),
-
 				"Build.rs must not resolve {Duplicate} separately"
 			);
 		}
@@ -2068,20 +1912,14 @@ mod Tests {
 
 		for Duplicate in [
 			"Merge::Alias::Fn",
-
 			"Profile_Descriptor::Apply",
-
 			"Decision::Resolve::Fn",
-
 			"For_Profile::Fn",
-
 			"Route::Output::Environment_Pairs::Fn",
-
 			"Cargo_Features::Fn(",
 		] {
 			assert!(
 				!Launch.contains(Duplicate),
-
 				"Launch/Run.rs must not resolve {Duplicate} separately"
 			);
 		}
@@ -2108,9 +1946,7 @@ mod Tests {
 
 		for Leaf in [
 			"Configuration/Profile/CLI/Inspect/Show.rs",
-
 			"Configuration/Profile/CLI/Inspect/Validate.rs",
-
 			"Configuration/Profile/CLI/Inspect/Resolve/Model.rs",
 		] {
 			let Source = std::fs::read_to_string(
@@ -2120,13 +1956,11 @@ mod Tests {
 
 			assert!(
 				!Source.contains("Merge::Alias::Fn"),
-
 				"{Leaf} must not resolve a profile alias separately"
 			);
 
 			assert!(
 				!Source.contains("Config.Profiles.get"),
-
 				"{Leaf} must not resolve a profile entry separately"
 			);
 		}
@@ -2135,17 +1969,9 @@ mod Tests {
 
 use std::path::Path;
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::Serialize;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
 	Build::{

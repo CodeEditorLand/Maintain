@@ -10,8 +10,7 @@
 //!   contract.
 
 /// The word a line prints for one pass: the word `--Only` accepts.
-pub fn Fn(Pass:&Kind::FormatKindEnum) -> String {
-
+pub fn Fn(Pass: &Kind::FormatKindEnum) -> String {
 	match Pass.to_possible_value() {
 		Some(Each) => Each.get_name().to_string(),
 

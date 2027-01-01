@@ -3,6 +3,5 @@
 /// The Wind route preset names, derived from the one canonical route owner
 /// (`Common::Domain::Route::Routes::All_Presets`).
 pub fn List() -> &'static [String] {
-
 	crate::Build::Resolution::Route::Preset::Presets::List()
 }

@@ -4,14 +4,16 @@
 /// configured `pubkey` (key id and algorithm agree). This is a structural
 /// pre-publish check, not the Ed25519 verification Tauri performs at install
 /// time.
-pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(
+	Artefact: &Path,
+	Signature: &str,
+	Pubkey: &str,
+) -> ErrorResultType<()> {
 	let PublicKey =
 		crate::Script::Release::Updater::Decode::Decode_Base64::Fn(Pubkey)
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Refused(format!(
 					"binary.updater.pubkey is not valid base64; cannot verify {}",
-
 					Artefact.display()
 				))
 			})?;
@@ -33,7 +35,6 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> ErrorResultType
 			.ok_or_else(|| {
 			RuntimeErrorEnum::Refused(format!(
 				"{} has a .sig that is not valid base64",
-
 				Artefact.display()
 			))
 		})?;
@@ -45,7 +46,6 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> ErrorResultType
 		.ok_or_else(|| {
 			RuntimeErrorEnum::Refused(format!(
 				"{} has a .sig that is not a minisign signature box",
-
 				Artefact.display()
 			))
 		})?;
@@ -53,7 +53,6 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> ErrorResultType
 	if SignatureID != PublicKeyID {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"{} has a .sig made by a different key than binary.updater.pubkey",
-
 			Artefact.display()
 		)));
 	}
@@ -63,7 +62,4 @@ pub(crate) fn Fn(Artefact:&Path, Signature:&str, Pubkey:&str) -> ErrorResultType
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

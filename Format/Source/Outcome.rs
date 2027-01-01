@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `FormatOutcomeRow`: one file, the pass that read it, whether it rewrote the file,
-//!   and whether it skipped it.
+//! - `FormatOutcomeRow`: one file, the pass that read it, whether it rewrote
+//!   the file, and whether it skipped it.
 //! - `Struct::Changed(Target)`, `Struct::Unchanged(Target)` and
 //!   `Struct::Skipped(Target)`: the three outcomes of one pass over one target
 //!   file, so no pass spells the record fields itself.
@@ -31,7 +31,6 @@ pub mod Skipped;
 /// The record of one pass over one file.
 #[derive(Debug, Clone)]
 pub struct FormatOutcomeRow {
-
 	/// The file the pass read.
 	pub Path: PathBuf,
 
@@ -48,11 +47,8 @@ pub struct FormatOutcomeRow {
 // Canonical FormatFormatOutcomeRow Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	FormatOutcomeRowKind,
-
 	"FormatFormatOutcomeRow",
-
 	FormatOutcomeRow,
-
 	Columns = ["Path", "Kind", "Changed", "Skipped"]
 );
 
@@ -60,12 +56,10 @@ Carrier::Define_Container_Kind!(
 pub type FormatOutcomeRowContainer = Carrier::Row<FormatOutcomeRowKind>;
 
 impl FormatOutcomeRow {
-
 	/// Wraps this FormatOutcomeRow row as one canonical Container row.
 	pub fn As_Container(&self) -> FormatOutcomeRowContainer {
 		FormatOutcomeRowContainer::From_Body(
 			format!("FormatFormatOutcomeRow:{}", self.Changed),
-
 			self.clone(),
 		)
 	}

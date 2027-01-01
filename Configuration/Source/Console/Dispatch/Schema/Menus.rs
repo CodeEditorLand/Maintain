@@ -12,13 +12,12 @@
 
 /// Menu items (command, group, when, module:line), optional command filter.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
 	for Each in Store::Inventory::Menu::Read(&Path)? {
@@ -34,15 +33,10 @@ pub(crate) fn Fn(
 
 		println!(
 			"{} group={} when={} module={}:{}",
-
 			Each.Command,
-
 			Each.Group,
-
 			Each.When,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

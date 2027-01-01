@@ -11,8 +11,11 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Fill the knowledge store from a fact, or show what it holds.
-pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Ingest: Option<String>,
+	Store: Option<String>,
+	Show: bool,
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	// A stable address, not scratch: the store is derived, so it may be
@@ -27,7 +30,9 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResult
 	if Show {
 		let (Count, Keys) =
 			::KnowledgeCore::Ingest::Show::Fn(std::path::Path::new(&Store))
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
+				.map_err(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge,
+				)?;
 
 		println!("store {} holds {} service record(s)", Store, Count);
 
@@ -46,14 +51,11 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResult
 
 	println!(
 		"ingested {} service record(s) into {}",
-
 		::KnowledgeCore::Ingest::Fn::Fn(
 			std::path::Path::new(&Store),
-
 			std::path::Path::new(&Ingest),
 		)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?,
-
 		Store
 	);
 
@@ -61,5 +63,4 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> ErrorResult
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

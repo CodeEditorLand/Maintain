@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// What an npm lookup asks for.
-pub const Const:&str = "latest";
+pub const Const: &str = "latest";

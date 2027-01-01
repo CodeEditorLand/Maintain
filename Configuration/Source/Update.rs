@@ -10,7 +10,8 @@
 //!   `Runtime::Command::Run::Fn`).
 //! - `MUST` record every entry a run saw and left alone as a
 //!   `Update::Planning::Plan::Model::Refusal::ModelRefusal` carrying its reason
-//!   (mechanism: `Refusals` field of `Update::Planning::Plan::PlanningPlanRow`).
+//!   (mechanism: `Refusals` field of
+//!   `Update::Planning::Plan::PlanningPlanRow`).
 //!
 //! ## Limits
 //!

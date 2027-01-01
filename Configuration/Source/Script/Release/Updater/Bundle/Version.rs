@@ -1,23 +1,20 @@
 //! # Script::Release::Updater::Bundle::Version: The product version declared by the Tauri configuration.
 
 /// The product version declared by the Tauri configuration.
-pub(crate) fn Fn(Path:&Path) -> ErrorResultType<String> {
-
+pub(crate) fn Fn(Path: &Path) -> ErrorResultType<String> {
 	let Handle = std::fs::File::open(Path).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"tauri configuration unreadable at {}: {Cause}",
-
 			Path.display()
 		))
 	})?;
 
-	let Value:serde_json::Value = serde_json::from_reader(
+	let Value: serde_json::Value = serde_json::from_reader(
 		std::io::BufReader::new(Handle),
 	)
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"tauri configuration is not JSON at {}: {Cause}",
-
 			Path.display()
 		))
 	})?;
@@ -29,7 +26,6 @@ pub(crate) fn Fn(Path:&Path) -> ErrorResultType<String> {
 		.ok_or_else(|| {
 			RuntimeErrorEnum::Refused(format!(
 				"tauri configuration has no version at {}",
-
 				Path.display()
 			))
 		})
@@ -41,11 +37,8 @@ mod Tests {
 
 	#[test]
 	fn reads_large_tauri_configuration_version_and_reports_errors() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-updater-version-{}",
-
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-updater-version-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -84,7 +77,4 @@ mod Tests {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

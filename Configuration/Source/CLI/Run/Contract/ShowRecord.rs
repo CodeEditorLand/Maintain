@@ -9,17 +9,16 @@
 
 /// Read, parse, check and report one text record with its digest.
 pub(in crate::CLI::Run) fn Fn<Item>(
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 
-	What:&str,
+	What: &str,
 
-	Parse:impl Fn(&str) -> Option<Item>,
+	Parse: impl Fn(&str) -> Option<Item>,
 
-	Check:impl Fn(&Item) -> Result<(), String>,
+	Check: impl Fn(&Item) -> Result<(), String>,
 
-	Digest:impl Fn(&Item) -> String,
+	Digest: impl Fn(&Item) -> String,
 ) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
-
 	let Text = super::ReadFile::Fn(Path)?;
 
 	let Parsed = Parse(&Text).ok_or_else(|| {
@@ -28,11 +27,11 @@ pub(in crate::CLI::Run) fn Fn<Item>(
 		))
 	})?;
 
-	Check(&Parsed).map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+	Check(&Parsed)
+		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Done,
-
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);
 

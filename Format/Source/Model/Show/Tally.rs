@@ -10,12 +10,8 @@
 //!   contract.
 
 /// How many targets one pass has.
-pub fn Fn(Targets:&[Target::Struct], Pass:Kind::FormatKindEnum) -> usize {
-
+pub fn Fn(Targets: &[Target::Struct], Pass: Kind::FormatKindEnum) -> usize {
 	M!(Counted(Targets, |Each| Each.Kind == Pass))
 }
 
-use crate::{
-	Kind,
-	Target,
-};
+use crate::{Kind, Target};

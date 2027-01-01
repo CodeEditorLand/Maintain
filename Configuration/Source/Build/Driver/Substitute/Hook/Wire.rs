@@ -15,8 +15,7 @@
 /// The `wire` hook: find the channels that reach the service through
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	let Channels = M!((::Generator::Fact::Read::Fn(
 		&Context.Knowledge,
 
@@ -33,7 +32,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		Store::Contract::Service::Read,
 	)) |> Context("wire refused: services unreadable"))?;
 
-	let Reached:Vec<String> =
+	let Reached: Vec<String> =
 		Store::Contract::Channel::Reach::Fn(&Channels, &Services)
 			.into_iter()
 			.filter(|(_, Service)| Service == &Context.Service)
@@ -53,12 +52,9 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 					quote! {
 						pub const CHANNELS: &[&str] = &[#(#Reached),*];
 					},
-
 					&Header.Finish(),
 				),
-
 				"Channel::Reach",
-
 				"channel reach present",
 			)
 		},
@@ -74,9 +70,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 			let Consumers = ::Generator::Fact::Read::Fn(
 				&Context.Knowledge,
-
 				"consumers",
-
 				Store::Projection::Consumer::Read,
 			)
 			.map_err(|Cause| {
@@ -97,7 +91,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 				Header.Line(&format!(
 					"// wire for {} (in-process)",
-
 					Context.Service
 				));
 
@@ -111,18 +104,14 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 							pub const CONSUMERS: usize = #Count_Literal;
 						},
-
 						&Header.Finish(),
 					),
-
 					"Consumer::Node",
-
 					"node consumers present",
 				)
 			} else {
 				return Err(format!(
 					"wire refused: no channel reaches service `{}`",
-
 					Context.Service
 				));
 			}
@@ -140,31 +129,26 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Projective::File::Digest_Of::Fn(&Text);
 
 	Ok(Outcome {
-		Command:String::from(Command),
+		Command: String::from(Command),
 
 		Digest,
 
-		Gate:String::from(Gate),
+		Gate: String::from(Gate),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 use quote::quote;
 
 use crate::Build::Driver::{
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 	Substitute::{
 		Contract::{
 			Context::ContractContextRowType as Context,
 			Producer::Const as Producer,
 		},
-		Hook::{
-			Contract::Fn as Contract,
-		},
+		Hook::Contract::Fn as Contract,
 	},
 };
-
 use self::Fn as Wire;

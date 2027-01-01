@@ -10,11 +10,10 @@
 //!     typed `Store::Upstream::VSCodeProtocol` rows and the generated
 //!     `MainThreadProtocol.ts` inventory (`MainThreadMethodRows`); every
 //!     canonical shape with its effective (declared or heritage-inherited)
-//!     methods must have an ownership row and an
-//!     explicit generated wire row, every non-canonical table row must be an
-//!     explicit generated legacy row, and every stripped name shared by several
-//!     shapes must be classified by an explicit row or
-//!     `MainThreadAmbiguousNames`.
+//!     methods must have an ownership row and an explicit generated wire row,
+//!     every non-canonical table row must be an explicit generated legacy row,
+//!     and every stripped name shared by several shapes must be classified by
+//!     an explicit row or `MainThreadAmbiguousNames`.
 //!   - `swallow-map`: the generated SurfaceDescriptor `SwallowPolicy` rows
 //!     (Shape `Swallow`, Member = pattern, Guard = `SWALLOW/DISCARD:<Owner>`)
 //!     must equal the projection of Common's single `Route::Swallow`
@@ -22,8 +21,8 @@
 //!     warnings.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows (resolved
 //!     through the compact `STRINGS` pool and `ROW_DOMAIN`/`ROW_METHOD`/
-//!     `ROW_KIND` columns) must equal the typed
-//!     `Store::Upstream::EffectClaim` rows in `Target/Knowledge.redb`.
+//!     `ROW_KIND` columns) must equal the typed `Store::Upstream::EffectClaim`
+//!     rows in `Target/Knowledge.redb`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` compact MIME rows (through
 //!     its `STRINGS`/`MIME_COLUMNS` tables) must equal
 //!     `Substrate/Hosted/Source/MIME/FromExtension.rs` `ROWS`, and generated
@@ -35,8 +34,8 @@
 //!     duplicate lists can be retired in favour of the shared owner.
 //! - `MUST` be read-only and reuse the existing OXC table readers
 //!   (`Derive::Relay::Record::Table::Fn::Fn`,
-//!   `Derive::Relay::Source::MainContext::Fn::Fn`) and `ValidateModel::Repository`
-//!   readers; never write or regenerate facts.
+//!   `Derive::Relay::Source::MainContext::Fn::Fn`) and
+//!   `ValidateModel::Repository` readers; never write or regenerate facts.
 //! - Unclassified canonical surfaces and stale table rows are `Error` rows;
 //!   redundant allowlist entries and duplicate directory fences are `Warning`
 //!   rows. The process fails when any `Error` remains.
@@ -49,12 +48,12 @@
 //!   restated here; the generated reverse artifacts own that parity.
 //! - Generated table digests are not recomputed; row sets are compared.
 //! - Handler helper-module exclusion is derived from the Mountain dispatcher
-//!   pins and vocabulary/channel resolution (`DeriveHandler::Handler::Extract::Record::Dispatch`),
-//!   so there is no authored helper allowlist to classify here.
+//!   pins and vocabulary/channel resolution
+//!   (`DeriveHandler::Handler::Extract::Record::Dispatch`), so there is no
+//!   authored helper allowlist to classify here.
 
 /// Run every inventory drift check.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("inventory-drift");
@@ -67,7 +66,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Err(Why) => {
 			Out.Error("relay-facts", &format!("vscode protocol rows: {Why}"));
 
-			Canonical_Shape { Shapes:BBTreeMap::new() }
+			Canonical_Shape { Shapes: BBTreeMap::new() }
 		},
 	};
 
@@ -88,17 +87,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Canonical MainThread shapes and their methods from Rest's protocol fact.
 struct Canonical_Shape {
-
-	Shapes:BBTreeMap<String, BBTreeSet<String>>,
+	Shapes: BBTreeMap<String, BBTreeSet<String>>,
 }
 
 /// Read the typed channel shapes and their effective (declared or inherited)
 /// method names.
 fn Read_Canonical(
-	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+	Facts: &Store::Upstream::VSCodeProtocol::Fact,
 ) -> Canonical_Shape {
-
-	let mut Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Shapes: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Channel in &Facts.Channels {
 		if Channel.Shape.is_empty() {
@@ -118,19 +115,17 @@ fn Read_Canonical(
 /// Validate generated `MainThreadProtocol.ts` rows, legacy rows, fallback
 /// lists and its `MainThreadMethodRows` inventory.
 fn Check_Relay(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Canonical:&Canonical_Shape,
+	Canonical: &Canonical_Shape,
 
-	Out:&mut Report::Report,
+	Out: &mut Report::Report,
 ) {
-
 	let Table_Path = Root
 		.join("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts");
 
 	let Table_Text = match Hosted::Scan::File::Text(&Table_Path)
 		.map_err(|Why| format!("{}: {Why}", Table_Path.display()))
-
 	{
 		Ok(Text) => Text,
 
@@ -143,7 +138,6 @@ fn Check_Relay(
 
 	let Table = match ::Derive::Relay::Record::Table::Fn::Fn(
 		&Table_Text,
-
 		"MainThreadProtocol.ts",
 	) {
 		Ok(Table) => Table,
@@ -159,7 +153,6 @@ fn Check_Relay(
 
 	let Context = match ::Derive::Relay::Source::MainContext::Fn::Fn(
 		&Table_Text,
-
 		"MainThreadProtocol.ts",
 	) {
 		Ok(Context) => Context,
@@ -173,7 +166,7 @@ fn Check_Relay(
 		},
 	};
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	// 1. Canonical shapes/methods with no generated ownership row. The
 	//    generated MainThreadMethodRows inventory contains only shapes with
@@ -225,7 +218,7 @@ fn Check_Relay(
 
 	// 3. Generated table rows are either canonical facts or explicit legacy
 	//    rows; every canonical method must have an explicit generated row.
-	let Explicit:BBTreeSet<String> =
+	let Explicit: BBTreeSet<String> =
 		Table.Entry.iter().map(|Each| Each.Key.clone()).collect();
 
 	for Entry in &Table.Entry {
@@ -234,7 +227,6 @@ fn Check_Relay(
 			.get(&Entry.Shape)
 			.map(|Methods| Methods.contains(&Entry.Method))
 			.unwrap_or(false)
-
 		{
 			if Table.Legacy.contains_key(&Entry.Key) {
 				Problems.push(format!(
@@ -309,7 +301,7 @@ fn Check_Relay(
 
 	// 5. Stripped names shared by several shapes need an explicit row per shape
 	//    or AmbiguousNames.
-	let mut Stripped:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Stripped: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Shape, Methods) in &Canonical.Shapes {
 		for Method in Methods {
@@ -320,9 +312,9 @@ fn Check_Relay(
 		}
 	}
 
-	let mut Uncovered:Vec<String> = Vec::new();
+	let mut Uncovered: Vec<String> = Vec::new();
 
-	let mut Ambiguous_Names:Vec<String> = Vec::new();
+	let mut Ambiguous_Names: Vec<String> = Vec::new();
 
 	for (Bare, Shapes) in &Stripped {
 		if Shapes.len() < 2 {
@@ -382,7 +374,7 @@ fn Check_Relay(
 		}
 	}
 
-	let mut Stale_Ambiguous:Vec<String> = Table
+	let mut Stale_Ambiguous: Vec<String> = Table
 		.Ambiguous
 		.iter()
 		.filter(|Bare| !Ambiguous_Names.contains(Bare))
@@ -404,15 +396,17 @@ fn Check_Relay(
 	}
 }
 
-/// Parse one SurfaceDescriptor swallow policy row into `(pattern, action, redirect)`.
+/// Parse one SurfaceDescriptor swallow policy row into `(pattern, action,
+/// redirect)`.
 fn Swallow_Graph_Row(
-	Pattern:String,
+	Pattern: String,
 
-	Label:&str,
+	Label: &str,
 ) -> Option<(String, String, String)> {
-
 	let (Action, Redirect) = match Label.split_once(':') {
-		Some(("SWALLOW", Owner)) => (String::from("SWALLOW"), Owner.to_string()),
+		Some(("SWALLOW", Owner)) => {
+			(String::from("SWALLOW"), Owner.to_string())
+		},
 
 		Some(("DISCARD", _)) => (String::from("DISCARD"), String::from("None")),
 
@@ -422,9 +416,9 @@ fn Swallow_Graph_Row(
 	Some((Pattern, Action, Redirect))
 }
 
-/// Decode one TS string field value from the generated SurfaceDescriptor projection.
-fn Unescape_TS(Text:&str) -> String {
-
+/// Decode one TS string field value from the generated SurfaceDescriptor
+/// projection.
+fn Unescape_TS(Text: &str) -> String {
 	Text.replace("\\\"", "\"")
 		.replace("\\n", "\n")
 		.replace("\\r", "\r")
@@ -432,16 +426,16 @@ fn Unescape_TS(Text:&str) -> String {
 		.replace("\\\\", "\\")
 }
 
-/// Parse generated SurfaceDescriptor `SwallowPolicy` rows from the TS projection.
-fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, String)> {
-
-	let mut Rows:Vec<(String, String, String)> = Vec::new();
+/// Parse generated SurfaceDescriptor `SwallowPolicy` rows from the TS
+/// projection.
+fn Read_Surface_Descriptor_Swallow_Rows(
+	Text: &str,
+) -> Vec<(String, String, String)> {
+	let mut Rows: Vec<(String, String, String)> = Vec::new();
 
 	let Some(Block) = Read_Between(
 		Text,
-
 		"export const SurfaceDescriptorRows: readonly SurfaceDescriptor[] = [",
-
 		"];",
 	) else {
 		return Rows;
@@ -466,7 +460,6 @@ fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, Strin
 
 		if let Some(Row) =
 			Swallow_Graph_Row(Unescape_TS(&Member), &Unescape_TS(&Guard))
-
 		{
 			Rows.push(Row);
 		}
@@ -475,10 +468,8 @@ fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, Strin
 	Rows
 }
 
-
 /// declaration.
-fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
-
+fn Check_Swallow(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Common_Path = Root.join(
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 	);
@@ -503,7 +494,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Common_Values = Read_Quoted(Common_Tail);
 
-	let mut Common_Rows:Vec<(String, String, String)> = Vec::new();
+	let mut Common_Rows: Vec<(String, String, String)> = Vec::new();
 
 	for Chunk in Common_Values.chunks(3) {
 		if let [Channel, Kind, Owner] = Chunk {
@@ -511,14 +502,15 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	let Graph_Rows:Vec<(String, String, String)> =
+	let Graph_Rows: Vec<(String, String, String)> =
 		Read_Surface_Descriptor_Swallow_Rows(&Graph_Text);
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
-	// Generated SurfaceDescriptor SwallowPolicy rows must equal the projection of
-	// Common rows; both the Wind and Mountain SwallowMap consumers read them.
-	let Expected_Wind:Vec<(String, String, String)> = Common_Rows
+	// Generated SurfaceDescriptor SwallowPolicy rows must equal the projection
+	// of Common rows; both the Wind and Mountain SwallowMap consumers read
+	// them.
+	let Expected_Wind: Vec<(String, String, String)> = Common_Rows
 		.iter()
 		.map(|(Channel, Kind, Owner)| {
 			let Action = if Kind == "Discard" { "DISCARD" } else { "SWALLOW" };
@@ -530,16 +522,15 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		})
 		.collect();
 
-	let Wind_Set:BBTreeSet<(String, String, String)> =
+	let Wind_Set: BBTreeSet<(String, String, String)> =
 		Graph_Rows.iter().cloned().collect();
 
-	let Expected_Set:BBTreeSet<(String, String, String)> =
+	let Expected_Set: BBTreeSet<(String, String, String)> =
 		Expected_Wind.iter().cloned().collect();
 
 	for Missing in Expected_Set.difference(&Wind_Set) {
 		Problems.push(format!(
 			"stale SurfaceDescriptor swallow policy: missing {} -> {}/{}",
-
 			Missing.0, Missing.1, Missing.2
 		));
 	}
@@ -547,7 +538,6 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Extra in Wind_Set.difference(&Expected_Set) {
 		Problems.push(format!(
 			"stale SurfaceDescriptor swallow policy: extra {} -> {}/{}",
-
 			Extra.0, Extra.1, Extra.2
 		));
 	}
@@ -569,7 +559,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 
 	// Common rows Mountain's Rust shim omits (prefix rules cover their family).
-	let mut Uncovered:Vec<String> = Common_Rows
+	let mut Uncovered: Vec<String> = Common_Rows
 		.iter()
 		.filter(|(Channel, ..)| {
 			!Graph_Rows
@@ -594,19 +584,18 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Validate the typed `Store::Upstream::EffectClaim` rows and their unique keys.
-fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
-
+/// Validate the typed `Store::Upstream::EffectClaim` rows and their unique
+/// keys.
+fn Check_Effect_Claims(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Fact_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Fact:Vec<Store::Upstream::EffectClaim::Type> =
+	let Fact: Vec<Store::Upstream::EffectClaim::Type> =
 		match Store::Upstream::EffectClaim::Read(&Fact_Path) {
 			Ok(Rows) => Rows,
 
 			Err(Why) => {
 				Out.Error(
 					"effect-claims",
-
 					&format!("Target/Knowledge.redb: {Why}"),
 				);
 
@@ -614,22 +603,26 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			},
 		};
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
-	let mut Seen:std::collections::BTreeSet<(String, String, String)> =
+	let mut Seen: std::collections::BTreeSet<(String, String, String)> =
 		std::collections::BTreeSet::new();
 
 	for Row in &Fact {
-		if Row.Domain.is_empty() || Row.Method.is_empty() || Row.Kind.is_empty() {
+		if Row.Domain.is_empty() || Row.Method.is_empty() || Row.Kind.is_empty()
+		{
 			Problems.push(String::from(
 				"an effect claim needs a domain, method and kind",
 			));
 		}
 
-		if !Seen.insert((Row.Domain.clone(), Row.Method.clone(), Row.Kind.clone())) {
+		if !Seen.insert((
+			Row.Domain.clone(),
+			Row.Method.clone(),
+			Row.Kind.clone(),
+		)) {
 			Problems.push(format!(
 				"duplicate EffectClaim row {}/{}/{}",
-
 				Row.Domain, Row.Method, Row.Kind
 			));
 		}
@@ -655,8 +648,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 /// Validate generated asset tables against their facts. The compact
 /// `Themes.ts` rows and compact `Asset/Tables.rs` MIME columns are resolved
 /// through their shared string pools.
-fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
-
+fn Check_Asset_Tables(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -670,9 +662,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let (Themes_Text, MIME_Text, Tables_Text) = match (
 		Read_Text(&Themes_Path),
-
 		Read_Text(&MIME_Source_Path),
-
 		Read_Text(&Tables_Path),
 	) {
 		(Ok(B), Ok(C), Ok(D)) => (B, C, D),
@@ -684,7 +674,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	let Contributions = match Store::Upstream::Contribution::Read(&Store_Path) {
 		Ok(Fact) => Fact,
@@ -696,25 +686,22 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let mut Fact_Themes:BBTreeSet<String> = BBTreeSet::new();
+	let mut Fact_Themes: BBTreeSet<String> = BBTreeSet::new();
 
 	for Extension in &Contributions.Extensions {
 		for Theme in &Extension.Themes {
 			Fact_Themes.insert(format!(
 				"{}|{}|{}|{}|{}",
-
 				Extension.ID, Theme.ID, Theme.Path, Theme.Kind, Theme.UITheme
 			));
 		}
 	}
 
-	let mut Generated_Themes:BBTreeSet<String> = BBTreeSet::new();
+	let mut Generated_Themes: BBTreeSet<String> = BBTreeSet::new();
 
-	let Theme_Strings:Vec<String> = Read_Between(
+	let Theme_Strings: Vec<String> = Read_Between(
 		&Themes_Text,
-
 		"const ThemeStrings: readonly string[] = [",
-
 		"];",
 	)
 	.map(|Block| Read_Quoted(&Block))
@@ -724,9 +711,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	match Read_Between(
 		&Themes_Text,
-
 		"const ThemeRowValues: readonly ThemeRowValues[] = [",
-
 		"];",
 	) {
 		Some(Rows) => {
@@ -740,24 +725,20 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 				let Some(Inner) = Trimmed
 					.strip_prefix('[')
 					.and_then(|Each| Each.strip_suffix("],"))
-
 				else {
 					Themes_Malformed = true;
 
 					continue;
 				};
 
-				let Indices:Vec<usize> = Inner
+				let Indices: Vec<usize> = Inner
 					.split(',')
 					.map(|Each| Each.trim().parse::<usize>().ok())
 					.collect::<Option<Vec<usize>>>()
 					.unwrap_or_default();
 
 				if Indices.len() != 10
-					|| Indices
-						.iter()
-						.any(|Each| *Each >= Theme_Strings.len())
-
+					|| Indices.iter().any(|Each| *Each >= Theme_Strings.len())
 				{
 					Themes_Malformed = true;
 
@@ -766,15 +747,10 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 				Generated_Themes.insert(format!(
 					"{}|{}|{}|{}|{}",
-
 					Theme_Strings[Indices[0]],
-
 					Theme_Strings[Indices[5]],
-
 					Theme_Strings[Indices[8]],
-
 					Theme_Strings[Indices[4]],
-
 					Theme_Strings[Indices[9]]
 				));
 			}
@@ -803,7 +779,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		MIME_Text.split("pub const ROWS").nth(1).unwrap_or(&MIME_Text),
 	);
 
-	let mut Source_MIME:BBTreeSet<(String, String)> = BBTreeSet::new();
+	let mut Source_MIME: BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Chunk in MIME_Values.chunks(2) {
 		if let [Extension, Media_Type] = Chunk {
@@ -823,13 +799,12 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let Generated_MIME:BBTreeSet<(String, String)> =
+	let Generated_MIME: BBTreeSet<(String, String)> =
 		Generated_MIME_Rows.into_iter().collect();
 
 	for Missing in Source_MIME.difference(&Generated_MIME) {
 		Problems.push(format!(
 			"Asset/Tables.rs missing MIME row {} -> {}",
-
 			Missing.0, Missing.1
 		));
 	}
@@ -837,7 +812,6 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	for Extra in Generated_MIME.difference(&Source_MIME) {
 		Problems.push(format!(
 			"Asset/Tables.rs stale MIME row {} -> {}",
-
 			Extra.0, Extra.1
 		));
 	}
@@ -863,8 +837,9 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Read the `(domain, method, kind)` rows from the compact generated
 /// `EffectClaims.rs` `STRINGS` pool and numeric `ROW_*` columns.
-fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
-
+fn Read_Effect_Claims_Rows(
+	Text: &str,
+) -> Option<Vec<(String, String, String)>> {
 	let Strings_Block =
 		Read_Between(Text, "const STRINGS: &[&str] = &[", "];")?;
 
@@ -882,7 +857,7 @@ fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
 		return None;
 	}
 
-	let Indices = |Block:&str| -> Option<Vec<usize>> {
+	let Indices = |Block: &str| -> Option<Vec<usize>> {
 		Block
 			.split(',')
 			.map(str::trim)
@@ -898,23 +873,19 @@ fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
 	let Kinds = Indices(&Kind_Block)?;
 
 	if Domains.is_empty()
-
 		|| Domains.len() != Methods.len()
-
 		|| Methods.len() != Kinds.len()
-
 	{
 		return None;
 	}
 
-	let mut Out:Vec<(String, String, String)> = Vec::with_capacity(Domains.len());
+	let mut Out: Vec<(String, String, String)> =
+		Vec::with_capacity(Domains.len());
 
 	for Index in 0..Domains.len() {
 		Out.push((
 			Strings.get(Domains[Index])?.clone(),
-
 			Strings.get(Methods[Index])?.clone(),
-
 			Strings.get(Kinds[Index])?.clone(),
 		));
 	}
@@ -924,22 +895,20 @@ fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
 
 /// Read the MIME `(Extension, MediaType)` rows from the compact or legacy
 /// generated `Asset/Tables.rs` table.
-fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
-
+fn Read_Asset_Table_MIME_Rows(Text: &str) -> Option<Vec<(String, String)>> {
 	if Text.contains("const MIME_COLUMNS:") {
-		let Strings_Block = Read_Between(Text, "const STRINGS:&[&str] = &[", "];")?;
+		let Strings_Block =
+			Read_Between(Text, "const STRINGS:&[&str] = &[", "];")?;
 
 		let Columns_Block = Read_Between(
 			Text,
-
 			"const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[",
-
 			"];",
 		)?;
 
 		let Strings = Read_Quoted(&Strings_Block);
 
-		let mut Out:Vec<(String, String)> = Vec::new();
+		let mut Out: Vec<(String, String)> = Vec::new();
 
 		for Line in Columns_Block.lines() {
 			let Trimmed = Line.trim();
@@ -952,20 +921,20 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 				.strip_prefix('(')
 				.and_then(|Each| Each.strip_suffix("),"))?;
 
-			let Fields:Vec<&str> = Inner.split(',').map(str::trim).collect();
+			let Fields: Vec<&str> = Inner.split(',').map(str::trim).collect();
 
 			if Fields.len() != 5
 				|| (Fields[3] != "true" && Fields[3] != "false")
-
 				|| (Fields[4] != "true" && Fields[4] != "false")
-
 			{
 				return None;
 			}
 
-			let Extension = Strings.get(Fields[0].parse::<usize>().ok()?)?.clone();
+			let Extension =
+				Strings.get(Fields[0].parse::<usize>().ok()?)?.clone();
 
-			let Media_Type = Strings.get(Fields[1].parse::<usize>().ok()?)?.clone();
+			let Media_Type =
+				Strings.get(Fields[1].parse::<usize>().ok()?)?.clone();
 
 			Out.push((Extension, Media_Type));
 		}
@@ -973,7 +942,7 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 		return Some(Out);
 	}
 
-	let mut Out:Vec<(String, String)> = Vec::new();
+	let mut Out: Vec<(String, String)> = Vec::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -983,7 +952,6 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 		}
 
 		if let [Extension, Media_Type, _Bare] = Read_Quoted(Trimmed).as_slice()
-
 		{
 			Out.push((Extension.clone(), Media_Type.clone()));
 		}
@@ -994,12 +962,11 @@ fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
 
 /// Compare hand-written directory fences with the shared `Runtime/Walk/Skip`
 /// owner.
-fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
-
+fn Check_Directory_Fence(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Shared_Directory =
 		Root.join("Element/Maintain/Runtime/Source/Runtime/Walk/Skip");
 
-	let mut Shared:BBTreeSet<String> = BBTreeSet::new();
+	let mut Shared: BBTreeSet<String> = BBTreeSet::new();
 
 	for Leaf in ["Build.rs", "Dependency.rs", "Generated.rs", "Cache.rs"] {
 		match Read_Text(&Shared_Directory.join(Leaf)) {
@@ -1012,7 +979,6 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			Err(Why) => {
 				Out.Error(
 					"directory-fence",
-
 					&format!("Runtime/Walk/Skip/{Leaf}: {Why}"),
 				);
 
@@ -1022,22 +988,17 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 
 	for (Label, Relative) in {
-		let Eliminated:[(&str, &str); 3] = [
+		let Eliminated: [(&str, &str); 3] = [
 			(
 				"Gate/Shell/Skip.rs",
-
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 			),
-
 			(
 				"Launch/Watcher/Skip.rs",
-
 				"Element/Maintain/RunWatcher/Source/Skip.rs",
 			),
-
 			(
 				"Exchange/Atlas/Skip.rs",
-
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 			),
 		];
@@ -1054,7 +1015,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			},
 		};
 
-		let Names:BBTreeSet<String> =
+		let Names: BBTreeSet<String> =
 			Read_Quoted(if Text.contains("matches!(") {
 				Text.split("matches!(").nth(1).unwrap_or(&Text)
 			} else {
@@ -1063,19 +1024,16 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			.into_iter()
 			.collect();
 
-		let Missing:Vec<String> = Shared.difference(&Names).cloned().collect();
+		let Missing: Vec<String> = Shared.difference(&Names).cloned().collect();
 
-		let Extra:Vec<String> = Names.difference(&Shared).cloned().collect();
+		let Extra: Vec<String> = Names.difference(&Shared).cloned().collect();
 
 		if !Missing.is_empty() || !Extra.is_empty() {
 			Out.Warn(
 				"directory-fence",
-
 				&format!(
 					"{Label} drifts from Runtime/Walk/Skip: missing [{}]; extra [{}]",
-
 					Missing.join(", "),
-
 					Extra.join(", ")
 				),
 			);
@@ -1084,18 +1042,15 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	Out.Pass(
 		"directory-fence-shared",
-
 		&format!(
 			"shared Runtime/Walk/Skip fence lists {} directory names",
-
 			Shared.len()
 		),
 	);
 }
 
 /// Return the text between two delimiters, if both exist in order.
-fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
-
+fn Read_Between(Text: &str, Start: &str, End: &str) -> Option<String> {
 	let From = Text.find(Start)? + Start.len();
 
 	let Rest = &Text[From..];
@@ -1107,8 +1062,7 @@ fn Read_Between(Text:&str, Start:&str, End:&str) -> Option<String> {
 
 /// Return every double-quoted string literal in `Text`, honouring backslash
 /// escapes.
-fn Read_Quoted(Text:&str) -> Vec<String> {
-
+fn Read_Quoted(Text: &str) -> Vec<String> {
 	let mut Out = Vec::new();
 
 	let mut Characters = Text.chars();
@@ -1145,7 +1099,8 @@ fn Read_Quoted(Text:&str) -> Vec<String> {
 #[cfg(test)]
 mod Test {
 	use super::{
-		Read_Asset_Table_MIME_Rows, Read_Effect_Claims_Rows,
+		Read_Asset_Table_MIME_Rows,
+		Read_Effect_Claims_Rows,
 		Read_Surface_Descriptor_Swallow_Rows,
 	};
 
@@ -1155,21 +1110,15 @@ mod Test {
 
 		assert_eq!(
 			Read_Surface_Descriptor_Swallow_Rows(Descriptor),
-
 			vec![
 				(
 					String::from("statusbar:set"),
-
 					String::from("SWALLOW"),
-
 					String::from("Wind")
 				),
-
 				(
 					String::from("telemetry:*"),
-
 					String::from("DISCARD"),
-
 					String::from("None")
 				)
 			]
@@ -1178,7 +1127,6 @@ mod Test {
 		assert!(
 			Read_Surface_Descriptor_Swallow_Rows("export const Other = [];\n")
 				.is_empty(),
-
 			"a projection without SurfaceDescriptorRows yields no policy rows"
 		);
 	}
@@ -1189,19 +1137,12 @@ mod Test {
 
 		assert_eq!(
 			Read_Asset_Table_MIME_Rows(Compact),
-
 			Some(vec![
 				(
 					String::from("js"),
-
 					String::from("application/javascript; charset=utf-8")
 				),
-
-				(
-					String::from("css"),
-
-					String::from("text/css; charset=utf-8")
-				)
+				(String::from("css"), String::from("text/css; charset=utf-8"))
 			])
 		);
 
@@ -1209,10 +1150,8 @@ mod Test {
 
 		assert_eq!(
 			Read_Asset_Table_MIME_Rows(Legacy),
-
 			Some(vec![(
 				String::from("js"),
-
 				String::from("application/javascript; charset=utf-8")
 			)])
 		);
@@ -1228,12 +1167,9 @@ mod Test {
 
 		assert_eq!(
 			Read_Effect_Claims_Rows(Compact),
-
 			Some(vec![(
 				String::from("Auth"),
-
 				String::from("get"),
-
 				String::from("Exact")
 			)])
 		);
@@ -1248,7 +1184,5 @@ mod Test {
 	}
 }
 
-
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{Options, Report, Repository::Read_Text};

@@ -10,20 +10,20 @@
 //!   the shared contract.
 
 /// The build command a profile kind runs.
-pub fn Fn(Name:&str, Config:&Configuration::MaintainConfigurationRow) -> String {
-
+pub fn Fn(
+	Name: &str,
+	Config: &Configuration::MaintainConfigurationRow,
+) -> String {
 	// Determine the command from the profile kind.
 	let CommandKey = if crate::Configuration::Profile::Kind::Is_Production(Name)
-
 		|| Name.starts_with("web")
-
 	{
 		"production"
 	} else {
 		Name.split('-').next().unwrap_or("debug")
 	};
 
-	let Fallback = |_Key:&str| -> String {
+	let Fallback = |_Key: &str| -> String {
 		match Name.starts_with("web") {
 			// The browser profile has no Tauri build: its product is the
 			// server tree `Rest server` produces.

@@ -48,24 +48,17 @@ pub mod Claims;
 /// Builds the canonical functionality registry projected from Maintain owner
 /// tables.
 pub fn Catalog() -> Result<FunctionalityRegistry, String> {
-
 	let mut Registry = FunctionalityRegistry::New();
 
 	for Row in Validators() {
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Validator:{}", Row.Name),
-
 				Row.Name,
-
 				FunctionalityFamily::Enum::Validator,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				"Element/Maintain/Configuration/Source/Registry.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Validator)
@@ -78,18 +71,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 	for Row in Derivation_Gates() {
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Gate:{}", Row.Name),
-
 				Row.Name,
-
 				FunctionalityFamily::Enum::Validator,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				"Element/Maintain/Configuration/Source/Registry.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Gate)
@@ -102,18 +89,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 	for Row in Codegen_Verbs() {
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Codegen:{}", Row.Name),
-
 				Row.Name,
-
 				FunctionalityFamily::Enum::Compiler,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				"Element/Maintain/Configuration/Source/Registry.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Generator)
@@ -135,18 +116,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Generator:{}", Row.ID),
-
 				Row.ID,
-
 				FunctionalityFamily::Enum::Generator,
-
 				FunctionalityPlane::Enum::Build,
-
 				Owner,
-
 				Source,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Generator)
@@ -159,18 +134,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 	for Row in crate::Gate::Checks::All() {
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Check:{}", Row.Name),
-
 				Row.Name,
-
 				FunctionalityFamily::Enum::Validator,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Gate)
@@ -183,18 +152,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 	for Row in Derivations() {
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Derivation:{}", Row.ID),
-
 				Row.ID,
-
 				FunctionalityFamily::Enum::Generator,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Projector)
@@ -207,18 +170,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 	for Row in crate::VerificationMatrix::Rows() {
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Verification:{}", Row.ID),
-
 				Row.ID,
-
 				FunctionalityFamily::Enum::Test,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				Row.Source,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Validator)
@@ -237,18 +194,12 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 
 		Register(
 			&mut Registry,
-
 			FunctionalitySeed::New(
 				&format!("Gap:{}", Gap.ID),
-
 				Gap.ID,
-
 				FunctionalityFamily::Enum::Test,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				Source,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Validator)
@@ -263,7 +214,6 @@ pub fn Catalog() -> Result<FunctionalityRegistry, String> {
 
 /// Projects the FeatureCore feature and capability registry rows.
 pub fn Project_Features() -> Result<Vec<Functionality>, String> {
-
 	let mut Out: Vec<Functionality> = Vec::new();
 
 	for Row in Features() {
@@ -279,15 +229,10 @@ pub fn Project_Features() -> Result<Vec<Functionality>, String> {
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("Feature:{}", Row.ID),
-
 				Row.ID,
-
 				FunctionalityFamily::Enum::Extension,
-
 				FunctionalityPlane::Enum::Build,
-
 				Owner,
-
 				Source,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Container)
@@ -302,15 +247,10 @@ pub fn Project_Features() -> Result<Vec<Functionality>, String> {
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("Capability:{}", Row.Name),
-
 				Row.Name,
-
 				FunctionalityFamily::Enum::Policy,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Maintain",
-
 				"Element/Maintain/FeatureCore/Source/Registry.rs",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Validator)
@@ -329,7 +269,6 @@ pub fn Project_Features() -> Result<Vec<Functionality>, String> {
 pub fn Project_Feature_Matrix(
 	Root: &Path,
 ) -> Result<Vec<Functionality>, String> {
-
 	let Knowledge = Read_Fact_Matrix(Root)?;
 
 	let mut Out: Vec<Functionality> = Vec::new();
@@ -350,15 +289,10 @@ pub fn Project_Feature_Matrix(
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("FactTable:{}", Table),
-
 				Table,
-
 				FunctionalityFamily::Enum::Store,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Rest",
-
 				"Target/Knowledge.redb",
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Store)
@@ -377,7 +311,6 @@ pub fn Project_Feature_Matrix(
 pub fn Project_Services(
 	Services: &[::Store::Contract::Service::Type],
 ) -> Result<Vec<Functionality>, String> {
-
 	let mut Out: Vec<Functionality> = Vec::new();
 
 	for Row in Services {
@@ -409,15 +342,10 @@ pub fn Project_Services(
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("Service:{}", ID),
-
 				&Name,
-
 				FunctionalityFamily::Enum::Service,
-
 				FunctionalityPlane::Enum::Product,
-
 				"VSCode",
-
 				Source,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Container)
@@ -437,7 +365,6 @@ pub fn Project_Services(
 pub fn Project_Service_Graph(
 	Root: &Path,
 ) -> Result<Vec<Functionality>, String> {
-
 	let (Services, _Consumers) = ::ServiceGraph::Facts::Fn(Root)?;
 
 	Project_Services(&Services)
@@ -448,7 +375,6 @@ pub fn Project_Service_Graph(
 pub fn Project_Surface_Inventory(
 	Rows: &[::Store::Inventory::Surface::Type],
 ) -> Result<Vec<Functionality>, String> {
-
 	let Canonical = ::Rest::Fact::Surface::Schema::Convert(Rows);
 
 	let Descriptors = ::Common::Surface::Inventory::Descriptors(&Canonical);
@@ -461,16 +387,13 @@ pub fn Project_Surface_Inventory(
 pub fn Project_Surface_Facts(
 	Root: &Path,
 ) -> Result<Vec<Functionality>, String> {
-
 	let StorePath =
 		Root.join(::Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Rows: Vec<::Store::Inventory::Surface::Type> =
 		::Generator::Fact::Read::Fn(
 			&StorePath,
-
 			"surfaces",
-
 			::Store::Inventory::Surface::Read,
 		)?;
 
@@ -479,7 +402,6 @@ pub fn Project_Surface_Facts(
 
 /// Projects CodegenServices registry rows (the Sky bridge service bag keys).
 pub fn Project_Codegen_Services() -> Result<Vec<Functionality>, String> {
-
 	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn();
 
 	let Rows = ::CodegenServices::Services::Registry::Rows::Fn(&Manifest)?;
@@ -496,15 +418,10 @@ pub fn Project_Codegen_Services() -> Result<Vec<Functionality>, String> {
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("ServiceBagKey:{}", Row.Key),
-
 				&Row.Key,
-
 				FunctionalityFamily::Enum::Service,
-
 				FunctionalityPlane::Enum::Build,
-
 				"Sky",
-
 				Source,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Container)
@@ -512,7 +429,6 @@ pub fn Project_Codegen_Services() -> Result<Vec<Functionality>, String> {
 			.With_State(NoticeStatus::Enum::Implemented)
 			.With_Evidence(&format!(
 				"identifier={};service={}",
-
 				Row.Identifier, Row.ServiceID
 			))
 			.Into_Functionality(),
@@ -525,7 +441,6 @@ pub fn Project_Codegen_Services() -> Result<Vec<Functionality>, String> {
 /// Projects the root and Element TS/Node package manifests and their scripts to
 /// functionality rows.
 pub fn Project_Packages(Root: &Path) -> Result<Vec<Functionality>, String> {
-
 	let mut Manifests: Vec<std::path::PathBuf> = Vec::new();
 
 	let Root_Manifest = Root.join("package.json");
@@ -593,15 +508,10 @@ pub fn Project_Packages(Root: &Path) -> Result<Vec<Functionality>, String> {
 		Out.push(
 			FunctionalitySeed::New(
 				&format!("Package:{}", Package_Name),
-
 				&Package_Name,
-
 				FunctionalityFamily::Enum::Component,
-
 				FunctionalityPlane::Enum::Product,
-
 				&Package_Name,
-
 				&Relative,
 			)
 			.With_Primitive(FunctionalityPrimitive::Enum::Container)
@@ -613,14 +523,12 @@ pub fn Project_Packages(Root: &Path) -> Result<Vec<Functionality>, String> {
 
 		if let Some(Scripts) =
 			Value.get("scripts").and_then(serde_json::Value::as_object)
-
 		{
 			for (Script, Command) in Scripts {
 				let Family = Family_Of_Script(Script);
 
 				let Plane = if matches!(
 					Family,
-
 					FunctionalityFamily::Enum::Build
 						| FunctionalityFamily::Enum::Test
 				) {
@@ -634,15 +542,10 @@ pub fn Project_Packages(Root: &Path) -> Result<Vec<Functionality>, String> {
 				Out.push(
 					FunctionalitySeed::New(
 						&format!("Script:{}:{}", Package_Name, Script),
-
 						Script,
-
 						Family,
-
 						Plane,
-
 						&Package_Name,
-
 						&format!("{Relative}#scripts.{Script}"),
 					)
 					.With_Primitive(FunctionalityPrimitive::Enum::Container)
@@ -661,7 +564,6 @@ pub fn Project_Packages(Root: &Path) -> Result<Vec<Functionality>, String> {
 /// Projects Element, Substrate and TelemetryStack Cargo manifests to crate
 /// functionality rows.
 pub fn Project_Crates(Root: &Path) -> Result<Vec<Functionality>, String> {
-
 	let mut Out: Vec<Functionality> = Vec::new();
 
 	for Group in ["Element", "Substrate", "TelemetryStack"] {
@@ -727,15 +629,10 @@ pub fn Project_Crates(Root: &Path) -> Result<Vec<Functionality>, String> {
 			Out.push(
 				FunctionalitySeed::New(
 					&format!("Crate:{}", Name),
-
 					&Name,
-
 					FunctionalityFamily::Enum::Component,
-
 					Plane,
-
 					&Name,
-
 					&Relative,
 				)
 				.With_Primitive(FunctionalityPrimitive::Enum::Container)
@@ -753,7 +650,6 @@ pub fn Project_Crates(Root: &Path) -> Result<Vec<Functionality>, String> {
 /// Aggregates every projection into the one registry, refusing duplicate
 /// identities.
 pub fn Catalog_From_Root(Root: &Path) -> Result<FunctionalityRegistry, String> {
-
 	let mut Registry = Catalog()?;
 
 	Register_Rows(&mut Registry, Project_Features()?)?;
@@ -783,7 +679,6 @@ pub fn Validate() -> Result<(), String> { Catalog()?.Validate() }
 
 /// Measures the projected functionality registry in Container units.
 pub fn Measure() -> ContainerMeasure {
-
 	match Catalog() {
 		Ok(Registry) => Registry.Measure(),
 
@@ -794,26 +689,18 @@ pub fn Measure() -> ContainerMeasure {
 /// Renders the one-line Container measurement of the projected functionality
 /// registry.
 pub fn Summary() -> String {
-
 	match Catalog() {
 		Ok(Registry) => {
 			let Measured = Registry.Measure();
 
 			format!(
 				"functionality count={} weight={} coverage={}/{} fulfillment={}/{} disabled={}",
-
 				Measured.Count.0,
-
 				Measured.Weight.0,
-
 				Measured.Coverage.Numerator.0,
-
 				Measured.Coverage.Denominator.0,
-
 				Measured.Fulfillment.Numerator.0,
-
 				Measured.Fulfillment.Denominator.0,
-
 				Measured.Disabled.0
 			)
 		},
@@ -824,7 +711,6 @@ pub fn Summary() -> String {
 
 /// Projects the functionality registry to the canonical Ontology TypeRegistry.
 pub fn Project_TypeRegistry() -> TypeRegistry {
-
 	match Catalog() {
 		Ok(Registry) => Registry.To_TypeRegistry(),
 
@@ -838,13 +724,11 @@ fn Register(
 
 	Seed: FunctionalitySeed,
 ) -> Result<(), String> {
-
 	let Row = Seed.Into_Functionality();
 
 	if Registry.Contains(&Row.Body.ID) {
 		return Err(format!(
 			"functionality catalog: duplicate id `{}`",
-
 			Row.Body.ID
 		));
 	}
@@ -860,12 +744,10 @@ fn Register_Rows(
 
 	Rows: Vec<Functionality>,
 ) -> Result<(), String> {
-
 	for Row in Rows {
 		if Registry.Contains(&Row.Body.ID) {
 			return Err(format!(
 				"functionality catalog: duplicate id `{}`",
-
 				Row.Body.ID
 			));
 		}
@@ -878,7 +760,6 @@ fn Register_Rows(
 
 /// Maps one package script name to its closed functionality family.
 fn Family_Of_Script(Script: &str) -> FunctionalityFamily::Enum {
-
 	let Lower = Script.to_ascii_lowercase();
 
 	if Lower.contains("test") || Lower.contains("vitest") {
@@ -886,13 +767,9 @@ fn Family_Of_Script(Script: &str) -> FunctionalityFamily::Enum {
 	}
 
 	if Lower.contains("build")
-
 		|| Lower.contains("compile")
-
 		|| Lower.contains("type-check")
-
 		|| Lower.contains("typecheck")
-
 	{
 		return FunctionalityFamily::Enum::Build;
 	}
@@ -906,7 +783,6 @@ fn Family_Of_Script(Script: &str) -> FunctionalityFamily::Enum {
 
 /// Maps one generator ledger status label to the canonical lifecycle state.
 fn State_Of_Status(Status: &str) -> NoticeStatus::Enum {
-
 	match Status {
 		"Active" | "Registered" | "Migrated" | "Implemented" | "Verified" => {
 			NoticeStatus::Enum::Implemented
@@ -938,13 +814,9 @@ use ::Common::Notice::{
 	NoticeStatus,
 	TypeRegistry,
 };
-
 use ::FeatureCore::Registry::{Capabilities, Features};
-
 use ::FeatureMatrix::Facts::Read as Read_Fact_Matrix;
-
 use ::GeneratorRegistry::{Derivations, Generators};
-
 use ::VerificationMatrix::Registry::Gaps;
 
 use crate::Registry::{Codegen_Verbs, Derivation_Gates, Validators};

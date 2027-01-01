@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The manager that owns Python requirements; `none` means report-only.
-pub const Const:&str = "none";
+pub const Const: &str = "none";

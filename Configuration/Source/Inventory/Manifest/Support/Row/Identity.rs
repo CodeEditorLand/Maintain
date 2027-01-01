@@ -11,11 +11,10 @@
 
 /// The row one manifest contributes to the inventory.
 pub fn Fn(
-	Target:&::Manifest::ManifestManifest,
+	Target: &::Manifest::ManifestManifest,
 
-	Inherited:Option<&str>,
+	Inherited: Option<&str>,
 ) -> ErrorResultType<crate::Inventory::Row::InventoryRowRow> {
-
 	let (Name, Version) = match Target.Kind {
 		Kind::ManifestKindEnum::NPM => {
 			crate::Inventory::Manifest::Support::Read::NPM::Fn(&Target.Path)?
@@ -31,7 +30,6 @@ pub fn Fn(
 				crate::Inventory::Manifest::Support::Read::Key::Fn(
 					&Document, "package", "name",
 				),
-
 				crate::Inventory::Manifest::Support::Read::Carried::Fn(
 					&Document, Inherited,
 				),
@@ -48,7 +46,6 @@ pub fn Fn(
 				crate::Inventory::Manifest::Support::Read::Key::Fn(
 					&Document, "project", "name",
 				),
-
 				crate::Inventory::Manifest::Support::Read::Key::Fn(
 					&Document, "project", "version",
 				),
@@ -57,18 +54,14 @@ pub fn Fn(
 	};
 
 	Ok(crate::Inventory::Row::InventoryRowRow {
-		Kind:Target.Kind,
+		Kind: Target.Kind,
 		Name,
-		Path:Target.Path.clone(),
+		Path: Target.Path.clone(),
 		Version,
 	})
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Manifest::Kind;

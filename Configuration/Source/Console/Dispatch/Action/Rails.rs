@@ -12,13 +12,12 @@
 
 /// Reduce rails for the active selection (writes rails + touches).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Active = Store::Contract::Selection::Active::Fn(&Path)?;
 
 	let Capabilities = Store::Contract::Capability::Read(&Path)?;
@@ -31,13 +30,9 @@ pub(crate) fn Fn(
 
 	let (Rails, Touches) = Store::Flow::Rail::Reduce::Fn(
 		&Capabilities,
-
 		&Compositions,
-
 		&Routes,
-
 		&Active.Composition,
-
 		&Existing,
 	)?;
 
@@ -53,28 +48,22 @@ pub(crate) fn Fn(
 			.join(";"),
 	);
 
-	let Touch_Keys:Vec<String> = Touches
+	let Touch_Keys: Vec<String> = Touches
 		.iter()
 		.map(|Each| format!("{}#{}", Each.Rail, Each.Seq))
 		.collect();
 
 	let _ = Store::Flow::Reduction::Append::Fn(
 		&Path,
-
 		"Rail::Reduce",
-
 		&Digest,
-
 		&Touch_Keys,
 	);
 
 	println!(
 		"{} rail(s), {} touch(es) for {}",
-
 		Rails.len(),
-
 		Touches.len(),
-
 		Active.Composition
 	);
 

@@ -9,8 +9,9 @@
 //!   error until it has an arm (mechanism: `match Operation`).
 //! - `MUST` pass `<DryRun>` to every arm, and `<LandRoot>` unchanged
 //!   (mechanism: each arm's call).
-//! - `MUST` default `Profile`'s action to `Action::ContractActionEnum::List` when the caller
-//!   gave none (mechanism: `Take_Some_Or` in the `Profile` arm).
+//! - `MUST` default `Profile`'s action to `Action::ContractActionEnum::List`
+//!   when the caller gave none (mechanism: `Take_Some_Or` in the `Profile`
+//!   arm).
 //!
 //! ## Limits
 //!
@@ -27,41 +28,45 @@
 ///
 /// Returns the error of the chosen script arm.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Operation:Verb::ContractVerbEnumType,
+	Operation: Verb::ContractVerbEnumType,
 
-	Chosen:Option<Action::ContractActionEnum>,
+	Chosen: Option<Action::ContractActionEnum>,
 
-	Name:Option<&str>,
+	Name: Option<&str>,
 
-	Event:Option<&str>,
+	Event: Option<&str>,
 
-	Property:&[String],
+	Property: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	match Operation {
 		Verb::ContractVerbEnumType::Profile => {
 			Profile::Fn(
 				LandRoot,
-
-				M!(Take_Some_Or(Chosen, Picked, Action::ContractActionEnum::List)),
-
+				M!(Take_Some_Or(
+					Chosen,
+					Picked,
+					Action::ContractActionEnum::List
+				)),
 				Name,
-
 				DryRun,
 			)
 		},
 
-		Verb::ContractVerbEnumType::Environment => Environment::Fn(LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Environment => {
+			Environment::Fn(LandRoot, DryRun)
+		},
 
 		Verb::ContractVerbEnumType::Marker => Marker::Fn(LandRoot, DryRun),
 
 		Verb::ContractVerbEnumType::Clean => Clean::Fn(LandRoot, DryRun),
 
-		Verb::ContractVerbEnumType::Capture => Capture::Fn(LandRoot, Event, Property, DryRun),
+		Verb::ContractVerbEnumType::Capture => {
+			Capture::Fn(LandRoot, Event, Property, DryRun)
+		},
 
 		Verb::ContractVerbEnumType::Sign => Sign::Fn(LandRoot, DryRun),
 
@@ -80,5 +85,4 @@ use crate::Script::{
 	Contract::{Action, Verb},
 	Release::{Notarize, Sign, Updater},
 };
-
 use super::Profile;

@@ -25,47 +25,48 @@
 //!   a failed verification records nothing and is not counted as recorded.
 
 /// One certificate path's outcome cache event counts.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct Certificate_Row {
-
 	/// Certificate path (Land-root relative).
-	pub Name:String,
+	pub Name: String,
 
 	/// Cached passes replayed.
-	pub Hits:u64,
+	pub Hits: u64,
 
 	/// Probes that missed or identities that could not be cached.
-	pub Misses:u64,
+	pub Misses: u64,
 
 	/// Full/release/explicit recheck bypasses.
-	pub Rechecks:u64,
+	pub Rechecks: u64,
 
 	/// Passing outcomes written to the shared ledger.
-	pub Recorded:u64,
+	pub Recorded: u64,
 }
 
 /// Certificate outcome cache event counts across one process.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct Row {
-
 	/// Total cached passes replayed.
-	pub Hits:u64,
+	pub Hits: u64,
 
 	/// Total probe misses and uncacheable identities.
-	pub Misses:u64,
+	pub Misses: u64,
 
 	/// Total recheck bypasses.
-	pub Rechecks:u64,
+	pub Rechecks: u64,
 
 	/// Total passing outcomes recorded.
-	pub Recorded:u64,
+	pub Recorded: u64,
 
 	/// Per-certificate rows sorted by name.
-	pub Certificates:Vec<Certificate_Row>,
+	pub Certificates: Vec<Certificate_Row>,
 }
 
 impl Row {
-
 	/// Whether no certificate outcome event has been recorded.
 	pub fn Is_Empty(&self) -> bool {
 		self.Hits == 0
@@ -79,7 +80,6 @@ impl Row {
 /// One certificate outcome cache event.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	/// A cached passing outcome was replayed.
 	Hit,
 
@@ -96,14 +96,12 @@ pub enum Event {
 /// Pure accumulator for certificate outcome cache events.
 #[derive(Clone, Debug, Default)]
 pub struct Collector {
-
-	Row:Row,
+	Row: Row,
 }
 
 impl Collector {
-
 	/// Record one certificate outcome cache event for `Name`.
-	pub fn Record(&mut self, Name:&str, Event:Event) {
+	pub fn Record(&mut self, Name: &str, Event: Event) {
 		match Event {
 			Event::Hit => self.Row.Hits += 1,
 
@@ -114,25 +112,22 @@ impl Collector {
 			Event::Recorded => self.Row.Recorded += 1,
 		}
 
-		let Index = self
-			.Row
-			.Certificates
-			.iter()
-			.position(|Each| Each.Name == Name);
+		let Index =
+			self.Row.Certificates.iter().position(|Each| Each.Name == Name);
 
 		let Entry = match Index {
 			Some(Index) => &mut self.Row.Certificates[Index],
 
 			None => {
 				self.Row.Certificates.push(Certificate_Row {
-					Name:Name.to_string(),
+					Name: Name.to_string(),
 
 					..Certificate_Row::default()
 				});
 
-				self.Row.Certificates.sort_by(|Left, Right| {
-					Left.Name.cmp(&Right.Name)
-				});
+				self.Row
+					.Certificates
+					.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
 				let Index = self
 					.Row
@@ -170,20 +165,18 @@ impl Collector {
 }
 
 fn Shared() -> &'static std::sync::Mutex<Collector> {
-
-	static SHARED:std::sync::OnceLock<std::sync::Mutex<Collector>> =
+	static SHARED: std::sync::OnceLock<std::sync::Mutex<Collector>> =
 		std::sync::OnceLock::new();
 
 	SHARED.get_or_init(|| std::sync::Mutex::new(Collector::default()))
 }
 
 fn Lock() -> std::sync::MutexGuard<'static, Collector> {
-
 	Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner())
 }
 
 /// Record one certificate outcome cache event in the shared collector.
-pub fn Record(Name:&str, Event:Event) { Lock().Record(Name, Event); }
+pub fn Record(Name: &str, Event: Event) { Lock().Record(Name, Event); }
 
 /// Snapshot the shared process-local certificate outcome cache counters.
 pub fn Snapshot() -> Option<Row> { Lock().Snapshot() }
@@ -220,8 +213,10 @@ mod Test {
 		assert_eq!(Row.Recorded, 1);
 
 		assert_eq!(
-			Row.Certificates.iter().map(|Each| Each.Name.as_str()).collect::<Vec<_>>(),
-
+			Row.Certificates
+				.iter()
+				.map(|Each| Each.Name.as_str())
+				.collect::<Vec<_>>(),
 			vec!["Cert.A.json", "Cert.B.json"]
 		);
 

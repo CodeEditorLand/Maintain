@@ -22,20 +22,18 @@
 
 use std::path::Path;
 
+use ::LanguageAssociations::Model::Output;
+
 use super::{
 	Derive::{Domain, Input},
 	Render,
 };
 
-use ::LanguageAssociations::Model::Output;
-
-fn Invariants(Output:&Output) -> Result<(), String> {
-
+fn Invariants(Output: &Output) -> Result<(), String> {
 	for Each in Render::Invariants(Output) {
 		if !Each.Ok {
 			return Err(format!(
 				"language-association invariant {} failed: {}",
-
 				Each.ID, Each.Detail
 			));
 		}
@@ -45,8 +43,7 @@ fn Invariants(Output:&Output) -> Result<(), String> {
 }
 
 /// Check that the committed language-association artifacts are fresh and valid.
-pub fn Check(Root:&Path) -> Result<(), String> {
-
+pub fn Check(Root: &Path) -> Result<(), String> {
 	// Gate checks are read-only: construct a plain machine so no facts prelude
 	// can auto-regenerate inputs. The CLI handler verifies/refreshes facts
 	// before calling this gate.
@@ -60,11 +57,8 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		Render::Language_Associations_Generator,
-
 		Render::Language_Associations_Version,
-
 		Render::Language_Associations_Domain_ID,
-
 		Render::Language_Associations_Regen,
 	);
 
@@ -74,16 +68,13 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))
 			.With_Scopes(&[
 				"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations*",
-
 				"Element/Air/Configuration/Generated/ContributionLanguage*",
 			])
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Language_Associations_Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Outcome.Certificate,
-
 			Root,
 		),
 	)
@@ -91,8 +82,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 }
 
 /// Derive and check the invariants without comparing committed files.
-pub fn Validate(Root:&Path) -> Result<Output, String> {
-
+pub fn Validate(Root: &Path) -> Result<Output, String> {
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

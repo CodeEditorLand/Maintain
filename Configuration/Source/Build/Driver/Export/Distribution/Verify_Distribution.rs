@@ -4,8 +4,8 @@
 /// asks for: the platform signature, the macOS notarization ticket and the
 /// updater manifest structure.
 ///
-/// `ConfigurationCore::Binary::{Sign,Notarize,Updater}` are declared settings and
-/// the scripts `Script::Release::Sign`, `Script::Release::Notarize` and
+/// `ConfigurationCore::Binary::{Sign,Notarize,Updater}` are declared settings
+/// and the scripts `Script::Release::Sign`, `Script::Release::Notarize` and
 /// `Script::Release::Updater` produce the artefacts they name. When a
 /// credential or key is filled in, silently packaging an unsigned, unnotarized
 /// or non-updating artefact would misrepresent the configuration, so the hook
@@ -15,11 +15,10 @@
 /// keys, Apple IDs, API-key fields and updater pubkey) are treated as "not
 /// configured".
 pub(crate) fn Fn(
-	Context:&Context,
+	Context: &Context,
 
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 ) -> Result<(), String> {
-
 	let Some(Binary) = &Context.Config.Binary else {
 		return Ok(());
 	};
@@ -46,22 +45,14 @@ pub(crate) fn Fn(
 
 				Verify_Command(
 					Context,
-
 					"binary.sign.macos.identity is set",
-
 					"codesign",
-
 					&[
 						"--verify",
-
 						"--deep",
-
 						"--strict",
-
 						"--verbose",
-
 						"2",
-
 						&Find_App(Path)
 							.ok_or_else(|| {
 								format!(
@@ -90,16 +81,11 @@ pub(crate) fn Fn(
 
 				Verify_Command(
 					Context,
-
 					"binary.sign.windows is configured",
-
 					"signtool",
-
 					&[
 						"verify",
-
 						"/pa",
-
 						&Find_Files(Path, &["exe", "msi"])
 							.into_iter()
 							.next()
@@ -148,23 +134,17 @@ pub(crate) fn Fn(
 							 has no detached signature {}; run `Maintain Script \
 							 Sign`",
 							Package.display(),
-
 							Signature.display()
 						));
 					}
 
 					Verify_Command(
 						Context,
-
 						"binary.sign.linux.gpg_key is set",
-
 						"gpg",
-
 						&[
 							"--verify",
-
 							&Signature.display().to_string(),
-
 							&Package.display().to_string(),
 						],
 					)?;
@@ -176,15 +156,10 @@ pub(crate) fn Fn(
 	if let Some(Notarize) = &Binary.Notarize {
 		if let Some(MacOS) = &Notarize.MacOS {
 			if NonEmpty(&MacOS.AppleID)
-
 				|| NonEmpty(&MacOS.TeamID)
-
 				|| NonEmpty(&MacOS.KeyPath)
-
 				|| NonEmpty(&MacOS.KeyID)
-
 				|| NonEmpty(&MacOS.Issuer)
-
 			{
 				if std::env::consts::OS != "macos" {
 					return Err(format!(
@@ -197,16 +172,11 @@ pub(crate) fn Fn(
 
 				Verify_Command(
 					Context,
-
 					"binary.notarize.macos is configured",
-
 					"xcrun",
-
 					&[
 						"stapler",
-
 						"validate",
-
 						&Find_App(Path)
 							.ok_or_else(|| {
 								format!(
@@ -242,19 +212,18 @@ pub(crate) fn Fn(
 				));
 			}
 
-			let Text = Hosted::Scan::File::Text(&Manifest).map_err(|Cause| {
-				format!(
-					"binary.updater manifest unreadable at {}: {Cause}",
+			let Text =
+				Hosted::Scan::File::Text(&Manifest).map_err(|Cause| {
+					format!(
+						"binary.updater manifest unreadable at {}: {Cause}",
+						Manifest.display()
+					)
+				})?;
 
-					Manifest.display()
-				)
-			})?;
-
-			let Value:serde_json::Value =
-				serde_json::from_str(&Text).map_err(|Cause| {
+			let Value: serde_json::Value = serde_json::from_str(&Text)
+				.map_err(|Cause| {
 					format!(
 						"binary.updater manifest is not valid JSON at {}: {Cause}",
-
 						Manifest.display()
 					)
 				})?;
@@ -263,11 +232,9 @@ pub(crate) fn Fn(
 				.get("version")
 				.and_then(|Each| Each.as_str())
 				.is_some_and(|Each| !Each.trim().is_empty())
-
 			{
 				return Err(format!(
 					"binary.updater manifest at {} has no version",
-
 					Manifest.display()
 				));
 			}
@@ -276,11 +243,9 @@ pub(crate) fn Fn(
 				.get("platforms")
 				.and_then(|Each| Each.as_object())
 				.filter(|Each| !Each.is_empty())
-
 			else {
 				return Err(format!(
 					"binary.updater manifest at {} has no platforms",
-
 					Manifest.display()
 				));
 			};
@@ -290,12 +255,10 @@ pub(crate) fn Fn(
 					.get("url")
 					.and_then(|Each| Each.as_str())
 					.is_some_and(|Each| !Each.trim().is_empty())
-
 					|| !Entry
 						.get("signature")
 						.and_then(|Each| Each.as_str())
 						.is_some_and(|Each| !Each.trim().is_empty())
-
 				{
 					return Err(format!(
 						"binary.updater manifest at {} has an incomplete \
@@ -312,25 +275,18 @@ pub(crate) fn Fn(
 
 use std::path::PathBuf;
 
-use crate::Build::Driver::{
-	Export::{
-		Bundle::{
-			Distribution_Configured::Fn as Distribution_Configured,
-			Find_App::Fn as Find_App,
-			Find_Files::Fn as Find_Files,
-			NonEmpty::Fn as NonEmpty,
-		},
-		Contract::Context::ContractContextRowType as Context,
-		Distribution::{
-			Updater_Manifest::Fn as Updater_Manifest,
-			Verify_Command::Fn as Verify_Command,
-		},
-		Hook::{
-			Build::Fn as Build,
-			Package::Fn as Package,
-			Verify::Fn as Verify,
-		},
+use crate::Build::Driver::Export::{
+	Bundle::{
+		Distribution_Configured::Fn as Distribution_Configured,
+		Find_App::Fn as Find_App,
+		Find_Files::Fn as Find_Files,
+		NonEmpty::Fn as NonEmpty,
 	},
+	Contract::Context::ContractContextRowType as Context,
+	Distribution::{
+		Updater_Manifest::Fn as Updater_Manifest,
+		Verify_Command::Fn as Verify_Command,
+	},
+	Hook::{Build::Fn as Build, Package::Fn as Package, Verify::Fn as Verify},
 };
-
 use self::Fn as Verify_Distribution;

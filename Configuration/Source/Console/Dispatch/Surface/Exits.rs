@@ -12,13 +12,12 @@
 
 /// Terminal states: every exit boundary with owner, kind, trigger, code.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 	let Rows = M!(Store::Lifecycle::Terminal::Read(&Path) |> Default);
@@ -27,20 +26,15 @@ pub(crate) fn Fn(
 
 	for Each in &Rows {
 		if !Filter.is_empty()
-
 			&& !Each.ID.to_lowercase().contains(&Filter)
-
 			&& !Each.Owner.to_lowercase().contains(&Filter)
-
 			&& !Each.Kind.to_lowercase().contains(&Filter)
-
 		{
 			continue;
 		}
 
 		println!(
 			"  {:<24} {:<9} {:<9} {}  code={}",
-
 			Each.ID, Each.Owner, Each.Kind, Each.Trigger, Each.Code
 		);
 	}

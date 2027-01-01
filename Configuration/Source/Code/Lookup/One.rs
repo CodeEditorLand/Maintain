@@ -12,11 +12,10 @@
 
 /// Find one schema declaration by exact name.
 pub(crate) fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Option<Store::Contract::Schema::Type>, String> {
-
 	let Rows = super::Rows::Fn(Store)?;
 
 	let Exact = Rows.iter().find(|Each| Each.Name == Name).cloned();

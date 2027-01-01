@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Report digests claimed by more than one key: two names for one thing.
-pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(Store: Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -24,7 +23,9 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 
 	let Groups =
 		::KnowledgeCore::Duplicate::Fn::Fn(std::path::Path::new(&Store))
-			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
+			.map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge,
+			)?;
 
 	if Groups.is_empty() {
 		println!("no duplicate digests: every artefact has its own bytes");
@@ -42,5 +43,4 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

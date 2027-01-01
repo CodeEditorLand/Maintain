@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Outcome`: `Repaired`, `Recorded`, `Success`, `Reason`, `Manifest`.
-//! - `Fn(LandRoot, Target, Build_Tree) -> ErrorResultType<Outcome>`: verifies the tree
-//!   against its recorded publish manifest. A current tree is returned
+//! - `Fn(LandRoot, Target, Build_Tree) -> ErrorResultType<Outcome>`: verifies
+//!   the tree against its recorded publish manifest. A current tree is returned
 //!   unchanged (recording the manifest when none was recorded yet). On a
 //!   mismatch:
 //!   - when the only difference is extra files absent from the recorded
@@ -27,32 +27,33 @@
 #[derive(Clone, Debug)]
 pub struct Outcome {
 	/// Whether files were removed or the tree was re-rendered.
-	pub Repaired:bool,
+	pub Repaired: bool,
 
 	/// Whether the publish manifest was (re)recorded.
-	pub Recorded:bool,
+	pub Recorded: bool,
 
 	/// Whether the tree is publishable after the pass.
-	pub Success:bool,
+	pub Success: bool,
 
 	/// Human-readable repair reason.
-	pub Reason:String,
+	pub Reason: String,
 
 	/// The verified manifest after the pass, when publishable.
-	pub Manifest:Option<super::Manifest::Struct>,
+	pub Manifest: Option<super::Manifest::Struct>,
 }
 
 /// Repair one tree's publish tamper or refresh its recorded manifest.
 pub fn Fn<F>(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Build_Tree:F,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Build_Tree: F,
 ) -> ErrorResultType<Outcome>
 where
 	F: Fn(
 		&Path,
 		&DocumentationScope,
-	) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
+	)
+		-> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
 	let Stage = format!("Maintain.Documentation.Publish.{}", Target.Name);
 
 	let Owner =
@@ -319,10 +320,7 @@ where
 	);
 
 	if Cache != Hosted::Stage::Cache_Status::Hit {
-		let Success = Result
-			.as_ref()
-			.map(|Each| Each.Success)
-			.unwrap_or(false);
+		let Success = Result.as_ref().map(|Each| Each.Success).unwrap_or(false);
 
 		let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
 			.With_Changed(Changed)
@@ -343,5 +341,4 @@ where
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
-
 use ::DocumentationCore::Scope::DocumentationScope;

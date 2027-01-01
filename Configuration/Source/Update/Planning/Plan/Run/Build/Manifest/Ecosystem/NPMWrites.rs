@@ -2,13 +2,12 @@
 
 /// Plan every write one `package.json` needs.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::ManifestManifest,
+	Target: &::Manifest::ManifestManifest,
 
-	Out:&mut PlanningPlanRow,
+	Out: &mut PlanningPlanRow,
 ) {
-
 	let Package = match NPM::Fn(&Target.Path) {
 		Ok(Some(Package)) => Some(Package),
 
@@ -17,13 +16,9 @@ pub(crate) fn Fn(
 
 	if crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
 		Resolved,
-
 		Target,
-
 		"*",
-
 		Package.is_some(),
-
 		Out,
 	) {
 		return;
@@ -38,13 +33,9 @@ pub(crate) fn Fn(
 	for Entry in NPM::Entry::List::Fn(&Package) {
 		crate::Update::Planning::Plan::Run::Build::Util::Record::Fn(
 			Resolved,
-
 			Target,
-
 			&Entry.Name,
-
 			true,
-
 			Out,
 		);
 	}
@@ -52,12 +43,6 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Manifest::{
-	Kind,
-	NPM,
-};
+use ::Manifest::{Kind, NPM};
 
-use crate::Update::{
-	Contract::Ecosystem,
-	Planning::Plan::PlanningPlanRow,
-};
+use crate::Update::{Contract::Ecosystem, Planning::Plan::PlanningPlanRow};

@@ -17,8 +17,8 @@
 //!     Shrinking the baseline is progress; migrating an area deletes its row.
 //!     Do not add rows to hide new raw reads.
 //!   `Validate::Check::Environment_Registry::Run` maps `Raw_Read_Scan` into
-//!   its `ValidateModel::Report` rows; the scan, `OWNER_FILES`, token lists, ignore
-//!   directories and `BASELINE` live here only.
+//!   its `ValidateModel::Report` rows; the scan, `OWNER_FILES`, token lists,
+//! ignore   directories and `BASELINE` live here only.
 //! - `Fn() -> Result<(), String>`: scans authored, non-test, non-generated Rust
 //!   sources under `Element/*` and `Substrate/*` for runtime `env::var` /
 //!   `env::var_os` reads of build/profile keys (`Product*`, `Tier*`, and the
@@ -33,18 +33,17 @@
 //! - A Mountain read of one of these keys must go through its single owner:
 //!   product identity (`Product*` product fields) through
 //!   `ProductRouter::Identity` (generated `BuildInfo`/`ProductIdentity` plus
-//!   the frozen product descriptor, with explicit runtime override
-//!   precedence), tier capabilities (`Tier<Capability>`, `ProductFlavor`)
-//!   through `Generated_FeatureCore::Runtime::Capability::Resolve` /
-//!   `Flavor::Current`, build-only inputs (`Hosted::Environment::Registry`
-//!   `Scope::Baked`, for example `MistDNS` and `TierCommandEventBroadcast`)
-//!   through `LandFixTier::Baked.Resolve(Key)` (runtime override first for
-//!   dev, then the `OUT_DIR/EnvironmentSnapshot.rs` baked snapshot of the
-//!   resolved profile/overlay env bound through
-//!   `Hosted::Environment::Baked::Snapshot`), or a compile-time const /
-//!   `option_env!` baked by `Configuration/Build.rs`. A raw `std::env::var`
-//!   ignores the resolved env whenever the packaged binary is launched
-//!   without re-exporting the build variables.
+//!   the frozen product descriptor, with explicit runtime override precedence),
+//!   tier capabilities (`Tier<Capability>`, `ProductFlavor`) through
+//!   `Generated_FeatureCore::Runtime::Capability::Resolve` / `Flavor::Current`,
+//!   build-only inputs (`Hosted::Environment::Registry` `Scope::Baked`, for
+//!   example `MistDNS` and `TierCommandEventBroadcast`) through
+//!   `LandFixTier::Baked.Resolve(Key)` (runtime override first for dev, then
+//!   the `OUT_DIR/EnvironmentSnapshot.rs` baked snapshot of the resolved
+//!   profile/overlay env bound through `Hosted::Environment::Baked::Snapshot`),
+//!   or a compile-time const / `option_env!` baked by `Configuration/Build.rs`.
+//!   A raw `std::env::var` ignores the resolved env whenever the packaged
+//!   binary is launched without re-exporting the build variables.
 //! - Legitimate runtime CLI/configuration reads (Rest/Maintain build CLIs,
 //!   secrets, HOME/PATH, server port/data dir, debug switches) stay runtime and
 //!   are allowlisted per `(Path, Key)` with their count and reason; the ratchet
@@ -59,8 +58,8 @@
 //!   trees, build scripts and the build-script exchange/harness crates are
 //!   excluded (see the directory/file filters and path checks in `Visit`).
 //! - This check only ratchets reads; it does not prove the generated
-//!   environment snapshot table is fresh for a given build (the build script owns
-//!   regeneration and `cargo:rerun-if-env-changed` watching).
+//!   environment snapshot table is fresh for a given build (the build script
+//!   owns regeneration and `cargo:rerun-if-env-changed` watching).
 //! - The `BASELINE` scan is line-oriented (`Hosted::Boundary::Scan`), not an
 //!   AST: a token inside a string literal on a code line is reported, and `//`
 //!   inside a string literal truncates that line. Block comments are not
@@ -74,111 +73,59 @@
 
 /// Exact build/profile keys that are not covered by the `Tier*` / `Product*`
 /// family prefixes.
-pub const BUILD_KEYS:&[&str] = &[
+pub const BUILD_KEYS: &[&str] = &[
 	"Product",
-
 	"Pack",
-
 	"Profile",
-
 	"Bundle",
-
 	"Compiler",
-
 	"Variant",
-
 	"Lean",
-
 	"NODE_ENV",
-
 	"Trace",
-
 	"Pipe",
-
 	"Capture",
-
 	"Emit",
-
 	"Increment",
-
 	"Clean",
-
 	"Electron",
-
 	"TauriDev",
-
 	"LandBundleMode",
-
 	Common::Domain::Route::Environment::Route,
-
 	"LandTree",
-
 	"LandPreset",
-
 	"LandTrustAllPermissions",
-
 	"LandServerPort",
-
 	"LandServerDataDir",
-
 	"LandRemoteURL",
-
 	"LandDevURL",
-
 	"LandTestMode",
-
 	"LandTestRoots",
-
 	"LandTestHarness",
-
 	"RestPayloadDir",
-
 	"LAND_REVISION",
-
 	"LAND_STORE",
-
 	"LAND_STORE_LEGACY",
-
 	"LAND_REST_BUNDLE_REQUEST",
-
 	"LAND_REACTOR_BUILD",
-
 	"LAND_QUERY_MODE",
-
 	"LAND_VINE_STREAMING",
-
 	"LAND_MIST_WS_TIMEOUT_MS",
-
 	"TAURI_ENV_DEBUG",
-
 	"ConsoleTelemetry",
-
 	"MistDNS",
-
 	"Spawn",
-
 	"WatchIgnore",
-
 	"Require",
-
 	"Pick",
-
 	"Render",
-
 	"Smoke",
-
 	"Disable",
-
 	"DisableUIFixes",
-
 	"__DEV__",
-
 	"__TRACK_DISPOSABLES__",
-
 	"__INCREMENT__",
-
 	"LAND_BUILD_TRACE",
-
 	"LAND_BUILD_IDENTITY",
 ];
 
@@ -186,14 +133,13 @@ pub const BUILD_KEYS:&[&str] = &[
 /// separators, the literal env `Key`, the exact expected `Count` in that file,
 /// and why the read must stay runtime.
 pub struct Row {
+	pub Path: &'static str,
 
-	pub Path:&'static str,
+	pub Key: &'static str,
 
-	pub Key:&'static str,
+	pub Count: usize,
 
-	pub Count:usize,
-
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 }
 
 /// Every remaining runtime read of a build/profile key in authored runtime
@@ -201,117 +147,86 @@ pub struct Row {
 /// equal `Count` exactly: a new read fails, and removing a read requires
 /// tightening this table. Empty: every runtime read of a build/profile key now
 /// goes through `Hosted::Environment::Read`; a new raw read fails the ratchet.
-pub const ALLOW:&[Row] = &[];
+pub const ALLOW: &[Row] = &[];
 
 /// The only files allowed to read the process environment directly.
-pub const OWNER_FILES:&[&str] = &[
+pub const OWNER_FILES: &[&str] = &[
 	"Substrate/Hosted/Source/Environment/Read.rs",
-
 	"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
-
 	"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
 ];
 
 /// Source files that name raw-read tokens as scanner markers or ratchet tables
 /// without reading the process environment; skipped by the raw-read scan.
-pub const NON_READ_FILES:&[&str] = &[
+pub const NON_READ_FILES: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
-
 	"Substrate/Hosted/Source/Code/EnvKeys.rs",
 ];
 
 /// Legacy raw-read areas, each paired with its recorded hit count and the
 /// reason it is not yet migrated to `Hosted::Environment::Read`/generated
 /// accessors.
-pub const BASELINE:&[(&str, usize, &str)] = &[
+pub const BASELINE: &[(&str, usize, &str)] = &[
 	(
 		"Element/Cocoon",
-
 		6,
-
 		"three NODE_ENV build-define fold reads in Telemetry await the define-pass owner; Smoke.mjs is a standalone Node script outside the generated projection graph; BundlePlan.ts keeps the literal process.env.NODE_ENV define key, which also appears once in its Rest-compiled Configuration/BundlePlan.js mirror; the other Configuration/** Rest-compiled mirrors were regenerated through Rest Compile",
 	),
-
 	(
 		"Element/Rest",
-
 		1,
-
 		"Artifact/Server/Serve.ts is compiled to an embedded data:text/javascript server entry with no module graph for the generated @codeeditorland/common accessors; its InheritedEnvironment helper owns the single raw process.env read and every consumer calls it at use time",
 	),
-
 	(
 		"Substrate/Fact",
-
 		1,
-
 		"proc-macro crate without a Hosted dependency; the CARGO_MANIFEST_DIR locate read stays ratcheted",
 	),
-
 	(
 		"Substrate/Factory",
-
 		1,
-
 		"Lexeme proc-macro crate without a Hosted dependency; the CARGO_MANIFEST_DIR locate read stays ratcheted",
 	),
 ];
 
 /// Raw Rust process-environment read tokens for the per-area baseline scan.
-const RUST_RAW_TOKENS:&[&str] =
+const RUST_RAW_TOKENS: &[&str] =
 	&["env::var(", "env::var_os(", "env::vars(", "env::vars_os("];
 
 /// Raw TypeScript process-environment read token for the per-area baseline
 /// scan.
-const TS_RAW_TOKENS:&[&str] = &["process.env"];
+const TS_RAW_TOKENS: &[&str] = &["process.env"];
 
 /// Directory names never descended into while scanning source roots for the
 /// per-area raw-read baseline.
-const RAW_IGNORE_DIRS:&[&str] = &[
+const RAW_IGNORE_DIRS: &[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"Generated",
-
 	"generated",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"dist",
-
 	"Fixtures",
-
 	"vendor",
-
 	"Harness",
-
 	"TestHarness",
-
 	".git",
 ];
 
 /// Whether `Key` is a build/profile key whose runtime read must be baked or
 /// allowlisted.
-pub fn Is_Build_Key(Key:&str) -> bool {
-
+pub fn Is_Build_Key(Key: &str) -> bool {
 	BUILD_KEYS.contains(&Key)
-
 		|| Key.starts_with("Tier")
-
 		|| Key.starts_with("Product")
 }
 
 /// Run the ratchet against the Land tree found from the current working
 /// directory.
 pub fn Fn() -> Result<(), String> {
-
 	let Root = ::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Findings = Check(&Root);
@@ -326,7 +241,6 @@ pub fn Fn() -> Result<(), String> {
 				 capability query, LandFixTier::Baked.Resolve for build-only inputs, \
 				 or a compile-time const, or add/remove a justified ALLOW row:\n{}",
 				Findings.len(),
-
 				Findings.join("\n")
 			))
 		},
@@ -335,60 +249,49 @@ pub fn Fn() -> Result<(), String> {
 
 /// Pure scanner: returns the sorted findings for `Root` (empty means the tree
 /// matches `ALLOW` exactly).
-pub fn Check(Root:&std::path::Path) -> Vec<String> {
-
+pub fn Check(Root: &std::path::Path) -> Vec<String> {
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Actual:BBTreeMap<(String, String), Vec<usize>> = BBTreeMap::new();
+	let mut Actual: BBTreeMap<(String, String), Vec<usize>> = BBTreeMap::new();
 
 	let Excluded = Hosted::Workspace::Exclude_List(Root);
 
-	let Skip_File = |Name:&str| {
+	let Skip_File = |Name: &str| {
 		matches!(Name, "build.rs" | "Build.rs" | "Tests.rs" | "Test.rs")
 	};
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&["rs"],
+		Extensions: &["rs"],
 
-		Suffixes:&[],
+		Suffixes: &[],
 
-		Skip_Directories:&[
+		Skip_Directories: &[
 			"Target",
-
 			"node_modules",
-
 			".git",
-
 			"Generated",
-
 			"Test",
-
 			"Tests",
-
 			"Dependency",
-
 			"Harness",
-
 			"Intake",
-
 			".turbo",
-
 			".cargo",
 		],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:Some(&Skip_File),
+		Skip_File: Some(&Skip_File),
 
-		Excluded:&Excluded,
+		Excluded: &Excluded,
 
-		Root:Some(Root),
+		Root: Some(Root),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	for Sub in ["Element", "Substrate"] {
@@ -407,25 +310,21 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 				.unwrap_or_default();
 
 			if Relative.contains("Mountain/Configuration/Build/")
-
 				|| NON_READ_FILES.contains(&Relative.as_str())
-
 			{
 				continue;
 			}
 
 			let Parsed = Hosted::Scan::File::Parsed::<Vec<(String, Vec<usize>)>>(
 				"environment-build-key-reads",
-
 				&Path,
-
 				|Text| {
-					let mut Local:BBTreeMap<(String, String), Vec<usize>> =
+					let mut Local: BBTreeMap<(String, String), Vec<usize>> =
 						BBTreeMap::new();
 
 					Scan(&Relative, Text, &mut Local);
 
-					let mut Out:Vec<(String, Vec<usize>)> = Vec::new();
+					let mut Out: Vec<(String, Vec<usize>)> = Vec::new();
 
 					for ((_, Key), Lines) in Local.iter() {
 						Out.push((Key.clone(), Lines.clone()));
@@ -451,29 +350,25 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 /// Compare one scanned `(Path, Key)` map against an allowlist table and return
 /// the sorted findings.
 fn Compare(
-	Actual:&BBTreeMap<(String, String), Vec<usize>>,
+	Actual: &BBTreeMap<(String, String), Vec<usize>>,
 
-	Allow:&[Row],
+	Allow: &[Row],
 ) -> Vec<String> {
+	let mut Findings: Vec<String> = Vec::new();
 
-	let mut Findings:Vec<String> = Vec::new();
-
-	let mut Allowed:BBTreeMap<(String, String), (&'static str, usize)> =
+	let mut Allowed: BBTreeMap<(String, String), (&'static str, usize)> =
 		BBTreeMap::new();
 
 	for Each in Allow {
 		if Allowed
 			.insert(
 				(Each.Path.to_string(), Each.Key.to_string()),
-
 				(Each.Reason, Each.Count),
 			)
 			.is_some()
-
 		{
 			Findings.push(format!(
 				"duplicate ALLOW row {} {}",
-
 				Each.Path, Each.Key
 			));
 		}
@@ -530,13 +425,12 @@ fn Compare(
 // `Check`; no local recursive walker remains.
 
 fn Scan(
-	Relative:&str,
+	Relative: &str,
 
-	Text:&str,
+	Text: &str,
 
-	Out:&mut BBTreeMap<(String, String), Vec<usize>>,
+	Out: &mut BBTreeMap<(String, String), Vec<usize>>,
 ) {
-
 	let Bytes = Text.as_bytes();
 
 	let Needle = b"env::var";
@@ -595,9 +489,7 @@ fn Scan(
 				.unwrap_or(Text.len())]
 			.trim_start()
 			.starts_with("//")
-
 			&& Is_Build_Key(Key)
-
 		{
 			let Line_Number = Text[..Start].matches('\n').count() + 1;
 
@@ -611,83 +503,76 @@ fn Scan(
 }
 
 /// First occurrence of `Needle` in `Haystack`.
-fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
-
+fn Find(Haystack: &[u8], Needle: &[u8]) -> Option<usize> {
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
 
 /// Result of the per-area all-raw-read baseline scan.
 pub struct Raw_Read_Report {
-
 	/// Source files scanned under `Substrate` and `Element`.
-	pub Scanned:usize,
+	pub Scanned: usize,
 
 	/// New raw-read hits beyond the recorded per-area baseline, each already
 	/// carrying the file, line, token and migration guidance.
-	pub New_Hits:Vec<String>,
+	pub New_Hits: Vec<String>,
 
 	/// Areas whose actual count is below the recorded baseline as
 	/// `(Area, Actual, Expected)`.
-	pub Below:Vec<(String, usize, usize)>,
+	pub Below: Vec<(String, usize, usize)>,
 
 	/// Raw reads remaining in ratcheted areas.
-	pub Total:usize,
+	pub Total: usize,
 
 	/// Areas that still have at least one raw read.
-	pub Active:usize,
+	pub Active: usize,
 }
 
 /// Scan every first-party Rust/TypeScript source for raw environment reads and
 /// compare per-area counts against `BASELINE`.
-pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
-
+pub fn Raw_Read_Scan(Root: &std::path::Path) -> Raw_Read_Report {
 	Hosted::Scan::Cache::Bind(Root);
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"]),
+		Extensions: Some(&[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"]),
 
-		Ignore_Directories:RAW_IGNORE_DIRS,
+		Ignore_Directories: RAW_IGNORE_DIRS,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Counts: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Hits_By_Area:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut Hits_By_Area: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	let mut Scanned:usize = 0;
+	let mut Scanned: usize = 0;
 
 	for Base in ["Substrate", "Element"] {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(Root, &File);
 
 			if OWNER_FILES.contains(&Relative.as_str())
-
 				|| NON_READ_FILES.contains(&Relative.as_str())
-
 			{
 				continue;
 			}
 
 			let Is_Rust =
 				File.extension().and_then(|Each| Each.to_str()).unwrap_or("")
-
 					== "rs";
 
-			let Kind:&'static str = if Is_Rust {
+			let Kind: &'static str = if Is_Rust {
 				"environment-raw-read-rs"
 			} else {
 				"environment-raw-read-ts"
 			};
 
-			let Tokens:&[&str] =
+			let Tokens: &[&str] =
 				if Is_Rust { RUST_RAW_TOKENS } else { TS_RAW_TOKENS };
 
 			let Hits = match Hosted::Scan::File::Parsed::<
 				Vec<Hosted::Boundary::Scan::Hit>,
-
 			>(Kind, &File, |Text| {
 				Hosted::Boundary::Scan::Fn(Text, Tokens)
 			}) {
@@ -712,14 +597,13 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 			for Hit in Hits.iter() {
 				Bucket.push(format!(
 					"{Relative}:{}: raw `{}`",
-
 					Hit.Line, Hit.Token
 				));
 			}
 		}
 	}
 
-	let mut New_Hits:Vec<String> = Vec::new();
+	let mut New_Hits: Vec<String> = Vec::new();
 
 	for (Area, Hits) in &Hits_By_Area {
 		let Recorded = BASELINE
@@ -739,11 +623,11 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 		}
 	}
 
-	let mut Total:usize = 0;
+	let mut Total: usize = 0;
 
-	let mut Active:usize = 0;
+	let mut Active: usize = 0;
 
-	let mut Below:Vec<(String, usize, usize)> = Vec::new();
+	let mut Below: Vec<(String, usize, usize)> = Vec::new();
 
 	for (Area, Expected, _) in BASELINE {
 		let Actual = Counts.get(*Area).copied().unwrap_or(0);
@@ -775,19 +659,12 @@ mod Test {
 	fn build_keys_are_classified() {
 		for Key in [
 			"ProductFlavor",
-
 			"TierWebSocket",
-
 			"TierCommandEventBroadcast",
-
 			"TierIPC",
-
 			"LandBundleMode",
-
 			"MistDNS",
-
 			"NODE_ENV",
-
 			"Product",
 		] {
 			assert!(Is_Build_Key(Key), "{Key} must be a build/profile key");
@@ -795,19 +672,12 @@ mod Test {
 
 		for Key in [
 			"HOME",
-
 			"PATH",
-
 			"APPDATA",
-
 			"RUST_LOG",
-
 			"LAND_RUNTIME_WORKERS",
-
 			"LAND_ASSET_CACHE_MAX_BYTES",
-
 			"LAND_WINDOWS_CERTIFICATE_PASSWORD",
-
 			"MountainWebSocketSecret",
 		] {
 			assert!(!Is_Build_Key(Key), "{Key} is runtime configuration");
@@ -823,21 +693,15 @@ mod Test {
 		for Row in ALLOW {
 			assert!(
 				Seen.insert((Row.Path, Row.Key)),
-
 				"duplicate ALLOW row {} {}",
-
 				Row.Path,
-
 				Row.Key
 			);
 
 			assert!(
 				Row.Count > 0 && !Row.Reason.trim().is_empty(),
-
 				"ALLOW row {} {} needs a count and a reason",
-
 				Row.Path,
-
 				Row.Key
 			);
 		}
@@ -847,27 +711,25 @@ mod Test {
 	/// unallowlisted read, a duplicate row and accepts an exact match.
 	#[test]
 	fn compare_flags_stale_and_duplicate_allow_rows() {
-		let mut Actual:BBTreeMap<(String, String), Vec<usize>> =
+		let mut Actual: BBTreeMap<(String, String), Vec<usize>> =
 			BBTreeMap::new();
 
 		Actual.insert(
 			(
 				String::from("Element/Sample/Source/Read.rs"),
-
 				String::from("ProductFlavor"),
 			),
-
 			vec![1usize],
 		);
 
 		let Stale = [Row {
-			Path:"Element/Sample/Source/Gone.rs",
+			Path: "Element/Sample/Source/Gone.rs",
 
-			Key:"ProductFlavor",
+			Key: "ProductFlavor",
 
-			Count:1,
+			Count: 1,
 
-			Reason:"test row",
+			Reason: "test row",
 		}];
 
 		let Findings = Compare(&Actual, &Stale);
@@ -875,56 +737,50 @@ mod Test {
 		assert!(
 			Findings.iter().any(|Each| {
 				Each.contains("stale ALLOW row")
-
 					&& Each.contains("Element/Sample/Source/Gone.rs")
-
 					&& Each.contains("found 0")
 			}),
-
 			"{Findings:?}"
 		);
 
 		assert!(
 			Findings.iter().any(|Each| {
 				Each.contains("unallowlisted runtime read")
-
 					&& Each.contains("ProductFlavor")
 			}),
-
 			"{Findings:?}"
 		);
 
 		let Matching = [Row {
-			Path:"Element/Sample/Source/Read.rs",
+			Path: "Element/Sample/Source/Read.rs",
 
-			Key:"ProductFlavor",
+			Key: "ProductFlavor",
 
-			Count:1,
+			Count: 1,
 
-			Reason:"test row",
+			Reason: "test row",
 		}];
 
 		assert!(Compare(&Actual, &Matching).is_empty());
 
 		let Duplicate = [
 			Row {
-				Path:"Element/Sample/Source/Read.rs",
+				Path: "Element/Sample/Source/Read.rs",
 
-				Key:"ProductFlavor",
+				Key: "ProductFlavor",
 
-				Count:1,
+				Count: 1,
 
-				Reason:"first row",
+				Reason: "first row",
 			},
-
 			Row {
-				Path:"Element/Sample/Source/Read.rs",
+				Path: "Element/Sample/Source/Read.rs",
 
-				Key:"ProductFlavor",
+				Key: "ProductFlavor",
 
-				Count:1,
+				Count: 1,
 
-				Reason:"second row",
+				Reason: "second row",
 			},
 		];
 
@@ -946,18 +802,16 @@ mod Test {
 
 		assert!(
 			Findings.is_empty(),
-
 			"build/profile env read ratchet findings:\n{}",
-
 			Findings.join("\n")
 		);
 	}
 
 	/// Mountain product identity and tier capabilities resolve through their
-	/// single owners (`ProductRouter::Identity`, `Generated_FeatureCore::Runtime`)
-	/// and build-only inputs through the baked snapshot (`LandFixTier::Baked.Resolve`),
-	/// not a raw `env::var` that would ignore the resolved profile/overlay env in
-	/// a packaged launch.
+	/// single owners (`ProductRouter::Identity`,
+	/// `Generated_FeatureCore::Runtime`) and build-only inputs through the
+	/// baked snapshot (`LandFixTier::Baked.Resolve`), not a raw `env::var` that
+	/// would ignore the resolved profile/overlay env in a packaged launch.
 	#[test]
 	fn mountain_profile_reads_use_the_generated_owners() {
 		let Root =
@@ -968,63 +822,46 @@ mod Test {
 		for (Relative, Needle) in [
 			(
 				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
-
 				"Generated_FeatureCore::Runtime::Flavor::Current()",
 			),
-
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
-
 				"ProductRouter::Identity::Frozen(",
 			),
-
 			(
 				"ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs",
-
 				"ProductRouter::Identity::Resolve(",
 			),
-
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-
 				"Generated_FeatureCore::Runtime::Capability::Resolve(\"IPC\")",
 			),
-
 			(
 				"Binary/Main/Entry/Setup.rs",
-
 				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
 			),
-
-			("Binary/Main/Entry/Setup.rs", "LandFixTier::Baked.Resolve(\"MistDNS\")"),
-
+			(
+				"Binary/Main/Entry/Setup.rs",
+				"LandFixTier::Baked.Resolve(\"MistDNS\")",
+			),
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
-
 				"Generated_FeatureCore::Runtime::Capability::Resolve(\"WebSocket\")",
 			),
-
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
-
 				"LandFixTier::Baked.Resolve(",
 			),
-
 			(
 				"FeatureAvailability/Select.rs",
-
 				"Generated_FeatureCore::Runtime::Flavor::Current()",
 			),
-
 			(
 				"Binary/Host/DeepLink/Register/Schemes.rs",
-
 				"ProductRouter::Identity::Resolve(\"urlProtocol\")",
 			),
-
 			(
 				"Environment/Core/EnvironmentProvider/Identity/ResolveURIScheme.rs",
-
 				"ProductRouter::Identity::Resolve(\"urlProtocol\")",
 			),
 		] {
@@ -1032,7 +869,6 @@ mod Test {
 				std::fs::read_to_string(Source.join(Relative))
 					.unwrap_or_else(|Cause| panic!("read {Relative}: {Cause}"))
 					.contains(Needle),
-
 				"{Relative} must contain {Needle}"
 			);
 		}
@@ -1045,7 +881,6 @@ mod Test {
 	fn area_baseline_flags_new_raw_reads_and_below_baseline_areas() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-raw-read-area-baseline-{}",
-
 			std::process::id()
 		));
 
@@ -1063,12 +898,9 @@ mod Test {
 		assert!(
 			Report.New_Hits.iter().any(|Each| {
 				Each.contains("Element/NewArea/Source/Sample.ts:1")
-
 					&& Each.contains("process.env")
 			}),
-
 			"{:?}",
-
 			Report.New_Hits
 		);
 
@@ -1076,9 +908,7 @@ mod Test {
 			Report.Below.iter().any(|(Area, Actual, Expected)| {
 				Area == "Element/Cocoon" && *Actual == 0 && *Expected == 6
 			}),
-
 			"{:?}",
-
 			Report.Below
 		);
 
@@ -1087,5 +917,4 @@ mod Test {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::Repository::{Relative_To, Walk, Walk_Options};

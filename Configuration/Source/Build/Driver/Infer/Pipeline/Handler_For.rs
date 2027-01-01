@@ -2,8 +2,7 @@
 
 /// Resolve one inference hook to its handler, or `None` when the hook is not
 /// one of the seven non-retire hooks the runner wires.
-pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
-
+pub fn Fn(Hook: &str) -> Option<Handler<Context>> {
 	match Hook {
 		"scan" => Some(Scan as Handler<Context>),
 
@@ -36,9 +35,6 @@ use crate::Build::Driver::{
 			Verify::Fn as Verify,
 		},
 	},
-	Procedure::{
-		Handler::ProcedureHandlerType as Handler,
-	},
+	Procedure::Handler::ProcedureHandlerType as Handler,
 };
-
 use self::Fn as Handler_For;

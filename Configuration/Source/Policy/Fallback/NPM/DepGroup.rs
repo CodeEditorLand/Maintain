@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The dependency blocks of a `package.json` a pass visits.
-pub const Const:[&str; 5] = ["prod", "dev", "optional", "peer", "bundle"];
+pub const Const: [&str; 5] = ["prod", "dev", "optional", "peer", "bundle"];

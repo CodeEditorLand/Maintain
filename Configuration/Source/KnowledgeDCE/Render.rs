@@ -20,7 +20,6 @@
 //! - Emits text only; `Run` owns the write-if-changed decision.
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
@@ -34,12 +33,11 @@ use super::Values::Values;
 
 /// The generated static dispatch helper for Wind/Sky.
 pub fn RouteDispatch(
-	Values:&Values,
+	Values: &Values,
 
-	Digests:&BBTreeMap<String, String>,
+	Digests: &BBTreeMap<String, String>,
 ) -> String {
-
-	let Short = |Path:&str| -> String {
+	let Short = |Path: &str| -> String {
 		Digests
 			.get(Path)
 			.map(|Each| Each.chars().take(12).collect())
@@ -60,14 +58,10 @@ pub fn RouteDispatch(
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/RouteDispatch.template"),
-
 		&[
 			("CHANNEL_ROUTE_MAP", ChannelRouteMap.as_str()),
-
 			("CHANNEL", Channel.as_str()),
-
 			("MOUNTAIN_OWNED_ROUTE", MountainOwned.as_str()),
-
 			("PINS", Pins.as_str()),
 		],
 	)

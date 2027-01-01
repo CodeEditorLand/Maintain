@@ -39,150 +39,105 @@
 /// Existing raw parse files that are not DTO/protocol envelopes, each paired
 /// with its recorded hit count and the explicit reason it is not migrated to
 /// `DecodeBoundaryJSON`.
-const Legacy_Files:&[(&str, usize, &str)] = &[
+const Legacy_Files: &[(&str, usize, &str)] = &[
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-
 		1,
-
 		"OSC 633 `EnvJSON` terminal shell-integration payload decoded from an escape sequence, not a DTO or protocol envelope; it is terminal-owner data with its own escaping and the shell environment may carry arbitrary keys/values, so DecodeBoundaryJSON would change its semantics; the file is also concurrently owned by the readiness-policy lane, so the patch stays with the terminal owner",
 	),
-
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallWebView.ts",
-
 		4,
-
 		"remaining webview message payloads use structured-clone semantics: two `JSON.stringify` round-trip clones that replace ArrayBuffer/typed-array views with placeholder references (JSON text is already guaranteed valid and may exceed the default byte cap), and two `JSON.parse(..., ArrayBufferReviver)` message decodes that revive ArrayBuffers (DecodeBoundaryJSON has no reviver and rejects ArrayBuffers/undefined optional fields); the `Webview.state` decode now goes through DecodeBoundaryJSON",
 	),
 ];
 
 /// TypeScript protocol-handler roots scanned for raw `JSON.parse(`.
-const TS_Roots:&[&str] = &[
+const TS_Roots: &[&str] = &[
 	"Element/Cocoon/Source/Protocol/Reverse",
-
 	"Element/Cocoon/Source/Protocol/Server",
-
 	"Element/Cocoon/Source/Protocol/Relay",
-
 	"Element/Cocoon/Source/Protocol/Drive",
-
 	"Element/Cocoon/Source/Debug/Server",
-
 	"Element/Cocoon/Source/Configuration",
-
 	"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Worker/Entry",
-
 	"Element/Wind/Source/Service/gRPCChannelClient",
-
 	"Element/Wind/Source/Transport/Codec",
-
 	"Element/Wind/Source/Service/MistWebSocketTransport",
-
 	"Element/Sky/Source/Function/Sky/Bridge",
-
 	"Element/Sky/Source/Function/RestBundle",
-
 	"Element/Rest/Configuration/Source/Rewrite/Polyfill",
 ];
 
 /// TypeScript raw parse tokens banned in protocol handlers.
-const TS_Tokens:&[&str] = &["JSON.parse("];
+const TS_Tokens: &[&str] = &["JSON.parse("];
 
 /// Rust protocol-handler roots scanned for raw `serde_json::from_*`.
-const Rust_Roots:&[&str] = &[
+const Rust_Roots: &[&str] = &[
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol",
-
 	"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler",
-
 	"Element/Mountain/Configuration/Source/IPC/ChannelServer",
-
 	"Element/Mountain/Configuration/Source/IPC/TauriIPCServer",
-
 	"Element/Mountain/Configuration/Source/Vine/Server",
 ];
 
 /// Rust raw parse tokens banned in protocol handlers.
-const Rust_Tokens:&[&str] = &[
+const Rust_Tokens: &[&str] = &[
 	"serde_json::from_str",
-
 	"serde_json::from_slice",
-
 	"serde_json::from_value",
 ];
 
 /// Directory names never descended into while scanning handler roots.
-const Ignore_Directories:&[&str] = &[
+const Ignore_Directories: &[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"Generated",
-
 	"generated",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"dist",
-
 	".git",
 ];
 
 /// Report new raw JSON parse tokens in protocol handlers and ratchet legacy
 /// ones.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("boundary-tokens");
 
-	let mut New_Hits:Vec<String> = Vec::new();
+	let mut New_Hits: Vec<String> = Vec::new();
 
-	let mut Legacy_Counts:Vec<usize> = vec![0; Legacy_Files.len()];
+	let mut Legacy_Counts: Vec<usize> = vec![0; Legacy_Files.len()];
 
-	let mut Scanned:usize = 0;
+	let mut Scanned: usize = 0;
 
 	Collect(
 		&Root,
-
 		TS_Roots,
-
 		&[".ts"],
-
 		TS_Tokens,
-
 		&mut New_Hits,
-
 		&mut Legacy_Counts,
-
 		&mut Scanned,
 	);
 
 	Collect(
 		&Root,
-
 		Rust_Roots,
-
 		&[".rs"],
-
 		Rust_Tokens,
-
 		&mut New_Hits,
-
 		&mut Legacy_Counts,
-
 		&mut Scanned,
 	);
 
-	let Legacy_Hits:usize = Legacy_Counts.iter().sum();
+	let Legacy_Hits: usize = Legacy_Counts.iter().sum();
 
-	let Active_Legacy_Files:usize =
+	let Active_Legacy_Files: usize =
 		Legacy_Counts.iter().filter(|Count| **Count > 0).count();
 
 	if New_Hits.is_empty() {
@@ -232,32 +187,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Scan one family of handler roots for raw parse tokens.
 fn Collect(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Roots:&[&str],
+	Roots: &[&str],
 
-	Extensions:&[&str],
+	Extensions: &[&str],
 
-	Tokens:&[&str],
+	Tokens: &[&str],
 
-	New_Hits:&mut Vec<String>,
+	New_Hits: &mut Vec<String>,
 
-	Legacy_Counts:&mut Vec<usize>,
+	Legacy_Counts: &mut Vec<usize>,
 
-	Scanned:&mut usize,
+	Scanned: &mut usize,
 ) {
-
 	let Walk_Options = Walk_Options {
-		Extensions:Some(Extensions),
+		Extensions: Some(Extensions),
 
 		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Base in Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
@@ -268,7 +222,7 @@ fn Collect(
 	// Each file's read and token scan is independent; scan concurrently on the
 	// shared Maintain pool and fold in walk order below so hit and ratchet
 	// messages keep the exact sequential order.
-	let Outcomes:Vec<Option<Vec<Hosted::Boundary::Scan::Hit>>> =
+	let Outcomes: Vec<Option<Vec<Hosted::Boundary::Scan::Hit>>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(_, File)| {
 			let Outcome = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => Some(Hosted::Boundary::Scan::Fn(&Text, Tokens)),
@@ -281,10 +235,14 @@ fn Collect(
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(_, File)| match Hosted::Scan::File::Text(File) {
-					Ok(Text) => Some(Hosted::Boundary::Scan::Fn(&Text, Tokens)),
+				.map(|(_, File)| {
+					match Hosted::Scan::File::Text(File) {
+						Ok(Text) => {
+							Some(Hosted::Boundary::Scan::Fn(&Text, Tokens))
+						},
 
-					Err(_) => None,
+						Err(_) => None,
+					}
 				})
 				.collect()
 		});
@@ -303,7 +261,6 @@ fn Collect(
 		if let Some(Index) = Legacy_Files
 			.iter()
 			.position(|(Path, ..)| *Path == Relative.as_str())
-
 		{
 			Legacy_Counts[Index] += Hits.len();
 

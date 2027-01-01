@@ -3,13 +3,12 @@
 /// Resolve one overlay entry from the record, or its `Production.<Base>`
 /// sibling.
 pub(crate) fn Fn(
-	Tables:&Tables,
+	Tables: &Tables,
 
-	Overlay:&str,
+	Overlay: &str,
 ) -> Option<(Option<String>, Option<Route_Row>)> {
-
 	let Lookup =
-		|Name:&str| Tables.Overlays.iter().find(|Each| Each.Name == Name);
+		|Name: &str| Tables.Overlays.iter().find(|Each| Each.Name == Name);
 
 	let Entry = match Lookup(Overlay) {
 		Some(Each) => Each,
@@ -30,7 +29,6 @@ pub(crate) fn Fn(
 
 			Some((
 				Some(Name.clone()),
-
 				Some(Row_Of(&format!("overlay-{Overlay}"), Preset)),
 			))
 		},
@@ -40,12 +38,8 @@ pub(crate) fn Fn(
 }
 
 use crate::Build::Resolution::Route::{
-	Parse::{
-		Tables::Fn as Tables,
-	},
-	Profile::{
-		Row_Of::Fn as Row_Of,
-	},
+	Parse::Tables::Fn as Tables,
+	Profile::Row_Of::Fn as Row_Of,
 	Table::{
 		Overlay::TableOverlayRow as Overlay,
 		Preset::TablePreset as Preset,
@@ -53,5 +47,4 @@ use crate::Build::Resolution::Route::{
 		Tables::TableTables as Tables,
 	},
 };
-
 use self::Fn as Resolve_Overlay;

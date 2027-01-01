@@ -14,19 +14,19 @@
 //!   stage version bumped only when manual rendering semantics change, never on
 //!   a package-version bump) and the configuration is the stage id and manual
 //!   root. Whole-tree and per-page/icon cache decisions publish into
-//!   `Performance::Metrics::Documentation`. A hit requires the recorded `Documentation/Manual` tree digest to
-//!   match the current tree; the command then returns `Ok(false)` without
-//!   rendering or writing pages. On a write-path miss the recorded directory
-//!   output is restored from its verified content-addressed tree manifest and
-//!   child file objects (`Probe_Restore`, re-checking the full
-//!   `Hosted::Digest::Tree::Directory` digest) before the command returns
-//!   `Ok(false)` on the restored hit; a missing or corrupt object or a stale
-//!   extra file misses; `Manual::Write` then consults one per-page (and
-//!   per-icon) semantic-digest slot, renders and writes only the pages whose
-//!   recorded output is absent or changed through `Hosted::File::WriteChanged`,
-//!   and the run records the tree digest and its manifest/child objects through
-//!   `Record`. `--DryRun` and `--Check` always render and report without
-//!   consulting or writing the cache.
+//!   `Performance::Metrics::Documentation`. A hit requires the recorded
+//!   `Documentation/Manual` tree digest to match the current tree; the command
+//!   then returns `Ok(false)` without rendering or writing pages. On a
+//!   write-path miss the recorded directory output is restored from its
+//!   verified content-addressed tree manifest and child file objects
+//!   (`Probe_Restore`, re-checking the full `Hosted::Digest::Tree::Directory`
+//!   digest) before the command returns `Ok(false)` on the restored hit; a
+//!   missing or corrupt object or a stale extra file misses; `Manual::Write`
+//!   then consults one per-page (and per-icon) semantic-digest slot, renders
+//!   and writes only the pages whose recorded output is absent or changed
+//!   through `Hosted::File::WriteChanged`, and the run records the tree digest
+//!   and its manifest/child objects through `Record`. `--DryRun` and `--Check`
+//!   always render and report without consulting or writing the cache.
 //!
 //! ## Limits
 //!
@@ -36,13 +36,13 @@
 
 use std::path::Path;
 
-use super::Catalog::Fn as Build_Catalog;
-
 use ::Manual::Write::Fn as Write;
-
 use ::PerformanceDocumentation::{
-	Kind as Documentation_Kind, Record as Record_Documentation,
+	Kind as Documentation_Kind,
+	Record as Record_Documentation,
 };
+
+use super::Catalog::Fn as Build_Catalog;
 
 /// Build the catalog, render every page and icon set, and write or check the
 /// generated manual.
@@ -51,8 +51,7 @@ use ::PerformanceDocumentation::{
 ///
 /// Returns an error when the catalog, a page, the JSON index, an icon set or an
 /// output file cannot be produced.
-pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool, Check: bool) -> Result<bool, String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Catalog = match Build_Catalog(LandRoot) {
@@ -61,13 +60,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 				Err(Why) => {
 					return (
 						Err(Why),
-
 						Hosted::Stage::Cache_Status::Uncached,
-
 						Hosted::Stage::Why_Rebuilt::Unknown,
-
 						None,
-
 						None,
 					);
 				},
@@ -79,39 +74,28 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 				Err(Why) => {
 					return (
 						Err(Why),
-
 						Hosted::Stage::Cache_Status::Uncached,
-
 						Hosted::Stage::Why_Rebuilt::Unknown,
-
 						None,
-
 						None,
 					);
 				},
 			};
 
-			let Input_Digest = match ::Manual::Pages::Input_Digest(
-				&Catalog,
+			let Input_Digest =
+				match ::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON) {
+					Ok(Digest) => Digest,
 
-				&Catalog_JSON,
-			) {
-				Ok(Digest) => Digest,
-
-				Err(Why) => {
-					return (
-						Err(Why),
-
-						Hosted::Stage::Cache_Status::Uncached,
-
-						Hosted::Stage::Why_Rebuilt::Unknown,
-
-						None,
-
-						None,
-					);
-				},
-			};
+					Err(Why) => {
+						return (
+							Err(Why),
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Unknown,
+							None,
+							None,
+						);
+					},
+				};
 
 			if DryRun || Check {
 				let Outcome =
@@ -121,7 +105,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 					Ok(true) => {
 						(
 							Hosted::Stage::Cache_Status::Uncached,
-
 							Hosted::Stage::Why_Rebuilt::Output_Changed,
 						)
 					},
@@ -129,7 +112,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 					Ok(false) => {
 						(
 							Hosted::Stage::Cache_Status::Uncached,
-
 							Hosted::Stage::Why_Rebuilt::Current,
 						)
 					},
@@ -137,7 +119,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 					Err(_) => {
 						(
 							Hosted::Stage::Cache_Status::Uncached,
-
 							Hosted::Stage::Why_Rebuilt::Unknown,
 						)
 					},
@@ -145,11 +126,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 				Record_Documentation(
 					Documentation_Kind::Manual_Tree,
-
 					Cache,
-
 					Why,
-
 					Outcome.as_ref().copied().unwrap_or(false),
 				);
 
@@ -158,16 +136,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-manual",
-
 				"render",
-
 				::Manual::Run::Generator,
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
 				&::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-manual"),
-
 					("root", ::Manual::Paths::Root),
 				]),
 			);
@@ -176,11 +151,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 			let Decision = Hosted::Stage::Cache::Probe_Restore(
 				&Manager,
-
 				LandRoot,
-
 				&Identity,
-
 				|Outputs| {
 					::Generator::Provenance::Digest::Declared_Outputs_Current(
 						LandRoot, Outputs,
@@ -191,11 +163,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
 				Record_Documentation(
 					Documentation_Kind::Manual_Tree,
-
 					Hosted::Stage::Cache_Status::Hit,
-
 					Hosted::Stage::Why_Rebuilt::Current,
-
 					false,
 				);
 
@@ -209,13 +178,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 				return (
 					Ok(false),
-
 					Hosted::Stage::Cache_Status::Hit,
-
 					Hosted::Stage::Why_Rebuilt::Current,
-
 					Some(Input_Digest),
-
 					Some(Marker.Output_Digest.clone()),
 				);
 			}
@@ -230,7 +195,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 			if Outcome.is_ok() {
 				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 					LandRoot,
-
 					&[::Manual::Paths::Root],
 				);
 
@@ -238,11 +202,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 				let Marker = Hosted::Stage::Cache::Marker::New(
 					"Maintain.Manual",
-
 					&Identity,
-
 					&Digest,
-
 					Outputs,
 				);
 
@@ -255,11 +216,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 			Record_Documentation(
 				Documentation_Kind::Manual_Tree,
-
 				Cache,
-
 				Why,
-
 				Outcome.as_ref().copied().unwrap_or(false),
 			);
 
@@ -285,7 +243,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 		Err(_) => {
 			let mut Detail = Hosted::Stage::Detail::New(
 				Cache,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false);
@@ -300,11 +257,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 	::Generator::Stage::Record(
 		"Maintain.Manual",
-
 		"Element/Maintain/Configuration/Source/Manual/Run.rs",
-
 		Measured,
-
 		Detail,
 	);
 

@@ -12,12 +12,6 @@
 //! - Not a substitute for `Maintain Gate` on the real fact tree; these tests
 //!   pin the pure computation only.
 
-use super::{
-	Compute,
-	DCE,
-	Liveness::{self, ProfileRow},
-};
-
 use ::ContributionGraph::{
 	Facts::{
 		ContributionFact,
@@ -32,79 +26,80 @@ use ::ContributionGraph::{
 	Model::{Graph, ModuleNode, PruneCandidate},
 };
 
+use super::{
+	Compute,
+	DCE,
+	Liveness::{self, ProfileRow},
+};
+
 fn Profile(
-	Name:&str,
+	Name: &str,
 
-	Shell:&str,
+	Shell: &str,
 
-	Workbench:&str,
+	Workbench: &str,
 
-	ExtensionHost:&str,
+	ExtensionHost: &str,
 ) -> ProfileRow {
-
 	ProfileRow {
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
-		Shell:Shell.to_string(),
+		Shell: Shell.to_string(),
 
-		Workbench:Workbench.to_string(),
+		Workbench: Workbench.to_string(),
 
-		ExtensionHost:ExtensionHost.to_string(),
+		ExtensionHost: ExtensionHost.to_string(),
 
-		Product:String::from("Static"),
+		Product: String::from("Static"),
 
-		Variant:String::from("test"),
+		Variant: String::from("test"),
 
-		Features:vec![String::from("RouteWindow")],
+		Features: vec![String::from("RouteWindow")],
 
-		ReachableSides:Liveness::Reachable_Sides(
+		ReachableSides: Liveness::Reachable_Sides(
 			Shell,
-
 			Workbench,
-
 			ExtensionHost,
 		),
 
-		LiveEntries:Liveness::Live_Entries(Shell, Workbench),
+		LiveEntries: Liveness::Live_Entries(Shell, Workbench),
 	}
 }
 
 fn Empty_Contributions() -> ContributionFact {
-
 	ContributionFact {
-		Schema:String::from("Land.VSCodeContributions/1"),
+		Schema: String::from("Land.VSCodeContributions/1"),
 		..Default::default()
 	}
 }
 
 fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
-
 	let Extension = ManifestExtension {
-		ID:String::from("test.ext"),
+		ID: String::from("test.ext"),
 
-		Directory:String::from("ext"),
+		Directory: String::from("ext"),
 
-		Version:String::from("1.0.0"),
+		Version: String::from("1.0.0"),
 
-		Main:String::from("./out/main.js"),
+		Main: String::from("./out/main.js"),
 
-		Commands:vec![String::from("test.cmd")],
+		Commands: vec![String::from("test.cmd")],
 
-		ImplicitActivationEvents:vec![String::from("onCommand:test.cmd")],
+		ImplicitActivationEvents: vec![String::from("onCommand:test.cmd")],
 
-		NormalizedActivationEvents:vec![String::from("onCommand:test.cmd")],
+		NormalizedActivationEvents: vec![String::from("onCommand:test.cmd")],
 
-		Menus:vec![ManifestMenu {
-			Menu:String::from("commandPalette"),
+		Menus: vec![ManifestMenu {
+			Menu: String::from("commandPalette"),
 
-			Command:String::from("test.cmd"),
+			Command: String::from("test.cmd"),
 
-			When:String::from("editorTextFocus"),
+			When: String::from("editorTextFocus"),
 
-			Group:String::from("navigation"),
+			Group: String::from("navigation"),
 		}],
 
-		EnabledAPIProposals:vec![String::from("testProposal")],
+		EnabledAPIProposals: vec![String::from("testProposal")],
 		..Default::default()
 	};
 
@@ -113,97 +108,97 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 	Contributions.Extensions.push(Extension);
 
 	Contributions.ConfigurationKeys.push(SourceConfigurationKey {
-		Key:String::from("editor.testKey"),
-		Type:String::from("boolean"),
-		Module:String::from("vs/workbench/foo.ts"),
-		Line:10,
+		Key: String::from("editor.testKey"),
+		Type: String::from("boolean"),
+		Module: String::from("vs/workbench/foo.ts"),
+		Line: 10,
 	});
 
 	Contributions.ContextKeys.push(SourceContextKey {
-		ID:String::from("editorTextFocus"),
-		Module:String::from("vs/workbench/foo.ts"),
-		Line:11,
-		References:2,
+		ID: String::from("editorTextFocus"),
+		Module: String::from("vs/workbench/foo.ts"),
+		Line: 11,
+		References: 2,
 	});
 
 	Contributions.ContextKeys.push(SourceContextKey {
-		ID:String::from("unusedKey"),
-		Module:String::from("vs/workbench/foo.ts"),
-		Line:12,
-		References:1,
+		ID: String::from("unusedKey"),
+		Module: String::from("vs/workbench/foo.ts"),
+		Line: 12,
+		References: 1,
 	});
 
 	Contributions.APIProposals.push(SourceAPIProposal {
-		ID:String::from("testProposal"),
-		Proposal:String::from("https://example.invalid/testProposal.d.ts"),
+		ID: String::from("testProposal"),
+		Proposal: String::from("https://example.invalid/testProposal.d.ts"),
 	});
 
 	Contributions.APIProposals.push(SourceAPIProposal {
-		ID:String::from("unusedProposal"),
-		Proposal:String::from("https://example.invalid/unusedProposal.d.ts"),
+		ID: String::from("unusedProposal"),
+		Proposal: String::from("https://example.invalid/unusedProposal.d.ts"),
 	});
 
 	Contributions.WorkbenchModules.push(SourceWorkbenchModule {
-		Module:String::from("vs/workbench/foo.ts"),
-		ReachableIn:vec![String::from("common"), String::from("desktop")],
-		ImportedBy:vec![String::from("vs/workbench/workbench.desktop.main.ts")],
+		Module: String::from("vs/workbench/foo.ts"),
+		ReachableIn: vec![String::from("common"), String::from("desktop")],
+		ImportedBy: vec![String::from(
+			"vs/workbench/workbench.desktop.main.ts",
+		)],
 	});
 
 	(
 		InputFacts {
-			Commands:vec![
+			Commands: vec![
 				Store::Contract::Command::Type {
-					ID:String::from("test.cmd"),
+					ID: String::from("test.cmd"),
 
-					Module:String::from("vs/workbench/foo.ts"),
+					Module: String::from("vs/workbench/foo.ts"),
 
-					Line:Some(1),
+					Line: Some(1),
 
-					SourceSHA256:None,
+					SourceSHA256: None,
 
-					Side:String::from("browser"),
+					Side: String::from("browser"),
 
-					Derivation:String::from("test"),
+					Derivation: String::from("test"),
 				},
 				Store::Contract::Command::Type {
-					ID:String::from("dead.cmd"),
+					ID: String::from("dead.cmd"),
 
-					Module:String::from("vs/dead/orphan.ts"),
+					Module: String::from("vs/dead/orphan.ts"),
 
-					Line:Some(2),
+					Line: Some(2),
 
-					SourceSHA256:None,
+					SourceSHA256: None,
 
-					Side:String::from("browser"),
+					Side: String::from("browser"),
 
-					Derivation:String::from("test"),
+					Derivation: String::from("test"),
 				},
 			],
 
-			Menus:vec![Store::Inventory::Menu::Type {
-				Command:String::from("missing.cmd"),
+			Menus: vec![Store::Inventory::Menu::Type {
+				Command: String::from("missing.cmd"),
 
-				Group:String::new(),
+				Group: String::new(),
 
-				When:String::new(),
+				When: String::new(),
 
-				Module:String::from("vs/workbench/foo.ts"),
+				Module: String::from("vs/workbench/foo.ts"),
 
-				Line:Some(3),
+				Line: Some(3),
 			}],
 
-			Keybindings:Vec::new(),
+			Keybindings: Vec::new(),
 
-			ExtensionPoints:Vec::new(),
+			ExtensionPoints: Vec::new(),
 
 			Contributions,
 
-			Inputs:Vec::new(),
+			Inputs: Vec::new(),
 		},
-
 		vec![
 			Profile("desktop", "Tauri", "Bundled", "CocoonNode"),
-
 			Profile("headless", "Browser", "None", "None"),
 		],
 	)
@@ -211,16 +206,13 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 
 #[test]
 fn gates_split_desktop_and_web_workbench_entries() {
-
 	assert_eq!(
 		Liveness::Live_Entries("Tauri", "Bundled"),
-
 		vec![String::from("common"), String::from("desktop")]
 	);
 
 	assert_eq!(
 		Liveness::Live_Entries("Browser", "Static"),
-
 		vec![String::from("common"), String::from("web")]
 	);
 
@@ -228,24 +220,19 @@ fn gates_split_desktop_and_web_workbench_entries() {
 
 	assert!(Liveness::Extension_Live(
 		&Profile("browser", "Browser", "None", "WebWorker"),
-
 		"",
-
 		"./out/browser.js",
 	));
 
 	assert!(!Liveness::Extension_Live(
 		&Profile("headless", "Node", "None", "None"),
-
 		"",
-
 		"./out/browser.js",
 	));
 }
 
 #[test]
 fn join_resolves_references_and_flags_orphans() {
-
 	let (Facts, Profiles) = Fixture();
 
 	let First = Compute::Fn(&Facts, &Profiles);
@@ -328,7 +315,6 @@ fn join_resolves_references_and_flags_orphans() {
 
 #[test]
 fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
-
 	let (mut Facts, Profiles) = Fixture();
 
 	let Extension = &mut Facts.Contributions.Extensions[0];
@@ -338,23 +324,19 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 	Extension.ImplicitActivationEvents = vec![
 		String::from("onCommand:test.cmd"),
-
 		String::from("onTerminalProfile:extension.js-debug.debugTerminal"),
 	];
 
 	Extension.NormalizedActivationEvents = vec![
 		String::from("onCommand:test.cmd"),
-
 		String::from("onDebugResolve:node"),
-
 		String::from("onTerminalProfile:extension.js-debug.debugTerminal"),
-
 		String::from("onUri:test.ext"),
 	];
 
 	let Graph = Compute::Fn(&Facts, &Profiles).Graph;
 
-	let Event = |Name:&str| {
+	let Event = |Name: &str| {
 		Graph
 			.ActivationEvents
 			.iter()
@@ -370,7 +352,6 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 	assert!(
 		Event("onUri:test.ext").Declared,
-
 		"declared `onUri` normalizes to the scoped event"
 	);
 
@@ -381,18 +362,17 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 #[test]
 fn does_not_rederive_activation_events_from_contribution_projections() {
-
 	let (mut Facts, Profiles) = Fixture();
 
 	let Extension = &mut Facts.Contributions.Extensions[0];
 
 	Extension.Languages = vec![::ContributionGraph::Facts::ManifestLanguage {
-		ID:String::from("lang.bare"),
+		ID: String::from("lang.bare"),
 		..Default::default()
 	}];
 
 	Extension.Views = vec![::ContributionGraph::Facts::ManifestView {
-		ID:String::from("view.a"),
+		ID: String::from("view.a"),
 		..Default::default()
 	}];
 
@@ -406,7 +386,6 @@ fn does_not_rederive_activation_events_from_contribution_projections() {
 			.ActivationEvents
 			.iter()
 			.any(|Each| Each.Event == "onLanguage:lang.bare"),
-
 		"Rest omits onLanguage without a language configuration; the graph must not add it back"
 	);
 
@@ -415,14 +394,12 @@ fn does_not_rederive_activation_events_from_contribution_projections() {
 			.ActivationEvents
 			.iter()
 			.any(|Each| Each.Event == "onView:view.a"),
-
 		"Rest is the single owner of implicit activation-event normalization"
 	);
 }
 
 #[test]
 fn liveness_counts_follow_the_profile_gates() {
-
 	let (Facts, Profiles) = Fixture();
 
 	let Computed = Compute::Fn(&Facts, &Profiles);
@@ -458,7 +435,6 @@ fn liveness_counts_follow_the_profile_gates() {
 
 #[test]
 fn digest_is_deterministic_and_changes_with_input() {
-
 	let (Facts, Profiles) = Fixture();
 
 	let First = Compute::Fn(&Facts, &Profiles).Graph;
@@ -472,10 +448,10 @@ fn digest_is_deterministic_and_changes_with_input() {
 	let mut Changed = Facts;
 
 	Changed.Contributions.ContextKeys.push(SourceContextKey {
-		ID:String::from("anotherKey"),
-		Module:String::from("vs/workbench/foo.ts"),
-		Line:20,
-		References:1,
+		ID: String::from("anotherKey"),
+		Module: String::from("vs/workbench/foo.ts"),
+		Line: 20,
+		References: 1,
 	});
 
 	let Third = Compute::Fn(&Changed, &Profiles).Graph;
@@ -483,11 +459,10 @@ fn digest_is_deterministic_and_changes_with_input() {
 	assert_ne!(First.Digest, Third.Digest);
 }
 
-fn _Unused(_:Graph) {}
+fn _Unused(_: Graph) {}
 
 #[test]
 fn compact_liveness_projection_is_small_and_profile_only() {
-
 	let (Facts, Profiles) = Fixture();
 
 	let Graph = Compute::Fn(&Facts, &Profiles).Graph;
@@ -504,7 +479,6 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(
 		Compact.contains("while (Low <= High)"),
-
 		"profile lookup must binary-search the sorted PROFILES table"
 	);
 
@@ -512,7 +486,6 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(
 		!Compact.contains("PROFILES.find("),
-
 		"profile lookup must not linearly scan PROFILES"
 	);
 
@@ -522,30 +495,23 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(
 		Compact.contains("const LivenessStrings: readonly string[] = ["),
-
 		"compact liveness projection shares one string pool"
 	);
 
 	assert!(
 		!Compact.contains("\"LiveCommands\":"),
-
 		"compact liveness projection must not carry per-row field names"
 	);
 
 	for Table in [
 		"export const COMMANDS",
-
 		"export const MODULES",
-
 		"export const EXTENSIONS",
-
 		"export const ORPHANS",
-
 		"export function IsLive(",
 	] {
 		assert!(
 			!Compact.contains(Table),
-
 			"compact liveness projection must not carry `{Table}`"
 		);
 	}
@@ -560,95 +526,78 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	for Table in [
 		"export const COMMANDS",
-
 		"export const MODULES",
-
 		"export const EXTENSIONS",
-
 		"export const ORPHANS",
-
 		"export function IsLive(",
 	] {
 		assert!(
 			!Full.contains(Table),
-
 			"full projection must not compile in row table `{Table}`"
 		);
 	}
 }
 
-fn Candidate(Kind:&str, ID:&str, Confidence:&str) -> PruneCandidate {
-
+fn Candidate(Kind: &str, ID: &str, Confidence: &str) -> PruneCandidate {
 	PruneCandidate {
-		Kind:String::from(Kind),
+		Kind: String::from(Kind),
 
-		ID:String::from(ID),
+		ID: String::from(ID),
 
-		Reason:String::from("test"),
+		Reason: String::from("test"),
 
-		Confidence:String::from(Confidence),
+		Confidence: String::from(Confidence),
 	}
 }
 
 #[test]
 fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
-
 {
-
 	let Graph = Graph {
-		Digest:String::from("graph-digest"),
+		Digest: String::from("graph-digest"),
 
-		PruneCandidates:vec![
+		PruneCandidates: vec![
 			Candidate("WorkbenchModule", "vs/dead/orphan.ts", "High"),
-
 			Candidate("WorkbenchModule", "vs/dead/other.tsx", "High"),
-
 			Candidate(
 				"WorkbenchModule",
-
 				"vs/workbench/workbench.desktop.main.ts",
-
 				"High",
 			),
-
 			Candidate("WorkbenchModule", "extensions/foo/bar.ts", "High"),
-
 			Candidate("WorkbenchModule", "vs/workbench/imported.ts", "High"),
-
 			Candidate("WorkbenchModule", "vs/workbench/live.ts", "High"),
-
 			Candidate("Command", "dead.cmd", "Review"),
 		],
 
-		WorkbenchModules:vec![
+		WorkbenchModules: vec![
 			ModuleNode {
-				Module:String::from("vs/workbench/imported.ts"),
+				Module: String::from("vs/workbench/imported.ts"),
 
-				ReachableIn:vec![String::from("common")],
+				ReachableIn: vec![String::from("common")],
 
-				ImportedBy:vec![String::from(
+				ImportedBy: vec![String::from(
 					"vs/workbench/workbench.desktop.main.ts",
 				)],
 
-				FactRefs:2,
+				FactRefs: 2,
 
-				LiveProfiles:1,
+				LiveProfiles: 1,
 
-				Orphan:false,
+				Orphan: false,
 			},
-
 			ModuleNode {
-				Module:String::from("vs/workbench/live.ts"),
+				Module: String::from("vs/workbench/live.ts"),
 
-				ReachableIn:vec![String::from("common")],
+				ReachableIn: vec![String::from("common")],
 
-				ImportedBy:Vec::new(),
+				ImportedBy: Vec::new(),
 
-				FactRefs:1,
+				FactRefs: 1,
 
-				LiveProfiles:1,
+				LiveProfiles: 1,
 
-				Orphan:false,
+				Orphan: false,
 			},
 		],
 		..Default::default()
@@ -664,7 +613,7 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 	assert_eq!(Plan.GraphDigest, "graph-digest");
 
-	let Row = |ID:&str| {
+	let Row = |ID: &str| {
 		Plan.Rows
 			.iter()
 			.find(|Each| Each.Module == ID)
@@ -681,7 +630,6 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 	assert_eq!(
 		Row("vs/workbench/workbench.desktop.main.ts").Reason,
-
 		"required-entry"
 	);
 
@@ -689,7 +637,6 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 	assert_eq!(
 		Row("vs/workbench/imported.ts").Reason,
-
 		"imported-by-workbench-module"
 	);
 
@@ -709,7 +656,6 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 	assert!(
 		Rendered.contains(&format!(
 			"pub const PLAN_DIGEST:&str = {:?};",
-
 			Plan.Digest
 		))
 	);
@@ -725,13 +671,10 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 #[test]
 fn dce_plan_rejects_tampered_rows() {
-
 	let Graph = Graph {
-		PruneCandidates:vec![Candidate(
+		PruneCandidates: vec![Candidate(
 			"WorkbenchModule",
-
 			"vs/dead/orphan.ts",
-
 			"High",
 		)],
 		..Default::default()
@@ -758,7 +701,6 @@ fn dce_plan_rejects_tampered_rows() {
 
 #[test]
 fn Validate_Hooks_Refuse_Empty_Edge_And_Finding_Fields() {
-
 	let Edge = ::ContributionGraph::Model::Edge {
 		From: String::new(),
 
@@ -789,5 +731,7 @@ fn Validate_Hooks_Refuse_Empty_Edge_And_Finding_Fields() {
 		Subject: None,
 	};
 
-	assert!(::ContributionGraph::Model::Validate_GraphFinding(&Finding).is_err());
+	assert!(
+		::ContributionGraph::Model::Validate_GraphFinding(&Finding).is_err()
+	);
 }

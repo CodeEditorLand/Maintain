@@ -11,13 +11,12 @@
 
 /// Composition rows.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Contract::Composition::Read(&Path)? {
 		println!("{:<16} {}", Each.ID, Each.Capabilities.join(", "));
 	}

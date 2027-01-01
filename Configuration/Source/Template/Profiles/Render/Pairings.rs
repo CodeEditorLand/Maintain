@@ -5,8 +5,7 @@
 /// # Errors
 ///
 /// Returns an error when the TOML document cannot be rendered.
-pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
-
+pub fn Fn(Profiles: &[Resolved]) -> Result<String, String> {
 	let mut Document = DocumentMut::new();
 
 	Document.insert("version", value(1_i64));
@@ -22,10 +21,8 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 
 		Pair.insert(
 			"config",
-
 			value(format!(
 				".config/land/generated/profiles/{}.toml",
-
 				Profile.Name
 			)),
 		);
@@ -34,7 +31,6 @@ pub fn Fn(Profiles:&[Resolved]) -> Result<String, String> {
 
 		Pair.insert(
 			"check_alias",
-
 			value(format!("land-check-{}", Profile.Name)),
 		);
 

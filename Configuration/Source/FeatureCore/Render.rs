@@ -17,8 +17,8 @@
 //!   `STRINGS` pool with `u16` columns, deduped shared slice tables for
 //!   profiles/flavors, capability values, capability pairs, enabled/inactive
 //!   index lists and Cargo feature lists, and const builders that reconstruct
-//!   the public `FEATURES`/`CAPABILITIES`/`PROFILES` slices; sorted index tables
-//!   back binary-search `Profile`/`Feature`/`Capability` lookups.
+//!   the public `FEATURES`/`CAPABILITIES`/`PROFILES` slices; sorted index
+//!   tables back binary-search `Profile`/`Feature`/`Capability` lookups.
 //! - `Render_Capability_TS`: the compact Common TypeScript capability/tier
 //!   vocabulary
 //!   (`Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`):
@@ -29,10 +29,10 @@
 //!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), consumed
 //!   through `@codeeditorland/common/Generated/FeatureCore/Runtime.js`; it
 //!   re-exports `Capability.ts` so existing imports keep working without
-//!   duplicating the capability vocabulary.
-//!   The exported profile maps derive from one compact `ProfileRows` table
-//!   backed by shared string, kind, Cargo feature, capability and feature-set
-//!   tables by index, so each profile name and shared value is emitted once.
+//!   duplicating the capability vocabulary. The exported profile maps derive
+//!   from one compact `ProfileRows` table backed by shared string, kind, Cargo
+//!   feature, capability and feature-set tables by index, so each profile name
+//!   and shared value is emitted once.
 //! - `Render_TS`: the Sky defines compatibility projection
 //!   (`Element/Sky/Source/Generated/FeatureCore/Defines.ts`), a re-export of
 //!   the Common runtime capability API (no second per-profile table).
@@ -48,7 +48,6 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::FeatureCore::Model::{
 	Core,
 	FeatureDef,
@@ -64,8 +63,7 @@ use super::{Contract, Resolve};
 /// # Errors
 ///
 /// Returns a message when the core cannot be serialised.
-pub fn Digest_Of(Core:&Core) -> Result<String, String> {
-
+pub fn Digest_Of(Core: &Core) -> Result<String, String> {
 	let mut Copy = Core.clone();
 
 	Copy.Digest.clear();
@@ -77,22 +75,19 @@ pub fn Digest_Of(Core:&Core) -> Result<String, String> {
 }
 
 /// A Rust string literal for deterministic generated text.
-fn R(Text:&str) -> String {
-
+fn R(Text: &str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| String::from("\"\""))
 }
 
 /// The `ReactorFeature` / `NonReactorFeature` Cargo-feature selectors of one
 /// registry row.
-fn Selectors(Row:&FeatureRow) -> (&'static str, &'static str) {
-
+fn Selectors(Row: &FeatureRow) -> (&'static str, &'static str) {
 	if Resolve::Is_Reactor_Feature(Row) { (Row.ID, "") } else { ("", Row.ID) }
 }
 
 /// A Rust expression for one implementation string: the shared defaults
 /// reference the generated constants so each long literal appears once.
-fn Implementation_Expression(Text:&str) -> String {
-
+fn Implementation_Expression(Text: &str) -> String {
 	if Text == ::FeatureCore::Model::Shim_Non_Reactor {
 		String::from("SHIM_NON_REACTOR")
 	} else if Text == ::FeatureCore::Model::Shim_Reactor {
@@ -108,19 +103,17 @@ fn Implementation_Expression(Text:&str) -> String {
 
 /// Shared string pool for the compact generated Rust row tables.
 struct String_Pool {
+	Entries: Vec<String>,
 
-	Entries:Vec<String>,
-
-	Index:BBTreeMap<String, u16>,
+	Index: BBTreeMap<String, u16>,
 }
 
 impl String_Pool {
-
 	fn New() -> Self {
-		String_Pool { Entries:Vec::new(), Index:BBTreeMap::new() }
+		String_Pool { Entries: Vec::new(), Index: BBTreeMap::new() }
 	}
 
-	fn Intern(&mut self, Value:&str) -> u16 {
+	fn Intern(&mut self, Value: &str) -> u16 {
 		if let Some(Index) = self.Index.get(Value) {
 			return *Index;
 		}
@@ -154,9 +147,9 @@ impl String_Pool {
 }
 
 /// Intern one `&'static [&'static str]` list and return its `u16` index.
-fn Unique_Strings(Table:&mut Vec<Vec<String>>, Values:&[String]) -> u16 {
-
-	if let Some(Index) = Table.iter().position(|Each| Each.as_slice() == Values) {
+fn Unique_Strings(Table: &mut Vec<Vec<String>>, Values: &[String]) -> u16 {
+	if let Some(Index) = Table.iter().position(|Each| Each.as_slice() == Values)
+	{
 		return Index as u16;
 	}
 
@@ -172,9 +165,9 @@ fn Unique_Strings(Table:&mut Vec<Vec<String>>, Values:&[String]) -> u16 {
 }
 
 /// Intern one `&'static [u8]` list and return its `u16` index.
-fn Unique_Bytes(Table:&mut Vec<Vec<u8>>, Values:&[u8]) -> u16 {
-
-	if let Some(Index) = Table.iter().position(|Each| Each.as_slice() == Values) {
+fn Unique_Bytes(Table: &mut Vec<Vec<u8>>, Values: &[u8]) -> u16 {
+	if let Some(Index) = Table.iter().position(|Each| Each.as_slice() == Values)
+	{
 		return Index as u16;
 	}
 
@@ -191,20 +184,17 @@ fn Unique_Bytes(Table:&mut Vec<Vec<u8>>, Values:&[u8]) -> u16 {
 
 /// Intern one capability pair list and return its `u16` index.
 fn Unique_Pairs(
-	Table:&mut Vec<Vec<(String, String)>>,
+	Table: &mut Vec<Vec<(String, String)>>,
 
-	Values:&BBTreeMap<String, String>,
+	Values: &BBTreeMap<String, String>,
 ) -> u16 {
-
-	let Row:Vec<(String, String)> = Values
+	let Row: Vec<(String, String)> = Values
 		.iter()
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
 		.collect();
 
-	if let Some(Index) = Table
-		.iter()
-		.position(|Each| Each.as_slice() == Row.as_slice())
-
+	if let Some(Index) =
+		Table.iter().position(|Each| Each.as_slice() == Row.as_slice())
 	{
 		return Index as u16;
 	}
@@ -221,12 +211,12 @@ fn Unique_Pairs(
 }
 
 /// Emit one packed `u16` column constant.
-fn Column(Name:&str, Values:&[u16]) -> String {
-
+fn Column(Name: &str, Values: &[u16]) -> String {
 	let mut Out = format!("const {Name}:&[u16] = &[\n");
 
 	for Chunk in Values.chunks(32) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let Line: Vec<String> =
+			Chunk.iter().map(|Each| Each.to_string()).collect();
 
 		let _ = writeln!(Out, "\t{},", Line.join(", "));
 	}
@@ -237,14 +227,11 @@ fn Column(Name:&str, Values:&[u16]) -> String {
 }
 
 /// Emit one shared `&'static [&'static str]` list table.
-fn String_Lists(Name:&str, Table:&[Vec<String>]) -> String {
-
-	let mut Out = format!(
-		"const {Name}:&[&'static [&'static str]] = &[\n"
-	);
+fn String_Lists(Name: &str, Table: &[Vec<String>]) -> String {
+	let mut Out = format!("const {Name}:&[&'static [&'static str]] = &[\n");
 
 	for Row in Table {
-		let Items:Vec<String> = Row.iter().map(|Each| R(Each)).collect();
+		let Items: Vec<String> = Row.iter().map(|Each| R(Each)).collect();
 
 		let _ = writeln!(Out, "\t&[{}],", Items.join(", "));
 	}
@@ -255,12 +242,12 @@ fn String_Lists(Name:&str, Table:&[Vec<String>]) -> String {
 }
 
 /// Emit one shared `&'static [u8]` list table.
-fn Byte_Lists(Name:&str, Table:&[Vec<u8>]) -> String {
-
+fn Byte_Lists(Name: &str, Table: &[Vec<u8>]) -> String {
 	let mut Out = format!("const {Name}:&[&'static [u8]] = &[\n");
 
 	for Row in Table {
-		let Items:Vec<String> = Row.iter().map(|Each| Each.to_string()).collect();
+		let Items: Vec<String> =
+			Row.iter().map(|Each| Each.to_string()).collect();
 
 		let _ = writeln!(Out, "\t&[{}],", Items.join(", "));
 	}
@@ -271,14 +258,13 @@ fn Byte_Lists(Name:&str, Table:&[Vec<u8>]) -> String {
 }
 
 /// Emit one shared capability pair list table.
-fn Pair_Lists(Name:&str, Table:&[Vec<(String, String)>]) -> String {
-
+fn Pair_Lists(Name: &str, Table: &[Vec<(String, String)>]) -> String {
 	let mut Out = format!(
 		"const {Name}:&[&'static [(&'static str, &'static str)]] = &[\n"
 	);
 
 	for Row in Table {
-		let Items:Vec<String> = Row
+		let Items: Vec<String> = Row
 			.iter()
 			.map(|(Key, Value)| format!("({}, {})", R(Key), R(Value)))
 			.collect();
@@ -292,13 +278,11 @@ fn Pair_Lists(Name:&str, Table:&[Vec<(String, String)>]) -> String {
 }
 
 /// The shared active-path implementation and availability of one registry row.
-fn Runtime_Fields(Owner:&str, ID:&str) -> (&'static str, &'static str) {
-
+fn Runtime_Fields(Owner: &str, ID: &str) -> (&'static str, &'static str) {
 	match Registry_Row(Owner, ID) {
 		Some(Row) => {
 			(
 				Resolve::Implementation_Of(Row),
-
 				Resolve::Availability_Of(Row).Key(),
 			)
 		},
@@ -312,16 +296,15 @@ fn Runtime_Fields(Owner:&str, ID:&str) -> (&'static str, &'static str) {
 /// the row the generated `Features(Profile)` resolver reconstructs from
 /// `FeatureDef`, so the compact representation cannot change runtime behavior.
 pub(super) fn Compact_Profile(
-	Core:&Core,
+	Core: &Core,
 
-	Snapshot:&FeatureSnapshot,
+	Snapshot: &FeatureSnapshot,
 
-	Index_Of:&BBTreeMap<String, u8>,
+	Index_Of: &BBTreeMap<String, u8>,
 ) -> (Vec<u8>, Vec<u8>) {
+	let mut Enabled: Vec<u8> = Vec::new();
 
-	let mut Enabled:Vec<u8> = Vec::new();
-
-	let mut Inactive:Vec<u8> = Vec::new();
+	let mut Inactive: Vec<u8> = Vec::new();
 
 	for Feature in Snapshot.Features.iter().filter(|Each| Each.Enabled) {
 		let Key = format!("{}::{}", Feature.Owner, Feature.ID);
@@ -332,7 +315,6 @@ pub(super) fn Compact_Profile(
 			None => {
 				panic!(
 					"feature `{}` ({}) enabled in profile `{}` is not in the feature registry",
-
 					Feature.ID, Feature.Owner, Snapshot.Profile
 				)
 			},
@@ -344,7 +326,6 @@ pub(super) fn Compact_Profile(
 			None => {
 				panic!(
 					"feature `{}` ({}) index {Index} is outside the feature registry",
-
 					Feature.ID, Feature.Owner
 				)
 			},
@@ -373,14 +354,12 @@ pub(super) fn Compact_Profile(
 		if Feature.ID != Def.ID
 			|| Feature.Owner != Def.Owner
 			|| Feature.Strategy.Key() != Def.Strategy.Key()
-
 			|| Feature.Availability.Key() != Expected_Availability
 			|| Feature.Implementation != Implementation
 			|| Feature.Reason != Expected_Reason
 		{
 			panic!(
 				"profile `{}` feature `{}` ({}) does not round-trip through the compact FeatureDef row",
-
 				Snapshot.Profile, Feature.ID, Feature.Owner
 			);
 		}
@@ -396,35 +375,34 @@ pub(super) fn Compact_Profile(
 }
 
 /// Render the generated runtime Rust table.
-pub fn Render_Rust(Core:&Core) -> String {
-
+pub fn Render_Rust(Core: &Core) -> String {
 	let mut Pool = String_Pool::New();
 
-	let mut Feature_ID:Vec<u16> = Vec::new();
+	let mut Feature_ID: Vec<u16> = Vec::new();
 
-	let mut Feature_Owner:Vec<u16> = Vec::new();
+	let mut Feature_Owner: Vec<u16> = Vec::new();
 
-	let mut Feature_Domain:Vec<u16> = Vec::new();
+	let mut Feature_Domain: Vec<u16> = Vec::new();
 
-	let mut Feature_Strategy:Vec<u16> = Vec::new();
+	let mut Feature_Strategy: Vec<u16> = Vec::new();
 
-	let mut Feature_Reactor_Feature:Vec<u16> = Vec::new();
+	let mut Feature_Reactor_Feature: Vec<u16> = Vec::new();
 
-	let mut Feature_Non_Reactor_Feature:Vec<u16> = Vec::new();
+	let mut Feature_Non_Reactor_Feature: Vec<u16> = Vec::new();
 
-	let mut Feature_Implementation:Vec<u16> = Vec::new();
+	let mut Feature_Implementation: Vec<u16> = Vec::new();
 
-	let mut Feature_Availability:Vec<u16> = Vec::new();
+	let mut Feature_Availability: Vec<u16> = Vec::new();
 
-	let mut Feature_Profiles_Column:Vec<u16> = Vec::new();
+	let mut Feature_Profiles_Column: Vec<u16> = Vec::new();
 
-	let mut Feature_Flavors_Column:Vec<u16> = Vec::new();
+	let mut Feature_Flavors_Column: Vec<u16> = Vec::new();
 
-	let mut Feature_Summary:Vec<u16> = Vec::new();
+	let mut Feature_Summary: Vec<u16> = Vec::new();
 
-	let mut Feature_Profiles:Vec<Vec<String>> = Vec::new();
+	let mut Feature_Profiles: Vec<Vec<String>> = Vec::new();
 
-	let mut Feature_Flavors:Vec<Vec<String>> = Vec::new();
+	let mut Feature_Flavors: Vec<Vec<String>> = Vec::new();
 
 	for Def in &Core.Features {
 		let Row = Registry_Row(&Def.Owner, &Def.ID);
@@ -439,7 +417,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 			Some(Row) => {
 				(
 					Resolve::Implementation_Of(Row),
-
 					Resolve::Availability_Of(Row).Key(),
 				)
 			},
@@ -463,26 +440,28 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Feature_Availability.push(Pool.Intern(Availability));
 
-		Feature_Profiles_Column.push(Unique_Strings(&mut Feature_Profiles, &Def.Profiles));
+		Feature_Profiles_Column
+			.push(Unique_Strings(&mut Feature_Profiles, &Def.Profiles));
 
-		Feature_Flavors_Column.push(Unique_Strings(&mut Feature_Flavors, &Def.Flavors));
+		Feature_Flavors_Column
+			.push(Unique_Strings(&mut Feature_Flavors, &Def.Flavors));
 
 		Feature_Summary.push(Pool.Intern(&Def.Summary));
 	}
 
-	let mut Capability_ID:Vec<u16> = Vec::new();
+	let mut Capability_ID: Vec<u16> = Vec::new();
 
-	let mut Capability_Name:Vec<u16> = Vec::new();
+	let mut Capability_Name: Vec<u16> = Vec::new();
 
-	let mut Capability_Domain:Vec<u16> = Vec::new();
+	let mut Capability_Domain: Vec<u16> = Vec::new();
 
-	let mut Capability_Default:Vec<u16> = Vec::new();
+	let mut Capability_Default: Vec<u16> = Vec::new();
 
-	let mut Capability_Strategy:Vec<u16> = Vec::new();
+	let mut Capability_Strategy: Vec<u16> = Vec::new();
 
-	let mut Capability_Values_Column:Vec<u16> = Vec::new();
+	let mut Capability_Values_Column: Vec<u16> = Vec::new();
 
-	let mut Capability_Values:Vec<Vec<String>> = Vec::new();
+	let mut Capability_Values: Vec<Vec<String>> = Vec::new();
 
 	for Def in &Core.Capabilities {
 		Capability_ID.push(Pool.Intern(&Def.ID));
@@ -493,18 +472,18 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Capability_Default.push(Pool.Intern(&Def.Default));
 
-		Capability_Values_Column.push(Unique_Strings(&mut Capability_Values, &Def.Values));
+		Capability_Values_Column
+			.push(Unique_Strings(&mut Capability_Values, &Def.Values));
 
 		Capability_Strategy.push(Pool.Intern(Def.Strategy.Key()));
 	}
 
-	let mut Index_Of:BBTreeMap<String, u8> = BBTreeMap::new();
+	let mut Index_Of: BBTreeMap<String, u8> = BBTreeMap::new();
 
 	for (Index, Def) in Core.Features.iter().enumerate() {
 		if Index > u8::MAX as usize {
 			panic!(
 				"feature `{}` ({}) index {Index} exceeds the compact u8 feature-index range",
-
 				Def.ID, Def.Owner
 			);
 		}
@@ -512,39 +491,39 @@ pub fn Render_Rust(Core:&Core) -> String {
 		Index_Of.insert(format!("{}::{}", Def.Owner, Def.ID), Index as u8);
 	}
 
-	let mut Profile_Name:Vec<u16> = Vec::new();
+	let mut Profile_Name: Vec<u16> = Vec::new();
 
-	let mut Profile_Base:Vec<u16> = Vec::new();
+	let mut Profile_Base: Vec<u16> = Vec::new();
 
-	let mut Profile_Flavor:Vec<u16> = Vec::new();
+	let mut Profile_Flavor: Vec<u16> = Vec::new();
 
-	let mut Profile_Shell:Vec<u16> = Vec::new();
+	let mut Profile_Shell: Vec<u16> = Vec::new();
 
-	let mut Profile_Workbench:Vec<u16> = Vec::new();
+	let mut Profile_Workbench: Vec<u16> = Vec::new();
 
-	let mut Profile_Extension_Host:Vec<u16> = Vec::new();
+	let mut Profile_Extension_Host: Vec<u16> = Vec::new();
 
-	let mut Profile_Transport:Vec<u16> = Vec::new();
+	let mut Profile_Transport: Vec<u16> = Vec::new();
 
-	let mut Profile_Cargo_Profile:Vec<u16> = Vec::new();
+	let mut Profile_Cargo_Profile: Vec<u16> = Vec::new();
 
-	let mut Profile_Reactor:Vec<bool> = Vec::new();
+	let mut Profile_Reactor: Vec<bool> = Vec::new();
 
-	let mut Profile_Enabled_Column:Vec<u16> = Vec::new();
+	let mut Profile_Enabled_Column: Vec<u16> = Vec::new();
 
-	let mut Profile_Inactive_Column:Vec<u16> = Vec::new();
+	let mut Profile_Inactive_Column: Vec<u16> = Vec::new();
 
-	let mut Profile_Capabilities_Column:Vec<u16> = Vec::new();
+	let mut Profile_Capabilities_Column: Vec<u16> = Vec::new();
 
-	let mut Profile_Cargo_Features_Column:Vec<u16> = Vec::new();
+	let mut Profile_Cargo_Features_Column: Vec<u16> = Vec::new();
 
-	let mut Profile_Enabled:Vec<Vec<u8>> = Vec::new();
+	let mut Profile_Enabled: Vec<Vec<u8>> = Vec::new();
 
-	let mut Profile_Inactive:Vec<Vec<u8>> = Vec::new();
+	let mut Profile_Inactive: Vec<Vec<u8>> = Vec::new();
 
-	let mut Profile_Capabilities:Vec<Vec<(String, String)>> = Vec::new();
+	let mut Profile_Capabilities: Vec<Vec<(String, String)>> = Vec::new();
 
-	let mut Profile_Cargo_Features:Vec<Vec<String>> = Vec::new();
+	let mut Profile_Cargo_Features: Vec<Vec<String>> = Vec::new();
 
 	for Snapshot in &Core.Profiles {
 		Profile_Name.push(Pool.Intern(&Snapshot.Profile));
@@ -567,13 +546,21 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		let (Enabled, Inactive) = Compact_Profile(Core, Snapshot, &Index_Of);
 
-		Profile_Enabled_Column.push(Unique_Bytes(&mut Profile_Enabled, &Enabled));
+		Profile_Enabled_Column
+			.push(Unique_Bytes(&mut Profile_Enabled, &Enabled));
 
-		Profile_Inactive_Column.push(Unique_Bytes(&mut Profile_Inactive, &Inactive));
+		Profile_Inactive_Column
+			.push(Unique_Bytes(&mut Profile_Inactive, &Inactive));
 
-		Profile_Capabilities_Column.push(Unique_Pairs(&mut Profile_Capabilities, &Snapshot.Capabilities));
+		Profile_Capabilities_Column.push(Unique_Pairs(
+			&mut Profile_Capabilities,
+			&Snapshot.Capabilities,
+		));
 
-		Profile_Cargo_Features_Column.push(Unique_Strings(&mut Profile_Cargo_Features, &Snapshot.CargoFeatures));
+		Profile_Cargo_Features_Column.push(Unique_Strings(
+			&mut Profile_Cargo_Features,
+			&Snapshot.CargoFeatures,
+		));
 	}
 
 	let Feature_Count = Core.Features.len();
@@ -582,7 +569,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let Profile_Count = Core.Profiles.len();
 
-	let mut Feature_Order:Vec<usize> = (0..Feature_Count).collect();
+	let mut Feature_Order: Vec<usize> = (0..Feature_Count).collect();
 
 	Feature_Order.sort_by(|Left, Right| {
 		Core.Features[*Left]
@@ -591,9 +578,10 @@ pub fn Render_Rust(Core:&Core) -> String {
 			.then_with(|| Left.cmp(Right))
 	});
 
-	let Feature_Index:Vec<u16> = Feature_Order.iter().map(|Each| *Each as u16).collect();
+	let Feature_Index: Vec<u16> =
+		Feature_Order.iter().map(|Each| *Each as u16).collect();
 
-	let mut Capability_Order:Vec<usize> = (0..Capability_Count).collect();
+	let mut Capability_Order: Vec<usize> = (0..Capability_Count).collect();
 
 	Capability_Order.sort_by(|Left, Right| {
 		Core.Capabilities[*Left]
@@ -602,9 +590,10 @@ pub fn Render_Rust(Core:&Core) -> String {
 			.then_with(|| Left.cmp(Right))
 	});
 
-	let Capability_Index:Vec<u16> = Capability_Order.iter().map(|Each| *Each as u16).collect();
+	let Capability_Index: Vec<u16> =
+		Capability_Order.iter().map(|Each| *Each as u16).collect();
 
-	let mut Profile_Order:Vec<usize> = (0..Profile_Count).collect();
+	let mut Profile_Order: Vec<usize> = (0..Profile_Count).collect();
 
 	Profile_Order.sort_by(|Left, Right| {
 		Core.Profiles[*Left]
@@ -613,7 +602,8 @@ pub fn Render_Rust(Core:&Core) -> String {
 			.then_with(|| Left.cmp(Right))
 	});
 
-	let Profile_Index:Vec<u16> = Profile_Order.iter().map(|Each| *Each as u16).collect();
+	let Profile_Index: Vec<u16> =
+		Profile_Order.iter().map(|Each| *Each as u16).collect();
 
 	let mut Tables = String::new();
 
@@ -623,67 +613,36 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	for (Name, Values) in [
 		("FEATURE_ID", &Feature_ID),
-
 		("FEATURE_OWNER", &Feature_Owner),
-
 		("FEATURE_DOMAIN", &Feature_Domain),
-
 		("FEATURE_STRATEGY", &Feature_Strategy),
-
 		("FEATURE_REACTOR_FEATURE", &Feature_Reactor_Feature),
-
 		("FEATURE_NON_REACTOR_FEATURE", &Feature_Non_Reactor_Feature),
-
 		("FEATURE_IMPLEMENTATION", &Feature_Implementation),
-
 		("FEATURE_AVAILABILITY", &Feature_Availability),
-
 		("FEATURE_PROFILES_COLUMN", &Feature_Profiles_Column),
-
 		("FEATURE_FLAVORS_COLUMN", &Feature_Flavors_Column),
-
 		("FEATURE_SUMMARY", &Feature_Summary),
-
 		("CAPABILITY_ID", &Capability_ID),
-
 		("CAPABILITY_NAME", &Capability_Name),
-
 		("CAPABILITY_DOMAIN", &Capability_Domain),
-
 		("CAPABILITY_DEFAULT", &Capability_Default),
-
 		("CAPABILITY_VALUES_COLUMN", &Capability_Values_Column),
-
 		("CAPABILITY_STRATEGY", &Capability_Strategy),
-
 		("PROFILE_NAME", &Profile_Name),
-
 		("PROFILE_BASE", &Profile_Base),
-
 		("PROFILE_FLAVOR", &Profile_Flavor),
-
 		("PROFILE_SHELL", &Profile_Shell),
-
 		("PROFILE_WORKBENCH", &Profile_Workbench),
-
 		("PROFILE_EXTENSION_HOST", &Profile_Extension_Host),
-
 		("PROFILE_TRANSPORT", &Profile_Transport),
-
 		("PROFILE_CARGO_PROFILE", &Profile_Cargo_Profile),
-
 		("PROFILE_ENABLED_COLUMN", &Profile_Enabled_Column),
-
 		("PROFILE_INACTIVE_COLUMN", &Profile_Inactive_Column),
-
 		("PROFILE_CAPABILITIES_COLUMN", &Profile_Capabilities_Column),
-
 		("PROFILE_CARGO_FEATURES_COLUMN", &Profile_Cargo_Features_Column),
-
 		("FEATURE_INDEX", &Feature_Index),
-
 		("CAPABILITY_INDEX", &Capability_Index),
-
 		("PROFILE_INDEX", &Profile_Index),
 	] {
 		Tables.push_str(&Column(Name, Values));
@@ -701,12 +660,16 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	Tables.push_str(&Pair_Lists("PROFILE_CAPABILITIES", &Profile_Capabilities));
 
-	Tables.push_str(&String_Lists("PROFILE_CARGO_FEATURES", &Profile_Cargo_Features));
+	Tables.push_str(&String_Lists(
+		"PROFILE_CARGO_FEATURES",
+		&Profile_Cargo_Features,
+	));
 
 	Tables.push_str("const PROFILE_REACTOR:&[bool] = &[\n");
 
 	for Chunk in Profile_Reactor.chunks(32) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let Line: Vec<String> =
+			Chunk.iter().map(|Each| Each.to_string()).collect();
 
 		let _ = writeln!(Tables, "\t{},", Line.join(", "));
 	}
@@ -715,7 +678,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let _ = write!(
 		Tables,
-
 		"const fn Build_Features() -> [FeatureDef; {Feature_Count}] {{\n\tlet mut Rows:[FeatureDef; {Feature_Count}] = [FeatureDef {{\n\t\tID:\"\",\n\t\tOwner:\"\",\n\t\tDomain:\"\",\n\t\tStrategy:\"\",\n\t\tReactorFeature:\"\",\n\t\tNonReactorFeature:\"\",\n\t\tImplementation:\"\",\n\t\tAvailability:\"\",\n\t\tProfiles:&[],\n\t\tFlavors:&[],\n\t\tSummary:\"\",\n\t}}; {Feature_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Feature_Count} {{\n\t\tRows[Index] = FeatureDef {{\n\t\t\tID:Text(STRINGS, FEATURE_ID, Index),\n\t\t\tOwner:Text(STRINGS, FEATURE_OWNER, Index),\n\t\t\tDomain:Text(STRINGS, FEATURE_DOMAIN, Index),\n\t\t\tStrategy:Text(STRINGS, FEATURE_STRATEGY, Index),\n\t\t\tReactorFeature:Text(STRINGS, FEATURE_REACTOR_FEATURE, Index),\n\t\t\tNonReactorFeature:Text(STRINGS, FEATURE_NON_REACTOR_FEATURE, Index),\n\t\t\tImplementation:Text(STRINGS, FEATURE_IMPLEMENTATION, Index),\n\t\t\tAvailability:Text(STRINGS, FEATURE_AVAILABILITY, Index),\n\t\t\tProfiles:FEATURE_PROFILES[FEATURE_PROFILES_COLUMN[Index] as usize],\n\t\t\tFlavors:FEATURE_FLAVORS[FEATURE_FLAVORS_COLUMN[Index] as usize],\n\t\t\tSummary:Text(STRINGS, FEATURE_SUMMARY, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -723,7 +685,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let _ = write!(
 		Tables,
-
 		"const fn Build_Capabilities() -> [CapabilityDef; {Capability_Count}] {{\n\tlet mut Rows:[CapabilityDef; {Capability_Count}] = [CapabilityDef {{\n\t\tID:\"\",\n\t\tName:\"\",\n\t\tDomain:\"\",\n\t\tDefault:\"\",\n\t\tValues:&[],\n\t\tStrategy:\"\",\n\t}}; {Capability_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Capability_Count} {{\n\t\tRows[Index] = CapabilityDef {{\n\t\t\tID:Text(STRINGS, CAPABILITY_ID, Index),\n\t\t\tName:Text(STRINGS, CAPABILITY_NAME, Index),\n\t\t\tDomain:Text(STRINGS, CAPABILITY_DOMAIN, Index),\n\t\t\tDefault:Text(STRINGS, CAPABILITY_DEFAULT, Index),\n\t\t\tValues:CAPABILITY_VALUES[CAPABILITY_VALUES_COLUMN[Index] as usize],\n\t\t\tStrategy:Text(STRINGS, CAPABILITY_STRATEGY, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -731,7 +692,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let _ = write!(
 		Tables,
-
 		"const fn Build_Profiles() -> [ProfileSnapshot; {Profile_Count}] {{\n\tlet mut Rows:[ProfileSnapshot; {Profile_Count}] = [ProfileSnapshot {{\n\t\tName:\"\",\n\t\tBase:\"\",\n\t\tFlavor:\"\",\n\t\tShell:\"\",\n\t\tWorkbench:\"\",\n\t\tExtensionHost:\"\",\n\t\tTransport:\"\",\n\t\tReactor:false,\n\t\tCargoProfile:\"\",\n\t\tEnabled:&[],\n\t\tInactive:&[],\n\t\tCapabilities:&[],\n\t\tCargoFeatures:&[],\n\t}}; {Profile_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Profile_Count} {{\n\t\tRows[Index] = ProfileSnapshot {{\n\t\t\tName:Text(STRINGS, PROFILE_NAME, Index),\n\t\t\tBase:Text(STRINGS, PROFILE_BASE, Index),\n\t\t\tFlavor:Text(STRINGS, PROFILE_FLAVOR, Index),\n\t\t\tShell:Text(STRINGS, PROFILE_SHELL, Index),\n\t\t\tWorkbench:Text(STRINGS, PROFILE_WORKBENCH, Index),\n\t\t\tExtensionHost:Text(STRINGS, PROFILE_EXTENSION_HOST, Index),\n\t\t\tTransport:Text(STRINGS, PROFILE_TRANSPORT, Index),\n\t\t\tReactor:PROFILE_REACTOR[Index],\n\t\t\tCargoProfile:Text(STRINGS, PROFILE_CARGO_PROFILE, Index),\n\t\t\tEnabled:PROFILE_ENABLED[PROFILE_ENABLED_COLUMN[Index] as usize],\n\t\t\tInactive:PROFILE_INACTIVE[PROFILE_INACTIVE_COLUMN[Index] as usize],\n\t\t\tCapabilities:PROFILE_CAPABILITIES[PROFILE_CAPABILITIES_COLUMN[Index] as usize],\n\t\t\tCargoFeatures:PROFILE_CARGO_FEATURES[PROFILE_CARGO_FEATURES_COLUMN[Index] as usize],\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
@@ -757,52 +717,36 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let Implementations = format!(
 		"pub const SHIM_NON_REACTOR:&str = {};\npub const SHIM_REACTOR:&str = {};\npub const HOST_NON_REACTOR:&str = {};\npub const HOST_REACTOR:&str = {};\n",
-
 		R(::FeatureCore::Model::Shim_Non_Reactor),
-
 		R(::FeatureCore::Model::Shim_Reactor),
-
 		R(::FeatureCore::Model::Host_Non_Reactor),
-
 		R(::FeatureCore::Model::Host_Reactor),
 	);
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
-
 		&[
 			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
-
 			("SCHEMA_TEXT", Schema_Text),
-
 			("SCHEMA", Schema.as_str()),
-
 			("PROFILE_COUNT", Profile_Count.as_str()),
-
 			("FEATURE_COUNT", Feature_Count.as_str()),
-
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
-
 			("IMPLEMENTATIONS", Implementations.as_str()),
-
 			("TABLES", Tables.as_str()),
-
 			("RUNTIME", Runtime.as_str()),
-
 			("REPORT_ORDER", Report_Order.as_str()),
 		],
 	)
 }
 
 /// Look up the registry row of one feature by its unique `(Owner, ID)` key.
-fn Registry_Row(Owner:&str, ID:&str) -> Option<&'static FeatureRow> {
-
+fn Registry_Row(Owner: &str, ID: &str) -> Option<&'static FeatureRow> {
 	::FeatureCore::Registry::Find_Feature_Of(Owner, ID)
 }
 
 /// A deterministic Rust identifier for a registry feature ID.
-fn Ident(Text:&str) -> String {
-
+fn Ident(Text: &str) -> String {
 	let mut Out = String::with_capacity(Text.len() + 1);
 
 	for (Index, Character) in Text.chars().enumerate() {
@@ -822,22 +766,17 @@ fn Ident(Text:&str) -> String {
 	}
 
 	if {
-		let Eliminated:&[&str] = &[
+		let Eliminated: &[&str] = &[
 			"as", "async", "await", "break", "const", "continue", "crate",
-
 			"dyn", "else", "enum", "extern", "false", "fn", "for", "if",
-
 			"impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub",
-
 			"ref", "return", "self", "Self", "static", "struct", "super",
-
 			"trait", "true", "type", "unsafe", "use", "where", "while",
 		];
 
 		Eliminated
 	}
 	.contains(&Out.as_str())
-
 	{
 		Out.push('_');
 	}
@@ -846,9 +785,8 @@ fn Ident(Text:&str) -> String {
 }
 
 /// Distinct strings in sorted order.
-fn Unique_Sorted(Values:impl Iterator<Item = String>) -> Vec<String> {
-
-	let mut Out:Vec<String> = Values.collect();
+fn Unique_Sorted(Values: impl Iterator<Item = String>) -> Vec<String> {
+	let mut Out: Vec<String> = Values.collect();
 
 	Out.sort();
 
@@ -858,8 +796,7 @@ fn Unique_Sorted(Values:impl Iterator<Item = String>) -> Vec<String> {
 }
 
 /// A comma-separated list of Rust string literals.
-fn Quoted(Values:&[String]) -> String {
-
+fn Quoted(Values: &[String]) -> String {
 	let mut Out = String::new();
 
 	for (Index, Each) in Values.iter().enumerate() {
@@ -876,9 +813,8 @@ fn Quoted(Values:&[String]) -> String {
 /// Render the typed runtime capability API module embedded in the Rust
 /// projection: compile-time feature constants plus profile/kind/flavor/build
 /// and capability queries.
-fn Runtime_Rust(Core:&Core) -> String {
-
-	let Mountain:Vec<&::FeatureCore::Model::FeatureDef> =
+fn Runtime_Rust(Core: &Core) -> String {
+	let Mountain: Vec<&::FeatureCore::Model::FeatureDef> =
 		Core.Features.iter().filter(|Each| Each.Owner == "Mountain").collect();
 
 	let mut Out = String::new();
@@ -898,11 +834,8 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 		let _ = write!(
 			Out,
-
 			"\t\t/// Compile-time constant for registry feature `{}`.\n\t\tpub const {Name}:bool = cfg!(feature = {});\n",
-
 			Def.ID,
-
 			R(&Def.ID)
 		);
 	}
@@ -1039,33 +972,25 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	let _ = write!(
 		Out,
-
 		"\t\t/// Shell kinds present in the generated snapshots.\n\t\tpub const SHELLS:&[&str] = &[{}];\n\n",
-
 		Quoted(&Shells)
 	);
 
 	let _ = write!(
 		Out,
-
 		"\t\t/// Workbench kinds present in the generated snapshots.\n\t\tpub const WORKBENCHES:&[&str] = &[{}];\n\n",
-
 		Quoted(&Workbenches)
 	);
 
 	let _ = write!(
 		Out,
-
 		"\t\t/// Extension-host kinds present in the generated snapshots.\n\t\tpub const EXTENSION_HOSTS:&[&str] = &[{}];\n\n",
-
 		Quoted(&Extension_Hosts)
 	);
 
 	let _ = write!(
 		Out,
-
 		"\t\t/// Transport kinds present in the generated snapshots.\n\t\tpub const TRANSPORTS:&[&str] = &[{}];\n\n",
-
 		Quoted(&Transports)
 	);
 
@@ -1089,9 +1014,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	let _ = write!(
 		Out,
-
 		"\t\t/// Distinct product flavors present in the generated snapshots.\n\t\tpub const ALL:&[&str] = &[{}];\n\n",
-
 		Quoted(&Flavors)
 	);
 
@@ -1129,8 +1052,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 /// queries. `Runtime.ts` re-exports it so existing imports keep working, and
 /// constant-only consumers (Wind's Tauri main-process tier modules) import it
 /// directly without evaluating the full profile/feature tables.
-pub fn Render_Capability_TS(Core:&Core) -> String {
-
+pub fn Render_Capability_TS(Core: &Core) -> String {
 	let mut Capability_Object = String::new();
 
 	for (Index, Each) in Core.Capabilities.iter().enumerate() {
@@ -1141,11 +1063,12 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 		let _ = write!(Capability_Object, "\t{}: {}", Each.Name, R(&Each.Name));
 	}
 
-	let mut Capability_Domain_Names:Vec<String> = Vec::new();
+	let mut Capability_Domain_Names: Vec<String> = Vec::new();
 
-	let mut Capability_Domain_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Capability_Domain_Index: BBTreeMap<String, usize> =
+		BBTreeMap::new();
 
-	let mut Capability_Domain_Indices:Vec<usize> = Vec::new();
+	let mut Capability_Domain_Indices: Vec<usize> = Vec::new();
 
 	for Each in &Core.Capabilities {
 		let Position = match Capability_Domain_Index.get(&Each.Domain) {
@@ -1185,17 +1108,22 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 		let _ = write!(Capability_Domain_Index_Text, "{Each}");
 	}
 
-	let mut Capability_Default_Indices:Vec<usize> = Vec::new();
+	let mut Capability_Default_Indices: Vec<usize> = Vec::new();
 
 	for Each in &Core.Capabilities {
-		let Position = match Each.Values.iter().position(|Allowed| Allowed == &Each.Default) {
+		let Position = match Each
+			.Values
+			.iter()
+			.position(|Allowed| Allowed == &Each.Default)
+		{
 			Some(Position) => Position,
 
-			None => panic!(
-				"capability `{}` default `{}` is not an allowed value",
-
-				Each.Name, Each.Default
-			),
+			None => {
+				panic!(
+					"capability `{}` default `{}` is not an allowed value",
+					Each.Name, Each.Default
+				)
+			},
 		};
 
 		Capability_Default_Indices.push(Position);
@@ -1237,22 +1165,20 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScriptCapability.template"),
-
 		&[
 			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
-
 			("SCHEMA_TEXT", Schema_Text),
-
 			("SCHEMA", Schema.as_str()),
-
 			("CAPABILITY_NAME_OBJECT", Capability_Object.as_str()),
-
 			("CAPABILITY_DOMAIN_NAMES", Capability_Domain_Name_Text.as_str()),
-
-			("CAPABILITY_DOMAIN_INDICES", Capability_Domain_Index_Text.as_str()),
-
-			("CAPABILITY_DEFAULT_INDICES", Capability_Default_Index_Text.as_str()),
-
+			(
+				"CAPABILITY_DOMAIN_INDICES",
+				Capability_Domain_Index_Text.as_str(),
+			),
+			(
+				"CAPABILITY_DEFAULT_INDICES",
+				Capability_Default_Index_Text.as_str(),
+			),
 			("CAPABILITY_VALUE_ROWS", Capability_Value_Rows.as_str()),
 		],
 	)
@@ -1260,13 +1186,12 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 
 /// Intern one shared profile string into the generated profile string pool.
 fn Intern_String(
-	Pool:&mut Vec<String>,
+	Pool: &mut Vec<String>,
 
-	Index:&mut BBTreeMap<String, usize>,
+	Index: &mut BBTreeMap<String, usize>,
 
-	Value:&str,
+	Value: &str,
 ) -> usize {
-
 	if let Some(Found) = Index.get(Value) {
 		return *Found;
 	}
@@ -1282,19 +1207,20 @@ fn Intern_String(
 
 /// Registry feature index of one profile feature identifier.
 fn Feature_Index_Of(
-	Index:&BBTreeMap<String, usize>,
+	Index: &BBTreeMap<String, usize>,
 
-	Profile:&str,
+	Profile: &str,
 
-	ID:&str,
+	ID: &str,
 ) -> usize {
-
 	match Index.get(ID) {
 		Some(Found) => *Found,
 
-		None => panic!(
-			"profile `{Profile}` references feature `{ID}` missing from the feature registry"
-		),
+		None => {
+			panic!(
+				"profile `{Profile}` references feature `{ID}` missing from the feature registry"
+			)
+		},
 	}
 }
 
@@ -1303,9 +1229,8 @@ fn Feature_Index_Of(
 /// The exported profile maps derive in the template from one compact
 /// `ProfileRows` table: each row names a profile once and references the shared
 /// string, kind, Cargo feature, capability and feature-set tables by index.
-pub fn Render_Runtime_TS(Core:&Core) -> String {
-
-	let mut Feature_IDs:Vec<String> = Vec::new();
+pub fn Render_Runtime_TS(Core: &Core) -> String {
+	let mut Feature_IDs: Vec<String> = Vec::new();
 
 	for Each in &Core.Features {
 		if !Feature_IDs.contains(&Each.ID) {
@@ -1319,31 +1244,31 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		let _ = write!(Feature_Name_Rows, "\t{},\n", R(Each));
 	}
 
-	let mut Feature_ID_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Feature_ID_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for (Index, Each) in Feature_IDs.iter().enumerate() {
 		Feature_ID_Index.insert(Each.clone(), Index);
 	}
 
-	let mut Cargo_Feature_Values:Vec<Vec<usize>> = Vec::new();
+	let mut Cargo_Feature_Values: Vec<Vec<usize>> = Vec::new();
 
-	let mut Cargo_Feature_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Cargo_Feature_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Capability_Values:Vec<Vec<(String, String)>> = Vec::new();
+	let mut Capability_Values: Vec<Vec<(String, String)>> = Vec::new();
 
-	let mut Capability_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Capability_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Feature_Values:Vec<Vec<usize>> = Vec::new();
+	let mut Feature_Values: Vec<Vec<usize>> = Vec::new();
 
-	let mut Feature_Set_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Feature_Set_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Kind_Values:Vec<(String, String, String, String)> = Vec::new();
+	let mut Kind_Values: Vec<(String, String, String, String)> = Vec::new();
 
-	let mut Kind_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Kind_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Strings:Vec<String> = Vec::new();
+	let mut Strings: Vec<String> = Vec::new();
 
-	let mut String_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut String_Index: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Profile_Rows = String::new();
 
@@ -1366,10 +1291,12 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 	}
 
 	for Snapshot in &Core.Profiles {
-		let Cargo_Features:Vec<usize> = Snapshot
+		let Cargo_Features: Vec<usize> = Snapshot
 			.CargoFeatures
 			.iter()
-			.map(|Each| Feature_Index_Of(&Feature_ID_Index, &Snapshot.Profile, Each))
+			.map(|Each| {
+				Feature_Index_Of(&Feature_ID_Index, &Snapshot.Profile, Each)
+			})
 			.collect();
 
 		let Cargo_Feature_Key = Cargo_Features
@@ -1378,21 +1305,22 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			.collect::<Vec<String>>()
 			.join("\u{1}");
 
-		let Cargo_Feature_Ref = match Cargo_Feature_Index.get(&Cargo_Feature_Key) {
-			Some(Index) => *Index,
+		let Cargo_Feature_Ref =
+			match Cargo_Feature_Index.get(&Cargo_Feature_Key) {
+				Some(Index) => *Index,
 
-			None => {
-				let Index = Cargo_Feature_Values.len();
+				None => {
+					let Index = Cargo_Feature_Values.len();
 
-				Cargo_Feature_Values.push(Cargo_Features);
+					Cargo_Feature_Values.push(Cargo_Features);
 
-				Cargo_Feature_Index.insert(Cargo_Feature_Key, Index);
+					Cargo_Feature_Index.insert(Cargo_Feature_Key, Index);
 
-				Index
-			},
-		};
+					Index
+				},
+			};
 
-		let Capability_Rows:Vec<(String, String)> = Snapshot
+		let Capability_Rows: Vec<(String, String)> = Snapshot
 			.Capabilities
 			.iter()
 			.map(|(Key, Value)| (Key.clone(), Value.clone()))
@@ -1418,11 +1346,13 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			},
 		};
 
-		let Enabled:Vec<usize> = Snapshot
+		let Enabled: Vec<usize> = Snapshot
 			.Features
 			.iter()
 			.filter(|Each| Each.Enabled)
-			.map(|Each| Feature_Index_Of(&Feature_ID_Index, &Snapshot.Profile, &Each.ID))
+			.map(|Each| {
+				Feature_Index_Of(&Feature_ID_Index, &Snapshot.Profile, &Each.ID)
+			})
 			.collect();
 
 		let Enabled_Key = Enabled
@@ -1447,13 +1377,9 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 		let Kind_Key = format!(
 			"{}\u{1}{}\u{1}{}\u{1}{}",
-
 			Snapshot.Shell,
-
 			Snapshot.Workbench,
-
 			Snapshot.ExtensionHost,
-
 			Snapshot.Transport
 		);
 
@@ -1465,11 +1391,8 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 				Kind_Values.push((
 					Snapshot.Shell.clone(),
-
 					Snapshot.Workbench.clone(),
-
 					Snapshot.ExtensionHost.clone(),
-
 					Snapshot.Transport.clone(),
 				));
 
@@ -1479,35 +1402,30 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			},
 		};
 
-		let Base_Ref = Intern_String(&mut Strings, &mut String_Index, &Snapshot.Base);
+		let Base_Ref =
+			Intern_String(&mut Strings, &mut String_Index, &Snapshot.Base);
 
 		let Flavor_Ref =
 			Intern_String(&mut Strings, &mut String_Index, &Snapshot.Flavor);
 
-		let Cargo_Profile_Ref =
-			Intern_String(&mut Strings, &mut String_Index, &Snapshot.CargoProfile);
+		let Cargo_Profile_Ref = Intern_String(
+			&mut Strings,
+			&mut String_Index,
+			&Snapshot.CargoProfile,
+		);
 
 		let _ = write!(Profile_Name_Entries, "\t{},\n", R(&Snapshot.Profile));
 
 		let _ = write!(
 			Profile_Rows,
-
 			"\t[{}, {}, {}, {}, {}, {}, {}, {}],\n",
-
 			Base_Ref,
-
 			Flavor_Ref,
-
 			u8::from(Snapshot.Reactor),
-
 			Kind_Ref,
-
 			Cargo_Profile_Ref,
-
 			Cargo_Feature_Ref,
-
 			Capability_Ref,
-
 			Enabled_Ref,
 		);
 	}
@@ -1517,7 +1435,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 	} else {
 		format!(
 			"const ProfileNameRows: readonly string[] = [\n{}];\n\n",
-
 			Profile_Name_Entries
 		)
 	};
@@ -1527,25 +1444,19 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 	for (Shell, Workbench, Extension_Host, Transport) in &Kind_Values {
 		let Shell_Ref = Intern_String(&mut Strings, &mut String_Index, Shell);
 
-		let Workbench_Ref = Intern_String(&mut Strings, &mut String_Index, Workbench);
+		let Workbench_Ref =
+			Intern_String(&mut Strings, &mut String_Index, Workbench);
 
 		let Extension_Host_Ref =
 			Intern_String(&mut Strings, &mut String_Index, Extension_Host);
 
-		let Transport_Ref = Intern_String(&mut Strings, &mut String_Index, Transport);
+		let Transport_Ref =
+			Intern_String(&mut Strings, &mut String_Index, Transport);
 
 		let _ = write!(
 			Profile_Kind_Rows,
-
 			"\t[{}, {}, {}, {}],\n",
-
-			Shell_Ref,
-
-			Workbench_Ref,
-
-			Extension_Host_Ref,
-
-			Transport_Ref
+			Shell_Ref, Workbench_Ref, Extension_Host_Ref, Transport_Ref
 		);
 	}
 
@@ -1575,29 +1486,31 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 				Profile_Capability_Rows.push_str(", ");
 			}
 
-			let Value = match Values.iter().find(|(Key, _)| Key == &Capability.Name) {
-				Some((_, Value)) => Value.as_str(),
+			let Value =
+				match Values.iter().find(|(Key, _)| Key == &Capability.Name) {
+					Some((_, Value)) => Value.as_str(),
 
-				None => panic!(
-					"profile capability set is missing capability `{}`",
-
-					Capability.Name
-				),
-			};
+					None => {
+						panic!(
+							"profile capability set is missing capability `{}`",
+							Capability.Name
+						)
+					},
+				};
 
 			let Value_Index = match Capability
 				.Values
 				.iter()
 				.position(|Allowed| Allowed.as_str() == Value)
-
 			{
 				Some(Position) => Position,
 
-				None => panic!(
-					"profile capability `{}` value `{}` is not allowed by the registry",
-
-					Capability.Name, Value
-				),
+				None => {
+					panic!(
+						"profile capability `{}` value `{}` is not allowed by the registry",
+						Capability.Name, Value
+					)
+				},
 			};
 
 			let _ = write!(Profile_Capability_Rows, "{Value_Index}");
@@ -1606,7 +1519,8 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		Profile_Capability_Rows.push_str("],\n");
 	}
 
-	let mut Capability_Order:Vec<usize> = (0..Core.Capabilities.len()).collect();
+	let mut Capability_Order: Vec<usize> =
+		(0..Core.Capabilities.len()).collect();
 
 	Capability_Order.sort_by(|Left, Right| {
 		Core.Capabilities[*Left].Name.cmp(&Core.Capabilities[*Right].Name)
@@ -1638,7 +1552,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		Profile_Feature_Rows.push_str("],\n");
 	}
 
-	let mut Separator:Option<&str> = None;
+	let mut Separator: Option<&str> = None;
 
 	for Candidate in ["|", "~", "^", ";", ":", ","] {
 		if Strings.iter().all(|Each| !Each.contains(Candidate)) {
@@ -1688,42 +1602,24 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScriptRuntime.template"),
-
 		&[
 			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
-
 			("SCHEMA_TEXT", Schema_Text),
-
 			("SCHEMA", Schema.as_str()),
-
 			("VERSION", Version.as_str()),
-
 			("PROFILE_COUNT", Profile_Count.as_str()),
-
 			("FEATURE_COUNT", Feature_Count.as_str()),
-
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
-
 			("FEATURE_NAME_ROWS", Feature_Name_Rows.as_str()),
-
 			("PROFILE_STRINGS", Profile_Strings.as_str()),
-
 			("PROFILE_KIND_ROWS", Profile_Kind_Rows.as_str()),
-
 			("CARGO_FEATURE_ROWS", Cargo_Feature_Rows.as_str()),
-
 			("PROFILE_CAPABILITY_ROWS", Profile_Capability_Rows.as_str()),
-
 			("CAPABILITY_ORDER", Capability_Order_Text.as_str()),
-
 			("PROFILE_FEATURE_ROWS", Profile_Feature_Rows.as_str()),
-
 			("PROFILE_ROWS", Profile_Rows.as_str()),
-
 			("PROFILE_NAME_ROWS", Profile_Name_Rows.as_str()),
-
 			("PROFILE_NAME_HELPER", Name_Helper),
-
 			("PROFILE_NAME", Name_Expression),
 		],
 	)
@@ -1732,16 +1628,13 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 /// Render the generated Sky TypeScript defines compatibility projection: a
 /// re-export of the Common runtime capability API (one generated projection,
 /// no second per-profile table).
-pub fn Render_TS(Core:&Core) -> String {
-
+pub fn Render_TS(Core: &Core) -> String {
 	let Schema_Text = Core.Schema.as_str();
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
-
 		&[
 			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
-
 			("SCHEMA_TEXT", Schema_Text),
 		],
 	)
@@ -1749,44 +1642,39 @@ pub fn Render_TS(Core:&Core) -> String {
 
 /// Fill the canonical `Land.Certificate/1` provenance fields from the core.
 pub fn Stamp(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Core:&Core,
+	Core: &Core,
 
-	Certificate:&mut Hosted::Derivation::Certificate,
+	Certificate: &mut Hosted::Derivation::Certificate,
 ) {
-
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(
 		&Hosted::Provenance::Emit::Generator::New(
 			"Maintain FeatureCore",
-
 			Contract::Version,
-
 			Contract::DomainID,
-
 			"cargo run -q -p Maintain -- FeatureCore",
 		),
-
 		Certificate,
 	);
 
-	let Missing = |Path:&str| {
+	let Missing = |Path: &str| {
 		DigestRow {
-			Path:Path.to_string(),
+			Path: Path.to_string(),
 
-			Kind:String::from("Missing"),
+			Kind: String::from("Missing"),
 
-			SHA256:String::new(),
+			SHA256: String::new(),
 
-			Bytes:0,
+			Bytes: 0,
 
-			Policy:String::new(),
+			Policy: String::new(),
 		}
 	};
 
-	let mut Inputs:Vec<DigestRow> = Vec::new();
+	let mut Inputs: Vec<DigestRow> = Vec::new();
 
 	for Relative in Contract::FingerprintFiles {
 		Inputs.push(
@@ -1809,7 +1697,7 @@ pub fn Stamp(
 
 	Certificate.Inputs = Inputs;
 
-	let mut Outputs:Vec<DigestRow> = Vec::new();
+	let mut Outputs: Vec<DigestRow> = Vec::new();
 
 	Outputs.push(
 		DigestRow::From_Text(Contract::RuntimeModule, &Render_Rust(Core))
@@ -1824,7 +1712,6 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(
 			Contract::CapabilityTypeScriptModule,
-
 			&Render_Capability_TS(Core),
 		)
 		.With_Policy("CheckedIn"),
@@ -1833,7 +1720,6 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(
 			Contract::RuntimeTypeScriptModule,
-
 			&Render_Runtime_TS(Core),
 		)
 		.With_Policy("CheckedIn"),
@@ -1842,7 +1728,6 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(
 			Contract::ServicePlanModule,
-
 			&super::ServicePlan::Render_Rust(Core),
 		)
 		.With_Policy("CheckedIn"),
@@ -1851,7 +1736,6 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(
 			Contract::ServicePlanTypeScriptModule,
-
 			&super::ServicePlan::Render_TS(Core),
 		)
 		.With_Policy("CheckedIn"),
@@ -1862,7 +1746,6 @@ pub fn Stamp(
 			Outputs.push(
 				DigestRow::From_Text(
 					Contract::ProfileSurfacesModule,
-
 					&super::ProfileSurfaces::Render_Rust(&Matrix),
 				)
 				.With_Policy("CheckedIn"),
@@ -1871,7 +1754,6 @@ pub fn Stamp(
 			Outputs.push(
 				DigestRow::From_Text(
 					Contract::ProfileSurfacesTypeScriptModule,
-
 					&super::ProfileSurfaces::Render_TS(&Matrix),
 				)
 				.With_Policy("CheckedIn"),
@@ -1892,27 +1774,23 @@ pub fn Stamp(
 		.iter()
 		.map(|Each| {
 			Invariant {
-				ID:Each.ID.clone(),
+				ID: Each.ID.clone(),
 
-				Ok:Each.Ok,
+				Ok: Each.Ok,
 
-				Detail:Each.Detail.clone(),
+				Detail: Each.Detail.clone(),
 			}
 		})
 		.collect();
 
-	let mut Findings:Vec<Hosted::Derivation::Finding> = Vec::new();
+	let mut Findings: Vec<Hosted::Derivation::Finding> = Vec::new();
 
 	for Each in &Core.Gaps {
 		let Finding = Hosted::Derivation::Finding::New(
 			Contract::DomainID,
-
 			Hosted::Derivation::Severity::Note,
-
 			"feature-core-gap",
-
 			Each.Detail.clone(),
-
 			Some(Each.ID.as_str()),
 		);
 
@@ -1927,19 +1805,16 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-
 		serde_json::Value::String(Contract::Version.to_string()),
 	);
 
 	Metadata.insert(
 		String::from("Digest"),
-
 		serde_json::Value::String(Core.Digest.clone()),
 	);
 
 	Metadata.insert(
 		String::from("Classification"),
-
 		serde_json::Value::String(Core.Classification.clone()),
 	);
 
@@ -1947,13 +1822,11 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Counts"),
-
 		serde_json::to_value(&Core.Counts).unwrap_or(serde_json::Value::Null),
 	);
 
 	Metadata.insert(
 		String::from("Gaps"),
-
 		serde_json::to_value(&Core.Gaps).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -1969,8 +1842,7 @@ pub fn Stamp(
 ///
 /// Returns a message when the input key cannot be computed or the certificate
 /// cannot be serialised.
-pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
-
+pub fn Certificate_JSON(Root: &Path, Core: &Core) -> Result<String, String> {
 	let Input = super::Derive::Input::New(Root);
 
 	let Key = Hosted::Derivation::Machine::New()
@@ -1979,11 +1851,8 @@ pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureCore",
-
 		Contract::Version,
-
 		Contract::DomainID,
-
 		"cargo run -q -p Maintain -- FeatureCore",
 	);
 
@@ -1997,8 +1866,7 @@ pub fn Certificate_JSON(Root:&Path, Core:&Core) -> Result<String, String> {
 }
 
 /// Whether one feature row uses a reactor policy (helper for renderers).
-pub fn Is_Reactor_Policy(Policy:Policy) -> bool {
-
+pub fn Is_Reactor_Policy(Policy: Policy) -> bool {
 	matches!(Policy, Policy::Reactor | Policy::ReactorUmbrella)
 }
 

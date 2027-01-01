@@ -1,41 +1,27 @@
 //! # Build::Contract::Decision::Environment_Pairs: The `LandBundle*` environment pairs for a resolved plan row.
 
 /// The `LandBundle*` environment pairs for a resolved plan row.
-pub fn Fn(Plan:&ContractDecisionRow) -> Vec<(&'static str, String)> {
-
+pub fn Fn(Plan: &ContractDecisionRow) -> Vec<(&'static str, String)> {
 	vec![
 		("LandBundleMode", Plan.Mode.clone()),
-
 		("LandBundleVariant", Plan.Variant.clone()),
-
 		("LandBundleEntry", Plan.Entry.clone()),
-
 		("LandBundleBase", Plan.Base.clone()),
-
 		("LandBundleBuildID", Plan.BuildID.clone()),
-
 		("LandBundleProfile", Plan.Profile.clone()),
-
 		("LandBundleRoute", Plan.Route.clone()),
-
 		(
 			"LandBundleRelease",
-
 			match Plan.Release {
 				true => "true".to_string(),
 
 				false => "false".to_string(),
 			},
 		),
-
 		("LandBundleShims", Plan.Shims.join(" ")),
-
 		("LandBundleOverlays", Plan.Overlays.join(" ")),
 	]
 }
 
-use crate::Build::Contract::Decision::{
-	ContractDecisionRow,
-};
-
+use crate::Build::Contract::Decision::ContractDecisionRow;
 use self::Fn as Environment_Pairs;

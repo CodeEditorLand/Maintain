@@ -3,8 +3,7 @@
 /// The member's real name: when the extractor recorded a modifier word
 /// (`async`, `get`, ...) as the name, the name is the next identifier in the
 /// signature.
-pub(crate) fn Fn(Member:&Store::Contract::Schema::Member) -> String {
-
+pub(crate) fn Fn(Member: &Store::Contract::Schema::Member) -> String {
 	let Name = Member.Name.trim();
 
 	if !Modifiers.contains(&Name) {
@@ -36,7 +35,7 @@ pub(crate) fn Fn(Member:&Store::Contract::Schema::Member) -> String {
 	}
 
 	let End = Rest
-		.find(|Each:char| {
+		.find(|Each: char| {
 			!(Each.is_ascii_alphanumeric() || Each == '_' || Each == '$')
 		})
 		.unwrap_or(Rest.len());
@@ -50,15 +49,8 @@ pub(crate) fn Fn(Member:&Store::Contract::Schema::Member) -> String {
 	}
 }
 
-use crate::Build::Driver::{
-	Substitute::{
-		Contract::{
-			Modifiers::Const as Modifiers,
-		},
-		Hook::{
-			Contract::Fn as Contract,
-		},
-	},
+use crate::Build::Driver::Substitute::{
+	Contract::Modifiers::Const as Modifiers,
+	Hook::Contract::Fn as Contract,
 };
-
 use self::Fn as Member_Name;

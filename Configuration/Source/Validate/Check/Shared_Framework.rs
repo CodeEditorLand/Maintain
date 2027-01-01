@@ -60,9 +60,9 @@
 //!
 //! - The ratchet patterns are line-oriented Rust `regex` scans over production
 //!   Rust and TypeScript/JavaScript. Rust scans `Element`, `Substrate` and
-//!   `TelemetryStack` (root Cargo workspace excludes are skipped); TypeScript scans
-//!   `Element/Sky/Source`, `Element/Cocoon/Source`, `Element/Wind/Source` and
-//!   `Element/Common/TypeScript`. Test files, items carrying `#[cfg(test)]`
+//!   `TelemetryStack` (root Cargo workspace excludes are skipped); TypeScript
+//!   scans `Element/Sky/Source`, `Element/Cocoon/Source`, `Element/Wind/Source`
+//!   and `Element/Common/TypeScript`. Test files, items carrying `#[cfg(test)]`
 //!   (parsed with `syn` for their line ranges), generated output, test-harness
 //!   and vendored trees, comment lines and this validator's own source are
 //!   skipped so test assertions, doc snippets and the pattern table never count
@@ -70,11 +70,12 @@
 //!   Hosted/Common owners and legitimate exceptions: persisted or external ID
 //!   hashing, the Wind timer proxy and Hosted process monotonic deadlines.
 //! - The `.fcd` scan covers the authored trees (`Element`, `Substrate`,
-//!   `TelemetryStack`, `Script`, `Documentation`, `Model`, `Require`, `.config`,
-//!   `.github`, `.vscode`, `.cargo`) plus the top-level authored files, while
-//!   skipping build output, vendored dependencies and generated rustdoc. It
-//!   excludes only the validator's own sources/tests and the validator
-//!   reference doc, because they intentionally name the forbidden extension.
+//!   `TelemetryStack`, `Script`, `Documentation`, `Model`, `Require`,
+//!   `.config`, `.github`, `.vscode`, `.cargo`) plus the top-level authored
+//!   files, while skipping build output, vendored dependencies and generated
+//!   rustdoc. It excludes only the validator's own sources/tests and the
+//!   validator reference doc, because they intentionally name the forbidden
+//!   extension.
 //! - Generated artifacts are scanned for placeholders with Rust `regex` because
 //!   generated files are not all Rust/TS; the marker vocabulary is the shared
 //!   one.
@@ -83,11 +84,8 @@
 //!   intended replacements; these ratchets only keep the debt moving down.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use quote::ToTokens as _;
-
 use syn::spanned::Spanned as _;
-
 use ::ValidateModel::{
 	Options,
 	Parse,
@@ -107,13 +105,12 @@ use ::ValidateModel::{
 };
 
 /// Relative path of the ratchet baseline.
-pub const Baseline_Relative:&str =
+pub const Baseline_Relative: &str =
 	"Element/Maintain/Configuration/Validate/Baseline/shared-framework.json";
 
 /// Language scanned by one ratchet rule.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Ratchet_Language {
-
 	/// Production Rust under `Element`, `Substrate` and `TelemetryStack`.
 	Rust,
 
@@ -123,431 +120,340 @@ pub enum Ratchet_Language {
 
 /// One production anti-pattern ratchet (single-line regex).
 pub struct Ratchet_Rule {
-
 	/// Stable rule ID used as the baseline key and in report rows.
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Single-line regex pattern.
-	pub Pattern:&'static str,
+	pub Pattern: &'static str,
 
 	/// Replacement owner or policy named in the failure detail.
-	pub Why:&'static str,
+	pub Why: &'static str,
 
 	/// Language whose production files are scanned.
-	pub Language:Ratchet_Language,
+	pub Language: Ratchet_Language,
 
 	/// Repository-relative owner files or directory prefixes (ending in `/`)
 	/// that legitimately contain the pattern.
-	pub Allowed_Paths:&'static [&'static str],
+	pub Allowed_Paths: &'static [&'static str],
 }
 
 /// Hosted file owner: the only production code that calls `fs::write` directly.
-const Hosted_File_Allowed_Paths:&[&str] = &["Substrate/Hosted/Source/File/"];
+const Hosted_File_Allowed_Paths: &[&str] = &["Substrate/Hosted/Source/File/"];
 
 /// Hosted regex owner: the only production code that calls `Regex::new`.
-const Hosted_Regex_Allowed_Paths:&[&str] = &["Substrate/Hosted/Source/Regex/"];
+const Hosted_Regex_Allowed_Paths: &[&str] = &["Substrate/Hosted/Source/Regex/"];
 
 /// Hosted time and process owners: ambient clocks are owned here, and process
 /// supervision uses monotonic deadlines directly.
-const Hosted_Time_And_Process_Allowed_Paths:&[&str] = &[
+const Hosted_Time_And_Process_Allowed_Paths: &[&str] = &[
 	"Substrate/Hosted/Source/Time/",
-
 	"Substrate/Hosted/Source/Process/",
-
 	"Substrate/Hosted/Source/Platform/Process.rs",
-
 	"Substrate/Hosted/Source/Platform/Process/",
 ];
 
 /// Hosted time and file owners: epoch conversion is owned here.
-const Hosted_Time_And_File_Allowed_Paths:&[&str] =
+const Hosted_Time_And_File_Allowed_Paths: &[&str] =
 	&["Substrate/Hosted/Source/Time/", "Substrate/Hosted/Source/File/"];
 
 /// Persisted or external ID sites that keep `DefaultHasher` because their value
 /// is an external contract or already persisted identifier. The digest owner is
 /// deliberately not allowlisted: it uses `Hosted::Digest::Fnv64`,
 /// `Stream` and `Bytes`.
-const Default_Hasher_Allowed_Paths:&[&str] = &[
+const Default_Hasher_Allowed_Paths: &[&str] = &[
 	"Element/Grove/Configuration/Source/API/VSCode/ExtensionSurface/Environment/Methods/Identity/MachineID.rs",
-
 	"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/GetWorkSpaceIdentifier.rs",
-
 	"Element/Mountain/Configuration/Source/ApplicationState/State/WorkspaceState/WorkSpaceDelta/WorkspaceWire.rs",
-
 	"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider.rs",
-
 	"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/Methods/Documents/GetEncodedLanguageIDImpl.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Operations/ApplyDocumentChange/ContentHash.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/WorkSpacesRouter.rs",
 ];
 
 /// Common clock owner: the only production TypeScript code that reads ambient
 /// clocks or schedules host timers directly.
-const Common_Clock_Allowed_Paths:&[&str] =
+const Common_Clock_Allowed_Paths: &[&str] =
 	&["Element/Common/TypeScript/Function/Clock.ts"];
 
 /// Common clock plus the Wind timer proxy owner.
-const TypeScript_Timer_Allowed_Paths:&[&str] = &[
+const TypeScript_Timer_Allowed_Paths: &[&str] = &[
 	"Element/Common/TypeScript/Function/Clock.ts",
-
 	"Element/Wind/Source/Shim/AsyncProxy.ts",
 ];
 
 /// Test-harness trees that live under production `Source` directories but are
 /// not product code; they are excluded from every Rust ratchet.
-const Test_Harness_Allowed_Paths:&[&str] = &[
+const Test_Harness_Allowed_Paths: &[&str] = &[
 	"Element/Mountain/Configuration/Source/IPC/ReactorConformance/",
-
 	"Element/Mountain/Lower/Configuration/Source/TrackTest/",
-
 	"Substrate/Constructive/Source/Requirement/Requirements_Test/",
 ];
 
 /// Production anti-pattern ratchets (single-line regexes).
-pub const Ratchet_Rules:&[Ratchet_Rule] = &[
+pub const Ratchet_Rules: &[Ratchet_Rule] = &[
 	Ratchet_Rule {
+		ID: "lock_unwrap",
 
-		ID:"lock_unwrap",
+		Pattern: r"\.(lock|read|write)\(\)\s*\.(unwrap|expect)\(",
 
-		Pattern:r"\.(lock|read|write)\(\)\s*\.(unwrap|expect)\(",
+		Why: "use Hosted::Poison::Recover::Fn with unwrap_or_else",
 
-		Why:"use Hosted::Poison::Recover::Fn with unwrap_or_else",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "ignored_io_write",
 
-		ID:"ignored_io_write",
+		Pattern: r"let _ = (std::)?fs::(write|rename|create_dir_all|copy)",
 
-		Pattern:r"let _ = (std::)?fs::(write|rename|create_dir_all|copy)",
+		Why: "propagate or log required IO; use Hosted::File::WriteAtomic::Fn",
 
-		Why:"propagate or log required IO; use Hosted::File::WriteAtomic::Fn",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "empty_object_fallback",
 
-		ID:"empty_object_fallback",
+		Pattern: r#"unwrap_or_else\(\|_\| "\{\}"\)"#,
 
-		Pattern:r#"unwrap_or_else\(\|_\| "\{\}"\)"#,
+		Why: "do not replace a serialization failure with {} before persistence",
 
-		Why:"do not replace a serialization failure with {} before persistence",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "reqwest_client_new",
 
-		ID:"reqwest_client_new",
+		Pattern: r"reqwest::Client::new\(\)",
 
-		Pattern:r"reqwest::Client::new\(\)",
+		Why: "build the client with an explicit timeout",
 
-		Why:"build the client with an explicit timeout",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "chars_next_unwrap",
 
-		ID:"chars_next_unwrap",
+		Pattern: r"\.chars\(\)\.next\(\)\.unwrap\(\)",
 
-		Pattern:r"\.chars\(\)\.next\(\)\.unwrap\(\)",
+		Why: "use Hosted::Text::Next_Char::Fn for a checked UTF-8 advance",
 
-		Why:"use Hosted::Text::Next_Char::Fn for a checked UTF-8 advance",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "to_string_pretty_fallback",
 
-		ID:"to_string_pretty_fallback",
+		Pattern: r#"to_string_pretty.*unwrap_or_else\(\|_\| "\{\}"\)"#,
 
-		Pattern:r#"to_string_pretty.*unwrap_or_else\(\|_\| "\{\}"\)"#,
+		Why: "do not write {} when pretty serialization fails",
 
-		Why:"do not write {} when pretty serialization fails",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "hex_outside_hosted",
 
-		ID:"hex_outside_hosted",
+		Pattern: r"hex::(encode|decode)\(",
 
-		Pattern:r"hex::(encode|decode)\(",
+		Why: "use Hosted::Hex::Fn or Hosted::Hex::Decode::{Fn,Strict}; only Hosted::Hex owns the hex crate call",
 
-		Why:"use Hosted::Hex::Fn or Hosted::Hex::Decode::{Fn,Strict}; only Hosted::Hex owns the hex crate call",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "local_record_escape_codec",
 
-		ID:"local_record_escape_codec",
+		Pattern: r"fn (Escape|Unescape)\(\s*Value\s*:\s*&str\s*\)\s*->\s*(String|Option<String>)",
 
-		Pattern:r"fn (Escape|Unescape)\(\s*Value\s*:\s*&str\s*\)\s*->\s*(String|Option<String>)",
+		Why: "use Hosted::Escape::Record::{Fn,Unescape}; only the Hosted record codec owns backslash record escaping",
 
-		Why:"use Hosted::Escape::Record::{Fn,Unescape}; only the Hosted record codec owns backslash record escaping",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "local_wildcard_backtracking",
 
-		ID:"local_wildcard_backtracking",
+		Pattern: r"let \(mut Star, mut Mark\)",
 
-		Pattern:r"let \(mut Star, mut Mark\)",
+		Why: "use Hosted::Glob::{Match,Match_Escaped,Match_Segments}; only Hosted::Glob owns wildcard backtracking",
 
-		Why:"use Hosted::Glob::{Match,Match_Escaped,Match_Segments}; only Hosted::Glob owns wildcard backtracking",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:&[],
+		Allowed_Paths: &[],
 	},
-
 	Ratchet_Rule {
+		ID: "direct_fs_write",
 
-		ID:"direct_fs_write",
+		Pattern: r"\bfs::write\s*\(",
 
-		Pattern:r"\bfs::write\s*\(",
+		Why: "use Hosted::File::{WriteAtomic,WriteAtomicBytes,WriteChanged,WriteChangedBytes}; only Hosted::File owns file writes",
 
-		Why:"use Hosted::File::{WriteAtomic,WriteAtomicBytes,WriteChanged,WriteChangedBytes}; only Hosted::File owns file writes",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:Hosted_File_Allowed_Paths,
+		Allowed_Paths: Hosted_File_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "raw_regex_compile",
 
-		ID:"raw_regex_compile",
+		Pattern: r"\bRegex::new\s*\(",
 
-		Pattern:r"\bRegex::new\s*\(",
+		Why: "use Hosted::Regex::{Compile::Fn,Cache::Fn}; only Hosted::Regex owns regex compilation",
 
-		Why:"use Hosted::Regex::{Compile::Fn,Cache::Fn}; only Hosted::Regex owns regex compilation",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:Hosted_Regex_Allowed_Paths,
+		Allowed_Paths: Hosted_Regex_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "ambient_clock",
 
-		ID:"ambient_clock",
+		Pattern: r"\b(?:Instant|SystemTime)::now\s*\(",
 
-		Pattern:r"\b(?:Instant|SystemTime)::now\s*\(",
+		Why: "use Hosted::Time::{Now_Millis,Now_Seconds,Now_Micros,Now_Nanos,Unix_Millis,Unix_Nanos,Clock}; only Hosted::Time reads ambient clocks",
 
-		Why:"use Hosted::Time::{Now_Millis,Now_Seconds,Now_Micros,Now_Nanos,Unix_Millis,Unix_Nanos,Clock}; only Hosted::Time reads ambient clocks",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:Hosted_Time_And_Process_Allowed_Paths,
+		Allowed_Paths: Hosted_Time_And_Process_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "epoch_conversion",
 
-		ID:"epoch_conversion",
+		Pattern: r"duration_since\s*\(\s*(?:std::time::)?(?:SystemTime::)?UNIX_EPOCH",
 
-		Pattern:r"duration_since\s*\(\s*(?:std::time::)?(?:SystemTime::)?UNIX_EPOCH",
+		Why: "use Hosted::Time::{Unix_Millis::Fn,Unix_Nanos::Fn}; only Hosted::Time converts epoch timestamps",
 
-		Why:"use Hosted::Time::{Unix_Millis::Fn,Unix_Nanos::Fn}; only Hosted::Time converts epoch timestamps",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:Hosted_Time_And_File_Allowed_Paths,
+		Allowed_Paths: Hosted_Time_And_File_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "default_hasher",
 
-		ID:"default_hasher",
+		Pattern: r"\bDefaultHasher::(?:new|default)\s*\(",
 
-		Pattern:r"\bDefaultHasher::(?:new|default)\s*\(",
+		Why: "use Hosted::Digest::{Fnv64,Stream,Bytes}; persisted/external ID sites are allowlisted",
 
-		Why:"use Hosted::Digest::{Fnv64,Stream,Bytes}; persisted/external ID sites are allowlisted",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:Default_Hasher_Allowed_Paths,
+		Allowed_Paths: Default_Hasher_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "local_atomic_write",
 
-		ID:"local_atomic_write",
+		Pattern: r"\bfn\s+Write_Atomic(?:_Bytes)?\b",
 
-		Pattern:r"\bfn\s+Write_Atomic(?:_Bytes)?\b",
+		Why: "use Hosted::File::{WriteAtomic,WriteAtomicBytes,WriteChanged,WriteChangedBytes}; only Hosted::File owns temporary files and rename",
 
-		Why:"use Hosted::File::{WriteAtomic,WriteAtomicBytes,WriteChanged,WriteChangedBytes}; only Hosted::File owns temporary files and rename",
+		Language: Ratchet_Language::Rust,
 
-		Language:Ratchet_Language::Rust,
-
-		Allowed_Paths:Hosted_File_Allowed_Paths,
+		Allowed_Paths: Hosted_File_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "raw_ts_clock",
 
-		ID:"raw_ts_clock",
+		Pattern: r"\b(?:Date\.now|performance\.now)\s*\(|\bnew\s+Date\s*\(\s*\)",
 
-		Pattern:r"\b(?:Date\.now|performance\.now)\s*\(|\bnew\s+Date\s*\(\s*\)",
+		Why: "use Common Clock SystemClock.WallMillis/Uptime; only Common Clock reads ambient TypeScript clocks",
 
-		Why:"use Common Clock SystemClock.WallMillis/Uptime; only Common Clock reads ambient TypeScript clocks",
+		Language: Ratchet_Language::TypeScript,
 
-		Language:Ratchet_Language::TypeScript,
-
-		Allowed_Paths:Common_Clock_Allowed_Paths,
+		Allowed_Paths: Common_Clock_Allowed_Paths,
 	},
-
 	Ratchet_Rule {
+		ID: "raw_ts_timer",
 
-		ID:"raw_ts_timer",
+		Pattern: r"\b(?:window\.)?(?:setTimeout|setInterval)\s*\(",
 
-		Pattern:r"\b(?:window\.)?(?:setTimeout|setInterval)\s*\(",
+		Why: "use Common Clock ScheduleTimeout/ScheduleInterval/Sleep; only Common Clock and the Wind timer proxy own host timers",
 
-		Why:"use Common Clock ScheduleTimeout/ScheduleInterval/Sleep; only Common Clock and the Wind timer proxy own host timers",
+		Language: Ratchet_Language::TypeScript,
 
-		Language:Ratchet_Language::TypeScript,
-
-		Allowed_Paths:TypeScript_Timer_Allowed_Paths,
+		Allowed_Paths: TypeScript_Timer_Allowed_Paths,
 	},
 ];
 
 /// Production Rust roots scanned by the ratchets.
-const Rust_Roots:&[&str] = &["Element", "Substrate", "TelemetryStack"];
+const Rust_Roots: &[&str] = &["Element", "Substrate", "TelemetryStack"];
 
 /// Directories never scanned as production Rust.
-const Rust_Ignore_Directories:&[&str] = &[
+const Rust_Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"node_modules",
-
 	".git",
-
 	"Test",
-
 	"Tests",
-
 	"tests",
-
 	"Generated",
-
 	"dist",
-
 	"Documentation",
-
 	"fixtures",
-
 	".turbo",
-
 	".astro",
-
 	"coverage",
 ];
 
-fn Is_Test_File(Name:&str) -> bool {
-
+fn Is_Test_File(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	Lower == "test.rs"
 		|| Lower == "tests.rs"
 		|| Lower.ends_with("_test.rs")
-
 		|| Lower.ends_with("_tests.rs")
-
 		|| Lower.ends_with(".test.rs")
-
 		|| Lower.ends_with(".tests.rs")
-
 		|| Lower.ends_with("-test.rs")
-
 		|| Lower.ends_with("-tests.rs")
 }
 
 /// Production TypeScript/JavaScript roots scanned by the TypeScript ratchets.
-const TypeScript_Roots:&[&str] = &[
+const TypeScript_Roots: &[&str] = &[
 	"Element/Sky/Source",
-
 	"Element/Cocoon/Source",
-
 	"Element/Wind/Source",
-
 	"Element/Common/TypeScript",
 ];
 
 /// TypeScript/JavaScript source suffixes.
-const TypeScript_Extensions:&[&str] =
+const TypeScript_Extensions: &[&str] =
 	&[".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".js", ".jsx"];
 
 /// Directories never scanned as production TypeScript/JavaScript.
-const TypeScript_Ignore_Directories:&[&str] = &[
+const TypeScript_Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	".git",
-
 	"Test",
-
 	"Tests",
-
 	"tests",
-
 	"__tests__",
-
 	"TestHarness",
-
 	"vendor",
-
 	"vendored",
-
 	"third_party",
-
 	"Generated",
-
 	"generated",
-
 	"dist",
-
 	"Documentation",
-
 	"fixtures",
-
 	"fixture",
-
 	"testdata",
-
 	"coverage",
-
 	".turbo",
-
 	".astro",
-
 	"Dependency",
-
 	"doc",
 ];
 
-fn Is_TypeScript_Test_File(Name:&str) -> bool {
-
+fn Is_TypeScript_Test_File(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	if Lower.ends_with(".d.ts") {
@@ -556,23 +462,14 @@ fn Is_TypeScript_Test_File(Name:&str) -> bool {
 
 	for Suffix in [
 		".test.ts",
-
 		".spec.ts",
-
 		".test.tsx",
-
 		".spec.tsx",
-
 		".test.js",
-
 		".spec.js",
-
 		".test.mjs",
-
 		".spec.mjs",
-
 		".test.cjs",
-
 		".spec.cjs",
 	] {
 		if Lower.ends_with(Suffix) {
@@ -581,11 +478,8 @@ fn Is_TypeScript_Test_File(Name:&str) -> bool {
 	}
 
 	if Lower.starts_with("test.")
-
 		|| Lower.starts_with("test_")
-
 		|| Lower.starts_with("test-")
-
 	{
 		return true;
 	}
@@ -594,8 +488,7 @@ fn Is_TypeScript_Test_File(Name:&str) -> bool {
 }
 
 /// Whether one repository-relative path is allowed for a ratchet rule.
-fn Ratchet_Path_Allowed(Rule:&Ratchet_Rule, Relative:&str) -> bool {
-
+fn Ratchet_Path_Allowed(Rule: &Ratchet_Rule, Relative: &str) -> bool {
 	Rule.Allowed_Paths.iter().any(|Allowed| {
 		Relative == *Allowed
 			|| (Allowed.ends_with('/') && Relative.starts_with(*Allowed))
@@ -603,8 +496,7 @@ fn Ratchet_Path_Allowed(Rule:&Ratchet_Rule, Relative:&str) -> bool {
 }
 
 /// Parse one baseline count as a non-negative whole number.
-fn Baseline_Count(Value:&serde_json::Value) -> Option<usize> {
-
+fn Baseline_Count(Value: &serde_json::Value) -> Option<usize> {
 	match Value {
 		serde_json::Value::Number(Number) => {
 			Number.as_u64().map(|Each| Each as usize)
@@ -618,13 +510,12 @@ fn Baseline_Count(Value:&serde_json::Value) -> Option<usize> {
 
 /// The validator's own source names every ratchet pattern in its docs and
 /// regex table; it is not production debt and never counts.
-const Ratchet_Allowed_Paths:&[&str] = &[
+const Ratchet_Allowed_Paths: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
 ];
 
 /// Attributes of one syn item variant.
-fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
-
+fn Item_Attrs(Item: &syn::Item) -> &[syn::Attribute] {
 	match Item {
 		syn::Item::Const(Each) => &Each.attrs,
 
@@ -661,8 +552,7 @@ fn Item_Attrs(Item:&syn::Item) -> &[syn::Attribute] {
 }
 
 /// Whether an attribute is `#[cfg(test)]` (or an `all(...)` that requires it).
-fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
-
+fn Is_Cfg_Test(Attr: &syn::Attribute) -> bool {
 	let Tokens = Attr.meta.to_token_stream().to_string().replace(' ', "");
 
 	Tokens == "cfg(test)"
@@ -673,18 +563,17 @@ fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
 ///
 /// Shared with `Port_Channel_Literals` so every production ratchet excludes
 /// inline test items the same way.
-pub(crate) fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
-
+pub(crate) fn Test_Item_Ranges(Text: &str) -> Vec<(usize, usize)> {
 	let Ok(File) = syn::parse_file(Text) else {
 		return Vec::new();
 	};
 
 	struct Collect<'a> {
-		Ranges:&'a mut Vec<(usize, usize)>,
+		Ranges: &'a mut Vec<(usize, usize)>,
 	}
 
 	impl<'ast> syn::visit::Visit<'ast> for Collect<'_> {
-		fn visit_item(&mut self, Item:&'ast syn::Item) {
+		fn visit_item(&mut self, Item: &'ast syn::Item) {
 			let Attrs = Item_Attrs(Item);
 
 			if Attrs.iter().any(Is_Cfg_Test) {
@@ -703,10 +592,10 @@ pub(crate) fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
 		}
 	}
 
-	let mut Ranges:Vec<(usize, usize)> = Vec::new();
+	let mut Ranges: Vec<(usize, usize)> = Vec::new();
 
 	{
-		let mut Visitor = Collect { Ranges:&mut Ranges };
+		let mut Visitor = Collect { Ranges: &mut Ranges };
 
 		syn::visit::Visit::visit_file(&mut Visitor, &File);
 	}
@@ -714,8 +603,7 @@ pub(crate) fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
 	Ranges
 }
 
-fn Find_Fcd(Text:&str) -> Option<usize> {
-
+fn Find_Fcd(Text: &str) -> Option<usize> {
 	for (Index, _) in Text.match_indices(".fcd") {
 		let Boundary = match Text.as_bytes().get(Index + 4).copied() {
 			None => true,
@@ -732,72 +620,50 @@ fn Find_Fcd(Text:&str) -> Option<usize> {
 }
 
 /// Authored roots scanned for the forbidden legacy data-folder literal.
-const Fcd_Roots:&[&str] = &[
+const Fcd_Roots: &[&str] = &[
 	"Element",
-
 	"Substrate",
-
 	"TelemetryStack",
-
 	"Script",
-
 	"Documentation",
-
 	"Model",
-
 	"Require",
-
 	".config",
-
 	".github",
-
 	".vscode",
-
 	".cargo",
 ];
 
 /// Directories never descended into by the `.fcd` scan.
-const Fcd_Ignore_Directories:&[&str] = &[
+const Fcd_Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"node_modules",
-
 	".git",
-
 	".turbo",
-
 	".astro",
-
 	"dist",
-
 	"coverage",
-
 	".ruff_cache",
-
 	".vitest-cache",
-
 	"doc",
 ];
 
 /// Authored paths allowed to name the forbidden literal: the validator's own
 /// sources/tests and the Maintain validator reference doc that describes the
 /// guard.
-const Fcd_Allowed_Prefixes:&[&str] = &[
+const Fcd_Allowed_Prefixes: &[&str] = &[
 	"Element/Maintain/Configuration/Source/Validate/",
-
 	"Element/Maintain/Test/Validate",
-
 	"Element/Maintain/Documentation/Rust/Validate.md",
 ];
 
 fn Scan_Fcd_File(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Hits:&mut Vec<String>,
+	Hits: &mut Vec<String>,
 ) {
-
 	let Relative = Relative_To(Root, File);
 
 	if Fcd_Allowed_Prefixes.iter().any(|Prefix| Relative.starts_with(*Prefix)) {
@@ -815,7 +681,6 @@ fn Scan_Fcd_File(
 	if let Some(Index) = Find_Fcd(&Text) {
 		Hits.push(format!(
 			"{Relative}:{}",
-
 			::ValidateModel::Repository::Line_At(&Text, Index)
 		));
 	}
@@ -827,18 +692,17 @@ fn Scan_Fcd_File(
 /// (manifests, env files, README, ...) while skipping build output, vendored
 /// dependencies and generated rustdoc. The validator's own sources/tests and
 /// its reference doc are the only allowed mentions.
-pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
-
-	let mut Hits:Vec<String> = Vec::new();
+pub fn Fcd_Hits(Root: &std::path::Path) -> Vec<String> {
+	let mut Hits: Vec<String> = Vec::new();
 
 	let Walk_Options = Walk_Options {
-		Extensions:None,
+		Extensions: None,
 
-		Ignore_Directories:Fcd_Ignore_Directories,
+		Ignore_Directories: Fcd_Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:Some(2 * 1024 * 1024),
+		Max_Bytes: Some(2 * 1024 * 1024),
 	};
 
 	for Directory in Fcd_Roots {
@@ -863,7 +727,6 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 		if std::fs::metadata(&File)
 			.map(|Metadata| Metadata.len() <= 2 * 1024 * 1024)
 			.unwrap_or(false)
-
 		{
 			Scan_Fcd_File(Root, &File, &mut Hits);
 		}
@@ -875,11 +738,10 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 }
 
 /// Collect the authored JSON manifests that must parse as strict JSON.
-fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
+fn Collect_JSON_Manifests(Root: &std::path::Path) -> Vec<std::path::PathBuf> {
+	let mut Paths: BBTreeSet<std::path::PathBuf> = BBTreeSet::new();
 
-	let mut Paths:BBTreeSet<std::path::PathBuf> = BBTreeSet::new();
-
-	let mut Add = |Path:std::path::PathBuf| {
+	let mut Add = |Path: std::path::PathBuf| {
 		if Is_File(&Path) {
 			Paths.insert(Path);
 		}
@@ -893,11 +755,8 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 	for Element in Hosted::Workspace::Element_Directories(Root) {
 		for File in [
 			"package.json",
-
 			"tsconfig.json",
-
 			"tsconfig.check.json",
-
 			"jsconfig.json",
 		] {
 			Add(Element.join(File));
@@ -908,9 +767,7 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 
 	for Name in [
 		"tauri.conf.json",
-
 		"tauri.conf.prod.json",
-
 		"tauri.microsoftstore.conf.json",
 	] {
 		Add(Mountain.join(Name));
@@ -933,8 +790,7 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 	Paths.into_iter().collect()
 }
 
-fn Show_Count(Value:&serde_json::Value) -> String {
-
+fn Show_Count(Value: &serde_json::Value) -> String {
 	match Value {
 		serde_json::Value::Number(Number) => {
 			match Number.as_i64() {
@@ -949,28 +805,24 @@ fn Show_Count(Value:&serde_json::Value) -> String {
 }
 
 /// One file's ratchet rule counts and bounded samples.
-type Ratchet_Local = (
-	BBTreeMap<&'static str, usize>,
-
-	BBTreeMap<&'static str, Vec<String>>,
-);
+type Ratchet_Local =
+	(BBTreeMap<&'static str, usize>, BBTreeMap<&'static str, Vec<String>>);
 
 /// Scan one Rust source against the ratchet rules into local counts/samples.
 fn Scan_Rust_Ratchet(
-	Relative:&str,
+	Relative: &str,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Rules:&[(&Ratchet_Rule, regex::Regex)],
+	Rules: &[(&Ratchet_Rule, regex::Regex)],
 ) -> Option<Ratchet_Local> {
-
 	let Ok(Text) = Read_Text(File) else {
 		return None;
 	};
 
-	let mut Counts:BBTreeMap<&'static str, usize> = BBTreeMap::new();
+	let mut Counts: BBTreeMap<&'static str, usize> = BBTreeMap::new();
 
-	let mut Samples:BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
+	let mut Samples: BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
 
 	let Test_Ranges = Test_Item_Ranges(&Text);
 
@@ -984,7 +836,6 @@ fn Scan_Rust_Ratchet(
 		if Test_Ranges
 			.iter()
 			.any(|(Start, End)| Number >= *Start && Number <= *End)
-
 		{
 			continue;
 		}
@@ -1015,22 +866,22 @@ fn Scan_Rust_Ratchet(
 	Some((Counts, Samples))
 }
 
-/// Scan one TypeScript source against the ratchet rules into local counts/samples.
+/// Scan one TypeScript source against the ratchet rules into local
+/// counts/samples.
 fn Scan_TypeScript_Ratchet(
-	Relative:&str,
+	Relative: &str,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Rules:&[(&Ratchet_Rule, regex::Regex)],
+	Rules: &[(&Ratchet_Rule, regex::Regex)],
 ) -> Option<Ratchet_Local> {
-
 	let Ok(Text) = Read_Text(File) else {
 		return None;
 	};
 
-	let mut Counts:BBTreeMap<&'static str, usize> = BBTreeMap::new();
+	let mut Counts: BBTreeMap<&'static str, usize> = BBTreeMap::new();
 
-	let mut Samples:BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
+	let mut Samples: BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
 
 	let mut In_Block_Comment = false;
 
@@ -1087,13 +938,12 @@ fn Scan_TypeScript_Ratchet(
 
 /// Merge one file's ratchet counts and bounded samples in walk order.
 fn Merge_Ratchet_Local(
-	Counts:&mut BBTreeMap<&str, usize>,
+	Counts: &mut BBTreeMap<&str, usize>,
 
-	Samples:&mut BBTreeMap<&str, Vec<String>>,
+	Samples: &mut BBTreeMap<&str, Vec<String>>,
 
-	Local:Ratchet_Local,
+	Local: Ratchet_Local,
 ) {
-
 	let (Local_Counts, Local_Samples) = Local;
 
 	for (ID, Count) in Local_Counts {
@@ -1114,8 +964,7 @@ fn Merge_Ratchet_Local(
 }
 
 /// Run the shared-framework checks; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("shared-framework");
@@ -1143,7 +992,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Is_File(&Payload_Table) {
 		Report.Error(
 			"read Payload_Table.rs",
-
 			&format!("{} is missing", Relative_To(&Root, &Payload_Table)),
 		);
 	} else {
@@ -1155,7 +1003,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Ok(Some(List)) => {
 				(
 					List.iter().any(|Each| Each == "PartZIndex"),
-
 					format!("Disabled = [{}]", List.join(", ")),
 				)
 			},
@@ -1167,22 +1014,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Check(
 			"PartZIndex remains in the disabled payload rewrite list",
-
 			Present,
-
 			&Detail,
 		);
 	}
 
 	let Built_Roots = [
 		Root.join("Element/Sky/Target/Static"),
-
 		Root.join("Element/Rest/Target/Static"),
 	];
 
-	let mut Built_Scanned:usize = 0;
+	let mut Built_Scanned: usize = 0;
 
-	let mut Built_Hits:Vec<String> = Vec::new();
+	let mut Built_Hits: Vec<String> = Vec::new();
 
 	for Directory in &Built_Roots {
 		if !Is_Directory(Directory) {
@@ -1190,13 +1034,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		let Walk_Options = Walk_Options {
-			Extensions:Some(&[".js", ".mjs", ".html", ".css"]),
+			Extensions: Some(&[".js", ".mjs", ".html", ".css"]),
 
-			Ignore_Directories:&["node_modules", "Target"],
+			Ignore_Directories: &["node_modules", "Target"],
 
-			Ignore_File:None,
+			Ignore_File: None,
 
-			Max_Bytes:Some(30 * 1024 * 1024),
+			Max_Bytes: Some(30 * 1024 * 1024),
 		};
 
 		for File in Walk(Directory, &Walk_Options) {
@@ -1215,7 +1059,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Built_Scanned == 0 {
 		Report.Info(
 			"built asset marker scan",
-
 			"no Sky/Rest Static build output present; skipped",
 		);
 	} else if Built_Hits.is_empty() {
@@ -1223,7 +1066,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			&format!(
 				"no data-land-part-zindex marker in {Built_Scanned} built asset(s)"
 			),
-
 			"",
 		);
 	} else {
@@ -1235,19 +1077,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 3. Generated artifacts carry no placeholders ----------------------
 
-	let mut Placeholder_Hits:Vec<String> = Vec::new();
+	let mut Placeholder_Hits: Vec<String> = Vec::new();
 
 	let Generated_Directory =
 		Root.join(Common::Profile::Layout::Build::GeneratedDirectory::Const);
 
 	let Generated_Walk_Options = Walk_Options {
-		Extensions:None,
+		Extensions: None,
 
-		Ignore_Directories:&[],
+		Ignore_Directories: &[],
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	let Placeholder_Regex = Hosted::Regex::Compile::Fn(
@@ -1264,9 +1106,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if let Some(Found) = Regex.find(&Text) {
 				Placeholder_Hits.push(format!(
 					"{}: {}",
-
 					Relative_To(&Root, &File),
-
 					Found.as_str()
 				));
 			}
@@ -1285,7 +1125,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Manifest_Paths = Collect_JSON_Manifests(&Root);
 
-	let mut Manifest_Errors:Vec<String> = Vec::new();
+	let mut Manifest_Errors: Vec<String> = Vec::new();
 
 	for Path in &Manifest_Paths {
 		if let Err(Error) = Read_JSON(Path) {
@@ -1298,10 +1138,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Report.Pass(
 			&format!(
 				"all {} authored JSON manifest(s) parse",
-
 				Manifest_Paths.len()
 			),
-
 			"",
 		);
 	} else {
@@ -1312,35 +1150,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 5. Layering: Substrate crates never depend on Element crates ------
 
-	let mut Element_Names:BBTreeSet<String> = BBTreeSet::new();
+	let mut Element_Names: BBTreeSet<String> = BBTreeSet::new();
 
 	let Root_Cargo_Path = Root.join("Cargo.toml");
 
 	if Is_File(&Root_Cargo_Path) {
 		match Read_Text(&Root_Cargo_Path)
 			.and_then(|Text| Parse::TOML(&Text, "Cargo.toml"))
-
 		{
 			Ok(Root_Cargo) => {
 				if let Some(Dependencies) = Root_Cargo
 					.get("workspace")
 					.and_then(|Workspace| Workspace.get("dependencies"))
 					.and_then(toml::Value::as_table)
-
 				{
 					for (Key, Spec) in Dependencies {
 						if Spec
 							.get("path")
 							.and_then(toml::Value::as_str)
 							.is_some_and(|Path| Path.starts_with("Element/"))
-
 						{
 							Element_Names.insert(Key.clone());
 
 							if let Some(Package) = Spec
 								.get("package")
 								.and_then(toml::Value::as_str)
-
 							{
 								Element_Names.insert(Package.to_string());
 							}
@@ -1353,7 +1187,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let mut Layering_Violations:Vec<String> = Vec::new();
+	let mut Layering_Violations: Vec<String> = Vec::new();
 
 	for Crate in ["Substrate"] {
 		let Directory = Root.join(Crate);
@@ -1362,29 +1196,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			continue;
 		}
 
-		let Ignore_Cargo = |Name:&str| Name != "Cargo.toml";
+		let Ignore_Cargo = |Name: &str| Name != "Cargo.toml";
 
 		let Walk_Options = Walk_Options {
-			Extensions:Some(&["Cargo.toml"]),
+			Extensions: Some(&["Cargo.toml"]),
 
-			Ignore_Directories:&[
+			Ignore_Directories: &[
 				"Target",
-
 				"node_modules",
-
 				"Test",
-
 				"Tests",
-
 				"Generated",
 			],
 
-			Ignore_File:Some(&Ignore_Cargo),
+			Ignore_File: Some(&Ignore_Cargo),
 
-			Max_Bytes:None,
+			Max_Bytes: None,
 		};
 
-		let Manifests:BBTreeSet<std::path::PathBuf> =
+		let Manifests: BBTreeSet<std::path::PathBuf> =
 			Walk(&Directory, &Walk_Options).into_iter().collect();
 
 		for Manifest_Path in Manifests {
@@ -1407,7 +1237,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					},
 				};
 
-			let mut Tables:Vec<&toml::Value> = Vec::new();
+			let mut Tables: Vec<&toml::Value> = Vec::new();
 
 			for Key in
 				["dependencies", "build-dependencies", "dev-dependencies"]
@@ -1419,7 +1249,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			if let Some(Targets) =
 				Manifest.get("target").and_then(toml::Value::as_table)
-
 			{
 				for Target in Targets.values() {
 					if !Target.is_table() {
@@ -1428,9 +1257,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 					for Key in [
 						"dependencies",
-
 						"build-dependencies",
-
 						"dev-dependencies",
 					] {
 						if let Some(Table) = Target.get(Key) {
@@ -1452,19 +1279,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					if Path_Spec
 						.map(|Path| {
 							Path.starts_with("Element/")
-
 								|| Path.contains("/Element/")
 						})
 						.unwrap_or(false)
-
 						|| Element_Names.contains(Key)
-
 					{
 						Layering_Violations.push(format!(
 							"{} depends on Element crate '{Key}'{}",
-
 							Relative_To(&Root, &Manifest_Path),
-
 							Path_Spec
 								.map(|Path| format!(" ({Path})"))
 								.unwrap_or_default()
@@ -1485,13 +1307,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 6. Production anti-pattern ratchets -------------------------------
 
-	let mut Counts:BBTreeMap<&str, usize> =
+	let mut Counts: BBTreeMap<&str, usize> =
 		Ratchet_Rules.iter().map(|Rule| (Rule.ID, 0usize)).collect();
 
-	let mut Samples:BBTreeMap<&str, Vec<String>> =
+	let mut Samples: BBTreeMap<&str, Vec<String>> =
 		Ratchet_Rules.iter().map(|Rule| (Rule.ID, Vec::new())).collect();
 
-	let Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Ratchet_Rules
+	let Rules: Vec<(&Ratchet_Rule, regex::Regex)> = Ratchet_Rules
 		.iter()
 		.filter_map(|Rule| {
 			Hosted::Regex::Compile::Fn(Rule.Pattern)
@@ -1500,9 +1322,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		})
 		.collect();
 
-	let mut Rust_Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Vec::new();
+	let mut Rust_Rules: Vec<(&Ratchet_Rule, regex::Regex)> = Vec::new();
 
-	let mut TypeScript_Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Vec::new();
+	let mut TypeScript_Rules: Vec<(&Ratchet_Rule, regex::Regex)> = Vec::new();
 
 	for (Rule, Regex) in Rules {
 		match Rule.Language {
@@ -1514,11 +1336,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let mut Rust_Files_Scanned:usize = 0;
+	let mut Rust_Files_Scanned: usize = 0;
 
-	let Ignore_Rust = |Name:&str| Is_Test_File(Name);
+	let Ignore_Rust = |Name: &str| Is_Test_File(Name);
 
-	let mut Rust_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Rust_Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Directory in Rust_Roots {
 		let Start = Root.join(Directory);
@@ -1528,24 +1350,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		let Walk_Options = Walk_Options {
-			Extensions:Some(&[".rs"]),
+			Extensions: Some(&[".rs"]),
 
-			Ignore_Directories:Rust_Ignore_Directories,
+			Ignore_Directories: Rust_Ignore_Directories,
 
-			Ignore_File:Some(&Ignore_Rust),
+			Ignore_File: Some(&Ignore_Rust),
 
-			Max_Bytes:None,
+			Max_Bytes: None,
 		};
 
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
 
 			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
-
 				|| Test_Harness_Allowed_Paths
 					.iter()
 					.any(|Prefix| Relative.starts_with(*Prefix))
-
 			{
 				continue;
 			}
@@ -1557,16 +1377,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// Each Rust source is scanned against the ratchet rules independently; scan
 	// concurrently on the shared Maintain pool and merge counts/samples in walk
 	// order below so five-sample caps and rule totals match a sequential pass.
-	let Rust_Scans:Vec<Option<Ratchet_Local>> =
-		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Rust_Ratchet(
-				Relative,
-
-				File,
-
-				&Rust_Rules,
-			))
-		})
+	let Rust_Scans: Vec<Option<Ratchet_Local>> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&Rust_Candidates,
+			|(Relative, File)| {
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+					Scan_Rust_Ratchet(Relative, File, &Rust_Rules),
+				)
+			},
+		)
 		.unwrap_or_else(|_| {
 			Rust_Candidates
 				.iter()
@@ -1588,15 +1407,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Info(
 		"rust scan",
-
 		&format!("{Rust_Files_Scanned} production Rust file(s) scanned"),
 	);
 
-	let mut TypeScript_Files_Scanned:usize = 0;
+	let mut TypeScript_Files_Scanned: usize = 0;
 
-	let Ignore_TypeScript = |Name:&str| Is_TypeScript_Test_File(Name);
+	let Ignore_TypeScript = |Name: &str| Is_TypeScript_Test_File(Name);
 
-	let mut TypeScript_Candidates:Vec<(String, std::path::PathBuf)> =
+	let mut TypeScript_Candidates: Vec<(String, std::path::PathBuf)> =
 		Vec::new();
 
 	for Directory in TypeScript_Roots {
@@ -1607,24 +1425,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		let Walk_Options = Walk_Options {
-			Extensions:Some(TypeScript_Extensions),
+			Extensions: Some(TypeScript_Extensions),
 
-			Ignore_Directories:TypeScript_Ignore_Directories,
+			Ignore_Directories: TypeScript_Ignore_Directories,
 
-			Ignore_File:Some(&Ignore_TypeScript),
+			Ignore_File: Some(&Ignore_TypeScript),
 
-			Max_Bytes:None,
+			Max_Bytes: None,
 		};
 
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
 
 			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
-
 				|| Test_Harness_Allowed_Paths
 					.iter()
 					.any(|Prefix| Relative.starts_with(*Prefix))
-
 			{
 				continue;
 			}
@@ -1633,13 +1449,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	// Each TypeScript source is scanned against the ratchet rules independently;
-	// scan concurrently on the shared Maintain pool and merge counts/samples in
-	// walk order below so five-sample caps and rule totals match a sequential pass.
-	let TypeScript_Scans:Vec<Option<Ratchet_Local>> =
+	// Each TypeScript source is scanned against the ratchet rules
+	// independently; scan concurrently on the shared Maintain pool and merge
+	// counts/samples in walk order below so five-sample caps and rule totals
+	// match a sequential pass.
+	let TypeScript_Scans: Vec<Option<Ratchet_Local>> =
 		::Runtime::Pool::Ordered::Fn::Fn(
 			&TypeScript_Candidates,
-
 			|(Relative, File)| {
 				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
 					Scan_TypeScript_Ratchet(Relative, File, &TypeScript_Rules),
@@ -1667,14 +1483,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Info(
 		"typescript scan",
-
 		&format!(
 			"{TypeScript_Files_Scanned} production TypeScript file(s) scanned"
 		),
 	);
 
 	if Options.Update_Baseline {
-		let mut Existing_Rules:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut Existing_Rules: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		let mut Baseline_Present = false;
 
@@ -1686,7 +1501,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					if let Some(Rules) = Value
 						.get("Rules")
 						.and_then(serde_json::Value::as_object)
-
 					{
 						for (Key, Each) in Rules {
 							if let Some(Count) = Baseline_Count(Each) {
@@ -1699,7 +1513,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				Err(Error) => {
 					Report.Error(
 						"update ratchet baseline",
-
 						&format!(
 							"the existing baseline is invalid; fix it before updating: {Error}"
 						),
@@ -1781,7 +1594,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Rule in Ratchet_Rules {
 			Rule_Counts.insert(
 				Rule.ID.to_string(),
-
 				serde_json::json!(Counts.get(Rule.ID).copied().unwrap_or(0)),
 			);
 		}
@@ -1803,7 +1615,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		return Report;
 	}
 
-	let mut Baseline:Option<serde_json::Map<String, serde_json::Value>> = None;
+	let mut Baseline: Option<serde_json::Map<String, serde_json::Value>> = None;
 
 	if Is_File(&Baseline_Path) {
 		match Read_JSON(&Baseline_Path) {
@@ -1822,7 +1634,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	} else {
 		Report.Warn(
 			"ratchet baseline",
-
 			&format!(
 				"{Baseline_Relative} is missing; run --UpdateBaseline to create it"
 			),
@@ -1837,7 +1648,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let Some(Rules) = &Baseline else {
 			Report.Warn(
 				&format!("ratchet {ID}"),
-
 				&format!("{Count} occurrence(s); no baseline ({})", Rule.Why),
 			);
 
@@ -1863,14 +1673,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Error(
 				&format!("ratchet {ID} regressed"),
-
 				&format!(
 					"{Count} occurrence(s) > baseline {Allowed} (+{}); {}; samples: {}",
-
 					Count - Allowed,
-
 					Rule.Why,
-
 					Sample(&Rule_Samples, 8)
 				),
 			);

@@ -11,14 +11,17 @@
 
 /// Print how many manifests of each ecosystem the policy lets see.
 pub(in crate::Debug) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 ) -> ErrorResultType<()> {
-
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
-	for Each in [Kind::ManifestKindEnum::Cargo, Kind::ManifestKindEnum::NPM, Kind::ManifestKindEnum::Python] {
+	for Each in [
+		Kind::ManifestKindEnum::Cargo,
+		Kind::ManifestKindEnum::NPM,
+		Kind::ManifestKindEnum::Python,
+	] {
 		let Count = Found.iter().filter(|Row| Row.Kind == Each).count();
 
 		println!("manifest\t{}\t{}", super::Word::Fn(&Each), Count);
@@ -32,5 +35,4 @@ pub(in crate::Debug) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Manifest::Kind;

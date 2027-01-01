@@ -15,36 +15,32 @@
 //!
 //! - Pure over the view rows and typed core; no file reads.
 
-use super::Matrix::{FeatureGateRow, GapRow, InvariantRow};
+use ::FeatureMatrix::{Cargo::Manifest, Facts::Knowledge};
 
-use ::FeatureMatrix::{
-	Cargo::Manifest,
-	Facts::Knowledge,
-};
+use super::Matrix::{FeatureGateRow, GapRow, InvariantRow};
 
 /// Evaluate the invariants and gaps of one derived view.
 pub fn Fn(
-	Core:&::FeatureCore::Model::Core,
+	Core: &::FeatureCore::Model::Core,
 
-	Features:&[FeatureGateRow],
+	Features: &[FeatureGateRow],
 
-	Manifest:&Manifest,
+	Manifest: &Manifest,
 
-	Knowledge:&Knowledge,
+	Knowledge: &Knowledge,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
+	let mut Invariants: Vec<InvariantRow> = Vec::new();
 
-	let mut Invariants:Vec<InvariantRow> = Vec::new();
-
-	let mut Gaps:Vec<GapRow> = Vec::new();
+	let mut Gaps: Vec<GapRow> = Vec::new();
 
 	let Check =
-		|ID:&str, Problems:Vec<String>, Ok_Detail:String| -> InvariantRow {
+		|ID: &str, Problems: Vec<String>, Ok_Detail: String| -> InvariantRow {
 			InvariantRow {
-				ID:ID.to_string(),
+				ID: ID.to_string(),
 
-				Ok:Problems.is_empty(),
+				Ok: Problems.is_empty(),
 
-				Detail:match Problems.is_empty() {
+				Detail: match Problems.is_empty() {
 					true => Ok_Detail,
 
 					false => Problems.join("; "),
@@ -53,14 +49,12 @@ pub fn Fn(
 		};
 
 	// 1. The canonical core resolved every generated profile.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Core.Profiles.len() != Core.Counts.Profiles {
 		Problems.push(format!(
 			"{} profile snapshots for {} counted profiles",
-
 			Core.Profiles.len(),
-
 			Core.Counts.Profiles
 		));
 	}
@@ -71,23 +65,20 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"profiles-resolved",
-
 		Problems,
-
 		format!("{} profiles resolved", Core.Profiles.len()),
 	));
 
 	// 2. Every feature a profile publishes is declared by its owning crate:
 	//    `RestReactorBuild` by Rest (only for Rest-kind Browser/Node -reactor
 	//    profiles), every other feature by Mountain.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Profile in &Core.Profiles {
 		for Feature in &Profile.ProfileFeatures {
 			if Feature == "RestReactorBuild" {
 				if !(Profile.Reactor
 					&& matches!(Profile.Shell.as_str(), "Browser" | "Node"))
-
 				{
 					Problems.push(format!(
 						"{}: `RestReactorBuild` is selected by a non-Rest \
@@ -103,9 +94,7 @@ pub fn Fn(
 			if !Manifest.Features.contains_key(Feature) {
 				Problems.push(format!(
 					"{}: feature `{Feature}` is not declared in {}",
-
 					Profile.Profile,
-
 					::FeatureMatrix::Contract::MountainManifest
 				));
 			}
@@ -123,13 +112,12 @@ pub fn Fn(
 	));
 
 	// 3. Every Route* gate compiles code.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Feature in Features {
 		if Feature.Name.starts_with("Route") && Feature.CfgRefs == 0 {
 			Problems.push(format!(
 				"{}: Route feature gates no `cfg(feature)` site",
-
 				Feature.Name
 			));
 		}
@@ -137,21 +125,18 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"route-features-gate-code",
-
 		Problems,
-
 		"every Route* feature gates at least one cfg(feature) site".to_string(),
 	));
 
 	// Composition and build-script gates carry no `cfg(feature)` site in
 	// Mountain source: `FeatureCore`/`ReactorBackend` expand in Cargo and the
 	// build-only gates are read from `CARGO_FEATURE_*` by the build script.
-	let Is_Composition_Gate = |Name:&str| -> bool {
+	let Is_Composition_Gate = |Name: &str| -> bool {
 		Name == "FeatureCore"
 			|| matches!(
 				::FeatureCore::Registry::Find_Feature(Name)
 					.map(|Row| Row.Policy),
-
 				Some(
 					::FeatureCore::Model::Policy::ReactorUmbrella
 						| ::FeatureCore::Model::Policy::BuildOnly
@@ -160,13 +145,12 @@ pub fn Fn(
 	};
 
 	// 4. Every declared feature (default set excluded) gates code.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Feature in Features {
 		if Feature.CfgRefs == 0 && !Is_Composition_Gate(&Feature.Name) {
 			Problems.push(format!(
 				"{}: declared but gates no `cfg(feature)` site",
-
 				Feature.Name
 			));
 		}
@@ -183,17 +167,15 @@ pub fn Fn(
 
 	// 5. Every feature a profile selects gates code or is a composition/build
 	//    gate.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Feature in Features {
 		if Feature.SelectedCount > 0
 			&& Feature.CfgRefs == 0
 			&& !Is_Composition_Gate(&Feature.Name)
-
 		{
 			Problems.push(format!(
 				"{}: selected by {} profile(s) but gates no code",
-
 				Feature.Name, Feature.SelectedCount
 			));
 		}
@@ -231,20 +213,17 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"profile-descriptor-invariants",
-
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All(
 			Descriptors,
 		),
-
 		format!(
 			"{} generated descriptors pass the intrinsic invariants",
-
 			Descriptors.len()
 		),
 	));
 
 	// 7. Every resolved capability value is one of the capability's values.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Profile in &Core.Profiles {
 		for (Name, Value) in &Profile.Capabilities {
@@ -254,17 +233,12 @@ pub fn Fn(
 						.Values
 						.iter()
 						.any(|Each| *Each == Value.as_str())
-
 					{
 						Problems.push(format!(
 							"{}: {}={} not in [{}]",
-
 							Profile.Profile,
-
 							Name,
-
 							Value,
-
 							Capability.Values.join(",")
 						));
 					}
@@ -273,7 +247,6 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: capability `{Name}` is not in the registry",
-
 						Profile.Profile
 					))
 				},
@@ -283,21 +256,18 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"capabilities-valid",
-
 		Problems,
-
 		"every profile capability value is one of its allowed values"
 			.to_string(),
 	));
 
 	// 8. Every capability default is one of its values.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Capability in ::FeatureCore::Registry::Capabilities() {
 		if !Capability.Values.iter().any(|Each| *Each == Capability.Default) {
 			Problems.push(format!(
 				"{}: default `{}` not in allowed values",
-
 				Capability.Name, Capability.Default
 			));
 		}
@@ -305,16 +275,15 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"capabilities-default-allowed",
-
 		Problems,
-
 		"every capability default is one of its allowed values".to_string(),
 	));
 
 	// 8b. Route-conditioned typed cells: every profile capability, feature and
 	//     command path is one closed cell compared against the resolved route
 	//     dimensions; an unknown or missing cell follows the invariants.
-	let Cell_Problems = crate::FeatureCore::RoutePolicy::Problems(&Core.Profiles);
+	let Cell_Problems =
+		crate::FeatureCore::RoutePolicy::Problems(&Core.Profiles);
 
 	Invariants.push(Check(
 		"route-conditioned-cells",
@@ -327,7 +296,7 @@ pub fn Fn(
 
 	// 9. Every tier/flag-derived Cargo feature is declared and maps to a
 	//    capability (or the truthy MistDNS flag handled by CargoFeatures::Of).
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Row in ::FeatureCore::Registry::Tier_Feature_Rows() {
 		let Key = Row.Key;
@@ -344,7 +313,6 @@ pub fn Fn(
 			Some(Capability) => {
 				if ::FeatureCore::Registry::Find_Capability(Capability)
 					.is_none()
-
 				{
 					Problems.push(format!(
 						"derived row key `{Key}` names no capability"
@@ -370,14 +338,13 @@ pub fn Fn(
 	));
 
 	// 10. Every derived feature is merged into the profile that selects it.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Profile in &Core.Profiles {
 		for Feature in &Profile.DerivedFeatures {
 			if !Profile.CargoFeatures.iter().any(|Each| Each == Feature) {
 				Problems.push(format!(
 					"{}: derived feature `{Feature}` missing from CargoFeatures",
-
 					Profile.Profile
 				));
 			}
@@ -394,7 +361,7 @@ pub fn Fn(
 	));
 
 	// 11. Every fact table exists and is non-empty.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Table in ::FeatureMatrix::Contract::FactTables {
 		if Knowledge.Count(Table) == 0 {
@@ -406,34 +373,27 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"facts-present",
-
 		Problems,
-
 		format!(
 			"{} required fact tables are non-empty (optional: {})",
-
 			::FeatureMatrix::Contract::FactTables.len(),
-
 			::FeatureMatrix::Contract::OptionalFactTables.join(", ")
 		),
 	));
 
 	// 12. Sided distributions sum to their table counts.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for (Table, By_Side) in [
 		("services", &Knowledge.ServicesBySide),
-
 		("channels", &Knowledge.ChannelsBySide),
-
 		("commands", &Knowledge.CommandsBySide),
 	] {
-		let Sum:usize = By_Side.values().sum();
+		let Sum: usize = By_Side.values().sum();
 
 		if Sum != Knowledge.Count(Table) {
 			Problems.push(format!(
 				"{Table}: Side sum {Sum} != count {}",
-
 				Knowledge.Count(Table)
 			));
 		}
@@ -441,16 +401,14 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"knowledge-sides-consistent",
-
 		Problems,
-
 		"every sided fact table's Side distribution sums to its row count"
 			.to_string(),
 	));
 
 	// --- Non-fatal gaps -----------------------------------------------------
 
-	let Opt_In:Vec<String> = Features
+	let Opt_In: Vec<String> = Features
 		.iter()
 		.filter(|Each| {
 			Each.Category == "OptIn"
@@ -463,19 +421,18 @@ pub fn Fn(
 
 	if !Opt_In.is_empty() {
 		Gaps.push(GapRow {
-			ID:"opt-in-features-unselected".to_string(),
-			Detail:format!(
+			ID: "opt-in-features-unselected".to_string(),
+			Detail: format!(
 				"{} declared feature(s) are compiled only when an explicit \
 				 `--features`/CargoFeatures opt-in names them; no generated \
 				 profile selects them: {}",
 				Opt_In.len(),
-
 				Opt_In.join(", ")
 			),
 		});
 	}
 
-	let Default_Only:Vec<String> = Features
+	let Default_Only: Vec<String> = Features
 		.iter()
 		.filter(|Each| {
 			Each.DefaultMember
@@ -487,8 +444,8 @@ pub fn Fn(
 
 	if !Default_Only.is_empty() {
 		Gaps.push(GapRow {
-			ID:"default-only-features".to_string(),
-			Detail:format!(
+			ID: "default-only-features".to_string(),
+			Detail: format!(
 				"selected through Cargo `default` only, never named by a \
 				 profile (so `--no-default-features` drops them): {}",
 				Default_Only.join(", ")
@@ -496,7 +453,7 @@ pub fn Fn(
 		});
 	}
 
-	let Build_Only:Vec<String> = Features
+	let Build_Only: Vec<String> = Features
 		.iter()
 		.filter(|Each| Each.Category == "BuildOnly")
 		.map(|Each| Each.Name.clone())
@@ -504,10 +461,9 @@ pub fn Fn(
 
 	if !Build_Only.is_empty() {
 		Gaps.push(GapRow {
-			ID:"build-only-features".to_string(),
-			Detail:format!(
+			ID: "build-only-features".to_string(),
+			Detail: format!(
 				"build-script-only gates (no runtime dependency): {}",
-
 				Build_Only.join(", ")
 			),
 		});
@@ -521,7 +477,7 @@ pub fn Fn(
 		let Feature = Row.Feature;
 
 		if {
-			let Eliminated:Vec<&str> = Core
+			let Eliminated: Vec<&str> = Core
 				.Profiles
 				.iter()
 				.filter(|Each| {
@@ -533,11 +489,10 @@ pub fn Fn(
 			Eliminated
 		}
 		.is_empty()
-
 		{
 			Gaps.push(GapRow {
-				ID:format!("overlay-only-tier-feature:{Feature}"),
-				Detail:format!(
+				ID: format!("overlay-only-tier-feature:{Feature}"),
+				Detail: format!(
 					"`{Key}={Value}` selects `{Feature}`, but 0 of {} \
 					 generated profiles resolve that value; only an overlay or \
 					 `--Variant` build that sets it does (the build publisher \

@@ -4,10 +4,11 @@
 //!
 //! - `Fn(Only, Strict, JSON, Quiet, Update_Baseline, Directory,
 //!   Max_Total_Bytes, Max_File_Bytes, Require, Production, Changed, Affected,
-//!   Owner, Generator, Shard, Plan, Full, Release, Outcomes, JSONL) -> Type<()>`:
-//!   resolves the Land root, maps the parsed clap fields into
-//!   `Options::Struct`, runs `Validate::Run_Gated`, prints the aggregated report
-//!   through `Report::Print*`, and returns `Ok(())` only when the run passed.
+//!   Owner, Generator, Shard, Plan, Full, Release, Outcomes, JSONL) ->
+//!   Type<()>`: resolves the Land root, maps the parsed clap fields into
+//!   `Options::Struct`, runs `Validate::Run_Gated`, prints the aggregated
+//!   report through `Report::Print*`, and returns `Ok(())` only when the run
+//!   passed.
 //! - Change-impact selection: `--Changed`, `--Affected`, `--Owner`,
 //!   `--Generator` and `--Shard` build a deterministic `Validate::Select::Plan`
 //!   over the existing `Registry` and `VerificationMatrix` metadata. The plan's
@@ -15,8 +16,8 @@
 //!   `--Only`; unknown `--Only` names stay in the set so `Validate::Run` still
 //!   reports them). The plan is printed in text mode and added as the
 //!   `selection` key of the JSON report. `--Plan` prints the plan only and runs
-//!   no validator; it also prints the Impact closure (`Validate::Impact`:
-//!   fact families/producers/artifacts/stages/shards/cross-owner/cross-shard/
+//!   no validator; it also prints the Impact closure (`Validate::Impact`: fact
+//!   families/producers/artifacts/stages/shards/cross-owner/cross-shard/
 //!   reasons) in text mode and adds the `impact` key to the `--Plan --JSON`
 //!   plan object. `--Plan` without a selection filter prints the full matrix.
 //! - `--Full` / `--Release`: bypass the shared verification pass-outcome cache
@@ -30,17 +31,18 @@
 //!   `Provenance::Shard::Report_JSON` (per-shard Merkle roots, shard outcomes,
 //!   certificate outcomes and certificate collector) and `certificate_outcomes`
 //!   is `Validate::Certificate::Outcomes_JSON`; `--JSONL` prints the report's
-//!   canonical JSON lines plus the shared outcomes JSONL, one `shard-provenance`
-//!   line, one `certificate-outcomes` line, one `impact` line, one savings line
-//!   and one verification-prune line; `--Outcomes` prints the shared verification outcomes and a
-//!   selection/cache savings summary in text mode. Plain text output is
-//!   unchanged when the new flags are omitted.
+//!   canonical JSON lines plus the shared outcomes JSONL, one
+//!   `shard-provenance` line, one `certificate-outcomes` line, one `impact`
+//!   line, one savings line and one verification-prune line; `--Outcomes`
+//!   prints the shared verification outcomes and a selection/cache savings
+//!   summary in text mode. Plain text output is unchanged when the new flags
+//!   are omitted.
 //! - Prune snapshot: the handler clears only the process-local last-prune
 //!   snapshot (`Validate::Incremental::Clear_Last_Prune`, pending invalidation
-//!   counts preserved) before running. `Validate::Run`/`Prune_Ledger` prunes the
-//!   Validate and certificate namespaces once on a passing cached run; only a
-//!   passing non-Full/Release run that did not already prune falls back to one
-//!   shared `Prune_Except(Gate_Owned_Namespaces)` pass (skipped inside a
+//!   counts preserved) before running. `Validate::Run`/`Prune_Ledger` prunes
+//!   the Validate and certificate namespaces once on a passing cached run; only
+//!   a passing non-Full/Release run that did not already prune falls back to
+//!   one shared `Prune_Except(Gate_Owned_Namespaces)` pass (skipped inside a
 //!   `Bypass_Scope`). Failed, Full/Release and bypass runs never prune and
 //!   report no `verification_prune` snapshot, so a prior same-process prune can
 //!   never leak into this invocation's report.
@@ -76,47 +78,46 @@
 /// (unknown owner/generator, failed changed-file discovery), when release
 /// documentation verification fails or the root resolution fails.
 pub fn Fn(
-	Only:Option<Vec<String>>,
+	Only: Option<Vec<String>>,
 
-	Strict:bool,
+	Strict: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	Quiet:bool,
+	Quiet: bool,
 
-	Update_Baseline:bool,
+	Update_Baseline: bool,
 
-	Directory:Option<String>,
+	Directory: Option<String>,
 
-	Max_Total_Bytes:Option<String>,
+	Max_Total_Bytes: Option<String>,
 
-	Max_File_Bytes:Option<String>,
+	Max_File_Bytes: Option<String>,
 
-	Require:bool,
+	Require: bool,
 
-	Production:bool,
+	Production: bool,
 
-	Changed:bool,
+	Changed: bool,
 
-	Affected:Vec<String>,
+	Affected: Vec<String>,
 
-	Owner:Vec<String>,
+	Owner: Vec<String>,
 
-	Generator:Vec<String>,
+	Generator: Vec<String>,
 
-	Shard:Vec<String>,
+	Shard: Vec<String>,
 
-	Plan:bool,
+	Plan: bool,
 
-	Full:bool,
+	Full: bool,
 
-	Release:bool,
+	Release: bool,
 
-	Outcomes:bool,
+	Outcomes: bool,
 
-	JSONL:bool,
+	JSONL: bool,
 ) -> ErrorResultType<()> {
-
 	let Land_Root = Root::Fn::Fn()?;
 
 	let Force_Full = Full || Release;
@@ -128,7 +129,7 @@ pub fn Fn(
 			|| !Generator.is_empty()
 			|| !Shard.is_empty());
 
-	let mut Selection:Option<Select::Plan> = None;
+	let mut Selection: Option<Select::Plan> = None;
 
 	let mut Effective_Only = Only.clone();
 
@@ -136,27 +137,29 @@ pub fn Fn(
 		let Request = match Force_Full {
 			true => Select::Request::default(),
 
-			false => Select::Request {
-				Changed,
+			false => {
+				Select::Request {
+					Changed,
 
-				Affected,
+					Affected,
 
-				Owners:Owner,
+					Owners: Owner,
 
-				Generators:Generator,
+					Generators: Generator,
 
-				Shards:Shard,
+					Shards: Shard,
+				}
 			},
 		};
 
-		let mut Selected =
-			Select::Build(&Land_Root, &Request).map_err(RuntimeErrorEnum::Refused)?;
+		let mut Selected = Select::Build(&Land_Root, &Request)
+			.map_err(RuntimeErrorEnum::Refused)?;
 
 		if Plan {
 			if let Some(Names) = Only.as_ref() {
 				let Known = crate::Validate::Known_Names();
 
-				let Names:Vec<String> = Names
+				let Names: Vec<String> = Names
 					.iter()
 					.map(|Name| Name.trim().to_string())
 					.filter(|Name| !Name.is_empty())
@@ -174,8 +177,11 @@ pub fn Fn(
 			}
 
 			if JSON {
-				let Value = crate::Validate::Impact::Plan_JSON(&Land_Root, &Selected)
-					.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+				let Value =
+					crate::Validate::Impact::Plan_JSON(&Land_Root, &Selected)
+						.unwrap_or_else(
+							|Why| serde_json::json!({ "error": Why }),
+						);
 
 				let Text = serde_json::to_string_pretty(&Value)
 					.unwrap_or_else(|_| String::from("{}"));
@@ -185,11 +191,7 @@ pub fn Fn(
 				Selected.Print(Quiet);
 
 				crate::Validate::Impact::Print_Plan_Closure(
-					&Land_Root,
-
-					&Selected,
-
-					Quiet,
+					&Land_Root, &Selected, Quiet,
 				);
 			}
 
@@ -203,7 +205,7 @@ pub fn Fn(
 				Some(Names) => {
 					let Known = crate::Validate::Known_Names();
 
-					let mut Out:Vec<String> = Vec::new();
+					let mut Out: Vec<String> = Vec::new();
 
 					for Name in Names {
 						let Trimmed = Name.trim().to_string();
@@ -234,7 +236,7 @@ pub fn Fn(
 	}
 
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow {
-		Root:Some(Land_Root.clone()),
+		Root: Some(Land_Root.clone()),
 
 		Strict,
 
@@ -244,7 +246,7 @@ pub fn Fn(
 
 		Update_Baseline,
 
-		Only:Effective_Only,
+		Only: Effective_Only,
 
 		Directory,
 
@@ -256,7 +258,7 @@ pub fn Fn(
 
 		Production,
 
-		No_Cache:Force_Full,
+		No_Cache: Force_Full,
 	};
 
 	crate::Validate::Incremental::Clear_Last_Prune();
@@ -270,86 +272,58 @@ pub fn Fn(
 
 	if !Force_Full
 		&& !crate::Validate::Incremental::Bypass_Active()
-
 		&& Passed
 		&& crate::Validate::Incremental::Last_Prune().is_none()
-
 	{
 		let _ = crate::Validate::Incremental::Prune_Except(
 			&Land_Root,
-
 			crate::Validate::Incremental::Gate_Owned_Namespaces,
-
 			None,
-
 			crate::Validate::Incremental::Maximum_Entries,
 		);
 	}
 
 	let Impact = match &Selection {
-		Some(Plan) => crate::Validate::Impact::Closure_From_Plan(&Land_Root, Plan),
+		Some(Plan) => {
+			crate::Validate::Impact::Closure_From_Plan(&Land_Root, Plan)
+		},
 
-		None => crate::Validate::Impact::Closure_JSON(
-			&Land_Root,
-
-			&Select::Request::default(),
-		),
+		None => {
+			crate::Validate::Impact::Closure_JSON(
+				&Land_Root,
+				&Select::Request::default(),
+			)
+		},
 	}
 	.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
 
-	let Extras:Vec<(&str, serde_json::Value)> = vec![
-		(
-			"full",
-
-			serde_json::json!(Force_Full),
-		),
-
+	let Extras: Vec<(&str, serde_json::Value)> = vec![
+		("full", serde_json::json!(Force_Full)),
 		("impact", Impact),
-
-		(
-			"outcomes",
-
-			crate::Validate::Incremental::Outcomes_JSON(&Land_Root),
-		),
-
-		(
-			"shard_provenance",
-
-			crate::Provenance::Shard::Report_JSON(&Land_Root),
-		),
-
+		("outcomes", crate::Validate::Incremental::Outcomes_JSON(&Land_Root)),
+		("shard_provenance", crate::Provenance::Shard::Report_JSON(&Land_Root)),
 		(
 			"certificate_outcomes",
-
 			crate::Validate::Certificate::Outcomes_JSON(&Land_Root),
 		),
-
 		(
 			"savings",
-
 			crate::Validate::Incremental::Savings_JSON(
 				&Land_Root,
-
 				Selection.as_ref(),
-
 				&Hosted::Stage::Read(),
-
 				"Maintain.Validate",
 			),
 		),
-
 		(
 			"selection",
-
 			Selection
 				.as_ref()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
 		),
-
 		(
 			"verification_prune",
-
 			crate::Validate::Incremental::Last_Prune()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
@@ -365,36 +339,27 @@ pub fn Fn(
 
 		println!(
 			"{}",
-
 			serde_json::json!({"kind":"shard-provenance","shard_provenance":crate::Provenance::Shard::Report_JSON(&Land_Root)})
 		);
 
 		println!(
 			"{}",
-
 			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&Land_Root)})
 		);
 
-		if let Some(Impact) = Extras
-			.iter()
-			.find(|Each| Each.0 == "impact")
-			.map(|Each| &Each.1)
-
+		if let Some(Impact) =
+			Extras.iter().find(|Each| Each.0 == "impact").map(|Each| &Each.1)
 		{
 			println!(
 				"{}",
-
 				serde_json::json!({"kind":"impact","impact":Impact})
 			);
 		}
 
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&Land_Root,
-
 			Selection.as_ref(),
-
 			&Hosted::Stage::Read(),
-
 			"Maintain.Validate",
 		);
 
@@ -403,7 +368,6 @@ pub fn Fn(
 		if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
 			println!(
 				"{}",
-
 				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
 			);
 		}
@@ -414,41 +378,28 @@ pub fn Fn(
 			Selected.Print(Quiet);
 
 			crate::Validate::Impact::Print_Plan_Closure(
-				&Land_Root,
-
-				Selected,
-
-				Quiet,
+				&Land_Root, Selected, Quiet,
 			);
 		}
 
 		if Outcomes {
 			crate::Validate::Incremental::Print_Outcomes(
-				&Land_Root,
-
-				false,
-
-				false,
-
-				Quiet,
+				&Land_Root, false, false, Quiet,
 			);
 
 			if !Quiet {
 				println!(
 					"SAVINGS {}",
-
 					crate::Validate::Incremental::Savings_Summary(
 						&Land_Root,
-
 						Selection.as_ref(),
-
 						&Hosted::Stage::Read(),
-
 						"Maintain.Validate",
 					)
 				);
 
-				if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
+				if let Some(Prune) = crate::Validate::Incremental::Last_Prune()
+				{
 					println!("VERIFICATION-PRUNE {}", Prune.Summary());
 				}
 			}
@@ -458,20 +409,21 @@ pub fn Fn(
 	};
 
 	let Metrics_Selection = match &Selection {
-		Some(Plan) => Some(
-			crate::Performance::Metrics::Selection::For_Plan(&Land_Root, Plan),
-		),
+		Some(Plan) => {
+			Some(crate::Performance::Metrics::Selection::For_Plan(
+				&Land_Root, Plan,
+			))
+		},
 
-		None => crate::Performance::Metrics::Selection::Full_With_Impact(&Land_Root),
+		None => {
+			crate::Performance::Metrics::Selection::Full_With_Impact(&Land_Root)
+		},
 	};
 
 	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
 		&Land_Root,
-
 		Metrics_Selection,
-
 		None,
-
 		Force_Full,
 	);
 
@@ -487,15 +439,13 @@ pub fn Fn(
 
 			Err(RuntimeErrorEnum::Refused(format!(
 				"validation failed: {} error(s), {} warning(s)",
-
 				Counts.Error, Counts.Warning
 			)))
 		},
 	}
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Root;
 
 use crate::Validate::Select;

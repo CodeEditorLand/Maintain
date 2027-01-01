@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `InventoryRowRow` carries one row: `Kind`, absolute `Path`, and `Name`/`Version`.
+//! - `InventoryRowRow` carries one row: `Kind`, absolute `Path`, and
+//!   `Name`/`Version`.
 //! - `MUST` represent an undeclared name or version as `None`, never an
 //!   invented value (mechanism: `Option<String>` fields).
 //! - `MUST` report only what the manifest declares or the workspace version it
@@ -18,18 +19,17 @@
 /// One manifest as the inventory reports it.
 #[derive(Debug, Clone)]
 pub struct InventoryRowRow {
-
 	/// Which ecosystem owns the manifest.
-	pub Kind:Kind::ManifestKindEnum,
+	pub Kind: Kind::ManifestKindEnum,
 
 	/// The absolute path of the manifest file.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The name the manifest declares, or none when it declares none.
-	pub Name:Option<String>,
+	pub Name: Option<String>,
 
 	/// The version the manifest declares, or none when it declares none.
-	pub Version:Option<String>,
+	pub Version: Option<String>,
 }
 
 use std::path::PathBuf;

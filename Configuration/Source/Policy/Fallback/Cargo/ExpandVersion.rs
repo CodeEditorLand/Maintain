@@ -16,4 +16,4 @@
 
 /// Whether a requirement is widened to the locked version before it is
 /// rewritten.
-pub const Const:bool = true;
+pub const Const: bool = true;

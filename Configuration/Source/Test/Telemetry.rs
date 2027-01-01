@@ -36,9 +36,12 @@ pub mod Scan;
 ///
 /// Returns `Enum::IO` when a chosen file cannot be read, and `Enum::Refused`
 /// when any scanned output contains a forbidden name.
-pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()> {
-
-	let Chosen:Vec<String> = match Targets.is_empty() {
+pub fn Fn(
+	LandRoot: &Path,
+	Targets: &[String],
+	DryRun: bool,
+) -> ErrorResultType<()> {
+	let Chosen: Vec<String> = match Targets.is_empty() {
 		true => {
 			["mountain", "cocoon", "sky", "worker"]
 				.iter()
@@ -68,7 +71,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 					// stem so the same row scans every host.
 					let At = LandRoot.join(format!(
 						"{Relative}{}",
-
 						std::env::consts::EXE_SUFFIX
 					));
 
@@ -81,13 +83,12 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 								true => println!("  pass\t{}", Name),
 
 								false => {
-									Failed += Common::Notice::ContainerCount::One();
+									Failed +=
+										Common::Notice::ContainerCount::One();
 
 									println!(
 										"  fail\t{}\t{} symbols",
-
 										Name,
-
 										Hits.len()
 									);
 
@@ -101,9 +102,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 						None => {
 							println!(
 								"  skip\t{}\tnot built\t{}",
-
 								Name,
-
 								At.display()
 							);
 						},
@@ -114,9 +113,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 			"sky" | "Sky" => {
 				let (Each, Fail) = crate::Test::Telemetry::Scan::Bundle::Fn(
 					"Sky",
-
 					&LandRoot.join("Element/Sky/Target/Static"),
-
 					DryRun,
 				)?;
 
@@ -128,9 +125,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 			"worker" | "Worker" => {
 				let (Each, Fail) = crate::Test::Telemetry::Scan::Bundle::Fn(
 					"Worker",
-
 					&LandRoot.join("Element/Worker/Target"),
-
 					DryRun,
 				)?;
 
@@ -145,9 +140,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 
 	println!(
 		"summary\t{}\tchecked\t{}\tfailed",
-
 		Checked.Value(),
-
 		Failed.Value()
 	);
 
@@ -157,7 +150,6 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 		false => {
 			Err(RuntimeErrorEnum::Refused(format!(
 				"{} output(s) contain forbidden telemetry",
-
 				Failed.Value()
 			)))
 		},
@@ -166,7 +158,4 @@ pub fn Fn(LandRoot:&Path, Targets:&[String], DryRun:bool) -> ErrorResultType<()>
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

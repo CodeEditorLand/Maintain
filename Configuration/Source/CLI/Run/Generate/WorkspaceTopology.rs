@@ -26,8 +26,7 @@
 ///
 /// Returns a refused error when the derivation refuses or the workspace
 /// topology gate reports drift.
-pub fn Fn(Check:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -50,7 +49,9 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 			))
 		})?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -61,5 +62,4 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

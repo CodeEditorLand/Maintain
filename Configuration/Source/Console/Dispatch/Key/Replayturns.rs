@@ -13,13 +13,12 @@
 /// Re-execute a recorded session's model turns and compare digests: replayturns
 /// <session>.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: replayturns <session>");
 
@@ -39,9 +38,8 @@ pub(crate) fn Fn(
 	for Each in Turns
 		.iter()
 		.filter(|Each| Each.Session == Session && Each.Side == "Model")
-
 	{
-		let mut Line:Vec<&str> = Vec::new();
+		let mut Line: Vec<&str> = Vec::new();
 
 		Line.push(Each.Form.as_str());
 
@@ -60,7 +58,6 @@ pub(crate) fn Fn(
 
 			println!(
 				"  mismatch {}#{} {} after={} recorded={}",
-
 				Each.Session, Each.Seq, Each.Form, After, Each.Output_Digest
 			);
 		}

@@ -2,29 +2,23 @@
 
 /// Holds the lock file open (and therefore locked) until the build finishes.
 pub struct LockGuardRow {
-
 	/// The lock file path that this guard owns.
-	pub(super) Path:PathBuf,
+	pub(super) Path: PathBuf,
 
 	/// The open file whose advisory lock is held; closing it releases the
 	/// lock.
-	pub(super) _File:File,
+	pub(super) _File: File,
 
 	/// The shared-cache build lease file path, when one was acquired.
-	pub(super) Shared_Path:Option<PathBuf>,
+	pub(super) Shared_Path: Option<PathBuf>,
 
 	/// The open shared-cache build lease file; closing it releases the lease.
-	pub(super) _Shared:Option<File>,
+	pub(super) _Shared: Option<File>,
 }
 
 pub mod Drop;
 
 use std::{
-	fs::{
-		File,
-	},
-	path::{
-		Path,
-		PathBuf,
-	},
+	fs::File,
+	path::{Path, PathBuf},
 };

@@ -13,21 +13,20 @@
 
 /// Copy a tree, or move a repository between organisations.
 pub fn Fn(
-	Source:Option<String>,
+	Source: Option<String>,
 
-	Destination:Option<String>,
+	Destination: Option<String>,
 
-	Repository:Vec<String>,
+	Repository: Vec<String>,
 
-	SourceOrg:String,
+	SourceOrg: String,
 
-	DestinationOrg:Option<String>,
+	DestinationOrg: Option<String>,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Apply:bool,
+	Apply: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Repository.is_empty() {
@@ -36,13 +35,9 @@ pub fn Fn(
 
 			::Transfer::Repository::Fn(
 				&LandRoot,
-
 				&SourceOrg,
-
 				&DestinationOrg,
-
 				&Repository,
-
 				DryRun || !Apply,
 			)
 		},
@@ -54,11 +49,8 @@ pub fn Fn(
 
 			::Transfer::Copy::Fn(
 				std::path::Path::new(&Source),
-
 				std::path::Path::new(&Destination),
-
 				DryRun,
-
 				Apply,
 			)
 		},
@@ -66,5 +58,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

@@ -12,13 +12,13 @@
 //!   telemetry record or cache sweep.
 //! - `Prune(Root, Stage, Keep, Max_Entries)`: delegates to
 //!   `Validate::Incremental::Prune_With_Dead` with the removed-suite predicate
-//!   so test suite slots (`ts:<path>`, `vitest:<path>`, `rust-lib:<pkg>:<path>`)
-//!   whose test file no longer exists are pruned in the same collection pass as
-//!   corrupt/invalid markers, missing/corrupt report objects, `Keep` exclusions
-//!   and the bounded oldest-first entry cap. `Prune_Except(Root, Excluded, ..)`
-//!   adds the generic `Excluded` namespace filter and stays
-//!   scenario/certificate-agnostic; Watch/Pipeline/CLI Gate generic maintenance
-//!   calls `Prune_Maintenance_Except` with
+//!   so test suite slots (`ts:<path>`, `vitest:<path>`,
+//!   `rust-lib:<pkg>:<path>`) whose test file no longer exists are pruned in
+//!   the same collection pass as corrupt/invalid markers, missing/corrupt
+//!   report objects, `Keep` exclusions and the bounded oldest-first entry cap.
+//!   `Prune_Except(Root, Excluded, ..)` adds the generic `Excluded` namespace
+//!   filter and stays scenario/certificate-agnostic; Watch/Pipeline/CLI Gate
+//!   generic maintenance calls `Prune_Maintenance_Except` with
 //!   `Generic_Prune_Excluded_Namespaces` (Gate-owned + Validate-owned) so Gate
 //!   slots are pruned once by `Gate::Incremental::Prune_Owned` and Validate
 //!   slots once by `Validate::Prune_Ledger`. The generic owner emits the
@@ -27,8 +27,8 @@
 //! - `Invalidate_Stage` / `Invalidate_Cross_Owner` / `Cross_Owner_Changed`:
 //!   re-exported from `Validate::Incremental`; Registry, Ownership,
 //!   WorkspaceTopology, Template, Configuration, Validate Registry, Cargo
-//!   manifest and `.config/land` changes invalidate every verification
-//!   outcome, unrelated paths return zero.
+//!   manifest and `.config/land` changes invalidate every verification outcome,
+//!   unrelated paths return zero.
 //! - `Prune_Maintenance(Root, Max_Entries)` prunes `maintain-test` only with
 //!   the removed test-suite path predicate and the manifest-based removed
 //!   scenario predicate (`Scenario::Cache::Active_Names` / `Removed`: built-in
@@ -60,9 +60,10 @@
 //!
 //! ## Limits
 //!
-//! - Mechanism-only exception: `Test::Cache` owns only bounded prune/invalidation predicates and
-//!   the deferred-maintenance scope depth, not a measurement or row type; the prune report and
-//!   ledger rows are canonical `Validate::Incremental`/`Hosted::Stage::Cache` Containers.
+//! - Mechanism-only exception: `Test::Cache` owns only bounded
+//!   prune/invalidation predicates and the deferred-maintenance scope depth,
+//!   not a measurement or row type; the prune report and ledger rows are
+//!   canonical `Validate::Incremental`/`Hosted::Stage::Cache` Containers.
 //! - Removed test suites are detected by missing test files for path-named
 //!   slots (`ts:`, `vitest:`, `rust-lib:`); removed manifest scenarios are
 //!   detected by `Scenario::Cache::Active_Names` (built-ins plus repository
@@ -75,27 +76,21 @@
 
 /// Default bounded verification entry cap (owned by the generic prune).
 pub use crate::Validate::Incremental::Maximum_Entries;
-
 /// Verification namespaces owned by the shared outcome cache.
 pub use crate::Validate::Incremental::Verification_Namespaces;
-
 /// Cross-owner paths whose changes invalidate verification outcomes.
 pub use crate::Validate::Incremental::Cross_Owner_Prefixes;
-
 /// Counts and reclaimed bytes of one bounded cache-prune pass.
 pub use crate::Validate::Incremental::Prune_Report;
-
 /// Whether any changed path is a cross-owner metadata/config input.
 pub use crate::Validate::Incremental::Cross_Owner_Changed;
-
-/// Evict every verification entry in the namespace of `Stage` (all when empty).
+/// Evict every verification entry in the namespace of `Stage` (all when
+/// empty).
 pub use crate::Validate::Incremental::Invalidate_Stage;
-
 /// Invalidate every verification entry when a cross-owner path changed.
 pub use crate::Validate::Incremental::Invalidate_Cross_Owner;
 
-fn Removed_Suite_Path(Root:&std::path::Path, Name:&str) -> bool {
-
+fn Removed_Suite_Path(Root: &std::path::Path, Name: &str) -> bool {
 	let Path = if let Some(Rest) = Name.strip_prefix("ts:") {
 		Rest
 	} else if let Some(Rest) = Name.strip_prefix("vitest:") {
@@ -119,30 +114,25 @@ fn Removed_Suite_Path(Root:&std::path::Path, Name:&str) -> bool {
 /// (`Maintain.Test` -> `maintain-test`) or every verification namespace when
 /// empty.
 pub fn Prune(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Stage:&str,
+	Stage: &str,
 
-	Keep:Option<&[String]>,
+	Keep: Option<&[String]>,
 
-	Max_Entries:usize,
+	Max_Entries: usize,
 ) -> Prune_Report {
-
-	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+	let Dead = |Entry: &Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
 	};
 
-	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
 
 	crate::Validate::Incremental::Prune_With_Dead(
 		Root,
-
 		Stage,
-
 		Keep,
-
 		Max_Entries,
-
 		Some(Dead_Ref),
 	)
 }
@@ -155,30 +145,24 @@ pub fn Prune(
 /// pruned by this maintenance pass, while `Prune`/`Prune_Except` stay
 /// scenario-agnostic so a CLI `--Scenario <file>` run keeps its recorded row.
 pub fn Prune_Maintenance(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Max_Entries:usize,
+	Max_Entries: usize,
 ) -> Prune_Report {
-
 	let Active = ::Scenario::Cache::Active_Names(Root);
 
-	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+	let Dead = |Entry: &Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
-
 			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
 	};
 
-	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
 
 	crate::Validate::Incremental::Prune_With_Dead(
 		Root,
-
 		"Maintain.Test",
-
 		None,
-
 		Max_Entries,
-
 		Some(Dead_Ref),
 	)
 }
@@ -191,54 +175,42 @@ pub fn Prune_Maintenance(
 /// namespaces with `Validate::Prune_Ledger`, and one maintenance pass covers
 /// every other verification namespace.
 pub fn Prune_Maintenance_Except(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Excluded:&[&str],
+	Excluded: &[&str],
 
-	Max_Entries:usize,
+	Max_Entries: usize,
 ) -> Prune_Report {
-
 	let Active = ::Scenario::Cache::Active_Names(Root);
 
 	let Active_Certificates = crate::Validate::Certificate::Active_Paths();
 
 	let Active_Shards = crate::Provenance::Shard::Active_Names();
 
-	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+	let Dead = |Entry: &Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
-
 			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
-
 			|| (Entry.Namespace == "maintain-validate-certificate"
 				&& crate::Validate::Certificate::Removed(
 					&Entry.Name,
-
 					&Active_Certificates,
 				))
-
 			|| (Entry.Namespace == "maintain-provenance-shard"
 				&& crate::Provenance::Shard::Removed(
 					&Entry.Name,
-
 					&Active_Shards,
 				))
-
 			|| crate::Build::Pipeline::Retired_Checkpoint_Row(Entry)
 	};
 
-	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
 
 	crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
-
 		"",
-
 		None,
-
 		Max_Entries,
-
 		Some(Dead_Ref),
-
 		Excluded,
 	)
 }
@@ -247,32 +219,26 @@ pub fn Prune_Maintenance_Except(
 /// test-suite dead-row predicate; `Gate_Owned_Namespaces` lets Gate-owned
 /// namespaces stay with `Gate::Incremental`'s targeted prune.
 pub fn Prune_Except(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Excluded:&[&str],
+	Excluded: &[&str],
 
-	Keep:Option<&[String]>,
+	Keep: Option<&[String]>,
 
-	Max_Entries:usize,
+	Max_Entries: usize,
 ) -> Prune_Report {
-
-	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+	let Dead = |Entry: &Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
 	};
 
-	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+	let Dead_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
 
 	crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
-
 		"",
-
 		Keep,
-
 		Max_Entries,
-
 		Some(Dead_Ref),
-
 		Excluded,
 	)
 }
@@ -289,7 +255,6 @@ thread_local! {
 pub struct Defer_Maintenance_Scope;
 
 impl Defer_Maintenance_Scope {
-
 	/// Enter one deferred-maintenance scope.
 	pub fn Enter() -> Self {
 		DEFERRED_MAINTAIN.with(|Depth| {
@@ -301,7 +266,6 @@ impl Defer_Maintenance_Scope {
 }
 
 impl Drop for Defer_Maintenance_Scope {
-
 	fn drop(&mut self) {
 		DEFERRED_MAINTAIN.with(|Depth| {
 			Depth.set(Depth.get().saturating_sub(1));
@@ -311,7 +275,6 @@ impl Drop for Defer_Maintenance_Scope {
 
 /// Whether the current thread is inside a deferred-maintenance scope.
 pub fn Maintenance_Deferred() -> bool {
-
 	DEFERRED_MAINTAIN.with(|Depth| Depth.get() > 0)
 }
 
@@ -327,13 +290,12 @@ pub fn Maintenance_Deferred() -> bool {
 /// are no-ops; a selected non-dry non-bypass plan repopulates the snapshot
 /// through `Prune_Maintenance`.
 pub fn Maintain(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan:&crate::Test::Impact::Plan,
+	Plan: &crate::Test::Impact::Plan,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> Prune_Report {
-
 	if Maintenance_Deferred() {
 		return Prune_Report::default();
 	}
@@ -347,11 +309,9 @@ pub fn Maintain(
 	if DryRun
 		|| matches!(
 			Plan.Mode,
-
-			crate::Test::Impact::Mode::Full | crate::Test::Impact::Mode::Unchanged
-		)
-
-	{
+			crate::Test::Impact::Mode::Full
+				| crate::Test::Impact::Mode::Unchanged
+		) {
 		return Prune_Report::default();
 	}
 

@@ -10,8 +10,7 @@
 //!   shared contract.
 
 /// Whether `Line` opens a macro invocation with a brace body.
-pub fn Fn(Line:&str) -> bool {
-
+pub fn Fn(Line: &str) -> bool {
 	let Trimmed = Line.trim_end();
 
 	let Rest = M!(Let_Some(Trimmed.strip_suffix('{'), Rest, {

@@ -13,38 +13,30 @@
 
 /// Project one upstream module into the behavioural IR a consumer reads.
 pub fn Fn(
-	Source:String,
+	Source: String,
 
-	Out:String,
+	Out: String,
 
-	Revision:Option<String>,
+	Revision: Option<String>,
 
-	Type:String,
+	Type: String,
 
-	Dependency:Vec<String>,
+	Dependency: Vec<String>,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	::DeriveRun::Run::Entry::Fn::Fn(
 		&LandRoot,
-
 		&Source,
-
 		&Out,
-
 		Revision.as_deref(),
-
 		&Type,
-
 		&Dependency,
-
 		DryRun,
 	)
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

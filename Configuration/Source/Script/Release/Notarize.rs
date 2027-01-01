@@ -69,11 +69,9 @@ pub mod Setup;
 /// is absent, no `.app` exists or `notarytool` does not accept the bundle,
 /// `Enum::IO` when the bundle cannot be read, and `Enum::Command` when `ditto`,
 /// `notarytool`, `stapler` or `spctl` cannot start or exits non-zero.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 	M!(Guard(
 		cfg!(target_os = "macos"),
-
 		RuntimeErrorEnum::Refused(String::from(
 			"notarization is a macOS-only operation; run `Maintain Script \
 			 Notarize` on macOS"
@@ -83,13 +81,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	let Mountain =
 		LandRoot.join(crate::Script::Release::Notarize::Setup::Setting::Fn(
 			"MountainDir",
-
 			"Element/Mountain",
 		));
 
 	let Level = crate::Script::Release::Notarize::Setup::Setting::Fn(
 		"BundleLevel",
-
 		"debug",
 	);
 
@@ -125,7 +121,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 	// The API-key flow uses all three fields together; the Apple-ID flow uses
 	// the Apple ID, team id and password variable. A partial API-key block is
 	// refused rather than silently falling back to Apple-ID authentication.
-	let (Credentials, Secrets):(Vec<String>, Vec<String>) = if APIKey {
+	let (Credentials, Secrets): (Vec<String>, Vec<String>) = if APIKey {
 		let KeyPath = KeyPath.ok_or_else(|| {
 			RuntimeErrorEnum::Refused(String::from(
 				"binary.notarize.macos.key_path is not set; API-key \
@@ -153,10 +149,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 		M!(Guard(
 			Resolved.is_file(),
-
 			RuntimeErrorEnum::Refused(format!(
 				"binary.notarize.macos.key_path does not exist: {}",
-
 				Resolved.display()
 			))
 		));
@@ -164,18 +158,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 		(
 			vec![
 				"--key".to_string(),
-
 				Resolved.display().to_string(),
-
 				"--key-id".to_string(),
-
 				KeyID.to_string(),
-
 				"--issuer".to_string(),
-
 				Issuer.to_string(),
 			],
-
 			Vec::new(),
 		)
 	} else {
@@ -224,18 +212,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 		(
 			vec![
 				"--apple-id".to_string(),
-
 				AppleID.to_string(),
-
 				"--password".to_string(),
-
 				Password.clone(),
-
 				"--team-id".to_string(),
-
 				TeamID.to_string(),
 			],
-
 			vec![Password],
 		)
 	};
@@ -244,9 +226,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	let App = M!(Take_Some_Or(
 		crate::Script::Release::Notarize::Setup::Find::Fn(&Bundle)?,
-
 		App,
-
 		{
 			println!("notarize\tskipped\tno .app in {}", Bundle.display());
 
@@ -260,33 +240,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"ditto",
-
 		&[
 			"-c".to_string(),
-
 			"-k".to_string(),
-
 			"--keepParent".to_string(),
-
 			"--sequesterRsrc".to_string(),
-
 			App.display().to_string(),
-
 			Zip.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
-	let mut SubmitArgs:Vec<String> = vec![
+	let mut SubmitArgs: Vec<String> = vec![
 		"notarytool".to_string(),
-
 		"submit".to_string(),
-
 		Zip.display().to_string(),
 	];
 
@@ -300,22 +269,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	let Submit = crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"xcrun",
-
 		&SubmitArgs,
-
 		&Secrets,
-
 		DryRun,
 	)?;
 
 	if !DryRun {
-		let Value:serde_json::Value =
+		let Value: serde_json::Value =
 			serde_json::from_str(Submit.Stdout.trim()).map_err(|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"notarytool output was not JSON: {Cause}; output: {}",
-
 					Submit.Stdout.trim()
 				))
 			})?;
@@ -340,59 +304,39 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"xcrun",
-
 		&[
 			"stapler".to_string(),
-
 			"staple".to_string(),
-
 			App.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"xcrun",
-
 		&[
 			"stapler".to_string(),
-
 			"validate".to_string(),
-
 			App.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
 	crate::Script::Release::Notarize::Execute::Run::Fn(
 		LandRoot,
-
 		"spctl",
-
 		&[
 			"--assess".to_string(),
-
 			"--type".to_string(),
-
 			"execute".to_string(),
-
 			"--verbose".to_string(),
-
 			App.display().to_string(),
 		],
-
 		&[],
-
 		DryRun,
 	)?;
 
@@ -401,7 +345,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

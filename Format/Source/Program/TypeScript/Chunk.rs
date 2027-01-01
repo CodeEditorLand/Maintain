@@ -11,20 +11,18 @@
 //!   shared contract.
 
 /// Split `Paths` into calls whose quoted path arguments fit `Budget::Const`.
-pub fn Fn(Paths:&[PathBuf]) -> Vec<Vec<PathBuf>> {
+pub fn Fn(Paths: &[PathBuf]) -> Vec<Vec<PathBuf>> {
+	let mut Calls: Vec<Vec<PathBuf>> = Vec::new();
 
-	let mut Calls:Vec<Vec<PathBuf>> = Vec::new();
+	let mut Current: Vec<PathBuf> = Vec::new();
 
-	let mut Current:Vec<PathBuf> = Vec::new();
-
-	let mut Used:usize = 0;
+	let mut Used: usize = 0;
 
 	for At in Paths.iter() {
 		// Quoted argument plus the separating space.
 		let Cost = At.display().to_string().len() + 3;
 
 		if !Current.is_empty()
-
 			&& Used + Cost > crate::Program::TypeScript::Budget::Const
 		{
 			Calls.push(std::mem::take(&mut Current));

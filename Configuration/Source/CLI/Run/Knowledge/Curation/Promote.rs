@@ -12,8 +12,7 @@
 
 /// Promote an admitted `FactKind` candidate into a `FactKind` row and claim its
 /// mined motif.
-pub fn Fn(ID:String, Store:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(ID: String, Store: Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -30,10 +29,11 @@ pub fn Fn(ID:String, Store:Option<String>) -> ErrorResultType<()> {
 			Ok(())
 		},
 
-		Err(Why) => Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why)),
+		Err(Why) => {
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why))
+		},
 	}
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

@@ -4,20 +4,20 @@
 //!
 //! - Scans `Substrate/Store/Source` recursively for hand-rolled seal checks
 //!   that duplicate the canonical sealing owners (`Operational::Seal` and
-//!   `Store::Foundation::Seal`): the fixed token sequences
-//!   `for (Field, Value) in`, `!= Computed`, `Model::Digest_Of(&format!` and
+//!   `Store::Foundation::Seal`): the fixed token sequences `for (Field, Value)
+//!   in`, `!= Computed`, `Model::Digest_Of(&format!` and
 //!   `S!(crate::Foundation::Family::Has_Row`.
-//! - Every finding is an `Error` naming the relative path, line, pattern id
-//!   and the canonical replacement; the Store seal row-lookup owner
+//! - Every finding is an `Error` naming the relative path, line, pattern id and
+//!   the canonical replacement; the Store seal row-lookup owner
 //!   `Substrate/Store/Source/Foundation/Seal.rs` and the typed `Allowed`
 //!   verification/audit comparisons are exempt with a stated reason.
 //! - Scans `Substrate/Store/Test` recursively, excluding `Support.rs` and any
 //!   `Support` path component, for hand-rolled temp directories
 //!   (`std::env::temp_dir`); tests create scratch directories through
 //!   `Support::Shared::Scratch` instead.
-//! - Tokens come from `crate::Validate::Rust_Source`, so comments and
-//!   `#[doc = ...]` attributes never count as code; a source that fails to
-//!   lex is an `Error` naming the file rather than a silent skip.
+//! - Tokens come from `crate::Validate::Rust_Source`, so comments and `#[doc =
+//!   ...]` attributes never count as code; a source that fails to lex is an
+//!   `Error` naming the file rather than a silent skip.
 //! - `MUST` be read-only; it never writes or regenerates.
 //!
 //! ## Limits
@@ -29,28 +29,27 @@
 
 /// Report hand-rolled seal checks in Store source and hand-rolled temp
 /// directories in Store tests.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("store-seal-scratch");
 
 	let Settings = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:Ignore_Directories,
+		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Read_Failures:Vec<String> = Vec::new();
+	let mut Read_Failures: Vec<String> = Vec::new();
 
 	// --- Hand-rolled seal checks in Store source ---
 	let mut Source_Files = 0usize;
 
-	let mut Seal_Hits:Vec<String> = Vec::new();
+	let mut Seal_Hits: Vec<String> = Vec::new();
 
 	for File in Walk(&Root.join("Substrate/Store/Source"), &Settings) {
 		let Relative = Relative_To(&Root, &File);
@@ -82,13 +81,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				continue;
 			}
 
-			for Line in crate::Validate::Rust_Source::Find_Sequence(&Tokens, Pattern.Sequence) {
+			for Line in crate::Validate::Rust_Source::Find_Sequence(
+				&Tokens,
+				Pattern.Sequence,
+			) {
 				Seal_Hits.push(format!(
 					"{Relative}:{Line}: hand-rolled seal check `{}`; {}",
-
-					Pattern.ID,
-
-					Pattern.Why
+					Pattern.ID, Pattern.Why
 				));
 			}
 		}
@@ -97,7 +96,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// --- Hand-rolled temp directories in Store tests ---
 	let mut Test_Files = 0usize;
 
-	let mut Scratch_Hits:Vec<String> = Vec::new();
+	let mut Scratch_Hits: Vec<String> = Vec::new();
 
 	for File in Walk(&Root.join("Substrate/Store/Test"), &Settings) {
 		if Support_Path(&File) {
@@ -128,7 +127,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			},
 		};
 
-		for Line in crate::Validate::Rust_Source::Find_Sequence(&Tokens, Temporary_Directory) {
+		for Line in crate::Validate::Rust_Source::Find_Sequence(
+			&Tokens,
+			Temporary_Directory,
+		) {
 			Scratch_Hits.push(format!(
 				"{Relative}:{Line}: hand-rolled temp directory `std::env::temp_dir`; use Support::Shared::Scratch/Fixture"
 			));
@@ -146,8 +148,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Seal_Hits.is_empty() {
 		Out.Pass(
 			"seal-check",
-
-			&format!("{Source_Files} Store source file(s) scanned; no hand-rolled seal checks"),
+			&format!(
+				"{Source_Files} Store source file(s) scanned; no hand-rolled seal checks"
+			),
 		);
 	}
 
@@ -158,8 +161,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Scratch_Hits.is_empty() {
 		Out.Pass(
 			"test-scratch",
-
-			&format!("{Test_Files} Store test file(s) scanned; no hand-rolled temp directories"),
+			&format!(
+				"{Test_Files} Store test file(s) scanned; no hand-rolled temp directories"
+			),
 		);
 	}
 
@@ -168,125 +172,125 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// One hand-rolled seal-check token sequence.
 struct Seal_Pattern {
-
 	/// Stable pattern id used in the finding and the `Allowed` rows.
-	ID:&'static str,
+	ID: &'static str,
 
 	/// Consecutive ident/punct token texts.
-	Sequence:&'static [&'static str],
+	Sequence: &'static [&'static str],
 
 	/// Canonical replacement named in the finding.
-	Why:&'static str,
+	Why: &'static str,
 }
 
 /// One allowed seal-check exception with its reason.
 struct Allowed_Seal {
-
 	/// Repository-relative file path.
-	Path:&'static str,
+	Path: &'static str,
 
 	/// Pattern id, or `*` for the whole owner file.
-	Pattern:&'static str,
+	Pattern: &'static str,
 
 	/// Why the comparison is not a hand-rolled seal refusal.
-	Reason:&'static str,
+	Reason: &'static str,
 }
 
-const Patterns:&[Seal_Pattern] = &[
+const Patterns: &[Seal_Pattern] = &[
 	Seal_Pattern {
+		ID: "field-value-loop",
 
-		ID:"field-value-loop",
+		Sequence: &["for", "(", "Field", ",", "Value", ")", "in"],
 
-		Sequence:&["for", "(", "Field", ",", "Value", ")", "in"],
-
-		Why:"validate terminal fields through Operational::Seal::Require or Terminal_Consistent",
+		Why: "validate terminal fields through Operational::Seal::Require or Terminal_Consistent",
 	},
-
 	Seal_Pattern {
+		ID: "not-equal-computed",
 
-		ID:"not-equal-computed",
+		Sequence: &["!", "=", "Computed"],
 
-		Sequence:&["!", "=", "Computed"],
-
-		Why:"compare stored and computed digests through Operational::Seal::Sealed",
+		Why: "compare stored and computed digests through Operational::Seal::Sealed",
 	},
-
 	Seal_Pattern {
+		ID: "digest-of-format",
 
-		ID:"digest-of-format",
+		Sequence: &["Model", ":", ":", "Digest_Of", "(", "&", "format", "!"],
 
-		Sequence:&["Model", ":", ":", "Digest_Of", "(", "&", "format", "!"],
-
-		Why:"compute digests through Operational::Seal::Digest instead of a formatted string",
+		Why: "compute digests through Operational::Seal::Digest instead of a formatted string",
 	},
-
 	Seal_Pattern {
+		ID: "family-has-row-macro",
 
-		ID:"family-has-row-macro",
-
-		Sequence:&[
-			"S", "!", "(", "crate", ":", ":", "Foundation", ":", ":", "Family",
-
-			":", ":", "Has_Row",
+		Sequence: &[
+			"S",
+			"!",
+			"(",
+			"crate",
+			":",
+			":",
+			"Foundation",
+			":",
+			":",
+			"Family",
+			":",
+			":",
+			"Has_Row",
 		],
 
-		Why:"look up rows through Store::Foundation::Seal::Known instead of the S! Has_Row shorthand",
+		Why: "look up rows through Store::Foundation::Seal::Known instead of the S! Has_Row shorthand",
 	},
 ];
 
-const Allowed_Rows:&[Allowed_Seal] = &[
+const Allowed_Rows: &[Allowed_Seal] = &[
 	Allowed_Seal {
+		Path: "Substrate/Store/Source/Foundation/Seal.rs",
 
-		Path:"Substrate/Store/Source/Foundation/Seal.rs",
+		Pattern: "*",
 
-		Pattern:"*",
-
-		Reason:"the canonical Store row-lookup owner delegates to Foundation::Family::Has_Row",
+		Reason: "the canonical Store row-lookup owner delegates to Foundation::Family::Has_Row",
 	},
-
 	Allowed_Seal {
+		Path: "Substrate/Store/Source/Shard/Verify.rs",
 
-		Path:"Substrate/Store/Source/Shard/Verify.rs",
+		Pattern: "not-equal-computed",
 
-		Pattern:"not-equal-computed",
-
-		Reason:"Shard::Verify reports stored-versus-computed digest drift as a Mismatch row; Operational::Seal::Sealed owns validation refusals",
+		Reason: "Shard::Verify reports stored-versus-computed digest drift as a Mismatch row; Operational::Seal::Sealed owns validation refusals",
 	},
-
 	Allowed_Seal {
+		Path: "Substrate/Store/Source/Derived/Audit.rs",
 
-		Path:"Substrate/Store/Source/Derived/Audit.rs",
+		Pattern: "not-equal-computed",
 
-		Pattern:"not-equal-computed",
-
-		Reason:"Derived::Audit reports stored-versus-computed digest drift as an audit string; it never refuses a write",
+		Reason: "Derived::Audit reports stored-versus-computed digest drift as an audit string; it never refuses a write",
 	},
 ];
 
-const Temporary_Directory:&[&str] = &["std", ":", ":", "env", ":", ":", "temp_dir"];
+const Temporary_Directory: &[&str] =
+	&["std", ":", ":", "env", ":", ":", "temp_dir"];
 
-const Ignore_Directories:&[&str] = &[
-	"Target", "Dependency", "node_modules", "Documentation", "dist", "build",
-
-	".git", ".turbo", ".astro", "coverage",
+const Ignore_Directories: &[&str] = &[
+	"Target",
+	"Dependency",
+	"node_modules",
+	"Documentation",
+	"dist",
+	"build",
+	".git",
+	".turbo",
+	".astro",
+	"coverage",
 ];
 
-fn Allowed(Path:&str, Pattern:&str) -> bool {
-
+fn Allowed(Path: &str, Pattern: &str) -> bool {
 	Allowed_Rows.iter().any(|Each| {
 		Each.Path == Path && (Each.Pattern == "*" || Each.Pattern == Pattern)
 	})
 }
 
-fn Support_Path(Path:&std::path::Path) -> bool {
-
+fn Support_Path(Path: &std::path::Path) -> bool {
 	if Path.file_name().and_then(|Each| Each.to_str()) == Some("Support.rs") {
 		return true;
 	}
 
-	Path
-		.components()
-		.any(|Each| Each.as_os_str().to_str() == Some("Support"))
+	Path.components().any(|Each| Each.as_os_str().to_str() == Some("Support"))
 }
 
 use ::ValidateModel::{

@@ -11,13 +11,12 @@
 
 /// The value behind a key: Element[/family] or Family/ID.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: eval <key>  (Element name, or Family/ID)");
 

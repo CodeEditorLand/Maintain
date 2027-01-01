@@ -3,17 +3,16 @@
 /// The Linux signing flow: `gpg --detach-sign` and `gpg --verify` over the
 /// packages in `bundle/deb`, `bundle/rpm` and `bundle/appimage`.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Mountain:&Path,
+	Mountain: &Path,
 
-	Level:&str,
+	Level: &str,
 
-	Binary:Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
+	Binary: Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let Settings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.Linux.as_ref());
@@ -30,7 +29,6 @@ pub(crate) fn Fn(
 	let Password = match Settings
 		.and_then(|Each| Each.GPGPassphraseEnvironmentVariable.as_deref())
 		.filter(|Each| !Each.trim().is_empty())
-
 	{
 		Some(Name) => {
 			let Value = Hosted::Environment::Read::String(Name)
@@ -51,14 +49,12 @@ pub(crate) fn Fn(
 
 	let Packages = crate::Script::Release::Sign::Locate::Find_Files::Fn(
 		&[Bundle.join("deb"), Bundle.join("rpm"), Bundle.join("appimage")],
-
 		&["deb", "rpm", "appimage"],
 	)?;
 
 	if Packages.is_empty() {
 		println!(
 			"sign\tskipped\tno .deb/.rpm/.AppImage in {}",
-
 			Bundle.display()
 		);
 
@@ -70,17 +66,12 @@ pub(crate) fn Fn(
 
 		println!("sign\tgpg\t{}", Package.display());
 
-		let mut Arguments:Vec<String> = vec![
+		let mut Arguments: Vec<String> = vec![
 			"--batch".to_string(),
-
 			"--yes".to_string(),
-
 			"--armor".to_string(),
-
 			"--detach-sign".to_string(),
-
 			"--local-user".to_string(),
-
 			Key.to_string(),
 		];
 
@@ -102,33 +93,25 @@ pub(crate) fn Fn(
 
 		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 			LandRoot,
-
 			"gpg",
-
 			&Arguments,
-
 			&{
-				let Eliminated:Vec<String> = Password.iter().cloned().collect();
+				let Eliminated: Vec<String> =
+					Password.iter().cloned().collect();
 
 				Eliminated
 			},
-
 			DryRun,
 		)?;
 
 		crate::Script::Release::Sign::Support::Command::Run::Fn(
 			LandRoot,
-
 			"gpg",
-
 			&[
 				"--verify".to_string(),
-
 				Signature.display().to_string(),
-
 				Package.display().to_string(),
 			],
-
 			DryRun,
 		)?;
 	}
@@ -136,14 +119,7 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;

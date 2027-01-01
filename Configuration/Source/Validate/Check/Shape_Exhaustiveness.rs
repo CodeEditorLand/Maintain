@@ -7,25 +7,26 @@
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`, then checks
 //!   every canonical VS Code shape family has a descriptor row (fail closed):
 //!   `Store::Derived::MainThreadProtocol` shape members, transport manifest
-//!   entries and channels, generated `EffectClaims` rows, `ProviderRegistration`
-//!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
-//!   build/profile/feature/capability rows, `VSCodeDTSSurface` declaration
-//!   rows, `Store::Derived::Surface` rows, `Common::IPC::Channel::Route::Swallow`
-//!   rows and the `Store::Upstream::Contribution` families.
+//!   entries and channels, generated `EffectClaims` rows,
+//!   `ProviderRegistration` families, `ObjectOwnership` families, `ContextKey`
+//!   rows, `FeatureGraph` build/profile/feature/capability rows,
+//!   `VSCodeDTSSurface` declaration rows, `Store::Derived::Surface` rows,
+//!   `Common::IPC::Channel::Route::Swallow` rows and the
+//!   `Store::Upstream::Contribution` families.
 //! - A canonical member with no descriptor row, a descriptor row count that
-//!   differs from its canonical owner count, or an unrepresented VS Code
-//!   shape family is an `Error`; missing and extra rows fail closed.
-//! - Functionality-loss checks: a `Missing` or `Stub` implementation without
-//!   an owned `Disabled` decision is an `Error`; every enabled row must carry
-//!   a concrete `Tests` anchor and non-empty `Provenance`; `Disabled` rows are
+//!   differs from its canonical owner count, or an unrepresented VS Code shape
+//!   family is an `Error`; missing and extra rows fail closed.
+//! - Functionality-loss checks: a `Missing` or `Stub` implementation without an
+//!   owned `Disabled` decision is an `Error`; every enabled row must carry a
+//!   concrete `Tests` anchor and non-empty `Provenance`; `Disabled` rows are
 //!   reported separately as owned disable decisions.
 //! - Projection freshness: the generated
 //!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
 //!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` must
 //!   equal `RenderRust`/`RenderTs` of the derived rows when present; missing
 //!   files are an `Info` pending generation. Published
-//!   `Store::Derived::Container` rows must match the derived row ids and
-//!   carry the `Summary` measurement row when present.
+//!   `Store::Derived::Container` rows must match the derived row ids and carry
+//!   the `Summary` measurement row when present.
 //! - `MUST` be read-only; the validator never writes or regenerates.
 //!
 //! ## Limits
@@ -36,13 +37,13 @@
 //!   projections fold them into `SurfaceDescriptor` (task-53/task-60/task-70).
 
 /// Report VS Code shape exhaustiveness and functionality-preservation faults.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("shape-exhaustiveness");
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Model = match ::DeriveTransport::Transport::Fn::Fn(&Root) {
 		Ok(Model) => Model,
@@ -54,36 +55,39 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	let Notice_Rows = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
-		&Model,
+	let Notice_Rows =
+		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+			&Model, &Root,
+		) {
+			Ok(Rows) => Rows,
 
-		&Root,
-	) {
-		Ok(Rows) => Rows,
+			Err(Why) => {
+				Out.Error("derive", &Why);
 
-		Err(Why) => {
-			Out.Error("derive", &Why);
+				return Out;
+			},
+		};
 
-			return Out;
-		},
-	};
-
-	let Rows:Vec<Common::Surface::Descriptor::Struct> =
+	let Rows: Vec<Common::Surface::Descriptor::Struct> =
 		Notice_Rows.iter().map(|Row| Row.Body.clone()).collect();
 
 	match Common::Surface::Validate::Conform::Rows(&Rows) {
-		Ok(()) => Out.Pass(
-			"conformance",
-
-			&format!("{} SurfaceDescriptor rows pass closure conformance", Rows.len()),
-		),
+		Ok(()) => {
+			Out.Pass(
+				"conformance",
+				&format!(
+					"{} SurfaceDescriptor rows pass closure conformance",
+					Rows.len()
+				),
+			)
+		},
 
 		Err(Why) => Out.Error("conformance", &Why),
 	}
 
-	let mut Ids:BBTreeSet<String> = BBTreeSet::new();
+	let mut Ids: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut By_Source:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut By_Source: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Row in &Rows {
 		Ids.insert(Row.ID.clone());
@@ -91,18 +95,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		*By_Source.entry(Row.Source.clone()).or_insert(0) += 1;
 	}
 
-	let Source_Count = |Source:&str| -> usize {
-		By_Source.get(Source).copied().unwrap_or(0)
-	};
+	let Source_Count =
+		|Source: &str| -> usize { By_Source.get(Source).copied().unwrap_or(0) };
 
 	// --- MainThreadProtocol shapes ---
 	match Store::Derived::Read::Fn(
 		&Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::MainThreadProtocol,
 	) {
 		Ok(Protocol) => {
-			let mut Required:Vec<String> = Vec::new();
+			let mut Required: Vec<String> = Vec::new();
 
 			for Row in &Protocol {
 				let Shape = Cell_Text(Row, "Shape");
@@ -123,9 +125,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Required.push(Common::Surface::Validate::Key(
 					Common::Surface::Kind::Enum::MainThreadProtocol,
-
 					&Shape,
-
 					&Method,
 				));
 			}
@@ -149,13 +149,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else {
 				Out.Pass(
 					"main-thread-protocol",
-
-					&format!("{} MainThread shape members mapped to SurfaceDescriptor", Required.len()),
+					&format!(
+						"{} MainThread shape members mapped to SurfaceDescriptor",
+						Required.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("main-thread-protocol", &format!("Store::Derived::MainThreadProtocol: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"main-thread-protocol",
+				&format!("Store::Derived::MainThreadProtocol: {Why}"),
+			)
+		},
 	}
 
 	// --- Transport manifest entries and channels ---
@@ -182,16 +189,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Entry_Count != Model.Entries.len() {
 		Out.Error(
 			"transport-entry",
-
-			&format!("transport entry descriptor rows {Entry_Count} != manifest entries {}", Model.Entries.len()),
+			&format!(
+				"transport entry descriptor rows {Entry_Count} != manifest entries {}",
+				Model.Entries.len()
+			),
 		);
 	}
 
 	if Missing_Entries == 0 && Entry_Count == Model.Entries.len() {
 		Out.Pass(
 			"transport-entry",
-
-			&format!("{} transport manifest entries mapped to SurfaceDescriptor", Model.Entries.len()),
+			&format!(
+				"{} transport manifest entries mapped to SurfaceDescriptor",
+				Model.Entries.len()
+			),
 		);
 	}
 
@@ -206,8 +217,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Missing_Channels <= 8 {
 				Out.Error(
 					"transport-channel",
-
-					&format!("transport channel `{ID}` has no SurfaceDescriptor row"),
+					&format!(
+						"transport channel `{ID}` has no SurfaceDescriptor row"
+					),
 				);
 			}
 		}
@@ -218,16 +230,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Channel_Count != Model.Channels.len() {
 		Out.Error(
 			"transport-channel",
-
-			&format!("transport channel descriptor rows {Channel_Count} != manifest channels {}", Model.Channels.len()),
+			&format!(
+				"transport channel descriptor rows {Channel_Count} != manifest channels {}",
+				Model.Channels.len()
+			),
 		);
 	}
 
 	if Missing_Channels == 0 && Channel_Count == Model.Channels.len() {
 		Out.Pass(
 			"transport-channel",
-
-			&format!("{} transport channels mapped to SurfaceDescriptor", Model.Channels.len()),
+			&format!(
+				"{} transport channels mapped to SurfaceDescriptor",
+				Model.Channels.len()
+			),
 		);
 	}
 
@@ -236,23 +252,27 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
 	) {
 		Ok(Claims) => {
-			let mut Unique:Vec<(String, String, String)> = Claims
+			let mut Unique: Vec<(String, String, String)> = Claims
 				.iter()
-				.map(|Each| (Each.Domain.clone(), Each.Method.clone(), Each.Kind.clone()))
+				.map(|Each| {
+					(
+						Each.Domain.clone(),
+						Each.Method.clone(),
+						Each.Kind.clone(),
+					)
+				})
 				.collect();
 
 			Unique.sort();
 
 			Unique.dedup();
 
-			let mut Required:Vec<String> = Vec::new();
+			let mut Required: Vec<String> = Vec::new();
 
 			for (Domain, Pattern, Kind) in &Unique {
 				Required.push(Common::Surface::Validate::Key(
 					Common::Surface::Kind::Enum::Effect,
-
 					Domain,
-
 					&format!("{Pattern}:{Kind}"),
 				));
 			}
@@ -260,8 +280,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for Address in Missing_Addresses(&Ids, &Required) {
 				Out.Error(
 					"effect-claims",
-
-					&format!("EffectClaims row has no SurfaceDescriptor row (`{Address}`)"),
+					&format!(
+						"EffectClaims row has no SurfaceDescriptor row (`{Address}`)"
+					),
 				);
 			}
 
@@ -270,30 +291,34 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Actual != Unique.len() {
 				Out.Error(
 					"effect-claims",
-
-					&format!("EffectClaims descriptor rows {Actual} != canonical unique claims {}", Unique.len()),
+					&format!(
+						"EffectClaims descriptor rows {Actual} != canonical unique claims {}",
+						Unique.len()
+					),
 				);
 			} else {
 				Out.Pass(
 					"effect-claims",
-
-					&format!("{} unique EffectClaims rows mapped to SurfaceDescriptor", Unique.len()),
+					&format!(
+						"{} unique EffectClaims rows mapped to SurfaceDescriptor",
+						Unique.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("effect-claims", &format!("EffectClaim rows: {Why}")),
+		Err(Why) => {
+			Out.Error("effect-claims", &format!("EffectClaim rows: {Why}"))
+		},
 	}
 
 	// --- ProviderRegistration families ---
-	let Provider_Required:Vec<String> = Common::Provider::Registration::Rows
+	let Provider_Required: Vec<String> = Common::Provider::Registration::Rows
 		.iter()
 		.map(|ProviderRow| {
 			Common::Surface::Validate::Key(
 				Common::Surface::Kind::Enum::Provider,
-
 				"Provider",
-
 				ProviderRow.Name,
 			)
 		})
@@ -302,8 +327,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for Address in Missing_Addresses(&Ids, &Provider_Required) {
 		Out.Error(
 			"provider-registration",
-
-			&format!("provider family has no SurfaceDescriptor row (`{Address}`)"),
+			&format!(
+				"provider family has no SurfaceDescriptor row (`{Address}`)"
+			),
 		);
 	}
 
@@ -312,14 +338,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Provider_Count != Provider_Required.len() {
 		Out.Error(
 			"provider-registration",
-
-			&format!("provider descriptor rows {Provider_Count} != ProviderRegistration rows {}", Provider_Required.len()),
+			&format!(
+				"provider descriptor rows {Provider_Count} != ProviderRegistration rows {}",
+				Provider_Required.len()
+			),
 		);
 	} else {
 		Out.Pass(
 			"provider-registration",
-
-			&format!("{} provider families mapped to SurfaceDescriptor", Provider_Required.len()),
+			&format!(
+				"{} provider families mapped to SurfaceDescriptor",
+				Provider_Required.len()
+			),
 		);
 	}
 
@@ -335,47 +365,61 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	} else {
 		Out.Pass(
 			"object-ownership",
-
-			&format!("{} object-ownership families mapped to SurfaceDescriptor", Object_Count),
+			&format!(
+				"{} object-ownership families mapped to SurfaceDescriptor",
+				Object_Count
+			),
 		);
 	}
 
 	// --- Context keys ---
-	let Context_Required:Vec<String> = Common::Generated::ContextKey::CONTEXT_KEYS
-		.iter()
-		.map(|Key| {
-			Common::Surface::Validate::Key(Common::Surface::Kind::Enum::State, "ContextKey", *Key)
-		})
-		.collect();
+	let Context_Required: Vec<String> =
+		Common::Generated::ContextKey::CONTEXT_KEYS
+			.iter()
+			.map(|Key| {
+				Common::Surface::Validate::Key(
+					Common::Surface::Kind::Enum::State,
+					"ContextKey",
+					*Key,
+				)
+			})
+			.collect();
 
 	for Address in Missing_Addresses(&Ids, &Context_Required) {
 		Out.Error(
 			"context-key",
-
 			&format!("context key has no SurfaceDescriptor row (`{Address}`)"),
 		);
 	}
 
-	let Context_Count = Source_Count("Common::Generated::ContextKey::CONTEXT_KEYS");
+	let Context_Count =
+		Source_Count("Common::Generated::ContextKey::CONTEXT_KEYS");
 
 	if Context_Count != Context_Required.len() {
 		Out.Error(
 			"context-key",
-
-			&format!("context-key descriptor rows {Context_Count} != CONTEXT_KEYS {}", Context_Required.len()),
+			&format!(
+				"context-key descriptor rows {Context_Count} != CONTEXT_KEYS {}",
+				Context_Required.len()
+			),
 		);
 	} else {
 		Out.Pass(
 			"context-key",
-
-			&format!("{} context keys mapped to SurfaceDescriptor", Context_Required.len()),
+			&format!(
+				"{} context keys mapped to SurfaceDescriptor",
+				Context_Required.len()
+			),
 		);
 	}
 
 	// --- FeatureGraph build/profile/feature/capability rows ---
-	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::FeatureGraph) {
+	match Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
+	) {
 		Ok(Graph_Rows) => {
-			let mut Required:Vec<String> = Vec::new();
+			let mut Required: Vec<String> = Vec::new();
 
 			for Row in &Graph_Rows {
 				let Some((Prefix, Rest)) = Row.Key.split_once('/') else {
@@ -388,9 +432,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Required.push(Common::Surface::Validate::Key(
 					Common::Surface::Kind::Enum::BuildDerivation,
-
 					Prefix,
-
 					Rest,
 				));
 			}
@@ -406,8 +448,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for Address in Missing_Addresses(&Ids, &Required) {
 				Out.Error(
 					"build-profile-shape",
-
-					&format!("FeatureGraph shape has no SurfaceDescriptor row (`{Address}`)"),
+					&format!(
+						"FeatureGraph shape has no SurfaceDescriptor row (`{Address}`)"
+					),
 				);
 			}
 
@@ -416,32 +459,39 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Actual != Required.len() {
 				Out.Error(
 					"build-profile-shape",
-
-					&format!("FeatureGraph descriptor rows {Actual} != canonical rows {}", Required.len()),
+					&format!(
+						"FeatureGraph descriptor rows {Actual} != canonical rows {}",
+						Required.len()
+					),
 				);
 			} else if !Required.is_empty() {
 				Out.Pass(
 					"build-profile-shape",
-
-					&format!("{} FeatureGraph build/profile/feature/capability rows mapped", Required.len()),
+					&format!(
+						"{} FeatureGraph build/profile/feature/capability rows mapped",
+						Required.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("build-profile-shape", &format!("Store::Derived::FeatureGraph: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"build-profile-shape",
+				&format!("Store::Derived::FeatureGraph: {Why}"),
+			)
+		},
 	}
 
 	// --- vscode.d.ts declaration kinds ---
 	match Store::Upstream::VSCodeDTSSurface::Read(&Store_Path) {
 		Ok(Dts_Rows) => {
-			let mut Required:Vec<String> = Vec::new();
+			let mut Required: Vec<String> = Vec::new();
 
 			for Dts in &Dts_Rows {
 				Required.push(Common::Surface::Validate::Key(
 					Common::Surface::Kind::Enum::ExtensionAPI,
-
 					&Dts.Namespace,
-
 					&format!("{}#{}", Dts.Name, Dts.Index),
 				));
 			}
@@ -449,8 +499,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			for Address in Missing_Addresses(&Ids, &Required) {
 				Out.Error(
 					"vscode-dts",
-
-					&format!("vscode.d.ts declaration has no SurfaceDescriptor row (`{Address}`)"),
+					&format!(
+						"vscode.d.ts declaration has no SurfaceDescriptor row (`{Address}`)"
+					),
 				);
 			}
 
@@ -459,28 +510,41 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Actual != Required.len() {
 				Out.Error(
 					"vscode-dts",
-
-					&format!("vscode.d.ts descriptor rows {Actual} != VSCodeDTSSurface rows {}", Required.len()),
+					&format!(
+						"vscode.d.ts descriptor rows {Actual} != VSCodeDTSSurface rows {}",
+						Required.len()
+					),
 				);
 			} else {
 				Out.Pass(
 					"vscode-dts",
-
-					&format!("{} vscode.d.ts declaration rows mapped to SurfaceDescriptor", Required.len()),
+					&format!(
+						"{} vscode.d.ts declaration rows mapped to SurfaceDescriptor",
+						Required.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("vscode-dts", &format!("Store::Upstream::VSCodeDTSSurface: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"vscode-dts",
+				&format!("Store::Upstream::VSCodeDTSSurface: {Why}"),
+			)
+		},
 	}
 
 	// --- Derived workbench/UI Surface rows ---
-	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::DerivedKindEnum::Surface) {
+	match Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::DerivedKindEnum::Surface,
+	) {
 		Ok(Surface_Rows) => {
 			// Generated and Override rows merge by Surface into one `Surface`
-			// descriptor row, so the expected set is the distinct Surface column
-			// values; Native handler rows project into the `SurfaceNative` family.
-			let mut Expected:BBTreeSet<String> = BBTreeSet::new();
+			// descriptor row, so the expected set is the distinct Surface
+			// column values; Native handler rows project into the
+			// `SurfaceNative` family.
+			let mut Expected: BBTreeSet<String> = BBTreeSet::new();
 
 			for Row in &Surface_Rows {
 				if Row.Key == "Summary" {
@@ -499,52 +563,59 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					_ => Row.Key.clone(),
 				};
 
-				let Shape = Surface
-					.split('/')
-					.next()
-					.unwrap_or("Surface")
-					.to_string();
+				let Shape =
+					Surface.split('/').next().unwrap_or("Surface").to_string();
 
 				Expected.insert(Surface.clone());
 
-				if !Rows.iter().any(|Each| Each.Shape == Shape && Each.Member == Surface) {
+				if !Rows
+					.iter()
+					.any(|Each| Each.Shape == Shape && Each.Member == Surface)
+				{
 					Out.Error(
 						"surface-row",
-
-						&format!("derived Surface row `{}` has no SurfaceDescriptor row", Row.Key),
+						&format!(
+							"derived Surface row `{}` has no SurfaceDescriptor row",
+							Row.Key
+						),
 					);
 				}
 			}
 
-			let Actual = Rows.iter().filter(|Row| Row.Family == "Surface").count();
+			let Actual =
+				Rows.iter().filter(|Row| Row.Family == "Surface").count();
 
 			if Actual != Expected.len() {
 				Out.Error(
 					"surface-row",
-
-					&format!("Surface descriptor rows {Actual} != derived Surface rows {}", Expected.len()),
+					&format!(
+						"Surface descriptor rows {Actual} != derived Surface rows {}",
+						Expected.len()
+					),
 				);
 			} else {
 				Out.Pass(
 					"surface-row",
-
-					&format!("{} derived Surface rows mapped to SurfaceDescriptor", Expected.len()),
+					&format!(
+						"{} derived Surface rows mapped to SurfaceDescriptor",
+						Expected.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("surface-row", &format!("Store::Derived::Surface: {Why}")),
+		Err(Why) => {
+			Out.Error("surface-row", &format!("Store::Derived::Surface: {Why}"))
+		},
 	}
 
 	// --- Swallow routing policy rows ---
-	let Swallow_Required:Vec<String> = Common::IPC::Channel::Route::Swallow
+	let Swallow_Required: Vec<String> = Common::IPC::Channel::Route::Swallow
 		.iter()
-		.map(|(Pattern, _, _)| {
+		.map(|(Pattern, ..)| {
 			Common::Surface::Validate::Key(
 				Common::Surface::Kind::Enum::HostBoundaryIPC,
-
 				"Swallow",
-
 				*Pattern,
 			)
 		})
@@ -553,8 +624,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	for Address in Missing_Addresses(&Ids, &Swallow_Required) {
 		Out.Error(
 			"swallow-policy",
-
-			&format!("Swallow policy row has no SurfaceDescriptor row (`{Address}`)"),
+			&format!(
+				"Swallow policy row has no SurfaceDescriptor row (`{Address}`)"
+			),
 		);
 	}
 
@@ -563,14 +635,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Swallow_Count != Swallow_Required.len() {
 		Out.Error(
 			"swallow-policy",
-
-			&format!("Swallow descriptor rows {Swallow_Count} != Swallow rows {}", Swallow_Required.len()),
+			&format!(
+				"Swallow descriptor rows {Swallow_Count} != Swallow rows {}",
+				Swallow_Required.len()
+			),
 		);
 	} else {
 		Out.Pass(
 			"swallow-policy",
-
-			&format!("{} Swallow policy rows mapped to SurfaceDescriptor", Swallow_Required.len()),
+			&format!(
+				"{} Swallow policy rows mapped to SurfaceDescriptor",
+				Swallow_Required.len()
+			),
 		);
 	}
 
@@ -578,15 +654,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	match Store::Upstream::Contribution::Read(&Store_Path) {
 		Ok(Fact) => {
 			let Total = Fact.ConfigurationKeys.len()
-
 				+ Fact.Views.len()
-
 				+ Fact.ViewContainers.len()
-
 				+ Fact.ContextKeys.len()
-
 				+ Fact.APIProposals.len()
-
 				+ Fact.WorkbenchModules.len();
 
 			let Represented = Source_Count("Store::Upstream::Contribution");
@@ -629,7 +700,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				})
 				.count();
 
-			let Shape_Count = |Shape:&str| -> usize {
+			let Shape_Count = |Shape: &str| -> usize {
 				Rows.iter()
 					.filter(|Row| {
 						Row.Source == "Store::Upstream::Contribution"
@@ -640,15 +711,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			for (Shape, Expected) in [
 				("ConfigurationKey", Fact.ConfigurationKeys.len()),
-
 				("View", Fact.Views.len()),
-
 				("ViewContainer", Fact.ViewContainers.len()),
-
 				("ContextKey", Extra_Context_Keys),
-
 				("APIProposal", Fact.APIProposals.len()),
-
 				("WorkbenchModule", Fact.WorkbenchModules.len()),
 			] {
 				let Actual = Shape_Count(Shape);
@@ -686,14 +752,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				);
 			}
 
-			let mut Missing_Keys:Vec<String> = Vec::new();
+			let mut Missing_Keys: Vec<String> = Vec::new();
 
 			for Context in &Fact.ContextKeys {
 				let Address = Common::Surface::Validate::Key(
 					Common::Surface::Kind::Enum::State,
-
 					"ContextKey",
-
 					&Context.ID,
 				);
 
@@ -717,7 +781,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		},
 
-		Err(Why) => Out.Error("contribution-shapes", &format!("Store::Upstream::Contribution: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"contribution-shapes",
+				&format!("Store::Upstream::Contribution: {Why}"),
+			)
+		},
 	}
 
 	// --- Upstream version shape ---
@@ -726,13 +795,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			let Version = Manifest.Upstream.Version.clone();
 
 			if Version.trim().is_empty() {
-				Out.Error("version-shape", "fact snapshot has no upstream version");
+				Out.Error(
+					"version-shape",
+					"fact snapshot has no upstream version",
+				);
 			} else {
 				let Represented = Rows.iter().any(|Row| {
 					(Row.Source == "Store::Upstream::FactSnapshot"
 						&& Row.Shape == "Version"
 						&& Row.Member == Version)
-
 						|| Row.Provenance.contains(&Version)
 				});
 
@@ -745,21 +816,27 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				} else {
 					Out.Pass(
 						"version-shape",
-
-						&format!("upstream version `{Version}` represented in SurfaceDescriptor"),
+						&format!(
+							"upstream version `{Version}` represented in SurfaceDescriptor"
+						),
 					);
 				}
 			}
 		},
 
-		Err(Why) => Out.Error("version-shape", &format!("Store::Upstream::FactSnapshot: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"version-shape",
+				&format!("Store::Upstream::FactSnapshot: {Why}"),
+			)
+		},
 	}
 
 	// --- VS Code command registrations ---
 	match Store::Contract::Command::Read(&Store_Path) {
 		Ok(Commands) => {
 			if !Commands.is_empty() {
-				let mut Unique:BBTreeSet<String> = BBTreeSet::new();
+				let mut Unique: BBTreeSet<String> = BBTreeSet::new();
 
 				for Command in &Commands {
 					if !Command.ID.is_empty() {
@@ -770,7 +847,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				let Actual = Rows
 					.iter()
 					.filter(|Row| {
-						Row.Source == "Store::Contract::Command" || Row.Family == "Command"
+						Row.Source == "Store::Contract::Command"
+							|| Row.Family == "Command"
 					})
 					.count();
 
@@ -796,7 +874,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		},
 
-		Err(Why) => Out.Error("commands", &format!("Store::Contract::Command: {Why}")),
+		Err(Why) => {
+			Out.Error("commands", &format!("Store::Contract::Command: {Why}"))
+		},
 	}
 
 	// --- Menu items and keybinding rules ---
@@ -805,7 +885,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			let Actual = Rows
 				.iter()
 				.filter(|Row| {
-					Row.Source == "Store::Inventory::Menu" && Row.Shape == "Menu"
+					Row.Source == "Store::Inventory::Menu"
+						&& Row.Shape == "Menu"
 				})
 				.count();
 
@@ -818,13 +899,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else if !Menu_Rows.is_empty() {
 				Out.Pass(
 					"contribution-menu",
-
-					&format!("{} VS Code menu append rows mapped to SurfaceDescriptor", Menu_Rows.len()),
+					&format!(
+						"{} VS Code menu append rows mapped to SurfaceDescriptor",
+						Menu_Rows.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("contribution-menu", &format!("Store::Inventory::Menu: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"contribution-menu",
+				&format!("Store::Inventory::Menu: {Why}"),
+			)
+		},
 	}
 
 	match Store::Inventory::Keybinding::Read(&Store_Path) {
@@ -846,24 +934,33 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else if !Keybinding_Rows.is_empty() {
 				Out.Pass(
 					"contribution-keybinding",
-
-					&format!("{} VS Code keybinding rows mapped to SurfaceDescriptor", Keybinding_Rows.len()),
+					&format!(
+						"{} VS Code keybinding rows mapped to SurfaceDescriptor",
+						Keybinding_Rows.len()
+					),
 				);
 			}
 		},
 
-		Err(Why) => Out.Error("contribution-keybinding", &format!("Store::Inventory::Keybinding: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"contribution-keybinding",
+				&format!("Store::Inventory::Keybinding: {Why}"),
+			)
+		},
 	}
 
-	// --- vscode.d.ts declared schema kinds (TypeShape/taxonomy or descriptor representation) ---
+	// --- vscode.d.ts declared schema kinds (TypeShape/taxonomy or descriptor
+	// representation) ---
 	let mut Taxonomy_Valid = false;
 
 	match Store::Upstream::VSCodeType::Read(&Store_Path) {
 		Ok(Type_Rows) => {
 			if !Type_Rows.is_empty() {
-				let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
+				let mut Kinds: BBTreeSet<String> = BBTreeSet::new();
 
-				let mut Catalog = Common::Surface::TypeShape::ShapeFactCatalog::New();
+				let mut Catalog =
+					Common::Surface::TypeShape::ShapeFactCatalog::New();
 
 				let mut Mapped = 0usize;
 
@@ -871,19 +968,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					Kinds.insert(Row.Kind.clone());
 
 					if let Some(Kind) = Declaration_Kind(&Row.Kind) {
-						Catalog.Push(Common::Surface::TypeShape::Extract::Declaration(
-							&Row.Name,
-
-							Kind,
-
-							&Row.Name,
-
-							"Common::Surface::TypeShape",
-
-							"Common::Surface",
-
-							1,
-						));
+						Catalog.Push(
+							Common::Surface::TypeShape::Extract::Declaration(
+								&Row.Name,
+								Kind,
+								&Row.Name,
+								"Common::Surface::TypeShape",
+								"Common::Surface",
+								1,
+							),
+						);
 
 						Mapped += 1;
 					}
@@ -922,16 +1016,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				} else {
 					Out.Pass(
 						"vscode-dts-kinds",
-
 						&format!(
 							"{} vscode.d.ts declared schema rows across {} kind(s) represented ({})",
-
 							Type_Rows.len(),
-
 							Kinds.len(),
-
 							match Taxonomy_Valid {
-								true => "Common::Surface::TypeShape NodeKind::Type catalog",
+								true =>
+									"Common::Surface::TypeShape NodeKind::Type catalog",
 
 								false => "SurfaceDescriptor rows",
 							}
@@ -941,12 +1032,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		},
 
-		Err(Why) => Out.Error("vscode-dts-kinds", &format!("Store::Upstream::VSCodeType: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"vscode-dts-kinds",
+				&format!("Store::Upstream::VSCodeType: {Why}"),
+			)
+		},
 	}
 
 	match Store::Upstream::VSCodeDTS::Read(&Store_Path) {
 		Ok(Inventory_Rows) => {
-			let Total:usize = Inventory_Rows
+			let Total: usize = Inventory_Rows
 				.iter()
 				.map(|Row| Row.Namespaces + Row.Declarations + Row.Members)
 				.sum();
@@ -973,7 +1069,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 		},
 
-		Err(Why) => Out.Error("vscode-dts-inventory", &format!("Store::Upstream::VSCodeDTS: {Why}")),
+		Err(Why) => {
+			Out.Error(
+				"vscode-dts-inventory",
+				&format!("Store::Upstream::VSCodeDTS: {Why}"),
+			)
+		},
 	}
 
 	// --- Functionality-loss and evidence checks ---
@@ -993,21 +1094,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Out.Error(
 				"functionality-loss",
-
 				&format!(
 					"`{}` has implementation {} without an owned Disabled decision",
-
 					Row.ID,
-
 					Row.Implementation.As_Str()
 				),
 			);
 		}
 
-		if Row.Tests.trim().is_empty() || Row.Tests == "None" || Row.Tests == "Pending" {
+		if Row.Tests.trim().is_empty()
+			|| Row.Tests == "None"
+			|| Row.Tests == "Pending"
+		{
 			Out.Error(
 				"evidence-missing",
-
 				&format!("`{}` has no concrete Tests anchor", Row.ID),
 			);
 		}
@@ -1015,7 +1115,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Row.Provenance.trim().is_empty() {
 			Out.Error(
 				"provenance-missing",
-
 				&format!("`{}` has no provenance", Row.ID),
 			);
 		}
@@ -1032,7 +1131,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Loss == 0 {
 		Out.Pass(
 			"functionality-loss",
-
 			"no Missing/Stub SurfaceDescriptor rows without owned Disabled decisions",
 		);
 	}
@@ -1040,7 +1138,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// --- Generated projection freshness ---
 	let Rust_Path = "Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs";
 
-	let Ts_Path = "Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts";
+	let Ts_Path =
+		"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts";
 
 	let Rust_Text = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(&Notice_Rows) {
 		Ok(Text) => Some(Text),
@@ -1052,17 +1151,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	let Ts_Text = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(&Notice_Rows) {
-		Ok(Text) => Some(Text),
+	let Ts_Text =
+		match ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(
+			&Notice_Rows,
+		) {
+			Ok(Text) => Some(Text),
 
-		Err(Why) => {
-			Out.Error("projection-render", &Why);
+			Err(Why) => {
+				Out.Error("projection-render", &Why);
 
-			None
-		},
-	};
+				None
+			},
+		};
 
-	for (Path, Expected) in [(Rust_Path, Rust_Text.as_deref()), (Ts_Path, Ts_Text.as_deref())] {
+	for (Path, Expected) in
+		[(Rust_Path, Rust_Text.as_deref()), (Ts_Path, Ts_Text.as_deref())]
+	{
 		let Some(Expected) = Expected else {
 			continue;
 		};
@@ -1178,11 +1282,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	Out
 }
 
-/// Map a declared schema kind spelling to the normalized taxonomy declaration kind.
+/// Map a declared schema kind spelling to the normalized taxonomy declaration
+/// kind.
 fn Declaration_Kind(
-	Raw:&str,
+	Raw: &str,
 ) -> Option<Common::Surface::TypeShape::DeclarationKind::Enum> {
-
 	use Common::Surface::TypeShape::DeclarationKind::Enum;
 
 	match Raw.trim().to_ascii_lowercase().as_str() {
@@ -1209,8 +1313,10 @@ fn Declaration_Kind(
 }
 
 /// Canonical addresses that have no derived descriptor row.
-fn Missing_Addresses(Ids:&BBTreeSet<String>, Required:&[String]) -> Vec<String> {
-
+fn Missing_Addresses(
+	Ids: &BBTreeSet<String>,
+	Required: &[String],
+) -> Vec<String> {
 	Required
 		.iter()
 		.filter(|Address| !Ids.contains(Address.as_str()))
@@ -1219,8 +1325,7 @@ fn Missing_Addresses(Ids:&BBTreeSet<String>, Required:&[String]) -> Vec<String> 
 }
 
 /// Split a source row id at its last `/` into shape and member.
-fn Split_ID(ID:&str) -> (String, String) {
-
+fn Split_ID(ID: &str) -> (String, String) {
 	match ID.rsplit_once('/') {
 		Some((Head, Tail)) => (Head.to_string(), Tail.to_string()),
 
@@ -1229,45 +1334,45 @@ fn Split_ID(ID:&str) -> (String, String) {
 }
 
 /// Read one text column of a derived row, or the empty string.
-fn Cell_Text(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
-
+fn Cell_Text(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> String {
 	Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
-		.map(|Column| match &Column.Value {
-			Store::Derived::Value::DerivedValueEnum::Text(Text) => Text.clone(),
+		.map(|Column| {
+			match &Column.Value {
+				Store::Derived::Value::DerivedValueEnum::Text(Text) => {
+					Text.clone()
+				},
 
-			_ => String::new(),
+				_ => String::new(),
+			}
 		})
 		.unwrap_or_default()
 }
 
 #[cfg(test)]
 mod Test {
-	use super::Missing_Addresses;
-
 	use bbtree::unsync::BBTreeSet;
+
+	use super::Missing_Addresses;
 
 	#[test]
 	fn Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape() {
-		let mut Ids:BBTreeSet<String> = BBTreeSet::new();
+		let mut Ids: BBTreeSet<String> = BBTreeSet::new();
 
 		Ids.insert(String::from("MainThreadProtocol:Shape.Method"));
 
 		let Required = vec![
 			String::from("MainThreadProtocol:Shape.Method"),
-
 			String::from("MainThreadProtocol:Shape.Missing"),
 		];
 
 		assert_eq!(
 			Missing_Addresses(&Ids, &Required),
-
 			vec![String::from("MainThreadProtocol:Shape.Missing")]
 		);
 	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{Options, Report};

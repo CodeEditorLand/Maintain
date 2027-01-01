@@ -3,11 +3,10 @@
 /// Generate the resolved variant's icon set under Mountain's build-owned
 /// `Target/Icon/<key>` directory and return the ordered paths for Tauri.
 pub(crate) fn Fn(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> ErrorResultType<Option<::Icon::Set::IconSet>> {
-
 	let Variant =
 		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
 			Environment,
@@ -19,13 +18,9 @@ pub(crate) fn Fn(
 
 	let Report = ::Icon::Fn::Ensure(
 		LandRoot,
-
 		Variant,
-
 		&Output,
-
 		&Prefix,
-
 		::Icon::Set::Mode::Write,
 	)
 	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("icon: {Cause}")))?;
@@ -37,11 +32,8 @@ pub(crate) fn Fn(
 
 	println!(
 		"Icon: {} ({}) -> {}",
-
 		Variant.Label(),
-
 		Variant.Key(),
-
 		Output.display()
 	);
 
@@ -53,8 +45,4 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -13,19 +13,18 @@
 
 /// Evaluate one command/form segment.
 pub(crate) fn Fn(
-	Store:&Path,
+	Store: &Path,
 
-	Trimmed:&str,
+	Trimmed: &str,
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Trimmed.is_empty() {
 		return Ok(());
 	}
 
 	let (Form, Rest) =
-		match Trimmed.find(|Ch:char| Ch.is_whitespace() || Ch == '(') {
+		match Trimmed.find(|Ch: char| Ch.is_whitespace() || Ch == '(') {
 			Some(At) => (&Trimmed[..At], Trimmed[At..].trim()),
 
 			None => (Trimmed, ""),
@@ -83,7 +82,7 @@ pub(crate) fn Fn(
 		Some(_) => {
 			// Every other form is a Console command; dispatch uses the same
 			// compile-time generated classification.
-			let Words:Vec<&str> = Trimmed.split_whitespace().collect();
+			let Words: Vec<&str> = Trimmed.split_whitespace().collect();
 
 			crate::Console::Route::Fn(Store, &Words, Watched)?;
 		},

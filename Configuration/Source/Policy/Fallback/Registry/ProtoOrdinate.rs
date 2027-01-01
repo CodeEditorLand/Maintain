@@ -16,4 +16,4 @@
 //! value Land has always used.
 
 /// The workspace package that names the protocol Land targets.
-pub const Const:&str = "@codeeditorland/land";
+pub const Const: &str = "@codeeditorland/land";

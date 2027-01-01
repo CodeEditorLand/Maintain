@@ -37,7 +37,6 @@
 //!   matching the JavaScript validator.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{
 	Options,
 	Parse,
@@ -54,71 +53,58 @@ use ::ValidateModel::{
 };
 
 /// Vite built-ins that are always safe to read.
-const Vite_Builtins:&[&str] = &["BASE_URL", "DEV", "MODE", "PROD", "SSR"];
+const Vite_Builtins: &[&str] = &["BASE_URL", "DEV", "MODE", "PROD", "SSR"];
 
 /// Build-time Node modules in Sky allowed to read `process.env`.
-const Sky_Build_Time_Prefixes:&[&str] = &[
+const Sky_Build_Time_Prefixes: &[&str] = &[
 	"Source/Function/Debug/",
-
 	"Source/Function/Shared/",
-
 	"Source/Function/RestBundle/",
-
 	"Source/Shell/RouteShell",
-
 	"Source/pages/",
-
 	"Source/TestHarness/",
 ];
 
 /// Modules that run only at build time and may read injected tiers ungated.
-const Build_Only_Tier_Readers:&[&str] = &[
+const Build_Only_Tier_Readers: &[&str] = &[
 	"Element/Wind/Source/Configuration/Route/Resolve/ResolveRoute.ts",
-
 	"Element/Wind/Source/Configuration/Route/Resolve/TiersOf.ts",
 ];
 
 /// Client source trees scanned for env access.
 struct Client_Tree {
+	Directory: &'static str,
 
-	Directory:&'static str,
+	Extensions: &'static [&'static str],
 
-	Extensions:&'static [&'static str],
-
-	Forbid_Process_Environment:bool,
+	Forbid_Process_Environment: bool,
 }
 
-const Client_Trees:&[Client_Tree] = &[
+const Client_Trees: &[Client_Tree] = &[
 	Client_Tree {
+		Directory: "Element/Sky/Source",
 
-		Directory:"Element/Sky/Source",
+		Extensions: &[".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro"],
 
-		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro"],
-
-		Forbid_Process_Environment:true,
+		Forbid_Process_Environment: true,
 	},
-
 	Client_Tree {
+		Directory: "Element/Wind/Source",
 
-		Directory:"Element/Wind/Source",
+		Extensions: &[".ts", ".tsx", ".js", ".jsx", ".mjs"],
 
-		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
-
-		Forbid_Process_Environment:false,
+		Forbid_Process_Environment: false,
 	},
-
 	Client_Tree {
+		Directory: "Element/Worker/Source",
 
-		Directory:"Element/Worker/Source",
+		Extensions: &[".ts", ".tsx", ".js", ".jsx", ".mjs"],
 
-		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
-
-		Forbid_Process_Environment:false,
+		Forbid_Process_Environment: false,
 	},
 ];
 
-fn Is_Test_Or_Spec(Name:&str) -> bool {
-
+fn Is_Test_Or_Spec(Name: &str) -> bool {
 	for Marker in [".test.", ".spec."] {
 		if let Some(Position) = Name.rfind(Marker) {
 			let Rest = &Name[Position + Marker.len()..];
@@ -130,7 +116,6 @@ fn Is_Test_Or_Spec(Name:&str) -> bool {
 
 			let Rest =
 				match Rest.strip_prefix('j').or_else(|| Rest.strip_prefix('t'))
-
 				{
 					Some(Rest) => Rest,
 
@@ -152,12 +137,10 @@ fn Is_Test_Or_Spec(Name:&str) -> bool {
 	false
 }
 
-fn Is_Tier_Key(Key:&str) -> bool {
-
+fn Is_Tier_Key(Key: &str) -> bool {
 	match Key.strip_prefix("Tier") {
 		Some(Rest) => {
 			!Rest.is_empty()
-
 				&& Rest.chars().all(|Each| Each.is_ascii_alphanumeric())
 		},
 
@@ -165,14 +148,12 @@ fn Is_Tier_Key(Key:&str) -> bool {
 	}
 }
 
-fn Is_Astro(Path:&std::path::Path) -> bool {
-
+fn Is_Astro(Path: &std::path::Path) -> bool {
 	Path.extension().and_then(|Each| Each.to_str()) == Some("astro")
 }
 
 /// Run the compile-time define checks; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("defines");
@@ -188,14 +169,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 1. Shared define table: Rust source vs generated TS mirror --------
 
-	let mut Ts_Entries:Vec<Parse::Define_Row> = Vec::new();
+	let mut Ts_Entries: Vec<Parse::Define_Row> = Vec::new();
 
-	let mut Environment_Keys:BBTreeSet<String> = BBTreeSet::new();
+	let mut Environment_Keys: BBTreeSet<String> = BBTreeSet::new();
 
 	if !Is_File(&Rust_Table_Path) {
 		Report.Error(
 			"read Build::Define::Table",
-
 			&format!("{} is missing", Relative_To(&Root, &Rust_Table_Path)),
 		);
 	} else {
@@ -211,7 +191,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Rust_Entries = match Parse::Extract_Rust_Define_Table(
 			&Rust_Text,
-
 			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		) {
 			Ok(Entries) => Entries,
@@ -225,16 +204,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Check(
 			"Build::Define::Table exposes the shared define vocabulary",
-
 			Rust_Entries.len() == 11,
-
 			&format!("found {} entries", Rust_Entries.len()),
 		);
 
 		if !Is_File(&Ts_Table_Path) {
 			Report.Error(
 				"read Wind Defines.ts",
-
 				&format!("{} is missing", Relative_To(&Root, &Ts_Table_Path)),
 			);
 		} else {
@@ -260,7 +236,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			for Entry in &Ts_Entries {
 				if let Some(Key) = Entry.Define.strip_prefix("import.meta.env.")
-
 				{
 					Environment_Keys.insert(Key.to_string());
 				}
@@ -268,29 +243,29 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				Environment_Keys.insert(Entry.Environment.clone());
 			}
 
-			let Rust_Map:BBTreeMap<&str, &Parse::Define_Row> = Rust_Entries
+			let Rust_Map: BBTreeMap<&str, &Parse::Define_Row> = Rust_Entries
 				.iter()
 				.map(|Each| (Each.Define.as_str(), Each))
 				.collect();
 
-			let Ts_Map:BBTreeMap<&str, &Parse::Define_Row> = Ts_Entries
+			let Ts_Map: BBTreeMap<&str, &Parse::Define_Row> = Ts_Entries
 				.iter()
 				.map(|Each| (Each.Define.as_str(), Each))
 				.collect();
 
-			let Missing:Vec<String> = Rust_Map
+			let Missing: Vec<String> = Rust_Map
 				.keys()
 				.filter(|Key| !Ts_Map.contains_key(*Key))
 				.map(|Key| (*Key).to_string())
 				.collect();
 
-			let Extra:Vec<String> = Ts_Map
+			let Extra: Vec<String> = Ts_Map
 				.keys()
 				.filter(|Key| !Rust_Map.contains_key(*Key))
 				.map(|Key| (*Key).to_string())
 				.collect();
 
-			let mut Mismatched:Vec<String> = Vec::new();
+			let mut Mismatched: Vec<String> = Vec::new();
 
 			for (Define, Rust_Row) in &Rust_Map {
 				let Some(Ts_Row) = Ts_Map.get(Define) else {
@@ -299,9 +274,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				for (Field, Rust_Value, Ts_Value) in [
 					("Env", &Rust_Row.Environment, &Ts_Row.Environment),
-
 					("Default", &Rust_Row.Default, &Ts_Row.Default),
-
 					("Kind", &Rust_Row.Kind, &Ts_Row.Kind),
 				] {
 					if Rust_Value != Ts_Value {
@@ -353,25 +326,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Check(
 				"ResolveDefines iterates the shared DefineTable",
-
 				Flags.Iterates_Table,
-
 				"",
 			);
 
 			Report.Check(
 				"ResolveDefines emits __DEV__ as a bare boolean string",
-
 				Flags.Dev_Bare,
-
 				"",
 			);
 
 			Report.Check(
 				"ResolveDefines emits __INCREMENT__ as a JSON string literal",
-
 				Flags.Increment_JSON,
-
 				"",
 			);
 
@@ -390,7 +357,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if !Is_File(&Astro_Path) {
 		Report.Error(
 			"read Sky astro.config.ts",
-
 			&format!("{} is missing", Relative_To(&Root, &Astro_Path)),
 		);
 	} else {
@@ -408,7 +374,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Ok(None) => {
 				Report.Error(
 					"Sky astro.config.ts define block",
-
 					"no `define: {` block found",
 				)
 			},
@@ -424,9 +389,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Report.Check(
 					"Sky define block emits __LAND_ROUTE__ as JSON.stringify(BakedRoute)",
-
 					Flags.Land_Route,
-
 					"",
 				);
 
@@ -475,16 +438,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 3. Client modules: no runtime env reads --------------------------
 
-	let mut Allowed_Environment_Keys:BBTreeSet<String> =
+	let mut Allowed_Environment_Keys: BBTreeSet<String> =
 		Vite_Builtins.iter().map(|Each| Each.to_string()).collect();
 
 	Allowed_Environment_Keys.extend(Environment_Keys.iter().cloned());
 
-	let mut Scanned_Files:usize = 0;
+	let mut Scanned_Files: usize = 0;
 
-	let mut Violations:Vec<String> = Vec::new();
+	let mut Violations: Vec<String> = Vec::new();
 
-	let mut Env_Candidates:Vec<(bool, String, std::path::PathBuf)> = Vec::new();
+	let mut Env_Candidates: Vec<(bool, String, std::path::PathBuf)> =
+		Vec::new();
 
 	for Tree in Client_Trees {
 		let Directory = Root.join(Tree.Directory);
@@ -493,36 +457,29 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			continue;
 		}
 
-		let Ignore = |Name:&str| Is_Test_Or_Spec(Name);
+		let Ignore = |Name: &str| Is_Test_Or_Spec(Name);
 
 		let Walk_Options = Walk_Options {
-			Extensions:Some(Tree.Extensions),
+			Extensions: Some(Tree.Extensions),
 
-			Ignore_Directories:&[
+			Ignore_Directories: &[
 				"Target",
-
 				"node_modules",
-
 				"Generated",
-
 				"Test",
-
 				"TestHarness",
-
 				"dist",
 			],
 
-			Ignore_File:Some(&Ignore),
+			Ignore_File: Some(&Ignore),
 
-			Max_Bytes:None,
+			Max_Bytes: None,
 		};
 
 		for File in Walk(&Directory, &Walk_Options) {
 			Env_Candidates.push((
 				Tree.Forbid_Process_Environment,
-
 				Relative_To(&Root, &File),
-
 				File,
 			));
 		}
@@ -531,11 +488,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// Each client module is parsed independently; scan concurrently on the
 	// shared Maintain pool and fold in walk order below so scanned counts,
 	// violations and parse warnings keep the exact sequential order.
-	let Scan_Env = |Relative:&str,
+	let Scan_Env = |Relative: &str,
 
-	                Forbid:bool,
+	                Forbid: bool,
 
-	                File:&std::path::Path|
+	                File: &std::path::Path|
 	 -> (bool, Vec<String>, Vec<(String, String)>) {
 		let Text = match Read_Text(File) {
 			Ok(Text) => Text,
@@ -543,12 +500,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => {
 				return (
 					false,
-
 					Vec::new(),
-
 					vec![(
 						String::from("client file read skipped"),
-
 						format!("{Relative}: {Error}"),
 					)],
 				);
@@ -561,30 +515,26 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			false => (Text.clone(), Relative.to_string()),
 		};
 
-		let mut Violations:Vec<String> = Vec::new();
+		let mut Violations: Vec<String> = Vec::new();
 
-		let mut Warnings:Vec<(String, String)> = Vec::new();
+		let mut Warnings: Vec<(String, String)> = Vec::new();
 
 		if Forbid {
-			let Relative_To_Tree = Relative
-				.strip_prefix("Element/Sky/")
-				.unwrap_or(Relative);
+			let Relative_To_Tree =
+				Relative.strip_prefix("Element/Sky/").unwrap_or(Relative);
 
 			if !Sky_Build_Time_Prefixes
 				.iter()
 				.any(|Prefix| Relative_To_Tree.starts_with(*Prefix))
-
 			{
 				match Parse::Extract_Process_Environment(
 					&Parse_Text,
-
 					&Parse_Path,
 				) {
 					Ok(Offsets) => {
 						for Offset in Offsets {
 							Violations.push(format!(
 								"{Relative}:{} process.env read in a client runtime module",
-
 								Line_At(&Parse_Text, Offset)
 							));
 						}
@@ -593,7 +543,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					Err(Error) => {
 						Warnings.push((
 							String::from("client file parse skipped"),
-
 							format!("{Relative}: {Error}"),
 						));
 					},
@@ -606,7 +555,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				for Access in Accesses {
 					let Where = format!(
 						"{Relative}:{}",
-
 						Line_At(&Parse_Text, Access.Index)
 					);
 
@@ -647,7 +595,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => {
 				Warnings.push((
 					String::from("client file parse skipped"),
-
 					format!("{Relative}: {Error}"),
 				));
 			},
@@ -656,14 +603,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		(true, Violations, Warnings)
 	};
 
-	let Env_Scans:Vec<(bool, Vec<String>, Vec<(String, String)>)> =
+	let Env_Scans: Vec<(bool, Vec<String>, Vec<(String, String)>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(
 			&Env_Candidates,
-
 			|(Forbid, Relative, File)| {
-				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Env(
-					Relative, *Forbid, File,
-				))
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+					Scan_Env(Relative, *Forbid, File),
+				)
 			},
 		)
 		.unwrap_or_else(|_| {
@@ -689,9 +635,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Check(
 		"client modules were scanned for runtime env reads",
-
 		Scanned_Files > 0,
-
 		&format!("{Scanned_Files} file(s) scanned"),
 	);
 
@@ -709,7 +653,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Violations.len() > 40 {
 			Report.Error(
 				"client runtime env access",
-
 				&format!("… +{} more", Violations.len() - 40),
 			);
 		}
@@ -717,37 +660,32 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	// ---- 4. __LandTiers reads stay behind the __DEV__ guard ----------------
 
-	let mut Gating_Violations:Vec<String> = Vec::new();
+	let mut Gating_Violations: Vec<String> = Vec::new();
 
-	let mut Tier_Reads:usize = 0;
+	let mut Tier_Reads: usize = 0;
 
-	let mut Tier_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Tier_Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Tree in Client_Trees {
 		let Directory = Root.join(Tree.Directory);
 
-		let Ignore = |Name:&str| Is_Test_Or_Spec(Name);
+		let Ignore = |Name: &str| Is_Test_Or_Spec(Name);
 
 		let Walk_Options = Walk_Options {
-			Extensions:Some(Tree.Extensions),
+			Extensions: Some(Tree.Extensions),
 
-			Ignore_Directories:&[
+			Ignore_Directories: &[
 				"Target",
-
 				"node_modules",
-
 				"Generated",
-
 				"Test",
-
 				"TestHarness",
-
 				"dist",
 			],
 
-			Ignore_File:Some(&Ignore),
+			Ignore_File: Some(&Ignore),
 
-			Max_Bytes:None,
+			Max_Bytes: None,
 		};
 
 		for File in Walk(&Directory, &Walk_Options) {
@@ -765,9 +703,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// concurrently on the shared Maintain pool and fold in walk order below so
 	// tier read counts, gating violations and parse warnings keep the exact
 	// sequential order.
-	let Scan_Tiers = |Relative:&str,
+	let Scan_Tiers = |Relative: &str,
 
-	                  File:&std::path::Path|
+	                  File: &std::path::Path|
 	 -> (usize, Vec<String>, Vec<(String, String)>) {
 		let Ok(Text) = Read_Text(File) else {
 			return (0, Vec::new(), Vec::new());
@@ -789,9 +727,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let mut Tier_Reads = 0usize;
 
-		let mut Violations:Vec<String> = Vec::new();
+		let mut Violations: Vec<String> = Vec::new();
 
-		let mut Warnings:Vec<(String, String)> = Vec::new();
+		let mut Warnings: Vec<(String, String)> = Vec::new();
 
 		match Parse::Extract_Land_Tiers_Reads(&Parse_Text, &Parse_Path) {
 			Ok(Offsets) => {
@@ -804,7 +742,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						.unwrap_or(&[])
 						.windows(7)
 						.any(|Window| Window == b"__DEV__")
-
 					{
 						Violations.push(format!(
 							"{Relative}:{} reads globalThis.__LandTiers without a __DEV__ guard in the preceding 500 characters",
@@ -818,7 +755,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Err(Error) => {
 				Warnings.push((
 					String::from("client file parse skipped"),
-
 					format!("{Relative}: {Error}"),
 				));
 			},
@@ -827,12 +763,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		(Tier_Reads, Violations, Warnings)
 	};
 
-	let Tier_Scans:Vec<(usize, Vec<String>, Vec<(String, String)>)> =
-		::Runtime::Pool::Ordered::Fn::Fn(&Tier_Candidates, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Tiers(
-				Relative, File,
-			))
-		})
+	let Tier_Scans: Vec<(usize, Vec<String>, Vec<(String, String)>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&Tier_Candidates,
+			|(Relative, File)| {
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+					Scan_Tiers(Relative, File),
+				)
+			},
+		)
 		.unwrap_or_else(|_| {
 			Tier_Candidates
 				.iter()

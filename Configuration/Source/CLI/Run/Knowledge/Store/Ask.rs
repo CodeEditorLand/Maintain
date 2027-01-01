@@ -12,15 +12,14 @@
 
 /// Poll the store: what has been published, for one Element or all.
 pub fn Fn(
-	Element:Option<String>,
+	Element: Option<String>,
 
-	Kind:Option<String>,
+	Kind: Option<String>,
 
-	Digest:bool,
+	Digest: bool,
 
-	Store:Option<String>,
+	Store: Option<String>,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -39,22 +38,21 @@ pub fn Fn(
 			(Some(Element), Some(Kind)) => (Element, Kind),
 
 			_ => {
-				return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
-					"--Digest names one artefact: pass --Element \
+				return Err(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						"--Digest names one artefact: pass --Element \
 						 and --Kind"
-						.to_string(),
-				));
+							.to_string(),
+					),
+				);
 			},
 		};
 
 		println!(
 			"{}",
-
 			::KnowledgeCore::Ask::One::One(
 				std::path::Path::new(&Store),
-
 				Element,
-
 				Kind,
 			)
 			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?
@@ -66,12 +64,11 @@ pub fn Fn(
 
 	let Artefacts = ::KnowledgeCore::Ask::Fn::Fn(
 		std::path::Path::new(&Store),
-
 		Element.as_deref(),
 	)
 	.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
 
-	let Artefacts:Vec<_> = Artefacts
+	let Artefacts: Vec<_> = Artefacts
 		.into_iter()
 		.filter(|Each| {
 			match Kind.as_deref() {
@@ -87,7 +84,6 @@ pub fn Fn(
 	for Each in &Artefacts {
 		println!(
 			"  {:<18} {:<8} {:<44} {}",
-
 			Each.Element, Each.Kind, Each.At, Each.Digest
 		);
 	}
@@ -96,5 +92,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

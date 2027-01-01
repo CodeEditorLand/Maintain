@@ -17,8 +17,7 @@
 //! - Does not print secrets: only paths, counts and policy words.
 
 /// Print the policy, the root, the repositories and the manifest counts.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<()> {
 	let Resolved = crate::Policy::Defaults::Fn();
 
 	println!("root\t{}", LandRoot.display());

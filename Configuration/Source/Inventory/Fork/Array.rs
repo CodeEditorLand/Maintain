@@ -9,8 +9,7 @@
 //! - One leaf of `Inventory::Fork`; the parent module owns the shared contract.
 
 /// Print the array the transfer scripts paste.
-pub fn Fn(Org:&str, All:&[String]) {
-
+pub fn Fn(Org: &str, All: &[String]) {
 	println!("# ── {} forks ──", Org);
 
 	println!("REPOS_EXTRA=(");

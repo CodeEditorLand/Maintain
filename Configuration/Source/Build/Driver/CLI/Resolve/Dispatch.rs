@@ -2,13 +2,12 @@
 
 /// Dispatch one build subcommand.
 pub(crate) fn Fn(
-	Argument:&BuildArgumentRow,
+	Argument: &BuildArgumentRow,
 
-	Command:&Verb,
+	Command: &Verb,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 ) -> ErrorResultType<()> {
-
 	match Command {
 		Verb::Build { Profile, DryRun } => {
 			Build(Argument, Profile, Config, *DryRun)
@@ -17,14 +16,10 @@ pub(crate) fn Fn(
 		Verb::ListProfiles { Verbose } => {
 			crate::Configuration::Profile::CLI::Present::List::Fn(
 				"Land Build System - Available Profiles",
-
 				Config,
-
 				*Verbose,
 				"  ",
-
 				"    ",
-
 				true,
 			)?;
 
@@ -40,13 +35,9 @@ pub(crate) fn Fn(
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&LandRoot,
-
 				Profile,
-
 				&Argument.EnvironmentOverride,
-
 				&[],
-
 				Config,
 			)?;
 
@@ -58,11 +49,8 @@ pub(crate) fn Fn(
 		Verb::Resolve { Profile, Format } => {
 			Route_Resolve(
 				Profile,
-
 				Config,
-
 				&Argument.EnvironmentOverride,
-
 				Format,
 			)
 		},
@@ -72,11 +60,8 @@ pub(crate) fn Fn(
 
 			let Plan = crate::Build::Resolution::Plan::With_Configuration(
 				&LandRoot,
-
 				Profile,
-
 				&Argument.EnvironmentOverride,
-
 				Config,
 			)?;
 
@@ -94,28 +79,16 @@ pub(crate) fn Fn(
 	}
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-			Route_Profiles::Fn as Route_Profiles,
-			Route_Show::{
-				Fn as Route_Show,
-				Resolve as Route_Resolve,
-			},
-		},
+	Build::Driver::CLI::Resolve::{
+		Build::Fn as Build,
+		Route_Profiles::Fn as Route_Profiles,
+		Route_Show::{Fn as Route_Show, Resolve as Route_Resolve},
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-		Verb::BuildVerbEnum as Verb,
-	},
+	CLI::Build::{Argument::BuildArgumentRow, Verb::BuildVerbEnum as Verb},
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as Dispatch;

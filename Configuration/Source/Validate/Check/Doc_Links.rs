@@ -39,58 +39,44 @@
 //!   `ownership` and `provenance` validators own that).
 
 /// Directory names never descended into while scanning authored Markdown.
-const Ignore_Directories:&[&str] = &[
+const Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	".git",
-
 	".notes",
-
 	"Dependency",
-
 	"dist",
-
 	".pnpm-store",
-
 	".turbo",
-
 	".astro",
-
 	"coverage",
-
 	"vendor",
-
 	"vendored",
-
 	"third_party",
 ];
 
 /// File names whose generated references are historical, not current docs.
-const Ignored_Files:&[&str] =
+const Ignored_Files: &[&str] =
 	&["CHANGELOG.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTING.md"];
 
 /// Runs the generated documentation link validation check.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("doc-links");
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".md"]),
+		Extensions: Some(&[".md"]),
 
 		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for File in Walk(&Root, &Walk_Options) {
 		let Relative = Relative_To(&Root, &File);
@@ -105,7 +91,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// Each authored document's generated-reference scan is independent; scan
 	// concurrently on the shared Maintain pool and fold in walk order below so
 	// reference totals and broken-link rows keep the sequential order.
-	let Scans:Vec<Option<(usize, Vec<String>)>> =
+	let Scans: Vec<Option<(usize, Vec<String>)>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
 			let Scan = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
@@ -118,10 +104,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(Relative, File)| match Hosted::Scan::File::Text(File) {
-					Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
+				.map(|(Relative, File)| {
+					match Hosted::Scan::File::Text(File) {
+						Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
 
-					Err(_) => None,
+						Err(_) => None,
+					}
 				})
 				.collect()
 		});
@@ -130,7 +118,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let mut References = 0usize;
 
-	let mut Broken:Vec<String> = Vec::new();
+	let mut Broken: Vec<String> = Vec::new();
 
 	for Scan in Scans {
 		let Some((Count, Problems)) = Scan else {
@@ -164,16 +152,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 /// Whether one Markdown file is an authored current document.
 /// Scan one authored document for generated-path references and broken links.
 fn Scan_Document(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Text:&str,
+	Text: &str,
 ) -> (usize, Vec<String>) {
-
 	let mut References = 0usize;
 
-	let mut Broken:Vec<String> = Vec::new();
+	let mut Broken: Vec<String> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
 		let Line_Number = Index + 1;
@@ -201,11 +188,7 @@ fn Scan_Document(
 		for Target in Link_Targets(Line) {
 			let Clean = Clean_Token(&Target);
 
-			if !Is_Generated_Reference(&Clean)
-
-				|| Clean.starts_with("Target/")
-
-			{
+			if !Is_Generated_Reference(&Clean) || Clean.starts_with("Target/") {
 				continue;
 			}
 
@@ -233,8 +216,7 @@ fn Scan_Document(
 	(References, Broken)
 }
 
-fn Is_Authored_Document(Relative:&str) -> bool {
-
+fn Is_Authored_Document(Relative: &str) -> bool {
 	let Name = Relative.rsplit('/').next().unwrap_or(Relative);
 
 	if Ignored_Files.iter().any(|Each| *Each == Name) {
@@ -253,8 +235,7 @@ fn Is_Authored_Document(Relative:&str) -> bool {
 }
 
 /// Clean one candidate token: strip fragments and trailing prose punctuation.
-fn Clean_Token(Token:&str) -> String {
-
+fn Clean_Token(Token: &str) -> String {
 	Token
 		.split('#')
 		.next()
@@ -267,36 +248,21 @@ fn Clean_Token(Token:&str) -> String {
 }
 
 /// Whether one token names a generated path worth validating.
-fn Is_Generated_Reference(Token:&str) -> bool {
-
+fn Is_Generated_Reference(Token: &str) -> bool {
 	if Token.is_empty()
-
 		|| Token.contains(' ')
-
 		|| Token.contains('<')
-
 		|| Token.contains('>')
-
 		|| Token.contains('*')
-
 		|| Token.contains('{')
-
 		|| Token.contains('}')
-
 		|| Token.contains('|')
-
 		|| Token.contains('(')
-
 		|| Token.contains("...")
-
 		|| Token.contains("://")
-
 		|| Token.starts_with('@')
-
 		|| Token.starts_with("vs/")
-
 		|| !Token.contains('/')
-
 	{
 		return false;
 	}
@@ -306,8 +272,7 @@ fn Is_Generated_Reference(Token:&str) -> bool {
 
 /// Whether a generated path reference resolves to an existing or declared
 /// artifact.
-fn Resolves(Root:&std::path::Path, Token:&str, Document:&str) -> bool {
-
+fn Resolves(Root: &std::path::Path, Token: &str, Document: &str) -> bool {
 	for Candidate in Candidates(Token, Document, Root) {
 		if Exists(Root, &Candidate) || Is_Declared(&Candidate) {
 			return true;
@@ -318,32 +283,35 @@ fn Resolves(Root:&std::path::Path, Token:&str, Document:&str) -> bool {
 }
 
 /// Root-relative candidate paths for one reference token.
-fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
-
+fn Candidates(
+	Token: &str,
+	Document: &str,
+	Root: &std::path::Path,
+) -> Vec<String> {
 	let Token = Token.replace('\\', "/");
 
 	if Token.starts_with("Element/")
-
 		|| Token.starts_with("Substrate/")
-
 		|| Token.starts_with("Documentation/")
-
 		|| Token.starts_with(".config/")
-
 	{
 		return vec![Hosted::Path::Normalize::Fn(&Token)];
 	}
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	if let Some(Owner) = Element_Owner(Document) {
-		Out.push(Hosted::Path::Normalize::Fn(&format!("Element/{Owner}/{Token}")));
+		Out.push(Hosted::Path::Normalize::Fn(&format!(
+			"Element/{Owner}/{Token}"
+		)));
 	}
 
 	Out.push(Hosted::Path::Normalize::Fn(&format!("Element/{Token}")));
 
 	for Name in Element_Names(Root) {
-		Out.push(Hosted::Path::Normalize::Fn(&format!("Element/{Name}/{Token}")));
+		Out.push(Hosted::Path::Normalize::Fn(&format!(
+			"Element/{Name}/{Token}"
+		)));
 	}
 
 	let Directory =
@@ -360,8 +328,7 @@ fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
 
 /// Owning Element directory name when the document lives under
 /// `Element/<Owner>/`.
-fn Element_Owner(Document:&str) -> Option<&str> {
-
+fn Element_Owner(Document: &str) -> Option<&str> {
 	Document
 		.strip_prefix("Element/")?
 		.split('/')
@@ -370,9 +337,8 @@ fn Element_Owner(Document:&str) -> Option<&str> {
 }
 
 /// Sorted Element directory names under the repository root.
-fn Element_Names(Root:&std::path::Path) -> Vec<String> {
-
-	let mut Names:Vec<String> = Hosted::Workspace::Element_Directories(Root)
+fn Element_Names(Root: &std::path::Path) -> Vec<String> {
+	let mut Names: Vec<String> = Hosted::Workspace::Element_Directories(Root)
 		.into_iter()
 		.filter_map(|Each| {
 			Each.file_name().and_then(|Name| Name.to_str()).map(String::from)
@@ -385,22 +351,20 @@ fn Element_Names(Root:&std::path::Path) -> Vec<String> {
 }
 
 /// Whether a root-relative path exists on disk (file or directory).
-fn Exists(Root:&std::path::Path, Candidate:&str) -> bool {
-
+fn Exists(Root: &std::path::Path, Candidate: &str) -> bool {
 	!Candidate.is_empty() && Root.join(Candidate).exists()
 }
 
 /// Whether a path is declared as a ledger input/output or a directory prefix of
 /// one.
-fn Is_Declared(Candidate:&str) -> bool {
-
+fn Is_Declared(Candidate: &str) -> bool {
 	let Candidate = Candidate.trim_end_matches('/');
 
 	if Candidate.is_empty() {
 		return false;
 	}
 
-	let Covered = |Raw:&str| -> bool {
+	let Covered = |Raw: &str| -> bool {
 		let Declared =
 			Raw.split('#').next().unwrap_or(Raw).trim().trim_end_matches('/');
 
@@ -410,13 +374,11 @@ fn Is_Declared(Candidate:&str) -> bool {
 
 		Candidate == Declared
 			|| Candidate.starts_with(&format!("{Declared}/"))
-
 			|| Declared.starts_with(&format!("{Candidate}/"))
 	};
 
 	for Each in ::GeneratorRegistry::Generators() {
 		if Each.Outputs.iter().chain(Each.Inputs.iter()).any(|Raw| Covered(Raw))
-
 		{
 			return true;
 		}
@@ -429,7 +391,6 @@ fn Is_Declared(Candidate:&str) -> bool {
 			.iter()
 			.chain(Each.Ledger.Inputs.iter())
 			.any(|Raw| Covered(Raw))
-
 		{
 			return true;
 		}
@@ -442,7 +403,6 @@ fn Is_Declared(Candidate:&str) -> bool {
 			.iter()
 			.chain(Each.Ledger.Inputs.iter())
 			.any(|Raw| Covered(Raw))
-
 		{
 			return true;
 		}
@@ -452,9 +412,8 @@ fn Is_Declared(Candidate:&str) -> bool {
 }
 
 /// Inline code spans on one Markdown line.
-fn Backticked_Tokens(Line:&str) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+fn Backticked_Tokens(Line: &str) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Chars = Line.chars();
 
@@ -486,9 +445,8 @@ fn Backticked_Tokens(Line:&str) -> Vec<String> {
 }
 
 /// Markdown link targets on one line (`](target)`).
-fn Link_Targets(Line:&str) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+fn Link_Targets(Line: &str) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	let mut Rest = Line;
 
@@ -506,13 +464,9 @@ fn Link_Targets(Line:&str) -> Vec<String> {
 			.trim_matches(|Character| Character == '<' || Character == '>');
 
 		if !Target.is_empty()
-
 			&& !Target.starts_with("http")
-
 			&& !Target.starts_with("mailto:")
-
 			&& !Target.starts_with('#')
-
 		{
 			Out.push(Target.to_string());
 		}
@@ -542,7 +496,6 @@ mod Tests {
 
 		assert_eq!(
 			Tokens[0],
-
 			"Element/Mountain/Configuration/Generated/Surface/"
 		);
 	}
@@ -572,13 +525,11 @@ mod Tests {
 			Clean_Token(
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts#L1"
 			),
-
 			"Element/Common/TypeScript/Generated/ProductIdentity.ts"
 		);
 
 		assert_eq!(
 			Clean_Token("<Element/Common/Generated/Foo.rs>"),
-
 			"<Element/Common/Generated/Foo.rs>"
 		);
 
@@ -591,7 +542,6 @@ mod Tests {
 			Hosted::Path::Normalize::Fn(
 				"Element/Mountain/Configuration/../Configuration/Generated/Surface"
 			),
-
 			"Element/Mountain/Configuration/Generated/Surface"
 		);
 	}

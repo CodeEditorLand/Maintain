@@ -26,10 +26,8 @@
 //! Because: the vendored forks are patched deliberately; an unregistered
 //! ad-hoc patch must not land silently.
 
-
 /// Validates one Fork row: Path is required.
-pub fn Validate_Fork(Body:&Fork) -> Result<(), String> {
-
+pub fn Validate_Fork(Body: &Fork) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
 		return Err(String::from("ConfigurationFork: Path is required"));
 	}
@@ -40,13 +38,9 @@ pub fn Validate_Fork(Body:&Fork) -> Result<(), String> {
 // Canonical ConfigurationFork Container kind (`Body = Fork`).
 Common::Define_Notice_Kind!(
 	ForkKind,
-
 	"ConfigurationFork",
-
 	Fork,
-
 	Columns = ["Path", "Upstream_Branch", "Patched", "Pending"],
-
 	Validate = Validate_Fork
 );
 
@@ -54,10 +48,12 @@ Common::Define_Notice_Kind!(
 pub type ForkContainer = Common::Notice::Row<ForkKind>;
 
 impl Fork {
-
 	/// Wraps this Fork row as one canonical Container row.
 	pub fn As_Container(&self) -> ForkContainer {
-		ForkContainer::From_Body(format!("ConfigurationFork:{}", self.Path), self.clone())
+		ForkContainer::From_Body(
+			format!("ConfigurationFork:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
@@ -69,227 +65,167 @@ use crate::Tools::TauriSurface;
 
 /// Pattern of the Land markers that may appear only inside registered patch
 /// files.
-pub const MARKER_PATTERN:&str =
-	"Land patch boundary|__LAND_|// Land:|//! Land:|/// Land:|Land rewrite|Land change";
+pub const MARKER_PATTERN: &str = "Land patch boundary|__LAND_|// Land:|//! Land:|/// Land:|Land rewrite|Land change";
 
 /// One vendored fork's authored patch registry row.
 #[derive(Clone)]
 pub struct Fork {
-
 	/// Repository-relative fork path.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// Upstream branch the fork's pristine files live on.
-	pub Upstream_Branch:&'static str,
+	pub Upstream_Branch: &'static str,
 
 	/// Files that differ from upstream and are registered as patched.
-	pub Patched:&'static [&'static str],
+	pub Patched: &'static [&'static str],
 
 	/// Pending patch files not yet folded into `Patched`.
-	pub Pending:&'static [&'static str],
+	pub Pending: &'static [&'static str],
 }
 
 /// Authored registry of every upstream file the vendored Tauri/Tao/Wry/plugin
 /// forks are allowed to touch. Update this table in the same change that adds
 /// or removes a Land patch; do not widen it silently.
-pub const FORKS:&[Fork] = &[
+pub const FORKS: &[Fork] = &[
 	Fork {
+		Path: "Dependency/Tauri/Dependency/Tauri",
 
-		Path:"Dependency/Tauri/Dependency/Tauri",
+		Upstream_Branch: "Current",
 
-		Upstream_Branch:"Current",
-
-		Patched:&[
+		Patched: &[
 			"crates/tauri-build/src/lib.rs",
-
 			"crates/tauri-plugin/Cargo.toml",
-
 			"crates/tauri-plugin/src/build/mod.rs",
-
 			"crates/tauri-runtime-wry/Cargo.toml",
-
 			"crates/tauri-runtime-wry/src/lib.rs",
-
 			"crates/tauri-runtime/Cargo.toml",
-
 			"crates/tauri-runtime/src/lib.rs",
-
 			"crates/tauri-runtime/src/webview.rs",
-
 			"crates/tauri-utils/build.rs",
-
 			"crates/tauri-utils/src/config.rs",
-
 			"crates/tauri-utils/src/diagnostics.rs",
-
 			"crates/tauri-utils/src/lib.rs",
-
 			"crates/tauri/Cargo.toml",
-
 			"crates/tauri/build.rs",
-
 			"crates/tauri/scripts/core.js",
-
 			"crates/tauri/scripts/ipc-protocol.js",
-
 			"crates/tauri/src/app.rs",
-
 			"crates/tauri/src/image/mod.rs",
-
 			"crates/tauri/src/ipc/authority.rs",
-
 			"crates/tauri/src/ipc/mod.rs",
-
 			"crates/tauri/src/ipc/protocol.rs",
-
 			"crates/tauri/src/ipc/protocol/preflight.rs",
-
 			"crates/tauri/src/lib.rs",
-
 			"crates/tauri/src/manager/mod.rs",
-
 			"crates/tauri/src/manager/webview.rs",
-
 			"crates/tauri/src/plugin/mobile.rs",
-
 			"crates/tauri/src/test/mock_runtime.rs",
-
 			"crates/tauri/src/webview/mod.rs",
-
 			"crates/tauri/src/webview/webview_window.rs",
 		],
 
-		Pending:&[],
+		Pending: &[],
 	},
-
 	Fork {
+		Path: "Dependency/Tauri/Dependency/Wry",
 
-		Path:"Dependency/Tauri/Dependency/Wry",
+		Upstream_Branch: "Current",
 
-		Upstream_Branch:"Current",
-
-		Patched:&[
+		Patched: &[
 			"Cargo.toml",
-
 			"src/android/binding.rs",
-
 			"src/android/main_pipe.rs",
-
 			"src/android/mod.rs",
-
 			"src/lib.rs",
-
 			"src/util.rs",
-
 			"src/web_context.rs",
-
 			"src/webview2/mod.rs",
-
 			"src/webview2/policy.rs",
-
 			"src/wkwebview/class/wry_navigation_delegate.rs",
-
 			"src/wkwebview/download.rs",
 		],
 
-		Pending:&[],
+		Pending: &[],
 	},
-
 	Fork {
+		Path: "Dependency/Tauri/Dependency/Tao",
 
-		Path:"Dependency/Tauri/Dependency/Tao",
+		Upstream_Branch: "Current",
 
-		Upstream_Branch:"Current",
-
-		Patched:&[
+		Patched: &[
 			"Cargo.toml",
-
 			"src/platform_impl/android/mod.rs",
-
 			"src/platform_impl/android/ndk_glue.rs",
-
 			"src/platform_impl/windows/event_loop.rs",
-
 			"tao-macros/examples/android_fn.rs",
-
 			"tao-macros/src/lib.rs",
 		],
 
-		Pending:&[],
+		Pending: &[],
 	},
-
 	Fork {
+		Path: "Dependency/Tauri/Dependency/PluginsWorkspace",
 
-		Path:"Dependency/Tauri/Dependency/PluginsWorkspace",
+		Upstream_Branch: "Current",
 
-		Upstream_Branch:"Current",
-
-		Patched:&[
+		Patched: &[
 			"Cargo.toml",
-
 			"plugins/localhost/src/lib.rs",
-
 			"plugins/localhost/src/pool.rs",
-
 			"plugins/log/src/best_effort.rs",
-
 			"plugins/log/src/lib.rs",
 		],
 
-		Pending:&[],
+		Pending: &[],
 	},
-
 	Fork {
+		Path: "Dependency/Tauri/Dependency/Muda",
 
-		Path:"Dependency/Tauri/Dependency/Muda",
+		Upstream_Branch: "Current",
 
-		Upstream_Branch:"Current",
+		Patched: &[],
 
-		Patched:&[],
-
-		Pending:&[],
+		Pending: &[],
 	},
-
 	Fork {
+		Path: "Dependency/Tauri/Dependency/TrayIcon",
 
-		Path:"Dependency/Tauri/Dependency/TrayIcon",
+		Upstream_Branch: "Current",
 
-		Upstream_Branch:"Current",
+		Patched: &[],
 
-		Patched:&[],
-
-		Pending:&[],
+		Pending: &[],
 	},
 ];
 
 /// The vendored Tauri crates root.
-const TAURI_CRATES:&str = "Dependency/Tauri/Dependency/Tauri/crates";
+const TAURI_CRATES: &str = "Dependency/Tauri/Dependency/Tauri/crates";
 
 /// The vendored Wry source root.
-const WRY_SRC:&str = "Dependency/Tauri/Dependency/Wry/src";
+const WRY_SRC: &str = "Dependency/Tauri/Dependency/Wry/src";
 
 /// The vendored Tauri plugin roots.
-const PLUGINS_SRC:&str = "Dependency/Tauri/Dependency/PluginsWorkspace/plugins";
+const PLUGINS_SRC: &str =
+	"Dependency/Tauri/Dependency/PluginsWorkspace/plugins";
 
 /// Mountain's root.
-const MOUNTAIN:&str = "Element/Mountain";
+const MOUNTAIN: &str = "Element/Mountain";
 
 /// Check the patch boundary and return the shared report.
 ///
 /// Registered as `tauri-patch-boundary` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
-
+pub fn Check(Root: &Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-patch-boundary");
 
-	let Read = |Relative:&str| -> String {
+	let Read = |Relative: &str| -> String {
 		Hosted::Scan::File::Text(&Root.join(Relative))
 			.map(|Text| Text.to_string())
 			.unwrap_or_default()
 	};
 
-	let Exists = |Relative:&str| -> bool { Root.join(Relative).exists() };
+	let Exists = |Relative: &str| -> bool { Root.join(Relative).exists() };
 
 	// ---- 1. Patch-boundary registry ----
 	let GitAvailable = Git(Root, ".", &["--version"]).is_some();
@@ -297,7 +233,6 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	if !GitAvailable {
 		Report.Warn(
 			"git is not available; skipped the diff-based boundary checks.",
-
 			"",
 		);
 	}
@@ -307,10 +242,10 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	for Entry in FORKS {
 		let Fork = Entry.Path;
 
-		let Patched:BBTreeSet<String> =
+		let Patched: BBTreeSet<String> =
 			Entry.Patched.iter().map(|Each| (*Each).to_string()).collect();
 
-		let Pending:BBTreeSet<String> =
+		let Pending: BBTreeSet<String> =
 			Entry.Pending.iter().map(|Each| (*Each).to_string()).collect();
 
 		if !GitAvailable {
@@ -319,8 +254,8 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		let UpstreamBranch = Entry.Upstream_Branch;
 
-		let Some(Diff) = Git(Root, Fork, &["diff", "--name-only", UpstreamBranch])
-
+		let Some(Diff) =
+			Git(Root, Fork, &["diff", "--name-only", UpstreamBranch])
 		else {
 			Report.Warn(
 				&format!(
@@ -335,9 +270,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		let Status = Git(
 			Root,
-
 			Fork,
-
 			&["status", "--porcelain", "--untracked-files=all"],
 		)
 		.unwrap_or_default();
@@ -363,9 +296,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		let Unregistered = Actual
 			.iter()
-			.filter(|Each| {
-				!Patched.contains(*Each) && !Pending.contains(*Each)
-			})
+			.filter(|Each| !Patched.contains(*Each) && !Pending.contains(*Each))
 			.cloned()
 			.collect::<Vec<_>>();
 
@@ -383,17 +314,15 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			&format!("{Fork}: every modified upstream file is registered"),
-
 			Unregistered.is_empty(),
-
 			&Unregistered.join(", "),
 		);
 
 		Report.Check(
-			&format!("{Fork}: every registry entry still differs from upstream"),
-
+			&format!(
+				"{Fork}: every registry entry still differs from upstream"
+			),
 			Stale.is_empty(),
-
 			&Stale.join(", "),
 		);
 
@@ -411,26 +340,8 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		if let Some(Grep) = Git(
 			Root,
-
 			Fork,
-
-			&[
-				"grep",
-
-				"-l",
-
-				"-E",
-
-				MarkerPattern,
-
-				"--",
-
-				"*.rs",
-
-				"*.js",
-
-				"*.ts",
-			],
+			&["grep", "-l", "-E", MarkerPattern, "--", "*.rs", "*.js", "*.ts"],
 		) {
 			let Marked = Grep
 				.lines()
@@ -448,9 +359,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 				&format!(
 					"{Fork}: Land markers stay inside registered patch files"
 				),
-
 				UnregisteredMarkers.is_empty(),
-
 				&UnregisteredMarkers.join(", "),
 			);
 		}
@@ -464,38 +373,30 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			"tauri: protocol.rs declares the extracted preflight module",
-
 			Protocol.contains("mod preflight;"),
-
 			"",
 		);
 
 		Report.Check(
 			"tauri: protocol.rs calls preflight::cache_headers",
-
 			Protocol.contains("preflight::cache_headers("),
-
 			"",
 		);
 
 		Report.Check(
 			"tauri: protocol.rs no longer hard-codes the preflight max-age",
-
 			!Protocol.contains("ACCESS_CONTROL_MAX_AGE"),
-
 			"",
 		);
 
 		Report.Check(
 			"tauri: preflight helper exists with tests",
-
 			Exists(&format!(
 				"{TAURI_CRATES}/tauri/src/ipc/protocol/preflight.rs"
 			)) && Read(&format!(
 				"{TAURI_CRATES}/tauri/src/ipc/protocol/preflight.rs"
 			))
 			.contains("pub(crate) fn cache_headers("),
-
 			"",
 		);
 	}
@@ -504,32 +405,25 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	{
 		Report.Check(
 			"tauri-utils: diagnostics module declared",
-
 			Read(&format!("{TAURI_CRATES}/tauri-utils/src/lib.rs"))
 				.contains("pub mod diagnostics;"),
-
 			"",
 		);
 
 		Report.Check(
 			"tauri-utils: best_effort_stderr defined",
-
 			Exists(&format!("{TAURI_CRATES}/tauri-utils/src/diagnostics.rs"))
 				&& Read(&format!(
 					"{TAURI_CRATES}/tauri-utils/src/diagnostics.rs"
 				))
 				.contains("pub fn best_effort_stderr("),
-
 			"",
 		);
 
 		for (File, Expected) in [
 			("tauri/src/app.rs", 3usize),
-
 			("tauri/src/image/mod.rs", 1),
-
 			("tauri/src/webview/mod.rs", 1),
-
 			("tauri-runtime-wry/src/lib.rs", 2),
 		] {
 			let Source = Read(&format!("{TAURI_CRATES}/{File}"));
@@ -541,9 +435,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 				&format!(
 					"{File}: uses the shared best-effort stderr helper ({Expected} sites)"
 				),
-
 				Found == Expected,
-
 				&format!("found {Found}"),
 			);
 
@@ -551,9 +443,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 				&format!(
 					"{File}: no inline stderr write_fmt replacement remains"
 				),
-
 				!Source.contains("::std::io::Write::write_fmt("),
-
 				"",
 			);
 		}
@@ -566,11 +456,9 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			"runtime-wry: TAURI_WEBVIEW_AUTOMATION is read once on gtk targets only",
-
 			Count(&RuntimeWry, "\"TAURI_WEBVIEW_AUTOMATION\"") == 1
 				&& RuntimeWry.contains("std::sync::OnceLock<bool>")
 				&& RuntimeWry.contains("let automation_enabled = false;"),
-
 			"",
 		);
 	}
@@ -581,79 +469,61 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			"wry: webview2/mod.rs declares the policy module",
-
 			Webview2.contains("mod policy;"),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: background throttling delegates to policy helper",
-
 			Webview2.contains("policy::background_throttling_switches("),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: body chunk size comes from policy constant",
-
 			Webview2.contains("policy::CUSTOM_PROTOCOL_BODY_CHUNK_SIZE"),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: policy helper exists with tests",
-
 			Exists(&format!("{WRY_SRC}/webview2/policy.rs"))
 				&& Read(&format!("{WRY_SRC}/webview2/policy.rs"))
 					.contains("pub(crate) fn background_throttling_switches("),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: util defines best_effort_stderr",
-
 			Read(&format!("{WRY_SRC}/util.rs"))
 				.contains("pub(crate) fn best_effort_stderr("),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: webview2 dispatch uses best_effort_stderr",
-
 			Webview2.contains("crate::util::best_effort_stderr("),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: wkwebview download uses best_effort_stderr",
-
 			Read(&format!("{WRY_SRC}/wkwebview/download.rs"))
 				.contains("crate::util::best_effort_stderr("),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: password autosave stays disabled",
-
 			Webview2.contains("SetIsPasswordAutosaveEnabled(false)"),
-
 			"",
 		);
 
 		Report.Check(
 			"wry: shared WebView2 environment cache still wired",
-
 			Webview2.contains("cached_environment()")
 				&& Read(&format!("{WRY_SRC}/web_context.rs"))
 					.contains("pub(crate) fn cache_environment("),
-
 			"",
 		);
 	}
@@ -664,35 +534,27 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			"plugins/log: best_effort module declared",
-
 			LogLib.contains("mod best_effort;"),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/log: BestEffortWriter imported from the module",
-
 			LogLib.contains("use self::best_effort::BestEffortWriter;"),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/log: inline writer removed from lib.rs",
-
 			!LogLib.contains("struct BestEffortWriter<W>(W);"),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/log: best_effort.rs defines the writer",
-
 			Exists(&format!("{PLUGINS_SRC}/log/src/best_effort.rs"))
 				&& Read(&format!("{PLUGINS_SRC}/log/src/best_effort.rs"))
 					.contains("pub(crate) struct BestEffortWriter<W>"),
-
 			"",
 		);
 
@@ -700,9 +562,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			"plugins/log: every sink target is wrapped",
-
 			Wrapped >= 4,
-
 			&format!("found {Wrapped}"),
 		);
 
@@ -710,45 +570,35 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 		Report.Check(
 			"plugins/localhost: pool module declared",
-
 			LocalhostLib.contains("mod pool;"),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/localhost: accept loop delegates to pool::serve",
-
 			LocalhostLib.contains("pool::serve("),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/localhost: sequential upstream loop removed from lib.rs",
-
 			!LocalhostLib.contains("for req in server.incoming_requests()"),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/localhost: bind failure no longer expects/panics",
-
 			!LocalhostLib.contains("expect(\"Unable to spawn server\")"),
-
 			"",
 		);
 
 		Report.Check(
 			"plugins/localhost: pool.rs defines serve + worker_count",
-
 			Exists(&format!("{PLUGINS_SRC}/localhost/src/pool.rs"))
 				&& Read(&format!("{PLUGINS_SRC}/localhost/src/pool.rs"))
 					.contains("pub(crate) fn serve<")
 				&& Read(&format!("{PLUGINS_SRC}/localhost/src/pool.rs"))
 					.contains("pub(crate) fn worker_count("),
-
 			"",
 		);
 	}
@@ -758,7 +608,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		"{MOUNTAIN}/Configuration/Source/Binary/Main/Entry/Window/Build.rs"
 	));
 
-	let Capability:serde_json::Value = serde_json::from_str(&Read(&format!(
+	let Capability: serde_json::Value = serde_json::from_str(&Read(&format!(
 		"{MOUNTAIN}/capabilities/default.json"
 	)))
 	.unwrap_or(serde_json::Value::Null);
@@ -785,9 +635,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 	for (Plugin, Registered) in [
 		("dialog", BuildRs.contains("tauri_plugin_dialog::init()")),
-
 		("fs", BuildRs.contains("tauri_plugin_fs::init()")),
-
 		("log", BuildRs.contains("LoggingPluginFn(")),
 	] {
 		if !Registered {
@@ -797,7 +645,6 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		if !RequiredWebviewPermissions
 			.keys()
 			.any(|Permission| Permission.starts_with(&format!("{Plugin}:")))
-
 		{
 			Report.Pass(
 				&format!(
@@ -848,9 +695,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 			Report.Check(
 				"mountain: every registered command is allowed by permissions/default.toml",
-
 				!Commands.is_empty() && Unallowed.is_empty(),
-
 				&Unallowed.join(", "),
 			);
 
@@ -867,9 +712,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 			Report.Check(
 				"mountain: no stale command allow-list entry",
-
 				StaleAllow.is_empty(),
-
 				&StaleAllow.join(", "),
 			);
 		},
@@ -907,9 +750,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 				&format!(
 					"mountain: {Key} is not baked as a compile-time input"
 				),
-
 				Excluded && !Emitted,
-
 				&format!("excluded={Excluded} literalEmit={Emitted}"),
 			);
 
@@ -917,12 +758,10 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 				&format!(
 					"mountain: startup banner reads {Key} at runtime, not via option_env!"
 				),
-
 				!Banner.contains(&format!("option_env!(\"{Key}\")"))
 					&& Banner.contains(&format!(
 						"Hosted::Environment::Read::String(\"{Key}\")"
 					)),
-
 				"",
 			);
 		}
@@ -932,11 +771,10 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 }
 
 /// Count non-overlapping occurrences of `Needle` in `Text`.
-fn Count(Text:&str, Needle:&str) -> usize { Text.matches(Needle).count() }
+fn Count(Text: &str, Needle: &str) -> usize { Text.matches(Needle).count() }
 
 /// Run one git command in `Fork` below `Root`; `None` when git fails.
-fn Git(Root:&Path, Fork:&str, Args:&[&str]) -> Option<String> {
-
+fn Git(Root: &Path, Fork: &str, Args: &[&str]) -> Option<String> {
 	let mut Command = Command::new("git");
 
 	Command.arg("-C").arg(Root.join(Fork)).args(Args);
@@ -959,8 +797,7 @@ fn Git(Root:&Path, Fork:&str, Args:&[&str]) -> Option<String> {
 
 /// Print the standalone `Tools TauriPatchBoundary` report and return its exit
 /// code.
-pub fn Run(Root:&Path) -> i32 {
-
+pub fn Run(Root: &Path) -> i32 {
 	let Report = Check(Root);
 
 	let mut Passed = 0usize;

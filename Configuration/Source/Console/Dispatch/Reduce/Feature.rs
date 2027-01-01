@@ -11,13 +11,12 @@
 
 /// One feature with its rails resolved to states.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: feature <id>");
 
@@ -35,7 +34,7 @@ pub(crate) fn Fn(
 
 	let Rails = M!(Store::Flow::Rail::Read(&Path) |> Default);
 
-	let States:Vec<String> = One
+	let States: Vec<String> = One
 		.Rails
 		.iter()
 		.map(|Rail| {
@@ -53,19 +52,12 @@ pub(crate) fn Fn(
 		"{} element={} capability={} reducer={} macro={} checks={} \
 		 type={} rails=[{}]",
 		One.ID,
-
 		One.Element,
-
 		One.Capability,
-
 		One.Reducer,
-
 		One.Macro,
-
 		One.Checks.join(","),
-
 		if One.Type.is_empty() { "hole" } else { &One.Type },
-
 		States.join(", ")
 	);
 

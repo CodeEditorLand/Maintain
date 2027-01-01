@@ -20,29 +20,29 @@
 //!   `From_Rows` agree only for a tree whose files were readable when captured.
 
 /// Format tag of the Sky pages digest.
-const TAG:&str = "land-frontend-sky/1";
+const TAG: &str = "land-frontend-sky/1";
 
 /// Content digest of the built Sky pages tree (`Element/Sky/Target`): sorted
 /// relative paths and per-file content digests. `None` when the tree is absent
 /// or empty. The tree is the ~6 MB Astro page shell, so hashing it is cheap
 /// and lets a repair skip the Sky build when only the materialized frontend
 /// was lost.
-pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
-
+pub(crate) fn Fn(Sky: &std::path::Path) -> Option<String> {
 	let Files = Relative_Files(Sky);
 
 	if Files.is_empty() {
 		return None;
 	}
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(TAG.as_bytes());
 
 	Material.push(0);
 
 	for Rel in &Files {
-		let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&Sky.join(Rel)) else {
+		let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&Sky.join(Rel))
+		else {
 			continue;
 		};
 
@@ -60,13 +60,12 @@ pub(crate) fn Fn(Sky:&std::path::Path) -> Option<String> {
 
 /// The digest of recorded Sky pages rows: sorted relative paths and their
 /// content digests under the same material as `Fn`.
-pub(crate) fn From_Rows(Files:&[Hosted::Stage::Cache::Output]) -> String {
-
-	let mut Sorted:Vec<&Hosted::Stage::Cache::Output> = Files.iter().collect();
+pub(crate) fn From_Rows(Files: &[Hosted::Stage::Cache::Output]) -> String {
+	let mut Sorted: Vec<&Hosted::Stage::Cache::Output> = Files.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.At.cmp(&Right.At));
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(TAG.as_bytes());
 
@@ -86,13 +85,12 @@ pub(crate) fn From_Rows(Files:&[Hosted::Stage::Cache::Output]) -> String {
 }
 
 /// Sorted forward-slashed relative file paths below `Sky`.
-pub(crate) fn Relative_Files(Sky:&std::path::Path) -> Vec<String> {
-
+pub(crate) fn Relative_Files(Sky: &std::path::Path) -> Vec<String> {
 	if !Sky.is_dir() {
 		return Vec::new();
 	}
 
-	let mut Files:Vec<String> = Hosted::Walk::FilesAny::Fn(Sky, &[])
+	let mut Files: Vec<String> = Hosted::Walk::FilesAny::Fn(Sky, &[])
 		.iter()
 		.filter_map(|Path| Hosted::Path::Relative::Fn(Sky, Path))
 		.collect();

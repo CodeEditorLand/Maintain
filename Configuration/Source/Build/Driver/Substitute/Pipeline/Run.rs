@@ -5,31 +5,20 @@
 /// order, `Ran` on `Ok`, `Refused` plus a stop on `Err`. Returns the steps
 /// folded so far and the first refusal, or `Ok(())` when every step ran.
 pub fn Fn(
-	Plan:&[Store::Workflow::Step::Type],
+	Plan: &[Store::Workflow::Step::Type],
 
-	Context:&Context,
+	Context: &Context,
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
-
 	crate::Build::Driver::Procedure::Run::Fn(
 		Plan,
-
 		Context,
-
 		Handler_For,
-
 		"substitute",
 	)
 }
 
-use crate::Build::Driver::{
-	Substitute::{
-		Contract::{
-			Context::ContractContextRowType as Context,
-		},
-		Pipeline::{
-			Handler_For::Fn as Handler_For,
-		},
-	},
+use crate::Build::Driver::Substitute::{
+	Contract::Context::ContractContextRowType as Context,
+	Pipeline::Handler_For::Fn as Handler_For,
 };
-
 use self::Fn as Run;

@@ -16,8 +16,7 @@
 /// resource map beside it) in the Cargo target directory. That branch digests
 /// the executable, still refuses configured distribution settings, and never
 /// applies to a build that did not ask Tauri to skip bundling.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	let Baseline = Digest_Bundle(Context)?;
 
 	if !Context.Package.Requested {
@@ -27,37 +26,32 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Plan = Context.Plan.as_ref().ok_or_else(|| {
 		format!(
 			"package hook for {} requires the resolved build plan",
-
 			Context.Profile
 		)
 	})?;
 
 	let Staged = crate::Build::Package::Stage::Stage_Package(
 		&Context.Root,
-
 		Plan,
-
 		&Context.Environment,
-
 		&Context.Package,
 	)
 	.map_err(|Why| format!("package stage for {}: {Why}", Plan.Profile))?;
 
 	Ok(Outcome {
-		Command:String::from("Build::Package::Stage"),
+		Command: String::from("Build::Package::Stage"),
 
-		Digest:Staged.Manifest_SHA256,
+		Digest: Staged.Manifest_SHA256,
 
-		Gate:String::from("portable package verified"),
+		Gate: String::from("portable package verified"),
 
-		Receipt:Baseline.Receipt,
+		Receipt: Baseline.Receipt,
 	})
 }
 
 /// Digest the produced bundle or portable executable without materializing a
 /// package.
-fn Digest_Bundle(Context:&Context) -> Result<Outcome, String> {
-
+fn Digest_Bundle(Context: &Context) -> Result<Outcome, String> {
 	if Context.Profile != "web-browser" && No_Bundle(Context) {
 		return Portable(Context);
 	}
@@ -73,7 +67,6 @@ fn Digest_Bundle(Context:&Context) -> Result<Outcome, String> {
 			format!("bundle unreadable: {}: {Cause}", Path.display())
 		})?
 		.is_dir()
-
 	{
 		return Err(format!("bundle is not a directory: {}", Path.display()));
 	}
@@ -83,7 +76,6 @@ fn Digest_Bundle(Context:&Context) -> Result<Outcome, String> {
 			format!("bundle unreadable: {}: {Cause}", Path.display())
 		})?
 		.count()
-
 		== 0
 	{
 		return Err(format!("bundle directory is empty: {}", Path.display()));
@@ -92,19 +84,18 @@ fn Digest_Bundle(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Store::Runtime::Publish::Digest::Fn(&Path)?;
 
 	Ok(Outcome {
-		Command:String::from("Publish::Digest"),
+		Command: String::from("Publish::Digest"),
 
 		Digest,
 
-		Gate:String::from("bundle present"),
+		Gate: String::from("bundle present"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 /// Whether the build asked Tauri to skip installer bundling (`--no-bundle`).
-fn No_Bundle(Context:&Context) -> bool {
-
+fn No_Bundle(Context: &Context) -> bool {
 	Context.BuildArgs.iter().any(|Each| Each == "--no-bundle")
 }
 
@@ -113,19 +104,15 @@ fn No_Bundle(Context:&Context) -> bool {
 /// the host executable suffix. The shared artefact locator prefers the
 /// workspace target; a standalone crate build writes under
 /// `Element/Mountain/Target`.
-fn Portable_Path(Context:&Context) -> PathBuf {
-
+fn Portable_Path(Context: &Context) -> PathBuf {
 	let Level = Tier(Context);
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
 
 	crate::Build::Driver::Export::Bundle::Target_Artifact::Fn(
 		&Context.Root,
-
 		Level,
-
 		&[Binary],
-
 		|Each| Each.is_file(),
 	)
 }
@@ -135,8 +122,7 @@ fn Portable_Path(Context:&Context) -> PathBuf {
 /// MSI, `.app`, deb, rpm or AppImage installer the build was told to skip.
 /// Configured distribution settings are still refused because a portable
 /// build produces no installer to verify.
-fn Portable(Context:&Context) -> Result<Outcome, String> {
-
+fn Portable(Context: &Context) -> Result<Outcome, String> {
 	if Distribution_Configured(Context) {
 		return Err(String::from(
 			"--no-bundle: binary distribution settings are configured but a \
@@ -149,7 +135,6 @@ fn Portable(Context:&Context) -> Result<Outcome, String> {
 
 	M!(Guard(
 		Path.exists(),
-
 		format!("portable app absent: {}", Path.display())
 	));
 
@@ -168,13 +153,13 @@ fn Portable(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Store::Runtime::Publish::Digest::Fn(&Path)?;
 
 	Ok(Outcome {
-		Command:String::from("Publish::Digest"),
+		Command: String::from("Publish::Digest"),
 
 		Digest,
 
-		Gate:String::from("portable app present (--no-bundle)"),
+		Gate: String::from("portable app present (--no-bundle)"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
@@ -188,17 +173,9 @@ use crate::Build::Driver::{
 			Tier::Fn as Tier,
 		},
 		Contract::Context::ContractContextRowType as Context,
-		Distribution::{
-			Verify_Distribution::Fn as Verify_Distribution,
-		},
-		Hook::{
-			Build::Fn as Build,
-			Stage::Fn as Stage,
-		},
+		Distribution::Verify_Distribution::Fn as Verify_Distribution,
+		Hook::{Build::Fn as Build, Stage::Fn as Stage},
 	},
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 };
-
 use self::Fn as Package;

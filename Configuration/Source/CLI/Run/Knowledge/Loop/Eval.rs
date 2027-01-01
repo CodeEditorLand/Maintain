@@ -13,8 +13,7 @@
 
 /// Evaluate a held-out split: no session on both sides, every eval session a
 /// contiguous turn chain with recorded digests.
-pub fn Fn(Out:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(Out: Option<String>, Store: Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Dir = match Out {
@@ -30,10 +29,11 @@ pub fn Fn(Out:Option<String>, Store:Option<String>) -> ErrorResultType<()> {
 			Ok(())
 		},
 
-		Err(Why) => Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why)),
+		Err(Why) => {
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why))
+		},
 	}
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

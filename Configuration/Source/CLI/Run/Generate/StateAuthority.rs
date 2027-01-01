@@ -13,8 +13,8 @@
 //!     publishes the derived rows into `Target/Knowledge.redb` through the
 //!     catalog row's `Emit` closure), and prints the changed-artifact count.
 //! - `MUST` keep all source reading, derivation and rendering in
-//!   `::StateAuthority`; this handler only maps the verb to the catalog
-//!   row / gate.
+//!   `::StateAuthority`; this handler only maps the verb to the catalog row /
+//!   gate.
 //!
 //! ## Limits
 //!
@@ -23,8 +23,7 @@
 //! - Emit is a write path (artifacts only change when bytes differ).
 
 /// Derive or check the generated state-authority matrix.
-pub fn Fn(Check:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -56,7 +55,9 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 			))
 		})?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -70,5 +71,4 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

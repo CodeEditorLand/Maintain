@@ -11,14 +11,13 @@
 //!   `TelemetryStack`; workspace-excluded paths, `Generated`/`generated`,
 //!   `Documentation`, build output, caches and vendored `Dependency` trees are
 //!   skipped.
-//! - The scanner masks line and nested block comments, normal and byte
-//!   strings, raw strings, and char literals, then matches the four std
-//!   collection type names as whole identifiers. String-only exceptions
-//!   therefore stay allowed: external/upstream type-name mappings,
-//!   `#[schemars(with = "...")]` schema annotations, validator token tables
-//!   and doc prose.
-//! - `Exceptions`: documented file-path exceptions for a deliberate non-fit
-//!   std collection; each row carries the exact root-relative path and reason.
+//! - The scanner masks line and nested block comments, normal and byte strings,
+//!   raw strings, and char literals, then matches the four std collection type
+//!   names as whole identifiers. String-only exceptions therefore stay allowed:
+//!   external/upstream type-name mappings, `#[schemars(with = "...")]` schema
+//!   annotations, validator token tables and doc prose.
+//! - `Exceptions`: documented file-path exceptions for a deliberate non-fit std
+//!   collection; each row carries the exact root-relative path and reason.
 //!   Empty by default; adding a row requires justification (for example an
 //!   external API that cannot take `bbtree`).
 //! - Generated-code templates: string and raw-string literals in non-test
@@ -29,8 +28,8 @@
 //!   `Template_Exceptions` holds justified non-template literals such as a
 //!   `#[schemars(with = "...")]` schema annotation.
 //! - Generated Rust outputs under `Element/**/Generated/**` and
-//!   `.config/land/generated/**` are scanned with the same code scanner for
-//!   std collection type names; a stale artifact is an `Error` with check
+//!   `.config/land/generated/**` are scanned with the same code scanner for std
+//!   collection type names; a stale artifact is an `Error` with check
 //!   `no-generated-std-map` telling the owner to regenerate from the
 //!   bbtree-emitting template (or fix the template), never to hand-edit the
 //!   artifact. `Generated_Exceptions` holds justified legacy artifact rows
@@ -63,119 +62,93 @@
 /// One documented file-path exception to the bbtree collection rule.
 #[derive(Debug, Clone, Copy)]
 pub struct Exception {
-
 	/// Root-relative file path.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// Why the std collection is required here.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 }
 
 /// Documented file-path exceptions; empty: every remaining std map is a defect.
-pub const Exceptions:&[Exception] = &[];
+pub const Exceptions: &[Exception] = &[];
 
 /// Documented string-literal exceptions for the generated-template scan.
-pub const Template_Exceptions:&[Exception] = &[Exception {
+pub const Template_Exceptions: &[Exception] = &[Exception {
+	Path: "Element/Maintain/Configuration/Source/Policy/Registry.rs",
 
-	Path:"Element/Maintain/Configuration/Source/Policy/Registry.rs",
-
-	Reason:"#[schemars(with = ...)] schema annotation for the BBTreeMap field; the std type is the JsonSchema schema spelling, not generated code.",
+	Reason: "#[schemars(with = ...)] schema annotation for the BBTreeMap field; the std type is the JsonSchema schema spelling, not generated code.",
 }];
 
 /// Documented generated-artifact exceptions; empty: every generated Rust
 /// artifact must emit bbtree maps.
-pub const Generated_Exceptions:&[Exception] = &[];
+pub const Generated_Exceptions: &[Exception] = &[];
 
 /// The std collection type names rejected by this guard.
-pub const Rejected:&[&str] = &["BTreeMap", "BTreeSet", "HashMap", "HashSet"];
+pub const Rejected: &[&str] = &["BTreeMap", "BTreeSet", "HashMap", "HashSet"];
 
 /// Directory names never descended into by the source scan.
-const Ignore_Directories:&[&str] = &[
+const Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	".git",
-
 	".turbo",
-
 	".astro",
-
 	"dist",
-
 	"coverage",
-
 	".ruff_cache",
-
 	".vitest-cache",
-
 	"Documentation",
-
 	"Generated",
-
 	"generated",
 ];
 
 /// Directory names never descended into by the generated-artifact walk
 /// (keeps `Generated`/`generated` reachable).
-const Generated_Ignore_Directories:&[&str] = &[
+const Generated_Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	".git",
-
 	".turbo",
-
 	".astro",
-
 	"dist",
-
 	"coverage",
-
 	".ruff_cache",
-
 	".vitest-cache",
-
 	"Documentation",
 ];
 
 /// Scanned workspace roots.
-const Roots:&[&str] = &["Substrate", "Element", "TelemetryStack"];
+const Roots: &[&str] = &["Substrate", "Element", "TelemetryStack"];
 
 /// One rejected std collection occurrence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Hit {
-
 	/// 1-based line number.
-	pub Line:usize,
+	pub Line: usize,
 
 	/// The matched std collection type name.
-	pub Name:&'static str,
+	pub Name: &'static str,
 }
 
 /// Report first-party std map/set occurrences.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("bbtree-adoption");
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:Ignore_Directories,
+		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Files: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Prefix in Roots {
 		for File in Walk(&Root.join(*Prefix), &Walk_Options) {
@@ -187,13 +160,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Files.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Scanned:usize = 0;
+	let mut Scanned: usize = 0;
 
-	let mut Excepted:usize = 0;
+	let mut Excepted: usize = 0;
 
-	let mut Hits:Vec<(String, Hit)> = Vec::new();
+	let mut Hits: Vec<(String, Hit)> = Vec::new();
 
-	let mut Template_Hits:Vec<(String, Hit)> = Vec::new();
+	let mut Template_Hits: Vec<(String, Hit)> = Vec::new();
 
 	for (Relative, File) in &Files {
 		if Exceptions.iter().any(|Each| Each.Path == Relative.as_str()) {
@@ -213,11 +186,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		if !Is_Test_Path(Relative)
-
 			&& !Template_Exceptions
 				.iter()
 				.any(|Each| Each.Path == Relative.as_str())
-
 		{
 			for Each in Scan_Templates(&Text) {
 				Template_Hits.push((Relative.clone(), Each));
@@ -256,16 +227,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	let Generated_Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:Generated_Ignore_Directories,
+		Ignore_Directories: Generated_Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Generated_Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Generated_Files: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for File in Walk(&Root.join("Element"), &Generated_Walk_Options) {
 		let Relative = Relative_To(&Root, &File);
@@ -276,9 +247,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	if Root.join(".config/land/generated").is_dir() {
-		for File in Walk(&Root.join(".config/land/generated"), &Walk_Options)
-
-		{
+		for File in Walk(&Root.join(".config/land/generated"), &Walk_Options) {
 			Generated_Files.push((Relative_To(&Root, &File), File));
 		}
 	}
@@ -287,15 +256,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Generated_Files.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Generated_Scanned:usize = 0;
+	let mut Generated_Scanned: usize = 0;
 
-	let mut Generated_Hits:Vec<(String, Hit)> = Vec::new();
+	let mut Generated_Hits: Vec<(String, Hit)> = Vec::new();
 
 	for (Relative, File) in &Generated_Files {
 		if Generated_Exceptions
 			.iter()
 			.any(|Each| Each.Path == Relative.as_str())
-
 		{
 			continue;
 		}
@@ -376,17 +344,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Scan Rust source text for std collection type names outside comments and
 /// literals, in source order.
-pub fn Scan_Text(Text:&str) -> Vec<Hit> {
-
+pub fn Scan_Text(Text: &str) -> Vec<Hit> {
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
 
-	let mut Hits:Vec<Hit> = Vec::new();
+	let mut Hits: Vec<Hit> = Vec::new();
 
-	let mut At:usize = 0;
+	let mut At: usize = 0;
 
-	let mut Line:usize = 1;
+	let mut Line: usize = 1;
 
 	while At < Length {
 		let Byte = Bytes[At];
@@ -412,18 +379,20 @@ pub fn Scan_Text(Text:&str) -> Vec<Hit> {
 		if Byte == b'/' && Bytes.get(At + 1) == Some(&b'*') {
 			At += 2;
 
-			let mut Depth:usize = 1;
+			let mut Depth: usize = 1;
 
 			while At < Length && Depth > 0 {
 				if Bytes[At] == b'\n' {
 					Line += 1;
 
 					At += 1;
-				} else if Bytes[At] == b'/' && Bytes.get(At + 1) == Some(&b'*') {
+				} else if Bytes[At] == b'/' && Bytes.get(At + 1) == Some(&b'*')
+				{
 					Depth += 1;
 
 					At += 2;
-				} else if Bytes[At] == b'*' && Bytes.get(At + 1) == Some(&b'/') {
+				} else if Bytes[At] == b'*' && Bytes.get(At + 1) == Some(&b'/')
+				{
 					Depth -= 1;
 
 					At += 2;
@@ -471,7 +440,8 @@ pub fn Scan_Text(Text:&str) -> Vec<Hit> {
 			continue;
 		}
 
-		if Byte == b'\'' || (Byte == b'b' && Bytes.get(At + 1) == Some(&b'\'')) {
+		if Byte == b'\'' || (Byte == b'b' && Bytes.get(At + 1) == Some(&b'\''))
+		{
 			let Start = if Byte == b'b' { At + 1 } else { At };
 
 			if let Some(End) = Character_Literal_End(Bytes, Start) {
@@ -492,13 +462,17 @@ pub fn Scan_Text(Text:&str) -> Vec<Hit> {
 
 			At += 1;
 
-			while At < Length && (Bytes[At].is_ascii_alphanumeric() || Bytes[At] == b'_') {
+			while At < Length
+				&& (Bytes[At].is_ascii_alphanumeric() || Bytes[At] == b'_')
+			{
 				At += 1;
 			}
 
 			let Identifier = &Text[Start..At];
 
-			if let Some(Name) = Rejected.iter().find(|Each| **Each == Identifier) {
+			if let Some(Name) =
+				Rejected.iter().find(|Each| **Each == Identifier)
+			{
 				Hits.push(Hit { Line, Name: *Name });
 			}
 
@@ -512,8 +486,7 @@ pub fn Scan_Text(Text:&str) -> Vec<Hit> {
 }
 
 /// Opening position and hash count of a raw string starting at `At`, if any.
-fn Raw_String_Start(Bytes:&[u8], At:usize) -> Option<(usize, usize)> {
-
+fn Raw_String_Start(Bytes: &[u8], At: usize) -> Option<(usize, usize)> {
 	if At > 0 {
 		let Previous = Bytes[At - 1];
 
@@ -534,7 +507,7 @@ fn Raw_String_Start(Bytes:&[u8], At:usize) -> Option<(usize, usize)> {
 
 	Index += 1;
 
-	let mut Hashes:usize = 0;
+	let mut Hashes: usize = 0;
 
 	while Bytes.get(Index) == Some(&b'#') {
 		Hashes += 1;
@@ -551,20 +524,19 @@ fn Raw_String_Start(Bytes:&[u8], At:usize) -> Option<(usize, usize)> {
 
 /// Skip a raw string body until its matching quote and hash suffix.
 fn Skip_Raw_String(
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	mut At:usize,
+	mut At: usize,
 
-	Hashes:usize,
+	Hashes: usize,
 
-	Line:&mut usize,
+	Line: &mut usize,
 ) -> usize {
-
 	while At < Bytes.len() {
 		if Bytes[At] == b'"' {
 			let mut Check = At + 1;
 
-			let mut Count:usize = 0;
+			let mut Count: usize = 0;
 
 			while Count < Hashes && Bytes.get(Check) == Some(&b'#') {
 				Count += 1;
@@ -588,8 +560,7 @@ fn Skip_Raw_String(
 }
 
 /// End position after the closing quote of a char literal starting at `Quote`.
-fn Character_Literal_End(Bytes:&[u8], Quote:usize) -> Option<usize> {
-
+fn Character_Literal_End(Bytes: &[u8], Quote: usize) -> Option<usize> {
 	if Bytes.get(Quote) != Some(&b'\'') {
 		return None;
 	}
@@ -658,10 +629,8 @@ fn Character_Literal_End(Bytes:&[u8], Quote:usize) -> Option<usize> {
 }
 
 /// Whether a root-relative path is a generated Rust output.
-fn Is_Generated_Path(Relative:&str) -> bool {
-
+fn Is_Generated_Path(Relative: &str) -> bool {
 	Relative.starts_with(".config/land/generated/")
-
 		|| Relative
 			.split('/')
 			.any(|Segment| Segment == "Generated" || Segment == "generated")
@@ -669,29 +638,26 @@ fn Is_Generated_Path(Relative:&str) -> bool {
 
 /// Whether a root-relative path is test or fixture source skipped by the
 /// generated-template scan.
-fn Is_Test_Path(Relative:&str) -> bool {
-
+fn Is_Test_Path(Relative: &str) -> bool {
 	Relative.split('/').any(|Segment| {
 		matches!(
 			Segment,
-
 			"Test" | "tests" | "TestHarness" | "fixtures" | "Fixtures"
 		)
 	})
 }
 
 /// Scan string and raw-string literals for injected std collection code.
-pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
-
+pub fn Scan_Templates(Text: &str) -> Vec<Hit> {
 	let Bytes = Text.as_bytes();
 
 	let Length = Bytes.len();
 
-	let mut Hits:Vec<Hit> = Vec::new();
+	let mut Hits: Vec<Hit> = Vec::new();
 
-	let mut At:usize = 0;
+	let mut At: usize = 0;
 
-	let mut Line:usize = 1;
+	let mut Line: usize = 1;
 
 	while At < Length {
 		let Byte = Bytes[At];
@@ -717,18 +683,20 @@ pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
 		if Byte == b'/' && Bytes.get(At + 1) == Some(&b'*') {
 			At += 2;
 
-			let mut Depth:usize = 1;
+			let mut Depth: usize = 1;
 
 			while At < Length && Depth > 0 {
 				if Bytes[At] == b'\n' {
 					Line += 1;
 
 					At += 1;
-				} else if Bytes[At] == b'/' && Bytes.get(At + 1) == Some(&b'*') {
+				} else if Bytes[At] == b'/' && Bytes.get(At + 1) == Some(&b'*')
+				{
 					Depth += 1;
 
 					At += 2;
-				} else if Bytes[At] == b'*' && Bytes.get(At + 1) == Some(&b'/') {
+				} else if Bytes[At] == b'*' && Bytes.get(At + 1) == Some(&b'/')
+				{
 					Depth -= 1;
 
 					At += 2;
@@ -751,7 +719,7 @@ pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
 				if Bytes[End] == b'"' {
 					let mut Check = End + 1;
 
-					let mut Count:usize = 0;
+					let mut Count: usize = 0;
 
 					while Count < Hashes && Bytes.get(Check) == Some(&b'#') {
 						Count += 1;
@@ -764,7 +732,9 @@ pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
 
 						let Content = &Text[Start..End];
 
-						Template_Hits_In_Content(Content, Start_Line, &mut Hits);
+						Template_Hits_In_Content(
+							Content, Start_Line, &mut Hits,
+						);
 
 						Line += Content
 							.bytes()
@@ -785,10 +755,7 @@ pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
 
 				Template_Hits_In_Content(Content, Start_Line, &mut Hits);
 
-				Line += Content
-					.bytes()
-					.filter(|Each| *Each == b'\n')
-					.count();
+				Line += Content.bytes().filter(|Each| *Each == b'\n').count();
 
 				At = Length;
 			}
@@ -834,7 +801,8 @@ pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
 			continue;
 		}
 
-		if Byte == b'\'' || (Byte == b'b' && Bytes.get(At + 1) == Some(&b'\'')) {
+		if Byte == b'\'' || (Byte == b'b' && Bytes.get(At + 1) == Some(&b'\''))
+		{
 			let Start = if Byte == b'b' { At + 1 } else { At };
 
 			if let Some(End) = Character_Literal_End(Bytes, Start) {
@@ -858,20 +826,19 @@ pub fn Scan_Templates(Text:&str) -> Vec<Hit> {
 
 /// Collect injected std collection names inside one string literal body.
 fn Template_Hits_In_Content(
-	Content:&str,
+	Content: &str,
 
-	Start_Line:usize,
+	Start_Line: usize,
 
-	Hits:&mut Vec<Hit>,
+	Hits: &mut Vec<Hit>,
 ) {
-
 	let Has_Collections = Content.contains("std::collections::");
 
 	let Bytes = Content.as_bytes();
 
 	let Length = Bytes.len();
 
-	let mut At:usize = 0;
+	let mut At: usize = 0;
 
 	while At < Length {
 		let Byte = Bytes[At];
@@ -883,7 +850,6 @@ fn Template_Hits_In_Content(
 
 			while At < Length
 				&& (Bytes[At].is_ascii_alphanumeric() || Bytes[At] == b'_')
-
 			{
 				At += 1;
 			}
@@ -891,7 +857,6 @@ fn Template_Hits_In_Content(
 			let Identifier = &Content[Start..At];
 
 			let Some(Name) = Rejected.iter().find(|Each| **Each == Identifier)
-
 			else {
 				continue;
 			};
@@ -903,7 +868,6 @@ fn Template_Hits_In_Content(
 			}
 
 			let Code_Like = Bytes.get(Next) == Some(&b'<')
-
 				|| (Bytes.get(Next) == Some(&b':')
 					&& Bytes.get(Next + 1) == Some(&b':'));
 

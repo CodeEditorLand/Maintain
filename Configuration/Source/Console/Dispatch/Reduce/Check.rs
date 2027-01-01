@@ -11,16 +11,15 @@
 
 /// Run the checks, or one check by id: check [id].
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
-	let Diagnostics:Vec<_> = Store::Build::Check::Run::Fn(&Path)?
+	let Diagnostics: Vec<_> = Store::Build::Check::Run::Fn(&Path)?
 		.into_iter()
 		.filter(|Each| {
 			match Filter {
@@ -37,13 +36,9 @@ pub(crate) fn Fn(
 		for Each in &Diagnostics {
 			println!(
 				"{}[{}]: {} at {}",
-
 				Each.Severity.to_lowercase(),
-
 				Each.Check,
-
 				Each.Message,
-
 				Each.Subject
 			);
 		}

@@ -39,8 +39,7 @@
 //!   post-build JS/marker scan and its explicit CLI budget flags.
 
 /// Derive the ownership map and return the measured size report.
-pub fn Report(Root:&Path) -> Result<super::Model::Report, String> {
-
+pub fn Report(Root: &Path) -> Result<super::Model::Report, String> {
 	let Ledger = crate::Registry::Ledger::Fn();
 
 	let Map = super::super::Collect::Build_From(Root, &Ledger)?;
@@ -50,18 +49,15 @@ pub fn Report(Root:&Path) -> Result<super::Model::Report, String> {
 
 /// Return the measured size report over an explicit ownership map.
 pub fn Report_From_Map(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::super::Model::Map,
+	Map: &super::super::Model::Map,
 ) -> Result<super::Model::Report, String> {
-
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Seeds:BBTreeMap<
+	let mut Seeds: BBTreeMap<
 		(super::Model::Category, String),
-
 		super::Model::Entry,
-
 	> = BBTreeMap::new();
 
 	Collect_Generated(Root, Map, &mut Seeds);
@@ -74,7 +70,7 @@ pub fn Report_From_Map(
 
 	Collect_Databases(Root, &mut Seeds);
 
-	let Raw:Vec<super::Model::Entry> = Seeds.into_values().collect();
+	let Raw: Vec<super::Model::Entry> = Seeds.into_values().collect();
 
 	let Baseline = super::Baseline::Read(Root)?;
 
@@ -84,11 +80,8 @@ pub fn Report_From_Map(
 		Some(Baseline) => {
 			super::Check::Evaluate(
 				Baseline,
-
 				&Raw,
-
 				super::Allowance::Allowances,
-
 				&Today,
 			)
 		},
@@ -96,10 +89,8 @@ pub fn Report_From_Map(
 		None => {
 			(
 				Raw,
-
 				super::Allowance::Validate(
 					super::Allowance::Allowances,
-
 					&Today,
 				),
 			)
@@ -109,9 +100,9 @@ pub fn Report_From_Map(
 	Findings.sort();
 
 	Ok(super::Model::Report {
-		Schema:super::Contract::Schema.to_string(),
+		Schema: super::Contract::Schema.to_string(),
 
-		Baseline_Present:Baseline.is_some(),
+		Baseline_Present: Baseline.is_some(),
 
 		Entries,
 
@@ -120,8 +111,7 @@ pub fn Report_From_Map(
 }
 
 /// Classify one ownership artifact row by format and extension.
-pub fn Category_Of(Format:&str, Path:&str) -> super::Model::Category {
-
+pub fn Category_Of(Format: &str, Path: &str) -> super::Model::Category {
 	if Format == "TypedRust" {
 		return super::Model::Category::GeneratedRust;
 	}
@@ -138,14 +128,16 @@ pub fn Category_Of(Format:&str, Path:&str) -> super::Model::Category {
 }
 
 fn Collect_Generated(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::super::Model::Map,
+	Map: &super::super::Model::Map,
 
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 ) {
-
-	let Bundle_Prefixes:Vec<&str> =
+	let Bundle_Prefixes: Vec<&str> =
 		crate::Validate::Check::Bundle_DCE::Default_Directories
 			.iter()
 			.copied()
@@ -164,7 +156,6 @@ fn Collect_Generated(
 
 		if Row.Kind == "RuntimeStore"
 			|| Row.Path.starts_with("Target/Knowledge.redb#")
-
 			|| Row.Path.as_str() == Store
 		{
 			continue;
@@ -178,10 +169,8 @@ fn Collect_Generated(
 		}
 
 		if !Shared_Relative.is_empty()
-
 			&& (Row.Path.as_str() == Shared_Relative
 				|| Row.Path.starts_with(&format!("{Shared_Relative}/")))
-
 		{
 			continue;
 		}
@@ -202,41 +191,33 @@ fn Collect_Generated(
 
 		Add_Entry(
 			Seeds,
-
 			Category,
-
 			ID,
-
 			Row.Owner.clone(),
-
 			Row.Producer.clone(),
-
 			Bytes,
-
 			1,
 		);
 	}
 }
 
 fn Collect_Manifests(
-	Root:&Path,
+	Root: &Path,
 
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 ) -> Result<(), String> {
+	let Topology = ::WorkspaceTopology::Collect::Build(Root)
+		.map_err(|Why| format!("size manifests: {Why}"))?;
 
-	let Topology =
-		::WorkspaceTopology::Collect::Build(Root)
-			.map_err(|Why| format!("size manifests: {Why}"))?;
-
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	Add_Manifest(
 		Root,
-
 		::WorkspaceTopology::Contract::Cargo_Manifest_Relative,
-
 		Seeds,
-
 		&mut Seen,
 	);
 
@@ -260,15 +241,17 @@ fn Collect_Manifests(
 }
 
 fn Add_Manifest(
-	Root:&Path,
+	Root: &Path,
 
-	Relative:&str,
+	Relative: &str,
 
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 
-	Seen:&mut BBTreeSet<String>,
+	Seen: &mut BBTreeSet<String>,
 ) {
-
 	if !Seen.insert(Relative.to_string()) {
 		return;
 	}
@@ -279,27 +262,23 @@ fn Add_Manifest(
 
 	Add_Entry(
 		Seeds,
-
 		super::Model::Category::Manifest,
-
 		Relative.to_string(),
-
 		super::super::Contract::Host(Relative),
-
 		String::from("WorkspaceTopology"),
-
 		Bytes,
-
 		1,
 	);
 }
 
 fn Collect_Bundles(
-	Root:&Path,
+	Root: &Path,
 
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 ) {
-
 	for &Relative in crate::Validate::Check::Bundle_DCE::Default_Directories {
 		let At = Root.join(Relative);
 
@@ -308,7 +287,6 @@ fn Collect_Bundles(
 		}
 
 		let Ok(Bytes) = crate::Build::Driver::CLI::Size::Dir_Bytes::Fn(&At)
-
 		else {
 			continue;
 		};
@@ -319,28 +297,24 @@ fn Collect_Bundles(
 
 		Add_Entry(
 			Seeds,
-
 			super::Model::Category::Bundle,
-
 			Relative.to_string(),
-
 			super::super::Contract::Host(Relative),
-
 			String::from("Validate::Check::Bundle_DCE"),
-
 			Bytes,
-
 			0,
 		);
 	}
 }
 
 fn Collect_Packages(
-	Root:&Path,
+	Root: &Path,
 
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 ) {
-
 	let Parts = crate::Build::Driver::CLI::Size::Size::Parts(Root);
 
 	for (Name, At) in &Parts {
@@ -351,7 +325,6 @@ fn Collect_Packages(
 		}
 
 		let Ok(Bytes) = crate::Build::Driver::CLI::Size::Dir_Bytes::Fn(At)
-
 		else {
 			continue;
 		};
@@ -362,44 +335,34 @@ fn Collect_Packages(
 
 		Add_Entry(
 			Seeds,
-
 			super::Model::Category::Package,
-
 			Name.to_string(),
-
 			String::from("Maintain"),
-
 			String::from("Build::Driver::CLI::Size"),
-
 			Bytes,
-
 			0,
 		);
 	}
 }
 
 fn Collect_Databases(
-	Root:&Path,
+	Root: &Path,
 
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 ) {
-
 	let Store = Common::Profile::Layout::Build::StoreFile::Const;
 
 	if let Some(Bytes) = File_Bytes(Root, Store) {
 		Add_Entry(
 			Seeds,
-
 			super::Model::Category::Database,
-
 			Store.to_string(),
-
 			String::from("Runtime"),
-
 			String::from("Store"),
-
 			Bytes,
-
 			1,
 		);
 	}
@@ -420,9 +383,7 @@ fn Collect_Databases(
 				super::Model::Category::Cache
 			}
 		} else if Path.extension().and_then(|Each| Each.to_str())
-
 			== Some("redb")
-
 		{
 			super::Model::Category::Database
 		} else {
@@ -430,7 +391,6 @@ fn Collect_Databases(
 		};
 
 		let Ok(Bytes) = crate::Build::Driver::CLI::Size::Dir_Bytes::Fn(&Path)
-
 		else {
 			continue;
 		};
@@ -445,60 +405,54 @@ fn Collect_Databases(
 
 		Add_Entry(
 			Seeds,
-
 			Category,
-
 			ID,
-
 			super::super::Contract::Host(&Relative),
-
 			String::from("Hosted::Cache::Shared"),
-
 			Bytes,
-
 			0,
 		);
 	}
 }
 
-fn Contains_Redb(Directory:&Path) -> bool {
-
+fn Contains_Redb(Directory: &Path) -> bool {
 	let Options = ::ValidateModel::Repository::Walk_Options {
-		Extensions:Some(&[".redb"]),
+		Extensions: Some(&[".redb"]),
 
-		Ignore_Directories:&["node_modules", ".git"],
+		Ignore_Directories: &["node_modules", ".git"],
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	!::ValidateModel::Repository::Walk(Directory, &Options).is_empty()
 }
 
-fn File_Bytes(Root:&Path, Relative:&str) -> Option<u64> {
-
+fn File_Bytes(Root: &Path, Relative: &str) -> Option<u64> {
 	let Meta = std::fs::metadata(Root.join(Relative)).ok()?;
 
 	if Meta.is_file() { Some(Meta.len()) } else { None }
 }
 
 fn Add_Entry(
-	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds: &mut BBTreeMap<
+		(super::Model::Category, String),
+		super::Model::Entry,
+	>,
 
-	Category:super::Model::Category,
+	Category: super::Model::Category,
 
-	ID:String,
+	ID: String,
 
-	Owner:String,
+	Owner: String,
 
-	Producer:String,
+	Producer: String,
 
-	Bytes:u64,
+	Bytes: u64,
 
-	Files:usize,
+	Files: usize,
 ) {
-
 	if Bytes == 0 && Files == 0 {
 		return;
 	}
@@ -509,21 +463,21 @@ fn Add_Entry(
 		super::Model::Entry {
 			Category,
 
-			ID:ID.clone(),
+			ID: ID.clone(),
 
-			Owner:Owner.clone(),
+			Owner: Owner.clone(),
 
-			Producer:Producer.clone(),
+			Producer: Producer.clone(),
 
-			Bytes:0,
+			Bytes: 0,
 
-			Files:0,
+			Files: 0,
 
-			Evaluation:None,
+			Evaluation: None,
 
-			Explained:false,
+			Explained: false,
 
-			Detail:String::new(),
+			Detail: String::new(),
 		}
 	});
 

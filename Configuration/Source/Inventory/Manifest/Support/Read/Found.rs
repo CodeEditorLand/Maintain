@@ -11,11 +11,10 @@
 
 /// One table of a document, when it is a table.
 pub fn Fn<'A>(
-	Document:&'A DocumentMut,
+	Document: &'A DocumentMut,
 
-	Section:&str,
+	Section: &str,
 ) -> Option<&'A dyn TableLike> {
-
 	match Document.as_table().get(Section) {
 		Some(Item::Table(Each)) => Some(Each),
 

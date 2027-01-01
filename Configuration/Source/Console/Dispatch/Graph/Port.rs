@@ -11,13 +11,12 @@
 
 /// One port with its derived machine transitions: port <id>.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: port <id>");
 
@@ -35,20 +34,15 @@ pub(crate) fn Fn(
 
 	println!(
 		"{} hooks={} machine={} contract={}",
-
 		One.ID,
-
 		One.Hooks.join(","),
-
 		One.Lifecycle,
-
 		One.Contract
 	);
 
 	for Each in Store::Workflow::Port::Lifecycle::Fn(One) {
 		println!(
 			"  {} --{}--> {} [{}]",
-
 			Each.From, Each.Event, Each.To, Each.Guard
 		);
 	}

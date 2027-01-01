@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: replace `\r\n` with
-//!   `\n` and append a final `\n` when missing, writing the file only when the
-//!   text changed.
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: replace
+//!   `\r\n` with `\n` and append a final `\n` when missing, writing the file
+//!   only when the text changed.
 //! - `MUST` inspect at most the first 8000 bytes for a null byte and skip a
 //!   file that has one (mechanism: `Binary::Fn`, `Span::Const`).
 //! - `MUST` skip a file that is not UTF-8 (mechanism: `std::str::from_utf8`).
@@ -29,8 +29,9 @@ mod Binary;
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
-
+pub fn Fn(
+	Target: &Target::Struct,
+) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	let Bytes = fs::read(&Target.Path)?;
 
 	if crate::Rule::LineEnding::Binary::Fn(&Bytes) {
@@ -39,11 +40,8 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> 
 
 	let Text = M!(Take_Ok_Or(
 		std::str::from_utf8(&Bytes),
-
 		Text,
-
 		_,
-
 		return Ok(Outcome::FormatOutcomeRow::Skipped(Target))
 	));
 

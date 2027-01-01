@@ -54,7 +54,7 @@ pub mod Verb {
 			/// Restrict to these domain ids (comma-separated or repeated);
 			/// empty selects every registered domain.
 			#[arg(long = "Only", alias = "only", value_delimiter = ',')]
-			Only:Vec<String>,
+			Only: Vec<String>,
 		},
 
 		/// Derive and report stale or missing artifacts without writing.
@@ -63,25 +63,23 @@ pub mod Verb {
 			/// Restrict to these domain ids (comma-separated or repeated);
 			/// empty selects every registered domain.
 			#[arg(long = "Only", alias = "only", value_delimiter = ',')]
-			Only:Vec<String>,
+			Only: Vec<String>,
 		},
 	}
 }
 
 /// Resolve the requested ids against the catalog, preserving catalog order.
-fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
-
+fn Select(Only: &[String]) -> Result<Vec<&'static str>, String> {
 	if Only.is_empty() {
 		return Ok(crate::Derivation::Catalog::IDs());
 	}
 
-	let mut Wanted:Vec<&str> = Vec::new();
+	let mut Wanted: Vec<&str> = Vec::new();
 
 	for ID in Only {
 		if crate::Derivation::Catalog::Find(ID).is_none() {
 			return Err(format!(
 				"unknown derivation id `{ID}`; registered: {}",
-
 				crate::Derivation::Catalog::IDs().join(", ")
 			));
 		}
@@ -98,14 +96,12 @@ fn Select(Only:&[String]) -> Result<Vec<&'static str>, String> {
 }
 
 /// List, emit or check the registered derivation domains.
-pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
-
+pub fn Fn(Operation: Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 	match Operation.unwrap_or(Verb::DerivationsVerbEnum::List) {
 		Verb::DerivationsVerbEnum::List => {
 			for Entry in crate::Derivation::Catalog::All() {
 				println!(
 					"{}\t{}\t{}",
-
 					Entry.ID, Entry.Version, Entry.Description
 				);
 			}
@@ -116,8 +112,9 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 		Verb::DerivationsVerbEnum::Emit { Only } => {
 			let LandRoot = Root::Fn::Fn()?;
 
-			let Selected = Select(&Only)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			let Selected = Select(&Only).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 
 			#[cfg(feature = "Reactor")]
 			{
@@ -126,12 +123,13 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				}
 			}
 
-			::Facts::Ensure::Auto_Gated(&LandRoot)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			::Facts::Ensure::Auto_Gated(&LandRoot).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 
 			let Machine = crate::Derivation::Catalog::Shared_Machine();
 
-			let mut Failures:Vec<String> = Vec::new();
+			let mut Failures: Vec<String> = Vec::new();
 
 			for ID in Selected {
 				match crate::Derivation::Catalog::Emit_One(
@@ -140,7 +138,6 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				.unwrap_or_else(|| {
 					Err(Hosted::Derivation::Error::Fn(
 						ID,
-
 						"registered domain disappeared from the catalog",
 					))
 				}) {
@@ -154,7 +151,6 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 							false => {
 								println!(
 									"{ID}: {Changed} of {} artifact(s) changed",
-
 									Emitted.len()
 								)
 							},
@@ -170,9 +166,11 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 			}
 
 			if !Failures.is_empty() {
-				return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
-					format!("derivations failed: {}", Failures.join("; ")),
-				));
+				return Err(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						format!("derivations failed: {}", Failures.join("; ")),
+					),
+				);
 			}
 
 			Ok(())
@@ -181,8 +179,9 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 		Verb::DerivationsVerbEnum::Check { Only } => {
 			let LandRoot = Root::Fn::Fn()?;
 
-			let Selected = Select(&Only)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			let Selected = Select(&Only).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 
 			#[cfg(feature = "Reactor")]
 			{
@@ -191,12 +190,13 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				}
 			}
 
-			::Facts::Ensure::Check(&LandRoot)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			::Facts::Ensure::Check(&LandRoot).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 
 			let Machine = crate::Derivation::Catalog::Shared_Machine();
 
-			let mut Stale:Vec<String> = Vec::new();
+			let mut Stale: Vec<String> = Vec::new();
 
 			for ID in Selected {
 				match crate::Derivation::Catalog::Check_One(
@@ -205,7 +205,6 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 				.unwrap_or_else(|| {
 					Err(Hosted::Derivation::Error::Fn(
 						ID,
-
 						"registered domain disappeared from the catalog",
 					))
 				}) {
@@ -230,13 +229,14 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 			}
 
 			if !Stale.is_empty() {
-				return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
-					format!(
-						"derivation artifacts are stale: {}",
-
-						Stale.join("; ")
+				return Err(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						format!(
+							"derivation artifacts are stale: {}",
+							Stale.join("; ")
+						),
 					),
-				));
+				);
 			}
 
 			println!("derivations: current");
@@ -252,11 +252,10 @@ pub fn Fn(Operation:Option<Verb::DerivationsVerbEnum>) -> ErrorResultType<()> {
 /// synchronous loop above.
 #[cfg(feature = "Reactor")]
 fn Emit_Proactor(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	Selected:&[&'static str],
+	Selected: &[&'static str],
 ) -> ErrorResultType<()> {
-
 	::Facts::Ensure::Auto_Gated(LandRoot)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -264,20 +263,21 @@ fn Emit_Proactor(
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"derivation session runtime: {Why}"
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!("derivation session runtime: {Why}"),
+				),
+			);
 		},
 	};
 
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = crate::Derivation::Session::Start(
 			crate::Derivation::Session::Options::default(),
-
 			|_| {},
 		);
 
-		let mut Failures:Vec<String> = Vec::new();
+		let mut Failures: Vec<String> = Vec::new();
 
 		for ID in Selected {
 			match Handle.Emit(*ID, LandRoot).await {
@@ -291,7 +291,6 @@ fn Emit_Proactor(
 						false => {
 							println!(
 								"{ID}: {Changed} of {} artifact(s) changed",
-
 								Emitted.len()
 							)
 						},
@@ -307,11 +306,11 @@ fn Emit_Proactor(
 		}
 
 		if !Failures.is_empty() {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"derivations failed: {}",
-
-				Failures.join("; ")
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!("derivations failed: {}", Failures.join("; ")),
+				),
+			);
 		}
 
 		Ok(())
@@ -325,11 +324,10 @@ fn Emit_Proactor(
 /// synchronous loop above.
 #[cfg(feature = "Reactor")]
 fn Check_Proactor(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	Selected:&[&'static str],
+	Selected: &[&'static str],
 ) -> ErrorResultType<()> {
-
 	::Facts::Ensure::Check(LandRoot)
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -337,20 +335,21 @@ fn Check_Proactor(
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"derivation session runtime: {Why}"
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!("derivation session runtime: {Why}"),
+				),
+			);
 		},
 	};
 
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = crate::Derivation::Session::Start(
 			crate::Derivation::Session::Options::default(),
-
 			|_| {},
 		);
 
-		let mut Stale:Vec<String> = Vec::new();
+		let mut Stale: Vec<String> = Vec::new();
 
 		for ID in Selected {
 			match Handle.Check(*ID, LandRoot).await {
@@ -375,11 +374,14 @@ fn Check_Proactor(
 		}
 
 		if !Stale.is_empty() {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"derivation artifacts are stale: {}",
-
-				Stale.join("; ")
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!(
+						"derivation artifacts are stale: {}",
+						Stale.join("; ")
+					),
+				),
+			);
 		}
 
 		println!("derivations: current");
@@ -389,5 +391,4 @@ fn Check_Proactor(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

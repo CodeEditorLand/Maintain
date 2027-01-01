@@ -1,72 +1,60 @@
 //! # Build::Transaction::Bundle::Cache::Run: skip, repair or run the workbench bundle stage
 
 use std::{
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 	sync::Arc,
 	time::Duration,
 };
 
 use bbtree::unsync::BBTreeMap;
 
-use super::{
-	Fingerprint,
-	Marker,
-	Outputs,
-};
-
+use super::{Fingerprint, Marker, Outputs};
 use crate::Build::Transaction::Bundle::Contract::Request::ContractRequestRow as Request;
 
 /// Default age after which a leftover cache temp file may be pruned.
-const DEFAULT_TEMP_GRACE_SECS:u64 = 300;
+const DEFAULT_TEMP_GRACE_SECS: u64 = 300;
 
 /// Default maximum number of bundle records kept (`0` disables the cap).
-const DEFAULT_MAX_RECORDS:usize = 8;
+const DEFAULT_MAX_RECORDS: usize = 8;
 
 /// Print one bundle-cache decision when tracing is on.
-fn Trace(What:&str) {
-
+fn Trace(What: &str) {
 	if Hosted::Cache::Enabled::Fn() {
 		Hosted::BestEffort_Stderr!("[land-reactor-build] bundle-cache {What}");
 	}
 }
 
 /// First 12 hex characters of a digest, for trace lines.
-fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
+fn Short(Digest: &str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 
 /// Where the markers and objects live and the shared process-local counters.
 #[derive(Clone)]
 pub(crate) struct Context {
-
 	/// Cache directory holding the marker records and `objects/`.
-	pub(crate) Dir:PathBuf,
+	pub(crate) Dir: PathBuf,
 
 	/// Workspace root: relative cache overrides resolve against it.
-	pub(crate) Workspace:PathBuf,
+	pub(crate) Workspace: PathBuf,
 
 	/// Age after which a leftover cache temp file or orphan blob may be
 	/// removed.
-	pub(crate) Temp_Grace:Duration,
+	pub(crate) Temp_Grace: Duration,
 
 	/// Maximum number of per-fingerprint records kept; `0` means unbounded.
-	pub(crate) Max_Records:usize,
+	pub(crate) Max_Records: usize,
 
 	/// Hit/repair/miss/skip/prune counters.
-	pub(crate) Counters:Arc<Counters>,
+	pub(crate) Counters: Arc<Counters>,
 }
 
 impl Context {
-
 	/// Resolve the cache context from the environment and `Root`.
-	fn Of(Root:&Path) -> Self {
+	fn Of(Root: &Path) -> Self {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
 			.unwrap_or_else(|| Root.to_path_buf());
 
 		let Dir = Hosted::Cache::Layout::Resolve(
 			&Workspace,
-
 			Hosted::Cache::Layout::Kind::Bundle,
 		);
 
@@ -75,59 +63,56 @@ impl Context {
 
 			Workspace,
 
-			Temp_Grace:Hosted::Cache::Layout::Knob(
+			Temp_Grace: Hosted::Cache::Layout::Knob(
 				Hosted::Cache::Layout::Kind::Bundle,
-
 				"TEMP_GRACE_SECS",
 			)
 			.map(Duration::from_secs)
 			.unwrap_or_else(|| Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)),
 
-			Max_Records:Hosted::Cache::Layout::Knob(
+			Max_Records: Hosted::Cache::Layout::Knob(
 				Hosted::Cache::Layout::Kind::Bundle,
-
 				"MAX_RECORDS",
 			)
 			.map(|Value| Value as usize)
 			.unwrap_or(DEFAULT_MAX_RECORDS),
 
-			Counters:Hosted::Cache::Metrics::Shared_Arc(),
+			Counters: Hosted::Cache::Metrics::Shared_Arc(),
 		}
 	}
 }
 
-/// The shared process-local decision counters (see `Hosted::Cache::Metrics`).
+/// The shared process-local decision counters (see
+/// `Hosted::Cache::Metrics`).
 pub(crate) use Hosted::Cache::Metrics::Counters;
 
 /// Cache decision of one bundle stage run.
 struct Decision {
+	Cache: Hosted::Stage::Cache_Status,
 
-	Cache:Hosted::Stage::Cache_Status,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Fingerprint: Option<String>,
 
-	Fingerprint:Option<String>,
-
-	Output_Digest:Option<String>,
+	Output_Digest: Option<String>,
 }
 
 impl Decision {
-
 	fn New(
-		Cache:Hosted::Stage::Cache_Status,
+		Cache: Hosted::Stage::Cache_Status,
 
-		Why:Hosted::Stage::Why_Rebuilt,
+		Why: Hosted::Stage::Why_Rebuilt,
 	) -> Self {
-		Decision { Cache, Why, Fingerprint:None, Output_Digest:None }
+		Decision { Cache, Why, Fingerprint: None, Output_Digest: None }
 	}
 
-	fn With_Fingerprint(mut self, Fingerprint:String) -> Self {
+	fn With_Fingerprint(mut self, Fingerprint: String) -> Self {
 		self.Fingerprint = Some(Fingerprint);
 
 		self
 	}
 
-	fn With_Output(mut self, Output:String) -> Self {
+	fn With_Output(mut self, Output: String) -> Self {
 		self.Output_Digest = Some(Output);
 
 		self
@@ -147,30 +132,28 @@ impl Decision {
 /// the manifest digest; `Validate` re-checks the existing outputs and returns
 /// the same digest without running Rest.
 pub(crate) fn Fn<E>(
-	Root:&Path,
+	Root: &Path,
 
-	Request:&Request,
+	Request: &Request,
 
-	Out_Directory:&Path,
+	Out_Directory: &Path,
 
-	Out_Rel:&str,
+	Out_Rel: &str,
 
-	Generator:Option<&Path>,
+	Generator: Option<&Path>,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 
-	Full:impl FnOnce() -> Result<String, E>,
+	Full: impl FnOnce() -> Result<String, E>,
 
-	Validate:impl Fn() -> Result<String, E>,
+	Validate: impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
-
 	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
 		if !Hosted::Cache::Enabled::Fn() {
 			let Outcome = Full();
 
 			let Decision = Decision::New(
 				Hosted::Stage::Cache_Status::Uncached,
-
 				Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 			);
 
@@ -181,19 +164,12 @@ pub(crate) fn Fn<E>(
 
 		Fn_With_Decision(
 			&Context,
-
 			Request,
-
 			Out_Directory,
-
 			Out_Rel,
-
 			Generator,
-
 			Env,
-
 			Full,
-
 			Validate,
 		)
 	});
@@ -204,7 +180,6 @@ pub(crate) fn Fn<E>(
 				Hosted::Stage::Detail::New(Decision.Cache, Decision.Why)
 					.With_Changed(matches!(
 						Decision.Cache,
-
 						Hosted::Stage::Cache_Status::Miss
 							| Hosted::Stage::Cache_Status::Repair
 					))
@@ -236,11 +211,8 @@ pub(crate) fn Fn<E>(
 
 	::Generator::Stage::Record(
 		"Maintain.Bundle",
-
 		"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -249,38 +221,30 @@ pub(crate) fn Fn<E>(
 
 /// `Fn` with an explicit context; the testable core without env reads.
 pub(crate) fn Fn_With<E>(
-	Context:&Context,
+	Context: &Context,
 
-	Request:&Request,
+	Request: &Request,
 
-	Out_Directory:&Path,
+	Out_Directory: &Path,
 
-	Out_Rel:&str,
+	Out_Rel: &str,
 
-	Generator:Option<&Path>,
+	Generator: Option<&Path>,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 
-	Full:impl FnOnce() -> Result<String, E>,
+	Full: impl FnOnce() -> Result<String, E>,
 
-	Validate:impl Fn() -> Result<String, E>,
+	Validate: impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
-
 	Fn_With_Decision(
 		Context,
-
 		Request,
-
 		Out_Directory,
-
 		Out_Rel,
-
 		Generator,
-
 		Env,
-
 		Full,
-
 		Validate,
 	)
 	.0
@@ -288,25 +252,23 @@ pub(crate) fn Fn_With<E>(
 
 /// `Fn_With` that also returns the cache decision for stage telemetry.
 fn Fn_With_Decision<E>(
-	Context:&Context,
+	Context: &Context,
 
-	Request:&Request,
+	Request: &Request,
 
-	Out_Directory:&Path,
+	Out_Directory: &Path,
 
-	Out_Rel:&str,
+	Out_Rel: &str,
 
-	Generator:Option<&Path>,
+	Generator: Option<&Path>,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 
-	Full:impl FnOnce() -> Result<String, E>,
+	Full: impl FnOnce() -> Result<String, E>,
 
-	Validate:impl Fn() -> Result<String, E>,
+	Validate: impl Fn() -> Result<String, E>,
 ) -> (Result<String, E>, Decision) {
-
 	let Some(Fingerprint) = Fingerprint::Fn(Request, Out_Rel, Generator, Env)
-
 	else {
 		Context.Counters.Skip();
 
@@ -319,10 +281,8 @@ fn Fn_With_Decision<E>(
 
 		return (
 			Outcome,
-
 			Decision::New(
 				Hosted::Stage::Cache_Status::Skip,
-
 				Hosted::Stage::Why_Rebuilt::Uncacheable,
 			),
 		);
@@ -332,11 +292,8 @@ fn Fn_With_Decision<E>(
 	// a concurrent collection never evicts the entry under this run.
 	let _Lease = Marker::Lease(
 		&Context.Dir,
-
 		&Fingerprint,
-
 		Context.Temp_Grace,
-
 		Context.Max_Records,
 	);
 
@@ -349,16 +306,13 @@ fn Fn_With_Decision<E>(
 
 				Trace(&format!(
 					"hit: bundle manifest and outputs unchanged (key {})",
-
 					Short(&Fingerprint)
 				));
 
 				return (
 					Ok(Digest),
-
 					Decision::New(
 						Hosted::Stage::Cache_Status::Hit,
-
 						Hosted::Stage::Why_Rebuilt::Current,
 					)
 					.With_Fingerprint(Fingerprint),
@@ -368,16 +322,13 @@ fn Fn_With_Decision<E>(
 
 		if let Some(Restored) =
 			Outputs::Restore(&Context.Dir, Out_Directory, Seen)
-
 		{
 			if Restored > 0 {
 				if let Ok(Digest) = Validate() {
 					if Digest == Seen.Manifest {
 						let (Recorded, Temps) = Marker::Write(
 							&Context.Dir,
-
 							Seen,
-
 							Context.Temp_Grace,
 						);
 
@@ -401,10 +352,8 @@ fn Fn_With_Decision<E>(
 
 						return (
 							Ok(Digest.clone()),
-
 							Decision::New(
 								Hosted::Stage::Cache_Status::Repair,
-
 								Hosted::Stage::Why_Rebuilt::Output_Missing,
 							)
 							.With_Fingerprint(Fingerprint)
@@ -436,7 +385,6 @@ fn Fn_With_Decision<E>(
 		Err(Error) => {
 			return (
 				Err(Error),
-
 				Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
 					.With_Fingerprint(Fingerprint),
 			);
@@ -450,11 +398,8 @@ fn Fn_With_Decision<E>(
 
 			let Collected = Marker::Collect(
 				&Context.Dir,
-
 				&Fingerprint,
-
 				Context.Max_Records,
-
 				Context.Temp_Grace,
 			);
 
@@ -488,7 +433,6 @@ fn Fn_With_Decision<E>(
 
 	(
 		Ok(Digest.clone()),
-
 		Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
 			.With_Fingerprint(Fingerprint)
 			.With_Output(Digest),

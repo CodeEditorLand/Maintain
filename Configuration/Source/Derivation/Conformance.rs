@@ -17,13 +17,13 @@
 //!   behavioural suite.
 //! - Validation enforces the Reactor conformance rules on the recorded rows:
 //!   rows are sorted by raw `(endpoint, family)` and at most one row exists per
-//!   ASCII case-insensitive `(endpoint, family)` group (duplicate spellings that
-//!   differ only in letter case are rejected); `exact` only for a `Behavioural`
-//!   certificate with at least one check and every check passed (`failed ==
-//!   unsupported == gaps == 0`); `fidelity` is `Exact` only when `exact`;
-//!   structural certificates are never `Exact`; `exactEndpoints` equals the
-//!   endpoints whose every certificate passed and which have at least one
-//!   behavioural certificate; `families`, `counts` and the report
+//!   ASCII case-insensitive `(endpoint, family)` group (duplicate spellings
+//!   that differ only in letter case are rejected); `exact` only for a
+//!   `Behavioural` certificate with at least one check and every check passed
+//!   (`failed == unsupported == gaps == 0`); `fidelity` is `Exact` only when
+//!   `exact`; structural certificates are never `Exact`; `exactEndpoints`
+//!   equals the endpoints whose every certificate passed and which have at
+//!   least one behavioural certificate; `families`, `counts` and the report
 //!   totals/fidelity agree with the certificate rows.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields: generator
 //!   `Maintain Conformance`, the catalog regeneration command, `CheckedIn`
@@ -58,54 +58,50 @@
 //!   then attests the old rows again until the suites are re-run.
 
 /// Stable derivation domain id.
-pub const Domain_ID:&str = "Maintain.Conformance";
+pub const Domain_ID: &str = "Maintain.Conformance";
 
 /// Derivation version; bump when the validated shape or emitted certificate
 /// can change.
-pub const Domain_Version:&str = "conformance/3";
+pub const Domain_Version: &str = "conformance/3";
 
 /// Producer recorded in the certificate and generation ledger.
-pub const Generator:&str = "Maintain Conformance";
+pub const Generator: &str = "Maintain Conformance";
 
 /// Exact catalog command that re-emits the canonical certificate.
-pub const Regen_Command:&str =
+pub const Regen_Command: &str =
 	"cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance";
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		Generator,
-
 		Domain_Version,
-
 		Domain_ID,
-
 		Regen_Command,
 	)
 }
 
 /// Exact gated test command that re-runs the suites and publishes the
 /// deterministic typed conformance rows. This domain never runs it.
-pub const Manifest_Refresh_Command:&str = "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance";
+pub const Manifest_Refresh_Command: &str = "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance";
 
 /// Typed evidence table identity in `Target/Knowledge.redb`.
-pub const Evidence_Table:&str =
+pub const Evidence_Table: &str =
 	"Target/Knowledge.redb#DerivedReactorConformanceCertificate";
 
 /// Key of the report-level summary row in the typed evidence; must match
 /// `Mountain::IPC::ReactorConformance::Report::Export::Summary_Key`.
-pub const Summary_Key:&str = "Report";
+pub const Summary_Key: &str = "Report";
 
 /// Committed canonical `Land.Certificate/1` envelope emitted by this domain,
 /// relative to the Land root.
-pub const Certificate_Relative:&str = "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json";
+pub const Certificate_Relative: &str = "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json";
 
 /// Recorded manifest schema version understood by this domain.
-pub const Manifest_Schema_Version:u32 = 2;
+pub const Manifest_Schema_Version: u32 = 2;
 
 /// Stable producer name recorded inside the summary row.
-pub const Manifest_Generator:&str =
+pub const Manifest_Generator: &str =
 	"Mountain::IPC::ReactorConformance::Report::Export";
 
 /// Declared source inputs of the derivation: every Rust source below the
@@ -113,206 +109,190 @@ pub const Manifest_Generator:&str =
 /// files are covered regardless of separator matching) and the Reactor
 /// conformance contract sources. The typed evidence is read from
 /// `Target/Knowledge.redb` and bound by `Manifest_Digest`.
-pub const Inputs:&[&str] = &[
+pub const Inputs: &[&str] = &[
 	"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
-
 	"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
-
 	"Substrate/Reactor/Source/Conformance.rs",
-
 	"Substrate/Reactor/Source/Conformance/*.rs",
 ];
 
 /// Typed input of the conformance provenance derivation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Input {
-
 	/// Land repository root.
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 /// Typed in-memory output: the recorded row facts this domain validated.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-
 	/// Canonical derived-row digest of the typed conformance evidence.
-	pub Manifest_Digest:String,
+	pub Manifest_Digest: String,
 
 	/// Encoded byte length of the typed conformance evidence rows.
-	pub Manifest_Bytes:u64,
+	pub Manifest_Bytes: u64,
 
 	/// Recorded summary-row schema version.
-	pub Schema_Version:u32,
+	pub Schema_Version: u32,
 
 	/// Recorded summary-row producer.
-	pub Manifest_Generator:String,
+	pub Manifest_Generator: String,
 
 	/// Recorded certificate rows.
-	pub Certificates:usize,
+	pub Certificates: usize,
 
 	/// Recorded rows with `exact == true`.
-	pub Exact_Certificates:usize,
+	pub Exact_Certificates: usize,
 
 	/// Recorded rows with `oracle == "Behavioural"`.
-	pub Behavioural_Certificates:usize,
+	pub Behavioural_Certificates: usize,
 
 	/// Recorded rows with `oracle == "Structural"`.
-	pub Structural_Certificates:usize,
+	pub Structural_Certificates: usize,
 
 	/// Recorded exact endpoints.
-	pub Exact_Endpoints:usize,
+	pub Exact_Endpoints: usize,
 
 	/// Recorded certificate families.
-	pub Families:usize,
+	pub Families: usize,
 
 	/// Recorded suite count in the report summary.
-	pub Suites:usize,
+	pub Suites: usize,
 
 	/// Recorded total checks in the report summary.
-	pub Checks:usize,
+	pub Checks: usize,
 
 	/// Recorded passing checks in the report summary.
-	pub Passed:usize,
+	pub Passed: usize,
 
 	/// Recorded failing checks in the report summary.
-	pub Failed:usize,
+	pub Failed: usize,
 
 	/// Recorded unsupported checks in the report summary.
-	pub Unsupported:usize,
+	pub Unsupported: usize,
 
 	/// Recorded gap checks in the report summary.
-	pub Gaps:usize,
+	pub Gaps: usize,
 
 	/// Recorded `report.exact` value; never a fresh behavioural verdict.
-	pub Recorded_Report_Exact:bool,
+	pub Recorded_Report_Exact: bool,
 
 	/// Recorded `report.fidelity` value.
-	pub Recorded_Report_Fidelity:String,
+	pub Recorded_Report_Fidelity: String,
 
 	/// Deterministic consistency problems; empty means the recorded rows are
 	/// internally consistent and obey the conformance exactness rules.
-	pub Problems:Vec<String>,
+	pub Problems: Vec<String>,
 }
 
 impl Output {
-
 	/// Whether the recorded rows are internally consistent.
 	pub fn Ok(&self) -> bool { self.Problems.is_empty() }
 }
 
 #[derive(Debug, Clone)]
 struct Manifest {
+	Schema_Version: u32,
 
-	Schema_Version:u32,
+	Generator: String,
 
-	Generator:String,
+	Report: Report_Summary,
 
-	Report:Report_Summary,
+	Counts: Counts,
 
-	Counts:Counts,
+	Families: Vec<String>,
 
-	Families:Vec<String>,
+	Exact_Endpoints: Vec<String>,
 
-	Exact_Endpoints:Vec<String>,
-
-	Certificates:Vec<Certificate_Row>,
+	Certificates: Vec<Certificate_Row>,
 }
 
 #[derive(Debug, Clone)]
 struct Report_Summary {
+	Checks: usize,
 
-	Checks:usize,
+	Exact: bool,
 
-	Exact:bool,
+	Failed: usize,
 
-	Failed:usize,
+	Fidelity: String,
 
-	Fidelity:String,
+	Gaps: usize,
 
-	Gaps:usize,
+	Passed: usize,
 
-	Passed:usize,
+	Suites: usize,
 
-	Suites:usize,
-
-	Unsupported:usize,
+	Unsupported: usize,
 }
 
 #[derive(Debug, Clone)]
 struct Counts {
+	Certificates: usize,
 
-	Certificates:usize,
+	Exact_Certificates: usize,
 
-	Exact_Certificates:usize,
+	Exact_Endpoints: usize,
 
-	Exact_Endpoints:usize,
-
-	Families:usize,
+	Families: usize,
 }
 
 #[derive(Debug, Clone)]
 struct Certificate_Row {
+	Checks: usize,
 
-	Checks:usize,
+	Exact: bool,
 
-	Exact:bool,
+	Failed: usize,
 
-	Failed:usize,
+	Family: String,
 
-	Family:String,
+	Fidelity: String,
 
-	Fidelity:String,
+	Gaps: usize,
 
-	Gaps:usize,
+	Oracle: String,
 
-	Oracle:String,
+	Passed: usize,
 
-	Passed:usize,
+	Suite: String,
 
-	Suite:String,
+	Endpoint: String,
 
-	Endpoint:String,
-
-	Unsupported:usize,
+	Unsupported: usize,
 }
 
 struct Evidence {
+	Manifest: Manifest,
 
-	Manifest:Manifest,
+	Digest: String,
 
-	Digest:String,
-
-	Bytes:u64,
+	Bytes: u64,
 }
 
 fn Column<'a>(
-	Row:&'a Store::Derived::Row::DerivedRowType,
+	Row: &'a Store::Derived::Row::DerivedRowType,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<&'a Store::Derived::Value::DerivedValueEnum, String> {
-
 	Row.Column(Name).ok_or_else(|| {
-		format!(
-			"typed conformance row `{}` has no column `{Name}`",
-
-			Row.Key
-		)
+		format!("typed conformance row `{}` has no column `{Name}`", Row.Key)
 	})
 }
 
 fn Text_Column(
-	Row:&Store::Derived::Row::DerivedRowType,
+	Row: &Store::Derived::Row::DerivedRowType,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<String, String> {
-
 	match Column(Row, Name)? {
-		Store::Derived::Value::DerivedValueEnum::Text(Value) => Ok(Value.clone()),
+		Store::Derived::Value::DerivedValueEnum::Text(Value) => {
+			Ok(Value.clone())
+		},
 
 		Other => {
 			Err(format!(
 				"typed conformance row `{}` column `{Name}` is not Text: {Other:?}",
-
 				Row.Key
 			))
 		},
@@ -320,11 +300,10 @@ fn Text_Column(
 }
 
 fn Unsigned_Column(
-	Row:&Store::Derived::Row::DerivedRowType,
+	Row: &Store::Derived::Row::DerivedRowType,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<usize, String> {
-
 	match Column(Row, Name)? {
 		Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => {
 			usize::try_from(*Value).map_err(|_| {
@@ -347,18 +326,16 @@ fn Unsigned_Column(
 }
 
 fn Flag_Column(
-	Row:&Store::Derived::Row::DerivedRowType,
+	Row: &Store::Derived::Row::DerivedRowType,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<bool, String> {
-
 	match Column(Row, Name)? {
 		Store::Derived::Value::DerivedValueEnum::Flag(Value) => Ok(*Value),
 
 		Other => {
 			Err(format!(
 				"typed conformance row `{}` column `{Name}` is not Flag: {Other:?}",
-
 				Row.Key
 			))
 		},
@@ -366,13 +343,14 @@ fn Flag_Column(
 }
 
 fn List_Column(
-	Row:&Store::Derived::Row::DerivedRowType,
+	Row: &Store::Derived::Row::DerivedRowType,
 
-	Name:&str,
+	Name: &str,
 ) -> Result<Vec<String>, String> {
-
 	match Column(Row, Name)? {
-		Store::Derived::Value::DerivedValueEnum::TextList(Value) => Ok(Value.clone()),
+		Store::Derived::Value::DerivedValueEnum::TextList(Value) => {
+			Ok(Value.clone())
+		},
 
 		Other => {
 			Err(format!(
@@ -384,22 +362,18 @@ fn List_Column(
 	}
 }
 
-fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
-
+fn Read_Evidence(Root: &Path) -> Result<Evidence, String> {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Rows = Store::Derived::Read::Fn(
 		&Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 	)
 	.map_err(|Why| {
 		format!(
 			"typed conformance evidence in {}: {Why}; {}",
-
 			Store_Path.display(),
-
 			Refresh_Instruction()
 		)
 	})?;
@@ -410,14 +384,12 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 				"typed conformance evidence in {} has no `{Summary_Key}` \
 				 summary row; {}",
 				Store_Path.display(),
-
 				Refresh_Instruction()
 			)
 		})?;
 
 	let Schema_Version = u32::try_from(Unsigned_Column(
 		Summary,
-
 		"SchemaVersion",
 	)?)
 	.map_err(|_| {
@@ -427,45 +399,44 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 	let mut Manifest = Manifest {
 		Schema_Version,
 
-		Generator:Text_Column(Summary, "Generator")?,
+		Generator: Text_Column(Summary, "Generator")?,
 
-		Report:Report_Summary {
-			Checks:Unsigned_Column(Summary, "Checks")?,
+		Report: Report_Summary {
+			Checks: Unsigned_Column(Summary, "Checks")?,
 
-			Exact:Flag_Column(Summary, "Exact")?,
+			Exact: Flag_Column(Summary, "Exact")?,
 
-			Failed:Unsigned_Column(Summary, "Failed")?,
+			Failed: Unsigned_Column(Summary, "Failed")?,
 
-			Fidelity:Text_Column(Summary, "Fidelity")?,
+			Fidelity: Text_Column(Summary, "Fidelity")?,
 
-			Gaps:Unsigned_Column(Summary, "Gaps")?,
+			Gaps: Unsigned_Column(Summary, "Gaps")?,
 
-			Passed:Unsigned_Column(Summary, "Passed")?,
+			Passed: Unsigned_Column(Summary, "Passed")?,
 
-			Suites:Unsigned_Column(Summary, "Suites")?,
+			Suites: Unsigned_Column(Summary, "Suites")?,
 
-			Unsupported:Unsigned_Column(Summary, "Unsupported")?,
+			Unsupported: Unsigned_Column(Summary, "Unsupported")?,
 		},
 
-		Counts:Counts {
-			Certificates:Unsigned_Column(Summary, "CertificateCount")?,
+		Counts: Counts {
+			Certificates: Unsigned_Column(Summary, "CertificateCount")?,
 
-			Exact_Certificates:Unsigned_Column(
+			Exact_Certificates: Unsigned_Column(
 				Summary,
-
 				"ExactCertificateCount",
 			)?,
 
-			Exact_Endpoints:Unsigned_Column(Summary, "ExactEndpointCount")?,
+			Exact_Endpoints: Unsigned_Column(Summary, "ExactEndpointCount")?,
 
-			Families:Unsigned_Column(Summary, "FamilyCount")?,
+			Families: Unsigned_Column(Summary, "FamilyCount")?,
 		},
 
-		Families:List_Column(Summary, "Families")?,
+		Families: List_Column(Summary, "Families")?,
 
-		Exact_Endpoints:List_Column(Summary, "ExactEndpoints")?,
+		Exact_Endpoints: List_Column(Summary, "ExactEndpoints")?,
 
-		Certificates:Vec::new(),
+		Certificates: Vec::new(),
 	};
 
 	for Row in &Rows {
@@ -474,31 +445,31 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 		}
 
 		Manifest.Certificates.push(Certificate_Row {
-			Checks:Unsigned_Column(Row, "Checks")?,
+			Checks: Unsigned_Column(Row, "Checks")?,
 
-			Exact:Flag_Column(Row, "Exact")?,
+			Exact: Flag_Column(Row, "Exact")?,
 
-			Failed:Unsigned_Column(Row, "Failed")?,
+			Failed: Unsigned_Column(Row, "Failed")?,
 
-			Family:Text_Column(Row, "Family")?,
+			Family: Text_Column(Row, "Family")?,
 
-			Fidelity:Text_Column(Row, "Fidelity")?,
+			Fidelity: Text_Column(Row, "Fidelity")?,
 
-			Gaps:Unsigned_Column(Row, "Gaps")?,
+			Gaps: Unsigned_Column(Row, "Gaps")?,
 
-			Oracle:Text_Column(Row, "Oracle")?,
+			Oracle: Text_Column(Row, "Oracle")?,
 
-			Passed:Unsigned_Column(Row, "Passed")?,
+			Passed: Unsigned_Column(Row, "Passed")?,
 
-			Suite:Text_Column(Row, "Suite")?,
+			Suite: Text_Column(Row, "Suite")?,
 
-			Endpoint:Text_Column(Row, "Endpoint")?,
+			Endpoint: Text_Column(Row, "Endpoint")?,
 
-			Unsupported:Unsigned_Column(Row, "Unsupported")?,
+			Unsupported: Unsigned_Column(Row, "Unsupported")?,
 		});
 	}
 
-	let mut Encoded:Vec<(String, Vec<u8>)> = Vec::with_capacity(Rows.len());
+	let mut Encoded: Vec<(String, Vec<u8>)> = Vec::with_capacity(Rows.len());
 
 	let mut Bytes = 0u64;
 
@@ -512,11 +483,10 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 		Encoded.push((Row.Key.clone(), Row_Bytes));
 	}
 
-	Ok(Evidence { Manifest, Digest:Hosted::Digest::Rows::Fn(&Encoded), Bytes })
+	Ok(Evidence { Manifest, Digest: Hosted::Digest::Rows::Fn(&Encoded), Bytes })
 }
 
-fn Check_Row(Row:&Certificate_Row) -> (bool, bool) {
-
+fn Check_Row(Row: &Certificate_Row) -> (bool, bool) {
 	(
 		Row.Oracle == "Behavioural"
 			&& Row.Checks > 0
@@ -524,7 +494,6 @@ fn Check_Row(Row:&Certificate_Row) -> (bool, bool) {
 			&& Row.Failed == 0
 			&& Row.Unsupported == 0
 			&& Row.Gaps == 0,
-
 		Row.Checks > 0
 			&& Row.Passed == Row.Checks
 			&& Row.Failed == 0
@@ -534,14 +503,12 @@ fn Check_Row(Row:&Certificate_Row) -> (bool, bool) {
 }
 
 /// Validate every recorded conformance rule; return deterministic problems.
-fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
-
-	let mut Problems:Vec<String> = Vec::new();
+fn Validate_Manifest(Manifest: &Manifest) -> Vec<String> {
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Manifest.Schema_Version != Manifest_Schema_Version {
 		Problems.push(format!(
 			"manifest-schema-version: schemaVersion {} is not {}",
-
 			Manifest.Schema_Version, Manifest_Schema_Version
 		));
 	}
@@ -549,18 +516,17 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 	if Manifest.Generator != Manifest_Generator {
 		Problems.push(format!(
 			"manifest-generator: generator `{}` is not `{Manifest_Generator}`",
-
 			Manifest.Generator
 		));
 	}
 
-	let mut Previous:Option<(String, String)> = None;
+	let mut Previous: Option<(String, String)> = None;
 
-	let mut Seen_Pairs:BBTreeSet<(String, String)> = BBTreeSet::new();
+	let mut Seen_Pairs: BBTreeSet<(String, String)> = BBTreeSet::new();
 
-	let mut Derived_Families:BBTreeSet<String> = BBTreeSet::new();
+	let mut Derived_Families: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Endpoint_State:BBTreeMap<String, (bool, bool)> = BBTreeMap::new();
+	let mut Endpoint_State: BBTreeMap<String, (bool, bool)> = BBTreeMap::new();
 
 	let mut Exact_Certificates = 0usize;
 
@@ -579,12 +545,13 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 	let mut Sum_Gaps = 0usize;
 
 	for (Index, Row) in Manifest.Certificates.iter().enumerate() {
-		let Label =
-			format!("certificates[{Index}] ({} / {})", Row.Endpoint, Row.Family);
+		let Label = format!(
+			"certificates[{Index}] ({} / {})",
+			Row.Endpoint, Row.Family
+		);
 
 		if !Seen_Pairs.insert((
 			Row.Endpoint.to_ascii_lowercase(),
-
 			Row.Family.to_ascii_lowercase(),
 		)) {
 			Problems.push(format!(
@@ -607,9 +574,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		match &Previous {
 			Some((Endpoint, Family)) => {
 				if (Row.Endpoint.as_str(), Row.Family.as_str())
-
 					< (Endpoint.as_str(), Family.as_str())
-
 				{
 					Problems.push(format!(
 						"{Label}: certificates are not sorted by endpoint then family"
@@ -625,7 +590,6 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		if !matches!(Row.Oracle.as_str(), "Behavioural" | "Structural") {
 			Problems.push(format!(
 				"{Label}: oracle `{}` is not Behavioural or Structural",
-
 				Row.Oracle
 			));
 		}
@@ -637,7 +601,6 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		if Row.Passed + Row.Failed + Row.Unsupported + Row.Gaps != Row.Checks {
 			Problems.push(format!(
 				"{Label}: passed {} + failed {} + unsupported {} + gaps {} != checks {}",
-
 				Row.Passed, Row.Failed, Row.Unsupported, Row.Gaps, Row.Checks
 			));
 		}
@@ -649,15 +612,10 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 				"{Label}: exact {} disagrees with oracle `{}` and checks \
 				 {}/{}/{}/{} (expected exact {Expected_Exact})",
 				Row.Exact,
-
 				Row.Oracle,
-
 				Row.Passed,
-
 				Row.Failed,
-
 				Row.Unsupported,
-
 				Row.Gaps
 			));
 		}
@@ -671,7 +629,6 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		if Row.Fidelity != Expected_Fidelity {
 			Problems.push(format!(
 				"{Label}: fidelity `{}` is not `{Expected_Fidelity}`",
-
 				Row.Fidelity
 			));
 		}
@@ -712,19 +669,18 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		State.1 |= Oracle_Behavioural;
 	}
 
-	let Derived_Families:Vec<String> = Derived_Families.into_iter().collect();
+	let Derived_Families: Vec<String> = Derived_Families.into_iter().collect();
 
 	if Manifest.Families != Derived_Families {
 		Problems.push(format!(
 			"families: recorded {} entries, derived {} sorted unique \
 			 families from the certificate rows",
 			Manifest.Families.len(),
-
 			Derived_Families.len()
 		));
 	}
 
-	let Derived_Exact_Endpoints:Vec<String> = Endpoint_State
+	let Derived_Exact_Endpoints: Vec<String> = Endpoint_State
 		.into_iter()
 		.filter(|(_, (All_Passed, Behavioural))| *All_Passed && *Behavioural)
 		.map(|(Endpoint, _)| Endpoint)
@@ -736,7 +692,6 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 			 endpoints whose every certificate passed with at least one \
 			 behavioural certificate",
 			Manifest.Exact_Endpoints.len(),
-
 			Derived_Exact_Endpoints.len()
 		));
 	}
@@ -744,9 +699,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 	if Manifest.Counts.Certificates != Manifest.Certificates.len() {
 		Problems.push(format!(
 			"counts-certificates: recorded {}, rows {}",
-
 			Manifest.Counts.Certificates,
-
 			Manifest.Certificates.len()
 		));
 	}
@@ -754,7 +707,6 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 	if Manifest.Counts.Exact_Certificates != Exact_Certificates {
 		Problems.push(format!(
 			"counts-exact-certificates: recorded {}, rows {Exact_Certificates}",
-
 			Manifest.Counts.Exact_Certificates
 		));
 	}
@@ -762,9 +714,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 	if Manifest.Counts.Exact_Endpoints != Manifest.Exact_Endpoints.len() {
 		Problems.push(format!(
 			"counts-exact-endpoints: recorded {}, rows {}",
-
 			Manifest.Counts.Exact_Endpoints,
-
 			Manifest.Exact_Endpoints.len()
 		));
 	}
@@ -772,9 +722,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 	if Manifest.Counts.Families != Manifest.Families.len() {
 		Problems.push(format!(
 			"counts-families: recorded {}, rows {}",
-
 			Manifest.Counts.Families,
-
 			Manifest.Families.len()
 		));
 	}
@@ -783,13 +731,9 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 	for (Field, Recorded, Derived) in [
 		("checks", Report.Checks, Sum_Checks),
-
 		("passed", Report.Passed, Sum_Passed),
-
 		("failed", Report.Failed, Sum_Failed),
-
 		("unsupported", Report.Unsupported, Sum_Unsupported),
-
 		("gaps", Report.Gaps, Sum_Gaps),
 	] {
 		if Recorded != Derived {
@@ -838,13 +782,9 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 				"report-exact: report claims exact with passed {}/{}, failed \
 				 {}, unsupported {}, gaps {}",
 				Report.Passed,
-
 				Report.Checks,
-
 				Report.Failed,
-
 				Report.Unsupported,
-
 				Report.Gaps
 			));
 		}
@@ -864,7 +804,6 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 }
 
 fn Refresh_Instruction() -> String {
-
 	format!(
 		"publish typed rows with `{Manifest_Refresh_Command}` or restore the \
 		 conformance sources"
@@ -875,16 +814,15 @@ fn Refresh_Instruction() -> String {
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
 
-	const ID:&'static str = Domain_ID;
+	const ID: &'static str = Domain_ID;
 
-	const VERSION:&'static str = Domain_Version;
+	const VERSION: &'static str = Domain_Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		let Evidence = Read_Evidence(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
@@ -900,16 +838,14 @@ impl DerivationDomain for Domain {
 
 		Fp.U64(Evidence.Bytes);
 
-		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs) {
+		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs)
+		{
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
-
 					format!(
 						"conformance input `{}` is missing or empty; {}",
-
 						Row.Path,
-
 						Refresh_Instruction()
 					),
 				));
@@ -928,9 +864,9 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Evidence { Manifest, Digest, Bytes } =
 			Read_Evidence(&Input.Root)
@@ -941,11 +877,8 @@ impl DerivationDomain for Domain {
 		for Problem in &Problems {
 			Context.Finding(
 				Severity::Error,
-
 				"conformance-manifest",
-
 				Problem.clone(),
-
 				None,
 			);
 		}
@@ -966,15 +899,15 @@ impl DerivationDomain for Domain {
 			.count();
 
 		Ok(Output {
-			Manifest_Digest:Digest,
+			Manifest_Digest: Digest,
 
-			Manifest_Bytes:Bytes,
+			Manifest_Bytes: Bytes,
 
-			Schema_Version:Manifest.Schema_Version,
+			Schema_Version: Manifest.Schema_Version,
 
-			Manifest_Generator:Manifest.Generator.clone(),
+			Manifest_Generator: Manifest.Generator.clone(),
 
-			Certificates:Manifest.Certificates.len(),
+			Certificates: Manifest.Certificates.len(),
 
 			Exact_Certificates,
 
@@ -982,49 +915,49 @@ impl DerivationDomain for Domain {
 
 			Structural_Certificates,
 
-			Exact_Endpoints:Manifest.Exact_Endpoints.len(),
+			Exact_Endpoints: Manifest.Exact_Endpoints.len(),
 
-			Families:Manifest.Families.len(),
+			Families: Manifest.Families.len(),
 
-			Suites:Manifest.Report.Suites,
+			Suites: Manifest.Report.Suites,
 
-			Checks:Manifest.Report.Checks,
+			Checks: Manifest.Report.Checks,
 
-			Passed:Manifest.Report.Passed,
+			Passed: Manifest.Report.Passed,
 
-			Failed:Manifest.Report.Failed,
+			Failed: Manifest.Report.Failed,
 
-			Unsupported:Manifest.Report.Unsupported,
+			Unsupported: Manifest.Report.Unsupported,
 
-			Gaps:Manifest.Report.Gaps,
+			Gaps: Manifest.Report.Gaps,
 
-			Recorded_Report_Exact:Manifest.Report.Exact,
+			Recorded_Report_Exact: Manifest.Report.Exact,
 
-			Recorded_Report_Fidelity:Manifest.Report.Fidelity.clone(),
+			Recorded_Report_Fidelity: Manifest.Report.Fidelity.clone(),
 
 			Problems,
 		})
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Certificate,
+		Certificate: &mut Certificate,
 	) {
 		Stamp(&Input.Root, Output, Certificate);
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		match Certificate_Text(&Input.Root, Output) {
 			Ok(Text) => {
 				vec![Artifact::New(Input.Root.join(Certificate_Relative), Text)]
@@ -1036,8 +969,7 @@ impl DerivationDomain for Domain {
 }
 
 /// Fill the canonical provenance fields of one conformance certificate.
-pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
-
+pub fn Stamp(Root: &Path, Output: &Output, Certificate: &mut Certificate) {
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
@@ -1050,13 +982,9 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 		.map(|Problem| {
 			Finding::New(
 				Domain_ID,
-
 				Severity::Error,
-
 				"conformance-manifest",
-
 				Problem.clone(),
-
 				None,
 			)
 		})
@@ -1064,135 +992,112 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Certificate.Invariants = vec![
 		Invariant {
-			ID:String::from("ManifestSchema"),
+			ID: String::from("ManifestSchema"),
 
-			Ok:Output.Schema_Version == Manifest_Schema_Version
+			Ok: Output.Schema_Version == Manifest_Schema_Version
 				&& Output.Manifest_Generator == Manifest_Generator,
 
-			Detail:format!(
+			Detail: format!(
 				"schemaVersion={} generator={}",
-
 				Output.Schema_Version, Output.Manifest_Generator
 			),
 		},
-
 		Invariant {
-			ID:String::from("ManifestConsistent"),
+			ID: String::from("ManifestConsistent"),
 
-			Ok:Output.Problems.is_empty(),
+			Ok: Output.Problems.is_empty(),
 
-			Detail:format!(
+			Detail: format!(
 				"problems={} certificates={} exactCertificates={} \
 				 exactEndpoints={} families={}",
 				Output.Problems.len(),
-
 				Output.Certificates,
-
 				Output.Exact_Certificates,
-
 				Output.Exact_Endpoints,
-
 				Output.Families
 			),
 		},
-
 		Invariant {
-			ID:String::from("ExactRequiresBehavioural"),
+			ID: String::from("ExactRequiresBehavioural"),
 
-			Ok:Output.Exact_Certificates <= Output.Behavioural_Certificates
+			Ok: Output.Exact_Certificates <= Output.Behavioural_Certificates
 				&& Output.Behavioural_Certificates
 					+ Output.Structural_Certificates
 					== Output.Certificates,
 
-			Detail:format!(
+			Detail: format!(
 				"behavioural={} structural={} exact={}",
-
 				Output.Behavioural_Certificates,
-
 				Output.Structural_Certificates,
-
 				Output.Exact_Certificates
 			),
 		},
 	];
 
-	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
+	let mut Metadata: BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Evidence"),
-
 		serde_json::json!("RecordedManifestOnly"),
 	);
 
 	Metadata.insert(
 		String::from("BehaviouralSuitesExecuted"),
-
 		serde_json::json!(false),
 	);
 
 	Metadata.insert(
 		String::from("ManifestRefresh"),
-
 		serde_json::json!(Manifest_Refresh_Command),
 	);
 
 	Metadata.insert(
 		String::from("EvidenceTable"),
-
 		serde_json::json!(Evidence_Table),
 	);
 
 	Metadata.insert(
 		String::from("SchemaVersion"),
-
 		serde_json::json!(Output.Schema_Version),
 	);
 
 	Metadata.insert(
 		String::from("ManifestGenerator"),
-
 		serde_json::json!(Output.Manifest_Generator),
 	);
 
 	Metadata.insert(
 		String::from("ManifestDigest"),
-
 		serde_json::json!(Output.Manifest_Digest),
 	);
 
 	Metadata.insert(
 		String::from("ManifestBytes"),
-
 		serde_json::json!(Output.Manifest_Bytes),
 	);
 
 	Metadata.insert(
 		String::from("Certificates"),
-
 		serde_json::json!(Output.Certificates),
 	);
 
 	Metadata.insert(
 		String::from("ExactCertificates"),
-
 		serde_json::json!(Output.Exact_Certificates),
 	);
 
 	Metadata.insert(
 		String::from("BehaviouralCertificates"),
-
 		serde_json::json!(Output.Behavioural_Certificates),
 	);
 
 	Metadata.insert(
 		String::from("StructuralCertificates"),
-
 		serde_json::json!(Output.Structural_Certificates),
 	);
 
 	Metadata.insert(
 		String::from("ExactEndpoints"),
-
 		serde_json::json!(Output.Exact_Endpoints),
 	);
 
@@ -1209,7 +1114,6 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Metadata.insert(
 		String::from("Unsupported"),
-
 		serde_json::json!(Output.Unsupported),
 	);
 
@@ -1217,13 +1121,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 	Metadata.insert(
 		String::from("RecordedReportExact"),
-
 		serde_json::json!(Output.Recorded_Report_Exact),
 	);
 
 	Metadata.insert(
 		String::from("RecordedReportFidelity"),
-
 		serde_json::json!(Output.Recorded_Report_Fidelity),
 	);
 
@@ -1236,9 +1138,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 /// # Errors
 ///
 /// Returns a message when the input fingerprint or serialization fails.
-pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
-
-	let Input = Input { Root:Root.to_path_buf() };
+pub fn Certificate_Text(
+	Root: &Path,
+	Output: &Output,
+) -> Result<String, String> {
+	let Input = Input { Root: Root.to_path_buf() };
 
 	let Key = Machine::New()
 		.Key_Of::<Domain>(&Input)
@@ -1256,7 +1160,6 @@ pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Hosted::{
 	Certificate::Invariant,
 	Derivation::{

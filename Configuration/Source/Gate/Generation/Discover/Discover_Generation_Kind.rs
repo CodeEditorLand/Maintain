@@ -8,13 +8,12 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Discover`; the parent module owns the shared
-//!   contract.
+//! - One leaf of `Gate::Generation::Discover`; the parent module owns the
+//!   shared contract.
 
 /// Which ledger section a discovered emitter belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Discover_Generation_Kind {
-
 	Generator,
 
 	Artifact,

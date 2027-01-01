@@ -29,14 +29,13 @@ use super::Contract;
 /// One fork finding.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Finding {
+	pub Severity: String,
 
-	pub Severity:String,
+	pub Code: String,
 
-	pub Code:String,
+	pub Message: String,
 
-	pub Message:String,
-
-	pub Subject:String,
+	pub Subject: String,
 }
 
 /// Scan for forked feature or capability registries outside `FeatureCore/`.
@@ -44,9 +43,8 @@ pub struct Finding {
 /// # Errors
 ///
 /// Returns a message when a source root cannot be walked or read.
-pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
-
-	let mut Out:Vec<Finding> = Vec::new();
+pub fn Registry_Forks(Root: &Path) -> Result<Vec<Finding>, String> {
+	let mut Out: Vec<Finding> = Vec::new();
 
 	let Canonical =
 		Contract::Join(Root, Contract::Canonical_Registry_Directory);
@@ -65,9 +63,7 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 
 				if Path.is_dir() {
 					if Path.starts_with(&Canonical)
-
 						|| Path.starts_with(&Scanner)
-
 					{
 						continue;
 					}
@@ -78,7 +74,6 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 				}
 
 				if Path.extension().and_then(|Each| Each.to_str()) != Some("rs")
-
 				{
 					continue;
 				}
@@ -115,12 +110,11 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 /// a registry row declaration. A `:&[FeatureRow]` slice type is only a
 /// registry table when it sits on a `const` or `static` item; a function
 /// parameter such as `FeatureMatrix::Validate`'s derived rows is not a fork.
-fn Fork_Signatures(Text:&str) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+fn Fork_Signatures(Text: &str) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Line in Text.lines() {
-		let mut Push = |Signature:&str| {
+		let mut Push = |Signature: &str| {
 			if !Out.iter().any(|Each| Each == Signature) {
 				Out.push(Signature.to_string());
 			}
@@ -137,11 +131,8 @@ fn Fork_Signatures(Text:&str) -> Vec<String> {
 		if Line.contains("const ") || Line.contains("static ") {
 			for Signature in [
 				":&[FeatureRow]",
-
 				":&[CapabilityRow]",
-
 				":&'static [FeatureRow]",
-
 				":&'static [CapabilityRow]",
 			] {
 				if Line.contains(Signature) {

@@ -30,18 +30,17 @@
 /// `bundle.externalBin` has the wrong shape, and an `Enum` conversion when the
 /// file cannot be read, parsed, serialised or written.
 pub fn Fn(
-	File:&Path,
+	File: &Path,
 
-	Product:&str,
+	Product: &str,
 
-	ID:&str,
+	ID: &str,
 
-	Version:&str,
+	Version: &str,
 
-	SidecarPath:Option<&str>,
+	SidecarPath: Option<&str>,
 ) -> Result<bool, BuildError> {
-
-	let mut Parsed:JSONValue =
+	let mut Parsed: JSONValue =
 		if File.extension().and_then(|s| s.to_str()) == Some("json5") {
 			let Data = fs::read_to_string(File)?;
 
@@ -57,7 +56,6 @@ pub fn Fn(
 	let Root = Parsed.as_object_mut().ok_or_else(|| {
 		BuildError::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
-
 			"JSON root is not an object",
 		))
 	})?;
@@ -66,7 +64,6 @@ pub fn Fn(
 	if M!(Root |> Key("version") |> Texted) != Some(Version) {
 		Root.insert(
 			"version".to_string(),
-
 			JSONValue::String(Version.to_string()),
 		);
 
@@ -77,7 +74,6 @@ pub fn Fn(
 	if M!(Root |> Key("productName") |> Texted) != Some(Product) {
 		Root.insert(
 			"productName".to_string(),
-
 			JSONValue::String(Product.to_string()),
 		);
 
@@ -88,7 +84,6 @@ pub fn Fn(
 	if M!(Root |> Key("identifier") |> Texted) != Some(ID) {
 		Root.insert(
 			"identifier".to_string(),
-
 			JSONValue::String(ID.to_string()),
 		);
 
@@ -105,7 +100,6 @@ pub fn Fn(
 				.ok_or_else(|| {
 					BuildError::IO(std::io::Error::new(
 						std::io::ErrorKind::InvalidData,
-
 						"JSON bundle is not an object",
 					))
 				})?;
@@ -117,7 +111,6 @@ pub fn Fn(
 				.ok_or_else(|| {
 					BuildError::IO(std::io::Error::new(
 						std::io::ErrorKind::InvalidData,
-
 						"JSON bundle.externalBin is not an array",
 					))
 				})?;
@@ -151,7 +144,9 @@ pub fn Fn(
 	match Modified {
 		true => {
 			let Encoded = Tabular::Record::JSON::Encode::Tabbed::Fn(&Parsed)
-				.map_err(|Cause| BuildError::IO(std::io::Error::other(Cause)))?;
+				.map_err(|Cause| {
+					BuildError::IO(std::io::Error::other(Cause))
+				})?;
 
 			Hosted::File::WriteChanged::Fn(File, &Encoded)
 				.map_err(std::io::Error::other)?;
@@ -160,7 +155,6 @@ pub fn Fn(
 
 			Report::Detail(
 				Word::Changed,
-
 				&[&format!("Dynamically configured {}", File.display())],
 			);
 		},
@@ -177,11 +171,8 @@ mod Tests {
 
 	#[test]
 	fn rewrites_large_json_document_preserving_other_fields() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-edit-json-{}",
-
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-edit-json-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -197,13 +188,9 @@ mod Tests {
 
 		std::fs::write(&File, Input).expect("config write");
 
-		assert!(matches!(
-			Fn(&File, "New", "new.id", "1.0.0", None),
+		assert!(matches!(Fn(&File, "New", "new.id", "1.0.0", None), Ok(true)));
 
-			Ok(true)
-		));
-
-		let Parsed:serde_json::Value = serde_json::from_str(
+		let Parsed: serde_json::Value = serde_json::from_str(
 			&std::fs::read_to_string(&File).expect("read config"),
 		)
 		.expect("parse config");
@@ -222,19 +209,11 @@ mod Tests {
 
 pub mod DedupeJSON;
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
 use serde_json::Value as JSONValue;
-
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;
-
 use ::BuildError::BuildError;
 
-use crate::Build::{
-	Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON,
-};
+use crate::Build::Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON;

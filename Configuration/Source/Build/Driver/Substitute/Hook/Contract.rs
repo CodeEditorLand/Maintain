@@ -27,12 +27,11 @@
 /// comments for properties and other members), or, when the boundary carries
 /// no schema rows, a stored derivation plan (lowered types as Rust structs
 /// plus operation doc comments).
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	let Boundaries =
 		M!(Store::Interface::Boundary::Read(&Context.Knowledge) |> Default);
 
-	let Schema_IDs:Vec<String> = M!(Boundaries
+	let Schema_IDs: Vec<String> = M!(Boundaries
 		.iter()
 		.find(|Each| Each.Service == Context.Service)
 		.map(|Each| Each.Schemas.clone())
@@ -40,13 +39,13 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let All_Schemas = M!(::Generator::Fact::Read::Fn(&Context.Knowledge, "schemas", Store::Contract::Schema::Read) |> Default);
 
-	let Own:Vec<&Store::Contract::Schema::Type> = All_Schemas
+	let Own: Vec<&Store::Contract::Schema::Type> = All_Schemas
 		.iter()
 		.filter(|Each| Schema_IDs.iter().any(|ID| ID == &Each.ID))
 		.collect();
 
 	if !Own.is_empty() {
-		let Members_Count:usize =
+		let Members_Count: usize =
 			Own.iter().map(|Each| Each.Members.len()).sum();
 
 		let mut Header = Hosted::Text::Builder::TextBuilderRow::New();
@@ -57,20 +56,19 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		Header.Line(&format!(
 			"// from boundary schemas: {} schema(s), {Members_Count} member(s)",
-
 			Own.len()
 		));
 
-		let mut Traits:Vec<TokenStream> = Vec::new();
+		let mut Traits: Vec<TokenStream> = Vec::new();
 
 		for Each in &Own {
 			let Trait_Name = format_ident!("{}", Each.Name);
 
-			let mut Seen:Vec<String> = Vec::new();
+			let mut Seen: Vec<String> = Vec::new();
 
-			let mut Notes:Vec<TokenStream> = Vec::new();
+			let mut Notes: Vec<TokenStream> = Vec::new();
 
-			let mut Methods:Vec<TokenStream> = Vec::new();
+			let mut Methods: Vec<TokenStream> = Vec::new();
 
 			for Member in &Each.Members {
 				if !Visible(Member) {
@@ -91,7 +89,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						let Note = format!(
 							" {}",
-
 							Member
 								.Signature
 								.chars()
@@ -114,9 +111,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 						let Note = format!(
 							" property {}: {}",
-
 							Name,
-
 							Member
 								.Signature
 								.chars()
@@ -149,13 +144,13 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		Write_Contract(Context, &Out)?;
 
 		return Ok(Outcome {
-			Command:String::from("Schema::Members"),
+			Command: String::from("Schema::Members"),
 
-			Digest:Projective::File::Digest_Of::Fn(&Out),
+			Digest: Projective::File::Digest_Of::Fn(&Out),
 
-			Gate:String::from("boundary schemas present"),
+			Gate: String::from("boundary schemas present"),
 
-			Receipt:String::new(),
+			Receipt: String::new(),
 		});
 	}
 
@@ -170,7 +165,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		.find(|Each| Declares_Symbol(&Each.Text, &Context.Symbol))
 		.or_else(|| Plans.iter().find(|Each| Each.ID == "Editor"))
 		.or_else(|| Plans.iter().find(|Each| Carries_Types(&Each.Text)))
-
 	{
 		Some(Plan) => Plan,
 
@@ -179,7 +173,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				"contract refused: no stored plan declares `{}` in Module.Type \
 				 (plans: {})",
 				Context.Symbol,
-
 				Plans
 					.iter()
 					.map(|Each| Each.ID.as_str())
@@ -189,7 +182,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		},
 	};
 
-	let Value:serde_json::Value = M!((serde_json::from_str(&Plan.Text)) |> Context("contract refused: plan text"))?;
+	let Value: serde_json::Value = M!((serde_json::from_str(&Plan.Text)) |> Context("contract refused: plan text"))?;
 
 	let Types = M!(Value
 		.pointer("/Module/Type")
@@ -200,7 +193,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	if Types.is_empty() {
 		return Err(format!(
 			"contract refused: plan `{}` carries no Module.Type",
-
 			Plan.ID
 		));
 	}
@@ -217,21 +209,21 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	Header.Line(&format!("// boundary schemas: {Schemas}"));
 
-	let mut Types_Tokens:Vec<TokenStream> = Vec::new();
+	let mut Types_Tokens: Vec<TokenStream> = Vec::new();
 
 	for One in &Types {
 		let Name = M!(Texted(One, "Name", ""));
 
 		let Struct_Name = format_ident!("{}", Name);
 
-		let mut Fields:Vec<TokenStream> = Vec::new();
+		let mut Fields: Vec<TokenStream> = Vec::new();
 
 		for Field in M!(One |> Key("Field") |> Listed |> Clone |> Default) {
 			let Field_Name = M!(Texted(Field, "Name", ""));
 
 			let Field_Ident = format_ident!("{}", Field_Name);
 
-			let Field_Type:TokenStream =
+			let Field_Type: TokenStream =
 				Rust_Type(M!(Texted(Field, "Type", "String")))
 					.parse()
 					.map_err(|Cause| {
@@ -246,14 +238,13 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 			});
 		}
 
-		let mut Operations:Vec<TokenStream> = Vec::new();
+		let mut Operations: Vec<TokenStream> = Vec::new();
 
 		for Operation in M!(One
 			|> Key("Operation")
 			|> Listed
 			|> Clone
 			|> Default)
-
 		{
 			let Operation_Name = M!(Texted(Operation, "Name", ""));
 
@@ -272,26 +263,24 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Out = Hosted::Code::Pretty::Fn(
 		quote! { #(#Types_Tokens)* },
-
 		&Header.Finish(),
 	);
 
 	Write_Contract(Context, &Out)?;
 
 	Ok(Outcome {
-		Command:String::from("Contract::Derive"),
+		Command: String::from("Contract::Derive"),
 
-		Digest:Projective::File::Digest_Of::Fn(&Out),
+		Digest: Projective::File::Digest_Of::Fn(&Out),
 
-		Gate:format!("plan {} present", Plan.ID),
+		Gate: format!("plan {} present", Plan.ID),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 /// Whether one plan's `Module.Type` array declares a type named `Symbol`.
-fn Declares_Symbol(Text:&str, Symbol:&str) -> bool {
-
+fn Declares_Symbol(Text: &str, Symbol: &str) -> bool {
 	let Ok(Value) = serde_json::from_str::<serde_json::Value>(Text) else {
 		return false;
 	};
@@ -308,8 +297,7 @@ fn Declares_Symbol(Text:&str, Symbol:&str) -> bool {
 }
 
 /// Whether one plan carries at least one `Module.Type` entry.
-fn Carries_Types(Text:&str) -> bool {
-
+fn Carries_Types(Text: &str) -> bool {
 	let Ok(Value) = serde_json::from_str::<serde_json::Value>(Text) else {
 		return false;
 	};
@@ -336,7 +324,6 @@ mod Tests {
 
 		assert!(Declares_Symbol(
 			r#"{"Module":{"Type":[{"Name":"Range"},{"Name":"Position"}]}}"#,
-
 			"Range"
 		));
 
@@ -349,24 +336,16 @@ mod Tests {
 }
 
 use proc_macro2::TokenStream;
-
-use quote::{
-	format_ident,
-	quote,
-};
+use quote::{format_ident, quote};
 
 use crate::Build::Driver::{
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 	Substitute::{
 		Contract::{
 			Context::ContractContextRowType as Context,
 			Producer::Const as Producer,
 		},
-		Hook::{
-			Lower::Fn as Lower,
-		},
+		Hook::Lower::Fn as Lower,
 		Render::{
 			Ident::Fn as Ident,
 			Member_Name::Fn as Member_Name,
@@ -376,5 +355,4 @@ use crate::Build::Driver::{
 		},
 	},
 };
-
 use self::Fn as Contract;

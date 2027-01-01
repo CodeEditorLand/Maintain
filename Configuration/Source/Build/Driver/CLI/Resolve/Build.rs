@@ -2,32 +2,30 @@
 
 /// Build one profile.
 pub(crate) fn Fn(
-	Argument:&BuildArgumentRow,
+	Argument: &BuildArgumentRow,
 
-	Name:&str,
+	Name: &str,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	With_Supplied_Environment(Argument, Name, Config, DryRun, &[])
 }
 
 /// Build one profile with an explicit variant shell environment
 /// (`--Variant/--Flavor`) supplied by the shell-variant resolver.
 pub(crate) fn With_Supplied_Environment(
-	Argument:&BuildArgumentRow,
+	Argument: &BuildArgumentRow,
 
-	Name:&str,
+	Name: &str,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Supplied:&[(String, String)],
+	Supplied: &[(String, String)],
 ) -> ErrorResultType<()> {
-
 	// `Build::Resolution::Plan` is the one resolver: it follows the profile
 	// alias, selects the `-reactor` variation, resolves the Route row, the
 	// Decision row, the canonical features, Air features, icon and output
@@ -38,7 +36,6 @@ pub(crate) fn With_Supplied_Environment(
 		&& (Argument.PackageRoot.is_some()
 			|| Argument.BuiltRoot.is_some()
 			|| Argument.ExePath.is_some())
-
 	{
 		return Err(RuntimeErrorEnum::Refused(String::from(
 			"--PackageRoot, --BuiltRoot and --ExePath require --Package",
@@ -46,13 +43,13 @@ pub(crate) fn With_Supplied_Environment(
 	}
 
 	let Package_Request = crate::Build::Package::Stage::Request {
-		Requested:Argument.Package,
+		Requested: Argument.Package,
 
-		Package_Root:Argument.PackageRoot.clone(),
+		Package_Root: Argument.PackageRoot.clone(),
 
-		Built_Root:Argument.BuiltRoot.clone(),
+		Built_Root: Argument.BuiltRoot.clone(),
 
-		Exe_Path:Argument.ExePath.clone(),
+		Exe_Path: Argument.ExePath.clone(),
 	};
 
 	let mut Plan_Overrides = Argument.EnvironmentOverride.clone();
@@ -75,13 +72,9 @@ pub(crate) fn With_Supplied_Environment(
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,
-
 		Name,
-
 		&Plan_Overrides,
-
 		Supplied,
-
 		Config,
 	)?;
 
@@ -94,16 +87,13 @@ pub(crate) fn With_Supplied_Environment(
 	// Print the build header and the Route row.
 	crate::Configuration::Profile::CLI::Present::Header::Fn(
 		"Build",
-
 		&Plan.Profile,
-
 		Entry,
 	);
 
 	if let Some(Row) = &Context.Route {
 		println!(
 			"Route: {}",
-
 			crate::Build::Resolution::Route::Output::Summary::Fn(Row)
 		);
 	}
@@ -114,13 +104,9 @@ pub(crate) fn With_Supplied_Environment(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 			Entry,
-
 			Config,
-
 			Argument.MergeEnvironment,
-
 			&Argument.EnvironmentOverride,
-
 			Relevant,
 		);
 
@@ -140,13 +126,9 @@ pub(crate) fn With_Supplied_Environment(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
 			EnvironmentVariables,
-
 			&Argument.Workbench,
-
 			&Argument.NodeVersion,
-
 			&Argument.Environment,
-
 			&Argument.Dependency,
 		);
 
@@ -156,9 +138,7 @@ pub(crate) fn With_Supplied_Environment(
 	// supplied.
 	Featureless_Defaults(
 		&Resolved,
-
 		Entry.Features.is_some(),
-
 		&mut EnvironmentVariables,
 	);
 
@@ -178,16 +158,15 @@ pub(crate) fn With_Supplied_Environment(
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty());
 
-	let Node_Triple =
-		::BuildTarget::Detect::Fn().map_err(|Cause| {
-			RuntimeErrorEnum::Refused(format!("cannot detect target triple: {Cause}"))
-		})?;
+	let Node_Triple = ::BuildTarget::Detect::Fn().map_err(|Cause| {
+		RuntimeErrorEnum::Refused(format!(
+			"cannot detect target triple: {Cause}"
+		))
+	})?;
 
 	match ::BuildTarget::Node::Resolve::Fn(
 		&LandRoot,
-
 		&Node_Triple,
-
 		Requested_Node_Version.as_deref(),
 	) {
 		Ok(Version) => {
@@ -196,7 +175,6 @@ pub(crate) fn With_Supplied_Environment(
 
 		Err(Cause) => {
 			if !(Web_Shell || Server_Shell) || Requested_Node_Version.is_some()
-
 			{
 				return Err(RuntimeErrorEnum::Refused(Cause));
 			}
@@ -237,9 +215,7 @@ pub(crate) fn With_Supplied_Environment(
 
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Resolved,
-
 		Plan.Release,
-
 		&mut EnvironmentVariables,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
@@ -255,7 +231,7 @@ pub(crate) fn With_Supplied_Environment(
 	});
 
 	if !Tier_Features.is_empty() {
-		let mut Published:Vec<String> = EnvironmentVariables
+		let mut Published: Vec<String> = EnvironmentVariables
 			.get("CargoFeatures")
 			.map(|Each| {
 				Each.split(',')
@@ -278,7 +254,6 @@ pub(crate) fn With_Supplied_Environment(
 
 	println!(
 		"Decision: {}",
-
 		crate::Build::Contract::Decision::Summary::Fn(&Context.Decision)
 	);
 
@@ -301,11 +276,8 @@ pub(crate) fn With_Supplied_Environment(
 		if let Some(Row) = &Context.Route {
 			crate::Build::Driver::Verify::Fn(
 				&LandRoot,
-
 				&Resolved,
-
 				Row,
-
 				&EnvironmentVariables,
 			)?;
 		}
@@ -316,7 +288,7 @@ pub(crate) fn With_Supplied_Environment(
 	// profile without features has no host, so no desired row is resolved.
 	let Workbench = M!(Entry.Workbench.clone() |> Default);
 
-	let mut Pairs:Vec<(String, bool)> = M!(Entry
+	let mut Pairs: Vec<(String, bool)> = M!(Entry
 		.Features
 		.as_ref()
 		.map(|Each| {
@@ -357,27 +329,22 @@ pub(crate) fn With_Supplied_Environment(
 	// never writes the store.
 	match (DryRun, &Wanted) {
 		(true, Some(Row)) => {
-			let Required:Vec<&str> =
+			let Required: Vec<&str> =
 				Row.Required.iter().map(|Each| Each.as_str()).collect();
 
-			let Forbidden:Vec<&str> =
+			let Forbidden: Vec<&str> =
 				Row.Forbidden.iter().map(|Each| Each.as_str()).collect();
 
 			println!(
 				"constraint Host={} Required=[{}] Forbidden=[{}]",
-
 				Row.Host,
-
 				Required.join(", "),
-
 				Forbidden.join(", ")
 			);
 
 			match Store::Contract::Selection::Derive::Fn(
 				&Row,
-
 				&Store::Contract::Composition::Defaults(),
-
 				&Store::Contract::Capability::Defaults(),
 			) {
 				Ok(Selection) => {
@@ -386,25 +353,19 @@ pub(crate) fn With_Supplied_Environment(
 					match Store::Workflow::Port::Defaults()
 						.into_iter()
 						.find(|Each| Each.ID == "Procedure/Export")
-
 					{
 						Some(ExportPort) => {
 							let Input =
 								Projective::File::Digest_Of::Fn(&format!(
 									"{}|{}|{}",
-
 									Row.Host,
-
 									Row.Required.join(","),
-
 									Selection.Composition
 								));
 
 							match Store::Workflow::Procedure::Plan::Fn(
 								&ExportPort,
-
 								&Resolved,
-
 								&Input,
 							) {
 								Ok(Steps) => {
@@ -416,17 +377,12 @@ pub(crate) fn With_Supplied_Environment(
 
 									for (Index, Step) in
 										Steps.iter().enumerate()
-
 									{
 										println!(
 											"export step {}/{} {} digest={}",
-
 											Index + 1,
-
 											Steps.len(),
-
 											Step.ID,
-
 											&Step.Digest[..12]
 										);
 									}
@@ -495,7 +451,6 @@ pub(crate) fn With_Supplied_Environment(
 
 		crate::Configuration::Profile::CLI::Present::Print::Fn(
 			&EnvironmentVariables,
-
 			"  ",
 		);
 	}
@@ -525,9 +480,7 @@ pub(crate) fn With_Supplied_Environment(
 
 			let Selection = Store::Contract::Selection::Derive::Fn(
 				Row,
-
 				&Store::Contract::Composition::Defaults(),
-
 				&Store::Contract::Capability::Defaults(),
 			)
 			.map_err(|Cause| {
@@ -548,19 +501,14 @@ pub(crate) fn With_Supplied_Environment(
 
 			let Input = Projective::File::Digest_Of::Fn(&format!(
 				"{}|{}|{}",
-
 				Row.Host,
-
 				Row.Required.join(","),
-
 				Selection.Composition
 			));
 
 			let Plan = Store::Workflow::Procedure::Plan::Fn(
 				&ExportPort,
-
 				&Resolved,
-
 				&Input,
 			)
 			.map_err(|Cause| {
@@ -607,23 +555,19 @@ pub(crate) fn With_Supplied_Environment(
 
 			crate::Build::Driver::Procedure::Finish::Fn(
 				&Knowledge,
-
 				&Steps,
-
 				Outcome,
-
 				!crate::Build::Driver::Export::Store::Absent::Fn(&Knowledge),
-
 				&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
-					Name:"export",
+					Name: "export",
 
-					Procedure:"Procedure/Export",
+					Procedure: "Procedure/Export",
 
-					Receipt_Prefix:&Resolved,
+					Receipt_Prefix: &Resolved,
 
-					Subject:&Resolved,
+					Subject: &Resolved,
 
-					Scope:&format!("profile {Resolved}"),
+					Scope: &format!("profile {Resolved}"),
 				},
 			)?;
 
@@ -643,11 +587,8 @@ pub(crate) fn With_Supplied_Environment(
 		if Package_Request.Requested {
 			crate::Build::Package::Stage::Stage_Package(
 				&LandRoot,
-
 				&Context.Plan,
-
 				&EnvironmentVariables,
-
 				&Package_Request,
 			)
 			.map_err(RuntimeErrorEnum::Refused)?;
@@ -667,17 +608,11 @@ pub(crate) fn With_Supplied_Environment(
 		if crate::Build::Coordinator::Requested() {
 			if let Some(Outcome) = crate::Build::Coordinator::Run_Legacy(
 				&LandRoot,
-
 				&Context.Plan,
-
 				&Resolved,
-
 				Config,
-
 				&EnvironmentVariables,
-
 				&Argument.BuildArgs,
-
 				&Package_Request,
 			) {
 				return Outcome;
@@ -691,38 +626,35 @@ pub(crate) fn With_Supplied_Environment(
 	// bodies as the former hand-ordered Prepare -> Execute -> Size sequence).
 	let Stages = crate::Build::Order::Stages(
 		crate::Build::Order::Pipeline::Legacy,
-
 		None,
 	)
 	.map_err(|Why| RuntimeErrorEnum::Refused(format!("build order: {Why}")))?;
 
 	for Stage in Stages {
 		match Stage.ID.as_str() {
-			crate::Build::Order::Stage_Prepare => Prepare(&EnvironmentVariables)?,
+			crate::Build::Order::Stage_Prepare => {
+				Prepare(&EnvironmentVariables)?
+			},
 
 			crate::Build::Order::Stage_Execute => {
 				Execute(
 					&Resolved,
-
 					Config,
-
 					&EnvironmentVariables,
-
 					&Argument.BuildArgs,
 				)?
 			},
 
-			crate::Build::Order::Stage_Size => Size(&Resolved, &EnvironmentVariables),
+			crate::Build::Order::Stage_Size => {
+				Size(&Resolved, &EnvironmentVariables)
+			},
 
 			crate::Build::Order::Stage_Package => {
 				if Package_Request.Requested {
 					crate::Build::Package::Stage::Stage_Package(
 						&LandRoot,
-
 						&Context.Plan,
-
 						&EnvironmentVariables,
-
 						&Package_Request,
 					)
 					.map_err(RuntimeErrorEnum::Refused)?;
@@ -740,10 +672,7 @@ pub(crate) fn With_Supplied_Environment(
 	Ok(())
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
 	Build::Driver::CLI::{
@@ -752,23 +681,16 @@ use crate::{
 			Relevant::Fn as Relevant,
 		},
 		Producer::Rest_Producer::ProducerRest_Producer as Rest_Producer,
-		Resolve::{
-			Route_Show::Fn as Route_Show,
-		},
-		Size::{
-			Size::Fn as Size,
-		},
+		Resolve::Route_Show::Fn as Route_Show,
+		Size::Size::Fn as Size,
 		Stage::{
 			Execute::Fn as Execute,
 			Prepare::Fn as Prepare,
 			Server::Fn as Server,
 		},
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as Build;

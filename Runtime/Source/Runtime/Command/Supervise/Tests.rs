@@ -4,24 +4,22 @@ use super::*;
 
 /// A small deterministic policy for the decision tests.
 fn Bounds() -> Policy::Struct {
-
 	Policy::Struct {
-		Debounce:Duration::from_millis(300),
+		Debounce: Duration::from_millis(300),
 
-		Poll:Duration::from_millis(50),
+		Poll: Duration::from_millis(50),
 
-		Cooldown:Duration::from_millis(500),
+		Cooldown: Duration::from_millis(500),
 
-		StopTimeout:Duration::from_secs(2),
+		StopTimeout: Duration::from_secs(2),
 
-		MaxRestarts:2,
+		MaxRestarts: 2,
 	}
 }
 
 /// A burst of changes restarts once, only after the quiet period.
 #[test]
 fn DebouncesABurstUntilQuiet() {
-
 	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 0);
@@ -30,43 +28,34 @@ fn DebouncesABurstUntilQuiet() {
 
 	assert_eq!(
 		State.Observe(1, Base + Duration::from_millis(100)),
-
 		Decision::Action::Wait
 	);
 
 	assert_eq!(
 		State.Observe(1, Base + Duration::from_millis(350)),
-
 		Decision::Action::Wait,
-
 		"the debounce has not elapsed since the change"
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(400)),
-
 		Decision::Action::Wait,
-
 		"a newer generation resets the debounce"
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(699)),
-
 		Decision::Action::Wait
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(700)),
-
 		Decision::Action::Restart
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(750)),
-
 		Decision::Action::Wait,
-
 		"one restart per change batch"
 	);
 }
@@ -74,7 +63,6 @@ fn DebouncesABurstUntilQuiet() {
 /// A quiet generation never restarts, however long the child runs.
 #[test]
 fn AQuietGenerationNeverRestarts() {
-
 	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 7);
@@ -83,7 +71,6 @@ fn AQuietGenerationNeverRestarts() {
 
 	assert_eq!(
 		State.Observe(7, Base + Duration::from_secs(60)),
-
 		Decision::Action::Wait
 	);
 }
@@ -91,7 +78,6 @@ fn AQuietGenerationNeverRestarts() {
 /// The cooldown separates two restarts even when changes keep arriving.
 #[test]
 fn CooldownSeparatesRestarts() {
-
 	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 0);
@@ -100,27 +86,22 @@ fn CooldownSeparatesRestarts() {
 
 	assert_eq!(
 		State.Observe(1, Base + Duration::from_millis(300)),
-
 		Decision::Action::Restart
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(350)),
-
 		Decision::Action::Wait
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(650)),
-
 		Decision::Action::Wait,
-
 		"the cooldown is measured from the last restart"
 	);
 
 	assert_eq!(
 		State.Observe(2, Base + Duration::from_millis(800)),
-
 		Decision::Action::Restart
 	);
 }
@@ -128,7 +109,6 @@ fn CooldownSeparatesRestarts() {
 /// The restart budget is bounded: after the cap the current child is kept.
 #[test]
 fn RestartBudgetIsBounded() {
-
 	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 0);
@@ -172,7 +152,6 @@ fn RestartBudgetIsBounded() {
 /// and never restarted.
 #[test]
 fn Supervises_A_Child_That_Exits_On_Its_Own() {
-
 	use std::sync::atomic::AtomicU64;
 
 	let Generation = AtomicU64::new(0);
@@ -190,14 +169,13 @@ fn Supervises_A_Child_That_Exits_On_Its_Own() {
 
 		Hosted::Process::Spawn::Live(
 			&Specification,
-
 			Hosted::Platform::Process::Policy::Owned,
-
 			None,
 		)
 	};
 
-	let Outcome = Fn(Spawn, &Generation, &Policy).expect("supervise natural exit");
+	let Outcome =
+		Fn(Spawn, &Generation, &Policy).expect("supervise natural exit");
 
 	assert_eq!(Outcome.ExitCode, Some(0));
 

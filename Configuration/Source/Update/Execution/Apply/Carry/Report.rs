@@ -1,8 +1,7 @@
 //! # Update::Execution::Apply::Carry::Report: Print what the run did, and what it could not.
 
 /// Print what the run did, and what it could not.
-pub(crate) fn Fn(Out:&Outcome::RunOutcomeRowType) {
-
+pub(crate) fn Fn(Out: &Outcome::RunOutcomeRowType) {
 	let Failed = match &Out.Failed {
 		Some(Label) => Label.as_str(),
 
@@ -11,13 +10,9 @@ pub(crate) fn Fn(Out:&Outcome::RunOutcomeRowType) {
 
 	println!(
 		"ran {}\twritten {}\tskipped {}\tfailed {}",
-
 		Out.Ran.len(),
-
 		Out.Written.len(),
-
 		Out.Skipped.len(),
-
 		Failed
 	);
 
@@ -28,7 +23,4 @@ pub(crate) fn Fn(Out:&Outcome::RunOutcomeRowType) {
 
 use ::Manifest::Kind;
 
-use crate::Update::Planning::Plan::{
-	Run::Outcome,
-	PlanningPlanRow,
-};
+use crate::Update::Planning::Plan::{PlanningPlanRow, Run::Outcome};

@@ -11,9 +11,9 @@
 //!   skips `Full` (the `Rest WorkbenchBundle` invocation plus manifest
 //!   validation) and returns the validated manifest digest. When the marker
 //!   matches but output files or the manifest are missing or altered, restores
-//!   them from the content-addressed objects (`Outputs::Restore`) and returns the
-//!   re-validated manifest digest; otherwise runs `Full` unchanged and records
-//!   the marker and objects on success.
+//!   them from the content-addressed objects (`Outputs::Restore`) and returns
+//!   the re-validated manifest digest; otherwise runs `Full` unchanged and
+//!   records the marker and objects on success.
 //! - `MUST` leave the default (env unset) path byte-identical: `Run::Fn` calls
 //!   `Full` directly without reading or writing the cache or hashing inputs.
 //! - `MUST` never fail a build because cache I/O failed: a missing, malformed
@@ -23,18 +23,19 @@
 //!   never a build failure.
 //! - Cache location: `Hosted::Cache::Layout::Resolve(workspace, Kind::Bundle)`:
 //!   `LAND_REACTOR_BUNDLE_CACHE` when set (absolute or relative to the
-//!   workspace root), else `<Hosted::Cache::Shared::Root>/bundle-cache`
-//!   (the shared main-checkout `Target/build-reactor/bundle-cache`, overridden
-//!   by `LAND_REACTOR_BUNDLE_CACHE` or `LAND_SHARED_CACHE`); one typed
+//!   workspace root), else `<Hosted::Cache::Shared::Root>/bundle-cache` (the
+//!   shared main-checkout `Target/build-reactor/bundle-cache`, overridden by
+//!   `LAND_REACTOR_BUNDLE_CACHE` or `LAND_SHARED_CACHE`); one typed
 //!   `Hosted::Cache::Manager` entry per fingerprint lives under
 //!   `entries/maintain-bundle/...` (namespace `maintain-bundle`, name and
 //!   source the fingerprint, producer `FORMAT`), replaced atomically through
 //!   the manager, and output bytes live under `objects/<sha256>` through the
 //!   shared `Hosted::Cache::Object` owner.
-//! - Collection uses the shared `Hosted::Cache::Collect::Run` policy to keep the
-//!   just-recorded entry and at most `LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS`
-//!   (default 8, `0` unbounded) newest records, sweep orphan `objects/` entries
-//!   and prune only stale `.land-cache-*` / atomic-write temp files older than
+//! - Collection uses the shared `Hosted::Cache::Collect::Run` policy to keep
+//!   the just-recorded entry and at most
+//!   `LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS` (default 8, `0` unbounded) newest
+//!   records, sweep orphan `objects/` entries and prune only stale
+//!   `.land-cache-*` / atomic-write temp files older than
 //!   `LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS` (default 300 s).
 //! - Traces: with `LAND_REACTOR_BUILD=1`, one `[land-reactor-build]
 //!   bundle-cache ...` line per decision (hit, repair, miss, skip, gc) to

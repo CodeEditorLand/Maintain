@@ -11,22 +11,23 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Inline single-use Rust `let` bindings across a tree.
-pub fn Fn(Argument: ::CLIEliminate::CLIEliminateCLIEliminate) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Argument: ::CLIEliminate::CLIEliminateCLIEliminate,
+) -> ErrorResultType<()> {
 	::CLIEliminate::Run::Fn(&::CLIEliminate::CLIEliminateCLIEliminate {
-		DryRun:Argument.DryRun,
+		DryRun: Argument.DryRun,
 
-		Glob:Argument.Glob,
+		Glob: Argument.Glob,
 
-		InlineComments:Argument.InlineComments,
+		InlineComments: Argument.InlineComments,
 
-		MaxSize:Argument.MaxSize,
+		MaxSize: Argument.MaxSize,
 
-		Path:Argument.Path,
+		Path: Argument.Path,
 
-		Reformat:Argument.Reformat,
+		Reformat: Argument.Reformat,
 
-		Verbose:Argument.Verbose,
+		Verbose: Argument.Verbose,
 	})
 }
 

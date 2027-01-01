@@ -26,8 +26,8 @@
 //! - `Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections`: every stage
 //!   id resolves through `Stage::From_ID` and unknown ids resolve to `None`.
 //! - `Report_Savings_And_JSONL_Use_Shared_Metrics_Owner`: report savings and
-//!   JSONL delegate to the shared `Performance::Metrics` aggregation/line
-//!   owner and carry the bypass flag.
+//!   JSONL delegate to the shared `Performance::Metrics` aggregation/line owner
+//!   and carry the bypass flag.
 //! - `Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs`: an
 //!   incremental checkpoint hit resumes without running the body; a full bypass
 //!   run records `Bypass=true`, `uncached`/`cache-disabled`, runs the body and
@@ -40,55 +40,38 @@
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 
-fn Test_Digests(_Root:&Path, Node:Stage) -> Option<Checkpoint::Digests> {
-
+fn Test_Digests(_Root: &Path, Node: Stage) -> Option<Checkpoint::Digests> {
 	let Configuration = Checkpoint::Configuration_Digest(
 		Node.Checkpoint_Key(),
-
 		&[("stage", Node.ID()), ("test", "1")],
 	);
 
 	Some(Checkpoint::Digests::New(
 		"test-input",
-
 		"test-owner",
-
 		&format!("Test.Pipeline.{}@1", Node.ID()),
-
 		&Configuration,
 	))
 }
 
 #[test]
 fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
-
 	let Regenerate =
 		Plan(Path::new("."), Selection::Regenerate).expect("regenerate plan");
 
 	assert_eq!(
 		Regenerate,
-
 		vec![
 			Stage::RestInspectFact,
-
 			Stage::OrderCheck,
-
 			Stage::Facts,
-
 			Stage::Codegen,
-
 			Stage::Derivations,
-
 			Stage::StateAuthorityPublish,
-
 			Stage::Provenance,
-
 			Stage::StoreCompact,
-
 			Stage::Gate,
-
 			Stage::Implementation,
-
 			Stage::Manual,
 		]
 	);
@@ -97,24 +80,15 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 
 	assert_eq!(
 		Build,
-
 		vec![
 			Stage::OrderCheck,
-
 			Stage::Facts,
-
 			Stage::Codegen,
-
 			Stage::Derivations,
-
 			Stage::StateAuthorityPublish,
-
 			Stage::Provenance,
-
 			Stage::RegistryProjectionPublish,
-
 			Stage::Integrality,
-
 			Stage::Gate,
 		]
 	);
@@ -125,11 +99,8 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 				if let Some(At) = Ordered.iter().position(|Each| Each == Dep) {
 					assert!(
 						At < Index,
-
 						"{} must run before {}",
-
 						Dep.ID(),
-
 						Node.ID()
 					);
 				}
@@ -139,9 +110,7 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 
 	let Tail = super::Order_Stages(&[
 		Stage::Manual,
-
 		Stage::Implementation,
-
 		Stage::Gate,
 	])
 	.expect("dependency-ordered subset");
@@ -151,10 +120,9 @@ fn Pipeline_Plan_Is_Acyclic_And_Ordered() {
 
 #[test]
 fn Every_Stage_Declares_Semantic_Identity() {
+	let mut IDs: Vec<&str> = Vec::new();
 
-	let mut IDs:Vec<&str> = Vec::new();
-
-	let mut Keys:Vec<&str> = Vec::new();
+	let mut Keys: Vec<&str> = Vec::new();
 
 	for (Index, Node) in Stage::All().iter().enumerate() {
 		assert_eq!(Node.Order() as usize, Index + 1);
@@ -188,11 +156,8 @@ fn Every_Stage_Declares_Semantic_Identity() {
 		for Dep in Node.Dependencies() {
 			assert!(
 				Stage::All().contains(Dep),
-
 				"{} names unknown dependency {}",
-
 				Node.ID(),
-
 				Dep.ID()
 			);
 		}
@@ -201,12 +166,10 @@ fn Every_Stage_Declares_Semantic_Identity() {
 
 #[test]
 fn Affected_Selects_Producers_And_Transitive_Dependents() {
-
 	let Root = Path::new(".");
 
 	let Manual = Affected(
 		Root,
-
 		&[String::from("Element/Maintain/Manual/Source/Run.rs")],
 	)
 	.expect("manual affected");
@@ -215,7 +178,6 @@ fn Affected_Selects_Producers_And_Transitive_Dependents() {
 
 	for Path in [
 		"Element/Maintain/Configuration/Source/Manual/Catalog.rs",
-
 		"Element/Maintain/Configuration/Source/Manual/Run.rs",
 	] {
 		let Manual = Affected(Root, &[String::from(Path)])
@@ -226,7 +188,6 @@ fn Affected_Selects_Producers_And_Transitive_Dependents() {
 
 	let Codegen = Affected(
 		Root,
-
 		&[String::from(
 			"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
 		)],
@@ -264,7 +225,6 @@ fn Affected_Selects_Producers_And_Transitive_Dependents() {
 
 #[test]
 fn Resume_Skips_Completed_Stages_And_Runs_From_The_Failure() {
-
 	let _Serial = Serial();
 
 	let Temp = Temp::Create("pipeline-resume");
@@ -275,7 +235,7 @@ fn Resume_Skips_Completed_Stages_And_Runs_From_The_Failure() {
 
 	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("1"));
 
-	let mut Calls:Vec<Stage> = Vec::new();
+	let mut Calls: Vec<Stage> = Vec::new();
 
 	let First =
 		Run_With(Root, Selection::Build, Test_Digests, |Node, _Root| {
@@ -292,7 +252,7 @@ fn Resume_Skips_Completed_Stages_And_Runs_From_The_Failure() {
 
 	assert_eq!(Calls, Plan(Root, Selection::Build).expect("build plan"));
 
-	let mut Second_Calls:Vec<Stage> = Vec::new();
+	let mut Second_Calls: Vec<Stage> = Vec::new();
 
 	let Second =
 		Run_With(Root, Selection::Build, Test_Digests, |Node, _Root| {
@@ -308,7 +268,6 @@ fn Resume_Skips_Completed_Stages_And_Runs_From_The_Failure() {
 
 	assert_eq!(
 		Second.Resumed().len(),
-
 		Plan(Root, Selection::Build).expect("build plan").len() - 1
 	);
 
@@ -322,7 +281,6 @@ fn Resume_Skips_Completed_Stages_And_Runs_From_The_Failure() {
 
 #[test]
 fn Disabled_Cache_Runs_Every_Stage_And_Records_No_Checkpoint() {
-
 	let _Serial = Serial();
 
 	let Temp = Temp::Create("pipeline-disabled");
@@ -333,7 +291,7 @@ fn Disabled_Cache_Runs_Every_Stage_And_Records_No_Checkpoint() {
 
 	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("0"));
 
-	let mut Calls:Vec<Stage> = Vec::new();
+	let mut Calls: Vec<Stage> = Vec::new();
 
 	let Report =
 		Run_With(Root, Selection::Regenerate, Test_Digests, |Node, _Root| {
@@ -345,7 +303,6 @@ fn Disabled_Cache_Runs_Every_Stage_And_Records_No_Checkpoint() {
 
 	assert_eq!(
 		Calls,
-
 		Plan(Root, Selection::Regenerate).expect("regenerate plan")
 	);
 
@@ -355,32 +312,25 @@ fn Disabled_Cache_Runs_Every_Stage_And_Records_No_Checkpoint() {
 
 	let Configuration = Checkpoint::Configuration_Digest(
 		Stage::Gate.Checkpoint_Key(),
-
 		&[("stage", Stage::Gate.ID()), ("test", "1")],
 	);
 
 	let Digests = Checkpoint::Digests::New(
 		"test-input",
-
 		"test-owner",
-
 		&format!("Test.Pipeline.{}@1", Stage::Gate.ID()),
-
 		&Configuration,
 	);
 
 	assert!(!Checkpoint::Is_Current(
 		Root,
-
 		Stage::Gate.Checkpoint_Key(),
-
 		&Digests
 	));
 }
 
 #[test]
 fn Run_Stages_Runs_An_Affected_Subset_In_Dag_Order() {
-
 	let _Serial = Serial();
 
 	let Temp = Temp::Create("pipeline-subset");
@@ -391,15 +341,12 @@ fn Run_Stages_Runs_An_Affected_Subset_In_Dag_Order() {
 
 	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("0"));
 
-	let mut Calls:Vec<Stage> = Vec::new();
+	let mut Calls: Vec<Stage> = Vec::new();
 
 	let Report = super::Run_Stages_With(
 		Root,
-
 		&[Stage::Manual, Stage::Implementation],
-
 		Test_Digests,
-
 		|Node, _Root| {
 			Calls.push(Node);
 
@@ -417,7 +364,6 @@ fn Run_Stages_Runs_An_Affected_Subset_In_Dag_Order() {
 
 #[test]
 fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
-
 	let Build = Plan(Path::new("."), Selection::Build).expect("build plan");
 
 	let Regenerate =
@@ -425,17 +371,11 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 
 	let Common = [
 		Stage::OrderCheck,
-
 		Stage::Facts,
-
 		Stage::Codegen,
-
 		Stage::Derivations,
-
 		Stage::StateAuthorityPublish,
-
 		Stage::Provenance,
-
 		Stage::Gate,
 	];
 
@@ -444,9 +384,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 
 		assert!(
 			Regenerate.contains(&Node),
-
 			"regenerate plan must contain {}",
-
 			Node.ID()
 		);
 	}
@@ -460,9 +398,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 					| Stage::Implementation
 					| Stage::Manual
 			),
-
 			"build plan must not contain regenerate-only {}",
-
 			Node.ID()
 		);
 	}
@@ -473,9 +409,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 				*Node,
 				Stage::RegistryProjectionPublish | Stage::Integrality
 			),
-
 			"regenerate plan must not contain build-only {}",
-
 			Node.ID()
 		);
 	}
@@ -484,7 +418,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 
 	assert_eq!(Groups.len(), 7);
 
-	let mut Last:Option<usize> = None;
+	let mut Last: Option<usize> = None;
 
 	for (Index, Group) in Groups.iter().enumerate() {
 		assert_eq!(Group.Order() as usize, Index + 1);
@@ -498,9 +432,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 				.unwrap_or_else(|| {
 					panic!(
 						"group {} stage {} missing",
-
 						Group.Label(),
-
 						Node.ID()
 					)
 				});
@@ -508,9 +440,7 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 			if let Some(Previous) = Last {
 				assert!(
 					At > Previous,
-
 					"group {} must follow earlier groups",
-
 					Group.Label()
 				);
 			}
@@ -522,7 +452,6 @@ fn Build_And_Regenerate_Share_Stages_And_Regenerate_Groups() {
 
 #[test]
 fn Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections() {
-
 	for Node in Stage::All() {
 		assert_eq!(Stage::From_ID(Node.ID()), Some(*Node));
 	}
@@ -531,7 +460,6 @@ fn Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections() {
 
 	let Affected = Affected(
 		Path::new("."),
-
 		&[String::from(
 			"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs",
 		)],
@@ -545,69 +473,66 @@ fn Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections() {
 
 #[test]
 fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
-
 	let Report = super::Report {
-		Selection:Some(Selection::Regenerate),
+		Selection: Some(Selection::Regenerate),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 
-		Stages:vec![
+		Stages: vec![
 			super::Stage_Outcome {
-				Stage:Stage::OrderCheck,
+				Stage: Stage::OrderCheck,
 
-				ID:Stage::OrderCheck.ID().to_string(),
+				ID: Stage::OrderCheck.ID().to_string(),
 
-				Status:Status::Resumed,
+				Status: Status::Resumed,
 
-				Cache:Some(Hosted::Stage::Cache_Status::Hit),
+				Cache: Some(Hosted::Stage::Cache_Status::Hit),
 
-				Why:Some(Hosted::Stage::Why_Rebuilt::Current),
+				Why: Some(Hosted::Stage::Why_Rebuilt::Current),
 
-				Changed:false,
+				Changed: false,
 
-				Detail:String::from("checkpoint current"),
+				Detail: String::from("checkpoint current"),
 			},
-
 			super::Stage_Outcome {
-				Stage:Stage::Codegen,
+				Stage: Stage::Codegen,
 
-				ID:Stage::Codegen.ID().to_string(),
+				ID: Stage::Codegen.ID().to_string(),
 
-				Status:Status::Ran,
+				Status: Status::Ran,
 
-				Cache:None,
+				Cache: None,
 
-				Why:None,
+				Why: None,
 
-				Changed:true,
+				Changed: true,
 
-				Detail:String::from("codegen complete"),
+				Detail: String::from("codegen complete"),
 			},
-
 			super::Stage_Outcome {
-				Stage:Stage::Gate,
+				Stage: Stage::Gate,
 
-				ID:Stage::Gate.ID().to_string(),
+				ID: Stage::Gate.ID().to_string(),
 
-				Status:Status::Failed,
+				Status: Status::Failed,
 
-				Cache:Some(Hosted::Stage::Cache_Status::Miss),
+				Cache: Some(Hosted::Stage::Cache_Status::Miss),
 
-				Why:Some(Hosted::Stage::Why_Rebuilt::Cold),
+				Why: Some(Hosted::Stage::Why_Rebuilt::Cold),
 
-				Changed:false,
+				Changed: false,
 
-				Detail:String::from("gate failed"),
+				Detail: String::from("gate failed"),
 			},
 		],
 	};
@@ -616,24 +541,22 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	let Expected = crate::Performance::Metrics::Stage_Outcome_Savings(&[
 		crate::Performance::Metrics::Stage_Outcome_Row {
-			Cache:Some(Hosted::Stage::Cache_Status::Hit),
-			Ran:false,
-			Resumed:true,
-			Failed:false,
+			Cache: Some(Hosted::Stage::Cache_Status::Hit),
+			Ran: false,
+			Resumed: true,
+			Failed: false,
 		},
-
 		crate::Performance::Metrics::Stage_Outcome_Row {
-			Cache:None,
-			Ran:true,
-			Resumed:false,
-			Failed:false,
+			Cache: None,
+			Ran: true,
+			Resumed: false,
+			Failed: false,
 		},
-
 		crate::Performance::Metrics::Stage_Outcome_Row {
-			Cache:Some(Hosted::Stage::Cache_Status::Miss),
-			Ran:false,
-			Resumed:false,
-			Failed:true,
+			Cache: Some(Hosted::Stage::Cache_Status::Miss),
+			Ran: false,
+			Resumed: false,
+			Failed: true,
 		},
 	]);
 
@@ -671,7 +594,7 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	let Jsonl = Report.To_JSONL();
 
-	let Lines:Vec<serde_json::Value> = Jsonl
+	let Lines: Vec<serde_json::Value> = Jsonl
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
 		.collect();
@@ -707,7 +630,6 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 #[test]
 fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
-
 	let _Serial = Serial();
 
 	let Temp = Temp::Create("pipeline-bypass");
@@ -720,20 +642,13 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	let Selected = [Stage::Gate];
 
-	let First = super::Run_Stages_With(
-		Root,
-
-		&Selected,
-
-		Test_Digests,
-
-		|Node, _Root| {
+	let First =
+		super::Run_Stages_With(Root, &Selected, Test_Digests, |Node, _Root| {
 			assert_eq!(Node, Stage::Gate);
 
 			Ok(Stage_Result::New(false, "ok"))
-		},
-	)
-	.expect("initial subset run");
+		})
+		.expect("initial subset run");
 
 	assert!(!First.Bypass);
 
@@ -747,28 +662,23 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	assert!(
 		Checkpoint::Is_Current(Root, Stage::Gate.Checkpoint_Key(), &Digests),
-
 		"a non-forced successful stage records its checkpoint"
 	);
 
-	let mut Second_Calls:Vec<Stage> = Vec::new();
+	let mut Second_Calls: Vec<Stage> = Vec::new();
 
-	let Second = super::Run_Stages_With(
-		Root,
-
-		&Selected,
-
-		Test_Digests,
-
-		|Node, _Root| {
+	let Second =
+		super::Run_Stages_With(Root, &Selected, Test_Digests, |Node, _Root| {
 			Second_Calls.push(Node);
 
 			Ok(Stage_Result::New(false, "unexpected rerun"))
-		},
-	)
-	.expect("resumed subset run");
+		})
+		.expect("resumed subset run");
 
-	assert!(Second_Calls.is_empty(), "a current checkpoint skips the stage body");
+	assert!(
+		Second_Calls.is_empty(),
+		"a current checkpoint skips the stage body"
+	);
 
 	assert!(!Second.Bypass);
 
@@ -784,15 +694,12 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	assert_eq!(Resumed.Detail, "checkpoint current");
 
-	let mut Full_Calls:Vec<Stage> = Vec::new();
+	let mut Full_Calls: Vec<Stage> = Vec::new();
 
 	let Full = super::Run_Stages_Full_With(
 		Root,
-
 		&Selected,
-
 		Test_Digests,
-
 		|Node, _Root| {
 			Full_Calls.push(Node);
 
@@ -801,7 +708,11 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 	)
 	.expect("full bypass subset run");
 
-	assert_eq!(Full_Calls, vec![Stage::Gate], "full bypass always runs the body");
+	assert_eq!(
+		Full_Calls,
+		vec![Stage::Gate],
+		"full bypass always runs the body"
+	);
 
 	assert!(Full.Bypass);
 
@@ -821,7 +732,6 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	assert!(
 		Checkpoint::Is_Current(Root, Stage::Gate.Checkpoint_Key(), &Digests),
-
 		"full bypass must not overwrite or clear the recorded checkpoint"
 	);
 
@@ -837,7 +747,7 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	assert_eq!(Second.To_JSON()["bypass"], false);
 
-	let Lines:Vec<serde_json::Value> = Full
+	let Lines: Vec<serde_json::Value> = Full
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -860,42 +770,42 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 #[test]
 fn Report_Projects_Verification_Prune_And_Impact_Context() {
-
 	let Prune = crate::Validate::Incremental::Prune_Report {
-		Scanned:5,
+		Scanned: 5,
 
-		Kept:3,
+		Kept: 3,
 
-		Pruned:1,
+		Pruned: 1,
 
-		Corrupt:1,
+		Corrupt: 1,
 
 		..Default::default()
 	};
 
-	let mut Closure =
-		crate::Validate::Impact::Closure::Empty(crate::Validate::Select::Mode::Full);
+	let mut Closure = crate::Validate::Impact::Closure::Empty(
+		crate::Validate::Select::Mode::Full,
+	);
 
 	Closure.Stages.push(Stage::Gate.ID().to_string());
 
 	Closure.Owners.push(String::from("Maintain"));
 
 	let Report = super::Report {
-		Selection:Some(Selection::Build),
+		Selection: Some(Selection::Build),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Passed:true,
+		Passed: true,
 
-		Bypass:false,
+		Bypass: false,
 
-		Verification_Prune:None,
+		Verification_Prune: None,
 
-		Impact:None,
+		Impact: None,
 
-		Shard_Provenance:None,
+		Shard_Provenance: None,
 
-		Certificate_Outcomes:None,
+		Certificate_Outcomes: None,
 	}
 	.With_Verification_Prune(Prune.clone())
 	.With_Impact(Closure.clone());
@@ -920,7 +830,7 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 
 	assert!(Json["certificate_outcomes"].is_null());
 
-	let Lines:Vec<serde_json::Value> = Report
+	let Lines: Vec<serde_json::Value> = Report
 		.To_JSONL()
 		.lines()
 		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
@@ -948,15 +858,13 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 }
 
 struct Environment_Guard {
+	Name: &'static str,
 
-	Name:&'static str,
-
-	Saved:Option<OsString>,
+	Saved: Option<OsString>,
 }
 
 impl Environment_Guard {
-
-	fn Set(Name:&'static str, Value:Option<&str>) -> Self {
+	fn Set(Name: &'static str, Value: Option<&str>) -> Self {
 		let Saved = std::env::var_os(Name);
 
 		// SAFETY: every test in this module holds Serial() and restores the
@@ -972,17 +880,15 @@ impl Environment_Guard {
 		Environment_Guard { Name, Saved }
 	}
 
-	fn Isolate(Root:&Path) -> Self {
+	fn Isolate(Root: &Path) -> Self {
 		Self::Set(
 			"LAND_SHARED_CACHE",
-
 			Some(&Root.join("Target/build-reactor").to_string_lossy()),
 		)
 	}
 }
 
 impl Drop for Environment_Guard {
-
 	fn drop(&mut self) {
 		// SAFETY: see Environment_Guard::Set.
 		unsafe {
@@ -996,20 +902,16 @@ impl Drop for Environment_Guard {
 }
 
 struct Temp {
-
-	Root:PathBuf,
+	Root: PathBuf,
 }
 
 impl Temp {
-
-	fn Create(Label:&str) -> Self {
-		static NEXT:AtomicUsize = AtomicUsize::new(0);
+	fn Create(Label: &str) -> Self {
+		static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 		let Root = std::env::temp_dir().join(format!(
 			"land-maintain-pipeline-{Label}-{}-{}",
-
 			std::process::id(),
-
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -1023,38 +925,28 @@ impl Temp {
 }
 
 impl Drop for Temp {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
-static SERIAL:Mutex<()> = Mutex::new(());
+static SERIAL: Mutex<()> = Mutex::new(());
 
 fn Serial() -> std::sync::MutexGuard<'static, ()> {
-
 	SERIAL.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
 use std::{
 	ffi::OsString,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 	sync::{
 		Mutex,
-		atomic::{
-			AtomicUsize,
-			Ordering,
-		},
+		atomic::{AtomicUsize, Ordering},
 	},
 };
-
 
 /// The one stage descriptor table is internally consistent and projects to
 /// valid Container rows; the consistency gate reports the same result.
 #[test]
 fn Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers() {
-
 	Validate_Descriptors().expect("stage descriptors validate");
 
 	let Containers = Stage::Containers();
@@ -1077,7 +969,6 @@ fn Stage_Descriptors_Are_Consistent_And_Project_To_Valid_Containers() {
 }
 
 use super::{
-	Validate_Descriptors,
 	Affected,
 	Plan,
 	Run_With,
@@ -1085,6 +976,6 @@ use super::{
 	Stage,
 	Stage_Result,
 	Status,
+	Validate_Descriptors,
 };
-
 use crate::Regenerate::Checkpoint;

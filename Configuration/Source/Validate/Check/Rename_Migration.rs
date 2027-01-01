@@ -2,98 +2,106 @@
 //!
 //! ## Contract
 //!
-//! - Consumes the canonical `Carrier::Ontology::Migration::Rename` owner through
-//!   `Common::Notice` re-exports: `Propagation_Map`, `Verify_Propagation`,
-//!   `Upstream_Pins`, `Is_Pinned`, `Pin_Upstream`, `Build_Rename_Batch`,
-//!   `Generate_Rename_Batch`, `Generate_Rename_Certificate`, `Rename_Certificate`,
-//!   `Verify_Certificate`, `Rename_Coverage` and `Deferred_Verification`.
-//! - Reuses the canonical manifest validation `Migration::Validation::Validate_Manifest`
-//!   (owned by `ontology-classification`) before the rename-specific gates; no parallel
+//! - Consumes the canonical `Carrier::Ontology::Migration::Rename` owner
+//!   through `Common::Notice` re-exports: `Propagation_Map`,
+//!   `Verify_Propagation`, `Upstream_Pins`, `Is_Pinned`, `Pin_Upstream`,
+//!   `Build_Rename_Batch`, `Generate_Rename_Batch`,
+//!   `Generate_Rename_Certificate`, `Rename_Certificate`, `Verify_Certificate`,
+//!   `Rename_Coverage` and `Deferred_Verification`.
+//! - Reuses the canonical manifest validation
+//!   `Migration::Validation::Validate_Manifest` (owned by
+//!   `ontology-classification`) before the rename-specific gates; no parallel
 //!   manifest validation or rename table exists.
-//! - `Check_Rename_Rows` enforces: non-empty IDs/names, unique IDs, declared manifest
-//!   targets, non-Unclassified status, renamed-flag parity (`Renamed == (OldName !=
-//!   CanonicalName)`), Pin_Upstream exemption parity (`Exempt == Pinned`), Migrated
-//!   new-path drift and module-scoped inner-name uniqueness (duplicate canonical or old
-//!   names in one crate/module fail; explicit upstream pins are exempt so upstream
-//!   names stay verbatim).
-//! - Rename batch/certificate gates build the manifest batch and certificate through
-//!   the canonical generators, verify the certificate (residual zero, verified, positive
-//!   tokens) and report `Rename_Coverage` as Container coverage.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators` as `rename-migration`;
-//!   positive/negative controls `NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate`.
+//! - `Check_Rename_Rows` enforces: non-empty IDs/names, unique IDs, declared
+//!   manifest targets, non-Unclassified status, renamed-flag parity (`Renamed
+//!   == (OldName != CanonicalName)`), Pin_Upstream exemption parity (`Exempt ==
+//!   Pinned`), Migrated new-path drift and module-scoped inner-name uniqueness
+//!   (duplicate canonical or old names in one crate/module fail; explicit
+//!   upstream pins are exempt so upstream names stay verbatim).
+//! - Rename batch/certificate gates build the manifest batch and certificate
+//!   through the canonical generators, verify the certificate (residual zero,
+//!   verified, positive tokens) and report `Rename_Coverage` as Container
+//!   coverage.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators` as
+//!   `rename-migration`; positive/negative controls
+//!   `NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate`.
 //!
 //! ## Limits
 //!
-//! - Static manifest and typed rename-row gate only; AST-aware rename execution and
-//!   generated projection freshness are owned by task-261/task-262/task-263.
+//! - Static manifest and typed rename-row gate only; AST-aware rename execution
+//!   and generated projection freshness are owned by
+//!   task-261/task-262/task-263.
 
 /// One manifest entry projected into the rename gate view.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenameGateRow {
-
 	/// Manifest entry ID.
-	pub ID:String,
+	pub ID: String,
 
 	/// Old declared name.
-	pub OldName:String,
+	pub OldName: String,
 
 	/// Canonical target name.
-	pub CanonicalName:String,
+	pub CanonicalName: String,
 
 	/// Owning crate.
-	pub Crate:String,
+	pub Crate: String,
 
 	/// Owning module.
-	pub Module:String,
+	pub Module: String,
 
 	/// Source path.
-	pub OldPath:String,
+	pub OldPath: String,
 
 	/// Canonical target path.
-	pub NewPath:String,
+	pub NewPath: String,
 
 	/// Renamed flag from the propagation row.
-	pub Renamed:bool,
+	pub Renamed: bool,
 
 	/// Exempt flag from the propagation row.
-	pub Exempt:bool,
+	pub Exempt: bool,
 
 	/// Whether `Pin_Upstream` exempts this file/name pair.
-	pub Pinned:bool,
+	pub Pinned: bool,
 
 	/// Whether the canonical name resolves in the manifest.
-	pub Declared:bool,
+	pub Declared: bool,
 
 	/// Closed migration status label.
-	pub Status:&'static str,
+	pub Status: &'static str,
 }
 
 /// Enforces the rename drift, uniqueness and exemption laws over typed rows.
-pub fn Check_Rename_Rows(Rows:&[RenameGateRow]) -> Vec<String> {
+pub fn Check_Rename_Rows(Rows: &[RenameGateRow]) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Seen_ID: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Seen_ID:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen_Canonical: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Seen_Canonical:BBTreeSet<String> = BBTreeSet::new();
-
-	let mut Seen_Old:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen_Old: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Rows {
 		if Row.ID.trim().is_empty() {
-			Errors.push(String::from("rename-migration: manifest entry has an empty ID"));
+			Errors.push(String::from(
+				"rename-migration: manifest entry has an empty ID",
+			));
 
 			continue;
 		}
 
 		if !Seen_ID.insert(Row.ID.clone()) {
-			Errors.push(format!("rename-migration: entry `{}` is declared twice", Row.ID));
+			Errors.push(format!(
+				"rename-migration: entry `{}` is declared twice",
+				Row.ID
+			));
 		}
 
-		if Row.OldName.trim().is_empty() || Row.CanonicalName.trim().is_empty() {
+		if Row.OldName.trim().is_empty() || Row.CanonicalName.trim().is_empty()
+		{
 			Errors.push(format!(
 				"rename-migration: entry `{}` has an empty old or canonical name",
-
 				Row.ID
 			));
 
@@ -111,7 +119,6 @@ pub fn Check_Rename_Rows(Rows:&[RenameGateRow]) -> Vec<String> {
 		if Row.Status == "Unclassified" {
 			Errors.push(format!(
 				"rename-migration: entry `{}` carries Unclassified status (manifest drift)",
-
 				Row.ID
 			));
 		}
@@ -135,7 +142,6 @@ pub fn Check_Rename_Rows(Rows:&[RenameGateRow]) -> Vec<String> {
 		if Row.Status == "Migrated" && Row.NewPath.trim().is_empty() {
 			Errors.push(format!(
 				"rename-migration: Migrated entry `{}` has an empty canonical path (drift)",
-
 				Row.ID
 			));
 		}
@@ -144,7 +150,8 @@ pub fn Check_Rename_Rows(Rows:&[RenameGateRow]) -> Vec<String> {
 			continue;
 		}
 
-		let Canonical_Key = format!("{}::{}::{}", Row.Crate, Row.Module, Row.CanonicalName);
+		let Canonical_Key =
+			format!("{}::{}::{}", Row.Crate, Row.Module, Row.CanonicalName);
 
 		if !Seen_Canonical.insert(Canonical_Key) {
 			Errors.push(format!(
@@ -169,8 +176,7 @@ pub fn Check_Rename_Rows(Rows:&[RenameGateRow]) -> Vec<String> {
 }
 
 /// Runs the rename propagation, drift, uniqueness and certificate gates.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let mut Out = Report::Report::New("rename-migration");
 
 	let _ = Options;
@@ -215,10 +221,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Entries = Common::Notice::Migration::Manifest::Entries();
 
-	let mut Rows:Vec<RenameGateRow> = Vec::new();
+	let mut Rows: Vec<RenameGateRow> = Vec::new();
 
 	for Entry in &Entries {
-		let Group = Common::Notice::Migration::Classification::Get(Entry.Classification);
+		let Group = Common::Notice::Migration::Classification::Get(
+			Entry.Classification,
+		);
 
 		let Status = match Group {
 			Some(Group) => Group.Status.As_Str(),
@@ -226,24 +234,35 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			None => "Unclassified",
 		};
 
-		let Propagation_Row = Propagation.iter().find(|Each| Each.NoticeID == format!("Propagation/{}", Entry.ID));
+		let Propagation_Row = Propagation
+			.iter()
+			.find(|Each| Each.NoticeID == format!("Propagation/{}", Entry.ID));
 
-		let Exempt = Propagation_Row.map(|Each| Each.Body.Exempt).unwrap_or(false);
+		let Exempt =
+			Propagation_Row.map(|Each| Each.Body.Exempt).unwrap_or(false);
 
-		let Renamed = Propagation_Row.map(|Each| Each.Body.Renamed).unwrap_or(Entry.Is_Renamed());
+		let Renamed = Propagation_Row
+			.map(|Each| Each.Body.Renamed)
+			.unwrap_or(Entry.Is_Renamed());
 
 		Rows.push(RenameGateRow {
-			ID:Entry.ID.to_string(),
-			OldName:Entry.Old_Name().to_string(),
-			CanonicalName:Entry.CanonicalName.to_string(),
-			Crate:Entry.Crate_Of().to_string(),
-			Module:Entry.Module_Of().to_string(),
-			OldPath:Entry.OldPath.to_string(),
-			NewPath:Entry.New_Path().to_string(),
+			ID: Entry.ID.to_string(),
+			OldName: Entry.Old_Name().to_string(),
+			CanonicalName: Entry.CanonicalName.to_string(),
+			Crate: Entry.Crate_Of().to_string(),
+			Module: Entry.Module_Of().to_string(),
+			OldPath: Entry.OldPath.to_string(),
+			NewPath: Entry.New_Path().to_string(),
 			Renamed,
 			Exempt,
-			Pinned:Common::Notice::Migration::Rename::Is_Pinned(&Pins, Entry.OldPath, Entry.Old_Name()),
-			Declared:Common::Notice::Migration::Manifest::Resolves(Entry.CanonicalName),
+			Pinned: Common::Notice::Migration::Rename::Is_Pinned(
+				&Pins,
+				Entry.OldPath,
+				Entry.Old_Name(),
+			),
+			Declared: Common::Notice::Migration::Manifest::Resolves(
+				Entry.CanonicalName,
+			),
 			Status,
 		});
 	}
@@ -256,26 +275,28 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match Common::Notice::Migration::Rename::Generate_Rename_Certificate(
 		"MigrationManifest",
-
 		if Tokens == 0 { 1 } else { Tokens },
-
 		0,
 	) {
 		Ok(Certificate) => {
-			match Common::Notice::Migration::Rename::Verify_Certificate(&Certificate) {
-				Ok(()) => Out.Pass(
-					"rename-certificate",
-
-					&format!(
-						"rename certificate `{}` verifies: {} file(s), {} token(s), residual 0",
-
-						Certificate.Body.Batch, Certificate.Body.Files, Certificate.Body.Tokens
-					),
-				),
+			match Common::Notice::Migration::Rename::Verify_Certificate(
+				&Certificate,
+			) {
+				Ok(()) => {
+					Out.Pass(
+						"rename-certificate",
+						&format!(
+							"rename certificate `{}` verifies: {} file(s), {} token(s), residual 0",
+							Certificate.Body.Batch,
+							Certificate.Body.Files,
+							Certificate.Body.Tokens
+						),
+					)
+				},
 
 				Err(Why) => Out.Error("rename-certificate", &Why),
 			}
-		}
+		},
 
 		Err(Why) => Out.Error("rename-certificate", &Why),
 	}
@@ -284,27 +305,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match Common::Notice::Migration::Rename::Generate_Rename_Batch(
 		"MigrationManifest",
-
 		if Tokens == 0 { 1 } else { Tokens },
-
 		0,
 	) {
-		Ok(Batch) => match Common::Notice::Migration::Rename::Rename_Coverage(&Batch) {
-			Ok(Coverage) => Out.Pass(
-				"rename-coverage",
+		Ok(Batch) => {
+			match Common::Notice::Migration::Rename::Rename_Coverage(&Batch) {
+				Ok(Coverage) => {
+					Out.Pass(
+						"rename-coverage",
+						&format!(
+							"rename coverage {} resolved token(s) over {} total ({} C)",
+							Coverage.Body.Ratio.Numerator.0,
+							Coverage.Body.Ratio.Denominator.0,
+							Coverage.Body.Count.0
+						),
+					)
+				},
 
-				&format!(
-					"rename coverage {} resolved token(s) over {} total ({} C)",
-
-					Coverage.Body.Ratio.Numerator.0,
-
-					Coverage.Body.Ratio.Denominator.0,
-
-					Coverage.Body.Count.0
-				),
-			),
-
-			Err(Why) => Out.Error("rename-coverage", &Why.to_string()),
+				Err(Why) => Out.Error("rename-coverage", &Why.to_string()),
+			}
 		},
 
 		Err(Why) => Out.Error("rename-batch", &Why),
@@ -315,8 +334,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 #[cfg(test)]
 mod Test {
-	use super::*;
-
 	use Common::Notice::Migration::Rename::{
 		Build_Rename_Batch,
 		Deferred_Verification,
@@ -328,31 +345,38 @@ mod Test {
 		Verify_Certificate,
 	};
 
-	fn Row(ID:&str, OldName:&str, CanonicalName:&str, Module:&str) -> RenameGateRow {
+	use super::*;
+
+	fn Row(
+		ID: &str,
+		OldName: &str,
+		CanonicalName: &str,
+		Module: &str,
+	) -> RenameGateRow {
 		RenameGateRow {
-			ID:ID.to_string(),
+			ID: ID.to_string(),
 
-			OldName:OldName.to_string(),
+			OldName: OldName.to_string(),
 
-			CanonicalName:CanonicalName.to_string(),
+			CanonicalName: CanonicalName.to_string(),
 
-			Crate:String::from("Crate"),
+			Crate: String::from("Crate"),
 
-			Module:Module.to_string(),
+			Module: Module.to_string(),
 
-			OldPath:String::from("Crate/Source/Old.rs"),
+			OldPath: String::from("Crate/Source/Old.rs"),
 
-			NewPath:String::from("Crate/Source/New.rs"),
+			NewPath: String::from("Crate/Source/New.rs"),
 
-			Renamed:OldName != CanonicalName,
+			Renamed: OldName != CanonicalName,
 
-			Exempt:false,
+			Exempt: false,
 
-			Pinned:false,
+			Pinned: false,
 
-			Declared:true,
+			Declared: true,
 
-			Status:"Migrated",
+			Status: "Migrated",
 		}
 	}
 
@@ -360,7 +384,6 @@ mod Test {
 	fn NegativeControlRejectsRenameDriftDuplicatesAndBadCertificate() {
 		let Good = vec![
 			Row("Crate::A::Old", "Old", "New", "A"),
-
 			Row("Crate::B::Old", "Old", "New", "B"),
 		];
 
@@ -402,46 +425,61 @@ mod Test {
 
 		let Duplicate = vec![
 			Row("Crate::A::Old1", "Old1", "New", "A"),
-
 			Row("Crate::A::Old2", "Old2", "New", "A"),
 		];
 
 		assert!(!Check_Rename_Rows(&Duplicate).is_empty());
 
 		let Pinned_Exemption = vec![
-			RenameGateRow { Exempt:true, Pinned:true, ..Row("Crate::A::Old1", "Old1", "New", "A") },
-
-			RenameGateRow { Exempt:true, Pinned:true, ..Row("Crate::A::Old2", "Old2", "New", "A") },
+			RenameGateRow {
+				Exempt: true,
+				Pinned: true,
+				..Row("Crate::A::Old1", "Old1", "New", "A")
+			},
+			RenameGateRow {
+				Exempt: true,
+				Pinned: true,
+				..Row("Crate::A::Old2", "Old2", "New", "A")
+			},
 		];
 
 		assert!(Check_Rename_Rows(&Pinned_Exemption).is_empty());
 
 		let Pins = Upstream_Pins();
 
-		assert!(Is_Pinned(&Pins, "Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts", "UriComponents"));
+		assert!(Is_Pinned(
+			&Pins,
+			"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+			"UriComponents"
+		));
 
-		assert!(!Is_Pinned(&Pins, "Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts", "Other"));
+		assert!(!Is_Pinned(
+			&Pins,
+			"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+			"Other"
+		));
 
-		let Propagation_Row = Common::Notice::Migration::Rename::PropagationMap::From_Body(
-			"Propagation/Crate::A::Old".to_string(),
-
-			PropagationMapFields::Struct {
-				OldName:String::from("Old"),
-				CanonicalName:String::from("New"),
-				Crate:String::from("Crate"),
-				Module:String::from("A"),
-				OldPath:String::from("Crate/Source/Old.rs"),
-				NewPath:String::from("Crate/Source/New.rs"),
-				Renamed:true,
-				Exempt:false,
-			},
-		);
+		let Propagation_Row =
+			Common::Notice::Migration::Rename::PropagationMap::From_Body(
+				"Propagation/Crate::A::Old".to_string(),
+				PropagationMapFields::Struct {
+					OldName: String::from("Old"),
+					CanonicalName: String::from("New"),
+					Crate: String::from("Crate"),
+					Module: String::from("A"),
+					OldPath: String::from("Crate/Source/Old.rs"),
+					NewPath: String::from("Crate/Source/New.rs"),
+					Renamed: true,
+					Exempt: false,
+				},
+			);
 
 		let Rows = vec![Propagation_Row];
 
 		assert!(Build_Rename_Batch("batch", &Rows, 2, 1).is_err());
 
-		let Batch = Build_Rename_Batch("batch", &Rows, 2, 0).expect("verified batch");
+		let Batch =
+			Build_Rename_Batch("batch", &Rows, 2, 0).expect("verified batch");
 
 		assert!(Rename_Coverage(&Batch).is_ok());
 
@@ -449,16 +487,21 @@ mod Test {
 
 		assert!(Verify_Certificate(&Certificate).is_ok());
 
-		let Unverified = Common::Notice::Migration::Rename::Generate_Rename_Certificate("batch", 2, 1);
+		let Unverified =
+			Common::Notice::Migration::Rename::Generate_Rename_Certificate(
+				"batch", 2, 1,
+			);
 
 		assert!(Unverified.is_err());
 
-		let Empty_Certificate = Common::Notice::Migration::Rename::Generate_Rename_Certificate("batch", 0, 0);
+		let Empty_Certificate =
+			Common::Notice::Migration::Rename::Generate_Rename_Certificate(
+				"batch", 0, 0,
+			);
 
 		assert!(Empty_Certificate.is_err());
 	}
 }
 
 use bbtree::unsync::BBTreeSet;
-
 use ::ValidateModel::{Options, Report};

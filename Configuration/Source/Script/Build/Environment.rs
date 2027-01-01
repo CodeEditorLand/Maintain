@@ -11,8 +11,9 @@
 //!   `Product::Environment::Fn`).
 //! - `MUST NOT` write when `<DryRun>` is true (mechanism: `<DryRun>` is passed
 //!   to `Product::Merge::Fn`).
-//! - `MUST` derive `CargoFeatures` from `CodegenTier::Output::Tier::Features::Fn`,
-//!   the capability table's one feature mapping (mechanism: the one call).
+//! - `MUST` derive `CargoFeatures` from
+//!   `CodegenTier::Output::Tier::Features::Fn`, the capability table's one
+//!   feature mapping (mechanism: the one call).
 //! - Refuses an unreadable or unparsable environment (mechanism:
 //!   `Enum::Refused` from `Product::Environment::Fn`) and a `define` that
 //!   cannot be serialised (mechanism: `Enum::Manifest` in
@@ -37,8 +38,7 @@ pub mod Render;
 /// Returns `Enum::Refused` when the environment cannot be resolved,
 /// `Enum::Manifest` when the `define` blob or the product merge cannot be
 /// serialised or written.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<()> {
 	let Environment = Product::Environment::Fn::Fn(LandRoot)?;
 
 	println!("environment\tproduction\t{}", Product::Production::Fn());
@@ -47,25 +47,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 	crate::Script::Build::Environment::Render::Show::Fn(
 		&Environment,
-
 		"Product",
 	);
 
 	crate::Script::Build::Environment::Render::Show::Fn(
 		&Environment,
-
 		"Network",
 	);
 
 	println!(
 		"environment	CargoFeatures	{}",
-
 		::CodegenTier::Output::Tier::Features::Fn(&Environment)
 	);
 
 	println!(
 		"environment\tCocoonTierDefine\t{}",
-
 		crate::Script::Build::Environment::Render::Define::Fn(&Environment)?
 	);
 
@@ -76,9 +72,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::CodegenProduct::Product;

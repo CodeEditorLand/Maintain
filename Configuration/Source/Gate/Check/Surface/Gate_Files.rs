@@ -13,13 +13,12 @@
 /// Walk `Dir` recursively and call `Each` with the path relative to `Root` and
 /// the file bytes.
 pub fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Each:&mut impl FnMut(String, Vec<u8>),
+	Each: &mut impl FnMut(String, Vec<u8>),
 ) -> Result<(), String> {
-
 	let Entries = match std::fs::read_dir(Dir) {
 		Ok(Entries) => Entries,
 

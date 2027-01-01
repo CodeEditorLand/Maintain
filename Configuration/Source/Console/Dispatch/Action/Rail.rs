@@ -11,13 +11,12 @@
 
 /// Write one rail state: rail <id> <On|Off>.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 3 {
 		println!("usage: rail <id> <On|Off>");
 
@@ -31,13 +30,13 @@ pub(crate) fn Fn(
 
 		None => {
 			Store::Flow::Rail::Type {
-				Digest:String::new(),
+				Digest: String::new(),
 
-				ID:Words[1].to_string(),
+				ID: Words[1].to_string(),
 
-				Seq:0,
+				Seq: 0,
 
-				State:String::new(),
+				State: String::new(),
 			}
 		},
 	};
@@ -48,11 +47,8 @@ pub(crate) fn Fn(
 
 	println!(
 		"rail {} -> {} ({} row(s) written)",
-
 		Words[1],
-
 		Words[2],
-
 		Store::Flow::Rail::Write(&Path, &[Row])?
 	);
 

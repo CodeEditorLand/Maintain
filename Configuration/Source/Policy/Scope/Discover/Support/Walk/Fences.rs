@@ -15,15 +15,14 @@ pub mod Enter;
 
 /// The policy's two fences, prepared once for the whole walk.
 pub struct WalkFences {
-
 	/// The directory names the policy keeps out of the pass, at any depth.
-	Excluded:Vec<String>,
+	Excluded: Vec<String>,
 
 	/// Whether a write may reach into the vendored tree at all.
-	Dangerous:bool,
+	Dangerous: bool,
 
 	/// The vendored roots a write may reach, when it may.
-	Repos:Vec<String>,
+	Repos: Vec<String>,
 }
 
 use prun::Crawl::Request::Respect;

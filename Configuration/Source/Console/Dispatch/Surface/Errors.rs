@@ -13,16 +13,15 @@
 /// Tailored error contracts per boundary (id, kind, code, when, recovery),
 /// optional exact id.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).cloned();
 
-	let Rows:Vec<_> = M!(Store::Foundation::Error::Read(&Path) |> Default)
+	let Rows: Vec<_> = M!(Store::Foundation::Error::Read(&Path) |> Default)
 		.into_iter()
 		.filter(|Each| {
 			match Filter {
@@ -38,17 +37,11 @@ pub(crate) fn Fn(
 	for Each in &Rows {
 		println!(
 			"  {:<28} {:<14} {:<8} {}  when={} recovery={}",
-
 			Each.ID,
-
 			Each.Boundary,
-
 			Each.Kind,
-
 			Each.Code,
-
 			Each.When,
-
 			Each.Recovery
 		);
 	}

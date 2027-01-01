@@ -13,16 +13,14 @@
 /// Run reducers to fixed point in dependency order derived from the Reducer
 /// graph.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	println!(
 		"order: {}",
-
 		Store::Flow::Cascade::Run::Order::Fn(&Path)?.join(" -> ")
 	);
 

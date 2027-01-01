@@ -11,13 +11,12 @@
 
 /// Tool rows: id, digest, reads, writes, gate.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Knowledge::Tool::Read(&Path) |> Default);
 
 	println!("{} tool(s)", Rows.len());
@@ -25,15 +24,10 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<24} digest={} reads={} writes={} gate={}",
-
 			Each.ID,
-
 			Each.Digest,
-
 			Each.Reads.join(","),
-
 			Each.Writes.join(","),
-
 			Each.Gate
 		);
 	}

@@ -12,13 +12,12 @@
 
 /// Run one code generator over the tree.
 pub fn Fn(
-	Operation:crate::Codegen::Engine::Verb::Enum,
+	Operation: crate::Codegen::Engine::Verb::Enum,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Check:bool,
+	Check: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	// `--Check` is read-only: it verifies facts and refuses stale ones with the
@@ -26,13 +25,15 @@ pub fn Fn(
 	// through the existing Rest generator first.
 	match Check {
 		true => {
-			::Facts::Ensure::Check(&LandRoot)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			::Facts::Ensure::Check(&LandRoot).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 		},
 
 		false => {
-			::Facts::Ensure::Auto(&LandRoot)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			::Facts::Ensure::Auto(&LandRoot).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 		},
 	}
 
@@ -62,5 +63,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

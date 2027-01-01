@@ -18,5 +18,4 @@ pub mod Declarations;
 pub mod Contributions;
 
 pub use Declarations::*;
-
 pub use Contributions::*;

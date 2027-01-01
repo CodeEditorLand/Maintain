@@ -32,16 +32,16 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` naming the operation when one generator fails.
-pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
-
+pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<Vec<&'static str>> {
 	let Waves = super::Plan::Waves();
 
 	let Results = super::Plan::Run(&Waves, |Name, Operation| {
-		super::super::Run::Fn(LandRoot, Operation, DryRun)
-			.map_err(|Each| RuntimeErrorEnum::Refused(format!("{Name}: {Each}")))
+		super::super::Run::Fn(LandRoot, Operation, DryRun).map_err(|Each| {
+			RuntimeErrorEnum::Refused(format!("{Name}: {Each}"))
+		})
 	})?;
 
-	let mut Changed_Flags:Vec<bool> =
+	let mut Changed_Flags: Vec<bool> =
 		vec![false; super::Operations::Const.len()];
 
 	for (Name, Did_Change) in Results {
@@ -49,14 +49,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
 			if let Some(Position) = super::Operations::Const
 				.iter()
 				.position(|(Candidate, _)| *Candidate == Name)
-
 			{
 				Changed_Flags[Position] = true;
 			}
 		}
 	}
 
-	let Changed:Vec<&'static str> = super::Operations::Const
+	let Changed: Vec<&'static str> = super::Operations::Const
 		.iter()
 		.enumerate()
 		.filter_map(|(Position, (Name, _))| {
@@ -69,7 +68,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
 			LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		Store::Knowledge::Carrier::Project::Fn(&Store_Path).map_err(|Why| {
-			RuntimeErrorEnum::Refused(format!("knowledge-carrier: project: {Why}"))
+			RuntimeErrorEnum::Refused(format!(
+				"knowledge-carrier: project: {Why}"
+			))
 		})?;
 	}
 
@@ -78,4 +79,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> ErrorResultType<Vec<&'static str>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

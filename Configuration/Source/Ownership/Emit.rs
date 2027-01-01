@@ -21,26 +21,23 @@ use std::path::Path;
 
 /// Render every projection keyed by its Land-relative path.
 pub fn Texts(
-	Map:&super::Model::Map,
+	Map: &super::Model::Map,
 ) -> Result<Vec<(&'static str, String)>, String> {
-
 	Ok(vec![(
 		super::Contract::Map_Artifact_Relative,
-
 		super::Render::TOML(Map)?,
 	)])
 }
 
 /// Build the map and write every changed projection; return changed paths.
-pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
-
+pub fn Fn(Root: &Path) -> Result<Vec<String>, String> {
 	crate::Build::Order::Check(Root)?;
 
 	let Map = super::Collect::Build(Root)?;
 
-	let mut Changed:Vec<String> = Vec::new();
+	let mut Changed: Vec<String> = Vec::new();
 
-	let mut Written:Vec<std::path::PathBuf> = Vec::new();
+	let mut Written: Vec<std::path::PathBuf> = Vec::new();
 
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);
@@ -64,11 +61,10 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 }
 
 /// Return every missing or stale ownership projection path without writing.
-pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
-
+pub fn Check(Root: &Path) -> Result<Vec<String>, String> {
 	let Map = super::Collect::Build(Root)?;
 
-	let mut Stale:Vec<String> = Vec::new();
+	let mut Stale: Vec<String> = Vec::new();
 
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);

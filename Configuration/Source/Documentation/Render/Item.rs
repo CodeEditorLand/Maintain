@@ -13,9 +13,9 @@
 //!   crate's semantic digest.
 //! - `Valid_Index(Element, Target_Name, Index) -> bool`: whether one decoded
 //!   index matches that tree/target and carries well-formed rows: strictly
-//!   ascending target HTML/JSON pages with safe forward-slash relative paths and
-//!   canonical SHA-256 source/content digests. `Previous` and `Render::Gc` share
-//!   this one validity owner.
+//!   ascending target HTML/JSON pages with safe forward-slash relative paths
+//!   and canonical SHA-256 source/content digests. `Previous` and `Render::Gc`
+//!   share this one validity owner.
 //! - `Pages(Element, Crate) -> Vec<String>`: every HTML/JSON page below
 //!   `doc/<crate>` and `doc/src/<crate>` plus a top-level `doc/<crate>.json`
 //!   rustdoc JSON output when present, sorted and deduplicated.
@@ -26,11 +26,11 @@
 //! - `Source_Digest(Element, Crate, Page, Crate_Digest) -> String`: SHA-256 of
 //!   the first existing candidate source file, or the crate semantic digest
 //!   when no candidate resolves so a page is never keyed on a partial input.
-//! - `Sync(Element, Crate, Crate_Digest) -> ErrorResultType<Stats>`: walk the crate's
-//!   rendered HTML pages, compare each page's content and source digest with
-//!   the previous item index row, store changed page bytes as content-addressed
-//!   objects in the same per-target-dir manager, write the new index, and
-//!   report `Pages`/`Reused`/`Changed`.
+//! - `Sync(Element, Crate, Crate_Digest) -> ErrorResultType<Stats>`: walk the
+//!   crate's rendered HTML pages, compare each page's content and source digest
+//!   with the previous item index row, store changed page bytes as
+//!   content-addressed objects in the same per-target-dir manager, write the
+//!   new index, and report `Pages`/`Reused`/`Changed`.
 //! - `MUST` keep every item entry and page object inside the Element's own
 //!   `Documentation/Rust/debug/doc-cache` target-dir; nothing is shared across
 //!   Elements and nothing is published.
@@ -50,59 +50,62 @@
 
 /// Semantic generator identity of the per-item page index; bump when item
 /// page mapping semantics change (never on an unrelated package-version bump).
-pub const Generator:&str = "Maintain.Documentation.Item@1";
+pub const Generator: &str = "Maintain.Documentation.Item@1";
 
 /// Schema tag of one crate's item index.
-pub const Schema:&str = "land.documentation-item/1";
+pub const Schema: &str = "land.documentation-item/1";
 
 /// One cached item page row.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Row {
 	/// Forward-slashed page path relative to the tree's `doc` directory.
-	pub Page:String,
+	pub Page: String,
 
 	/// Semantic source digest of the source file the page maps to.
-	pub Source_Digest:String,
+	pub Source_Digest: String,
 
 	/// Content-addressed SHA-256 of the page bytes.
-	pub Content_Digest:String,
+	pub Content_Digest: String,
 }
 
 /// One crate's item index.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Index {
 	/// Schema tag (`Schema`).
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Element tree name.
-	pub Tree:String,
+	pub Tree: String,
 
 	/// Crate name.
-	pub Crate:String,
+	pub Crate: String,
 
 	/// Page rows sorted by `Page`.
-	pub Rows:Vec<Row>,
+	pub Rows: Vec<Row>,
 }
 
 /// Counts from one item cache sync.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stats {
 	/// Pages inspected.
-	pub Pages:usize,
+	pub Pages: usize,
 
 	/// Pages whose source and content digests matched the previous index.
-	pub Reused:usize,
+	pub Reused: usize,
 
 	/// Pages stored because they were new or changed.
-	pub Changed:usize,
+	pub Changed: usize,
 }
 
 /// The forward-slashed HTML/JSON page paths of one crate below the tree's
 /// `doc`.
-pub fn Pages(Element:&DocumentationScope, Crate:&Crate::Target) -> Vec<String> {
+pub fn Pages(
+	Element: &DocumentationScope,
+	Crate: &Crate::Target,
+) -> Vec<String> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	let Crate_Json = format!("{}.json", Crate.Name);
 
@@ -121,7 +124,7 @@ pub fn Pages(Element:&DocumentationScope, Crate:&Crate::Target) -> Vec<String> {
 			Hosted::Walk::FilesAnySkipping::Fn(&Root, &["html", "json"], &[])
 		{
 			if let Ok(Relative) = File.strip_prefix(&Doc) {
-				let Parts:Vec<String> = Relative
+				let Parts: Vec<String> = Relative
 					.components()
 					.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
 					.collect();
@@ -140,13 +143,13 @@ pub fn Pages(Element:&DocumentationScope, Crate:&Crate::Target) -> Vec<String> {
 
 /// Candidate source files for one page, most specific first.
 pub fn Source_Files(
-	Element:&DocumentationScope,
-	Crate:&Crate::Target,
-	Page:&str,
+	Element: &DocumentationScope,
+	Crate: &Crate::Target,
+	Page: &str,
 ) -> Vec<PathBuf> {
 	let Source_Root = Element.Directory.join(Crate.Source_Root());
 
-	let mut Out:Vec<PathBuf> = Vec::new();
+	let mut Out: Vec<PathBuf> = Vec::new();
 
 	let Source_Prefix = format!("src/{}/", Crate.Name);
 
@@ -186,10 +189,10 @@ pub fn Source_Files(
 /// Semantic source digest of one page: the first existing candidate source
 /// file's SHA-256, or the crate digest when no candidate exists.
 pub fn Source_Digest(
-	Element:&DocumentationScope,
-	Crate:&Crate::Target,
-	Page:&str,
-	Crate_Digest:&str,
+	Element: &DocumentationScope,
+	Crate: &Crate::Target,
+	Page: &str,
+	Crate_Digest: &str,
 ) -> String {
 	for At in Source_Files(Element, Crate, Page) {
 		if At.is_file() {
@@ -204,13 +207,17 @@ pub fn Source_Digest(
 
 /// Whether one decoded item index matches this tree/target and carries
 /// well-formed rows for that target's HTML/JSON pages.
-pub(crate) fn Valid_Index(Element:&str, Target_Name:&str, Index:&Index) -> bool {
+pub(crate) fn Valid_Index(
+	Element: &str,
+	Target_Name: &str,
+	Index: &Index,
+) -> bool {
 	let Crate_Json = format!("{Target_Name}.json");
-	
+
 	let Crate_Prefix = format!("{Target_Name}/");
-	
+
 	let Source_Prefix = format!("src/{Target_Name}/");
-	
+
 	Index.Schema == Schema
 		&& Index.Tree.as_str() == Element
 		&& Index.Crate.as_str() == Target_Name
@@ -227,8 +234,7 @@ pub(crate) fn Valid_Index(Element:&str, Target_Name:&str, Index:&Index) -> bool 
 				&& (Row.Page.as_str() == Crate_Json.as_str()
 					|| Row.Page.starts_with(Crate_Prefix.as_str())
 					|| Row.Page.starts_with(Source_Prefix.as_str()))
-				&& (Row.Page.ends_with(".html")
-					|| Row.Page.ends_with(".json"));
+				&& (Row.Page.ends_with(".html") || Row.Page.ends_with(".json"));
 
 			Page_Valid
 				&& Hosted::Digest::Is_Canonical::Fn(&Row.Source_Digest)
@@ -238,9 +244,9 @@ pub(crate) fn Valid_Index(Element:&str, Target_Name:&str, Index:&Index) -> bool 
 
 /// Synchronize one rendered crate's item index with its current pages.
 pub fn Sync(
-	Element:&DocumentationScope,
-	Crate:&Crate::Target,
-	Crate_Digest:&str,
+	Element: &DocumentationScope,
+	Crate: &Crate::Target,
+	Crate_Digest: &str,
 ) -> ErrorResultType<Stats> {
 	let Manager = Crate::Manager(Element);
 
@@ -248,7 +254,7 @@ pub fn Sync(
 
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
-	let mut Rows:Vec<Row> = Vec::new();
+	let mut Rows: Vec<Row> = Vec::new();
 
 	let mut Stats = Stats::default();
 
@@ -292,11 +298,11 @@ pub fn Sync(
 
 	if let Ok(Key) = Key(Element, Crate, Crate_Digest) {
 		let Index = Index {
-			Schema:Schema.to_string(),
+			Schema: Schema.to_string(),
 
-			Tree:Element.Name.clone(),
+			Tree: Element.Name.clone(),
 
-			Crate:Crate.Name.clone(),
+			Crate: Crate.Name.clone(),
 
 			Rows,
 		};
@@ -308,9 +314,9 @@ pub fn Sync(
 }
 
 fn Key(
-	Element:&DocumentationScope,
-	Crate:&Crate::Target,
-	Crate_Digest:&str,
+	Element: &DocumentationScope,
+	Crate: &Crate::Target,
+	Crate_Digest: &str,
 ) -> Result<Hosted::Cache::Key::Key, String> {
 	Hosted::Cache::Key::Key::Of(
 		"maintain-documentation-item",
@@ -321,9 +327,9 @@ fn Key(
 }
 
 fn Previous(
-	Manager:&Hosted::Cache::Manager::Manager,
-	Element:&DocumentationScope,
-	Crate:&Crate::Target,
+	Manager: &Hosted::Cache::Manager::Manager,
+	Element: &DocumentationScope,
+	Crate: &Crate::Target,
 ) -> Option<Index> {
 	let Name = format!("{}.{}", Element.Name, Crate.Name);
 
@@ -341,6 +347,6 @@ fn Previous(
 use std::path::PathBuf;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::DocumentationCore::{Scope::DocumentationScope, Tree};
-use crate::Documentation::{Render::Crate};
+
+use crate::Documentation::Render::Crate;

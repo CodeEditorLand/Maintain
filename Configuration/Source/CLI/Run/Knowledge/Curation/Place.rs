@@ -11,8 +11,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Apply the declared build placements whose regime is active.
-pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(Store: Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -24,7 +23,9 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 
 	let Count =
 		crate::Knowledge::Placement::Fn::Fn(std::path::Path::new(&Store))
-			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge)?;
+			.map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge,
+			)?;
 
 	println!("placements	{Count} applied");
 
@@ -32,5 +33,4 @@ pub fn Fn(Store:Option<String>) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

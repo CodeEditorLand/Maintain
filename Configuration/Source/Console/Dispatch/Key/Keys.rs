@@ -11,19 +11,18 @@
 
 /// Keys rows (derived key space: families + counts).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Inventory::Key::Read(&Path) |> Default);
 
 	let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
 	if Filter.is_empty() {
-		let mut Families:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut Families: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Each in &Rows {
 			*Families.entry(Each.Family.clone()).or_insert(0) += 1;
@@ -35,7 +34,7 @@ pub(crate) fn Fn(
 			println!("  {:<14} {}", Family, Count);
 		}
 	} else {
-		let Hits:Vec<_> = Rows
+		let Hits: Vec<_> = Rows
 			.iter()
 			.filter(|Each| Each.Family.to_lowercase().contains(&Filter))
 			.collect();

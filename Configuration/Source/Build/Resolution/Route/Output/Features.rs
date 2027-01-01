@@ -5,36 +5,38 @@
 /// five `Route*` capabilities; flavor differences are resolved at runtime from
 /// the generated profile/flavor/shell/transport adapters, never by omitting a
 /// core capability from a flavor.
-pub const Core_Feature:&str = "FeatureCore";
+pub const Core_Feature: &str = "FeatureCore";
 
 /// The five route capabilities the unified core always compiles, in canonical
 /// order.
-pub const Core_Route_Gates:[&str; 5] =
+pub const Core_Route_Gates: [&str; 5] =
 	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"];
 
 /// The Reactor/Proactor umbrella enabled by each generated `-reactor` profile
 /// variation. It is deliberately not part of `Fn`: that function feeds the
 /// route-only build-script fallback cfg emitter, which must not enable a Cargo
 /// feature the caller did not pass.
-pub const Reactor_Umbrella:&str = "ReactorBackend";
+pub const Reactor_Umbrella: &str = "ReactorBackend";
 
 /// The suffix of the generated Reactor variation of every route profile.
-pub const Reactor_Suffix:&str = "-reactor";
+pub const Reactor_Suffix: &str = "-reactor";
 
 /// The Rest-side Reactor compile gate selected by a Rest-kind `-reactor`
 /// profile. It is declared by `Element/Rest/Cargo.toml`, not by Mountain, and
 /// is therefore never a route gate.
-pub const Rest_Reactor_Gate:&str = "RestReactorBuild";
+pub const Rest_Reactor_Gate: &str = "RestReactorBuild";
 
 /// The Air-side Reactor compile gate selected by a desktop `-reactor` profile.
 /// It is declared by `Element/Air/Cargo.toml`, not by Mountain or Rest, and
 /// travels to the Air sidecar build through the resolved `AirFeatures` key.
-pub const Air_Reactor_Gate:&str = "ReactorIndexing";
+pub const Air_Reactor_Gate: &str = "ReactorIndexing";
 
 /// Whether a preset shell builds the Rest server tree (`Browser` or `Node`)
 /// rather than the Tauri/Electron desktop path. This is the single shell
 /// classification every generator, gate and build branch reads.
-pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
+pub fn Is_Rest_Shell(Shell: &str) -> bool {
+	matches!(Shell, "Browser" | "Node")
+}
 
 /// The route branches a route preset activates at runtime.
 ///
@@ -51,20 +53,22 @@ pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
-pub fn Fn(_LandRoot:&Path, Preset_Name:Option<&str>) -> ErrorResultType<Vec<&'static str>> {
-
-	Common::Domain::Route::Gate::Features_Of_Preset(Preset_Name).ok_or_else(|| {
-		RuntimeErrorEnum::Refused(format!(
-			"no route preset `{}` for route features",
-
-			Preset_Name.unwrap_or_default()
-		))
-	})
+pub fn Fn(
+	_LandRoot: &Path,
+	Preset_Name: Option<&str>,
+) -> ErrorResultType<Vec<&'static str>> {
+	Common::Domain::Route::Gate::Features_Of_Preset(Preset_Name).ok_or_else(
+		|| {
+			RuntimeErrorEnum::Refused(format!(
+				"no route preset `{}` for route features",
+				Preset_Name.unwrap_or_default()
+			))
+		},
+	)
 }
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
-pub fn DevLog(Profile:&str) -> bool {
-
+pub fn DevLog(Profile: &str) -> bool {
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 
@@ -75,8 +79,7 @@ pub fn DevLog(Profile:&str) -> bool {
 /// plane, so a debug build that omits this gate cannot be exercised by the
 /// REPL probes. Production, release and bundler-preparation profiles never
 /// select it. `DebugREPL` implies `ResearchPreview` in Mountain's manifest.
-pub fn Debug_REPL(Profile:&str) -> bool {
-
+pub fn Debug_REPL(Profile: &str) -> bool {
 	crate::Configuration::Profile::Kind::Is_Debug(Profile)
 }
 
@@ -89,7 +92,4 @@ pub fn DevLog_Active() -> bool { Common::Domain::Route::Gate::DevLog_Active() }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -15,9 +15,10 @@
 /// line never has to think about a carriage return the normaliser has not
 /// seen yet. Both loops go through `Runtime::Pool`, so the work is spread
 /// over the machine and the outcomes still arrive in walk order.
-pub fn Fn(Targets:&[Target::Struct]) -> ErrorResultType<Vec<Outcome::FormatOutcomeRow>> {
-
-	let Ends:Vec<usize> = (0..Targets.len())
+pub fn Fn(
+	Targets: &[Target::Struct],
+) -> ErrorResultType<Vec<Outcome::FormatOutcomeRow>> {
+	let Ends: Vec<usize> = (0..Targets.len())
 		.filter(|Index| Targets[*Index].Kind == Kind::FormatKindEnum::Dos2Unix)
 		.collect();
 
@@ -27,7 +28,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> ErrorResultType<Vec<Outcome::FormatOutco
 	Outcomes.extend(
 		Pool::Ordered::Fn::Fn(
 			&{
-				let Eliminated:Vec<usize> = (0..Targets.len())
+				let Eliminated: Vec<usize> = (0..Targets.len())
 					.filter(|Index| {
 						Targets[*Index].Kind != Kind::FormatKindEnum::Dos2Unix
 					})
@@ -35,19 +36,19 @@ pub fn Fn(Targets:&[Target::Struct]) -> ErrorResultType<Vec<Outcome::FormatOutco
 
 				Eliminated
 			},
-
 			|Index| {
 				let Each = &Targets[*Index];
 
 				match Each.Kind {
-					Kind::FormatKindEnum::Markdown => Ok(Some(Markdown::Fn(Each)?)),
+					Kind::FormatKindEnum::Markdown => {
+						Ok(Some(Markdown::Fn(Each)?))
+					},
 
 					Kind::FormatKindEnum::Rust => {
 						let Sorted = Keys::Rust::Fn(Each)?;
 
 						Ok(Some(crate::Model::Run::Merge::Fn(
 							Sorted,
-
 							Blank::Rust::Fn(Each)?,
 						)))
 					},
@@ -86,17 +87,11 @@ pub fn Fn(Targets:&[Target::Struct]) -> ErrorResultType<Vec<Outcome::FormatOutco
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Pool;
 
 use crate::{
 	Kind,
 	Outcome,
-	Rule::{
-		Blank,
-		Keys,
-		LineEnding,
-		Markdown,
-	},
+	Rule::{Blank, Keys, LineEnding, Markdown},
 	Target,
 };

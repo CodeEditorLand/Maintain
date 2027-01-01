@@ -26,16 +26,16 @@ use bbtree::unsync::BBTreeMap;
 /// The freshness verdict of one `--Check` run.
 #[derive(Clone, Debug)]
 pub struct Freshness {
+	pub Fresh: bool,
 
-	pub Fresh:bool,
-
-	pub Problems:Vec<String>,
+	pub Problems: Vec<String>,
 }
 
 /// Canonical row map for one typed derived row set: row key -> encoded row
 /// bytes as lowercase hex (`Store::Derived::Codec::Encode`).
-fn Row_Map(Rows:&[Store::Derived::Row::DerivedRowType]) -> BBTreeMap<String, String> {
-
+fn Row_Map(
+	Rows: &[Store::Derived::Row::DerivedRowType],
+) -> BBTreeMap<String, String> {
 	Rows.iter()
 		.map(|Row| {
 			let Text = match Store::Derived::Codec::Encode(Row) {
@@ -51,14 +51,13 @@ fn Row_Map(Rows:&[Store::Derived::Row::DerivedRowType]) -> BBTreeMap<String, Str
 
 /// Compare the on-disk artifacts and stored typed rows against the recomputed
 /// result through the shared drift engine.
-pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
-
-	let mut Problems:Vec<String> = Vec::new();
+pub fn Fn(Root: &Path, RunResult: &RunOutcome) -> Freshness {
+	let mut Problems: Vec<String> = Vec::new();
 
 	let Plan_Digest =
 		::Generator::KnowledgeDCE::JSON::SHA256(&RunResult.Texts.Plan);
 
-	let mut Row_Sets:Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
+	let mut Row_Sets: Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
 
 	// Read both KnowledgeDCE kinds through one verified Store::Derived read
 	// transaction.
@@ -72,17 +71,15 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 		},
 
 		Ok(Open) => {
-			let Read = match Open {
-				Some(Snapshot) => {
-					super::Rows::Read_Kind_From(
+			let Read =
+				match Open {
+					Some(Snapshot) => super::Rows::Read_Kind_From(
 						Snapshot,
-
 						Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEPlan,
-					)
-				},
+					),
 
-				None => Ok(None),
-			};
+					None => Ok(None),
+				};
 
 			match Read {
 				Err(Why) => {
@@ -98,7 +95,6 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 						)
 						.With_Expected(Row_Map(&super::Rows::Plan_Rows(
 							&RunResult.Plan,
-
 							&Plan_Digest,
 						)))
 						.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
@@ -117,13 +113,10 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 
 		Ok(Open) => {
 			let Read = match Open {
-				Some(Snapshot) => {
-					super::Rows::Read_Kind_From(
-						Snapshot,
-
-						Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
-					)
-				},
+				Some(Snapshot) => super::Rows::Read_Kind_From(
+					Snapshot,
+					Store::Derived::Kind::DerivedKindEnum::KnowledgeDCEState,
+				),
 
 				None => Ok(None),
 			};
@@ -142,7 +135,6 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 						)
 						.With_Expected(Row_Map(&super::Rows::State_Rows(
 							&RunResult.State,
-
 							&Plan_Digest,
 						)))
 						.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
@@ -158,14 +150,10 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 		Hosted::Derivation::Drift::Verify(
 			&Hosted::Derivation::Drift::Declaration::New(
 				Root,
-
 				&Hosted::Provenance::Emit::Generator::New(
 					::Generator::KnowledgeDCE::Contract::Generator,
-
 					::Generator::KnowledgeDCE::Contract::Domain_Version,
-
 					::Generator::KnowledgeDCE::Contract::Domain_ID,
-
 					::Generator::KnowledgeDCE::Contract::Regen,
 				),
 			)
@@ -173,13 +161,10 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 			.With_Outputs(vec![
 				Hosted::Derivation::Artifact::New(
 					RunResult.Paths.Certificate.clone(),
-
 					RunResult.Texts.Certificate.clone(),
 				),
-
 				Hosted::Derivation::Artifact::New(
 					RunResult.Paths.RouteDispatch.clone(),
-
 					RunResult.Texts.RouteDispatch.clone(),
 				),
 			])
@@ -191,7 +176,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 		.Messages(),
 	);
 
-	Freshness { Fresh:Problems.is_empty(), Problems }
+	Freshness { Fresh: Problems.is_empty(), Problems }
 }
 
 use super::Run::RunOutcome;

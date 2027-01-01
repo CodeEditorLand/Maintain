@@ -33,8 +33,7 @@
 /// Returns a refused error when facts are stale under `--Check`, the derivation
 /// refuses, `--Check` is combined with `--AcceptSizeBaseline`, the size budget
 /// baseline cannot be measured/written, or the ownership gate reports findings.
-pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool, AcceptSizeBaseline: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -43,11 +42,13 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 
 	if AcceptSizeBaseline {
 		if Check {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
-				String::from(
-					"--AcceptSizeBaseline cannot be combined with --Check",
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					String::from(
+						"--AcceptSizeBaseline cannot be combined with --Check",
+					),
 				),
-			));
+			);
 		}
 
 		let Report = crate::Ownership::Size::Collect::Report(&LandRoot)
@@ -55,11 +56,12 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 
 		let Baseline =
 			crate::Ownership::Size::Baseline::Write(&LandRoot, &Report.Entries)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+				.map_err(
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+				)?;
 
 		println!(
 			"ownership size baseline: {} entries accepted",
-
 			Baseline.Entries.len()
 		);
 
@@ -91,7 +93,9 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 			))
 		})?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -102,5 +106,4 @@ pub fn Fn(Check:bool, AcceptSizeBaseline:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

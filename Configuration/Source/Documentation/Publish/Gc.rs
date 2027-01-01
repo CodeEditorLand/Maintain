@@ -6,10 +6,10 @@
 //! - `Fn(LandRoot, Covered) -> Outcome`: walks the publish namespace in the
 //!   shared `Hosted::Stage::Cache::Manager_Of(LandRoot)`; evicts entries whose
 //!   tree is no longer in `Covered` or whose payload is corrupt/foreign/for
-//!   another tree, whose payload `Cache_Key` disagrees with its entry source, or
-//!   whose entry producer disagrees with the manifest schema producer (including
-//!   legacy manifests missing the current manifest shape), then runs the shared
-//!   bounded `Hosted::Stage::Cache::Collect` to collect
+//!   another tree, whose payload `Cache_Key` disagrees with its entry source,
+//!   or whose entry producer disagrees with the manifest schema producer
+//!   (including legacy manifests missing the current manifest shape), then runs
+//!   the shared bounded `Hosted::Stage::Cache::Collect` to collect
 //!   expired/over-cap entries and unreferenced content objects.
 //!
 //! ## Limits
@@ -21,14 +21,14 @@
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Outcome {
 	/// Publish manifests evicted in this pass.
-	pub Pruned_Manifests:usize,
+	pub Pruned_Manifests: usize,
 
 	/// Tree names whose publish manifests were evicted.
-	pub Pruned_Trees:Vec<String>,
+	pub Pruned_Trees: Vec<String>,
 }
 
 /// Bounded GC of recorded publish manifests and shared cache objects.
-pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Outcome {
+pub fn Fn(LandRoot: &Path, Covered: &[String]) -> Outcome {
 	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
 	let mut Removed = Outcome::default();
@@ -64,10 +64,8 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Outcome {
 			continue;
 		};
 
-		if matches!(
-			Manager.Evict(&Key),
-			Hosted::Cache::Manager::Evict::Removed
-		) {
+		if matches!(Manager.Evict(&Key), Hosted::Cache::Manager::Evict::Removed)
+		{
 			Removed.Pruned_Manifests += 1;
 
 			if !Removed.Pruned_Trees.contains(&Entry.Name) {

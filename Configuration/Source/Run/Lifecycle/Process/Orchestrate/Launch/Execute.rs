@@ -10,9 +10,10 @@
 //!   `Runtime::Command::Supervise::Fn` (mechanism: the `Some` arm below).
 //! - `MUST` keep the plain spawn-and-wait when `Reload` is `None` (mechanism:
 //!   the `None` arm below).
-//! - Console-owning children are started, inherited on stdio and supervised through
-//!   the Maintain Runtime command-stream owner (`Runtime::Command::Stream::{Fn,
-//!   Supervised}`); this leaf constructs no raw process command.
+//! - Console-owning children are started, inherited on stdio and supervised
+//!   through the Maintain Runtime command-stream owner
+//!   (`Runtime::Command::Stream::{Fn, Supervised}`); this leaf constructs no
+//!   raw process command.
 //!
 //! ## Limits
 //!
@@ -27,15 +28,16 @@
 /// Returns `Enum::ProcessStart` when the command is empty or cannot be spawned,
 /// and `Enum::ProcessExit` with the code when it exits non-zero.
 pub(crate) fn Fn(
-	Command:&[String],
+	Command: &[String],
 
-	EnvironmentVariables:&BBTreeMap<String, String>,
+	EnvironmentVariables: &BBTreeMap<String, String>,
 
-	Reload:Option<&Generation>,
+	Reload: Option<&Generation>,
 ) -> RunErrorResultType<()> {
-
 	let Some((Program, Args)) = Command.split_first() else {
-		return Err(RunErrorRunError::ProcessStart("Empty command".to_string()));
+		return Err(RunErrorRunError::ProcessStart(
+			"Empty command".to_string(),
+		));
 	};
 
 	Start::Fn(&Command.join(" "));
@@ -49,9 +51,9 @@ pub(crate) fn Fn(
 	// owner: it resolves the program, inherits stdio, adds the shell PATH and
 	// restarts the child on a debounced generation change through
 	// Runtime::Command::Supervise. No raw process construction remains here.
-	let Args_Text:Vec<&str> = Args.iter().map(String::as_str).collect();
+	let Args_Text: Vec<&str> = Args.iter().map(String::as_str).collect();
 
-	let mut Environment_Pairs:Vec<(&str, &str)> = EnvironmentVariables
+	let mut Environment_Pairs: Vec<(&str, &str)> = EnvironmentVariables
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
@@ -67,40 +69,39 @@ pub(crate) fn Fn(
 
 			::Runtime::Command::Stream::Supervised(
 				Program.as_str(),
-
 				&Args_Text,
-
 				&Working,
-
 				&Environment_Pairs,
-
 				&**Generation,
-
 				&Policy,
 			)
 		},
 
-		None => ::Runtime::Command::Stream::Fn(
-			Program.as_str(),
-
-			&Args_Text,
-
-			&Working,
-
-			&Environment_Pairs,
-		),
+		None => {
+			::Runtime::Command::Stream::Fn(
+				Program.as_str(),
+				&Args_Text,
+				&Working,
+				&Environment_Pairs,
+			)
+		},
 	}
 	.map_err(|Cause| {
 		let Detail = match &Cause {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Command(Message) => Message
-				.strip_prefix(&format!("{Resolved}: "))
-				.unwrap_or(Message)
-				.to_string(),
+			::Generator::Runtime::Error::RuntimeErrorEnum::Command(Message) => {
+				Message
+					.strip_prefix(&format!("{Resolved}: "))
+					.unwrap_or(Message)
+					.to_string()
+			},
 
 			_ => Cause.to_string(),
 		};
 
-		RunErrorRunError::ProcessStart(format!("Failed to start {}: {}", Resolved, Detail))
+		RunErrorRunError::ProcessStart(format!(
+			"Failed to start {}: {}",
+			Resolved, Detail
+		))
 	})?;
 
 	match Code == 0 {
@@ -118,12 +119,7 @@ pub(crate) fn Fn(
 	}
 }
 
-
 use bbtree::unsync::BBTreeMap;
-
-use ::RunError::{RunErrorRunError, Result::RunErrorResultType};
-
+use ::RunError::{Result::RunErrorResultType, RunErrorRunError};
 use ::RunLog::Line::{Complete, Start};
-
 use ::RunWatcher::Generation;
-

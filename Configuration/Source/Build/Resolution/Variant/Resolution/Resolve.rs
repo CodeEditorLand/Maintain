@@ -8,15 +8,14 @@
 /// mutually exclusive overlays are selected, or when an overlay file is
 /// unreadable or malformed.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Variant:Option<&str>,
+	Variant: Option<&str>,
 
-	Flavor:Option<&str>,
+	Flavor: Option<&str>,
 
-	Profile:Option<&str>,
+	Profile: Option<&str>,
 ) -> ErrorResultType<Resolution> {
-
 	let Requested = Variant.map(str::trim).filter(|Each| !Each.is_empty());
 
 	let NamedShell = Requested.and_then(Find_Shell);
@@ -33,7 +32,6 @@ pub fn Fn(
 			if !Looks_Like_Flavor(Name) {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"Unknown Variant '{Name}'. Known variants: {}",
-
 					Shells().join(", ")
 				)));
 			}
@@ -54,9 +52,7 @@ pub fn Fn(
 	// A bundled shell always carries the Bundled overlay, even when an explicit
 	// flavor list was supplied.
 	if Shell.starts_with("Bundled/")
-
 		&& !Selected.iter().any(|Each| Each == "Bundled")
-
 	{
 		Selected.push("Bundled".to_string());
 	}
@@ -65,7 +61,6 @@ pub fn Fn(
 
 	let Base = ::CodegenProduct::Product::Environment::WithProduction::Fn(
 		LandRoot,
-
 		Profile.is_some_and(|Name| {
 			let Lower = Name.to_ascii_lowercase();
 
@@ -73,7 +68,7 @@ pub fn Fn(
 		}),
 	)?;
 
-	let mut Environment:BBTreeMap<String, String> = Base.into_iter().collect();
+	let mut Environment: BBTreeMap<String, String> = Base.into_iter().collect();
 
 	for Name in &Selected {
 		Apply_Overlay(LandRoot, Name, &mut Environment)?;
@@ -94,7 +89,7 @@ pub fn Fn(
 	let _ = Environment
 		.insert(String::from("IconVariant"), IconVariant.Key().to_string());
 
-	let Tiers:BBTreeMap<String, String> = Environment
+	let Tiers: BBTreeMap<String, String> = Environment
 		.iter()
 		.filter(|(Key, _)| Key.starts_with("Tier"))
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
@@ -109,39 +104,28 @@ pub fn Fn(
 
 	let Digest = Digest_Of(
 		&Shell,
-
 		&Shell_Page,
-
 		&Workbench,
-
 		&Selected,
-
 		&Environment,
-
 		&Tiers,
 	);
 
 	Ok(Resolution {
-		Variant:Shell,
-		Shell:Shell_Page,
+		Variant: Shell,
+		Shell: Shell_Page,
 		Workbench,
-		Flavor:Selected,
+		Flavor: Selected,
 		Environment,
 		Tiers,
 		Digest,
 	})
 }
 
-use std::path::{
-	Path,
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::Resolution::Variant::{
 	Flavor::{
@@ -151,15 +135,9 @@ use crate::Build::Resolution::Variant::{
 		Parse_Flavor::Fn as Parse_Flavor,
 		Validate_Flavor::Fn as Validate_Flavor,
 	},
-	Overlay::{
-		Apply_Overlay::Fn as Apply_Overlay,
-	},
-	Resolution::{
-		Resolution::ResolutionResolutionRow as Resolution,
-	},
-	Route::{
-		Shells::Fn as Shells,
-	},
+	Overlay::Apply_Overlay::Fn as Apply_Overlay,
+	Resolution::Resolution::ResolutionResolutionRow as Resolution,
+	Route::Shells::Fn as Shells,
 	Shell::{
 		Apply_Shell::Fn as Apply_Shell,
 		Digest_Of::Fn as Digest_Of,
@@ -167,5 +145,4 @@ use crate::Build::Resolution::Variant::{
 		Workbench_Entry::Fn as Workbench_Entry,
 	},
 };
-
 use self::Fn as Resolve;

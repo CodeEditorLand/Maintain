@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The policy format version this build understands.
-pub const Const:u32 = 1;
+pub const Const: u32 = 1;

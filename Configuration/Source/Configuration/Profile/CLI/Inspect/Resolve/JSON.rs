@@ -17,8 +17,7 @@
 /// # Errors
 ///
 /// Returns a message when the document cannot be serialized.
-pub fn Fn(Model:&super::Model::ResolveModelRow) -> Result<String, String> {
-
+pub fn Fn(Model: &super::Model::ResolveModelRow) -> Result<String, String> {
 	M!((serde_json::to_string_pretty(&Document {
 		Profile:&Model.Name,
 
@@ -37,22 +36,20 @@ pub fn Fn(Model:&super::Model::ResolveModelRow) -> Result<String, String> {
 /// The serialized shape of one resolution.
 #[derive(Serialize)]
 struct Document<'a> {
+	Profile: &'a str,
 
-	Profile:&'a str,
+	Route: Option<&'a str>,
 
-	Route:Option<&'a str>,
+	Description: Option<&'a str>,
 
-	Description:Option<&'a str>,
+	Workbench: Option<&'a str>,
 
-	Workbench:Option<&'a str>,
+	Environment: &'a BBTreeMap<String, String>,
 
-	Environment:&'a BBTreeMap<String, String>,
-
-	Features:&'a BBTreeMap<String, bool>,
+	Features: &'a BBTreeMap<String, bool>,
 }
 
 use serde::Serialize;
-
 use bbtree::unsync::BBTreeMap;
 
 #[cfg(test)]
@@ -63,15 +60,15 @@ mod Tests {
 	#[test]
 	fn RendersOneObjectWithSortedMaps() {
 		let Model = super::super::Model::ResolveModelRow {
-			Name:String::from("debug"),
+			Name: String::from("debug"),
 
-			Route:None,
+			Route: None,
 
-			Description:Some(String::from("Debug build")),
+			Description: Some(String::from("Debug build")),
 
-			Workbench:None,
+			Workbench: None,
 
-			Environment:{
+			Environment: {
 				let mut Map = BBTreeMap::new();
 
 				Map.insert(String::from("Zeta"), String::from("last"));
@@ -81,9 +78,9 @@ mod Tests {
 				Map
 			},
 
-			Environment_Declared:true,
+			Environment_Declared: true,
 
-			Features:{
+			Features: {
 				let mut Map = BBTreeMap::new();
 
 				Map.insert(String::from("Second"), false);
@@ -93,12 +90,12 @@ mod Tests {
 				Map
 			},
 
-			Features_Declared:true,
+			Features_Declared: true,
 		};
 
 		let Text = Fn(&Model).expect("serialize");
 
-		let Value:serde_json::Value =
+		let Value: serde_json::Value =
 			serde_json::from_str(&Text).expect("valid JSON");
 
 		assert_eq!(Value["Profile"], "debug");
@@ -120,7 +117,6 @@ mod Tests {
 		assert!(
 			Text.find("\"Alpha\"").expect("Alpha")
 				< Text.find("\"Zeta\"").expect("Zeta"),
-
 			"environment keys must be sorted: {Text}"
 		);
 	}

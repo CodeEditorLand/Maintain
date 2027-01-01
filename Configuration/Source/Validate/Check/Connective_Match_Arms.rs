@@ -4,24 +4,24 @@
 //!
 //! - `Find_Duplicates(<Source>)` parses one Rust source through the shared
 //!   `crate::Validate::Rust_Source` token stream, collects the string-literal
-//!   row keys declared by `Lookup!`/`Trigger!`/`Routes!`/`Keyed!` `Rows: { ... }`
-//!   blocks, and reports every hand-written match-arm string literal that
+//!   row keys declared by `Lookup!`/`Trigger!`/`Routes!`/`Keyed!` `Rows: { ...
+//!   }` blocks, and reports every hand-written match-arm string literal that
 //!   repeats a declared row, with the arm line and the row line.
-//! - A hand-written arm MUST NOT restate a literal declared in a table; a
-//!   key literal belongs in one place per file, so a hand-written arm beside a
+//! - A hand-written arm MUST NOT restate a literal declared in a table; a key
+//!   literal belongs in one place per file, so a hand-written arm beside a
 //!   declared row is drift.
 //! - `Run(Options)` scans every `.rs` source under `Substrate/` and `Element/`
 //!   (skipping `Target`, `Dependency`, `node_modules`, `Documentation`, `dist`
 //!   and `build`), reports one `Error` per duplicate naming the relative path,
-//!   line, literal and row line, and reports the read/lex
-//!   failures instead of skipping a file silently.
+//!   line, literal and row line, and reports the read/lex failures instead of
+//!   skipping a file silently.
 //! - `MUST` be read-only; it never writes or regenerates.
 //!
 //! ## Limits
 //!
 //! - Token-level scan: it checks string-literal arm patterns at arm start
-//!   (`"lit" =>` or `"a" | "b" =>`); guards and complex patterns are
-//!   recognised only as far as `At_Arrow` allows.
+//!   (`"lit" =>` or `"a" | "b" =>`); guards and complex patterns are recognised
+//!   only as far as `At_Arrow` allows.
 //! - Comments and `#[doc = ...]` attributes are dropped by the tokenizer, so
 //!   examples in documentation never count as declared rows or arms.
 //! - Files without the `Rows` token are not tokenized; they cannot declare a
@@ -30,40 +30,38 @@
 /// One hand-written match arm literal that duplicates a declared table row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Match_Arm_Duplicate {
-
 	/// Literal text restated by the hand-written arm.
-	pub Literal:String,
+	pub Literal: String,
 
 	/// 1-based line of the hand-written arm literal.
-	pub Line:usize,
+	pub Line: usize,
 
 	/// 1-based line of the declared table row literal.
-	pub Row_Line:usize,
+	pub Row_Line: usize,
 }
 
 /// Report hand-written match arms that duplicate declared table rows across
 /// `Substrate/` and `Element/`.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("connective-match-arms");
 
 	let Settings = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:Ignore_Directories,
+		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	let mut Scanned = 0usize;
 
-	let mut Failures:Vec<String> = Vec::new();
+	let mut Failures: Vec<String> = Vec::new();
 
-	let mut Hits:Vec<String> = Vec::new();
+	let mut Hits: Vec<String> = Vec::new();
 
 	for Tree in ["Substrate", "Element"] {
 		for File in Walk(&Root.join(Tree), &Settings) {
@@ -131,19 +129,20 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// Every duplicate in one Rust source file.
-pub fn Find_Duplicates(Source:&str) -> Result<Vec<Match_Arm_Duplicate>, String> {
-
+pub fn Find_Duplicates(
+	Source: &str,
+) -> Result<Vec<Match_Arm_Duplicate>, String> {
 	let Tokens = crate::Validate::Rust_Source::Tokenize(Source)?;
 
 	let (Rows, Marked) = Collect_Tables(&Tokens);
 
-	let mut Declared:BBTreeMap<String, usize> = BBTreeMap::new();
+	let mut Declared: BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for (Literal, Line) in Rows {
 		Declared.entry(Literal).or_insert(Line);
 	}
 
-	let mut Duplicates:Vec<Match_Arm_Duplicate> = Vec::new();
+	let mut Duplicates: Vec<Match_Arm_Duplicate> = Vec::new();
 
 	for (Literal, Line) in Collect_Hand_Written_Arms(&Tokens, &Marked) {
 		if let Some(Row_Line) = Declared.get(&Literal) {
@@ -152,7 +151,7 @@ pub fn Find_Duplicates(Source:&str) -> Result<Vec<Match_Arm_Duplicate>, String> 
 
 				Line,
 
-				Row_Line:*Row_Line,
+				Row_Line: *Row_Line,
 			});
 		}
 	}
@@ -160,11 +159,10 @@ pub fn Find_Duplicates(Source:&str) -> Result<Vec<Match_Arm_Duplicate>, String> 
 	Ok(Duplicates)
 }
 
-fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
+fn Collect_Tables(Tokens: &[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
+	let mut Rows: Vec<(String, usize)> = Vec::new();
 
-	let mut Rows:Vec<(String, usize)> = Vec::new();
-
-	let mut Marked:Vec<bool> = vec![false; Tokens.len()];
+	let mut Marked: Vec<bool> = vec![false; Tokens.len()];
 
 	let mut Index = 0usize;
 
@@ -172,7 +170,6 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 		if !(Tokens[Index].Kind == Token_Kind::Ident
 			&& matches!(
 				Tokens[Index].Text.as_str(),
-
 				"Lookup" | "Trigger" | "Routes" | "Keyed"
 			)
 			&& Index + 2 < Tokens.len()
@@ -180,7 +177,6 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 			&& Tokens[Index + 1].Text == "!"
 			&& Tokens[Index + 2].Kind == Token_Kind::Punct
 			&& matches!(Tokens[Index + 2].Text.as_str(), "{" | "(" | "["))
-
 		{
 			Index += 1;
 
@@ -212,15 +208,10 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 				if let Some(Rows_Close) = Matching_Close(Tokens, Rows_Open) {
 					Collect_Rows(
 						Tokens,
-
 						&Macro_Name,
-
 						Rows_Open + 1,
-
 						Rows_Close,
-
 						&mut Rows,
-
 						&mut Marked,
 					);
 				}
@@ -238,19 +229,18 @@ fn Collect_Tables(Tokens:&[Token_Row]) -> (Vec<(String, usize)>, Vec<bool>) {
 }
 
 fn Collect_Rows(
-	Tokens:&[Token_Row],
+	Tokens: &[Token_Row],
 
-	Macro_Name:&str,
+	Macro_Name: &str,
 
-	Start:usize,
+	Start: usize,
 
-	End:usize,
+	End: usize,
 
-	Rows:&mut Vec<(String, usize)>,
+	Rows: &mut Vec<(String, usize)>,
 
-	Marked:&mut [bool],
+	Marked: &mut [bool],
 ) {
-
 	let Segments = Split_Top_Level(Tokens, Start, End, ",");
 
 	for (Seg_Start, Seg_End) in Segments {
@@ -268,9 +258,11 @@ fn Collect_Rows(
 			continue;
 		}
 
-		let Some(Arrow) = Find_Top_Level(Tokens, Seg_Start, Seg_End, |Each:&Token_Row| {
-			Each.Kind == Token_Kind::Punct && Each.Text == "="
-		}) else {
+		let Some(Arrow) =
+			Find_Top_Level(Tokens, Seg_Start, Seg_End, |Each: &Token_Row| {
+				Each.Kind == Token_Kind::Punct && Each.Text == "="
+			})
+		else {
 			continue;
 		};
 
@@ -282,10 +274,11 @@ fn Collect_Rows(
 			continue;
 		}
 
-		let Pattern_End = Find_Top_Level(Tokens, Seg_Start, Arrow, |Each:&Token_Row| {
-			Each.Kind == Token_Kind::Ident && Each.Text == "if"
-		})
-		.unwrap_or(Arrow);
+		let Pattern_End =
+			Find_Top_Level(Tokens, Seg_Start, Arrow, |Each: &Token_Row| {
+				Each.Kind == Token_Kind::Ident && Each.Text == "if"
+			})
+			.unwrap_or(Arrow);
 
 		for Token in &Tokens[Seg_Start..Pattern_End] {
 			if Token.Kind == Token_Kind::String {
@@ -293,19 +286,19 @@ fn Collect_Rows(
 			}
 		}
 
-		for Slot in Marked.iter_mut().take((Arrow + 2).min(End)).skip(Seg_Start) {
+		for Slot in Marked.iter_mut().take((Arrow + 2).min(End)).skip(Seg_Start)
+		{
 			*Slot = true;
 		}
 	}
 }
 
 fn Collect_Hand_Written_Arms(
-	Tokens:&[Token_Row],
+	Tokens: &[Token_Row],
 
-	Marked:&[bool],
+	Marked: &[bool],
 ) -> Vec<(String, usize)> {
-
-	let mut Arms:Vec<(String, usize)> = Vec::new();
+	let mut Arms: Vec<(String, usize)> = Vec::new();
 
 	for Index in 0..Tokens.len() {
 		if Tokens[Index].Kind != Token_Kind::String || Marked[Index] {
@@ -320,17 +313,15 @@ fn Collect_Hand_Written_Arms(
 
 		if !(Prev.Kind == Token_Kind::Punct
 			&& matches!(Prev.Text.as_str(), "{" | "," | "}"))
-
 		{
 			continue;
 		}
 
-		let mut Literals:Vec<usize> = vec![Index];
+		let mut Literals: Vec<usize> = vec![Index];
 
 		let mut Cursor = Index + 1;
 
 		while Cursor + 1 < Tokens.len()
-
 			&& Tokens[Cursor].Kind == Token_Kind::Punct
 			&& Tokens[Cursor].Text == "|"
 			&& Tokens[Cursor + 1].Kind == Token_Kind::String
@@ -352,10 +343,8 @@ fn Collect_Hand_Written_Arms(
 	Arms
 }
 
-fn At_Arrow(Tokens:&[Token_Row], From:usize) -> bool {
-
+fn At_Arrow(Tokens: &[Token_Row], From: usize) -> bool {
 	if From + 1 < Tokens.len()
-
 		&& Tokens[From].Kind == Token_Kind::Punct
 		&& Tokens[From].Text == "="
 		&& Tokens[From + 1].Kind == Token_Kind::Punct
@@ -365,7 +354,6 @@ fn At_Arrow(Tokens:&[Token_Row], From:usize) -> bool {
 	}
 
 	if From < Tokens.len()
-
 		&& Tokens[From].Kind == Token_Kind::Ident
 		&& Tokens[From].Text == "if"
 	{
@@ -406,16 +394,15 @@ fn At_Arrow(Tokens:&[Token_Row], From:usize) -> bool {
 	false
 }
 
-fn Find_Top_Level<P:Fn(&Token_Row) -> bool>(
-	Tokens:&[Token_Row],
+fn Find_Top_Level<P: Fn(&Token_Row) -> bool>(
+	Tokens: &[Token_Row],
 
-	Start:usize,
+	Start: usize,
 
-	End:usize,
+	End: usize,
 
-	Predicate:P,
+	Predicate: P,
 ) -> Option<usize> {
-
 	let mut Depth = 0usize;
 
 	let mut Index = Start;
@@ -442,16 +429,15 @@ fn Find_Top_Level<P:Fn(&Token_Row) -> bool>(
 }
 
 fn Split_Top_Level(
-	Tokens:&[Token_Row],
+	Tokens: &[Token_Row],
 
-	Start:usize,
+	Start: usize,
 
-	End:usize,
+	End: usize,
 
-	Separator:&str,
+	Separator: &str,
 ) -> Vec<(usize, usize)> {
-
-	let mut Parts:Vec<(usize, usize)> = Vec::new();
+	let mut Parts: Vec<(usize, usize)> = Vec::new();
 
 	let mut Depth = 0usize;
 
@@ -480,9 +466,8 @@ fn Split_Top_Level(
 	Parts
 }
 
-fn Matching_Close(Tokens:&[Token_Row], Open:usize) -> Option<usize> {
-
-	let mut Stack:Vec<char> = Vec::new();
+fn Matching_Close(Tokens: &[Token_Row], Open: usize) -> Option<usize> {
+	let mut Stack: Vec<char> = Vec::new();
 
 	let mut Index = Open;
 
@@ -517,14 +502,20 @@ fn Matching_Close(Tokens:&[Token_Row], Open:usize) -> Option<usize> {
 	None
 }
 
-const Ignore_Directories:&[&str] = &[
-	"Target", "Dependency", "node_modules", "Documentation", "dist", "build",
-
-	".git", ".turbo", ".astro", "coverage",
+const Ignore_Directories: &[&str] = &[
+	"Target",
+	"Dependency",
+	"node_modules",
+	"Documentation",
+	"dist",
+	"build",
+	".git",
+	".turbo",
+	".astro",
+	"coverage",
 ];
 
 use bbtree::unsync::BBTreeMap;
-
 use ::ValidateModel::{
 	Options,
 	Report,

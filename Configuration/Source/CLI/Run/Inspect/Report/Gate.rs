@@ -16,16 +16,17 @@
 //!     per-check) and ignore every selection flag; run
 //!     `Gate::Incremental::Run_Full_Uncached` so every check runs fresh and the
 //!     run never narrows.
-//!   - `--Plan`: print the Select plan plus its Impact closure in text mode,
-//!     or the plan JSON with the `impact` closure key under `--JSON`, and run
-//!     no gate; an unknown owner or generator, a git failure or a plan build
+//!   - `--Plan`: print the Select plan plus its Impact closure in text mode, or
+//!     the plan JSON with the `impact` closure key under `--JSON`, and run no
+//!     gate; an unknown owner or generator, a git failure or a plan build
 //!     failure is refused.
 //!   - `--JSON`: print the gate report through the shared
-//!     `ValidateModel::Report::Print_With_Extras` owner with `selection`, `impact`, `outcomes`,
-//!     `shard_provenance`, `certificate_outcomes`, `savings`, `verification_prune` and `full` keys;
-//!     `shard_provenance` is `Provenance::Shard::Report_JSON` (per-shard Merkle
-//!     roots, shard outcomes, certificate outcomes and certificate collector)
-//!     and `certificate_outcomes` is `Validate::Certificate::Outcomes_JSON`;
+//!     `ValidateModel::Report::Print_With_Extras` owner with `selection`,
+//!     `impact`, `outcomes`, `shard_provenance`, `certificate_outcomes`,
+//!     `savings`, `verification_prune` and `full` keys; `shard_provenance` is
+//!     `Provenance::Shard::Report_JSON` (per-shard Merkle roots, shard
+//!     outcomes, certificate outcomes and certificate collector) and
+//!     `certificate_outcomes` is `Validate::Certificate::Outcomes_JSON`;
 //!     `--JSONL` prints the report JSONL, the shared outcomes JSONL, one
 //!     `shard-provenance` line, one `certificate-outcomes` line, one `impact`
 //!     line, one savings line and one `verification-prune` line; `--Outcomes`
@@ -56,31 +57,30 @@
 
 /// Run the shared-model validation gates.
 pub fn Fn(
-	Out:Option<std::path::PathBuf>,
+	Out: Option<std::path::PathBuf>,
 
-	Changed:bool,
+	Changed: bool,
 
-	Affected:Vec<String>,
+	Affected: Vec<String>,
 
-	Owner:Vec<String>,
+	Owner: Vec<String>,
 
-	Generator:Vec<String>,
+	Generator: Vec<String>,
 
-	Shard:Vec<String>,
+	Shard: Vec<String>,
 
-	Plan:bool,
+	Plan: bool,
 
-	Full:bool,
+	Full: bool,
 
-	Release:bool,
+	Release: bool,
 
-	Show_Outcomes:bool,
+	Show_Outcomes: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	JSONL:bool,
+	JSONL: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Force_Full = Full || Release;
@@ -92,24 +92,26 @@ pub fn Fn(
 			|| !Generator.is_empty()
 			|| !Shard.is_empty());
 
-	let mut Outcomes:Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
+	let mut Outcomes: Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
 
-	let mut Selection:Option<crate::Validate::Select::Plan> = None;
+	let mut Selection: Option<crate::Validate::Select::Plan> = None;
 
 	if Selection_Requested || Plan {
 		let Request = match Force_Full {
 			true => crate::Validate::Select::Request::default(),
 
-			false => crate::Validate::Select::Request {
-				Changed,
+			false => {
+				crate::Validate::Select::Request {
+					Changed,
 
-				Affected,
+					Affected,
 
-				Owners:Owner,
+					Owners: Owner,
 
-				Generators:Generator,
+					Generators: Generator,
 
-				Shards:Shard,
+					Shards: Shard,
+				}
 			},
 		};
 
@@ -118,12 +120,14 @@ pub fn Fn(
 				.map_err(RuntimeErrorEnum::Refused)?;
 
 			if JSON {
-				let Value = crate::Validate::Impact::Plan_JSON(&LandRoot, &Selected)
-					.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+				let Value =
+					crate::Validate::Impact::Plan_JSON(&LandRoot, &Selected)
+						.unwrap_or_else(
+							|Why| serde_json::json!({ "error": Why }),
+						);
 
 				println!(
 					"{}",
-
 					serde_json::to_string_pretty(&Value)
 						.unwrap_or_else(|_| String::from("{}"))
 				);
@@ -131,11 +135,7 @@ pub fn Fn(
 				Selected.Print(false);
 
 				crate::Validate::Impact::Print_Plan_Closure(
-					&LandRoot,
-
-					&Selected,
-
-					false,
+					&LandRoot, &Selected, false,
 				);
 			}
 
@@ -149,9 +149,7 @@ pub fn Fn(
 
 		crate::Validate::Impact::Print_Plan_Closure(
 			&LandRoot,
-
 			&Result.Plan,
-
 			false,
 		);
 
@@ -170,16 +168,16 @@ pub fn Fn(
 		Ok(Detail) => {
 			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
-				Name:"MaintainBoundary".to_string(),
-				Passed:true,
+				Name: "MaintainBoundary".to_string(),
+				Passed: true,
 			});
 		},
 
 		Err(Detail) => {
 			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
-				Name:"MaintainBoundary".to_string(),
-				Passed:false,
+				Name: "MaintainBoundary".to_string(),
+				Passed: false,
 			});
 		},
 	}
@@ -188,16 +186,16 @@ pub fn Fn(
 		Ok(Detail) => {
 			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
-				Name:"ElementBoundary".to_string(),
-				Passed:true,
+				Name: "ElementBoundary".to_string(),
+				Passed: true,
 			});
 		},
 
 		Err(Detail) => {
 			Outcomes.push(crate::Gate::Outcome::GateOutcomeRow {
 				Detail,
-				Name:"ElementBoundary".to_string(),
-				Passed:false,
+				Name: "ElementBoundary".to_string(),
+				Passed: false,
 			});
 		},
 	}
@@ -205,16 +203,13 @@ pub fn Fn(
 	if !Force_Full {
 		let _ = crate::Validate::Incremental::Prune_Except(
 			&LandRoot,
-
 			crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
-
 			None,
-
 			crate::Validate::Incremental::Maximum_Entries,
 		);
 	}
 
-	let mut Failed:Vec<String> = Vec::new();
+	let mut Failed: Vec<String> = Vec::new();
 
 	let mut Lines = String::new();
 
@@ -227,7 +222,6 @@ pub fn Fn(
 
 		Lines.push_str(&Evidential::Record::Text::Fn(
 			Word,
-
 			&[&Each.Name, &Each.Detail],
 		));
 
@@ -239,84 +233,67 @@ pub fn Fn(
 	}
 
 	let Report = ::ValidateModel::Report::Report {
-		Name:String::from("gate"),
+		Name: String::from("gate"),
 
-		Results:Outcomes
+		Results: Outcomes
 			.iter()
-			.map(|Each| ::ValidateModel::Report::Result {
-				Check:Each.Name.clone(),
+			.map(|Each| {
+				::ValidateModel::Report::Result {
+					Check: Each.Name.clone(),
 
-				Detail:Each.Detail.clone(),
+					Detail: Each.Detail.clone(),
 
-				Level:match Each.Passed {
-					true => ::ValidateModel::Report::Level::Pass,
+					Level: match Each.Passed {
+						true => ::ValidateModel::Report::Level::Pass,
 
-					false => ::ValidateModel::Report::Level::Error,
-				},
+						false => ::ValidateModel::Report::Level::Error,
+					},
+				}
 			})
 			.collect(),
 	};
 
 	let Impact = match &Selection {
-		Some(Plan) => crate::Validate::Impact::Closure_From_Plan(&LandRoot, Plan),
+		Some(Plan) => {
+			crate::Validate::Impact::Closure_From_Plan(&LandRoot, Plan)
+		},
 
-		None => crate::Validate::Impact::Closure_JSON(
-			&LandRoot,
-
-			&crate::Validate::Select::Request::default(),
-		),
+		None => {
+			crate::Validate::Impact::Closure_JSON(
+				&LandRoot,
+				&crate::Validate::Select::Request::default(),
+			)
+		},
 	}
 	.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
 
-	let Extras:Vec<(&str, serde_json::Value)> = vec![
+	let Extras: Vec<(&str, serde_json::Value)> = vec![
 		("full", serde_json::json!(Force_Full)),
-
 		("impact", Impact),
-
-		(
-			"outcomes",
-
-			crate::Validate::Incremental::Outcomes_JSON(&LandRoot),
-		),
-
-		(
-			"shard_provenance",
-
-			crate::Provenance::Shard::Report_JSON(&LandRoot),
-		),
-
+		("outcomes", crate::Validate::Incremental::Outcomes_JSON(&LandRoot)),
+		("shard_provenance", crate::Provenance::Shard::Report_JSON(&LandRoot)),
 		(
 			"certificate_outcomes",
-
 			crate::Validate::Certificate::Outcomes_JSON(&LandRoot),
 		),
-
 		(
 			"savings",
-
 			crate::Validate::Incremental::Savings_JSON(
 				&LandRoot,
-
 				Selection.as_ref(),
-
 				&Hosted::Stage::Read(),
-
 				"Maintain.Gate",
 			),
 		),
-
 		(
 			"selection",
-
 			Selection
 				.as_ref()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
 		),
-
 		(
 			"verification_prune",
-
 			crate::Validate::Incremental::Last_Prune()
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
@@ -332,36 +309,27 @@ pub fn Fn(
 
 		println!(
 			"{}",
-
 			serde_json::json!({"kind":"shard-provenance","shard_provenance":crate::Provenance::Shard::Report_JSON(&LandRoot)})
 		);
 
 		println!(
 			"{}",
-
 			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&LandRoot)})
 		);
 
-		if let Some(Impact) = Extras
-			.iter()
-			.find(|Each| Each.0 == "impact")
-			.map(|Each| &Each.1)
-
+		if let Some(Impact) =
+			Extras.iter().find(|Each| Each.0 == "impact").map(|Each| &Each.1)
 		{
 			println!(
 				"{}",
-
 				serde_json::json!({"kind":"impact","impact":Impact})
 			);
 		}
 
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&LandRoot,
-
 			Selection.as_ref(),
-
 			&Hosted::Stage::Read(),
-
 			"Maintain.Gate",
 		);
 
@@ -370,7 +338,6 @@ pub fn Fn(
 		if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
 			println!(
 				"{}",
-
 				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
 			);
 		}
@@ -387,25 +354,15 @@ pub fn Fn(
 
 		if Show_Outcomes {
 			crate::Validate::Incremental::Print_Outcomes(
-				&LandRoot,
-
-				false,
-
-				false,
-
-				false,
+				&LandRoot, false, false, false,
 			);
 
 			println!(
 				"SAVINGS {}",
-
 				crate::Validate::Incremental::Savings_Summary(
 					&LandRoot,
-
 					Selection.as_ref(),
-
 					&Hosted::Stage::Read(),
-
 					"Maintain.Gate",
 				)
 			);
@@ -419,9 +376,9 @@ pub fn Fn(
 	match Out {
 		Some(Out) => {
 			Hosted::File::WriteChanged::Fn(&Out, &Lines).map_err(|Cause| {
-				::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(
-					Cause,
-				))
+				::Generator::Runtime::Error::RuntimeErrorEnum::IO(
+					std::io::Error::other(Cause),
+				)
 			})?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Out);
@@ -434,15 +391,12 @@ pub fn Fn(
 		true => Ok(()),
 
 		false => {
-			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"gates failed: {}",
-
-				Failed.join(", ")
-			)))
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				format!("gates failed: {}", Failed.join(", ")),
+			))
 		},
 	}
 }
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Root;

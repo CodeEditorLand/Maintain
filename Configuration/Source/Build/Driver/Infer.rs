@@ -44,8 +44,9 @@
 /// Returns `Generator::Runtime::Error::Enum::Refused` when the port is absent,
 /// the plan cannot be derived, the fold refuses, or a store write, settle,
 /// receipt, reduction or key refresh fails.
-pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
-
+pub fn Fn(
+	DryRun: bool,
+) -> ::Generator::Runtime::Error::Result::ErrorResultType<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -56,9 +57,11 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Infer")
 		.ok_or_else(|| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
-				"infer plan refused: port `Procedure/Infer` is not declared",
-			))
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				String::from(
+					"infer plan refused: port `Procedure/Infer` is not declared",
+				),
+			)
 		})?;
 
 	let Input = String::from("working-tree");
@@ -69,20 +72,15 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 	if DryRun {
 		println!(
 			"infer plan {}",
-
 			Store::Workflow::Procedure::Plan_Digest::Fn(&Plan)
 		);
 
 		for (Index, Step) in Plan.iter().enumerate() {
 			println!(
 				"infer step {}/{} {} digest={}",
-
 				Index + 1,
-
 				Plan.len(),
-
 				Step.ID,
-
 				&Step.Digest[..12]
 			);
 		}
@@ -93,38 +91,34 @@ pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::ErrorResultType<(
 	}
 
 	let Context = Context {
-		Environment:Vec::new(),
+		Environment: Vec::new(),
 
-		Knowledge:Knowledge.clone(),
+		Knowledge: Knowledge.clone(),
 
-		Profile:Profile.clone(),
+		Profile: Profile.clone(),
 
-		Rest:Constructive::Requirement::Binary::Fn("Rest", &Root, false),
+		Rest: Constructive::Requirement::Binary::Fn("Rest", &Root, false),
 
-		Root:Root.clone(),
+		Root: Root.clone(),
 	};
 
 	let (Steps, Outcome) = Run(&Plan, &Context);
 
 	crate::Build::Driver::Procedure::Finish::Fn(
 		&Knowledge,
-
 		&Steps,
-
 		Outcome,
-
 		Knowledge.is_file(),
-
 		&crate::Build::Driver::Procedure::Settle::ProcedureSettle {
-			Name:"infer",
+			Name: "infer",
 
-			Procedure:"Procedure/Infer",
+			Procedure: "Procedure/Infer",
 
-			Receipt_Prefix:"infer",
+			Receipt_Prefix: "infer",
 
-			Subject:&Profile,
+			Subject: &Profile,
 
-			Scope:&format!("profile {Profile}"),
+			Scope: &format!("profile {Profile}"),
 		},
 	)?;
 
@@ -142,18 +136,12 @@ pub mod Pipeline;
 use crate::Build::Driver::{
 	Infer::{
 		Contract::Context::ContractContextRowType as Context,
-		Hook::{
-			Settle::Fn as Settle,
-		},
-		Pipeline::{
-			Handler_For::Fn as Handler_For,
-			Run::Fn as Run,
-		},
+		Hook::Settle::Fn as Settle,
+		Pipeline::{Handler_For::Fn as Handler_For, Run::Fn as Run},
 	},
 	Procedure::{
 		Handler::ProcedureHandlerType as Handler,
 		Outcome::ProcedureOutcomeRow as Outcome,
 	},
 };
-
 use self::Fn as CLI;

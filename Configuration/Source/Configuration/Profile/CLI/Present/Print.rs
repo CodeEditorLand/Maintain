@@ -10,16 +10,13 @@
 //!   the shared contract.
 
 /// Print a resolved environment map.
-pub fn Fn(EnvironmentVariables:&BBTreeMap<String, String>, Indent:&str) {
-
+pub fn Fn(EnvironmentVariables: &BBTreeMap<String, String>, Indent: &str) {
 	println!("\nResolved Environment:");
 
 	for (Key, Value) in EnvironmentVariables {
 		println!(
 			"{Indent}{:<25} = {}",
-
 			Key,
-
 			(match Value.is_empty() {
 				true => "(empty)",
 

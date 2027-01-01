@@ -11,13 +11,12 @@
 
 /// Query graph views: digests, memo.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	match Words.get(1).copied() {
 		Some("digests") => {
 			let Snapshot = match Path.is_file() {

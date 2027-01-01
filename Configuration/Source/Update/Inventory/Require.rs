@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `InventoryRequire`: the whole tooling inventory of Land: `Binaries` and `Packages`.
+//! - `InventoryRequire`: the whole tooling inventory of Land: `Binaries` and
+//!   `Packages`.
 //! - `MUST` deserialize with `camelCase` keys and default each list to empty
 //!   when absent (mechanism: `serde` attributes).
 //! - Refuses a guessed version: a pinned package states its `Version` in the
@@ -27,14 +28,13 @@ pub mod Status;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InventoryRequire {
-
 	/// Every program the update pass needs before it starts.
 	#[serde(default)]
-	pub Binaries:Vec<Binary::RequireBinary>,
+	pub Binaries: Vec<Binary::RequireBinary>,
 
 	/// Every package the availability layer needs, at its pinned version.
 	#[serde(default)]
-	pub Packages:Vec<Package::RequirePackage>,
+	pub Packages: Vec<Package::RequirePackage>,
 }
 
 use serde::{Deserialize, Serialize};

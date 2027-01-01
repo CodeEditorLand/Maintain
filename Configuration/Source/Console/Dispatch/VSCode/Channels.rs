@@ -11,23 +11,19 @@
 
 /// Derived VSCode channels.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for Each in ::Generator::Fact::Read::Fn(
 		&Path,
-
 		"channels",
-
 		Store::Contract::Channel::Read,
 	)? {
 		println!(
 			"{:<32} {:<24} {:<8} {}",
-
 			Each.ID, Each.Service, Each.Side, Each.Module
 		);
 	}

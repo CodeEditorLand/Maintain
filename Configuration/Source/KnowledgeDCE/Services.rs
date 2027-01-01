@@ -24,9 +24,7 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		MachineVersion,
@@ -40,22 +38,19 @@ use ::Generator::KnowledgeDCE::{
 /// The services stage outcome.
 #[derive(Clone, Debug)]
 pub struct ServicesOutcome {
+	pub Key: String,
 
-	pub Key:String,
+	pub Result: Option<Value>,
 
-	pub Result:Option<Value>,
-
-	pub Error:Option<String>,
+	pub Error: Option<String>,
 }
 
 /// The directory and extensions `ServiceGraph` parses for one input tree.
-fn Tree_Scope(Tree:&str) -> (PathBuf, &'static [&'static str]) {
-
+fn Tree_Scope(Tree: &str) -> (PathBuf, &'static [&'static str]) {
 	match Tree {
 		"Dependency/Microsoft/Dependency/Editor/src" => {
 			(
 				PathBuf::from("Dependency/Microsoft/Dependency/Editor/src/vs"),
-
 				&[".ts"],
 			)
 		},
@@ -69,28 +64,31 @@ fn Tree_Scope(Tree:&str) -> (PathBuf, &'static [&'static str]) {
 }
 
 /// Recursively list files under `Directory` whose name ends with an extension.
-fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
-
+fn Walk_Files(
+	Directory: &Path,
+	Extensions: &[&str],
+	Output: &mut Vec<PathBuf>,
+) {
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&[],
+		Extensions: &[],
 
-		Suffixes:Extensions,
+		Suffixes: Extensions,
 
-		Skip_Directories:&[],
+		Skip_Directories: &[],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:None,
+		Skip_File: None,
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Output.extend(Hosted::Scan::Files::Fn(Directory, &Options));
@@ -98,15 +96,14 @@ fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
 
 /// A content digest of one input tree, narrowed to the files the service graph
 /// actually reads (`relative:sha256(content)` rows).
-fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
-
+fn TreeContentDigest(Root: &Path, Tree: &str) -> String {
 	let (Relative_Base, Extensions) = Tree_Scope(Tree);
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	Walk_Files(&Root.join(&Relative_Base), Extensions, &mut Files);
 
-	let mut Rows:Vec<String> = Vec::new();
+	let mut Rows: Vec<String> = Vec::new();
 
 	for File in Files {
 		let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&File) else {
@@ -122,8 +119,7 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 }
 
 /// A single-file content digest (`"missing"` when the file is absent).
-fn FileContentDigest(Root:&Path, Relative:&str) -> String {
-
+fn FileContentDigest(Root: &Path, Relative: &str) -> String {
 	match Hosted::Digest::Stream::Read(&Root.join(Relative)) {
 		Ok((Digest, _)) => Digest,
 
@@ -133,11 +129,10 @@ fn FileContentDigest(Root:&Path, Relative:&str) -> String {
 
 /// The content-addressed services-stage key.
 fn Stage_Key(
-	FactsDigest:&str,
+	FactsDigest: &str,
 
-	TreeDigests:&BBTreeMap<String, String>,
+	TreeDigests: &BBTreeMap<String, String>,
 ) -> String {
-
 	let TreeValue = Value::Object(
 		TreeDigests
 			.iter()
@@ -147,34 +142,28 @@ fn Stage_Key(
 
 	SHA256(&Canonical(&Value::Array(vec![
 		Text(MachineVersion),
-
 		Text("services"),
-
 		Text(FactsDigest),
-
 		Text(ServiceGraphVersion),
-
 		TreeValue,
 	])))
 }
 
 /// The compact per-sides prune view of one validated service graph.
 fn Compact(
-	Validation:&::ServiceGraph::Result::ServiceGraphResultRow,
+	Validation: &::ServiceGraph::Result::ServiceGraphResultRow,
 
-	Decisions:&super::Decide::Decisions,
+	Decisions: &super::Decide::Decisions,
 
-	Root:&Path,
+	Root: &Path,
 ) -> Value {
-
-	let Errors:Vec<Value> = Validation
+	let Errors: Vec<Value> = Validation
 		.Findings
 		.iter()
 		.filter(|Finding| Finding.severity == "error")
 		.map(|Finding| {
 			Object(vec![
 				("id", Text(&Finding.id)),
-
 				("message", Text(&Finding.message)),
 			])
 		})
@@ -193,22 +182,20 @@ fn Compact(
 		.map(Normalize)
 		.unwrap_or(Value::Null);
 
-	let Unused:Vec<Value> = Validation
+	let Unused: Vec<Value> = Validation
 		.Analysis
 		.Unused
 		.iter()
 		.map(|Each| {
 			Object(vec![
 				("id", Text(&Each.id)),
-
 				("module", Text(&Each.module)),
-
 				("side", Text(&Each.side)),
 			])
 		})
 		.collect();
 
-	let mut SideKeys:BBTreeSet<String> = BBTreeSet::new();
+	let mut SideKeys: BBTreeSet<String> = BBTreeSet::new();
 
 	for Decision in Decisions.Profiles.values() {
 		SideKeys.insert(Decision.ReachableSides.join("+"));
@@ -218,12 +205,12 @@ fn Compact(
 		SideKeys.insert(Variant.Decision.ReachableSides.join("+"));
 	}
 
-	let mut BySides:Vec<(String, Value)> = Vec::new();
+	let mut BySides: Vec<(String, Value)> = Vec::new();
 
 	for SideKey in &SideKeys {
 		let Profile = ::ServiceGraph::Profile::ServiceGraphProfile {
-			ReachableSides:{
-				let Eliminated:Vec<String> = match SideKey.is_empty() {
+			ReachableSides: {
+				let Eliminated: Vec<String> = match SideKey.is_empty() {
 					true => Vec::new(),
 
 					false => SideKey.split('+').map(str::to_string).collect(),
@@ -236,9 +223,8 @@ fn Compact(
 
 		BySides.push((
 			SideKey.clone(),
-
 			Value::Array({
-				let Eliminated:Vec<Value> =
+				let Eliminated: Vec<Value> =
 					::ServiceGraph::ProfileReachability::Fn(
 						Validation, &Profile,
 					)
@@ -247,9 +233,7 @@ fn Compact(
 					.map(|Each| {
 						Object(vec![
 							("id", Text(&Each.id)),
-
 							("module", Text(&Each.module)),
-
 							("side", Text(&Each.side)),
 						])
 					})
@@ -267,7 +251,7 @@ fn Compact(
 			.collect(),
 	);
 
-	let DisabledModules:Vec<String> =
+	let DisabledModules: Vec<String> =
 		::ServiceGraph::DisableWitnessModules::Const
 			.iter()
 			.map(|Each| (*Each).to_string())
@@ -280,26 +264,21 @@ fn Compact(
 		.join("Editor")
 		.join("src");
 
-	let MissingWitnessModules:Vec<String> = DisabledModules
+	let MissingWitnessModules: Vec<String> = DisabledModules
 		.iter()
 		.filter(|Each| !EditorSource.join(Each.as_str()).exists())
 		.cloned()
 		.collect();
 
-	let Impact = ::ServiceGraph::DisabledImpact::Fn(
-		&Validation.Graph,
+	let Impact =
+		::ServiceGraph::DisabledImpact::Fn(&Validation.Graph, &DisabledModules);
 
-		&DisabledModules,
-	);
-
-	let DisabledImpact:Vec<Value> = Impact
+	let DisabledImpact: Vec<Value> = Impact
 		.iter()
 		.map(|Each| {
 			Object(vec![
 				("service", Text(&Each.service)),
-
 				("registrants", Strings(&Each.registrants)),
-
 				("consumersOutside", Strings(&Each.consumersOutside)),
 			])
 		})
@@ -307,37 +286,28 @@ fn Compact(
 
 	Object(vec![
 		("Ok", Value::Bool(Passed)),
-
 		("Errors", Value::Array(Errors)),
-
 		("WarningCount", Value::from(WarningCount as u64)),
-
 		("Summary", Summary),
-
 		("Unused", Value::Array(Unused)),
-
 		("BySides", BySidesValue),
-
 		("DisabledModules", Strings(&DisabledModules)),
-
 		("MissingWitnessModules", Strings(&MissingWitnessModules)),
-
 		("DisabledImpact", Value::Array(DisabledImpact)),
 	])
 }
 
 /// Run the services stage, reusing a previous cached result when fresh.
 pub fn Analyze(
-	Root:&Path,
+	Root: &Path,
 
-	Ingested:&super::Ingest::Ingested,
+	Ingested: &super::Ingest::Ingested,
 
-	Decisions:&super::Decide::Decisions,
+	Decisions: &super::Decide::Decisions,
 
-	Previous:Option<&Value>,
+	Previous: Option<&Value>,
 ) -> ServicesOutcome {
-
-	let mut TreeDigests:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut TreeDigests: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Tree in ServiceGraphInputTrees {
 		TreeDigests.insert((*Tree).to_string(), TreeContentDigest(Root, Tree));
@@ -345,7 +315,6 @@ pub fn Analyze(
 
 	TreeDigests.insert(
 		ServiceGraphAccessorSource.to_string(),
-
 		FileContentDigest(Root, ServiceGraphAccessorSource),
 	);
 
@@ -368,21 +337,20 @@ pub fn Analyze(
 				.get("Services")
 				.and_then(|Each| Each.get("Result"))
 				.filter(|Each| Each.is_object())
-
 			{
 				return ServicesOutcome {
 					Key,
 
-					Result:Some(Normalize(Result.clone())),
+					Result: Some(Normalize(Result.clone())),
 
-					Error:None,
+					Error: None,
 				};
 			}
 		}
 	}
 
 	let Options = ::ServiceGraph::Options::ServiceGraphOptionsRow {
-		Witness:false,
+		Witness: false,
 		..Default::default()
 	};
 
@@ -391,12 +359,12 @@ pub fn Analyze(
 			ServicesOutcome {
 				Key,
 
-				Result:Some(Compact(&Validation, Decisions, Root)),
+				Result: Some(Compact(&Validation, Decisions, Root)),
 
-				Error:None,
+				Error: None,
 			}
 		},
 
-		Err(Error) => ServicesOutcome { Key, Result:None, Error:Some(Error) },
+		Err(Error) => ServicesOutcome { Key, Result: None, Error: Some(Error) },
 	}
 }

@@ -11,8 +11,7 @@
 
 /// Handle `machine add <machine> <from> <event> <to> <guard>`, replacing a
 /// transition with the same key.
-pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
-
+pub fn Fn(Path: &std::path::Path, Words: &[&str]) -> Result<(), String> {
 	if Words.get(1) != Some(&"add") {
 		println!("usage: machine add <machine> <from> <event> <to> <guard>");
 
@@ -28,15 +27,15 @@ pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 	let mut Rows = Store::Lifecycle::Machine::Read(Path)?;
 
 	let One = Store::Lifecycle::Machine::Type {
-		Event:Words[4].to_string(),
+		Event: Words[4].to_string(),
 
-		From:Words[3].to_string(),
+		From: Words[3].to_string(),
 
-		Guard:Words[6].to_string(),
+		Guard: Words[6].to_string(),
 
-		Machine:Words[2].to_string(),
+		Machine: Words[2].to_string(),
 
-		To:Words[5].to_string(),
+		To: Words[5].to_string(),
 	};
 
 	Rows.retain(|Each| Each.Key() != One.Key());
@@ -45,22 +44,14 @@ pub fn Fn(Path:&std::path::Path, Words:&[&str]) -> Result<(), String> {
 
 	println!(
 		"machine added: {} --{}--> {} (guard {}) \\ {} transition(s)",
-
 		One.Machine,
-
 		One.Event,
-
 		One.To,
-
 		One.Guard,
-
 		Store::Lifecycle::Machine::Write(Path, &Rows)?
 	);
 
 	Ok(())
 }
 
-use std::io::{
-	BufRead,
-	Write,
-};
+use std::io::{BufRead, Write};

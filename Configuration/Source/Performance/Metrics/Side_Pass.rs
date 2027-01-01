@@ -13,38 +13,38 @@
 //!   pass records one and never persisted across processes.
 
 /// Rest Fact side-pass cache hits/misses/derived/published/pruned.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct Row {
-
 	/// Verified cache hits whose derivation and publish were skipped.
-	pub Hits:u64,
+	pub Hits: u64,
 
 	/// Cache misses that ran the derivation and publish path.
-	pub Misses:u64,
+	pub Misses: u64,
 
 	/// Side-pass derivations executed (including re-derived Catalog fallback).
-	pub Derived:u64,
+	pub Derived: u64,
 
 	/// Side-pass kinds published by a committed batched transaction.
-	pub Published:u64,
+	pub Published: u64,
 
 	/// Cache entries, temp files and objects removed by pruning.
-	pub Pruned:u64,
+	pub Pruned: u64,
 }
 
 impl From<&SidePassCache::Summary> for Row {
-
-	fn from(Value:&SidePassCache::Summary) -> Self {
+	fn from(Value: &SidePassCache::Summary) -> Self {
 		Row {
-			Hits:Value.Hits,
+			Hits: Value.Hits,
 
-			Misses:Value.Misses,
+			Misses: Value.Misses,
 
-			Derived:Value.Derived,
+			Derived: Value.Derived,
 
-			Published:Value.Published,
+			Published: Value.Published,
 
-			Pruned:Value.Pruned,
+			Pruned: Value.Pruned,
 		}
 	}
 }

@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// Whether a pass may move past the manifest's `rust-version`.
-pub const Const:bool = true;
+pub const Const: bool = true;

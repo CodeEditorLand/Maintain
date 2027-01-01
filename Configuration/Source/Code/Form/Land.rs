@@ -11,8 +11,7 @@
 
 /// Our own syntax: a Rust snippet read by `Syntactic::Rust::Fn::Fn`; every
 /// `when("...")` resolved.
-pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
-
+pub(crate) fn Fn(Store: &Path, Rest: &str) -> Result<(), String> {
 	let Snippet = Rest.trim();
 
 	if Snippet.is_empty() {
@@ -25,13 +24,9 @@ pub(crate) fn Fn(Store:&Path, Rest:&str) -> Result<(), String> {
 		Ok(Summary) => {
 			println!(
 				"{} \\ {} byte(s) \\ {} item(s) \\ {} import(s)",
-
 				Summary.Body.Language,
-
 				Summary.Body.Bytes,
-
 				Summary.Body.Items.len(),
-
 				Summary.Body.Imports.len()
 			);
 

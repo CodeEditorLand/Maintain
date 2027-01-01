@@ -5,11 +5,10 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when a profile names an unknown preset.
-pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Route_Row>> {
-
+pub fn Fn(LandRoot: &Path) -> ErrorResultType<Vec<Route_Row>> {
 	let Tables = Tables(LandRoot)?;
 
-	let mut Out:Vec<Route_Row> = Vec::new();
+	let mut Out: Vec<Route_Row> = Vec::new();
 
 	for Entry in &Tables.Profiles {
 		let Preset = Tables
@@ -19,7 +18,6 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Route_Row>> {
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Refused(format!(
 					"{RECORD}: profile {} names unknown preset {}",
-
 					Entry.Name, Entry.Preset
 				))
 			})?;
@@ -32,21 +30,16 @@ pub fn Fn(LandRoot:&Path) -> ErrorResultType<Vec<Route_Row>> {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use super::super::{
-	Parse::{
-		RECORD::Const as RECORD,
-		Tables::Fn as Tables,
+use super::{
+	super::{
+		Parse::{RECORD::Const as RECORD, Tables::Fn as Tables},
+		Table::{
+			Profile::TableProfile as Profile,
+			Route_Row::TableRoute_Row as Route_Row,
+			Tables::TableTables as Tables,
+		},
 	},
-	Table::{
-		Profile::TableProfile as Profile,
-		Route_Row::TableRoute_Row as Route_Row,
-		Tables::TableTables as Tables,
-	},
+	Row_Of::Fn as Row_Of,
 };
-
-use super::Row_Of::Fn as Row_Of;

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractVerbEnumType`: the eight script operations the `Script` command dispatches:
-//!   profile, environment, marker, clean, capture, sign, notarize and updater.
+//! - `ContractVerbEnumType`: the eight script operations the `Script` command
+//!   dispatches: profile, environment, marker, clean, capture, sign, notarize
+//!   and updater.
 //! - `MUST` declare a PascalCase `#[value(name)]` on every variant, so the
 //!   command surface is PascalCase like the rest of `Maintain`.
 //! - Refuses a free-form name: clap parses only the declared `ValueEnum`
@@ -21,7 +22,6 @@
 /// One script operation the `Script` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ContractVerbEnumType {
-
 	/// List, show or validate the build profiles.
 	#[value(name = "Profile")]
 	Profile,

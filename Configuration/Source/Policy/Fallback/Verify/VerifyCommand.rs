@@ -16,4 +16,4 @@
 
 /// The command `Update::Inventory::Verify::Fn` runs from the Land root to prove
 /// the graph still solves.
-pub const Const:&str = "pnpm install --lockfile-only";
+pub const Const: &str = "pnpm install --lockfile-only";

@@ -21,21 +21,20 @@
 
 /// Generate, check or query the knowledge-driven DCE plan.
 pub fn Fn(
-	Root:Option<std::path::PathBuf>,
+	Root: Option<std::path::PathBuf>,
 
-	Check:bool,
+	Check: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	Profile:Option<String>,
+	Profile: Option<String>,
 
-	Variant:Option<String>,
+	Variant: Option<String>,
 
-	NoServices:bool,
+	NoServices: bool,
 
-	Out:Option<std::path::PathBuf>,
+	Out: Option<std::path::PathBuf>,
 ) -> ErrorResultType<()> {
-
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -52,20 +51,22 @@ pub fn Fn(
 	// instruction; a generating run refreshes stale facts first.
 	match Check {
 		true => {
-			::Facts::Ensure::Check(&Root)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			::Facts::Ensure::Check(&Root).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 		},
 
 		false => {
-			::Facts::Ensure::Auto(&Root)
-				.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
+			::Facts::Ensure::Auto(&Root).map_err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused,
+			)?;
 		},
 	}
 
 	let Options = crate::KnowledgeDCE::Run::Options {
-		Write:!Check,
+		Write: !Check,
 
-		Services:!NoServices,
+		Services: !NoServices,
 	};
 
 	let Result = crate::KnowledgeDCE::Run::Fn(&Root, &Options)
@@ -76,14 +77,14 @@ pub fn Fn(
 
 		false => {
 			crate::KnowledgeDCE::Check::Freshness {
-				Fresh:true,
+				Fresh: true,
 
-				Problems:Vec::new(),
+				Problems: Vec::new(),
 			}
 		},
 	};
 
-	let Failed:Vec<&crate::KnowledgeDCE::Validate::Invariant> =
+	let Failed: Vec<&crate::KnowledgeDCE::Validate::Invariant> =
 		Result.Invariants.iter().filter(|Each| !Each.Ok).collect();
 
 	let Passed = Failed.is_empty() && Freshness.Fresh;
@@ -128,7 +129,6 @@ pub fn Fn(
 			Some(Decision) => {
 				print!(
 					"{}",
-
 					::Generator::KnowledgeDCE::JSON::Pretty(&Decision)
 				);
 			},
@@ -158,13 +158,11 @@ pub fn Fn(
 	} else {
 		println!(
 			"knowledge-dce {} ({})",
-
 			match Passed {
 				true => "PASS",
 
 				false => "FAIL",
 			},
-
 			match Check {
 				true => "freshness check",
 
@@ -175,16 +173,13 @@ pub fn Fn(
 		for Stage in &Result.Stages {
 			println!(
 				"  stage {:<10} key={} digest={}",
-
 				Stage.Name,
-
 				Stage.Key.chars().take(12).collect::<String>(),
-
 				Stage.Digest.chars().take(12).collect::<String>()
 			);
 		}
 
-		let Field = |Name:&str| -> String {
+		let Field = |Name: &str| -> String {
 			match Counts.get(Name) {
 				Some(serde_json::Value::String(Each)) => Each.clone(),
 
@@ -196,19 +191,12 @@ pub fn Fn(
 
 		println!(
 			"  profiles={} variants={} capabilities={} sharedDefines={} definesPerProfile={} routePrefixes={} pinned={}",
-
 			Field("Profiles"),
-
 			Field("Variants"),
-
 			Field("Capabilities"),
-
 			Field("SharedDefines"),
-
 			Field("DefinesPerProfile"),
-
 			Field("RoutePrefixes"),
-
 			Field("PinnedPrefixes")
 		);
 
@@ -219,7 +207,7 @@ pub fn Fn(
 					.and_then(serde_json::Value::as_bool)
 					.unwrap_or(false);
 
-				let Len = |Name:&str| -> usize {
+				let Len = |Name: &str| -> usize {
 					Services
 						.get(Name)
 						.and_then(serde_json::Value::as_array)
@@ -229,22 +217,17 @@ pub fn Fn(
 
 				println!(
 					"  services: {} warnings={} zeroDependent={} witnessModules={} disabledImpact={}",
-
 					match Ok_Flag {
 						true => "ok",
 
 						false => "FAIL",
 					},
-
 					Services
 						.get("WarningCount")
 						.and_then(serde_json::Value::as_u64)
 						.unwrap_or(0),
-
 					Len("Unused"),
-
 					Len("DisabledModules"),
-
 					Len("DisabledImpact")
 				);
 			},
@@ -255,15 +238,12 @@ pub fn Fn(
 		for Invariant in &Result.Invariants {
 			println!(
 				"  [{}] {}: {}",
-
 				match Invariant.Ok {
 					true => "ok",
 
 					false => "FAIL",
 				},
-
 				Invariant.ID,
-
 				Invariant.Detail
 			);
 		}
@@ -273,9 +253,8 @@ pub fn Fn(
 				println!("  [stale] {Problem}");
 			}
 		} else {
-			let Changed:Vec<&str> = [
+			let Changed: Vec<&str> = [
 				("Certificate", Result.Written.Certificate),
-
 				("RouteDispatch", Result.Written.RouteDispatch),
 			]
 			.into_iter()
@@ -299,5 +278,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

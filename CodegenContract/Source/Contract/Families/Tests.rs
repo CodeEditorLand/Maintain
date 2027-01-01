@@ -24,7 +24,6 @@ use super::{
 };
 
 fn Land_Root() -> PathBuf {
-
 	if let Some(Root) = Hosted::Environment::Read::OS("LAND_ROOT") {
 		return PathBuf::from(Root);
 	}
@@ -38,7 +37,6 @@ fn Land_Root() -> PathBuf {
 
 #[test]
 fn Schema_Is_Valid_And_Covers_Every_Declared_Family() {
-
 	let Types = Definition::Types();
 
 	assert!(!Types.is_empty(), "family definitions are declared");
@@ -51,14 +49,14 @@ fn Schema_Is_Valid_And_Covers_Every_Declared_Family() {
 
 	assert!(!Families.is_empty(), "families are declared");
 
-	let Declared:BBTreeSet<&str> = Families.iter().copied().collect();
+	let Declared: BBTreeSet<&str> = Families.iter().copied().collect();
 
-	let Used:BBTreeSet<&str> =
+	let Used: BBTreeSet<&str> =
 		Types.iter().map(|Each| Each.Contract.as_str()).collect();
 
 	assert_eq!(Declared, Used);
 
-	let Names:BBTreeSet<&str> =
+	let Names: BBTreeSet<&str> =
 		Types.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(Names.len(), Types.len());
@@ -66,9 +64,7 @@ fn Schema_Is_Valid_And_Covers_Every_Declared_Family() {
 	assert!(Types.iter().all(|Each| {
 		Each.Kind == "struct"
 			&& !Each.Fields.is_empty()
-
 			&& (Each.Contract == "Output" || Each.Pins.len() == 1)
-
 			&& !Each.Doc.is_empty()
 	}));
 
@@ -81,16 +77,13 @@ fn Schema_Is_Valid_And_Covers_Every_Declared_Family() {
 
 #[test]
 fn Pins_Pass_Against_Upstream_And_Rust_Producers() {
-
 	let Root = Land_Root();
 
 	let Report = Fold::Validate(&Root);
 
 	assert!(
 		Report.Problems.is_empty(),
-
 		"remaining-family pins must pass: {:#?}",
-
 		Report.Problems
 	);
 
@@ -105,20 +98,19 @@ fn Pins_Pass_Against_Upstream_And_Rust_Producers() {
 
 #[test]
 fn Fold_Appends_One_Schema_Without_Duplicates() {
-
-	let mut Slice:Vec<Type_Def> = Vec::new();
+	let mut Slice: Vec<Type_Def> = Vec::new();
 
 	Fold::Fold(&mut Slice);
 
 	assert!(!Slice.is_empty(), "family slice is folded");
 
-	let Types:Vec<Type_Def> = Facts::Types();
+	let Types: Vec<Type_Def> = Facts::Types();
 
 	assert!(!Types.is_empty(), "facts types are declared");
 
 	assert!(Facts::Validate_Schema(&Types).is_empty());
 
-	let Names:BBTreeSet<&str> =
+	let Names: BBTreeSet<&str> =
 		Types.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(Names.len(), Types.len());
@@ -132,10 +124,9 @@ fn Fold_Appends_One_Schema_Without_Duplicates() {
 
 #[test]
 fn Extra_Inputs_Exist_And_Are_Not_Already_Pinned() {
-
 	let Root = Land_Root();
 
-	let Existing:BBTreeSet<&str> = Facts::Inputs.iter().copied().collect();
+	let Existing: BBTreeSet<&str> = Facts::Inputs.iter().copied().collect();
 
 	let Extra = Fold::Inputs();
 
@@ -144,20 +135,17 @@ fn Extra_Inputs_Exist_And_Are_Not_Already_Pinned() {
 	for Relative in Extra {
 		assert!(
 			Root.join(Relative).is_file(),
-
 			"missing authoritative input {Relative}"
 		);
 
 		assert!(
 			!Existing.contains(Relative),
-
 			"duplicate authoritative input {Relative}"
 		);
 	}
 
 	assert_eq!(
 		Extra.iter().copied().collect::<BBTreeSet<_>>().len(),
-
 		Extra.len()
 	);
 }

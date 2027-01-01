@@ -16,10 +16,11 @@
 //!   `Fn` calls `Fact_Text` from there.
 //! - `MUST` reuse the Rust owners for every generated mirror: the compiled
 //!   profile descriptors (`Build::Resolution::Profile_Descriptor::All`), the
-//!   tier capability table (`CodegenTier::Output::Tier::Table::Capabilities`), the
-//!   IPC route tables (`Common::IPC::Channel::Route::{Tier,Alias,Predicate}`),
-//!   the channel registry (`Common::IPC::Channel::Enum::All`) and the shared
-//!   define table (`Common::Runtime::Build::Define::Table`).
+//!   tier capability table (`CodegenTier::Output::Tier::Table::Capabilities`),
+//!   the IPC route tables
+//!   (`Common::IPC::Channel::Route::{Tier,Alias,Predicate}`), the channel
+//!   registry (`Common::IPC::Channel::Enum::All`) and the shared define table
+//!   (`Common::Runtime::Build::Define::Table`).
 //! - `MUST` parse only the authored TypeScript facts that have no Rust owner
 //!   through `Parse` (OXC), and the profile environments through `toml`.
 //!
@@ -33,9 +34,7 @@
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
@@ -59,15 +58,13 @@ use super::Values::{DefineRow, Descriptor, Facts, Overlay, TierRow, Values};
 /// The normalized values and raw-byte digests produced by one ingest pass.
 #[derive(Clone, Debug)]
 pub struct Ingested {
+	pub Values: Values,
 
-	pub Values:Values,
-
-	pub Digests:BBTreeMap<String, String>,
+	pub Digests: BBTreeMap<String, String>,
 }
 
 /// Convert one `toml::Value` scalar to the string the JavaScript machine saw.
-fn Env_String(Value:&toml::Value) -> String {
-
+fn Env_String(Value: &toml::Value) -> String {
 	match Value {
 		toml::Value::String(Each) => Each.clone(),
 
@@ -82,9 +79,8 @@ fn Env_String(Value:&toml::Value) -> String {
 }
 
 /// Parse one generated profile `.toml` into its `[env]` string map.
-fn Parse_Env(Text:&str) -> BBTreeMap<String, String> {
-
-	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
+fn Parse_Env(Text: &str) -> BBTreeMap<String, String> {
+	let mut Out: BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(Value) = toml::from_str::<toml::Value>(Text) else {
 		return Out;
@@ -100,8 +96,7 @@ fn Parse_Env(Text:&str) -> BBTreeMap<String, String> {
 }
 
 /// The `String(...)` coercion the graph's `ServicesBySide` uses for a fact row.
-fn Fact_String(Value:Option<&Value>) -> String {
-
+fn Fact_String(Value: Option<&Value>) -> String {
 	match Value {
 		Some(Value::String(Each)) => Each.clone(),
 
@@ -116,17 +111,15 @@ fn Fact_String(Value:Option<&Value>) -> String {
 }
 
 /// Count an array-valued fact table, or zero when the JSON is not an array.
-fn Fact_Length(Value:&Value) -> usize {
-
+fn Fact_Length(Value: &Value) -> usize {
 	Value.as_array().map(Vec::len).unwrap_or(0)
 }
 
 /// Build the compact Rest fact counts from the parsed fact tables.
-fn Parse_Facts(Raw:&BBTreeMap<String, String>) -> Result<Facts, String> {
-
+fn Parse_Facts(Raw: &BBTreeMap<String, String>) -> Result<Facts, String> {
 	let mut Out = Facts::default();
 
-	let Services:Value = serde_json::from_str(
+	let Services: Value = serde_json::from_str(
 		Raw.get("services").map(String::as_str).unwrap_or("null"),
 	)
 	.map_err(|Cause| format!("{FactsDirectory}/services.json: {Cause}"))?;
@@ -147,13 +140,11 @@ fn Parse_Facts(Raw:&BBTreeMap<String, String>) -> Result<Facts, String> {
 
 	for (Name, Target) in [
 		("consumers", &mut Out.Consumers),
-
 		("channels", &mut Out.Channels),
-
 		("commands", &mut Out.Commands),
 	] {
 		*Target = Fact_Length(&{
-			let Eliminated:Value = serde_json::from_str(
+			let Eliminated: Value = serde_json::from_str(
 				Raw.get(Name).map(String::as_str).unwrap_or("null"),
 			)
 			.map_err(|Cause| {
@@ -169,36 +160,35 @@ fn Parse_Facts(Raw:&BBTreeMap<String, String>) -> Result<Facts, String> {
 
 /// Snapshot the compiled-in profile descriptors in name order.
 fn Profile_Descriptors() -> Vec<Descriptor> {
-
-	let mut Out:Vec<Descriptor> =
+	let mut Out: Vec<Descriptor> =
 		crate::Build::Resolution::Profile_Descriptor::All()
 			.iter()
 			.map(|Each| {
 				Descriptor {
-					Name:Each.Name.to_string(),
-					Base:Each.Base.to_string(),
-					Reactor:Each.Reactor,
-					Cargo_Profile:Each.Cargo_Profile.to_string(),
-					Preset:Each.Preset.to_string(),
-					Shell:Each.Shell.to_string(),
-					Workbench:Each.Workbench.to_string(),
-					ExtensionHost:Each.ExtensionHost.to_string(),
-					Transport:Each.Transport.to_string(),
-					Preset_Compile:Each.Preset_Compile.to_string(),
-					LandRoute:Each.LandRoute.to_string(),
-					Variant:Each.Variant.to_string(),
-					Pack:Each.Pack.to_string(),
-					Boot:Each.Boot,
-					Product:Each.Product.to_string(),
-					Flavor:Each.Flavor.to_string(),
-					Icon:Each.Icon.to_string(),
-					Route_Features:Each
+					Name: Each.Name.to_string(),
+					Base: Each.Base.to_string(),
+					Reactor: Each.Reactor,
+					Cargo_Profile: Each.Cargo_Profile.to_string(),
+					Preset: Each.Preset.to_string(),
+					Shell: Each.Shell.to_string(),
+					Workbench: Each.Workbench.to_string(),
+					ExtensionHost: Each.ExtensionHost.to_string(),
+					Transport: Each.Transport.to_string(),
+					Preset_Compile: Each.Preset_Compile.to_string(),
+					LandRoute: Each.LandRoute.to_string(),
+					Variant: Each.Variant.to_string(),
+					Pack: Each.Pack.to_string(),
+					Boot: Each.Boot,
+					Product: Each.Product.to_string(),
+					Flavor: Each.Flavor.to_string(),
+					Icon: Each.Icon.to_string(),
+					Route_Features: Each
 						.Route_Features
 						.iter()
 						.map(|Feature| (*Feature).to_string())
 						.collect(),
-					DevLog:Each.DevLog,
-					Features:Each
+					DevLog: Each.DevLog,
+					Features: Each
 						.Features
 						.iter()
 						.map(|Feature| (*Feature).to_string())
@@ -214,23 +204,21 @@ fn Profile_Descriptors() -> Vec<Descriptor> {
 
 /// The tier capability rows, with each allowed union sorted by code unit.
 fn Tier_Rows() -> BBTreeMap<String, TierRow> {
-
-	let mut Out:BBTreeMap<String, TierRow> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, TierRow> = BBTreeMap::new();
 
 	for Capability in ::CodegenTier::Output::Tier::Table::Capabilities::All() {
-		let mut Allowed:Vec<String> =
+		let mut Allowed: Vec<String> =
 			Capability.Values.iter().map(|Each| (*Each).to_string()).collect();
 
 		Allowed.sort();
 
 		Out.insert(
 			Capability.Name.to_string(),
-
 			TierRow {
 				Allowed,
-				Default:Capability.Default.to_string(),
-				Key:Capability.Name.to_string(),
-				TypeCapability:Capability.Name.to_string(),
+				Default: Capability.Default.to_string(),
+				Key: Capability.Name.to_string(),
+				TypeCapability: Capability.Name.to_string(),
 			},
 		);
 	}
@@ -240,7 +228,6 @@ fn Tier_Rows() -> BBTreeMap<String, TierRow> {
 
 /// Read the Common IPC route tier table into a prefix -> capability map.
 fn Route_Tier() -> BBTreeMap<String, String> {
-
 	Common::IPC::Channel::Route::Tier
 		.iter()
 		.map(|(Prefix, Capability)| {
@@ -251,7 +238,6 @@ fn Route_Tier() -> BBTreeMap<String, String> {
 
 /// Read the Common IPC route alias table into a channel -> prefix map.
 fn Route_Alias() -> BBTreeMap<String, String> {
-
 	Common::IPC::Channel::Route::Alias
 		.iter()
 		.map(|(Channel, Prefix)| {
@@ -261,8 +247,7 @@ fn Route_Alias() -> BBTreeMap<String, String> {
 }
 
 /// The channel route prefix projection `Wire.slice(0, Wire.indexOf(":"))` uses.
-fn Channel_Prefix(Wire:&str) -> String {
-
+fn Channel_Prefix(Wire: &str) -> String {
 	match Wire.find(':') {
 		Some(Index) => Wire[..Index].to_string(),
 
@@ -276,8 +261,7 @@ fn Channel_Prefix(Wire:&str) -> String {
 
 /// Every distinct route prefix from the Common channel registry, sorted.
 fn Channel_Prefixes() -> Vec<String> {
-
-	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+	let mut Out: BBTreeSet<String> = BBTreeSet::new();
 
 	for Variant in Common::IPC::Channel::Enum::All() {
 		Out.insert(Channel_Prefix(Variant.AsStr()));
@@ -288,15 +272,14 @@ fn Channel_Prefixes() -> Vec<String> {
 
 /// The shared define vocabulary from `Common::Runtime::Build::Define::Table`.
 fn Define_Rows() -> Vec<DefineRow> {
-
 	Common::Runtime::Build::Define::Table::Const
 		.iter()
 		.map(|(Define, Env, Default, Kind)| {
 			DefineRow {
-				Define:(*Define).to_string(),
-				Env:(*Env).to_string(),
-				Default:(*Default).to_string(),
-				Kind:(*Kind).to_string(),
+				Define: (*Define).to_string(),
+				Env: (*Env).to_string(),
+				Default: (*Default).to_string(),
+				Kind: (*Kind).to_string(),
 			}
 		})
 		.collect()
@@ -308,25 +291,17 @@ fn Define_Rows() -> Vec<DefineRow> {
 ///
 /// Returns a message naming the source path when a required file cannot be
 /// read, or when a Rest fact table is not valid JSON.
-pub fn Fn(Root:&Path) -> Result<Ingested, String> {
-
-	let mut Raw:BBTreeMap<String, String> = BBTreeMap::new();
+pub fn Fn(Root: &Path) -> Result<Ingested, String> {
+	let mut Raw: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Source in [
 		ProfileDescriptorsSource,
-
 		TierTableSource,
-
 		ChannelRouteMapSource,
-
 		ChannelRegistrySource,
-
 		MountainOwnedSource,
-
 		ShimLevelSource,
-
 		OverlaysSource,
-
 		DefineTableSource,
 	] {
 		Raw.insert(Source.to_string(), ReadText(Root, Source)?);
@@ -334,13 +309,11 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	let Env_Directory = Join(Root, ProfileEnvDirectory);
 
-	let mut Env_Names:Vec<String> = Vec::new();
+	let mut Env_Names: Vec<String> = Vec::new();
 
 	for Entry in Hosted::Walk::Entries::Fn(&Env_Directory) {
-		if let Some(Name) = Entry
-			.file_name()
-			.map(|Each| Each.to_string_lossy().to_string())
-
+		if let Some(Name) =
+			Entry.file_name().map(|Each| Each.to_string_lossy().to_string())
 		{
 			if let Some(Stem) = Name.strip_suffix(".toml") {
 				Env_Names.push(Stem.to_string());
@@ -350,33 +323,31 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	Env_Names.sort();
 
-	let mut Env_Raw:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Env_Raw: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Name in &Env_Names {
 		Env_Raw.insert(
 			Name.clone(),
-
 			ReadText(Root, &format!("{ProfileEnvDirectory}/{Name}.toml"))?,
 		);
 	}
 
-	let mut Fact_Raw:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Fact_Raw: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Name in FactTables {
 		Fact_Raw.insert(
 			(*Name).to_string(),
-
 			::Generator::KnowledgeDCE::Digest::Fact_Text(Root, Name)?,
 		);
 	}
 
-	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Digests: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Source, Text) in &Raw {
 		Digests.insert(Source.clone(), SHA256(Text));
 	}
 
-	let Fact_Hashes:Vec<(&str, Value)> = FactTables
+	let Fact_Hashes: Vec<(&str, Value)> = FactTables
 		.iter()
 		.map(|Name| {
 			(
@@ -390,65 +361,63 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	Digests.insert(
 		format!("{FactsDirectory}/*"),
-
 		SHA256(&::Generator::KnowledgeDCE::JSON::Canonical(&Object(
 			Fact_Hashes,
 		))),
 	);
 
-	let Env_Hashes:Vec<(&str, Value)> = Env_Raw
+	let Env_Hashes: Vec<(&str, Value)> = Env_Raw
 		.iter()
 		.map(|(Name, Text)| (Name.as_str(), Value::String(SHA256(Text))))
 		.collect();
 
 	Digests.insert(
 		format!("{ProfileEnvDirectory}/*"),
-
 		SHA256(&::Generator::KnowledgeDCE::JSON::Canonical(&Object(
 			Env_Hashes,
 		))),
 	);
 
-	let Overlays:BBTreeMap<String, Overlay> = super::Parse::Overlays(
+	let Overlays: BBTreeMap<String, Overlay> = super::Parse::Overlays(
 		Raw.get(OverlaysSource).map(String::as_str).unwrap_or(""),
 	);
 
 	Ok(Ingested {
-		Values:Values {
-			ProfileDescriptors:Profile_Descriptors(),
+		Values: Values {
+			ProfileDescriptors: Profile_Descriptors(),
 
-			ProfileEnvs:Env_Raw
+			ProfileEnvs: Env_Raw
 				.iter()
 				.map(|(Name, Text)| (Name.clone(), Parse_Env(Text)))
 				.collect(),
 
-			TierRows:Tier_Rows(),
+			TierRows: Tier_Rows(),
 
-			ChannelRouteTier:Route_Tier(),
+			ChannelRouteTier: Route_Tier(),
 
-			ChannelRouteAlias:Route_Alias(),
+			ChannelRouteAlias: Route_Alias(),
 
-			RoutePredicatePrefixes:Common::IPC::Channel::Route::Predicate
+			RoutePredicatePrefixes: Common::IPC::Channel::Route::Predicate
 				.iter()
 				.map(|Each| (*Each).to_string())
 				.collect(),
 
-			ChannelPrefixes:Channel_Prefixes(),
+			ChannelPrefixes: Channel_Prefixes(),
 
-			MountainOwnedRoutes:Common::IPC::Channel::Route::Pinned
+			MountainOwnedRoutes: Common::IPC::Channel::Route::Pinned
 				.iter()
 				.map(|Each| (*Each).to_string())
 				.collect(),
 
-			ShimLevels:super::Parse::ShimLevels(
+			ShimLevels: super::Parse::ShimLevels(
 				Raw.get(ShimLevelSource).map(String::as_str).unwrap_or(""),
 			),
 
 			Overlays,
 
-			DefineTable:Define_Rows(),
+			DefineTable: Define_Rows(),
 
-			Facts:Parse_Facts(&Fact_Raw)?,
+			Facts: Parse_Facts(&Fact_Raw)?,
 		},
 		Digests,
 	})

@@ -13,7 +13,8 @@
 //!   `Hosted::Digest::Tree::Manifest`/`Directory`, `Hosted::Digest::Bytes` and
 //!   `Hosted::Digest::File`; validates the `_headers` cache policy through
 //!   `Cache_Policy::From_Headers` and the base/link hosts through
-//!   `Host::Validate`; aggregate links come from `Scope::Resolve` and `Host::Fn`.
+//!   `Host::Validate`; aggregate links come from `Scope::Resolve` and
+//!   `Host::Fn`.
 //! - `Cache_Key(&Struct) -> String`: canonical digest over schema, tree, base
 //!   URL, directory, headers digest, cache policy, files digest and link rows.
 //!
@@ -23,71 +24,71 @@
 //!   target directories; the inventory is the published `doc/` tree only.
 
 /// Schema tag of one static publish manifest.
-pub const Schema:&str = "land.documentation.publish/1";
+pub const Schema: &str = "land.documentation.publish/1";
 
 /// One published file row.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct File_Row {
 	/// Forward-slashed path below the tree's `doc/` directory.
-	pub Path:String,
+	pub Path: String,
 
 	/// Lowercase SHA-256 hex of the file bytes.
-	pub SHA256:String,
+	pub SHA256: String,
 
 	/// File length in bytes.
-	pub Bytes:u64,
+	pub Bytes: u64,
 }
 
 /// One aggregate index link row.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Link_Row {
 	/// Element tree name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Published base URL of the Element tree.
-	pub URL:String,
+	pub URL: String,
 }
 
 /// One tree's typed static publish manifest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	/// Schema tag (`Schema`).
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Tree name (`aggregate` or the Element name).
-	pub Tree:String,
+	pub Tree: String,
 
 	/// Published base URL for this tree.
-	pub Base_URL:String,
+	pub Base_URL: String,
 
 	/// Root-relative `doc/` directory of this tree.
-	pub Directory:String,
+	pub Directory: String,
 
 	/// Exact Cloudflare Pages `_headers` policy text.
-	pub Headers:String,
+	pub Headers: String,
 
 	/// SHA-256 of `Headers`.
-	pub Headers_Digest:String,
+	pub Headers_Digest: String,
 
 	/// Typed cache-control policy projected from `Headers`.
-	pub Cache_Policy:Cache_Policy::Struct,
+	pub Cache_Policy: Cache_Policy::Struct,
 
 	/// Sorted published file inventory.
-	pub Files:Vec<File_Row>,
+	pub Files: Vec<File_Row>,
 
 	/// SHA-256 of the tree's canonical manifest bytes.
-	pub Files_Digest:String,
+	pub Files_Digest: String,
 
 	/// Aggregate index links; empty for an Element tree.
-	pub Links:Vec<Link_Row>,
+	pub Links: Vec<Link_Row>,
 
 	/// Content-addressed publish cache key over this manifest.
-	pub Cache_Key:String,
+	pub Cache_Key: String,
 }
 
 /// Canonical content-addressed key over one manifest's fields.
-pub fn Cache_Key(Manifest:&Struct) -> String {
-	let mut Parts:Vec<String> = vec![
+pub fn Cache_Key(Manifest: &Struct) -> String {
+	let mut Parts: Vec<String> = vec![
 		"documentation-publish-cache/1".to_string(),
 		Manifest.Schema.clone(),
 		Manifest.Tree.clone(),
@@ -104,17 +105,18 @@ pub fn Cache_Key(Manifest:&Struct) -> String {
 		Parts.push(format!("{}={}", Link.Name, Link.URL));
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }
 
 /// Build one tree's typed static publish manifest.
-pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> {
-	let Doc = Target
-		.Directory
-		.join(::DocumentationCore::Tree::Path)
-		.join("doc");
+pub fn Fn(
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+) -> Result<Struct, String> {
+	let Doc =
+		Target.Directory.join(::DocumentationCore::Tree::Path).join("doc");
 
 	let Headers = std::fs::read_to_string(Doc.join("_headers"))
 		.map_err(|Why| format!("_headers: {Why}"))?;
@@ -134,7 +136,7 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> 
 	let Rows = Hosted::Digest::Tree::Parse_Manifest(&Manifest_Bytes)
 		.map_err(|Why| format!("doc manifest: {Why}"))?;
 
-	let mut Files:Vec<File_Row> = Vec::with_capacity(Rows.len());
+	let mut Files: Vec<File_Row> = Vec::with_capacity(Rows.len());
 
 	for (Path, SHA256) in Rows {
 		let Bytes = std::fs::metadata(Doc.join(&Path))
@@ -144,17 +146,25 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> 
 		Files.push(File_Row { Path, SHA256, Bytes });
 	}
 
-	let Links:Vec<Link_Row> = match Target.Name == crate::Documentation::Render::Aggregate::Const {
+	let Links: Vec<Link_Row> = match Target.Name
+		== crate::Documentation::Render::Aggregate::Const
+	{
 		true => {
 			let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])
 				.map_err(|Why| Why.to_string())?;
 
 			All.iter()
-				.filter(|Each| Each.Name != crate::Documentation::Render::Aggregate::Const)
-				.map(|Each| Link_Row {
-					Name:Each.Name.clone(),
+				.filter(|Each| {
+					Each.Name != crate::Documentation::Render::Aggregate::Const
+				})
+				.map(|Each| {
+					Link_Row {
+						Name: Each.Name.clone(),
 
-					URL:crate::Documentation::Publish::Host::Fn(&Each.Name),
+						URL: crate::Documentation::Publish::Host::Fn(
+							&Each.Name,
+						),
+					}
 				})
 				.collect()
 		},
@@ -171,13 +181,13 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> 
 	crate::Documentation::Publish::Host::Validate(&Target.Name, &Base_URL)?;
 
 	let mut Manifest = Struct {
-		Schema:Schema.to_string(),
+		Schema: Schema.to_string(),
 
-		Tree:Target.Name.clone(),
+		Tree: Target.Name.clone(),
 
 		Base_URL,
 
-		Directory:crate::Documentation::Render::Location::Fn(LandRoot, Target),
+		Directory: crate::Documentation::Render::Location::Fn(LandRoot, Target),
 
 		Headers,
 
@@ -191,7 +201,7 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> 
 
 		Links,
 
-		Cache_Key:String::new(),
+		Cache_Key: String::new(),
 	};
 
 	Manifest.Cache_Key = Cache_Key(&Manifest);
@@ -202,4 +212,5 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> Result<Struct, String> 
 use std::path::Path;
 
 use ::DocumentationCore::Scope::DocumentationScope;
-use crate::Documentation::{Publish::Cache_Policy};
+
+use crate::Documentation::Publish::Cache_Policy;

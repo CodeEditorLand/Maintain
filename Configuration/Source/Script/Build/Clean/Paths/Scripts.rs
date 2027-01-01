@@ -4,4 +4,4 @@
 //! RouteCatalog) and no maintained in-tree JavaScript codegen tree remains.
 
 /// The JavaScript codegen trees the clean step removes.
-pub(crate) const Const:[&str; 0] = [];
+pub(crate) const Const: [&str; 0] = [];

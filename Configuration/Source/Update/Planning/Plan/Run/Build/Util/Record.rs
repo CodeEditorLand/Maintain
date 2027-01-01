@@ -2,17 +2,16 @@
 
 /// Record the refusal a write raises, if any, and report whether it did.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::ManifestManifest,
+	Target: &::Manifest::ManifestManifest,
 
-	Name:&str,
+	Name: &str,
 
-	Parsed:bool,
+	Parsed: bool,
 
-	Out:&mut PlanningPlanRow,
+	Out: &mut PlanningPlanRow,
 ) -> bool {
-
 	match Refuse::Fn(Resolved, Target, Name, Parsed) {
 		Some(Refusal) => {
 			Out.Refusals.push(Refusal);
@@ -26,7 +25,4 @@ pub(crate) fn Fn(
 
 use ::Manifest::Kind;
 
-use crate::Update::Planning::{
-	Plan::PlanningPlanRow,
-	Refuse,
-};
+use crate::Update::Planning::{Plan::PlanningPlanRow, Refuse};

@@ -9,4 +9,4 @@
 //! - One leaf of `Gate::Shell`; the parent module owns the shared contract.
 
 /// The only shell script filenames the tree allows.
-pub const Const:&[&str] = &["Run.sh", "prepublishOnly.sh"];
+pub const Const: &[&str] = &["Run.sh", "prepublishOnly.sh"];

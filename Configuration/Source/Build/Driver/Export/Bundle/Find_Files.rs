@@ -2,11 +2,10 @@
 
 /// Every regular file with one of `Extensions` at or directly inside `Path`,
 /// sorted.
-pub(crate) fn Fn(Path:&std::path::Path, Extensions:&[&str]) -> Vec<PathBuf> {
+pub(crate) fn Fn(Path: &std::path::Path, Extensions: &[&str]) -> Vec<PathBuf> {
+	let mut Files: Vec<PathBuf> = Vec::new();
 
-	let mut Files:Vec<PathBuf> = Vec::new();
-
-	let Matches = |At:&std::path::Path| {
+	let Matches = |At: &std::path::Path| {
 		At.extension().and_then(|Each| Each.to_str()).is_some_and(|Each| {
 			Extensions
 				.iter()
@@ -33,12 +32,5 @@ pub(crate) fn Fn(Path:&std::path::Path, Extensions:&[&str]) -> Vec<PathBuf> {
 
 use std::path::PathBuf;
 
-use crate::Build::Driver::{
-	Export::{
-		Hook::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::Export::Hook::Build::Fn as Build;
 use self::Fn as Find_Files;

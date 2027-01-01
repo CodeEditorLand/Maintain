@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `KeysCollector`: The Rust AST walk: `json!` brace groups and struct literals.
+//! - `KeysCollector`: The Rust AST walk: `json!` brace groups and struct
+//!   literals.
 //!
 //! ## Limits
 //!
@@ -17,8 +18,7 @@ pub mod Scan_Object;
 
 /// The Rust AST walk: `json!` brace groups and struct literals.
 pub struct KeysCollector<'a> {
+	pub(super) Source: &'a str,
 
-	pub(super) Source:&'a str,
-
-	pub(super) Containers:Vec<Style::Keys::Object_Literal::KeysObject_Literal>,
+	pub(super) Containers: Vec<Style::Keys::Object_Literal::KeysObject_Literal>,
 }

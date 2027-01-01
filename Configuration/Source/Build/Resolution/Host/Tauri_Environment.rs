@@ -7,10 +7,10 @@
 //!   (`TierSchemeAssets`, `Variant`, `Product`, `LandPreset`) from the caller
 //!   environment with the product-environment fallback the Tauri configuration
 //!   override uses: a caller value wins, otherwise the key comes from
-//!   `CodegenProduct::Product::Environment::WithProduction` for the release answer
-//!   `Build::Resolution::Profile_Descriptor::Environment_Is_Release` gives, and
-//!   `TierSchemeAssets` defaults to `Embedded` while the other keys default to
-//!   empty.
+//!   `CodegenProduct::Product::Environment::WithProduction` for the release
+//!   answer `Build::Resolution::Profile_Descriptor::Environment_Is_Release`
+//!   gives, and `TierSchemeAssets` defaults to `Embedded` while the other keys
+//!   default to empty.
 //! - `MUST` be the one merge for every consumer that resolves the Tauri host
 //!   (`Build::Driver::CLI::Stage::TauriConfigOverride::Fn`,
 //!   `Build::Package::Source::Derive` and `Build::Driver::Verify::Fn`), so the
@@ -30,20 +30,18 @@
 /// Returns `Enum::Refused` when the product environment files cannot be read
 /// or parsed or need shell expansion.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> ErrorResultType<BBTreeMap<String, String>> {
-
 	let Resolved = ::CodegenProduct::Product::Environment::WithProduction::Fn(
 		LandRoot,
-
 		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
 			Environment,
 		),
 	)?;
 
-	let Pick = |Key:&str, Default:&str| -> String {
+	let Pick = |Key: &str, Default: &str| -> String {
 		Environment
 			.get(Key)
 			.cloned()
@@ -51,11 +49,10 @@ pub fn Fn(
 			.unwrap_or_else(|| Default.to_string())
 	};
 
-	let mut Merged:BBTreeMap<String, String> = Default::default();
+	let mut Merged: BBTreeMap<String, String> = Default::default();
 
 	let _ = Merged.insert(
 		String::from("TierSchemeAssets"),
-
 		Pick("TierSchemeAssets", "Embedded"),
 	);
 
@@ -71,5 +68,4 @@ pub fn Fn(
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: read the file, run
-//!   `Hosted::Markdown::Table::Format::Fn` on its text, and write it back
-//!   through `Hosted::File::WriteChanged::Fn` only when the bytes changed.
+//! - `Fn(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: read the
+//!   file, run `Hosted::Markdown::Table::Format::Fn` on its text, and write it
+//!   back through `Hosted::File::WriteChanged::Fn` only when the bytes changed.
 //! - `MUST NOT` re-implement table formatting;
 //!   `Hosted::Markdown::Table::Format::Fn` owns the rule so generators can call
 //!   it at emission (mechanism: `Hosted::Markdown::Table::Format::Fn`).
@@ -25,8 +25,9 @@
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
-
+pub fn Fn(
+	Target: &Target::Struct,
+) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	let Bytes = fs::read(&Target.Path)?;
 
 	let Text = match std::str::from_utf8(&Bytes) {
@@ -42,7 +43,11 @@ pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> 
 	}
 
 	Hosted::File::WriteChanged::Fn(&Target.Path, &Normalised).map_err(
-		|Why| ::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(Why)),
+		|Why| {
+			::Generator::Runtime::Error::RuntimeErrorEnum::IO(
+				std::io::Error::other(Why),
+			)
+		},
 	)?;
 
 	Ok(Outcome::FormatOutcomeRow::Changed(Target))

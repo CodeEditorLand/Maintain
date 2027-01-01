@@ -1,17 +1,14 @@
 //! # Build::Driver::Export::Bundle::Find_App: The first `.app` bundle at or directly inside `Path`.
 
 /// The first `.app` bundle at or directly inside `Path`.
-pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
-
+pub(crate) fn Fn(Path: &std::path::Path) -> Option<PathBuf> {
 	if Path.extension().and_then(|Each| Each.to_str()) == Some("app")
-
 		&& Path.is_dir()
-
 	{
 		return Some(Path.to_path_buf());
 	}
 
-	let mut Apps:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Path)
+	let mut Apps: Vec<PathBuf> = Hosted::Walk::Entries::Fn(Path)
 		.into_iter()
 		.filter(|Each| {
 			Each.extension().and_then(|Each| Each.to_str()) == Some("app")
@@ -25,12 +22,5 @@ pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
 
 use std::path::PathBuf;
 
-use crate::Build::Driver::{
-	Export::{
-		Hook::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::Export::Hook::Build::Fn as Build;
 use self::Fn as Find_App;

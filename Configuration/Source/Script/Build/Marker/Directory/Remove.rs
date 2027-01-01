@@ -1,8 +1,7 @@
 //! # Script::Build::Marker::Directory::Remove: Remove one directory, when it is present.
 
 /// Remove one directory, when it is present.
-pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(At: &Path, DryRun: bool) -> ErrorResultType<()> {
 	if !At.exists() {
 		return Ok(());
 	}
@@ -18,4 +17,4 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

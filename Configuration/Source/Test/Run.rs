@@ -39,9 +39,9 @@
 //!
 //! ## Limits
 //!
-//! - Mechanism-only exception: `Test::Run` owns external process invocation only; it declares no
-//!   row or measurement type and every suite/plan/summary it serves is a canonical
-//!   `Test::Impact` Container row.
+//! - Mechanism-only exception: `Test::Run` owns external process invocation
+//!   only; it declares no row or measurement type and every suite/plan/summary
+//!   it serves is a canonical `Test::Impact` Container row.
 //! - Does not select tests; `Test::Impact` owns incremental selection and
 //!   cached pass outcomes, while this module only runs the full crate suite
 //!   (`Fn`) or one selected suite (`Run_Rust`, `Run_Vitest`, `Run_TypeCheck`).
@@ -54,8 +54,7 @@
 
 /// The program that runs the requested Cargo operation: Carnage when it is on
 /// `PATH`, Cargo otherwise.
-fn Select_Program(Carnage:bool) -> &'static str {
-
+fn Select_Program(Carnage: bool) -> &'static str {
 	match Carnage {
 		true => "carnage",
 
@@ -69,9 +68,8 @@ fn Select_Program(Carnage:bool) -> &'static str {
 ///
 /// Returns `Err` when the selected cargo or Carnage process cannot be started
 /// or exits non-zero.
-pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> ErrorResultType<()> {
-
-	let Args:[&str; 1] = match Check {
+pub fn Fn(LandRoot: &Path, Check: bool, DryRun: bool) -> ErrorResultType<()> {
+	let Args: [&str; 1] = match Check {
 		true => ["check"],
 
 		false => ["test"],
@@ -95,7 +93,6 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> ErrorResultType<()> {
 		Code => {
 			Err(RuntimeErrorEnum::Refused(format!(
 				"{} {} exited {}",
-
 				Program, Args[0], Code
 			)))
 		},
@@ -104,16 +101,15 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> ErrorResultType<()> {
 
 /// Run one command through the shared process seam and refuse a non-zero exit.
 fn Execute(
-	Program:&str,
+	Program: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	Directory:&Path,
+	Directory: &Path,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
-	let Shown:Vec<&str> = Args.iter().map(String::as_str).collect();
+	let Shown: Vec<&str> = Args.iter().map(String::as_str).collect();
 
 	println!("  run\t{} {}\t{}", Program, Shown.join(" "), Directory.display());
 
@@ -131,11 +127,8 @@ fn Execute(
 		Code => {
 			Err(RuntimeErrorEnum::Refused(format!(
 				"{} {} exited {}",
-
 				Program,
-
 				Shown.join(" "),
-
 				Code
 			)))
 		},
@@ -149,39 +142,32 @@ fn Execute(
 /// Returns `Err` when the selected cargo or Carnage process cannot be started
 /// or exits non-zero.
 pub fn Run_Rust(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Package_Dir:&str,
+	Package_Dir: &str,
 
-	Package_Name:&str,
+	Package_Name: &str,
 
-	Target:&str,
+	Target: &str,
 
-	Filters:&[String],
+	Filters: &[String],
 
-	Check:bool,
+	Check: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let Manifest = format!("{Package_Dir}/Cargo.toml");
 
 	let Carnage = Command::Has::Fn("carnage");
 
 	if Carnage && !Target.is_empty() && !Check {
-		let mut Args:Vec<String> = vec![
+		let mut Args: Vec<String> = vec![
 			String::from("test"),
-
 			String::from("-w"),
-
 			String::from("."),
-
 			String::from("-p"),
-
 			Package_Name.to_string(),
-
 			String::from("--test"),
-
 			Target.to_string(),
 		];
 
@@ -200,7 +186,7 @@ pub fn Run_Rust(
 		false => "cargo",
 	};
 
-	let mut Args:Vec<String> = vec![match Check {
+	let mut Args: Vec<String> = vec![match Check {
 		true => String::from("check"),
 
 		false => String::from("test"),
@@ -210,11 +196,8 @@ pub fn Run_Rust(
 		"carnage" => {
 			Args.extend([
 				String::from("-w"),
-
 				String::from("."),
-
 				String::from("-p"),
-
 				Package_Name.to_string(),
 			]);
 		},
@@ -241,9 +224,8 @@ pub fn Run_Rust(
 
 /// Escape one literal vitest title for the `--testNamePattern` regular
 /// expression and join several titles as one alternation.
-pub fn Title_Pattern(Filters:&[String]) -> String {
-
-	let mut Out:Vec<String> = Vec::new();
+pub fn Title_Pattern(Filters: &[String]) -> String {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Filter in Filters {
 		let mut Escaped = String::new();
@@ -251,7 +233,6 @@ pub fn Title_Pattern(Filters:&[String]) -> String {
 		for Character in Filter.chars() {
 			if matches!(
 				Character,
-
 				'\\' | '.'
 					| '^'
 					| '$'
@@ -281,18 +262,17 @@ pub fn Title_Pattern(Filters:&[String]) -> String {
 /// The deterministic `pnpm exec vitest run` argument list for one selected
 /// vitest suite and its selected titles.
 pub fn Vitest_Arguments(
-	Package_Dir:&str,
+	Package_Dir: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Filters:&[String],
+	Filters: &[String],
 ) -> Vec<String> {
-
 	let Prefix = format!("{Package_Dir}/");
 
 	let Relative = Path.strip_prefix(Prefix.as_str()).unwrap_or(Path);
 
-	let mut Args:Vec<String> =
+	let mut Args: Vec<String> =
 		vec![String::from("exec"), String::from("vitest"), String::from("run")];
 
 	if !Relative.is_empty() {
@@ -315,17 +295,16 @@ pub fn Vitest_Arguments(
 ///
 /// Returns `Err` when `pnpm` cannot be started or the suite fails.
 pub fn Run_Vitest(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Package_Dir:&str,
+	Package_Dir: &str,
 
-	Path:&str,
+	Path: &str,
 
-	Filters:&[String],
+	Filters: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let Directory = LandRoot.join(Package_Dir);
 
 	let Args = Vitest_Arguments(Package_Dir, Path, Filters);
@@ -339,17 +318,16 @@ pub fn Run_Vitest(
 ///
 /// Returns `Err` when the shared tsrs checker cannot run or reports errors.
 pub fn Run_TypeCheck(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Fast:bool,
+	Fast: bool,
 
-	SkipLibCheck:bool,
+	SkipLibCheck: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	println!("  run\tTypeCheck {}\t{}", Path, LandRoot.display());
 
 	if DryRun {
@@ -363,31 +341,29 @@ pub fn Run_TypeCheck(
 	for Each in &Checked.Body.Diagnostics {
 		println!(
 			"{}({},{}): {} {}: {}",
-
 			Each.Body.Path,
-
 			Each.Body.Line,
-
 			Each.Body.Column,
-
 			Each.Body.Severity,
-
 			Each.Body.Code,
-
 			Each.Body.Message
 		);
 	}
 
 	println!(
 		"TypeCheck: {} error(s), {} warning(s) [tsrs]",
-
 		Checked.Body.Errors, Checked.Body.Warnings
 	);
 
 	match Checked.Body.Errors {
 		0 => Ok(()),
 
-		_ => Err(RuntimeErrorEnum::Refused(format!("{} type error(s)", Checked.Body.Errors))),
+		_ => {
+			Err(RuntimeErrorEnum::Refused(format!(
+				"{} type error(s)",
+				Checked.Body.Errors
+			)))
+		},
 	}
 }
 
@@ -405,6 +381,5 @@ mod Tests {
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;

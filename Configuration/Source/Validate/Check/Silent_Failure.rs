@@ -85,237 +85,146 @@
 //!   treated as clean.
 
 /// Relative path of the silent-failure ratchet baseline.
-pub const Baseline_Relative:&str =
+pub const Baseline_Relative: &str =
 	"Element/Maintain/Configuration/Validate/Baseline/silent-failure.json";
 
 /// Baseline schema version written and accepted by this validator.
-pub const Baseline_Schema:u64 = 2;
+pub const Baseline_Schema: u64 = 2;
 
 /// Expiry stamped on site entries when a baseline is seeded for the first time.
 /// Existing per-site expiries are preserved by `--UpdateBaseline`; renewing an
 /// expired allowance requires an explicit edit with a fresh justification.
-pub const Default_Expiry:&str = "2027-06-30";
+pub const Default_Expiry: &str = "2027-06-30";
 
 /// First-party TypeScript/JavaScript bridge and installer roots.
-const TS_Roots:&[&str] = &[
+const TS_Roots: &[&str] = &[
 	"Element/Sky/Source",
-
 	"Element/Cocoon/Source",
-
 	"Element/Wind/Source",
-
 	"Element/Common/TypeScript",
 ];
 
 /// First-party Rust bridge and installer roots.
-const Rust_Roots:&[&str] = &[
+const Rust_Roots: &[&str] = &[
 	"Substrate/Hosted/Source",
-
 	"Substrate/Factory/Source",
-
 	"Element/Mountain/Configuration/Source/IPC",
-
 	"Element/Mountain/Configuration/Source/RPC",
-
 	"Element/Mountain/Configuration/Source/Track",
-
 	"Element/Mountain/Configuration/Source/RunTime",
-
 	"Element/Mountain/Configuration/Source/Environment/Transport",
-
 	"Element/Mountain/Configuration/Source/Environment/Interface",
 ];
 
 /// TypeScript/JavaScript source suffixes.
-const TS_Extensions:&[&str] =
+const TS_Extensions: &[&str] =
 	&[".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".js", ".jsx"];
 
 /// Directory names never scanned.
-const Ignore_Directories:&[&str] = &[
+const Ignore_Directories: &[&str] = &[
 	"Target",
-
 	"target",
-
 	"node_modules",
-
 	"Generated",
-
 	"generated",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"TestHarness",
-
 	"fixtures",
-
 	"fixture",
-
 	"testdata",
-
 	"vendor",
-
 	"vendored",
-
 	"third_party",
-
 	"dist",
-
 	"coverage",
-
 	".git",
-
 	".turbo",
-
 	".astro",
-
 	"Dependency",
-
 	"doc",
-
 	"__tests__",
 ];
 
 /// Comment phrases that explicitly justify idempotent disposal/expected
 /// failure.
-const Justification_Phrases:&[&str] = &[
+const Justification_Phrases: &[&str] = &[
 	"swallow-policy: justified",
-
 	"swallow-policy:justified",
-
 	"idempotent",
-
 	"already closed",
-
 	"already disposed",
-
 	"already released",
-
 	"already stopped",
-
 	"already removed",
-
 	"already cancelled",
-
 	"already canceled",
-
 	"already gone",
-
 	"already shut",
-
 	"cleanup only",
-
 	"teardown only",
-
 	"safe to ignore",
-
 	"intentionally ignored",
-
 	"intentionally swallowed",
-
 	"expected close",
-
 	"expected dispose",
-
 	"expected abort",
-
 	"expected cancel",
-
 	"expected teardown",
-
 	"expected failure",
 ];
 
 /// Action verbs whose callee/function names are idempotent disposal.
-const Disposal_Verbs:&[&str] = &[
+const Disposal_Verbs: &[&str] = &[
 	"dispose",
-
 	"dismiss",
-
 	"close",
-
 	"cleanup",
-
 	"teardown",
-
 	"shutdown",
-
 	"terminate",
-
 	"stop",
-
 	"destroy",
-
 	"abort",
-
 	"kill",
-
 	"cancel",
-
 	"release",
-
 	"detach",
-
 	"unregister",
-
 	"remove",
-
 	"delete",
-
 	"clear",
-
 	"reset",
-
 	"disconnect",
-
 	"finalize",
-
 	"drop",
-
 	"unlink",
 ];
 
 /// Identifiers that count as an observable diagnostic/logging sink inside a
 /// `Best_Effort` handler.
-const Sink_Idents:&[&str] = &[
+const Sink_Idents: &[&str] = &[
 	"dev_log",
-
 	"eprintln",
-
 	"println",
-
 	"tracing",
-
 	"log",
-
 	"RecordDiagnostic",
-
 	"ReportFailure",
-
 	"report_failure",
-
 	"reportFailure",
-
 	"Diagnostic",
-
 	"warn",
-
 	"error",
-
 	"info",
-
 	"debug",
-
 	"trace",
 ];
 
 /// One ratcheted silent-failure rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Rule {
-
 	/// TypeScript `catch` with an empty body.
 	Empty_Catch,
 
@@ -334,17 +243,12 @@ pub enum Rule {
 }
 
 impl Rule {
-
 	/// Every rule in stable report/baseline order.
-	pub const All:[Rule; 5] = [
+	pub const All: [Rule; 5] = [
 		Rule::Empty_Catch,
-
 		Rule::Swallow_Only_Catch,
-
 		Rule::Promise_Catch_Swallow,
-
 		Rule::Let_Underscore_Call,
-
 		Rule::Best_Effort_Silent,
 	];
 
@@ -364,7 +268,7 @@ impl Rule {
 	}
 
 	/// Resolve a baseline rule name back to its rule.
-	pub fn From_Name(Name:&str) -> Option<Rule> {
+	pub fn From_Name(Name: &str) -> Option<Rule> {
 		Rule::All.into_iter().find(|Each| Each.Name() == Name)
 	}
 
@@ -419,56 +323,52 @@ impl Rule {
 /// One silent-failure finding.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Finding {
-
 	/// Which rule matched.
-	pub Rule:Rule,
+	pub Rule: Rule,
 
 	/// Repository-relative path.
-	pub Path:String,
+	pub Path: String,
 
 	/// 1-based line number.
-	pub Line:usize,
+	pub Line: usize,
 
 	/// Bounded description.
-	pub Detail:String,
+	pub Detail: String,
 
 	/// Content fingerprint of the site (`rule + path + normalized source
 	/// line`).
-	pub Fingerprint:String,
+	pub Fingerprint: String,
 }
 
 /// Aggregated scan result for one repository root.
 #[derive(Debug, Default)]
 pub struct Scan_Result {
-
 	/// Findings in walk/visit order.
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 
 	/// Number of TS/JS files parsed.
-	pub TypeScript_Files:usize,
+	pub TypeScript_Files: usize,
 
 	/// Number of Rust files tokenized.
-	pub Rust_Files:usize,
+	pub Rust_Files: usize,
 
 	/// Parse/read warnings; skipped files are never silently clean.
-	pub Warnings:Vec<String>,
+	pub Warnings: Vec<String>,
 }
 
 /// One source comment span with its raw text (delimiters included).
 #[derive(Debug, Clone)]
 struct Comment_Info {
+	Start: usize,
 
-	Start:usize,
+	End: usize,
 
-	End:usize,
-
-	Value:String,
+	Value: String,
 }
 
 /// Classified TypeScript catch body.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Catch_Class {
-
 	/// No statements (comments do not appear in the AST body).
 	Empty,
 
@@ -480,17 +380,15 @@ enum Catch_Class {
 }
 
 /// Whether comment text carries an explicit justification marker.
-pub fn Is_Justified_Marker(Text:&str) -> bool {
-
+pub fn Is_Justified_Marker(Text: &str) -> bool {
 	let Lower = Text.to_lowercase();
 
 	Justification_Phrases.iter().any(|Phrase| Lower.contains(*Phrase))
 }
 
 /// 64-bit FNV-1a over the fingerprint material.
-fn Fnv1a64(Text:&str) -> u64 {
-
-	let mut Hash:u64 = 0xCBF29CE484222325;
+fn Fnv1a64(Text: &str) -> u64 {
+	let mut Hash: u64 = 0xCBF29CE484222325;
 
 	for Byte in Text.as_bytes() {
 		Hash ^= u64::from(*Byte);
@@ -502,8 +400,7 @@ fn Fnv1a64(Text:&str) -> u64 {
 }
 
 /// Stable content fingerprint for one silent site.
-pub fn Site_Fingerprint(Rule:Rule, Path:&str, Source_Line:&str) -> String {
-
+pub fn Site_Fingerprint(Rule: Rule, Path: &str, Source_Line: &str) -> String {
 	let Normalized =
 		Source_Line.split_whitespace().collect::<Vec<&str>>().join(" ");
 
@@ -513,8 +410,7 @@ pub fn Site_Fingerprint(Rule:Rule, Path:&str, Source_Line:&str) -> String {
 }
 
 /// Whether `Text` is a `YYYY-MM-DD` calendar date.
-pub fn Is_ISO_Date(Text:&str) -> bool {
-
+pub fn Is_ISO_Date(Text: &str) -> bool {
 	if Text.len() != 10 {
 		return false;
 	}
@@ -543,11 +439,10 @@ pub fn Is_ISO_Date(Text:&str) -> bool {
 }
 
 /// Whether a valid `YYYY-MM-DD` expiry has passed relative to `Today`.
-pub fn Is_Expired(Expires:&str, Today:&str) -> bool { Expires < Today }
+pub fn Is_Expired(Expires: &str, Today: &str) -> bool { Expires < Today }
 
 /// Convert days since the Unix epoch to a proleptic Gregorian calendar date.
-fn Civil_From_Days(Days:i64) -> (i64, i64, i64) {
-
+fn Civil_From_Days(Days: i64) -> (i64, i64, i64) {
 	let Shifted = Days + 719_468;
 
 	let Era = if Shifted >= 0 { Shifted } else { Shifted - 146_096 } / 146_097;
@@ -556,7 +451,6 @@ fn Civil_From_Days(Days:i64) -> (i64, i64, i64) {
 
 	let Year_Of_Era = (Day_Of_Era - Day_Of_Era / 1460 + Day_Of_Era / 36_524
 		- Day_Of_Era / 146_096)
-
 		/ 365;
 
 	let Year = Year_Of_Era + Era * 400;
@@ -575,7 +469,6 @@ fn Civil_From_Days(Days:i64) -> (i64, i64, i64) {
 
 /// Current UTC calendar date as `YYYY-MM-DD`.
 pub fn Today_UTC() -> String {
-
 	let Millis = Hosted::Time::Now_Millis::Fn() as i64;
 
 	let (Year, Month, Day) = Civil_From_Days(Millis.div_euclid(86_400_000));
@@ -584,16 +477,14 @@ pub fn Today_UTC() -> String {
 }
 
 /// Whether a callee/function name is an idempotent disposal action.
-pub fn Is_Disposal_Name(Name:&str) -> bool {
-
+pub fn Is_Disposal_Name(Name: &str) -> bool {
 	let Lower = Name.to_lowercase();
 
 	Disposal_Verbs.iter().any(|Verb| Lower.starts_with(*Verb))
 }
 
 /// Whether a TS/JS file name is a test or declaration file.
-fn Is_Test_TypeScript(Name:&str) -> bool {
-
+fn Is_Test_TypeScript(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	if Lower.ends_with(".d.ts") {
@@ -602,23 +493,14 @@ fn Is_Test_TypeScript(Name:&str) -> bool {
 
 	for Suffix in [
 		".test.ts",
-
 		".spec.ts",
-
 		".test.tsx",
-
 		".spec.tsx",
-
 		".test.js",
-
 		".spec.js",
-
 		".test.mjs",
-
 		".spec.mjs",
-
 		".test.cjs",
-
 		".spec.cjs",
 	] {
 		if Lower.ends_with(Suffix) {
@@ -627,11 +509,8 @@ fn Is_Test_TypeScript(Name:&str) -> bool {
 	}
 
 	if Lower.starts_with("test.")
-
 		|| Lower.starts_with("test_")
-
 		|| Lower.starts_with("test-")
-
 	{
 		return true;
 	}
@@ -640,8 +519,7 @@ fn Is_Test_TypeScript(Name:&str) -> bool {
 }
 
 /// Whether a Rust file name is a test file.
-fn Is_Test_Rust(Name:&str) -> bool {
-
+fn Is_Test_Rust(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	if !Lower.ends_with(".rs") {
@@ -653,36 +531,30 @@ fn Is_Test_Rust(Name:&str) -> bool {
 	Stem == "test"
 		|| Stem == "tests"
 		|| Stem.ends_with("_test")
-
 		|| Stem.ends_with("_tests")
-
 		|| Stem.ends_with("-test")
-
 		|| Stem.ends_with("-tests")
-
 		|| Stem.ends_with(".test")
-
 		|| Stem.ends_with(".tests")
 }
 
 /// Scan every in-scope TS/JS and Rust file under `Root`.
-pub fn Scan(Root:&Path) -> Scan_Result {
-
+pub fn Scan(Root: &Path) -> Scan_Result {
 	let mut Result = Scan_Result::default();
 
-	let Ignore_TypeScript = |Name:&str| Is_Test_TypeScript(Name);
+	let Ignore_TypeScript = |Name: &str| Is_Test_TypeScript(Name);
 
 	let TypeScript_Options = Walk_Options {
-		Extensions:Some(TS_Extensions),
+		Extensions: Some(TS_Extensions),
 
 		Ignore_Directories,
 
-		Ignore_File:Some(&Ignore_TypeScript),
+		Ignore_File: Some(&Ignore_TypeScript),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut TypeScript_Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut TypeScript_Files: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Root_Relative in TS_Roots {
 		let Start = Root.join(Root_Relative);
@@ -699,12 +571,15 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 	// Each file's read, parse and scan is independent; scan concurrently on
 	// the shared Maintain pool and fold in walk order below so findings and
 	// warnings keep the exact sequential order.
-	let TypeScript_Outcomes:Vec<Scanned_File> =
-		::Runtime::Pool::Ordered::Fn::Fn(&TypeScript_Files, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_TypeScript_File(
-				Relative, File,
-			))
-		})
+	let TypeScript_Outcomes: Vec<Scanned_File> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&TypeScript_Files,
+			|(Relative, File)| {
+				Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+					Scan_TypeScript_File(Relative, File),
+				)
+			},
+		)
 		.unwrap_or_else(|_| {
 			TypeScript_Files
 				.iter()
@@ -728,19 +603,19 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 		}
 	}
 
-	let Ignore_Rust = |Name:&str| Is_Test_Rust(Name);
+	let Ignore_Rust = |Name: &str| Is_Test_Rust(Name);
 
 	let Rust_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
 		Ignore_Directories,
 
-		Ignore_File:Some(&Ignore_Rust),
+		Ignore_File: Some(&Ignore_Rust),
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
-	let mut Rust_Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+	let mut Rust_Files: Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Root_Relative in Rust_Roots {
 		let Start = Root.join(Root_Relative);
@@ -754,11 +629,11 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 		}
 	}
 
-	let Rust_Outcomes:Vec<Scanned_Rust_File> =
+	let Rust_Outcomes: Vec<Scanned_Rust_File> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |(Relative, File)| {
-			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(Scan_Rust_File(
-				Relative, File,
-			))
+			Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+				Scan_Rust_File(Relative, File),
+			)
 		})
 		.unwrap_or_else(|_| {
 			Rust_Files
@@ -786,28 +661,28 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 
 /// One TypeScript/JavaScript file's independent scan outcome.
 enum Scanned_File {
-
 	Unreadable(String),
 
-	Scanned { Findings:Vec<Finding>, Warning:Option<String> },
+	Scanned { Findings: Vec<Finding>, Warning: Option<String> },
 }
 
 /// Read, parse and scan one TypeScript/JavaScript file.
-fn Scan_TypeScript_File(Relative:&str, File:&Path) -> Scanned_File {
-
+fn Scan_TypeScript_File(Relative: &str, File: &Path) -> Scanned_File {
 	match Read_Text(File) {
 		Err(Error) => Scanned_File::Unreadable(Error),
 
 		Ok(Text) => {
 			match Scan_TypeScript(Relative, &Text) {
 				Ok(Found) => {
-					Scanned_File::Scanned { Findings:Found, Warning:None }
+					Scanned_File::Scanned { Findings: Found, Warning: None }
 				},
 
-				Err(Error) => Scanned_File::Scanned {
-					Findings:Vec::new(),
+				Err(Error) => {
+					Scanned_File::Scanned {
+						Findings: Vec::new(),
 
-					Warning:Some(format!("{Relative}: {Error}")),
+						Warning: Some(format!("{Relative}: {Error}")),
+					}
 				},
 			}
 		},
@@ -816,25 +691,22 @@ fn Scan_TypeScript_File(Relative:&str, File:&Path) -> Scanned_File {
 
 /// One Rust file's independent scan outcome.
 enum Scanned_Rust_File {
-
 	Unreadable(String),
 
-	Scanned { Findings:Vec<Finding>, Warnings:Vec<String> },
+	Scanned { Findings: Vec<Finding>, Warnings: Vec<String> },
 }
 
 /// Read, parse-validate and scan one Rust file.
-fn Scan_Rust_File(Relative:&str, File:&Path) -> Scanned_Rust_File {
-
+fn Scan_Rust_File(Relative: &str, File: &Path) -> Scanned_Rust_File {
 	match Read_Text(File) {
 		Err(Error) => Scanned_Rust_File::Unreadable(Error),
 
 		Ok(Text) => {
-			let mut Warnings:Vec<String> = Vec::new();
+			let mut Warnings: Vec<String> = Vec::new();
 
 			if let Err(Error) = syn::parse_file(&Text) {
-				Warnings.push(format!(
-					"{Relative}: syn parse validation: {Error}"
-				));
+				Warnings
+					.push(format!("{Relative}: syn parse validation: {Error}"));
 			}
 
 			let Findings = match Scan_Rust(Relative, &Text) {
@@ -855,41 +727,38 @@ fn Scan_Rust_File(Relative:&str, File:&Path) -> Scanned_Rust_File {
 /// One site allowance parsed from the baseline allowlist.
 #[derive(Debug, Clone)]
 struct Baseline_Site {
+	Rule: Rule,
 
-	Rule:Rule,
+	Path: String,
 
-	Path:String,
+	Line: usize,
 
-	Line:usize,
+	Fingerprint: String,
 
-	Fingerprint:String,
+	Justification: String,
 
-	Justification:String,
-
-	Expires:String,
+	Expires: String,
 }
 
 /// Parsed baseline allowlist and per-rule metadata.
 #[derive(Debug, Default)]
 struct Baseline_Data {
-
 	/// Rule name -> `(Justification, Expires, informational Count)`.
-	Rules:BBTreeMap<String, (String, String, usize)>,
+	Rules: BBTreeMap<String, (String, String, usize)>,
 
-	Sites:Vec<Baseline_Site>,
+	Sites: Vec<Baseline_Site>,
 
-	Valid:bool,
+	Valid: bool,
 }
 
 /// Parse and structurally validate one baseline document, reporting errors.
 fn Parse_Baseline(
-	Value:&serde_json::Value,
+	Value: &serde_json::Value,
 
-	Relative:&str,
+	Relative: &str,
 
-	Out:&mut Report::Report,
+	Out: &mut Report::Report,
 ) -> Baseline_Data {
-
 	let mut Data = Baseline_Data::default();
 
 	let mut Valid = true;
@@ -900,7 +769,6 @@ fn Parse_Baseline(
 		Some(Schema) => {
 			Out.Error(
 				"parse ratchet baseline",
-
 				&format!(
 					"{Relative}: unsupported Schema {Schema}; expected {Baseline_Schema}"
 				),
@@ -912,7 +780,6 @@ fn Parse_Baseline(
 		None => {
 			Out.Error(
 				"parse ratchet baseline",
-
 				&format!(
 					"{Relative}: missing integer Schema (expected {Baseline_Schema})"
 				),
@@ -924,7 +791,6 @@ fn Parse_Baseline(
 
 	if let Some(Rules) =
 		Value.get("Rules").and_then(serde_json::Value::as_object)
-
 	{
 		for (Name, Entry) in Rules {
 			let Justification = Entry
@@ -942,7 +808,6 @@ fn Parse_Baseline(
 			if Rule::From_Name(Name).is_none() {
 				Out.Error(
 					"parse ratchet baseline",
-
 					&format!("{Relative}: unknown rule {Name}"),
 				);
 
@@ -953,7 +818,6 @@ fn Parse_Baseline(
 				.get("Count")
 				.and_then(serde_json::Value::as_u64)
 				.map(|Each| Each as usize)
-
 			{
 				Some(Count) => {
 					Data.Rules
@@ -963,7 +827,6 @@ fn Parse_Baseline(
 				None => {
 					Out.Error(
 						"parse ratchet baseline",
-
 						&format!(
 							"{Relative}: rule {Name} has no integer Count"
 						),
@@ -976,7 +839,6 @@ fn Parse_Baseline(
 	} else {
 		Out.Error(
 			"parse ratchet baseline",
-
 			&format!("{Relative} has no `Rules` object"),
 		);
 
@@ -985,7 +847,6 @@ fn Parse_Baseline(
 
 	if let Some(Sites) =
 		Value.get("Sites").and_then(serde_json::Value::as_array)
-
 	{
 		for (Index, Entry) in Sites.iter().enumerate() {
 			let Rule_Name = Entry
@@ -996,7 +857,6 @@ fn Parse_Baseline(
 			let Some(Rule) = Rule::From_Name(Rule_Name) else {
 				Out.Error(
 					"parse ratchet baseline",
-
 					&format!(
 						"{Relative}: site {Index} names unknown rule `{Rule_Name}`"
 					),
@@ -1035,11 +895,9 @@ fn Parse_Baseline(
 				.get("Line")
 				.and_then(serde_json::Value::as_u64)
 				.map(|Each| Each as usize)
-
 			else {
 				Out.Error(
 					"parse ratchet baseline",
-
 					&format!("{Relative}: site {Index} has no integer Line"),
 				);
 
@@ -1049,14 +907,11 @@ fn Parse_Baseline(
 			};
 
 			if Path.trim().is_empty()
-
 				|| Line == 0
 				|| Fingerprint.trim().is_empty()
-
 			{
 				Out.Error(
 					"parse ratchet baseline",
-
 					&format!(
 						"{Relative}: site {Index} needs a Path, a positive Line and a Fingerprint"
 					),
@@ -1084,7 +939,6 @@ fn Parse_Baseline(
 	} else {
 		Out.Error(
 			"parse ratchet baseline",
-
 			&format!("{Relative} has no `Sites` array"),
 		);
 
@@ -1097,8 +951,7 @@ fn Parse_Baseline(
 }
 
 /// Run the silent-failure ratchet; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("silent-failure");
@@ -1111,7 +964,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Out.Warn("parse skipped", Warning);
 	}
 
-	let mut Counts:BBTreeMap<Rule, usize> = BBTreeMap::new();
+	let mut Counts: BBTreeMap<Rule, usize> = BBTreeMap::new();
 
 	for Finding in &Scanned.Findings {
 		*Counts.entry(Finding.Rule).or_insert(0) += 1;
@@ -1122,9 +975,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.map(|Each| {
 			format!(
 				"{}={}",
-
 				Each.Name(),
-
 				Counts.get(Each).copied().unwrap_or(0)
 			)
 		})
@@ -1143,7 +994,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Today = Today_UTC();
 
-	let mut Existing:Option<Baseline_Data> = None;
+	let mut Existing: Option<Baseline_Data> = None;
 
 	if Is_File(&Baseline_Path) {
 		match Read_JSON(&Baseline_Path) {
@@ -1160,7 +1011,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let mut Allowed:BBTreeMap<(Rule, String, String), Vec<&Baseline_Site>> =
+	let mut Allowed: BBTreeMap<(Rule, String, String), Vec<&Baseline_Site>> =
 		BBTreeMap::new();
 
 	if let Some(Data) = &Existing {
@@ -1176,16 +1027,14 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let mut Current:BBTreeMap<(Rule, String, String), Vec<&Finding>> =
+	let mut Current: BBTreeMap<(Rule, String, String), Vec<&Finding>> =
 		BBTreeMap::new();
 
 	for Finding in &Scanned.Findings {
 		Current
 			.entry((
 				Finding.Rule,
-
 				Finding.Path.clone(),
-
 				Finding.Fingerprint.clone(),
 			))
 			.or_default()
@@ -1201,7 +1050,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if !Data.Valid {
 				Out.Error(
 					"update ratchet baseline",
-
 					"the existing baseline is invalid; fix its metadata before updating",
 				);
 
@@ -1216,7 +1064,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if Findings.len() > Allowed_Count {
 					Added = true;
 
-					let Extra:Vec<String> = Findings
+					let Extra: Vec<String> = Findings
 						.iter()
 						.skip(Allowed_Count)
 						.map(|Each| format!("{}:{}", Each.Path, Each.Line))
@@ -1224,20 +1072,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 					Out.Error(
 						"refuse to add silent sites",
-
 						&format!(
 							"{} unallowed site(s) in {} for rule {} (fingerprint {}); {}; sites: {}",
-
 							Findings.len() - Allowed_Count,
-
 							Key.1,
-
 							Key.0.Name(),
-
 							Key.2,
-
 							Key.0.Hint(),
-
 							Sample(&Extra, 8)
 						),
 					);
@@ -1273,7 +1114,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Rules.insert(
 				Rule.Name().to_string(),
-
 				serde_json::json!({
 					"Count": Counts.get(&Rule).copied().unwrap_or(0),
 					"Expires": Expires,
@@ -1282,7 +1122,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			);
 		}
 
-		let mut Sites:Vec<serde_json::Value> = Vec::new();
+		let mut Sites: Vec<serde_json::Value> = Vec::new();
 
 		for (Key, Findings) in &Current {
 			for (Index, Finding) in Findings.iter().enumerate() {
@@ -1296,9 +1136,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					.unwrap_or_else(|| {
 						format!(
 							"Legacy allowance in {}: {}",
-
 							Finding.Path,
-
 							Finding.Rule.Justification()
 						)
 					});
@@ -1353,7 +1191,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Some((Justification, Expires, Recorded_Count)) =
 			Data.Rules.get(Name)
-
 		else {
 			Out.Error(
 				"ratchet baseline",
@@ -1428,14 +1265,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Is_ISO_Date(&Site.Expires) {
 			Out.Error(
 				"ratchet baseline",
-
 				&format!(
 					"site {}:{} ({}) in {Baseline_Relative} has no valid Expires (YYYY-MM-DD)",
-
 					Site.Path,
-
 					Site.Line,
-
 					Site.Rule.Name()
 				),
 			);
@@ -1452,9 +1285,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let mut Regressed:BBTreeSet<Rule> = BBTreeSet::new();
+	let mut Regressed: BBTreeSet<Rule> = BBTreeSet::new();
 
-	let mut Reduced:BBTreeSet<Rule> = BBTreeSet::new();
+	let mut Reduced: BBTreeSet<Rule> = BBTreeSet::new();
 
 	for (Key, Findings) in &Current {
 		let Allowed_Count = Allowed.get(Key).map(Vec::len).unwrap_or(0);
@@ -1462,7 +1295,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Findings.len() > Allowed_Count {
 			Regressed.insert(Key.0);
 
-			let Extra:Vec<String> = Findings
+			let Extra: Vec<String> = Findings
 				.iter()
 				.skip(Allowed_Count)
 				.map(|Each| format!("{}:{}", Each.Path, Each.Line))
@@ -1538,7 +1371,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Count == Data.Sites.iter().filter(|Each| Each.Rule == Rule).count() {
 			Out.Pass(
 				&format!("ratchet {} unchanged ({Count})", Rule.Name()),
-
 				"",
 			);
 		}
@@ -1551,8 +1383,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 // TypeScript / JavaScript (OXC AST)
 // ---------------------------------------------------------------------------
 
-fn Property_Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
-
+fn Property_Key_Name(Key: &PropertyKey<'_>) -> Option<String> {
 	match Key {
 		PropertyKey::StaticIdentifier(Key) => Some(Key.name.to_string()),
 
@@ -1564,8 +1395,7 @@ fn Property_Key_Name(Key:&PropertyKey<'_>) -> Option<String> {
 	}
 }
 
-fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
-
+fn Callee_Name(Callee: &Expression<'_>) -> Option<String> {
 	match Callee {
 		Expression::Identifier(Identifier) => Some(Identifier.name.to_string()),
 
@@ -1591,8 +1421,7 @@ fn Callee_Name(Callee:&Expression<'_>) -> Option<String> {
 	}
 }
 
-fn Is_Disposal_Expression(Expression:&Expression<'_>) -> bool {
-
+fn Is_Disposal_Expression(Expression: &Expression<'_>) -> bool {
 	match Expression {
 		Expression::ChainExpression(Chain) => {
 			match &Chain.expression {
@@ -1624,8 +1453,7 @@ fn Is_Disposal_Expression(Expression:&Expression<'_>) -> bool {
 	}
 }
 
-fn Is_Standalone_Comment(Text:&str, Start:usize, End:usize) -> bool {
-
+fn Is_Standalone_Comment(Text: &str, Start: usize, End: usize) -> bool {
 	let Line_Start =
 		Text[..Start].rfind('\n').map(|Each| Each + 1).unwrap_or(0);
 
@@ -1633,12 +1461,10 @@ fn Is_Standalone_Comment(Text:&str, Start:usize, End:usize) -> bool {
 		Text[End..].find('\n').map(|Each| End + Each).unwrap_or(Text.len());
 
 	Text[Line_Start..Start].trim().is_empty()
-
 		&& Text[End..Line_End].trim().is_empty()
 }
 
-fn Is_Noop_Statement(Statement:&Statement<'_>) -> bool {
-
+fn Is_Noop_Statement(Statement: &Statement<'_>) -> bool {
 	match Statement {
 		Statement::EmptyStatement(_) => true,
 
@@ -1655,9 +1481,7 @@ fn Is_Noop_Statement(Statement:&Statement<'_>) -> bool {
 		},
 
 		Statement::ContinueStatement(_)
-
 		| Statement::BreakStatement(_)
-
 		| Statement::DebuggerStatement(_) => true,
 
 		Statement::ExpressionStatement(Expression) => {
@@ -1667,7 +1491,6 @@ fn Is_Noop_Statement(Statement:&Statement<'_>) -> bool {
 				Expression::UnaryExpression(Unary) => {
 					matches!(
 						&Unary.argument,
-
 						Expression::Identifier(_)
 							| Expression::StaticMemberExpression(_)
 					)
@@ -1685,8 +1508,7 @@ fn Is_Noop_Statement(Statement:&Statement<'_>) -> bool {
 	}
 }
 
-fn Classify_Catch_Statements(Statements:&[Statement<'_>]) -> Catch_Class {
-
+fn Classify_Catch_Statements(Statements: &[Statement<'_>]) -> Catch_Class {
 	let mut Any = false;
 
 	let mut All_Noop = true;
@@ -1712,10 +1534,8 @@ fn Classify_Catch_Statements(Statements:&[Statement<'_>]) -> Catch_Class {
 	}
 }
 
-fn Is_Disposal_Block(Block:&BlockStatement<'_>) -> bool {
-
+fn Is_Disposal_Block(Block: &BlockStatement<'_>) -> bool {
 	!Block.body.is_empty()
-
 		&& Block.body.iter().all(|Statement| {
 			matches!(
 				Statement,
@@ -1727,21 +1547,19 @@ fn Is_Disposal_Block(Block:&BlockStatement<'_>) -> bool {
 }
 
 struct Silent_TypeScript_Visitor<'t> {
+	Relative: String,
 
-	Relative:String,
+	Text: &'t str,
 
-	Text:&'t str,
+	Comments: Vec<Comment_Info>,
 
-	Comments:Vec<Comment_Info>,
+	Functions: Vec<String>,
 
-	Functions:Vec<String>,
-
-	Findings:Vec<Finding>,
+	Findings: Vec<Finding>,
 }
 
 impl<'t> Silent_TypeScript_Visitor<'t> {
-
-	fn Add(&mut self, Rule:Rule, Offset:usize, Detail:&str) {
+	fn Add(&mut self, Rule: Rule, Offset: usize, Detail: &str) {
 		let Line = Line_At(self.Text, Offset);
 
 		let Line_Text =
@@ -1752,17 +1570,17 @@ impl<'t> Silent_TypeScript_Visitor<'t> {
 		self.Findings.push(Finding {
 			Rule,
 
-			Path:self.Relative.clone(),
+			Path: self.Relative.clone(),
 
 			Line,
 
-			Detail:Detail.to_string(),
+			Detail: Detail.to_string(),
 
 			Fingerprint,
 		});
 	}
 
-	fn Marker_In_Span(&self, From:usize, To:usize) -> bool {
+	fn Marker_In_Span(&self, From: usize, To: usize) -> bool {
 		self.Comments.iter().any(|Comment| {
 			Comment.Start >= From
 				&& Comment.End <= To
@@ -1770,13 +1588,12 @@ impl<'t> Silent_TypeScript_Visitor<'t> {
 		})
 	}
 
-	fn Marker_Near_Before(&self, Offset:usize) -> bool {
+	fn Marker_Near_Before(&self, Offset: usize) -> bool {
 		let Line = Line_At(self.Text, Offset);
 
 		self.Comments.iter().any(|Comment| {
 			Comment.End <= Offset
 				&& Is_Justified_Marker(&Comment.Value)
-
 				&& Line_At(self.Text, Comment.End) + 1 == Line
 				&& Is_Standalone_Comment(self.Text, Comment.Start, Comment.End)
 		})
@@ -1788,8 +1605,7 @@ impl<'t> Silent_TypeScript_Visitor<'t> {
 }
 
 impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
-
-	fn visit_function(&mut self, It:&Function<'a>, Flags:ScopeFlags) {
+	fn visit_function(&mut self, It: &Function<'a>, Flags: ScopeFlags) {
 		let Pushed = It.id.as_ref().map(|ID| ID.name.to_string());
 
 		if let Some(Name) = &Pushed {
@@ -1803,7 +1619,7 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 		}
 	}
 
-	fn visit_method_definition(&mut self, It:&MethodDefinition<'a>) {
+	fn visit_method_definition(&mut self, It: &MethodDefinition<'a>) {
 		let Name = Property_Key_Name(&It.key);
 
 		if let Some(Name) = &Name {
@@ -1817,11 +1633,10 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 		}
 	}
 
-	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
+	fn visit_variable_declarator(&mut self, It: &VariableDeclarator<'a>) {
 		let Pushed = match (&It.id, &It.init) {
 			(
 				BindingPattern::BindingIdentifier(ID),
-
 				Some(
 					Expression::ArrowFunctionExpression(_)
 					| Expression::FunctionExpression(_),
@@ -1842,10 +1657,9 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 		}
 	}
 
-	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
+	fn visit_object_property(&mut self, It: &ObjectProperty<'a>) {
 		let Pushed = match &It.value {
 			Expression::ArrowFunctionExpression(_)
-
 			| Expression::FunctionExpression(_) => Property_Key_Name(&It.key),
 
 			_ => None,
@@ -1862,21 +1676,19 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 		}
 	}
 
-	fn visit_try_statement(&mut self, It:&TryStatement<'a>) {
+	fn visit_try_statement(&mut self, It: &TryStatement<'a>) {
 		if let Some(Handler) = &It.handler {
 			let Class = Classify_Catch_Statements(&Handler.body.body);
 
 			if Class != Catch_Class::Other {
 				let Justified = self.Marker_In_Span(
 					Handler.span.start as usize,
-
 					Handler.span.end as usize,
 				) || self.Comments.iter().any(|Comment| {
 					Comment.End <= Handler.span.start as usize
 						&& Comment.Start >= It.block.span.end as usize
 						&& Is_Justified_Marker(&Comment.Value)
 				}) || self.Is_Disposal_Context()
-
 					|| Is_Disposal_Block(&It.block);
 
 				if !Justified {
@@ -1884,9 +1696,7 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 						Catch_Class::Empty => {
 							self.Add(
 								Rule::Empty_Catch,
-
 								Handler.span.start as usize,
-
 								"empty catch body",
 							)
 						},
@@ -1894,9 +1704,7 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 						Catch_Class::Swallow_Only => {
 							self.Add(
 								Rule::Swallow_Only_Catch,
-
 								Handler.span.start as usize,
-
 								"catch body only swallows",
 							)
 						},
@@ -1910,10 +1718,9 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 		walk::walk_try_statement(self, It);
 	}
 
-	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
+	fn visit_call_expression(&mut self, It: &CallExpression<'a>) {
 		if let Some(Receiver) = match &It.callee {
 			Expression::StaticMemberExpression(Member)
-
 				if Member.property.name.as_str() == "catch" =>
 			{
 				Some(&Member.object)
@@ -1922,7 +1729,6 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 			Expression::ComputedMemberExpression(Member) => {
 				match &Member.expression {
 					Expression::StringLiteral(Text)
-
 						if Text.value.as_str() == Some("catch") =>
 					{
 						Some(&Member.object)
@@ -1939,11 +1745,8 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 					if let ArrowFunctionBody::FunctionBody(Body) = &Arrow.body {
 						self.Check_Promise_Handler(
 							&Body.statements,
-
 							Arrow.span.start as usize,
-
 							Arrow.span.end as usize,
-
 							Receiver,
 						);
 					}
@@ -1953,11 +1756,8 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 					if let Some(Body) = &Function.body {
 						self.Check_Promise_Handler(
 							&Body.statements,
-
 							Function.span.start as usize,
-
 							Function.span.end as usize,
-
 							Receiver,
 						);
 					}
@@ -1972,36 +1772,30 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 }
 
 impl Silent_TypeScript_Visitor<'_> {
-
 	fn Check_Promise_Handler(
 		&mut self,
 
-		Statements:&[Statement<'_>],
+		Statements: &[Statement<'_>],
 
-		Start:usize,
+		Start: usize,
 
-		End:usize,
+		End: usize,
 
-		Receiver:&Expression<'_>,
+		Receiver: &Expression<'_>,
 	) {
 		if Classify_Catch_Statements(Statements) == Catch_Class::Other {
 			return;
 		}
 
 		let Justified = self.Marker_In_Span(Start, End)
-
 			|| self.Marker_Near_Before(Start)
-
 			|| self.Is_Disposal_Context()
-
 			|| Is_Disposal_Expression(Receiver);
 
 		if !Justified {
 			self.Add(
 				Rule::Promise_Catch_Swallow,
-
 				Start,
-
 				".catch handler only swallows",
 			);
 		}
@@ -2010,11 +1804,10 @@ impl Silent_TypeScript_Visitor<'_> {
 
 /// Scan one TypeScript/JavaScript source text with OXC and return findings.
 pub fn Scan_TypeScript(
-	Relative:&str,
+	Relative: &str,
 
-	Text:&str,
+	Text: &str,
 ) -> Result<Vec<Finding>, String> {
-
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -2026,7 +1819,7 @@ pub fn Scan_TypeScript(
 		);
 	}
 
-	let Comments:Vec<Comment_Info> = Parsed
+	let Comments: Vec<Comment_Info> = Parsed
 		.program
 		.comments
 		.iter()
@@ -2040,21 +1833,21 @@ pub fn Scan_TypeScript(
 
 				End,
 
-				Value:Text.get(Start..End).unwrap_or("").to_string(),
+				Value: Text.get(Start..End).unwrap_or("").to_string(),
 			}
 		})
 		.collect();
 
 	let mut Visitor = Silent_TypeScript_Visitor {
-		Relative:Relative.to_string(),
+		Relative: Relative.to_string(),
 
 		Text,
 
 		Comments,
 
-		Functions:Vec::new(),
+		Functions: Vec::new(),
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	};
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
@@ -2066,8 +1859,7 @@ pub fn Scan_TypeScript(
 // Rust (syn validation + proc_macro2 token trees)
 // ---------------------------------------------------------------------------
 
-fn Token_Line(Token:&TokenTree) -> usize {
-
+fn Token_Line(Token: &TokenTree) -> usize {
 	match Token {
 		TokenTree::Group(Group) => Group.span().start().line,
 
@@ -2079,8 +1871,7 @@ fn Token_Line(Token:&TokenTree) -> usize {
 	}
 }
 
-fn Flatten_Token_Text(Tokens:&[TokenTree]) -> String {
-
+fn Flatten_Token_Text(Tokens: &[TokenTree]) -> String {
 	let mut Out = String::new();
 
 	for Token in Tokens {
@@ -2096,7 +1887,8 @@ fn Flatten_Token_Text(Tokens:&[TokenTree]) -> String {
 					Delimiter::None => ("", ""),
 				};
 
-				let Inner:Vec<TokenTree> = Group.stream().into_iter().collect();
+				let Inner: Vec<TokenTree> =
+					Group.stream().into_iter().collect();
 
 				Out.push_str(Open);
 
@@ -2116,18 +1908,16 @@ fn Flatten_Token_Text(Tokens:&[TokenTree]) -> String {
 	Out
 }
 
-fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
-
-	let mut Ranges:Vec<(usize, usize)> = Vec::new();
+fn Compute_Test_Ranges(Tokens: &[TokenTree]) -> Vec<(usize, usize)> {
+	let mut Ranges: Vec<(usize, usize)> = Vec::new();
 
 	for (Index, Token) in Tokens.iter().enumerate() {
 		if let TokenTree::Punct(Punct) = Token {
 			if Punct.as_char() == '#' {
 				if let Some(TokenTree::Group(Attribute)) = Tokens.get(Index + 1)
-
 				{
 					if Attribute.delimiter() == Delimiter::Bracket {
-						let Inner:Vec<TokenTree> =
+						let Inner: Vec<TokenTree> =
 							Attribute.stream().into_iter().collect();
 
 						let Text = Flatten_Token_Text(&Inner)
@@ -2139,19 +1929,15 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 							|| (Text.starts_with("cfg(")
 								&& Text.contains("test")
 								&& !Text.starts_with("cfg(not("))
-
 						{
 							for Candidate in Tokens.iter().skip(Index + 2) {
 								match Candidate {
 									TokenTree::Group(Group)
-
 										if Group.delimiter()
-
 											== Delimiter::Brace =>
 									{
 										Ranges.push((
 											Token_Line(Token),
-
 											Group.span().end().line,
 										));
 
@@ -2159,7 +1945,6 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 									},
 
 									TokenTree::Punct(Punct)
-
 										if Punct.as_char() == ';' =>
 									{
 										break;
@@ -2176,7 +1961,7 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 
 		if let TokenTree::Group(Group) = Token {
 			Ranges.extend(Compute_Test_Ranges(&{
-				let Eliminated:Vec<TokenTree> =
+				let Eliminated: Vec<TokenTree> =
 					Group.stream().into_iter().collect();
 
 				Eliminated
@@ -2187,13 +1972,11 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 	Ranges
 }
 
-fn In_Test_Range(Line:usize, Ranges:&[(usize, usize)]) -> bool {
-
+fn In_Test_Range(Line: usize, Ranges: &[(usize, usize)]) -> bool {
 	Ranges.iter().any(|(Start, End)| Line >= *Start && Line <= *End)
 }
 
-fn Marker_Near_Line(Lines:&[&str], Line:usize) -> bool {
-
+fn Marker_Near_Line(Lines: &[&str], Line: usize) -> bool {
 	let Start = Line.saturating_sub(2);
 
 	for Candidate in Start..=Line {
@@ -2227,7 +2010,6 @@ fn Marker_Near_Line(Lines:&[&str], Line:usize) -> bool {
 		if !(Trimmed.starts_with("//")
 			|| Trimmed.starts_with("/*")
 			|| Trimmed.starts_with('*'))
-
 		{
 			break;
 		}
@@ -2238,8 +2020,7 @@ fn Marker_Near_Line(Lines:&[&str], Line:usize) -> bool {
 	!Block.is_empty() && Is_Justified_Marker(&Block)
 }
 
-fn Is_Assign_Punct(Tokens:&[TokenTree], Index:usize) -> bool {
-
+fn Is_Assign_Punct(Tokens: &[TokenTree], Index: usize) -> bool {
 	let Some(TokenTree::Punct(Punct)) = Tokens.get(Index) else {
 		return false;
 	};
@@ -2256,8 +2037,7 @@ fn Is_Assign_Punct(Tokens:&[TokenTree], Index:usize) -> bool {
 	)
 }
 
-fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
-
+fn Is_Call_Like_Tokens(Tokens: &[TokenTree]) -> bool {
 	for (Index, Token) in Tokens.iter().enumerate() {
 		match Token {
 			TokenTree::Punct(Punct) if Punct.as_char() == '?' => return true,
@@ -2276,10 +2056,8 @@ fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
 						if match Index
 							.checked_sub(1)
 							.and_then(|At| Tokens.get(At))
-
 						{
 							Some(TokenTree::Ident(_))
-
 							| Some(TokenTree::Group(_)) => true,
 
 							Some(TokenTree::Punct(Punct)) => {
@@ -2294,7 +2072,7 @@ fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
 
 					Delimiter::Brace | Delimiter::Bracket => {
 						if Is_Call_Like_Tokens(&{
-							let Eliminated:Vec<TokenTree> =
+							let Eliminated: Vec<TokenTree> =
 								Group.stream().into_iter().collect();
 
 							Eliminated
@@ -2314,8 +2092,7 @@ fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
 	false
 }
 
-fn Is_Disposal_Rhs(Tokens:&[TokenTree]) -> bool {
-
+fn Is_Disposal_Rhs(Tokens: &[TokenTree]) -> bool {
 	for (Index, Token) in Tokens.iter().enumerate() {
 		let TokenTree::Ident(Ident) = Token else {
 			continue;
@@ -2359,15 +2136,13 @@ fn Is_Disposal_Rhs(Tokens:&[TokenTree]) -> bool {
 	false
 }
 
-fn Tokens_Contain_Sink(Tokens:&[TokenTree]) -> bool {
-
+fn Tokens_Contain_Sink(Tokens: &[TokenTree]) -> bool {
 	for Token in Tokens {
 		match Token {
 			TokenTree::Ident(Ident) => {
 				if Sink_Idents
 					.iter()
 					.any(|Sink| *Sink == Ident.to_string().as_str())
-
 				{
 					return true;
 				}
@@ -2375,7 +2150,7 @@ fn Tokens_Contain_Sink(Tokens:&[TokenTree]) -> bool {
 
 			TokenTree::Group(Group) => {
 				if Tokens_Contain_Sink(&{
-					let Eliminated:Vec<TokenTree> =
+					let Eliminated: Vec<TokenTree> =
 						Group.stream().into_iter().collect();
 
 					Eliminated
@@ -2392,39 +2167,36 @@ fn Tokens_Contain_Sink(Tokens:&[TokenTree]) -> bool {
 }
 
 fn Scan_Rust_List(
-	Tokens:&[TokenTree],
+	Tokens: &[TokenTree],
 
-	Relative:&str,
+	Relative: &str,
 
-	Lines:&[&str],
+	Lines: &[&str],
 
-	Test_Ranges:&[(usize, usize)],
+	Test_Ranges: &[(usize, usize)],
 
-	Findings:&mut Vec<Finding>,
+	Findings: &mut Vec<Finding>,
 ) {
-
 	let Add =
-		|Findings:&mut Vec<Finding>, Rule:Rule, Line:usize, Detail:&str| {
+		|Findings: &mut Vec<Finding>, Rule: Rule, Line: usize, Detail: &str| {
 			if In_Test_Range(Line, Test_Ranges) {
 				return;
 			}
 
 			let Fingerprint = Site_Fingerprint(
 				Rule,
-
 				Relative,
-
 				Lines.get(Line.saturating_sub(1)).copied().unwrap_or(""),
 			);
 
 			Findings.push(Finding {
 				Rule,
 
-				Path:Relative.to_string(),
+				Path: Relative.to_string(),
 
 				Line,
 
-				Detail:Detail.to_string(),
+				Detail: Detail.to_string(),
 
 				Fingerprint,
 			});
@@ -2456,15 +2228,12 @@ fn Scan_Rust_List(
 				Assign += 1;
 
 				while Assign < Tokens.len()
-
 					&& !matches!(
 						Tokens.get(Assign),
 
 						Some(TokenTree::Punct(Punct)) if Punct.as_char() == ';'
 					)
-
 					&& !Is_Assign_Punct(Tokens, Assign)
-
 				{
 					Assign += 1;
 				}
@@ -2473,10 +2242,9 @@ fn Scan_Rust_List(
 			if Is_Assign_Punct(Tokens, Assign) {
 				let mut Cursor = Assign + 1;
 
-				let mut Rhs:Vec<TokenTree> = Vec::new();
+				let mut Rhs: Vec<TokenTree> = Vec::new();
 
 				while Cursor < Tokens.len()
-
 					&& !matches!(
 						Tokens.get(Cursor),
 
@@ -2490,21 +2258,14 @@ fn Scan_Rust_List(
 				let Line = Token_Line(Token);
 
 				if !Rhs.is_empty()
-
 					&& Is_Call_Like_Tokens(&Rhs)
-
 					&& !Is_Disposal_Rhs(&Rhs)
-
 					&& !Marker_Near_Line(Lines, Line)
-
 				{
 					Add(
 						Findings,
-
 						Rule::Let_Underscore_Call,
-
 						Line,
-
 						"let _ = call-like discard",
 					);
 				}
@@ -2535,23 +2296,18 @@ fn Scan_Rust_List(
 			if let Some(TokenTree::Group(Group)) = Tokens.get(Cursor) {
 				if !Is_Definition && Group.delimiter() == Delimiter::Parenthesis
 				{
-					let Inner:Vec<TokenTree> =
+					let Inner: Vec<TokenTree> =
 						Group.stream().into_iter().collect();
 
 					let Line = Token_Line(Token);
 
 					if !Tokens_Contain_Sink(&Inner)
-
 						&& !Marker_Near_Line(Lines, Line)
-
 					{
 						Add(
 							Findings,
-
 							Rule::Best_Effort_Silent,
-
 							Line,
-
 							"Best_Effort handler has no diagnostic sink",
 						);
 					}
@@ -2564,18 +2320,14 @@ fn Scan_Rust_List(
 		if let TokenTree::Group(Group) = Token {
 			Scan_Rust_List(
 				&{
-					let Eliminated:Vec<TokenTree> =
+					let Eliminated: Vec<TokenTree> =
 						Group.stream().into_iter().collect();
 
 					Eliminated
 				},
-
 				Relative,
-
 				Lines,
-
 				Test_Ranges,
-
 				Findings,
 			);
 		}
@@ -2584,31 +2336,26 @@ fn Scan_Rust_List(
 
 /// Scan one Rust source text through syn's token tree lexer and return
 /// findings.
-pub fn Scan_Rust(Relative:&str, Text:&str) -> Result<Vec<Finding>, String> {
-
-	let Tokens:TokenStream = Text
+pub fn Scan_Rust(Relative: &str, Text: &str) -> Result<Vec<Finding>, String> {
+	let Tokens: TokenStream = Text
 		.parse::<TokenStream>()
 		.map_err(|Error| format!("{Relative}: {Error}"))?;
 
-	let List:Vec<TokenTree> = Tokens.into_iter().collect();
+	let List: Vec<TokenTree> = Tokens.into_iter().collect();
 
 	let Test_Ranges = Compute_Test_Ranges(&List);
 
-	let mut Findings:Vec<Finding> = Vec::new();
+	let mut Findings: Vec<Finding> = Vec::new();
 
 	Scan_Rust_List(
 		&List,
-
 		Relative,
-
 		&{
-			let Eliminated:Vec<&str> = Text.lines().collect();
+			let Eliminated: Vec<&str> = Text.lines().collect();
 
 			Eliminated
 		},
-
 		&Test_Ranges,
-
 		&mut Findings,
 	);
 
@@ -2643,11 +2390,9 @@ mod Test {
 
 	#[test]
 	fn typescript_flags_empty_and_swallow_only_catches_but_not_diagnostic_ones()
-
 	{
 		let Findings = Scan_TypeScript(
 			"Fixture.ts",
-
 			r#"
 			function Sample() {
 			try { Run(); } catch {}
@@ -2664,7 +2409,7 @@ mod Test {
 		)
 		.expect("OXC parses");
 
-		let Rules:Vec<Rule> = Findings.iter().map(|Each| Each.Rule).collect();
+		let Rules: Vec<Rule> = Findings.iter().map(|Each| Each.Rule).collect();
 
 		assert!(Rules.contains(&Rule::Empty_Catch));
 
@@ -2674,7 +2419,6 @@ mod Test {
 
 		assert_eq!(
 			Rules.iter().filter(|Each| **Each == Rule::Empty_Catch).count(),
-
 			2
 		);
 
@@ -2683,11 +2427,9 @@ mod Test {
 
 	#[test]
 	fn rust_flags_call_like_let_discards_and_silent_best_effort_in_macro_bodies()
-
 	 {
 		let Findings = Scan_Rust(
 			"Fixture.rs",
-
 			r#"
 			fn Sample(Value: Result<u8, u8>) {
 				let _ = Value;
@@ -2702,14 +2444,13 @@ mod Test {
 		)
 		.expect("tokens parse");
 
-		let Rules:Vec<Rule> = Findings.iter().map(|Each| Each.Rule).collect();
+		let Rules: Vec<Rule> = Findings.iter().map(|Each| Each.Rule).collect();
 
 		assert_eq!(
 			Rules
 				.iter()
 				.filter(|Each| **Each == Rule::Let_Underscore_Call)
 				.count(),
-
 			1
 		);
 
@@ -2718,7 +2459,6 @@ mod Test {
 				.iter()
 				.filter(|Each| **Each == Rule::Best_Effort_Silent)
 				.count(),
-
 			1
 		);
 
@@ -2729,33 +2469,25 @@ mod Test {
 	fn site_fingerprints_are_content_stable_and_whitespace_normalized() {
 		let First = Site_Fingerprint(
 			Rule::Empty_Catch,
-
 			"Element/Sky/Source/A.ts",
-
 			"} catch {}",
 		);
 
 		let Spaced = Site_Fingerprint(
 			Rule::Empty_Catch,
-
 			"Element/Sky/Source/A.ts",
-
 			"    }   catch {}   ",
 		);
 
 		let Other_File = Site_Fingerprint(
 			Rule::Empty_Catch,
-
 			"Element/Sky/Source/B.ts",
-
 			"} catch {}",
 		);
 
 		let Other_Line = Site_Fingerprint(
 			Rule::Empty_Catch,
-
 			"Element/Sky/Source/A.ts",
-
 			"} catch { return; }",
 		);
 
@@ -2789,9 +2521,7 @@ mod Test {
 	fn site_ratchet_rejects_same_count_relocation_and_only_shrinks() {
 		let Fixture = std::env::temp_dir().join(format!(
 			"land-silent-failure-{}-{}",
-
 			std::process::id(),
-
 			std::time::SystemTime::now()
 				.duration_since(std::time::UNIX_EPOCH)
 				.map(|Each| Each.as_nanos())
@@ -2806,26 +2536,24 @@ mod Test {
 
 		std::fs::write(
 			&Sample,
-
 			"try { Run(); } catch {}\ntry { Open(); } catch {}\n",
 		)
 		.expect("fixture source");
 
 		let Options = Options::ValidateModelOptionsRow {
-			Root:Some(Fixture.clone()),
+			Root: Some(Fixture.clone()),
 			..Options::ValidateModelOptionsRow::default()
 		};
 
 		let Update = Options::ValidateModelOptionsRow {
-			Root:Some(Fixture.clone()),
+			Root: Some(Fixture.clone()),
 
-			Update_Baseline:true,
+			Update_Baseline: true,
 			..Options::ValidateModelOptionsRow::default()
 		};
 
 		assert!(
 			Run(&Options).Counts().Error > 0,
-
 			"a missing baseline must fail"
 		);
 
@@ -2839,7 +2567,6 @@ mod Test {
 
 		std::fs::write(
 			&Sample,
-
 			"try { Run(); } catch {}\ntry { Changed(); } catch {}\n",
 		)
 		.expect("relocated source");
@@ -2848,9 +2575,7 @@ mod Test {
 
 		assert!(
 			Relocated.Counts().Error > 0,
-
 			"same-count relocation must fail: {:?}",
-
 			Relocated.Results
 		);
 
@@ -2858,9 +2583,7 @@ mod Test {
 
 		assert!(
 			Refused.Counts().Error > 0,
-
 			"update must refuse to add a new site: {:?}",
-
 			Refused.Results
 		);
 
@@ -2883,7 +2606,6 @@ mod Test {
 
 		std::fs::write(
 			&Sample,
-
 			"try { Run(); } catch {}\ntry { Open(); } catch {}\n",
 		)
 		.expect("regrown source");
@@ -2892,9 +2614,7 @@ mod Test {
 
 		assert!(
 			Regrown.Counts().Error > 0,
-
 			"a removed site cannot be added back: {:?}",
-
 			Regrown.Results
 		);
 
@@ -2904,10 +2624,8 @@ mod Test {
 
 		std::fs::write(
 			Fixture.join(Baseline_Relative),
-
 			&Baseline_Text.replace(
 				"\"Expires\": \"2027-06-30\"",
-
 				"\"Expires\": \"2000-01-01\"",
 			),
 		)
@@ -2917,20 +2635,17 @@ mod Test {
 
 		assert!(
 			Expired.Counts().Error > 0,
-
 			"an expired allowance must fail: {:?}",
-
 			Expired.Results
 		);
 
-		let mut Unjustified_Value:serde_json::Value =
+		let mut Unjustified_Value: serde_json::Value =
 			serde_json::from_str(&Baseline_Text).expect("baseline JSON");
 
 		Unjustified_Value["Sites"][0]["Justification"] = serde_json::json!("");
 
 		std::fs::write(
 			Fixture.join(Baseline_Relative),
-
 			serde_json::to_string_pretty(&Unjustified_Value)
 				.expect("unjustified baseline JSON"),
 		)
@@ -2940,9 +2655,7 @@ mod Test {
 
 		assert!(
 			Unjustified.Counts().Error > 0,
-
 			"a site without justification must fail: {:?}",
-
 			Unjustified.Results
 		);
 
@@ -2956,9 +2669,7 @@ use std::{
 };
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
-
 use Syntactic::TypeScript::{
 	Oxc::{
 		Ast::ast::{
@@ -2981,7 +2692,6 @@ use Syntactic::TypeScript::{
 	},
 	Traverse::{Visit, walk},
 };
-
 use ::ValidateModel::{
 	Options,
 	Report,

@@ -27,26 +27,25 @@
 #[schemars(rename = "NPM")]
 #[serde(rename_all = "camelCase")]
 pub struct PolicyNPM {
-
 	/// The dependency blocks of a `package.json` the pass visits.
 	#[serde(default)]
-	pub DepGroups:Vec<String>,
+	pub DepGroups: Vec<String>,
 
 	/// How many registry lookups may run at the same time.
 	#[serde(default)]
-	pub Concurrency:u32,
+	pub Concurrency: u32,
 
 	/// What a lookup asks for, such as `latest`.
 	#[serde(default)]
-	pub Target:String,
+	pub Target: String,
 
 	/// Packages the pass must leave at their current version.
 	#[serde(default)]
-	pub Reject:Vec<String>,
+	pub Reject: Vec<String>,
 
 	/// Packages the pass may move even when another rule refuses them.
 	#[serde(default)]
-	pub Allow:Vec<String>,
+	pub Allow: Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Input` is `ServiceGraph::Derive::Input { Root, Options }`; `Output` is
-//!   the existing typed `ServiceGraph::Result::ServiceGraphResultRow` (findings, summary,
-//!   graph, analysis, bag and Tauri state).
+//!   the existing typed `ServiceGraph::Result::ServiceGraphResultRow`
+//!   (findings, summary, graph, analysis, bag and Tauri state).
 //! - `Fingerprint` records the root, every option and a conservative digest of
 //!   every source tree/file the analysis reads: the default editor, Sky, Wind
 //!   and Mountain source trees, the remaining Rest side-pass facts directory,
@@ -19,12 +19,13 @@
 //!   regeneration command, `DirectiveOnly` policy (no emitted artifact), the
 //!   `Findings` invariant (`Ok` when no error finding remains) and the typed
 //!   `Summary`/counts/options in `Metadata`.
-//! - `Encode`/`Decode` persist the complete typed `Result::ServiceGraphResultRow` as compact
-//!   JSON; every reachable graph/analysis/bag/Tauri row derives
-//!   `Serialize`/`Deserialize`, so a persistent hit restores the same value and
-//!   certificate without re-running the analysis. Malformed bytes are a cache
-//!   miss (`None`), never a failure. No `VERSION` bump: the typed output and
-//!   key are unchanged; only the optional cache codec is new.
+//! - `Encode`/`Decode` persist the complete typed
+//!   `Result::ServiceGraphResultRow` as compact JSON; every reachable
+//!   graph/analysis/bag/Tauri row derives `Serialize`/`Deserialize`, so a
+//!   persistent hit restores the same value and certificate without re-running
+//!   the analysis. Malformed bytes are a cache miss (`None`), never a failure.
+//!   No `VERSION` bump: the typed output and key are unchanged; only the
+//!   optional cache codec is new.
 //!
 //! ## Limits
 //!
@@ -37,44 +38,39 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::Derivation::{
 	Context,
 	Domain as DerivationDomain,
 	Error,
 	Fingerprint,
 };
-
 use ::ServiceGraph::Derive::Input;
 
 /// The ServiceGraph domain registered with `Hosted::Derivation`.
 pub struct Domain;
 
 fn Fingerprint_File(
-	Parts:&mut Vec<Hosted::Derivation::Incremental::Part>,
+	Parts: &mut Vec<Hosted::Derivation::Incremental::Part>,
 
-	Root:&Path,
+	Root: &Path,
 
-	Path:&Path,
+	Path: &Path,
 ) {
-
 	Parts.push(Hosted::Derivation::Incremental::Part::Labeled(
 		Path.strip_prefix(Root)
 			.map(|Each| Each.to_string_lossy().into_owned())
 			.unwrap_or_else(|_| Path.to_string_lossy().into_owned()),
-
 		Path.to_path_buf(),
 	));
 }
 
 fn Fingerprint_Path(
-	Parts:&mut Vec<Hosted::Derivation::Incremental::Part>,
+	Parts: &mut Vec<Hosted::Derivation::Incremental::Part>,
 
-	Root:&Path,
+	Root: &Path,
 
-	Path:&Path,
+	Path: &Path,
 ) {
-
 	use Hosted::Derivation::Incremental::Part;
 
 	if Path.is_file() {
@@ -95,23 +91,22 @@ fn Fingerprint_Path(
 }
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = ::ServiceGraph::Result::ServiceGraphResultRow;
 
-	const ID:&'static str = "Maintain.ServiceGraph";
+	const ID: &'static str = "Maintain.ServiceGraph";
 
-	const VERSION:&'static str = "1";
+	const VERSION: &'static str = "1";
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
 		let Root = &Input.Root;
 
 		let Options = &Input.Options;
 
-		let mut Parts:Vec<Part> = Vec::new();
+		let mut Parts: Vec<Part> = Vec::new();
 
 		Parts.push(Part::Text(Self::ID));
 
@@ -125,11 +120,8 @@ impl DerivationDomain for Domain {
 
 		for Each in [
 			&Options.EditorSource,
-
 			&Options.BagDeclaration,
-
 			&Options.AccessorSource,
-
 			&Options.MountainSource,
 		] {
 			match Each {
@@ -163,13 +155,9 @@ impl DerivationDomain for Domain {
 
 		for Relative in [
 			"Dependency/Microsoft/Dependency/Editor/src",
-
 			"Element/Sky/Source",
-
 			"Element/Wind/Source",
-
 			"Element/Mountain/Configuration/Source",
-
 			"Element/Rest/Generated/Fact",
 		] {
 			Fingerprint_Path(&mut Parts, Root, &Root.join(Relative));
@@ -223,37 +211,27 @@ impl DerivationDomain for Domain {
 			"{}|witness={}|unknown={}|editor={:?}|bag={:?}|accessor={:?}|\
 			 mountain={:?}|readers={:?}",
 			Root.to_string_lossy(),
-
 			Options.Witness,
-
 			Options.IncludeUnknown,
-
 			Options.EditorSource,
-
 			Options.BagDeclaration,
-
 			Options.AccessorSource,
-
 			Options.MountainSource,
-
 			Options.ReaderDirectories
 		);
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Descriptor,
-
 			&Parts,
 		)
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Output = ::ServiceGraph::Derive::Fn(Input)
 			.map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -267,11 +245,8 @@ impl DerivationDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
-
 				&Each.id,
-
 				&Each.message,
-
 				None,
 			);
 		}
@@ -279,20 +254,20 @@ impl DerivationDomain for Domain {
 		Ok(Output)
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		use Hosted::Certificate::Invariant;
 
@@ -316,13 +291,12 @@ impl DerivationDomain for Domain {
 			.count();
 
 		Certificate.Invariants = vec![Invariant {
-			ID:String::from("Findings"),
+			ID: String::from("Findings"),
 
-			Ok:Errors == 0,
+			Ok: Errors == 0,
 
-			Detail:format!(
+			Detail: format!(
 				"errors={Errors} warnings={Warnings} total={}",
-
 				Output.Findings.len()
 			),
 		}];
@@ -331,7 +305,6 @@ impl DerivationDomain for Domain {
 
 		Metadata.insert(
 			String::from("Summary"),
-
 			serde_json::to_value(&Output.Summary)
 				.unwrap_or(serde_json::Value::Null),
 		);
@@ -342,19 +315,16 @@ impl DerivationDomain for Domain {
 
 		Metadata.insert(
 			String::from("Findings"),
-
 			serde_json::json!(Output.Findings.len()),
 		);
 
 		Metadata.insert(
 			String::from("Witness"),
-
 			serde_json::Value::Bool(Input.Options.Witness),
 		);
 
 		Metadata.insert(
 			String::from("IncludeUnknown"),
-
 			serde_json::Value::Bool(Input.Options.IncludeUnknown),
 		);
 

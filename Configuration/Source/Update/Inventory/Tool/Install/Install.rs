@@ -1,13 +1,12 @@
 //! # Update::Inventory::Tool::Install::Install: Install
 
 pub(crate) fn Fn(
-	Package:&Package::RequirePackage,
+	Package: &Package::RequirePackage,
 
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<bool> {
-
 	let Program =
 		crate::Update::Inventory::Tool::Check::Head::Fn(&Package.Probe);
 
@@ -22,13 +21,9 @@ pub(crate) fn Fn(
 	if !Line.is_empty() {
 		return crate::Update::Inventory::Tool::Install::Launch::Fn(
 			&::Runtime::Shell::Resolve::Program::Fn(),
-
 			&["-c", Line],
-
 			LandRoot,
-
 			Program,
-
 			DryRun,
 		);
 	}
@@ -39,13 +34,9 @@ pub(crate) fn Fn(
 
 			crate::Update::Inventory::Tool::Install::Launch::Fn(
 				"pnpm",
-
 				&["add", "-g", Spec.as_str()],
-
 				LandRoot,
-
 				Program,
-
 				DryRun,
 			)
 		},
@@ -53,23 +44,15 @@ pub(crate) fn Fn(
 		Kind::RequireKindEnum::Cargo => {
 			crate::Update::Inventory::Tool::Install::Launch::Fn(
 				"cargo",
-
 				&[
 					"install",
-
 					"--locked",
-
 					Package.Name.as_str(),
-
 					"--version",
-
 					Package.Version.as_str(),
 				],
-
 				LandRoot,
-
 				Program,
-
 				DryRun,
 			)
 		},
@@ -80,15 +63,7 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;
 
-use crate::Update::Inventory::Require::{
-	Kind,
-	Package,
-	InventoryRequire,
-};
+use crate::Update::Inventory::Require::{InventoryRequire, Kind, Package};

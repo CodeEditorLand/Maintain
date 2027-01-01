@@ -25,7 +25,6 @@
 
 #[test]
 fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
-
 	let Temp = Temp("refresh");
 
 	let Root = &Temp.Root;
@@ -42,7 +41,6 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 
 	Store::Lifecycle::Event::Write(
 		&Cold.Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-
 		&[],
 	)
 	.expect("create cold fact store");
@@ -73,9 +71,7 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
-
 		&Other_Rows,
 	)
 	.expect("change implementation output");
@@ -91,7 +87,6 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 
 #[test]
 fn CompareAlwaysDerivesFreshAndNeverAcceptsACachedPass() {
-
 	let Temp = Temp("compare");
 
 	let Root = &Temp.Root;
@@ -107,7 +102,6 @@ fn CompareAlwaysDerivesFreshAndNeverAcceptsACachedPass() {
 }
 
 fn Seed_Hit(Root: &Path) -> PathBuf {
-
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -118,9 +112,7 @@ fn Seed_Hit(Root: &Path) -> PathBuf {
 
 	Store::Derived::Replace::Fn(
 		&Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
-
 		&Rows,
 	)
 	.expect("seed implementation output");
@@ -129,7 +121,6 @@ fn Seed_Hit(Root: &Path) -> PathBuf {
 
 	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 		Root,
-
 		&[Declared::Output],
 	);
 
@@ -148,11 +139,8 @@ fn Seed_Hit(Root: &Path) -> PathBuf {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Declared::Stage,
-
 		&Identity,
-
 		&Digest,
-
 		Outputs,
 	);
 
@@ -162,7 +150,6 @@ fn Seed_Hit(Root: &Path) -> PathBuf {
 }
 
 fn Implementation_Row(Key: &str) -> Store::Derived::Row::DerivedRowType {
-
 	Store::Derived::Row::DerivedRowType {
 		Kind: Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 
@@ -185,12 +172,10 @@ fn Implementation_Row(Key: &str) -> Store::Derived::Row::DerivedRowType {
 }
 
 fn Temp(Label: &str) -> TestSupport::Scratch::Temp::Guard {
-
 	static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
 		"land-implementation-cli",
-
 		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
 	);
 

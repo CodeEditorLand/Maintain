@@ -1,8 +1,7 @@
 //! # Script::Build::Environment::Render::Token: The `__Land<Section>_<Key>__` token one variable becomes.
 
 /// The `__Land<Section>_<Key>__` token one variable becomes.
-pub(crate) fn Fn(Key:&str) -> Option<String> {
-
+pub(crate) fn Fn(Key: &str) -> Option<String> {
 	for (Source, Name) in
 		[("Tier", "Tier"), ("Product", "Product"), ("Network", "Network")]
 	{

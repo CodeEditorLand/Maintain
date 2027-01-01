@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Consumes the typed `Store::Lifecycle::Terminal::Defaults()` rows and checks
-//!   that they are non-empty, their ids and triggers are unique and non-empty,
-//!   every trigger has the `file:line` form with a positive 1-based line, the
-//!   file resolves under the Land root, the line exists and is non-blank, and
-//!   the line is exit-shaped through the canonical
+//! - Consumes the typed `Store::Lifecycle::Terminal::Defaults()` rows and
+//!   checks that they are non-empty, their ids and triggers are unique and
+//!   non-empty, every trigger has the `file:line` form with a positive 1-based
+//!   line, the file resolves under the Land root, the line exists and is
+//!   non-blank, and the line is exit-shaped through the canonical
 //!   `Store::Build::Check::Run::Boundary::Every_Exit_Is_Modelled::Is_Exit_Shaped`
 //!   owner.
 //! - The hard-kill row `HardKillCocoon` is a boundary-only call site (the
@@ -25,8 +25,7 @@
 
 /// Report default Terminal triggers that do not resolve to live exit-shaped
 /// source lines.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("store-terminal-defaults");
@@ -38,10 +37,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Problems.is_empty() {
 		Out.Pass(
 			"terminal-defaults",
-
 			&format!(
 				"{} default terminal trigger(s) resolve to live exit-shaped source lines",
-
 				Rows.len()
 			),
 		);
@@ -56,30 +53,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// Check every default terminal row against its live trigger line.
 pub fn Check_Rows(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Rows:&[Store::Lifecycle::Terminal::Type],
+	Rows: &[Store::Lifecycle::Terminal::Type],
 ) -> Vec<String> {
-
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Rows.is_empty() {
 		Problems.push(String::from("no default Terminal row is declared"));
 	}
 
-	let mut IDs:BBTreeSet<String> = BBTreeSet::new();
+	let mut IDs: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Triggers:BBTreeSet<String> = BBTreeSet::new();
+	let mut Triggers: BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Rows {
 		if Row.ID.trim().is_empty() {
 			Problems.push(String::from("terminal default has an empty id"));
 		} else if !IDs.insert(Row.ID.clone()) {
-			Problems.push(format!("duplicate terminal default id `{}`", Row.ID));
+			Problems
+				.push(format!("duplicate terminal default id `{}`", Row.ID));
 		}
 
 		if Row.Trigger.trim().is_empty() {
-			Problems.push(format!("terminal `{}` has an empty trigger", Row.ID));
+			Problems
+				.push(format!("terminal `{}` has an empty trigger", Row.ID));
 
 			continue;
 		}
@@ -87,20 +85,14 @@ pub fn Check_Rows(
 		if !Triggers.insert(Row.Trigger.clone()) {
 			Problems.push(format!(
 				"duplicate terminal default trigger `{}` (terminal `{}`)",
-
-				Row.Trigger,
-
-				Row.ID
+				Row.Trigger, Row.ID
 			));
 		}
 
 		let Some((File, Line)) = Row.Trigger.rsplit_once(':') else {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` has no `path:line` form",
-
-				Row.ID,
-
-				Row.Trigger
+				Row.ID, Row.Trigger
 			));
 
 			continue;
@@ -109,10 +101,7 @@ pub fn Check_Rows(
 		if File.is_empty() {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` names no file",
-
-				Row.ID,
-
-				Row.Trigger
+				Row.ID, Row.Trigger
 			));
 
 			continue;
@@ -121,10 +110,7 @@ pub fn Check_Rows(
 		let Ok(Number) = Line.parse::<usize>() else {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` line is not a 1-based number",
-
-				Row.ID,
-
-				Row.Trigger
+				Row.ID, Row.Trigger
 			));
 
 			continue;
@@ -133,10 +119,7 @@ pub fn Check_Rows(
 		if Number == 0 {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` line is not 1-based",
-
-				Row.ID,
-
-				Row.Trigger
+				Row.ID, Row.Trigger
 			));
 
 			continue;
@@ -148,26 +131,20 @@ pub fn Check_Rows(
 			Err(Why) => {
 				Problems.push(format!(
 					"terminal `{}` trigger `{}` does not resolve: {Why}",
-
-					Row.ID,
-
-					Row.Trigger
+					Row.ID, Row.Trigger
 				));
 
 				continue;
 			},
 		};
 
-		let Lines:Vec<&str> = Text.lines().collect();
+		let Lines: Vec<&str> = Text.lines().collect();
 
 		if Number > Lines.len() {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` is past the end of {File} ({} lines)",
-
 				Row.ID,
-
 				Row.Trigger,
-
 				Lines.len()
 			));
 
@@ -179,10 +156,7 @@ pub fn Check_Rows(
 		if Source_Line.trim().is_empty() {
 			Problems.push(format!(
 				"terminal `{}` trigger `{}` points at a blank line",
-
-				Row.ID,
-
-				Row.Trigger
+				Row.ID, Row.Trigger
 			));
 
 			continue;
@@ -212,12 +186,7 @@ pub fn Check_Rows(
 
 /// Rows whose trigger is the wrapper boundary rather than an exit-shaped call
 /// line.
-const Boundary_Only:&[&str] = &["HardKillCocoon"];
+const Boundary_Only: &[&str] = &["HardKillCocoon"];
 
 use bbtree::unsync::BBTreeSet;
-
-use ::ValidateModel::{
-	Options,
-	Report,
-	Repository::Read_Text,
-};
+use ::ValidateModel::{Options, Report, Repository::Read_Text};

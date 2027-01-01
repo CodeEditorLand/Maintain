@@ -10,11 +10,10 @@
 //!   contract.
 
 /// Whether the walk may enter and record `At`.
-pub fn Fn(Base:&Path, At:&Path) -> bool {
-
+pub fn Fn(Base: &Path, At: &Path) -> bool {
 	let Rest = M!(Take_Ok_Or(At.strip_prefix(Base), Rest, _, return true));
 
-	let Parts:Vec<String> = Rest
+	let Parts: Vec<String> = Rest
 		.components()
 		.filter_map(|Each| {
 			match Each {

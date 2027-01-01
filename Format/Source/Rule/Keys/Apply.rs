@@ -11,11 +11,10 @@
 
 /// Read, transform, and write back when the text changed.
 pub fn Fn(
-	Target:&Target::Struct,
+	Target: &Target::Struct,
 
-	Transform:fn(&str, &Path) -> String,
+	Transform: fn(&str, &Path) -> String,
 ) -> ErrorResultType<Outcome::FormatOutcomeRow> {
-
 	match crate::Rule::Keys::Keep::Fn(&Target.Path) {
 		true => {},
 

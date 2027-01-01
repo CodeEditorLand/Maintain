@@ -10,7 +10,6 @@
 //!   shared contract.
 
 impl WalkFences {
-
 	/// Whether the walk may enter one directory.
 	///
 	/// A refused directory is never opened, so this is the only place a
@@ -18,7 +17,7 @@ impl WalkFences {
 	pub(in crate::Policy::Scope::Discover) fn Enter(
 		&self,
 
-		Each:&Entry,
+		Each: &Entry,
 	) -> bool {
 		let Name = Each.Name.to_string_lossy();
 
@@ -59,7 +58,6 @@ impl WalkFences {
 			.components()
 			.next()
 			.map(crate::Policy::Scope::Discover::Support::Path::IsVendor::Fn)
-
 		{
 			Some(true) => {},
 
@@ -74,16 +72,11 @@ impl WalkFences {
 		self.Repos.iter().any(|Repository| {
 			At == *Repository
 				|| At.starts_with(&format!("{}/", Repository))
-
 				|| Repository.starts_with(&format!("{}/", At))
 		})
 	}
 }
 
-use prun::Crawl::{
-	self,
-	Entry::Struct as Entry,
-	Request::Respect,
-};
+use prun::Crawl::{self, Entry::Struct as Entry, Request::Respect};
 
 use super::WalkFences;

@@ -13,8 +13,8 @@
 //!   every finding, naming the explicit accept command and the remediation.
 //! - `Fn(Root) -> Result<(), String>` and `Fn_From_Map(Root, &Map)`: gate entry
 //!   points; the ownership gate calls the map-reusing form.
-//! - `Append_Validation(&mut ValidateModel::Report, &SizeReport)`: adapter for the
-//!   `ownership` validator: errors for missing baseline/findings, info for
+//! - `Append_Validation(&mut ValidateModel::Report, &SizeReport)`: adapter for
+//!   the `ownership` validator: errors for missing baseline/findings, info for
 //!   shrunk entries, a pass summary when within ratchets.
 //! - `MUST` fail on unexplained regressions; never write (mechanism: pure
 //!   evaluation plus read-only `Collect`).
@@ -28,19 +28,18 @@
 
 /// Compare measured entries against the baseline and authored allowances.
 pub fn Evaluate(
-	Baseline:&super::Model::Baseline,
+	Baseline: &super::Model::Baseline,
 
-	Seeds:&[super::Model::Entry],
+	Seeds: &[super::Model::Entry],
 
-	Allowances:&[super::Allowance::Allowance],
+	Allowances: &[super::Allowance::Allowance],
 
-	Today:&str,
+	Today: &str,
 ) -> (Vec<super::Model::Entry>, Vec<super::Model::Finding>) {
-
-	let mut Findings:Vec<super::Model::Finding> =
+	let mut Findings: Vec<super::Model::Finding> =
 		super::Allowance::Validate(Allowances, Today);
 
-	let mut Out:Vec<super::Model::Entry> = Vec::new();
+	let mut Out: Vec<super::Model::Entry> = Vec::new();
 
 	for Seed in Seeds {
 		let mut Entry = Seed.clone();
@@ -65,9 +64,7 @@ pub fn Evaluate(
 
 		let Evaluation = Hosted::Stage::Budget::Evaluate(
 			Row.Bytes,
-
 			Entry.Bytes,
-
 			Entry.Category.Tolerance_Basis_Points(),
 		);
 
@@ -78,14 +75,11 @@ pub fn Evaluate(
 
 			if let Some(Allowance) =
 				super::Allowance::Find(Allowances, Entry.Category, &Entry.ID)
-
 			{
 				if super::Allowance::Is_Usable(Allowance, Today) {
 					let Within = Hosted::Stage::Budget::Evaluate(
 						Row.Bytes,
-
 						Entry.Bytes,
-
 						Allowance.Maximum_Basis_Points,
 					);
 
@@ -96,7 +90,6 @@ pub fn Evaluate(
 
 						Entry.Detail = format!(
 							"explained by allowance (expires {}): {}",
-
 							Allowance.Expires, Allowance.Reason
 						);
 
@@ -188,11 +181,8 @@ pub fn Evaluate(
 		{
 			Entry.Detail = format!(
 				"shrank below the accepted baseline ({} -> {} bytes); lower the baseline with `{}`",
-
 				Row.Bytes,
-
 				Entry.Bytes,
-
 				super::Contract::Accept_Command
 			);
 		} else if Evaluation.Verdict
@@ -200,7 +190,6 @@ pub fn Evaluate(
 		{
 			Entry.Detail = format!(
 				"incomparable relative evaluation (baseline {} bytes, measured {} bytes)",
-
 				Row.Bytes, Entry.Bytes
 			);
 		}
@@ -212,16 +201,13 @@ pub fn Evaluate(
 }
 
 /// Fail with every missing-baseline or regression finding.
-pub fn Failures(Report:&super::Model::Report) -> Result<(), String> {
-
-	let mut Lines:Vec<String> = Vec::new();
+pub fn Failures(Report: &super::Model::Report) -> Result<(), String> {
+	let mut Lines: Vec<String> = Vec::new();
 
 	if !Report.Baseline_Present {
 		Lines.push(format!(
 			"size budget baseline is missing at {}; accept it explicitly with `{}`",
-
 			super::Contract::Baseline_Relative,
-
 			super::Contract::Accept_Command
 		));
 	}
@@ -229,13 +215,9 @@ pub fn Failures(Report:&super::Model::Report) -> Result<(), String> {
 	for Finding in &Report.Findings {
 		Lines.push(format!(
 			"[{}] {} `{}`: {}",
-
 			Finding.Kind,
-
 			Finding.Category.Label(),
-
 			Finding.ID,
-
 			Finding.Detail
 		));
 	}
@@ -244,8 +226,7 @@ pub fn Failures(Report:&super::Model::Report) -> Result<(), String> {
 }
 
 /// Gate entry point measuring the root through the ownership map.
-pub fn Fn(Root:&Path) -> Result<(), String> {
-
+pub fn Fn(Root: &Path) -> Result<(), String> {
 	let Report = super::Collect::Report(Root)?;
 
 	Failures(&Report)
@@ -253,11 +234,10 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 
 /// Gate entry point reusing an already derived ownership map.
 pub fn Fn_From_Map(
-	Root:&Path,
+	Root: &Path,
 
-	Map:&super::super::Model::Map,
+	Map: &super::super::Model::Map,
 ) -> Result<(), String> {
-
 	let Report = super::Collect::Report_From_Map(Root, Map)?;
 
 	Failures(&Report)
@@ -265,22 +245,18 @@ pub fn Fn_From_Map(
 
 /// Append size budget rows to the `ownership` validator report.
 pub fn Append_Validation(
-	Report:&mut ::ValidateModel::Report::Report,
+	Report: &mut ::ValidateModel::Report::Report,
 
-	Size:&super::Model::Report,
+	Size: &super::Model::Report,
 ) {
-
-	let Total:u64 = Size.Entries.iter().map(|Each| Each.Bytes).sum();
+	let Total: u64 = Size.Entries.iter().map(|Each| Each.Bytes).sum();
 
 	if !Size.Baseline_Present {
 		Report.Error(
 			"size budget baseline",
-
 			&format!(
 				"size budget baseline is missing at {}; accept it explicitly with `{}`",
-
 				super::Contract::Baseline_Relative,
-
 				super::Contract::Accept_Command
 			),
 		);
@@ -305,29 +281,23 @@ pub fn Append_Validation(
 	for Finding in &Size.Findings {
 		Report.Error(
 			"size budget",
-
 			&format!(
 				"[{}] {} `{}`: {}",
-
 				Finding.Kind,
-
 				Finding.Category.Label(),
-
 				Finding.ID,
-
 				Finding.Detail
 			),
 		);
 	}
 
-	let mut Improved:usize = 0;
+	let mut Improved: usize = 0;
 
-	let mut Additive:usize = 0;
+	let mut Additive: usize = 0;
 
 	for Entry in &Size.Entries {
 		match &Entry.Evaluation {
 			Some(Evaluation)
-
 				if Evaluation.Verdict
 					== Hosted::Stage::Budget::Verdict::Improved =>
 			{
@@ -335,14 +305,10 @@ pub fn Append_Validation(
 
 				Report.Info(
 					"size budget shrink",
-
 					&format!(
 						"{} `{}` is below its accepted baseline; lower the baseline with `{}`",
-
 						Entry.Category.Label(),
-
 						Entry.ID,
-
 						super::Contract::Accept_Command
 					),
 				);

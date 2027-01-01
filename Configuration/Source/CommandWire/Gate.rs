@@ -12,7 +12,8 @@
 //!   generator-owned certificate input rows.
 //! - `Check` also refuses generated-vs-authored row-count drift: the committed
 //!   module's declared `COUNT` values must equal the derived table row counts
-//!   (stale domain output with extra rows fails the gate instead of persisting).
+//!   (stale domain output with extra rows fails the gate instead of
+//!   persisting).
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
 //!
@@ -28,13 +29,11 @@ use super::{
 	Render,
 };
 
-fn Invariants(Output:&Output) -> Result<(), String> {
-
+fn Invariants(Output: &Output) -> Result<(), String> {
 	for Each in Render::Invariants(Output) {
 		if !Each.Ok {
 			return Err(format!(
 				"command-wire invariant {} failed: {}",
-
 				Each.ID, Each.Detail
 			));
 		}
@@ -48,8 +47,7 @@ fn Invariants(Output:&Output) -> Result<(), String> {
 /// # Errors
 ///
 /// Returns a message naming the invariant, finding or stale artifact.
-pub fn Check(Root:&Path) -> Result<(), String> {
-
+pub fn Check(Root: &Path) -> Result<(), String> {
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;
@@ -69,11 +67,8 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		Render::Generator,
-
 		Render::Domain_Version,
-
 		Render::Domain_ID,
-
 		Render::Regen,
 	);
 
@@ -87,10 +82,8 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings)
 			.With_Certificate(Render::Certificate_Path)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-
 		::Generator::Provenance::Digest::Resolve_Certificate_Row(
 			&Outcome.Certificate,
-
 			Root,
 		),
 	)
@@ -102,8 +95,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 /// # Errors
 ///
 /// Returns a message when the derivation refuses or an invariant fails.
-pub fn Validate(Root:&Path) -> Result<Output, String> {
-
+pub fn Validate(Root: &Path) -> Result<Output, String> {
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

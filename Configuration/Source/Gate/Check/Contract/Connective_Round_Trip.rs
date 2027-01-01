@@ -13,23 +13,21 @@
 /// Round-trip a folded graph through text, validate it, and check closure,
 /// subgraph and merge.
 pub fn Fn() -> Result<(), String> {
+	let Assembly = Compositional::Graph::Vocabulary::Node::From_Kind::Fn(
+		"assembly", "Gate",
+	)
+	.expect("assembly node kind");
 
-	let Assembly =
-		Compositional::Graph::Vocabulary::Node::From_Kind::Fn("assembly", "Gate")
-			.expect("assembly node kind");
-
-	let Material =
-		Compositional::Graph::Vocabulary::Node::From_Kind::Fn("material", "Check")
-			.expect("material node kind");
+	let Material = Compositional::Graph::Vocabulary::Node::From_Kind::Fn(
+		"material", "Check",
+	)
+	.expect("material node kind");
 
 	let Graph = Graph_Type::Fold::Fn(
 		vec![Assembly.clone(), Material.clone()],
-
 		vec![Compositional::Graph::Structure::Connection::New::Fn(
 			Assembly.clone(),
-
 			Compositional::Graph::Vocabulary::Edge::VocabularyEdge::Uses,
-
 			Material.clone(),
 		)],
 	)
@@ -43,7 +41,6 @@ pub fn Fn() -> Result<(), String> {
 
 	M!(Guard(
 		Graph_Type::Check_Digest::Fn(&Parsed),
-
 		String::from("parsed graph digest does not match")
 	));
 
@@ -56,13 +53,13 @@ pub fn Fn() -> Result<(), String> {
 		.Body
 		.Nodes
 		.len()
-
 		!= 1
 	{
 		return Err(String::from("subgraph kept the wrong nodes"));
 	}
 
-	let Merged = Graph_Type::Merge::Fn(&Graph, &Graph).map_err(|Why| Why.Text())?;
+	let Merged =
+		Graph_Type::Merge::Fn(&Graph, &Graph).map_err(|Why| Why.Text())?;
 
 	match Merged.Body.Nodes.len() == 2 {
 		true => Ok(()),

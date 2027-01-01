@@ -13,20 +13,17 @@
 /// Derive Feature rows from capabilities, routes and schemas and write them
 /// (Feature::Derive).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = Store::Contract::Feature::Derive::Fn(&Path)?;
 
 	println!(
 		"derive features -> {} row(s) written from {} derived",
-
 		Store::Contract::Feature::Write(&Path, &Rows)?,
-
 		Rows.len()
 	);
 

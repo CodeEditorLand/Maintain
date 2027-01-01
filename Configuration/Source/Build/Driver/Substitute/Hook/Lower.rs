@@ -18,23 +18,21 @@
 /// (`Target/Substitute/Contract.rs`) into `Target/Substitute/Provider.rs` -
 /// one `impl` per contract struct with a `todo!()` method per operation - and
 /// digest it.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	let Contract = Context.Root.join("Target/Substitute/Contract.rs");
 
 	let Text = Hosted::Scan::File::Text(&Contract).map_err(|Cause| {
 		format!(
 			"lower refused: contract file is absent: {}: {Cause}",
-
 			Contract.display()
 		)
 	})?;
 
-	let mut Types:Vec<String> = Vec::new();
+	let mut Types: Vec<String> = Vec::new();
 
-	let mut Traits:Vec<(String, Vec<String>)> = Vec::new();
+	let mut Traits: Vec<(String, Vec<String>)> = Vec::new();
 
-	let mut Operations:Vec<(String, String)> = Vec::new();
+	let mut Operations: Vec<(String, String)> = Vec::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -42,7 +40,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		match Trimmed.strip_prefix("pub struct ") {
 			Some(Rest) => {
 				let Name = Rest
-					.split(|Each:char| Each == ' ' || Each == '{')
+					.split(|Each: char| Each == ' ' || Each == '{')
 					.next()
 					.unwrap_or("")
 					.trim();
@@ -58,7 +56,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		match Trimmed.strip_prefix("pub trait ") {
 			Some(Rest) => {
 				let Name = Rest
-					.split(|Each:char| Each == ' ' || Each == '{')
+					.split(|Each: char| Each == ' ' || Each == '{')
 					.next()
 					.unwrap_or("")
 					.trim();
@@ -80,9 +78,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 						match Traits.last_mut() {
 							Some(Last) => {
 								if !Method.is_empty()
-
 									&& !Last.1.iter().any(|Each| Each == Method)
-
 								{
 									Last.1.push(Method.to_string());
 								}
@@ -102,7 +98,6 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		match Trimmed
 			.strip_prefix("/// operation ")
 			.or_else(|| Trimmed.strip_prefix("// operation "))
-
 		{
 			Some(Rest) => {
 				match Rest.split_once("::") {
@@ -135,12 +130,12 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	Header.Line("// lower from contract");
 
-	let mut Items:Vec<TokenStream> = Vec::new();
+	let mut Items: Vec<TokenStream> = Vec::new();
 
 	for Name in &Types {
 		let Type_Name = format_ident!("{}", Name);
 
-		let mut Methods:Vec<TokenStream> = Vec::new();
+		let mut Methods: Vec<TokenStream> = Vec::new();
 
 		for (Owner, Operation) in &Operations {
 			if Owner != Name {
@@ -170,7 +165,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 		let Provider = format_ident!("{}Provider", Name);
 
-		let mut Methods:Vec<TokenStream> = Vec::new();
+		let mut Methods: Vec<TokenStream> = Vec::new();
 
 		for Method_Name in Method_Names {
 			let Method = format_ident!("{}", Method_Name);
@@ -206,36 +201,27 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	let Digest = Projective::File::Digest_Of::Fn(&Out);
 
 	Ok(Outcome {
-		Command:String::from("Lower::Provider"),
+		Command: String::from("Lower::Provider"),
 
 		Digest,
 
-		Gate:String::from("contract present"),
+		Gate: String::from("contract present"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 use proc_macro2::TokenStream;
-
-use quote::{
-	format_ident,
-	quote,
-};
+use quote::{format_ident, quote};
 
 use crate::Build::Driver::{
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 	Substitute::{
 		Contract::{
 			Context::ContractContextRowType as Context,
 			Producer::Const as Producer,
 		},
-		Hook::{
-			Contract::Fn as Contract,
-		},
+		Hook::Contract::Fn as Contract,
 	},
 };
-
 use self::Fn as Lower;

@@ -1,8 +1,7 @@
 //! # Build::Resolution::Route::Profile::Row_Of: Map a profile and its preset onto a Route/Variant row.
 
 /// Map a profile and its preset onto a Route/Variant row.
-pub fn Fn(Profile:&str, Preset:&Preset) -> Route_Row {
-
+pub fn Fn(Profile: &str, Preset: &Preset) -> Route_Row {
 	let BundledProfile = Is_Bundled_Profile(Profile);
 
 	let (Variant, Pack, Boot) = match Preset.Shell.as_str() {
@@ -52,19 +51,19 @@ pub fn Fn(Profile:&str, Preset:&Preset) -> Route_Row {
 	};
 
 	Route_Row {
-		Profile:Profile.to_string(),
+		Profile: Profile.to_string(),
 
-		Preset:Preset.Name.clone(),
+		Preset: Preset.Name.clone(),
 
-		LandRoute:Preset_Wind_Route(&Preset.Name).to_string(),
+		LandRoute: Preset_Wind_Route(&Preset.Name).to_string(),
 
-		Variant:Variant.to_string(),
+		Variant: Variant.to_string(),
 
 		Pack,
 
 		Boot,
 
-		Rest:Rest_Of(Preset),
+		Rest: Rest_Of(Preset),
 	}
 }
 
@@ -73,14 +72,11 @@ use crate::Build::Resolution::Route::{
 		Preset_Wind_Route::Fn as Preset_Wind_Route,
 		Rest_Of::Fn as Rest_Of,
 	},
-	Profile::{
-		Is_Bundled_Profile::Fn as Is_Bundled_Profile,
-	},
+	Profile::Is_Bundled_Profile::Fn as Is_Bundled_Profile,
 	Table::{
 		Preset::TablePreset as Preset,
 		Profile::TableProfile as Profile,
 		Route_Row::TableRoute_Row as Route_Row,
 	},
 };
-
 use self::Fn as Row_Of;

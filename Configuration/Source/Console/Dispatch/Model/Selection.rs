@@ -11,19 +11,17 @@
 
 /// Selection rows (active composition, destination).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Contract::Selection::Read(&Path) |> Default);
 
 	for Each in Rows {
 		println!(
 			"{} composition={} host={}",
-
 			Each.ID, Each.Composition, Each.Host
 		);
 	}

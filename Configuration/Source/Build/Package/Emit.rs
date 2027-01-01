@@ -42,36 +42,34 @@
 /// The result of emitting and writing one package manifest.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Outcome {
-
 	/// The written manifest.
-	pub Manifest:Package_Manifest,
+	pub Manifest: Package_Manifest,
 
 	/// Uppercase SHA-256 of the written `BUILD.json` bytes.
-	pub Manifest_SHA256:String,
+	pub Manifest_SHA256: String,
 
 	/// Uppercase SHA-256 of the written `SHA256SUMS.txt` bytes.
-	pub Sums_SHA256:String,
+	pub Sums_SHA256: String,
 
 	/// Number of checksum rows written.
-	pub Sums_Entries:usize,
+	pub Sums_Entries: usize,
 }
 
 /// Derive the typed build info from the product document, the package source
 /// and the canonical plan. Returns `None` when the product document cannot be
 /// read, leaving the manifest field absent rather than guessing a version.
 pub fn Build_Info_For(
-	Land_Root:&Path,
+	Land_Root: &Path,
 
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 
-	Created_At:&str,
+	Created_At: &str,
 ) -> Option<Identity::BuildInfo::Model::Struct> {
-
 	let Document = ::CodegenProduct::Product::Read::Fn(Land_Root).ok()?;
 
-	let Text = |Key:&str| -> Option<String> {
+	let Text = |Key: &str| -> Option<String> {
 		Document
 			.Data
 			.get(Key)
@@ -86,21 +84,21 @@ pub fn Build_Info_For(
 	};
 
 	let Input = Identity::BuildInfo::Input::BuildInfoInputRow {
-		Product:Text("nameShort")?,
+		Product: Text("nameShort")?,
 
-		Version:Text("version")?,
+		Version: Text("version")?,
 
-		Channel:Text("quality").unwrap_or_else(|| String::from("development")),
+		Channel: Text("quality").unwrap_or_else(|| String::from("development")),
 
 		Commit,
 
-		Build_Date:Some(Created_At.to_string()),
+		Build_Date: Some(Created_At.to_string()),
 
-		Build_Kind:Some(Source.Build_Kind.clone()),
+		Build_Kind: Some(Source.Build_Kind.clone()),
 
-		Platform:None,
+		Platform: None,
 
-		Features:Plan.Features.clone(),
+		Features: Plan.Features.clone(),
 	};
 
 	Identity::BuildInfo::Collect::Fn(&Input).ok()
@@ -109,32 +107,29 @@ pub fn Build_Info_For(
 /// Build one manifest from the typed package source, the canonical plan and the
 /// copied tree.
 pub fn Build_Manifest(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 
-	Created_At:&str,
+	Created_At: &str,
 ) -> Result<Package_Manifest, String> {
-
 	Build_Manifest_With(Source, Plan, Created_At, None)
 }
 
 /// Build one manifest from the typed package source, the canonical plan, the
 /// copied tree and optional known app-tree file digests.
 pub(super) fn Build_Manifest_With(
-	Source:&Package_Source,
+	Source: &Package_Source,
 
-	Plan:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 
-	Created_At:&str,
+	Created_At: &str,
 
-	Known:Option<&BBTreeMap<String, String>>,
+	Known: Option<&BBTreeMap<String, String>>,
 ) -> Result<Package_Manifest, String> {
-
 	if Source.Build_Kind != "product" && Source.Build_Kind != "test" {
 		return Err(format!(
 			"package buildKind '{}' must be 'product' or 'test'",
-
 			Source.Build_Kind
 		));
 	}
@@ -162,17 +157,15 @@ pub(super) fn Build_Manifest_With(
 	if Source.Profile != Plan.Profile {
 		return Err(format!(
 			"package profile '{}' disagrees with canonical plan profile '{}'",
-
 			Source.Profile, Plan.Profile
 		));
 	}
 
-	let Segments:Vec<&str> = Plan.Staging.split('/').collect();
+	let Segments: Vec<&str> = Plan.Staging.split('/').collect();
 
 	if Segments.len() != 3 {
 		return Err(format!(
 			"canonical plan staging '{}' is not <Preset>/<Icon>/<Profile>",
-
 			Plan.Staging
 		));
 	}
@@ -214,7 +207,6 @@ pub(super) fn Build_Manifest_With(
 	if !Package_Root.is_dir() {
 		return Err(format!(
 			"package root is not a directory: {}",
-
 			Package_Root.display()
 		));
 	}
@@ -222,7 +214,6 @@ pub(super) fn Build_Manifest_With(
 	if !App_Root.is_dir() {
 		return Err(format!(
 			"app root is not a directory: {}",
-
 			App_Root.display()
 		));
 	}
@@ -238,9 +229,7 @@ pub(super) fn Build_Manifest_With(
 	if App_Full == Package_Full || !App_Full.starts_with(&Package_Full) {
 		return Err(format!(
 			"app root {} is not below package root {}",
-
 			App_Root.display(),
-
 			Package_Root.display()
 		));
 	}
@@ -278,15 +267,14 @@ pub(super) fn Build_Manifest_With(
 
 			(
 				Some(Executable_Metadata {
-					Name:Executable.Name.clone(),
+					Name: Executable.Name.clone(),
 
-					Source:Executable_Source,
+					Source: Executable_Source,
 
 					Override,
 
-					SHA256:SHA256.clone(),
+					SHA256: SHA256.clone(),
 				}),
-
 				Some(SHA256),
 			)
 		},
@@ -295,15 +283,15 @@ pub(super) fn Build_Manifest_With(
 	};
 
 	let Node = Node_Metadata {
-		Name:Source.Node.Name.clone(),
+		Name: Source.Node.Name.clone(),
 
-		Source:Source.Node.Source.clone(),
+		Source: Source.Node.Source.clone(),
 
-		Source_Version_Directory:Source.Node.Source_Version_Directory.clone(),
+		Source_Version_Directory: Source.Node.Source_Version_Directory.clone(),
 
-		Version:Source.Node.Version.clone(),
+		Version: Source.Node.Version.clone(),
 
-		SHA256:Known_Digest(&App_Root, Known, &Source.Node.Name)
+		SHA256: Known_Digest(&App_Root, Known, &Source.Node.Name)
 			.map_err(|Why| format!("hash node executable: {Why}"))?,
 	};
 
@@ -320,71 +308,68 @@ pub(super) fn Build_Manifest_With(
 	};
 
 	Ok(Package_Manifest {
-		Schema:Schema_ID.to_string(),
+		Schema: Schema_ID.to_string(),
 
-		Created_At:Created_At.to_string(),
+		Created_At: Created_At.to_string(),
 
-		Build_Kind:Source.Build_Kind.clone(),
+		Build_Kind: Source.Build_Kind.clone(),
 
-		Source:Source.Source.clone(),
+		Source: Source.Source.clone(),
 
-		Variant:Source.Variant.clone(),
+		Variant: Source.Variant.clone(),
 
-		Flavor:Source.Flavor.clone(),
+		Flavor: Source.Flavor.clone(),
 
-		Profile:Source.Profile.clone(),
+		Profile: Source.Profile.clone(),
 
-		Target:Source.Target.clone(),
+		Target: Source.Target.clone(),
 
-		Plan:Some(Plan_Record),
+		Plan: Some(Plan_Record),
 
-		Features:Plan.Features.clone(),
+		Features: Plan.Features.clone(),
 
-		Build_Info:Build_Info_For(
+		Build_Info: Build_Info_For(
 			Path::new(&Source.Land_Root),
-
 			Source,
-
 			Plan,
-
 			Created_At,
 		),
 
-		Air_Features:Plan.Air_Features.clone(),
+		Air_Features: Plan.Air_Features.clone(),
 
-		Out_Directory:Plan.Out_Directory.clone(),
+		Out_Directory: Plan.Out_Directory.clone(),
 
-		Staging:Plan.Staging.clone(),
+		Staging: Plan.Staging.clone(),
 
-		Shell:Plan.Shell.clone(),
+		Shell: Plan.Shell.clone(),
 
-		Icon:Plan.Icon.clone(),
+		Icon: Plan.Icon.clone(),
 
-		Commands:Plan.Commands.clone(),
+		Commands: Plan.Commands.clone(),
 
-		Requires_Debug_REPL:Plan.Requires_Debug_REPL,
+		Requires_Debug_REPL: Plan.Requires_Debug_REPL,
 
-		Bundle_Mode:Plan.Bundle_Mode.clone(),
+		Bundle_Mode: Plan.Bundle_Mode.clone(),
 
-		Commit:Source.Commit.clone(),
+		Commit: Source.Commit.clone(),
 
-		Command:Source.Command.clone(),
+		Command: Source.Command.clone(),
 
-		Host:Source.Host.clone(),
+		Host: Source.Host.clone(),
 
-		Package_Root:Source.Package_Root.clone(),
+		Package_Root: Source.Package_Root.clone(),
 
-		App_Root:Source.App_Root.clone(),
+		App_Root: Source.App_Root.clone(),
 
-		Target_Dir:Source.Target_Dir.clone(),
+		Target_Dir: Source.Target_Dir.clone(),
 
-		Map_Kind:Source.Map_Kind.clone(),
+		Map_Kind: Source.Map_Kind.clone(),
 
-		Map:Source.Map.clone(),
+		Map: Source.Map.clone(),
 
-		Destinations:Source.Destinations.clone(),
+		Destinations: Source.Destinations.clone(),
 
-		Counts:Measured,
+		Counts: Measured,
 
 		Executable,
 
@@ -392,32 +377,30 @@ pub(super) fn Build_Manifest_With(
 
 		Node,
 
-		HTTP_Entrypoint:Source.HTTP_Entrypoint.clone(),
+		HTTP_Entrypoint: Source.HTTP_Entrypoint.clone(),
 
 		HTTP_Entrypoint_Present,
 
-		Test:Test.clone(),
+		Test: Test.clone(),
 
-		Test_Build:Test,
+		Test_Build: Test,
 
-		Notes:Source.Notes.clone(),
+		Notes: Source.Notes.clone(),
 	})
 }
 
 /// Write the manifest and checksum files of one built package atomically.
-pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
-
+pub fn Write_Manifest(Manifest: &Package_Manifest) -> Result<Outcome, String> {
 	Write_Manifest_With(Manifest, None)
 }
 
 /// Write the manifest and checksum files, reusing known app-tree digests and
 /// leaving byte-identical package files untouched.
 pub(super) fn Write_Manifest_With(
-	Manifest:&Package_Manifest,
+	Manifest: &Package_Manifest,
 
-	Known:Option<&BBTreeMap<String, String>>,
+	Known: Option<&BBTreeMap<String, String>>,
 ) -> Result<Outcome, String> {
-
 	let Package_Root = PathBuf::from(&Manifest.Package_Root);
 
 	let Text = Render_Manifest(Manifest)?;
@@ -427,19 +410,17 @@ pub(super) fn Write_Manifest_With(
 
 	Hosted::File::WriteChangedBytes::Fn(
 		&Package_Root.join(Manifest_File),
-
 		Text.as_bytes(),
 	)?;
 
-	let _ = Hosted::Scan::Cache::Invalidate_Any(&Package_Root.join(Manifest_File));
+	let _ =
+		Hosted::Scan::Cache::Invalidate_Any(&Package_Root.join(Manifest_File));
 
 	let Rows = match Known {
 		Some(Known) => {
 			crate::Build::Package::Checksum::Collect_Rows_Known(
 				&Package_Root,
-
 				Known,
-
 				&Manifest_SHA256,
 			)?
 		},
@@ -451,26 +432,24 @@ pub(super) fn Write_Manifest_With(
 
 	Hosted::File::WriteChangedBytes::Fn(
 		&Package_Root.join(Sums_File),
-
 		Lines.as_bytes(),
 	)?;
 
 	let _ = Hosted::Scan::Cache::Invalidate_Any(&Package_Root.join(Sums_File));
 
 	Ok(Outcome {
-		Manifest:Manifest.clone(),
+		Manifest: Manifest.clone(),
 
 		Manifest_SHA256,
 
-		Sums_SHA256:crate::Build::Package::Checksum::Digest(Lines.as_bytes()),
+		Sums_SHA256: crate::Build::Package::Checksum::Digest(Lines.as_bytes()),
 
-		Sums_Entries:Rows.len(),
+		Sums_Entries: Rows.len(),
 	})
 }
 
 /// Render one manifest as canonical pretty JSON with a trailing newline.
-pub fn Render_Manifest(Manifest:&Package_Manifest) -> Result<String, String> {
-
+pub fn Render_Manifest(Manifest: &Package_Manifest) -> Result<String, String> {
 	let mut Text = serde_json::to_string_pretty(Manifest)
 		.map_err(|Why| format!("render package manifest: {Why}"))?;
 
@@ -482,13 +461,12 @@ pub fn Render_Manifest(Manifest:&Package_Manifest) -> Result<String, String> {
 /// Hash one packaged file, reusing a known lowercase app-tree digest when
 /// present and returning the uppercase spelling the manifest records.
 fn Known_Digest(
-	App_Root:&Path,
+	App_Root: &Path,
 
-	Known:Option<&BBTreeMap<String, String>>,
+	Known: Option<&BBTreeMap<String, String>>,
 
-	Relative:&str,
+	Relative: &str,
 ) -> Result<String, String> {
-
 	if let Some(Known) = Known {
 		if let Some(SHA) = Known.get(Relative) {
 			return Ok(SHA.to_ascii_uppercase());
@@ -498,10 +476,7 @@ fn Known_Digest(
 	crate::Build::Package::Checksum::Hash_File(&App_Root.join(Relative))
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 

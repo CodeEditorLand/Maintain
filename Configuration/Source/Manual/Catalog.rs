@@ -3,19 +3,9 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Icon::Variant::IconVariant as IconVariant;
-
+use ::Icon::Variant::IconVariant;
 use ::Manual::{
-	Model::{
-		Catalog,
-		Dimensions,
-		Flavor,
-		IconEntry,
-		Preset,
-		Profile,
-		Shell,
-	},
+	Model::{Catalog, Dimensions, Flavor, IconEntry, Preset, Profile, Shell},
 	Paths,
 	Text::Source::Fn as Templates,
 };
@@ -57,8 +47,7 @@ use crate::{
 ///
 /// Returns an error when any authority cannot be read or when a profile, shell
 /// or flavor cannot be resolved.
-pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
-
+pub fn Fn(LandRoot: &Path) -> Result<Catalog, String> {
 	let Tables = M!((Tables(LandRoot)) |> Context("route tables"))?;
 
 	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
@@ -69,9 +58,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	let Resolved = Resolve_Profiles(LandRoot, &Config, &Pairings)?;
 
-	let mut Icons:BBTreeMap<String, IconVariant> = BBTreeMap::new();
+	let mut Icons: BBTreeMap<String, IconVariant> = BBTreeMap::new();
 
-	let mut Profiles:Vec<Profile> = Vec::new();
+	let mut Profiles: Vec<Profile> = Vec::new();
 
 	for Each in &Resolved {
 		let Row = Rows
@@ -86,7 +75,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 			.ok_or_else(|| {
 				format!(
 					"profile {} names unknown preset {}",
-
 					Each.Name, Row.Preset
 				)
 			})?;
@@ -98,53 +86,52 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 		Remember_Icon(
 			&mut Icons,
-
 			IconVariant::Of_Environment(&Each.Environment),
 		);
 
 		let Default_Flavor_List = Default_Flavor(&Row.Variant);
 
 		Profiles.push(Profile {
-			Name:Each.Name.clone(),
+			Name: Each.Name.clone(),
 
-			Preset:Row.Preset.clone(),
+			Preset: Row.Preset.clone(),
 
 			Dimensions,
 
-			LandRoute:Row.LandRoute.clone(),
+			LandRoute: Row.LandRoute.clone(),
 
-			Variant:Row.Variant.clone(),
+			Variant: Row.Variant.clone(),
 
-			Pack:Row.Pack.clone(),
+			Pack: Row.Pack.clone(),
 
-			Boot:Row.Boot,
+			Boot: Row.Boot,
 
-			Rest:Row.Rest.clone(),
+			Rest: Row.Rest.clone(),
 
-			CargoProfile:Each.Cargo_Profile.clone(),
+			CargoProfile: Each.Cargo_Profile.clone(),
 
-			Features:Each.Features.clone(),
+			Features: Each.Features.clone(),
 
-			IconKey:Icon,
+			IconKey: Icon,
 
-			DefaultFlavor:Default_Flavor_List,
+			DefaultFlavor: Default_Flavor_List,
 
-			Environment:Each.Environment.clone().into_iter().collect(),
+			Environment: Each.Environment.clone().into_iter().collect(),
 		});
 	}
 
 	Profiles.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
-	let mut Presets:Vec<Preset> = Tables
+	let mut Presets: Vec<Preset> = Tables
 		.Presets
 		.iter()
 		.map(|Preset| {
 			Preset {
-				Name:Preset.Name.clone(),
+				Name: Preset.Name.clone(),
 
-				Dimensions:Dimensions_Of(Preset),
+				Dimensions: Dimensions_Of(Preset),
 
-				Profiles:Profiles
+				Profiles: Profiles
 					.iter()
 					.filter(|Profile| Profile.Preset == Preset.Name)
 					.map(|Profile| Profile.Name.clone())
@@ -155,7 +142,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	Presets.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
-	let mut Shells_Out:Vec<Shell> = Vec::new();
+	let mut Shells_Out: Vec<Shell> = Vec::new();
 
 	for Name in Shells() {
 		let Resolution = Resolve(LandRoot, Some(Name.as_str()), None, None)
@@ -166,36 +153,39 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 		Remember_Icon(&mut Icons, IconVariant::Of_Flavors(&Resolution.Flavor));
 
-		let Environment:BBTreeMap<String, String> =
+		let Environment: BBTreeMap<String, String> =
 			Resolution.Environment.into_iter().collect();
 
 		Shells_Out.push(Shell {
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 
-			Slug:Paths::Shell_Slug(Name),
+			Slug: Paths::Shell_Slug(Name),
 
-			Summary:Shell_Summary(Name),
+			Summary: Shell_Summary(Name),
 
-			IconKey:Icon,
+			IconKey: Icon,
 
-			DefaultFlavor:Resolution.Flavor.clone(),
+			DefaultFlavor: Resolution.Flavor.clone(),
 
-			ShellPage:Resolution.Shell.clone(),
+			ShellPage: Resolution.Shell.clone(),
 
-			WorkbenchEntry:Resolution.Workbench.clone(),
+			WorkbenchEntry: Resolution.Workbench.clone(),
 
-			Pack:Environment.get("Pack").cloned().unwrap_or_default(),
+			Pack: Environment.get("Pack").cloned().unwrap_or_default(),
 
-			Boot:Environment
+			Boot: Environment
 				.get("Boot")
 				.map(|Each| Each == "true")
 				.unwrap_or(false),
 
-			LandRoute:Environment.get(Common::Domain::Route::Environment::Route).cloned().unwrap_or_default(),
+			LandRoute: Environment
+				.get(Common::Domain::Route::Environment::Route)
+				.cloned()
+				.unwrap_or_default(),
 
 			Environment,
 
-			Profiles:Profiles
+			Profiles: Profiles
 				.iter()
 				.filter(|Profile| Profile.Variant.as_str() == Name.as_str())
 				.map(|Profile| Profile.Name.clone())
@@ -205,7 +195,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 	Shells_Out.sort_by(|Left, Right| Left.Name.cmp(&Right.Name));
 
-	let mut Flavors:Vec<Flavor> = Vec::new();
+	let mut Flavors: Vec<Flavor> = Vec::new();
 
 	let Default_Resolution = M!((Resolve(LandRoot, Some("Browser"), None, None)) |> Context("default flavor"))?;
 
@@ -214,25 +204,25 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 	Remember_Icon(&mut Icons, IconVariant::Reactor);
 
 	Flavors.push(Flavor {
-		Name:String::from("Default"),
+		Name: String::from("Default"),
 
-		Overlay:None,
+		Overlay: None,
 
-		Summary:Flavor_Summary("Default"),
+		Summary: Flavor_Summary("Default"),
 
-		IconKey:IconVariant::Default.Key().to_string(),
+		IconKey: IconVariant::Default.Key().to_string(),
 
-		OverlayValues:BBTreeMap::new(),
+		OverlayValues: BBTreeMap::new(),
 
-		Environment:Default_Resolution.Environment.into_iter().collect(),
+		Environment: Default_Resolution.Environment.into_iter().collect(),
 
-		DefaultForShells:Shells_Out
+		DefaultForShells: Shells_Out
 			.iter()
 			.filter(|Shell| Shell.DefaultFlavor.is_empty())
 			.map(|Shell| Shell.Name.clone())
 			.collect(),
 
-		Profiles:Profiles
+		Profiles: Profiles
 			.iter()
 			.filter(|Profile| Profile.DefaultFlavor.is_empty())
 			.map(|Profile| Profile.Name.clone())
@@ -247,25 +237,25 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 
 		Remember_Icon(&mut Icons, Variant);
 
-		let mut Overlay:BBTreeMap<String, String> = BBTreeMap::new();
+		let mut Overlay: BBTreeMap<String, String> = BBTreeMap::new();
 
 		Apply_Overlay(LandRoot, *Name, &mut Overlay)
 			.map_err(|Cause| format!("flavor {Name}: {Cause}"))?;
 
 		Flavors.push(Flavor {
-			Name:(*Name).to_string(),
+			Name: (*Name).to_string(),
 
-			Overlay:Some(format!(".env.Land.{Name}")),
+			Overlay: Some(format!(".env.Land.{Name}")),
 
-			Summary:Flavor_Summary(Name),
+			Summary: Flavor_Summary(Name),
 
-			IconKey:Variant.Key().to_string(),
+			IconKey: Variant.Key().to_string(),
 
-			OverlayValues:Overlay.into_iter().collect(),
+			OverlayValues: Overlay.into_iter().collect(),
 
-			Environment:Resolution.Environment.into_iter().collect(),
+			Environment: Resolution.Environment.into_iter().collect(),
 
-			DefaultForShells:Shells_Out
+			DefaultForShells: Shells_Out
 				.iter()
 				.filter(|Shell| {
 					Shell
@@ -276,7 +266,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 				.map(|Shell| Shell.Name.clone())
 				.collect(),
 
-			Profiles:Profiles
+			Profiles: Profiles
 				.iter()
 				.filter(|Profile| {
 					Profile
@@ -289,17 +279,17 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 		});
 	}
 
-	let mut Icons:Vec<IconEntry> = Icons
+	let mut Icons: Vec<IconEntry> = Icons
 		.into_iter()
 		.map(|(Key, Variant)| {
 			IconEntry {
 				Key,
 
-				Label:Variant.Label().to_string(),
+				Label: Variant.Label().to_string(),
 
-				Accent:Variant.Accent().to_string(),
+				Accent: Variant.Accent().to_string(),
 
-				Source:format!("Element/Mountain/{}", Variant.Source_File()),
+				Source: format!("Element/Mountain/{}", Variant.Source_File()),
 
 				Variant,
 			}
@@ -329,40 +319,37 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 	Ok(Catalog {
 		Profiles,
 		Flavors,
-		Shells:Shells_Out,
+		Shells: Shells_Out,
 		Presets,
 		Icons,
-		Templates:Templates(LandRoot)?,
+		Templates: Templates(LandRoot)?,
 		Metadata_Digest: ::TemplateCore::Stage::Metadata_Digest(LandRoot),
 	})
 }
 
-fn Dimensions_Of(Preset:&Preset_Row) -> Dimensions {
-
+fn Dimensions_Of(Preset: &Preset_Row) -> Dimensions {
 	Dimensions {
-		Shell:Preset.Shell.clone(),
+		Shell: Preset.Shell.clone(),
 
-		Workbench:Preset.Workbench.clone(),
+		Workbench: Preset.Workbench.clone(),
 
-		ExtensionHost:Preset.ExtensionHost.clone(),
+		ExtensionHost: Preset.ExtensionHost.clone(),
 
-		Transport:Preset.Transport.clone(),
+		Transport: Preset.Transport.clone(),
 
-		Compile:Preset.Compile.clone(),
+		Compile: Preset.Compile.clone(),
 	}
 }
 
 fn Remember_Icon(
-	Icons:&mut BBTreeMap<String, IconVariant>,
+	Icons: &mut BBTreeMap<String, IconVariant>,
 
-	Variant:IconVariant,
+	Variant: IconVariant,
 ) {
-
 	Icons.entry(Variant.Key().to_string()).or_insert(Variant);
 }
 
-fn Flavor_Summary(Name:&str) -> String {
-
+fn Flavor_Summary(Name: &str) -> String {
 	match Name {
 		"Default" => {
 			String::from(
@@ -408,8 +395,7 @@ fn Flavor_Summary(Name:&str) -> String {
 	}
 }
 
-fn Shell_Summary(Name:&str) -> String {
-
+fn Shell_Summary(Name: &str) -> String {
 	match Name {
 		"Browser" => {
 			String::from(

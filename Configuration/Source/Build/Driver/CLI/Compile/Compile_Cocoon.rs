@@ -6,23 +6,23 @@
 /// `Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js` before Tauri
 /// packages the `Cocoon/` resources.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Release:bool,
+	Release: bool,
 ) -> ErrorResultType<()> {
-
 	let Preset_Name = Environment
 		.get("LandPreset")
 		.cloned()
 		.filter(|Each| !Each.trim().is_empty())
-		.unwrap_or_else(|| String::from(Common::Domain::Route::Environment::Default));
+		.unwrap_or_else(|| {
+			String::from(Common::Domain::Route::Environment::Default)
+		});
 
 	if !matches!(
 		crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 			Root,
-
 			&Preset_Name
 		)?
 		.ok_or_else(|| {
@@ -32,7 +32,6 @@ pub(crate) fn Fn(
 		})?
 		.ExtensionHost
 		.as_str(),
-
 		"CocoonNode" | "CocoonInProcess"
 	) {
 		return Ok(());
@@ -45,7 +44,6 @@ pub(crate) fn Fn(
 	if !Script.is_file() {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"cocoon: missing {}",
-
 			Script.display()
 		)));
 	}
@@ -56,7 +54,6 @@ pub(crate) fn Fn(
 	// script and the package scripts it starts.
 	let CocoonPath = ::Runtime::Shell::Environment::Path::Fn(&[
 		CocoonDirectory.join("node_modules").join(".bin"),
-
 		Root.join("node_modules").join(".bin"),
 	]);
 
@@ -73,7 +70,7 @@ pub(crate) fn Fn(
 		},
 	};
 
-	let mut Extra:Vec<(String, String)> = Environment
+	let mut Extra: Vec<(String, String)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
 		.collect();
@@ -82,14 +79,15 @@ pub(crate) fn Fn(
 
 	Extra.push((String::from("PATH"), CocoonPath));
 
-	let Specification =
-		Hosted::Process::Specification::New(::Runtime::Shell::Resolve::Program::Fn())
-			.With_Arguments(["Source/prepublishOnly.sh"])
-			.With_WorkingDirectory(CocoonDirectory.clone())
-			.With_Environment(Extra)
-			.With_Stdin(Hosted::Process::Stdin::Inherit)
-			.With_Stdout(Hosted::Process::Output::Inherit)
-			.With_Stderr(Hosted::Process::Output::Inherit);
+	let Specification = Hosted::Process::Specification::New(
+		::Runtime::Shell::Resolve::Program::Fn(),
+	)
+	.With_Arguments(["Source/prepublishOnly.sh"])
+	.With_WorkingDirectory(CocoonDirectory.clone())
+	.With_Environment(Extra)
+	.With_Stdin(Hosted::Process::Stdin::Inherit)
+	.With_Stdout(Hosted::Process::Output::Inherit)
+	.With_Stderr(Hosted::Process::Output::Inherit);
 
 	let Cancel = Hosted::Process::Cancellation::New();
 
@@ -101,7 +99,6 @@ pub(crate) fn Fn(
 	if !Outcome.Success {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"cocoon prepublishOnly failed: exit code {:?}",
-
 			Outcome.ExitCode
 		)));
 	}
@@ -110,18 +107,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
-use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
 use self::Fn as Compile_Cocoon;

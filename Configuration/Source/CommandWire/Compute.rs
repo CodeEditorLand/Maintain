@@ -28,7 +28,6 @@ use std::path::Path;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Derivation::ReactorDescriptors;
-
 use super::{
 	Facts,
 	Model::{Output, Output_Schema, Table, WireRow},
@@ -40,43 +39,39 @@ use super::{
 ///
 /// Returns a refusal when a canonical input cannot be read or parsed or when
 /// the upstream descriptor derivation refuses.
-pub fn Fn(Root:&Path) -> Result<Output, String> {
-
+pub fn Fn(Root: &Path) -> Result<Output, String> {
 	let Descriptors = ReactorDescriptors::Derive_All(Root)?;
 
 	if Descriptors.Tables.len() < 2 {
 		return Err(format!(
 			"ReactorDescriptors returned {} table(s); expected 2",
-
 			Descriptors.Tables.len()
 		));
 	}
 
-	let mut Checks:Vec<::Generator::Validate::CheckRow> = Vec::new();
+	let mut Checks: Vec<::Generator::Validate::CheckRow> = Vec::new();
 
 	if Descriptors.Problems.is_empty() {
 		Checks.push(::Generator::Validate::CheckRow {
-			Check:String::from("Descriptors"),
-			Detail:format!(
+			Check: String::from("Descriptors"),
+			Detail: format!(
 				"{} descriptor table(s) derive with 0 problems",
-
 				Descriptors.Tables.len()
 			),
-			Level:String::from("pass"),
+			Level: String::from("pass"),
 		});
 	} else {
 		Checks.push(::Generator::Validate::CheckRow {
-			Check:String::from("Descriptors"),
-			Detail:Descriptors.Problems.join("; "),
-			Level:String::from("error"),
+			Check: String::from("Descriptors"),
+			Detail: Descriptors.Problems.join("; "),
+			Level: String::from("error"),
 		});
 	}
 
-	let mut Tables:Vec<Table> = Vec::new();
+	let mut Tables: Vec<Table> = Vec::new();
 
 	for (Index, Name) in
 		["ReactorCommands", "ReactorDomainCommands"].into_iter().enumerate()
-
 	{
 		let Source_Table = &Descriptors.Tables[Index];
 
@@ -85,27 +80,24 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 		let Variants = Facts::Parse_Variants(
 			&Command_Source,
-
 			[
 				"CommandRuntime/Command/File.rs",
-
 				"CommandRuntime/Command/Domain.rs",
 			][Index],
 		)?;
 
-		let mut By_Wire:BBTreeMap<String, &Facts::Variant> = BBTreeMap::new();
+		let mut By_Wire: BBTreeMap<String, &Facts::Variant> = BBTreeMap::new();
 
-		let mut Duplicate_Wires:Vec<String> = Vec::new();
+		let mut Duplicate_Wires: Vec<String> = Vec::new();
 
-		let mut Seen_Variant_Names:BBTreeSet<String> = BBTreeSet::new();
+		let mut Seen_Variant_Names: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Duplicate_Names:Vec<String> = Vec::new();
+		let mut Duplicate_Names: Vec<String> = Vec::new();
 
 		for Variant in &Variants {
 			if By_Wire.insert(Variant.Wire.clone(), Variant).is_some() {
 				Duplicate_Wires.push(format!(
 					"{} documents duplicate wire `{}`",
-
 					Variant.Name, Variant.Wire
 				));
 			}
@@ -113,23 +105,22 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			if !Seen_Variant_Names.insert(Variant.Name.clone()) {
 				Duplicate_Names.push(format!(
 					"enum Enum declares variant `{}` more than once",
-
 					Variant.Name
 				));
 			}
 		}
 
-		let mut Rows:Vec<WireRow> = Vec::new();
+		let mut Rows: Vec<WireRow> = Vec::new();
 
-		let mut Join_Problems:Vec<String> = Vec::new();
+		let mut Join_Problems: Vec<String> = Vec::new();
 
-		let mut Order_Problems:Vec<String> = Vec::new();
+		let mut Order_Problems: Vec<String> = Vec::new();
 
-		let mut Used:BBTreeSet<String> = BBTreeSet::new();
+		let mut Used: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Seen_Wires:BBTreeSet<String> = BBTreeSet::new();
+		let mut Seen_Wires: BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Previous:Option<String> = None;
+		let mut Previous: Option<String> = None;
 
 		for Row in &Source_Table.Rows {
 			let Some(Variant) = By_Wire.get(&Row.Wire) else {
@@ -145,7 +136,6 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			if !Used.insert(Variant.Name.clone()) {
 				Join_Problems.push(format!(
 					"typed command variant `{}` joins more than one descriptor row",
-
 					Variant.Name
 				));
 			}
@@ -163,7 +153,6 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 				if Previous.as_str() >= Row.Wire.as_str() {
 					Order_Problems.push(format!(
 						"{Previous} then {} is not strictly ascending",
-
 						Row.Wire
 					));
 				}
@@ -172,10 +161,10 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			Previous = Some(Row.Wire.clone());
 
 			Rows.push(WireRow {
-				Variant:Variant.Name.clone(),
-				Channel:Row.Channel.clone(),
-				Wire:Row.Wire.clone(),
-				Has_Fields:Variant.Has_Fields,
+				Variant: Variant.Name.clone(),
+				Channel: Row.Channel.clone(),
+				Wire: Row.Wire.clone(),
+				Has_Fields: Variant.Has_Fields,
 			});
 		}
 
@@ -190,54 +179,39 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 		}
 
 		let Mutually_Unique = Duplicate_Wires.is_empty()
-
 			&& Duplicate_Names.is_empty()
-
 			&& Variants
 				.iter()
 				.all(|Each| !Each.Name.is_empty() && !Each.Wire.is_empty());
 
 		Push_Check(
 			&mut Checks,
-
 			Name,
-
 			"TypedVariants",
-
 			&Join_Problems,
-
 			format!(
 				"{} descriptor row(s) join 1:1 with typed command variants",
-
 				Rows.len()
 			),
 		);
 
 		Push_Check(
 			&mut Checks,
-
 			Name,
-
 			"Wires",
-
 			&Order_Problems,
-
 			format!(
 				"{} wire(s) are non-empty, unique and strictly ascending",
-
 				Rows.len()
 			),
 		);
 
 		Push_Check(
 			&mut Checks,
-
 			Name,
-
 			"Serde",
-
 			&{
-				let Eliminated:Vec<String> = if Mutually_Unique {
+				let Eliminated: Vec<String> = if Mutually_Unique {
 					Vec::new()
 				} else {
 					Duplicate_Wires
@@ -249,7 +223,6 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 				Eliminated
 			},
-
 			format!(
 				"{} wire enum variant(s) have unique names and unique serde \
 				 renames",
@@ -258,41 +231,40 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 		);
 
 		Tables.push(Table {
-			Name:Name.to_string(),
-			Row_Count:Rows.len(),
+			Name: Name.to_string(),
+			Row_Count: Rows.len(),
 			Rows,
 		});
 	}
 
-	let Problems:Vec<String> = Checks
+	let Problems: Vec<String> = Checks
 		.iter()
 		.filter(|Each| Each.Level == "error")
 		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
 		.collect();
 
-	Ok(Output { Schema:Output_Schema.to_string(), Tables, Checks, Problems })
+	Ok(Output { Schema: Output_Schema.to_string(), Tables, Checks, Problems })
 }
 
 /// Record one pass/error check row for a table invariant.
 pub(crate) fn Push_Check(
-	Checks:&mut Vec<::Generator::Validate::CheckRow>,
+	Checks: &mut Vec<::Generator::Validate::CheckRow>,
 
-	Table:&str,
+	Table: &str,
 
-	Invariant:&str,
+	Invariant: &str,
 
-	Violations:&[String],
+	Violations: &[String],
 
-	Pass_Detail:String,
+	Pass_Detail: String,
 ) {
-
 	let Check = format!("{Table}.{Invariant}");
 
 	if Violations.is_empty() {
 		Checks.push(::Generator::Validate::CheckRow {
 			Check,
-			Detail:Pass_Detail,
-			Level:String::from("pass"),
+			Detail: Pass_Detail,
+			Level: String::from("pass"),
 		});
 
 		return;
@@ -300,7 +272,7 @@ pub(crate) fn Push_Check(
 
 	Checks.push(::Generator::Validate::CheckRow {
 		Check,
-		Detail:Violations.join("; "),
-		Level:String::from("error"),
+		Detail: Violations.join("; "),
+		Level: String::from("error"),
 	});
 }

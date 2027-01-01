@@ -12,9 +12,9 @@
 
 /// Print the records captured by the development telemetry ring.
 pub fn Fn() -> ErrorResultType<()> {
-
 	for Each in Pulse::Capture::Drain::Fn() {
-		let Field:Vec<&str> = Each.Body.Fields.iter().map(String::as_str).collect();
+		let Field: Vec<&str> =
+			Each.Body.Fields.iter().map(String::as_str).collect();
 
 		println!("{}", Evidential::Record::Text::Fn(Each.Body.Word, &Field));
 	}

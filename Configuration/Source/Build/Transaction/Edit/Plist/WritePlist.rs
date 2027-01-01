@@ -1,8 +1,7 @@
 //! # Build::Transaction::Edit::Plist::WritePlist: Serialise the plist as XML and write it when the bytes differ.
 
 /// Serialise the plist as XML and write it when the bytes differ.
-pub(crate) fn Fn(File:&Path, Root:&Value) -> Result<bool, BuildError> {
-
+pub(crate) fn Fn(File: &Path, Root: &Value) -> Result<bool, BuildError> {
 	// Tab indentation matches the hand-written template's style.
 	let Options = XmlWriteOptions::default().indent(b'\t', 1);
 
@@ -33,11 +32,7 @@ pub(crate) fn Fn(File:&Path, Root:&Value) -> Result<bool, BuildError> {
 
 use std::path::Path;
 
-use plist::{
-	Value,
-	XmlWriteOptions,
-};
-
+use plist::{Value, XmlWriteOptions};
 use ::BuildError::BuildError;
 
 use self::Fn as WritePlist;

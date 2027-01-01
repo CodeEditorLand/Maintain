@@ -23,8 +23,7 @@
 pub mod Header;
 
 /// Report whether the manifest at `At` owns a Cargo workspace.
-pub fn Fn(At:&Path) -> bool {
-
+pub fn Fn(At: &Path) -> bool {
 	let Ok(Handle) = fs::File::open(At) else {
 		return false;
 	};
@@ -58,11 +57,8 @@ mod Tests {
 
 	#[test]
 	fn streams_large_manifest_and_ignores_invalid_utf8() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-update-workspace-{}",
-
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-update-workspace-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -74,7 +70,6 @@ mod Tests {
 
 		std::fs::write(
 			&Manifest,
-
 			format!(
 				"[package]\nname = \"x\"\n# {Padding}\n[workspace]\nmembers = []\n"
 			),
@@ -89,7 +84,7 @@ mod Tests {
 
 		let mut Bad = b"[workspace]\n".to_vec();
 
-		Bad.extend_from_slice(&[0xffu8; 4]);
+		Bad.extend_from_slice(&[0xFFu8; 4]);
 
 		std::fs::write(&Invalid, Bad).expect("invalid write");
 
@@ -106,6 +101,4 @@ mod Tests {
 	}
 }
 
-use std::io::BufRead;
-
-use std::{fs, path::Path};
+use std::{fs, io::BufRead, path::Path};

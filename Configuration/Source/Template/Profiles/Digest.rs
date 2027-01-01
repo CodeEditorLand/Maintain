@@ -20,11 +20,10 @@
 /// The semantic generator version prefix shared by every profile output
 /// identity; bump when profile output semantics change (never on an unrelated
 /// package-version bump).
-pub const Version:&str = "Maintain.Template.Profiles@1";
+pub const Version: &str = "Maintain.Template.Profiles@1";
 
 /// Semantic digest of one generated profile config file.
-pub fn Profile(Profile:&Resolved) -> String {
-
+pub fn Profile(Profile: &Resolved) -> String {
 	let mut Text = String::new();
 
 	Field(&mut Text, &Profile.Name);
@@ -39,8 +38,7 @@ pub fn Profile(Profile:&Resolved) -> String {
 }
 
 /// Semantic digest of the generated pairing manifest.
-pub fn Pairings(Profiles:&[Resolved]) -> String {
-
+pub fn Pairings(Profiles: &[Resolved]) -> String {
 	let mut Text = String::new();
 
 	let _ = write!(Text, "{}:", Profiles.len());
@@ -65,8 +63,7 @@ pub fn Pairings(Profiles:&[Resolved]) -> String {
 }
 
 /// Semantic digest of the generated Cargo alias table.
-pub fn Aliases(Profiles:&[Resolved]) -> String {
-
+pub fn Aliases(Profiles: &[Resolved]) -> String {
 	let mut Text = String::new();
 
 	let _ = write!(Text, "{}:", Profiles.len());
@@ -83,8 +80,7 @@ pub fn Aliases(Profiles:&[Resolved]) -> String {
 }
 
 /// Semantic digest of the generated Rust profile descriptor table.
-pub fn Descriptors(Profiles:&[Resolved]) -> String {
-
+pub fn Descriptors(Profiles: &[Resolved]) -> String {
 	let mut Text = String::new();
 
 	let _ = write!(Text, "{}:", Profiles.len());
@@ -134,18 +130,15 @@ pub fn Descriptors(Profiles:&[Resolved]) -> String {
 	Hash("land.template-descriptors/1", &Text)
 }
 
-fn Hash(Tag:&str, Text:&str) -> String {
-
+fn Hash(Tag: &str, Text: &str) -> String {
 	Hosted::Stage::Digest_Parts(&[Tag, Version, Text])
 }
 
-fn Field(Out:&mut String, Value:&str) {
-
+fn Field(Out: &mut String, Value: &str) {
 	let _ = write!(Out, "{}:{}", Value.len(), Value);
 }
 
-fn Fields<T:AsRef<str>>(Out:&mut String, Values:&[T]) {
-
+fn Fields<T: AsRef<str>>(Out: &mut String, Values: &[T]) {
 	let _ = write!(Out, "{}:", Values.len());
 
 	for Value in Values {
@@ -153,8 +146,10 @@ fn Fields<T:AsRef<str>>(Out:&mut String, Values:&[T]) {
 	}
 }
 
-fn Environment_Fields(Out:&mut String, Environment:&BBTreeMap<String, String>) {
-
+fn Environment_Fields(
+	Out: &mut String,
+	Environment: &BBTreeMap<String, String>,
+) {
 	let _ = write!(Out, "{}:", Environment.len());
 
 	for (Key, Value) in Environment {

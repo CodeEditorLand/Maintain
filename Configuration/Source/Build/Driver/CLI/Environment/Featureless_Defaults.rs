@@ -7,41 +7,34 @@
 /// not defaulted here: the build resolves it from the SideCar runtimes
 /// provisioned for this host so the newest installed major wins.
 pub(crate) fn Fn(
-	Profile:&str,
+	Profile: &str,
 
-	HasFeatures:bool,
+	HasFeatures: bool,
 
-	Environment:&mut BBTreeMap<String, String>,
+	Environment: &mut BBTreeMap<String, String>,
 ) {
-
 	if HasFeatures {
 		return;
 	}
 
 	let Production = crate::Build::Resolution::Profile_Descriptor::Is_Release(
 		Profile,
-
 		Environment,
 	);
 
-	let Defaults:[(&str, &str); 4] = [
+	let Defaults: [(&str, &str); 4] = [
 		(
 			"NODE_ENV",
-
 			match Production {
 				true => "production",
 
 				false => "development",
 			},
 		),
-
 		("Bundle", "true"),
-
 		("Clean", "true"),
-
 		(
 			"Compile",
-
 			match Production {
 				true => "true",
 
@@ -58,12 +51,7 @@ pub(crate) fn Fn(
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
+	Build::Driver::CLI::Resolve::Build::Fn as Build,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };
-
 use self::Fn as Featureless_Defaults;

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Target, Active, Input_Digest) -> ErrorResultType<Identity>`: the shared
-//!   `Hosted::Stage::Cache::Identity` for one tree, keyed by the tree name,
-//!   generator identity, input digest, and a configuration digest over the
-//!   stage, tree, active rustdoc version and `_headers` policy bytes.
+//! - `Fn(LandRoot, Target, Active, Input_Digest) -> ErrorResultType<Identity>`:
+//!   the shared `Hosted::Stage::Cache::Identity` for one tree, keyed by the
+//!   tree name, generator identity, input digest, and a configuration digest
+//!   over the stage, tree, active rustdoc version and `_headers` policy bytes.
 //! - `MUST` include the policy and rustdoc version in the configuration so a
 //!   policy edit or toolchain change misses instead of leaving a stale tree.
 //!
@@ -15,14 +15,14 @@
 
 /// Semantic generator identity of the rustdoc tree stage; bump when tree
 /// rendering semantics change (never on an unrelated package-version bump).
-pub const Generator:&str = "Maintain.Documentation@1";
+pub const Generator: &str = "Maintain.Documentation@1";
 
 /// The content address of one rustdoc tree.
 pub fn Fn(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
-	Input_Digest:&str,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
+	Input_Digest: &str,
 ) -> ErrorResultType<Hosted::Stage::Cache::Identity> {
 	let Policy = match ::DocumentationCore::Policy::Fn(LandRoot) {
 		Ok(Text) => Text,
@@ -52,5 +52,4 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
-
 use ::DocumentationCore::Scope::DocumentationScope;

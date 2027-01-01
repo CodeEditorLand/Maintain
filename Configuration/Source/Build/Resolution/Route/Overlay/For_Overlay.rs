@@ -7,35 +7,28 @@
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the Route record cannot be parsed.
-pub fn Fn(LandRoot:&Path, Overlay:&str) -> ErrorResultType<Option<Overlay_Row>> {
-
+pub fn Fn(
+	LandRoot: &Path,
+	Overlay: &str,
+) -> ErrorResultType<Option<Overlay_Row>> {
 	let Tables = Tables(LandRoot)?;
 
 	match Resolve_Overlay(&Tables, Overlay) {
 		Some((Preset, Row)) => {
-			Ok(Some(Overlay_Row { Overlay:Overlay.to_string(), Preset, Row }))
+			Ok(Some(Overlay_Row { Overlay: Overlay.to_string(), Preset, Row }))
 		},
 
 		None => Ok(None),
 	}
 }
 
-use std::{
-	path::Path,
-};
+use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::Resolution::Route::{
-	Overlay::{
-		Resolve_Overlay::Fn as Resolve_Overlay,
-	},
-	Parse::{
-		Tables::Fn as Tables,
-	},
+	Overlay::Resolve_Overlay::Fn as Resolve_Overlay,
+	Parse::Tables::Fn as Tables,
 	Table::{
 		Overlay::TableOverlayRow as Overlay,
 		Overlay_Row::TableOverlay_Row as Overlay_Row,
@@ -43,5 +36,4 @@ use crate::Build::Resolution::Route::{
 		Tables::TableTables as Tables,
 	},
 };
-
 use self::Fn as For_Overlay;

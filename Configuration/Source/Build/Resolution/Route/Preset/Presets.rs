@@ -7,14 +7,14 @@
 /// plus `Extra_Presets`) instead of reading a generated TypeScript table at
 /// runtime or keeping a parallel fallback list.
 pub fn List() -> &'static [String] {
-
-	static LIST:OnceLock<Vec<String>> = OnceLock::new();
+	static LIST: OnceLock<Vec<String>> = OnceLock::new();
 
 	LIST.get_or_init(|| {
-		let mut Names:Vec<String> = Common::Domain::Route::Routes::All_Presets()
-			.into_iter()
-			.map(|Each| Each.Name.to_string())
-			.collect();
+		let mut Names: Vec<String> =
+			Common::Domain::Route::Routes::All_Presets()
+				.into_iter()
+				.map(|Each| Each.Name.to_string())
+				.collect();
 
 		Names.sort();
 

@@ -21,27 +21,25 @@
 /// One accepted legacy ownership finding identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Entry {
-
 	/// Ownership finding kind (`ArtifactWithoutProducer`,
 	/// `InternalJSONArtifact`, ...).
-	pub Kind:&'static str,
+	pub Kind: &'static str,
 
 	/// Artifact or referenced generated path.
-	pub Path:&'static str,
+	pub Path: &'static str,
 
 	/// Producer id involved, when known.
-	pub Producer:&'static str,
+	pub Producer: &'static str,
 
 	/// Consumer Element/crate involved, when known.
-	pub Consumer:&'static str,
+	pub Consumer: &'static str,
 }
 
 /// Accepted legacy findings, sorted by kind, path, producer and consumer.
-pub static Accepted:&[Entry] = &[];
+pub static Accepted: &[Entry] = &[];
 
 /// Whether the given finding identity is accepted by the legacy ratchet.
-pub fn Accepts(Kind:&str, Path:&str, Producer:&str, Consumer:&str) -> bool {
-
+pub fn Accepts(Kind: &str, Path: &str, Producer: &str, Consumer: &str) -> bool {
 	Accepted.iter().any(|Each| {
 		Each.Kind == Kind
 			&& Each.Path == Path
@@ -51,7 +49,6 @@ pub fn Accepts(Kind:&str, Path:&str, Producer:&str, Consumer:&str) -> bool {
 }
 
 /// Whether one derived ownership finding is accepted by the legacy ratchet.
-pub fn Accepts_Finding(Finding:&super::Model::Finding) -> bool {
-
+pub fn Accepts_Finding(Finding: &super::Model::Finding) -> bool {
 	Accepts(&Finding.Kind, &Finding.Path, &Finding.Producer, &Finding.Consumer)
 }

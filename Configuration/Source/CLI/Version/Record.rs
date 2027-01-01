@@ -11,4 +11,4 @@
 /// `cargo:rustc-env` makes a value available to compilation, and reading it
 /// here is what puts the bytes in the binary. `--version` shows twelve
 /// characters of the key inside it; this is the record those characters name.
-pub const Const:&str = env!("LAND_BUILD_IDENTITY_JSON");
+pub const Const: &str = env!("LAND_BUILD_IDENTITY_JSON");

@@ -23,16 +23,18 @@
 
 /// Run one documentation operation over the tree.
 pub fn Fn(
-	LandRoot:&Path,
-	Operation:Verb::DocumentationVerb,
-	Only:&[String],
-	DryRun:bool,
-	Full:bool,
+	LandRoot: &Path,
+	Operation: Verb::DocumentationVerb,
+	Only: &[String],
+	DryRun: bool,
+	Full: bool,
 ) -> ErrorResultType<()> {
 	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
 
 	match Operation {
-		Verb::DocumentationVerb::Render => Render::Fn(LandRoot, &Targets, DryRun),
+		Verb::DocumentationVerb::Render => {
+			Render::Fn(LandRoot, &Targets, DryRun)
+		},
 
 		Verb::DocumentationVerb::Verify => {
 			Verify_Selection(LandRoot, &Targets, Full)?;
@@ -49,7 +51,11 @@ pub fn Fn(
 /// Verify the covered trees, selecting full uncached verification when `Full`
 /// is set. Callers that only need verification (Regenerate/Validate/release)
 /// use this owner directly.
-pub fn Verify(LandRoot:&Path, Only:&[String], Full:bool) -> ErrorResultType<()> {
+pub fn Verify(
+	LandRoot: &Path,
+	Only: &[String],
+	Full: bool,
+) -> ErrorResultType<()> {
 	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
 
 	Verify_Selection(LandRoot, &Targets, Full)?;
@@ -61,13 +67,16 @@ pub fn Verify(LandRoot:&Path, Only:&[String], Full:bool) -> ErrorResultType<()> 
 	Ok(())
 }
 
-fn Verify_Cross(LandRoot:&Path) -> ErrorResultType<()> {
+fn Verify_Cross(LandRoot: &Path) -> ErrorResultType<()> {
 	let Cross = crate::Documentation::Publish::Cross::Fn(LandRoot)?;
 
 	if Cross.Passed() {
 		let VerifiedText = Cross.Verified.to_string();
 
-		Report::Detail(Word::Pass, &["documentation", VerifiedText.as_str(), "publish verified"]);
+		Report::Detail(
+			Word::Pass,
+			&["documentation", VerifiedText.as_str(), "publish verified"],
+		);
 
 		return Ok(());
 	}
@@ -76,7 +85,7 @@ fn Verify_Cross(LandRoot:&Path) -> ErrorResultType<()> {
 		Report::Warn(&Each.Tree, Word::Fail, &Each.Cause);
 	}
 
-	let Details:Vec<String> = Cross
+	let Details: Vec<String> = Cross
 		.Failures
 		.iter()
 		.map(|Each| format!("{}: {}", Each.Tree, Each.Cause))
@@ -89,9 +98,9 @@ fn Verify_Cross(LandRoot:&Path) -> ErrorResultType<()> {
 }
 
 fn Verify_Selection(
-	LandRoot:&Path,
-	Targets:&[DocumentationScope],
-	Full:bool,
+	LandRoot: &Path,
+	Targets: &[DocumentationScope],
+	Full: bool,
 ) -> ErrorResultType<()> {
 	match Full {
 		true => Verify::Full::Fn(LandRoot, Targets),
@@ -105,7 +114,6 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
+use ::DocumentationCore::{Scope, Scope::DocumentationScope, Verb};
 
-use ::DocumentationCore::{Scope, Verb};
-use ::DocumentationCore::Scope::DocumentationScope;
 use crate::Documentation::{Render, Verify};

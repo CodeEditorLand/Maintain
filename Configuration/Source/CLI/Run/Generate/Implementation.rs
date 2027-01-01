@@ -25,8 +25,7 @@
 //!   second derivation.
 
 /// Refresh the implementation-state rows from the committed tables and facts.
-pub fn Fn(DryRun:bool, Check:bool) -> ErrorResultType<()> {
-
+pub fn Fn(DryRun: bool, Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store_Path =
@@ -46,13 +45,11 @@ pub fn Fn(DryRun:bool, Check:bool) -> ErrorResultType<()> {
 
 		println!(
 			"implementation: {} ({})",
-
 			match Changed {
 				true => "would change",
 
 				false => "current",
 			},
-
 			Store_Path.display()
 		);
 
@@ -71,8 +68,7 @@ pub fn Fn(DryRun:bool, Check:bool) -> ErrorResultType<()> {
 }
 
 /// Derive the ledger fresh and report whether the stored kind differs.
-fn Compare(LandRoot:&Path, Store_Path:&Path) -> ErrorResultType<bool> {
-
+fn Compare(LandRoot: &Path, Store_Path: &Path) -> ErrorResultType<bool> {
 	let Ledger = ::Implementation::Derive::Fn::Fn(LandRoot, &[])
 		.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
@@ -82,7 +78,6 @@ fn Compare(LandRoot:&Path, Store_Path:&Path) -> ErrorResultType<bool> {
 
 	let Stored = Store::Derived::Read::Fn(
 		Store_Path,
-
 		Store::Derived::Kind::DerivedKindEnum::ImplementationState,
 	)
 	.unwrap_or_default();
@@ -91,8 +86,7 @@ fn Compare(LandRoot:&Path, Store_Path:&Path) -> ErrorResultType<bool> {
 }
 
 /// Refresh the stored rows through the stage-cache owner; `Ok(0)` is a hit.
-fn Refresh(LandRoot:&Path) -> Result<usize, String> {
-
+fn Refresh(LandRoot: &Path) -> Result<usize, String> {
 	::Implementation::Derive::Rows::Publish(LandRoot, &[])
 }
 
@@ -103,5 +97,4 @@ mod Test;
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

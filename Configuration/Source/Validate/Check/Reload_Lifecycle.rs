@@ -33,87 +33,64 @@
 //!   and handler call sites; other Elements are out of scope.
 
 /// Root of Mountain's Rust source relative to the repository root.
-const Source:&str = "Element/Mountain/Configuration/Source";
+const Source: &str = "Element/Mountain/Configuration/Source";
 
 /// Canonical phase labels in required order, paired with their file.
-const Phase_Labels:&[&str] = &[
+const Phase_Labels: &[&str] = &[
 	"\"quiesce\"",
-
 	"\"save-persistence\"",
-
 	"\"stop-process-supervisor\"",
-
 	"\"release-session-scope\"",
-
 	"\"start\"",
-
 	"\"readiness\"",
-
 	"\"restore\"",
 ];
 
 /// Flow modules that must be declared by the lifecycle owner.
-const Flow_Modules:&[&str] = &[
+const Flow_Modules: &[&str] = &[
 	"pub mod Window_Reload;",
-
 	"pub mod Extension_Host_Restart;",
-
 	"pub mod Update_Restart;",
-
 	"pub mod Workspace_Reload;",
 ];
 
 /// Active-owned handler relative path, migration token and legacy bypass token.
-const Handler_Migrations:&[(&str, &str, &str)] = &[
+const Handler_Migrations: &[(&str, &str, &str)] = &[
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs",
-
 		"Restart_Extension_Host",
-
 		"InitializeCocoon::Fn",
 	),
-
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Relaunch.rs",
-
 		"Update_Restart::Fn",
-
 		".restart()",
 	),
-
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs",
-
 		"Workspace_Reload::Begin",
-
 		"sky://workspace/enter",
 	),
-
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs",
-
 		"Flow::Debug_Service_Reload",
-
 		"WaitForNewPID",
 	),
 ];
 
 /// Run the reload/restart lifecycle ownership check.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("reload-lifecycle");
 
 	let Lifecycle = match Read(&Root, &format!("{Source}/RunTime/Lifecycle.rs"))
-
 	{
 		Some(Text) => Text,
 
 		None => {
 			Output.Error(
 				"lifecycle-owner",
-
 				"Element/Mountain/Configuration/Source/RunTime/Lifecycle.rs is missing",
 			);
 
@@ -123,7 +100,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let Phase = match Read(
 		&Root,
-
 		&format!("{Source}/RunTime/Lifecycle/Phase.rs"),
 	) {
 		Some(Text) => Text,
@@ -152,7 +128,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Output.Error(
 					"phase-order",
-
 					&format!(
 						"Phase.rs places {Label} before the previous canonical phase"
 					),
@@ -164,7 +139,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 				Output.Error(
 					"phase-order",
-
 					&format!("Phase.rs does not declare the label {Label}"),
 				);
 			},
@@ -185,7 +159,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		} else {
 			Output.Error(
 				"flow-module",
-
 				&format!("Lifecycle.rs does not declare {Module}"),
 			);
 		}
@@ -195,13 +168,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Some(Text) => {
 			for Flow in [
 				"Window_Reload",
-
 				"Extension_Host_Restart",
-
 				"Debug_Service_Reload",
-
 				"Update_Restart",
-
 				"Workspace_Reload",
 			] {
 				if Text.contains(Flow) {
@@ -209,7 +178,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				} else {
 					Output.Error(
 						"flow",
-
 						&format!("Flow.rs does not declare {Flow}"),
 					);
 				}
@@ -221,19 +189,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match Read(&Root, &format!("{Source}/RunTime/Lifecycle/Test.rs")) {
 		Some(Text)
-
 			if Text.contains("Canonical_Order_Is_Quiesce_Through_Restore")
-
 				&& Text.contains(
 					"Stale_Generation_Is_Rejected_After_A_New_Run_Begins",
 				)
-
 				&& Text
 					.contains("History_Is_Bounded_And_Sequences_Monotonic") =>
 		{
 			Output.Pass(
 				"state-machine-proofs",
-
 				"canonical order, stale generation and bounded history proofs present",
 			)
 		},
@@ -241,7 +205,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		Some(_) => {
 			Output.Error(
 				"state-machine-proofs",
-
 				"RunTime/Lifecycle/Test.rs lost a state-machine proof",
 			)
 		},
@@ -249,7 +212,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		None => {
 			Output.Error(
 				"state-machine-proofs",
-
 				"RunTime/Lifecycle/Test.rs is missing",
 			)
 		},
@@ -257,7 +219,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match Read(
 		&Root,
-
 		&format!(
 			"{Source}/ProcessManagement/CocoonManagement/Lifecycle/HardKillCocoonImpl.rs"
 		),
@@ -321,11 +282,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	match Read(
 		&Root,
-
 		&format!("{Source}/Command/Bootstrap/Commands/CommandReloadWindow.rs"),
 	) {
 		Some(Text)
-
 			if Text.contains("RunTime::Lifecycle::Window_Reload::Fn") =>
 		{
 			if Text.contains("eval(\"location.reload()\")") {
@@ -337,7 +296,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else {
 				Output.Pass(
 					"window-reload",
-
 					"CommandReloadWindow delegates to RunTime::Lifecycle::Window_Reload::Fn",
 				);
 			}
@@ -345,7 +303,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Some(_) => Output.Error(
 			"window-reload",
-
 			"CommandReloadWindow must delegate to RunTime::Lifecycle::Window_Reload::Fn",
 		),
 
@@ -364,7 +321,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Some(Text) => {
 				Output.Warn(
 					"pending-patch",
-
 					&format!(
 						"{Relative}: active-owned handler has not adopted {Token} yet \
 						 (current flow marker `{Bypass}` remains); apply the reported reload \
@@ -376,7 +332,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			None => {
 				Output.Warn(
 					"pending-patch",
-
 					&format!("{Relative}: handler file not found"),
 				)
 			},
@@ -387,8 +342,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// Reads one repository-relative source file as UTF-8.
-fn Read(Root:&std::path::Path, Relative:&str) -> Option<std::sync::Arc<str>> {
-
+fn Read(Root: &std::path::Path, Relative: &str) -> Option<std::sync::Arc<str>> {
 	Hosted::Scan::File::Text(&Root.join(Relative)).ok()
 }
 

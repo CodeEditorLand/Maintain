@@ -2,17 +2,16 @@
 
 /// Run one installer through the seam, or print it under `--DryRun`.
 pub(crate) fn Fn(
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Probe:&str,
+	Probe: &str,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<bool> {
-
 	println!("\t$ {} {}", Program, Args.join(" "));
 
 	if DryRun {
@@ -31,7 +30,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Command;
 
 use crate::Update::Inventory::Require::Kind;

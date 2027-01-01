@@ -22,14 +22,13 @@
 /// Returns the first uncovered site, stale row, unresolved target, parity
 /// mismatch, missing field or stale generated output.
 pub fn Fn() -> Result<(), String> {
+	const EXPECTED_SITES: usize = 111;
 
-	const EXPECTED_SITES:usize = 111;
+	const EXPECTED_MAPPED: usize = 21;
 
-	const EXPECTED_MAPPED:usize = 21;
+	const EXPECTED_PENDING: usize = 64;
 
-	const EXPECTED_PENDING:usize = 64;
-
-	const EXPECTED_ALLOW:usize = 26;
+	const EXPECTED_ALLOW: usize = 26;
 
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
@@ -46,32 +45,25 @@ pub fn Fn() -> Result<(), String> {
 			"DTO classification has Mapped {}/Pending {}/Allow {} rows, expected \
 			 {EXPECTED_MAPPED}/{EXPECTED_PENDING}/{EXPECTED_ALLOW}",
 			Manifest.Mapped.len(),
-
 			Manifest.Pending.len(),
-
 			Manifest.Allow.len()
 		));
 	}
 
-	let mut Seen:BBTreeMap<(String, String), &'static str> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<(String, String), &'static str> = BBTreeMap::new();
 
-	let Set = |Names:&[String]| -> BBTreeSet<String> {
+	let Set = |Names: &[String]| -> BBTreeSet<String> {
 		Names.iter().cloned().collect()
 	};
 
 	for Each in &Manifest.Mapped {
 		if Each.Path.is_empty()
-
 			|| Each.Struct.is_empty()
-
 			|| Each.Common.is_empty()
-
 			|| Each.Mode.is_empty()
-
 		{
 			return Err(format!(
 				"DTO mapped row `{}::{}` has an empty field",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -79,7 +71,6 @@ pub fn Fn() -> Result<(), String> {
 		if !LandRoot.join(&Each.Path).is_file() {
 			return Err(format!(
 				"DTO mapped source `{}` is missing",
-
 				Each.Path
 			));
 		}
@@ -87,99 +78,87 @@ pub fn Fn() -> Result<(), String> {
 		if Seen
 			.insert((Each.Path.to_string(), Each.Struct.to_string()), "Mapped")
 			.is_some()
-
 		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
-
 				Each.Path, Each.Struct
 			));
 		}
 
 		let Target = ::DeriveDTO::DTO::Derive::Surface::Common_Target::Fn(
 			&Project,
-
 			&Each.Common,
 		)?;
 
 		let Mountain = ::DeriveDTO::DTO::Derive::Surface::Mountain_Item::Fn(
 			&LandRoot,
-
 			&Each.Path,
-
 			&Each.Struct,
 		)?;
 
 		if Target.Kind != Mountain.Kind {
 			return Err(format!(
 				"DTO mapped `{}::{}` is a {:?} but `{}` is a {:?}",
-
 				Each.Path, Each.Struct, Mountain.Kind, Each.Common, Target.Kind
 			));
 		}
 
-		let (Expected, Actual, Label) =
-			match Each.Mode {
-				"Alias" => {
-					match Target.Kind {
-						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => (
-							Set(&::DeriveDTO::DTO::Wire::Fields::Wire_Fields::Fn(
+		let (Expected, Actual, Label) = match Each.Mode {
+			"Alias" => match Target.Kind {
+				::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => {
+					(
+						Set(&::DeriveDTO::DTO::Wire::Fields::Wire_Fields::Fn(
+							Target,
+						)),
+						Set(&Mountain.Wire_Fields),
+						"wire field",
+					)
+				},
+
+				::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => {
+					(
+						Set(
+							&::DeriveDTO::DTO::Wire::Fields::Wire_Variants::Fn(
 								Target,
-							)),
-
-							Set(&Mountain.Wire_Fields),
-
-							"wire field",
-						),
-
-						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => (
-							Set(
-								&::DeriveDTO::DTO::Wire::Fields::Wire_Variants::Fn(
-									Target,
-								),
 							),
-
-							Set(&Mountain.Wire_Variants),
-
-							"wire variant",
 						),
-					}
+						Set(&Mountain.Wire_Variants),
+						"wire variant",
+					)
+				},
+			},
+
+			"Adapt" => match Target.Kind {
+				::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => {
+					(
+						Set(&::DeriveDTO::DTO::Wire::Fields::Rust_Fields::Fn(
+							Target,
+						)),
+						Set(&Mountain.Rust_Fields),
+						"Rust field",
+					)
 				},
 
-				"Adapt" => {
-					match Target.Kind {
-						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Struct => (
-							Set(&::DeriveDTO::DTO::Wire::Fields::Rust_Fields::Fn(
+				::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => {
+					(
+						Set(
+							&::DeriveDTO::DTO::Wire::Fields::Rust_Variants::Fn(
 								Target,
-							)),
-
-							Set(&Mountain.Rust_Fields),
-
-							"Rust field",
-						),
-
-						::DeriveDTO::DTO::Model::Item_Kind::ModelItem_Kind::Enum => (
-							Set(
-								&::DeriveDTO::DTO::Wire::Fields::Rust_Variants::Fn(
-									Target,
-								),
 							),
-
-							Set(&Mountain.Rust_Variants),
-
-							"Rust variant",
 						),
-					}
+						Set(&Mountain.Rust_Variants),
+						"Rust variant",
+					)
 				},
+			},
 
-				Other => {
-					return Err(format!(
-						"DTO mapped `{}::{}` has unknown Mode `{Other}`",
-
-						Each.Path, Each.Struct
-					));
-				},
-			};
+			Other => {
+				return Err(format!(
+					"DTO mapped `{}::{}` has unknown Mode `{Other}`",
+					Each.Path, Each.Struct
+				));
+			},
+		};
 
 		if Expected != Actual {
 			return Err(format!(
@@ -192,19 +171,13 @@ pub fn Fn() -> Result<(), String> {
 
 	for Each in &Manifest.Pending {
 		if Each.Path.is_empty()
-
 			|| Each.Struct.is_empty()
-
 			|| Each.Family.is_empty()
-
 			|| Each.Missing.is_empty()
-
 			|| Each.Owner.is_empty()
-
 		{
 			return Err(format!(
 				"DTO pending row `{}::{}` has an empty field",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -212,7 +185,6 @@ pub fn Fn() -> Result<(), String> {
 		if !LandRoot.join(&Each.Path).is_file() {
 			return Err(format!(
 				"DTO pending source `{}` is missing",
-
 				Each.Path
 			));
 		}
@@ -220,11 +192,9 @@ pub fn Fn() -> Result<(), String> {
 		if Seen
 			.insert((Each.Path.to_string(), Each.Struct.to_string()), "Pending")
 			.is_some()
-
 		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -232,15 +202,11 @@ pub fn Fn() -> Result<(), String> {
 
 	for Each in &Manifest.Allow {
 		if Each.Path.is_empty()
-
 			|| Each.Struct.is_empty()
-
 			|| Each.Reason.is_empty()
-
 		{
 			return Err(format!(
 				"DTO allow row `{}::{}` has an empty field",
-
 				Each.Path, Each.Struct
 			));
 		}
@@ -252,17 +218,16 @@ pub fn Fn() -> Result<(), String> {
 		if Seen
 			.insert((Each.Path.to_string(), Each.Struct.to_string()), "Allow")
 			.is_some()
-
 		{
 			return Err(format!(
 				"duplicate DTO site: {}::{}",
-
 				Each.Path, Each.Struct
 			));
 		}
 	}
 
-	let Sites = ::DeriveDTO::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
+	let Sites =
+		::DeriveDTO::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
 
 	if Sites.len() != EXPECTED_SITES {
 		return Err(format!(
@@ -272,13 +237,12 @@ pub fn Fn() -> Result<(), String> {
 		));
 	}
 
-	let mut Site_Set:BBTreeSet<(String, String)> = BBTreeSet::new();
+	let mut Site_Set: BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Site in &Sites {
 		if !Site_Set.insert(Site.clone()) {
 			return Err(format!(
 				"duplicate serde derive site: {}::{}",
-
 				Site.0, Site.1
 			));
 		}
@@ -288,7 +252,6 @@ pub fn Fn() -> Result<(), String> {
 		if !Seen.contains_key(Site) {
 			return Err(format!(
 				"serde derive site missing from the DTO classification: {}::{}",
-
 				Site.0, Site.1
 			));
 		}
@@ -298,7 +261,6 @@ pub fn Fn() -> Result<(), String> {
 		if !Site_Set.contains(Site) {
 			return Err(format!(
 				"stale DTO classification entry ({Bucket}): {}::{}",
-
 				Site.0, Site.1
 			));
 		}
@@ -318,7 +280,4 @@ pub fn Fn() -> Result<(), String> {
 
 use std::path::Path;
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

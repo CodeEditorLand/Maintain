@@ -21,8 +21,11 @@
 //!   `--Check` exit status stay in `Fn`.
 
 /// Render every Element's exported template into its Markdown index.
-pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> ErrorResultType<()> {
-
+pub fn Fn(
+	DryRun: bool,
+	Check: bool,
+	Out: Option<std::path::PathBuf>,
+) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Changed = Run(&LandRoot, DryRun, Check, Out.as_deref())?;
@@ -45,15 +48,14 @@ pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> ErrorResul
 /// `--DryRun` and `--Check` ask the shared projection for the comparison only
 /// (`DryRun || Check`); a write run lets it write each changed projection.
 fn Run(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Check:bool,
+	Check: bool,
 
-	Out:Option<&Path>,
+	Out: Option<&Path>,
 ) -> ErrorResultType<bool> {
-
 	crate::Template::Run::Fn::Fn(LandRoot, DryRun || Check, Out)
 }
 
@@ -64,5 +66,4 @@ mod Test;
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

@@ -9,17 +9,16 @@
 //! - One leaf of `Format::Outcome`; the parent module owns the shared contract.
 
 impl FormatOutcomeRow {
-
 	/// The record of a pass that left a file alone.
-	pub fn Skipped(Target:&crate::Target::Struct) -> Self {
+	pub fn Skipped(Target: &crate::Target::Struct) -> Self {
 		Self {
-			Changed:false,
+			Changed: false,
 
-			Kind:Target.Kind,
+			Kind: Target.Kind,
 
-			Path:Target.Path.clone(),
+			Path: Target.Path.clone(),
 
-			Skipped:true,
+			Skipped: true,
 		}
 	}
 }

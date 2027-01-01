@@ -2,16 +2,10 @@
 // cache
 
 use std::{
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 	sync::{
 		Arc,
-		atomic::{
-			AtomicUsize,
-			Ordering,
-		},
+		atomic::{AtomicUsize, Ordering},
 	},
 	time::Duration,
 };
@@ -32,34 +26,28 @@ use super::{
 	},
 	Outputs,
 	Run,
-	Run::{
-		Context,
-		Counters,
-		Fn_With,
-	},
+	Run::{Context, Counters, Fn_With},
 	Sky_Digest,
 };
 
 /// One recorded Sky page row with the SHA-256 of `Bytes`.
-fn Sky_Row(At:&str, Bytes:&[u8]) -> Hosted::Stage::Cache::Output {
-
+fn Sky_Row(At: &str, Bytes: &[u8]) -> Hosted::Stage::Cache::Output {
 	Hosted::Stage::Cache::Output {
-		At:At.to_string(),
+		At: At.to_string(),
 
-		Digest:Hosted::Digest::Bytes::Fn(Bytes),
+		Digest: Hosted::Digest::Bytes::Fn(Bytes),
 	}
 }
 
 /// A valid marker for `Fingerprint` whose Sky rows hash to its recorded Sky
 /// digest.
 fn Marker_Of(
-	Fingerprint:&str,
+	Fingerprint: &str,
 
-	Rows:Vec<Hosted::Stage::Cache::Output>,
+	Rows: Vec<Hosted::Stage::Cache::Output>,
 
-	Outputs:&str,
+	Outputs: &str,
 ) -> Record {
-
 	let Sky = match Rows.is_empty() {
 		true => String::from("-"),
 
@@ -67,47 +55,42 @@ fn Marker_Of(
 	};
 
 	Record {
-		Fingerprint:Fingerprint.to_string(),
+		Fingerprint: Fingerprint.to_string(),
 
 		Sky,
 
-		Outputs:Outputs.to_string(),
+		Outputs: Outputs.to_string(),
 
-		Sky_Files:Rows,
+		Sky_Files: Rows,
 	}
 }
 
 /// A cache context rooted at an explicit cache directory and workspace.
-fn Context_At(Dir:&Path, Workspace:&Path) -> Context {
-
+fn Context_At(Dir: &Path, Workspace: &Path) -> Context {
 	Context {
-		Dir:Dir.to_path_buf(),
+		Dir: Dir.to_path_buf(),
 
-		Workspace:Workspace.to_path_buf(),
+		Workspace: Workspace.to_path_buf(),
 
-		Temp_Grace:Duration::from_secs(300),
+		Temp_Grace: Duration::from_secs(300),
 
-		Counters:Arc::new(Counters::default()),
+		Counters: Arc::new(Counters::default()),
 	}
 }
 
 /// A unique scratch workspace removed on drop.
 struct Temp {
-
-	Root:PathBuf,
+	Root: PathBuf,
 }
 
 impl Temp {
-
 	/// Create a fresh scratch workspace with the minimal frontend inputs.
-	fn New(Name:&str) -> Self {
-		static NEXT:AtomicUsize = AtomicUsize::new(0);
+	fn New(Name: &str) -> Self {
+		static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 		let Root = std::env::temp_dir().join(format!(
 			"land-frontend-cache-test-{}-{}-{Name}",
-
 			std::process::id(),
-
 			NEXT.fetch_add(1, Ordering::Relaxed)
 		));
 
@@ -127,7 +110,6 @@ impl Temp {
 
 		This.Write(
 			"Element/Wind/Source/Configuration/Defines.ts",
-
 			"export const Defines = 1;\n",
 		);
 
@@ -135,13 +117,11 @@ impl Temp {
 
 		This.Write(
 			"Element/Rest/Target/Microsoft/VSCode/out/vs/a.js",
-
 			"vs-v1\n",
 		);
 
 		This.Write(
 			"Element/Rest/Target/Microsoft/VSCode/extensions/ext.js",
-
 			"ext-v1\n",
 		);
 
@@ -149,19 +129,16 @@ impl Temp {
 
 		This.Write(
 			"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json",
-
 			"[]\n",
 		);
 
 		This.Write(
 			"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
-
 			"asar-v1\n",
 		);
 
 		This.Write(
 			"Element/Rest/Target/Microsoft/VSCode/node_modules/x/index.js",
-
 			"module-v1\n",
 		);
 
@@ -171,13 +148,11 @@ impl Temp {
 
 		This.Write(
 			"Element/Mountain/Target/frontend/index.html",
-
 			"<html>v1</html>\n",
 		);
 
 		This.Write(
 			"Element/Mountain/Target/frontend/Static/Application/product.json",
-
 			"{}\n",
 		);
 
@@ -187,10 +162,10 @@ impl Temp {
 	}
 
 	/// Absolute path under the scratch root.
-	fn Path(&self, Rel:&str) -> PathBuf { self.Root.join(Rel) }
+	fn Path(&self, Rel: &str) -> PathBuf { self.Root.join(Rel) }
 
 	/// Write one file under the scratch root, creating parents.
-	fn Write(&self, Rel:&str, Text:&str) -> PathBuf {
+	fn Write(&self, Rel: &str, Text: &str) -> PathBuf {
 		let At = self.Path(Rel);
 
 		if let Some(Parent) = At.parent() {
@@ -214,12 +189,10 @@ impl Temp {
 	}
 
 	/// The input fingerprint of this workspace.
-	fn Fingerprint(&self, Env:&BBTreeMap<String, String>) -> Option<String> {
+	fn Fingerprint(&self, Env: &BBTreeMap<String, String>) -> Option<String> {
 		Fingerprint::Fn(
 			&self.Root,
-
 			Env,
-
 			Some(self.Path("Maintain.exe").as_path()),
 		)
 	}
@@ -228,15 +201,13 @@ impl Temp {
 	fn Context(&self) -> Context {
 		Context_At(
 			&self.Path("Target/build-reactor/frontend-cache"),
-
 			&self.Root,
 		)
 	}
 }
 
 /// Remove the built Sky pages and materialized frontend of a worktree.
-fn Clear_Built(Temp:&Temp) {
-
+fn Clear_Built(Temp: &Temp) {
 	let _ = std::fs::remove_dir_all(Temp.Path("Element/Sky/Target"));
 
 	let _ =
@@ -245,21 +216,18 @@ fn Clear_Built(Temp:&Temp) {
 
 /// Recreate the built Sky pages and materialized frontend of a worktree with
 /// the stable fixture content.
-fn Rebuild_Built(Temp:&Temp) {
-
+fn Rebuild_Built(Temp: &Temp) {
 	Temp.Write("Element/Sky/Target/index.html", "<html>v1</html>\n");
 
 	Temp.Write("Element/Sky/Target/_astro/app.js", "console.log(1);\n");
 
 	Temp.Write(
 		"Element/Mountain/Target/frontend/index.html",
-
 		"<html>v1</html>\n",
 	);
 
 	Temp.Write(
 		"Element/Mountain/Target/frontend/Static/Application/product.json",
-
 		"{}\n",
 	);
 }
@@ -267,26 +235,21 @@ fn Rebuild_Built(Temp:&Temp) {
 /// Run the stage with a shared cache context and deterministic closures: `Full`
 /// rebuilds the fixture trees, `Materialize` rewrites only the frontend.
 fn Run_Stage(
-	Context:&Context,
+	Context: &Context,
 
-	Temp:&Temp,
+	Temp: &Temp,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 
-	Full:&AtomicUsize,
+	Full: &AtomicUsize,
 
-	Materialize:&AtomicUsize,
+	Materialize: &AtomicUsize,
 ) -> Result<(), String> {
-
 	Fn_With(
 		Context,
-
 		&Temp.Root,
-
 		Env,
-
 		None,
-
 		|| {
 			Full.fetch_add(1, Ordering::SeqCst);
 
@@ -294,19 +257,16 @@ fn Run_Stage(
 
 			Ok::<(), String>(())
 		},
-
 		|| {
 			Materialize.fetch_add(1, Ordering::SeqCst);
 
 			Temp.Write(
 				"Element/Mountain/Target/frontend/index.html",
-
 				"<html>v1</html>\n",
 			);
 
 			Temp.Write(
 				"Element/Mountain/Target/frontend/Static/Application/product.json",
-
 				"{}\n",
 			);
 
@@ -316,7 +276,6 @@ fn Run_Stage(
 }
 
 impl Drop for Temp {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
@@ -324,7 +283,6 @@ impl Drop for Temp {
 /// same relative content (Windows separators included).
 #[test]
 fn Fingerprint_Stable_Across_Runs_And_Roots() {
-
 	let Left = Temp::New("stable-left");
 
 	let Right = Temp::New("stable-right");
@@ -337,23 +295,18 @@ fn Fingerprint_Stable_Across_Runs_And_Roots() {
 
 	assert_eq!(
 		Some(First.clone()),
-
 		Fingerprint::Fn(&Left.Root, &Env, None),
-
 		"same root, same inputs"
 	);
 
 	assert_eq!(
 		Some(First),
-
 		Fingerprint::Fn(&Right.Root, &Right.Env(), None),
-
 		"same relative content under a different checkout root"
 	);
 
 	assert_eq!(
 		Some(Left.Fingerprint(&Env).expect("fingerprint").clone()),
-
 		Left.Fingerprint(&Env)
 	);
 }
@@ -363,7 +316,6 @@ fn Fingerprint_Stable_Across_Runs_And_Roots() {
 /// does not.
 #[test]
 fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
-
 	let Temp = Temp::New("sensitive");
 
 	let Env = Temp.Env();
@@ -371,7 +323,7 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 	let mut Last = Temp.Fingerprint(&Env).expect("fingerprint");
 
 	let mut Differs =
-		|Name:&str, Temp:&Temp, Env:&BBTreeMap<String, String>| {
+		|Name: &str, Temp: &Temp, Env: &BBTreeMap<String, String>| {
 			let Next = Temp.Fingerprint(Env).expect("fingerprint");
 
 			assert_ne!(Last, Next, "{Name} must invalidate the fingerprint");
@@ -385,7 +337,6 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 
 	Temp.Write(
 		"Element/Wind/Source/Configuration/Defines.ts",
-
 		"export const Defines = 2;\n",
 	);
 
@@ -401,7 +352,6 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 
 	Temp.Write(
 		"Element/Rest/Target/Microsoft/VSCode/node_modules/x/index.js",
-
 		"module-v2\n",
 	);
 
@@ -432,9 +382,7 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 
 	assert_eq!(
 		Before_Binary,
-
 		Temp.Fingerprint(&Env).expect("fingerprint"),
-
 		"a generator binary rebuild must not invalidate the semantic identity"
 	);
 }
@@ -444,7 +392,6 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 #[cfg(feature = "TestStage")]
 #[test]
 fn Fingerprint_Tracks_Test_Build_Identity() {
-
 	let Temp = Temp::New("test-axis");
 
 	let mut Product = Temp.Env();
@@ -469,7 +416,6 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 
 	Other_Roots.insert(
 		"LandTestRoots".to_string(),
-
 		"vs/editor/test/common".to_string(),
 	);
 
@@ -482,7 +428,6 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 
 	assert_ne!(
 		Enabled,
-
 		Temp.Fingerprint(&Other_Harness).expect("other harness")
 	);
 
@@ -493,7 +438,6 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 
 	assert_eq!(
 		Enabled,
-
 		Temp.Fingerprint(&Default_Roots).expect("default roots")
 	);
 }
@@ -502,7 +446,6 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 /// uncacheable; an explicit or production increment is stable.
 #[test]
 fn Fingerprint_Refuses_Volatile_And_Incomplete_Inputs() {
-
 	let Temp = Temp::New("volatile");
 
 	let mut Volatile = BBTreeMap::new();
@@ -536,7 +479,6 @@ fn Fingerprint_Refuses_Volatile_And_Incomplete_Inputs() {
 /// and refuses a missing output root.
 #[test]
 fn Outputs_Manifest_Tracks_Presence_And_Size() {
-
 	let Temp = Temp::New("outputs");
 
 	let Output = Temp.Path("Element/Mountain/Target/frontend");
@@ -549,7 +491,6 @@ fn Outputs_Manifest_Tracks_Presence_And_Size() {
 
 	Temp.Write(
 		"Element/Mountain/Target/frontend/Static/Application/extra.js",
-
 		"extra\n",
 	);
 
@@ -559,7 +500,6 @@ fn Outputs_Manifest_Tracks_Presence_And_Size() {
 
 	Temp.Write(
 		"Element/Mountain/Target/frontend/Static/Application/extra.js",
-
 		"extra-longer\n",
 	);
 
@@ -581,7 +521,6 @@ fn Outputs_Manifest_Tracks_Presence_And_Size() {
 /// corrupt, wrongly typed or malformed payloads.
 #[test]
 fn Marker_Round_Trips_And_Rejects_Malformed() {
-
 	let Rows = vec![Sky_Row("index.html", b"<html>v1</html>\n")];
 
 	let Marker = Marker_Of(&"a".repeat(64), Rows.clone(), "-");
@@ -618,15 +557,14 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 	Manager
 		.Write(
 			&Key,
-
 			&Record {
-				Fingerprint:Marker.Fingerprint.clone(),
+				Fingerprint: Marker.Fingerprint.clone(),
 
-				Sky:"not-hex".to_string(),
+				Sky: "not-hex".to_string(),
 
-				Outputs:"-".to_string(),
+				Outputs: "-".to_string(),
 
-				Sky_Files:Vec::new(),
+				Sky_Files: Vec::new(),
 			},
 		)
 		.expect("write bad value");
@@ -635,7 +573,7 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 
 	// A canonical Sky digest with no rows is incomplete.
 	Manager
-		.Write(&Key, &Record { Sky_Files:Vec::new(), ..Marker.clone() })
+		.Write(&Key, &Record { Sky_Files: Vec::new(), ..Marker.clone() })
 		.expect("write incomplete sky rows");
 
 	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
@@ -644,11 +582,10 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 	Manager
 		.Write(
 			&Key,
-
 			&Record {
-				Sky:"c".repeat(64),
+				Sky: "c".repeat(64),
 
-				Sky_Files:Rows.clone(),
+				Sky_Files: Rows.clone(),
 
 				..Marker.clone()
 			},
@@ -661,11 +598,10 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 	Manager
 		.Write(
 			&Key,
-
 			&Record {
-				Sky:Sky_Digest::From_Rows(&[Rows[0].clone(), Rows[0].clone()]),
+				Sky: Sky_Digest::From_Rows(&[Rows[0].clone(), Rows[0].clone()]),
 
-				Sky_Files:vec![Rows[0].clone(), Rows[0].clone()],
+				Sky_Files: vec![Rows[0].clone(), Rows[0].clone()],
 
 				..Marker.clone()
 			},
@@ -677,11 +613,8 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 	// A foreign producer at the same slot is stale.
 	let Foreign = Hosted::Cache::Key::Key::Of(
 		"maintain-frontend",
-
 		"frontend",
-
 		"other-producer",
-
 		&Marker.Fingerprint,
 	)
 	.expect("foreign key");
@@ -695,7 +628,6 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 /// when the Sky pages are intact, and runs again when an input changes.
 #[test]
 fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
-
 	let Temp = Temp::New("stage");
 
 	let Context = Temp.Context();
@@ -708,16 +640,14 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	let Fingerprint = Temp.Fingerprint(&Env).expect("fingerprint");
 
-	let Mutate = |Name:&str, Temp:&Temp| {
+	let Mutate = |Name: &str, Temp: &Temp| {
 		Temp.Write(
 			"Element/Mountain/Target/frontend/index.html",
-
 			"<html>rebuilt</html>\n",
 		);
 
 		Temp.Write(
 			"Element/Mountain/Target/frontend/Static/Application/product.json",
-
 			"{}\n",
 		);
 
@@ -726,16 +656,12 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 		let _ = Name;
 	};
 
-	let Run = |Env:&BBTreeMap<String, String>| {
+	let Run = |Env: &BBTreeMap<String, String>| {
 		Fn_With(
 			&Context,
-
 			&Temp.Root,
-
 			Env,
-
 			Some(Temp.Path("Maintain.exe").as_path()),
-
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
@@ -743,7 +669,6 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 				Ok::<(), String>(())
 			},
-
 			|| {
 				Materialize.fetch_add(1, Ordering::SeqCst);
 
@@ -831,7 +756,6 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 /// repair keeps the old marker so the next run retries the repair.
 #[test]
 fn Stage_Propagates_Errors_Without_Recording_Failures() {
-
 	let Temp = Temp::New("errors");
 
 	let Context = Temp.Context();
@@ -842,18 +766,12 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	assert_eq!(
 		Err("full failed".to_string()),
-
 		Fn_With::<String>(
 			&Context,
-
 			&Temp.Root,
-
 			&Env,
-
 			Some(Temp.Path("Maintain.exe").as_path()),
-
 			|| Err("full failed".to_string()),
-
 			|| Ok(()),
 		)
 	);
@@ -862,18 +780,12 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	assert_eq!(
 		Ok(()),
-
 		Fn_With::<String>(
 			&Context,
-
 			&Temp.Root,
-
 			&Env,
-
 			Some(Temp.Path("Maintain.exe").as_path()),
-
 			|| Ok(()),
-
 			|| Ok(()),
 		)
 	);
@@ -889,22 +801,16 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	assert_eq!(
 		Err("materialize failed".to_string()),
-
 		Fn_With::<String>(
 			&Context,
-
 			&Temp.Root,
-
 			&Env,
-
 			Some(Temp.Path("Maintain.exe").as_path()),
-
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
 				Ok(())
 			},
-
 			|| Err("materialize failed".to_string()),
 		)
 	);
@@ -914,23 +820,17 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 	// The marker still names the old outputs, so the next run repairs again.
 	let Outcome = Fn_With::<String>(
 		&Context,
-
 		&Temp.Root,
-
 		&Env,
-
 		Some(Temp.Path("Maintain.exe").as_path()),
-
 		|| {
 			Full.fetch_add(1, Ordering::SeqCst);
 
 			Ok(())
 		},
-
 		|| {
 			Temp.Write(
 				"Element/Mountain/Target/frontend/index.html",
-
 				"<html>v1</html>\n",
 			);
 
@@ -947,7 +847,6 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 /// period; unknown files and young temp files are left alone.
 #[test]
 fn Marker_Write_Prunes_Only_Stale_Temps() {
-
 	let Temp = Temp::New("hygiene");
 
 	let Dir = Temp.Path("cache");
@@ -993,7 +892,6 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 /// The Sky pages digest tracks content and rejects an absent or empty tree.
 #[test]
 fn Sky_Digest_Tracks_Content() {
-
 	let Temp = Temp::New("sky");
 
 	let Sky = Temp.Path("Element/Sky/Target");
@@ -1004,7 +902,6 @@ fn Sky_Digest_Tracks_Content() {
 
 	let Rows = vec![
 		Sky_Row("_astro/app.js", b"console.log(1);\n"),
-
 		Sky_Row("index.html", b"<html>v1</html>\n"),
 	];
 
@@ -1012,7 +909,6 @@ fn Sky_Digest_Tracks_Content() {
 
 	assert_eq!(
 		vec!["_astro/app.js".to_string(), "index.html".to_string()],
-
 		Sky_Digest::Relative_Files(&Sky)
 	);
 
@@ -1027,7 +923,6 @@ fn Sky_Digest_Tracks_Content() {
 /// from verified objects and takes the existing Materialize repair path.
 #[test]
 fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
-
 	let First = Temp::New("restore-first");
 
 	let Second = Temp::New("restore-second");
@@ -1046,16 +941,11 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&First_Context,
-
 			&First,
-
 			&Env,
-
 			&First_Full,
-
 			&First_Materialize
 		)
 	);
@@ -1067,7 +957,6 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Some(Fingerprint.clone()),
-
 		Fingerprint::Fn(&Second.Root, &Env, None)
 	);
 
@@ -1085,16 +974,11 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1105,20 +989,17 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Some(Seen.Sky.clone()),
-
 		Sky_Digest::Fn(&Second.Path("Element/Sky/Target"))
 	);
 
 	assert_eq!(
 		"<html>v1</html>\n",
-
 		std::fs::read_to_string(Second.Path("Element/Sky/Target/index.html"))
 			.expect("restored index")
 	);
 
 	assert_eq!(
 		"console.log(1);\n",
-
 		std::fs::read_to_string(
 			Second.Path("Element/Sky/Target/_astro/app.js")
 		)
@@ -1135,16 +1016,11 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1160,7 +1036,6 @@ fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
 /// re-records and heals the archive.
 #[test]
 fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
-
 	let First = Temp::New("corrupt-first");
 
 	let Second = Temp::New("corrupt-second");
@@ -1175,16 +1050,11 @@ fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&First_Context,
-
 			&First,
-
 			&Env,
-
 			&AtomicUsize::new(0),
-
 			&AtomicUsize::new(0)
 		)
 	);
@@ -1215,16 +1085,11 @@ fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1253,16 +1118,11 @@ fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1276,7 +1136,6 @@ fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
 /// internally consistent still fail restore when the named object is absent.
 #[test]
 fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
-
 	let First = Temp::New("tamper-first");
 
 	let Second = Temp::New("tamper-second");
@@ -1293,16 +1152,11 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&First_Context,
-
 			&First,
-
 			&Env,
-
 			&AtomicUsize::new(0),
-
 			&AtomicUsize::new(0)
 		)
 	);
@@ -1312,7 +1166,7 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 
 	let Seen = Read(&Shared, &Fingerprint).expect("marker");
 
-	let Mutated = Record { Sky:"0".repeat(64), ..Seen };
+	let Mutated = Record { Sky: "0".repeat(64), ..Seen };
 
 	assert!(Write(&Shared, &Mutated, Grace).0);
 
@@ -1326,16 +1180,11 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1351,9 +1200,9 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 	Tampered.first_mut().expect("row").Digest = "f".repeat(64);
 
 	let Mutated = Record {
-		Sky:Sky_Digest::From_Rows(&Tampered),
+		Sky: Sky_Digest::From_Rows(&Tampered),
 
-		Sky_Files:Tampered,
+		Sky_Files: Tampered,
 
 		..Valid
 	};
@@ -1366,16 +1215,11 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1389,7 +1233,6 @@ fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
 /// tree digest is verified and the repair path runs.
 #[test]
 fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
-
 	let First = Temp::New("stale-first");
 
 	let Second = Temp::New("stale-second");
@@ -1404,16 +1247,11 @@ fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&First_Context,
-
 			&First,
-
 			&Env,
-
 			&AtomicUsize::new(0),
-
 			&AtomicUsize::new(0)
 		)
 	);
@@ -1435,16 +1273,11 @@ fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1459,7 +1292,6 @@ fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
 
 	assert_eq!(
 		Some(Seen.Sky),
-
 		Sky_Digest::Fn(&Second.Path("Element/Sky/Target"))
 	);
 }
@@ -1467,7 +1299,6 @@ fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
 /// An evicted frontend record is a miss and runs Full again.
 #[test]
 fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
-
 	let First = Temp::New("evict-first");
 
 	let Second = Temp::New("evict-second");
@@ -1482,16 +1313,11 @@ fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&First_Context,
-
 			&First,
-
 			&Env,
-
 			&AtomicUsize::new(0),
-
 			&AtomicUsize::new(0)
 		)
 	);
@@ -1515,16 +1341,11 @@ fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run_Stage(
 			&Second_Context,
-
 			&Second,
-
 			&Env,
-
 			&Second_Full,
-
 			&Second_Materialize
 		)
 	);
@@ -1538,7 +1359,6 @@ fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
 /// unreferenced canonical objects; non-canonical names stay untouched.
 #[test]
 fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
-
 	let Temp = Temp::New("collect");
 
 	let Dir = Temp.Path("cache");
@@ -1557,9 +1377,7 @@ fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
-
 		&Row.Digest,
-
 		Referenced_Bytes
 	));
 
@@ -1569,9 +1387,7 @@ fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
-
 		&Orphan_Digest,
-
 		Orphan_Bytes
 	));
 
@@ -1581,9 +1397,7 @@ fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
 
 	assert!(Hosted::Stage::Cache::Store_Object(
 		&Manager,
-
 		&Young_Digest,
-
 		Young_Bytes
 	));
 
@@ -1643,14 +1457,12 @@ fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
 /// `Run` with the reactor build flag unset calls the full stage directly.
 #[test]
 fn Disabled_Run_Calls_Full_Without_Cache() {
-
 	if !matches!(
 		Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
 			.as_deref()
 			.map(str::trim)
 			.map(str::to_ascii_lowercase)
 			.as_deref(),
-
 		Some("0" | "false" | "off" | "no" | "disabled")
 	) {
 		return;
@@ -1664,20 +1476,15 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 
 	assert_eq!(
 		Ok(()),
-
 		Run::Fn(
 			&Temp.Root,
-
 			&Env,
-
 			Some(Temp.Path("Maintain.exe").as_path()),
-
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
 				Ok::<(), String>(())
 			},
-
 			|| Ok::<(), String>(()),
 		)
 	);

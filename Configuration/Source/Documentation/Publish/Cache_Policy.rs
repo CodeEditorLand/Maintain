@@ -7,16 +7,17 @@
 //! - `Immutable_Cache_Control`: `public, max-age=31536000, immutable` for
 //!   content-hashed static assets and search-index shards.
 //! - `Immutable_Paths`: `/static.files/*` and `/search.index/*`.
-//! - `Struct`: typed cache policy carried in every publish manifest
-//!   (`HTML`, `Immutable`, `Immutable_Paths`).
-//! - `From_Headers(Headers) -> Result<Struct, String>`: validates the `_headers`
-//!   blocks: the `/*` block carries CORS, frame-ancestor CSP, `! X-Frame-Options`
-//!   and the revalidating HTML `Cache-Control`, and every immutable path block
-//!   detaches the root `Cache-Control` (`! Cache-Control`) and sets the
-//!   immutable `Cache-Control`; the root must not detach `Cache-Control`, each
-//!   block must be unique, carry exactly one matching `Cache-Control` value,
-//!   and no unexpected block may set or detach `Cache-Control` (detach lines are
-//!   matched case-insensitively); returns the typed policy.
+//! - `Struct`: typed cache policy carried in every publish manifest (`HTML`,
+//!   `Immutable`, `Immutable_Paths`).
+//! - `From_Headers(Headers) -> Result<Struct, String>`: validates the
+//!   `_headers` blocks: the `/*` block carries CORS, frame-ancestor CSP, `!
+//!   X-Frame-Options` and the revalidating HTML `Cache-Control`, and every
+//!   immutable path block detaches the root `Cache-Control` (`! Cache-Control`)
+//!   and sets the immutable `Cache-Control`; the root must not detach
+//!   `Cache-Control`, each block must be unique, carry exactly one matching
+//!   `Cache-Control` value, and no unexpected block may set or detach
+//!   `Cache-Control` (detach lines are matched case-insensitively); returns the
+//!   typed policy.
 //!
 //! ## Limits
 //!
@@ -24,30 +25,29 @@
 //!   every per-Element and aggregate tree.
 
 /// Cache-Control for revalidated HTML and index pages.
-pub const HTML_Cache_Control:&str = "public, max-age=0, must-revalidate";
+pub const HTML_Cache_Control: &str = "public, max-age=0, must-revalidate";
 
 /// Cache-Control for content-hashed immutable assets.
-pub const Immutable_Cache_Control:&str =
-	"public, max-age=31536000, immutable";
+pub const Immutable_Cache_Control: &str = "public, max-age=31536000, immutable";
 
 /// Paths served with the immutable cache policy.
-pub const Immutable_Paths:&[&str] = &["/static.files/*", "/search.index/*"];
+pub const Immutable_Paths: &[&str] = &["/static.files/*", "/search.index/*"];
 
 /// Typed cache policy carried in one publish manifest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
 	/// Cache-Control for revalidated HTML pages.
-	pub HTML:String,
+	pub HTML: String,
 
 	/// Cache-Control for immutable hashed assets.
-	pub Immutable:String,
+	pub Immutable: String,
 
 	/// Paths with the immutable policy.
-	pub Immutable_Paths:Vec<String>,
+	pub Immutable_Paths: Vec<String>,
 }
 
 /// Validate the `_headers` cache policy and return its typed projection.
-pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
+pub fn From_Headers(Headers: &str) -> Result<Struct, String> {
 	let Normalized = Headers.replace("\r\n", "\n");
 
 	let Root = Select(&Normalized, "/*")?;
@@ -63,7 +63,9 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 	}
 
 	if Detaches_Cache_Control(Root) {
-		return Err("_headers root block must not detach Cache-Control".to_string());
+		return Err(
+			"_headers root block must not detach Cache-Control".to_string()
+		);
 	}
 
 	let Root_Cache = Cache_Control(Root);
@@ -85,7 +87,9 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 
 		let Section_Cache = Cache_Control(Section);
 
-		if Section_Cache.len() != 1 || Section_Cache[0] != Immutable_Cache_Control {
+		if Section_Cache.len() != 1
+			|| Section_Cache[0] != Immutable_Cache_Control
+		{
 			return Err(format!(
 				"_headers immutable Cache-Control for {Path} must be exactly: {Immutable_Cache_Control}"
 			));
@@ -93,7 +97,8 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 	}
 
 	for Each in Normalized.split("\n\n") {
-		let Some(Selector) = Each.lines().map(str::trim).find(|Line| !Line.is_empty())
+		let Some(Selector) =
+			Each.lines().map(str::trim).find(|Line| !Line.is_empty())
 		else {
 			continue;
 		};
@@ -110,19 +115,19 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 	}
 
 	Ok(Struct {
-		HTML:HTML_Cache_Control.to_string(),
+		HTML: HTML_Cache_Control.to_string(),
 
-		Immutable:Immutable_Cache_Control.to_string(),
+		Immutable: Immutable_Cache_Control.to_string(),
 
-		Immutable_Paths:Immutable_Paths
+		Immutable_Paths: Immutable_Paths
 			.iter()
 			.map(|Each| Each.to_string())
 			.collect(),
 	})
 }
 
-fn Select<'A>(Headers:&'A str, Selector:&str) -> Result<&'A str, String> {
-	let Matches:Vec<&str> = Headers
+fn Select<'A>(Headers: &'A str, Selector: &str) -> Result<&'A str, String> {
+	let Matches: Vec<&str> = Headers
 		.split("\n\n")
 		.filter(|Each| {
 			Each.lines().map(str::trim).find(|Line| !Line.is_empty())
@@ -139,7 +144,7 @@ fn Select<'A>(Headers:&'A str, Selector:&str) -> Result<&'A str, String> {
 	}
 }
 
-fn Cache_Control(Block:&str) -> Vec<&str> {
+fn Cache_Control(Block: &str) -> Vec<&str> {
 	Block
 		.lines()
 		.filter_map(|Line| {
@@ -156,11 +161,11 @@ fn Cache_Control(Block:&str) -> Vec<&str> {
 		.collect()
 }
 
-fn Has_Line(Block:&str, Line:&str) -> bool {
+fn Has_Line(Block: &str, Line: &str) -> bool {
 	Block.lines().any(|Each| Each.trim() == Line)
 }
 
-fn Detaches_Cache_Control(Block:&str) -> bool {
+fn Detaches_Cache_Control(Block: &str) -> bool {
 	Block.lines().any(|Line| {
 		let Line = Line.trim();
 

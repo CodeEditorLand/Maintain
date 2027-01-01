@@ -232,10 +232,10 @@ artifact-producing verbs are:
 | `Contract`  | Extracts one upstream operation and writes its plan                                                                                                             |
 | `Reconcile` | Compares the plan against the export that claims it                                                                                                             |
 | `Tier`      | Emits the [`Wind`][Wind] 🍃 tier mirror from the capability table                                                                                               |
-| `Reverse`   | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts     |
+| `Reverse`   | Renders the [`Cocoon`][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts     |
 | `Services`  | Renders the [`Sky`][Sky] 🌌 bridge `Services.d.ts` from the [`Sky`][Sky] services manifest and [`Rest`][Rest] ⛱️ facts                                                |
 | `Transport` | Renders the Rust and TypeScript transport manifest tables from `DeriveTransport::Transport`                                                                     |
-| `DTO`       | Renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [`Sky`][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules |
+| `DTO`       | Renders the [`Common`][Common] 🧑🏻‍🏭 DTO families into the [`Sky`][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
 `Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
@@ -252,7 +252,7 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
   tree differs from the generated output
 - The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs`
   are the generator registry: 39 generators and 196 outputs owned by
-  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they
+  [Maintain][Maintain] 💪🏻, [`Exchange`][Exchange] 🔁 and [`Common`][Common] 🧑🏻‍🏭; they
   also record owners, zero report-mode findings, an empty overlap allowlist and
   the splice allowlist. A generator-section derivation projects its ledger row
   from the single `Generators()` row, and a codegen verb derives its ledger id
@@ -260,7 +260,7 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
 - `Registry::Ledger::Fn()` decodes the same `Registry::Projection::Rows()` that
   `Registry::Projection::Publish` publishes as
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
-  [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and
+  [`Exchange`][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and
   returns the typed generation summary in memory and no generated JSON exists
 - `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
@@ -385,7 +385,7 @@ allowlists and baseline semantics.
 | [**Rest**][Rest] ⛱️                                                               | Build target  | `cargo build`                 | Compiler binary                  |
 | [**Exchange**][Exchange] 🔁                                                       | Build target  | `cargo build`                 | Element-agnostic export registry |
 | [**SideCar**][SideCar] 🚃                                                         | Build target  | `cargo build`                 | Node sidecar helper              |
-| **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [Cocoon][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | [Maintain][Maintain] 💪🏻 verbs | Frontend and host builds         |
+| **[`Wind`][Wind] 🍃 / [`Sky`][Sky] 🌌 / [`Cocoon`][Cocoon] 🦋 / [Worker][Worker] 🍩** | Build trigger | [Maintain][Maintain] 💪🏻 verbs | Frontend and host builds         |
 
 ---
 

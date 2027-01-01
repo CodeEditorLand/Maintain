@@ -11,15 +11,15 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the derivation lives in `DeriveFactKeys::FactKeys`
-//!   and the catalog row is the single handler seam (the generic `Maintain
-//!   Derivations Emit|Check --Only Maintain.FactKeys` reaches the same row).
-//!   The per-file `DeriveFactKeys::FactKeys::{Write,Check}` helpers remain the
+//! - Owns one `CLI::Verb::Enum` arm; the derivation lives in
+//!   `DeriveFactKeys::FactKeys` and the catalog row is the single handler seam
+//!   (the generic `Maintain Derivations Emit|Check --Only Maintain.FactKeys`
+//!   reaches the same row). The per-file
+//!   `DeriveFactKeys::FactKeys::{Write,Check}` helpers remain the
 //!   library/validator seam and are not called here.
 
 /// Derive or check the fact-derived key tables.
-pub fn Fn(Check:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -47,11 +47,13 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 			crate::Derivation::Catalog::Check_One(ID, Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						Why.to_string(),
+					)
 				})?;
 
 		if !Stale.is_empty() {
-			let Names:Vec<String> = Stale
+			let Names: Vec<String> = Stale
 				.iter()
 				.map(|Each| {
 					std::path::Path::new(Each)
@@ -61,13 +63,15 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 				})
 				.collect();
 
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
-
-				Names.len(),
-
-				Names.join(", ")
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!(
+						"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
+						Names.len(),
+						Names.join(", ")
+					),
+				),
+			);
 		}
 
 		println!("fact keys: current");
@@ -83,7 +87,9 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(Missing)?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -94,5 +100,4 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

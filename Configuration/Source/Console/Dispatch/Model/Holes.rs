@@ -12,24 +12,23 @@
 
 /// Unresolved model items: type holes, stub routes, uncompiled capabilities.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
-	let Features:Vec<_> = Store::Contract::Feature::Read(&Path)?
+	let Features: Vec<_> = Store::Contract::Feature::Read(&Path)?
 		.into_iter()
 		.filter(|Each| Each.Type.is_empty())
 		.collect();
 
-	let Stubs:Vec<_> = Store::Contract::Route::Read(&Path)?
+	let Stubs: Vec<_> = Store::Contract::Route::Read(&Path)?
 		.into_iter()
 		.filter(|Each| Each.State == "Stub")
 		.collect();
 
-	let Uncompiled:Vec<_> = Store::Contract::Capability::Read(&Path)?
+	let Uncompiled: Vec<_> = Store::Contract::Capability::Read(&Path)?
 		.into_iter()
 		.filter(|Each| !Each.Compiled)
 		.collect();
@@ -38,9 +37,7 @@ pub(crate) fn Fn(
 		"holes: {} feature type hole(s), {} stub route(s), {} \
 		 uncompiled capability(ies)",
 		Features.len(),
-
 		Stubs.len(),
-
 		Uncompiled.len()
 	);
 

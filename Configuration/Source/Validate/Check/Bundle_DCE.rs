@@ -40,62 +40,49 @@ use ::ValidateModel::{
 };
 
 /// Built output directories, relative to the repository root.
-pub const Default_Directories:&[&str] =
+pub const Default_Directories: &[&str] =
 	&["Element/Sky/Target/Static", "Element/Rest/Target/Static"];
 
 /// Markers that should be folded out of a product client bundle.
-const Forbidden_Markers:&[(&str, &str, &str)] = &[
+const Forbidden_Markers: &[(&str, &str, &str)] = &[
 	(
 		"runtime_tiers_injection",
-
 		r"(?:globalThis\s*\.\s*|\.)__LandTiers\b",
-
 		"globalThis.__LandTiers must be folded out by the __DEV__ guard",
 	),
-
 	(
 		"provider_define_map",
-
 		r"__LAND_DEFINES__",
-
 		"the __LAND_DEFINES__ provider map is build-time only",
 	),
-
 	(
 		"unresolved_import_meta_env",
-
 		r"import\.meta\.env",
-
 		"import.meta.env must be statically replaced by the bundler define",
 	),
-
 	(
 		"process_env_in_client",
-
 		r"\bprocess\.env\b",
-
 		"client modules must not read process.env",
 	),
 ];
 
-fn Parse_Budget(Value:Option<&String>) -> Option<f64> {
-
+fn Parse_Budget(Value: Option<&String>) -> Option<f64> {
 	Value.map(|Each| Each.trim().parse::<f64>().unwrap_or(f64::NAN))
 }
 
 /// Run the bundle DCE/budget check; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("bundle-dce");
 
-	let Explicit:Option<Vec<std::path::PathBuf>> = Options
+	let Explicit: Option<Vec<std::path::PathBuf>> = Options
 		.Directory
 		.as_ref()
 		.map(|Directory| vec![Resolve(&Root, Directory)]);
 
-	let Directories:Vec<std::path::PathBuf> = match &Explicit {
+	let Directories: Vec<std::path::PathBuf> = match &Explicit {
 		Some(Explicit) => {
 			Explicit.iter().filter(|Each| Is_Directory(Each)).cloned().collect()
 		},
@@ -131,7 +118,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Error(
 				"built Sky/Rest Static output",
-
 				&format!(
 					"no build output found at {Listed}; --Require was set"
 				),
@@ -139,7 +125,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		} else {
 			Report.Info(
 				"built Sky/Rest Static output",
-
 				"none present; bundle budget/DCE marker scan skipped (run after a build)",
 			);
 		}
@@ -147,22 +132,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		return Report;
 	}
 
-	let Regexes:Vec<Option<regex::Regex>> = Forbidden_Markers
+	let Regexes: Vec<Option<regex::Regex>> = Forbidden_Markers
 		.iter()
 		.map(|(_, Pattern, _)| Hosted::Regex::Compile::Fn(Pattern).ok())
 		.collect();
 
-	let mut Candidates:Vec<std::path::PathBuf> = Vec::new();
+	let mut Candidates: Vec<std::path::PathBuf> = Vec::new();
 
 	for Directory in &Directories {
 		let Walk_Options = Walk_Options {
-			Extensions:Some(&[".js", ".mjs", ".html"]),
+			Extensions: Some(&[".js", ".mjs", ".html"]),
 
-			Ignore_Directories:&["node_modules", "Target", "assets/maps"],
+			Ignore_Directories: &["node_modules", "Target", "assets/maps"],
 
-			Ignore_File:None,
+			Ignore_File: None,
 
-			Max_Bytes:Some(40 * 1024 * 1024),
+			Max_Bytes: Some(40 * 1024 * 1024),
 		};
 
 		for File in Walk(Directory, &Walk_Options) {
@@ -173,13 +158,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	// Each built asset is measured, read and marker-scanned independently; run
 	// concurrently on the shared Maintain pool and fold in walk order below so
 	// the size list, totals and marker hits keep the sequential order.
-	let Scans:Vec<(
+	let Scans: Vec<(
 		bool,
-
 		u64,
-
 		String,
-
 		Vec<(usize, &'static str, String, &'static str)>,
 	)> = ::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |File| {
 		let Relative = Relative_To(&Root, File);
@@ -188,19 +170,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Ok(Metadata) => Metadata.len(),
 
 			Err(_) => {
-				return Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>((
-					false,
-
-					0,
-
-					Relative,
-
-					Vec::new(),
-				));
+				return Ok::<_, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+					(false, 0, Relative, Vec::new()),
+				);
 			},
 		};
 
-		let mut Hits:Vec<(usize, &'static str, String, &'static str)> =
+		let mut Hits: Vec<(usize, &'static str, String, &'static str)> =
 			Vec::new();
 
 		if let Ok(Text) = Read_Text(File) {
@@ -233,13 +209,12 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 					Err(_) => return (false, 0, Relative, Vec::new()),
 				};
 
-				let mut Hits:Vec<(usize, &'static str, String, &'static str)> =
+				let mut Hits: Vec<(usize, &'static str, String, &'static str)> =
 					Vec::new();
 
 				if let Ok(Text) = Read_Text(File) {
 					for (Index, (ID, _, Why)) in
 						Forbidden_Markers.iter().enumerate()
-
 					{
 						let Some(Regex) = &Regexes[Index] else {
 							continue;
@@ -260,13 +235,13 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			.collect()
 	});
 
-	let mut Files:Vec<(u64, String)> = Vec::new();
+	let mut Files: Vec<(u64, String)> = Vec::new();
 
-	let mut Total_Bytes:u64 = 0;
+	let mut Total_Bytes: u64 = 0;
 
-	let mut Scanned:usize = 0;
+	let mut Scanned: usize = 0;
 
-	let mut Hits:Vec<(usize, &str, String, &str)> = Vec::new();
+	let mut Hits: Vec<(usize, &str, String, &str)> = Vec::new();
 
 	for (Has_Metadata, Size, Relative, File_Hits) in Scans {
 		if !Has_Metadata {
@@ -291,7 +266,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Info(
 			"bundle scan",
-
 			&format!("no .js/.mjs/.html assets under {Listed}"),
 		);
 
@@ -311,10 +285,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	Report.Info(
 		"bundle size",
-
 		&format!(
 			"{Scanned} asset(s), {} total; largest: {Largest}",
-
 			Human_Bytes(Total_Bytes)
 		),
 	);
@@ -327,12 +299,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		} else if Total_Bytes as f64 > Max {
 			Report.Error(
 				"bundle total budget",
-
 				&format!(
 					"{Total_Bytes} bytes > budget {Max} bytes ({} vs {})",
-
 					Human_Bytes(Total_Bytes),
-
 					Human_Bytes(Max as u64)
 				),
 			);
@@ -340,12 +309,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			Report.Pass(
 				&format!(
 					"bundle total {} within budget {}",
-
 					Human_Bytes(Total_Bytes),
-
 					Human_Bytes(Max as u64)
 				),
-
 				"",
 			);
 		}
@@ -357,31 +323,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if !Max.is_finite() || Max <= 0.0 {
 			Report.Error("--MaxFileBytes", &format!("invalid value '{Raw}'"));
 		} else {
-			let Over:Vec<&(u64, String)> =
+			let Over: Vec<&(u64, String)> =
 				Files.iter().filter(|Each| Each.0 as f64 > Max).collect();
 
 			if Over.is_empty() {
 				Report.Pass(
 					&format!(
 						"every asset is within the per-file budget {}",
-
 						Human_Bytes(Max as u64)
 					),
-
 					"",
 				);
 			} else {
 				for Each in Over {
 					Report.Error(
 						"bundle per-file budget",
-
 						&format!(
 							"{}: {} > {}",
-
 							Each.1,
-
 							Human_Bytes(Each.0),
-
 							Human_Bytes(Max as u64)
 						),
 					);
@@ -401,7 +361,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			&format!(
 				"no DCE marker ({IDs}) survives in {Scanned} built asset(s)"
 			),
-
 			"",
 		);
 	} else {
@@ -413,7 +372,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			} else {
 				Report.Warn(
 					"DCE marker survives in bundle (may be a debug build)",
-
 					&Message,
 				);
 			}

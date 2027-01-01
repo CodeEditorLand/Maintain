@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `CLIVerbEnumType`: the closed set of maintenance verbs, one variant per command
-//!   spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`, `Codegen`,
-//!   `Script`, `Release`, `Integration`, `List`, `Test`, `Transfer`, `Debug`,
-//!   `Build`, `Run`, `Watch`, `Eliminate`, `Clean`, `Legacy`, and the remaining
-//!   inspection and knowledge verbs).
+//! - `CLIVerbEnumType`: the closed set of maintenance verbs, one variant per
+//!   command spelling (`Policy`, `Scopes`, `Repository`, `Update`, `Format`,
+//!   `Codegen`, `Script`, `Release`, `Integration`, `List`, `Test`, `Transfer`,
+//!   `Debug`, `Build`, `Run`, `Watch`, `Eliminate`, `Clean`, `Legacy`, and the
+//!   remaining inspection and knowledge verbs).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every value spelling with `#[value(name = "...")]` (mechanism:
 //!   explicit attributes; no `rename_all`).

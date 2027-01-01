@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ConfigPath) -> Result<Configuration::MaintainConfigurationRow, String>`: reads the file
-//!   at `ConfigPath` and parses it as JSON5.
-//! - `Workspace::Fn(WorkspaceRoot) -> Result<Configuration::MaintainConfigurationRow, String>`:
-//!   joins `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to
-//!   `Fn`.
+//! - `Fn(ConfigPath) -> Result<Configuration::MaintainConfigurationRow,
+//!   String>`: reads the file at `ConfigPath` and parses it as JSON5.
+//! - `Workspace::Fn(WorkspaceRoot) ->
+//!   Result<Configuration::MaintainConfigurationRow, String>`: joins
+//!   `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to `Fn`.
 //! - `MUST` accept comments in the file (mechanism: `json5::from_str`).
 //! - Refuses a missing file, a read failure and a parse failure with
 //!   `Err(String)` (mechanism: `Result` and the `M` context macro).
@@ -27,9 +27,9 @@ pub mod Workspace {
 	//!
 	//! ## Contract
 	//!
-	//! - `Fn(WorkspaceRoot) -> Result<Configuration::MaintainConfigurationRow, String>`: joins
-	//!   `.vscode/land-config.json` onto `WorkspaceRoot` and delegates to the
-	//!   parent `Fn`.
+	//! - `Fn(WorkspaceRoot) -> Result<Configuration::MaintainConfigurationRow,
+	//!   String>`: joins `.vscode/land-config.json` onto `WorkspaceRoot` and
+	//!   delegates to the parent `Fn`.
 	//!
 	//! ## Limits
 	//!
@@ -43,7 +43,7 @@ pub mod Workspace {
 	/// Returns `Err` when the joined file is missing, unreadable or not valid
 	/// JSON5, as reported by `Fn`.
 	pub fn Fn(
-		WorkspaceRoot:&str,
+		WorkspaceRoot: &str,
 	) -> Result<crate::Configuration::MaintainConfigurationRow, String> {
 		let ConfigPath = std::path::Path::new(WorkspaceRoot)
 			.join(".vscode")
@@ -59,15 +59,15 @@ pub mod Workspace {
 ///
 /// Returns `Err` when `ConfigPath` does not exist, cannot be read, or its
 /// contents are not valid JSON5.
-pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::MaintainConfigurationRow, String> {
-
+pub fn Fn(
+	ConfigPath: &Path,
+) -> Result<crate::Configuration::MaintainConfigurationRow, String> {
 	match ConfigPath.exists() {
 		true => {},
 
 		false => {
 			return Err(format!(
 				"Configuration file not found: {}",
-
 				ConfigPath.display()
 			));
 		},
@@ -76,7 +76,7 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::MaintainConfiguratio
 	let Content = M!(Hosted::Scan::File::Text(ConfigPath) |> Context("Failed to read config file"))?;
 
 	Ok({
-		let Eliminated:crate::Configuration::MaintainConfigurationRow = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
+		let Eliminated: crate::Configuration::MaintainConfigurationRow = M!(json5::from_str(&Content) |> Context("Failed to parse config JSON"))?;
 
 		Eliminated
 	})
@@ -87,7 +87,7 @@ pub fn Fn(ConfigPath:&Path) -> Result<crate::Configuration::MaintainConfiguratio
 #[cfg(test)]
 mod Tests {
 	/// Write one fixture file below a process-scoped temporary directory.
-	fn Fixture(Name:&str, Text:&str) -> std::path::PathBuf {
+	fn Fixture(Name: &str, Text: &str) -> std::path::PathBuf {
 		let Dir = std::env::temp_dir()
 			.join(format!("land-config-load-{Name}-{}", std::process::id()));
 
@@ -107,7 +107,6 @@ mod Tests {
 	fn test_load_config() {
 		let Path = Fixture(
 			"valid",
-
 			"// Land configuration\n{ \"version\": \"1\", \"profiles\": {}, }\n",
 		);
 
@@ -159,7 +158,6 @@ mod Tests {
 
 		std::fs::write(
 			VSCode.join("land-config.json"),
-
 			"{ \"version\": \"2\", \"profiles\": {} }\n",
 		)
 		.expect("write workspace config");
@@ -168,7 +166,6 @@ mod Tests {
 			Workspace::Fn(Dir.to_str().expect("utf-8 fixture path"))
 				.expect("loads workspace config")
 				.Version,
-
 			"2"
 		);
 

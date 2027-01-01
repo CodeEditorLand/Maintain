@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - Validates the two typed DTO manifest tables without a build:
-//!   - `DeriveDTO::DTO::Manifest::Family::Const` (the Common family table): Schema
-//!     1, unique family names, every family Source exists, Structs is a
+//!   - `DeriveDTO::DTO::Manifest::Family::Const` (the Common family table):
+//!     Schema 1, unique family names, every family Source exists, Structs is a
 //!     non-empty list, every Output (Sky `.d.ts`, Mountain `.rs`) exists, is
 //!     named after the family and is produced by exactly one family.
-//!   - `DeriveDTO::DTO::Manifest::{Mapped, Pending, Allow}::Const` (the Mountain
-//!     classification tables): Schema 1; every Mapped, Pending and Allow row
-//!     names an existing source file, a valid Struct kind (`Struct`/`Enum`),
-//!     non-empty Common/Family/Missing/Owner/Reason fields; paths are unique
-//!     within a section and disjoint across sections; Mapped Mode is `Adapt` or
-//!     `Alias`.
+//!   - `DeriveDTO::DTO::Manifest::{Mapped, Pending, Allow}::Const` (the
+//!     Mountain classification tables): Schema 1; every Mapped, Pending and
+//!     Allow row names an existing source file, a valid Struct kind
+//!     (`Struct`/`Enum`), non-empty Common/Family/Missing/Owner/Reason fields;
+//!     paths are unique within a section and disjoint across sections; Mapped
+//!     Mode is `Adapt` or `Alias`.
 //! - `MUST` collect every problem in a manifest and report all of them
 //!   (Mountain caps at 60 rows plus a bounded sample).
 //! - Derives the canonical Common DTO project from the Rust sources
@@ -36,32 +36,31 @@
 //! - Does not regenerate outputs; freshness is reported as an error row.
 //! - Type shapes are compared through the rendered bytes of the canonical
 //!   domain, not through an independent TypeScript AST walk.
-//! - The manifest tables are typed Rust owned by `DeriveDTO::DTO::Manifest`; the
-//!   checks cover source/output existence and cross-row invariants, not JSON
-//!   shape.
+//! - The manifest tables are typed Rust owned by `DeriveDTO::DTO::Manifest`;
+//!   the checks cover source/output existence and cross-row invariants, not
+//!   JSON shape.
 
 /// Check one typed classification row against the source tree and its
 /// section's uniqueness rules.
 fn Check_Row(
-	Section:&'static str,
+	Section: &'static str,
 
-	Index:usize,
+	Index: usize,
 
-	Path:&str,
+	Path: &str,
 
-	Struct:&str,
+	Struct: &str,
 
-	Extra:&[(&str, &str)],
+	Extra: &[(&str, &str)],
 
-	Root:&Path,
+	Root: &Path,
 
-	Seen:&mut BBTreeSet<String>,
+	Seen: &mut BBTreeSet<String>,
 
-	Path_Owners:&mut BBTreeMap<String, &'static str>,
+	Path_Owners: &mut BBTreeMap<String, &'static str>,
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) {
-
 	let Where = match Path.trim().is_empty() {
 		false => format!("{Section}[{Index}] ({Path})"),
 
@@ -79,12 +78,11 @@ fn Check_Row(
 	}
 
 	if !{
-		let Eliminated:&[&str] = &["Enum", "Struct"];
+		let Eliminated: &[&str] = &["Enum", "Struct"];
 
 		Eliminated
 	}
 	.contains(&Struct)
-
 	{
 		Problems
 			.push(format!("{Where}: Struct '{Struct}' must be Struct or Enum"));
@@ -107,12 +105,11 @@ fn Check_Row(
 		}
 
 		if !{
-			let Eliminated:&[&str] = &["Adapt", "Alias"];
+			let Eliminated: &[&str] = &["Adapt", "Alias"];
 
 			Eliminated
 		}
 		.contains(&Mode)
-
 		{
 			Problems
 				.push(format!("{Where}: Mode '{Mode}' must be Adapt or Alias"));
@@ -125,7 +122,10 @@ fn Check_Row(
 
 	match Path_Owners.entry(Path.to_string()) {
 		bbtree::unsync::bbtree_map::Entry::Occupied(Entry) => {
-			Problems.push(format!("{Where}: path already listed in {}", Entry.get()));
+			Problems.push(format!(
+				"{Where}: path already listed in {}",
+				Entry.get()
+			));
 		},
 
 		bbtree::unsync::bbtree_map::Entry::Vacant(Entry) => {
@@ -136,14 +136,13 @@ fn Check_Row(
 
 /// Check one item's canonical wire names and deserialisation aliases.
 fn Check_Names(
-	Where:&str,
+	Where: &str,
 
-	Entries:&[(String, String, Vec<String>)],
+	Entries: &[(String, String, Vec<String>)],
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) {
-
-	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Canonical: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Rust, Wire, _) in Entries {
 		if Wire.is_empty() {
@@ -159,7 +158,7 @@ fn Check_Names(
 		}
 	}
 
-	let mut Aliases:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Aliases: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Rust, Wire, List) in Entries {
 		for Alias in List {
@@ -195,8 +194,7 @@ fn Check_Names(
 }
 
 /// Run the DTO manifest checks; returns a report.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = Report::Report::New("dto-contracts");
@@ -208,17 +206,17 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		let Schema = ::DeriveDTO::DTO::Manifest::Family_Manifest::Schema;
 
-		let mut Problems:Vec<String> = Vec::new();
+		let mut Problems: Vec<String> = Vec::new();
 
 		if Schema != 1 {
 			Problems.push(format!("Schema must be 1, found {Schema}"));
 		}
 
-		let mut Seen_Names:BBTreeSet<&str> = BBTreeSet::new();
+		let mut Seen_Names: BBTreeSet<&str> = BBTreeSet::new();
 
-		let mut Seen_Outputs:BBTreeMap<&str, &str> = BBTreeMap::new();
+		let mut Seen_Outputs: BBTreeMap<&str, &str> = BBTreeMap::new();
 
-		let mut Output_Count:usize = 0;
+		let mut Output_Count: usize = 0;
 
 		for (Index, Family) in Families.iter().enumerate() {
 			let Where = match Family.Name.trim().is_empty() {
@@ -239,21 +237,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			}
 
 			if Family.Source.trim().is_empty()
-
 				|| !Is_File(&Root.join(Family.Source))
-
 			{
 				Problems.push(format!(
 					"{Where}: Source '{}' does not exist",
-
 					Family.Source
 				));
 			}
 
 			if Family.Structs.is_empty()
-
 				|| Family.Structs.iter().any(|Each| Each.trim().is_empty())
-
 			{
 				Problems.push(format!(
 					"{Where}: Structs must be a non-empty array of names"
@@ -262,7 +255,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			for (Target, Path) in [
 				("Sky", Family.Outputs.Sky),
-
 				("Mountain", Family.Outputs.Mountain),
 			] {
 				Output_Count += 1;
@@ -286,13 +278,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				let Base = Path.rsplit('/').next().unwrap_or("");
 
 				if Base != format!("{}.d.ts", Family.Name)
-
 					&& Base != format!("{}.rs", Family.Name)
-
 				{
 					Problems.push(format!(
 						"{Where}: output {Path} is not named after family '{}'",
-
 						Family.Name
 					));
 				}
@@ -307,10 +296,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Report.Info(
 			"Common DTO inventory",
-
 			&format!(
 				"{} families, {Output_Count} generated outputs",
-
 				Families.len()
 			),
 		);
@@ -333,37 +320,29 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	{
 		let Schema = ::DeriveDTO::DTO::Manifest::Classification::Schema;
 
-		let mut Problems:Vec<String> = Vec::new();
+		let mut Problems: Vec<String> = Vec::new();
 
 		if Schema != 1 {
 			Problems.push(format!("Schema must be 1, found {Schema}"));
 		}
 
-		let mut Path_Owners:BBTreeMap<String, &'static str> = BBTreeMap::new();
+		let mut Path_Owners: BBTreeMap<String, &'static str> = BBTreeMap::new();
 
 		let Mapped = ::DeriveDTO::DTO::Manifest::Mapped::Const;
 
 		{
-			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+			let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 			for (Index, Row) in Mapped.iter().enumerate() {
 				Check_Row(
 					"Mapped",
-
 					Index,
-
 					Row.Path,
-
 					Row.Struct,
-
 					&[("Common", Row.Common), ("Mode", Row.Mode)],
-
 					&Root,
-
 					&mut Seen,
-
 					&mut Path_Owners,
-
 					&mut Problems,
 				);
 			}
@@ -374,32 +353,22 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let Pending = ::DeriveDTO::DTO::Manifest::Pending::Const;
 
 		{
-			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+			let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 			for (Index, Row) in Pending.iter().enumerate() {
 				Check_Row(
 					"Pending",
-
 					Index,
-
 					Row.Path,
-
 					Row.Struct,
-
 					&[
 						("Family", Row.Family),
-
 						("Missing", Row.Missing),
-
 						("Owner", Row.Owner),
 					],
-
 					&Root,
-
 					&mut Seen,
-
 					&mut Path_Owners,
-
 					&mut Problems,
 				);
 			}
@@ -410,26 +379,18 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		let Allow = ::DeriveDTO::DTO::Manifest::Allow::Const;
 
 		{
-			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+			let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 			for (Index, Row) in Allow.iter().enumerate() {
 				Check_Row(
 					"Allow",
-
 					Index,
-
 					Row.Path,
-
 					Row.Struct,
-
 					&[("Reason", Row.Reason)],
-
 					&Root,
-
 					&mut Seen,
-
 					&mut Path_Owners,
-
 					&mut Problems,
 				);
 			}
@@ -451,12 +412,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Problems.len() > 60 {
 				Report.Error(
 					"Mountain DTO manifest",
-
 					&format!(
 						"… +{} more: {}",
-
 						Problems.len() - 60,
-
 						Sample(&Problems[60..], 8)
 					),
 				);
@@ -472,11 +430,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 
 		Ok(Project) => {
-			let mut Problems:Vec<String> = Vec::new();
+			let mut Problems: Vec<String> = Vec::new();
 
-			let mut Fields:usize = 0;
+			let mut Fields: usize = 0;
 
-			let mut Variants:usize = 0;
+			let mut Variants: usize = 0;
 
 			for Family in &Project.Families {
 				for Item in &Family.Items {
@@ -550,10 +508,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			Report.Info(
 				"Common DTO contract",
-
 				&format!(
 					"{} families, {Fields} struct fields, {Variants} enum variants",
-
 					Project.Families.len()
 				),
 			);
@@ -561,7 +517,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			if Problems.is_empty() {
 				Report.Pass(
 					"Common DTO wire names and serde aliases are unique and well-formed",
-
 					"",
 				);
 			} else {
@@ -572,12 +527,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if Problems.len() > 60 {
 					Report.Error(
 						"Common DTO contract",
-
 						&format!(
 							"… +{} more: {}",
-
 							Problems.len() - 60,
-
 							Sample(&Problems[60..], 8)
 						),
 					);
@@ -588,12 +540,10 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 			match Hosted::Derivation::Machine::New()
 				.Derive::<::CodegenDTO::Derivation::DTO::Domain>(&Input)
-
 			{
 				Err(Why) => {
 					Report.Error(
 						"check generated DTO freshness",
-
 						&Why.to_string(),
 					);
 				},
@@ -648,7 +598,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 						for Finding in Findings {
 							Report.Error(
 								"Generated DTO output is stale or missing",
-
 								&Finding.Detail,
 							);
 						}
@@ -664,7 +613,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{
 	Options,
 	Report,

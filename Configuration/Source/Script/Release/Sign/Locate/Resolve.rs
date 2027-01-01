@@ -1,8 +1,7 @@
 //! # Script::Release::Sign::Locate::Resolve: Resolve a configured path against the Mountain directory when relative.
 
 /// Resolve a configured path against the Mountain directory when relative.
-pub(crate) fn Fn(Mountain:&Path, Configured:&str) -> PathBuf {
-
+pub(crate) fn Fn(Mountain: &Path, Configured: &str) -> PathBuf {
 	let Path = Path::new(Configured);
 
 	match Path.is_absolute() {
@@ -12,7 +11,4 @@ pub(crate) fn Fn(Mountain:&Path, Configured:&str) -> PathBuf {
 	}
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};

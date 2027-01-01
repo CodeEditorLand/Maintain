@@ -34,8 +34,7 @@
 //!   per-row source hashes remain authoritative.
 
 /// Read-only fact freshness validator.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let Report = ::Facts::Check::Fn(&Root, true);
@@ -59,12 +58,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		Out.Error(
 			"regenerate",
-
 			&format!(
 				"facts are stale ({} problem(s)); regenerate: {}",
-
 				Report.Problems.len(),
-
 				::Generator::Fact::Regen_Instruction()
 			),
 		);
@@ -80,9 +76,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// `Commands.rs` must equal a fresh emit from the current command store rows.
-fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
-
-	const Relative:&str =
+fn Commands_Table(Root: &std::path::Path, Out: &mut Report::Report) {
+	const Relative: &str =
 		"Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
 	let Facts = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -94,24 +89,19 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let At = Root.join(Relative);
 
-	let Rendered =
-		match ::MountainComposition::Fact::Commands::Fn::Fn(
-			&Facts,
-		) {
-			Ok(Text) => Text,
+	let Rendered = match ::MountainComposition::Fact::Commands::Fn::Fn(&Facts) {
+		Ok(Text) => Text,
 
-			Err(Why) => {
-				Out.Error("commands-table", &Why);
+		Err(Why) => {
+			Out.Error("commands-table", &Why);
 
-				return;
-			},
-		};
+			return;
+		},
+	};
 
 	let Expected = match Eliminate::Stage::Emit::Form::Fn(
 		&At,
-
 		&Rendered,
-
 		::MountainComposition::Fact::Commands::Producer,
 	) {
 		Ok(Text) => Text,
@@ -119,7 +109,6 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Err(Why) => {
 			Out.Error(
 				"commands-table",
-
 				&format!("cannot form the fresh commands table: {Why:?}"),
 			);
 
@@ -131,7 +120,6 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(Actual) if Actual.as_ref() == Expected.as_str() => {
 			Out.Pass(
 				"commands-table",
-
 				"Commands.rs equals a fresh emit from the command table in Knowledge.redb",
 			)
 		},
@@ -139,7 +127,6 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		Ok(_) => {
 			Out.Error(
 				"commands-table",
-
 				&format!(
 					"{Relative} differs from the current command facts (missing \
 				 and stale command ids); regenerate: Maintain Facts; Maintain \
@@ -157,8 +144,10 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 /// `ContributionRegistry.rs` and `ContributionRegistry.ts` must equal a fresh
 /// derivation from the current contribution, command, menu, keybinding and
 /// route rows in `Target/Knowledge.redb`.
-fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
-
+fn Check_Contribution_Registry(
+	Root: &std::path::Path,
+	Out: &mut Report::Report,
+) {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store.is_file() {
@@ -172,7 +161,6 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 		Err(Why) => {
 			Out.Error(
 				"contribution-registry",
-
 				&format!(
 					"cannot read the contribution fact from Knowledge.redb: \
 					 {Why}"
@@ -183,13 +171,13 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let Read = |Relative:&str| -> Result<std::sync::Arc<str>, String> {
+	let Read = |Relative: &str| -> Result<std::sync::Arc<str>, String> {
 		Hosted::Scan::File::Text(&Root.join(Relative))
 			.map_err(|Why| format!("{Relative}: {Why}"))
 	};
 
 	let Rust_Committed = match Read({
-		let Eliminated:&str =
+		let Eliminated: &str =
 			Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
 		Eliminated
@@ -219,17 +207,13 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	match Rest::Fact::Upstream::Contribution::Projection::Check(
 		&Store,
-
 		&Contributions,
-
 		&Rust_Committed,
-
 		&TypeScript_Committed,
 	) {
 		Ok(()) => {
 			Out.Pass(
 				"contribution-registry",
-
 				"ContributionRegistry.rs and ContributionRegistry.ts equal a \
 				 fresh derivation from the current contribution, command, \
 				 menu, keybinding and route rows",
@@ -242,8 +226,7 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// `ConfigurationModel.rs` must equal a fresh derivation from the current
 /// contribution rows in `Target/Knowledge.redb`.
-fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
-
+fn Check_Configuration_Model(Root: &std::path::Path, Out: &mut Report::Report) {
 	let Relative =
 		Rest::Fact::Upstream::Contribution::ConfigurationModel::Artifact_Path;
 
@@ -260,7 +243,6 @@ fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
 		Err(Why) => {
 			Out.Error(
 				"configuration-model",
-
 				&format!(
 					"cannot read the contribution fact from Knowledge.redb: \
 					 {Why}"
@@ -283,13 +265,11 @@ fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	match Rest::Fact::Upstream::Contribution::ConfigurationModel::Check(
 		&Contributions,
-
 		&Committed,
 	) {
 		Ok(()) => {
 			Out.Pass(
 				"configuration-model",
-
 				"ConfigurationModel.rs equals a fresh derivation from the \
 				 current contribution rows",
 			)
@@ -309,7 +289,6 @@ mod Tests {
 	fn Contribution_Registry_Accepts_Fresh_Artifacts_And_Refuses_Stale() {
 		let Root = std::env::temp_dir().join(format!(
 			"land-validate-facts-contribution-{}",
-
 			std::process::id()
 		));
 
@@ -338,61 +317,53 @@ mod Tests {
 
 		Store::Contract::Command::Write(
 			&Store,
-
 			&[Store::Contract::Command::Type {
-				ID:String::from("publisher.sample.run"),
-				Module:String::from("vs/sample/run.ts"),
-				Line:Some(10),
-				SourceSHA256:Some(String::from("00")),
-				Side:String::from("browser"),
-				Derivation:String::from("oxc:toAction"),
+				ID: String::from("publisher.sample.run"),
+				Module: String::from("vs/sample/run.ts"),
+				Line: Some(10),
+				SourceSHA256: Some(String::from("00")),
+				Side: String::from("browser"),
+				Derivation: String::from("oxc:toAction"),
 			}],
 		)
 		.expect("seed commands");
 
 		Store::Inventory::Menu::Write(
 			&Store,
-
 			&[Store::Inventory::Menu::Type {
-				Command:String::from("publisher.sample.run"),
-				Group:String::from("1_run"),
-				When:String::from("editorTextFocus"),
-				Module:String::from("vs/sample/run.ts"),
-				Line:Some(30),
+				Command: String::from("publisher.sample.run"),
+				Group: String::from("1_run"),
+				When: String::from("editorTextFocus"),
+				Module: String::from("vs/sample/run.ts"),
+				Line: Some(30),
 			}],
 		)
 		.expect("seed menus");
 
 		Store::Inventory::Keybinding::Write(
 			&Store,
-
 			&[Store::Inventory::Keybinding::Type {
-				Command:String::from("publisher.sample.run"),
-				Key:String::from("ctrl+shift+r"),
-				When:String::from("editorTextFocus"),
-				Platform:String::new(),
-				Module:String::from("vs/sample/run.ts"),
-				Line:Some(31),
+				Command: String::from("publisher.sample.run"),
+				Key: String::from("ctrl+shift+r"),
+				When: String::from("editorTextFocus"),
+				Platform: String::new(),
+				Module: String::from("vs/sample/run.ts"),
+				Line: Some(31),
 			}],
 		)
 		.expect("seed keybindings");
 
 		Rest::Fact::Upstream::Contribution::Projection::Write(
 			&Root.join("Element/Mountain/Configuration/Generated"),
-
 			&Root.join("Element/Sky/Source/Generated"),
-
 			&Store,
-
 			&Contributions,
 		)
 		.expect("write fresh contribution registry");
 
 		Rest::Fact::Upstream::Contribution::ConfigurationModel::Write(
 			&Root.join("Element/Mountain/Configuration/Generated"),
-
 			&Store,
-
 			&Contributions,
 		)
 		.expect("write fresh configuration model");
@@ -440,7 +411,6 @@ mod Tests {
 
 		assert!(
 			!Stale_Model.Ok(false),
-
 			"a stale configuration model must fail the gate"
 		);
 

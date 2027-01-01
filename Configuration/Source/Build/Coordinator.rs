@@ -24,9 +24,8 @@
 //!   when `Operations` settles that stage (`Command::Completed`), the owner
 //!   records the settlement and starts the next stage. Stage bodies run on
 //!   `Hosted::Execution::Spawn::Blocking` (`Lane::Background`), never on the
-//!   actor task. A stage failure
-//!   stops the run, preserves the stage's error message verbatim and marks
-//!   every later stage `Skipped`.
+//!   actor task. A stage failure stops the run, preserves the stage's error
+//!   message verbatim and marks every later stage `Skipped`.
 //! - Every admitted stage is a `Reactor::Operation::Operations` entry with a
 //!   generational `RequestKey` and a total deadline (`Stage_Spec::Timeout`,
 //!   falling back to `Options::Timeout`). `Options::Max_In_Flight` bounds the
@@ -85,13 +84,13 @@
 //!   build/regenerate/watch stages and their report. `Stage_Kind` does not
 //!   derive labels or order from either: Export hook kinds map from the eight
 //!   hooks owned by `Store::Workflow::Procedure::Export_Handlers::Const` via
-//!   `From_Hook`; Legacy kinds map from `Build::Order::Pipeline::Legacy`
-//!   stage ids via `From_Legacy_Stage` while the order still comes from
-//!   `Build::Order::Stages`; `Facts` is a coordinator-only read-only
-//!   lifecycle kind and `Named` carries unknown/future steps. Labels
-//!   (`As_Str`) are coordinator ledger, plan-key and report labels: overlap
-//!   with Order stage ids and the semantic `facts` label is spelling-only,
-//!   never shared identity, and labels are never passed to
+//!   `From_Hook`; Legacy kinds map from `Build::Order::Pipeline::Legacy` stage
+//!   ids via `From_Legacy_Stage` while the order still comes from
+//!   `Build::Order::Stages`; `Facts` is a coordinator-only read-only lifecycle
+//!   kind and `Named` carries unknown/future steps. Labels (`As_Str`) are
+//!   coordinator ledger, plan-key and report labels: overlap with Order stage
+//!   ids and the semantic `facts` label is spelling-only, never shared
+//!   identity, and labels are never passed to
 //!   `Build::Pipeline::Stage::From_ID`. Coordinator `Report` / `Stage_View` /
 //!   `Record` / `Event` / `Snapshot` are the lifecycle reporting contract;
 //!   `Build::Order::Graph` and `Build::Pipeline::Report` remain the reporting
@@ -131,10 +130,10 @@
 //!   through a private error slot; only coordinator-generated refusals (cancel,
 //!   timeout, invalidation, admission) surface as `Enum::Refused`. `Run_Export`
 //!   already returns `String` errors, so its error text is unchanged.
-//! - `MountainComposition::Pipeline::Run` (the build-script emitter
-//!   sequence with heterogeneous closures over a shared mutable `Directives`)
-//!   is not wired here; it remains synchronous with its existing `Trace`
-//!   timing. A future slice can express its ordered steps as a `Plan` of
+//! - `MountainComposition::Pipeline::Run` (the build-script emitter sequence
+//!   with heterogeneous closures over a shared mutable `Directives`) is not
+//!   wired here; it remains synchronous with its existing `Trace` timing. A
+//!   future slice can express its ordered steps as a `Plan` of
 //!   `Stage_Kind::Named` stages with a runner that owns the shared state.
 //! - The session admits one build run at a time because a build holds the store
 //!   lock and mutates guarded files; parallel stage execution is deliberately
@@ -144,21 +143,13 @@ use std::{
 	sync::{
 		Arc,
 		Mutex,
-		atomic::{
-			AtomicBool,
-			Ordering,
-		},
+		atomic::{AtomicBool, Ordering},
 	},
 	time::Duration,
 };
 
 use ::Reactor::{
-	Actor::{
-		Outbox,
-		Proactor as ProactorTrait,
-		ReactorHandle,
-		spawn,
-	},
+	Actor::{Outbox, Proactor as ProactorTrait, ReactorHandle, spawn},
 	Completion,
 	Latest,
 	Operations,
@@ -167,7 +158,6 @@ use ::Reactor::{
 	Ring,
 	SubmitError,
 };
-
 use tokio::sync::oneshot;
 
 /// The typed kind of one build stage in a coordinator plan. This is the
@@ -176,7 +166,6 @@ use tokio::sync::oneshot;
 /// those owners only in spelling (see the module contract).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Stage_Kind {
-
 	/// Resolve the profile, route, environment and decision rows.
 	Resolve,
 
@@ -219,7 +208,6 @@ pub enum Stage_Kind {
 }
 
 impl Stage_Kind {
-
 	/// The coordinator lifecycle spelling used in ledger rows, plan keys and
 	/// reports; not a `Build::Order` stage id or `Build::Pipeline::Stage` id
 	/// (label overlap is spelling-only; see the module contract).
@@ -257,7 +245,7 @@ impl Stage_Kind {
 	/// `Store::Workflow::Procedure::Export_Handlers::Const` to its coordinator
 	/// lifecycle kind; `None` when the name is not one of the eight export
 	/// hooks (for example `facts`, `extract-facts`, or a legacy stage id).
-	pub fn From_Hook(Hook:&str) -> Option<Self> {
+	pub fn From_Hook(Hook: &str) -> Option<Self> {
 		if !Store::Workflow::Procedure::Export_Handlers::Const.contains(&Hook) {
 			return None;
 		}
@@ -287,7 +275,7 @@ impl Stage_Kind {
 	/// lifecycle kind; `None` for Export stages, hooks, semantic Pipeline stage
 	/// ids and unknown names. `Run_Legacy` maps the ordered `Build::Order`
 	/// stages through this helper; the order itself is never duplicated here.
-	pub fn From_Legacy_Stage(ID:&str) -> Option<Self> {
+	pub fn From_Legacy_Stage(ID: &str) -> Option<Self> {
 		if ID == crate::Build::Order::Stage_Prepare {
 			Some(Stage_Kind::Prepare)
 		} else if ID == crate::Build::Order::Stage_Execute {
@@ -306,7 +294,6 @@ impl Stage_Kind {
 	pub fn Is_Read_Only(&self) -> bool {
 		matches!(
 			self,
-
 			Stage_Kind::Resolve
 				| Stage_Kind::Facts
 				| Stage_Kind::Derive
@@ -320,24 +307,22 @@ impl Stage_Kind {
 /// a short label) and an optional per-stage deadline override.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stage_Spec {
+	pub Kind: Stage_Kind,
 
-	pub Kind:Stage_Kind,
-
-	pub Name:String,
+	pub Name: String,
 
 	/// Per-stage deadline; `None` uses `Options::Timeout`.
-	pub Timeout:Option<Duration>,
+	pub Timeout: Option<Duration>,
 }
 
 impl Stage_Spec {
-
 	/// Build one stage row with the session deadline.
-	pub fn New(Kind:Stage_Kind, Name:impl Into<String>) -> Self {
-		Stage_Spec { Kind, Name:Name.into(), Timeout:None }
+	pub fn New(Kind: Stage_Kind, Name: impl Into<String>) -> Self {
+		Stage_Spec { Kind, Name: Name.into(), Timeout: None }
 	}
 
 	/// Set this stage's own deadline.
-	pub fn With_Timeout(mut self, Timeout:Duration) -> Self {
+	pub fn With_Timeout(mut self, Timeout: Duration) -> Self {
 		self.Timeout = Some(Timeout);
 
 		self
@@ -349,35 +334,30 @@ impl Stage_Spec {
 /// this type only fingerprints the `Stage_Kind`/name/timeout rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plan {
-
-	pub Stages:Vec<Stage_Spec>,
+	pub Stages: Vec<Stage_Spec>,
 }
 
 impl Plan {
-
 	/// Build a plan from ordered stage rows.
-	pub fn New(Stages:Vec<Stage_Spec>) -> Self { Plan { Stages } }
+	pub fn New(Stages: Vec<Stage_Spec>) -> Self { Plan { Stages } }
 
 	/// Build a one-stage plan.
-	pub fn Single(Kind:Stage_Kind, Name:impl Into<String>) -> Self {
-		Plan { Stages:vec![Stage_Spec::New(Kind, Name)] }
+	pub fn Single(Kind: Stage_Kind, Name: impl Into<String>) -> Self {
+		Plan { Stages: vec![Stage_Spec::New(Kind, Name)] }
 	}
 
 	/// Stable fingerprint of the plan's ordered stages; identical plans share
 	/// one live run through single-flight.
 	pub fn Key(&self) -> String {
 		{
-			let Eliminated:Vec<String> = self
+			let Eliminated: Vec<String> = self
 				.Stages
 				.iter()
 				.map(|Each| {
 					format!(
 						"{}:{}:{:?}",
-
 						Each.Kind.As_Str(),
-
 						Each.Name,
-
 						Each.Timeout
 					)
 				})
@@ -397,7 +377,6 @@ impl Plan {
 /// Whether a run may write (a real build) or must stay read-only (a check).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Run_Mode {
-
 	/// A real build run; stage bodies may write.
 	Build,
 
@@ -410,12 +389,10 @@ pub enum Run_Mode {
 /// body through `Invocation::Token`.
 #[derive(Clone, Debug, Default)]
 pub struct Cancel_Token {
-
-	Flag:Arc<AtomicBool>,
+	Flag: Arc<AtomicBool>,
 }
 
 impl Cancel_Token {
-
 	/// A fresh, uncancelled token.
 	pub fn New() -> Self { Cancel_Token::default() }
 
@@ -429,20 +406,19 @@ impl Cancel_Token {
 /// One stage invocation handed to the runner on its blocking worker thread.
 #[derive(Clone)]
 pub struct Invocation {
+	pub Run: u64,
 
-	pub Run:u64,
+	pub Generation: u64,
 
-	pub Generation:u64,
+	pub Plan: Arc<Plan>,
 
-	pub Plan:Arc<Plan>,
+	pub Index: usize,
 
-	pub Index:usize,
+	pub Stage: Stage_Spec,
 
-	pub Stage:Stage_Spec,
+	pub Mode: Run_Mode,
 
-	pub Mode:Run_Mode,
-
-	pub Token:Cancel_Token,
+	pub Token: Cancel_Token,
 }
 
 /// A stage body: run one stage invocation on a blocking worker thread and
@@ -453,46 +429,43 @@ pub type Runner =
 /// Bounds, deadline and ledger capacity of one coordinator session.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Bounded command mailbox of the session actor (clamped `1..=4096`).
-	pub Capacity:usize,
+	pub Capacity: usize,
 
 	/// Bounded completion mailbox of the forwarding proactor (clamped
 	/// `1..=4096`).
-	pub Completion_Capacity:usize,
+	pub Completion_Capacity: usize,
 
 	/// Maximum admitted stage operations holding an `Operations` permit
 	/// (clamped `1..=64`).
-	pub Max_In_Flight:usize,
+	pub Max_In_Flight: usize,
 
 	/// Default per-stage deadline when `Stage_Spec::Timeout` is `None` (six
 	/// hours; a cold release build can exceed one hour).
-	pub Timeout:Duration,
+	pub Timeout: Duration,
 
 	/// Bounded outcome ledger capacity (`0..=1024`; zero retains nothing and
 	/// counts every record as dropped).
-	pub Ledger:usize,
+	pub Ledger: usize,
 }
 
 impl Default for Options {
-
 	fn default() -> Self {
 		Options {
-			Capacity:64,
+			Capacity: 64,
 
-			Completion_Capacity:64,
+			Completion_Capacity: 64,
 
-			Max_In_Flight:1,
+			Max_In_Flight: 1,
 
-			Timeout:Duration::from_secs(6 * 3600),
+			Timeout: Duration::from_secs(6 * 3600),
 
-			Ledger:64,
+			Ledger: 64,
 		}
 	}
 }
 
 impl Options {
-
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -510,50 +483,48 @@ impl Options {
 /// Lifecycle counters of one session, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
+	pub Runs_Submitted: u64,
 
-	pub Runs_Submitted:u64,
+	pub Runs_Completed: u64,
 
-	pub Runs_Completed:u64,
+	pub Runs_Failed: u64,
 
-	pub Runs_Failed:u64,
+	pub Runs_Cancelled: u64,
 
-	pub Runs_Cancelled:u64,
+	pub Runs_Timed_Out: u64,
 
-	pub Runs_Timed_Out:u64,
+	pub Runs_Invalidated: u64,
 
-	pub Runs_Invalidated:u64,
+	pub Stages_Started: u64,
 
-	pub Stages_Started:u64,
+	pub Stages_Completed: u64,
 
-	pub Stages_Completed:u64,
+	pub Stages_Failed: u64,
 
-	pub Stages_Failed:u64,
+	pub Stages_Cancelled: u64,
 
-	pub Stages_Cancelled:u64,
+	pub Stages_Timed_Out: u64,
 
-	pub Stages_Timed_Out:u64,
+	pub Stages_Invalidated: u64,
 
-	pub Stages_Invalidated:u64,
-
-	pub Stages_Skipped:u64,
+	pub Stages_Skipped: u64,
 
 	/// Duplicate runs that joined an existing in-flight run with the same plan
 	/// key in the same generation.
-	pub Coalesced:u64,
+	pub Coalesced: u64,
 
 	/// Admissions refused because the session was busy, closed, at capacity or
 	/// asked to run a writing stage in `Run_Mode::Check`.
-	pub Rejected:u64,
+	pub Rejected: u64,
 
 	/// Completions ignored because their operation key or generation was no
 	/// longer live.
-	pub Stale:u64,
+	pub Stale: u64,
 }
 
 /// What one ledger row describes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Scope {
-
 	/// One stage settlement.
 	Stage,
 
@@ -567,7 +538,6 @@ pub enum Record_Scope {
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
-
 	/// The stage or run completed successfully.
 	Completed,
 
@@ -594,121 +564,118 @@ pub enum Record_Kind {
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
+	pub Run: u64,
 
-	pub Run:u64,
+	pub Generation: u64,
 
-	pub Generation:u64,
+	pub Plan_Key: String,
 
-	pub Plan_Key:String,
+	pub Scope: Record_Scope,
 
-	pub Scope:Record_Scope,
+	pub Stage: Option<Stage_Kind>,
 
-	pub Stage:Option<Stage_Kind>,
+	pub Index: Option<usize>,
 
-	pub Index:Option<usize>,
+	pub Name: String,
 
-	pub Name:String,
+	pub Op: Option<RequestKey>,
 
-	pub Op:Option<RequestKey>,
+	pub Outcome: Record_Kind,
 
-	pub Outcome:Record_Kind,
+	pub Detail: Option<String>,
 
-	pub Detail:Option<String>,
-
-	pub Duration_Ms:u64,
+	pub Duration_Ms: u64,
 }
 
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	Run_Started {
-		Run:u64,
+		Run: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Plan_Key:String,
+		Plan_Key: String,
 
-		Stages:Vec<Stage_Kind>,
+		Stages: Vec<Stage_Kind>,
 	},
 
 	Stage_Started {
-		Run:u64,
+		Run: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Index:usize,
+		Index: usize,
 
-		Kind:Stage_Kind,
+		Kind: Stage_Kind,
 
-		Name:String,
+		Name: String,
 
-		Op:RequestKey,
+		Op: RequestKey,
 	},
 
 	Stage_Settled {
-		Run:u64,
+		Run: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Index:usize,
+		Index: usize,
 
-		Kind:Stage_Kind,
+		Kind: Stage_Kind,
 
-		Name:String,
+		Name: String,
 
-		Op:Option<RequestKey>,
+		Op: Option<RequestKey>,
 
-		Outcome:Record_Kind,
+		Outcome: Record_Kind,
 
-		Duration_Ms:u64,
+		Duration_Ms: u64,
 
-		Detail:Option<String>,
+		Detail: Option<String>,
 	},
 
 	Run_Settled {
-		Run:u64,
+		Run: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Outcome:Run_Outcome,
+		Outcome: Run_Outcome,
 
-		Duration_Ms:u64,
+		Duration_Ms: u64,
 
-		Message:Option<String>,
+		Message: Option<String>,
 	},
 
 	Coalesced {
-		Run:u64,
+		Run: u64,
 
-		Plan_Key:String,
+		Plan_Key: String,
 	},
 
 	Rejected {
-		Plan_Key:String,
+		Plan_Key: String,
 
-		Reason:Reject_Reason,
+		Reason: Reject_Reason,
 	},
 
 	Stale {
-		Op:RequestKey,
+		Op: RequestKey,
 	},
 
 	Invalidated {
-		Generation:u64,
+		Generation: u64,
 
-		Superseded:bool,
+		Superseded: bool,
 	},
 
 	Shutdown {
-		Cancelled:bool,
+		Cancelled: bool,
 	},
 }
 
 /// Why an admission was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reject_Reason {
-
 	/// Another plan is active in this session.
 	Busy,
 
@@ -725,7 +692,6 @@ pub enum Reject_Reason {
 /// The lifecycle state of one stage inside a run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage_State {
-
 	Pending,
 
 	Running,
@@ -746,7 +712,6 @@ pub enum Stage_State {
 }
 
 impl Stage_State {
-
 	/// Whether the stage reached a final state.
 	pub fn Is_Terminal(self) -> bool {
 		!matches!(self, Stage_State::Pending | Stage_State::Running)
@@ -756,7 +721,6 @@ impl Stage_State {
 /// The outcome of one run as a whole.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Run_Outcome {
-
 	Running,
 
 	Completed,
@@ -773,7 +737,6 @@ pub enum Run_Outcome {
 /// Closed error vocabulary returned by `Handle::Run*`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error_Kind {
-
 	/// A stage body returned an error.
 	Failed,
 
@@ -802,40 +765,37 @@ pub enum Error_Kind {
 /// Why a run request did not complete successfully.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Run_Error {
+	pub Kind: Error_Kind,
 
-	pub Kind:Error_Kind,
+	pub Stage: Option<Stage_Kind>,
 
-	pub Stage:Option<Stage_Kind>,
-
-	pub Message:String,
+	pub Message: String,
 }
 
 impl Run_Error {
-
 	fn Closed() -> Self {
 		Run_Error {
-			Kind:Error_Kind::Closed,
+			Kind: Error_Kind::Closed,
 
-			Stage:None,
+			Stage: None,
 
-			Message:String::from("build coordinator is shut down"),
+			Message: String::from("build coordinator is shut down"),
 		}
 	}
 
 	fn Dropped() -> Self {
 		Run_Error {
-			Kind:Error_Kind::Closed,
+			Kind: Error_Kind::Closed,
 
-			Stage:None,
+			Stage: None,
 
-			Message:String::from("build coordinator dropped the request"),
+			Message: String::from("build coordinator dropped the request"),
 		}
 	}
 }
 
 impl std::fmt::Display for Run_Error {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter.write_str(&self.Message)
 	}
 }
@@ -846,74 +806,71 @@ impl std::fmt::Display for Run_Error {
 /// Export).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stage_View {
+	pub Index: usize,
 
-	pub Index:usize,
+	pub Kind: Stage_Kind,
 
-	pub Kind:Stage_Kind,
+	pub Name: String,
 
-	pub Name:String,
-
-	pub State:Stage_State,
+	pub State: Stage_State,
 
 	/// The generational operation key once the stage started; `None` while
 	/// pending or skipped.
-	pub Op:Option<RequestKey>,
+	pub Op: Option<RequestKey>,
 
-	pub Detail:Option<String>,
+	pub Detail: Option<String>,
 
-	pub Duration_Ms:Option<u64>,
+	pub Duration_Ms: Option<u64>,
 }
 
 /// One run as seen through `Handle::Snapshot()` / `Handle::Subscribe()`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Run_View {
+	pub Run: u64,
 
-	pub Run:u64,
+	pub Generation: u64,
 
-	pub Generation:u64,
+	pub Plan_Key: String,
 
-	pub Plan_Key:String,
-
-	pub Outcome:Run_Outcome,
+	pub Outcome: Run_Outcome,
 
 	/// The current stage index while running; `None` after settlement.
-	pub Current:Option<usize>,
+	pub Current: Option<usize>,
 
-	pub Stages:Vec<Stage_View>,
+	pub Stages: Vec<Stage_View>,
 
 	/// Number of callers coalesced onto this run, including the first.
-	pub Waiters:usize,
+	pub Waiters: usize,
 
-	pub Duration_Ms:u64,
+	pub Duration_Ms: u64,
 
-	pub Message:Option<String>,
+	pub Message: Option<String>,
 }
 
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
-
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// The live run, when one is active.
-	pub Active:Option<Run_View>,
+	pub Active: Option<Run_View>,
 
 	/// The most recently settled run, kept for post-run inspection.
-	pub Last:Option<Run_View>,
+	pub Last: Option<Run_View>,
 
-	pub Closed:bool,
+	pub Closed: bool,
 
-	pub Counters:Counters,
+	pub Counters: Counters,
 
 	/// Retained ledger rows, oldest first.
-	pub Ledger:Vec<Record>,
+	pub Ledger: Vec<Record>,
 
 	/// Cumulative ledger evictions.
-	pub Ledger_Dropped:u64,
+	pub Ledger_Dropped: u64,
 
 	/// `Operations::metrics()` while the runtime is alive; `None` after
 	/// shutdown.
-	pub Runtime:Option<::Reactor::MetricsSnapshot>,
+	pub Runtime: Option<::Reactor::MetricsSnapshot>,
 }
 
 /// The typed result of one completed run: the coordinator lifecycle reporting
@@ -923,45 +880,43 @@ pub struct Snapshot {
 /// second JSON/wire format.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
+	pub Run: u64,
 
-	pub Run:u64,
+	pub Generation: u64,
 
-	pub Generation:u64,
+	pub Plan_Key: String,
 
-	pub Plan_Key:String,
+	pub Outcome: Run_Outcome,
 
-	pub Outcome:Run_Outcome,
+	pub Stages: Vec<Stage_View>,
 
-	pub Stages:Vec<Stage_View>,
-
-	pub Duration_Ms:u64,
+	pub Duration_Ms: u64,
 }
 
 /// Typed commands accepted by the session actor.
 pub enum Command {
-
 	Run {
-		Plan:Arc<Plan>,
+		Plan: Arc<Plan>,
 
-		Key:String,
+		Key: String,
 
-		Mode:Run_Mode,
+		Mode: Run_Mode,
 
-		Reply:oneshot::Sender<Result<Report, Run_Error>>,
+		Reply: oneshot::Sender<Result<Report, Run_Error>>,
 	},
 
 	Cancel {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Reply:oneshot::Sender<bool>,
+		Reply: oneshot::Sender<bool>,
 	},
 
 	Cancel_All {
-		Reply:oneshot::Sender<usize>,
+		Reply: oneshot::Sender<usize>,
 	},
 
 	Invalidate {
-		Reply:oneshot::Sender<u64>,
+		Reply: oneshot::Sender<u64>,
 	},
 
 	/// Internal completion routed from the forwarding proactor.
@@ -973,47 +928,45 @@ pub enum Command {
 
 /// One active run owned by the session actor.
 struct Run_State {
+	Run: u64,
 
-	Run:u64,
+	Generation: u64,
 
-	Generation:u64,
+	Plan_Key: String,
 
-	Plan_Key:String,
+	Plan: Arc<Plan>,
 
-	Plan:Arc<Plan>,
+	Mode: Run_Mode,
 
-	Mode:Run_Mode,
+	Token: Cancel_Token,
 
-	Token:Cancel_Token,
+	Stages: Vec<Stage_State>,
 
-	Stages:Vec<Stage_State>,
+	Ops: Vec<Option<RequestKey>>,
 
-	Ops:Vec<Option<RequestKey>>,
+	Details: Vec<Option<String>>,
 
-	Details:Vec<Option<String>>,
+	Durations: Vec<Option<u64>>,
 
-	Durations:Vec<Option<u64>>,
+	Current: usize,
 
-	Current:usize,
+	Current_Op: Option<RequestKey>,
 
-	Current_Op:Option<RequestKey>,
+	Stage_Started: Option<Duration>,
 
-	Stage_Started:Option<Duration>,
+	Started: Duration,
 
-	Started:Duration,
+	Outcome: Run_Outcome,
 
-	Outcome:Run_Outcome,
+	Message: Option<String>,
 
-	Message:Option<String>,
-
-	Waiters:Vec<oneshot::Sender<Result<Report, Run_Error>>>,
+	Waiters: Vec<oneshot::Sender<Result<Report, Run_Error>>>,
 }
 
 impl Run_State {
-
 	/// Project the owned state into an immutable view.
-	fn View(&self, Now:Duration) -> Run_View {
-		let Stages:Vec<Stage_View> = self
+	fn View(&self, Now: Duration) -> Run_View {
+		let Stages: Vec<Stage_View> = self
 			.Plan
 			.Stages
 			.iter()
@@ -1021,26 +974,26 @@ impl Run_State {
 			.map(|(Index, Spec)| {
 				Stage_View {
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
-					State:self.Stages[Index],
-					Op:self.Ops[Index],
-					Detail:self.Details[Index].clone(),
-					Duration_Ms:self.Durations[Index],
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
+					State: self.Stages[Index],
+					Op: self.Ops[Index],
+					Detail: self.Details[Index].clone(),
+					Duration_Ms: self.Durations[Index],
 				}
 			})
 			.collect();
 
 		Run_View {
-			Run:self.Run,
+			Run: self.Run,
 
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Plan_Key:self.Plan_Key.clone(),
+			Plan_Key: self.Plan_Key.clone(),
 
-			Outcome:self.Outcome,
+			Outcome: self.Outcome,
 
-			Current:match self.Outcome {
+			Current: match self.Outcome {
 				Run_Outcome::Running => Some(self.Current),
 
 				_ => None,
@@ -1048,11 +1001,11 @@ impl Run_State {
 
 			Stages,
 
-			Waiters:self.Waiters.len(),
+			Waiters: self.Waiters.len(),
 
-			Duration_Ms:Now.saturating_sub(self.Started).as_millis() as u64,
+			Duration_Ms: Now.saturating_sub(self.Started).as_millis() as u64,
 
-			Message:self.Message.clone(),
+			Message: self.Message.clone(),
 		}
 	}
 }
@@ -1060,16 +1013,14 @@ impl Run_State {
 type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 
 fn Slot_Lock(
-	Slot:&Mutex<Option<ReactorHandle<Command>>>,
+	Slot: &Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
-
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
 /// Mark every still-pending stage from `From` onward `Skipped` and return how
 /// many were marked.
-fn Mark_Skipped(Active:&mut Run_State, From:usize) -> u64 {
-
+fn Mark_Skipped(Active: &mut Run_State, From: usize) -> u64 {
 	let mut Count = 0u64;
 
 	for Index in From..Active.Stages.len() {
@@ -1087,7 +1038,6 @@ fn Mark_Skipped(Active:&mut Run_State, From:usize) -> u64 {
 struct Forward;
 
 impl ProactorTrait for Forward {
-
 	type Completion = Completion<String, String>;
 
 	type Event = Completion<String, String>;
@@ -1095,9 +1045,9 @@ impl ProactorTrait for Forward {
 	fn completed(
 		&mut self,
 
-		Completion:Self::Completion,
+		Completion: Self::Completion,
 
-		out:&mut Outbox<Self::Event>,
+		out: &mut Outbox<Self::Event>,
 	) {
 		out.push(Completion);
 	}
@@ -1105,85 +1055,83 @@ impl ProactorTrait for Forward {
 
 /// The single owner of build-stage session state.
 struct Owner {
+	Options: Options,
 
-	Options:Options,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Runner: Runner,
 
-	Runner:Runner,
+	Operations: Option<Operations<String, String>>,
 
-	Operations:Option<Operations<String, String>>,
+	Forward_Task: Option<tokio::task::JoinHandle<()>>,
 
-	Forward_Task:Option<tokio::task::JoinHandle<()>>,
+	Actor_Slot: Actor_Slot,
 
-	Actor_Slot:Actor_Slot,
+	View: Latest<Arc<Snapshot>>,
 
-	View:Latest<Arc<Snapshot>>,
+	Active: Option<Run_State>,
 
-	Active:Option<Run_State>,
+	Last: Option<Run_View>,
 
-	Last:Option<Run_View>,
+	Next_Run: u64,
 
-	Next_Run:u64,
+	Generation: u64,
 
-	Generation:u64,
+	Ledger: Ring<Record>,
 
-	Ledger:Ring<Record>,
+	Counters: Counters,
 
-	Counters:Counters,
-
-	Closed:bool,
+	Closed: bool,
 }
 
 impl Owner {
-
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
 		let Snapshot = Snapshot {
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Active:self
+			Active: self
 				.Active
 				.as_ref()
 				.map(|Each| Each.View(self.Clock.Uptime())),
 
-			Last:self.Last.clone(),
+			Last: self.Last.clone(),
 
-			Closed:self.Closed,
+			Closed: self.Closed,
 
-			Counters:self.Counters,
+			Counters: self.Counters,
 
-			Ledger:self.Ledger.iter().cloned().collect(),
+			Ledger: self.Ledger.iter().cloned().collect(),
 
-			Ledger_Dropped:self.Ledger.dropped(),
+			Ledger_Dropped: self.Ledger.dropped(),
 
-			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
+			Runtime: self.Operations.as_ref().map(|Each| Each.metrics()),
 		};
 
 		self.View.publish(Arc::new(Snapshot));
 	}
 
 	/// Append one row to the bounded outcome ledger.
-	fn Record(&mut self, Record:Record) { let _ = self.Ledger.push(Record); }
+	fn Record(&mut self, Record: Record) { let _ = self.Ledger.push(Record); }
 
 	/// Record a completion that no live run (or no live generation) owns.
-	fn Stale_Completion(&mut self, Op:RequestKey, out:&mut Outbox<Event>) {
+	fn Stale_Completion(&mut self, Op: RequestKey, out: &mut Outbox<Event>) {
 		self.Counters.Stale += 1;
 
 		self.Record(Record {
-			Run:0,
-			Generation:self.Generation,
-			Plan_Key:String::new(),
-			Scope:Record_Scope::Control,
-			Stage:None,
-			Index:None,
-			Name:String::new(),
-			Op:Some(Op),
-			Outcome:Record_Kind::Stale,
-			Detail:Some(String::from(
+			Run: 0,
+			Generation: self.Generation,
+			Plan_Key: String::new(),
+			Scope: Record_Scope::Control,
+			Stage: None,
+			Index: None,
+			Name: String::new(),
+			Op: Some(Op),
+			Outcome: Record_Kind::Stale,
+			Detail: Some(String::from(
 				"completion for a stale or unknown operation",
 			)),
-			Duration_Ms:0,
+			Duration_Ms: 0,
 		});
 
 		out.push(Event::Stale { Op });
@@ -1196,13 +1144,13 @@ impl Owner {
 	fn Fail_Stage(
 		&mut self,
 
-		Index:usize,
+		Index: usize,
 
-		State:Stage_State,
+		State: Stage_State,
 
-		Detail:String,
+		Detail: String,
 
-		Duration_Ms:u64,
+		Duration_Ms: u64,
 	) -> u64 {
 		match self.Active.as_mut() {
 			Some(Active) => {
@@ -1228,22 +1176,22 @@ impl Owner {
 	fn Run(
 		&mut self,
 
-		Plan:Arc<Plan>,
+		Plan: Arc<Plan>,
 
-		Key:String,
+		Key: String,
 
-		Mode:Run_Mode,
+		Mode: Run_Mode,
 
-		Reply:oneshot::Sender<Result<Report, Run_Error>>,
+		Reply: oneshot::Sender<Result<Report, Run_Error>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			self.Counters.Rejected += 1;
 
 			out.push(Event::Rejected {
-				Plan_Key:Key,
-				Reason:Reject_Reason::Closed,
+				Plan_Key: Key,
+				Reason: Reject_Reason::Closed,
 			});
 
 			self.Publish();
@@ -1256,22 +1204,16 @@ impl Owner {
 		let Active_Info = self.Active.as_ref().map(|Active| {
 			(
 				Active.Run,
-
 				Active.Plan_Key.clone(),
-
 				Active.Generation,
-
 				Active.Outcome,
 			)
 		});
 
 		if let Some((
 			Active_Run,
-
 			Active_Key,
-
 			Active_Generation,
-
 			Active_Outcome,
 		)) = Active_Info
 		{
@@ -1285,7 +1227,7 @@ impl Owner {
 
 				self.Counters.Coalesced += 1;
 
-				out.push(Event::Coalesced { Run:Active_Run, Plan_Key:Key });
+				out.push(Event::Coalesced { Run: Active_Run, Plan_Key: Key });
 
 				self.Publish();
 
@@ -1295,8 +1237,8 @@ impl Owner {
 			self.Counters.Rejected += 1;
 
 			out.push(Event::Rejected {
-				Plan_Key:Key.clone(),
-				Reason:Reject_Reason::Busy,
+				Plan_Key: Key.clone(),
+				Reason: Reject_Reason::Busy,
 			});
 
 			self.Publish();
@@ -1316,22 +1258,21 @@ impl Owner {
 			if let Some(Spec) = Plan.First_Writing_Stage() {
 				let Message = format!(
 					"build coordinator Check mode refuses writing stage `{}`",
-
 					Spec.Name
 				);
 
 				self.Counters.Rejected += 1;
 
 				out.push(Event::Rejected {
-					Plan_Key:Key,
-					Reason:Reject_Reason::Not_Read_Only,
+					Plan_Key: Key,
+					Reason: Reject_Reason::Not_Read_Only,
 				});
 
 				self.Publish();
 
 				let _ = Reply.send(Err(Run_Error {
-					Kind:Error_Kind::Not_Read_Only,
-					Stage:Some(Spec.Kind.clone()),
+					Kind: Error_Kind::Not_Read_Only,
+					Stage: Some(Spec.Kind.clone()),
 					Message,
 				}));
 
@@ -1347,32 +1288,32 @@ impl Owner {
 
 		self.Active = Some(Run_State {
 			Run,
-			Generation:self.Generation,
-			Plan_Key:Key.clone(),
-			Plan:Arc::clone(&Plan),
+			Generation: self.Generation,
+			Plan_Key: Key.clone(),
+			Plan: Arc::clone(&Plan),
 			Mode,
-			Token:Cancel_Token::New(),
-			Stages:vec![Stage_State::Pending; Count],
-			Ops:vec![None; Count],
-			Details:vec![None; Count],
-			Durations:vec![None; Count],
-			Current:0,
-			Current_Op:None,
-			Stage_Started:None,
-			Started:self.Clock.Uptime(),
-			Outcome:Run_Outcome::Running,
-			Message:None,
-			Waiters:vec![Reply],
+			Token: Cancel_Token::New(),
+			Stages: vec![Stage_State::Pending; Count],
+			Ops: vec![None; Count],
+			Details: vec![None; Count],
+			Durations: vec![None; Count],
+			Current: 0,
+			Current_Op: None,
+			Stage_Started: None,
+			Started: self.Clock.Uptime(),
+			Outcome: Run_Outcome::Running,
+			Message: None,
+			Waiters: vec![Reply],
 		});
 
 		self.Counters.Runs_Submitted += 1;
 
 		out.push(Event::Run_Started {
 			Run,
-			Generation:self.Generation,
-			Plan_Key:Key,
-			Stages:{
-				let Eliminated:Vec<Stage_Kind> =
+			Generation: self.Generation,
+			Plan_Key: Key,
+			Stages: {
+				let Eliminated: Vec<Stage_Kind> =
 					Plan.Stages.iter().map(|Each| Each.Kind.clone()).collect();
 
 				Eliminated
@@ -1386,7 +1327,7 @@ impl Owner {
 
 	/// Start the current stage of the active run, or finish the run when every
 	/// stage completed.
-	fn Start_Current(&mut self, out:&mut Outbox<Event>) {
+	fn Start_Current(&mut self, out: &mut Outbox<Event>) {
 		let Progress = match self.Active.as_ref() {
 			Some(Active) if Active.Outcome == Run_Outcome::Running => {
 				Some((Active.Current, Active.Plan.Stages.len()))
@@ -1410,17 +1351,11 @@ impl Owner {
 				Some(Active) => {
 					(
 						Active.Plan.Stages[Index].clone(),
-
 						Active.Run,
-
 						Active.Generation,
-
 						Active.Plan_Key.clone(),
-
 						Active.Mode,
-
 						Arc::clone(&Active.Plan),
-
 						Active.Token.clone(),
 					)
 				},
@@ -1433,11 +1368,8 @@ impl Owner {
 
 			let Skipped = self.Fail_Stage(
 				Index,
-
 				Stage_State::Cancelled,
-
 				Message.clone(),
-
 				0,
 			);
 
@@ -1449,39 +1381,34 @@ impl Owner {
 				Run,
 				Generation,
 				Plan_Key,
-				Scope:Record_Scope::Stage,
-				Stage:Some(Spec.Kind.clone()),
-				Index:Some(Index),
-				Name:Spec.Name.clone(),
-				Op:None,
-				Outcome:Record_Kind::Cancelled,
-				Detail:Some(Message.clone()),
-				Duration_Ms:0,
+				Scope: Record_Scope::Stage,
+				Stage: Some(Spec.Kind.clone()),
+				Index: Some(Index),
+				Name: Spec.Name.clone(),
+				Op: None,
+				Outcome: Record_Kind::Cancelled,
+				Detail: Some(Message.clone()),
+				Duration_Ms: 0,
 			});
 
 			out.push(Event::Stage_Settled {
 				Run,
 				Generation,
 				Index,
-				Kind:Spec.Kind.clone(),
-				Name:Spec.Name.clone(),
-				Op:None,
-				Outcome:Record_Kind::Cancelled,
-				Duration_Ms:0,
-				Detail:Some(Message.clone()),
+				Kind: Spec.Kind.clone(),
+				Name: Spec.Name.clone(),
+				Op: None,
+				Outcome: Record_Kind::Cancelled,
+				Duration_Ms: 0,
+				Detail: Some(Message.clone()),
 			});
 
 			self.Fail_Run(
 				Run_Outcome::Cancelled,
-
 				Some(Index),
-
 				Record_Kind::Cancelled,
-
 				Error_Kind::Cancelled,
-
 				Message,
-
 				out,
 			);
 
@@ -1502,20 +1429,15 @@ impl Owner {
 
 			out.push(Event::Rejected {
 				Plan_Key,
-				Reason:Reject_Reason::Closed,
+				Reason: Reject_Reason::Closed,
 			});
 
 			self.Fail_Run(
 				Run_Outcome::Failed,
-
 				Some(Index),
-
 				Record_Kind::Failed,
-
 				Error_Kind::Closed,
-
 				Message,
-
 				out,
 			);
 
@@ -1533,7 +1455,7 @@ impl Owner {
 
 			Index,
 
-			Stage:Spec.clone(),
+			Stage: Spec.clone(),
 
 			Mode,
 
@@ -1543,7 +1465,6 @@ impl Owner {
 		let Future = async move {
 			let Task = Hosted::Execution::Spawn::Blocking(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				move || {
 					if Invocation.Mode == Run_Mode::Check {
 						let _Read_Only = ::Facts::Read_Only::Enter();
@@ -1587,8 +1508,8 @@ impl Owner {
 					Run,
 					Generation,
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
 					Op,
 				});
 
@@ -1598,17 +1519,13 @@ impl Owner {
 			Err(SubmitError::Overloaded(_)) => {
 				let Message = format!(
 					"build coordinator is at capacity ({} in flight); retry later",
-
 					self.Options.Max_In_Flight
 				);
 
 				let Skipped = self.Fail_Stage(
 					Index,
-
 					Stage_State::Failed,
-
 					Message.clone(),
-
 					0,
 				);
 
@@ -1620,20 +1537,15 @@ impl Owner {
 
 				out.push(Event::Rejected {
 					Plan_Key,
-					Reason:Reject_Reason::Capacity,
+					Reason: Reject_Reason::Capacity,
 				});
 
 				self.Fail_Run(
 					Run_Outcome::Failed,
-
 					Some(Index),
-
 					Record_Kind::Failed,
-
 					Error_Kind::Rejected,
-
 					Message,
-
 					out,
 				);
 			},
@@ -1643,11 +1555,8 @@ impl Owner {
 
 				let Skipped = self.Fail_Stage(
 					Index,
-
 					Stage_State::Failed,
-
 					Message.clone(),
-
 					0,
 				);
 
@@ -1659,20 +1568,15 @@ impl Owner {
 
 				out.push(Event::Rejected {
 					Plan_Key,
-					Reason:Reject_Reason::Closed,
+					Reason: Reject_Reason::Closed,
 				});
 
 				self.Fail_Run(
 					Run_Outcome::Failed,
-
 					Some(Index),
-
 					Record_Kind::Failed,
-
 					Error_Kind::Closed,
-
 					Message,
-
 					out,
 				);
 			},
@@ -1680,7 +1584,7 @@ impl Owner {
 	}
 
 	/// Settle the active run as completed and reply with its typed report.
-	fn Complete_Run(&mut self, out:&mut Outbox<Event>) {
+	fn Complete_Run(&mut self, out: &mut Outbox<Event>) {
 		let Some(mut Active) = self.Active.take() else {
 			return;
 		};
@@ -1698,37 +1602,37 @@ impl Owner {
 		self.Counters.Runs_Completed += 1;
 
 		self.Record(Record {
-			Run:Active.Run,
-			Generation:Active.Generation,
-			Plan_Key:Active.Plan_Key.clone(),
-			Scope:Record_Scope::Run,
-			Stage:None,
-			Index:None,
-			Name:String::from("run"),
-			Op:None,
-			Outcome:Record_Kind::Completed,
-			Detail:None,
+			Run: Active.Run,
+			Generation: Active.Generation,
+			Plan_Key: Active.Plan_Key.clone(),
+			Scope: Record_Scope::Run,
+			Stage: None,
+			Index: None,
+			Name: String::from("run"),
+			Op: None,
+			Outcome: Record_Kind::Completed,
+			Detail: None,
 			Duration_Ms,
 		});
 
 		out.push(Event::Run_Settled {
-			Run:Active.Run,
-			Generation:Active.Generation,
-			Outcome:Run_Outcome::Completed,
+			Run: Active.Run,
+			Generation: Active.Generation,
+			Outcome: Run_Outcome::Completed,
 			Duration_Ms,
-			Message:None,
+			Message: None,
 		});
 
 		let Report = Report {
-			Run:Active.Run,
+			Run: Active.Run,
 
-			Generation:Active.Generation,
+			Generation: Active.Generation,
 
-			Plan_Key:Active.Plan_Key.clone(),
+			Plan_Key: Active.Plan_Key.clone(),
 
-			Outcome:Run_Outcome::Completed,
+			Outcome: Run_Outcome::Completed,
 
-			Stages:View.Stages.clone(),
+			Stages: View.Stages.clone(),
 
 			Duration_Ms,
 		};
@@ -1747,17 +1651,17 @@ impl Owner {
 	fn Fail_Run(
 		&mut self,
 
-		Outcome:Run_Outcome,
+		Outcome: Run_Outcome,
 
-		Failed_Stage:Option<usize>,
+		Failed_Stage: Option<usize>,
 
-		Kind:Record_Kind,
+		Kind: Record_Kind,
 
-		Error_Kind_Value:Error_Kind,
+		Error_Kind_Value: Error_Kind,
 
-		Message:String,
+		Message: String,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		let Some(mut Active) = self.Active.take() else {
 			return;
@@ -1792,28 +1696,28 @@ impl Owner {
 			.map(|Each| Each.Kind.clone());
 
 		self.Record(Record {
-			Run:Active.Run,
-			Generation:Active.Generation,
-			Plan_Key:Active.Plan_Key.clone(),
-			Scope:Record_Scope::Run,
-			Stage:Stage.clone(),
-			Index:Failed_Stage,
-			Name:String::from("run"),
-			Op:None,
-			Outcome:Kind,
-			Detail:Some(Message.clone()),
+			Run: Active.Run,
+			Generation: Active.Generation,
+			Plan_Key: Active.Plan_Key.clone(),
+			Scope: Record_Scope::Run,
+			Stage: Stage.clone(),
+			Index: Failed_Stage,
+			Name: String::from("run"),
+			Op: None,
+			Outcome: Kind,
+			Detail: Some(Message.clone()),
 			Duration_Ms,
 		});
 
 		out.push(Event::Run_Settled {
-			Run:Active.Run,
-			Generation:Active.Generation,
+			Run: Active.Run,
+			Generation: Active.Generation,
 			Outcome,
 			Duration_Ms,
-			Message:Some(Message.clone()),
+			Message: Some(Message.clone()),
 		});
 
-		let Error = Run_Error { Kind:Error_Kind_Value, Stage, Message };
+		let Error = Run_Error { Kind: Error_Kind_Value, Stage, Message };
 
 		for Waiter in Active.Waiters.drain(..) {
 			let _ = Waiter.send(Err(Error.clone()));
@@ -1829,11 +1733,11 @@ impl Owner {
 	fn On_Completed(
 		&mut self,
 
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Outcome:Operation_Outcome<String, String>,
+		Outcome: Operation_Outcome<String, String>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		let Matches = match self.Active.as_ref() {
 			Some(Active) => {
@@ -1872,17 +1776,11 @@ impl Owner {
 
 					(
 						Index,
-
 						Spec,
-
 						Active.Run,
-
 						Active.Generation,
-
 						Active.Plan_Key.clone(),
-
 						Timeout,
-
 						Duration_Ms,
 					)
 				},
@@ -1916,13 +1814,13 @@ impl Owner {
 					Run,
 					Generation,
 					Plan_Key,
-					Scope:Record_Scope::Stage,
-					Stage:Some(Spec.Kind.clone()),
-					Index:Some(Index),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Completed,
-					Detail:Some(Detail.clone()),
+					Scope: Record_Scope::Stage,
+					Stage: Some(Spec.Kind.clone()),
+					Index: Some(Index),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Completed,
+					Detail: Some(Detail.clone()),
 					Duration_Ms,
 				});
 
@@ -1930,12 +1828,12 @@ impl Owner {
 					Run,
 					Generation,
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Completed,
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Completed,
 					Duration_Ms,
-					Detail:Some(Detail),
+					Detail: Some(Detail),
 				});
 
 				self.Publish();
@@ -1944,15 +1842,11 @@ impl Owner {
 			},
 
 			Operation_Outcome::Failed(Why)
-
 			| Operation_Outcome::Degraded(Why) => {
 				let Skipped = self.Fail_Stage(
 					Index,
-
 					Stage_State::Failed,
-
 					Why.clone(),
-
 					Duration_Ms,
 				);
 
@@ -1964,13 +1858,13 @@ impl Owner {
 					Run,
 					Generation,
 					Plan_Key,
-					Scope:Record_Scope::Stage,
-					Stage:Some(Spec.Kind.clone()),
-					Index:Some(Index),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Failed,
-					Detail:Some(Why.clone()),
+					Scope: Record_Scope::Stage,
+					Stage: Some(Spec.Kind.clone()),
+					Index: Some(Index),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Failed,
+					Detail: Some(Why.clone()),
 					Duration_Ms,
 				});
 
@@ -1978,25 +1872,20 @@ impl Owner {
 					Run,
 					Generation,
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Failed,
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Failed,
 					Duration_Ms,
-					Detail:Some(Why.clone()),
+					Detail: Some(Why.clone()),
 				});
 
 				self.Fail_Run(
 					Run_Outcome::Failed,
-
 					Some(Index),
-
 					Record_Kind::Failed,
-
 					Error_Kind::Failed,
-
 					Why,
-
 					out,
 				);
 			},
@@ -2007,11 +1896,8 @@ impl Owner {
 
 				let Skipped = self.Fail_Stage(
 					Index,
-
 					Stage_State::Cancelled,
-
 					Message.clone(),
-
 					Duration_Ms,
 				);
 
@@ -2023,13 +1909,13 @@ impl Owner {
 					Run,
 					Generation,
 					Plan_Key,
-					Scope:Record_Scope::Stage,
-					Stage:Some(Spec.Kind.clone()),
-					Index:Some(Index),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Cancelled,
-					Detail:Some(Message.clone()),
+					Scope: Record_Scope::Stage,
+					Stage: Some(Spec.Kind.clone()),
+					Index: Some(Index),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Cancelled,
+					Detail: Some(Message.clone()),
 					Duration_Ms,
 				});
 
@@ -2037,25 +1923,20 @@ impl Owner {
 					Run,
 					Generation,
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Cancelled,
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Cancelled,
 					Duration_Ms,
-					Detail:Some(Message.clone()),
+					Detail: Some(Message.clone()),
 				});
 
 				self.Fail_Run(
 					Run_Outcome::Cancelled,
-
 					Some(Index),
-
 					Record_Kind::Cancelled,
-
 					Error_Kind::Cancelled,
-
 					Message,
-
 					out,
 				);
 			},
@@ -2063,17 +1944,13 @@ impl Owner {
 			Operation_Outcome::TimedOut => {
 				let Message = format!(
 					"build stage `{}` exceeded the {:?} deadline",
-
 					Spec.Name, Timeout
 				);
 
 				let Skipped = self.Fail_Stage(
 					Index,
-
 					Stage_State::Timed_Out,
-
 					Message.clone(),
-
 					Duration_Ms,
 				);
 
@@ -2085,13 +1962,13 @@ impl Owner {
 					Run,
 					Generation,
 					Plan_Key,
-					Scope:Record_Scope::Stage,
-					Stage:Some(Spec.Kind.clone()),
-					Index:Some(Index),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Timed_Out,
-					Detail:Some(Message.clone()),
+					Scope: Record_Scope::Stage,
+					Stage: Some(Spec.Kind.clone()),
+					Index: Some(Index),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Timed_Out,
+					Detail: Some(Message.clone()),
 					Duration_Ms,
 				});
 
@@ -2099,25 +1976,20 @@ impl Owner {
 					Run,
 					Generation,
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
-					Op:Some(Op),
-					Outcome:Record_Kind::Timed_Out,
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
+					Op: Some(Op),
+					Outcome: Record_Kind::Timed_Out,
 					Duration_Ms,
-					Detail:Some(Message.clone()),
+					Detail: Some(Message.clone()),
 				});
 
 				self.Fail_Run(
 					Run_Outcome::Timed_Out,
-
 					Some(Index),
-
 					Record_Kind::Timed_Out,
-
 					Error_Kind::Timed_Out,
-
 					Message,
-
 					out,
 				);
 			},
@@ -2130,15 +2002,15 @@ impl Owner {
 	fn Supersede(
 		&mut self,
 
-		Reason:&str,
+		Reason: &str,
 
-		Kind:Record_Kind,
+		Kind: Record_Kind,
 
-		Outcome:Run_Outcome,
+		Outcome: Run_Outcome,
 
-		Error_Kind_Value:Error_Kind,
+		Error_Kind_Value: Error_Kind,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> bool {
 		let Some(mut Active) = self.Active.take() else {
 			return false;
@@ -2175,29 +2047,29 @@ impl Owner {
 				self.Counters.Stages_Invalidated += 1;
 
 				self.Record(Record {
-					Run:Active.Run,
-					Generation:Active.Generation,
-					Plan_Key:Active.Plan_Key.clone(),
-					Scope:Record_Scope::Stage,
-					Stage:Some(Spec.Kind.clone()),
-					Index:Some(Index),
-					Name:Spec.Name.clone(),
+					Run: Active.Run,
+					Generation: Active.Generation,
+					Plan_Key: Active.Plan_Key.clone(),
+					Scope: Record_Scope::Stage,
+					Stage: Some(Spec.Kind.clone()),
+					Index: Some(Index),
+					Name: Spec.Name.clone(),
 					Op,
-					Outcome:Kind,
-					Detail:Some(Reason.to_string()),
+					Outcome: Kind,
+					Detail: Some(Reason.to_string()),
 					Duration_Ms,
 				});
 
 				out.push(Event::Stage_Settled {
-					Run:Active.Run,
-					Generation:Active.Generation,
+					Run: Active.Run,
+					Generation: Active.Generation,
 					Index,
-					Kind:Spec.Kind.clone(),
-					Name:Spec.Name.clone(),
+					Kind: Spec.Kind.clone(),
+					Name: Spec.Name.clone(),
 					Op,
-					Outcome:Kind,
+					Outcome: Kind,
 					Duration_Ms,
-					Detail:Some(Reason.to_string()),
+					Detail: Some(Reason.to_string()),
 				});
 			}
 		}
@@ -2219,33 +2091,33 @@ impl Owner {
 		self.Counters.Runs_Invalidated += 1;
 
 		self.Record(Record {
-			Run:Active.Run,
-			Generation:Active.Generation,
-			Plan_Key:Active.Plan_Key.clone(),
-			Scope:Record_Scope::Run,
-			Stage:Spec.as_ref().map(|Each| Each.Kind.clone()),
-			Index:Spec.as_ref().map(|_| Index),
-			Name:String::from("run"),
-			Op:None,
-			Outcome:Kind,
-			Detail:Some(Reason.to_string()),
-			Duration_Ms:Total_Duration_Ms,
+			Run: Active.Run,
+			Generation: Active.Generation,
+			Plan_Key: Active.Plan_Key.clone(),
+			Scope: Record_Scope::Run,
+			Stage: Spec.as_ref().map(|Each| Each.Kind.clone()),
+			Index: Spec.as_ref().map(|_| Index),
+			Name: String::from("run"),
+			Op: None,
+			Outcome: Kind,
+			Detail: Some(Reason.to_string()),
+			Duration_Ms: Total_Duration_Ms,
 		});
 
 		out.push(Event::Run_Settled {
-			Run:Active.Run,
-			Generation:Active.Generation,
+			Run: Active.Run,
+			Generation: Active.Generation,
 			Outcome,
-			Duration_Ms:Total_Duration_Ms,
-			Message:Some(Reason.to_string()),
+			Duration_Ms: Total_Duration_Ms,
+			Message: Some(Reason.to_string()),
 		});
 
 		let Error = Run_Error {
-			Kind:Error_Kind_Value,
+			Kind: Error_Kind_Value,
 
-			Stage:Spec.as_ref().map(|Each| Each.Kind.clone()),
+			Stage: Spec.as_ref().map(|Each| Each.Kind.clone()),
 
-			Message:Reason.to_string(),
+			Message: Reason.to_string(),
 		};
 
 		for Waiter in Active.Waiters.drain(..) {
@@ -2257,7 +2129,6 @@ impl Owner {
 		if let (Some(Operations), Some(Op)) = (self.Operations.clone(), Op) {
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
 					let _ = Operations.cancel(Op).await;
 				},
@@ -2269,7 +2140,7 @@ impl Owner {
 
 	/// Cancel one live stage operation by its generational key and flip the
 	/// run's cooperative token when the key belongs to the active run.
-	fn Cancel(&mut self, Op:RequestKey, Reply:oneshot::Sender<bool>) {
+	fn Cancel(&mut self, Op: RequestKey, Reply: oneshot::Sender<bool>) {
 		if let Some(Active) = self.Active.as_ref() {
 			if Active.Current_Op == Some(Op) {
 				Active.Token.Cancel();
@@ -2285,7 +2156,6 @@ impl Owner {
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
 					let Won = Operations.cancel(Op).await;
 
@@ -2298,7 +2168,7 @@ impl Owner {
 	}
 
 	/// Cancel every live stage operation and flip the active run's token.
-	fn Cancel_All(&mut self, Reply:oneshot::Sender<usize>) {
+	fn Cancel_All(&mut self, Reply: oneshot::Sender<usize>) {
 		if let Some(Active) = self.Active.as_ref() {
 			Active.Token.Cancel();
 		}
@@ -2312,7 +2182,6 @@ impl Owner {
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
 					let Count = Operations.cancel_all().await;
 
@@ -2326,12 +2195,11 @@ impl Owner {
 }
 
 impl ReactorTrait for Owner {
-
 	type Command = Command;
 
 	type Event = Event;
 
-	fn handle(&mut self, Message:Command, out:&mut Outbox<Event>) {
+	fn handle(&mut self, Message: Command, out: &mut Outbox<Event>) {
 		match Message {
 			Command::Run { Plan, Key, Mode, Reply } => {
 				self.Run(Plan, Key, Mode, Reply, out);
@@ -2352,13 +2220,9 @@ impl ReactorTrait for Owner {
 
 				let Superseded = self.Supersede(
 					"build run superseded by invalidation",
-
 					Record_Kind::Invalidated,
-
 					Run_Outcome::Invalidated,
-
 					Error_Kind::Invalidated,
-
 					out,
 				);
 
@@ -2384,13 +2248,9 @@ impl ReactorTrait for Owner {
 
 				let Cancelled = self.Supersede(
 					"build coordinator is shutting down",
-
 					Record_Kind::Invalidated,
-
 					Run_Outcome::Invalidated,
-
 					Error_Kind::Invalidated,
-
 					out,
 				);
 
@@ -2419,19 +2279,16 @@ impl ReactorTrait for Owner {
 /// Cheap cloneable handle to one running build-stage coordinator session.
 #[derive(Clone)]
 pub struct Handle {
-
-	Inner:Arc<Handle_Inner>,
+	Inner: Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
+	Actor: ReactorHandle<Command>,
 
-	Actor:ReactorHandle<Command>,
-
-	View:Latest<Arc<Snapshot>>,
+	View: Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
-
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -2442,7 +2299,6 @@ impl Drop for Handle_Inner {
 		if Hosted::Execution::Runtime::Available() {
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
 					let _ = Actor.send(Command::Shutdown).await;
 				},
@@ -2454,7 +2310,6 @@ impl Drop for Handle_Inner {
 }
 
 impl Handle {
-
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
 		let View = self.Inner.View.borrow();
@@ -2479,7 +2334,7 @@ impl Handle {
 	///
 	/// Returns `Run_Error` for a stage failure, cancellation, deadline,
 	/// invalidation, busy/closed rejection or a closed channel.
-	pub async fn Run(&self, Plan:&Plan) -> Result<Report, Run_Error> {
+	pub async fn Run(&self, Plan: &Plan) -> Result<Report, Run_Error> {
 		self.Run_In_Mode(Run_Mode::Build, Plan).await
 	}
 
@@ -2489,7 +2344,7 @@ impl Handle {
 	///
 	/// Returns `Run_Error::Not_Read_Only` before admission when the plan names
 	/// a writing stage, plus every refusal `Run` can return.
-	pub async fn Run_Checked(&self, Plan:&Plan) -> Result<Report, Run_Error> {
+	pub async fn Run_Checked(&self, Plan: &Plan) -> Result<Report, Run_Error> {
 		self.Run_In_Mode(Run_Mode::Check, Plan).await
 	}
 
@@ -2502,9 +2357,9 @@ impl Handle {
 	pub async fn Run_In_Mode(
 		&self,
 
-		Mode:Run_Mode,
+		Mode: Run_Mode,
 
-		Plan:&Plan,
+		Plan: &Plan,
 	) -> Result<Report, Run_Error> {
 		let Key = Plan.Key();
 
@@ -2526,7 +2381,7 @@ impl Handle {
 	/// # Errors
 	///
 	/// Returns a closed-session message when the actor is gone.
-	pub async fn Cancel(&self, Op:RequestKey) -> Result<bool, String> {
+	pub async fn Cancel(&self, Op: RequestKey) -> Result<bool, String> {
 		let (Reply, Response) = oneshot::channel();
 
 		self.Inner
@@ -2580,13 +2435,12 @@ impl Handle {
 }
 
 /// Environment switch for the opt-in build-stage coordinator.
-pub const Gate_Env:&str = "LAND_REACTOR_BUILD_STAGES";
+pub const Gate_Env: &str = "LAND_REACTOR_BUILD_STAGES";
 
 /// Whether the opt-in build-stage coordinator is requested
 /// (`LAND_REACTOR_BUILD_STAGES` truthy: `1`, `true`, `on`, `yes` or `enabled`).
 /// Off by default, so the synchronous build pipeline stays the default path.
 pub fn Requested() -> bool {
-
 	Hosted::Environment::Read::String(Gate_Env)
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
@@ -2595,137 +2449,120 @@ pub fn Requested() -> bool {
 ///
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
-	Options:Options,
+	Options: Options,
 
-	Runner:Runner,
+	Runner: Runner,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Start_With_Clock(
 		Options,
-
 		Arc::new(Hosted::Time::System_Clock::New()),
-
 		Runner,
-
 		Sink,
 	)
 }
 
 /// Spawn one build-stage coordinator session over an injected clock.
 pub fn Start_With_Clock(
-	Options:Options,
+	Options: Options,
 
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 
-	Runner:Runner,
+	Runner: Runner,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	Launch(Options, Clock, Runner, Sink)
 }
 
 fn Launch(
-	Options:Options,
+	Options: Options,
 
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 
-	Runner:Runner,
+	Runner: Runner,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	let Options = Options.Normalized();
 
-	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
-		Generation:0,
-		Active:None,
-		Last:None,
-		Closed:false,
-		Counters:Counters::default(),
-		Ledger:Vec::new(),
-		Ledger_Dropped:0,
-		Runtime:None,
+	let View: Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
+		Generation: 0,
+		Active: None,
+		Last: None,
+		Closed: false,
+		Counters: Counters::default(),
+		Ledger: Vec::new(),
+		Ledger_Dropped: 0,
+		Runtime: None,
 	}));
 
-	let Slot:Actor_Slot = Arc::new(Mutex::new(None));
+	let Slot: Actor_Slot = Arc::new(Mutex::new(None));
 
 	let Slot_For_Sink = Arc::clone(&Slot);
 
-	let (Operations, Forward_Task) = spawn_operations::<
-		String,
+	let (Operations, Forward_Task) =
+		spawn_operations::<String, String, Forward, _>(
+			Forward,
+			Options.Completion_Capacity,
+			Options.Max_In_Flight,
+			move |Completion| {
+				let Target = Slot_Lock(&Slot_For_Sink).clone();
 
-		String,
+				let Some(Actor) = Target else {
+					return;
+				};
 
-		Forward,
+				let Retry = Actor.clone();
 
-		_,
+				match Actor.try_send(Command::Completed(Completion)) {
+					Ok(()) => {},
 
-	>(
-		Forward,
+					Err(tokio::sync::mpsc::error::TrySendError::Full(
+						Pending,
+					)) => {
+						// At most `Max_In_Flight` completions can need this
+						// bounded fallback: each in-flight operation settles
+						// exactly once.
+						let _ = Hosted::Execution::Spawn::Owned(
+							Hosted::Execution::Lane::ExecutionLane::Background,
+							async move {
+								let _ = Retry.send(Pending).await;
+							},
+						);
+					},
 
-		Options.Completion_Capacity,
-
-		Options.Max_In_Flight,
-
-		move |Completion| {
-			let Target = Slot_Lock(&Slot_For_Sink).clone();
-
-			let Some(Actor) = Target else {
-				return;
-			};
-
-			let Retry = Actor.clone();
-
-			match Actor.try_send(Command::Completed(Completion)) {
-				Ok(()) => {},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Full(Pending)) => {
-					// At most `Max_In_Flight` completions can need this
-					// bounded fallback: each in-flight operation settles
-					// exactly once.
-					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::ExecutionLane::Background,
-
-						async move {
-							let _ = Retry.send(Pending).await;
-						},
-					);
-				},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
-			}
-		},
-	);
+					Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {
+					},
+				}
+			},
+		);
 
 	let (Actor, _Runner) = spawn(
 		Owner {
-			Options:Options.clone(),
+			Options: Options.clone(),
 			Clock,
 			Runner,
-			Operations:Some(Operations),
-			Forward_Task:Some(Forward_Task),
-			Actor_Slot:Arc::clone(&Slot),
-			View:View.clone(),
-			Active:None,
-			Last:None,
-			Next_Run:0,
-			Generation:0,
-			Ledger:Ring::new(Options.Ledger),
-			Counters:Counters::default(),
-			Closed:false,
+			Operations: Some(Operations),
+			Forward_Task: Some(Forward_Task),
+			Actor_Slot: Arc::clone(&Slot),
+			View: View.clone(),
+			Active: None,
+			Last: None,
+			Next_Run: 0,
+			Generation: 0,
+			Ledger: Ring::new(Options.Ledger),
+			Counters: Counters::default(),
+			Closed: false,
 		},
-
 		Options.Capacity,
-
 		Sink,
 	);
 
 	*Slot_Lock(&Slot) = Some(Actor.clone());
 
-	Handle { Inner:Arc::new(Handle_Inner { Actor, View }) }
+	Handle { Inner: Arc::new(Handle_Inner { Actor, View }) }
 }
 
 /// Run the real export hook plan through a fresh coordinator session, folding
@@ -2736,11 +2573,10 @@ fn Launch(
 /// current-thread runtime cannot be built, so the caller falls back to the
 /// synchronous fold.
 pub fn Run_Export(
-	Plan:&[Store::Workflow::Step::Type],
+	Plan: &[Store::Workflow::Step::Type],
 
 	Context:&crate::Build::Driver::Export::Contract::Context::ContractContextRowType,
 ) -> Option<(Vec<Store::Workflow::Step::Type>, Result<(), String>)> {
-
 	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
@@ -2752,8 +2588,9 @@ pub fn Run_Export(
 	};
 
 	// Stage_Spec.Name is the procedure step id; Stage_Kind maps the step's
-	// export hook through From_Hook (hook names owned by Export_Handlers::Const).
-	let Specs:Vec<Stage_Spec> = Plan
+	// export hook through From_Hook (hook names owned by
+	// Export_Handlers::Const).
+	let Specs: Vec<Stage_Spec> = Plan
 		.iter()
 		.map(|Step| {
 			let Hook = Step.ID.rsplit('/').next().unwrap_or("");
@@ -2769,22 +2606,21 @@ pub fn Run_Export(
 
 	let Shared_Context = Arc::new(Context.clone());
 
-	let Results:Arc<Mutex<Vec<Option<Result<Procedure_Outcome, String>>>>> =
+	let Results: Arc<Mutex<Vec<Option<Result<Procedure_Outcome, String>>>>> =
 		Arc::new(Mutex::new((0..Plan.len()).map(|_| None).collect::<Vec<_>>()));
 
 	let Runner_Results = Arc::clone(&Results);
 
 	let Runner_Context = Arc::clone(&Shared_Context);
 
-	let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+	let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 		let Hook =
 			Invocation.Stage.Name.rsplit('/').next().unwrap_or("").to_string();
 
 		// Resolve the hook against the existing export handler table; an
 		// unknown hook is the same refusal `Procedure::Run` returns.
-		let Answer:Result<Procedure_Outcome, String> =
+		let Answer: Result<Procedure_Outcome, String> =
 			match crate::Build::Driver::Export::Pipeline::Handler_For::Fn(&Hook)
-
 			{
 				Some(Handler) => Handler(&Runner_Context),
 
@@ -2804,7 +2640,6 @@ pub fn Run_Export(
 			.lock()
 			.unwrap_or_else(|Each| Each.into_inner())
 			.get_mut(Invocation.Index)
-
 		{
 			*Slot = Some(Answer);
 		}
@@ -2812,15 +2647,16 @@ pub fn Run_Export(
 		Detail
 	});
 
-	let (Outcome, Last) = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
-		let Handle = Start(Options::default(), Runner, |_| {});
+	let (Outcome, Last) =
+		Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
+			let Handle = Start(Options::default(), Runner, |_| {});
 
-		let Outcome = Handle.Run(&Coordinated_Plan).await;
+			let Outcome = Handle.Run(&Coordinated_Plan).await;
 
-		let Last = Handle.Snapshot().Last;
+			let Last = Handle.Snapshot().Last;
 
-		(Outcome, Last)
-	});
+			(Outcome, Last)
+		});
 
 	// Fold only the stages the session reports as settled (`Completed` or
 	// `Failed`); a timed-out, cancelled or invalidated stage is never read
@@ -2832,7 +2668,7 @@ pub fn Run_Export(
 
 	let Stages = Last.map(|View| View.Stages).unwrap_or_default();
 
-	let mut Failure:Option<String> = None;
+	let mut Failure: Option<String> = None;
 
 	for Index in 0..Plan.len() {
 		let Hook = Plan[Index].ID.rsplit('/').next().unwrap_or("").to_string();
@@ -2845,17 +2681,11 @@ pub fn Run_Export(
 					Some(Ok(One)) => {
 						match Store::Workflow::Procedure::Advance::Fn(
 							Steps.as_slice(),
-
 							&Hook,
-
 							"Ran",
-
 							&One.Digest,
-
 							&One.Command,
-
 							&One.Gate,
-
 							&One.Receipt,
 						) {
 							Ok(Next) => Steps = Next,
@@ -2871,17 +2701,11 @@ pub fn Run_Export(
 					Some(Err(Cause)) => {
 						match Store::Workflow::Procedure::Advance::Fn(
 							Steps.as_slice(),
-
 							&Hook,
-
 							"Refused",
-
 							"",
-
 							"",
-
 							"",
-
 							"",
 						) {
 							Ok(Next) => Steps = Next,
@@ -2901,7 +2725,6 @@ pub fn Run_Export(
 					None => {
 						Failure = Some(format!(
 							"build stage `{}` completed without a recorded hook outcome",
-
 							Plan[Index].ID
 						));
 
@@ -2916,17 +2739,11 @@ pub fn Run_Export(
 				if let Some(Err(Cause)) = Recorded {
 					match Store::Workflow::Procedure::Advance::Fn(
 						Steps.as_slice(),
-
 						&Hook,
-
 						"Refused",
-
 						"",
-
 						"",
-
 						"",
-
 						"",
 					) {
 						Ok(Next) => Steps = Next,
@@ -2999,21 +2816,20 @@ pub fn Run_Export(
 /// of a failing `Prepare`/`Execute` is preserved; coordinator-generated
 /// refusals surface as `Enum::Refused`.
 pub fn Run_Legacy(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan_Value:&crate::Build::Resolution::Plan::ResolutionPlanRow,
+	Plan_Value: &crate::Build::Resolution::Plan::ResolutionPlanRow,
 
-	Profile:&str,
+	Profile: &str,
 
-	Config:&crate::Configuration::MaintainConfigurationRow,
+	Config: &crate::Configuration::MaintainConfigurationRow,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	BuildArgs:&[String],
+	BuildArgs: &[String],
 
-	Request:&crate::Build::Package::Stage::Request,
+	Request: &crate::Build::Package::Stage::Request,
 ) -> Option<::Generator::Runtime::Error::Result::ErrorResultType<()>> {
-
 	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
@@ -3030,15 +2846,16 @@ pub fn Run_Legacy(
 	// `Stage_Kind::From_Legacy_Stage` and never keeps a second stage list.
 	let Stages = match crate::Build::Order::Stages(
 		crate::Build::Order::Pipeline::Legacy,
-
 		None,
 	) {
 		Ok(Stages) => Stages,
 
 		Err(Why) => {
-			return Some(Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
-				format!("build order: {Why}"),
-			)));
+			return Some(Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!("build order: {Why}"),
+				),
+			));
 		},
 	};
 
@@ -3068,12 +2885,13 @@ pub fn Run_Legacy(
 
 	let Request = Request.clone();
 
-	let Slot:Arc<Mutex<Option<::Generator::Runtime::Error::RuntimeErrorEnum>>> =
-		Arc::new(Mutex::new(None));
+	let Slot: Arc<
+		Mutex<Option<::Generator::Runtime::Error::RuntimeErrorEnum>>,
+	> = Arc::new(Mutex::new(None));
 
 	let Slot_For_Runner = Arc::clone(&Slot);
 
-	let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+	let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 		match &Invocation.Stage.Kind {
 			Stage_Kind::Prepare => {
 				match crate::Build::Driver::CLI::Stage::Prepare::Fn(
@@ -3097,11 +2915,8 @@ pub fn Run_Legacy(
 			Stage_Kind::Execute => {
 				match crate::Build::Driver::CLI::Stage::Execute::Fn(
 					&Profile,
-
 					&Config,
-
 					&Environment,
-
 					&BuildArgs,
 				) {
 					Ok(()) => Ok(String::from("build command finished")),
@@ -3122,7 +2937,6 @@ pub fn Run_Legacy(
 			Stage_Kind::Size => {
 				crate::Build::Driver::CLI::Size::Size::Fn(
 					&Profile,
-
 					&Environment,
 				);
 
@@ -3135,17 +2949,13 @@ pub fn Run_Legacy(
 				} else {
 					match crate::Build::Package::Stage::Stage_Package(
 						&Root,
-
 						&Plan_Value,
-
 						&Environment,
-
 						&Request,
 					) {
 						Ok(Outcome) => {
 							Ok(format!(
 								"portable package verified: {}",
-
 								Outcome.Manifest_SHA256
 							))
 						},
@@ -3158,18 +2968,18 @@ pub fn Run_Legacy(
 			Other => {
 				Err(format!(
 					"build coordinator legacy plan received unexpected stage `{}`",
-
 					Other.As_Str()
 				))
 			},
 		}
 	});
 
-	let Outcome = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
-		let Handle = Start(Options::default(), Runner, |_| {});
+	let Outcome =
+		Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
+			let Handle = Start(Options::default(), Runner, |_| {});
 
-		Handle.Run(&Coordinated_Plan).await
-	});
+			Handle.Run(&Coordinated_Plan).await
+		});
 
 	match Outcome {
 		Ok(_) => Some(Ok(())),
@@ -3179,7 +2989,9 @@ pub fn Run_Legacy(
 				Slot.lock().unwrap_or_else(|Each| Each.into_inner()).take();
 
 			Some(Err(Stored.unwrap_or_else(|| {
-				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.Message)
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					Why.Message,
+				)
 			})))
 		},
 	}
@@ -3191,7 +3003,7 @@ mod Tests {
 
 	use super::*;
 
-	fn Plan_Of(Stages:&[(Stage_Kind, &str)]) -> Plan {
+	fn Plan_Of(Stages: &[(Stage_Kind, &str)]) -> Plan {
 		Plan::New(
 			Stages
 				.iter()
@@ -3202,14 +3014,17 @@ mod Tests {
 
 	/// Deterministic release gate for a blocking fake stage; no sleeps.
 	struct Gate {
-		Open:Std_Mutex<bool>,
+		Open: Std_Mutex<bool>,
 
-		Signal:Condvar,
+		Signal: Condvar,
 	}
 
 	impl Gate {
 		fn New() -> Arc<Self> {
-			Arc::new(Gate { Open:Std_Mutex::new(false), Signal:Condvar::new() })
+			Arc::new(Gate {
+				Open: Std_Mutex::new(false),
+				Signal: Condvar::new(),
+			})
 		}
 
 		fn Wait(&self) {
@@ -3240,12 +3055,12 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Seen:Arc<Std_Mutex<Vec<String>>> =
+		let Seen: Arc<Std_Mutex<Vec<String>>> =
 			Arc::new(Std_Mutex::new(Vec::new()));
 
 		let Seen_Runner = Arc::clone(&Seen);
 
-		let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+		let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 			Seen_Runner.lock().unwrap_or_else(|Each| Each.into_inner()).push(
 				format!("{}:{}", Invocation.Index, Invocation.Stage.Name),
 			);
@@ -3257,7 +3072,7 @@ mod Tests {
 			Ok(format!("done {}", Invocation.Stage.Name))
 		});
 
-		let Events:Arc<Std_Mutex<Vec<Event>>> =
+		let Events: Arc<Std_Mutex<Vec<Event>>> =
 			Arc::new(Std_Mutex::new(Vec::new()));
 
 		let Sink_Events = Arc::clone(&Events);
@@ -3271,9 +3086,7 @@ mod Tests {
 
 		let Plan = Plan_Of(&[
 			(Stage_Kind::Resolve, "resolve"),
-
 			(Stage_Kind::Compile, "compile"),
-
 			(Stage_Kind::Package, "package"),
 		]);
 
@@ -3287,7 +3100,6 @@ mod Tests {
 		for _ in 0..2000 {
 			let Ready = Handle.Snapshot().Active.as_ref().is_some_and(|Run| {
 				Run.Current == Some(1)
-
 					&& Run.Stages[1].State == Stage_State::Running
 			});
 
@@ -3339,9 +3151,7 @@ mod Tests {
 			*Seen.lock().unwrap_or_else(|Each| Each.into_inner()),
 			vec![
 				String::from("0:resolve"),
-
 				String::from("1:compile"),
-
 				String::from("2:package"),
 			]
 		);
@@ -3376,7 +3186,6 @@ mod Tests {
 						&& Each.Outcome == Record_Kind::Completed
 				})
 				.count(),
-
 			3
 		);
 
@@ -3385,7 +3194,7 @@ mod Tests {
 				&& Each.Outcome == Record_Kind::Completed
 		}));
 
-		let Kinds:Vec<&'static str> = Events
+		let Kinds: Vec<&'static str> = Events
 			.lock()
 			.unwrap_or_else(|Each| Each.into_inner())
 			.iter()
@@ -3414,22 +3223,14 @@ mod Tests {
 
 		assert_eq!(
 			Kinds,
-
 			vec![
 				"run-started",
-
 				"stage-started",
-
 				"stage-settled",
-
 				"stage-started",
-
 				"stage-settled",
-
 				"stage-started",
-
 				"stage-settled",
-
 				"run-settled",
 			]
 		);
@@ -3437,12 +3238,12 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Stage_Failure_Stops_Later_Stages_And_Preserves_Message() {
-		let Calls:Arc<Std_Mutex<Vec<String>>> =
+		let Calls: Arc<Std_Mutex<Vec<String>>> =
 			Arc::new(Std_Mutex::new(Vec::new()));
 
 		let Calls_Runner = Arc::clone(&Calls);
 
-		let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+		let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 			Calls_Runner
 				.lock()
 				.unwrap_or_else(|Each| Each.into_inner())
@@ -3459,9 +3260,7 @@ mod Tests {
 
 		let Plan = Plan_Of(&[
 			(Stage_Kind::Resolve, "resolve"),
-
 			(Stage_Kind::Derive, "derive"),
-
 			(Stage_Kind::Build, "build"),
 		]);
 
@@ -3492,12 +3291,9 @@ mod Tests {
 				.iter()
 				.map(|Each| Each.State)
 				.collect::<Vec<Stage_State>>(),
-
 			vec![
 				Stage_State::Completed,
-
 				Stage_State::Failed,
-
 				Stage_State::Skipped,
 			]
 		);
@@ -3541,7 +3337,7 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+		let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 			Held.Wait();
 
 			Ok(format!("finished {}", Invocation.Stage.Name))
@@ -3551,7 +3347,6 @@ mod Tests {
 
 		let Plan = Plan_Of(&[
 			(Stage_Kind::Prepare, "prepare"),
-
 			(Stage_Kind::Execute, "execute"),
 		]);
 
@@ -3562,7 +3357,7 @@ mod Tests {
 		let Waiter =
 			tokio::spawn(async move { Waiter_Handle.Run(&Waiter_Plan).await });
 
-		let mut Op:Option<RequestKey> = None;
+		let mut Op: Option<RequestKey> = None;
 
 		for _ in 0..2000 {
 			let View = Handle.Snapshot();
@@ -3631,7 +3426,7 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Invalidate_Bumps_Generation_And_Late_Completion_Is_Stale() {
-		let Runner:Runner = Arc::new(|Invocation:&Invocation| {
+		let Runner: Runner = Arc::new(|Invocation: &Invocation| {
 			Ok(format!("done {}", Invocation.Stage.Name))
 		});
 
@@ -3639,7 +3434,6 @@ mod Tests {
 
 		let Plan = Arc::new(Plan_Of(&[
 			(Stage_Kind::Resolve, "resolve"),
-
 			(Stage_Kind::Build, "build"),
 		]));
 
@@ -3656,17 +3450,17 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Run {
-				Plan:Arc::clone(&Plan),
+				Plan: Arc::clone(&Plan),
 				Key,
-				Mode:Run_Mode::Build,
-				Reply:Run_Tx,
+				Mode: Run_Mode::Build,
+				Reply: Run_Tx,
 			})
 			.expect("enqueue run");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::Invalidate { Reply:Invalidate_Tx })
+			.try_send(Command::Invalidate { Reply: Invalidate_Tx })
 			.expect("enqueue invalidate");
 
 		let Refused = Run_Rx
@@ -3727,20 +3521,17 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Zero_Timeout_Settles_TimedOut() {
-		let Runner:Runner =
-			Arc::new(|_:&Invocation| Ok(String::from("too late")));
+		let Runner: Runner =
+			Arc::new(|_: &Invocation| Ok(String::from("too late")));
 
 		let Handle = Start(
-			Options { Timeout:Duration::ZERO, ..Options::default() },
-
+			Options { Timeout: Duration::ZERO, ..Options::default() },
 			Runner,
-
 			|_| {},
 		);
 
 		let Plan = Plan_Of(&[
 			(Stage_Kind::Verify, "verify"),
-
 			(Stage_Kind::Settle, "settle"),
 		]);
 
@@ -3779,8 +3570,8 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Stage_Timeout_Override_Beats_Session_Timeout() {
-		let Runner:Runner =
-			Arc::new(|_:&Invocation| Ok(String::from("too late")));
+		let Runner: Runner =
+			Arc::new(|_: &Invocation| Ok(String::from("too late")));
 
 		let Handle = Start(Options::default(), Runner, |_| {});
 
@@ -3807,11 +3598,11 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Calls:Arc<Std_Mutex<usize>> = Arc::new(Std_Mutex::new(0));
+		let Calls: Arc<Std_Mutex<usize>> = Arc::new(Std_Mutex::new(0));
 
 		let Calls_Runner = Arc::clone(&Calls);
 
-		let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+		let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 			*Calls_Runner.lock().unwrap_or_else(|Each| Each.into_inner()) += 1;
 
 			if Invocation.Stage.Kind == Stage_Kind::Build {
@@ -3825,7 +3616,6 @@ mod Tests {
 
 		let Plan = Plan_Of(&[
 			(Stage_Kind::Resolve, "resolve"),
-
 			(Stage_Kind::Build, "build"),
 		]);
 
@@ -3922,16 +3712,15 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Check_Mode_Refuses_Writing_Stage_And_Enters_Read_Only_Guard() {
-		let Calls:Arc<Std_Mutex<usize>> = Arc::new(Std_Mutex::new(0));
+		let Calls: Arc<Std_Mutex<usize>> = Arc::new(Std_Mutex::new(0));
 
 		let Calls_Runner = Arc::clone(&Calls);
 
-		let Runner:Runner = Arc::new(move |Invocation:&Invocation| {
+		let Runner: Runner = Arc::new(move |Invocation: &Invocation| {
 			*Calls_Runner.lock().unwrap_or_else(|Each| Each.into_inner()) += 1;
 
 			if Invocation.Mode == Run_Mode::Check
 				&& !::Facts::Read_Only::Active()
-
 			{
 				return Err(String::from(
 					"check stage ran without the read-only facts guard",
@@ -3945,7 +3734,6 @@ mod Tests {
 
 		let Writing = Plan_Of(&[
 			(Stage_Kind::Resolve, "resolve"),
-
 			(Stage_Kind::Build, "build"),
 		]);
 
@@ -3970,7 +3758,6 @@ mod Tests {
 
 		let Read_Only_Plan = Plan_Of(&[
 			(Stage_Kind::Facts, "facts"),
-
 			(Stage_Kind::Verify, "verify"),
 		]);
 
@@ -4000,7 +3787,7 @@ mod Tests {
 
 		let Held = Arc::clone(&Gate);
 
-		let Runner:Runner = Arc::new(move |_:&Invocation| {
+		let Runner: Runner = Arc::new(move |_: &Invocation| {
 			Held.Wait();
 
 			Ok(String::from("late"))
@@ -4066,7 +3853,6 @@ mod Tests {
 		assert!(View.Ledger.iter().any(|Each| {
 			Each.Outcome == Record_Kind::Invalidated
 				&& Each.Detail.as_deref()
-
 					== Some("build coordinator is shutting down")
 		}));
 
@@ -4082,11 +3868,11 @@ mod Tests {
 
 	#[tokio::test]
 	async fn Empty_Plan_Completes_Without_A_Stage() {
-		let Calls:Arc<Std_Mutex<usize>> = Arc::new(Std_Mutex::new(0));
+		let Calls: Arc<Std_Mutex<usize>> = Arc::new(Std_Mutex::new(0));
 
 		let Calls_Runner = Arc::clone(&Calls);
 
-		let Runner:Runner = Arc::new(move |_:&Invocation| {
+		let Runner: Runner = Arc::new(move |_: &Invocation| {
 			*Calls_Runner.lock().unwrap_or_else(|Each| Each.into_inner()) += 1;
 
 			Ok(String::new())
@@ -4120,19 +3906,12 @@ mod Tests {
 	fn Stage_Kind_Maps_Export_Hooks_And_Read_Only_Classification() {
 		for (Hook, Kind) in [
 			("resolve", Stage_Kind::Resolve),
-
 			("derive", Stage_Kind::Derive),
-
 			("compile", Stage_Kind::Compile),
-
 			("stage", Stage_Kind::Stage),
-
 			("build", Stage_Kind::Build),
-
 			("package", Stage_Kind::Package),
-
 			("verify", Stage_Kind::Verify),
-
 			("settle", Stage_Kind::Settle),
 		] {
 			assert_eq!(Stage_Kind::From_Hook(Hook), Some(Kind));
@@ -4146,11 +3925,8 @@ mod Tests {
 
 		for (ID, Kind) in [
 			("prepare", Stage_Kind::Prepare),
-
 			("execute", Stage_Kind::Execute),
-
 			("size", Stage_Kind::Size),
-
 			("package", Stage_Kind::Package),
 		] {
 			assert_eq!(Stage_Kind::From_Legacy_Stage(ID), Some(Kind.clone()));
@@ -4188,19 +3964,16 @@ mod Tests {
 
 		let Plan = Plan_Of(&[
 			(Stage_Kind::Resolve, "resolve"),
-
 			(Stage_Kind::Build, "build"),
 		]);
 
 		assert_eq!(
 			Plan.First_Writing_Stage().map(|Each| &Each.Kind),
-
 			Some(&Stage_Kind::Build)
 		);
 
 		assert_ne!(
 			Plan.Key(),
-
 			Plan_Of(&[(Stage_Kind::Resolve, "resolve")]).Key()
 		);
 	}

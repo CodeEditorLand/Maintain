@@ -1,8 +1,7 @@
 //! # Script::Release::Sign::Support::Copy::Copy: Copy one file, creating its parent directory.
 
 /// Copy one file, creating its parent directory.
-pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(From: &Path, To: &Path, DryRun: bool) -> ErrorResultType<()> {
 	println!("sign\tcopy\t{} -> {}", From.display(), To.display());
 
 	match DryRun {
@@ -22,12 +21,6 @@ pub(crate) fn Fn(From:&Path, To:&Path, DryRun:bool) -> ErrorResultType<()> {
 	}
 }
 
-use std::{
-	fs,
-	path::Path,
-};
+use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

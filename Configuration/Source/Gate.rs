@@ -111,23 +111,17 @@ pub mod Complete_Inputs;
 /// `Gate::Incremental::Run_All` over `Gate::Checks` and the derivation gates
 /// and records the outcome rows only when every row passed.
 pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
-
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Ok(Root) = ::Runtime::Root::Fn::Fn() else {
 				return (
 					crate::Gate::Incremental::Run_All(
 						std::path::Path::new(""),
-
 						true,
 					),
-
 					Hosted::Stage::Cache_Status::Uncached,
-
 					Hosted::Stage::Why_Rebuilt::Always_Run,
-
 					None,
-
 					None,
 				);
 			};
@@ -135,13 +129,9 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 			if crate::Validate::Incremental::Bypass_Active() {
 				return (
 					crate::Gate::Incremental::Run_All(&Root, false),
-
 					Hosted::Stage::Cache_Status::Uncached,
-
 					Hosted::Stage::Why_Rebuilt::Cache_Disabled,
-
 					None,
-
 					None,
 				);
 			}
@@ -150,21 +140,15 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 
 			let Configuration = crate::Gate::Stage::Configuration_Digest(&[
 				("stage", "maintain-gate"),
-
 				("schema", crate::Gate::Stage::Schema),
-
 				("gate", "full"),
 			]);
 
 			crate::Gate::Stage::Run(
 				&Root,
-
 				"gate",
-
 				&Input,
-
 				&Configuration,
-
 				|| crate::Gate::Incremental::Run_All(&Root, true),
 			)
 		});
@@ -196,11 +180,8 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 
 	::Generator::Stage::Record(
 		"Maintain.Gate",
-
 		"Element/Maintain/Configuration/Source/Gate.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -209,9 +190,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 		// namespaces here so stale/corrupt Gate rows are still collected once.
 		// Misses prune inside Run_Selected_Names; bypass/uncached paths skip.
 		if matches!(Cache, Hosted::Stage::Cache_Status::Hit)
-
 			&& !crate::Validate::Incremental::Bypass_Active()
-
 		{
 			crate::Gate::Incremental::Prune_Owned(&Root);
 		}
@@ -221,11 +200,8 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 
 		let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
 			&Root,
-
 			Selection,
-
 			None,
-
 			crate::Validate::Incremental::Bypass_Active(),
 		);
 	}

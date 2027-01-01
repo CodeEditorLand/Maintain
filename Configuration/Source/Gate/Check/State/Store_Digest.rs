@@ -11,11 +11,8 @@
 
 /// Require the store digest of a string to equal the backplane digest.
 pub fn Fn() -> Result<(), String> {
-
 	match Projective::File::Digest_Of::Fn("gate")
-
 		== Compositional::Graph::Fold::Digest_Of::Fn("gate")
-
 	{
 		true => Ok(()),
 

@@ -30,23 +30,26 @@ pub mod Plan;
 
 /// Run one update operation over the tree.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Operation:Verb::ContractVerbEnumType,
+	Operation: Verb::ContractVerbEnumType,
 
-	Ecosystem:Option<Kind::ManifestKindEnum>,
+	Ecosystem: Option<Kind::ManifestKindEnum>,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Install:bool,
+	Install: bool,
 ) -> ErrorResultType<()> {
-
 	match Operation {
-		Verb::ContractVerbEnumType::Tools => Tool::Fn(LandRoot, Install, DryRun),
+		Verb::ContractVerbEnumType::Tools => {
+			Tool::Fn(LandRoot, Install, DryRun)
+		},
 
-		Verb::ContractVerbEnumType::Verify => Verify::Fn(Resolved, LandRoot, DryRun),
+		Verb::ContractVerbEnumType::Verify => {
+			Verify::Fn(Resolved, LandRoot, DryRun)
+		},
 
 		Verb::ContractVerbEnumType::Scopes => {
 			crate::Policy::Scope::Show::Fn(LandRoot, Resolved, Ecosystem)
@@ -55,11 +58,8 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Plan => {
 			crate::Update::Execution::Run::Plan::Print::Fn(
 				LandRoot,
-
 				Resolved,
-
 				Ecosystem,
-
 				Intent::ModelIntent::Update,
 			)
 		},
@@ -67,13 +67,9 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Apply => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
-
 				Resolved,
-
 				Ecosystem,
-
 				Intent::ModelIntent::Update,
-
 				DryRun,
 			)
 		},
@@ -81,13 +77,9 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Install => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
-
 				Resolved,
-
 				Ecosystem,
-
 				Intent::ModelIntent::Install,
-
 				DryRun,
 			)
 		},
@@ -95,13 +87,9 @@ pub fn Fn(
 		Verb::ContractVerbEnumType::Pin => {
 			crate::Update::Execution::Run::Plan::Carry::Fn(
 				LandRoot,
-
 				Resolved,
-
 				Ecosystem,
-
 				Intent::ModelIntent::Pin,
-
 				DryRun,
 			)
 		},
@@ -111,14 +99,11 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Manifest::Kind;
 
-use crate::{
-	Update::{
-		Contract::Verb,
-		Execution::{Apply, Show},
-		Inventory::{Tool, Verify},
-		Planning::Plan::Model::Intent,
-	},
+use crate::Update::{
+	Contract::Verb,
+	Execution::{Apply, Show},
+	Inventory::{Tool, Verify},
+	Planning::Plan::Model::Intent,
 };

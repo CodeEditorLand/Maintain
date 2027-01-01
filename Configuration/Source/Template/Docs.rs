@@ -5,10 +5,11 @@
 //! - `Verify::Fn(LandRoot) -> Result<(), String>`: verifies authored
 //!   `Element/<Name>/README.md` and `Documentation/GitHub/*.md` reference links
 //!   and derived Element count mentions against the canonical Element
-//!   directories and repository URLs, verifies the generated `Element/README.md`
-//!   card count/links against `Template::Registry::{Names, Emoji}`, verifies
-//!   the GitHub coverage matrix derived counts and fact/certificate-derived gap
-//!   register through `ToolsCore::CoverageMatrix::Verify_At`, and detects stale Template index,
+//!   directories and repository URLs, verifies the generated
+//!   `Element/README.md` card count/links against `Template::Registry::{Names,
+//!   Emoji}`, verifies the GitHub coverage matrix derived counts and
+//!   fact/certificate-derived gap register through
+//!   `ToolsCore::CoverageMatrix::Verify_At`, and detects stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   output mismatch) without writing any file or cache entry. Emits one
 //!   `Maintain.Documentation.Publish.Docs` Stage record so

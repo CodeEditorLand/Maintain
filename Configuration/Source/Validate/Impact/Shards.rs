@@ -29,21 +29,19 @@
 
 /// Knowledge shards of one `Target/Knowledge.redb#<Section>` selector or bare
 /// section name.
-pub fn Of_Section(Section:&str) -> Vec<String> {
-
+pub fn Of_Section(Section: &str) -> Vec<String> {
 	crate::Validate::Shard::Of_Section(Section)
 }
 
 /// Knowledge shards one changed root-relative path can affect.
-pub fn Of_File(Path:&str) -> Vec<String> {
-
+pub fn Of_File(Path: &str) -> Vec<String> {
 	let Normal = crate::Validate::Select::Normalize(Path);
 
 	if Normal.is_empty() {
 		return Vec::new();
 	}
 
-	let mut Found:Vec<String> = crate::Validate::Shard::Of_Path(&Normal);
+	let mut Found: Vec<String> = crate::Validate::Shard::Of_Path(&Normal);
 
 	for Family in Rest::Fact::Family::Of(&Normal) {
 		for Section in Family.Sections {
@@ -54,11 +52,9 @@ pub fn Of_File(Path:&str) -> Vec<String> {
 	for Entry in crate::Validate::Impact::Graph::Entries() {
 		let Matched =
 			crate::Validate::Select::Source_Matches(Entry.Source, &Normal)
-
 				|| Entry.Inputs.iter().any(|Input| {
 					crate::Validate::Select::Input_Matches(Input, &Normal)
 				})
-
 				|| Entry.Outputs.iter().any(|Output| {
 					crate::Validate::Select::Output_Matches(Output, &Normal)
 				});
@@ -66,9 +62,7 @@ pub fn Of_File(Path:&str) -> Vec<String> {
 		if Matched {
 			Found.extend(Entry_Shards(
 				Entry.Inputs,
-
 				Entry.Outputs,
-
 				Entry.Source,
 			));
 		}
@@ -78,9 +72,8 @@ pub fn Of_File(Path:&str) -> Vec<String> {
 }
 
 /// Knowledge shards one `Registry::Owners` owner can affect.
-pub fn Of_Owner(Name:&str) -> Vec<String> {
-
-	let mut Found:Vec<String> = Vec::new();
+pub fn Of_Owner(Name: &str) -> Vec<String> {
+	let mut Found: Vec<String> = Vec::new();
 
 	if Name == "Maintain" {
 		Found.extend(crate::Validate::Shard::Names());
@@ -95,14 +88,11 @@ pub fn Of_Owner(Name:&str) -> Vec<String> {
 			if Entry.Owner == Name
 				|| crate::Validate::Select::Path_Matches(
 					Entry.Source,
-
 					Owner.Root,
 				) {
 				Found.extend(Entry_Shards(
 					Entry.Inputs,
-
 					Entry.Outputs,
-
 					Entry.Source,
 				));
 			}
@@ -114,15 +104,12 @@ pub fn Of_Owner(Name:&str) -> Vec<String> {
 
 /// Knowledge shards one generation-ledger row (by ledger id or derivation
 /// alias) can affect.
-pub fn Of_Generator(ID:&str) -> Vec<String> {
-
+pub fn Of_Generator(ID: &str) -> Vec<String> {
 	for Entry in crate::Validate::Impact::Graph::Entries() {
 		if Entry.ID == ID || Entry.Alias == ID {
 			return Ordered(&Entry_Shards(
 				Entry.Inputs,
-
 				Entry.Outputs,
-
 				Entry.Source,
 			));
 		}
@@ -132,9 +119,8 @@ pub fn Of_Generator(ID:&str) -> Vec<String> {
 }
 
 /// Deduplicate and order shard names in `Store::Shard::All` order.
-pub fn Ordered(Found:&[String]) -> Vec<String> {
-
-	let Wanted:BBTreeSet<&str> = Found
+pub fn Ordered(Found: &[String]) -> Vec<String> {
+	let Wanted: BBTreeSet<&str> = Found
 		.iter()
 		.map(String::as_str)
 		.filter(|Each| !Each.is_empty())
@@ -147,9 +133,12 @@ pub fn Ordered(Found:&[String]) -> Vec<String> {
 		.collect()
 }
 
-fn Entry_Shards(Inputs:&[&str], Outputs:&[&str], Source:&str) -> Vec<String> {
-
-	let mut Found:Vec<String> =
+fn Entry_Shards(
+	Inputs: &[&str],
+	Outputs: &[&str],
+	Source: &str,
+) -> Vec<String> {
+	let mut Found: Vec<String> =
 		crate::Validate::Shard::Of_Entry(Inputs, Outputs, Source);
 
 	for Selector in Inputs.iter().chain(Outputs.iter()) {

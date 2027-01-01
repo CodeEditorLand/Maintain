@@ -11,21 +11,17 @@
 
 /// Manifest rows.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Build::Manifest::Read(&Path)? {
 		println!(
 			"{:<16} included {} forbidden {}",
-
 			Each.Composition,
-
 			Each.Included.len(),
-
 			Each.Forbidden.len()
 		);
 	}

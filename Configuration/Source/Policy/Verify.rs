@@ -20,18 +20,17 @@
 #[schemars(rename = "Verify")]
 #[serde(rename_all = "camelCase")]
 pub struct PolicyVerify {
-
 	/// The command a writing verb runs, or empty to disable verification.
 	#[serde(default)]
-	pub Command:String,
+	pub Command: String,
 
 	/// How many seconds the command may run before it is abandoned.
 	#[serde(default)]
-	pub Timeout:u64,
+	pub Timeout: u64,
 
 	/// The prose the file carries for a human reader.
 	#[serde(default)]
-	pub Comment:Option<String>,
+	pub Comment: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

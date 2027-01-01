@@ -1,19 +1,19 @@
 //! # Build::Transaction::Guard::New: Back up `OriginalPath` and prepare to restore it.
 
 impl TransactionGuard {
-
 	/// Back up `OriginalPath` and prepare to restore it.
 	///
 	/// # Errors
 	///
 	/// Returns `Enum::Exists` when the backup path already exists and an `Enum`
 	/// conversion when copying the original fails.
-	pub fn New(OriginalPath:PathBuf, Description:String) -> Result<Self, BuildError> {
+	pub fn New(
+		OriginalPath: PathBuf,
+		Description: String,
+	) -> Result<Self, BuildError> {
 		let BackupPath = OriginalPath.with_extension(format!(
 			"{}{}",
-
 			M!(OriginalPath.extension() |> Default).to_str().unwrap_or(""),
-
 			BackupSuffix
 		));
 
@@ -21,9 +21,7 @@ impl TransactionGuard {
 			true => {
 				Report::Warn(
 					&BackupPath.display().to_string(),
-
 					Word::Fail,
-
 					"Backup file already exists.",
 				);
 
@@ -41,12 +39,9 @@ impl TransactionGuard {
 
 				Report::Detail(
 					Word::Note,
-
 					&[&format!(
 						"Backed {} to {}",
-
 						OriginalPath.display(),
-
 						BackupPath.display()
 					)],
 				);
@@ -58,31 +53,23 @@ impl TransactionGuard {
 		}
 
 		Ok(Self {
-			Active:BackupMade,
-			Armed:true,
-			Note:Description,
-			Path:OriginalPath,
-			Store:BackupPath,
+			Active: BackupMade,
+			Armed: true,
+			Note: Description,
+			Path: OriginalPath,
+			Store: BackupPath,
 		})
 	}
 }
 
 use std::{
 	fs,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 };
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;
-
 use ::BuildError::BuildError;
 
-use crate::Build::{
-	Transaction::Guard::BackupSuffix::Const as BackupSuffix,
-};
-
+use crate::Build::Transaction::Guard::BackupSuffix::Const as BackupSuffix;
 use super::TransactionGuard;

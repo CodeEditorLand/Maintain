@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `RegenerateStageEnum`: the seven Regenerate CLI stages in execution order. `All()`
-//!   returns that order once; no second list exists. Each variant projects the
-//!   semantic metadata (`Label`, `Owner`, `Command`, `Green`, `Red`) and stage
-//!   grouping from the single DAG owner `Build::Pipeline::Stage`; this module
-//!   owns no parallel metadata table.
+//! - `RegenerateStageEnum`: the seven Regenerate CLI stages in execution order.
+//!   `All()` returns that order once; no second list exists. Each variant
+//!   projects the semantic metadata (`Label`, `Owner`, `Command`, `Green`,
+//!   `Red`) and stage grouping from the single DAG owner
+//!   `Build::Pipeline::Stage`; this module owns no parallel metadata table.
 //! - `Stages(&self)` returns the fine `Build::Pipeline::Stage` nodes grouped by
 //!   one CLI stage; `For_Pipeline_Stage(Node)` maps a DAG node back to its CLI
 //!   stage (or `None` for Build-only stages).
@@ -26,7 +26,6 @@
 /// One stage in the ordered post-hold regeneration CLI view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegenerateStageEnum {
-
 	/// Run `Rest Fact` and publish the typed fact rows.
 	RestInspectFact,
 
@@ -52,22 +51,15 @@ pub enum RegenerateStageEnum {
 }
 
 impl RegenerateStageEnum {
-
 	/// Every stage in the one post-hold order.
 	pub const fn All() -> [Self; 7] {
 		[
 			Self::RestInspectFact,
-
 			Self::MaintainCodegen,
-
 			Self::MaintainDerivations,
-
 			Self::MaintainProvenance,
-
 			Self::MaintainGate,
-
 			Self::MaintainImplementation,
-
 			Self::MaintainManual,
 		]
 	}
@@ -110,9 +102,7 @@ impl RegenerateStageEnum {
 			Self::MaintainCodegen => {
 				&[
 					crate::Build::Pipeline::Stage::OrderCheck,
-
 					crate::Build::Pipeline::Stage::Facts,
-
 					crate::Build::Pipeline::Stage::Codegen,
 				]
 			},
@@ -120,7 +110,6 @@ impl RegenerateStageEnum {
 			Self::MaintainDerivations => {
 				&[
 					crate::Build::Pipeline::Stage::Derivations,
-
 					crate::Build::Pipeline::Stage::StateAuthorityPublish,
 				]
 			},
@@ -132,7 +121,6 @@ impl RegenerateStageEnum {
 			Self::MaintainGate => {
 				&[
 					crate::Build::Pipeline::Stage::StoreCompact,
-
 					crate::Build::Pipeline::Stage::Gate,
 				]
 			},
@@ -147,7 +135,7 @@ impl RegenerateStageEnum {
 
 	/// The CLI stage that groups a semantic DAG stage, when one does.
 	pub const fn For_Pipeline_Stage(
-		Node:crate::Build::Pipeline::Stage,
+		Node: crate::Build::Pipeline::Stage,
 	) -> Option<Self> {
 		match Node {
 			crate::Build::Pipeline::Stage::RestInspectFact => {

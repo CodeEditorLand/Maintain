@@ -5,12 +5,12 @@
 //! - `Row`: one typed directed edge `From_Kind:From --Relation--> To_Kind:To`
 //!   over the closed `Node_Kind` and `Relation` vocabularies.
 //! - `Graph::Build()`: derives every row from the existing owners only:
-//!   `::GeneratorRegistry::{Owners, Generators, Derivations,
-//!   Other_Artifacts}` (owner -> producer, producer -> artifact, artifact ->
-//!   consuming producer, producer -> gate/validator, ledger output -> declared
-//!   validator/gate inputs), `Rest::Fact::Family::Families` (fact family ->
-//!   producer or validator/gate that reads or writes one of its sections, and
-//!   family outputs), `crate::Registry::{Validators, Derivation_Gates}`,
+//!   `::GeneratorRegistry::{Owners, Generators, Derivations, Other_Artifacts}`
+//!   (owner -> producer, producer -> artifact, artifact -> consuming producer,
+//!   producer -> gate/validator, ledger output -> declared validator/gate
+//!   inputs), `Rest::Fact::Family::Families` (fact family -> producer or
+//!   validator/gate that reads or writes one of its sections, and family
+//!   outputs), `crate::Registry::{Validators, Derivation_Gates}`,
 //!   `crate::Gate::Checks`, `::VerificationMatrix::Registry::{Rows,
 //!   Gate_Inputs}` (validator/gate -> matrix row -> unit/vitest test, scenario
 //!   and probe). No second table or hand-maintained edge list exists.
@@ -31,12 +31,11 @@
 //!   a legal graph; closure walks keep a visited set and terminate.
 
 /// Schema tag of the persisted impact graph rows.
-pub const Schema:&str = "Land.ImpactGraph/1";
+pub const Schema: &str = "Land.ImpactGraph/1";
 
 /// The kind of one graph node.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Node_Kind {
-
 	/// A `Registry::Owners` owner.
 	Owner,
 
@@ -72,7 +71,6 @@ pub enum Node_Kind {
 }
 
 impl Node_Kind {
-
 	/// The stable wire spelling.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -128,7 +126,7 @@ impl Node_Kind {
 	}
 
 	/// Resolve one compact binary tag.
-	pub fn Of_Code(Code:u8) -> Option<Self> {
+	pub fn Of_Code(Code: u8) -> Option<Self> {
 		match Code {
 			1 => Some(Self::Owner),
 
@@ -160,7 +158,6 @@ impl Node_Kind {
 /// The relation one graph row carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Relation {
-
 	/// Owner -> Producer.
 	Owns,
 
@@ -184,7 +181,6 @@ pub enum Relation {
 }
 
 impl Relation {
-
 	/// The stable wire spelling.
 	pub fn Label(&self) -> &'static str {
 		match self {
@@ -224,7 +220,7 @@ impl Relation {
 	}
 
 	/// Resolve one compact binary tag.
-	pub fn Of_Code(Code:u8) -> Option<Self> {
+	pub fn Of_Code(Code: u8) -> Option<Self> {
 		match Code {
 			1 => Some(Self::Owns),
 
@@ -248,37 +244,34 @@ impl Relation {
 /// One typed impact-graph edge row.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Row {
-
 	/// Kind of the source node.
-	pub From_Kind:Node_Kind,
+	pub From_Kind: Node_Kind,
 
 	/// Key of the source node.
-	pub From:String,
+	pub From: String,
 
 	/// Relation from source to destination.
-	pub Relation:Relation,
+	pub Relation: Relation,
 
 	/// Kind of the destination node.
-	pub To_Kind:Node_Kind,
+	pub To_Kind: Node_Kind,
 
 	/// Key of the destination node.
-	pub To:String,
+	pub To: String,
 }
 
 /// The compact typed impact graph: one sorted set of edge rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Graph {
-
-	Rows:BBTreeSet<Row>,
+	Rows: BBTreeSet<Row>,
 }
 
 impl Graph {
-
 	/// Start an empty graph.
-	pub fn New() -> Self { Graph { Rows:BBTreeSet::new() } }
+	pub fn New() -> Self { Graph { Rows: BBTreeSet::new() } }
 
 	/// Rebuild a graph from persisted rows.
-	pub fn From_Rows(Rows:impl IntoIterator<Item = Row>) -> Self {
+	pub fn From_Rows(Rows: impl IntoIterator<Item = Row>) -> Self {
 		let mut Out = Graph::New();
 
 		for Each in Rows {
@@ -298,26 +291,26 @@ impl Graph {
 	pub fn Add(
 		&mut self,
 
-		From_Kind:Node_Kind,
+		From_Kind: Node_Kind,
 
-		From:&str,
+		From: &str,
 
-		Relation:Relation,
+		Relation: Relation,
 
-		To_Kind:Node_Kind,
+		To_Kind: Node_Kind,
 
-		To:&str,
+		To: &str,
 	) -> bool {
 		self.Rows.insert(Row {
 			From_Kind,
 
-			From:From.to_string(),
+			From: From.to_string(),
 
 			Relation,
 
 			To_Kind,
 
-			To:To.to_string(),
+			To: To.to_string(),
 		})
 	}
 
@@ -325,13 +318,13 @@ impl Graph {
 	pub fn Targets(
 		&self,
 
-		From_Kind:Node_Kind,
+		From_Kind: Node_Kind,
 
-		From:&str,
+		From: &str,
 
-		Relation:Relation,
+		Relation: Relation,
 
-		To_Kind:Node_Kind,
+		To_Kind: Node_Kind,
 	) -> Vec<String> {
 		self.Rows
 			.iter()
@@ -349,13 +342,13 @@ impl Graph {
 	pub fn Sources(
 		&self,
 
-		To_Kind:Node_Kind,
+		To_Kind: Node_Kind,
 
-		To:&str,
+		To: &str,
 
-		Relation:Relation,
+		Relation: Relation,
 
-		From_Kind:Node_Kind,
+		From_Kind: Node_Kind,
 	) -> Vec<String> {
 		self.Rows
 			.iter()
@@ -372,31 +365,25 @@ impl Graph {
 	/// Producers reachable from `Seeds` through `Produces` and `Consumes`
 	/// edges (the producer/artifact closure), sorted; a visited set keeps a
 	/// cyclic metadata graph finite.
-	pub fn Producer_Closure(&self, Seeds:&[String]) -> Vec<String> {
-		let mut Visited:BBTreeSet<String> = Seeds.iter().cloned().collect();
+	pub fn Producer_Closure(&self, Seeds: &[String]) -> Vec<String> {
+		let mut Visited: BBTreeSet<String> = Seeds.iter().cloned().collect();
 
 		loop {
-			let Current:Vec<String> = Visited.iter().cloned().collect();
+			let Current: Vec<String> = Visited.iter().cloned().collect();
 
 			let mut Added = false;
 
 			for ID in &Current {
 				for Artifact in self.Targets(
 					Node_Kind::Producer,
-
 					ID,
-
 					Relation::Produces,
-
 					Node_Kind::Artifact,
 				) {
 					for Consumer in self.Targets(
 						Node_Kind::Artifact,
-
 						&Artifact,
-
 						Relation::Consumes,
-
 						Node_Kind::Producer,
 					) {
 						if Visited.insert(Consumer) {
@@ -437,18 +424,13 @@ impl Graph {
 				if Entry.Owner == Owner.Name
 					|| crate::Validate::Select::Path_Matches(
 						Entry.Source,
-
 						Owner.Root,
 					) {
 					Out.Add(
 						Node_Kind::Owner,
-
 						Owner.Name,
-
 						Relation::Owns,
-
 						Node_Kind::Producer,
-
 						Entry.ID,
 					);
 				}
@@ -459,13 +441,9 @@ impl Graph {
 			for Output in Entry.Outputs {
 				Out.Add(
 					Node_Kind::Producer,
-
 					Entry.ID,
-
 					Relation::Produces,
-
 					Node_Kind::Artifact,
-
 					Output,
 				);
 			}
@@ -475,13 +453,9 @@ impl Graph {
 
 				Out.Add(
 					Node_Kind::Producer,
-
 					Entry.ID,
-
 					Relation::Gates,
-
 					Kind,
-
 					Name,
 				);
 			}
@@ -497,13 +471,9 @@ impl Graph {
 					}) {
 						Out.Add(
 							Node_Kind::Artifact,
-
 							Output,
-
 							Relation::Consumes,
-
 							Node_Kind::Producer,
-
 							Other.ID,
 						);
 					}
@@ -516,13 +486,9 @@ impl Graph {
 
 					Out.Add(
 						Node_Kind::Producer,
-
 						Entry.ID,
-
 						Relation::Gates,
-
 						Kind,
-
 						Name,
 					);
 				}
@@ -545,13 +511,9 @@ impl Graph {
 					if Reads || Writes {
 						Out.Add(
 							Node_Kind::Fact_Family,
-
 							Family.Name,
-
 							Relation::Feeds,
-
 							Node_Kind::Producer,
-
 							Entry.ID,
 						);
 					}
@@ -561,19 +523,14 @@ impl Graph {
 					if Declaration.Input.Kind
 						== ::GeneratorRegistry::Input_Kind::Digest
 						&& Section_Matches(Declaration.Input.Value, Section)
-
 					{
 						let (Kind, Name) = Declaration_Node(Declaration);
 
 						Out.Add(
 							Node_Kind::Fact_Family,
-
 							Family.Name,
-
 							Relation::Feeds,
-
 							Kind,
-
 							Name,
 						);
 					}
@@ -584,7 +541,6 @@ impl Graph {
 				for Entry in &Entries {
 					let Reads = Entry.Inputs.iter().any(|Input| {
 						crate::Validate::Select::Output_Matches(Output, Input)
-
 							|| crate::Validate::Select::Selector_Matches(
 								Output, Input,
 							)
@@ -597,13 +553,9 @@ impl Graph {
 					if Reads || Writes {
 						Out.Add(
 							Node_Kind::Fact_Family,
-
 							Family.Name,
-
 							Relation::Feeds,
-
 							Node_Kind::Producer,
-
 							Entry.ID,
 						);
 					}
@@ -625,13 +577,9 @@ impl Graph {
 
 				Out.Add(
 					Kind,
-
 					Name,
-
 					Relation::Verifies,
-
 					Node_Kind::Row,
-
 					Matrix.ID,
 				);
 			}
@@ -639,13 +587,9 @@ impl Graph {
 			for Test in Matrix.Unit_Tests {
 				Out.Add(
 					Node_Kind::Row,
-
 					Matrix.ID,
-
 					Relation::Tests,
-
 					Node_Kind::Unit_Test,
-
 					&format!("{}#{}", Test.Path, Test.Name),
 				);
 			}
@@ -653,13 +597,9 @@ impl Graph {
 			for Test in Matrix.Vitest_Tests {
 				Out.Add(
 					Node_Kind::Row,
-
 					Matrix.ID,
-
 					Relation::Tests,
-
 					Node_Kind::Vitest_Test,
-
 					&format!("{}#{}", Test.Path, Test.Name),
 				);
 			}
@@ -673,37 +613,25 @@ impl Graph {
 
 				Out.Add(
 					Node_Kind::Row,
-
 					Matrix.ID,
-
 					Relation::Tests,
-
 					Node_Kind::Scenario,
-
 					Probe.Scenario,
 				);
 
 				Out.Add(
 					Node_Kind::Row,
-
 					Matrix.ID,
-
 					Relation::Tests,
-
 					Node_Kind::Probe,
-
 					&Probe_Key,
 				);
 
 				Out.Add(
 					Node_Kind::Scenario,
-
 					Probe.Scenario,
-
 					Relation::Tests,
-
 					Node_Kind::Probe,
-
 					&Probe_Key,
 				);
 
@@ -718,24 +646,19 @@ impl Graph {
 }
 
 fn Add_Control(
-	Graph:&mut Graph,
+	Graph: &mut Graph,
 
-	Row_ID:&str,
+	Row_ID: &str,
 
-	Control:&::VerificationMatrix::Model::Negative_Control,
+	Control: &::VerificationMatrix::Model::Negative_Control,
 ) {
-
 	match Control.Kind {
 		::VerificationMatrix::Model::Control_Kind::Scenario => {
 			Graph.Add(
 				Node_Kind::Row,
-
 				Row_ID,
-
 				Relation::Tests,
-
 				Node_Kind::Scenario,
-
 				Control.Reference,
 			);
 		},
@@ -743,13 +666,9 @@ fn Add_Control(
 		::VerificationMatrix::Model::Control_Kind::Unit_Test => {
 			Graph.Add(
 				Node_Kind::Row,
-
 				Row_ID,
-
 				Relation::Tests,
-
 				Node_Kind::Unit_Test,
-
 				Control.Reference,
 			);
 		},
@@ -757,13 +676,9 @@ fn Add_Control(
 		::VerificationMatrix::Model::Control_Kind::Vitest_Test => {
 			Graph.Add(
 				Node_Kind::Row,
-
 				Row_ID,
-
 				Relation::Tests,
-
 				Node_Kind::Vitest_Test,
-
 				Control.Reference,
 			);
 		},
@@ -772,7 +687,6 @@ fn Add_Control(
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Entry_Kind {
-
 	Generator,
 
 	Derivation,
@@ -782,85 +696,83 @@ pub(crate) enum Entry_Kind {
 
 #[derive(Clone, Copy)]
 pub(crate) struct Entry {
+	pub(crate) Kind: Entry_Kind,
 
-	pub(crate) Kind:Entry_Kind,
+	pub(crate) ID: &'static str,
 
-	pub(crate) ID:&'static str,
+	pub(crate) Alias: &'static str,
 
-	pub(crate) Alias:&'static str,
+	pub(crate) Owner: &'static str,
 
-	pub(crate) Owner:&'static str,
+	pub(crate) Source: &'static str,
 
-	pub(crate) Source:&'static str,
+	pub(crate) Inputs: &'static [&'static str],
 
-	pub(crate) Inputs:&'static [&'static str],
+	pub(crate) Outputs: &'static [&'static str],
 
-	pub(crate) Outputs:&'static [&'static str],
-
-	pub(crate) Gate:&'static str,
+	pub(crate) Gate: &'static str,
 }
 
 pub(crate) fn Entries() -> Vec<Entry> {
-
-	let mut Out:Vec<Entry> = Vec::new();
+	let mut Out: Vec<Entry> = Vec::new();
 
 	for Each in ::GeneratorRegistry::Generators() {
 		Out.push(Entry {
-			Kind:Entry_Kind::Generator,
+			Kind: Entry_Kind::Generator,
 
-			ID:Each.ID,
+			ID: Each.ID,
 
-			Alias:"",
+			Alias: "",
 
-			Owner:Each.Owner,
+			Owner: Each.Owner,
 
-			Source:Each.Source,
+			Source: Each.Source,
 
-			Inputs:Each.Inputs,
+			Inputs: Each.Inputs,
 
-			Outputs:Each.Outputs,
+			Outputs: Each.Outputs,
 
-			Gate:Each.Gate,
+			Gate: Each.Gate,
 		});
 	}
 
 	for Each in ::GeneratorRegistry::Derivations() {
 		Out.push(Entry {
-			Kind:Entry_Kind::Derivation,
+			Kind: Entry_Kind::Derivation,
 
-			ID:Each.Ledger.ID,
+			ID: Each.Ledger.ID,
 
-			Alias:Each.ID,
+			Alias: Each.ID,
 
-			Owner:Each.Ledger.Domain,
+			Owner: Each.Ledger.Domain,
 
-			Source:Each.Ledger.Source,
+			Source: Each.Ledger.Source,
 
-			Inputs:Each.Ledger.Inputs,
+			Inputs: Each.Ledger.Inputs,
 
-			Outputs:Each.Ledger.Outputs,
+			Outputs: Each.Ledger.Outputs,
 
-			Gate:Each.Ledger.Gate,
+			Gate: Each.Ledger.Gate,
 		});
 	}
 
 	for Each in ::GeneratorRegistry::Other_Artifacts() {
 		Out.push(Entry {
-			Kind:Entry_Kind::Artifact,
+			Kind: Entry_Kind::Artifact,
 
-			ID:Each.Ledger.ID,
+			ID: Each.Ledger.ID,
 
-			Alias:"",
+			Alias: "",
 
-			Owner:Each.Ledger.Domain,
+			Owner: Each.Ledger.Domain,
 
-			Source:Each.Ledger.Source,
+			Source: Each.Ledger.Source,
 
-			Inputs:Each.Ledger.Inputs,
+			Inputs: Each.Ledger.Inputs,
 
-			Outputs:Each.Ledger.Outputs,
+			Outputs: Each.Ledger.Outputs,
 
-			Gate:Each.Ledger.Gate,
+			Gate: Each.Ledger.Gate,
 		});
 	}
 
@@ -869,24 +781,22 @@ pub(crate) fn Entries() -> Vec<Entry> {
 
 #[derive(Clone, Copy)]
 pub(crate) struct Declared {
+	pub(crate) Is_Validator: bool,
 
-	pub(crate) Is_Validator:bool,
+	pub(crate) Name: &'static str,
 
-	pub(crate) Name:&'static str,
-
-	pub(crate) Input:&'static ::GeneratorRegistry::Input_Declaration,
+	pub(crate) Input: &'static ::GeneratorRegistry::Input_Declaration,
 }
 
 pub(crate) fn Declarations() -> Vec<Declared> {
-
-	let mut Out:Vec<Declared> = Vec::new();
+	let mut Out: Vec<Declared> = Vec::new();
 
 	for Validator in crate::Registry::Validators() {
 		for Input in Validator.Inputs {
 			Out.push(Declared {
-				Is_Validator:true,
+				Is_Validator: true,
 
-				Name:Validator.Name,
+				Name: Validator.Name,
 
 				Input,
 			});
@@ -895,27 +805,26 @@ pub(crate) fn Declarations() -> Vec<Declared> {
 
 	for Gate in crate::Registry::Derivation_Gates() {
 		for Input in Gate.Inputs {
-			Out.push(Declared { Is_Validator:false, Name:Gate.Name, Input });
+			Out.push(Declared { Is_Validator: false, Name: Gate.Name, Input });
 		}
 	}
 
 	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		for Input in Gate.Inputs {
-			Out.push(Declared { Is_Validator:false, Name:Gate.Name, Input });
+			Out.push(Declared { Is_Validator: false, Name: Gate.Name, Input });
 		}
 	}
 
 	for Check in crate::Gate::Checks::All() {
 		for Input in crate::Gate::Checks::Inputs(Check.Name) {
-			Out.push(Declared { Is_Validator:false, Name:Check.Name, Input });
+			Out.push(Declared { Is_Validator: false, Name: Check.Name, Input });
 		}
 	}
 
 	Out
 }
 
-fn Declaration_Node(Declaration:&Declared) -> (Node_Kind, &'static str) {
-
+fn Declaration_Node(Declaration: &Declared) -> (Node_Kind, &'static str) {
 	match Declaration.Is_Validator {
 		true => (Node_Kind::Validator, Declaration.Name),
 
@@ -923,8 +832,7 @@ fn Declaration_Node(Declaration:&Declared) -> (Node_Kind, &'static str) {
 	}
 }
 
-fn Gate_Node(Name:&'static str) -> (Node_Kind, &'static str) {
-
+fn Gate_Node(Name: &'static str) -> (Node_Kind, &'static str) {
 	match crate::Registry::Validators().iter().any(|Each| Each.Name == Name) {
 		true => (Node_Kind::Validator, Name),
 
@@ -933,31 +841,24 @@ fn Gate_Node(Name:&'static str) -> (Node_Kind, &'static str) {
 }
 
 fn Declaration_Matches_Entry(
-	Input:&::GeneratorRegistry::Input_Declaration,
+	Input: &::GeneratorRegistry::Input_Declaration,
 
-	Entry:&Entry,
+	Entry: &Entry,
 ) -> bool {
-
 	match Input.Kind {
 		::GeneratorRegistry::Input_Kind::File => {
 			crate::Validate::Select::Input_Matches(Input.Value, Entry.Source)
-
 				|| crate::Validate::Select::Source_Matches(
 					Input.Value,
-
 					Entry.Source,
 				)
-
 				|| Entry.Inputs.iter().any(|Each| {
 					crate::Validate::Select::Input_Matches(Input.Value, Each)
-
 						|| crate::Validate::Select::Input_Matches(
 							Each,
-
 							Input.Value,
 						)
 				})
-
 				|| Entry.Outputs.iter().any(|Each| {
 					crate::Validate::Select::Output_Matches(Each, Input.Value)
 				})
@@ -971,11 +872,9 @@ fn Declaration_Matches_Entry(
 					.map(|Each| {
 						crate::Validate::Select::Path_Matches(
 							Entry.Source,
-
 							Each.Root,
 						) || crate::Validate::Select::Source_Matches(
 							Entry.Source,
-
 							Each.Root,
 						)
 					})
@@ -985,10 +884,8 @@ fn Declaration_Matches_Entry(
 		::GeneratorRegistry::Input_Kind::Digest => {
 			Entry.Inputs.iter().chain(Entry.Outputs.iter()).any(|Each| {
 				crate::Validate::Select::Selector_Matches(Each, Input.Value)
-
 					|| crate::Validate::Select::Selector_Matches(
 						Input.Value,
-
 						Each,
 					)
 			})
@@ -997,8 +894,7 @@ fn Declaration_Matches_Entry(
 }
 
 /// Whether a generator/ledger input selector names one fact-family section.
-pub fn Section_Matches(Input:&str, Section:&str) -> bool {
-
+pub fn Section_Matches(Input: &str, Section: &str) -> bool {
 	let Some(Rest) = Input.trim().strip_prefix("Target/Knowledge.redb#") else {
 		return false;
 	};

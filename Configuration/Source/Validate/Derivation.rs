@@ -58,88 +58,84 @@ use ::ValidateModel::{
 /// Typed fact-derivation inventory.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Fact_Inventory {
-
 	/// Table names derived from the generator source.
-	pub Expected:Vec<String>,
+	pub Expected: Vec<String>,
 
 	/// Table files present on disk or in the derivation result.
-	pub Present:usize,
+	pub Present: usize,
 
 	/// Table files parsed into a full `Value`.
-	pub Fully_Parsed:usize,
+	pub Fully_Parsed: usize,
 
 	/// Expected table files that are absent.
-	pub Missing:Vec<String>,
+	pub Missing: Vec<String>,
 
 	/// Present table files that are malformed.
-	pub Malformed:Vec<String>,
+	pub Malformed: Vec<String>,
 
 	/// Whether the meta document carries `matched`, `scanned` and `skipped`.
-	pub Meta_Ok:bool,
+	pub Meta_Ok: bool,
 
 	/// Human-readable meta summary.
-	pub Meta_Detail:String,
+	pub Meta_Detail: String,
 
 	/// Additional fact artifacts owned by other derivations.
-	pub Additional:Vec<String>,
+	pub Additional: Vec<String>,
 }
 
 /// Typed certificate freshness report.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Certificate_Report {
-
 	/// Typed drift findings from `Hosted::Derivation::Drift`: certificate
 	/// drift/problem, stale/missing artifact outputs; empty when fresh.
-	pub Findings:Vec<Hosted::Derivation::Drift::Finding>,
+	pub Findings: Vec<Hosted::Derivation::Drift::Finding>,
 
 	/// Direct inputs checked.
-	pub Direct_Inputs:usize,
+	pub Direct_Inputs: usize,
 
 	/// Glob/directory inputs owned elsewhere.
-	pub Glob_Inputs:usize,
+	pub Glob_Inputs: usize,
 
 	/// Certificate invariants observed.
-	pub Invariants:usize,
+	pub Invariants: usize,
 
 	/// Digest entries checked (FactKeys shape).
-	pub Digests_Checked:usize,
+	pub Digests_Checked: usize,
 }
 
 /// Typed profile/feature matrix report.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Matrix_Report {
-
 	/// Plan profiles observed.
-	pub Plan_Profiles:usize,
+	pub Plan_Profiles: usize,
 
 	/// Generated descriptors observed.
-	pub Descriptors:usize,
+	pub Descriptors: usize,
 
 	/// Pairing rows observed.
-	pub Pairings:usize,
+	pub Pairings: usize,
 
 	/// Mountain `[features]` declarations observed.
-	pub Declared_Features:usize,
+	pub Declared_Features: usize,
 
 	/// Profile-set differences between Plan and descriptors.
-	pub Missing_Profiles:Vec<String>,
+	pub Missing_Profiles: Vec<String>,
 
 	/// Profiles present in descriptors but absent from the Plan.
-	pub Extra_Profiles:Vec<String>,
+	pub Extra_Profiles: Vec<String>,
 
 	/// Field-by-field descriptor disagreements.
-	pub Descriptor_Findings:Vec<String>,
+	pub Descriptor_Findings: Vec<String>,
 
 	/// Pairings features not declared by Mountain.
-	pub Undeclared_Features:Vec<String>,
+	pub Undeclared_Features: Vec<String>,
 
 	/// Descriptor/pairings feature disagreements.
-	pub Feature_Mismatches:Vec<String>,
+	pub Feature_Mismatches: Vec<String>,
 }
 
 /// The typed-derivation seam consumed by the validation harness.
 pub trait Provider {
-
 	/// Fact-table inventory from the shared Deriver or the file artifacts.
 	fn Facts(&self) -> Result<Fact_Inventory, String>;
 
@@ -149,7 +145,7 @@ pub trait Provider {
 	fn Certificate(
 		&self,
 
-		ID:&str,
+		ID: &str,
 	) -> Result<Option<Certificate_Report>, String>;
 
 	/// Profile/feature matrix parity.
@@ -160,21 +156,18 @@ pub trait Provider {
 /// KnowledgeDCE derivation is computed once and served from the machine's
 /// memory cache when both the certificate and matrix checks ask for it.
 struct Shared_Provider {
+	Root: PathBuf,
 
-	Root:PathBuf,
-
-	Machine:Hosted::Derivation::Machine,
+	Machine: Hosted::Derivation::Machine,
 }
 
-fn String_Field(Value:&serde_json::Value, Key:&str) -> Option<String> {
-
+fn String_Field(Value: &serde_json::Value, Key: &str) -> Option<String> {
 	Value.get(Key).and_then(serde_json::Value::as_str).map(str::to_string)
 }
 
-fn Show<'a>(Value:Option<&'a str>) -> &'a str { Value.unwrap_or("undefined") }
+fn Show<'a>(Value: Option<&'a str>) -> &'a str { Value.unwrap_or("undefined") }
 
-fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
-
+fn Fact_Inventory_Of(Root: &Path) -> Result<Fact_Inventory, String> {
 	let Registry = Read_JSON(
 		&Root.join("Element/Maintain/Configuration/Validate/Derivations.json"),
 	)?;
@@ -183,7 +176,6 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		Registry.get("Facts").ok_or_else(|| {
 			String::from("Derivations.json has no Facts section")
 		})?,
-
 		"Generator",
 	)
 	.unwrap_or_else(|| {
@@ -211,14 +203,10 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		Some(Row) => {
 			(
 				true,
-
 				format!(
 					"matched={} scanned={} skipped={}",
-
 					Row.Matched.len(),
-
 					Row.Scanned,
-
 					Row.Skipped
 				),
 			)
@@ -237,12 +225,12 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 	Ok(Fact_Inventory {
 		Expected,
 		Present,
-		Fully_Parsed:Present,
+		Fully_Parsed: Present,
 		Missing,
-		Malformed:Vec::new(),
+		Malformed: Vec::new(),
 		Meta_Ok,
 		Meta_Detail,
-		Additional:Vec::new(),
+		Additional: Vec::new(),
 	})
 }
 
@@ -255,13 +243,12 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 /// `Verify`/`Fresh` checks and compare every rendered artifact with disk
 /// through the catalog's own `Check`. No certificate shape is hardcoded here.
 fn Check_Certificate_Catalog(
-	Root:&Path,
+	Root: &Path,
 
-	Machine:&Hosted::Derivation::Machine,
+	Machine: &Hosted::Derivation::Machine,
 
-	ID:&str,
+	ID: &str,
 ) -> Result<Option<Certificate_Report>, String> {
-
 	let Some(Entry) = crate::Derivation::Catalog::Find(ID) else {
 		return Err(format!(
 			"certificate '{ID}': not a registered derivation catalog domain"
@@ -292,38 +279,33 @@ fn Check_Certificate_Catalog(
 	// `Hosted::Certificate::{Verify, Fresh}` and render to the same canonical
 	// bytes through `Hosted::Provenance::Emit::JSON`.
 	let Generator = Hosted::Provenance::Emit::Generator {
-		ID:Certificate.Generator.clone(),
+		ID: Certificate.Generator.clone(),
 
-		Version:Certificate.Version.clone(),
+		Version: Certificate.Version.clone(),
 
-		Domain:Certificate.Domain.clone(),
+		Domain: Certificate.Domain.clone(),
 
-		Schema:Certificate.Schema.clone(),
+		Schema: Certificate.Schema.clone(),
 
-		Regen:Regen.clone(),
+		Regen: Regen.clone(),
 
-		Policy:Certificate.Policy.clone(),
+		Policy: Certificate.Policy.clone(),
 	};
 
-	let Snapshot =
-		::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
+	let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
 
 	let Session =
 		::Generator::Provenance::Digest::Session::New(Root, Snapshot.as_ref());
 
-	let Resolve = |Row:&Hosted::Certificate::DigestRow, _:&Path| {
+	let Resolve = |Row: &Hosted::Certificate::DigestRow, _: &Path| {
 		Session.Certificate_Row(&Certificate, Row)
 	};
 
 	let mut Findings = crate::Validate::Certificate::Verify_Certificate_With(
 		Root,
-
 		Relative,
-
 		&Certificate,
-
 		&Generator,
-
 		Resolve,
 	);
 
@@ -343,11 +325,8 @@ fn Check_Certificate_Catalog(
 
 				Findings.push(Hosted::Derivation::Drift::Finding::New(
 					Kind,
-
 					Subject,
-
 					format!("{Each}; run `{Regen}`"),
-
 					&Regen,
 				));
 			}
@@ -356,11 +335,8 @@ fn Check_Certificate_Catalog(
 		Err(Error) => {
 			Findings.push(Hosted::Derivation::Drift::Finding::New(
 				Hosted::Derivation::Drift::Kind::CertificateProblem,
-
 				Relative,
-
 				format!("artifact check: {Error}; run `{Regen}`"),
-
 				&Regen,
 			))
 		},
@@ -370,7 +346,7 @@ fn Check_Certificate_Catalog(
 
 	Findings.dedup();
 
-	let Is_Glob = |Each:&Hosted::Certificate::DigestRow| {
+	let Is_Glob = |Each: &Hosted::Certificate::DigestRow| {
 		Each.Kind == "Glob" || Each.Path.contains('*')
 	};
 
@@ -391,17 +367,16 @@ fn Check_Certificate_Catalog(
 		Findings,
 		Direct_Inputs,
 		Glob_Inputs,
-		Invariants:Certificate.Invariants.len(),
+		Invariants: Certificate.Invariants.len(),
 		Digests_Checked,
 	}))
 }
 
 fn Build_Matrix(
-	Root:&Path,
+	Root: &Path,
 
-	Plan:&serde_json::Value,
+	Plan: &serde_json::Value,
 ) -> Result<Matrix_Report, String> {
-
 	let Empty = serde_json::Map::new();
 
 	let Profiles = Plan
@@ -412,19 +387,19 @@ fn Build_Matrix(
 	let Descriptors_Text =
 		Read_Text(&Root.join(".config/land/generated/Profile_Descriptors.rs"))?;
 
-	let Descriptors:BBTreeMap<String, Parse::Descriptor> =
+	let Descriptors: BBTreeMap<String, Parse::Descriptor> =
 		Parse::Extract_Descriptor_Entries(&Descriptors_Text)?
 			.into_iter()
 			.map(|Each| (Each.Name.clone(), Each))
 			.collect();
 
-	let Plan_Names:Vec<String> = Profiles.keys().cloned().collect();
+	let Plan_Names: Vec<String> = Profiles.keys().cloned().collect();
 
-	let Descriptor_Names:Vec<String> = Descriptors.keys().cloned().collect();
+	let Descriptor_Names: Vec<String> = Descriptors.keys().cloned().collect();
 
 	let Diff = Diff_Sets(&Plan_Names, &Descriptor_Names);
 
-	let mut Descriptor_Findings:Vec<String> = Vec::new();
+	let mut Descriptor_Findings: Vec<String> = Vec::new();
 
 	for (Name, Decision) in Profiles {
 		let Some(Plan_Descriptor) = Decision.get("Descriptor") else {
@@ -439,15 +414,13 @@ fn Build_Matrix(
 		};
 
 		let mut Compare_String =
-			|Field:&str, Plan_Key:&str, Generated_Value:Option<&str>| {
+			|Field: &str, Plan_Key: &str, Generated_Value: Option<&str>| {
 				let Plan_Value = String_Field(Plan_Descriptor, Plan_Key);
 
 				if Plan_Value.as_deref() != Generated_Value {
 					Descriptor_Findings.push(format!(
 						"{Name}: {Field} plan='{}' descriptor='{}'",
-
 						Show(Plan_Value.as_deref()),
-
 						Show(Generated_Value)
 					));
 				}
@@ -457,9 +430,7 @@ fn Build_Matrix(
 
 		Compare_String(
 			"CargoProfile",
-
 			"CargoProfile",
-
 			Generated.Cargo_Profile.as_deref(),
 		);
 
@@ -469,41 +440,31 @@ fn Build_Matrix(
 
 		Compare_String(
 			"Workbench",
-
 			"Workbench",
-
 			Generated.Workbench.as_deref(),
 		);
 
 		Compare_String(
 			"ExtensionHost",
-
 			"ExtensionHost",
-
 			Generated.Extension_Host.as_deref(),
 		);
 
 		Compare_String(
 			"Transport",
-
 			"Transport",
-
 			Generated.Transport.as_deref(),
 		);
 
 		Compare_String(
 			"PresetCompile",
-
 			"PresetCompile",
-
 			Generated.Preset_Compile.as_deref(),
 		);
 
 		Compare_String(
 			"LandRoute",
-
 			"LandRoute",
-
 			Generated.LandRoute.as_deref(),
 		);
 
@@ -519,9 +480,7 @@ fn Build_Matrix(
 
 		for (Field, Plan_Key, Generated_Value) in [
 			("Reactor", "Reactor", Generated.Reactor),
-
 			("Boot", "Boot", Generated.Boot),
-
 			("DevLog", "DevLog", Generated.DevLog),
 		] {
 			let Plan_Value = Plan_Descriptor
@@ -531,7 +490,6 @@ fn Build_Matrix(
 			if Plan_Value != Generated_Value {
 				Descriptor_Findings.push(format!(
 					"{Name}: {Field} plan={:?} descriptor={:?}",
-
 					Plan_Value, Generated_Value
 				));
 			}
@@ -552,9 +510,7 @@ fn Build_Matrix(
 		if Plan_Features != Generated.Features {
 			Descriptor_Findings.push(format!(
 				"{Name}: Features plan=[{}] descriptor=[{}]",
-
 				Plan_Features.join(","),
-
 				Generated.Features.join(",")
 			));
 		}
@@ -574,9 +530,7 @@ fn Build_Matrix(
 		if Plan_Route_Features != Generated.Route_Features {
 			Descriptor_Findings.push(format!(
 				"{Name}: RouteFeatures plan=[{}] descriptor=[{}]",
-
 				Plan_Route_Features.join(","),
-
 				Generated.Route_Features.join(",")
 			));
 		}
@@ -606,12 +560,12 @@ fn Build_Matrix(
 		.cloned()
 		.unwrap_or_default();
 
-	let mut Undeclared_Features:Vec<String> = Vec::new();
+	let mut Undeclared_Features: Vec<String> = Vec::new();
 
-	let mut Feature_Mismatches:Vec<String> = Vec::new();
+	let mut Feature_Mismatches: Vec<String> = Vec::new();
 
 	for (Name, Row) in &Pairs {
-		let Features:Vec<String> = Row
+		let Features: Vec<String> = Row
 			.get("features")
 			.and_then(toml::Value::as_str)
 			.map(Parse::Split_Csv)
@@ -619,7 +573,6 @@ fn Build_Matrix(
 
 		let Rest_Reactor = Descriptors.get(Name).is_some_and(|Each| {
 			Each.Reactor == Some(true)
-
 				&& matches!(Each.Shell.as_deref(), Some("Browser" | "Node"))
 		});
 
@@ -647,9 +600,7 @@ fn Build_Matrix(
 			if Generated.Features != Features {
 				Feature_Mismatches.push(format!(
 					"{Name}: pairings=[{}] descriptor=[{}]",
-
 					Features.join(","),
-
 					Generated.Features.join(",")
 				));
 			}
@@ -657,12 +608,12 @@ fn Build_Matrix(
 	}
 
 	Ok(Matrix_Report {
-		Plan_Profiles:Profiles.len(),
-		Descriptors:Descriptors.len(),
-		Pairings:Pairs.len(),
-		Declared_Features:Declared_Features.len(),
-		Missing_Profiles:Diff.Missing,
-		Extra_Profiles:Diff.Extra,
+		Plan_Profiles: Profiles.len(),
+		Descriptors: Descriptors.len(),
+		Pairings: Pairs.len(),
+		Declared_Features: Declared_Features.len(),
+		Missing_Profiles: Diff.Missing,
+		Extra_Profiles: Diff.Extra,
 		Descriptor_Findings,
 		Undeclared_Features,
 		Feature_Mismatches,
@@ -670,7 +621,6 @@ fn Build_Matrix(
 }
 
 impl Provider for Shared_Provider {
-
 	fn Facts(&self) -> Result<Fact_Inventory, String> {
 		Fact_Inventory_Of(&self.Root)
 	}
@@ -678,7 +628,7 @@ impl Provider for Shared_Provider {
 	fn Certificate(
 		&self,
 
-		ID:&str,
+		ID: &str,
 	) -> Result<Option<Certificate_Report>, String> {
 		Check_Certificate_Catalog(&self.Root, &self.Machine, ID)
 	}
@@ -699,13 +649,11 @@ impl Provider for Shared_Provider {
 /// Resolves the Land root through `Runtime::Root::Fn::Fn`; returns `None` when
 /// the root cannot be resolved so callers keep their file-artifact readers.
 pub fn Shared() -> Option<Box<dyn Provider>> {
-
 	Some(Box::new(Shared_Provider {
-		Root:Runtime_Root::Fn::Fn().ok()?,
-		Machine:Hosted::Derivation::Machine::New(),
+		Root: Runtime_Root::Fn::Fn().ok()?,
+		Machine: Hosted::Derivation::Machine::New(),
 	}))
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Runtime::Root as Runtime_Root;

@@ -21,23 +21,19 @@
 /// and the Rust stages that apply them must invalidate the reuse marker; a
 /// stale marker previously reused an unflipped `editorOptions.js` after a
 /// `Configure` fix.
-pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
-
-	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+pub(crate) fn Fn(Root: &std::path::Path) -> Result<String, String> {
+	let mut Paths: Vec<std::path::PathBuf> = Vec::new();
 
 	Collect_Rewrite_Sources(
 		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
-
 		&mut Paths,
 	)?;
 
-	let mut Rust_Files:Vec<String> = Vec::new();
+	let mut Rust_Files: Vec<String> = Vec::new();
 
 	Hosted::Cache::Collect_Sources::Fn(
 		Root,
-
 		&Root.join("Element/Rest/Configuration/Source"),
-
 		&mut Rust_Files,
 	)?;
 
@@ -59,7 +55,7 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 
 	// Hash the repository-relative, slash-normalised path: an absolute path
 	// would make the marker differ per checkout root and per host separator.
-	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
+	let mut Entries: Vec<(String, std::path::PathBuf)> = Paths
 		.into_iter()
 		.map(|Path| (Spatial::Path::Relative_Or::Fn(Root, &Path), Path))
 		.collect();
@@ -98,20 +94,11 @@ use ::Runtime::Command::Stream;
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-		},
-		Resolve::{
-			Build::Fn as Build,
-		},
-		Stage::{
-			Server::Fn as Server,
-		},
+		Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
+		Resolve::Build::Fn as Build,
+		Stage::Server::Fn as Server,
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	CLI::Build::Argument::BuildArgumentRow,
 	Configuration,
 };
-
 use self::Fn as Rest_Rewrite_Digest;

@@ -37,16 +37,16 @@
 //!   graph rows themselves are persisted and verified.
 
 /// Schema tag of the persisted impact graph rows.
-pub const Schema:&str = "Land.ImpactGraph/1";
+pub const Schema: &str = "Land.ImpactGraph/1";
 
 /// Stage-cache namespace of the impact graph.
-pub const Namespace:&str = "maintain-impact";
+pub const Namespace: &str = "maintain-impact";
 
 /// Stage-cache slot of the impact graph.
-pub const Slot:&str = "graph";
+pub const Slot: &str = "graph";
 
 /// Stage-cache virtual output row of the persisted graph rows.
-pub const Output_At:&str = "impact:Graph#Outcome";
+pub const Output_At: &str = "impact:Graph#Outcome";
 
 /// Semantic generator identity of the impact graph owner.
 pub fn Generator() -> String { format!("Maintain.Impact@{Schema}") }
@@ -54,27 +54,25 @@ pub fn Generator() -> String { format!("Maintain.Impact@{Schema}") }
 /// One persistence outcome.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Outcome {
-
 	/// Semantic input digest of the metadata declarations.
-	pub Input_Digest:String,
+	pub Input_Digest: String,
 
 	/// SHA-256 of the canonical graph rows.
-	pub Graph_Digest:String,
+	pub Graph_Digest: String,
 
 	/// Number of persisted edge rows.
-	pub Rows:usize,
+	pub Rows: usize,
 
 	/// Whether a verified cached object was already current.
-	pub Hit:bool,
+	pub Hit: bool,
 
 	/// Whether the marker and object were written on this call.
-	pub Recorded:bool,
+	pub Recorded: bool,
 }
 
 /// Canonical compact encoding of the graph rows.
-pub fn Encode(Graph:&Graph::Graph) -> Vec<u8> {
-
-	let mut Out:Vec<u8> = Vec::with_capacity(64 + Graph.Len() * 32);
+pub fn Encode(Graph: &Graph::Graph) -> Vec<u8> {
+	let mut Out: Vec<u8> = Vec::with_capacity(64 + Graph.Len() * 32);
 
 	Out.extend_from_slice(b"LIG1");
 
@@ -98,8 +96,7 @@ pub fn Encode(Graph:&Graph::Graph) -> Vec<u8> {
 }
 
 /// Decode one canonical compact graph record.
-pub fn Decode(Bytes:&[u8]) -> Result<Graph::Graph, String> {
-
+pub fn Decode(Bytes: &[u8]) -> Result<Graph::Graph, String> {
 	let mut Cursor = Cursor::New(Bytes);
 
 	if Cursor.Take(4)? != b"LIG1".as_slice() {
@@ -114,7 +111,7 @@ pub fn Decode(Bytes:&[u8]) -> Result<Graph::Graph, String> {
 
 	let Count = Cursor.Count()?;
 
-	let mut Rows:Vec<Graph::Row> = Vec::with_capacity(Count.min(4096));
+	let mut Rows: Vec<Graph::Row> = Vec::with_capacity(Count.min(4096));
 
 	for _ in 0..Count {
 		let From_Kind =
@@ -150,7 +147,6 @@ pub fn Decode(Bytes:&[u8]) -> Result<Graph::Graph, String> {
 	if Cursor.Remaining() != 0 {
 		return Err(format!(
 			"impact graph: {} trailing byte(s)",
-
 			Cursor.Remaining()
 		));
 	}
@@ -160,28 +156,22 @@ pub fn Decode(Bytes:&[u8]) -> Result<Graph::Graph, String> {
 
 /// Semantic digest over the metadata declarations the graph derives from.
 pub fn Input_Digest() -> String {
-
-	let mut Rows:Vec<(String, Vec<u8>)> = Vec::new();
+	let mut Rows: Vec<(String, Vec<u8>)> = Vec::new();
 
 	Rows.push((String::from("schema/impact"), Schema.as_bytes().to_vec()));
 
 	Rows.push((
 		String::from("schema/family"),
-
 		Rest::Fact::Family::Schema.as_bytes().to_vec(),
 	));
 
 	for Owner in ::GeneratorRegistry::Owners() {
 		Rows.push((
 			format!("owner/{}", Owner.Name),
-
 			format!(
 				"{}\0{}\0{}",
-
 				Owner.Name,
-
 				Owner.Root,
-
 				Owner.Provides.join(",")
 			)
 			.into_bytes(),
@@ -191,30 +181,18 @@ pub fn Input_Digest() -> String {
 	for Each in ::GeneratorRegistry::Generators() {
 		Rows.push((
 			format!("generator/{}", Each.ID),
-
 			format!(
 				"{}\0{}\0{}\0{}\0{}\0{}\0{}\0{}\0{}\0{}\0{}",
-
 				Each.ID,
-
 				Each.Owner,
-
 				Each.Source,
-
 				Each.Inputs.join(","),
-
 				Each.Outputs.join(","),
-
 				Each.Gate,
-
 				Each.Version,
-
 				Each.Schema,
-
 				Each.Regen,
-
 				Each.Policy,
-
 				Each.Status
 			)
 			.into_bytes(),
@@ -224,24 +202,15 @@ pub fn Input_Digest() -> String {
 	for Each in ::GeneratorRegistry::Derivations() {
 		Rows.push((
 			format!("derivation/{}", Each.ID),
-
 			format!(
 				"{}\0{}\0{}\0{}\0{}\0{}\0{}\0{}",
-
 				Each.ID,
-
 				Each.Ledger.ID,
-
 				Each.Ledger.Source,
-
 				Each.Ledger.Inputs.join(","),
-
 				Each.Ledger.Outputs.join(","),
-
 				Each.Ledger.Gate,
-
 				Each.Ledger.Policy,
-
 				Each.Verb
 			)
 			.into_bytes(),
@@ -251,20 +220,13 @@ pub fn Input_Digest() -> String {
 	for Each in ::GeneratorRegistry::Other_Artifacts() {
 		Rows.push((
 			format!("artifact/{}", Each.Ledger.ID),
-
 			format!(
 				"{}\0{}\0{}\0{}\0{}\0{}",
-
 				Each.Ledger.ID,
-
 				Each.Ledger.Source,
-
 				Each.Ledger.Inputs.join(","),
-
 				Each.Ledger.Outputs.join(","),
-
 				Each.Ledger.Gate,
-
 				Each.Ledger.Policy
 			)
 			.into_bytes(),
@@ -274,7 +236,6 @@ pub fn Input_Digest() -> String {
 	for Validator in crate::Registry::Validators() {
 		Rows.push((
 			format!("validator/{}", Validator.Name),
-
 			Inputs_Text(Validator.Inputs).into_bytes(),
 		));
 	}
@@ -282,7 +243,6 @@ pub fn Input_Digest() -> String {
 	for Gate in crate::Registry::Derivation_Gates() {
 		Rows.push((
 			format!("gate/{}", Gate.Name),
-
 			Inputs_Text(Gate.Inputs).into_bytes(),
 		));
 	}
@@ -290,7 +250,6 @@ pub fn Input_Digest() -> String {
 	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		Rows.push((
 			format!("matrix-gate/{}", Gate.Name),
-
 			Inputs_Text(Gate.Inputs).into_bytes(),
 		));
 	}
@@ -298,14 +257,10 @@ pub fn Input_Digest() -> String {
 	for Check in crate::Gate::Checks::All() {
 		Rows.push((
 			format!("check/{}", Check.Name),
-
 			format!(
 				"{}\0{}\0{}",
-
 				Check.Name,
-
 				Check.Cache,
-
 				Inputs_Text(crate::Gate::Checks::Inputs(Check.Name))
 			)
 			.into_bytes(),
@@ -313,31 +268,31 @@ pub fn Input_Digest() -> String {
 	}
 
 	for Matrix in ::VerificationMatrix::Registry::Rows() {
-		let Mutations:Vec<String> = Matrix
+		let Mutations: Vec<String> = Matrix
 			.Structural_Gates
 			.iter()
 			.map(|Each| format!("{}:{}", Each.Kind.Label(), Each.Name))
 			.collect();
 
-		let Unit:Vec<String> = Matrix
+		let Unit: Vec<String> = Matrix
 			.Unit_Tests
 			.iter()
 			.map(|Each| format!("{}#{}", Each.Path, Each.Name))
 			.collect();
 
-		let Vitest:Vec<String> = Matrix
+		let Vitest: Vec<String> = Matrix
 			.Vitest_Tests
 			.iter()
 			.map(|Each| format!("{}#{}", Each.Path, Each.Name))
 			.collect();
 
-		let Probes:Vec<String> = Matrix
+		let Probes: Vec<String> = Matrix
 			.Packaged_Probes
 			.iter()
 			.map(|Each| format!("{}#{}", Each.Scenario, Each.Token))
 			.collect();
 
-		let Controls:Vec<String> = Matrix
+		let Controls: Vec<String> = Matrix
 			.Negative_Controls
 			.iter()
 			.map(|Each| format!("{}:{}", Each.Kind.Label(), Each.Reference))
@@ -345,22 +300,14 @@ pub fn Input_Digest() -> String {
 
 		Rows.push((
 			format!("row/{}", Matrix.ID),
-
 			format!(
 				"{}\0{}\0{}\0{}\0{}\0{}\0{}",
-
 				Matrix.ID,
-
 				Matrix.Source,
-
 				Mutations.join(","),
-
 				Unit.join(","),
-
 				Vitest.join(","),
-
 				Probes.join(","),
-
 				Controls.join(",")
 			)
 			.into_bytes(),
@@ -368,7 +315,7 @@ pub fn Input_Digest() -> String {
 	}
 
 	for Family in Rest::Fact::Family::Families() {
-		let Sources:Vec<String> = Family
+		let Sources: Vec<String> = Family
 			.Sources
 			.iter()
 			.map(|Each| format!("{:?}:{}", Each.Kind, Each.Value))
@@ -376,18 +323,12 @@ pub fn Input_Digest() -> String {
 
 		Rows.push((
 			format!("family/{}", Family.Name),
-
 			format!(
 				"{}\0{}\0{}\0{}\0{}",
-
 				Family.Name,
-
 				Family.Sections.join(","),
-
 				Family.Outputs.join(","),
-
 				Sources.join(","),
-
 				Family.Code.join(",")
 			)
 			.into_bytes(),
@@ -399,21 +340,16 @@ pub fn Input_Digest() -> String {
 
 /// Configuration digest of the impact graph stage.
 pub fn Configuration_Digest() -> String {
-
 	Hosted::Stage::Digest_Parts(&[
 		"stage=maintain-impact",
-
 		"schema=Land.ImpactGraph/1",
-
 		"slot=graph",
-
 		"generator=Maintain.Impact@Land.ImpactGraph/1",
 	])
 }
 
 /// Build the stage-cache identity for one semantic input digest.
-pub fn Identity(Input:&str) -> Hosted::Stage::Cache::Identity {
-
+pub fn Identity(Input: &str) -> Hosted::Stage::Cache::Identity {
 	Hosted::Stage::Cache::Identity::New(Namespace, Slot, &Generator())
 		.With_Input(Input)
 		.With_Configuration(&Configuration_Digest())
@@ -424,8 +360,7 @@ pub fn Identity(Input:&str) -> Hosted::Stage::Cache::Identity {
 /// # Errors
 ///
 /// Returns a message when the graph cannot be built.
-pub fn Persist(Root:&std::path::Path) -> Result<Outcome, String> {
-
+pub fn Persist(Root: &std::path::Path) -> Result<Outcome, String> {
 	let Graph = Graph::Graph::Build()?;
 
 	let Bytes = Encode(&Graph);
@@ -439,20 +374,17 @@ pub fn Persist(Root:&std::path::Path) -> Result<Outcome, String> {
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Outputs = vec![Hosted::Stage::Cache::Output {
-		At:Output_At.to_string(),
+		At: Output_At.to_string(),
 
-		Digest:Digest.clone(),
+		Digest: Digest.clone(),
 	}];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Namespace,
-
 		&Identity,
-
 		&Output_Digest,
-
 		Outputs.clone(),
 	);
 
@@ -462,27 +394,23 @@ pub fn Persist(Root:&std::path::Path) -> Result<Outcome, String> {
 
 	if Probe.Is_Hit() {
 		return Ok(Outcome {
-			Input_Digest:Input,
+			Input_Digest: Input,
 
-			Graph_Digest:Digest,
+			Graph_Digest: Digest,
 
-			Rows:Graph.Len(),
+			Rows: Graph.Len(),
 
-			Hit:true,
+			Hit: true,
 
-			Recorded:false,
+			Recorded: false,
 		});
 	}
 
 	let Recorded = Hosted::Stage::Cache::Record_With(
 		&Manager,
-
 		Root,
-
 		&Identity,
-
 		&Marker,
-
 		|Output| {
 			match Output.At.as_str() == Output_At {
 				true => Some(Bytes.clone()),
@@ -493,13 +421,13 @@ pub fn Persist(Root:&std::path::Path) -> Result<Outcome, String> {
 	);
 
 	Ok(Outcome {
-		Input_Digest:Input,
+		Input_Digest: Input,
 
-		Graph_Digest:Digest,
+		Graph_Digest: Digest,
 
-		Rows:Graph.Len(),
+		Rows: Graph.Len(),
 
-		Hit:false,
+		Hit: false,
 
 		Recorded,
 	})
@@ -511,8 +439,7 @@ pub fn Persist(Root:&std::path::Path) -> Result<Outcome, String> {
 /// # Errors
 ///
 /// Returns a message when the graph cannot be built on a miss.
-pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
-
+pub fn Load(Root: &std::path::Path) -> Result<Graph::Graph, String> {
 	let Input = Input_Digest();
 
 	let Identity = Identity(&Input);
@@ -524,13 +451,10 @@ pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 			true => {
 				match Hosted::Stage::Cache::Read_Object(
 					&Manager,
-
 					&Current[0].Digest,
 				) {
 					Some(Bytes)
-
 						if Hosted::Digest::Bytes::Fn(&Bytes)
-
 							== Current[0].Digest =>
 					{
 						Hosted::Stage::Cache::Output_State::Current
@@ -554,7 +478,6 @@ pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 		if let Some(Each) = Marker.Outputs.first() {
 			if let Some(Bytes) =
 				Hosted::Stage::Cache::Read_Object(&Manager, &Each.Digest)
-
 			{
 				if let Ok(Graph) = Decode(&Bytes) {
 					return Ok(Graph);
@@ -569,30 +492,25 @@ pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 
 	let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
 
-	let Outputs =
-		vec![Hosted::Stage::Cache::Output { At:Output_At.to_string(), Digest }];
+	let Outputs = vec![Hosted::Stage::Cache::Output {
+		At: Output_At.to_string(),
+		Digest,
+	}];
 
 	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		Namespace,
-
 		&Identity,
-
 		&Output_Digest,
-
 		Outputs,
 	);
 
 	let _ = Hosted::Stage::Cache::Record_With(
 		&Manager,
-
 		Root,
-
 		&Identity,
-
 		&Marker,
-
 		|Output| {
 			match Output.At.as_str() == Output_At {
 				true => Some(Bytes.clone()),
@@ -606,13 +524,12 @@ pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 }
 
 fn Output_State(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Current:&[Hosted::Stage::Cache::Output],
+	Current: &[Hosted::Stage::Cache::Output],
 
-	Digest:&str,
+	Digest: &str,
 ) -> Hosted::Stage::Cache::Output_State {
-
 	if Current.len() != 1
 		|| Current[0].At != Output_At
 		|| Current[0].Digest != Digest
@@ -633,8 +550,7 @@ fn Output_State(
 	}
 }
 
-fn Inputs_Text(Inputs:&[::GeneratorRegistry::Input_Declaration]) -> String {
-
+fn Inputs_Text(Inputs: &[::GeneratorRegistry::Input_Declaration]) -> String {
 	Inputs
 		.iter()
 		.map(|Each| format!("{}:{}", Each.Kind.Label(), Each.Value))
@@ -642,13 +558,11 @@ fn Inputs_Text(Inputs:&[::GeneratorRegistry::Input_Declaration]) -> String {
 		.join(",")
 }
 
-fn Put_Count(Out:&mut Vec<u8>, Count:usize) {
-
+fn Put_Count(Out: &mut Vec<u8>, Count: usize) {
 	Out.extend_from_slice(&(Count as u32).to_le_bytes());
 }
 
-fn Put_Text(Out:&mut Vec<u8>, Text:&str) {
-
+fn Put_Text(Out: &mut Vec<u8>, Text: &str) {
 	let Bytes = Text.as_bytes();
 
 	Out.extend_from_slice(&(Bytes.len() as u32).to_le_bytes());
@@ -657,19 +571,17 @@ fn Put_Text(Out:&mut Vec<u8>, Text:&str) {
 }
 
 struct Cursor<'a> {
+	Bytes: &'a [u8],
 
-	Bytes:&'a [u8],
-
-	At:usize,
+	At: usize,
 }
 
 impl<'a> Cursor<'a> {
-
-	fn New(Bytes:&'a [u8]) -> Self { Cursor { Bytes, At:0 } }
+	fn New(Bytes: &'a [u8]) -> Self { Cursor { Bytes, At: 0 } }
 
 	fn Remaining(&self) -> usize { self.Bytes.len().saturating_sub(self.At) }
 
-	fn Take(&mut self, Count:usize) -> Result<&'a [u8], String> {
+	fn Take(&mut self, Count: usize) -> Result<&'a [u8], String> {
 		let End = self
 			.At
 			.checked_add(Count)

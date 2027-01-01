@@ -91,7 +91,11 @@ mod Shown;
 mod Clean;
 
 /// Build every covered tree incrementally, or print the plan.
-pub fn Fn(LandRoot:&Path, Targets:&[DocumentationScope], DryRun:bool) -> ErrorResultType<()> {
+pub fn Fn(
+	LandRoot: &Path,
+	Targets: &[DocumentationScope],
+	DryRun: bool,
+) -> ErrorResultType<()> {
 	Report::Line(
 		Word::Note,
 		&["documentation", &format!("{} trees", Targets.len())],
@@ -156,14 +160,16 @@ pub fn Fn(LandRoot:&Path, Targets:&[DocumentationScope], DryRun:bool) -> ErrorRe
 	// Automatic tamper repair and bounded publish-manifest GC after the pass.
 	for Target in Targets {
 		if Done.iter().any(|Each| Each.Name == Target.Name && Each.Code == 0) {
-			let _ = crate::Documentation::Render::Repair(LandRoot, Target, &Active);
+			let _ =
+				crate::Documentation::Render::Repair(LandRoot, Target, &Active);
 		}
 	}
 
-	let Covered:Vec<String> = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?
-		.iter()
-		.map(|Each| Each.Name.clone())
-		.collect();
+	let Covered: Vec<String> =
+		::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?
+			.iter()
+			.map(|Each| Each.Name.clone())
+			.collect();
 
 	let _ = crate::Documentation::Render::Gc::Fn(LandRoot, &Covered)?;
 
@@ -193,40 +199,41 @@ pub fn Fn(LandRoot:&Path, Targets:&[DocumentationScope], DryRun:bool) -> ErrorRe
 	Ok(())
 }
 
-/// Repair one tree's publish tamper or incomplete shared metadata through the normal tree builder.
+/// Repair one tree's publish tamper or incomplete shared metadata through the
+/// normal tree builder.
 pub fn Repair(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
 ) -> ErrorResultType<crate::Documentation::Publish::Repair::Outcome> {
 	match Target.Name == crate::Documentation::Render::Aggregate::Const {
-		true => crate::Documentation::Publish::Repair::Fn(
-			LandRoot,
-			Target,
-			|Build_Root, Build_Target| {
-				crate::Documentation::Render::Aggregate::Build(
-					Build_Root,
-					Build_Target,
-					Active,
-				)
-			},
-		),
+		true => {
+			crate::Documentation::Publish::Repair::Fn(
+				LandRoot,
+				Target,
+				|Build_Root, Build_Target| {
+					crate::Documentation::Render::Aggregate::Build(
+						Build_Root,
+						Build_Target,
+						Active,
+					)
+				},
+			)
+		},
 
-		false => crate::Documentation::Publish::Repair::Fn(
-			LandRoot,
-			Target,
-			crate::Documentation::Render::Build::Fn,
-		),
+		false => {
+			crate::Documentation::Publish::Repair::Fn(
+				LandRoot,
+				Target,
+				crate::Documentation::Render::Build::Fn,
+			)
+		},
 	}
 }
 
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
-use ::Runtime::Report;
-use ::Runtime::Report::Phase;
-
+use ::Runtime::{Report, Report::Phase};
 use ::DocumentationCore::Scope::DocumentationScope;

@@ -11,13 +11,12 @@
 
 /// Adapter rows: id, element, root, gate.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = M!(Store::Knowledge::Adapter::Read(&Path) |> Default);
 
 	println!("{} adapter(s)", Rows.len());
@@ -25,7 +24,6 @@ pub(crate) fn Fn(
 	for Each in Rows {
 		println!(
 			"{:<24} element={:<8} root={} gate={}",
-
 			Each.ID, Each.Element, Each.Root, Each.Gate
 		);
 	}

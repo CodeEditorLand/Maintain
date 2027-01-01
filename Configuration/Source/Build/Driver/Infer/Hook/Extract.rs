@@ -1,40 +1,31 @@
 //! # Build::Driver::Infer::Hook::Extract: The `extract` hook: digest the refreshed key space of the fact tables.
 
 /// The `extract` hook: digest the refreshed key space of the fact tables.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
 	M!(Guard(
 		Context.Knowledge.is_file(),
-
 		format!("store absent: {}", Context.Knowledge.display())
 	));
 
 	let Keys = Store::Inventory::Key::Collect(&Context.Knowledge)?;
 
 	Ok(Outcome {
-		Command:String::from("Store::Inventory::Key::Collect"),
+		Command: String::from("Store::Inventory::Key::Collect"),
 
-		Digest:Projective::File::Digest_Of::Fn(&format!(
+		Digest: Projective::File::Digest_Of::Fn(&format!(
 			"extract|{}|{}",
-
 			Context.Profile,
-
 			Keys.len()
 		)),
 
-		Gate:String::from("fact tables readable"),
+		Gate: String::from("fact tables readable"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 use crate::Build::Driver::{
-	Infer::{
-		Contract::Context::ContractContextRowType as Context,
-	},
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Infer::Contract::Context::ContractContextRowType as Context,
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 };
-
 use self::Fn as Extract;

@@ -43,29 +43,26 @@ use super::{Compute, Contract, Facts, Model::Matrix, Render};
 /// Input of the conformance domain: the Land root.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// The feature conformance derivation domain.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Matrix;
 
-	const ID:&'static str = Contract::DomainID;
+	const ID: &'static str = Contract::DomainID;
 
-	const VERSION:&'static str = Contract::Version;
+	const VERSION: &'static str = Contract::Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		let mut Out = Fingerprint::New();
 
 		Out.Text(Self::ID);
@@ -77,8 +74,11 @@ impl DerivationDomain for Domain {
 		}
 
 		for Relative in Contract::FingerprintDirectories {
-			let Files = crate::FeatureCore::Contract::Directory_Files(&Input.Root, Relative)
-				.map_err(|Cause| Error::Input(Self::ID, Cause))?;
+			let Files = crate::FeatureCore::Contract::Directory_Files(
+				&Input.Root,
+				Relative,
+			)
+			.map_err(|Cause| Error::Input(Self::ID, Cause))?;
 
 			Out.Text(Relative);
 
@@ -103,7 +103,6 @@ impl DerivationDomain for Domain {
 			Err(Why) => {
 				return Err(Error::Input(
 					Self::ID,
-
 					format!("{}: {Why}", Baseline.display()),
 				));
 			},
@@ -113,9 +112,9 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Upstream = Context
 			.Derive::<crate::FeatureCore::Derive::Domain>(
@@ -138,11 +137,8 @@ impl DerivationDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Some(Each.Subject.as_str()),
 			);
 		}
@@ -151,24 +147,24 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp_Provenance(Input, Output, Certificate);
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		Render::Artifacts(Input, Output)
 	}
 }
@@ -180,9 +176,8 @@ impl DerivationDomain for Domain {
 ///
 /// Returns the engine error when the derivation fails.
 pub fn Derive(
-	Root:&Path,
+	Root: &Path,
 ) -> Result<Hosted::Derivation::Outcome<Matrix>, Error> {
-
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
@@ -193,8 +188,9 @@ pub fn Derive(
 /// # Errors
 ///
 /// Returns the engine error when the derivation or emission fails.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Matrix>, Error> {
-
+pub fn Emit(
+	Root: &Path,
+) -> Result<Hosted::Derivation::Emission<Matrix>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

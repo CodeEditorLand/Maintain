@@ -28,8 +28,7 @@ mod Snapshot_Dir;
 ///
 /// Returns `Err` when the Land root cannot be resolved, the projector fails
 /// or a `Change` row cannot be written.
-pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
-
+pub fn Fn(Store: &Path, Element: &str, Predicate: &str) -> Result<(), String> {
 	let Root = M!(::Runtime::Root::Fn::Fn() |> Text)?;
 
 	let Dir = match Element {
@@ -46,7 +45,7 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 
 	let Files = Store::Build::Projector::Fn(Store, Element, &Dir)?;
 
-	let mut Changed:Vec<(PathBuf, String)> = Vec::new();
+	let mut Changed: Vec<(PathBuf, String)> = Vec::new();
 
 	for At in &Files {
 		let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
@@ -87,19 +86,12 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 
 		Store::Knowledge::Change::Landed::Fn(
 			Store,
-
 			&Root,
-
 			&Relative,
-
 			Was,
-
 			Predicate,
-
 			"Projective::File::Gate",
-
 			"landed",
-
 			&At_Date,
 		)?;
 

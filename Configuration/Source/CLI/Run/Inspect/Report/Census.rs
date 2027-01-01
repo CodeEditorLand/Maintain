@@ -12,33 +12,28 @@
 
 /// Count Rust files, lines, tests and panic-prone tokens in the tree.
 pub fn Fn(
-	Tree:Option<std::path::PathBuf>,
+	Tree: Option<std::path::PathBuf>,
 
-	Out:Option<std::path::PathBuf>,
+	Out: Option<std::path::PathBuf>,
 
-	ByCrate:bool,
+	ByCrate: bool,
 ) -> ErrorResultType<()> {
-
 	let Root = M!(Take_Some_Or(Tree, Path, {
 		std::env::current_dir()
 			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::IO)?
 	}));
 
 	if ByCrate {
-	let Rows = ::Census::By_Crate::Fn(&Root)
+		let Rows = ::Census::By_Crate::Fn(&Root)
 			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		for (Name, Each) in &Rows {
 			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::RecordWord::Note,
-
 				&[
 					Name,
-
 					&Each.Files.to_string(),
-
 					&Each.Lines.to_string(),
-
 					&Each.Tests.to_string(),
 				],
 			);
@@ -52,55 +47,39 @@ pub fn Fn(
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
-
 		&[
 			"Census",
-
 			&Counts.Files.to_string(),
-
 			&Counts.Lines.to_string(),
-
 			&Counts.Tests.to_string(),
 		],
 	);
 
 	let Panic = [
 		"Panic",
-
 		&Counts.Unwraps.to_string(),
-
 		&Counts.Expects.to_string(),
-
 		&Counts.Panics.to_string(),
-
 		&Counts.Unreachables.to_string(),
-
 		&Counts.Todos.to_string(),
-
 		&Counts.Unimplementeds.to_string(),
 	];
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Note,
-
 		&Panic,
 	);
 
 	let Central = [
 		"Census",
-
 		&Counts.Raw_Cfg.to_string(),
-
 		&Counts.Build_Script_Lines.to_string(),
-
 		&Counts.Element_Assemblies.to_string(),
-
 		&Counts.Materials.to_string(),
 	];
 
 	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::RecordWord::Kind,
-
 		&Central,
 	);
 
@@ -108,41 +87,31 @@ pub fn Fn(
 		Some(Out) => {
 			Hosted::File::WriteChanged::Fn(
 				&Out,
-
 				&format!(
 					"{}\n{}\n{}\n",
-
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::RecordWord::Kind,
-
 						&[
 							"Census",
-
 							&Counts.Files.to_string(),
-
 							&Counts.Lines.to_string(),
-
 							&Counts.Tests.to_string(),
 						],
 					),
-
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::RecordWord::Note,
-
 						&Panic
 					),
-
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::RecordWord::Kind,
-
 						&Central
 					)
 				),
 			)
 			.map_err(|Cause| {
-				::Generator::Runtime::Error::RuntimeErrorEnum::IO(std::io::Error::other(
-					Cause,
-				))
+				::Generator::Runtime::Error::RuntimeErrorEnum::IO(
+					std::io::Error::other(Cause),
+				)
 			})?;
 
 			let _ = Hosted::Scan::Cache::Invalidate_Any(&Out);

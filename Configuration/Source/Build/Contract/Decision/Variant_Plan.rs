@@ -1,29 +1,22 @@
 //! # Build::Contract::Decision::Variant_Plan: The Rest shims and Sky overlays for one variant, in application order.
 
 /// The Rest shims and Sky overlays for one variant, in application order.
-pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
-
-	let Shims:&[&str] = match Variant {
+pub(crate) fn Fn(Variant: &str) -> (Vec<String>, Vec<String>) {
+	let Shims: &[&str] = match Variant {
 		"electron" => &["rest-payload", "electron-ipc"],
 
 		_ => &["rest-payload"],
 	};
 
-	let Overlays:&[&str] = match Variant {
+	let Overlays: &[&str] = match Variant {
 		"electron" => {
 			&[
 				"nls",
-
 				"telemetry",
-
 				"phase-advance",
-
 				"wind-preload",
-
 				"electron-bootstrap",
-
 				"skybridge",
-
 				"workers",
 			]
 		},
@@ -33,7 +26,6 @@ pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
 
 	(
 		Shims.iter().map(|Each| (*Each).to_string()).collect(),
-
 		Overlays.iter().map(|Each| (*Each).to_string()).collect(),
 	)
 }

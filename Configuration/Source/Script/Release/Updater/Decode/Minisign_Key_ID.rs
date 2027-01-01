@@ -5,9 +5,8 @@
 /// Tauri stores a base64 encoding of the minisign text box (the box itself
 /// carries a base64 key/signature line); the raw binary key/signature is also
 /// accepted so a hand-written value in either form is understood.
-pub(crate) fn Fn(Decoded:&[u8]) -> Option<([u8; 2], [u8; 8])> {
-
-	let Raw:Vec<u8> = match std::str::from_utf8(Decoded) {
+pub(crate) fn Fn(Decoded: &[u8]) -> Option<([u8; 2], [u8; 8])> {
+	let Raw: Vec<u8> = match std::str::from_utf8(Decoded) {
 		Ok(Text) if Text.contains("untrusted comment:") => {
 			crate::Script::Release::Updater::Decode::Decode_Base64::Fn(
 				Text.lines().nth(1)?,

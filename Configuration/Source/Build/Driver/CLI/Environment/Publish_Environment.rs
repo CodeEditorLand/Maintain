@@ -6,11 +6,10 @@
 /// process (turbo, Sky, Cocoon, Tauri). Shared by `Maintain Build` and
 /// `Maintain Run`.
 pub(crate) fn Fn(
-	CWD:&std::path::Path,
+	CWD: &std::path::Path,
 
-	Environment:&mut BBTreeMap<String, String>,
+	Environment: &mut BBTreeMap<String, String>,
 ) {
-
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
 	// Pass the Rest tree digest as the raw `Increment` when the caller did not
 	// supply one; the canonical shape (prefix and fallback) is owned by
@@ -21,7 +20,6 @@ pub(crate) fn Fn(
 		.get("Increment")
 		.map(|Value| Value.trim().is_empty())
 		.unwrap_or(true)
-
 	{
 		if let Ok(Digest) = Store::Runtime::Publish::Digest::Fn(
 			&CWD.join("Element/Rest/Target/Microsoft/VSCode/out"),
@@ -71,7 +69,7 @@ pub(crate) fn Fn(
 	// `__DEV__` and `__TRACK_DISPOSABLES__` values travel to every child
 	// (turbo, Sky, Cocoon, Tauri).
 	let (Increment, Dev, Track, Defines) = {
-		let mut Env:BBTreeMap<String, String> =
+		let mut Env: BBTreeMap<String, String> =
 			Hosted::Environment::Read::Vars().into_iter().collect();
 
 		Env.extend(
@@ -80,11 +78,8 @@ pub(crate) fn Fn(
 
 		(
 			Common::Build::Increment::Resolve::Fn(&Env),
-
 			Common::Build::Dev::Provider::Resolve::Fn(&Env),
-
 			Common::Build::Dev::Tracking::Track::Fn(&Env),
-
 			Common::Build::Define::JSON::Fn(&Env),
 		)
 	};
@@ -101,12 +96,5 @@ pub(crate) fn Fn(
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
 use self::Fn as Publish_Environment;

@@ -11,17 +11,15 @@
 
 /// Derived families and the derivation that owns each.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for Family in Store::Lifecycle::Derived::Families::Const {
 		println!(
 			"{Family}/<id>  by={}",
-
 			match *Family {
 				"Rail" => "Rail::Reduce",
 

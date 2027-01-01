@@ -71,16 +71,14 @@
 /// Build the derivation-integration gate outcomes from
 /// `Registry::Derivation_Gates`.
 pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
+	let mut Out: Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
 
-	let mut Out:Vec<crate::Gate::Outcome::GateOutcomeRow> = Vec::new();
-
-	let mut Root:Option<std::path::PathBuf> = None;
+	let mut Root: Option<std::path::PathBuf> = None;
 
 	for Each in crate::Registry::Derivation_Gates() {
 		if !Each.Needs_Root {
 			Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 				Each.Name,
-
 				(Each.Run)(std::path::Path::new("")),
 			));
 
@@ -94,7 +92,6 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 				Err(Why) => {
 					Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 						"DerivationRoot",
-
 						Err(Why.to_string()),
 					));
 
@@ -105,7 +102,6 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 
 		Out.push(crate::Gate::Outcome::GateOutcomeRow::New(
 			Each.Name,
-
 			(Each.Run)(
 				Root.as_deref().unwrap_or_else(|| std::path::Path::new("")),
 			),
@@ -118,9 +114,8 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::GateOutcomeRow> {
 /// `Maintain.FeatureConformance`: the generated feature x strategy x flavor
 /// conformance matrix is fresh and every structural invariant holds.
 pub(crate) fn Feature_Conformance_Gate(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<(), String> {
-
 	crate::FeatureConformance::Gate::Check(Root)
 }
 
@@ -128,9 +123,8 @@ pub(crate) fn Feature_Conformance_Gate(
 /// routing projection checks and fail on any reported problem (the domain emits
 /// no artifact).
 pub(crate) fn Reactor_Descriptors_Check(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<(), String> {
-
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Outcome = Machine
@@ -151,14 +145,13 @@ pub(crate) fn Reactor_Descriptors_Check(
 /// `Maintain.TestBuildContract`: derive the authored test-build contract and
 /// fail on any reported problem.
 pub(crate) fn Test_Build_Contract_Check(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<(), String> {
-
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Outcome = Machine
 		.Derive::<crate::Derivation::TestBuild::Domain>(
-			&crate::Derivation::TestBuild::Input { Root:Root.to_path_buf() },
+			&crate::Derivation::TestBuild::Input { Root: Root.to_path_buf() },
 		)
 		.map_err(|Why| Why.to_string())?;
 
@@ -171,9 +164,8 @@ pub(crate) fn Test_Build_Contract_Check(
 
 /// `FeatureMatrix::Derive::Fn`: every structural invariant holds.
 pub(crate) fn Feature_Matrix_Check(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<(), String> {
-
 	let Matrix = crate::FeatureMatrix::Derive::Fn(Root)?;
 
 	if Matrix.Ok() {
@@ -181,7 +173,7 @@ pub(crate) fn Feature_Matrix_Check(
 	}
 
 	Err(Summarize("feature matrix invariants", {
-		let Eliminated:Vec<String> = Matrix
+		let Eliminated: Vec<String> = Matrix
 			.Invariants
 			.iter()
 			.filter(|Each| !Each.Ok)
@@ -194,8 +186,7 @@ pub(crate) fn Feature_Matrix_Check(
 
 /// `FeatureCore::Validate::Check`: derive the unified feature core and fail on
 /// every non-Ok invariant.
-pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
-
+pub(crate) fn Feature_Core_Check(Root: &std::path::Path) -> Result<(), String> {
 	let Problems = crate::FeatureCore::Validate::Check(Root)?;
 
 	if Problems.is_empty() {
@@ -208,9 +199,8 @@ pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
 /// `FeatureCoverage::Validate::Check`: derive the feature taxonomy and coverage
 /// cells and fail on every non-Ok exhaustiveness invariant.
 pub(crate) fn Feature_Coverage_Check(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<(), String> {
-
 	let Problems = crate::FeatureCoverage::Validate::Check(Root)?;
 
 	if Problems.is_empty() {
@@ -223,18 +213,17 @@ pub(crate) fn Feature_Coverage_Check(
 /// `Maintain.Conformance`: the recorded conformance rows are
 /// internally consistent and their checked-in canonical certificate matches a
 /// fresh derivation. Recorded verdicts are attested, never re-executed.
-pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
-
+pub(crate) fn Conformance_Gate(Root: &std::path::Path) -> Result<(), String> {
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input =
-		crate::Derivation::Conformance::Input { Root:Root.to_path_buf() };
+		crate::Derivation::Conformance::Input { Root: Root.to_path_buf() };
 
 	let Derived = Machine
 		.Derive::<crate::Derivation::Conformance::Domain>(&Input)
 		.map_err(|Why| Why.to_string())?;
 
-	let mut Problems:Vec<String> = Derived.Value.Problems.clone();
+	let mut Problems: Vec<String> = Derived.Value.Problems.clone();
 
 	let Checked = Machine
 		.Check::<crate::Derivation::Conformance::Domain>(&Input)
@@ -244,9 +233,7 @@ pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 		if Each.Changed {
 			Problems.push(format!(
 				"stale or missing certificate {}: regenerate with `{}`",
-
 				Each.Path.display(),
-
 				crate::Derivation::Conformance::Regen_Command
 			));
 		}
@@ -264,14 +251,13 @@ pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 /// `Validate::Proactor` owns the jobs when `Reactor` + `LAND_REACTOR_VALIDATE`
 /// are enabled.
 pub(crate) fn Validation_Harness_Check(
-	_Root:&std::path::Path,
+	_Root: &std::path::Path,
 ) -> Result<(), String> {
-
 	let Options = ::ValidateModel::Options::ValidateModelOptionsRow::default();
 
 	let Report = crate::Validate::Run_Gated(&Options);
 
-	let Errors:Vec<String> = Report
+	let Errors: Vec<String> = Report
 		.Results
 		.iter()
 		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
@@ -286,11 +272,10 @@ pub(crate) fn Validation_Harness_Check(
 }
 
 /// Join at most eight problems, each bounded, so a gate detail stays one line.
-fn Summarize(Label:&str, Items:Vec<String>) -> String {
-
+fn Summarize(Label: &str, Items: Vec<String>) -> String {
 	let Total = Items.len();
 
-	let Shown:Vec<String> = Items
+	let Shown: Vec<String> = Items
 		.into_iter()
 		.take(8)
 		.map(|Each| {

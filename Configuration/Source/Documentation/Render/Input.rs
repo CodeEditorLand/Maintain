@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, Target) -> ErrorResultType<String>`: deterministic SHA-256 over the
-//!   Element's own files (excluding its top-level generated `Documentation`
-//!   tree, tests, and build/cache directories), plus the workspace
-//!   `Cargo.toml`, `Cargo.lock`, `.cargo/config.toml` and `rust-toolchain.toml`
-//!   when present, folded through `Hosted::Stage::Digest_Rows`.
+//! - `Fn(LandRoot, Target) -> ErrorResultType<String>`: deterministic SHA-256
+//!   over the Element's own files (excluding its top-level generated
+//!   `Documentation` tree, tests, and build/cache directories), plus the
+//!   workspace `Cargo.toml`, `Cargo.lock`, `.cargo/config.toml` and
+//!   `rust-toolchain.toml` when present, folded through
+//!   `Hosted::Stage::Digest_Rows`.
 //! - `MUST` use the shared digest, walk and certificate-row owners so row paths
 //!   and digests are canonical and independent of traversal order.
 //!
@@ -16,7 +17,7 @@
 //!   this tree's input digest; each Element owns its own tree.
 //! - Unreadable entries are skipped by the shared walk owner.
 
-const SKIP_TOP:&[&str] = &[
+const SKIP_TOP: &[&str] = &[
 	"Documentation",
 	"Test",
 	"tests",
@@ -31,12 +32,15 @@ const SKIP_TOP:&[&str] = &[
 	"out",
 ];
 
-const SKIP_NESTED:&[&str] =
+const SKIP_NESTED: &[&str] =
 	&["Target", "target", "node_modules", ".git", "bin", "obj", "dist", "out"];
 
 /// The content digest of one Element tree's inputs.
-pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> ErrorResultType<String> {
-	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
+pub fn Fn(
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+) -> ErrorResultType<String> {
+	let mut Rows: Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
 	for Relative in [
 		"Cargo.toml",
@@ -49,7 +53,9 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> ErrorResultType<String>
 		if At.is_file() {
 			let mut Row =
 				Hosted::Certificate::DigestRow::From_File(LandRoot, Relative)
-					.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
+					.map_err(|Why| {
+					RuntimeErrorEnum::IO(std::io::Error::other(Why))
+				})?;
 
 			Row.Path = format!("workspace/{Relative}");
 
@@ -57,7 +63,7 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> ErrorResultType<String>
 		}
 	}
 
-	let mut Files:Vec<std::path::PathBuf> = Vec::new();
+	let mut Files: Vec<std::path::PathBuf> = Vec::new();
 
 	for Entry in Hosted::Walk::Entries::Fn(&Target.Directory) {
 		let Name = Entry
@@ -83,10 +89,14 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> ErrorResultType<String>
 
 	for File in Files {
 		let Relative = File.strip_prefix(&Target.Directory).map_err(|Why| {
-			RuntimeErrorEnum::Refused(format!("documentation: {}: {}", File.display(), Why))
+			RuntimeErrorEnum::Refused(format!(
+				"documentation: {}: {}",
+				File.display(),
+				Why
+			))
 		})?;
 
-		let Parts:Vec<String> = Relative
+		let Parts: Vec<String> = Relative
 			.components()
 			.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
 			.collect();
@@ -108,5 +118,4 @@ pub fn Fn(LandRoot:&Path, Target:&DocumentationScope) -> ErrorResultType<String>
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
-
 use ::DocumentationCore::Scope::DocumentationScope;

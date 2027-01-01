@@ -53,15 +53,12 @@
 //! Because: the capability ACL must be derived from the same handler
 //! registrations the binary compiles, not hand-maintained in parallel.
 
-
-// Canonical ConfigurationCapabilityPolicy Container kind (`Body = CapabilityPolicy`).
+// Canonical ConfigurationCapabilityPolicy Container kind (`Body =
+// CapabilityPolicy`).
 Common::Define_Notice_Kind!(
 	CapabilityPolicyKind,
-
 	"ConfigurationCapabilityPolicy",
-
 	CapabilityPolicy,
-
 	Columns = ["Schema", "Windows", "Remote", "App_Permissions"]
 );
 
@@ -69,21 +66,20 @@ Common::Define_Notice_Kind!(
 pub type CapabilityPolicyContainer = Common::Notice::Row<CapabilityPolicyKind>;
 
 impl CapabilityPolicy {
-
 	/// Wraps this CapabilityPolicy row as one canonical Container row.
 	pub fn As_Container(&self) -> CapabilityPolicyContainer {
-		CapabilityPolicyContainer::From_Body(String::from("ConfigurationCapabilityPolicy"), self.clone())
+		CapabilityPolicyContainer::From_Body(
+			String::from("ConfigurationCapabilityPolicy"),
+			self.clone(),
+		)
 	}
 }
 
 // Canonical ConfigurationRemotePolicy Container kind (`Body = RemotePolicy`).
 Common::Define_Notice_Kind!(
 	RemotePolicyKind,
-
 	"ConfigurationRemotePolicy",
-
 	RemotePolicy,
-
 	Columns = ["URLs"]
 );
 
@@ -91,40 +87,43 @@ Common::Define_Notice_Kind!(
 pub type RemotePolicyContainer = Common::Notice::Row<RemotePolicyKind>;
 
 impl RemotePolicy {
-
 	/// Wraps this RemotePolicy row as one canonical Container row.
 	pub fn As_Container(&self) -> RemotePolicyContainer {
-		RemotePolicyContainer::From_Body(String::from("ConfigurationRemotePolicy"), self.clone())
+		RemotePolicyContainer::From_Body(
+			String::from("ConfigurationRemotePolicy"),
+			self.clone(),
+		)
 	}
 }
 
 // Canonical ConfigurationDescriptor Container kind (`Body = Descriptor`).
 Common::Define_Notice_Kind!(
 	DescriptorKind,
-
 	"ConfigurationDescriptor",
-
 	Descriptor,
-
-	Columns = ["Capabilities", "Command_Sources", "Webview_Sources", "MIME_Table"]
+	Columns =
+		["Capabilities", "Command_Sources", "Webview_Sources", "MIME_Table"]
 );
 
 /// Canonical Container row for one Descriptor.
 pub type DescriptorContainer = Common::Notice::Row<DescriptorKind>;
 
 impl Descriptor {
-
 	/// Wraps this Descriptor row as one canonical Container row.
 	pub fn As_Container(&self) -> DescriptorContainer {
-		DescriptorContainer::From_Body(String::from("ConfigurationDescriptor"), self.clone())
+		DescriptorContainer::From_Body(
+			String::from("ConfigurationDescriptor"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one Capability row: Identifier is required.
-pub fn Validate_Capability(Body:&Capability) -> Result<(), String> {
-
+pub fn Validate_Capability(Body: &Capability) -> Result<(), String> {
 	if Body.Identifier.trim().is_empty() {
-		return Err(String::from("ConfigurationCapability: Identifier is required"));
+		return Err(String::from(
+			"ConfigurationCapability: Identifier is required",
+		));
 	}
 
 	Ok(())
@@ -133,13 +132,9 @@ pub fn Validate_Capability(Body:&Capability) -> Result<(), String> {
 // Canonical ConfigurationCapability Container kind (`Body = Capability`).
 Common::Define_Notice_Kind!(
 	CapabilityKind,
-
 	"ConfigurationCapability",
-
 	Capability,
-
 	Columns = ["Schema", "Identifier", "Windows", "Remote", "Permissions"],
-
 	Validate = Validate_Capability
 );
 
@@ -147,18 +142,21 @@ Common::Define_Notice_Kind!(
 pub type CapabilityContainer = Common::Notice::Row<CapabilityKind>;
 
 impl Capability {
-
 	/// Wraps this Capability row as one canonical Container row.
 	pub fn As_Container(&self) -> CapabilityContainer {
-		CapabilityContainer::From_Body(format!("ConfigurationCapability:{}", self.Identifier), self.clone())
+		CapabilityContainer::From_Body(
+			format!("ConfigurationCapability:{}", self.Identifier),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one HandlerEntry row: Path is required.
-pub fn Validate_HandlerEntry(Body:&HandlerEntry) -> Result<(), String> {
-
+pub fn Validate_HandlerEntry(Body: &HandlerEntry) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
-		return Err(String::from("ConfigurationHandlerEntry: Path is required"));
+		return Err(String::from(
+			"ConfigurationHandlerEntry: Path is required",
+		));
 	}
 
 	Ok(())
@@ -167,13 +165,9 @@ pub fn Validate_HandlerEntry(Body:&HandlerEntry) -> Result<(), String> {
 // Canonical ConfigurationHandlerEntry Container kind (`Body = HandlerEntry`).
 Common::Define_Notice_Kind!(
 	HandlerEntryKind,
-
 	"ConfigurationHandlerEntry",
-
 	HandlerEntry,
-
 	Columns = ["Fn_Name", "Path", "Cfg"],
-
 	Validate = Validate_HandlerEntry
 );
 
@@ -181,213 +175,227 @@ Common::Define_Notice_Kind!(
 pub type HandlerEntryContainer = Common::Notice::Row<HandlerEntryKind>;
 
 impl HandlerEntry {
-
 	/// Wraps this HandlerEntry row as one canonical Container row.
 	pub fn As_Container(&self) -> HandlerEntryContainer {
-		HandlerEntryContainer::From_Body(format!("ConfigurationHandlerEntry:{}", self.Path), self.clone())
+		HandlerEntryContainer::From_Body(
+			format!("ConfigurationHandlerEntry:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one RegisteredCommand row: Path is required.
-pub fn Validate_RegisteredCommand(Body:&RegisteredCommand) -> Result<(), String> {
-
+pub fn Validate_RegisteredCommand(
+	Body: &RegisteredCommand,
+) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
-		return Err(String::from("ConfigurationRegisteredCommand: Path is required"));
+		return Err(String::from(
+			"ConfigurationRegisteredCommand: Path is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationRegisteredCommand Container kind (`Body = RegisteredCommand`).
+// Canonical ConfigurationRegisteredCommand Container kind (`Body =
+// RegisteredCommand`).
 Common::Define_Notice_Kind!(
 	RegisteredCommandKind,
-
 	"ConfigurationRegisteredCommand",
-
 	RegisteredCommand,
-
 	Columns = ["Fn_Name", "Wire", "Cfg", "Path"],
-
 	Validate = Validate_RegisteredCommand
 );
 
 /// Canonical Container row for one RegisteredCommand.
-pub type RegisteredCommandContainer = Common::Notice::Row<RegisteredCommandKind>;
+pub type RegisteredCommandContainer =
+	Common::Notice::Row<RegisteredCommandKind>;
 
 impl RegisteredCommand {
-
 	/// Wraps this RegisteredCommand row as one canonical Container row.
 	pub fn As_Container(&self) -> RegisteredCommandContainer {
-		RegisteredCommandContainer::From_Body(format!("ConfigurationRegisteredCommand:{}", self.Path), self.clone())
+		RegisteredCommandContainer::From_Body(
+			format!("ConfigurationRegisteredCommand:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one CommandDefinition row: File is required.
-pub fn Validate_CommandDefinition(Body:&CommandDefinition) -> Result<(), String> {
-
+pub fn Validate_CommandDefinition(
+	Body: &CommandDefinition,
+) -> Result<(), String> {
 	if Body.File.trim().is_empty() {
-		return Err(String::from("ConfigurationCommandDefinition: File is required"));
+		return Err(String::from(
+			"ConfigurationCommandDefinition: File is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationCommandDefinition Container kind (`Body = CommandDefinition`).
+// Canonical ConfigurationCommandDefinition Container kind (`Body =
+// CommandDefinition`).
 Common::Define_Notice_Kind!(
 	CommandDefinitionKind,
-
 	"ConfigurationCommandDefinition",
-
 	CommandDefinition,
-
 	Columns = ["Wire", "File"],
-
 	Validate = Validate_CommandDefinition
 );
 
 /// Canonical Container row for one CommandDefinition.
-pub type CommandDefinitionContainer = Common::Notice::Row<CommandDefinitionKind>;
+pub type CommandDefinitionContainer =
+	Common::Notice::Row<CommandDefinitionKind>;
 
 impl CommandDefinition {
-
 	/// Wraps this CommandDefinition row as one canonical Container row.
 	pub fn As_Container(&self) -> CommandDefinitionContainer {
-		CommandDefinitionContainer::From_Body(format!("ConfigurationCommandDefinition:{}", self.File), self.clone())
+		CommandDefinitionContainer::From_Body(
+			format!("ConfigurationCommandDefinition:{}", self.File),
+			self.clone(),
+		)
 	}
 }
 
-// Canonical ConfigurationParsedPermissions Container kind (`Body = ParsedPermissions`).
+// Canonical ConfigurationParsedPermissions Container kind (`Body =
+// ParsedPermissions`).
 Common::Define_Notice_Kind!(
 	ParsedPermissionsKind,
-
 	"ConfigurationParsedPermissions",
-
 	ParsedPermissions,
-
 	Columns = ["Allow", "Identifiers", "AggregatePermissions"]
 );
 
 /// Canonical Container row for one ParsedPermissions.
-pub type ParsedPermissionsContainer = Common::Notice::Row<ParsedPermissionsKind>;
+pub type ParsedPermissionsContainer =
+	Common::Notice::Row<ParsedPermissionsKind>;
 
 impl ParsedPermissions {
-
 	/// Wraps this ParsedPermissions row as one canonical Container row.
 	pub fn As_Container(&self) -> ParsedPermissionsContainer {
-		ParsedPermissionsContainer::From_Body(String::from("ConfigurationParsedPermissions"), self.clone())
+		ParsedPermissionsContainer::From_Body(
+			String::from("ConfigurationParsedPermissions"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one PermissionReference row: Namespace is required.
-pub fn Validate_PermissionReference(Body:&PermissionReference) -> Result<(), String> {
-
+pub fn Validate_PermissionReference(
+	Body: &PermissionReference,
+) -> Result<(), String> {
 	if Body.Namespace.trim().is_empty() {
-		return Err(String::from("ConfigurationPermissionReference: Namespace is required"));
+		return Err(String::from(
+			"ConfigurationPermissionReference: Namespace is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationPermissionReference Container kind (`Body = PermissionReference`).
+// Canonical ConfigurationPermissionReference Container kind (`Body =
+// PermissionReference`).
 Common::Define_Notice_Kind!(
 	PermissionReferenceKind,
-
 	"ConfigurationPermissionReference",
-
 	PermissionReference,
-
 	Columns = ["Namespace", "Identifiers", "DefaultIncludes"],
-
 	Validate = Validate_PermissionReference
 );
 
 /// Canonical Container row for one PermissionReference.
-pub type PermissionReferenceContainer = Common::Notice::Row<PermissionReferenceKind>;
+pub type PermissionReferenceContainer =
+	Common::Notice::Row<PermissionReferenceKind>;
 
 impl PermissionReference {
-
 	/// Wraps this PermissionReference row as one canonical Container row.
 	pub fn As_Container(&self) -> PermissionReferenceContainer {
-		PermissionReferenceContainer::From_Body(format!("ConfigurationPermissionReference:{}", self.Namespace), self.clone())
+		PermissionReferenceContainer::From_Body(
+			format!("ConfigurationPermissionReference:{}", self.Namespace),
+			self.clone(),
+		)
 	}
 }
 
-// Canonical ConfigurationPermissionCatalog Container kind (`Body = PermissionCatalog`).
+// Canonical ConfigurationPermissionCatalog Container kind (`Body =
+// PermissionCatalog`).
 Common::Define_Notice_Kind!(
 	PermissionCatalogKind,
-
 	"ConfigurationPermissionCatalog",
-
 	PermissionCatalog,
-
 	Columns = ["Namespaces", "App"]
 );
 
 /// Canonical Container row for one PermissionCatalog.
-pub type PermissionCatalogContainer = Common::Notice::Row<PermissionCatalogKind>;
+pub type PermissionCatalogContainer =
+	Common::Notice::Row<PermissionCatalogKind>;
 
 impl PermissionCatalog {
-
 	/// Wraps this PermissionCatalog row as one canonical Container row.
 	pub fn As_Container(&self) -> PermissionCatalogContainer {
-		PermissionCatalogContainer::From_Body(String::from("ConfigurationPermissionCatalog"), self.clone())
+		PermissionCatalogContainer::From_Body(
+			String::from("ConfigurationPermissionCatalog"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one ClassifiedPermission row: Local is required.
-pub fn Validate_ClassifiedPermission(Body:&ClassifiedPermission) -> Result<(), String> {
-
+pub fn Validate_ClassifiedPermission(
+	Body: &ClassifiedPermission,
+) -> Result<(), String> {
 	if Body.Local.trim().is_empty() {
-		return Err(String::from("ConfigurationClassifiedPermission: Local is required"));
+		return Err(String::from(
+			"ConfigurationClassifiedPermission: Local is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationClassifiedPermission Container kind (`Body = ClassifiedPermission`).
+// Canonical ConfigurationClassifiedPermission Container kind (`Body =
+// ClassifiedPermission`).
 Common::Define_Notice_Kind!(
 	ClassifiedPermissionKind,
-
 	"ConfigurationClassifiedPermission",
-
 	ClassifiedPermission,
-
 	Columns = ["Namespace", "Local", "Core"],
-
 	Validate = Validate_ClassifiedPermission
 );
 
 /// Canonical Container row for one ClassifiedPermission.
-pub type ClassifiedPermissionContainer = Common::Notice::Row<ClassifiedPermissionKind>;
+pub type ClassifiedPermissionContainer =
+	Common::Notice::Row<ClassifiedPermissionKind>;
 
 impl ClassifiedPermission {
-
 	/// Wraps this ClassifiedPermission row as one canonical Container row.
 	pub fn As_Container(&self) -> ClassifiedPermissionContainer {
-		ClassifiedPermissionContainer::From_Body(format!("ConfigurationClassifiedPermission:{}", self.Local), self.clone())
+		ClassifiedPermissionContainer::From_Body(
+			format!("ConfigurationClassifiedPermission:{}", self.Local),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one RedundantGrant row: Permission is required.
-pub fn Validate_RedundantGrant(Body:&RedundantGrant) -> Result<(), String> {
-
+pub fn Validate_RedundantGrant(Body: &RedundantGrant) -> Result<(), String> {
 	if Body.Permission.trim().is_empty() {
-		return Err(String::from("ConfigurationRedundantGrant: Permission is required"));
+		return Err(String::from(
+			"ConfigurationRedundantGrant: Permission is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationRedundantGrant Container kind (`Body = RedundantGrant`).
+// Canonical ConfigurationRedundantGrant Container kind (`Body =
+// RedundantGrant`).
 Common::Define_Notice_Kind!(
 	RedundantGrantKind,
-
 	"ConfigurationRedundantGrant",
-
 	RedundantGrant,
-
 	Columns = ["Permission", "Aggregate"],
-
 	Validate = Validate_RedundantGrant
 );
 
@@ -395,40 +403,44 @@ Common::Define_Notice_Kind!(
 pub type RedundantGrantContainer = Common::Notice::Row<RedundantGrantKind>;
 
 impl RedundantGrant {
-
 	/// Wraps this RedundantGrant row as one canonical Container row.
 	pub fn As_Container(&self) -> RedundantGrantContainer {
-		RedundantGrantContainer::From_Body(format!("ConfigurationRedundantGrant:{}", self.Permission), self.clone())
+		RedundantGrantContainer::From_Body(
+			format!("ConfigurationRedundantGrant:{}", self.Permission),
+			self.clone(),
+		)
 	}
 }
 
-// Canonical ConfigurationPermissionValidation Container kind (`Body = PermissionValidation`).
+// Canonical ConfigurationPermissionValidation Container kind (`Body =
+// PermissionValidation`).
 Common::Define_Notice_Kind!(
 	PermissionValidationKind,
-
 	"ConfigurationPermissionValidation",
-
 	PermissionValidation,
-
 	Columns = ["Errors", "Redundant"]
 );
 
 /// Canonical Container row for one PermissionValidation.
-pub type PermissionValidationContainer = Common::Notice::Row<PermissionValidationKind>;
+pub type PermissionValidationContainer =
+	Common::Notice::Row<PermissionValidationKind>;
 
 impl PermissionValidation {
-
 	/// Wraps this PermissionValidation row as one canonical Container row.
 	pub fn As_Container(&self) -> PermissionValidationContainer {
-		PermissionValidationContainer::From_Body(String::from("ConfigurationPermissionValidation"), self.clone())
+		PermissionValidationContainer::From_Body(
+			String::from("ConfigurationPermissionValidation"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one MIMERow row: Extension is required.
-pub fn Validate_MIMERow(Body:&MIMERow) -> Result<(), String> {
-
+pub fn Validate_MIMERow(Body: &MIMERow) -> Result<(), String> {
 	if Body.Extension.trim().is_empty() {
-		return Err(String::from("ConfigurationMIMERow: Extension is required"));
+		return Err(String::from(
+			"ConfigurationMIMERow: Extension is required",
+		));
 	}
 
 	Ok(())
@@ -437,13 +449,9 @@ pub fn Validate_MIMERow(Body:&MIMERow) -> Result<(), String> {
 // Canonical ConfigurationMIMERow Container kind (`Body = MIMERow`).
 Common::Define_Notice_Kind!(
 	MIMERowKind,
-
 	"ConfigurationMIMERow",
-
 	MIMERow,
-
 	Columns = ["Extension", "MediaType"],
-
 	Validate = Validate_MIMERow
 );
 
@@ -451,21 +459,20 @@ Common::Define_Notice_Kind!(
 pub type MIMERowContainer = Common::Notice::Row<MIMERowKind>;
 
 impl MIMERow {
-
 	/// Wraps this MIMERow row as one canonical Container row.
 	pub fn As_Container(&self) -> MIMERowContainer {
-		MIMERowContainer::From_Body(format!("ConfigurationMIMERow:{}", self.Extension), self.clone())
+		MIMERowContainer::From_Body(
+			format!("ConfigurationMIMERow:{}", self.Extension),
+			self.clone(),
+		)
 	}
 }
 
 // Canonical ConfigurationArtifacts Container kind (`Body = Artifacts`).
 Common::Define_Notice_Kind!(
 	ArtifactsKind,
-
 	"ConfigurationArtifacts",
-
 	Artifacts,
-
 	Columns = ["Files", "Commands", "Required", "Descriptor", "Profiles"]
 );
 
@@ -473,55 +480,69 @@ Common::Define_Notice_Kind!(
 pub type ArtifactsContainer = Common::Notice::Row<ArtifactsKind>;
 
 impl Artifacts {
-
 	/// Wraps this Artifacts row as one canonical Container row.
 	pub fn As_Container(&self) -> ArtifactsContainer {
-		ArtifactsContainer::From_Body(String::from("ConfigurationArtifacts"), self.clone())
+		ArtifactsContainer::From_Body(
+			String::from("ConfigurationArtifacts"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one ProfileProjection row: Profile is required.
-pub fn Validate_ProfileProjection(Body:&ProfileProjection) -> Result<(), String> {
-
+pub fn Validate_ProfileProjection(
+	Body: &ProfileProjection,
+) -> Result<(), String> {
 	if Body.Profile.trim().is_empty() {
-		return Err(String::from("ConfigurationProfileProjection: Profile is required"));
+		return Err(String::from(
+			"ConfigurationProfileProjection: Profile is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationProfileProjection Container kind (`Body = ProfileProjection`).
+// Canonical ConfigurationProfileProjection Container kind (`Body =
+// ProfileProjection`).
 Common::Define_Notice_Kind!(
 	ProfileProjectionKind,
-
 	"ConfigurationProfileProjection",
-
 	ProfileProjection,
-
-	Columns = ["Profile", "CargoProfile", "Features", "CapabilityIdentifier", "PermissionIdentifier", "Permissions", "AllowedCommands", "Csp", "CapabilityJSON", "PermissionTOML"],
-
+	Columns = [
+		"Profile",
+		"CargoProfile",
+		"Features",
+		"CapabilityIdentifier",
+		"PermissionIdentifier",
+		"Permissions",
+		"AllowedCommands",
+		"Csp",
+		"CapabilityJSON",
+		"PermissionTOML"
+	],
 	Validate = Validate_ProfileProjection
 );
 
 /// Canonical Container row for one ProfileProjection.
-pub type ProfileProjectionContainer = Common::Notice::Row<ProfileProjectionKind>;
+pub type ProfileProjectionContainer =
+	Common::Notice::Row<ProfileProjectionKind>;
 
 impl ProfileProjection {
-
 	/// Wraps this ProfileProjection row as one canonical Container row.
 	pub fn As_Container(&self) -> ProfileProjectionContainer {
-		ProfileProjectionContainer::From_Body(format!("ConfigurationProfileProjection:{}", self.Profile), self.clone())
+		ProfileProjectionContainer::From_Body(
+			format!("ConfigurationProfileProjection:{}", self.Profile),
+			self.clone(),
+		)
 	}
 }
 
-// Canonical ConfigurationProfileSurface Container kind (`Body = ProfileSurface`).
+// Canonical ConfigurationProfileSurface Container kind (`Body =
+// ProfileSurface`).
 Common::Define_Notice_Kind!(
 	ProfileSurfaceKind,
-
 	"ConfigurationProfileSurface",
-
 	ProfileSurface,
-
 	Columns = ["Permissions", "AllowedCommands", "Csp"]
 );
 
@@ -529,89 +550,112 @@ Common::Define_Notice_Kind!(
 pub type ProfileSurfaceContainer = Common::Notice::Row<ProfileSurfaceKind>;
 
 impl ProfileSurface {
-
 	/// Wraps this ProfileSurface row as one canonical Container row.
 	pub fn As_Container(&self) -> ProfileSurfaceContainer {
-		ProfileSurfaceContainer::From_Body(String::from("ConfigurationProfileSurface"), self.clone())
+		ProfileSurfaceContainer::From_Body(
+			String::from("ConfigurationProfileSurface"),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one ProfileManifestRow row: Name is required.
-pub fn Validate_ProfileManifestRow(Body:&ProfileManifestRow) -> Result<(), String> {
-
+pub fn Validate_ProfileManifestRow(
+	Body: &ProfileManifestRow,
+) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
-		return Err(String::from("ConfigurationProfileManifestRow: Name is required"));
+		return Err(String::from(
+			"ConfigurationProfileManifestRow: Name is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationProfileManifestRow Container kind (`Body = ProfileManifestRow`).
+// Canonical ConfigurationProfileManifestRow Container kind (`Body =
+// ProfileManifestRow`).
 Common::Define_Notice_Kind!(
 	ProfileManifestRowKind,
-
 	"ConfigurationProfileManifestRow",
-
 	ProfileManifestRow,
-
-	Columns = ["Name", "CapabilityIdentifier", "PermissionIdentifier", "Surface", "AllowedCommands", "Permissions", "CspDirectives"],
-
+	Columns = [
+		"Name",
+		"CapabilityIdentifier",
+		"PermissionIdentifier",
+		"Surface",
+		"AllowedCommands",
+		"Permissions",
+		"CspDirectives"
+	],
 	Validate = Validate_ProfileManifestRow
 );
 
 /// Canonical Container row for one ProfileManifestRow.
-pub type ProfileManifestRowContainer = Common::Notice::Row<ProfileManifestRowKind>;
+pub type ProfileManifestRowContainer =
+	Common::Notice::Row<ProfileManifestRowKind>;
 
 impl ProfileManifestRow {
-
 	/// Wraps this ProfileManifestRow row as one canonical Container row.
 	pub fn As_Container(&self) -> ProfileManifestRowContainer {
-		ProfileManifestRowContainer::From_Body(format!("ConfigurationProfileManifestRow:{}", self.Name), self.clone())
+		ProfileManifestRowContainer::From_Body(
+			format!("ConfigurationProfileManifestRow:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 // Canonical ConfigurationValidation Container kind (`Body = Validation`).
 Common::Define_Notice_Kind!(
 	ValidationKind,
-
 	"ConfigurationValidation",
-
 	Validation,
-
-	Columns = ["Errors", "Warnings", "RegisteredCommands", "RegisteredWireNames", "RequiredWebviewPermissions", "MIMERows", "ProfileCount", "ProfileSurfaces", "TransportManifest", "TauriConfigFactRows"]
+	Columns = [
+		"Errors",
+		"Warnings",
+		"RegisteredCommands",
+		"RegisteredWireNames",
+		"RequiredWebviewPermissions",
+		"MIMERows",
+		"ProfileCount",
+		"ProfileSurfaces",
+		"TransportManifest",
+		"TauriConfigFactRows"
+	]
 );
 
 /// Canonical Container row for one Validation.
 pub type ValidationContainer = Common::Notice::Row<ValidationKind>;
 
 impl Validation {
-
 	/// Wraps this Validation row as one canonical Container row.
 	pub fn As_Container(&self) -> ValidationContainer {
-		ValidationContainer::From_Body(format!("ConfigurationValidation:{}", self.RegisteredCommands), self.clone())
+		ValidationContainer::From_Body(
+			format!("ConfigurationValidation:{}", self.RegisteredCommands),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one ManifestArtifact row: Path is required.
-pub fn Validate_ManifestArtifact(Body:&ManifestArtifact) -> Result<(), String> {
-
+pub fn Validate_ManifestArtifact(
+	Body: &ManifestArtifact,
+) -> Result<(), String> {
 	if Body.Path.trim().is_empty() {
-		return Err(String::from("ConfigurationManifestArtifact: Path is required"));
+		return Err(String::from(
+			"ConfigurationManifestArtifact: Path is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationManifestArtifact Container kind (`Body = ManifestArtifact`).
+// Canonical ConfigurationManifestArtifact Container kind (`Body =
+// ManifestArtifact`).
 Common::Define_Notice_Kind!(
 	ManifestArtifactKind,
-
 	"ConfigurationManifestArtifact",
-
 	ManifestArtifact,
-
 	Columns = ["Path", "SHA256", "Bytes"],
-
 	Validate = Validate_ManifestArtifact
 );
 
@@ -619,33 +663,47 @@ Common::Define_Notice_Kind!(
 pub type ManifestArtifactContainer = Common::Notice::Row<ManifestArtifactKind>;
 
 impl ManifestArtifact {
-
 	/// Wraps this ManifestArtifact row as one canonical Container row.
 	pub fn As_Container(&self) -> ManifestArtifactContainer {
-		ManifestArtifactContainer::From_Body(format!("ConfigurationManifestArtifact:{}", self.Path), self.clone())
+		ManifestArtifactContainer::From_Body(
+			format!("ConfigurationManifestArtifact:{}", self.Path),
+			self.clone(),
+		)
 	}
 }
 
 /// Validates one SurfaceManifest row: Schema is required.
-pub fn Validate_SurfaceManifest(Body:&SurfaceManifest) -> Result<(), String> {
-
+pub fn Validate_SurfaceManifest(Body: &SurfaceManifest) -> Result<(), String> {
 	if Body.Schema.trim().is_empty() {
-		return Err(String::from("ConfigurationSurfaceManifest: Schema is required"));
+		return Err(String::from(
+			"ConfigurationSurfaceManifest: Schema is required",
+		));
 	}
 
 	Ok(())
 }
 
-// Canonical ConfigurationSurfaceManifest Container kind (`Body = SurfaceManifest`).
+// Canonical ConfigurationSurfaceManifest Container kind (`Body =
+// SurfaceManifest`).
 Common::Define_Notice_Kind!(
 	SurfaceManifestKind,
-
 	"ConfigurationSurfaceManifest",
-
 	SurfaceManifest,
-
-	Columns = ["Schema", "Descriptor", "RegisteredCommands", "UniqueWireNames", "GatedCommands", "RequiredPermissions", "Capabilities", "CspDirectives", "ProfileCount", "ProfileSurfaces", "Profiles", "MIMERows", "Artifacts"],
-
+	Columns = [
+		"Schema",
+		"Descriptor",
+		"RegisteredCommands",
+		"UniqueWireNames",
+		"GatedCommands",
+		"RequiredPermissions",
+		"Capabilities",
+		"CspDirectives",
+		"ProfileCount",
+		"ProfileSurfaces",
+		"Profiles",
+		"MIMERows",
+		"Artifacts"
+	],
 	Validate = Validate_SurfaceManifest
 );
 
@@ -653,10 +711,12 @@ Common::Define_Notice_Kind!(
 pub type SurfaceManifestContainer = Common::Notice::Row<SurfaceManifestKind>;
 
 impl SurfaceManifest {
-
 	/// Wraps this SurfaceManifest row as one canonical Container row.
 	pub fn As_Container(&self) -> SurfaceManifestContainer {
-		SurfaceManifestContainer::From_Body(format!("ConfigurationSurfaceManifest:{}", self.Schema), self.clone())
+		SurfaceManifestContainer::From_Body(
+			format!("ConfigurationSurfaceManifest:{}", self.Schema),
+			self.clone(),
+		)
 	}
 }
 
@@ -672,7 +732,7 @@ pub mod Verb {
 		Generate {
 			/// Report stale artefacts and exit 1 instead of writing.
 			#[arg(long = "Check", alias = "check")]
-			Check:bool,
+			Check: bool,
 		},
 
 		/// Read-only validation of the generated Tauri security surface.
@@ -685,233 +745,184 @@ pub mod Verb {
 		Certificate {
 			/// Write the certificate JSON to this path instead of stdout.
 			#[arg(long = "Out", alias = "out")]
-			Out:Option<std::path::PathBuf>,
+			Out: Option<std::path::PathBuf>,
 		},
 	}
 }
 
 /// The Tauri security descriptor path.
-pub const DESCRIPTOR:&str = "Element/Mountain/Configuration/TauriSecurity.json";
+pub const DESCRIPTOR: &str =
+	"Element/Mountain/Configuration/TauriSecurity.json";
 
 /// The generated app-level command permission file.
-pub const PERMISSIONS:&str = "Element/Mountain/permissions/default.toml";
+pub const PERMISSIONS: &str = "Element/Mountain/permissions/default.toml";
 
 /// The generated capability directory.
-pub const CAPABILITIES_DIR:&str = "Element/Mountain/capabilities";
+pub const CAPABILITIES_DIR: &str = "Element/Mountain/capabilities";
 
 /// Mountain's authored Rust source root.
-pub const MOUNTAIN_SOURCE:&str = "Element/Mountain/Configuration/Source";
+pub const MOUNTAIN_SOURCE: &str = "Element/Mountain/Configuration/Source";
 
 /// The vendored Tauri core permission references.
-pub const CORE_PERMISSIONS:&str =
+pub const CORE_PERMISSIONS: &str =
 	"Dependency/Tauri/Dependency/Tauri/crates/tauri/permissions";
 
 /// The vendored Tauri plugin roots.
-pub const PLUGIN_PERMISSIONS:&str =
+pub const PLUGIN_PERMISSIONS: &str =
 	"Dependency/Tauri/Dependency/PluginsWorkspace/plugins";
 
 /// The tracked base Tauri config.
-pub const TAURI_CONFIG_BASE:&str = ::ToolsCore::TauriConfig::BASE;
+pub const TAURI_CONFIG_BASE: &str = ::ToolsCore::TauriConfig::BASE;
 
 /// The release profile config, when present.
-pub const TAURI_CONFIG_PROD:&str = ::ToolsCore::TauriConfig::PROD;
+pub const TAURI_CONFIG_PROD: &str = ::ToolsCore::TauriConfig::PROD;
 
 /// The Microsoft Store profile config, when present.
-pub const TAURI_CONFIG_STORE:&str = ::ToolsCore::TauriConfig::STORE;
+pub const TAURI_CONFIG_STORE: &str = ::ToolsCore::TauriConfig::STORE;
 
 /// The generated typed Rust table.
-pub const GENERATED_SECURITY:&str =
+pub const GENERATED_SECURITY: &str =
 	"Element/Mountain/Configuration/Generated/Tauri/Security.rs";
 
 /// The generated typed profile-indexed security table (deduplicated surfaces
 /// keyed by every resolved Land profile).
-pub const GENERATED_SECURITY_PROFILES:&str =
+pub const GENERATED_SECURITY_PROFILES: &str =
 	"Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs";
 
 /// Per-profile app permission files, discovered by Tauri's recursive
 /// `permissions/**/*` scan. They only define identifiers; nothing is granted
 /// until a capability references the profile-scoped identifier.
-pub const PROFILE_PERMISSIONS_DIR:&str =
+pub const PROFILE_PERMISSIONS_DIR: &str =
 	"Element/Mountain/permissions/profiles";
 
 /// Capability identifier prefix of one profile-exact capability.
-pub const PROFILE_CAPABILITY_PREFIX:&str = "land-profile-";
+pub const PROFILE_CAPABILITY_PREFIX: &str = "land-profile-";
 
 /// App permission identifier prefix of one profile-exact command aggregate.
-pub const PROFILE_PERMISSION_PREFIX:&str = "allow-mountain-commands-";
+pub const PROFILE_PERMISSION_PREFIX: &str = "allow-mountain-commands-";
 
 /// Opt-in build-driver environment flag (`=1`) that makes the Tauri config
 /// override inline the active profile's capability. Off by default.
-pub const PROFILE_ACL_ENV:&str = "LAND_TAURI_PROFILE_ACL";
+pub const PROFILE_ACL_ENV: &str = "LAND_TAURI_PROFILE_ACL";
 
 /// Profile/feature inputs read by the per-profile projection. They are the
 /// same canonical inputs `FeatureMatrix::Derive` fingerprints for its profile
 /// rows (the knowledge counts do not affect the Tauri surface).
-const PROFILE_INPUT_ROOTS:&[&str] = &[
+const PROFILE_INPUT_ROOTS: &[&str] = &[
 	".config/land/profiles.toml",
-
 	Common::Profile::Layout::Build::GeneratedPairingsFile::Const,
-
 	Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
-
 	Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const,
-
 	"Element/Mountain/Cargo.toml",
-
 	"Element/Maintain/CodegenTier/Source/Output/Tier/CargoFeatures.rs",
-
 	"Element/Maintain/CodegenTier/Source/Output/Tier/Table/Capabilities.rs",
 ];
 
 /// The canonical `Land.Certificate/1` provenance certificate for this
 /// generator (one `Hosted::Derivation::Certificate`: Deriver key, input and
 /// output digest rows, typed surface facts in `Metadata`).
-pub const CERTIFICATE:&str =
+pub const CERTIFICATE: &str =
 	"Element/Mountain/Configuration/Generated/Tauri/Certificate.json";
 
 /// The default static MIME table source.
-pub const DEFAULT_MIME_TABLE:&str =
+pub const DEFAULT_MIME_TABLE: &str =
 	"Substrate/Hosted/Source/MIME/FromExtension.rs";
 
 /// The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
-pub const TAURI_CONFIG_FACT:&str = "Target/Knowledge.redb";
+pub const TAURI_CONFIG_FACT: &str = "Target/Knowledge.redb";
 
 /// Canonical section input recorded in the certificate: the Tauri
 /// configuration fact rows, not the whole store file.
-pub const TAURI_CONFIG_FACT_SECTION:&str =
+pub const TAURI_CONFIG_FACT_SECTION: &str =
 	"Target/Knowledge.redb#Upstream.TauriConfig";
 
 /// The one command that regenerates every artefact.
-pub const REGENERATE_COMMAND:&str =
+pub const REGENERATE_COMMAND: &str =
 	"cargo run -q -p Maintain -- Tools TauriSurface Generate";
 
 /// Core plugin names that carry the `core:` permission prefix.
-const CORE_PLUGINS:&[&str] = &[
+const CORE_PLUGINS: &[&str] = &[
 	"app",
-
 	"event",
-
 	"image",
-
 	"menu",
-
 	"path",
-
 	"resources",
-
 	"tray",
-
 	"webview",
-
 	"window",
 ];
 
 /// Authored source extensions scanned for webview plugin usage.
-const SOURCE_EXTENSIONS:&[&str] =
+const SOURCE_EXTENSIONS: &[&str] =
 	&["ts", "tsx", "cts", "js", "mjs", "cjs", "astro", "html", "vue", "svelte"];
 
 /// Directories skipped while scanning authored webview sources.
-const SKIP_DIRECTORIES:&[&str] = &[
+const SKIP_DIRECTORIES: &[&str] = &[
 	"Generated",
-
 	"Test",
-
 	"Tests",
-
 	"Target",
-
 	"node_modules",
-
 	"Documentation",
-
 	".git",
-
 	"__snapshots__",
 ];
 
 /// CSP directives recognised by the validator.
-const CSP_DIRECTIVES:&[&str] = &[
+const CSP_DIRECTIVES: &[&str] = &[
 	"base-uri",
-
 	"block-all-mixed-content",
-
 	"child-src",
-
 	"connect-src",
-
 	"default-src",
-
 	"font-src",
-
 	"form-action",
-
 	"frame-ancestors",
-
 	"frame-src",
-
 	"img-src",
-
 	"manifest-src",
-
 	"media-src",
-
 	"navigate-to",
-
 	"object-src",
-
 	"plugin-types",
-
 	"prefetch-src",
-
 	"report-to",
-
 	"report-uri",
-
 	"require-trusted-types-for",
-
 	"sandbox",
-
 	"script-src",
-
 	"script-src-attr",
-
 	"script-src-elem",
-
 	"style-src",
-
 	"style-src-attr",
-
 	"style-src-elem",
-
 	"trusted-types",
-
 	"upgrade-insecure-requests",
-
 	"worker-src",
 ];
 
 /// Loopback hosts accepted in capability remote URL patterns.
-const LOOPBACK_HOSTS:&[&str] = &["localhost", "127.0.0.1", "[::1]"];
+const LOOPBACK_HOSTS: &[&str] = &["localhost", "127.0.0.1", "[::1]"];
 
 /// One capability policy row from `TauriSecurity.json`.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CapabilityPolicy {
-
 	/// The `$schema` value copied into the generated capability.
 	#[serde(default, rename = "schema")]
-	pub Schema:Option<String>,
+	pub Schema: Option<String>,
 
 	/// Window label patterns.
 	#[serde(default, rename = "windows")]
-	pub Windows:Vec<String>,
+	pub Windows: Vec<String>,
 
 	/// Remote URL policy.
 	#[serde(default, rename = "remote")]
-	pub Remote:Option<RemotePolicy>,
+	pub Remote: Option<RemotePolicy>,
 
 	/// App-level permission identifiers granted in addition to derived ones.
 	#[serde(default, rename = "appPermissions")]
-	pub App_Permissions:Vec<String>,
+	pub App_Permissions: Vec<String>,
 }
 
 /// The remote URL pattern list of one capability policy.
@@ -921,7 +932,7 @@ pub struct CapabilityPolicy {
 pub struct RemotePolicy {
 	/// Loopback URL patterns.
 	#[serde(default, rename = "urls")]
-	pub URLs:Vec<String>,
+	pub URLs: Vec<String>,
 }
 
 /// The parsed `TauriSecurity.json` descriptor.
@@ -929,19 +940,19 @@ pub struct RemotePolicy {
 pub struct Descriptor {
 	/// Capability name -> policy.
 	#[serde(default, rename = "capabilities")]
-	pub Capabilities:BBTreeMap<String, CapabilityPolicy>,
+	pub Capabilities: BBTreeMap<String, CapabilityPolicy>,
 
 	/// Files whose `generate_handler![...]` blocks register app commands.
 	#[serde(default, rename = "commandSources")]
-	pub Command_Sources:Vec<String>,
+	pub Command_Sources: Vec<String>,
 
 	/// Authored webview source roots scanned for plugin usage.
 	#[serde(default, rename = "webviewSources")]
-	pub Webview_Sources:Vec<String>,
+	pub Webview_Sources: Vec<String>,
 
 	/// The static MIME table source path override.
 	#[serde(default, rename = "mimeTable")]
-	pub MIME_Table:Option<String>,
+	pub MIME_Table: Option<String>,
 }
 
 /// One generated capability document.
@@ -949,62 +960,62 @@ pub struct Descriptor {
 pub struct Capability {
 	/// The schema reference, omitted when the descriptor omits it.
 	#[serde(rename = "$schema", skip_serializing_if = "Option::is_none")]
-	pub Schema:Option<String>,
+	pub Schema: Option<String>,
 
 	/// The capability identifier.
 	#[serde(rename = "identifier")]
-	pub Identifier:String,
+	pub Identifier: String,
 
 	/// Window label patterns.
 	#[serde(rename = "windows")]
-	pub Windows:Vec<String>,
+	pub Windows: Vec<String>,
 
 	/// Remote URL policy, omitted when the descriptor omits it.
 	#[serde(rename = "remote", skip_serializing_if = "Option::is_none")]
-	pub Remote:Option<RemotePolicy>,
+	pub Remote: Option<RemotePolicy>,
 
 	/// Sorted unique permission identifiers.
 	#[serde(rename = "permissions")]
-	pub Permissions:Vec<String>,
+	pub Permissions: Vec<String>,
 }
 
 /// One entry of a `generate_handler![...]` block.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandlerEntry {
 	/// The Rust function name (last path segment).
-	pub Fn_Name:String,
+	pub Fn_Name: String,
 
 	/// The full Rust path with whitespace removed.
-	pub Path:String,
+	pub Path: String,
 
 	/// Feature names of preceding `#[cfg(feature = "...")]` attributes.
-	pub Cfg:Vec<String>,
+	pub Cfg: Vec<String>,
 }
 
 /// One registered handler resolved to its Tauri wire name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegisteredCommand {
 	/// The Rust function name.
-	pub Fn_Name:String,
+	pub Fn_Name: String,
 
 	/// The Tauri wire name (`rename = "..."` wins).
-	pub Wire:String,
+	pub Wire: String,
 
 	/// Feature gates on the registration entry.
-	pub Cfg:Vec<String>,
+	pub Cfg: Vec<String>,
 
 	/// The full Rust path.
-	pub Path:String,
+	pub Path: String,
 }
 
 /// One `#[tauri::command]` definition found in Mountain's sources.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandDefinition {
 	/// The Tauri wire name.
-	pub Wire:String,
+	pub Wire: String,
 
 	/// The repo-relative posix path of the defining file.
-	pub File:String,
+	pub File: String,
 }
 
 /// The parsed aggregate permission file.
@@ -1013,13 +1024,13 @@ pub struct CommandDefinition {
 )]
 pub struct ParsedPermissions {
 	/// Every `commands.allow` wire name.
-	pub Allow:Vec<String>,
+	pub Allow: Vec<String>,
 
 	/// Every declared permission identifier.
-	pub Identifiers:Vec<String>,
+	pub Identifiers: Vec<String>,
 
 	/// The `[default]` aggregate's `permissions` entries.
-	pub AggregatePermissions:Vec<String>,
+	pub AggregatePermissions: Vec<String>,
 }
 
 /// One vendored permission reference document.
@@ -1028,125 +1039,125 @@ pub struct ParsedPermissions {
 )]
 pub struct PermissionReference {
 	/// The permission namespace.
-	pub Namespace:String,
+	pub Namespace: String,
 
 	/// Every valid identifier in the namespace, including
 	/// `<namespace>:default`.
-	pub Identifiers:BBTreeSet<String>,
+	pub Identifiers: BBTreeSet<String>,
 
 	/// Identifiers included by the namespace's `default` permission set.
-	pub DefaultIncludes:Vec<String>,
+	pub DefaultIncludes: Vec<String>,
 }
 
 /// The vendored core/plugin references plus Mountain's app permissions.
 #[derive(Debug, Clone, Default)]
 pub struct PermissionCatalog {
 	/// Namespace -> reference.
-	pub Namespaces:BBTreeMap<String, PermissionReference>,
+	pub Namespaces: BBTreeMap<String, PermissionReference>,
 
 	/// App-level permission identifiers (bare names).
-	pub App:BBTreeSet<String>,
+	pub App: BBTreeSet<String>,
 }
 
 /// The result of classifying one permission identifier.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClassifiedPermission {
 	/// `core:<plugin>`, `<plugin>` or `None` for an app permission.
-	pub Namespace:Option<String>,
+	pub Namespace: Option<String>,
 
 	/// The local name after the namespace.
-	pub Local:String,
+	pub Local: String,
 
 	/// Whether the namespace is a core plugin (`core:<plugin>`).
-	pub Core:bool,
+	pub Core: bool,
 }
 
 /// One grant implied by a listed `default` aggregate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RedundantGrant {
 	/// The redundant permission.
-	pub Permission:String,
+	pub Permission: String,
 
 	/// The aggregate that already implies it.
-	pub Aggregate:String,
+	pub Aggregate: String,
 }
 
 /// The outcome of validating one capability permission list.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PermissionValidation {
 	/// Hard errors.
-	pub Errors:Vec<String>,
+	pub Errors: Vec<String>,
 
 	/// Grants already implied by a listed aggregate.
-	pub Redundant:Vec<RedundantGrant>,
+	pub Redundant: Vec<RedundantGrant>,
 }
 
 /// One static extension -> media-type row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MIMERow {
 	/// Extension without the dot.
-	pub Extension:String,
+	pub Extension: String,
 
 	/// Canonical media type.
-	pub MediaType:String,
+	pub MediaType: String,
 }
 
 /// Every artefact the generator renders from the repository's current sources.
 #[derive(Debug, Clone)]
 pub struct Artifacts {
 	/// Repo-relative path -> expected text, in generation order.
-	pub Files:Vec<(String, String)>,
+	pub Files: Vec<(String, String)>,
 
 	/// Registered commands in registration order.
-	pub Commands:Vec<RegisteredCommand>,
+	pub Commands: Vec<RegisteredCommand>,
 
 	/// Required webview permissions -> reasons.
-	pub Required:BBTreeMap<String, BBTreeSet<String>>,
+	pub Required: BBTreeMap<String, BBTreeSet<String>>,
 
 	/// The parsed descriptor.
-	pub Descriptor:Descriptor,
+	pub Descriptor: Descriptor,
 
 	/// Profile-exact security projections, one per resolved Land profile in
 	/// profile-name order. Purely derived from the canonical profile features,
 	/// the resolved handler registrations, the descriptor and the CSP.
-	pub Profiles:Vec<ProfileProjection>,
+	pub Profiles: Vec<ProfileProjection>,
 }
 
 /// One resolved Land profile's exact Tauri security projection.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ProfileProjection {
 	/// Land profile name (for example `production` or `debug-reactor`).
-	pub Profile:String,
+	pub Profile: String,
 
 	/// Cargo profile the route builds with (`dev` or `release`).
-	pub CargoProfile:String,
+	pub CargoProfile: String,
 
 	/// Resolved Mountain Cargo features (route features plus tier-derived
 	/// features), sorted and deduplicated.
-	pub Features:Vec<String>,
+	pub Features: Vec<String>,
 
 	/// Capability identifier of the profile-exact capability document.
-	pub CapabilityIdentifier:String,
+	pub CapabilityIdentifier: String,
 
 	/// App permission identifier of the profile-exact command aggregate.
-	pub PermissionIdentifier:String,
+	pub PermissionIdentifier: String,
 
 	/// Sorted unique webview/plugin permissions plus the profile-scoped app
 	/// permission aggregate.
-	pub Permissions:Vec<String>,
+	pub Permissions: Vec<String>,
 
 	/// Sorted unique application command wire names this profile may invoke.
-	pub AllowedCommands:Vec<String>,
+	pub AllowedCommands: Vec<String>,
 
 	/// CSP directive/value pairs for the profile's Tauri config.
-	pub Csp:Vec<(String, String)>,
+	pub Csp: Vec<(String, String)>,
 
 	/// Rendered capability document for the opt-in build override; it stays
 	/// in memory and is never written to a file.
-	pub CapabilityJSON:String,
+	pub CapabilityJSON: String,
 
 	/// Rendered app permission TOML (`permissions/profiles/<profile>.toml`).
-	pub PermissionTOML:String,
+	pub PermissionTOML: String,
 }
 
 /// One deduplicated profile security surface: the parts of a projection that
@@ -1172,78 +1183,78 @@ pub struct ProfileProjection {
 pub struct ProfileSurface {
 	/// Sorted unique shared permission identifiers; the profile-scoped command
 	/// permission is carried by `ProfileSecurity::PermissionIdentifier`.
-	pub Permissions:Vec<String>,
+	pub Permissions: Vec<String>,
 
 	/// Sorted unique allowed application command wire names.
-	pub AllowedCommands:Vec<String>,
+	pub AllowedCommands: Vec<String>,
 
 	/// CSP directive/value pairs.
-	pub Csp:Vec<(String, String)>,
+	pub Csp: Vec<(String, String)>,
 }
 
 /// One profile row recorded in the surface manifest.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ProfileManifestRow {
 	/// Land profile name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Profile-exact capability identifier.
-	pub CapabilityIdentifier:String,
+	pub CapabilityIdentifier: String,
 
 	/// Profile-exact app permission identifier.
-	pub PermissionIdentifier:String,
+	pub PermissionIdentifier: String,
 
 	/// Index into the deduplicated surface table.
-	pub Surface:usize,
+	pub Surface: usize,
 
 	/// Number of allowed commands in the profile surface.
-	pub AllowedCommands:usize,
+	pub AllowedCommands: usize,
 
 	/// Number of granted permissions in the profile surface.
-	pub Permissions:usize,
+	pub Permissions: usize,
 
 	/// Number of CSP directives in the profile surface.
-	pub CspDirectives:usize,
+	pub CspDirectives: usize,
 }
 
 /// The read-only validation result for the whole repository.
 #[derive(Debug, Clone, Default)]
 pub struct Validation {
 	/// Hard errors.
-	pub Errors:Vec<String>,
+	pub Errors: Vec<String>,
 
 	/// Review notes.
-	pub Warnings:Vec<String>,
+	pub Warnings: Vec<String>,
 
 	/// Registered handler count.
-	pub RegisteredCommands:usize,
+	pub RegisteredCommands: usize,
 
 	/// Distinct wire names among registered handlers.
-	pub RegisteredWireNames:usize,
+	pub RegisteredWireNames: usize,
 
 	/// Sorted required webview permission identifiers.
-	pub RequiredWebviewPermissions:Vec<String>,
+	pub RequiredWebviewPermissions: Vec<String>,
 
 	/// Static MIME row count.
-	pub MIMERows:usize,
+	pub MIMERows: usize,
 
 	/// Number of resolved profiles in the per-profile projection.
-	pub ProfileCount:usize,
+	pub ProfileCount: usize,
 
 	/// Number of distinct deduplicated profile security surfaces.
-	pub ProfileSurfaces:usize,
+	pub ProfileSurfaces: usize,
 
 	/// Whether the generated transport manifest is present.
-	pub TransportManifest:bool,
+	pub TransportManifest: bool,
 
 	/// The number of reflected tauriConfig fact rows, when cross-checked.
-	pub TauriConfigFactRows:Option<usize>,
+	pub TauriConfigFactRows: Option<usize>,
 }
 
 /// Validate the whole repository and return the shared-harness report.
 ///
 /// Registered as `tauri-surface` by `Validate::Registry`.
-pub fn Check(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
+pub fn Check(Root: &std::path::Path) -> ::ValidateModel::Report::Report {
 	use ::ValidateModel::Report::Report;
 
 	let Validated = ValidateRepository(Root);
@@ -1301,20 +1312,25 @@ pub fn Check(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
 ///
 /// Returns a rendered message when the descriptor or an input cannot be read
 /// or parsed.
-pub fn Run(Root:&std::path::Path, Operation:Verb::TauriSurfaceVerbEnum) -> Result<i32, String> {
+pub fn Run(
+	Root: &std::path::Path,
+	Operation: Verb::TauriSurfaceVerbEnum,
+) -> Result<i32, String> {
 	match Operation {
 		Verb::TauriSurfaceVerbEnum::Generate { Check } => Generate(Root, Check),
 
 		Verb::TauriSurfaceVerbEnum::Verify => Ok(Verify(Root)),
 
-		Verb::TauriSurfaceVerbEnum::Certificate { Out } => Certificate(Root, Out),
+		Verb::TauriSurfaceVerbEnum::Certificate { Out } => {
+			Certificate(Root, Out)
+		},
 	}
 }
 
 /// Emit the shared Deriver certificate for the Tauri surface domain.
 fn Certificate(
-	Root:&std::path::Path,
-	Out:Option<std::path::PathBuf>,
+	Root: &std::path::Path,
+	Out: Option<std::path::PathBuf>,
 ) -> Result<i32, String> {
 	let Outcome = match crate::Tools::Derive::DeriveTauriSurface(Root) {
 		Ok(Outcome) => Outcome,
@@ -1347,7 +1363,7 @@ fn Certificate(
 
 /// Render the artefacts, write changed ones (or report stale ones under
 /// `Check`), and return the exit code.
-fn Generate(Root:&std::path::Path, Check:bool) -> Result<i32, String> {
+fn Generate(Root: &std::path::Path, Check: bool) -> Result<i32, String> {
 	let Rendered = RenderArtifacts(Root)?;
 
 	let mut Changed = 0usize;
@@ -1396,7 +1412,7 @@ fn Generate(Root:&std::path::Path, Check:bool) -> Result<i32, String> {
 }
 
 /// Print the standalone `TauriSurface Verify` report and return its exit code.
-fn Verify(Root:&std::path::Path) -> i32 {
+fn Verify(Root: &std::path::Path) -> i32 {
 	let Validated = ValidateRepository(Root);
 
 	println!("Tauri surface validation");
@@ -1447,7 +1463,7 @@ fn Verify(Root:&std::path::Path) -> i32 {
 ///
 /// Returns a message when a source cannot be read/parsed or a registered
 /// handler cannot be resolved to exactly one command definition.
-pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
+pub fn RenderArtifacts(Root: &std::path::Path) -> Result<Artifacts, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
 	let Descriptor = ReadDescriptor(Root)?;
@@ -1472,11 +1488,11 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 		.cloned()
 		.unwrap_or(serde_json::Value::Object(serde_json::Map::new()));
 
-	let mut Files:Vec<(String, String)> = Vec::new();
+	let mut Files: Vec<(String, String)> = Vec::new();
 
 	Files.push((PERMISSIONS.to_string(), RenderPermissionsTOML(&Commands)));
 
-	let mut Capabilities:BBTreeMap<String, Capability> = BBTreeMap::new();
+	let mut Capabilities: BBTreeMap<String, Capability> = BBTreeMap::new();
 
 	let RequiredPermissions =
 		Required.keys().cloned().collect::<BBTreeSet<_>>();
@@ -1545,24 +1561,23 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 
 	Ok(Artifacts {
 		Files,
-		Commands:Base.Commands,
-		Required:Base.Required,
-		Descriptor:Base.Descriptor,
-		Profiles:Base.Profiles,
+		Commands: Base.Commands,
+		Required: Base.Required,
+		Descriptor: Base.Descriptor,
+		Profiles: Base.Profiles,
 	})
 }
 
 /// Read and parse the Tauri security descriptor through the persistent parsed
 /// metadata cache (the single JSON descriptor read for the whole tool).
-fn ReadDescriptor(Root:&std::path::Path) -> Result<Descriptor, String> {
+fn ReadDescriptor(Root: &std::path::Path) -> Result<Descriptor, String> {
 	let Parsed = Hosted::Scan::File::Parsed::<Result<Descriptor, String>>(
 		"tauri-descriptor",
 		&Root.join(DESCRIPTOR),
 		|Text| {
-			serde_json::from_str::<Descriptor>(Text)
-				.map_err(|Cause| {
-					format!("{DESCRIPTOR}: invalid JSON ({Cause})")
-				})
+			serde_json::from_str::<Descriptor>(Text).map_err(|Cause| {
+				format!("{DESCRIPTOR}: invalid JSON ({Cause})")
+			})
 		},
 	)
 	.map_err(|Cause| format!("{DESCRIPTOR}: {Cause}"))?;
@@ -1575,16 +1590,18 @@ fn ReadDescriptor(Root:&std::path::Path) -> Result<Descriptor, String> {
 }
 
 /// Read and parse one JSON file through the persistent parsed metadata cache.
-fn ReadJSON(Path:&std::path::Path) -> Result<serde_json::Value, String> {
-	let Parsed = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
-		"tauri-json",
-		Path,
-		|Text| {
-			serde_json::from_str(Text)
-				.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
-		},
-	)
-	.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+fn ReadJSON(Path: &std::path::Path) -> Result<serde_json::Value, String> {
+	let Parsed =
+		Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+			"tauri-json",
+			Path,
+			|Text| {
+				serde_json::from_str(Text).map_err(|Cause| {
+					format!("{}: invalid JSON ({Cause})", Path.display())
+				})
+			},
+		)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
 	match Parsed.as_ref() {
 		Ok(Value) => Ok(Value.clone()),
@@ -1594,10 +1611,10 @@ fn ReadJSON(Path:&std::path::Path) -> Result<serde_json::Value, String> {
 }
 
 /// Render one capability as tab-indented JSON with a trailing newline.
-fn RenderCapabilityJSON(Capability:&Capability) -> Result<String, String> {
+fn RenderCapabilityJSON(Capability: &Capability) -> Result<String, String> {
 	use serde::Serialize;
 
-	let mut Buffer:Vec<u8> = Vec::new();
+	let mut Buffer: Vec<u8> = Vec::new();
 
 	let mut Serializer = serde_json::Serializer::with_formatter(
 		&mut Buffer,
@@ -1617,7 +1634,7 @@ fn RenderCapabilityJSON(Capability:&Capability) -> Result<String, String> {
 }
 
 /// Extract directive -> joined value pairs from a CSP object.
-fn CspPairs(Csp:&serde_json::Value) -> Vec<(String, String)> {
+fn CspPairs(Csp: &serde_json::Value) -> Vec<(String, String)> {
 	let mut Pairs = Vec::new();
 
 	if let Some(Object) = Csp.as_object() {
@@ -1653,7 +1670,7 @@ fn CspPairs(Csp:&serde_json::Value) -> Vec<(String, String)> {
 }
 
 /// Render the generated app-permission TOML from the registered commands.
-pub fn RenderPermissionsTOML(Commands:&[RegisteredCommand]) -> String {
+pub fn RenderPermissionsTOML(Commands: &[RegisteredCommand]) -> String {
 	let WireNames = Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
@@ -1716,9 +1733,8 @@ pub fn RenderPermissionsTOML(Commands:&[RegisteredCommand]) -> String {
 /// # Errors
 ///
 /// Returns the TOML parser message when the text is not valid TOML.
-pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
-
-	let Value:toml::Value =
+pub fn ParsePermissionsTOML(Text: &str) -> Result<ParsedPermissions, String> {
+	let Value: toml::Value =
 		toml::from_str(Text).map_err(|Cause| Cause.to_string())?;
 
 	let mut Parsed = ParsedPermissions::default();
@@ -1737,7 +1753,6 @@ pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 
 	if let Some(Identifier) =
 		Value.get("identifier").and_then(|Each| Each.as_str())
-
 	{
 		Parsed.Identifiers.push(Identifier.to_string());
 	}
@@ -1745,7 +1760,6 @@ pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 	if let Some(Default) = Value.get("default") {
 		if let Some(Permissions) =
 			Default.get("permissions").and_then(|Each| Each.as_array())
-
 		{
 			for Permission in Permissions {
 				if let Some(Text) = Permission.as_str() {
@@ -1759,11 +1773,9 @@ pub fn ParsePermissionsTOML(Text:&str) -> Result<ParsedPermissions, String> {
 }
 
 /// Collect one `[[permission]]` / `[permission]` entry into `Parsed`.
-fn CollectPermissionEntry(Entry:&toml::Value, Parsed:&mut ParsedPermissions) {
-
+fn CollectPermissionEntry(Entry: &toml::Value, Parsed: &mut ParsedPermissions) {
 	if let Some(Identifier) =
 		Entry.get("identifier").and_then(|Each| Each.as_str())
-
 	{
 		Parsed.Identifiers.push(Identifier.to_string());
 	}
@@ -1772,7 +1784,6 @@ fn CollectPermissionEntry(Entry:&toml::Value, Parsed:&mut ParsedPermissions) {
 		.get("commands")
 		.and_then(|Each| Each.get("allow"))
 		.and_then(|Each| Each.as_array())
-
 	{
 		for Item in Allow {
 			if let Some(Text) = Item.as_str() {
@@ -1784,11 +1795,10 @@ fn CollectPermissionEntry(Entry:&toml::Value, Parsed:&mut ParsedPermissions) {
 
 /// Parse one vendored Tauri permission `reference.md` for a namespace.
 pub fn ParsePermissionReference(
-	Text:&str,
+	Text: &str,
 
-	Namespace:&str,
+	Namespace: &str,
 ) -> PermissionReference {
-
 	let mut Identifiers = BBTreeSet::new();
 
 	Identifiers.insert(format!("{Namespace}:default"));
@@ -1826,7 +1836,7 @@ pub fn ParsePermissionReference(
 	}
 
 	PermissionReference {
-		Namespace:Namespace.to_string(),
+		Namespace: Namespace.to_string(),
 
 		Identifiers,
 
@@ -1836,8 +1846,7 @@ pub fn ParsePermissionReference(
 
 /// Load the vendored core/plugin permission references plus Mountain's app
 /// permissions.
-pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
-
+pub fn LoadPermissionCatalog(Root: &std::path::Path) -> PermissionCatalog {
 	Hosted::Scan::Cache::Bind(Root);
 
 	let mut Catalog = PermissionCatalog::default();
@@ -1847,7 +1856,6 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 	for Entry in Hosted::Walk::Entries::Fn(&CoreRoot) {
 		let Some(Name) =
 			Entry.file_name().and_then(|Each| Each.to_str().map(String::from))
-
 		else {
 			continue;
 		};
@@ -1856,16 +1864,11 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 
 		let Reference = Entry.join("autogenerated").join("reference.md");
 
-		if let Ok(Parsed) =
-			Hosted::Scan::File::Parsed::<PermissionReference>(
-				"tauri-permission-reference",
-
-				&Reference,
-
-				|Text| ParsePermissionReference(Text, &Namespace),
-			)
-
-		{
+		if let Ok(Parsed) = Hosted::Scan::File::Parsed::<PermissionReference>(
+			"tauri-permission-reference",
+			&Reference,
+			|Text| ParsePermissionReference(Text, &Namespace),
+		) {
 			Catalog.Namespaces.insert(Namespace.clone(), (*Parsed).clone());
 		}
 	}
@@ -1875,7 +1878,6 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 	for Entry in Hosted::Walk::Entries::Fn(&PluginRoot) {
 		let Some(Name) =
 			Entry.file_name().and_then(|Each| Each.to_str().map(String::from))
-
 		else {
 			continue;
 		};
@@ -1885,16 +1887,11 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 			.join("autogenerated")
 			.join("reference.md");
 
-		if let Ok(Parsed) =
-			Hosted::Scan::File::Parsed::<PermissionReference>(
-				"tauri-permission-reference",
-
-				&Reference,
-
-				|Text| ParsePermissionReference(Text, &Name),
-			)
-
-		{
+		if let Ok(Parsed) = Hosted::Scan::File::Parsed::<PermissionReference>(
+			"tauri-permission-reference",
+			&Reference,
+			|Text| ParsePermissionReference(Text, &Name),
+		) {
 			Catalog.Namespaces.insert(Name.clone(), (*Parsed).clone());
 		}
 	}
@@ -1907,21 +1904,14 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 	for Path in PermissionTOMLFiles(&PermissionsRoot) {
 		let Scanned = Hosted::Scan::File::Parsed::<
 			Result<(ParsedPermissions, bool), String>,
+		>("tauri-permissions-toml", &Path, |Text| {
+			let Parsed = ParsePermissionsTOML(Text)?;
 
-		>(
-			"tauri-permissions-toml",
+			let Has_Default =
+				Text.lines().any(|Line| Line.trim() == "[default]");
 
-			&Path,
-
-			|Text| {
-				let Parsed = ParsePermissionsTOML(Text)?;
-
-				let Has_Default =
-					Text.lines().any(|Line| Line.trim() == "[default]");
-
-				Ok((Parsed, Has_Default))
-			},
-		);
+			Ok((Parsed, Has_Default))
+		});
 
 		let Ok(Scanned) = Scanned else {
 			continue;
@@ -1947,36 +1937,34 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 
 /// Every `.toml` file below `Directory`, sorted by path, matching Tauri's
 /// recursive `permissions/**/*` app-permission discovery.
-fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
-
+fn PermissionTOMLFiles(Directory: &std::path::Path) -> Vec<std::path::PathBuf> {
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&["toml"],
+		Extensions: &["toml"],
 
-		Suffixes:&[],
+		Suffixes: &[],
 
-		Skip_Directories:&[],
+		Skip_Directories: &[],
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:None,
+		Skip_File: None,
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Hosted::Scan::Files::Fn(Directory, &Options)
 }
 
 /// Split a permission identifier into its namespace and local name.
-pub fn ClassifyPermission(Permission:&str) -> Option<ClassifiedPermission> {
-
+pub fn ClassifyPermission(Permission: &str) -> Option<ClassifiedPermission> {
 	if Permission.starts_with("core:") {
 		let Parts = Permission.split(':').collect::<Vec<_>>();
 
@@ -1985,47 +1973,46 @@ pub fn ClassifyPermission(Permission:&str) -> Option<ClassifiedPermission> {
 		}
 
 		return Some(ClassifiedPermission {
-			Namespace:Some(format!("{}:{}", Parts[0], Parts[1])),
+			Namespace: Some(format!("{}:{}", Parts[0], Parts[1])),
 
-			Local:Parts[2..].join(":"),
+			Local: Parts[2..].join(":"),
 
-			Core:true,
+			Core: true,
 		});
 	}
 
 	if let Some((Namespace, Local)) = Permission.split_once(':') {
 		return Some(ClassifiedPermission {
-			Namespace:Some(Namespace.to_string()),
+			Namespace: Some(Namespace.to_string()),
 
-			Local:Local.to_string(),
+			Local: Local.to_string(),
 
-			Core:false,
+			Core: false,
 		});
 	}
 
 	Some(ClassifiedPermission {
-		Namespace:None,
+		Namespace: None,
 
-		Local:Permission.to_string(),
+		Local: Permission.to_string(),
 
-		Core:false,
+		Core: false,
 	})
 }
 
 /// Validate one capability permission list against the catalog.
 pub fn ValidateCapabilityPermissions(
-	Permissions:&[String],
+	Permissions: &[String],
 
-	Catalog:&PermissionCatalog,
+	Catalog: &PermissionCatalog,
 ) -> PermissionValidation {
-
 	let mut Errors = Vec::new();
 
 	let mut Redundant = Vec::new();
 
 	let mut Seen = BBTreeSet::new();
 
-	let mut Expanded:Vec<(String, BBTreeSet<String>)> = Vec::new();
+	let mut Expanded: Vec<(String, BBTreeSet<String>)> = Vec::new();
 
 	for Permission in Permissions {
 		if Seen.contains(Permission) {
@@ -2069,7 +2056,6 @@ pub fn ValidateCapabilityPermissions(
 				if Classified.Local == "default" {
 					Expanded.push((
 						Permission.clone(),
-
 						Reference
 							.DefaultIncludes
 							.iter()
@@ -2085,9 +2071,9 @@ pub fn ValidateCapabilityPermissions(
 		for (Aggregate, Members) in &Expanded {
 			if Permission != Aggregate && Members.contains(Permission) {
 				Redundant.push(RedundantGrant {
-					Permission:Permission.clone(),
+					Permission: Permission.clone(),
 
-					Aggregate:Aggregate.clone(),
+					Aggregate: Aggregate.clone(),
 				});
 			}
 		}
@@ -2097,8 +2083,7 @@ pub fn ValidateCapabilityPermissions(
 }
 
 /// The permission identifier for one plugin command.
-fn PermissionFor(Plugin:&str, Command:&str) -> String {
-
+fn PermissionFor(Plugin: &str, Command: &str) -> String {
 	let Kebab = Command.replace('_', "-");
 
 	match CORE_PLUGINS.contains(&Plugin) {
@@ -2116,13 +2101,12 @@ fn PermissionFor(Plugin:&str, Command:&str) -> String {
 /// Returns a message on an `@tauri-apps/api/*` module the model does not
 /// classify, so new usage is reviewed instead of silently under-granted.
 pub fn ScanWebviewSource(
-	Source:&str,
+	Source: &str,
 
-	File:&str,
+	File: &str,
 
-	Add:&mut dyn FnMut(String, String),
+	Add: &mut dyn FnMut(String, String),
 ) -> Result<(), String> {
-
 	let APIImport =
 		Hosted::Regex::Compile::Fn(r#"["']@tauri-apps/api/([a-z0-9-]+)["']"#)
 			.expect("api import regex is valid");
@@ -2134,30 +2118,25 @@ pub fn ScanWebviewSource(
 			"event" => {
 				Add(
 					PermissionFor("event", "listen"),
-
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
 				Add(
 					PermissionFor("event", "unlisten"),
-
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
 				Add(
 					PermissionFor("event", "emit"),
-
 					format!("{File}: @tauri-apps/api/event"),
 				);
 
 				if Hosted::Regex::Compile::Fn(r"\bemitTo\b|\bemit_to\b")
 					.expect("emitTo regex is valid")
 					.is_match(Source)
-
 				{
 					Add(
 						PermissionFor("event", "emit_to"),
-
 						format!("{File}: @tauri-apps/api/event emitTo"),
 					);
 				}
@@ -2180,7 +2159,6 @@ pub fn ScanWebviewSource(
 	for Capture in PluginCall.captures_iter(Source) {
 		Add(
 			PermissionFor(&Capture[1], &Capture[2]),
-
 			format!("{File}: {}", &Capture[0]),
 		);
 	}
@@ -2188,13 +2166,11 @@ pub fn ScanWebviewSource(
 	if Source.contains("data-tauri-drag-region") {
 		Add(
 			PermissionFor("window", "start_dragging"),
-
 			format!("{File}: data-tauri-drag-region"),
 		);
 
 		Add(
 			PermissionFor("window", "internal_toggle_maximize"),
-
 			format!("{File}: data-tauri-drag-region"),
 		);
 	}
@@ -2209,14 +2185,13 @@ pub fn ScanWebviewSource(
 /// Returns a message when an authored source cannot be read or contains an
 /// unclassified Tauri API import.
 pub fn DeriveRequiredPermissions(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	WebviewSources:&[String],
+	WebviewSources: &[String],
 ) -> Result<BBTreeMap<String, BBTreeSet<String>>, String> {
-
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Required:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+	let mut Required: BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for SourceRelative in WebviewSources {
 		let SourceRoot = Root.join(SourceRelative);
@@ -2241,15 +2216,12 @@ pub fn DeriveRequiredPermissions(
 
 			let Scanned = Hosted::Scan::File::Parsed::<
 				Result<Vec<(String, String)>, String>,
-
 			>("tauri-webview-source", &File, |Text| {
-				let mut Pairs:Vec<(String, String)> = Vec::new();
+				let mut Pairs: Vec<(String, String)> = Vec::new();
 
 				match ScanWebviewSource(
 					Text,
-
 					&Relative,
-
 					&mut |Permission, Reason| {
 						Pairs.push((Permission, Reason));
 					},
@@ -2281,37 +2253,35 @@ pub fn DeriveRequiredPermissions(
 /// through the shared `Hosted::Scan::Files` walker (links followed, errors
 /// refused).
 fn WalkFiles(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Extensions:&[&str],
+	Extensions: &[&str],
 
-	Skip:&[&str],
+	Skip: &[&str],
 ) -> Result<Vec<std::path::PathBuf>, String> {
-
-	let Skip_File = |Name:&str| {
-		Name.contains(".test.") || Name.contains(".spec.")
-	};
+	let Skip_File =
+		|Name: &str| Name.contains(".test.") || Name.contains(".spec.");
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
 		Extensions,
 
-		Suffixes:&[],
+		Suffixes: &[],
 
-		Skip_Directories:Skip,
+		Skip_Directories: Skip,
 
-		Skip_Directory_Prefix:&[],
+		Skip_Directory_Prefix: &[],
 
-		Skip_File:Some(&Skip_File),
+		Skip_File: Some(&Skip_File),
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:true,
+		Follow_Links: true,
 
-		Refuse_Errors:true,
+		Refuse_Errors: true,
 	};
 
 	Hosted::Scan::Files::Try(Root, &Options)
@@ -2320,13 +2290,12 @@ fn WalkFiles(
 /// Render one capability document from the descriptor policy and required
 /// webview permissions.
 pub fn BuildCapability(
-	Name:&str,
+	Name: &str,
 
-	Policy:&CapabilityPolicy,
+	Policy: &CapabilityPolicy,
 
-	RequiredPermissions:&BBTreeSet<String>,
+	RequiredPermissions: &BBTreeSet<String>,
 ) -> Capability {
-
 	let Permissions = RequiredPermissions
 		.iter()
 		.cloned()
@@ -2336,13 +2305,13 @@ pub fn BuildCapability(
 		.collect::<Vec<_>>();
 
 	Capability {
-		Schema:Policy.Schema.clone(),
+		Schema: Policy.Schema.clone(),
 
-		Identifier:Name.to_string(),
+		Identifier: Name.to_string(),
 
-		Windows:Policy.Windows.clone(),
+		Windows: Policy.Windows.clone(),
 
-		Remote:Policy.Remote.clone(),
+		Remote: Policy.Remote.clone(),
 
 		Permissions,
 	}
@@ -2351,49 +2320,39 @@ pub fn BuildCapability(
 /// Render the typed Rust table compiled into Mountain from the same facts as
 /// the generated TOML/JSON artefacts.
 pub fn RenderTauriSecurityRust(
-	Capability:&Capability,
+	Capability: &Capability,
 
-	AllowedCommands:&[String],
+	AllowedCommands: &[String],
 
-	Csp:&[(String, String)],
+	Csp: &[(String, String)],
 ) -> String {
-
-	let mut Lines:Vec<String> = vec![
+	let mut Lines: Vec<String> = vec![
 		"// Generated by Maintain Tools TauriSurface; do not edit.".to_string(),
-
 		"// Sources: Element/Mountain/Configuration/TauriSecurity.json,"
 			.to_string(),
-
 		"// generate_handler! registrations in Window/Build.rs, and"
 			.to_string(),
-
 		"// app.security.csp in tauri.conf.json.".to_string(),
-
 		"".to_string(),
-
 		"/// Capability identifier emitted to `capabilities/<name>.json`."
 			.to_string(),
-
 		"#[allow(dead_code)]".to_string(),
-
 		format!(
 			"pub const CAPABILITY_IDENTIFIER: &str = {};",
-
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Capability.Identifier))
 		),
-
 		"".to_string(),
-
 		"/// Webview plugin permissions granted by the generated capability."
 			.to_string(),
-
 		"#[allow(dead_code)]".to_string(),
-
 		"pub const PERMISSIONS: &[&str] = &[".to_string(),
 	];
 
 	for Permission in &Capability.Permissions {
-		Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(Permission))));
+		Lines.push(format!(
+			"\t{},",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(Permission))
+		));
 	}
 
 	Lines.push("];".to_string());
@@ -2410,7 +2369,10 @@ pub fn RenderTauriSecurityRust(
 	Lines.push("pub const ALLOWED_COMMANDS: &[&str] = &[".to_string());
 
 	for Name in AllowedCommands {
-		Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(Name))));
+		Lines.push(format!(
+			"\t{},",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(Name))
+		));
 	}
 
 	Lines.push("];".to_string());
@@ -2429,9 +2391,7 @@ pub fn RenderTauriSecurityRust(
 	for (Directive, Value) in Csp {
 		Lines.push(format!(
 			"\t({}, {}),",
-
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(Directive)),
-
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(Value))
 		));
 	}
@@ -2445,11 +2405,10 @@ pub fn RenderTauriSecurityRust(
 
 /// Validate one CSP object (directive -> source list or trusted-types names).
 pub fn ValidateCsp(
-	Csp:&serde_json::Value,
+	Csp: &serde_json::Value,
 
-	Label:&str,
+	Label: &str,
 ) -> (Vec<String>, Vec<String>) {
-
 	let mut Errors = Vec::new();
 
 	let mut Warnings = Vec::new();
@@ -2527,13 +2486,9 @@ pub fn ValidateCsp(
 
 		for Token in &Tokens {
 			if !Keywords.is_match(Token)
-
 				&& !HashOrNonce.is_match(Token)
-
 				&& !Scheme.is_match(Token)
-
 				&& !Host.is_match(Token)
-
 			{
 				Errors.push(format!(
 					"{Label}: {Directive} has an unrecognised source \"{Token}\""
@@ -2551,9 +2506,7 @@ pub fn ValidateCsp(
 		}
 
 		if (Directive == "connect-src" || Directive == "img-src")
-
 			&& Tokens.contains(&"https:")
-
 		{
 			Warnings
 				.push(format!("{Label}: {Directive} allows every https: host"));
@@ -2568,8 +2521,7 @@ pub fn ValidateCsp(
 /// # Errors
 ///
 /// Returns a message when the `ROWS` declaration cannot be located or parsed.
-pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
-
+pub fn ParseMIMERows(Source: &str) -> Result<Vec<MIMERow>, String> {
 	if let Ok(File) = syn::parse_file(Source) {
 		for Item in File.items {
 			if let syn::Item::Const(Constant) = Item {
@@ -2601,17 +2553,16 @@ pub fn ParseMIMERows(Source:&str) -> Result<Vec<MIMERow>, String> {
 		.captures_iter(&Capture[1])
 		.map(|Each| {
 			MIMERow {
-				Extension:Each[1].to_string(),
+				Extension: Each[1].to_string(),
 
-				MediaType:Each[2].to_string(),
+				MediaType: Each[2].to_string(),
 			}
 		})
 		.collect())
 }
 
 /// Extract `("ext", "type")` rows from the `ROWS` expression.
-fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
-
+fn ExtractMIMEExpr(Expr: &syn::Expr, Rows: &mut Vec<MIMERow>) -> bool {
 	match Expr {
 		syn::Expr::Reference(Reference) => {
 			ExtractMIMEExpr(&Reference.expr, Rows)
@@ -2637,15 +2588,14 @@ fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
 
 				let (syn::Lit::Str(Extension), syn::Lit::Str(MediaType)) =
 					(&First.lit, &Second.lit)
-
 				else {
 					return false;
 				};
 
 				Rows.push(MIMERow {
-					Extension:Extension.value(),
+					Extension: Extension.value(),
 
-					MediaType:MediaType.value(),
+					MediaType: MediaType.value(),
 				});
 			}
 
@@ -2657,8 +2607,7 @@ fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
 }
 
 /// Validate the static MIME table: unique, ASCII-sorted, canonical rows.
-pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
-
+pub fn ValidateMIMERows(Rows: &[MIMERow]) -> Vec<String> {
 	let mut Errors = Vec::new();
 
 	let mut Seen = BBTreeSet::new();
@@ -2675,7 +2624,6 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		if !ExtensionRegex.is_match(&Row.Extension) {
 			Errors.push(format!(
 				"MIME extension \"{}\" must be lowercase alphanumeric",
-
 				Row.Extension
 			));
 		}
@@ -2683,7 +2631,6 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		if !Seen.insert(Row.Extension.clone()) {
 			Errors.push(format!(
 				"duplicate MIME extension \"{}\"",
-
 				Row.Extension
 			));
 		}
@@ -2691,7 +2638,6 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		if !MediaTypeRegex.is_match(&Row.MediaType) {
 			Errors.push(format!(
 				"MIME type \"{}\" for \".{}\" is not canonical",
-
 				Row.MediaType, Row.Extension
 			));
 		}
@@ -2705,7 +2651,6 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 		.iter()
 		.zip(Rows.iter())
 		.any(|(Sorted, Actual)| Sorted.Extension != Actual.Extension)
-
 	{
 		Errors.push(
 			"MIME rows must be sorted by extension so lookups can binary-search"
@@ -2717,8 +2662,7 @@ pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 }
 
 /// Whether `URL` is a loopback http(s) pattern.
-fn IsLoopbackPattern(URL:&str) -> bool {
-
+fn IsLoopbackPattern(URL: &str) -> bool {
 	let Pattern = Hosted::Regex::Compile::Fn(
 		r"^(https?)://([^/:]+)(?::(?:\*|\d+))?(?:/.*)?$",
 	)
@@ -2733,8 +2677,7 @@ fn IsLoopbackPattern(URL:&str) -> bool {
 
 /// Validate the whole repository. Never panics on a malformed input; every
 /// failure is reported in `Errors` or `Warnings`.
-pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
-
+pub fn ValidateRepository(Root: &std::path::Path) -> Validation {
 	let mut Result = Validation::default();
 
 	let Rendered = match RenderArtifacts(Root) {
@@ -2764,17 +2707,16 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	Result.ProfileSurfaces = DedupeProfileSurfaces(&Rendered.Profiles).0.len();
 
 	// --- App permission file freshness + ACL completeness ---
-	let PermissionsText = match Hosted::Scan::File::Text(&Root.join(PERMISSIONS))
+	let PermissionsText =
+		match Hosted::Scan::File::Text(&Root.join(PERMISSIONS)) {
+			Ok(Text) => Some(Text),
 
-	{
-		Ok(Text) => Some(Text),
+			Err(Cause) => {
+				Result.Errors.push(format!("{PERMISSIONS}: {Cause}"));
 
-		Err(Cause) => {
-			Result.Errors.push(format!("{PERMISSIONS}: {Cause}"));
-
-			None
-		},
-	};
+				None
+			},
+		};
 
 	let Parsed = match &PermissionsText {
 		Some(Text) => {
@@ -2819,7 +2761,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			}
 		}
 
-		let mut Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
+		let mut Counts: BBTreeMap<&str, usize> = BBTreeMap::new();
 
 		for Wire in &Parsed.Allow {
 			*Counts.entry(Wire.as_str()).or_insert(0) += 1;
@@ -2867,7 +2809,8 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			},
 		};
 
-		let Actual:serde_json::Value = match serde_json::from_str(&ActualText) {
+		let Actual: serde_json::Value = match serde_json::from_str(&ActualText)
+		{
 			Ok(Value) => Value,
 
 			Err(Cause) => {
@@ -2885,9 +2828,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			.unwrap_or_else(|| "undefined".to_string());
 
 		if Actual.get("identifier").and_then(|Each| Each.as_str())
-
 			!= Some(Name.as_str())
-
 		{
 			Result.Errors.push(format!(
 				"{RelativePath}: identifier \"{ActualIdentifier}\" must equal \"{Name}\""
@@ -2899,7 +2840,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			.and_then(|Each| Each.as_array())
 			.map(|Each| !Each.is_empty())
 			.unwrap_or(false)
-
 		{
 			Result.Errors.push(format!(
 				"{RelativePath}: windows must be a non-empty array"
@@ -2908,7 +2848,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		let Some(PermissionValues) =
 			Actual.get("permissions").and_then(|Each| Each.as_array())
-
 		else {
 			Result
 				.Errors
@@ -2965,9 +2904,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		for Permission in &Granted {
 			if Rendered.Required.contains_key(Permission)
-
 				|| AppPermissions.contains(Permission)
-
 			{
 				continue;
 			}
@@ -2979,7 +2916,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		if let Some(URLs) =
 			Actual.pointer("/remote/urls").and_then(|Each| Each.as_array())
-
 		{
 			for URL in URLs {
 				if let Some(URL) = URL.as_str() {
@@ -3047,26 +2983,20 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		if Projection.CapabilityIdentifier
 			!= ProfileCapabilityIdentifier(&Projection.Profile)
-
 		{
 			Result.Errors.push(format!(
 				"{Label}: capability identifier \"{}\" must be \"{}\"",
-
 				Projection.CapabilityIdentifier,
-
 				ProfileCapabilityIdentifier(&Projection.Profile)
 			));
 		}
 
 		if Projection.PermissionIdentifier
 			!= ProfilePermissionIdentifier(&Projection.Profile)
-
 		{
 			Result.Errors.push(format!(
 				"{Label}: permission identifier \"{}\" must be \"{}\"",
-
 				Projection.PermissionIdentifier,
-
 				ProfilePermissionIdentifier(&Projection.Profile)
 			));
 		}
@@ -3092,7 +3022,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		}
 
 		if !Projection.AllowedCommands.windows(2).all(|Pair| Pair[0] < Pair[1])
-
 		{
 			Result.Errors.push(format!(
 				"{Label}: allowed commands must be sorted and unique"
@@ -3134,7 +3063,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			if Active && !Listed {
 				Result.Errors.push(format!(
 					"{Label}: active gated command \"{}\" is missing from the projection",
-
 					Command.Wire
 				));
 			}
@@ -3160,7 +3088,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		for Redundant in PermissionResult.Redundant {
 			Result.Errors.push(format!(
 				"{Label}: \"{}\" is already implied by \"{}\"; remove the redundant grant",
-
 				Redundant.Permission, Redundant.Aggregate
 			));
 		}
@@ -3179,7 +3106,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if !Granted.contains(&Projection.PermissionIdentifier) {
 			Result.Errors.push(format!(
 				"{Label}: missing profile command permission \"{}\"",
-
 				Projection.PermissionIdentifier
 			));
 		}
@@ -3190,9 +3116,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			}
 
 			if !RequiredSet.contains(Permission)
-
 				&& !OtherAppPermissions.contains(Permission)
-
 			{
 				Result.Errors.push(format!(
 					"{Label}: unused permission \"{Permission}\" (not required by webview sources or appPermissions)"
@@ -3213,7 +3137,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				{
 					Result.Errors.push(format!(
 						"{Label}: permission TOML must declare exactly \"{}\"",
-
 						Projection.PermissionIdentifier
 					));
 				}
@@ -3250,7 +3173,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				if Identifier != Projection.CapabilityIdentifier {
 					Result.Errors.push(format!(
 						"{Label}: capability identifier \"{Identifier}\" must equal \"{}\"",
-
 						Projection.CapabilityIdentifier
 					));
 				}
@@ -3265,7 +3187,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 							.collect::<Vec<_>>()
 					})
 					.unwrap_or_default()
-
 					!= Projection.Permissions
 				{
 					Result.Errors.push(format!(
@@ -3278,7 +3199,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 					.and_then(|Each| Each.as_array())
 					.map(|Each| !Each.is_empty())
 					.unwrap_or(false)
-
 				{
 					Result.Errors.push(format!(
 						"{Label}: capability windows must be a non-empty array"
@@ -3288,7 +3208,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				if let Some(URLs) = Value
 					.pointer("/remote/urls")
 					.and_then(|Each| Each.as_array())
-
 				{
 					for URL in URLs {
 						if let Some(URL) = URL.as_str() {
@@ -3314,14 +3233,12 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		for (Directive, Value) in &Projection.Csp {
 			CspObject.insert(
 				Directive.clone(),
-
 				serde_json::Value::String(Value.clone()),
 			);
 		}
 
 		let (CspErrors, _) = ValidateCsp(
 			&serde_json::Value::Object(CspObject),
-
 			&format!("{Label} csp"),
 		);
 
@@ -3345,7 +3262,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		.map(|(Relative, Text)| {
 			Hosted::Derivation::Artifact::New(
 				std::path::PathBuf::from(Relative),
-
 				Text.clone(),
 			)
 		})
@@ -3353,9 +3269,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	let Scopes = [
 		CAPABILITIES_DIR,
-
 		"Element/Mountain/permissions",
-
 		"Element/Mountain/Configuration/Generated/Tauri",
 	]
 	.iter()
@@ -3364,13 +3278,9 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	for Finding in Hosted::Derivation::Drift::Verify_Outputs(
 		Root,
-
 		&Artifacts,
-
 		&Scopes,
-
 		"tauri-surface artifact",
-
 		REGENERATE_COMMAND,
 	) {
 		Result.Errors.push(Finding.Detail);
@@ -3378,7 +3288,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	if let Some((_, CertificateText)) =
 		Rendered.Files.iter().find(|(Path, _)| Path == CERTIFICATE)
-
 	{
 		match Hosted::Certificate::Parse(CertificateText) {
 			Ok(Fresh) => {
@@ -3457,9 +3366,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if BaseConfig
 			.pointer("/app/security/assetProtocol/enable")
 			.and_then(|Each| Each.as_bool())
-
 			== Some(true)
-
 		{
 			Result.Warnings.push(format!(
 				"{TAURI_CONFIG_BASE}: assetProtocol is enabled; confirm its scope is minimal"
@@ -3469,9 +3376,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if BaseConfig
 			.pointer("/app/security/dangerousDisableAssetCspModification")
 			.and_then(|Each| Each.as_bool())
-
 			== Some(true)
-
 		{
 			Result.Warnings.push(format!(
 				"{TAURI_CONFIG_BASE}: dangerousDisableAssetCspModification disables Tauri's CSP nonce/hash injection; CSP is static and must stay reviewed"
@@ -3483,13 +3388,12 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if FactPath.exists() {
 			match Store::Upstream::TauriConfig::Read(&FactPath) {
 				Ok(Rows) => {
-					let mut ByKey:BBTreeMap<String, serde_json::Value> =
+					let mut ByKey: BBTreeMap<String, serde_json::Value> =
 						BBTreeMap::new();
 
 					for Row in &Rows {
 						ByKey.insert(
 							Row.Key.clone(),
-
 							serde_json::Value::String(Row.Value.clone()),
 						);
 					}
@@ -3532,9 +3436,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 					if Rows
 						.iter()
 						.any(|Row| Row.Key.starts_with("app.security.devCsp"))
-
 						&& BaseConfig.pointer("/app/security/devCsp").is_none()
-
 					{
 						Result.Warnings.push(format!(
 								"{TAURI_CONFIG_FACT}: fact still carries app.security.devCsp rows after devCsp was removed from {TAURI_CONFIG_BASE}; refresh the Rest tauriConfig fact"
@@ -3555,7 +3457,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	for (RelativePath, Config) in [
 		(TAURI_CONFIG_PROD, Configs.Prod.as_ref()),
-
 		(TAURI_CONFIG_STORE, Configs.Store.as_ref()),
 	] {
 		let Some(Config) = Config else {
@@ -3573,14 +3474,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		Result.Warnings.extend(Warnings);
 
 		if BaseCsp.is_some()
-
 			&& !MissingCsp
 			&& Csp.is_object()
-
 			&& BaseCsp.as_ref().map(|Each| Each.is_object()).unwrap_or(false)
-
 			&& BaseCsp.as_ref() != Some(Csp)
-
 		{
 			Result.Errors.push(format!(
 				"{RelativePath}: app.security.csp differs from {TAURI_CONFIG_BASE}; keep one CSP source of truth"
@@ -3629,8 +3526,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 /// Render a JSON value the way JavaScript's `String(value)` would for the
 /// values used in diagnostics.
-fn JsDisplay(Value:&serde_json::Value) -> String {
-
+fn JsDisplay(Value: &serde_json::Value) -> String {
 	match Value {
 		serde_json::Value::String(Text) => Text.clone(),
 
@@ -3646,19 +3542,18 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 
 /// Parse the `generate_handler![...]` block into handler entries.
 ///
-/// Uses the one shared syn parser (`ValidateModel::Parse::Extract_Generate_Handler`)
-/// for Rust that parses; the regex fallback below keeps the historical
-/// behaviour when `syn::parse_file` refuses a source.
+/// Uses the one shared syn parser
+/// (`ValidateModel::Parse::Extract_Generate_Handler`) for Rust that parses; the
+/// regex fallback below keeps the historical behaviour when `syn::parse_file`
+/// refuses a source.
 ///
 /// # Errors
 ///
 /// Returns a message when the macro block is missing, unclosed or holds an
 /// entry that is not a Rust function path.
-pub fn ParseGenerateHandler(Source:&str) -> Result<Vec<HandlerEntry>, String> {
-
+pub fn ParseGenerateHandler(Source: &str) -> Result<Vec<HandlerEntry>, String> {
 	if let Ok(Some(Shared)) =
 		::ValidateModel::Parse::Extract_Generate_Handler(Source)
-
 	{
 		return Ok(Shared
 			.Entries
@@ -3676,7 +3571,11 @@ pub fn ParseGenerateHandler(Source:&str) -> Result<Vec<HandlerEntry>, String> {
 					None => Vec::new(),
 				};
 
-				HandlerEntry { Path:Each.Name.clone(), Fn_Name:Each.Name, Cfg }
+				HandlerEntry {
+					Path: Each.Name.clone(),
+					Fn_Name: Each.Name,
+					Cfg,
+				}
 			})
 			.collect());
 	}
@@ -3685,8 +3584,7 @@ pub fn ParseGenerateHandler(Source:&str) -> Result<Vec<HandlerEntry>, String> {
 }
 
 /// Whether `Name` is a plain ASCII Rust identifier.
-fn IsIdentifier(Name:&str) -> bool {
-
+fn IsIdentifier(Name: &str) -> bool {
 	let mut Chars = Name.chars();
 
 	let Some(First) = Chars.next() else {
@@ -3702,9 +3600,8 @@ fn IsIdentifier(Name:&str) -> bool {
 
 /// Regex fallback for `generate_handler![...]` when `syn::parse_file` fails.
 fn ParseGenerateHandlerFallback(
-	Source:&str,
+	Source: &str,
 ) -> Result<Vec<HandlerEntry>, String> {
-
 	let Some(MarkerIndex) = Source.find("generate_handler![") else {
 		return Err("generate_handler![ not found".to_string());
 	};
@@ -3825,20 +3722,17 @@ fn ParseGenerateHandlerFallback(
 /// Index every `#[tauri::command]` definition under Mountain's source tree by
 /// Rust function name.
 pub fn IndexTauriCommands(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	SourceRoot:&std::path::Path,
+	SourceRoot: &std::path::Path,
 ) -> Result<BBTreeMap<String, Vec<CommandDefinition>>, String> {
-
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Index:BBTreeMap<String, Vec<CommandDefinition>> = BBTreeMap::new();
+	let mut Index: BBTreeMap<String, Vec<CommandDefinition>> = BBTreeMap::new();
 
 	let Files = WalkFiles(
 		SourceRoot,
-
 		&["rs"],
-
 		&["Generated", "Test", "Documentation", "Target"],
 	)?;
 
@@ -3855,19 +3749,17 @@ pub fn IndexTauriCommands(
 
 		let Parsed = Hosted::Scan::File::Parsed::<Vec<(String, String)>>(
 			"tauri-command-definitions",
-
 			&File,
-
 			|Text| {
-				let mut Definitions:Vec<(String, String)> = Vec::new();
+				let mut Definitions: Vec<(String, String)> = Vec::new();
 
 				if let Ok(Parsed) = syn::parse_file(Text) {
 					struct Collector {
-						Definitions:Vec<(String, String)>,
+						Definitions: Vec<(String, String)>,
 					}
 
 					impl<'ast> syn::visit::Visit<'ast> for Collector {
-						fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+						fn visit_item_fn(&mut self, Node: &'ast syn::ItemFn) {
 							for Attr in &Node.attrs {
 								if !IsCommandAttribute(Attr) {
 									continue;
@@ -3881,7 +3773,7 @@ pub fn IndexTauriCommands(
 									let _ = Attr.parse_nested_meta(|Meta| {
 										if Meta.path.is_ident("rename") {
 											Wire = {
-												let Eliminated:syn::LitStr =
+												let Eliminated: syn::LitStr =
 													Meta.value()?.parse()?;
 
 												Eliminated
@@ -3900,7 +3792,7 @@ pub fn IndexTauriCommands(
 						}
 					}
 
-					let mut Collector = Collector { Definitions:Vec::new() };
+					let mut Collector = Collector { Definitions: Vec::new() };
 
 					syn::visit::Visit::visit_file(&mut Collector, &Parsed);
 
@@ -3933,9 +3825,9 @@ pub fn IndexTauriCommands(
 
 		for (Fn_Name, Wire) in Definitions.iter() {
 			Index.entry(Fn_Name.clone()).or_default().push(CommandDefinition {
-				Wire:Wire.clone(),
+				Wire: Wire.clone(),
 
-				File:Relative.clone(),
+				File: Relative.clone(),
 			});
 		}
 	}
@@ -3944,8 +3836,7 @@ pub fn IndexTauriCommands(
 }
 
 /// Whether an attribute is `#[command]` or `#[tauri::command(...)]`.
-fn IsCommandAttribute(Attr:&syn::Attribute) -> bool {
-
+fn IsCommandAttribute(Attr: &syn::Attribute) -> bool {
 	let Segments = &Attr.path().segments;
 
 	match Segments.len() {
@@ -3965,11 +3856,10 @@ fn IsCommandAttribute(Attr:&syn::Attribute) -> bool {
 /// `#[tauri::command]` definition, or one handler resolves to conflicting
 /// wire names.
 pub fn ResolveRegisteredCommands(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	CommandSources:&[String],
+	CommandSources: &[String],
 ) -> Result<Vec<RegisteredCommand>, String> {
-
 	let Index = IndexTauriCommands(Root, &Root.join(MOUNTAIN_SOURCE))?;
 
 	let mut Registered = Vec::new();
@@ -3982,7 +3872,6 @@ pub fn ResolveRegisteredCommands(
 			let Some(Definitions) = Index.get(&Entry.Fn_Name) else {
 				return Err(format!(
 					"{SourceRelative}: no #[tauri::command] definition found for registered handler {}",
-
 					Entry.Fn_Name
 				));
 			};
@@ -3990,7 +3879,6 @@ pub fn ResolveRegisteredCommands(
 			if Definitions.is_empty() {
 				return Err(format!(
 					"{SourceRelative}: no #[tauri::command] definition found for registered handler {}",
-
 					Entry.Fn_Name
 				));
 			}
@@ -4003,21 +3891,19 @@ pub fn ResolveRegisteredCommands(
 			if Wires.len() != 1 {
 				return Err(format!(
 					"{SourceRelative}: handler {} resolves to conflicting wire names: {}",
-
 					Entry.Fn_Name,
-
 					Wires.into_iter().collect::<Vec<_>>().join(", ")
 				));
 			}
 
 			Registered.push(RegisteredCommand {
-				Fn_Name:Entry.Fn_Name,
+				Fn_Name: Entry.Fn_Name,
 
-				Wire:Wires.into_iter().next().unwrap_or_default(),
+				Wire: Wires.into_iter().next().unwrap_or_default(),
 
-				Cfg:Entry.Cfg,
+				Cfg: Entry.Cfg,
 
-				Path:Entry.Path,
+				Path: Entry.Path,
 			});
 		}
 	}
@@ -4034,16 +3920,14 @@ pub fn ResolveRegisteredCommands(
 /// want a profile-exact ACL projection can reuse this function instead of
 /// re-parsing the registration block.
 pub fn CommandsForFeatures(
-	Commands:&[RegisteredCommand],
+	Commands: &[RegisteredCommand],
 
-	EnabledFeatures:&BBTreeSet<String>,
+	EnabledFeatures: &BBTreeSet<String>,
 ) -> Vec<String> {
-
 	Commands
 		.iter()
 		.filter(|Each| {
 			Each.Cfg.is_empty()
-
 				|| Each
 					.Cfg
 					.iter()
@@ -4066,19 +3950,19 @@ pub fn CommandsForFeatures(
 /// the five route gates, so `#[cfg(feature = "Route*")]` handlers such as
 /// `MountainChannelFrame` are included exactly when Cargo compiles them).
 /// This module never re-joins `Template::Profiles::Resolve` with
-/// `CodegenTier::Output::Tier::CargoFeatures` and keeps no second profile table.
+/// `CodegenTier::Output::Tier::CargoFeatures` and keeps no second profile
+/// table.
 ///
 /// # Errors
 ///
 /// Returns a message naming the source when the FeatureCore graph cannot be
 /// resolved (workspace configuration, route pairings or a profile environment).
 pub fn ResolvedProfileFeatures(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<Vec<(String, String, Vec<String>)>, String> {
-
 	let Snapshots = crate::FeatureCore::Resolve::All(Root)?;
 
-	let mut Out:Vec<(String, String, Vec<String>)> =
+	let mut Out: Vec<(String, String, Vec<String>)> =
 		Vec::with_capacity(Snapshots.len());
 
 	for Snapshot in Snapshots {
@@ -4097,14 +3981,12 @@ pub fn ResolvedProfileFeatures(
 }
 
 /// Capability identifier of one profile-exact capability.
-pub fn ProfileCapabilityIdentifier(Profile:&str) -> String {
-
+pub fn ProfileCapabilityIdentifier(Profile: &str) -> String {
 	format!("{PROFILE_CAPABILITY_PREFIX}{Profile}")
 }
 
 /// App permission identifier of one profile-exact command aggregate.
-pub fn ProfilePermissionIdentifier(Profile:&str) -> String {
-
+pub fn ProfilePermissionIdentifier(Profile: &str) -> String {
 	format!("{PROFILE_PERMISSION_PREFIX}{Profile}")
 }
 
@@ -4114,11 +3996,10 @@ pub fn ProfilePermissionIdentifier(Profile:&str) -> String {
 /// remains owned by `permissions/default.toml`), so the grant is inert until
 /// the profile capability references `allow-mountain-commands-<profile>`.
 pub fn RenderProfilePermissionsTOML(
-	Profile:&str,
+	Profile: &str,
 
-	AllowedCommands:&[String],
+	AllowedCommands: &[String],
 ) -> String {
-
 	let Identifier = ProfilePermissionIdentifier(Profile);
 
 	let mut WireNames = AllowedCommands.to_vec();
@@ -4174,13 +4055,12 @@ pub fn RenderProfilePermissionsTOML(
 /// descriptor policy's windows/remote/schema, the required webview
 /// permissions and the profile-scoped command aggregate.
 pub fn BuildProfileCapability(
-	Profile:&str,
+	Profile: &str,
 
-	Policy:&CapabilityPolicy,
+	Policy: &CapabilityPolicy,
 
-	RequiredPermissions:&BBTreeSet<String>,
+	RequiredPermissions: &BBTreeSet<String>,
 ) -> Capability {
-
 	let mut Permissions = RequiredPermissions.clone();
 
 	Permissions.insert(ProfilePermissionIdentifier(Profile));
@@ -4194,40 +4074,39 @@ pub fn BuildProfileCapability(
 	}
 
 	Capability {
-		Schema:Policy.Schema.clone(),
+		Schema: Policy.Schema.clone(),
 
-		Identifier:ProfileCapabilityIdentifier(Profile),
+		Identifier: ProfileCapabilityIdentifier(Profile),
 
-		Windows:Policy.Windows.clone(),
+		Windows: Policy.Windows.clone(),
 
-		Remote:Policy.Remote.clone(),
+		Remote: Policy.Remote.clone(),
 
-		Permissions:Permissions.into_iter().collect(),
+		Permissions: Permissions.into_iter().collect(),
 	}
 }
 
 /// Collapse profile projections onto deduplicated surfaces, in first-profile
 /// order; returns the surface table and the surface index of every profile.
 pub fn DedupeProfileSurfaces(
-	Profiles:&[ProfileProjection],
+	Profiles: &[ProfileProjection],
 ) -> (Vec<ProfileSurface>, Vec<usize>) {
+	let mut Surfaces: Vec<ProfileSurface> = Vec::new();
 
-	let mut Surfaces:Vec<ProfileSurface> = Vec::new();
-
-	let mut Indices:Vec<usize> = Vec::with_capacity(Profiles.len());
+	let mut Indices: Vec<usize> = Vec::with_capacity(Profiles.len());
 
 	for Projection in Profiles {
 		let Surface = ProfileSurface {
-			Permissions:Projection
+			Permissions: Projection
 				.Permissions
 				.iter()
 				.filter(|Each| **Each != Projection.PermissionIdentifier)
 				.cloned()
 				.collect(),
 
-			AllowedCommands:Projection.AllowedCommands.clone(),
+			AllowedCommands: Projection.AllowedCommands.clone(),
 
-			Csp:Projection.Csp.clone(),
+			Csp: Projection.Csp.clone(),
 		};
 
 		let Index = match Surfaces.iter().position(|Each| Each == &Surface) {
@@ -4248,29 +4127,27 @@ pub fn DedupeProfileSurfaces(
 
 /// Render the typed profile-indexed Rust table compiled into Mountain from
 /// the same profile projections as the capability/permission artifacts.
-pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
-
+pub fn RenderSecurityProfilesRust(Profiles: &[ProfileProjection]) -> String {
 	let (Surfaces, Indices) = DedupeProfileSurfaces(Profiles);
 
-	let mut Permission_Sets:Vec<&Vec<String>> = Vec::new();
+	let mut Permission_Sets: Vec<&Vec<String>> = Vec::new();
 
-	let mut Permission_Indices:Vec<usize> = Vec::new();
+	let mut Permission_Indices: Vec<usize> = Vec::new();
 
-	let mut Csp_Sets:Vec<&Vec<(String, String)>> = Vec::new();
+	let mut Csp_Sets: Vec<&Vec<(String, String)>> = Vec::new();
 
-	let mut Csp_Indices:Vec<usize> = Vec::new();
+	let mut Csp_Indices: Vec<usize> = Vec::new();
 
-	let mut Command_Strings:Vec<&str> = Vec::new();
+	let mut Command_Strings: Vec<&str> = Vec::new();
 
-	let mut Command_Columns:Vec<Vec<u16>> = Vec::new();
+	let mut Command_Columns: Vec<Vec<u16>> = Vec::new();
 
-	let mut Command_Indices:Vec<usize> = Vec::new();
+	let mut Command_Indices: Vec<usize> = Vec::new();
 
 	for Surface in &Surfaces {
 		let Permission_Index = match Permission_Sets
 			.iter()
 			.position(|Each| *Each == &Surface.Permissions)
-
 		{
 			Some(Index) => Index,
 
@@ -4283,27 +4160,26 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 
 		Permission_Indices.push(Permission_Index);
 
-		let Csp_Index = match Csp_Sets.iter().position(|Each| *Each == &Surface.Csp)
+		let Csp_Index =
+			match Csp_Sets.iter().position(|Each| *Each == &Surface.Csp) {
+				Some(Index) => Index,
 
-		{
-			Some(Index) => Index,
+				None => {
+					Csp_Sets.push(&Surface.Csp);
 
-			None => {
-				Csp_Sets.push(&Surface.Csp);
-
-				Csp_Sets.len() - 1
-			},
-		};
+					Csp_Sets.len() - 1
+				},
+			};
 
 		Csp_Indices.push(Csp_Index);
 
-		let mut Column:Vec<u16> = Vec::with_capacity(Surface.AllowedCommands.len());
+		let mut Column: Vec<u16> =
+			Vec::with_capacity(Surface.AllowedCommands.len());
 
 		for Command in &Surface.AllowedCommands {
 			let Command_Index = match Command_Strings
 				.iter()
 				.position(|Each| *Each == Command.as_str())
-
 			{
 				Some(Index) => Index,
 
@@ -4315,21 +4191,22 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 			};
 
 			Column.push(u16::try_from(Command_Index).unwrap_or_else(|_| {
-				panic!("profile surface allowed commands exceed u16::MAX entries")
+				panic!(
+					"profile surface allowed commands exceed u16::MAX entries"
+				)
 			}));
 		}
 
-		let Command_Index = match Command_Columns.iter().position(|Each| *Each == Column)
+		let Command_Index =
+			match Command_Columns.iter().position(|Each| *Each == Column) {
+				Some(Index) => Index,
 
-		{
-			Some(Index) => Index,
+				None => {
+					Command_Columns.push(Column);
 
-			None => {
-				Command_Columns.push(Column);
-
-				Command_Columns.len() - 1
-			},
-		};
+					Command_Columns.len() - 1
+				},
+			};
 
 		Command_Indices.push(Command_Index);
 	}
@@ -4407,12 +4284,17 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 	];
 
 	for (Index, Permissions) in Permission_Sets.iter().enumerate() {
-		Lines.push(format!("/// Shared permissions for profile surface group {Index}."));
+		Lines.push(format!(
+			"/// Shared permissions for profile surface group {Index}."
+		));
 
 		Lines.push(format!("const SURFACE_PERMISSIONS_{Index}: &[&str] = &["));
 
 		for Permission in Permissions.iter() {
-			Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(Permission))));
+			Lines.push(format!(
+				"\t{},",
+				format!("\"{}\"", Hosted::Escape::Rust::Fn(Permission))
+			));
 		}
 
 		Lines.push("];".to_string());
@@ -4421,16 +4303,16 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 	}
 
 	for (Index, Csp) in Csp_Sets.iter().enumerate() {
-		Lines.push(format!("/// Shared CSP directives for profile surface group {Index}."));
+		Lines.push(format!(
+			"/// Shared CSP directives for profile surface group {Index}."
+		));
 
 		Lines.push(format!("const SURFACE_CSP_{Index}: &[(&str, &str)] = &["));
 
 		for (Directive, Value) in Csp.iter() {
 			Lines.push(format!(
 				"\t({}, {}),",
-
 				format!("\"{}\"", Hosted::Escape::Rust::Fn(Directive)),
-
 				format!("\"{}\"", Hosted::Escape::Rust::Fn(Value))
 			));
 		}
@@ -4440,12 +4322,18 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 		Lines.push("".to_string());
 	}
 
-	Lines.push("/// Shared allowed-command strings for the profile surfaces.".to_string());
+	Lines.push(
+		"/// Shared allowed-command strings for the profile surfaces."
+			.to_string(),
+	);
 
 	Lines.push("const SURFACE_COMMAND_STRINGS: &[&str] = &[".to_string());
 
 	for Command in &Command_Strings {
-		Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(*Command))));
+		Lines.push(format!(
+			"\t{},",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(*Command))
+		));
 	}
 
 	Lines.push("];".to_string());
@@ -4453,12 +4341,16 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 	Lines.push("".to_string());
 
 	for (Index, Column) in Command_Columns.iter().enumerate() {
-		Lines.push(format!("/// Allowed-command indices for profile surface group {Index}."));
+		Lines.push(format!(
+			"/// Allowed-command indices for profile surface group {Index}."
+		));
 
-		Lines.push(format!("const SURFACE_COMMAND_COLUMNS_{Index}: &[u16] = &["));
+		Lines.push(format!(
+			"const SURFACE_COMMAND_COLUMNS_{Index}: &[u16] = &["
+		));
 
 		for Chunk in Column.chunks(16) {
-			let Row:Vec<String> = Chunk.iter().map(u16::to_string).collect();
+			let Row: Vec<String> = Chunk.iter().map(u16::to_string).collect();
 
 			Lines.push(format!("\t{},", Row.join(", ")));
 		}
@@ -4469,7 +4361,9 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 
 		let Count = Column.len();
 
-		Lines.push(format!("const fn Build_Surface_Commands_{Index}() -> [&'static str; {Count}] {{"));
+		Lines.push(format!(
+			"const fn Build_Surface_Commands_{Index}() -> [&'static str; {Count}] {{"
+		));
 
 		Lines.push(format!("\tlet mut Rows = [\"\"; {Count}];"));
 
@@ -4502,16 +4396,25 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 		Lines.push("".to_string());
 	}
 
-	Lines.push("/// Deduplicated profile surfaces, in first-profile order.".to_string());
+	Lines.push(
+		"/// Deduplicated profile surfaces, in first-profile order."
+			.to_string(),
+	);
 
 	Lines.push("pub const SURFACES: &[SecuritySurface] = &[".to_string());
 
 	for (Index, _Surface) in Surfaces.iter().enumerate() {
 		Lines.push("\tSecuritySurface {".to_string());
 
-		Lines.push(format!("\t\tPermissions: SURFACE_PERMISSIONS_{},", Permission_Indices[Index]));
+		Lines.push(format!(
+			"\t\tPermissions: SURFACE_PERMISSIONS_{},",
+			Permission_Indices[Index]
+		));
 
-		Lines.push(format!("\t\tAllowedCommands: &SURFACE_COMMANDS_{},", Command_Indices[Index]));
+		Lines.push(format!(
+			"\t\tAllowedCommands: &SURFACE_COMMANDS_{},",
+			Command_Indices[Index]
+		));
 
 		Lines.push(format!("\t\tCsp: SURFACE_CSP_{},", Csp_Indices[Index]));
 
@@ -4542,13 +4445,11 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 
 	Lines.push(format!(
 		"\t\t\t\t\tCapabilityIdentifier: concat!(\"{}\", $Profile),",
-
 		PROFILE_CAPABILITY_PREFIX
 	));
 
 	Lines.push(format!(
 		"\t\t\t\t\tPermissionIdentifier: concat!(\"{}\", $Profile),",
-
 		PROFILE_PERMISSION_PREFIX
 	));
 
@@ -4571,13 +4472,13 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 	);
 
 	Lines.push(
-		"pub const PROFILES: &[ProfileSecurity] = ProfileSecurityTable![".to_string(),
+		"pub const PROFILES: &[ProfileSecurity] = ProfileSecurityTable!["
+			.to_string(),
 	);
 
 	for (Projection, Index) in Profiles.iter().zip(Indices.iter()) {
 		Lines.push(format!(
 			"\t{} => {Index},",
-
 			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Projection.Profile))
 		));
 	}
@@ -4648,22 +4549,21 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 /// [`ResolvedProfileFeatures`], commands from [`CommandsForFeatures`], CSP
 /// from the caller-selected profile config pairs.
 pub fn ProjectProfiles(
-	Resolved:&[(String, String, Vec<String>)],
+	Resolved: &[(String, String, Vec<String>)],
 
-	Commands:&[RegisteredCommand],
+	Commands: &[RegisteredCommand],
 
-	Required:&BBTreeMap<String, BBTreeSet<String>>,
+	Required: &BBTreeMap<String, BBTreeSet<String>>,
 
-	Policy:&CapabilityPolicy,
+	Policy: &CapabilityPolicy,
 
-	BaseCsp:&[(String, String)],
+	BaseCsp: &[(String, String)],
 
-	ReleaseCsp:Option<&[(String, String)]>,
+	ReleaseCsp: Option<&[(String, String)]>,
 ) -> Result<Vec<ProfileProjection>, String> {
-
 	let RequiredSet = Required.keys().cloned().collect::<BBTreeSet<_>>();
 
-	let mut Projections:Vec<ProfileProjection> =
+	let mut Projections: Vec<ProfileProjection> =
 		Vec::with_capacity(Resolved.len());
 
 	for (Profile, CargoProfile, Features) in Resolved {
@@ -4685,12 +4585,12 @@ pub fn ProjectProfiles(
 			RenderProfilePermissionsTOML(Profile, &AllowedCommands);
 
 		Projections.push(ProfileProjection {
-			Profile:Profile.clone(),
-			CargoProfile:CargoProfile.clone(),
-			Features:Features.clone(),
-			CapabilityIdentifier:Capability.Identifier.clone(),
-			PermissionIdentifier:ProfilePermissionIdentifier(Profile),
-			Permissions:Capability.Permissions.clone(),
+			Profile: Profile.clone(),
+			CargoProfile: CargoProfile.clone(),
+			Features: Features.clone(),
+			CapabilityIdentifier: Capability.Identifier.clone(),
+			PermissionIdentifier: ProfilePermissionIdentifier(Profile),
+			Permissions: Capability.Permissions.clone(),
 			AllowedCommands,
 			Csp,
 			CapabilityJSON,
@@ -4704,8 +4604,7 @@ pub fn ProjectProfiles(
 /// The primary capability policy every profile capability inherits
 /// windows/remote/schema from: `default` when present, otherwise the first
 /// descriptor capability in key order.
-pub fn PrimaryPolicy(Descriptor:&Descriptor) -> CapabilityPolicy {
-
+pub fn PrimaryPolicy(Descriptor: &Descriptor) -> CapabilityPolicy {
 	Descriptor
 		.Capabilities
 		.get("default")
@@ -4723,11 +4622,10 @@ pub fn PrimaryPolicy(Descriptor:&Descriptor) -> CapabilityPolicy {
 /// Returns a message when the surface cannot be rendered or the profile is
 /// not a resolved Land profile.
 pub fn ProfileProjectionFor(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Profile:&str,
+	Profile: &str,
 ) -> Result<ProfileProjection, String> {
-
 	let Rendered = RenderArtifacts(Root)?;
 
 	Rendered
@@ -4744,15 +4642,14 @@ pub fn ProfileProjectionFor(
 /// One generated artefact's digest in a [`SurfaceManifest`].
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ManifestArtifact {
-
 	/// Repo-relative artefact path.
-	pub Path:String,
+	pub Path: String,
 
 	/// Lower-case hex SHA-256 of the rendered bytes.
-	pub SHA256:String,
+	pub SHA256: String,
 
 	/// Rendered byte length.
-	pub Bytes:usize,
+	pub Bytes: usize,
 }
 
 /// A typed, serialisable manifest of Mountain's derived Tauri surface.
@@ -4767,45 +4664,44 @@ pub struct ManifestArtifact {
 /// `Hosted::Derivation::Certificate`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct SurfaceManifest {
-
 	/// Manifest schema identifier.
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The descriptor path the facts were derived from.
-	pub Descriptor:String,
+	pub Descriptor: String,
 
 	/// Number of registered handlers.
-	pub RegisteredCommands:usize,
+	pub RegisteredCommands: usize,
 
 	/// Number of distinct wire names.
-	pub UniqueWireNames:usize,
+	pub UniqueWireNames: usize,
 
 	/// Wire names of handlers gated by `#[cfg(feature = "...")]`.
-	pub GatedCommands:Vec<String>,
+	pub GatedCommands: Vec<String>,
 
 	/// Sorted webview permission identifiers derived from authored sources.
-	pub RequiredPermissions:Vec<String>,
+	pub RequiredPermissions: Vec<String>,
 
 	/// Capability identifiers emitted by the generator.
-	pub Capabilities:Vec<String>,
+	pub Capabilities: Vec<String>,
 
 	/// CSP directive names rendered into the typed Rust table.
-	pub CspDirectives:Vec<String>,
+	pub CspDirectives: Vec<String>,
 
 	/// Number of resolved Land profiles in the per-profile projection.
-	pub ProfileCount:usize,
+	pub ProfileCount: usize,
 
 	/// Number of distinct deduplicated profile security surfaces.
-	pub ProfileSurfaces:usize,
+	pub ProfileSurfaces: usize,
 
 	/// One row per resolved profile: identifiers, surface index and counts.
-	pub Profiles:Vec<ProfileManifestRow>,
+	pub Profiles: Vec<ProfileManifestRow>,
 
 	/// Number of static MIME rows.
-	pub MIMERows:usize,
+	pub MIMERows: usize,
 
 	/// Every generated artefact with its digest and size.
-	pub Artifacts:Vec<ManifestArtifact>,
+	pub Artifacts: Vec<ManifestArtifact>,
 }
 
 /// Derive the typed Tauri surface manifest from the repository's sources.
@@ -4813,8 +4709,7 @@ pub struct SurfaceManifest {
 /// # Errors
 ///
 /// Returns the same source/parse errors as [`RenderArtifacts`].
-pub fn Manifest(Root:&std::path::Path) -> Result<SurfaceManifest, String> {
-
+pub fn Manifest(Root: &std::path::Path) -> Result<SurfaceManifest, String> {
 	let Rendered = RenderArtifacts(Root)?;
 
 	ManifestFrom(Root, &Rendered)
@@ -4826,11 +4721,10 @@ pub fn Manifest(Root:&std::path::Path) -> Result<SurfaceManifest, String> {
 ///
 /// Returns a read/parse error for the base Tauri config.
 pub fn ManifestFrom(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Rendered:&Artifacts,
+	Rendered: &Artifacts,
 ) -> Result<SurfaceManifest, String> {
-
 	let BaseConfig = ::ToolsCore::TauriConfig::ReadBase(Root)?;
 
 	let CspDirectives = BaseConfig
@@ -4866,11 +4760,11 @@ pub fn ManifestFrom(
 		.filter(|(Path, _)| Path.as_str() != CERTIFICATE)
 		.map(|(Path, Text)| {
 			ManifestArtifact {
-				Path:Path.clone(),
+				Path: Path.clone(),
 
-				SHA256:Hosted::Digest::Bytes::Fn(Text.as_bytes()),
+				SHA256: Hosted::Digest::Bytes::Fn(Text.as_bytes()),
 
-				Bytes:Text.len(),
+				Bytes: Text.len(),
 			}
 		})
 		.collect::<Vec<_>>();
@@ -4883,31 +4777,31 @@ pub fn ManifestFrom(
 		.zip(Indices.iter())
 		.map(|(Projection, Index)| {
 			ProfileManifestRow {
-				Name:Projection.Profile.clone(),
+				Name: Projection.Profile.clone(),
 
-				CapabilityIdentifier:Projection.CapabilityIdentifier.clone(),
+				CapabilityIdentifier: Projection.CapabilityIdentifier.clone(),
 
-				PermissionIdentifier:Projection.PermissionIdentifier.clone(),
+				PermissionIdentifier: Projection.PermissionIdentifier.clone(),
 
-				Surface:*Index,
+				Surface: *Index,
 
-				AllowedCommands:Projection.AllowedCommands.len(),
+				AllowedCommands: Projection.AllowedCommands.len(),
 
-				Permissions:Projection.Permissions.len(),
+				Permissions: Projection.Permissions.len(),
 
-				CspDirectives:Projection.Csp.len(),
+				CspDirectives: Projection.Csp.len(),
 			}
 		})
 		.collect::<Vec<_>>();
 
 	Ok(SurfaceManifest {
-		Schema:"land.tauri-surface.manifest/1".to_string(),
+		Schema: "land.tauri-surface.manifest/1".to_string(),
 
-		Descriptor:DESCRIPTOR.to_string(),
+		Descriptor: DESCRIPTOR.to_string(),
 
-		RegisteredCommands:Rendered.Commands.len(),
+		RegisteredCommands: Rendered.Commands.len(),
 
-		UniqueWireNames:Rendered
+		UniqueWireNames: Rendered
 			.Commands
 			.iter()
 			.map(|Each| Each.Wire.clone())
@@ -4916,15 +4810,20 @@ pub fn ManifestFrom(
 
 		GatedCommands,
 
-		RequiredPermissions:Rendered.Required.keys().cloned().collect(),
+		RequiredPermissions: Rendered.Required.keys().cloned().collect(),
 
-		Capabilities:Rendered.Descriptor.Capabilities.keys().cloned().collect(),
+		Capabilities: Rendered
+			.Descriptor
+			.Capabilities
+			.keys()
+			.cloned()
+			.collect(),
 
 		CspDirectives,
 
-		ProfileCount:Rendered.Profiles.len(),
+		ProfileCount: Rendered.Profiles.len(),
 
-		ProfileSurfaces:Surfaces.len(),
+		ProfileSurfaces: Surfaces.len(),
 
 		Profiles,
 
@@ -4940,8 +4839,7 @@ pub fn ManifestFrom(
 /// # Errors
 ///
 /// Returns a source error from [`Manifest`] or a serialisation error.
-pub fn ManifestJSON(Root:&std::path::Path) -> Result<String, String> {
-
+pub fn ManifestJSON(Root: &std::path::Path) -> Result<String, String> {
 	let Manifest = Manifest(Root)?;
 
 	let mut Text = serde_json::to_string_pretty(&Manifest)
@@ -4960,8 +4858,7 @@ pub fn ManifestJSON(Root:&std::path::Path) -> Result<String, String> {
 /// # Errors
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
-fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
-
+fn Input_Roots(Root: &std::path::Path) -> Result<Vec<String>, String> {
 	let Descriptor = ReadDescriptor(Root)?;
 
 	let MIMERelative = Descriptor
@@ -4969,21 +4866,14 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 		.clone()
 		.unwrap_or_else(|| DEFAULT_MIME_TABLE.to_string());
 
-	let mut Roots:Vec<String> = vec![
+	let mut Roots: Vec<String> = vec![
 		DESCRIPTOR.to_string(),
-
 		TAURI_CONFIG_BASE.to_string(),
-
 		TAURI_CONFIG_PROD.to_string(),
-
 		TAURI_CONFIG_STORE.to_string(),
-
 		DEFAULT_MIME_TABLE.to_string(),
-
 		TAURI_CONFIG_FACT.to_string(),
-
 		MOUNTAIN_SOURCE.to_string(),
-
 		MIMERelative,
 	];
 
@@ -4995,7 +4885,6 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 		.Command_Sources
 		.iter()
 		.chain(Descriptor.Webview_Sources.iter())
-
 	{
 		Roots.push(Source.clone());
 	}
@@ -5014,9 +4903,10 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 /// # Errors
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
-pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
-
-	let Roots:Vec<std::path::PathBuf> = Input_Roots(Root)?
+pub fn Fingerprint_Files(
+	Root: &std::path::Path,
+) -> Result<Vec<String>, String> {
+	let Roots: Vec<std::path::PathBuf> = Input_Roots(Root)?
 		.into_iter()
 		.filter(|Relative| Relative != TAURI_CONFIG_FACT)
 		.map(|Relative| Root.join(Relative))
@@ -5028,13 +4918,11 @@ pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 	// affects the file set or its order.
 	let Walked = Hosted::Derivation::Incremental::Walk_Files(
 		&Roots,
-
 		true,
-
 		Hosted::Derivation::Incremental::Workers(),
 	);
 
-	let mut Files:Vec<String> = Walked
+	let mut Files: Vec<String> = Walked
 		.into_iter()
 		.filter_map(|At| Hosted::Path::Relative::Fn(Root, &At))
 		.collect();
@@ -5055,14 +4943,13 @@ pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
 pub fn Input_Rows(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<Vec<Hosted::Certificate::DigestRow>, String> {
-
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
+	let mut Rows: Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Relative in Input_Roots(Root)? {
 		if !Seen.insert(Relative.clone()) {
@@ -5072,11 +4959,11 @@ pub fn Input_Rows(
 		if Relative == TAURI_CONFIG_FACT {
 			if let Ok((SHA, Bytes)) = Tauri_Config_Section_Digest(Root) {
 				Rows.push(Hosted::Certificate::DigestRow {
-					Path:String::from(TAURI_CONFIG_FACT_SECTION),
-					Kind:String::from("Section"),
-					SHA256:SHA,
+					Path: String::from(TAURI_CONFIG_FACT_SECTION),
+					Kind: String::from("Section"),
+					SHA256: SHA,
 					Bytes,
-					Policy:String::new(),
+					Policy: String::new(),
 				});
 			}
 
@@ -5088,21 +4975,19 @@ pub fn Input_Rows(
 		if At.is_file() {
 			if let Ok(Row) =
 				Hosted::Certificate::DigestRow::From_File(Root, &Relative)
-
 			{
 				Rows.push(Row);
 			}
 		} else if At.is_dir() {
 			if let Ok((SHA, Bytes)) =
 				::Generator::Provenance::Digest::Directory(&At)
-
 			{
 				Rows.push(Hosted::Certificate::DigestRow {
-					Path:Relative,
-					Kind:String::from("Directory"),
-					SHA256:SHA,
+					Path: Relative,
+					Kind: String::from("Directory"),
+					SHA256: SHA,
 					Bytes,
-					Policy:String::new(),
+					Policy: String::new(),
 				});
 			}
 		}
@@ -5115,9 +5000,8 @@ pub fn Input_Rows(
 /// rows, shared by the certificate input row and the derivation fingerprint so
 /// unrelated store writes never stale the Tauri surface certificate.
 pub fn Tauri_Config_Section_Digest(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 ) -> Result<(String, u64), String> {
-
 	let Store = Root.join(TAURI_CONFIG_FACT);
 
 	let Fact = Store::Upstream::TauriConfig::Read(&Store)
@@ -5134,7 +5018,6 @@ pub fn Tauri_Config_Section_Digest(
 /// output row per rendered artefact and the typed surface facts in
 /// `Metadata.Surface`.
 fn Certificate_Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		"Maintain Tools TauriSurface",
 
@@ -5148,13 +5031,12 @@ fn Certificate_Generator() -> Hosted::Provenance::Emit::Generator {
 
 /// Build the fresh engine certificate for one rendered surface.
 fn Certificate_Engine(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Outputs:&[(String, String)],
+	Outputs: &[(String, String)],
 
-	Manifest:&SurfaceManifest,
+	Manifest: &SurfaceManifest,
 ) -> Result<Hosted::Derivation::Certificate, String> {
-
 	let Key = crate::Tools::Derive::TauriSurface_Key(Root)
 		.map_err(|Why| format!("certificate key: {Why}"))?;
 
@@ -5172,13 +5054,11 @@ fn Certificate_Engine(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-
 		serde_json::Value::String(String::from("Land.TauriSurface/1")),
 	);
 
 	Metadata.insert(
 		String::from("Surface"),
-
 		serde_json::to_value(Manifest).unwrap_or(serde_json::Value::Null),
 	);
 
@@ -5200,13 +5080,12 @@ fn Certificate_Engine(
 
 /// Render the canonical certificate text for one rendered surface.
 fn RenderCertificate(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Outputs:&[(String, String)],
+	Outputs: &[(String, String)],
 
-	Manifest:&SurfaceManifest,
+	Manifest: &SurfaceManifest,
 ) -> Result<String, String> {
-
 	let Certificate = Certificate_Engine(Root, Outputs, Manifest)?;
 
 	Hosted::Provenance::Emit::JSON(&Certificate)

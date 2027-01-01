@@ -46,32 +46,29 @@ pub mod Cache;
 ///
 /// Returns the first tsrs refusal, naming the generated output, or an error
 /// when the ledger names no TypeScript output at all.
-pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-
+pub fn Fn(LandRoot: &Path) -> Result<(), String> {
 	Check(LandRoot, &crate::Registry::Ledger::Fn())
 }
 
 /// Validate every generated `.ts` output of an explicit ledger view through
 /// the shared tsrs gate at its real path.
 pub fn Check(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
+	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<(), String> {
-
 	Check_Forced(LandRoot, Ledger, false)
 }
 
 /// Validate every generated `.ts` output, optionally forcing a full recheck
 /// that bypasses the per-file tsrs outcome cache.
 pub fn Check_Forced(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
+	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 
-	Force:bool,
+	Force: bool,
 ) -> Result<(), String> {
-
 	let Force = Force || Cache::Force_Recheck();
 
 	let mut Checked = 0usize;
@@ -93,11 +90,8 @@ pub fn Check_Forced(
 			}
 
 			if Path.starts_with("Target/")
-
 				|| Path.contains("/Target/")
-
 				|| Path.contains('*')
-
 			{
 				continue;
 			}
@@ -123,7 +117,7 @@ pub fn Check_Forced(
 	if Checked == 0 {
 		return Err(String::from(
 			"the generation ledger names no generated TypeScript output or \
-			 directory `.ts` file"
+			 directory `.ts` file",
 		));
 	}
 
@@ -132,15 +126,14 @@ pub fn Check_Forced(
 
 /// Check one generated file through the per-file tsrs outcome cache.
 fn Check_File(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	File:&Path,
+	File: &Path,
 
-	Force:bool,
+	Force: bool,
 
-	Checked:&mut usize,
+	Checked: &mut usize,
 ) -> Result<(), String> {
-
 	let Ok(Digest) = Hosted::Digest::File::Fn(File) else {
 		return Ok(());
 	};
@@ -148,51 +141,45 @@ fn Check_File(
 	let ((Outcome, Counted, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let (Status, Why) = match Force {
-				true => (
-					Hosted::Stage::Cache_Status::Uncached,
-
-					Hosted::Stage::Why_Rebuilt::Always_Run,
-				),
-
-				false => match Cache::Probe(LandRoot, File, &Digest) {
-					Ok(Probe) if Probe.Is_Hit() => {
-						return (
-							Ok(()),
-
-							true,
-
-							Hosted::Stage::Cache_Status::Hit,
-
-							Hosted::Stage::Why_Rebuilt::Current,
-
-							Some(Digest.clone()),
-
-							Cache::Output_Digest(LandRoot, File),
-						);
-					},
-
-					Ok(Probe) => (Probe.Cache(), Probe.Why()),
-
-					Err(_) => (
+				true => {
+					(
 						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Always_Run,
+					)
+				},
 
-						Hosted::Stage::Why_Rebuilt::Uncacheable,
-					),
+				false => {
+					match Cache::Probe(LandRoot, File, &Digest) {
+						Ok(Probe) if Probe.Is_Hit() => {
+							return (
+								Ok(()),
+								true,
+								Hosted::Stage::Cache_Status::Hit,
+								Hosted::Stage::Why_Rebuilt::Current,
+								Some(Digest.clone()),
+								Cache::Output_Digest(LandRoot, File),
+							);
+						},
+
+						Ok(Probe) => (Probe.Cache(), Probe.Why()),
+
+						Err(_) => {
+							(
+								Hosted::Stage::Cache_Status::Uncached,
+								Hosted::Stage::Why_Rebuilt::Uncacheable,
+							)
+						},
+					}
 				},
 			};
 
 			let Ok(Text) = Hosted::Scan::File::Text(File) else {
 				return (
 					Ok(()),
-
 					false,
-
 					Status,
-
 					Why,
-
 					Some(Digest.clone()),
-
 					None,
 				);
 			};
@@ -201,9 +188,7 @@ fn Check_File(
 
 			let Result = ::Generator::TypeCheck::Gate(
 				&format!("Gate {Relative}"),
-
 				&Text,
-
 				File,
 			);
 
@@ -221,19 +206,7 @@ fn Check_File(
 				},
 			};
 
-			(
-				Result,
-
-				true,
-
-				Status,
-
-				Why,
-
-				Some(Digest.clone()),
-
-				Output_Digest,
-			)
+			(Result, true, Status, Why, Some(Digest.clone()), Output_Digest)
 		});
 
 	if Counted {
@@ -255,7 +228,6 @@ fn Check_File(
 			Err(_) => {
 				let mut Detail = Hosted::Stage::Detail::New(
 					Cache,
-
 					Hosted::Stage::Why_Rebuilt::Unknown,
 				)
 				.With_Success(false);
@@ -270,11 +242,8 @@ fn Check_File(
 
 		::Generator::Stage::Record(
 			"Maintain.TypeScriptValidity",
-
 			"Element/Maintain/Configuration/Source/Gate/Generation/At/TypeScript_Validity_Check_At.rs",
-
 			Measured,
-
 			Detail,
 		);
 

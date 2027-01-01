@@ -1,14 +1,11 @@
 //! # Run::Setup::CLI::Resolve::Relevant: Whether a variable belongs to the run system.
 
 /// Whether a variable belongs to the run system.
-pub(crate) fn Fn(Key:&str) -> bool {
-
+pub(crate) fn Fn(Key: &str) -> bool {
 	crate::Configuration::Profile::CLI::Merge::Relevant::Fn(
 		Key,
-
 		&[
 			::RunResolve::ShellVariables::Const,
-
 			Common::Environment::Keys::Build::Const,
 		],
 	)

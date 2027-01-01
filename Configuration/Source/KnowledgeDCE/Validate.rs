@@ -20,9 +20,7 @@
 //!   the service graph stage was skipped.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use ::Generator::KnowledgeDCE::JSON::{
 	Canonical,
 	Literal,
@@ -41,62 +39,54 @@ use super::{
 /// One plan invariant result.
 #[derive(Clone, Debug)]
 pub struct Invariant {
+	pub ID: String,
 
-	pub ID:String,
+	pub Ok: bool,
 
-	pub Ok:bool,
-
-	pub Detail:String,
+	pub Detail: String,
 }
 
 impl Invariant {
-
 	pub fn JSON(&self) -> Value {
 		Object(vec![
 			("ID", Value::String(self.ID.clone())),
-
 			("Ok", Value::Bool(self.Ok)),
-
 			("Detail", Value::String(self.Detail.clone())),
 		])
 	}
 }
 
 /// First five offending entries, joined like the JavaScript detail messages.
-fn Sample(Items:&[String]) -> String {
-
+fn Sample(Items: &[String]) -> String {
 	Items.iter().take(5).cloned().collect::<Vec<String>>().join(", ")
 }
 
 /// The JSON text of a plan value, `None` when absent or not a string.
-fn Text_Of(Value:Option<&Value>) -> Option<&str> {
-
+fn Text_Of(Value: Option<&Value>) -> Option<&str> {
 	Value.and_then(Value::as_str)
 }
 
 /// The string map of a decision's `RouteDispatch`.
-fn Dispatch_Of<'a>(Decision:&'a Decision) -> &'a BBTreeMap<String, String> {
-
+fn Dispatch_Of<'a>(Decision: &'a Decision) -> &'a BBTreeMap<String, String> {
 	&Decision.RouteDispatch
 }
 
 /// Validate every structural invariant the plan claims.
 pub fn Fn(
-	Graph:&Graph,
+	Graph: &Graph,
 
-	Decisions:&Decisions,
+	Decisions: &Decisions,
 
-	Plan:&Value,
+	Plan: &Value,
 
-	Values:&Values,
+	Values: &Values,
 
-	Services:Option<&ServicesOutcome>,
+	Services: Option<&ServicesOutcome>,
 ) -> Vec<Invariant> {
+	let mut Invariants: Vec<Invariant> = Vec::new();
 
-	let mut Invariants:Vec<Invariant> = Vec::new();
-
-	let mut Add = |ID:&str, Passed:bool, Detail:String| {
-		Invariants.push(Invariant { ID:ID.to_string(), Ok:Passed, Detail });
+	let mut Add = |ID: &str, Passed: bool, Detail: String| {
+		Invariants.push(Invariant { ID: ID.to_string(), Ok: Passed, Detail });
 	};
 
 	let Plan_Profiles = Plan.get("Profiles").and_then(Value::as_object);
@@ -118,14 +108,10 @@ pub fn Fn(
 
 	Add(
 		"profile-coverage",
-
 		Coverage,
-
 		format!(
 			"{}/{} profile descriptors have a plan",
-
 			Profile_Count,
-
 			Graph.ProfileNames.len()
 		),
 	);
@@ -135,7 +121,6 @@ pub fn Fn(
 		.ProfileNames
 		.iter()
 		.all(|Name| Values.ProfileEnvs.contains_key(Name))
-
 		&& Values
 			.ProfileEnvs
 			.keys()
@@ -143,28 +128,22 @@ pub fn Fn(
 
 	Add(
 		"profile-env-coverage",
-
 		Env_Coverage,
-
 		format!(
 			"{} generated profile envs match {} descriptors",
-
 			Values.ProfileEnvs.len(),
-
 			Graph.ProfileNames.len()
 		),
 	);
 
 	// 3. tier-values-allowed
-	let mut Invalid:Vec<(String, String, String)> = Vec::new();
+	let mut Invalid: Vec<(String, String, String)> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		for Each in &Decision.InvalidTiers {
 			Invalid.push((
 				Name.clone(),
-
 				Each.Capability.clone(),
-
 				Each.Value.clone(),
 			));
 		}
@@ -174,9 +153,7 @@ pub fn Fn(
 		for Each in &Variant.Decision.InvalidTiers {
 			Invalid.push((
 				Name.clone(),
-
 				Each.Capability.clone(),
-
 				Each.Value.clone(),
 			));
 		}
@@ -184,9 +161,7 @@ pub fn Fn(
 
 	Add(
 		"tier-values-allowed",
-
 		Invalid.is_empty(),
-
 		match Invalid.is_empty() {
 			true => {
 				format!("{All_Count} decisions use only allowed tier values")
@@ -195,7 +170,6 @@ pub fn Fn(
 			false => {
 				format!(
 					"invalid: {}",
-
 					Invalid
 						.iter()
 						.take(5)
@@ -214,30 +188,25 @@ pub fn Fn(
 		Row.Key == *Capability
 			&& Row.TypeCapability == *Capability
 			&& !Row.Allowed.is_empty()
-
 			&& Row.Allowed.contains(&Row.Default)
 	});
 
 	Add(
 		"tier-table-identity",
-
 		Table_Identity,
-
 		format!(
 			"{} Tier.ts rows have Key=Capability=Type and a default inside the allowed union",
-
 			Values.TierRows.len()
 		),
 	);
 
 	// 5. capability-defines
-	let mut Missing_Capability_Defines:Vec<String> = Vec::new();
+	let mut Missing_Capability_Defines: Vec<String> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		for Capability in Decision.Tiers.keys() {
 			for Define in [
 				format!("__LandTier_{Capability}__"),
-
 				format!("import.meta.env.Tier{Capability}"),
 			] {
 				if !matches!(Decision.Defines.get(&Define), Some(Some(_))) {
@@ -256,9 +225,7 @@ pub fn Fn(
 
 	Add(
 		"capability-defines",
-
 		Missing_Capability_Defines.is_empty(),
-
 		match Missing_Capability_Defines.is_empty() {
 			true => {
 				format!(
@@ -273,7 +240,7 @@ pub fn Fn(
 	);
 
 	// 6. variant-defines
-	let mut Bad_Variant_Defines:Vec<String> = Vec::new();
+	let mut Bad_Variant_Defines: Vec<String> = Vec::new();
 
 	for (Name, Variant) in &Decisions.Variants {
 		let Decision = &Variant.Decision;
@@ -291,14 +258,12 @@ pub fn Fn(
 		}
 
 		if Canonical(&StrMap(&Expected_Tiers))
-
 			!= Canonical(&StrMap(&Decision.Tiers))
-
 		{
 			Bad_Variant_Defines.push(format!("{Name}:tiers"));
 		}
 
-		let Changed_Tiers:Vec<String> = Planned
+		let Changed_Tiers: Vec<String> = Planned
 			.and_then(|Each| Each.get("ChangedTiers"))
 			.and_then(Value::as_object)
 			.map(|Map| Map.keys().cloned().collect())
@@ -310,7 +275,6 @@ pub fn Fn(
 
 			for Define in [
 				format!("__LandTier_{Capability}__"),
-
 				format!("import.meta.env.Tier{Capability}"),
 			] {
 				if Planned
@@ -318,7 +282,6 @@ pub fn Fn(
 					.and_then(|Each| Each.get(&Define))
 					.and_then(Value::as_str)
 					.map(str::to_string)
-
 					!= Expected
 				{
 					Bad_Variant_Defines.push(format!("{Name}:{Define}"));
@@ -326,7 +289,7 @@ pub fn Fn(
 			}
 		}
 
-		let Filtered:BBTreeMap<String, String> = Decision
+		let Filtered: BBTreeMap<String, String> = Decision
 			.Tiers
 			.iter()
 			.filter(|(Capability, Value)| {
@@ -341,7 +304,6 @@ pub fn Fn(
 				.cloned()
 				.unwrap_or_else(|| Value::Object(serde_json::Map::new())),
 		) != Canonical(&StrMap(&Filtered))
-
 		{
 			Bad_Variant_Defines.push(format!("{Name}:changed-tiers"));
 		}
@@ -349,14 +311,11 @@ pub fn Fn(
 
 	Add(
 		"variant-defines",
-
 		Bad_Variant_Defines.is_empty(),
-
 		match Bad_Variant_Defines.is_empty() {
 			true => {
 				format!(
 					"{} variants equal profile tiers + overlay delta and carry the changed tier defines",
-
 					Decisions.Variants.len()
 				)
 			},
@@ -366,7 +325,7 @@ pub fn Fn(
 	);
 
 	// 7. shared-define-vocabulary
-	let mut Missing_Shared:Vec<String> = Vec::new();
+	let mut Missing_Shared: Vec<String> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		for Row in &Values.DefineTable {
@@ -378,14 +337,11 @@ pub fn Fn(
 
 	Add(
 		"shared-define-vocabulary",
-
 		Missing_Shared.is_empty() && Values.DefineTable.len() == 11,
-
 		match Missing_Shared.is_empty() {
 			true => {
 				format!(
 					"every decision carries all {} Build::Define::Table rows",
-
 					Values.DefineTable.len()
 				)
 			},
@@ -395,7 +351,7 @@ pub fn Fn(
 	);
 
 	// 8. define-literals-json
-	let mut Bad_Literals:Vec<String> = Vec::new();
+	let mut Bad_Literals: Vec<String> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		for (Define, Literal) in &Decision.Defines {
@@ -417,9 +373,7 @@ pub fn Fn(
 
 	Add(
 		"define-literals-json",
-
 		Bad_Literals.is_empty(),
-
 		match Bad_Literals.is_empty() {
 			true => "every non-dynamic define is a JSON/JS literal".to_string(),
 
@@ -428,7 +382,7 @@ pub fn Fn(
 	);
 
 	// 9. dispatch-coverage
-	let mut Required_Dispatch:Vec<String> = Values
+	let mut Required_Dispatch: Vec<String> = Values
 		.ChannelRouteTier
 		.keys()
 		.cloned()
@@ -437,12 +391,12 @@ pub fn Fn(
 
 	Required_Dispatch.sort();
 
-	let mut Missing_Dispatch:Vec<String> = Vec::new();
+	let mut Missing_Dispatch: Vec<String> = Vec::new();
 
-	let mut Bad_Pins:Vec<String> = Vec::new();
+	let mut Bad_Pins: Vec<String> = Vec::new();
 
 	let mut Check_Dispatch =
-		|Name:&str, Dispatch:&BBTreeMap<String, String>| {
+		|Name: &str, Dispatch: &BBTreeMap<String, String>| {
 			for Prefix in &Required_Dispatch {
 				if !Dispatch.contains_key(Prefix) {
 					Missing_Dispatch.push(format!("{Name}:{Prefix}"));
@@ -455,7 +409,6 @@ pub fn Fn(
 				if Actual != Some("Mountain") {
 					Bad_Pins.push(format!(
 						"{Name}:{Prefix}={}",
-
 						Actual.unwrap_or("undefined")
 					));
 				}
@@ -472,14 +425,11 @@ pub fn Fn(
 
 	Add(
 		"dispatch-coverage",
-
 		Missing_Dispatch.is_empty(),
-
 		match Missing_Dispatch.is_empty() {
 			true => {
 				format!(
 					"{All_Count} decisions cover all {} mapped + pinned prefixes",
-
 					Required_Dispatch.len()
 				)
 			},
@@ -490,14 +440,11 @@ pub fn Fn(
 
 	Add(
 		"dispatch-pinned-mountain",
-
 		Bad_Pins.is_empty() && !Values.MountainOwnedRoutes.is_empty(),
-
 		match Bad_Pins.is_empty() {
 			true => {
 				format!(
 					"{} pinned to Mountain in every decision",
-
 					Values.MountainOwnedRoutes.join(", ")
 				)
 			},
@@ -507,67 +454,60 @@ pub fn Fn(
 	);
 
 	// 11. route-projection
-	let mut Bad_Projection:Vec<String> = Vec::new();
+	let mut Bad_Projection: Vec<String> = Vec::new();
 
-	let Check_Projection = |Name:&str,
+	let Check_Projection =
+		|Name: &str, Decision: &Decision, Full: bool, Bad: &mut Vec<String>| {
+			let Projected: Value = match Full {
+				true => {
+					Decision
+						.Defines
+						.get("__LAND_ROUTE_TIER__")
+						.and_then(|Each| Each.as_deref())
+						.and_then(|Each| serde_json::from_str(Each).ok())
+						.unwrap_or_else(
+							|| Value::Object(serde_json::Map::new()),
+						)
+				},
 
-	                        Decision:&Decision,
+				false => Value::Null,
+			};
 
-	                        Full:bool,
+			for (Prefix, Capability) in &Values.ChannelRouteTier {
+				let Expected = Decision
+					.Tiers
+					.get(Capability)
+					.map(String::as_str)
+					.unwrap_or("Mountain");
 
-	                        Bad:&mut Vec<String>| {
-		let Projected:Value = match Full {
-			true => {
-				Decision
-					.Defines
-					.get("__LAND_ROUTE_TIER__")
-					.and_then(|Each| Each.as_deref())
-					.and_then(|Each| serde_json::from_str(Each).ok())
-					.unwrap_or_else(|| Value::Object(serde_json::Map::new()))
-			},
+				if Full && Text_Of(Projected.get(Prefix)) != Some(Expected) {
+					Bad.push(format!("{Name}:{Prefix}"));
+				}
 
-			false => Value::Null,
+				if !Values.MountainOwnedRoutes.contains(Prefix)
+					&& Decision.RouteDispatch.get(Prefix).map(String::as_str)
+						!= Some(Expected)
+				{
+					Bad.push(format!("{Name}:{Prefix}:dispatch"));
+				}
+			}
+
+			if Full {
+				if Canonical(&{
+					let Eliminated: Value = Decision
+						.Defines
+						.get("__LAND_ROUTE_PREFIXES__")
+						.and_then(|Each| Each.as_deref())
+						.and_then(|Each| serde_json::from_str(Each).ok())
+						.unwrap_or_else(|| Value::Array(Vec::new()));
+
+					Eliminated
+				}) != Canonical(&Strings(&Values.ChannelPrefixes))
+				{
+					Bad.push(format!("{Name}:prefixes"));
+				}
+			}
 		};
-
-		for (Prefix, Capability) in &Values.ChannelRouteTier {
-			let Expected = Decision
-				.Tiers
-				.get(Capability)
-				.map(String::as_str)
-				.unwrap_or("Mountain");
-
-			if Full && Text_Of(Projected.get(Prefix)) != Some(Expected) {
-				Bad.push(format!("{Name}:{Prefix}"));
-			}
-
-			if !Values.MountainOwnedRoutes.contains(Prefix)
-
-				&& Decision.RouteDispatch.get(Prefix).map(String::as_str)
-
-					!= Some(Expected)
-
-			{
-				Bad.push(format!("{Name}:{Prefix}:dispatch"));
-			}
-		}
-
-		if Full {
-			if Canonical(&{
-				let Eliminated:Value = Decision
-					.Defines
-					.get("__LAND_ROUTE_PREFIXES__")
-					.and_then(|Each| Each.as_deref())
-					.and_then(|Each| serde_json::from_str(Each).ok())
-					.unwrap_or_else(|| Value::Array(Vec::new()));
-
-				Eliminated
-			}) != Canonical(&Strings(&Values.ChannelPrefixes))
-
-			{
-				Bad.push(format!("{Name}:prefixes"));
-			}
-		}
-	};
 
 	for (Name, Decision) in &Decisions.Profiles {
 		Check_Projection(Name, Decision, true, &mut Bad_Projection);
@@ -590,14 +530,14 @@ pub fn Fn(
 	);
 
 	// 12. host-embedded-derivation
-	let mut Host_Issues:Vec<String> = Vec::new();
+	let mut Host_Issues: Vec<String> = Vec::new();
 
-	let mut Embedded_True:usize = 0;
+	let mut Embedded_True: usize = 0;
 
-	let mut Embedded_False:usize = 0;
+	let mut Embedded_False: usize = 0;
 
 	for (Name, Decision) in &Decisions.Profiles {
-		let Empty:BBTreeMap<String, String> = BBTreeMap::new();
+		let Empty: BBTreeMap<String, String> = BBTreeMap::new();
 
 		let Env = Values.ProfileEnvs.get(Name).unwrap_or(&Empty);
 
@@ -611,7 +551,6 @@ pub fn Fn(
 				.get("Product")
 				.cloned()
 				.unwrap_or_else(|| Decision.Descriptor.Product.clone())
-
 				== "Server"
 				|| Preset == "Remote" =>
 			{
@@ -623,7 +562,6 @@ pub fn Fn(
 				.get("SchemeAssets")
 				.cloned()
 				.unwrap_or_else(|| "Embedded".to_string())
-
 				== "FileSystem"
 				&& !(Preset == "Embedded" || Preset == "Minimal") =>
 			{
@@ -653,9 +591,7 @@ pub fn Fn(
 
 	Add(
 		"host-embedded-derivation",
-
 		Host_Issues.is_empty() && Embedded_True > 0 && Embedded_False > 0,
-
 		match Host_Issues.is_empty() {
 			true => {
 				format!(
@@ -668,7 +604,7 @@ pub fn Fn(
 	);
 
 	// 13. summary-profile-tables
-	let mut Summary_Issues:Vec<String> = Vec::new();
+	let mut Summary_Issues: Vec<String> = Vec::new();
 
 	let Assets_Summary = Plan_Summary
 		.and_then(|Each| Each.get("ProfileAssets"))
@@ -678,12 +614,12 @@ pub fn Fn(
 		.and_then(|Each| Each.get("ProfileIPCTiers"))
 		.and_then(Value::as_object);
 
-	let IPC_Keys:Vec<String> = IPC_Summary
+	let IPC_Keys: Vec<String> = IPC_Summary
 		.map(|Map| Map.keys().cloned().collect())
 		.unwrap_or_default();
 
 	if {
-		let Eliminated:Vec<String> = Assets_Summary
+		let Eliminated: Vec<String> = Assets_Summary
 			.map(|Map| Map.keys().cloned().collect())
 			.unwrap_or_default();
 
@@ -700,10 +636,8 @@ pub fn Fn(
 	for (Name, Decision) in &Decisions.Profiles {
 		let Expected_Assets = Object(vec![
 			("EmbeddedAssets", Value::Bool(Decision.EmbeddedAssets)),
-
 			(
 				"SchemeAssets",
-
 				Value::String(
 					Decision
 						.Tiers
@@ -720,7 +654,6 @@ pub fn Fn(
 				.cloned()
 				.unwrap_or(Value::Null),
 		) != Canonical(&Expected_Assets)
-
 		{
 			Summary_Issues.push(format!("{Name}:assets"));
 		}
@@ -733,7 +666,6 @@ pub fn Fn(
 				.cloned()
 				.unwrap_or(Value::Null),
 		) != Canonical(&Expected_IPC)
-
 		{
 			Summary_Issues.push(format!("{Name}:ipc"));
 		}
@@ -741,14 +673,11 @@ pub fn Fn(
 
 	Add(
 		"summary-profile-tables",
-
 		Summary_Issues.is_empty(),
-
 		match Summary_Issues.is_empty() {
 			true => {
 				format!(
 					"Summary.ProfileAssets and Summary.ProfileIPCTiers cover all {} profiles and equal the profile decisions",
-
 					Graph.ProfileNames.len()
 				)
 			},
@@ -758,7 +687,7 @@ pub fn Fn(
 	);
 
 	// 14. variant-overlay-coverage
-	let Expected_Variants:Vec<String> = Graph
+	let Expected_Variants: Vec<String> = Graph
 		.ProfileNames
 		.iter()
 		.flat_map(|Name| {
@@ -769,7 +698,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	let Missing_Variants:Vec<String> = Expected_Variants
+	let Missing_Variants: Vec<String> = Expected_Variants
 		.iter()
 		.filter(|Key| !Decisions.Variants.contains_key(*Key))
 		.cloned()
@@ -777,16 +706,12 @@ pub fn Fn(
 
 	Add(
 		"variant-overlay-coverage",
-
 		Missing_Variants.is_empty() && !Graph.TierChangingOverlays.is_empty(),
-
 		match Missing_Variants.is_empty() {
 			true => {
 				format!(
 					"{} profile x overlay variants ({})",
-
 					Expected_Variants.len(),
-
 					Graph.TierChangingOverlays.join(", ")
 				)
 			},
@@ -796,15 +721,14 @@ pub fn Fn(
 	);
 
 	// 15. prune-candidates-are-facts
-	let Fact_IDs:BBTreeSet<String> =
+	let Fact_IDs: BBTreeSet<String> =
 		Graph.Facts.ServiceIDs.iter().cloned().collect();
 
-	let mut Bad_Candidates:Vec<String> = Vec::new();
+	let mut Bad_Candidates: Vec<String> = Vec::new();
 
 	if let Some(Services_Value) = Plan_Services {
 		if let Some(Unused) =
 			Services_Value.get("Unused").and_then(Value::as_array)
-
 		{
 			for Candidate in Unused {
 				if let Some(ID) = Candidate.get("id").and_then(Value::as_str) {
@@ -824,18 +748,16 @@ pub fn Fn(
 
 	Add(
 		"prune-candidates-are-facts",
-
 		Bad_Candidates.is_empty(),
-
 		match Bad_Candidates.is_empty() {
 			true => {
 				format!("{Unused_Count} prune candidates are service facts")
 			},
 
 			false => {
-				let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+				let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
-				let Unique:Vec<String> = Bad_Candidates
+				let Unique: Vec<String> = Bad_Candidates
 					.into_iter()
 					.filter(|Each| Seen.insert(Each.clone()))
 					.collect();
@@ -846,7 +768,7 @@ pub fn Fn(
 	);
 
 	// 16. witness-modules-audited
-	let Missing_Witness:Vec<String> = Plan_Services
+	let Missing_Witness: Vec<String> = Plan_Services
 		.and_then(|Each| Each.get("MissingWitnessModules"))
 		.and_then(Value::as_array)
 		.map(|Items| {
@@ -862,9 +784,7 @@ pub fn Fn(
 
 	Add(
 		"witness-modules-audited",
-
 		true,
-
 		match Missing_Witness.is_empty() {
 			true => {
 				format!(
@@ -875,7 +795,6 @@ pub fn Fn(
 			false => {
 				format!(
 					"stale Disable::Witness entries (differential evidence only, outside this plan): {}",
-
 					Missing_Witness.join(", ")
 				)
 			},
@@ -889,10 +808,8 @@ pub fn Fn(
 				Some(Error) => {
 					(
 						false,
-
 						format!(
 							"ServiceGraph unavailable: {}",
-
 							Error.split('\n').next().unwrap_or("")
 						),
 					)
@@ -925,10 +842,8 @@ pub fn Fn(
 
 							(
 								Ok_Flag,
-
 								format!(
 									"{} ({Errors} errors, {Warnings} warnings, {Unused} zero-dependent services)",
-
 									match Ok_Flag {
 										true => "PASS",
 
@@ -941,7 +856,6 @@ pub fn Fn(
 						None => {
 							(
 								true,
-
 								"service graph skipped (--NoServices)"
 									.to_string(),
 							)

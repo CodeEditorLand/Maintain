@@ -20,11 +20,10 @@
 /// Returns `<path>: <error>` when a directory cannot be read, an entry cannot
 /// be enumerated or a path's metadata cannot be read.
 pub(crate) fn Fn(
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Out:&mut Vec<std::path::PathBuf>,
+	Out: &mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
-
 	Out.extend(Hosted::Walk::FilesAnyResult::Fn(Dir, &[])?);
 
 	Ok(())
@@ -32,12 +31,5 @@ pub(crate) fn Fn(
 
 use std::path::PathBuf;
 
-use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
 use self::Fn as Collect_Rewrite_Sources;

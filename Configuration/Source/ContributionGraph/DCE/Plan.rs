@@ -27,64 +27,62 @@
 use ::ContributionGraph::Model::{Graph, ModuleNode, PruneCandidate};
 
 /// Schema tag of the emitted table.
-pub const Schema:&str = "Land.ContributionDCE/1";
+pub const Schema: &str = "Land.ContributionDCE/1";
 
 /// Policy version of the classification and of Rest's guard.
-pub const Policy:&str = "contribution-dce/1";
+pub const Policy: &str = "contribution-dce/1";
 
 /// Disposition of a row that only Rest's compiled-tree guard may blank.
-pub const Candidate:&str = "Candidate";
+pub const Candidate: &str = "Candidate";
 
 /// Disposition of a row kept by a graph-provable rule.
-pub const Kept:&str = "Kept";
+pub const Kept: &str = "Kept";
 
 /// One liveness row for a High-confidence workbench-module prune candidate.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Row {
-
 	/// The original module id (the `.ts` source path in the graph).
-	pub Module:String,
+	pub Module: String,
 
 	/// The compiled `.js` locator Rest matches, or `Module` when unsupported.
-	pub Compiled:String,
+	pub Compiled: String,
 
 	/// Prune-candidate kind (`WorkbenchModule`).
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Prune-candidate confidence (`High`).
-	pub Confidence:String,
+	pub Confidence: String,
 
 	/// `Candidate` or `Kept`.
-	pub Disposition:String,
+	pub Disposition: String,
 
 	/// Stable kebab-case reason.
-	pub Reason:String,
+	pub Reason: String,
 }
 
 /// The derived contribution liveness plan.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plan {
-
 	/// Schema tag (`Land.ContributionDCE/1`).
-	pub Schema:String,
+	pub Schema: String,
 
 	/// Policy version (`contribution-dce/1`).
-	pub Policy:String,
+	pub Policy: String,
 
 	/// Digest of the graph the plan was derived from.
-	pub GraphDigest:String,
+	pub GraphDigest: String,
 
 	/// Rows sorted by `Module`.
-	pub Rows:Vec<Row>,
+	pub Rows: Vec<Row>,
 
 	/// Number of `Candidate` rows.
-	pub Candidates:usize,
+	pub Candidates: usize,
 
 	/// Number of `Kept` rows.
-	pub Kept:usize,
+	pub Kept: usize,
 
 	/// SHA-256 of the canonical row lines.
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// The shipped boot entries that must never be blanked even if a graph edge
@@ -92,30 +90,21 @@ pub struct Plan {
 /// one entry registry; the three workbench mains and the extension-host and
 /// standalone-editor entries are the graph's own roots.
 fn Required_Entries() -> Vec<&'static str> {
-
 	vec![
 		"vs/workbench/workbench.common.main.ts",
-
 		"vs/workbench/workbench.desktop.main.ts",
-
 		"vs/workbench/workbench.web.main.ts",
-
 		Common::Bundle::Workbench::Entries::Browser::Const,
-
 		Common::Bundle::Workbench::Entries::Electron::Const,
-
 		Common::Bundle::Workbench::Entries::Sessions::Const,
-
 		"vs/editor/standalone/browser/standaloneEditor.ts",
-
 		"vs/workbench/api/node/extensionHostProcess.ts",
 	]
 }
 
 /// The compiled `.js` locator for a module id, when it is a supported module
 /// under `vs/`.
-pub fn Compiled_Of(Module:&str) -> Option<String> {
-
+pub fn Compiled_Of(Module: &str) -> Option<String> {
 	if !Module.starts_with("vs/") {
 		return None;
 	}
@@ -130,20 +119,18 @@ pub fn Compiled_Of(Module:&str) -> Option<String> {
 }
 
 /// Whether a module is one of the shipped entry modules.
-fn Required_Entry(Module:&str, Compiled:&str) -> bool {
-
+fn Required_Entry(Module: &str, Compiled: &str) -> bool {
 	Required_Entries().iter().any(|Each| *Each == Module || *Each == Compiled)
 }
 
 /// Classify one High workbench-module prune candidate.
 fn Classify(
-	Module:&str,
+	Module: &str,
 
-	Graph:&Graph,
+	Graph: &Graph,
 
-	Nodes:&BBTreeMap<&str, &ModuleNode>,
+	Nodes: &BBTreeMap<&str, &ModuleNode>,
 ) -> (String, String, String) {
-
 	let Some(Compiled) = Compiled_Of(Module) else {
 		let Reason = match Module.starts_with("vs/") {
 			true => "unsupported-module-path",
@@ -162,9 +149,7 @@ fn Classify(
 		if !Node.ImportedBy.is_empty() {
 			return (
 				Compiled,
-
 				Kept.to_string(),
-
 				String::from("imported-by-workbench-module"),
 			);
 		}
@@ -176,9 +161,7 @@ fn Classify(
 		if Node.FactRefs == 0 {
 			return (
 				Compiled,
-
 				Kept.to_string(),
-
 				String::from("no-fact-reference"),
 			);
 		}
@@ -188,26 +171,18 @@ fn Classify(
 }
 
 /// The canonical text hashed into `Plan.Digest`.
-pub fn Canonical(Rows:&[Row]) -> String {
-
+pub fn Canonical(Rows: &[Row]) -> String {
 	let mut Out = String::new();
 
 	for Row in Rows {
 		let _ = write!(
 			Out,
-
 			"{}\t{}\t{}\t{}\t{}\t{}\n",
-
 			Row.Module,
-
 			Row.Compiled,
-
 			Row.Kind,
-
 			Row.Confidence,
-
 			Row.Disposition,
-
 			Row.Reason
 		);
 	}
@@ -216,15 +191,14 @@ pub fn Canonical(Rows:&[Row]) -> String {
 }
 
 /// Derive the liveness plan from the typed contribution graph.
-pub fn Fn(Graph:&Graph) -> Plan {
-
-	let Nodes:BBTreeMap<&str, &ModuleNode> = Graph
+pub fn Fn(Graph: &Graph) -> Plan {
+	let Nodes: BBTreeMap<&str, &ModuleNode> = Graph
 		.WorkbenchModules
 		.iter()
 		.map(|Each| (Each.Module.as_str(), Each))
 		.collect();
 
-	let mut Selected:Vec<&PruneCandidate> = Graph
+	let mut Selected: Vec<&PruneCandidate> = Graph
 		.PruneCandidates
 		.iter()
 		.filter(|Each| {
@@ -234,9 +208,9 @@ pub fn Fn(Graph:&Graph) -> Plan {
 
 	Selected.sort_by(|A, B| A.ID.cmp(&B.ID).then(A.Reason.cmp(&B.Reason)));
 
-	let mut Rows:Vec<Row> = Vec::new();
+	let mut Rows: Vec<Row> = Vec::new();
 
-	let mut Seen:BBTreeMap<&str, ()> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<&str, ()> = BBTreeMap::new();
 
 	for Each in Selected {
 		if Seen.insert(Each.ID.as_str(), ()).is_some() {
@@ -246,10 +220,10 @@ pub fn Fn(Graph:&Graph) -> Plan {
 		let (Compiled, Disposition, Reason) = Classify(&Each.ID, Graph, &Nodes);
 
 		Rows.push(Row {
-			Module:Each.ID.clone(),
+			Module: Each.ID.clone(),
 			Compiled,
-			Kind:Each.Kind.clone(),
-			Confidence:Each.Confidence.clone(),
+			Kind: Each.Kind.clone(),
+			Confidence: Each.Confidence.clone(),
 			Disposition,
 			Reason,
 		});
@@ -265,29 +239,27 @@ pub fn Fn(Graph:&Graph) -> Plan {
 	let Digest = Hosted::Digest::Bytes::Fn(Canonical(&Rows).as_bytes());
 
 	Plan {
-		Schema:Schema.to_string(),
+		Schema: Schema.to_string(),
 
-		Policy:Policy.to_string(),
+		Policy: Policy.to_string(),
 
-		GraphDigest:Graph.Digest.clone(),
+		GraphDigest: Graph.Digest.clone(),
 
 		Rows,
 
 		Candidates,
 
-		Kept:Kept_Count,
+		Kept: Kept_Count,
 
 		Digest,
 	}
 }
 
 /// Check the structural invariants of a plan.
-pub fn Validate(Plan:&Plan) -> Result<(), String> {
-
+pub fn Validate(Plan: &Plan) -> Result<(), String> {
 	if Plan.Schema != Schema {
 		return Err(format!(
 			"contribution DCE plan schema `{}` is not {Schema}",
-
 			Plan.Schema
 		));
 	}
@@ -295,18 +267,16 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 	if Plan.Policy != Policy {
 		return Err(format!(
 			"contribution DCE plan policy `{}` is not {Policy}",
-
 			Plan.Policy
 		));
 	}
 
-	let mut Previous:Option<&str> = None;
+	let mut Previous: Option<&str> = None;
 
 	for Row in &Plan.Rows {
 		if Row.Kind != "WorkbenchModule" || Row.Confidence != "High" {
 			return Err(format!(
 				"contribution DCE row {} is not a High WorkbenchModule candidate ({} / {})",
-
 				Row.Module, Row.Kind, Row.Confidence
 			));
 		}
@@ -321,7 +291,6 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 			if Row.Module.as_str() <= Last {
 				return Err(format!(
 					"contribution DCE rows are not strictly sorted at {}",
-
 					Row.Module
 				));
 			}
@@ -332,13 +301,10 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 		match Row.Disposition.as_str() {
 			"Candidate" => {
 				if !Row.Compiled.starts_with("vs/")
-
 					|| !Row.Compiled.ends_with(".js")
-
 				{
 					return Err(format!(
 						"contribution DCE candidate {} has a non-compiled locator `{}`",
-
 						Row.Module, Row.Compiled
 					));
 				}
@@ -346,7 +312,6 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 				if Row.Reason != "graph-unreachable" {
 					return Err(format!(
 						"contribution DCE candidate {} has reason `{}`",
-
 						Row.Module, Row.Reason
 					));
 				}
@@ -357,7 +322,6 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 			Other => {
 				return Err(format!(
 					"contribution DCE row {} has unknown disposition `{Other}`",
-
 					Row.Module
 				));
 			},
@@ -369,15 +333,11 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 
 	if Candidates != Plan.Candidates
 		|| Plan.Kept != Plan.Rows.len().saturating_sub(Candidates)
-
 	{
 		return Err(format!(
 			"contribution DCE counts candidates={} kept={} disagree with {} rows",
-
 			Plan.Candidates,
-
 			Plan.Kept,
-
 			Plan.Rows.len()
 		));
 	}
@@ -387,7 +347,6 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 	if Expected != Plan.Digest {
 		return Err(format!(
 			"contribution DCE plan digest mismatch: recorded {} != computed {Expected}",
-
 			Plan.Digest
 		));
 	}

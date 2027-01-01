@@ -3,17 +3,16 @@
 /// The Windows signing flow: `signtool sign` and `signtool verify` over the
 /// installers in `bundle/nsis` and `bundle/msi`.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Mountain:&Path,
+	Mountain: &Path,
 
-	Level:&str,
+	Level: &str,
 
-	Binary:Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
+	Binary: Option<&::ConfigurationCore::Binary::ConfigurationCoreBinary>,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let Settings = Binary
 		.and_then(|Each| Each.Sign.as_ref())
 		.and_then(|Each| Each.Windows.as_ref());
@@ -43,10 +42,8 @@ pub(crate) fn Fn(
 	if let Some(Certificate) = &Certificate {
 		M!(Guard(
 			Certificate.is_file(),
-
 			RuntimeErrorEnum::Refused(format!(
 				"binary.sign.windows.certificate does not exist: {}",
-
 				Certificate.display()
 			))
 		));
@@ -58,7 +55,6 @@ pub(crate) fn Fn(
 
 	if let (Some(Server), Some(Allowed)) = (
 		Timestamp,
-
 		Settings
 			.and_then(|Each| Each.TsaCanOnlyAccessURLs.as_deref())
 			.filter(|Each| !Each.is_empty()),
@@ -79,14 +75,12 @@ pub(crate) fn Fn(
 
 	let Installers = crate::Script::Release::Sign::Locate::Find_Files::Fn(
 		&[Bundle.join("nsis"), Bundle.join("msi")],
-
 		&["exe", "msi"],
 	)?;
 
 	if Installers.is_empty() {
 		println!(
 			"sign\tskipped\tno .exe/.msi installer in {}",
-
 			Bundle.display()
 		);
 
@@ -96,7 +90,7 @@ pub(crate) fn Fn(
 	for Installer in &Installers {
 		println!("sign\tsigntool\t{}", Installer.display());
 
-		let mut Arguments:Vec<String> =
+		let mut Arguments: Vec<String> =
 			vec!["sign".to_string(), "/fd".to_string(), "SHA256".to_string()];
 
 		if let Some(Certificate) = &Certificate {
@@ -134,33 +128,25 @@ pub(crate) fn Fn(
 
 		crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 			LandRoot,
-
 			"signtool",
-
 			&Arguments,
-
 			&{
-				let Eliminated:Vec<String> = Password.iter().cloned().collect();
+				let Eliminated: Vec<String> =
+					Password.iter().cloned().collect();
 
 				Eliminated
 			},
-
 			DryRun,
 		)?;
 
 		crate::Script::Release::Sign::Support::Command::Run::Fn(
 			LandRoot,
-
 			"signtool",
-
 			&[
 				"verify".to_string(),
-
 				"/pa".to_string(),
-
 				Installer.display().to_string(),
 			],
-
 			DryRun,
 		)?;
 	}
@@ -170,9 +156,5 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;

@@ -9,10 +9,10 @@
 //! - `Render` renders one self-contained Cargo config per route profile, a
 //!   pairing manifest, and the Cargo `[alias]` table.
 //! - `Project` writes those artefacts under `.config/land/generated/`, removes
-//!   stale generated profile files, and folds `Template::EnvironmentLayerDescriptor`
-//!   so the layered `.env.Land*` files, their `.Sample` fallbacks and the
-//!   land-config environment inventory and route aliases are projected from the
-//!   same command.
+//!   stale generated profile files, and folds
+//!   `Template::EnvironmentLayerDescriptor` so the layered `.env.Land*` files,
+//!   their `.Sample` fallbacks and the land-config environment inventory and
+//!   route aliases are projected from the same command.
 //! - `Maintain Codegen Profiles` writes them; `--Check` detects drift.
 //! - `Maintain Template --Check` includes the same projection in its check.
 //!
@@ -29,17 +29,16 @@
 //! Schema index: `Profiles` declares `Project`, `Render`, `Resolve`, `Source`.
 
 /// Provenance producer named by the generated profile artifacts.
-pub const Generator_ID:&str = "Maintain Template";
+pub const Generator_ID: &str = "Maintain Template";
 
 /// Domain id recorded for the generated profile artifacts.
-pub const Domain_ID:&str = "Maintain.Template.Profiles";
+pub const Domain_ID: &str = "Maintain.Template.Profiles";
 
 /// Exact regeneration command for the generated profile artifacts.
-pub const Regen:&str = "cargo run -q -p Maintain -- Codegen Profiles";
+pub const Regen: &str = "cargo run -q -p Maintain -- Codegen Profiles";
 
 /// Typed provenance identity shared by every generated profile artifact.
 pub fn Provenance() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(Generator_ID, "", Domain_ID, Regen)
 }
 

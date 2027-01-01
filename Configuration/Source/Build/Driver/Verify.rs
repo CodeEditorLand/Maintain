@@ -16,8 +16,8 @@
 //!   `Build::Resolution::Host::Tauri_Environment::Fn`, the same merge the Tauri
 //!   configuration override and the package source read) and the discard
 //!   vocabulary (`IPC/Generated/DiscardVocabulary.rs`, written by
-//!   `CodegenSync::Sync::Vocabulary::Discard`) (mechanism: no literal field values
-//!   in this module).
+//!   `CodegenSync::Sync::Vocabulary::Discard`) (mechanism: no literal field
+//!   values in this module).
 //! - `MUST` write atomically through `Hosted::File::WriteAtomic` (unique
 //!   sibling temporary + rename) and name the producer and the digest of the
 //!   body in the document (mechanism: `Producer` and `Digest`).
@@ -44,15 +44,14 @@
 /// when `product.json` cannot be read, and `Enum::Refused` when the host
 /// resolution fails.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Profile:&str,
+	Profile: &str,
 
-	Row:&Route_Row,
+	Row: &Route_Row,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
-
 	let Preset = Row.Preset.as_str();
 
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
@@ -60,7 +59,6 @@ pub fn Fn(
 	let Build_Info =
 		::CodegenIdentity::Identity::BuildInfo::Collect::From_Product(
 			LandRoot,
-
 			&Document.Data,
 		)?;
 
@@ -90,17 +88,15 @@ pub fn Fn(
 	let Host_Environment =
 		crate::Build::Resolution::Host::Tauri_Environment::Fn(
 			LandRoot,
-
 			Environment,
 		)?;
 
 	let Resolution = crate::Build::Resolution::Host::Resolve::Fn(
 		&Host_Environment,
-
 		&WorkbenchRoute,
 	)?;
 
-	let mut Required:Vec<String> =
+	let mut Required: Vec<String> =
 		Resolution.Resources.into_iter().map(|(_, To)| To).collect();
 
 	Required.sort();
@@ -116,21 +112,21 @@ pub fn Fn(
 
 		Preset,
 
-		Variant:Row.Variant.as_str(),
+		Variant: Row.Variant.as_str(),
 
-		Product:&Product,
+		Product: &Product,
 
-		BuildInfo:&Build_Info,
+		BuildInfo: &Build_Info,
 
 		RouteBanner,
 
-		DocumentMarker:&Product,
+		DocumentMarker: &Product,
 
-		Resources:Resources_Row { Min:Required.len(), Required:&Required },
+		Resources: Resources_Row { Min: Required.len(), Required: &Required },
 
 		Sidecars,
 
-		IPC:IPC_Row { AllowNoop:&AllowNoop },
+		IPC: IPC_Row { AllowNoop: &AllowNoop },
 	};
 
 	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
@@ -138,10 +134,9 @@ pub fn Fn(
 
 	Hosted::File::WriteAtomic::Fn(
 		&LandRoot.join(Destination),
-
 		&Tabular::Record::JSON::Encode::Tabbed::Fn(&Manifest_Row {
 			Body,
-			Digest:Projective::File::Digest_Of::Fn(&Raw),
+			Digest: Projective::File::Digest_Of::Fn(&Raw),
 		})
 		.map_err(|Cause| RuntimeErrorEnum::Manifest(Cause))?,
 	)
@@ -171,11 +166,7 @@ pub mod Allow_Noop;
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::{
 	Driver::Verify::{

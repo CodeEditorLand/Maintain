@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn`: The generation emission check over the live generation ledger:
-//!   manual executable-source emission is checked through typed exemptions,
-//!   the AST marker scan and the committed per-source/per-pattern baseline.
+//!   manual executable-source emission is checked through typed exemptions, the
+//!   AST marker scan and the committed per-source/per-pattern baseline.
 //!
 //! ## Limits
 //!
@@ -15,7 +15,6 @@
 /// unless the source is typed-exempt, mechanism-exempt or within its committed
 /// baseline.
 pub fn Fn() -> Result<(), String> {
-
 	crate::Gate::Generation::At::Generation_Splice_Check_At::Fn(
 		&crate::Gate::Generation::Discover::Generation_Root::Fn()?,
 	)

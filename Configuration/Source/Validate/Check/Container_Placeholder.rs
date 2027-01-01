@@ -2,27 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - Canonical owner: the domain-neutral Substrate Carrier/Container core defines
-//!   `Placeholder<Container, Notice>` = `Container<PlaceholderKind>`, the closed
-//!   `PlaceholderState` (`Reserved`, `Planned`, `Missing`, `Stub`, `Unresolved`,
-//!   `Deferred`, `FallbackOnly`, `Resolved`) and `PlaceholderFields` (`Slot`,
-//!   `Expected`, `ExpectedContainer`, `State`, `Resolution`, `Fallback`, `Required`,
-//!   `Cardinality`, `Constraints`, `Origin`, `Provenance`); `Common::Notice`
-//!   re-exports them.
+//! - Canonical owner: the domain-neutral Substrate Carrier/Container core
+//!   defines `Placeholder<Container, Notice>` = `Container<PlaceholderKind>`,
+//!   the closed `PlaceholderState` (`Reserved`, `Planned`, `Missing`, `Stub`,
+//!   `Unresolved`, `Deferred`, `FallbackOnly`, `Resolved`) and
+//!   `PlaceholderFields` (`Slot`, `Expected`, `ExpectedContainer`, `State`,
+//!   `Resolution`, `Fallback`, `Required`, `Cardinality`, `Constraints`,
+//!   `Origin`, `Provenance`); `Common::Notice` re-exports them.
 //! - `Check_Placeholder_Rows` enforces the Placeholder laws: a closed state; a
-//!   non-empty slot; a Placeholder is never a Link (`Link_Target` must be empty);
-//!   `Required` placeholders declare `Expected` and `ExpectedContainer`; `Resolved`
-//!   declares `Resolution`; `FallbackOnly` declares `Fallback`; `Missing`, `Stub`
-//!   and `Unresolved` count as unresolved and must stay within the explicit
-//!   unresolved allowance (zero for completed scopes).
-//! - Legacy `NoticeGap` is not a Placeholder owner; the one-owner validator rejects
-//!   parallel gap/placeholder roots.
-//! - Closed states come from the canonical `PlaceholderState::Enum::ALL` family and
-//!   the typed `PlaceholderFields::Struct` slots are proven at compile time; no lexical
-//!   enum-label or field-token scan exists.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by the
-//!   generated VerificationMatrix coverage row `container-placeholder`; negative
-//!   controls live in the module tests.
+//!   non-empty slot; a Placeholder is never a Link (`Link_Target` must be
+//!   empty); `Required` placeholders declare `Expected` and
+//!   `ExpectedContainer`; `Resolved` declares `Resolution`; `FallbackOnly`
+//!   declares `Fallback`; `Missing`, `Stub` and `Unresolved` count as
+//!   unresolved and must stay within the explicit unresolved allowance (zero
+//!   for completed scopes).
+//! - Legacy `NoticeGap` is not a Placeholder owner; the one-owner validator
+//!   rejects parallel gap/placeholder roots.
+//! - Closed states come from the canonical `PlaceholderState::Enum::ALL` family
+//!   and the typed `PlaceholderFields::Struct` slots are proven at compile
+//!   time; no lexical enum-label or field-token scan exists.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
+//!   the generated VerificationMatrix coverage row `container-placeholder`;
+//!   negative controls live in the module tests.
 //!
 //! ## Limits
 //!
@@ -30,69 +31,71 @@
 //!   algebra; no compile, regeneration or runtime probe.
 
 /// Canonical directories scanned for the Placeholder owner.
-const Canonical_Roots:&[&str] =
+const Canonical_Roots: &[&str] =
 	&["Substrate", "Element/Common/Configuration/Source"];
 
 /// Required canonical Placeholder symbols.
-pub const Required_Symbols:&[&str] =
-	&["Placeholder", "PlaceholderKind", "PlaceholderState", "PlaceholderFields"];
+pub const Required_Symbols: &[&str] = &[
+	"Placeholder",
+	"PlaceholderKind",
+	"PlaceholderState",
+	"PlaceholderFields",
+];
 
 /// States counted as unresolved holes by the gate.
-const Unresolved_States:&[&str] = &["Missing", "Stub", "Unresolved"];
+const Unresolved_States: &[&str] = &["Missing", "Stub", "Unresolved"];
 
 /// One Placeholder row in Container units.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlaceholderRow {
-
 	/// Slot position the placeholder fills.
-	pub Slot:String,
+	pub Slot: String,
 
 	/// Closed `PlaceholderState` label.
-	pub State:&'static str,
+	pub State: &'static str,
 
 	/// Whether the slot is required to resolve.
-	pub Required:bool,
+	pub Required: bool,
 
 	/// Expected entity label.
-	pub Expected:String,
+	pub Expected: String,
 
 	/// Expected container label.
-	pub ExpectedContainer:String,
+	pub ExpectedContainer: String,
 
 	/// Resolution entity id when resolved.
-	pub Resolution:String,
+	pub Resolution: String,
 
 	/// Fallback decision when `FallbackOnly`.
-	pub Fallback:String,
+	pub Fallback: String,
 
 	/// Link target; must be empty because a Placeholder is not a Link.
-	pub Link_Target:String,
+	pub Link_Target: String,
 }
 
 /// Enforces the Placeholder state laws over typed rows.
 pub fn Check_Placeholder_Rows(
-	Rows:&[PlaceholderRow],
+	Rows: &[PlaceholderRow],
 
-	Unresolved_Allowance:u64,
+	Unresolved_Allowance: u64,
 ) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Errors:Vec<String> = Vec::new();
-
-	let mut Unresolved:u64 = 0;
+	let mut Unresolved: u64 = 0;
 
 	for Row in Rows {
 		if Row.Slot.trim().is_empty() {
-			Errors.push(String::from("container-placeholder: Placeholder row has an empty Slot"));
+			Errors.push(String::from(
+				"container-placeholder: Placeholder row has an empty Slot",
+			));
 		}
 
 		if !PlaceholderState::Enum::ALL
 			.iter()
 			.any(|Each| Each.As_Str() == Row.State)
-
 		{
 			Errors.push(format!(
 				"container-placeholder: `{}` state `{}` is not a closed PlaceholderState",
-
 				Row.Slot, Row.State
 			));
 
@@ -110,7 +113,6 @@ pub fn Check_Placeholder_Rows(
 		if Row.Required
 			&& (Row.Expected.trim().is_empty()
 				|| Row.ExpectedContainer.trim().is_empty())
-
 		{
 			Errors.push(format!(
 				"container-placeholder: required `{}` must declare Expected and ExpectedContainer",
@@ -122,7 +124,6 @@ pub fn Check_Placeholder_Rows(
 		if Row.State == "Resolved" && Row.Resolution.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: `{}` is Resolved without a Resolution entity",
-
 				Row.Slot
 			));
 		}
@@ -130,7 +131,6 @@ pub fn Check_Placeholder_Rows(
 		if Row.State == "FallbackOnly" && Row.Fallback.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: `{}` is FallbackOnly without a Fallback decision",
-
 				Row.Slot
 			));
 		}
@@ -152,31 +152,34 @@ pub fn Check_Placeholder_Rows(
 /// One realized Link row for the absence law (L7).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LinkTargetRow {
-
 	/// Source EntityID.
-	pub Source:String,
+	pub Source: String,
 
 	/// Target EntityID; must resolve and must not be empty.
-	pub Target:String,
+	pub Target: String,
 
 	/// Closed relation label.
-	pub Relation:String,
+	pub Relation: String,
 }
 
-/// Enforces the absence law (L7): links resolve to existing EntityIDs and never have a null target.
-pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
-
-	let mut Errors:Vec<String> = Vec::new();
+/// Enforces the absence law (L7): links resolve to existing EntityIDs and never
+/// have a null target.
+pub fn Check_Absence_Rows(
+	Rows: &[LinkTargetRow],
+	Known: &[&str],
+) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
 	for Row in Rows {
 		if Row.Source.trim().is_empty() {
-			Errors.push(String::from("container-placeholder: a Link needs a non-empty Source"));
+			Errors.push(String::from(
+				"container-placeholder: a Link needs a non-empty Source",
+			));
 		}
 
 		if Row.Relation.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: Link from `{}` needs a non-empty Relation",
-
 				Row.Source
 			));
 		}
@@ -184,7 +187,6 @@ pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
 		if Row.Target.trim().is_empty() {
 			Errors.push(format!(
 				"container-placeholder: Link from `{}` has a null Target (absence law L7)",
-
 				Row.Source
 			));
 		} else if !Known.contains(&Row.Target.as_str()) {
@@ -200,15 +202,13 @@ pub fn Check_Absence_Rows(Rows:&[LinkTargetRow], Known:&[&str]) -> Vec<String> {
 }
 
 /// Runs the Placeholder state gates over the canonical Placeholder owner.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("container-placeholder");
 
-	let Filter = |Relative:&str| {
+	let Filter = |Relative: &str| {
 		!Is_Test_Path(Relative)
-
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -226,7 +226,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	let mut Rows:Vec<PlaceholderRow> = Vec::new();
+	let mut Rows: Vec<PlaceholderRow> = Vec::new();
 
 	for Symbol in Required_Symbols {
 		let Owners = Owners_Of(&Files, Symbol);
@@ -235,48 +235,47 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		if Owners.is_empty() {
 			Rows.push(PlaceholderRow {
-				Slot:(*Symbol).to_string(),
-				State:"Missing",
-				Required:true,
-				Expected:(*Symbol).to_string(),
-				ExpectedContainer:String::from("Container"),
-				Resolution:String::new(),
-				Fallback:String::new(),
-				Link_Target:String::new(),
+				Slot: (*Symbol).to_string(),
+				State: "Missing",
+				Required: true,
+				Expected: (*Symbol).to_string(),
+				ExpectedContainer: String::from("Container"),
+				Resolution: String::new(),
+				Fallback: String::new(),
+				Link_Target: String::new(),
 			});
 		} else if !Reexported {
 			Rows.push(PlaceholderRow {
-				Slot:(*Symbol).to_string(),
-				State:"Stub",
-				Required:true,
-				Expected:(*Symbol).to_string(),
-				ExpectedContainer:String::from("Container"),
-				Resolution:String::new(),
-				Fallback:String::new(),
-				Link_Target:String::new(),
+				Slot: (*Symbol).to_string(),
+				State: "Stub",
+				Required: true,
+				Expected: (*Symbol).to_string(),
+				ExpectedContainer: String::from("Container"),
+				Resolution: String::new(),
+				Fallback: String::new(),
+				Link_Target: String::new(),
 			});
 		} else {
 			Rows.push(PlaceholderRow {
-				Slot:(*Symbol).to_string(),
-				State:"Resolved",
-				Required:true,
-				Expected:(*Symbol).to_string(),
-				ExpectedContainer:String::from("Container"),
-				Resolution:Owners.join(", "),
-				Fallback:String::new(),
-				Link_Target:String::new(),
+				Slot: (*Symbol).to_string(),
+				State: "Resolved",
+				Required: true,
+				Expected: (*Symbol).to_string(),
+				ExpectedContainer: String::from("Container"),
+				Resolution: Owners.join(", "),
+				Fallback: String::new(),
+				Link_Target: String::new(),
 			});
 		}
 	}
 
-	let States_Closed = PlaceholderState::Enum::ALL
-		.iter()
-		.all(|State| PlaceholderState::Enum::From_Str(State.As_Str()) == Some(*State));
+	let States_Closed = PlaceholderState::Enum::ALL.iter().all(|State| {
+		PlaceholderState::Enum::From_Str(State.As_Str()) == Some(*State)
+	});
 
 	if !States_Closed {
 		Out.Error(
 			"closed-state",
-
 			"every closed PlaceholderState must round-trip its canonical label",
 		);
 	}
@@ -285,25 +284,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 	let _ = (
 		&Typed.Slot,
-
 		&Typed.Expected,
-
 		&Typed.ExpectedContainer,
-
 		&Typed.State,
-
 		&Typed.Resolution,
-
 		&Typed.Fallback,
-
 		&Typed.Required,
-
 		&Typed.Cardinality,
-
 		&Typed.Constraints,
-
 		&Typed.Origin,
-
 		&Typed.Provenance,
 	);
 
@@ -311,7 +300,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		if Owners_Of(&Files, Symbol).is_empty() {
 			Out.Error(
 				"absence-law",
-
 				&format!("canonical Link owner symbol `{Symbol}` is missing"),
 			);
 		}
@@ -342,23 +330,23 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 mod Test {
 	use super::*;
 
-	fn Row(Slot:&str, State:&'static str) -> PlaceholderRow {
+	fn Row(Slot: &str, State: &'static str) -> PlaceholderRow {
 		PlaceholderRow {
-			Slot:Slot.to_string(),
+			Slot: Slot.to_string(),
 
 			State,
 
-			Required:true,
+			Required: true,
 
-			Expected:String::from("Expected"),
+			Expected: String::from("Expected"),
 
-			ExpectedContainer:String::from("Container"),
+			ExpectedContainer: String::from("Container"),
 
-			Resolution:String::from("Entity:1"),
+			Resolution: String::from("Entity:1"),
 
-			Fallback:String::from("OwnedDecision"),
+			Fallback: String::from("OwnedDecision"),
 
-			Link_Target:String::new(),
+			Link_Target: String::new(),
 		}
 	}
 
@@ -367,41 +355,41 @@ mod Test {
 		let Known = ["Entity:A", "Entity:B"];
 
 		let Good = vec![LinkTargetRow {
-			Source:String::from("Entity:A"),
+			Source: String::from("Entity:A"),
 
-			Target:String::from("Entity:B"),
+			Target: String::from("Entity:B"),
 
-			Relation:String::from("Contains"),
+			Relation: String::from("Contains"),
 		}];
 
 		assert!(Check_Absence_Rows(&Good, &Known).is_empty());
 
 		let Null = vec![LinkTargetRow {
-			Source:String::from("Entity:A"),
+			Source: String::from("Entity:A"),
 
-			Target:String::new(),
+			Target: String::new(),
 
-			Relation:String::from("Contains"),
+			Relation: String::from("Contains"),
 		}];
 
 		assert!(!Check_Absence_Rows(&Null, &Known).is_empty());
 
 		let Unresolved = vec![LinkTargetRow {
-			Source:String::from("Entity:A"),
+			Source: String::from("Entity:A"),
 
-			Target:String::from("Entity:Missing"),
+			Target: String::from("Entity:Missing"),
 
-			Relation:String::from("Contains"),
+			Relation: String::from("Contains"),
 		}];
 
 		assert!(!Check_Absence_Rows(&Unresolved, &Known).is_empty());
 
 		let No_Source = vec![LinkTargetRow {
-			Source:String::new(),
+			Source: String::new(),
 
-			Target:String::from("Entity:B"),
+			Target: String::from("Entity:B"),
 
-			Relation:String::from("Contains"),
+			Relation: String::from("Contains"),
 		}];
 
 		assert!(!Check_Absence_Rows(&No_Source, &Known).is_empty());
@@ -411,9 +399,7 @@ mod Test {
 	fn NegativeControlRejectsInvalidPlaceholderRows() {
 		let Good = vec![
 			Row("Body", "Resolved"),
-
 			Row("Member", "Planned"),
-
 			Row("Fallback", "FallbackOnly"),
 		];
 
@@ -456,7 +442,6 @@ mod Test {
 }
 
 use ::ValidateModel::{Options, Report};
-
 use Common::Notice::{PlaceholderFields, PlaceholderState};
 
 use super::Container_Scan::{

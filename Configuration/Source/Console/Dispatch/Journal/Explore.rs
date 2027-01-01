@@ -12,23 +12,22 @@
 
 /// Poll every claim, then run one round (Round::Advance::Fn).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for (Element, Need) in crate::Console::Support::Claims::Fn(&Path) {
-		let Borrowed:Vec<Store::Runtime::Poll::Need::PollNeed> = Need
+		let Borrowed: Vec<Store::Runtime::Poll::Need::PollNeed> = Need
 			.iter()
 			.map(|(From, Kind, Variant)| {
 				Store::Runtime::Poll::Need::PollNeed {
-					From:From.as_str(),
+					From: From.as_str(),
 
-					Kind:Kind.as_str(),
+					Kind: Kind.as_str(),
 
-					Variant:Variant.as_str(),
+					Variant: Variant.as_str(),
 				}
 			})
 			.collect();
@@ -52,13 +51,12 @@ pub(crate) fn Fn(
 
 	let Row = Store::Flow::Round::Advance::Fn(&Path)?;
 
-	let Input:String = Row.Input.chars().take(12).collect();
+	let Input: String = Row.Input.chars().take(12).collect();
 
-	let State:String = Row.State.chars().take(12).collect();
+	let State: String = Row.State.chars().take(12).collect();
 
 	println!(
 		"round {} input={Input} state={State} settled={}",
-
 		Row.Round, Row.Settled
 	);
 

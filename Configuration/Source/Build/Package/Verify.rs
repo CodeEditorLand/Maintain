@@ -10,13 +10,13 @@
 //!   paths cover `BUILD.json` plus every file under `app/` with no unlisted or
 //!   extra path. `Verified` is true only when `Errors` is empty.
 //! - `Verify_Package_Known(Package_Root, Known) -> Verify_Report`: the same
-//!   checks and report using the caller's known lowercase app-file digests
-//!   (the `Build::Package::Stage` copy probe rows) for `app/` entries, the
+//!   checks and report using the caller's known lowercase app-file digests (the
+//!   `Build::Package::Stage` copy probe rows) for `app/` entries, the
 //!   executable and node instead of re-reading those bytes; `BUILD.json`,
 //!   `SHA256SUMS.txt`, counts and coverage are still read and checked exactly
-//!   as `Verify_Package` does. A path absent from `Known` falls back to
-//!   hashing the file from disk, so the report is identical to a fresh verify
-//!   when the rows match the bytes on disk.
+//!   as `Verify_Package` does. A path absent from `Known` falls back to hashing
+//!   the file from disk, so the report is identical to a fresh verify when the
+//!   rows match the bytes on disk.
 //! - Reports declared versus actual `counts`, `exe` and `node` hash checks,
 //!   checksum statistics and sample failures in the typed
 //!   `land.package-verify/1` report; `--JSON` prints this report for
@@ -35,49 +35,43 @@
 //!   absent `plan` projection; it is not refused for that alone.
 
 /// Verify one package directory and return the typed report.
-pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
-
+pub fn Verify_Package(Package_Root: &Path) -> Verify_Report {
 	Verify_Package_With(Package_Root, None)
 }
 
 /// Verify one package directory using known lowercase app-file digests for
 /// `app/` entries instead of re-reading those bytes.
 pub(super) fn Verify_Package_Known(
-	Package_Root:&Path,
+	Package_Root: &Path,
 
-	Known:&BBTreeMap<String, String>,
+	Known: &BBTreeMap<String, String>,
 ) -> Verify_Report {
-
 	Verify_Package_With(Package_Root, Some(Known))
 }
 
 fn Verify_Package_With(
-	Package_Root:&Path,
+	Package_Root: &Path,
 
-	Known:Option<&BBTreeMap<String, String>>,
+	Known: Option<&BBTreeMap<String, String>>,
 ) -> Verify_Report {
-
 	let Root_Text = Package_Root.display().to_string();
 
-	let mut Errors:Vec<String> = Vec::new();
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Warnings:Vec<String> = Vec::new();
+	let mut Warnings: Vec<String> = Vec::new();
 
 	let Manifest_Path = Package_Root.join(Manifest_File);
 
-	let mut Build_JSON:Option<File_Stamp> = None;
+	let mut Build_JSON: Option<File_Stamp> = None;
 
-	let mut Manifest:Option<Package_Manifest> = None;
+	let mut Manifest: Option<Package_Manifest> = None;
 
 	match Hosted::Digest::Stream::Read(&Manifest_Path) {
 		Ok((Digest, Bytes)) => {
-			Build_JSON = Some(File_Stamp {
-				Bytes,
+			Build_JSON =
+				Some(File_Stamp { Bytes, SHA256: Digest.to_ascii_uppercase() });
 
-				SHA256:Digest.to_ascii_uppercase(),
-			});
-
-			let Parsed:Result<Package_Manifest, String> =
+			let Parsed: Result<Package_Manifest, String> =
 				std::fs::File::open(&Manifest_Path)
 					.map_err(|Why| Why.to_string())
 					.and_then(|Handle| {
@@ -92,7 +86,6 @@ fn Verify_Package_With(
 					if Parsed.Schema != Schema_ID {
 						Errors.push(format!(
 							"BUILD.json schema '{}' != '{Schema_ID}'",
-
 							Parsed.Schema
 						));
 					}
@@ -109,15 +102,14 @@ fn Verify_Package_With(
 		Err(Why) => {
 			Errors.push(format!(
 				"BUILD.json unreadable at {}: {Why}",
-
 				Manifest_Path.display()
 			));
 		},
 	}
 
-	let mut Identity:Option<Verify_Identity> = None;
+	let mut Identity: Option<Verify_Identity> = None;
 
-	let mut Counts_Check:Option<Verify_Counts> = None;
+	let mut Counts_Check: Option<Verify_Counts> = None;
 
 	let mut Exe_Check = Verify_Hash_Check::default();
 
@@ -125,31 +117,31 @@ fn Verify_Package_With(
 
 	if let Some(Manifest) = &Manifest {
 		Identity = Some(Verify_Identity {
-			Schema:Manifest.Schema.clone(),
+			Schema: Manifest.Schema.clone(),
 
-			Created_At:Manifest.Created_At.clone(),
+			Created_At: Manifest.Created_At.clone(),
 
-			Build_Kind:Manifest.Build_Kind.clone(),
+			Build_Kind: Manifest.Build_Kind.clone(),
 
-			Source:Manifest.Source.clone(),
+			Source: Manifest.Source.clone(),
 
-			Variant:Manifest.Variant.clone(),
+			Variant: Manifest.Variant.clone(),
 
-			Flavor:Manifest.Flavor.clone(),
+			Flavor: Manifest.Flavor.clone(),
 
-			Profile:Manifest.Profile.clone(),
+			Profile: Manifest.Profile.clone(),
 
-			Target:Manifest.Target.clone(),
+			Target: Manifest.Target.clone(),
 
-			Commit:Manifest.Commit.clone(),
+			Commit: Manifest.Commit.clone(),
 
-			Host:Manifest.Host.clone(),
+			Host: Manifest.Host.clone(),
 
-			Features:Manifest.Features.clone(),
+			Features: Manifest.Features.clone(),
 
-			Executable_SHA256:Manifest.Executable_SHA256.clone(),
+			Executable_SHA256: Manifest.Executable_SHA256.clone(),
 
-			HTTP_Entrypoint:Manifest.HTTP_Entrypoint.clone(),
+			HTTP_Entrypoint: Manifest.HTTP_Entrypoint.clone(),
 		});
 
 		if Manifest.Plan.is_none() {
@@ -168,21 +160,16 @@ fn Verify_Package_With(
 						"counts mismatch: declared files={} directories={} \
 						 bytes={}, actual files={} directories={} bytes={}",
 						Manifest.Counts.Files,
-
 						Manifest.Counts.Directories,
-
 						Manifest.Counts.Bytes,
-
 						Actual.Files,
-
 						Actual.Directories,
-
 						Actual.Bytes
 					));
 				}
 
 				Counts_Check = Some(Verify_Counts {
-					Declared:Manifest.Counts.clone(),
+					Declared: Manifest.Counts.clone(),
 
 					Actual,
 
@@ -213,7 +200,6 @@ fn Verify_Package_With(
 							.as_deref()
 							.map(|Each| Each.eq_ignore_ascii_case(Actual_Hash))
 							.unwrap_or(false)
-
 							&& Executable
 								.SHA256
 								.eq_ignore_ascii_case(Actual_Hash)
@@ -226,7 +212,6 @@ fn Verify_Package_With(
 					None => {
 						Errors.push(format!(
 							"executable unreadable: {}",
-
 							Exe_Path.display()
 						));
 					},
@@ -254,9 +239,9 @@ fn Verify_Package_With(
 				}
 
 				Exe_Check = Verify_Hash_Check {
-					Declared:Manifest.Executable_SHA256.clone(),
+					Declared: Manifest.Executable_SHA256.clone(),
 
-					Actual:None,
+					Actual: None,
 
 					Matched,
 				};
@@ -277,7 +262,6 @@ fn Verify_Package_With(
 			None => {
 				Errors.push(format!(
 					"node executable unreadable: {}",
-
 					Node_Path.display()
 				));
 			},
@@ -285,7 +269,6 @@ fn Verify_Package_With(
 			Some(Actual) if !Node_Matched => {
 				Errors.push(format!(
 					"node hash mismatch: declared {}, actual {Actual}",
-
 					Manifest.Node.SHA256
 				));
 			},
@@ -294,11 +277,11 @@ fn Verify_Package_With(
 		}
 
 		Node_Check = Verify_Hash_Check {
-			Declared:Some(Manifest.Node.SHA256.clone()),
+			Declared: Some(Manifest.Node.SHA256.clone()),
 
-			Actual:Node_Actual,
+			Actual: Node_Actual,
 
-			Matched:Node_Matched,
+			Matched: Node_Matched,
 		};
 	}
 
@@ -357,9 +340,7 @@ fn Verify_Package_With(
 					if Parsed.Malformed_Count > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} malformed line(s): {}",
-
 							Parsed.Malformed_Count,
-
 							Parsed.Malformed.join(" | ")
 						));
 					}
@@ -367,14 +348,12 @@ fn Verify_Package_With(
 					if Parsed.Duplicate_Count > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} duplicate path(s): {}",
-
 							Parsed.Duplicate_Count,
-
 							Parsed.Duplicates.join(", ")
 						));
 					}
 
-					let mut Listed:BBTreeSet<String> = BBTreeSet::new();
+					let mut Listed: BBTreeSet<String> = BBTreeSet::new();
 
 					for Row in &Parsed.Rows {
 						Listed.insert(Row.Path.clone());
@@ -410,7 +389,6 @@ fn Verify_Package_With(
 									if Sums.Bad_Samples.len() < 10 {
 										Sums.Bad_Samples.push(format!(
 											"{}: expected {}, actual {Actual}",
-
 											Row.Path, Row.SHA256
 										));
 									}
@@ -423,7 +401,6 @@ fn Verify_Package_With(
 								if Sums.Missing_Samples.len() < 10 {
 									Sums.Missing_Samples.push(format!(
 										"{} (unreadable)",
-
 										Row.Path
 									));
 								}
@@ -434,9 +411,7 @@ fn Verify_Package_With(
 					if Sums.Missing > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} missing file(s): {}",
-
 							Sums.Missing,
-
 							Sums.Missing_Samples.join(", ")
 						));
 					}
@@ -444,7 +419,6 @@ fn Verify_Package_With(
 					if Sums.Unreadable > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} unreadable file(s)",
-
 							Sums.Unreadable
 						));
 					}
@@ -452,9 +426,7 @@ fn Verify_Package_With(
 					if Sums.Bad > 0 {
 						Errors.push(format!(
 							"SHA256SUMS.txt: {} hash mismatch(es): {}",
-
 							Sums.Bad,
-
 							Sums.Bad_Samples.join("; ")
 						));
 					}
@@ -463,7 +435,7 @@ fn Verify_Package_With(
 						Package_Root,
 					) {
 						Ok(Expected) => {
-							let Expected_Set:BBTreeSet<String> =
+							let Expected_Set: BBTreeSet<String> =
 								Expected.iter().cloned().collect();
 
 							for Path in Expected {
@@ -492,7 +464,6 @@ fn Verify_Package_With(
 									"SHA256SUMS.txt: {} file(s) under app/ not \
 									 listed: {}",
 									Sums.Unlisted,
-
 									Sums.Unlisted_Samples.join(", ")
 								));
 							}
@@ -521,7 +492,6 @@ fn Verify_Package_With(
 		Err(Why) => {
 			Errors.push(format!(
 				"SHA256SUMS.txt unreadable at {}: {Why}",
-
 				Sums_Path.display()
 			));
 		},
@@ -530,9 +500,9 @@ fn Verify_Package_With(
 	let Verified = Errors.is_empty();
 
 	Verify_Report {
-		Schema:Verify_Schema_ID.to_string(),
+		Schema: Verify_Schema_ID.to_string(),
 
-		Package_Root:Root_Text,
+		Package_Root: Root_Text,
 
 		Verified,
 
@@ -544,11 +514,11 @@ fn Verify_Package_With(
 
 		Build_JSON,
 
-		Counts:Counts_Check,
+		Counts: Counts_Check,
 
-		Executable:Exe_Check,
+		Executable: Exe_Check,
 
-		Node:Node_Check,
+		Node: Node_Check,
 
 		Sums,
 	}
@@ -556,13 +526,12 @@ fn Verify_Package_With(
 
 /// Hash one package file, using the known lowercase app digest when present.
 fn Known_Hash(
-	At:&Path,
+	At: &Path,
 
-	App_Relative:&str,
+	App_Relative: &str,
 
-	Known:Option<&BBTreeMap<String, String>>,
+	Known: Option<&BBTreeMap<String, String>>,
 ) -> Result<String, String> {
-
 	if let Some(Known) = Known {
 		if let Some(SHA) = Known.get(App_Relative) {
 			return Ok(SHA.to_ascii_uppercase());
@@ -574,10 +543,7 @@ fn Known_Hash(
 
 use std::path::Path;
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Schema::{
 	File_Stamp,

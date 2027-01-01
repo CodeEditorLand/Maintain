@@ -9,17 +9,16 @@
 //! - One leaf of `Format::Outcome`; the parent module owns the shared contract.
 
 impl FormatOutcomeRow {
-
 	/// The record of a pass that rewrote the file.
-	pub fn Changed(Target:&crate::Target::Struct) -> Self {
+	pub fn Changed(Target: &crate::Target::Struct) -> Self {
 		Self {
-			Changed:true,
+			Changed: true,
 
-			Kind:Target.Kind,
+			Kind: Target.Kind,
 
-			Path:Target.Path.clone(),
+			Path: Target.Path.clone(),
 
-			Skipped:false,
+			Skipped: false,
 		}
 	}
 }

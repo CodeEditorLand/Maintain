@@ -11,23 +11,18 @@
 
 /// Extension points (id, owner, module:line).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Interface::ExtensionPoint::Read(&Path)? {
 		println!(
 			"{} owner={} module={}:{}",
-
 			Each.ID,
-
 			Each.Owner,
-
 			Each.Module,
-
 			Each.Line.unwrap_or(0)
 		);
 	}

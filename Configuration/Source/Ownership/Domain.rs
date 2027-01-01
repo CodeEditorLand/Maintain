@@ -20,7 +20,6 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -35,22 +34,20 @@ pub struct Domain;
 /// The domain input: the Land root to collect.
 #[derive(Debug, Clone)]
 pub struct Input {
-
 	/// Land repository root.
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Domain_Trait for Domain {
-
 	type Input = Input;
 
 	type Output = super::Model::Map;
 
-	const ID:&'static str = super::Contract::Domain_ID;
+	const ID: &'static str = super::Contract::Domain_ID;
 
-	const VERSION:&'static str = super::Contract::Domain_Version;
+	const VERSION: &'static str = super::Contract::Domain_Version;
 
-	fn Fingerprint(Input:&Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Input) -> Result<Fingerprint, Error> {
 		let Map = super::Collect::Build(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
@@ -67,9 +64,9 @@ impl Domain_Trait for Domain {
 	}
 
 	fn Derive(
-		Input:&Input,
+		Input: &Input,
 
-		_Context:&Context<'_>,
+		_Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		crate::Build::Order::Check(&Input.Root)
 			.map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -79,11 +76,11 @@ impl Domain_Trait for Domain {
 	}
 
 	fn Provenance(
-		_Input:&Input,
+		_Input: &Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Certificate.Generator = super::Contract::Generator.to_string();
 
@@ -94,17 +91,14 @@ impl Domain_Trait for Domain {
 		Certificate.Outputs = Vec::new();
 
 		Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-			ID:String::from("Artifacts"),
+			ID: String::from("Artifacts"),
 
-			Ok:!Output.Artifacts.is_empty(),
+			Ok: !Output.Artifacts.is_empty(),
 
-			Detail:format!(
+			Detail: format!(
 				"artifacts={} producers={} findings={}",
-
 				Output.Artifacts.len(),
-
 				Output.Producers.len(),
-
 				Output.Findings.len()
 			),
 		}];
@@ -113,38 +107,33 @@ impl Domain_Trait for Domain {
 
 		Metadata.insert(
 			String::from("Artifacts"),
-
 			serde_json::json!(Output.Artifacts.len()),
 		);
 
 		Metadata.insert(
 			String::from("Producers"),
-
 			serde_json::json!(Output.Producers.len()),
 		);
 
 		Metadata.insert(
 			String::from("Findings"),
-
 			serde_json::json!(Output.Findings.len()),
 		);
 
 		Metadata.insert(
 			String::from("Schema"),
-
 			serde_json::Value::String(Output.Schema.clone()),
 		);
 
 		Certificate.Metadata = Metadata;
 	}
 
-	fn Artifacts(Input:&Input, Output:&Self::Output) -> Vec<Artifact> {
-		let mut Out:Vec<Artifact> = Vec::new();
+	fn Artifacts(Input: &Input, Output: &Self::Output) -> Vec<Artifact> {
+		let mut Out: Vec<Artifact> = Vec::new();
 
 		if let Ok(Text) = super::Render::TOML(Output) {
 			Out.push(Artifact::New(
 				Input.Root.join(super::Contract::Map_Artifact_Relative),
-
 				Text,
 			));
 		}

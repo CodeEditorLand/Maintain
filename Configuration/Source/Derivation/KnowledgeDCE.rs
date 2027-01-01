@@ -54,7 +54,6 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -62,32 +61,29 @@ use Hosted::Derivation::{
 	Error,
 	Fingerprint,
 };
-
 use serde_json::Value;
 
 /// Typed input of the KnowledgeDCE derivation.
 #[derive(Clone)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 
 	Snapshot:
 		Arc<OnceLock<Result<crate::KnowledgeDCE::Ingest::Ingested, String>>>,
 
-	Digests:Arc<OnceLock<Result<BBTreeMap<String, String>, String>>>,
+	Digests: Arc<OnceLock<Result<BBTreeMap<String, String>, String>>>,
 }
 
 impl Input {
-
 	/// Create an input for `Root`; no ingest happens until the input is first
 	/// fingerprinted or derived.
-	pub fn New(Root:impl Into<PathBuf>) -> Self {
+	pub fn New(Root: impl Into<PathBuf>) -> Self {
 		Input {
-			Root:Root.into(),
+			Root: Root.into(),
 
-			Snapshot:Arc::new(OnceLock::new()),
+			Snapshot: Arc::new(OnceLock::new()),
 
-			Digests:Arc::new(OnceLock::new()),
+			Digests: Arc::new(OnceLock::new()),
 		}
 	}
 
@@ -108,7 +104,6 @@ impl Input {
 		match self
 			.Snapshot
 			.get_or_init(|| crate::KnowledgeDCE::Ingest::Fn(&self.Root))
-
 		{
 			Ok(Ingested) => Ok(Ingested),
 
@@ -134,8 +129,7 @@ impl Input {
 }
 
 impl std::fmt::Debug for Input {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Input")
 			.field("Root", &self.Root)
@@ -145,10 +139,9 @@ impl std::fmt::Debug for Input {
 }
 
 impl PartialEq for Input {
-
 	/// Identity is the root, matching the previous `Input { Root }` contract;
 	/// the snapshot is a per-value memo, not part of equality.
-	fn eq(&self, Other:&Self) -> bool { self.Root == Other.Root }
+	fn eq(&self, Other: &Self) -> bool { self.Root == Other.Root }
 }
 
 impl Eq for Input {}
@@ -156,85 +149,79 @@ impl Eq for Input {}
 /// One typed structural invariant row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Invariant {
+	pub ID: String,
 
-	pub ID:String,
+	pub Ok: bool,
 
-	pub Ok:bool,
-
-	pub Detail:String,
+	pub Detail: String,
 }
 
 /// One typed keyed-stage row.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Stage {
+	pub Name: String,
 
-	pub Name:String,
+	pub Key: String,
 
-	pub Key:String,
-
-	pub Digest:String,
+	pub Digest: String,
 }
 
 /// The rendered texts of the four DCE artifacts.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Texts {
+	pub Plan: String,
 
-	pub Plan:String,
+	pub Certificate: String,
 
-	pub Certificate:String,
+	pub State: String,
 
-	pub State:String,
-
-	pub RouteDispatch:String,
+	pub RouteDispatch: String,
 }
 
 /// The compact services-stage result when present.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Services {
+	pub Key: String,
 
-	pub Key:String,
+	pub Result: Option<Value>,
 
-	pub Result:Option<Value>,
-
-	pub Error:Option<String>,
+	pub Error: Option<String>,
 }
 
 /// Typed in-memory output of the KnowledgeDCE derivation.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
+	pub Ok: bool,
 
-	pub Ok:bool,
+	pub Plan: Value,
 
-	pub Plan:Value,
+	pub Certificate: Value,
 
-	pub Certificate:Value,
+	pub State: Value,
 
-	pub State:Value,
+	pub Texts: Texts,
 
-	pub Texts:Texts,
+	pub Invariants: Vec<Invariant>,
 
-	pub Invariants:Vec<Invariant>,
+	pub Stages: Vec<Stage>,
 
-	pub Stages:Vec<Stage>,
-
-	pub Services:Option<Services>,
+	pub Services: Option<Services>,
 }
 
 /// The KnowledgeDCE domain registered with `Hosted::Derivation`.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Output;
 
-	const ID:&'static str = ::Generator::KnowledgeDCE::Contract::Domain_ID;
+	const ID: &'static str = ::Generator::KnowledgeDCE::Contract::Domain_ID;
 
-	const VERSION:&'static str =
+	const VERSION: &'static str =
 		::Generator::KnowledgeDCE::Contract::Domain_Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		if Hosted::Derivation::Incremental::Enabled() {
 			let Bytes = serde_json::to_vec(Input.Digest_Map()?)
 				.map_err(|Why| Error::Input("Fingerprint", Why.to_string()))?;
@@ -243,21 +230,16 @@ impl DerivationDomain for Domain {
 				Hosted::Derivation::Incremental::Part::Text(
 					<Domain as DerivationDomain>::ID,
 				),
-
 				Hosted::Derivation::Incremental::Part::Text(
 					<Domain as DerivationDomain>::VERSION,
 				),
-
 				Hosted::Derivation::Incremental::Part::Bytes(Bytes),
 			];
 
 			return Hosted::Derivation::Incremental::Fingerprint_Of(
 				<Domain as DerivationDomain>::ID,
-
 				<Domain as DerivationDomain>::VERSION,
-
 				&Input.Root.to_string_lossy(),
-
 				&Parts,
 			);
 		}
@@ -270,30 +252,28 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		_Context:&Context<'_>,
+		_Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Ingested = Input.Ingested()?;
 
 		let Outcome = crate::KnowledgeDCE::Run::Fn_Ingested(
 			&Input.Root,
-
-			&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
-
+			&crate::KnowledgeDCE::Run::Options { Write: false, Services: true },
 			Ingested,
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		let Services = Outcome.Services.map(|Each| {
-			Services { Key:Each.Key, Result:Each.Result, Error:Each.Error }
+			Services { Key: Each.Key, Result: Each.Result, Error: Each.Error }
 		});
 
 		let Invariants = Outcome
 			.Invariants
 			.into_iter()
 			.map(|Each| {
-				Invariant { ID:Each.ID, Ok:Each.Ok, Detail:Each.Detail }
+				Invariant { ID: Each.ID, Ok: Each.Ok, Detail: Each.Detail }
 			})
 			.collect();
 
@@ -301,25 +281,25 @@ impl DerivationDomain for Domain {
 			.Stages
 			.into_iter()
 			.map(|Each| {
-				Stage { Name:Each.Name, Key:Each.Key, Digest:Each.Digest }
+				Stage { Name: Each.Name, Key: Each.Key, Digest: Each.Digest }
 			})
 			.collect();
 
 		let Texts = Texts {
-			Plan:Outcome.Texts.Plan,
+			Plan: Outcome.Texts.Plan,
 
-			Certificate:Outcome.Texts.Certificate,
+			Certificate: Outcome.Texts.Certificate,
 
-			State:Outcome.Texts.State,
+			State: Outcome.Texts.State,
 
-			RouteDispatch:Outcome.Texts.RouteDispatch,
+			RouteDispatch: Outcome.Texts.RouteDispatch,
 		};
 
 		Ok(Output {
-			Ok:Outcome.Ok,
-			Plan:Outcome.Plan,
-			Certificate:Outcome.Certificate,
-			State:Outcome.State,
+			Ok: Outcome.Ok,
+			Plan: Outcome.Plan,
+			Certificate: Outcome.Certificate,
+			State: Outcome.State,
 			Texts,
 			Invariants,
 			Stages,
@@ -327,46 +307,41 @@ impl DerivationDomain for Domain {
 		})
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		let ArtifactRoot = crate::KnowledgeDCE::Run::Artifact_Root(&Input.Root);
 
 		vec![
 			Artifact::New(
 				ArtifactRoot.join("Certificate.json"),
-
 				Output.Texts.Certificate.clone(),
 			),
-
 			Artifact::New(
 				::Generator::KnowledgeDCE::Contract::Join(
 					&Input.Root,
-
 					::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated,
 				),
-
 				Output.Texts.RouteDispatch.clone(),
 			),
 		]
 	}
 
 	fn Provenance(
-		_Input:&Self::Input,
+		_Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		if let Ok(Parsed) =
 			Hosted::Certificate::Parse(&Output.Texts.Certificate)
-
 		{
 			Hosted::Certificate::Attach(Certificate, &Parsed);
 		}

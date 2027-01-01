@@ -7,9 +7,9 @@
 //!   pairs, unique IDs), evaluates the stored unified metrics report against
 //!   its stored baseline through `Metrics::Check` when both exist, then when
 //!   the `performance/report` stage-cache entry exists reads it through
-//!   `PerformanceCore::Store::Read`, recomputes every evaluation from the recorded
-//!   measured samples and the accepted `performance/baseline` entry (or the
-//!   report's embedded baseline when that entry is absent) through
+//!   `PerformanceCore::Store::Read`, recomputes every evaluation from the
+//!   recorded measured samples and the accepted `performance/baseline` entry
+//!   (or the report's embedded baseline when that entry is absent) through
 //!   `Evaluate::Evaluate_Rows`, and fails only on `Regressed` rows.
 //! - A missing report or baseline is not a regression: measurement is deferred
 //!   under the build hold and clean checkouts carry no recorded traces; a
@@ -24,8 +24,7 @@
 //!   authorized verification phase to refresh `performance/report`.
 
 /// Validate the benchmark catalog and check recorded performance reports.
-pub fn Check(Root:&std::path::Path) -> Result<(), String> {
-
+pub fn Check(Root: &std::path::Path) -> Result<(), String> {
 	let Findings = ::PerformanceCore::Catalog::Validate();
 
 	if !Findings.is_empty() {
@@ -34,9 +33,15 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 
 	super::Metrics::Check(Root)?;
 
-	let Baseline = ::PerformanceCore::Store::Read(Root, ::PerformanceCore::Contract::Baseline_Name)?;
+	let Baseline = ::PerformanceCore::Store::Read(
+		Root,
+		::PerformanceCore::Contract::Baseline_Name,
+	)?;
 
-	let Current = ::PerformanceCore::Store::Read(Root, ::PerformanceCore::Contract::Report_Name)?;
+	let Current = ::PerformanceCore::Store::Read(
+		Root,
+		::PerformanceCore::Contract::Report_Name,
+	)?;
 
 	let Some(Current) = Current else {
 		return Ok(());
@@ -48,21 +53,18 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 		None => ::PerformanceCore::Evaluate::Sample_Map(&Current.Baseline),
 	};
 
-	let Measured_Map = ::PerformanceCore::Evaluate::Sample_Map(&Current.Measured);
+	let Measured_Map =
+		::PerformanceCore::Evaluate::Sample_Map(&Current.Measured);
 
 	let Evaluations = ::PerformanceCore::Evaluate::Evaluate_Rows(
 		::PerformanceCore::Catalog::Rows(),
-
 		&Baseline_Map,
-
 		&Measured_Map,
 	);
 
 	let Evaluated = Hosted::Stage::Budget::Report::New(
 		Current.Baseline.clone(),
-
 		Current.Measured.clone(),
-
 		Evaluations,
 	);
 

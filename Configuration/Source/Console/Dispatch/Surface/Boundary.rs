@@ -11,13 +11,12 @@
 
 /// One service boundary: channels, proxies, schemas, holes.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Name = M!(Let_Some(Words.get(1), Name, {
 		println!("usage: boundary <Service>");
 
@@ -27,20 +26,14 @@ pub(crate) fn Fn(
 	match Store::Interface::Boundary::Read(&Path)?
 		.into_iter()
 		.find(|Each| Each.Service == *Name)
-
 	{
 		Some(One) => {
 			println!(
 				"{} channels={} proxies={} schemas={} holes={}",
-
 				One.Service,
-
 				One.Channels.join(","),
-
 				One.Proxies.join(","),
-
 				One.Schemas.join(","),
-
 				One.Holes
 			);
 		},

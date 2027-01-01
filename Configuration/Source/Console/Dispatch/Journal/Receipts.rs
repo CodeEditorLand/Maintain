@@ -11,24 +11,20 @@
 
 /// Receipt rows, optional filter.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = Words.get(1).copied().unwrap_or("").to_lowercase();
 
-	let Rows:Vec<_> = Store::Workflow::Receipt::Read(&Path)?
+	let Rows: Vec<_> = Store::Workflow::Receipt::Read(&Path)?
 		.into_iter()
 		.filter(|Each| {
 			Filter.is_empty()
-
 				|| Each.Element.to_lowercase().contains(&Filter)
-
 				|| Each.Rule.to_lowercase().contains(&Filter)
-
 				|| Each.Verdict.to_lowercase().contains(&Filter)
 		})
 		.collect();
@@ -36,11 +32,10 @@ pub(crate) fn Fn(
 	println!("{} receipt(s)", Rows.len());
 
 	for Each in Rows.iter().rev().take(16) {
-		let Short:String = Each.Output.chars().take(12).collect();
+		let Short: String = Each.Output.chars().take(12).collect();
 
 		println!(
 			"{:<10} {:<32} {:<22} {:<12} {:<10} {}",
-
 			Each.Element, Each.ID, Each.Rule, Short, Each.Verdict, Each.Gate
 		);
 	}

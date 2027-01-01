@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, &Policy::MaintainPolicy) -> Type<()>`: discovers manifests through
-//!   `Policy::Scope::Discover`, reads Cargo `package`, Python `project` and NPM
-//!   `name`/`version`, and prints one row per manifest plus `total`.
+//! - `Fn(LandRoot, &Policy::MaintainPolicy) -> Type<()>`: discovers manifests
+//!   through `Policy::Scope::Discover`, reads Cargo `package`, Python `project`
+//!   and NPM `name`/`version`, and prints one row per manifest plus `total`.
 //! - `MUST` use the policy's scope so the inventory sees the same manifests as
 //!   the update pass.
 //! - `MUST NOT` read dependency blocks; only the manifest's own identity keys.
@@ -31,8 +31,10 @@ mod Support;
 ///
 /// Returns the discovery error, and `Enum::Manifest` when a manifest cannot be
 /// read or parsed; the pool reports the first such error in discovery order.
-pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::MaintainPolicy) -> ErrorResultType<()> {
-
+pub fn Fn(
+	LandRoot: &Path,
+	Resolved: &crate::Policy::MaintainPolicy,
+) -> ErrorResultType<()> {
 	let Found = crate::Policy::Scope::Discover::Fn(LandRoot, Resolved)?;
 
 	let Inherited =
@@ -44,11 +46,9 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::MaintainPolicy) -> ErrorResul
 	// order, which is the file a sequential pass would have named.
 	let Rows = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Found,
-
-		|Each:&::Manifest::ManifestManifest| {
+		|Each: &::Manifest::ManifestManifest| {
 			crate::Inventory::Manifest::Support::Row::Identity::Fn(
 				Each,
-
 				Inherited.as_deref(),
 			)
 		},
@@ -57,15 +57,11 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::MaintainPolicy) -> ErrorResul
 	for Row in Rows {
 		println!(
 			"{}	{}	{}	{}",
-
 			crate::Inventory::Manifest::Support::Row::Word::Fn(&Row.Kind),
-
 			Row.Path.display(),
-
 			crate::Inventory::Manifest::Support::Row::Shown::Fn(
 				Row.Name.as_deref()
 			),
-
 			crate::Inventory::Manifest::Support::Row::Shown::Fn(
 				Row.Version.as_deref()
 			)
@@ -79,9 +75,5 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::MaintainPolicy) -> ErrorResul
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Manifest::Kind;

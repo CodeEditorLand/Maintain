@@ -2,140 +2,113 @@
 //!
 //! ## Contract
 //!
-//! - Canonical ownership: the generic `Carrier`/`Container`/`Sort`/`Entity`/`Kind`/
-//!   `Link`/`Facet`/`Channel`/`Placeholder`/`Universe`/`Nest`/`Atom` concepts are
-//!   defined once in the domain-neutral Substrate core and re-exported by
+//! - Canonical ownership: the generic
+//!   `Carrier`/`Container`/`Sort`/`Entity`/`Kind`/
+//!   `Link`/`Facet`/`Channel`/`Placeholder`/`Universe`/`Nest`/`Atom` concepts
+//!   are defined once in the domain-neutral Substrate core and re-exported by
 //!   `Common::Notice`; one concept has exactly one owner.
-//! - Parallel roots and legacy shims fail closed: `SurfaceTaxonomy` (directory or
-//!   module), `Surface::Graph`, `Surface::Schema`, `Surface::Closure`, and any
-//!   definition of `NoticeCompat`, `NoticeEdge`, `NoticeNode`, `NoticeGap`,
+//! - Parallel roots and legacy shims fail closed: `SurfaceTaxonomy` (directory
+//!   or module), `Surface::Graph`, `Surface::Schema`, `Surface::Closure`, and
+//!   any definition of `NoticeCompat`, `NoticeEdge`, `NoticeNode`, `NoticeGap`,
 //!   `FacetDescriptor`, `TypedGraph`, `TypedNode` or `TypedEdge` outside the
-//!   canonical owner are rejected with the replacement owner named in the detail.
+//!   canonical owner are rejected with the replacement owner named in the
+//!   detail.
 //! - `Check_Ownership_Rows` enforces the typed ownership row laws: non-empty
-//!   concept/symbol, one owner per concept, a re-export from `Common::Notice`, no
-//!   parallel root and no legacy shim.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by the
-//!   generated VerificationMatrix coverage row `container-ownership`; the negative
-//!   control `NegativeControlRejectsParallelRootAndLegacyShim` lives in the module
-//!   tests.
+//!   concept/symbol, one owner per concept, a re-export from `Common::Notice`,
+//!   no parallel root and no legacy shim.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
+//!   the generated VerificationMatrix coverage row `container-ownership`; the
+//!   negative control `NegativeControlRejectsParallelRootAndLegacyShim` lives
+//!   in the module tests.
 //!
 //! ## Limits
 //!
-//! - Static source scan of canonical owner candidates and forbidden paths/symbols;
-//!   no compile, regeneration or runtime probe.
+//! - Static source scan of canonical owner candidates and forbidden
+//!   paths/symbols; no compile, regeneration or runtime probe.
 
 /// Canonical directories scanned for the Substrate core and Common re-exports.
-const Canonical_Roots:&[&str] =
+const Canonical_Roots: &[&str] =
 	&["Substrate", "Element/Common/Configuration/Source"];
 
 /// Forbidden legacy/parallel path tokens relative to the Land root.
-pub const Forbidden_Paths:&[&str] = &[
+pub const Forbidden_Paths: &[&str] = &[
 	"SurfaceTaxonomy",
-
 	"Surface/Graph.rs",
-
 	"Surface/Schema.rs",
-
 	"Surface/Closure.rs",
-
 	"Surface/Closure/",
-
 	"NoticeCompat",
-
 	"NoticeEdge",
-
 	"NoticeNode",
-
 	"NoticeGap",
-
 	"FacetDescriptor",
-
 	"TypedGraph",
-
 	"TypedNode",
-
 	"TypedEdge",
 ];
 
 /// Forbidden legacy/parallel symbol definitions outside the canonical owner.
-pub const Forbidden_Symbols:&[&str] = &[
+pub const Forbidden_Symbols: &[&str] = &[
 	"NoticeCompat",
-
 	"NoticeEdge",
-
 	"NoticeNode",
-
 	"NoticeGap",
-
 	"FacetDescriptor",
-
 	"TypedGraph",
-
 	"TypedNode",
-
 	"TypedEdge",
 ];
 
-/// Canonical Carrier/Container concepts that need one Substrate owner and a Common re-export.
-pub const Required_Concepts:&[&str] = &[
+/// Canonical Carrier/Container concepts that need one Substrate owner and a
+/// Common re-export.
+pub const Required_Concepts: &[&str] = &[
 	"Carrier",
-
 	"Container",
-
 	"Sort",
-
 	"Entity",
-
 	"Kind",
-
 	"Link",
-
 	"Facet",
-
 	"Channel",
-
 	"Placeholder",
-
 	"Universe",
-
 	"Nest",
-
 	"Atom",
 ];
 
 /// One concept ownership row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OwnershipRow {
-
 	/// Canonical concept or offending path/symbol label.
-	pub Concept:String,
+	pub Concept: String,
 
 	/// Owning file path; empty when no owner exists.
-	pub Owner:String,
+	pub Owner: String,
 
 	/// Canonical symbol name.
-	pub Symbol:String,
+	pub Symbol: String,
 
 	/// Whether the concept has a parallel root/shim.
-	pub Parallel_Root:bool,
+	pub Parallel_Root: bool,
 
 	/// Whether the concept is a legacy shim copy.
-	pub Legacy_Shim:bool,
+	pub Legacy_Shim: bool,
 
 	/// Whether `Common::Notice` re-exports the concept.
-	pub Reexported:bool,
+	pub Reexported: bool,
 }
 
 /// Enforces the one-owner and parallel-shim laws over typed rows.
-pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
+pub fn Check_Ownership_Rows(Rows: &[OwnershipRow]) -> Vec<String> {
+	let mut Errors: Vec<String> = Vec::new();
 
-	let mut Errors:Vec<String> = Vec::new();
-
-	let mut Seen:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut Seen: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Row in Rows {
 		if Row.Concept.trim().is_empty() || Row.Symbol.trim().is_empty() {
-			Errors.push(String::from("container-ownership: ownership row has an empty Concept or Symbol"));
+			Errors.push(String::from(
+				"container-ownership: ownership row has an empty Concept or Symbol",
+			));
 
 			continue;
 		}
@@ -159,7 +132,6 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 		if Row.Owner.trim().is_empty() {
 			Errors.push(format!(
 				"container-ownership: concept `{}` has no canonical owner",
-
 				Row.Concept
 			));
 		}
@@ -167,7 +139,6 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 		if !Row.Reexported {
 			Errors.push(format!(
 				"container-ownership: concept `{}` is not re-exported by Common::Notice",
-
 				Row.Concept
 			));
 		}
@@ -189,15 +160,13 @@ pub fn Check_Ownership_Rows(Rows:&[OwnershipRow]) -> Vec<String> {
 }
 
 /// Runs the one-owner and parallel-shim gates.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("container-ownership");
 
-	let Tree_Filter = |Relative:&str| {
+	let Tree_Filter = |Relative: &str| {
 		!Is_Test_Path(Relative)
-
 			&& (Relative.contains("Carrier")
 				|| Relative.contains("Container")
 				|| Relative.contains("Ontology")
@@ -206,7 +175,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				|| Relative.contains("Placeholder"))
 	};
 
-	let Files = match Read_Tree(&Root, &["Element", "Substrate"], &Tree_Filter) {
+	let Files = match Read_Tree(&Root, &["Element", "Substrate"], &Tree_Filter)
+	{
 		Ok(Files) => Files,
 
 		Err(Why) => {
@@ -216,7 +186,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	let mut Rows:Vec<OwnershipRow> = Vec::new();
+	let mut Rows: Vec<OwnershipRow> = Vec::new();
 
 	let Notice_Path = "Element/Common/Configuration/Source/Notice.rs";
 
@@ -226,7 +196,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.map(|Each| Each.Text.as_str())
 		.unwrap_or("");
 
-	let mut Reported_Paths:BBTreeSet<String> = BBTreeSet::new();
+	let mut Reported_Paths: BBTreeSet<String> = BBTreeSet::new();
 
 	for File in &Files {
 		if Is_Generated(&File.Text) {
@@ -234,14 +204,16 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 
 		for Token in Forbidden_Paths {
-			if File.Relative.contains(Token) && Reported_Paths.insert(File.Relative.clone()) {
+			if File.Relative.contains(Token)
+				&& Reported_Paths.insert(File.Relative.clone())
+			{
 				Rows.push(OwnershipRow {
-					Concept:format!("LegacyPath:{Token}"),
-					Owner:File.Relative.clone(),
-					Symbol:(*Token).to_string(),
-					Parallel_Root:true,
-					Legacy_Shim:true,
-					Reexported:true,
+					Concept: format!("LegacyPath:{Token}"),
+					Owner: File.Relative.clone(),
+					Symbol: (*Token).to_string(),
+					Parallel_Root: true,
+					Legacy_Shim: true,
+					Reexported: true,
 				});
 			}
 		}
@@ -249,24 +221,24 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Symbol in Forbidden_Symbols {
 			if Defines(&File.Text, Symbol) {
 				Rows.push(OwnershipRow {
-					Concept:format!("LegacySymbol:{Symbol}"),
-					Owner:File.Relative.clone(),
-					Symbol:(*Symbol).to_string(),
-					Parallel_Root:false,
-					Legacy_Shim:true,
-					Reexported:true,
+					Concept: format!("LegacySymbol:{Symbol}"),
+					Owner: File.Relative.clone(),
+					Symbol: (*Symbol).to_string(),
+					Parallel_Root: false,
+					Legacy_Shim: true,
+					Reexported: true,
 				});
 			}
 		}
 	}
 
-	let Substrate_Files:Vec<SourceFile> = Files
+	let Substrate_Files: Vec<SourceFile> = Files
 		.iter()
 		.filter(|Each| Each.Relative.starts_with("Substrate/"))
 		.cloned()
 		.collect();
 
-	let Common_Files:Vec<SourceFile> = Files
+	let Common_Files: Vec<SourceFile> = Files
 		.iter()
 		.filter(|Each| {
 			Each.Relative.starts_with("Element/Common/Configuration/Source/")
@@ -285,11 +257,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 			let Mut_Owners = Common_Owners;
 
 			Rows.push(OwnershipRow {
-				Concept:(*Concept).to_string(),
-				Owner:Mut_Owners.join(", "),
-				Symbol:(*Concept).to_string(),
-				Parallel_Root:false,
-				Legacy_Shim:!Mut_Owners.is_empty(),
+				Concept: (*Concept).to_string(),
+				Owner: Mut_Owners.join(", "),
+				Symbol: (*Concept).to_string(),
+				Parallel_Root: false,
+				Legacy_Shim: !Mut_Owners.is_empty(),
 				Reexported,
 			});
 
@@ -298,11 +270,11 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 		for Owner in &Owners {
 			Rows.push(OwnershipRow {
-				Concept:(*Concept).to_string(),
-				Owner:Owner.clone(),
-				Symbol:(*Concept).to_string(),
-				Parallel_Root:Owners.len() > 1 || !Common_Owners.is_empty(),
-				Legacy_Shim:!Common_Owners.is_empty(),
+				Concept: (*Concept).to_string(),
+				Owner: Owner.clone(),
+				Symbol: (*Concept).to_string(),
+				Parallel_Root: Owners.len() > 1 || !Common_Owners.is_empty(),
+				Legacy_Shim: !Common_Owners.is_empty(),
 				Reexported,
 			});
 		}
@@ -333,19 +305,19 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 mod Test {
 	use super::*;
 
-	fn Good(Concept:&str, Owner:&str) -> OwnershipRow {
+	fn Good(Concept: &str, Owner: &str) -> OwnershipRow {
 		OwnershipRow {
-			Concept:Concept.to_string(),
+			Concept: Concept.to_string(),
 
-			Owner:Owner.to_string(),
+			Owner: Owner.to_string(),
 
-			Symbol:Concept.to_string(),
+			Symbol: Concept.to_string(),
 
-			Parallel_Root:false,
+			Parallel_Root: false,
 
-			Legacy_Shim:false,
+			Legacy_Shim: false,
 
-			Reexported:true,
+			Reexported: true,
 		}
 	}
 
@@ -353,7 +325,6 @@ mod Test {
 	fn NegativeControlRejectsParallelRootAndLegacyShim() {
 		let Good_Rows = vec![
 			Good("Container", "Substrate/Carrier/Source/Container.rs"),
-
 			Good("Carrier", "Substrate/Carrier/Source/Carrier.rs"),
 		];
 
@@ -361,7 +332,10 @@ mod Test {
 
 		let mut Parallel = Good_Rows.clone();
 
-		Parallel.push(Good("Container", "Element/Common/Configuration/Source/Container.rs"));
+		Parallel.push(Good(
+			"Container",
+			"Element/Common/Configuration/Source/Container.rs",
+		));
 
 		assert!(!Check_Ownership_Rows(&Parallel).is_empty());
 
@@ -392,7 +366,6 @@ mod Test {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::ValidateModel::{Options, Report};
 
 use super::Container_Scan::{

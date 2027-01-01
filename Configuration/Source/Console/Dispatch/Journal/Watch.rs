@@ -11,13 +11,12 @@
 
 /// New store rows since the last watch.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rows = Store::Knowledge::Change::Read(&Path)?;
 
 	if Rows.len() <= *Watched {
@@ -26,7 +25,6 @@ pub(crate) fn Fn(
 		for Each in &Rows[*Watched..] {
 			println!(
 				"  {}  {}  {}  {}",
-
 				Each.At, Each.Path, Each.Predicate, Each.Verdict
 			);
 		}

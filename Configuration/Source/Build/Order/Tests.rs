@@ -5,20 +5,19 @@
 //! - Each test constructs the typed ownership rows directly (no filesystem or
 //!   `Target` writes) and checks one ordering, cycle or unowned-artifact rule.
 //! - `Stages_Derive_Export_And_Legacy_Order_From_Declarations`: Export/Legacy
-//!   stage order comes from declared selectors; Export includes
-//!   `extract-facts` (the Rest fact producer-scheduling stage) and `derive`.
+//!   stage order comes from declared selectors; Export includes `extract-facts`
+//!   (the Rest fact producer-scheduling stage) and `derive`.
 //! - `Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids`: Order's
 //!   procedure stage namespace never resolves through
 //!   `Build::Pipeline::Stage::From_ID`, and semantic `facts` stays owned by
 //!   `Build::Pipeline::Stage::Facts`.
 //! - `Producer_Stages_Match_Export_Build_Order_Stage_Ids`: producer nodes name
 //!   only Export build-order stages.
-//! - `Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles`: the
-//!   shared ordering helper breaks ties by priority then index and reports
-//!   cycles.
+//! - `Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles`: the shared
+//!   ordering helper breaks ties by priority then index and reports cycles.
 //! - `Build_Order_Source_Change_Affects_Order_Check_And_Dependents`: a changed
-//!   `Build/Order.rs` selects semantic `OrderCheck` plus transitive
-//!   dependents, not `RestInspectFact` or Order procedure stage ids.
+//!   `Build/Order.rs` selects semantic `OrderCheck` plus transitive dependents,
+//!   not `RestInspectFact` or Order procedure stage ids.
 //!
 //! ## Limits
 //!
@@ -26,100 +25,96 @@
 //!   driver hook and `Ownership::Tests`.
 
 fn Producer_Row(
-	ID:&str,
+	ID: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Inputs:&[&str],
+	Inputs: &[&str],
 
-	Outputs:&[&str],
+	Outputs: &[&str],
 ) -> Producer {
-
 	Producer {
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Kind:String::from("Generator"),
+		Kind: String::from("Generator"),
 
-		Owner:Owner.to_string(),
+		Owner: Owner.to_string(),
 
-		Crate:format!("Library{Owner}"),
+		Crate: format!("Library{Owner}"),
 
-		Producer:String::from("Test Producer"),
+		Producer: String::from("Test Producer"),
 
-		Source:String::from("Element/Maintain/Configuration/Source/Test.rs"),
+		Source: String::from("Element/Maintain/Configuration/Source/Test.rs"),
 
-		Version:String::from("1"),
+		Version: String::from("1"),
 
-		Schema:String::from("Land.Test/1"),
+		Schema: String::from("Land.Test/1"),
 
-		Certificate:String::new(),
+		Certificate: String::new(),
 
-		Gate:String::from("Test"),
+		Gate: String::from("Test"),
 
-		Regen:String::from("test"),
+		Regen: String::from("test"),
 
-		Policy:String::from("CheckedIn"),
+		Policy: String::from("CheckedIn"),
 
-		Inputs:Inputs.iter().map(|Each| Each.to_string()).collect(),
+		Inputs: Inputs.iter().map(|Each| Each.to_string()).collect(),
 
-		Outputs:Outputs.iter().map(|Each| Each.to_string()).collect(),
+		Outputs: Outputs.iter().map(|Each| Each.to_string()).collect(),
 	}
 }
 
-fn Artifact_Row(Path:&str, Declared:bool) -> Artifact {
-
+fn Artifact_Row(Path: &str, Declared: bool) -> Artifact {
 	Artifact {
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Kind:String::from(if Declared { "File" } else { "Unowned" }),
+		Kind: String::from(if Declared { "File" } else { "Unowned" }),
 
-		Owner:String::new(),
+		Owner: String::new(),
 
-		Crate:String::new(),
+		Crate: String::new(),
 
-		Host:String::from("Sky"),
+		Host: String::from("Sky"),
 
-		Producer:String::new(),
+		Producer: String::new(),
 
-		Consumers:Vec::new(),
+		Consumers: Vec::new(),
 
-		Storage:String::from("CheckedIn"),
+		Storage: String::from("CheckedIn"),
 
-		Format:String::from("TypedTypeScript"),
+		Format: String::from("TypedTypeScript"),
 
-		Freshness:String::from("none"),
+		Freshness: String::from("none"),
 
-		Certificate:String::new(),
+		Certificate: String::new(),
 
-		Gate:String::new(),
+		Gate: String::new(),
 
 		Declared,
 
-		Exists:true,
+		Exists: true,
 	}
 }
 
-fn Map_Of(Producers:Vec<Producer>, Artifacts:Vec<Artifact>) -> Map {
-
+fn Map_Of(Producers: Vec<Producer>, Artifacts: Vec<Artifact>) -> Map {
 	Map {
-		Schema:String::from("Land.Ownership/1"),
+		Schema: String::from("Land.Ownership/1"),
 
-		Generator:String::from("Test Ownership"),
+		Generator: String::from("Test Ownership"),
 
 		Producers,
 
 		Artifacts,
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	}
 }
 
 #[test]
 fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
-
 	let Legacy = Stages(Pipeline::Legacy, None).unwrap();
 
-	let Legacy_IDs:Vec<&str> =
+	let Legacy_IDs: Vec<&str> =
 		Legacy.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert_eq!(Legacy_IDs, vec!["prepare", "execute", "size", "package"]);
@@ -132,16 +127,21 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 
 	let Export = Stages(Pipeline::Export, None).unwrap();
 
-	let Export_IDs:Vec<&str> =
+	let Export_IDs: Vec<&str> =
 		Export.iter().map(|Each| Each.ID.as_str()).collect();
 
 	assert_eq!(
 		Export_IDs,
-
 		vec![
-			"resolve", "extract-facts", "derive", "compile", "stage", "build",
-
-			"package", "verify", "settle",
+			"resolve",
+			"extract-facts",
+			"derive",
+			"compile",
+			"stage",
+			"build",
+			"package",
+			"verify",
+			"settle",
 		]
 	);
 
@@ -154,44 +154,30 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 
 #[test]
 fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"B",
-
 				"Maintain",
-
 				&["Element/Sky/Source/Generated/X.ts"],
-
 				&["Element/Sky/Source/Generated/Y.ts"],
 			),
-
 			Producer_Row(
 				"A",
-
 				"Maintain",
-
 				&["Element/Maintain/Configuration/Source/Registry.rs"],
-
 				&["Element/Sky/Source/Generated/X.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Provenance",
-
 				"Maintain",
-
 				&[
 					"Element/Maintain/Configuration/Source/Registry.rs",
-
 					"Element/Maintain/Configuration/Source/Provenance",
 				],
-
 				&[],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -209,19 +195,16 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 
 	assert!(Rank_B < Rank_P);
 
-	let Preferred:Vec<String> = ["B", "A", "Maintain.Provenance"]
+	let Preferred: Vec<String> = ["B", "A", "Maintain.Provenance"]
 		.iter()
 		.map(|Each| Each.to_string())
 		.collect();
 
 	assert_eq!(
 		Sort_Producers(&Graph, &Preferred),
-
 		vec![
 			String::from("A"),
-
 			String::from("B"),
-
 			String::from("Maintain.Provenance"),
 		]
 	);
@@ -229,30 +212,21 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 
 #[test]
 fn Build_Maps_Facts_And_Derive_Producers_To_Stages() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Rest.Fact.TauriConfig",
-
 				"Rest",
-
 				&["Element/Mountain/tauri.conf.json"],
-
 				&["Target/Knowledge.redb"],
 			),
-
 			Producer_Row(
 				"Maintain.Codegen.Product",
-
 				"Maintain",
-
 				&["Element/Sky/Public/product.json"],
-
 				&["Element/Sky/Public/product.json"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -273,30 +247,21 @@ fn Build_Maps_Facts_And_Derive_Producers_To_Stages() {
 
 #[test]
 fn Check_Refuses_Producer_Cycle() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Maintain.Test.A",
-
 				"Maintain",
-
 				&["Element/Sky/Source/Generated/B.ts"],
-
 				&["Element/Sky/Source/Generated/A.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.B",
-
 				"Maintain",
-
 				&["Element/Sky/Source/Generated/A.ts"],
-
 				&["Element/Sky/Source/Generated/B.ts"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -311,33 +276,21 @@ fn Check_Refuses_Producer_Cycle() {
 
 #[test]
 fn Redb_Row_Kind_Outputs_Do_Not_Satisfy_Whole_Store_Inputs() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Maintain.Test.EffectClaims",
-
 				"Maintain",
-
 				&["Target/Knowledge.redb"],
-
-				&[
-				],
+				&[],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Implementation",
-
 				"Maintain",
-
-				&[
-					"Target/Knowledge.redb",
-				],
-
+				&["Target/Knowledge.redb"],
 				&["Target/Knowledge.redb#DerivedImplementationState"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -345,9 +298,7 @@ fn Redb_Row_Kind_Outputs_Do_Not_Satisfy_Whole_Store_Inputs() {
 
 	assert!(
 		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
-
 		"derived row output must not satisfy a whole-store input: {:?}",
-
 		Graph.Findings
 	);
 
@@ -368,46 +319,32 @@ fn Redb_Row_Kind_Outputs_Do_Not_Satisfy_Whole_Store_Inputs() {
 
 #[test]
 fn Redb_Row_Kind_Inputs_Match_Same_Kind_And_Whole_Store_Producers() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Maintain.Test.Facts",
-
 				"Rest",
-
 				&["Element/Sky/Public/product.json"],
-
 				&["Target/Knowledge.redb"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Protocol",
-
 				"Maintain",
-
 				&["Target/Knowledge.redb#Upstream.VSCodeProtocol"],
-
 				&["Target/Knowledge.redb#DerivedMainThreadProtocol"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Adapters",
-
 				"Maintain",
-
 				&[
 					"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-
 					"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				],
-
 				&[
 					"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
 				],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -415,9 +352,7 @@ fn Redb_Row_Kind_Inputs_Match_Same_Kind_And_Whole_Store_Producers() {
 
 	assert!(
 		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
-
 		"row-kind inputs must resolve to their owners: {:?}",
-
 		Graph.Findings
 	);
 
@@ -437,18 +372,13 @@ fn Redb_Row_Kind_Inputs_Match_Same_Kind_And_Whole_Store_Producers() {
 
 #[test]
 fn Check_Refuses_Unowned_Generated_Input() {
-
 	let Map = Map_Of(
 		vec![Producer_Row(
 			"Maintain.Test.Writer",
-
 			"Maintain",
-
 			&["Element/Sky/Source/Generated/Unowned.ts"],
-
 			&["Element/Sky/Source/Generated/Owned.ts"],
 		)],
-
 		Vec::new(),
 	);
 
@@ -464,19 +394,16 @@ fn Check_Refuses_Unowned_Generated_Input() {
 
 	assert!(
 		Error.contains("Element/Sky/Source/Generated/Unowned.ts"),
-
 		"{Error}"
 	);
 }
 
 #[test]
 fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
-
 	let Path = "Element/Rest/Generated/Fact/manifest.json";
 
 	let Map = Map_Of(
 		vec![Producer_Row("Maintain.RestFacts", "Maintain", &[Path], &[])],
-
 		vec![Artifact_Row(Path, false)],
 	);
 
@@ -493,7 +420,6 @@ fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
 
 #[test]
 fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
-
 	let Path = "Element/Synthetic/Shared.json";
 
 	let Allowlist = vec![String::from(Path)];
@@ -502,25 +428,17 @@ fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
 		vec![
 			Producer_Row(
 				"Maintain.Test.Identity",
-
 				"Maintain",
-
 				&[Path, "Element/Sky/Public/product.json"],
-
 				&[Path, "Element/Common/TypeScript/Generated/BuildInfo.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Tauri",
-
 				"Maintain",
-
 				&[Path, "Element/Mountain/Cargo.toml"],
-
 				&[Path, "Element/Sky/Target/Static/Application"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -528,9 +446,7 @@ fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
 
 	assert!(
 		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
-
 		"allowlisted duplicate-producer read-write path must not create a cycle: {:?}",
-
 		Graph.Findings
 	);
 
@@ -546,20 +462,16 @@ fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
 		!Graph.Dependencies.iter().any(|Each| {
 			(Each.From == "Maintain.Test.Identity"
 				&& Each.To == "Maintain.Test.Tauri")
-
 				|| (Each.From == "Maintain.Test.Tauri"
 					&& Each.To == "Maintain.Test.Identity")
 		}),
-
 		"{:?}",
-
 		Graph.Dependencies
 	);
 }
 
 #[test]
 fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
-
 	let Path = "Element/Synthetic/Shared.json";
 
 	let Allowlist = vec![String::from(Path)];
@@ -568,35 +480,23 @@ fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
 		vec![
 			Producer_Row(
 				"Maintain.Test.Identity",
-
 				"Maintain",
-
 				&[Path],
-
 				&[Path, "Element/Common/TypeScript/Generated/BuildInfo.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Tauri",
-
 				"Maintain",
-
 				&[Path],
-
 				&[Path, "Element/Sky/Target/Static/Application"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Reader",
-
 				"Maintain",
-
 				&[Path],
-
 				&["Element/Mountain/Configuration/Generated/Reader.rs"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -604,9 +504,7 @@ fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
 
 	assert!(
 		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
-
 		"{:?}",
-
 		Graph.Findings
 	);
 
@@ -625,16 +523,13 @@ fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
 
 #[test]
 fn Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles() {
-
 	let Path = "Element/Sky/Source/Generated/Shared.ts";
 
 	let Map = Map_Of(
 		vec![
 			Producer_Row("Maintain.Test.A", "Maintain", &[Path], &[Path]),
-
 			Producer_Row("Maintain.Test.B", "Maintain", &[Path], &[Path]),
 		],
-
 		Vec::new(),
 	);
 
@@ -649,32 +544,23 @@ fn Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles() {
 
 #[test]
 fn Duplicate_Producers_Of_Tauri_Config_Are_Refused() {
-
 	let Path = "Element/Mountain/tauri.conf.json";
 
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Maintain.Test.Identity",
-
 				"Maintain",
-
 				&[Path, "Element/Sky/Public/product.json"],
-
 				&[Path, "Element/Common/TypeScript/Generated/BuildInfo.ts"],
 			),
-
 			Producer_Row(
 				"Maintain.Test.Tauri",
-
 				"Maintain",
-
 				&[Path, "Element/Mountain/Cargo.toml"],
-
 				&[Path, "Element/Sky/Target/Static/Application"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -686,9 +572,7 @@ fn Duplicate_Producers_Of_Tauri_Config_Are_Refused() {
 				&& Each.Blocking
 				&& Each.Layer == "Producer"
 		}),
-
 		"two producers of the tracked Tauri config must be refused: {:?}",
-
 		Graph.Findings
 	);
 
@@ -699,7 +583,6 @@ fn Duplicate_Producers_Of_Tauri_Config_Are_Refused() {
 
 #[test]
 fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
-
 	let Pipeline_Stages = crate::Build::Pipeline::Stage::All();
 
 	for Procedure in Pipeline::All() {
@@ -710,17 +593,15 @@ fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
 		for Stage in &Stages {
 			assert!(
 				crate::Build::Pipeline::Stage::From_ID(&Stage.ID).is_none(),
-
 				"build-order stage {} must not resolve as a semantic pipeline stage id",
-
 				Stage.ID
 			);
 
 			assert!(
-				!Pipeline_Stages.iter().any(|Each| Each.ID() == Stage.ID.as_str()),
-
+				!Pipeline_Stages
+					.iter()
+					.any(|Each| Each.ID() == Stage.ID.as_str()),
 				"build-order stage {} must not equal a semantic pipeline stage id",
-
 				Stage.ID
 			);
 		}
@@ -730,48 +611,36 @@ fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
 
 	assert_eq!(
 		crate::Build::Pipeline::Stage::From_ID("facts"),
-
 		Some(crate::Build::Pipeline::Stage::Facts)
 	);
 
-	assert_eq!(
-		crate::Build::Pipeline::Stage::From_ID("extract-facts"),
+	assert_eq!(crate::Build::Pipeline::Stage::From_ID("extract-facts"), None);
 
-		None
+	assert!(
+		Stages(Pipeline::Export, None)
+			.unwrap()
+			.iter()
+			.any(|Each| Each.ID == "extract-facts")
 	);
-
-	assert!(Stages(Pipeline::Export, None)
-		.unwrap()
-		.iter()
-		.any(|Each| Each.ID == "extract-facts"));
 }
 
 #[test]
 fn Producer_Stages_Match_Export_Build_Order_Stage_Ids() {
-
 	let Map = Map_Of(
 		vec![
 			Producer_Row(
 				"Rest.Fact.Test",
-
 				"Rest",
-
 				&["Element/Sky/Public/product.json"],
-
 				&["Target/Knowledge.redb"],
 			),
-
 			Producer_Row(
 				"Maintain.Codegen.Test",
-
 				"Maintain",
-
 				&["Element/Sky/Public/product.json"],
-
 				&["Element/Sky/Public/product.json"],
 			),
 		],
-
 		Vec::new(),
 	);
 
@@ -779,16 +648,13 @@ fn Producer_Stages_Match_Export_Build_Order_Stage_Ids() {
 
 	let Export = Graph.Stage_Order(Pipeline::Export);
 
-	let IDs:Vec<&str> = Export.iter().map(|Each| Each.ID.as_str()).collect();
+	let IDs: Vec<&str> = Export.iter().map(|Each| Each.ID.as_str()).collect();
 
 	for Node in &Graph.Producers {
 		assert!(
 			IDs.contains(&Node.Stage.as_str()),
-
 			"producer {} stage {} must be an Export build-order stage",
-
 			Node.ID,
-
 			Node.Stage
 		);
 	}
@@ -812,7 +678,6 @@ fn Producer_Stages_Match_Export_Build_Order_Stage_Ids() {
 
 #[test]
 fn Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles() {
-
 	let (Ordered, Cyclic) =
 		super::Topological_Order(&[vec![], vec![0], vec![]], &[2, 1, 0]);
 
@@ -830,10 +695,8 @@ fn Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles() {
 
 #[test]
 fn Build_Order_Source_Change_Affects_Order_Check_And_Dependents() {
-
 	let Affected = crate::Build::Pipeline::Affected(
 		std::path::Path::new("."),
-
 		&[String::from("Element/Maintain/Configuration/Source/Build/Order.rs")],
 	)
 	.expect("affected order check");
@@ -842,13 +705,11 @@ fn Build_Order_Source_Change_Affects_Order_Check_And_Dependents() {
 
 	assert!(Affected.contains(&crate::Build::Pipeline::Stage::Facts));
 
-	assert!(!Affected.contains(&crate::Build::Pipeline::Stage::RestInspectFact));
-
-	assert_eq!(
-		crate::Build::Pipeline::Stage::From_ID("extract-facts"),
-
-		None
+	assert!(
+		!Affected.contains(&crate::Build::Pipeline::Stage::RestInspectFact)
 	);
+
+	assert_eq!(crate::Build::Pipeline::Stage::From_ID("extract-facts"), None);
 
 	for (Index, Node) in Affected.iter().enumerate() {
 		for Dep in Node.Dependencies() {
@@ -860,9 +721,4 @@ fn Build_Order_Source_Change_Affects_Order_Check_And_Dependents() {
 }
 
 use super::*;
-
-use crate::Ownership::Model::{
-	Artifact,
-	Map,
-	Producer,
-};
+use crate::Ownership::Model::{Artifact, Map, Producer};

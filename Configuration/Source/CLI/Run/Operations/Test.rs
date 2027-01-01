@@ -31,9 +31,9 @@
 //!   `Performance::Metrics` report through `Test::Impact::Emit_Metrics`
 //!   (`Performance::Metrics::Emit_Verification`) with selection counts from
 //!   `Performance::Metrics::Selection::For_Request` (Select counts plus Impact
-//!   closure counts); a metrics write failure is
-//!   printed and never fails the test verdict, and a failed suite run still
-//!   persists its telemetry with a failed summary.
+//!   closure counts); a metrics write failure is printed and never fails the
+//!   test verdict, and a failed suite run still persists its telemetry with a
+//!   failed summary.
 //! - `Scenario_Argument` entries are `Key=Value` context overrides; an entry
 //!   without `=` is refused.
 //!
@@ -44,39 +44,38 @@
 
 /// Run the crate's tests, scan built output for telemetry, or run a scenario.
 pub fn Fn(
-	Check:bool,
+	Check: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Telemetry:bool,
+	Telemetry: bool,
 
-	Target:Vec<String>,
+	Target: Vec<String>,
 
-	Scenario:Option<String>,
+	Scenario: Option<String>,
 
-	Scenario_Schema:bool,
+	Scenario_Schema: bool,
 
-	Output:Option<std::path::PathBuf>,
+	Output: Option<std::path::PathBuf>,
 
-	Scenario_Argument:Vec<String>,
+	Scenario_Argument: Vec<String>,
 
-	Changed:bool,
+	Changed: bool,
 
-	Affected:Vec<String>,
+	Affected: Vec<String>,
 
-	Owner:Vec<String>,
+	Owner: Vec<String>,
 
-	Generator:Vec<String>,
+	Generator: Vec<String>,
 
-	Shard:Vec<String>,
+	Shard: Vec<String>,
 
-	Full:bool,
+	Full: bool,
 
-	Release:bool,
+	Release: bool,
 
-	Plan:bool,
+	Plan: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Scenario_Schema || Scenario.is_some() {
@@ -94,17 +93,11 @@ pub fn Fn(
 
 		let Outcome = ::Scenario::Command::Fn(
 			&LandRoot,
-
 			Scenario.as_deref(),
-
 			Scenario_Schema,
-
 			Output.as_deref(),
-
 			DryRun,
-
 			&Overrides,
-
 			Full || Release,
 		);
 
@@ -112,11 +105,8 @@ pub fn Fn(
 			if !Full && !Release {
 				let Pruned = crate::Test::Cache::Prune(
 					&LandRoot,
-
 					"Maintain.Test",
-
 					None,
-
 					crate::Test::Cache::Maximum_Entries,
 				);
 
@@ -126,22 +116,18 @@ pub fn Fn(
 			}
 
 			let Selection =
-				crate::Performance::Metrics::Selection::Full_With_Impact(&LandRoot);
+				crate::Performance::Metrics::Selection::Full_With_Impact(
+					&LandRoot,
+				);
 
 			if let Err(Why) =
 				crate::Performance::Metrics::Emit_Verification_With_Bypass(
 					&LandRoot,
-
 					Selection,
-
 					None,
-
 					None,
-
 					Full || Release,
-				)
-
-			{
+				) {
 				println!("  metrics\tunavailable\t{Why}");
 			}
 		}
@@ -155,13 +141,9 @@ pub fn Fn(
 
 	let Selection = Changed
 		|| !Affected.is_empty()
-
 		|| !Owner.is_empty()
-
 		|| !Generator.is_empty()
-
 		|| !Shard.is_empty()
-
 		|| Full
 		|| Release
 		|| Plan;
@@ -175,13 +157,13 @@ pub fn Fn(
 
 		Affected,
 
-		Changed_Files:None,
+		Changed_Files: None,
 
-		Owners:Owner,
+		Owners: Owner,
 
-		Generators:Generator,
+		Generators: Generator,
 
-		Shards:Shard,
+		Shards: Shard,
 
 		Full,
 
@@ -203,47 +185,42 @@ pub fn Fn(
 		let Report_Summary = match &Outcome {
 			Ok(Each) => *Each,
 
-			Err(_) => crate::Test::Impact::Summary {
-				Selected:Selected.Suites.len(),
+			Err(_) => {
+				crate::Test::Impact::Summary {
+					Selected: Selected.Suites.len(),
 
-				Passed:0,
+					Passed: 0,
 
-				Cached:0,
+					Cached: 0,
 
-				Failed:1,
+					Failed: 1,
+				}
 			},
 		};
 
 		let Select_Request = crate::Validate::Select::Request {
-			Changed:Request.Changed && Request.Changed_Files.is_none(),
+			Changed: Request.Changed && Request.Changed_Files.is_none(),
 
-			Affected:Request.Affected.clone(),
+			Affected: Request.Affected.clone(),
 
-			Owners:Request.Owners.clone(),
+			Owners: Request.Owners.clone(),
 
-			Generators:Request.Generators.clone(),
+			Generators: Request.Generators.clone(),
 
-			Shards:Request.Shards.clone(),
+			Shards: Request.Shards.clone(),
 		};
 
-		let Selection =
-			crate::Performance::Metrics::Selection::For_Request(
-				&LandRoot,
-
-				&Select_Request,
-			);
+		let Selection = crate::Performance::Metrics::Selection::For_Request(
+			&LandRoot,
+			&Select_Request,
+		);
 
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			&LandRoot,
-
 			Selection,
-
 			&Selected,
-
 			&Report_Summary,
-
 			Release,
-
 			Some(crate::Test::Shard::Workers()),
 		) {
 			println!("  metrics\tunavailable\t{Why}");
@@ -254,7 +231,6 @@ pub fn Fn(
 
 	println!(
 		"test-impact\tsuites={}\tpassed={}\tcached={}\tfailed={}",
-
 		Summary.Selected, Summary.Passed, Summary.Cached, Summary.Failed
 	);
 
@@ -262,7 +238,5 @@ pub fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Root;

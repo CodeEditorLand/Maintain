@@ -17,20 +17,28 @@
 //!   defaults.
 
 /// Resolve the feature flags one profile contributes.
-pub fn Fn(Config:&MaintainConfigurationRow, Name:&str) -> BBTreeMap<String, bool> {
-
-	let mut Flags:BBTreeMap<String, bool> = match &Config.Features {
-		Some(Declared) => Declared
-			.iter()
-			.map(|(Key, Value)| (Key.clone(), Value.Default.unwrap_or(false)))
-			.collect(),
+pub fn Fn(
+	Config: &MaintainConfigurationRow,
+	Name: &str,
+) -> BBTreeMap<String, bool> {
+	let mut Flags: BBTreeMap<String, bool> = match &Config.Features {
+		Some(Declared) => {
+			Declared
+				.iter()
+				.map(|(Key, Value)| {
+					(Key.clone(), Value.Default.unwrap_or(false))
+				})
+				.collect()
+		},
 
 		None => BBTreeMap::new(),
 	};
 
 	if let Some(Found) = Config.Profiles.get(Name) {
 		if let Some(Values) = &Found.Features {
-			Flags.extend(Values.iter().map(|(Key, Value)| (Key.clone(), *Value)));
+			Flags.extend(
+				Values.iter().map(|(Key, Value)| (Key.clone(), *Value)),
+			);
 		}
 	}
 

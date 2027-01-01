@@ -17,8 +17,11 @@
 //! - Writes only the provenance manifest; each generator owns its artifacts.
 
 /// Write or verify the generated-artifact provenance manifest.
-pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Root: Option<std::path::PathBuf>,
+	Check: bool,
+	JSON: bool,
+) -> ErrorResultType<()> {
 	let Root = match Root {
 		Some(Each) => {
 			if Each.is_absolute() {
@@ -39,28 +42,24 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> ErrorResult
 	if JSON {
 		let Value = crate::Provenance::Report::JSON(
 			&Outcome.Findings,
-
 			Groups,
-
 			Outcome.Changed,
 		);
 
 		let Text = serde_json::to_string_pretty(&Value).map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 		println!("{Text}");
 	} else {
 		print!(
 			"{}",
-
 			crate::Provenance::Report::Text(
 				&Outcome.Findings,
-
 				Groups,
-
 				Outcome.Changed,
-
 				Check,
 			)
 		);
@@ -74,5 +73,4 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> ErrorResult
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

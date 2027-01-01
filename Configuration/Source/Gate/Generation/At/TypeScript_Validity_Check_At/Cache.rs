@@ -4,11 +4,12 @@
 //!
 //! - `Namespace` / `Stage`: the shared verification outcome ledger slot
 //!   (`maintain-typescript-validity` / `TypeScriptValidity`) used through
-//!   `crate::Validate::Incremental::{Identity_From_Digests, Probe, Record}` and the
-//!   existing `Hosted::Stage::Cache` manager; no parallel cache exists.
+//!   `crate::Validate::Incremental::{Identity_From_Digests, Probe, Record}` and
+//!   the existing `Hosted::Stage::Cache` manager; no parallel cache exists.
 //! - `Generator()`: the tsrs gate identity
-//!   `tsrs@<Syntactic::TypeScript::Oxc::Tsrs::Core::version()>:TypeCheck::Gate:<Schema>`,
-//!   so a tsrs compiler version or gate configuration change changes the key.
+//!   `tsrs@<Syntactic::TypeScript::Oxc::Tsrs::Core::version()>:TypeCheck::Gate:
+//!   <Schema>`, so a tsrs compiler version or gate configuration change changes
+//!   the key.
 //! - `Arguments`: the exact virtual compiler argument set of
 //!   `Syntactic::TypeScript::Validate::Gate` (`--noEmit --pretty false
 //!   --skipLibCheck --target esnext --module esnext --moduleResolution bundler
@@ -27,11 +28,11 @@
 //! - `Identity(LandRoot, File, Content_Digest)`: the semantic verification
 //!   identity with input = file content SHA-256, owner =
 //!   `Syntactic::TypeScript::Validate::Gate`, generator = `Generator()` and
-//!   configuration = `Configuration_Digest`; no modification time, file size
-//!   or host path enters the key.
-//! - `Probe` / `Record`: `crate::Validate::Incremental::Probe` and `Record` for one
-//!   file pass outcome; a hit requires the exact marker identity and canonical
-//!   pass row, a failed outcome is never recorded.
+//!   configuration = `Configuration_Digest`; no modification time, file size or
+//!   host path enters the key.
+//! - `Probe` / `Record`: `crate::Validate::Incremental::Probe` and `Record` for
+//!   one file pass outcome; a hit requires the exact marker identity and
+//!   canonical pass row, a failed outcome is never recorded.
 //! - `Invalidate(LandRoot, File, Content_Digest)`: evicts the recorded pass
 //!   marker for the identity through `Hosted::Stage::Cache::Manager::Evict`
 //!   when a recheck fails, so a stale pass can never mask a failure.
@@ -47,51 +48,51 @@
 //!
 //! - The key covers the generated file content, the effective tsrs gate
 //!   arguments/version and the nearest tsconfig; imported sibling files are
-//!   resolved by the compiler from the real filesystem and are not part of
-//!   the key, so a forced/full recheck is the way to revalidate after an
-//!   external import change.
+//!   resolved by the compiler from the real filesystem and are not part of the
+//!   key, so a forced/full recheck is the way to revalidate after an external
+//!   import change.
 //! - The tsconfig digest is conservative because `TypeCheck::Gate` passes
 //!   `--ignoreConfig`; a tsconfig edit invalidates the marker and reruns tsrs.
 
 /// Shared verification outcome ledger namespace of the per-file cache.
-pub const Namespace:&str = "maintain-typescript-validity";
+pub const Namespace: &str = "maintain-typescript-validity";
 
 /// Verification stage name used for the virtual pass outcome rows.
-pub const Stage:&str = "TypeScriptValidity";
+pub const Stage: &str = "TypeScriptValidity";
 
 /// Semantic owner identity folded into the verification identity.
-pub const Owner:&str = "Syntactic::TypeScript::Validate::Gate";
+pub const Owner: &str = "Syntactic::TypeScript::Validate::Gate";
 
 /// Schema tag of the per-file tsrs cache configuration.
-pub const Schema:&str = "land.typescript-validity/1";
+pub const Schema: &str = "land.typescript-validity/1";
 
-/// Exact virtual compiler argument set of `Syntactic::TypeScript::Validate::Gate`.
-pub const Arguments:&str = "--noEmit --pretty false --skipLibCheck --target esnext --module esnext --moduleResolution bundler --jsx preserve --ignoreConfig";
+/// Exact virtual compiler argument set of
+/// `Syntactic::TypeScript::Validate::Gate`.
+pub const Arguments: &str = "--noEmit --pretty false --skipLibCheck --target esnext --module esnext --moduleResolution bundler --jsx preserve --ignoreConfig";
 
 /// Environment variable forcing a full per-file tsrs recheck.
-pub const Recheck_Environment:&str = "LAND_TYPESCRIPT_VALIDITY_RECHECK";
+pub const Recheck_Environment: &str = "LAND_TYPESCRIPT_VALIDITY_RECHECK";
 
 /// Generator identity of the tsrs gate check.
 pub fn Generator() -> String {
-
 	format!(
 		"tsrs@{}:TypeCheck::Gate:{}",
-
 		Syntactic::TypeScript::Oxc::Tsrs::Core::version(),
-
 		Schema
 	)
 }
 
 /// Whether an explicit release/full recheck was requested.
 pub fn Force_Recheck() -> bool {
-
 	Hosted::Environment::Read::Boolean(Recheck_Environment, false)
 }
 
-/// Digest of the nearest `tsconfig.json` from the file directory up to `LandRoot`.
-pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
-
+/// Digest of the nearest `tsconfig.json` from the file directory up to
+/// `LandRoot`.
+pub fn Tsconfig_Digest(
+	LandRoot: &std::path::Path,
+	File: &std::path::Path,
+) -> String {
 	let mut Current = File.parent();
 
 	while let Some(Dir) = Current {
@@ -101,16 +102,16 @@ pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> Stri
 			if let Ok((Digest, _)) = Hosted::Digest::Stream::Read(&Candidate) {
 				let Relative = Candidate
 					.strip_prefix(LandRoot)
-					.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+					.map(|Each| {
+						Hosted::Path::Slash::Fn(&Each.to_string_lossy())
+					})
 					.unwrap_or_else(|_| {
 						Hosted::Path::Slash::Fn(&Candidate.to_string_lossy())
 					});
 
 				return Hosted::Stage::Digest_Parts(&[
 					"tsconfig",
-
 					Relative.as_str(),
-
 					Digest.as_str(),
 				]);
 			}
@@ -127,21 +128,20 @@ pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> Stri
 }
 
 /// Configuration digest of one generated file's tsrs check.
-pub fn Configuration_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
-
+pub fn Configuration_Digest(
+	LandRoot: &std::path::Path,
+	File: &std::path::Path,
+) -> String {
 	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	let Tsconfig = Tsconfig_Digest(LandRoot, File);
 
 	let Version = Syntactic::TypeScript::Oxc::Tsrs::Core::version();
 
-	let Pairs:[(&str, &str); 4] = [
+	let Pairs: [(&str, &str); 4] = [
 		("tsrs", Version),
-
 		("tsconfig", Tsconfig.as_str()),
-
 		("arguments", Arguments),
-
 		("schema", Schema),
 	];
 
@@ -150,28 +150,21 @@ pub fn Configuration_Digest(LandRoot:&std::path::Path, File:&std::path::Path) ->
 
 /// Semantic verification identity of one generated file.
 pub fn Identity(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Content_Digest:&str,
+	Content_Digest: &str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
-
 	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	crate::Validate::Incremental::Identity_From_Digests(
 		Namespace,
-
 		Stage,
-
 		&Name,
-
 		Content_Digest,
-
 		Owner,
-
 		&Generator(),
-
 		&Configuration_Digest(LandRoot, File),
 	)
 }
@@ -179,26 +172,25 @@ pub fn Identity(
 /// Probe the recorded pass outcome of one generated file; a forced recheck or
 /// a full/release bypass scope reports an uncached miss.
 pub fn Probe(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Content_Digest:&str,
+	Content_Digest: &str,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
-
 	if Force_Recheck() {
 		return Ok(Hosted::Stage::Cache::Probe::Miss {
-			Cache:Hosted::Stage::Cache_Status::Uncached,
+			Cache: Hosted::Stage::Cache_Status::Uncached,
 
-			Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+			Why: Hosted::Stage::Why_Rebuilt::Always_Run,
 		});
 	}
 
 	if crate::Validate::Incremental::Bypass_Active() {
 		return Ok(Hosted::Stage::Cache::Probe::Miss {
-			Cache:Hosted::Stage::Cache_Status::Uncached,
+			Cache: Hosted::Stage::Cache_Status::Uncached,
 
-			Why:Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+			Why: Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 		});
 	}
 
@@ -206,20 +198,17 @@ pub fn Probe(
 
 	let Identity = Identity(LandRoot, File, Content_Digest)?;
 
-	Ok(crate::Validate::Incremental::Probe(
-		LandRoot, &Identity, Stage, &Name,
-	))
+	Ok(crate::Validate::Incremental::Probe(LandRoot, &Identity, Stage, &Name))
 }
 
 /// Record a passing tsrs outcome of one generated file.
 pub fn Record(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Content_Digest:&str,
+	Content_Digest: &str,
 ) -> bool {
-
 	if crate::Validate::Incremental::Bypass_Active() {
 		return false;
 	}
@@ -235,13 +224,12 @@ pub fn Record(
 
 /// Evict a recorded pass outcome when a recheck fails.
 pub fn Invalidate(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 
-	Content_Digest:&str,
+	Content_Digest: &str,
 ) -> bool {
-
 	let Ok(Identity) = Identity(LandRoot, File, Content_Digest) else {
 		return false;
 	};
@@ -252,7 +240,6 @@ pub fn Invalidate(
 
 	matches!(
 		Hosted::Stage::Cache::Manager_Of(LandRoot).Evict(&Key),
-
 		Hosted::Cache::Manager::Evict::Removed
 			| Hosted::Cache::Manager::Evict::Absent
 	)
@@ -260,11 +247,10 @@ pub fn Invalidate(
 
 /// Canonical digest of the virtual pass outcome row for stage telemetry.
 pub fn Output_Digest(
-	LandRoot:&std::path::Path,
+	LandRoot: &std::path::Path,
 
-	File:&std::path::Path,
+	File: &std::path::Path,
 ) -> Option<String> {
-
 	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	Some(Hosted::Stage::Cache::Digest_Outputs(&[

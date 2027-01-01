@@ -26,47 +26,42 @@
 //!   on every row for downstream overlay joins.
 
 use serde::{Deserialize, Serialize};
-
 use ::ContributionGraph::Model::GateDefinition;
 
 /// One compiled profile's contribution-relevant dimensions.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProfileRow {
+	pub Name: String,
 
-	pub Name:String,
+	pub Shell: String,
 
-	pub Shell:String,
+	pub Workbench: String,
 
-	pub Workbench:String,
+	pub ExtensionHost: String,
 
-	pub ExtensionHost:String,
+	pub Product: String,
 
-	pub Product:String,
+	pub Variant: String,
 
-	pub Variant:String,
+	pub Features: Vec<String>,
 
-	pub Features:Vec<String>,
+	pub ReachableSides: Vec<String>,
 
-	pub ReachableSides:Vec<String>,
-
-	pub LiveEntries:Vec<String>,
+	pub LiveEntries: Vec<String>,
 }
 
 /// Whether a profile has a workbench renderer at all.
-pub fn Workbench_Present(Workbench:&str) -> bool { Workbench != "None" }
+pub fn Workbench_Present(Workbench: &str) -> bool { Workbench != "None" }
 
 /// Whether a profile runs the desktop workbench entry.
-pub fn Desktop(Shell:&str, Workbench:&str) -> bool {
-
+pub fn Desktop(Shell: &str, Workbench: &str) -> bool {
 	matches!(Shell, "Tauri" | "Electron")
-
 		&& matches!(Workbench, "Bundled" | "Static" | "Desktop" | "Embedded")
 }
 
 /// The workbench entry modules live for a profile.
-pub fn Live_Entries(Shell:&str, Workbench:&str) -> Vec<String> {
-
+pub fn Live_Entries(Shell: &str, Workbench: &str) -> Vec<String> {
 	if !Workbench_Present(Workbench) {
 		return Vec::new();
 	}
@@ -84,14 +79,13 @@ pub fn Live_Entries(Shell:&str, Workbench:&str) -> Vec<String> {
 
 /// The runtime sides reachable for a profile.
 pub fn Reachable_Sides(
-	Shell:&str,
+	Shell: &str,
 
-	Workbench:&str,
+	Workbench: &str,
 
-	ExtensionHost:&str,
+	ExtensionHost: &str,
 ) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	if Workbench_Present(Workbench) {
 		Out.push(String::from("browser"));
@@ -105,16 +99,14 @@ pub fn Reachable_Sides(
 }
 
 /// Whether a module reachable in `ReachableIn` is live for `Profile`.
-pub fn Module_Live(ReachableIn:&[String], Profile:&ProfileRow) -> bool {
-
+pub fn Module_Live(ReachableIn: &[String], Profile: &ProfileRow) -> bool {
 	ReachableIn
 		.iter()
 		.any(|Side| Profile.LiveEntries.iter().any(|Entry| Entry == Side))
 }
 
 /// Whether a built-in extension is live for `Profile`.
-pub fn Extension_Live(Profile:&ProfileRow, Main:&str, Browser:&str) -> bool {
-
+pub fn Extension_Live(Profile: &ProfileRow, Main: &str, Browser: &str) -> bool {
 	let Browser_Side = Workbench_Present(&Profile.Workbench);
 
 	let Node_Side = Profile.ReachableSides.iter().any(|Each| Each == "node");
@@ -139,8 +131,7 @@ pub fn Extension_Live(Profile:&ProfileRow, Main:&str, Browser:&str) -> bool {
 }
 
 /// Whether a fact row's source side is live for `Profile`.
-pub fn Side_Live(Side:&str, Profile:&ProfileRow) -> bool {
-
+pub fn Side_Live(Side: &str, Profile: &ProfileRow) -> bool {
 	match Side {
 		"browser" => Workbench_Present(&Profile.Workbench),
 
@@ -148,7 +139,6 @@ pub fn Side_Live(Side:&str, Profile:&ProfileRow) -> bool {
 
 		_ => {
 			Workbench_Present(&Profile.Workbench)
-
 				|| Profile.ReachableSides.iter().any(|Each| Each == "node")
 		},
 	}
@@ -156,30 +146,27 @@ pub fn Side_Live(Side:&str, Profile:&ProfileRow) -> bool {
 
 /// Snapshot the compiled profile descriptors.
 pub fn Profiles() -> Vec<ProfileRow> {
-
 	crate::Build::Resolution::Profile_Descriptor::All()
 		.iter()
 		.map(|Each| {
 			ProfileRow {
-				Name:Each.Name.to_string(),
-				Shell:Each.Shell.to_string(),
-				Workbench:Each.Workbench.to_string(),
-				ExtensionHost:Each.ExtensionHost.to_string(),
-				Product:Each.Product.to_string(),
-				Variant:Each.Variant.to_string(),
-				Features:Each
+				Name: Each.Name.to_string(),
+				Shell: Each.Shell.to_string(),
+				Workbench: Each.Workbench.to_string(),
+				ExtensionHost: Each.ExtensionHost.to_string(),
+				Product: Each.Product.to_string(),
+				Variant: Each.Variant.to_string(),
+				Features: Each
 					.Features
 					.iter()
 					.map(|Feature| (*Feature).to_string())
 					.collect(),
-				ReachableSides:Reachable_Sides(
+				ReachableSides: Reachable_Sides(
 					Each.Shell,
-
 					Each.Workbench,
-
 					Each.ExtensionHost,
 				),
-				LiveEntries:Live_Entries(Each.Shell, Each.Workbench),
+				LiveEntries: Live_Entries(Each.Shell, Each.Workbench),
 			}
 		})
 		.collect()
@@ -187,120 +174,104 @@ pub fn Profiles() -> Vec<ProfileRow> {
 
 /// The documented gate expressions emitted into the report and projections.
 pub fn Gates() -> Vec<GateDefinition> {
-
 	vec![
 		GateDefinition {
-			Kind:String::from("WorkbenchModule"),
+			Kind: String::from("WorkbenchModule"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"ReachableIn intersects LiveEntries, where LiveEntries = common + (desktop when Shell in [Tauri,Electron] and Workbench in [Bundled,Static,Desktop,Embedded], else web) and is empty when Workbench = None",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("Command"),
+			Kind: String::from("Command"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"module in reachable workbench graph -> module gate; otherwise Side browser = Workbench != None, Side node = node in ReachableSides, both/unknown = either",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("Menu"),
+			Kind: String::from("Menu"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"source row -> module gate; manifest row -> owning extension gate",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("Keybinding"),
+			Kind: String::from("Keybinding"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"source row -> module gate; manifest row -> owning extension gate",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("Configuration"),
+			Kind: String::from("Configuration"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"source key -> module gate; manifest key -> owning extension gate",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("View"),
+			Kind: String::from("View"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"source view -> module gate; manifest view -> owning extension gate",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("ViewContainer"),
+			Kind: String::from("ViewContainer"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"source container -> module gate; manifest container -> owning extension gate",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("ContextKey"),
+			Kind: String::from("ContextKey"),
 
-			Expression:String::from("declaring module gate"),
+			Expression: String::from("declaring module gate"),
 		},
-
 		GateDefinition {
-			Kind:String::from("APIProposal"),
+			Kind: String::from("APIProposal"),
 
-			Expression:String::from("any enabling built-in extension is live"),
+			Expression: String::from("any enabling built-in extension is live"),
 		},
-
 		GateDefinition {
-			Kind:String::from("ActivationEvent"),
+			Kind: String::from("ActivationEvent"),
 
-			Expression:String::from("owning extension gate"),
+			Expression: String::from("owning extension gate"),
 		},
-
 		GateDefinition {
-			Kind:String::from("ExtensionDependency"),
+			Kind: String::from("ExtensionDependency"),
 
-			Expression:String::from("from-extension gate"),
+			Expression: String::from("from-extension gate"),
 		},
-
 		GateDefinition {
-			Kind:String::from("Language"),
+			Kind: String::from("Language"),
 
-			Expression:String::from("any owning extension is live"),
+			Expression: String::from("any owning extension is live"),
 		},
-
 		GateDefinition {
-			Kind:String::from("Grammar"),
+			Kind: String::from("Grammar"),
 
-			Expression:String::from("owning extension gate"),
+			Expression: String::from("owning extension gate"),
 		},
-
 		GateDefinition {
-			Kind:String::from("Theme"),
+			Kind: String::from("Theme"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"owning extension gate; a theme needs a workbench renderer",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("Extension"),
+			Kind: String::from("Extension"),
 
-			Expression:String::from(
+			Expression: String::from(
 				"(Main non-empty and node in ReachableSides) or (Browser non-empty and Workbench != None) or (neither and (Workbench != None or node in ReachableSides))",
 			),
 		},
-
 		GateDefinition {
-			Kind:String::from("ExtensionPoint"),
+			Kind: String::from("ExtensionPoint"),
 
-			Expression:String::from("declaring module gate"),
+			Expression: String::from("declaring module gate"),
 		},
 	]
 }

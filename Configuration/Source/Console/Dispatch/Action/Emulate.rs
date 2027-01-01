@@ -11,13 +11,12 @@
 
 /// Cfg flags + route rails the build would use.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Rails = M!(Store::Flow::Rail::Read(&Path) |> Default);
 
 	let Subscriptions =
@@ -27,16 +26,13 @@ pub(crate) fn Fn(
 
 	print!(
 		"{}",
-
 		Store::Build::Emit::Cfg_Flags_From::Fn(&Rails, &Subscriptions)
 	);
 
 	for Each in Rails.iter().filter(|Each| Each.ID.starts_with("Route/")) {
 		println!(
 			"route {:<44} {}",
-
 			Each.ID.trim_start_matches("Route/"),
-
 			Each.State
 		);
 	}

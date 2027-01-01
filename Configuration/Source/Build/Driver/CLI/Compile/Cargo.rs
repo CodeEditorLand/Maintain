@@ -22,41 +22,35 @@
 ///
 /// Returns `Enum::Command` when the child cannot be started or exits non-zero.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Arguments:&[String],
+	Arguments: &[String],
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Source:&str,
+	Source: &str,
 ) -> ErrorResultType<()> {
-
 	let Jobs = Hosted::Execution::Worker::Cargo_Jobs_From(
 		Environment.get("CARGO_BUILD_JOBS").map(String::as_str),
 	)
 	.to_string();
 
-	let mut Pairs:Vec<(&str, &str)> = Environment
+	let mut Pairs: Vec<(&str, &str)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
 	Pairs.push(("CARGO_BUILD_JOBS", Jobs.as_str()));
 
-	let Argument_Refs:Vec<&str> =
+	let Argument_Refs: Vec<&str> =
 		Arguments.iter().map(String::as_str).collect();
 
 	let Code = ::Runtime::Command::Stream::Measured(
 		"Maintain.Cargo",
-
 		Source,
-
 		"cargo",
-
 		&Argument_Refs,
-
 		Root,
-
 		&Pairs,
 	)
 	.map_err(|Cause| {
@@ -73,8 +67,4 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

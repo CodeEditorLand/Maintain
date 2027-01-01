@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Stage::RegenerateStageEnum::All()` is the seven-stage CLI view over the one semantic
-//!   stage DAG `Build::Pipeline` (shared with `Build::Driver::Derive::Fn`):
+//! - `Stage::RegenerateStageEnum::All()` is the seven-stage CLI view over the
+//!   one semantic stage DAG `Build::Pipeline` (shared with
+//!   `Build::Driver::Derive::Fn`):
 //!   1. `Rest Inspect Fact` (`Rest.exe Fact`, working directory
 //!      `Element/Rest`);
 //!   2. `Maintain Codegen` (`Build::Order::Check`, `Facts::Ensure::Auto_Gated`,

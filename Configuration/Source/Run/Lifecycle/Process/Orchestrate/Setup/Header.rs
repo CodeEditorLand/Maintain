@@ -1,13 +1,11 @@
 //! # Run::Lifecycle::Process::Orchestrate::Setup::Header: Print the header of one run.
 
 /// Print the header of one run.
-pub(crate) fn Fn(Config:&RunConfig) {
-
+pub(crate) fn Fn(Config: &RunConfig) {
 	Report::Line(Word::Section, &["========================================"]);
 
 	Report::Line(
 		Word::Section,
-
 		&[&format!("Land Run: {}", Config.ProfileName)],
 	);
 
@@ -41,12 +39,6 @@ pub(crate) fn Fn(Config:&RunConfig) {
 use std::process::Stdio;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;
-
-use ::RunLog::Status::{
-	HotReload,
-	Watch,
-};
-
+use ::RunLog::Status::{HotReload, Watch};
 use ::RunConfig::RunConfiguration as RunConfig;

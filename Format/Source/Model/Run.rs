@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path, Option<Vec<Kind::FormatKindEnum>>, bool) -> Type<()>`: walk the tree,
-//!   filter targets, run the native passes and then the four external programs,
-//!   and render the report.
+//! - `Fn(&Path, Option<Vec<Kind::FormatKindEnum>>, bool) -> Type<()>`: walk the
+//!   tree, filter targets, run the native passes and then the four external
+//!   programs, and render the report.
 //! - `MUST` filter the finished walk once rather than re-walk for `--Only`
 //!   (mechanism: `Tree::Fn` then `Filter::Fn`).
 //! - `MUST` run the line-ending pass before every other native pass (mechanism:
@@ -48,13 +48,12 @@ mod Collect;
 ///
 /// Returns `Err` when the walk or a native or external pass fails.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Only:Option<Vec<Kind::FormatKindEnum>>,
+	Only: Option<Vec<Kind::FormatKindEnum>>,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	// Refresh the exclusion mirrors before the walk reads `.prettierignore`
 	// and the formatter programs read `rustfmt.toml`; on a dry run this only
 	// compares and writes nothing.
@@ -65,7 +64,7 @@ pub fn Fn(
 
 	crate::Model::Run::Filter::Fn(&mut Targets, Only.as_deref());
 
-	let mut Report = Report::ModelReportRow { Outcomes:Vec::new(), Targets };
+	let mut Report = Report::ModelReportRow { Outcomes: Vec::new(), Targets };
 
 	match DryRun {
 		true => {
@@ -77,11 +76,8 @@ pub fn Fn(
 		false => {
 			let Outcomes = M!(Take_Ok(
 				crate::Model::Run::Native::Fn(&Report.Targets),
-
 				Outcomes,
-
 				Error,
-
 				{
 					Show::Fn(&Report, true);
 
@@ -115,8 +111,5 @@ use ::Generator::Runtime::Error::Result::ErrorResultType;
 use crate::{
 	Context::Tree,
 	Kind,
-	Model::{
-		Report,
-		Show,
-	},
+	Model::{Report, Show},
 };

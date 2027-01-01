@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `FormatKindEnum`: the six passes `--Only` selects from, each with its CLI and report
-//!   word: `Shell`, `Rust`, `Prettier`, `Python`, `Markdown` and `Dos2Unix`
-//!   (mechanism: `#[value(name = "...")]` on every variant).
+//! - `FormatKindEnum`: the six passes `--Only` selects from, each with its CLI
+//!   and report word: `Shell`, `Rust`, `Prettier`, `Python`, `Markdown` and
+//!   `Dos2Unix` (mechanism: `#[value(name = "...")]` on every variant).
 //! - `MUST` stay a closed set with no catch-all variant (mechanism: `enum` with
 //!   no `Other`).
 //!
@@ -18,7 +18,6 @@
 /// The closed set of formatting passes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum FormatKindEnum {
-
 	/// Format shell scripts with `shfmt`.
 	#[value(name = "Shell")]
 	Shell,

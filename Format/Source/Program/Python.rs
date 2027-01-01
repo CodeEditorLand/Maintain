@@ -32,28 +32,26 @@ mod Batch;
 ///
 /// Returns `Err` when `ruff` cannot be started or the pool fails; a non-zero
 /// exit code is printed, not returned.
-pub fn Fn(LandRoot:&Path, Paths:&[PathBuf]) -> ErrorResultType<()> {
-
+pub fn Fn(LandRoot: &Path, Paths: &[PathBuf]) -> ErrorResultType<()> {
 	let Root = LandRoot.to_path_buf();
 
 	Pool::Blocking::Async::Fn(
 		{
-			let Eliminated:Vec<Vec<PathBuf>> = Paths
+			let Eliminated: Vec<Vec<PathBuf>> = Paths
 				.chunks(crate::Program::Python::Batch::Const)
 				.map(|Each| Each.to_vec())
 				.collect();
 
 			Eliminated
 		},
-
-		Arc::new(move |Each:&Vec<PathBuf>| -> ErrorResultType<()> {
-			let mut Args:Vec<String> = vec!["format".to_string()];
+		Arc::new(move |Each: &Vec<PathBuf>| -> ErrorResultType<()> {
+			let mut Args: Vec<String> = vec!["format".to_string()];
 
 			for At in Each.iter() {
 				Args.push(At.display().to_string());
 			}
 
-			let Borrowed:Vec<&str> =
+			let Borrowed: Vec<&str> =
 				Args.iter().map(|Argument| Argument.as_str()).collect();
 
 			let Done = Command::Run::Fn("ruff", &Borrowed, &Root)?;
@@ -93,5 +91,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::{Command, Pool};

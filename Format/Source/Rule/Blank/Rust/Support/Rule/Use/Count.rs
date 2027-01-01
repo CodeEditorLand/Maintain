@@ -10,7 +10,6 @@
 //!   shared contract.
 
 /// How many times `Character` occurs in `Line`.
-pub fn Fn(Line:&str, Character:char) -> i64 {
-
+pub fn Fn(Line: &str, Character: char) -> i64 {
 	Line.matches(Character).count() as i64
 }

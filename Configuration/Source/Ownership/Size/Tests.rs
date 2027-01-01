@@ -15,46 +15,44 @@
 //!   generators, builds, bundles or the real `Ownership --AcceptSizeBaseline`.
 
 fn Entry_Of(
-	Category:super::Model::Category,
+	Category: super::Model::Category,
 
-	ID:&str,
+	ID: &str,
 
-	Bytes:u64,
+	Bytes: u64,
 ) -> super::Model::Entry {
-
 	super::Model::Entry {
 		Category,
 
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Owner:String::new(),
+		Owner: String::new(),
 
-		Producer:String::new(),
+		Producer: String::new(),
 
 		Bytes,
 
-		Files:1,
+		Files: 1,
 
-		Evaluation:None,
+		Evaluation: None,
 
-		Explained:false,
+		Explained: false,
 
-		Detail:String::new(),
+		Detail: String::new(),
 	}
 }
 
 fn Allowance_Of(
-	Category:super::Model::Category,
+	Category: super::Model::Category,
 
-	ID:&'static str,
+	ID: &'static str,
 
-	Maximum_Basis_Points:u32,
+	Maximum_Basis_Points: u32,
 
-	Reason:&'static str,
+	Reason: &'static str,
 
-	Expires:&'static str,
+	Expires: &'static str,
 ) -> super::Allowance::Allowance {
-
 	super::Allowance::Allowance {
 		Category,
 
@@ -70,28 +68,20 @@ fn Allowance_Of(
 
 #[test]
 fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
-
 	let Baseline = super::Baseline::Build(&[Entry_Of(
 		super::Model::Category::GeneratedRust,
-
 		"Maintain.Test",
-
 		1000,
 	)]);
 
 	let (Within, No_Findings) = super::Check::Evaluate(
 		&Baseline,
-
 		&[Entry_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Test",
-
 			1040,
 		)],
-
 		&[],
-
 		"2026-12-29",
 	);
 
@@ -99,29 +89,22 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 	assert_eq!(
 		Within[0].Evaluation.as_ref().map(|Each| Each.Verdict),
-
 		Some(Hosted::Stage::Budget::Verdict::Within)
 	);
 
 	let (Regressed, Findings) = super::Check::Evaluate(
 		&Baseline,
-
 		&[Entry_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Test",
-
 			1080,
 		)],
-
 		&[],
-
 		"2026-12-29",
 	);
 
 	assert_eq!(
 		Regressed[0].Evaluation.as_ref().map(|Each| Each.Verdict),
-
 		Some(Hosted::Stage::Budget::Verdict::Regressed)
 	);
 
@@ -131,29 +114,20 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 	let Allowed = [Allowance_Of(
 		super::Model::Category::GeneratedRust,
-
 		"Maintain.Test",
-
 		2000,
-
 		"planned schema growth",
-
 		"2099-01-01",
 	)];
 
 	let (Explained, No_Findings) = super::Check::Evaluate(
 		&Baseline,
-
 		&[Entry_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Test",
-
 			1150,
 		)],
-
 		&Allowed,
-
 		"2026-12-29",
 	);
 
@@ -163,17 +137,12 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 	let (Exceeded, Findings) = super::Check::Evaluate(
 		&Baseline,
-
 		&[Entry_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Test",
-
 			1300,
 		)],
-
 		&Allowed,
-
 		"2026-12-29",
 	);
 
@@ -187,29 +156,20 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 	let Expired = [Allowance_Of(
 		super::Model::Category::GeneratedRust,
-
 		"Maintain.Test",
-
 		2000,
-
 		"expired growth",
-
 		"2000-01-01",
 	)];
 
 	let (_, Findings) = super::Check::Evaluate(
 		&Baseline,
-
 		&[Entry_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Test",
-
 			1080,
 		)],
-
 		&Expired,
-
 		"2026-12-29",
 	);
 
@@ -222,28 +182,23 @@ fn Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance() {
 
 #[test]
 fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
-
 	let Rows = &[("generated-rust", "Maintain.Test", 1000u64)];
 
 	let Entries = &[super::Model::Baseline_Entry {
-		Category:super::Model::Category::GeneratedRust,
+		Category: super::Model::Category::GeneratedRust,
 
-		ID:String::from("Maintain.Test"),
+		ID: String::from("Maintain.Test"),
 
-		Bytes:1000,
+		Bytes: 1000,
 	}];
 
 	let Digest = super::Baseline::Digest_Of(Entries);
 
 	let Baseline = super::Baseline::From_Rows(
 		super::Contract::Baseline_Schema,
-
 		super::Contract::Domain,
-
 		super::Contract::Version,
-
 		&Digest,
-
 		Rows,
 	)
 	.expect("valid baseline");
@@ -253,13 +208,9 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 	assert!(
 		super::Baseline::From_Rows(
 			super::Contract::Baseline_Schema,
-
 			super::Contract::Domain,
-
 			super::Contract::Version,
-
 			"tampered",
-
 			Rows,
 		)
 		.is_err()
@@ -270,13 +221,9 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 	assert!(
 		super::Baseline::From_Rows(
 			super::Contract::Baseline_Schema,
-
 			super::Contract::Domain,
-
 			super::Contract::Version,
-
 			&Digest,
-
 			Unknown,
 		)
 		.is_err()
@@ -284,20 +231,15 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 
 	let Unsorted = &[
 		("generated-rust", "Maintain.B", 1u64),
-
 		("generated-rust", "Maintain.A", 1u64),
 	];
 
 	assert!(
 		super::Baseline::From_Rows(
 			super::Contract::Baseline_Schema,
-
 			super::Contract::Domain,
-
 			super::Contract::Version,
-
 			&Digest,
-
 			Unsorted,
 		)
 		.is_err()
@@ -305,9 +247,8 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 }
 
 /// Decode the compact baseline projection back into owned entry rows.
-fn Decode_Entries(Text:&str) -> Vec<(String, String, u64)> {
-
-	let Between = |Start:&str, End:&str| -> String {
+fn Decode_Entries(Text: &str) -> Vec<(String, String, u64)> {
+	let Between = |Start: &str, End: &str| -> String {
 		let From = Text.find(Start).expect("start marker") + Start.len();
 
 		let Rest = &Text[From..];
@@ -317,36 +258,30 @@ fn Decode_Entries(Text:&str) -> Vec<(String, String, u64)> {
 		Rest[..To].to_string()
 	};
 
-	let Strings:Vec<String> = Between(
-		"const STRINGS: &[&str] = &[",
+	let Strings: Vec<String> = Between("const STRINGS: &[&str] = &[", "];")
+		.lines()
+		.map(str::trim)
+		.filter(|Line| !Line.is_empty())
+		.map(|Line| {
+			serde_json::from_str::<String>(Line.trim_end_matches(','))
+				.expect("pool string")
+		})
+		.collect();
 
-		"];",
-	)
-	.lines()
-	.map(str::trim)
-	.filter(|Line| !Line.is_empty())
-	.map(|Line| {
-		serde_json::from_str::<String>(Line.trim_end_matches(','))
-			.expect("pool string")
-	})
-	.collect();
-
-	let Column = |Name:&str| -> Vec<usize> {
+	let Column = |Name: &str| -> Vec<usize> {
 		let Marker = format!("const {Name}: &[");
 
 		let From = Text.find(&Marker).expect("column marker") + Marker.len();
 
 		let Rest = &Text[From..];
 
-		let Body = Rest
-			.split_once("= &[")
-			.map(|(_, Each)| Each)
-			.expect("column body");
+		let Body =
+			Rest.split_once("= &[").map(|(_, Each)| Each).expect("column body");
 
 		let To = Body.find("];").expect("column end");
 
 		Body[..To]
-			.split(|Character:char| !Character.is_ascii_digit())
+			.split(|Character: char| !Character.is_ascii_digit())
 			.filter(|Part| !Part.is_empty())
 			.map(|Part| Part.parse::<usize>().expect("column index"))
 			.collect()
@@ -364,9 +299,7 @@ fn Decode_Entries(Text:&str) -> Vec<(String, String, u64)> {
 		.map(|(Index, Category)| {
 			(
 				Strings[*Category].clone(),
-
 				Strings[ID[Index]].clone(),
-
 				Bytes[Index] as u64,
 			)
 		})
@@ -375,41 +308,38 @@ fn Decode_Entries(Text:&str) -> Vec<(String, String, u64)> {
 
 #[test]
 fn Projection_Renders_Compact_Pooled_Entries() {
-
 	let Baseline = super::Model::Baseline {
-		Schema:String::from(super::Contract::Baseline_Schema),
+		Schema: String::from(super::Contract::Baseline_Schema),
 
-		Domain:String::from(super::Contract::Domain),
+		Domain: String::from(super::Contract::Domain),
 
-		Version:String::from(super::Contract::Version),
+		Version: String::from(super::Contract::Version),
 
-		Entries:vec![
+		Entries: vec![
 			super::Model::Baseline_Entry {
-				Category:super::Model::Category::GeneratedRust,
+				Category: super::Model::Category::GeneratedRust,
 
-				ID:String::from("Maintain.Alpha"),
+				ID: String::from("Maintain.Alpha"),
 
-				Bytes:1234,
+				Bytes: 1234,
 			},
-
 			super::Model::Baseline_Entry {
-				Category:super::Model::Category::Manifest,
+				Category: super::Model::Category::Manifest,
 
-				ID:String::from("Cargo.toml"),
+				ID: String::from("Cargo.toml"),
 
-				Bytes:99,
+				Bytes: 99,
 			},
-
 			super::Model::Baseline_Entry {
-				Category:super::Model::Category::GeneratedRust,
+				Category: super::Model::Category::GeneratedRust,
 
-				ID:String::from("Maintain.Beta"),
+				ID: String::from("Maintain.Beta"),
 
-				Bytes:4321,
+				Bytes: 4321,
 			},
 		],
 
-		Digest:String::from("digest"),
+		Digest: String::from("digest"),
 	};
 
 	let Projection = super::Render::Projection(&Baseline);
@@ -436,29 +366,16 @@ fn Projection_Renders_Compact_Pooled_Entries() {
 
 	assert_eq!(
 		Decode_Entries(&Projection),
-
 		vec![
 			(
 				String::from("generated-rust"),
-
 				String::from("Maintain.Alpha"),
-
 				1234u64,
 			),
-
-			(
-				String::from("manifest"),
-
-				String::from("Cargo.toml"),
-
-				99u64,
-			),
-
+			(String::from("manifest"), String::from("Cargo.toml"), 99u64,),
 			(
 				String::from("generated-rust"),
-
 				String::from("Maintain.Beta"),
-
 				4321u64,
 			),
 		]
@@ -467,95 +384,61 @@ fn Projection_Renders_Compact_Pooled_Entries() {
 
 #[test]
 fn Allowance_Rejects_Missing_Reason_Invalid_Expiry_And_Expired_Rows() {
-
 	let Rows = &[
 		Allowance_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.MissingReason",
-
 			2000,
-
 			"",
-
 			"2099-01-01",
 		),
-
 		Allowance_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.InvalidExpiry",
-
 			2000,
-
 			"reason",
-
 			"not-a-date",
 		),
-
 		Allowance_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Expired",
-
 			2000,
-
 			"reason",
-
 			"2000-01-01",
 		),
-
 		Allowance_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.BelowTolerance",
-
 			100,
-
 			"reason",
-
 			"2099-01-01",
 		),
-
 		Allowance_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Duplicate",
-
 			2000,
-
 			"reason",
-
 			"2099-01-01",
 		),
-
 		Allowance_Of(
 			super::Model::Category::GeneratedRust,
-
 			"Maintain.Duplicate",
-
 			2000,
-
 			"reason",
-
 			"2099-01-01",
 		),
 	];
 
 	let Findings = super::Allowance::Validate(Rows, "2026-12-29");
 
-	let Kinds:BBTreeSet<&str> =
+	let Kinds: BBTreeSet<&str> =
 		Findings.iter().map(|Each| Each.Kind.as_str()).collect();
 
 	for Kind in [
 		"SizeAllowanceMissingReason",
-
 		"SizeAllowanceInvalidExpiry",
-
 		"SizeAllowanceExpired",
-
 		"SizeAllowanceBelowTolerance",
-
 		"SizeAllowanceDuplicate",
 	] {
 		assert!(Kinds.contains(Kind), "missing finding kind {Kind}");
@@ -567,13 +450,11 @@ fn Allowance_Rejects_Missing_Reason_Invalid_Expiry_And_Expired_Rows() {
 }
 
 struct Fixture {
-
-	Root:PathBuf,
+	Root: PathBuf,
 }
 
 impl Fixture {
-
-	fn New(Name:&str) -> Self {
+	fn New(Name: &str) -> Self {
 		let Root = std::env::temp_dir()
 			.join(format!("land-size-{}-{Name}", std::process::id()));
 
@@ -584,7 +465,7 @@ impl Fixture {
 		Fixture { Root }
 	}
 
-	fn Write(&self, Relative:&str, Bytes:usize) {
+	fn Write(&self, Relative: &str, Bytes: usize) {
 		let At = self.Root.join(Relative);
 
 		if let Some(Parent) = At.parent() {
@@ -594,7 +475,7 @@ impl Fixture {
 		std::fs::write(&At, vec![b'x'; Bytes]).unwrap();
 	}
 
-	fn Text(&self, Relative:&str, Text:&str) {
+	fn Text(&self, Relative: &str, Text: &str) {
 		let At = self.Root.join(Relative);
 
 		if let Some(Parent) = At.parent() {
@@ -606,56 +487,52 @@ impl Fixture {
 }
 
 impl Drop for Fixture {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
 }
 
 fn Artifact_Of(
-	Path:&str,
+	Path: &str,
 
-	Format:&str,
+	Format: &str,
 
-	Producer:&str,
+	Producer: &str,
 
-	Owner:&str,
+	Owner: &str,
 ) -> crate::Ownership::Model::Artifact {
-
 	crate::Ownership::Model::Artifact {
-		Path:Path.to_string(),
+		Path: Path.to_string(),
 
-		Kind:String::from("File"),
+		Kind: String::from("File"),
 
-		Owner:Owner.to_string(),
+		Owner: Owner.to_string(),
 
-		Crate:String::new(),
+		Crate: String::new(),
 
-		Host:String::new(),
+		Host: String::new(),
 
-		Producer:Producer.to_string(),
+		Producer: Producer.to_string(),
 
-		Consumers:Vec::new(),
+		Consumers: Vec::new(),
 
-		Storage:String::from("CheckedIn"),
+		Storage: String::from("CheckedIn"),
 
-		Format:Format.to_string(),
+		Format: Format.to_string(),
 
-		Freshness:String::new(),
+		Freshness: String::new(),
 
-		Certificate:String::new(),
+		Certificate: String::new(),
 
-		Gate:String::new(),
+		Gate: String::new(),
 
-		Declared:true,
+		Declared: true,
 
-		Exists:true,
+		Exists: true,
 	}
 }
 
 #[test]
 fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
-
 {
-
 	let Fixture = Fixture::New("classify");
 
 	Fixture.Text("Cargo.toml", "[workspace]\nmembers = []\n");
@@ -677,35 +554,28 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	Fixture.Write("Target/build-reactor/fact-cache/records.redb", 50);
 
 	let Map = crate::Ownership::Model::Map {
-		Schema:String::from("Land.Ownership/1"),
+		Schema: String::from("Land.Ownership/1"),
 
-		Generator:String::from("test"),
+		Generator: String::from("test"),
 
-		Producers:Vec::new(),
+		Producers: Vec::new(),
 
-		Artifacts:vec![
+		Artifacts: vec![
 			Artifact_Of(
 				"Element/Common/TypeScript/Generated/Table.ts",
-
 				"TypedTypeScript",
-
 				"Maintain.Test",
-
 				"Common",
 			),
-
 			Artifact_Of(
 				".config/land/generated/example.toml",
-
 				"TOML",
-
 				"Maintain.Test",
-
 				"Maintain",
 			),
 		],
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	};
 
 	let Report = super::Collect::Report_From_Map(&Fixture.Root, &Map)
@@ -713,11 +583,10 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 
 	assert!(
 		Report.Entries.iter().all(|Each| Each.Evaluation.is_none()),
-
 		"fixture entries are additive against the compiled baseline"
 	);
 
-	let Has = |Category:super::Model::Category, ID:&str, Bytes:u64| {
+	let Has = |Category: super::Model::Category, ID: &str, Bytes: u64| {
 		Report.Entries.iter().any(|Each| {
 			Each.Category == Category && Each.ID == ID && Each.Bytes == Bytes
 		})
@@ -725,9 +594,7 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 
 	assert!(Has(
 		super::Model::Category::GeneratedTypeScript,
-
 		"Maintain.Test",
-
 		120
 	));
 
@@ -735,17 +602,13 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 
 	assert!(Has(
 		super::Model::Category::Manifest,
-
 		"Element/Common/package.json",
-
 		2
 	));
 
 	assert!(Has(
 		super::Model::Category::Bundle,
-
 		"Element/Sky/Target/Static",
-
 		60
 	));
 
@@ -753,79 +616,57 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 
 	assert!(Has(
 		super::Model::Category::Database,
-
 		"Target/Knowledge.redb",
-
 		100
 	));
 
 	if Hosted::Environment::Read::String("LAND_SHARED_CACHE").is_none() {
 		assert!(Has(
 			super::Model::Category::Cache,
-
 			"SharedCache/emit-cache",
-
 			30
 		));
 
 		assert!(Has(
 			super::Model::Category::Database,
-
 			"SharedCache/fact-cache",
-
 			50
 		));
 	}
 
 	assert_eq!(
 		super::Collect::Category_Of("TypedRust", "x.rs"),
-
 		super::Model::Category::GeneratedRust
 	);
 
 	assert_eq!(
 		super::Collect::Category_Of("Binary", "x.redb"),
-
 		super::Model::Category::Database
 	);
 
 	assert_eq!(
 		super::Collect::Category_Of("TOML", "x.toml"),
-
 		super::Model::Category::Manifest
 	);
 
 	assert_eq!(
 		Report.Totals().get(&"generated-typescript").copied(),
-
 		Some(120)
 	);
 }
 
 #[test]
 fn Evaluate_Ignores_Stale_Baseline_Rows_And_Reports_New_Entries_Additively() {
-
 	let Baseline = super::Baseline::Build(&[Entry_Of(
 		super::Model::Category::GeneratedRust,
-
 		"Maintain.Removed",
-
 		1000,
 	)]);
 
 	let (Entries, Findings) = super::Check::Evaluate(
 		&Baseline,
-
-		&[Entry_Of(
-			super::Model::Category::GeneratedRust,
-
-			"Maintain.New",
-
-			500,
-		)],
-
+		&[Entry_Of(super::Model::Category::GeneratedRust, "Maintain.New", 500)],
 		&[],
-
 		"2026-12-29",
 	);
 
@@ -842,20 +683,18 @@ fn Evaluate_Ignores_Stale_Baseline_Rows_And_Reports_New_Entries_Additively() {
 
 #[test]
 fn Baseline_Manifest_Path_Rows_Exist_On_Disk() {
-
 	let Root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 
 	let Baseline = super::Baseline::Read(&Root)
 		.expect("checked-in size baseline readable")
 		.expect("checked-in size baseline present");
 
-	let Missing:Vec<&str> = Baseline
+	let Missing: Vec<&str> = Baseline
 		.Entries
 		.iter()
 		.filter(|Each| {
 			Each.Category == super::Model::Category::Manifest
 				&& Each.ID.contains('/')
-
 				&& !Root.join(Each.ID.as_str()).is_file()
 		})
 		.map(|Each| Each.ID.as_str())
@@ -863,7 +702,6 @@ fn Baseline_Manifest_Path_Rows_Exist_On_Disk() {
 
 	assert!(
 		Missing.is_empty(),
-
 		"stale size baseline manifest paths must be pruned via Ownership --AcceptSizeBaseline: {Missing:?}"
 	);
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Configuration, Name) -> Option<&Profile::ConfigurationProfileRow>`: the profile
-//!   `Configuration.Profiles` stores under `Name`, borrowed.
+//! - `Fn(Configuration, Name) -> Option<&Profile::ConfigurationProfileRow>`:
+//!   the profile `Configuration.Profiles` stores under `Name`, borrowed.
 //! - `MUST NOT` panic on a miss: an absent name is `None` (mechanism:
 //!   `BBTreeMap::get` returning `Option`).
 //!
@@ -14,10 +14,9 @@
 
 /// One profile, borrowed from the configuration.
 pub fn Fn<'a>(
-	Configuration:&'a crate::Configuration::MaintainConfigurationRow,
+	Configuration: &'a crate::Configuration::MaintainConfigurationRow,
 
-	Name:&str,
+	Name: &str,
 ) -> Option<&'a crate::Configuration::Profile::ConfigurationProfileRow> {
-
 	Configuration.Profiles.get(Name)
 }

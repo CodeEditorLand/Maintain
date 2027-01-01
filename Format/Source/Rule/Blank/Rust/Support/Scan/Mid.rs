@@ -13,30 +13,25 @@
 /// The string and comment state a line leaves open.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ScanMid {
-
 	/// Whether the line starts or ends inside a `/* */` comment.
-	pub(in crate::Rule::Blank::Rust) Block:bool,
+	pub(in crate::Rule::Blank::Rust) Block: bool,
 
 	/// How many `/* */` comments are open; zero when outside a comment.
-	pub(in crate::Rule::Blank::Rust) Depth:usize,
+	pub(in crate::Rule::Blank::Rust) Depth: usize,
 
 	/// The number of `#` in an open raw string, or none.
-	pub(in crate::Rule::Blank::Rust) Raw:Option<usize>,
+	pub(in crate::Rule::Blank::Rust) Raw: Option<usize>,
 
 	/// Whether the line starts or ends inside a double-quoted string.
-	pub(in crate::Rule::Blank::Rust) Double:bool,
+	pub(in crate::Rule::Blank::Rust) Double: bool,
 }
 
 // Canonical FormatScanMid Container kind (`Body = Struct`).
 Carrier::Define_Container_Kind!(
 	ScanMidKind,
-
 	"FormatScanMid",
-
 	ScanMid,
-
 	Columns = ["Block", "Depth", "Raw", "Double"]
 );
 
-impl ScanMid {
-}
+impl ScanMid {}

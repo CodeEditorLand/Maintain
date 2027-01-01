@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The requirement spelling a Cargo write uses.
-pub const Const:&str = "exact";
+pub const Const: &str = "exact";

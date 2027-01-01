@@ -3,12 +3,11 @@
 /// Every regular file with one of `Extensions` directly inside one of
 /// `Directories`, sorted; a missing directory contributes nothing.
 pub(crate) fn Fn(
-	Directories:&[PathBuf],
+	Directories: &[PathBuf],
 
-	Extensions:&[&str],
+	Extensions: &[&str],
 ) -> ErrorResultType<Vec<PathBuf>> {
-
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	for Directory in Directories {
 		let Entries = match fs::read_dir(Directory) {
@@ -39,7 +38,6 @@ pub(crate) fn Fn(
 			if Extensions
 				.iter()
 				.any(|Each| Each.eq_ignore_ascii_case(&Extension))
-
 			{
 				Files.push(At);
 			}
@@ -51,12 +49,6 @@ pub(crate) fn Fn(
 	Ok(Files)
 }
 
-use std::{
-	fs,
-	path::PathBuf,
-};
+use std::{fs, path::PathBuf};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

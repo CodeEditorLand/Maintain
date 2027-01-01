@@ -5,28 +5,24 @@
 /// target triple and the host executable suffix, matching what Tauri's
 /// resource resolver probes before Cargo compiles Mountain.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 ) -> ErrorResultType<()> {
-
-	let Triple =
-		::BuildTarget::Detect::Fn().map_err(|Cause| {
-			RuntimeErrorEnum::Refused(format!("cannot detect target triple: {Cause}"))
-		})?;
+	let Triple = ::BuildTarget::Detect::Fn().map_err(|Cause| {
+		RuntimeErrorEnum::Refused(format!(
+			"cannot detect target triple: {Cause}"
+		))
+	})?;
 
 	let Version = ::BuildTarget::Node::Resolve::Fn(
 		Root,
-
 		&Triple,
-
 		Environment.get("NODE_VERSION").map(String::as_str),
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
 
-	let Source = ::BuildTarget::Node::Executable::Fn(
-		Root, &Triple, &Version,
-	);
+	let Source = ::BuildTarget::Node::Executable::Fn(Root, &Triple, &Version);
 
 	if !Source.is_file() {
 		return Err(RuntimeErrorEnum::Refused(format!(
@@ -41,7 +37,6 @@ pub(crate) fn Fn(
 	std::fs::create_dir_all(&Directory).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"cannot create sidecar staging directory {}: {Cause}",
-
 			Directory.display()
 		))
 	})?;
@@ -63,7 +58,6 @@ pub(crate) fn Fn(
 			std::fs::remove_file(&Stale).map_err(|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"cannot remove stale bundled sidecar {}: {Cause}",
-
 					Stale.display()
 				))
 			})?;
@@ -73,9 +67,7 @@ pub(crate) fn Fn(
 	std::fs::copy(&Source, &Destination).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"cannot stage Node sidecar {} to {}: {Cause}",
-
 			Source.display(),
-
 			Destination.display()
 		))
 	})?;
@@ -86,7 +78,6 @@ pub(crate) fn Fn(
 			.map_err(|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"cannot read staged sidecar {}: {Cause}",
-
 					Destination.display()
 				))
 			})?
@@ -98,7 +89,6 @@ pub(crate) fn Fn(
 			|Cause| {
 				RuntimeErrorEnum::Refused(format!(
 					"cannot mark staged sidecar executable {}: {Cause}",
-
 					Destination.display()
 				))
 			},
@@ -113,18 +103,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
-use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-};
-
+use crate::Build::Driver::CLI::Resolve::Build::Fn as Build;
 use self::Fn as Stage_Sidecar;

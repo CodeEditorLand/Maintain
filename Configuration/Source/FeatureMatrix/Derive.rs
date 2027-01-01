@@ -19,23 +19,21 @@
 
 use std::path::{Path, PathBuf};
 
+use ::FeatureMatrix::Contract;
+
 use super::{
 	Matrix::{CountsRow, FeatureGateRow, KnowledgeRow, Matrix},
 	Validate,
 };
 
-use ::FeatureMatrix::Contract;
-
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// Derive the thin gate/knowledge view over the canonical FeatureCore graph.
@@ -44,8 +42,7 @@ impl Input {
 ///
 /// Returns a message naming the source when the canonical core, the Mountain
 /// manifest or a fact table cannot be read.
-pub fn Fn(Root:&Path) -> Result<Matrix, String> {
-
+pub fn Fn(Root: &Path) -> Result<Matrix, String> {
 	Hosted::Scan::Cache::Bind(Root);
 
 	let Core = crate::FeatureCore::Derive::Fn(Root)
@@ -55,7 +52,7 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 	let Knowledge = ::FeatureMatrix::Facts::Read(Root)?;
 
-	let mut Features:Vec<FeatureGateRow> = Vec::new();
+	let mut Features: Vec<FeatureGateRow> = Vec::new();
 
 	for Def in Core.Features.iter().filter(|Each| Each.Owner == "Mountain") {
 		let Name = Def.ID.as_str();
@@ -75,12 +72,12 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 		};
 
 		Features.push(FeatureGateRow {
-			Name:Name.to_string(),
-			CfgRefs:Manifest.Refs(Name),
+			Name: Name.to_string(),
+			CfgRefs: Manifest.Refs(Name),
 			SelectedCount,
-			DefaultMember:Manifest.Default_Member(Name),
-			UmbrellaMember:Manifest.Umbrella_Member(Name),
-			Category:Category.to_string(),
+			DefaultMember: Manifest.Default_Member(Name),
+			UmbrellaMember: Manifest.Umbrella_Member(Name),
+			Category: Category.to_string(),
 		});
 	}
 
@@ -88,43 +85,43 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 		Validate::Fn(&Core, &Features, &Manifest, &Knowledge);
 
 	let KnowledgeRow = KnowledgeRow {
-		Counts:Knowledge.Counts.clone(),
+		Counts: Knowledge.Counts.clone(),
 
-		ServicesBySide:Knowledge.ServicesBySide.clone(),
+		ServicesBySide: Knowledge.ServicesBySide.clone(),
 
-		ChannelsBySide:Knowledge.ChannelsBySide.clone(),
+		ChannelsBySide: Knowledge.ChannelsBySide.clone(),
 
-		CommandsBySide:Knowledge.CommandsBySide.clone(),
+		CommandsBySide: Knowledge.CommandsBySide.clone(),
 	};
 
 	let Counts = CountsRow {
-		Profiles:Core.Profiles.len(),
+		Profiles: Core.Profiles.len(),
 
-		Features:Features.len(),
+		Features: Features.len(),
 
-		FeaturesSelected:Features
+		FeaturesSelected: Features
 			.iter()
 			.filter(|Each| Each.SelectedCount > 0)
 			.count(),
 
-		FeaturesOptIn:Features
+		FeaturesOptIn: Features
 			.iter()
 			.filter(|Each| Each.Category == "OptIn")
 			.count(),
 
-		Capabilities:Core.Capabilities.len(),
+		Capabilities: Core.Capabilities.len(),
 
-		KnowledgeRows:Knowledge.Counts.values().sum(),
+		KnowledgeRows: Knowledge.Counts.values().sum(),
 	};
 
 	let mut Matrix = Matrix {
-		Version:Contract::Version.to_string(),
+		Version: Contract::Version.to_string(),
 
-		Domain:Contract::DomainID.to_string(),
+		Domain: Contract::DomainID.to_string(),
 
 		Features,
 
-		Knowledge:KnowledgeRow,
+		Knowledge: KnowledgeRow,
 
 		Invariants,
 
@@ -132,7 +129,7 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 
 		Counts,
 
-		Digest:String::new(),
+		Digest: String::new(),
 	};
 
 	Matrix.Digest = super::Matrix::Digest_Of(&Matrix)?;
@@ -144,22 +141,21 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 pub struct Domain;
 
 impl Hosted::Derivation::Domain for Domain {
-
 	type Input = Input;
 
 	type Output = Matrix;
 
-	const ID:&'static str = Contract::DomainID;
+	const ID: &'static str = Contract::DomainID;
 
-	const VERSION:&'static str = Contract::Version;
+	const VERSION: &'static str = Contract::Version;
 
 	fn Fingerprint(
-		Input:&Self::Input,
+		Input: &Self::Input,
 	) -> Result<Hosted::Derivation::Fingerprint, Hosted::Derivation::Error>
 	{
 		use Hosted::Derivation::Incremental::Part;
 
-		let mut Parts:Vec<Part> = Vec::new();
+		let mut Parts: Vec<Part> = Vec::new();
 
 		Parts.push(Part::Text(Contract::DomainID));
 
@@ -173,10 +169,11 @@ impl Hosted::Derivation::Domain for Domain {
 		}
 
 		for Relative in Contract::FingerprintDirectories {
-			let Files = crate::FeatureCore::Contract::Directory_Files(&Input.Root, Relative)
-				.map_err(|Cause| {
-					Hosted::Derivation::Error::Fn(Self::ID, Cause)
-				})?;
+			let Files = crate::FeatureCore::Contract::Directory_Files(
+				&Input.Root,
+				Relative,
+			)
+			.map_err(|Cause| Hosted::Derivation::Error::Fn(Self::ID, Cause))?;
 
 			Parts.push(Part::Text(Relative));
 
@@ -193,40 +190,27 @@ impl Hosted::Derivation::Domain for Domain {
 			.map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
-
 					format!("store snapshot: {Cause}"),
 				)
 			})?;
 
 		for (Table, Family) in [
 			("services", "Service"),
-
 			("channels", "Channel"),
-
 			("commands", "Command"),
-
 			("extensionpoints", "ExtensionPoint"),
-
 			("conditions", "Condition"),
-
 			("keybindings", "Keybinding"),
-
 			("menus", "Menu"),
-
 			("surfaces", "Surface"),
-
 			("proxies", "Proxy"),
-
 			("statefamilies", "StateFamily"),
-
 			("mined", "Mined"),
-
 			("vscode-api", "VSCodeAPI"),
 		] {
 			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
 				Hosted::Derivation::Error::Fn(
 					Self::ID,
-
 					format!("store table {Table}: {Cause}"),
 				)
 			})?;
@@ -238,19 +222,16 @@ impl Hosted::Derivation::Domain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Hosted::Derivation::Context,
+		Context: &Hosted::Derivation::Context,
 	) -> Result<Self::Output, Hosted::Derivation::Error> {
 		let Matrix = Fn(&Input.Root)
 			.map_err(|Cause| Hosted::Derivation::Error::Fn(Self::ID, Cause))?;
@@ -258,11 +239,8 @@ impl Hosted::Derivation::Domain for Domain {
 		for Each in &Matrix.Gaps {
 			Context.Finding(
 				Hosted::Derivation::Severity::Note,
-
 				"feature-matrix-gap",
-
 				Each.Detail.as_str(),
-
 				Some(Each.ID.as_str()),
 			);
 		}
@@ -270,36 +248,36 @@ impl Hosted::Derivation::Domain for Domain {
 		Ok(Matrix)
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		super::Matrix::Stamp(Input, Output, Certificate);
 	}
 
 	fn Artifacts(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		let Dir = Contract::Join(&Input.Root, Contract::ArtifactDirectory);
 
-		let mut Out:Vec<Hosted::Derivation::Artifact> = Vec::new();
+		let mut Out: Vec<Hosted::Derivation::Artifact> = Vec::new();
 
 		if let Ok(Text) = super::Matrix::Certificate_JSON(&Input.Root, Output) {
 			Out.push(Hosted::Derivation::Artifact {
-				Path:Dir.join("Certificate.json"),
+				Path: Dir.join("Certificate.json"),
 				Text,
 			});
 		}

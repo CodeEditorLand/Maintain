@@ -40,19 +40,22 @@ pub mod Support;
 /// property is not `key=value`, or when the environment cannot be resolved;
 /// returns `Enum::Command` when `curl` cannot start or exits non-zero.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Event:Option<&str>,
+	Event: Option<&str>,
 
-	Properties:&[String],
+	Properties: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let Event = match Event {
 		Some(Event) if !Event.is_empty() => Event,
 
-		_ => return Err(RuntimeErrorEnum::Refused("capture needs --event".to_string())),
+		_ => {
+			return Err(RuntimeErrorEnum::Refused(
+				"capture needs --event".to_string(),
+			));
+		},
 	};
 
 	let Environment = Product::Environment::Fn::Fn(LandRoot)?;
@@ -78,30 +81,18 @@ pub fn Fn(
 	let Payload = format!(
 		concat!(
 			"{{\"resourceSpans\":[{{\"resource\":{{\"attributes\":[",
-
 			"{{\"key\":\"service.name\",\"value\":{{\"stringValue\":",
-
 			"\"land-maintain\"}}}}]}},\"scopeSpans\":[{{\"scope\":",
-
 			"{{\"name\":\"Maintain::Script::Build::Capture\"}},\"spans\":[",
-
 			"{{\"traceId\":\"{}\",\"spanId\":\"{}\",\"name\":{},\"kind\":1,",
-
 			"\"startTimeUnixNano\":\"{}\",\"endTimeUnixNano\":\"{}\",",
-
 			"\"attributes\":[{}]}}]}}]}}]}}"
 		),
-
 		Trace,
-
 		Span,
-
 		crate::Script::Build::Capture::Encode::Quote::Fn(Event),
-
 		Now,
-
 		Now,
-
 		crate::Script::Build::Capture::Encode::JSONAttributes::Fn(Properties)?
 	);
 
@@ -126,16 +117,8 @@ pub fn Fn(
 	}
 }
 
-use std::{
-	io::Read,
-	path::Path,
-};
+use std::{io::Read, path::Path};
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::CodegenProduct::Product;
-
 use ::Runtime::Command;

@@ -14,21 +14,18 @@
 //!   `Is_Release`'s explicit `NodeEnv` argument.
 
 /// Whether a profile name is a production or release profile.
-pub fn Is_Production(Name:&str) -> bool {
-
+pub fn Is_Production(Name: &str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 
 	Lower.starts_with("production") || Lower.starts_with("release")
 }
 
 /// Whether a profile name is a debug profile.
-pub fn Is_Debug(Name:&str) -> bool {
-
+pub fn Is_Debug(Name: &str) -> bool {
 	Name.to_ascii_lowercase().starts_with("debug")
 }
 
 /// Whether a profile is a release build by name or by `NODE_ENV`.
-pub fn Is_Release(Name:&str, NodeEnv:Option<&str>) -> bool {
-
+pub fn Is_Release(Name: &str, NodeEnv: Option<&str>) -> bool {
 	Is_Production(Name) || NodeEnv == Some("production")
 }

@@ -11,26 +11,24 @@
 
 /// Check span arithmetic and a `Pulse::Record::Watch` row match.
 pub fn Fn() -> Result<(), String> {
-
 	let One = Pulse::Span::New::Fn("gate", 1, 5);
 
 	let Two = Pulse::Span::New::Fn("gate2", 4, 8);
 
 	M!(Guard(
-		Pulse::Span::Live::Fn(&One) && Pulse::Span::Ticks::Fn(&One) == 4 && Pulse::Span::Overlaps::Fn(&One, &Two),
-
+		Pulse::Span::Live::Fn(&One)
+			&& Pulse::Span::Ticks::Fn(&One) == 4
+			&& Pulse::Span::Overlaps::Fn(&One, &Two),
 		String::from("span arithmetic is wrong")
 	));
 
 	let Entry = Evidential::Record::Row::New(
 		Evidential::Record::Word::Enum::RecordWord::Note,
-
 		&["gate"],
 	);
 
 	let Watch = Pulse::Record::Watch::New(
 		Some(Evidential::Record::Word::Enum::RecordWord::Note),
-
 		Some("gat".to_string()),
 	);
 

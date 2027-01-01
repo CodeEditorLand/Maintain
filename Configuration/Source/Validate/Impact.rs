@@ -36,7 +36,8 @@
 //! - `Cross`: cross-owner and cross-shard invalidation edges derived from the
 //!   graph; a changed shard or owner transitively invalidates its dependent
 //!   shards/owners through producer input/output sections, fact families and
-//!   artifact consumers, and the triggered edges are reported deterministically.
+//!   artifact consumers, and the triggered edges are reported
+//!   deterministically.
 //! - Closure walks keep visited sets and terminate on cyclic metadata; renamed
 //!   paths are both sides of the change set (`Select::Parse_Porcelain`), and
 //!   the graph maps each side independently.
@@ -55,7 +56,7 @@
 //!   closure; validation and test execution remain with `Validate`/`Test`.
 
 /// Schema tag of the serialized impact query.
-pub const Schema:&str = "Land.ImpactQuery/1";
+pub const Schema: &str = "Land.ImpactQuery/1";
 
 /// The typed graph rows and metadata builder.
 pub mod Graph;
@@ -72,147 +73,143 @@ pub mod Shards;
 /// One deterministic impact query result.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Query {
-
 	/// How the selection plan was produced.
-	pub Mode:crate::Validate::Select::Mode,
+	pub Mode: crate::Validate::Select::Mode,
 
 	/// Sorted changed files the query is based on.
-	pub Changed:Vec<String>,
+	pub Changed: Vec<String>,
 
 	/// Changed files no metadata row maps; non-empty only in fallback mode.
-	pub Unmapped:Vec<String>,
+	pub Unmapped: Vec<String>,
 
 	/// Whether the selection owner fell back to the full matrix.
-	pub Full_Fallback:bool,
+	pub Full_Fallback: bool,
 
 	/// Owners that contain changed files, in registry order.
-	pub Owners:Vec<String>,
+	pub Owners: Vec<String>,
 
 	/// Owner labels affected by the closure (changed-file owners, impacted
 	/// producer owners and the Rest fact owner when fact families are fed).
-	pub Impact_Owners:Vec<String>,
+	pub Impact_Owners: Vec<String>,
 
 	/// Cross-owner invalidation edges among the impacted owners.
-	pub Cross_Owner:Vec<Cross::Edge>,
+	pub Cross_Owner: Vec<Cross::Edge>,
 
 	/// Cross-shard invalidation edges among the impacted shards.
-	pub Cross_Shard:Vec<Cross::Edge>,
+	pub Cross_Shard: Vec<Cross::Edge>,
 
 	/// Fact families fed by the changed files or selected ledger rows, in
 	/// `Rest::Fact::Family::Families` order.
-	pub Fact_Families:Vec<String>,
+	pub Fact_Families: Vec<String>,
 
 	/// Generated artifacts of the impacted producers and families, sorted.
-	pub Artifacts:Vec<String>,
+	pub Artifacts: Vec<String>,
 
 	/// Generation-ledger rows selected by `Plan` or reached by the fact-family
 	/// and artifact closure, in ledger order.
-	pub Producers:Vec<String>,
+	pub Producers: Vec<String>,
 
 	/// `Build::Pipeline::Stage::ID()` stages affected, in DAG order.
-	pub Stages:Vec<String>,
+	pub Stages: Vec<String>,
 
 	/// Selected validators, in registry order (exact `Select` selection).
-	pub Validators:Vec<String>,
+	pub Validators: Vec<String>,
 
 	/// Selected named gates, in declaration order (exact `Select` selection).
-	pub Gates:Vec<String>,
+	pub Gates: Vec<String>,
 
 	/// Selected verification-matrix rows, in matrix order.
-	pub Rows:Vec<String>,
+	pub Rows: Vec<String>,
 
 	/// Selected Rust test anchors, in matrix order.
-	pub Unit_Tests:Vec<String>,
+	pub Unit_Tests: Vec<String>,
 
 	/// Selected vitest anchors, in matrix order.
-	pub Vitest_Tests:Vec<String>,
+	pub Vitest_Tests: Vec<String>,
 
 	/// Selected built-in scenarios, in builtin order.
-	pub Scenarios:Vec<String>,
+	pub Scenarios: Vec<String>,
 
 	/// Selected packaged probes, in matrix order.
-	pub Probes:Vec<String>,
+	pub Probes: Vec<String>,
 
 	/// Knowledge shards affected, in `Store::Shard::All` order.
-	pub Shards:Vec<String>,
+	pub Shards: Vec<String>,
 
 	/// The exact `Validate::Select` plan the selection columns come from.
-	pub Plan:crate::Validate::Select::Plan,
+	pub Plan: crate::Validate::Select::Plan,
 }
 
 /// The compact impact closure exposed in Gate, Validate, Test and Watch
 /// reports.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Closure {
-
 	/// How the underlying selection plan was produced.
-	pub Mode:crate::Validate::Select::Mode,
+	pub Mode: crate::Validate::Select::Mode,
 
 	/// Whether the selection owner fell back to the full matrix.
-	pub Full_Fallback:bool,
+	pub Full_Fallback: bool,
 
 	/// Owner labels affected by the closure.
-	pub Owners:Vec<String>,
+	pub Owners: Vec<String>,
 
 	/// Fact families fed by changed inputs or selected ledger rows.
-	pub Fact_Families:Vec<String>,
+	pub Fact_Families: Vec<String>,
 
 	/// Generation-ledger rows selected or reached by the closure.
-	pub Producers:Vec<String>,
+	pub Producers: Vec<String>,
 
 	/// Generated artifacts of the impacted producers and families.
-	pub Artifacts:Vec<String>,
+	pub Artifacts: Vec<String>,
 
 	/// Affected stage ids in `Build::Pipeline` DAG order.
-	pub Stages:Vec<String>,
+	pub Stages: Vec<String>,
 
 	/// Affected knowledge shards in `Store::Shard::All` order.
-	pub Shards:Vec<String>,
+	pub Shards: Vec<String>,
 
 	/// Cross-owner invalidation edges.
-	pub Cross_Owner:Vec<Cross::Edge>,
+	pub Cross_Owner: Vec<Cross::Edge>,
 
 	/// Cross-shard invalidation edges.
-	pub Cross_Shard:Vec<Cross::Edge>,
+	pub Cross_Shard: Vec<Cross::Edge>,
 
 	/// Deterministic closure reasons.
-	pub Reasons:Vec<String>,
+	pub Reasons: Vec<String>,
 }
 
 impl Default for Closure {
-
 	fn default() -> Self {
 		Closure {
-			Mode:crate::Validate::Select::Mode::Full,
+			Mode: crate::Validate::Select::Mode::Full,
 
-			Full_Fallback:false,
+			Full_Fallback: false,
 
-			Owners:Vec::new(),
+			Owners: Vec::new(),
 
-			Fact_Families:Vec::new(),
+			Fact_Families: Vec::new(),
 
-			Producers:Vec::new(),
+			Producers: Vec::new(),
 
-			Artifacts:Vec::new(),
+			Artifacts: Vec::new(),
 
-			Stages:Vec::new(),
+			Stages: Vec::new(),
 
-			Shards:Vec::new(),
+			Shards: Vec::new(),
 
-			Cross_Owner:Vec::new(),
+			Cross_Owner: Vec::new(),
 
-			Cross_Shard:Vec::new(),
+			Cross_Shard: Vec::new(),
 
-			Reasons:Vec::new(),
+			Reasons: Vec::new(),
 		}
 	}
 }
 
 impl Closure {
-
 	/// An empty closure for a full, release or unchanged plan with no changed
 	/// inputs.
-	pub fn Empty(Mode:crate::Validate::Select::Mode) -> Self {
+	pub fn Empty(Mode: crate::Validate::Select::Mode) -> Self {
 		Closure { Mode, ..Closure::default() }
 	}
 
@@ -236,30 +233,19 @@ impl Closure {
 
 	/// The deterministic `IMPACT` text lines for `--Plan` output; `Quiet`
 	/// returns only the summary line.
-	pub fn Lines(&self, Quiet:bool) -> Vec<String> {
-		let mut Out:Vec<String> = vec![format!(
+	pub fn Lines(&self, Quiet: bool) -> Vec<String> {
+		let mut Out: Vec<String> = vec![format!(
 			"IMPACT  mode={} full-fallback={} owners={} fact-families={} producers={} artifacts={} stages={} shards={} cross-owner={} cross-shard={} reasons={}",
-
 			self.Mode.Label(),
-
 			self.Full_Fallback,
-
 			self.Owners.len(),
-
 			self.Fact_Families.len(),
-
 			self.Producers.len(),
-
 			self.Artifacts.len(),
-
 			self.Stages.len(),
-
 			self.Shards.len(),
-
 			self.Cross_Owner.len(),
-
 			self.Cross_Shard.len(),
-
 			self.Reasons.len()
 		)];
 
@@ -294,7 +280,6 @@ impl Closure {
 		for Edge in &self.Cross_Owner {
 			Out.push(format!(
 				"IMPACT  cross-owner {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -302,7 +287,6 @@ impl Closure {
 		for Edge in &self.Cross_Shard {
 			Out.push(format!(
 				"IMPACT  cross-shard {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -316,7 +300,7 @@ impl Closure {
 
 	/// Print the closure as deterministic `IMPACT` lines for `--Plan` text;
 	/// `Quiet` prints only the summary line.
-	pub fn Print(&self, Quiet:bool) {
+	pub fn Print(&self, Quiet: bool) {
 		for Line in self.Lines(Quiet) {
 			println!("{Line}");
 		}
@@ -324,7 +308,6 @@ impl Closure {
 }
 
 impl Query {
-
 	/// The serialized query (`Land.ImpactQuery/1`).
 	pub fn To_JSON(&self) -> serde_json::Value {
 		serde_json::json!({
@@ -354,38 +337,23 @@ impl Query {
 
 	/// Print one deterministic `IMPACT` summary and, when not `Quiet`, the
 	/// non-empty impact lists.
-	pub fn Print(&self, Quiet:bool) {
+	pub fn Print(&self, Quiet: bool) {
 		println!(
 			"IMPACT  mode={} changed={} unmapped={} fact-families={} producers={} artifacts={} stages={} validators={} gates={} rows={} unit-tests={} vitest-tests={} scenarios={} probes={} shards={}",
-
 			self.Mode.Label(),
-
 			self.Changed.len(),
-
 			self.Unmapped.len(),
-
 			self.Fact_Families.len(),
-
 			self.Producers.len(),
-
 			self.Artifacts.len(),
-
 			self.Stages.len(),
-
 			self.Validators.len(),
-
 			self.Gates.len(),
-
 			self.Rows.len(),
-
 			self.Unit_Tests.len(),
-
 			self.Vitest_Tests.len(),
-
 			self.Scenarios.len(),
-
 			self.Probes.len(),
-
 			self.Shards.len()
 		);
 
@@ -395,27 +363,16 @@ impl Query {
 
 		for (Label, Values) in [
 			("fact-family", &self.Fact_Families),
-
 			("producer", &self.Producers),
-
 			("artifact", &self.Artifacts),
-
 			("stage", &self.Stages),
-
 			("validator", &self.Validators),
-
 			("gate", &self.Gates),
-
 			("row", &self.Rows),
-
 			("unit-test", &self.Unit_Tests),
-
 			("vitest-test", &self.Vitest_Tests),
-
 			("scenario", &self.Scenarios),
-
 			("probe", &self.Probes),
-
 			("shard", &self.Shards),
 		] {
 			for Each in Values {
@@ -426,7 +383,6 @@ impl Query {
 		for Edge in &self.Cross_Owner {
 			println!(
 				"IMPACT  cross-owner {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -434,7 +390,6 @@ impl Query {
 		for Edge in &self.Cross_Shard {
 			println!(
 				"IMPACT  cross-shard {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			);
 		}
@@ -443,27 +398,27 @@ impl Query {
 	/// The compact typed closure of this query.
 	pub fn Closure(&self) -> Closure {
 		Closure {
-			Mode:self.Mode,
+			Mode: self.Mode,
 
-			Full_Fallback:self.Full_Fallback,
+			Full_Fallback: self.Full_Fallback,
 
-			Owners:self.Impact_Owners.clone(),
+			Owners: self.Impact_Owners.clone(),
 
-			Fact_Families:self.Fact_Families.clone(),
+			Fact_Families: self.Fact_Families.clone(),
 
-			Producers:self.Producers.clone(),
+			Producers: self.Producers.clone(),
 
-			Artifacts:self.Artifacts.clone(),
+			Artifacts: self.Artifacts.clone(),
 
-			Stages:self.Stages.clone(),
+			Stages: self.Stages.clone(),
 
-			Shards:self.Shards.clone(),
+			Shards: self.Shards.clone(),
 
-			Cross_Owner:self.Cross_Owner.clone(),
+			Cross_Owner: self.Cross_Owner.clone(),
 
-			Cross_Shard:self.Cross_Shard.clone(),
+			Cross_Shard: self.Cross_Shard.clone(),
 
-			Reasons:self.Reasons(),
+			Reasons: self.Reasons(),
 		}
 	}
 
@@ -473,7 +428,7 @@ impl Query {
 	/// Deterministic closure reasons for reports: every fact family, producer,
 	/// artifact, stage, shard and cross-owner/cross-shard invalidation edge.
 	pub fn Reasons(&self) -> Vec<String> {
-		let mut Out:Vec<String> = Vec::new();
+		let mut Out: Vec<String> = Vec::new();
 
 		for Family in &self.Fact_Families {
 			Out.push(format!(
@@ -506,7 +461,6 @@ impl Query {
 		for Edge in &self.Cross_Owner {
 			Out.push(format!(
 				"impact closure: cross-owner invalidation {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -514,7 +468,6 @@ impl Query {
 		for Edge in &self.Cross_Shard {
 			Out.push(format!(
 				"impact closure: cross-shard invalidation {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -523,8 +476,8 @@ impl Query {
 	}
 
 	/// Deterministic closure reasons for one selected pipeline stage.
-	pub fn Stage_Reasons(&self, Stage_ID:&str) -> Vec<String> {
-		let mut Out:Vec<String> = Vec::new();
+	pub fn Stage_Reasons(&self, Stage_ID: &str) -> Vec<String> {
+		let mut Out: Vec<String> = Vec::new();
 
 		if Stage_ID == Stage::RestInspectFact.ID() {
 			for Family in &self.Fact_Families {
@@ -535,19 +488,14 @@ impl Query {
 		}
 
 		if Stage_ID == Stage::Gate.ID()
-
 			&& (!self.Validators.is_empty()
 				|| !self.Gates.is_empty()
 				|| !self.Rows.is_empty())
-
 		{
 			Out.push(format!(
 				"impact closure: {} selected validators, {} selected gates, {} matrix rows",
-
 				self.Validators.len(),
-
 				self.Gates.len(),
-
 				self.Rows.len()
 			));
 		}
@@ -555,13 +503,10 @@ impl Query {
 		let Entries = Graph::Entries();
 
 		for ID in &self.Producers {
-			if let Some(Entry) = Entries.iter().find(|Each| Each.ID == ID.as_str())
-
+			if let Some(Entry) =
+				Entries.iter().find(|Each| Each.ID == ID.as_str())
 			{
-				if Entry_Stages(Entry)
-					.iter()
-					.any(|Each| Each.ID() == Stage_ID)
-
+				if Entry_Stages(Entry).iter().any(|Each| Each.ID() == Stage_ID)
 				{
 					Out.push(format!(
 						"impact closure: producer {ID} maps to stage {Stage_ID}"
@@ -573,7 +518,6 @@ impl Query {
 		for Edge in &self.Cross_Shard {
 			Out.push(format!(
 				"impact closure: cross-shard invalidation {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -581,7 +525,6 @@ impl Query {
 		for Edge in &self.Cross_Owner {
 			Out.push(format!(
 				"impact closure: cross-owner invalidation {} -> {} via {}",
-
 				Edge.From, Edge.To, Edge.Via
 			));
 		}
@@ -596,8 +539,7 @@ impl Query {
 /// # Errors
 ///
 /// Returns a message when a metadata owner cannot be read.
-pub fn Build(Root:&std::path::Path) -> Result<Graph::Graph, String> {
-
+pub fn Build(Root: &std::path::Path) -> Result<Graph::Graph, String> {
 	let _ = Root;
 
 	Graph::Graph::Build()
@@ -609,8 +551,7 @@ pub fn Build(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 /// # Errors
 ///
 /// Returns a message when the graph cannot be built on a miss.
-pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
-
+pub fn Load(Root: &std::path::Path) -> Result<Graph::Graph, String> {
 	Persist::Load(Root)
 }
 
@@ -619,8 +560,7 @@ pub fn Load(Root:&std::path::Path) -> Result<Graph::Graph, String> {
 /// # Errors
 ///
 /// Returns a message when the graph cannot be built.
-pub fn Persist(Root:&std::path::Path) -> Result<Persist::Outcome, String> {
-
+pub fn Persist(Root: &std::path::Path) -> Result<Persist::Outcome, String> {
 	Persist::Persist(Root)
 }
 
@@ -633,12 +573,11 @@ pub fn Persist(Root:&std::path::Path) -> Result<Persist::Outcome, String> {
 /// Returns a message when `Validate::Select` refuses the changed paths or the
 /// metadata graph cannot be built.
 pub fn Query(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Changed:&[String],
+	Changed: &[String],
 ) -> Result<Query, String> {
-
-	let mut Set:BBTreeSet<String> = BBTreeSet::new();
+	let mut Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Changed {
 		let Normal = crate::Validate::Select::Relative_Input(Root, Each);
@@ -648,23 +587,21 @@ pub fn Query(
 		}
 	}
 
-	let List:Vec<String> = Set.into_iter().collect();
+	let List: Vec<String> = Set.into_iter().collect();
 
 	if List.is_empty() {
 		return Ok(Unchanged_Query());
 	}
 
 	let Request = crate::Validate::Select::Request {
-		Affected:List.clone(),
+		Affected: List.clone(),
 
 		..Default::default()
 	};
 
 	let Plan = crate::Validate::Select::Build_With_Changed(
 		Root,
-
 		&Request,
-
 		Vec::new(),
 	)?;
 
@@ -679,11 +616,10 @@ pub fn Query(
 /// Returns a message when `Validate::Select` refuses the request or the
 /// metadata graph cannot be built.
 pub fn Query_Request(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Request:&crate::Validate::Select::Request,
+	Request: &crate::Validate::Select::Request,
 ) -> Result<Query, String> {
-
 	let Plan = crate::Validate::Select::Build(Root, Request)?;
 
 	let Changed = Plan.Changed.clone();
@@ -698,11 +634,10 @@ pub fn Query_Request(
 ///
 /// Returns a message when the metadata graph cannot be built.
 pub fn Query_Plan(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan:&crate::Validate::Select::Plan,
+	Plan: &crate::Validate::Select::Plan,
 ) -> Result<Query, String> {
-
 	Resolve(Root, Plan, &Plan.Changed)
 }
 
@@ -714,11 +649,10 @@ pub fn Query_Plan(
 /// Returns a message when `Validate::Select` refuses the request or the
 /// metadata graph cannot be built.
 pub fn Closure_JSON(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Request:&crate::Validate::Select::Request,
+	Request: &crate::Validate::Select::Request,
 ) -> Result<serde_json::Value, String> {
-
 	Ok(Query_Request(Root, Request)?.Closure_JSON())
 }
 
@@ -729,11 +663,10 @@ pub fn Closure_JSON(
 ///
 /// Returns a message when the metadata graph cannot be built.
 pub fn Closure_From_Plan(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan:&crate::Validate::Select::Plan,
+	Plan: &crate::Validate::Select::Plan,
 ) -> Result<serde_json::Value, String> {
-
 	Ok(Query_Plan(Root, Plan)?.Closure_JSON())
 }
 
@@ -745,11 +678,10 @@ pub fn Closure_From_Plan(
 ///
 /// Returns a message when the metadata graph cannot be built.
 pub fn Plan_JSON(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan:&crate::Validate::Select::Plan,
+	Plan: &crate::Validate::Select::Plan,
 ) -> Result<serde_json::Value, String> {
-
 	let Closure = Query_Plan(Root, Plan)?.Closure();
 
 	let mut Value = Plan.To_JSON();
@@ -765,13 +697,12 @@ pub fn Plan_JSON(
 /// `Select::Print` text in `--Plan` output; a closure build failure prints
 /// one deterministic error line unless `Quiet`.
 pub fn Print_Plan_Closure(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan:&crate::Validate::Select::Plan,
+	Plan: &crate::Validate::Select::Plan,
 
-	Quiet:bool,
+	Quiet: bool,
 ) {
-
 	match Query_Plan(Root, Plan) {
 		Ok(Query) => Query.Closure().Print(Quiet),
 
@@ -784,92 +715,90 @@ pub fn Print_Plan_Closure(
 }
 
 fn Unchanged_Query() -> Query {
-
 	let Plan = crate::Validate::Select::Plan {
-		Mode:crate::Validate::Select::Mode::Unchanged,
+		Mode: crate::Validate::Select::Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Owners:Vec::new(),
+		Owners: Vec::new(),
 
-		Rows:Vec::new(),
+		Rows: Vec::new(),
 
-		Generators:Vec::new(),
+		Generators: Vec::new(),
 
-		Validators:Vec::new(),
+		Validators: Vec::new(),
 
-		Gates:Vec::new(),
+		Gates: Vec::new(),
 
-		Unit_Tests:Vec::new(),
+		Unit_Tests: Vec::new(),
 
-		Vitest_Tests:Vec::new(),
+		Vitest_Tests: Vec::new(),
 
-		Scenarios:Vec::new(),
+		Scenarios: Vec::new(),
 
-		Probes:Vec::new(),
+		Probes: Vec::new(),
 
-		Shards:Vec::new(),
+		Shards: Vec::new(),
 
-		Notes:vec![String::from(
+		Notes: vec![String::from(
 			"no changed files were found; no impact is selected",
 		)],
 	};
 
 	Query {
-		Mode:crate::Validate::Select::Mode::Unchanged,
+		Mode: crate::Validate::Select::Mode::Unchanged,
 
-		Changed:Vec::new(),
+		Changed: Vec::new(),
 
-		Unmapped:Vec::new(),
+		Unmapped: Vec::new(),
 
-		Full_Fallback:false,
+		Full_Fallback: false,
 
-		Owners:Vec::new(),
+		Owners: Vec::new(),
 
-		Impact_Owners:Vec::new(),
+		Impact_Owners: Vec::new(),
 
-		Cross_Owner:Vec::new(),
+		Cross_Owner: Vec::new(),
 
-		Cross_Shard:Vec::new(),
+		Cross_Shard: Vec::new(),
 
-		Fact_Families:Vec::new(),
+		Fact_Families: Vec::new(),
 
-		Artifacts:Vec::new(),
+		Artifacts: Vec::new(),
 
-		Producers:Vec::new(),
+		Producers: Vec::new(),
 
-		Stages:Vec::new(),
+		Stages: Vec::new(),
 
-		Validators:Vec::new(),
+		Validators: Vec::new(),
 
-		Gates:Vec::new(),
+		Gates: Vec::new(),
 
-		Rows:Vec::new(),
+		Rows: Vec::new(),
 
-		Unit_Tests:Vec::new(),
+		Unit_Tests: Vec::new(),
 
-		Vitest_Tests:Vec::new(),
+		Vitest_Tests: Vec::new(),
 
-		Scenarios:Vec::new(),
+		Scenarios: Vec::new(),
 
-		Probes:Vec::new(),
+		Probes: Vec::new(),
 
-		Shards:Vec::new(),
+		Shards: Vec::new(),
 
 		Plan,
 	}
 }
 
 fn Resolve(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Plan:&crate::Validate::Select::Plan,
+	Plan: &crate::Validate::Select::Plan,
 
-	Changed:&[String],
+	Changed: &[String],
 ) -> Result<Query, String> {
-
 	let Graph = Graph::Graph::Build()?;
 
 	let Entries = Graph::Entries();
@@ -878,7 +807,7 @@ fn Resolve(
 
 	let Families = Rest::Fact::Family::Families();
 
-	let mut Family_Set:BBTreeSet<String> = BBTreeSet::new();
+	let mut Family_Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for File in Changed {
 		for Family in Rest::Fact::Family::Of(File) {
@@ -928,7 +857,7 @@ fn Resolve(
 		}
 	}
 
-	let mut Producer_Set:BBTreeSet<String> = BBTreeSet::new();
+	let mut Producer_Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for Name in &Plan.Generators {
 		Producer_Set.insert(Name.Name.clone());
@@ -937,11 +866,8 @@ fn Resolve(
 	for Name in &Family_Set {
 		for Producer in Graph.Targets(
 			Graph::Node_Kind::Fact_Family,
-
 			Name,
-
 			Graph::Relation::Feeds,
-
 			Graph::Node_Kind::Producer,
 		) {
 			Producer_Set.insert(Producer);
@@ -952,7 +878,6 @@ fn Resolve(
 		for Entry in &Entries {
 			let Matched = Entry.Outputs.iter().any(|Output| {
 				crate::Validate::Select::Output_Matches(Output, File)
-
 					|| crate::Validate::Select::Selector_Matches(Output, File)
 			});
 
@@ -962,34 +887,31 @@ fn Resolve(
 		}
 	}
 
-	let Seeds:Vec<String> = Producer_Set.iter().cloned().collect();
+	let Seeds: Vec<String> = Producer_Set.iter().cloned().collect();
 
 	for ID in Graph.Producer_Closure(&Seeds) {
 		Producer_Set.insert(ID);
 	}
 
-	let Producers:Vec<String> = Entries
+	let Producers: Vec<String> = Entries
 		.iter()
 		.filter(|Each| Producer_Set.contains(Each.ID))
 		.map(|Each| Each.ID.to_string())
 		.collect();
 
-	let Fact_Families:Vec<String> = Families
+	let Fact_Families: Vec<String> = Families
 		.iter()
 		.filter(|Each| Family_Set.contains(Each.Name))
 		.map(|Each| Each.Name.to_string())
 		.collect();
 
-	let mut Artifact_Set:BBTreeSet<String> = BBTreeSet::new();
+	let mut Artifact_Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for ID in &Producer_Set {
 		for Artifact in Graph.Targets(
 			Graph::Node_Kind::Producer,
-
 			ID,
-
 			Graph::Relation::Produces,
-
 			Graph::Node_Kind::Artifact,
 		) {
 			Artifact_Set.insert(Artifact);
@@ -997,16 +919,15 @@ fn Resolve(
 	}
 
 	for Family in Families.iter().filter(|Each| Family_Set.contains(Each.Name))
-
 	{
 		for Output in Family.Outputs {
 			Artifact_Set.insert((*Output).to_string());
 		}
 	}
 
-	let Artifacts:Vec<String> = Artifact_Set.into_iter().collect();
+	let Artifacts: Vec<String> = Artifact_Set.into_iter().collect();
 
-	let mut Stage_Set:BBTreeSet<String> = BBTreeSet::new();
+	let mut Stage_Set: BBTreeSet<String> = BBTreeSet::new();
 
 	for Stage in crate::Build::Pipeline::Affected(Root, Changed)? {
 		Stage_Set.insert(Stage.ID().to_string());
@@ -1026,13 +947,13 @@ fn Resolve(
 		Stage_Set.insert(Stage::Gate.ID().to_string());
 	}
 
-	let Stages:Vec<String> = crate::Build::Pipeline::Stage::All()
+	let Stages: Vec<String> = crate::Build::Pipeline::Stage::All()
 		.iter()
 		.map(|Each| Each.ID().to_string())
 		.filter(|Each| Stage_Set.contains(Each))
 		.collect();
 
-	let mut Shard_Found:Vec<String> = Vec::new();
+	let mut Shard_Found: Vec<String> = Vec::new();
 
 	for File in Changed {
 		Shard_Found.extend(Shards::Of_File(File));
@@ -1046,7 +967,8 @@ fn Resolve(
 		Shard_Found.push(Each.Name.clone());
 	}
 
-	for Family in Families.iter().filter(|Each| Family_Set.contains(Each.Name)) {
+	for Family in Families.iter().filter(|Each| Family_Set.contains(Each.Name))
+	{
 		for Section in Family.Sections {
 			Shard_Found.extend(crate::Validate::Shard::Of_Section(Section));
 		}
@@ -1055,15 +977,13 @@ fn Resolve(
 	let (Shard_List, Cross_Shard) =
 		Cross::Shard_Invalidation_Of(&Graph, &Shard_Found);
 
-	let mut Owner_Seeds:Vec<String> =
+	let mut Owner_Seeds: Vec<String> =
 		Plan.Owners.iter().map(|Each| Each.Name.clone()).collect();
 
 	Owner_Seeds.extend(Cross::Owner_Labels(&Entries, &Producers));
 
 	if !Fact_Families.is_empty()
-
 		&& !Owner_Seeds.iter().any(|Each| Each == "Rest")
-
 	{
 		Owner_Seeds.push(String::from("Rest"));
 	}
@@ -1072,15 +992,16 @@ fn Resolve(
 		Cross::Owner_Invalidation_Of(&Graph, &Owner_Seeds);
 
 	Ok(Query {
-		Mode:Plan.Mode,
+		Mode: Plan.Mode,
 
-		Changed:Plan.Changed.clone(),
+		Changed: Plan.Changed.clone(),
 
-		Unmapped:Plan.Unmapped.clone(),
+		Unmapped: Plan.Unmapped.clone(),
 
-		Full_Fallback:Plan.Mode == crate::Validate::Select::Mode::Full_Fallback,
+		Full_Fallback: Plan.Mode
+			== crate::Validate::Select::Mode::Full_Fallback,
 
-		Owners:Plan.Owners.iter().map(|Each| Each.Name.clone()).collect(),
+		Owners: Plan.Owners.iter().map(|Each| Each.Name.clone()).collect(),
 
 		Impact_Owners,
 
@@ -1096,33 +1017,31 @@ fn Resolve(
 
 		Stages,
 
-		Validators:Names(&Plan.Validators),
+		Validators: Names(&Plan.Validators),
 
-		Gates:Names(&Plan.Gates),
+		Gates: Names(&Plan.Gates),
 
-		Rows:Names(&Plan.Rows),
+		Rows: Names(&Plan.Rows),
 
-		Unit_Tests:Names(&Plan.Unit_Tests),
+		Unit_Tests: Names(&Plan.Unit_Tests),
 
-		Vitest_Tests:Names(&Plan.Vitest_Tests),
+		Vitest_Tests: Names(&Plan.Vitest_Tests),
 
-		Scenarios:Names(&Plan.Scenarios),
+		Scenarios: Names(&Plan.Scenarios),
 
-		Probes:Names(&Plan.Probes),
+		Probes: Names(&Plan.Probes),
 
-		Shards:Shard_List,
+		Shards: Shard_List,
 
-		Plan:Plan.clone(),
+		Plan: Plan.clone(),
 	})
 }
 
-fn Names(List:&[crate::Validate::Select::Selected]) -> Vec<String> {
-
+fn Names(List: &[crate::Validate::Select::Selected]) -> Vec<String> {
 	List.iter().map(|Each| Each.Name.clone()).collect()
 }
 
-fn Entry_Stages(Entry:&Graph::Entry) -> Vec<Stage> {
-
+fn Entry_Stages(Entry: &Graph::Entry) -> Vec<Stage> {
 	let ID = Entry.ID;
 
 	if ID.starts_with("Rest.Fact") {

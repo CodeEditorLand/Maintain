@@ -5,9 +5,9 @@
 //! - `From_Plan(&Plan::Context, Indent, Route) -> Type<()>`: render the profile
 //!   resolution in the default `Table` format.
 //! - `With_Format_From_Plan(&Plan::Context, Indent, Route, Format) ->
-//!   Type<()>`: honour every `ConfigurationCore::Output::Format::OutputFormat`: `Table`
-//!   keeps the human report, `JSON` prints one JSON object, and `Environment`
-//!   prints sorted `KEY='VALUE'` shell assignments.
+//!   Type<()>`: honour every `ConfigurationCore::Output::Format::OutputFormat`:
+//!   `Table` keeps the human report, `JSON` prints one JSON object, and
+//!   `Environment` prints sorted `KEY='VALUE'` shell assignments.
 //! - `Model::From_Plan` owns the format-neutral data; this module only renders
 //!   it.
 //!
@@ -28,13 +28,12 @@ pub mod Model;
 /// Show the environment resolution of one resolved profile in the default
 /// table format.
 pub fn From_Plan(
-	Context:&crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context,
 
-	Indent:&str,
+	Indent: &str,
 
-	Route:bool,
+	Route: bool,
 ) -> ErrorResultType<()> {
-
 	let Data = Model::From_Plan(Context, Route);
 
 	println!("\nResolved Profile:: {}", Data.Name.green());
@@ -79,7 +78,6 @@ pub fn From_Plan(
 		for (Feature, Enabled) in &Data.Features {
 			println!(
 				"{Indent}{} {Feature}",
-
 				(match *Enabled {
 					true => "[X]",
 
@@ -100,15 +98,14 @@ pub fn From_Plan(
 ///
 /// Returns `Enum::Manifest` when the JSON document cannot be serialized.
 pub fn With_Format_From_Plan(
-	Context:&crate::Build::Resolution::Plan::Context,
+	Context: &crate::Build::Resolution::Plan::Context,
 
-	Indent:&str,
+	Indent: &str,
 
-	Route:bool,
+	Route: bool,
 
-	Format:&::ConfigurationCore::Output::Format::OutputFormat,
+	Format: &::ConfigurationCore::Output::Format::OutputFormat,
 ) -> ErrorResultType<()> {
-
 	match Format {
 		::ConfigurationCore::Output::Format::OutputFormat::Table => {
 			From_Plan(Context, Indent, Route)
@@ -133,5 +130,4 @@ pub fn With_Format_From_Plan(
 }
 
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

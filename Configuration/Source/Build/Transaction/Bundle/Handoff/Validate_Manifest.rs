@@ -2,18 +2,16 @@
 
 /// Validate the manifest schema, files, hashes and entry, returning its digest.
 pub(crate) fn Fn(
-	Out_Directory:&Path,
+	Out_Directory: &Path,
 
-	Manifest_Path:&Path,
+	Manifest_Path: &Path,
 
-	Plan:&Decision::ContractDecisionRow,
+	Plan: &Decision::ContractDecisionRow,
 ) -> ErrorResultType<String> {
-
-	let (Manifest_Digest, _) =
-		Hosted::Digest::Stream::Read(Manifest_Path).map_err(|Cause| {
+	let (Manifest_Digest, _) = Hosted::Digest::Stream::Read(Manifest_Path)
+		.map_err(|Cause| {
 			RuntimeErrorEnum::Refused(format!(
 				"bundle manifest {}: {Cause}",
-
 				Manifest_Path.display()
 			))
 		})?;
@@ -21,18 +19,16 @@ pub(crate) fn Fn(
 	let Handle = std::fs::File::open(Manifest_Path).map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"bundle manifest {}: {Cause}",
-
 			Manifest_Path.display()
 		))
 	})?;
 
-	let Value:serde_json::Value = serde_json::from_reader(
+	let Value: serde_json::Value = serde_json::from_reader(
 		std::io::BufReader::new(Handle),
 	)
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"bundle manifest {}: not JSON: {Cause}",
-
 			Manifest_Path.display()
 		))
 	})?;
@@ -47,9 +43,7 @@ pub(crate) fn Fn(
 
 	for (Key, Expected) in [
 		("buildID", Plan.BuildID.as_str()),
-
 		("variant", Plan.Variant.as_str()),
-
 		("mode", Plan.Mode.as_str()),
 	] {
 		if let Some(Found) = M!(Value |> Key(Key) |> Texted) {
@@ -66,14 +60,16 @@ pub(crate) fn Fn(
 		.get("files")
 		.and_then(serde_json::Value::as_array)
 		.ok_or_else(|| {
-			RuntimeErrorEnum::Refused(String::from("bundle manifest has no files array"))
+			RuntimeErrorEnum::Refused(String::from(
+				"bundle manifest has no files array",
+			))
 		})?;
 
-	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
+	let mut Paths: BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Files {
-		let Relative = Hosted::JSON::Field::Str::Fn(Each, "path")
-			.ok_or_else(|| {
+		let Relative =
+			Hosted::JSON::Field::Str::Fn(Each, "path").ok_or_else(|| {
 				RuntimeErrorEnum::Refused(String::from(
 					"bundle manifest file row has no path",
 				))
@@ -85,8 +81,8 @@ pub(crate) fn Fn(
 			)));
 		}
 
-		let SHA = Hosted::JSON::Field::Str::Fn(Each, "sha256")
-			.ok_or_else(|| {
+		let SHA =
+			Hosted::JSON::Field::Str::Fn(Each, "sha256").ok_or_else(|| {
 				RuntimeErrorEnum::Refused(format!(
 					"bundle manifest file `{Relative}` has no sha256"
 				))
@@ -97,7 +93,6 @@ pub(crate) fn Fn(
 		if !At.is_file() {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest file `{Relative}` is missing at {}",
-
 				At.display()
 			)));
 		}
@@ -122,7 +117,9 @@ pub(crate) fn Fn(
 	let Entry = Hosted::JSON::Field::Str::Fn(&Value, "entry")
 		.filter(|Each| !Each.is_empty())
 		.ok_or_else(|| {
-			RuntimeErrorEnum::Refused(String::from("bundle manifest has no entry"))
+			RuntimeErrorEnum::Refused(String::from(
+				"bundle manifest has no entry",
+			))
 		})?;
 
 	if !Safe_Relative(Entry) {
@@ -136,7 +133,6 @@ pub(crate) fn Fn(
 	if !Entry_Path.is_file() {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"bundle manifest entry `{Entry}` is missing at {}",
-
 			Entry_Path.display()
 		)));
 	}
@@ -151,7 +147,9 @@ pub(crate) fn Fn(
 		let Base = Hosted::JSON::Field::Str::Fn(&Value, "base")
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
-				RuntimeErrorEnum::Refused(String::from("bundle manifest has no base"))
+				RuntimeErrorEnum::Refused(String::from(
+					"bundle manifest has no base",
+				))
 			})?;
 
 		if !Safe_URL_Path(Base) || !Base.ends_with('/') {
@@ -164,14 +162,15 @@ pub(crate) fn Fn(
 		if Base != Plan.Base.as_str() {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"bundle manifest base `{Base}` does not match plan `{}`",
-
 				Plan.Base
 			)));
 		}
 
 		let RootRaw = Value
 			.get("runtime")
-			.and_then(|Each| Hosted::JSON::Field::Str::Fn(Each, "vscodeFileRoot"))
+			.and_then(|Each| {
+				Hosted::JSON::Field::Str::Fn(Each, "vscodeFileRoot")
+			})
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
 				RuntimeErrorEnum::Refused(String::from(
@@ -203,16 +202,10 @@ pub(crate) fn Fn(
 	Ok(Manifest_Digest)
 }
 
-use std::path::{
-	Path,
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::{
 	Contract::Decision,
@@ -227,5 +220,4 @@ use crate::Build::{
 		},
 	},
 };
-
 use self::Fn as Validate_Manifest;

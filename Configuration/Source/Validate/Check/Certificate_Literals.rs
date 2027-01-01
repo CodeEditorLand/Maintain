@@ -33,304 +33,170 @@
 /// This validator's own source. Its lexical tokens and negative-control tests
 /// name the literal builders without constructing a certificate, so the
 /// machinery file is not a consumer and is excluded from the scan.
-const Self_Path:&str = "Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs";
+const Self_Path: &str = "Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs";
 
 /// First-party Rust source roots scanned for literal certificate builders.
-const Roots:&[&str] = &[
+const Roots: &[&str] = &[
 	"Element/Maintain/Configuration/Source",
-
 	"Element/Maintain/Boundary/Source",
-
 	"Element/Maintain/TelemetryStack/Source",
-
 	"Element/Maintain/DecisionPolicy/Source",
-
 	"Element/Maintain/Dependency/Source",
-
 	"Element/Maintain/Facts/Source",
-
 	"Element/Maintain/Fixture/Source",
-
 	"Element/Maintain/Manifest/Source",
-
 	"Element/Maintain/Manual/Source",
-
 	"Element/Maintain/Mine/Source",
-
 	"Element/Maintain/Plan/Source",
-
 	"Element/Maintain/Receipt/Source",
-
 	"Element/Maintain/Reconcile/Source",
-
 	"Element/Maintain/Resolve/Source",
-
 	"Element/Maintain/Serve/Source",
-
 	"Element/Maintain/ServiceGraph/Source",
-
 	"Element/Maintain/StateAuthority/Source",
-
 	"Element/Maintain/Transfer/Source",
-
 	"Element/Maintain/ValidateModel/Source",
-
 	"Element/Maintain/Verify/Source",
-
 	"Element/Maintain/Viewer/Source",
-
 	"Element/Maintain/Watch/Source",
-
 	"Element/Maintain/Derive/Source",
-
 	"Element/Maintain/DeriveEditor/Source",
-
 	"Element/Maintain/DeriveChannel/Source",
-
 	"Element/Maintain/DeriveSkyChannel/Source",
-
 	"Element/Maintain/DeriveHandler/Source",
-
 	"Element/Maintain/DeriveDTO/Source",
-
 	"Element/Maintain/DeriveReverse/Source",
-
 	"Element/Maintain/DeriveTransport/Source",
-
 	"Element/Maintain/DeriveImplementation/Source",
-
 	"Element/Maintain/DeriveRun/Source",
-
 	"Element/Maintain/DeriveFactKeys/Source",
-
 	"Element/Maintain/DeriveDiscard/Source",
-
 	"Element/Maintain/DeriveRuntime/Source",
-
 	"Element/Maintain/DeriveTrack/Source",
-
 	"Element/Maintain/Implementation/Source",
-
 	"Element/Maintain/Generator/Source",
-
 	"Element/Maintain/GeneratorRegistry/Source",
-
 	"Element/Maintain/Runtime/Source",
-
 	"Element/Maintain/CodegenEngine/Source",
-
 	"Element/Maintain/CodegenOutput/Source",
-
 	"Element/Maintain/CodegenProduct/Source",
-
 	"Element/Maintain/CodegenSync/Source",
-
 	"Element/Maintain/CodegenContract/Source",
-
 	"Element/Maintain/CodegenDTO/Source",
-
 	"Element/Maintain/CodegenDTOModel/Source",
-
 	"Element/Maintain/CodegenTier/Source",
-
 	"Element/Maintain/CodegenTransport/Source",
-
 	"Element/Maintain/CodegenDiagnosticRegistry/Source",
-
 	"Element/Maintain/CodegenDirectoryFence/Source",
-
 	"Element/Maintain/CodegenEndpoint/Source",
-
 	"Element/Maintain/CodegenEnvironmentDescriptor/Source",
-
 	"Element/Maintain/CodegenEnvironmentRegistry/Source",
-
 	"Element/Maintain/CodegenFramework/Source",
-
 	"Element/Maintain/CodegenIdentity/Source",
-
 	"Element/Maintain/CodegenLanguageFeatureSurface/Source",
-
 	"Element/Maintain/CodegenMainThreadProtocol/Source",
-
 	"Element/Maintain/CodegenObjectOwnership/Source",
-
 	"Element/Maintain/CodegenPathLayout/Source",
-
 	"Element/Maintain/CodegenProtocol/Source",
-
 	"Element/Maintain/CodegenReverse/Source",
-
 	"Element/Maintain/CodegenServices/Source",
-
 	"Element/Maintain/CodegenSkyBridgeAdapters/Source",
-
 	"Element/Maintain/CodegenTransport/Source",
-
 	"Element/Maintain/CodegenTerminalRegistry/Source",
-
 	"Element/Maintain/CodegenURISchemeRegistry/Source",
-
 	"Element/Maintain/CodegenValueConverters/Source",
-
 	"Element/Maintain/FeatureCore/Source",
-
 	"Element/Maintain/Format/Source",
-
 	"Element/Maintain/Icon/Source",
-
 	"Element/Maintain/Knowledge/Source",
-
 	"Element/Maintain/KnowledgeCore/Source",
-
 	"Element/Maintain/PerformanceDocumentation/Source",
-
 	"Element/Maintain/TemplateCore/Source",
-
 	"Element/Maintain/ToolsCore/Source",
-
 	"Element/Maintain/ConfigurationCore/Source",
-
 	"Element/Maintain/PerformanceCore/Source",
-
 	"Element/Maintain/Census/Source",
-
 	"Element/Maintain/CLIEliminate/Source",
-
 	"Element/Maintain/MaintainDeclaration/Source",
-
 	"Element/Maintain/DocumentationCore/Source",
-
 	"Element/Maintain/RunFallback/Source",
-
 	"Element/Maintain/RunVariable/Source",
-
 	"Element/Maintain/RunArgument/Source",
-
 	"Element/Maintain/RunSwitch/Source",
-
 	"Element/Maintain/BuildVariable/Source",
-
 	"Element/Maintain/BuildFallback/Source",
-
 	"Element/Maintain/BuildTarget/Source",
-
 	"Element/Maintain/BuildEnvironment/Source",
-
 	"Element/Maintain/BuildManifest/Source",
-
 	"Element/Maintain/BuildError/Source",
-
 	"Element/Maintain/BuildArgument/Source",
-
 	"Element/Maintain/RunError/Source",
-
 	"Element/Maintain/RunRender/Source",
-
 	"Element/Maintain/RunWorkbench/Source",
-
 	"Element/Maintain/RunMerge/Source",
-
 	"Element/Maintain/RunProfileModel/Source",
-
 	"Element/Maintain/RunResolve/Source",
-
 	"Element/Maintain/RunLog/Source",
-
 	"Element/Maintain/RunWatcher/Source",
-
 	"Element/Maintain/RunConfig/Source",
-
 	"Element/Maintain/RunProfile/Source",
-
 	"Element/Maintain/LanguageAssociations/Source",
-
 	"Element/Maintain/AssetTables/Source",
-
 	"Element/Maintain/ContributionGraph/Source",
-
 	"Element/Maintain/VerificationMatrix/Source",
-
 	"Element/Maintain/FeatureMatrix/Source",
-
 	"Element/Maintain/WorkspaceTopology/Source",
-
 	"Element/Maintain/Compile/Source",
-
 	"Element/Maintain/Grammar/Source",
-
 	"Element/Maintain/Intake/Configuration/Source",
-
 	"Element/Maintain/Oracle/Source",
-
 	"Element/Maintain/Query/Source",
-
 	"Element/Maintain/Release/Source",
-
 	"Element/Maintain/Repository/Source",
-
 	"Element/Maintain/Scenario/Source",
-
 	"Element/Rest/Configuration/Source",
-
 	"Element/Common/Configuration/Source",
-
 	"Element/Exchange/Configuration/Source",
-
 	"Element/Mountain/Configuration/Source",
-
 	"Substrate/Store/Source",
-
 	"Substrate/Hosted/Source",
-
 	"Substrate/Eliminate/Source",
 ];
 
 /// Directory names never descended into while scanning source roots.
-const Ignore_Directories:&[&str] = &[
+const Ignore_Directories: &[&str] = &[
 	"node_modules",
-
 	"Target",
-
 	"target",
-
 	"Generated",
-
 	"generated",
-
 	"Documentation",
-
 	"Test",
-
 	"tests",
-
 	"dist",
-
 	".git",
-
 	"Dependency",
 ];
 
 /// Report every literal certificate construction and direct certificate JSON
 /// rendering outside the shared provenance owner.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("certificate-literals");
 
-	let mut Hits:Vec<String> = Vec::new();
+	let mut Hits: Vec<String> = Vec::new();
 
-	let mut Scanned:usize = 0;
+	let mut Scanned: usize = 0;
 
 	let Walk_Options = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
 		Ignore_Directories,
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	for Base in Roots {
@@ -371,9 +237,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 }
 
 /// Scan one source text and return one message per literal certificate site.
-fn Scan(Relative:&str, Text:&str) -> Vec<String> {
-
-	let mut Hits:Vec<String> = Vec::new();
+fn Scan(Relative: &str, Text: &str) -> Vec<String> {
+	let mut Hits: Vec<String> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
 		if Line.trim_start().starts_with("//") {
@@ -381,7 +246,6 @@ fn Scan(Relative:&str, Text:&str) -> Vec<String> {
 		}
 
 		let Literal = Line.contains("Hosted::Derivation::Certificate {")
-
 			&& !Line.contains("-> Hosted::Derivation::Certificate {");
 
 		if !Literal && !Line.contains("Hosted::Certificate::JSON(") {
@@ -412,7 +276,6 @@ mod Tests {
 	fn ScanFlagsLiteralBuilderAndDirectJSON() {
 		let Hits = Scan(
 			"Sample.rs",
-
 			"let Certificate = Hosted::Derivation::Certificate {\nlet Text = Hosted::Certificate::JSON(&Certificate)?;\n",
 		);
 

@@ -12,26 +12,21 @@
 
 /// Run the producer builds the claims say are needed: dispatch [cap].
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Outcome = ::KnowledgeCore::Dispatch::Fn::Fn(
 		&Path,
-
 		Words.get(1).and_then(|Each| Each.parse::<u32>().ok()).unwrap_or(8),
 	)?;
 
 	println!(
 		"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
-
 		Outcome.Rounds,
-
 		Outcome.Ran.len(),
-
 		Outcome.Waiting.len()
 	);
 

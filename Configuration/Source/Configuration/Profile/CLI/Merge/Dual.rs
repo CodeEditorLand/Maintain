@@ -11,17 +11,16 @@
 
 /// Merge the environment with the dual-path rule.
 pub fn Fn(
-	Entry:&Profile,
+	Entry: &Profile,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	MergeEnvironment:bool,
+	MergeEnvironment: bool,
 
-	Overrides:&[(String, String)],
+	Overrides: &[(String, String)],
 
-	Relevant:fn(&str) -> bool,
+	Relevant: fn(&str) -> bool,
 ) -> BBTreeMap<String, String> {
-
 	let mut Environment = BBTreeMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.

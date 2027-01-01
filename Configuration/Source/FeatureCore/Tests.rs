@@ -15,13 +15,14 @@
 //! - `#[cfg(test)]` only: a normal build never compiles or runs these tests.
 
 use bbtree::unsync::BBTreeMap;
-
 use ::FeatureCore::{
 	Model::{
 		Availability,
+		Capability_Def,
 		CapabilityRow,
 		Core,
 		CountsRow,
+		Feature_Def,
 		FeatureRow,
 		FeatureSnapshot,
 		Policy,
@@ -31,18 +32,14 @@ use ::FeatureCore::{
 	Registry,
 };
 
-use ::FeatureCore::Model::{Capability_Def, Feature_Def};
-
 use super::{Contract, Render, Validate};
 
 fn Manifests() -> BBTreeMap<String, Vec<String>> {
-
-	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+	let mut Out: BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for (Owner, _) in Registry::Owner_Manifests {
 		Out.insert(
 			(*Owner).to_string(),
-
 			Registry::Features()
 				.iter()
 				.filter(|Each| Each.Owner == *Owner)
@@ -56,9 +53,8 @@ fn Manifests() -> BBTreeMap<String, Vec<String>> {
 
 /// A minimal snapshot carrying every registry row and every capability so the
 /// pure invariants can be evaluated without the repository.
-fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
-
-	let Capabilities:BBTreeMap<String, String> = Registry::Capabilities()
+fn Snapshot(Name: &str, Base: &str, Reactor: bool) -> FeatureSnapshot {
+	let Capabilities: BBTreeMap<String, String> = Registry::Capabilities()
 		.iter()
 		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
 		.collect();
@@ -89,69 +85,69 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 		};
 
 		Features.push(::FeatureCore::Model::SnapshotFeature {
-			ID:Row.ID.to_string(),
-			Owner:Row.Owner.to_string(),
+			ID: Row.ID.to_string(),
+			Owner: Row.Owner.to_string(),
 			Enabled,
-			Reachable:true,
-			Strategy:Row.Strategy,
+			Reachable: true,
+			Strategy: Row.Strategy,
 			Availability,
 			Implementation,
 			Reason,
 		});
 	}
 
-	let Conformance:Vec<::FeatureCore::Model::ConformanceHook> =
+	let Conformance: Vec<::FeatureCore::Model::ConformanceHook> =
 		Registry::Features()
 			.iter()
 			.zip(Features.iter())
 			.filter(|(_, Row)| Row.Enabled)
 			.map(|(Def, Row)| {
 				::FeatureCore::Model::ConformanceHook {
-					Feature:Def.ID.to_string(),
-					Family:Def.TestHooks.join(","),
-					Availability:Row.Availability,
-					NonReactor:Def.NonReactor.to_string(),
-					Reactor:Def.Reactor.to_string(),
+					Feature: Def.ID.to_string(),
+					Family: Def.TestHooks.join(","),
+					Availability: Row.Availability,
+					NonReactor: Def.NonReactor.to_string(),
+					Reactor: Def.Reactor.to_string(),
 				}
 			})
 			.collect();
 
 	FeatureSnapshot {
-		Schema:String::from("land.feature-snapshot/1"),
+		Schema: String::from("land.feature-snapshot/1"),
 
-		Profile:Name.to_string(),
+		Profile: Name.to_string(),
 
-		Base:Base.to_string(),
+		Base: Base.to_string(),
 
-		Flavor:String::from("test"),
+		Flavor: String::from("test"),
 
-		Shell:String::from("Tauri"),
+		Shell: String::from("Tauri"),
 
-		Workbench:String::from("Bundled"),
+		Workbench: String::from("Bundled"),
 
-		ExtensionHost:String::from("CocoonNode"),
+		ExtensionHost: String::from("CocoonNode"),
 
-		Transport:String::from("TauriIPC"),
+		Transport: String::from("TauriIPC"),
 
-		Classification:String::new(),
+		Classification: String::new(),
 
 		Reactor,
 
-		CargoProfile:String::from("dev"),
+		CargoProfile: String::from("dev"),
 
-		CargoFeatures:match Reactor {
+		CargoFeatures: match Reactor {
 			true => vec![String::from("ReactorBackend")],
 
 			false => Vec::new(),
 		},
 
-		ProfileFeatures:Vec::new(),
+		ProfileFeatures: Vec::new(),
 
-		DerivedFeatures:Vec::new(),
+		DerivedFeatures: Vec::new(),
 
 		Capabilities,
 
-		Defines:BBTreeMap::new(),
+		Defines: BBTreeMap::new(),
 
 		Features,
 
@@ -160,55 +156,53 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 }
 
 /// Build a pure test core around the given profile snapshots.
-fn Core_With_Profiles(Profiles:Vec<FeatureSnapshot>) -> Core {
-
+fn Core_With_Profiles(Profiles: Vec<FeatureSnapshot>) -> Core {
 	let Count = Profiles.len();
 
 	Core {
-		Schema:String::from("land.feature-core/1"),
+		Schema: String::from("land.feature-core/1"),
 
-		Version:Contract::Version.to_string(),
+		Version: Contract::Version.to_string(),
 
-		Domain:Contract::DomainID.to_string(),
+		Domain: Contract::DomainID.to_string(),
 
-		Classification:String::new(),
+		Classification: String::new(),
 
-		Features:Registry::Features().iter().map(Feature_Def).collect(),
+		Features: Registry::Features().iter().map(Feature_Def).collect(),
 
-		Capabilities:Registry::Capabilities()
+		Capabilities: Registry::Capabilities()
 			.iter()
 			.map(Capability_Def)
 			.collect(),
 
 		Profiles,
 
-		Invariants:Vec::new(),
+		Invariants: Vec::new(),
 
-		Gaps:Vec::new(),
+		Gaps: Vec::new(),
 
-		Counts:CountsRow {
-			Profiles:Count,
+		Counts: CountsRow {
+			Profiles: Count,
 
-			Features:Registry::Features().len(),
+			Features: Registry::Features().len(),
 
-			Capabilities:Registry::Capabilities().len(),
+			Capabilities: Registry::Capabilities().len(),
 
-			ReactorProfiles:0,
+			ReactorProfiles: 0,
 
-			EnabledFeatures:0,
+			EnabledFeatures: 0,
 
-			NativeStrategies:0,
+			NativeStrategies: 0,
 
-			UpstreamShimStrategies:0,
+			UpstreamShimStrategies: 0,
 		},
 
-		Digest:"a".repeat(64),
+		Digest: "a".repeat(64),
 	}
 }
 
 #[test]
 fn Registry_Declares_Unique_Features_And_Capabilities() {
-
 	let Features = Registry::Features();
 
 	let Capabilities = Registry::Capabilities();
@@ -217,7 +211,7 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 
 	assert!(!Capabilities.is_empty(), "registry declares capabilities");
 
-	let mut IDs:Vec<(&str, &str)> =
+	let mut IDs: Vec<(&str, &str)> =
 		Features.iter().map(|Each| (Each.Owner, Each.ID)).collect();
 
 	IDs.sort();
@@ -239,7 +233,7 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 
 	assert!(Registry::Find_Feature_Of("Air", "TestStage").is_none());
 
-	let mut Names:Vec<&str> =
+	let mut Names: Vec<&str> =
 		Capabilities.iter().map(|Each| Each.Name).collect();
 
 	Names.sort();
@@ -253,7 +247,6 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 
 #[test]
 fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
-
 	assert_eq!(Strategy::DEFAULT, Strategy::UpstreamTypeScriptShim);
 
 	assert!(
@@ -262,7 +255,6 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 			.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
 			.count()
 			> 0,
-
 		"no feature uses the default upstream shim strategy"
 	);
 
@@ -271,9 +263,7 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 	for Row in Registry::Features() {
 		assert!(
 			!Row.NonReactor.trim().is_empty() && !Row.Reactor.trim().is_empty(),
-
 			"{}: missing implementation",
-
 			Row.ID
 		);
 	}
@@ -281,7 +271,6 @@ fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 
 #[test]
 fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
-
 	let Members = Registry::Reactor_Umbrella_Members;
 
 	assert!(!Members.is_empty(), "umbrella members are declared");
@@ -291,7 +280,6 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 	for Promoted in ["ReactorNotificationProgress", "ReactorGitProcess"] {
 		assert!(
 			Members.contains(&Promoted),
-
 			"{Promoted} must be a ReactorBackend umbrella member"
 		);
 	}
@@ -304,7 +292,6 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 
 		assert!(
 			matches!(Row.Policy, Policy::Reactor | Policy::BuildOnly),
-
 			"{Member} must be a Reactor*/BuildOnly row"
 		);
 
@@ -320,8 +307,7 @@ fn Registry_Umbebrella_Members_Are_Reactor_Rows_And_Not_Overlapping() {
 
 #[test]
 fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
-
-	let Lookup = |Key:&str| -> Option<&'static str> {
+	let Lookup = |Key: &str| -> Option<&'static str> {
 		match Key {
 			"TierWebSocket" => Some("Mist"),
 
@@ -333,25 +319,25 @@ fn Tier_Feature_Mapping_Matches_The_Canonical_Rows() {
 
 	assert_eq!(
 		Registry::Tier_Feature_Of(Lookup),
-
 		vec!["MistWebSocket", "MistDNS"]
 	);
 
 	assert!(Registry::Tier_Feature_Of(|_| None).is_empty());
 
-	assert!(!Registry::Tier_Feature_Rows().is_empty(), "tier feature rows are declared");
+	assert!(
+		!Registry::Tier_Feature_Rows().is_empty(),
+		"tier feature rows are declared"
+	);
 }
 
 #[test]
 fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
-
 	let Features = Registry::Features();
 
 	let Capabilities = Registry::Capabilities();
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
-
 		Snapshot("debug-reactor", "debug", true),
 	];
 
@@ -360,7 +346,7 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 	let (Invariants, Gaps) =
 		Validate::Fn(Features, Capabilities, &Profiles, &Manifests);
 
-	let Failing:Vec<&str> = Invariants
+	let Failing: Vec<&str> = Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
 		.map(|Each| Each.ID.as_str())
@@ -389,7 +375,6 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 
 #[test]
 fn Declared_Only_Cocoon_And_Grove_Features_Are_Removed() {
-
 	// `cocoon` and `grove` had no Mountain consumer after the unreachable
 	// `RPC::Service::Windows` tree was deleted: `grove` was declared-only and
 	// unavailable, and `cocoon` gated no code. The rows, Cargo feature
@@ -397,13 +382,11 @@ fn Declared_Only_Cocoon_And_Grove_Features_Are_Removed() {
 	for Name in ["cocoon", "grove"] {
 		assert!(
 			Registry::Find_Feature(Name).is_none(),
-
 			"{Name} must not be a declared FeatureCore feature"
 		);
 
 		assert!(
 			!Registry::REPORT_ORDER.contains(&Name),
-
 			"{Name} must not be in the report order"
 		);
 	}
@@ -411,52 +394,50 @@ fn Declared_Only_Cocoon_And_Grove_Features_Are_Removed() {
 
 #[test]
 fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
-
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
-
 		Snapshot("debug-reactor", "debug", true),
 	];
 
 	let Core = Core {
-		Schema:String::from("land.feature-core/1"),
+		Schema: String::from("land.feature-core/1"),
 
-		Version:Contract::Version.to_string(),
+		Version: Contract::Version.to_string(),
 
-		Domain:String::from("Maintain.FeatureCore"),
+		Domain: String::from("Maintain.FeatureCore"),
 
-		Classification:String::new(),
+		Classification: String::new(),
 
-		Features:Registry::Features().iter().map(Feature_Def).collect(),
+		Features: Registry::Features().iter().map(Feature_Def).collect(),
 
-		Capabilities:Registry::Capabilities()
+		Capabilities: Registry::Capabilities()
 			.iter()
 			.map(Capability_Def)
 			.collect(),
 
 		Profiles,
 
-		Invariants:Vec::new(),
+		Invariants: Vec::new(),
 
-		Gaps:Vec::new(),
+		Gaps: Vec::new(),
 
-		Counts:CountsRow {
-			Profiles:2,
+		Counts: CountsRow {
+			Profiles: 2,
 
-			Features:Registry::Features().len(),
+			Features: Registry::Features().len(),
 
-			Capabilities:Registry::Capabilities().len(),
+			Capabilities: Registry::Capabilities().len(),
 
-			ReactorProfiles:1,
+			ReactorProfiles: 1,
 
-			EnabledFeatures:0,
+			EnabledFeatures: 0,
 
-			NativeStrategies:0,
+			NativeStrategies: 0,
 
-			UpstreamShimStrategies:0,
+			UpstreamShimStrategies: 0,
 		},
 
-		Digest:"a".repeat(64),
+		Digest: "a".repeat(64),
 	};
 
 	let Invariant = super::Graph::Invariant(&Core);
@@ -486,19 +467,16 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 	assert_eq!(
 		super::Graph::Publish_To(&Store_Path, &Core).expect("publish graph"),
-
 		Rows.len()
 	);
 
 	assert_eq!(
 		Store::Derived::Read::Fn(
 			&Store_Path,
-
 			Store::Derived::Kind::DerivedKindEnum::FeatureGraph,
 		)
 		.expect("read graph")
 		.len(),
-
 		Rows.len()
 	);
 
@@ -507,30 +485,29 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 #[test]
 fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
-
 	let mut Features = Registry::Features().to_vec();
 
 	// Synthetic negative-control rows use the canonical `FeatureRow::DEFAULT`
 	// fields; the row constructors are tested in `FeatureCore::Tests` inside
 	// the canonical registry crate.
 	Features.push(FeatureRow {
-		ID:"UnknownCapabilityRequirement",
-		Summary:"test row naming an unknown capability",
-		Requires:&["Tier.NotACapability"],
+		ID: "UnknownCapabilityRequirement",
+		Summary: "test row naming an unknown capability",
+		Requires: &["Tier.NotACapability"],
 		..FeatureRow::DEFAULT
 	});
 
 	Features.push(FeatureRow {
-		ID:"UnknownTierRequirement",
-		Summary:"test row naming an unknown tier capability",
-		Tiers:&["NotACapability=On"],
+		ID: "UnknownTierRequirement",
+		Summary: "test row naming an unknown tier capability",
+		Tiers: &["NotACapability=On"],
 		..FeatureRow::DEFAULT
 	});
 
 	Features.push(FeatureRow {
-		ID:"DisallowedTierValue",
-		Summary:"test row naming a disallowed capability value",
-		Tiers:&["WebSocket=NotAValue"],
+		ID: "DisallowedTierValue",
+		Summary: "test row naming a disallowed capability value",
+		Tiers: &["WebSocket=NotAValue"],
 		..FeatureRow::DEFAULT
 	});
 
@@ -538,7 +515,6 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
-
 		Snapshot("debug-reactor", "debug", true),
 	];
 
@@ -554,25 +530,19 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 
 	assert!(
 		Known.Detail.contains("Tier.NotACapability"),
-
 		"missing unknown `Tier.` requirement detail: {}",
-
 		Known.Detail
 	);
 
 	assert!(
 		Known.Detail.contains("NotACapability=On"),
-
 		"missing unknown tier requirement detail: {}",
-
 		Known.Detail
 	);
 
 	assert!(
 		Known.Detail.contains("WebSocket=NotAValue"),
-
 		"missing disallowed value detail: {}",
-
 		Known.Detail
 	);
 
@@ -593,19 +563,15 @@ fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
 
 	assert!(
 		!Known.Ok && Known.Detail.contains("NotACapability"),
-
 		"unknown snapshot capability must be rejected: {}",
-
 		Known.Detail
 	);
 }
 
 #[test]
 fn Render_Projects_The_Typed_Runtime_Capability_API() {
-
 	let Core = Core_With_Profiles(vec![
 		Snapshot("debug", "debug", false),
-
 		Snapshot("debug-reactor", "debug", true),
 	]);
 
@@ -613,36 +579,39 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 
 	let TypeScript = Render::Render_Runtime_TS(&Core);
 
-	assert_eq!(Rust, Render::Render_Rust(&Core), "Rust render is deterministic");
+	assert_eq!(
+		Rust,
+		Render::Render_Rust(&Core),
+		"Rust render is deterministic"
+	);
 
 	assert_eq!(
 		TypeScript,
-
 		Render::Render_Runtime_TS(&Core),
-
 		"TypeScript render is deterministic"
 	);
 
 	assert!(!Rust.is_empty() && !TypeScript.is_empty());
 
 	for Capability in Registry::Capabilities() {
-		assert!(Rust.contains(Capability.Name), "Rust capability {}", Capability.Name);
+		assert!(
+			Rust.contains(Capability.Name),
+			"Rust capability {}",
+			Capability.Name
+		);
 
 		assert!(
 			TypeScript.contains(Capability.Name),
-
 			"TypeScript capability {}",
-
 			Capability.Name
 		);
 	}
 
-	for Feature in Core.Features.iter().filter(|Each| Each.Owner == "Mountain") {
+	for Feature in Core.Features.iter().filter(|Each| Each.Owner == "Mountain")
+	{
 		assert!(
 			Rust.contains(&format!("cfg!(feature = \"{}\")", Feature.ID)),
-
 			"Rust feature gate {}",
-
 			Feature.ID
 		);
 	}
@@ -652,85 +621,78 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 
 		assert!(
 			TypeScript.contains(&Profile.Name),
-
 			"TypeScript profile {}",
-
 			Profile.Name
 		);
 	}
 
-	let mut Narrowed = Core_With_Profiles(vec![Snapshot("debug", "debug", false)]);
+	let mut Narrowed =
+		Core_With_Profiles(vec![Snapshot("debug", "debug", false)]);
 
 	Narrowed.Capabilities.truncate(1);
 
 	assert_ne!(
 		Render::Render_Rust(&Narrowed),
-
 		Rust,
-
 		"Rust render follows the capability set"
 	);
 
 	assert_ne!(
 		Render::Render_Runtime_TS(&Narrowed),
-
 		TypeScript,
-
 		"TypeScript render follows the profile and capability set"
 	);
 }
 
 #[test]
 fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
-
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
-
 		Snapshot("debug-reactor", "debug", true),
 	];
 
 	let Core = Core {
-		Schema:String::from("land.feature-core/1"),
+		Schema: String::from("land.feature-core/1"),
 
-		Version:Contract::Version.to_string(),
+		Version: Contract::Version.to_string(),
 
-		Domain:Contract::DomainID.to_string(),
+		Domain: Contract::DomainID.to_string(),
 
-		Classification:String::new(),
+		Classification: String::new(),
 
-		Features:Registry::Features().iter().map(Feature_Def).collect(),
+		Features: Registry::Features().iter().map(Feature_Def).collect(),
 
-		Capabilities:Registry::Capabilities()
+		Capabilities: Registry::Capabilities()
 			.iter()
 			.map(Capability_Def)
 			.collect(),
 
 		Profiles,
 
-		Invariants:Vec::new(),
+		Invariants: Vec::new(),
 
-		Gaps:Vec::new(),
+		Gaps: Vec::new(),
 
-		Counts:CountsRow {
-			Profiles:2,
+		Counts: CountsRow {
+			Profiles: 2,
 
-			Features:Registry::Features().len(),
+			Features: Registry::Features().len(),
 
-			Capabilities:Registry::Capabilities().len(),
+			Capabilities: Registry::Capabilities().len(),
 
-			ReactorProfiles:1,
+			ReactorProfiles: 1,
 
-			EnabledFeatures:0,
+			EnabledFeatures: 0,
 
-			NativeStrategies:0,
+			NativeStrategies: 0,
 
-			UpstreamShimStrategies:0,
+			UpstreamShimStrategies: 0,
 		},
 
-		Digest:"a".repeat(64),
+		Digest: "a".repeat(64),
 	};
 
-	let mut Index_Of:BBTreeMap<String, u8> = BBTreeMap::new();
+	let mut Index_Of: BBTreeMap<String, u8> = BBTreeMap::new();
 
 	for (Index, Def) in Core.Features.iter().enumerate() {
 		Index_Of.insert(format!("{}::{}", Def.Owner, Def.ID), Index as u8);
@@ -742,21 +704,21 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 
 		assert!(!Enabled.is_empty(), "synthetic profile enables no feature");
 
-		let Expected:Vec<&str> = Profile
+		let Expected: Vec<&str> = Profile
 			.Features
 			.iter()
 			.filter(|Each| Each.Enabled)
 			.map(|Each| Each.ID.as_str())
 			.collect();
 
-		let Actual:Vec<&str> = Enabled
+		let Actual: Vec<&str> = Enabled
 			.iter()
 			.map(|Index| Core.Features[*Index as usize].ID.as_str())
 			.collect();
 
 		assert_eq!(Actual, Expected);
 
-		let Expected_Inactive:Vec<&str> = Profile
+		let Expected_Inactive: Vec<&str> = Profile
 			.Features
 			.iter()
 			.filter(|Each| {
@@ -765,7 +727,7 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 			.map(|Each| Each.ID.as_str())
 			.collect();
 
-		let Actual_Inactive:Vec<&str> = Inactive
+		let Actual_Inactive: Vec<&str> = Inactive
 			.iter()
 			.map(|Index| Core.Features[*Index as usize].ID.as_str())
 			.collect();
@@ -774,52 +736,41 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 	}
 }
 
-
 #[test]
 fn Render_Runtime_TS_Dedupes_Shared_Profile_Tables() {
-
 	let Mutated = || {
 		let mut First = Snapshot("alpha", "alpha", false);
 
 		First.Shell = String::from("Browser");
 
-		First
-			.Capabilities
-			.insert(String::from("Logger"), String::from("Ring"));
+		First.Capabilities.insert(String::from("Logger"), String::from("Ring"));
 
 		First.Features[0].Enabled = !First.Features[0].Enabled;
 
 		First
 	};
 
-	let TypeScript =
-		Render::Render_Runtime_TS(&Core_With_Profiles(vec![
-			Mutated(),
-
-			Snapshot("alpha-reactor", "alpha", true),
-		]));
+	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+		Mutated(),
+		Snapshot("alpha-reactor", "alpha", true),
+	]));
 
 	assert_eq!(
 		TypeScript,
-
 		Render::Render_Runtime_TS(&Core_With_Profiles(vec![
 			Mutated(),
-
 			Snapshot("alpha-reactor", "alpha", true),
 		])),
-
 		"deduplicated render is deterministic"
 	);
 
 	assert_eq!(
 		TypeScript.matches("const ProfileStrings:").count(),
-
 		1,
-
 		"one shared profile string table"
 	);
 
-	let Section_Rows = |Section:&str| -> usize {
+	let Section_Rows = |Section: &str| -> usize {
 		TypeScript
 			.split(Section)
 			.nth(1)
@@ -833,99 +784,79 @@ fn Render_Runtime_TS_Dedupes_Shared_Profile_Tables() {
 
 	assert_eq!(
 		Section_Rows("const ProfileKindRows:"),
-
 		2,
-
 		"distinct profile kind/feature sets emit two shared rows"
 	);
 
 	assert_eq!(
 		Section_Rows("const ProfileCapabilityRows:"),
-
 		2,
-
 		"distinct profile capability sets emit two shared rows"
 	);
 
 	assert_eq!(
 		Section_Rows("const ProfileFeatureRows:"),
-
 		2,
-
 		"distinct enabled feature sets emit two shared rows"
 	);
 
 	assert_eq!(
 		TypeScript.matches("ProfileNameOf(Row, Index)").count(),
-
 		1,
-
 		"the base/reactor naming rule folds every profile map key"
 	);
 }
 
 #[test]
 fn Render_Runtime_TS_Falls_Back_To_Explicit_Profile_Names() {
-
-	let Profiles = vec![
-		Snapshot("alpha", "beta", false),
-
-		Snapshot("gamma", "beta", true),
-	];
+	let Profiles =
+		vec![Snapshot("alpha", "beta", false), Snapshot("gamma", "beta", true)];
 
 	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(Profiles));
 
 	assert!(
 		TypeScript.contains("ProfileNameRows"),
-
 		"non-conforming profile names fall back to explicit name rows"
 	);
 
 	assert!(
 		TypeScript.contains("\"alpha\"") && TypeScript.contains("\"gamma\""),
-
 		"fallback rows carry every profile name"
 	);
 
 	assert!(
 		!TypeScript.contains("ProfileStrings[Row[0]]! + (Row[2] === 1"),
-
 		"non-conforming names never use the derived naming rule"
 	);
 }
 
 #[test]
 fn Render_Runtime_TS_Handles_No_Profiles() {
-
 	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(Vec::new()));
 
 	assert_eq!(
 		TypeScript,
-
 		Render::Render_Runtime_TS(&Core_With_Profiles(Vec::new())),
-
 		"empty-profile render is deterministic"
 	);
 
 	assert!(
 		TypeScript.contains("const ProfileRows: readonly ProfileRow[] = [\n];"),
-
 		"empty profile cores emit an empty row table"
 	);
 
 	assert!(
 		!TypeScript.contains("ProfileNameRows"),
-
 		"empty profile cores emit no fallback name rows"
 	);
 }
 
 #[test]
 fn Render_Respects_Reordered_Core_Capabilities() {
-
 	let Forward = Core_With_Profiles(vec![Snapshot("debug", "debug", false)]);
 
-	let mut Reversed = Core_With_Profiles(vec![Snapshot("debug", "debug", false)]);
+	let mut Reversed =
+		Core_With_Profiles(vec![Snapshot("debug", "debug", false)]);
 
 	Reversed.Capabilities.reverse();
 
@@ -944,9 +875,9 @@ fn Render_Respects_Reordered_Core_Capabilities() {
 	for Capability in Reversed.Capabilities.iter() {
 		let Entry = format!("\t{}: \"{}\"", Capability.Name, Capability.Name);
 
-		let At = Block[Cursor..]
-			.find(&Entry)
-			.unwrap_or_else(|| panic!("capability {} in vocabulary", Capability.Name));
+		let At = Block[Cursor..].find(&Entry).unwrap_or_else(|| {
+			panic!("capability {} in vocabulary", Capability.Name)
+		});
 
 		Cursor += At + Entry.len();
 	}
@@ -959,7 +890,7 @@ fn Render_Respects_Reordered_Core_Capabilities() {
 		.next()
 		.expect("order end");
 
-	let mut Indices:Vec<usize> = Order
+	let mut Indices: Vec<usize> = Order
 		.split(',')
 		.map(|Each| Each.trim().parse::<usize>().expect("capability index"))
 		.collect();
@@ -970,80 +901,69 @@ fn Render_Respects_Reordered_Core_Capabilities() {
 
 	assert_eq!(
 		Indices,
-
 		(0..Count).collect::<Vec<_>>(),
-
 		"capability order is a permutation of every capability index"
 	);
 
 	assert_ne!(
 		Render::Render_Runtime_TS(&Forward),
-
 		TypeScript,
-
 		"capability reorder changes the emitted runtime"
 	);
 }
 
 #[test]
 fn Render_Preserves_Profile_Insertion_Order() {
-
 	let Forward = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
 		Snapshot("alpha", "alpha", false),
-
 		Snapshot("alpha-reactor", "alpha", true),
 	]));
 
 	let Reversed = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
 		Snapshot("alpha-reactor", "alpha", true),
-
 		Snapshot("alpha", "alpha", false),
 	]));
 
 	assert_eq!(
 		Forward,
-
 		Render::Render_Runtime_TS(&Core_With_Profiles(vec![
 			Snapshot("alpha", "alpha", false),
-
 			Snapshot("alpha-reactor", "alpha", true),
 		])),
-
 		"profile render is deterministic"
 	);
 
 	assert_ne!(
 		Forward, Reversed,
-
 		"profile insertion order changes the emitted rows"
 	);
 
 	assert!(
 		Forward.contains("alpha") && Reversed.contains("alpha"),
-
 		"both orders carry the base profile"
 	);
 
 	assert!(
 		Forward.contains("alpha-reactor") && Reversed.contains("alpha-reactor"),
-
 		"both orders carry the reactor profile"
 	);
 }
 
 #[test]
 fn Capability_Strategy_And_Tier_Default_Agree() {
-
 	let Capabilities = Registry::Capabilities();
 
 	let Profiles = vec![
 		Snapshot("debug", "debug", false),
-
 		Snapshot("debug-reactor", "debug", true),
 	];
 
-	let (Invariants, _) =
-		Validate::Fn(Registry::Features(), Capabilities, &Profiles, &Manifests());
+	let (Invariants, _) = Validate::Fn(
+		Registry::Features(),
+		Capabilities,
+		&Profiles,
+		&Manifests(),
+	);
 
 	let Aligned = Invariants
 		.iter()
@@ -1052,15 +972,13 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 
 	assert!(
 		Aligned.Ok,
-
 		"capability strategy/tier mismatch: {}",
-
 		Aligned.Detail
 	);
 
 	// Negative control: a Mountain-default capability using the upstream shim
 	// fails unless an explicit typed rationale explains the exception.
-	let mut Broken:Vec<CapabilityRow> = Capabilities.to_vec();
+	let mut Broken: Vec<CapabilityRow> = Capabilities.to_vec();
 
 	let HTTPProxy = Broken
 		.iter_mut()
@@ -1068,11 +986,11 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 		.expect("HTTPProxy row");
 
 	*HTTPProxy = CapabilityRow {
-		Default:"Mountain",
+		Default: "Mountain",
 
-		Values:&["HandRolled", "Hyper", "Mountain"],
+		Values: &["HandRolled", "Hyper", "Mountain"],
 
-		Strategy:Strategy::UpstreamTypeScriptShim,
+		Strategy: Strategy::UpstreamTypeScriptShim,
 		..*HTTPProxy
 	};
 
@@ -1086,13 +1004,11 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 
 	assert!(
 		!Aligned.Ok && Aligned.Detail.contains("HTTPProxy"),
-
 		"Mountain default with shim strategy must be rejected: {}",
-
 		Aligned.Detail
 	);
 
-	let mut Rationale:Vec<CapabilityRow> = Capabilities.to_vec();
+	let mut Rationale: Vec<CapabilityRow> = Capabilities.to_vec();
 
 	let HTTPProxy = Rationale
 		.iter_mut()
@@ -1100,25 +1016,18 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 		.expect("HTTPProxy row");
 
 	*HTTPProxy = CapabilityRow {
-		Default:"Mountain",
+		Default: "Mountain",
 
-		Values:&["HandRolled", "Hyper", "Mountain"],
+		Values: &["HandRolled", "Hyper", "Mountain"],
 
-		Strategy:Strategy::UpstreamTypeScriptShim,
+		Strategy: Strategy::UpstreamTypeScriptShim,
 
-		TierRationale:"explicit typed exception for test",
+		TierRationale: "explicit typed exception for test",
 		..*HTTPProxy
 	};
 
-	let (Invariants, _) = Validate::Fn(
-		Registry::Features(),
-
-		&Rationale,
-
-		&Profiles,
-
-		&Manifests(),
-	);
+	let (Invariants, _) =
+		Validate::Fn(Registry::Features(), &Rationale, &Profiles, &Manifests());
 
 	let Aligned = Invariants
 		.iter()
@@ -1127,9 +1036,7 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 
 	assert!(
 		Aligned.Ok,
-
 		"explicit TierRationale must explain the exception: {}",
-
 		Aligned.Detail
 	);
 
@@ -1137,11 +1044,17 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	// Node tier default and a native strategy is rejected unless a typed
 	// rationale explains why a Rust host runs a Node-routed tier. The stock
 	// TypeScript/Node Tasks service keeps no capability row here.
-	let mut Tasks:Vec<CapabilityRow> = Capabilities.to_vec();
+	let mut Tasks: Vec<CapabilityRow> = Capabilities.to_vec();
 
 	Tasks.push(
-		CapabilityRow::New("Tasks", "Host", "Node", &["Node"], "task execution host tier")
-			.Strategy(Strategy::RustNativeHostBoundary),
+		CapabilityRow::New(
+			"Tasks",
+			"Host",
+			"Node",
+			&["Node"],
+			"task execution host tier",
+		)
+		.Strategy(Strategy::RustNativeHostBoundary),
 	);
 
 	let (Invariants, _) =
@@ -1154,25 +1067,23 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 
 	assert!(
 		!Aligned.Ok && Aligned.Detail.contains("Tasks"),
-
 		"a Node-default native capability must be rejected without a rationale: {}",
-
 		Aligned.Detail
 	);
 }
 
 #[test]
-fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() {
-
+fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver()
+{
 	let Capabilities = Registry::Capabilities();
 
-	let Gated:Vec<&str> = Capabilities
+	let Gated: Vec<&str> = Capabilities
 		.iter()
 		.filter(|Each| Each.TierGate == TierGate::Routed)
 		.map(|Each| Each.Name)
 		.collect();
 
-	let Environment:Vec<(String, String)> = Capabilities
+	let Environment: Vec<(String, String)> = Capabilities
 		.iter()
 		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
 		.collect();
@@ -1180,58 +1091,62 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 	let Resolver = "let Gate = crate::Generated_FeatureCore_ServicePlan::Find(Capability).map(|Row| Row.TierGate); crate::Generated_FeatureCore::Runtime::Capability::Resolve(Capability);";
 
 	assert!(
-		Validate::Tier_Agreement_Problems(Capabilities, &Gated, &Environment, Resolver)
-			.is_empty(),
-
+		Validate::Tier_Agreement_Problems(
+			Capabilities,
+			&Gated,
+			&Environment,
+			Resolver
+		)
+		.is_empty(),
 		"registry gates, environment defaults and derived resolver must agree"
 	);
 
 	// Negative control: a missing gate for a Routed capability.
-	let Missing:Vec<&str> = Gated
-		.iter()
-		.copied()
-		.filter(|Name| *Name != "FileSystem")
-		.collect();
+	let Missing: Vec<&str> =
+		Gated.iter().copied().filter(|Name| *Name != "FileSystem").collect();
 
-	let Problems =
-		Validate::Tier_Agreement_Problems(Capabilities, &Missing, &Environment, Resolver);
+	let Problems = Validate::Tier_Agreement_Problems(
+		Capabilities,
+		&Missing,
+		&Environment,
+		Resolver,
+	);
 
 	assert!(
 		Problems.iter().any(|Each| Each.contains("FileSystem")),
-
 		"missing FileSystem gate must be reported: {Problems:?}"
 	);
 
 	// Negative control: a hand-authored fallback in the resolver.
 	let Problems = Validate::Tier_Agreement_Problems(
 		Capabilities,
-
 		&Gated,
-
 		&Environment,
-
 		"match option_env!(\"TierTasks\") { None => \"Node\" }",
 	);
 
 	assert!(
 		Problems.iter().any(|Each| Each.contains("option_env!")),
-
 		"hand-authored fallback must be rejected: {Problems:?}"
 	);
 
 	// Negative control: Hosted environment registry default drift.
 	let mut Drifted = Environment.clone();
 
-	if let Some(Row) = Drifted.iter_mut().find(|(Name, _)| Name == "FileSystem") {
+	if let Some(Row) = Drifted.iter_mut().find(|(Name, _)| Name == "FileSystem")
+	{
 		Row.1 = String::from("Node");
 	}
 
-	let Problems =
-		Validate::Tier_Agreement_Problems(Capabilities, &Gated, &Drifted, Resolver);
+	let Problems = Validate::Tier_Agreement_Problems(
+		Capabilities,
+		&Gated,
+		&Drifted,
+		Resolver,
+	);
 
 	assert!(
 		Problems.iter().any(|Each| Each.contains("TierFileSystem")),
-
 		"environment default drift must be reported: {Problems:?}"
 	);
 
@@ -1243,25 +1158,28 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 
 	assert_eq!(Parsed, vec!["Storage"]);
 
-	assert!(Validate::Gated_Capabilities("if FamilyRoutesToNode(storage) {}").is_err());
+	assert!(
+		Validate::Gated_Capabilities("if FamilyRoutesToNode(storage) {}")
+			.is_err()
+	);
 
-	assert!(Validate::Gated_Capabilities("if FamilyRoutesToNode(\"notAPrefix\") {}").is_err());
+	assert!(
+		Validate::Gated_Capabilities(
+			"if FamilyRoutesToNode(\"notAPrefix\") {}"
+		)
+		.is_err()
+	);
 
 	// Environment registry parser reads tier! rows.
 	let Rows = Validate::Tier_Environment_Defaults(
 		"tier!(\"TierStorage\" | ReadTierStorage | \"Mountain\" | \"Storage tier.\"),",
 	);
 
-	assert_eq!(
-		Rows,
-
-		vec![(String::from("Storage"), String::from("Mountain"))]
-	);
+	assert_eq!(Rows, vec![(String::from("Storage"), String::from("Mountain"))]);
 }
 
 #[test]
 fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
-
 	use ::FeatureCore::Service;
 
 	let Core = Core_With_Profiles(Vec::new());
@@ -1270,22 +1188,19 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 
 	assert_eq!(
 		Rows.iter().map(|Row| Row.Service.as_str()).collect::<Vec<_>>(),
-
 		Registry::Capabilities()
 			.iter()
 			.map(|Each| Each.Name)
 			.collect::<Vec<_>>(),
-
 		"one service plan row per declared capability, in registry order"
 	);
 
 	assert!(
 		!Rows.iter().any(|Row| Row.Service == "Tasks"),
-
 		"Tasks is owned by the stock TypeScript/Node Tasks service (MountainIPCInvoke.rs:5484-5490) and has no capability row"
 	);
 
-	let Row_Of = |Name:&str| {
+	let Row_Of = |Name: &str| {
 		Rows.iter()
 			.find(|Row| Row.Service == Name)
 			.unwrap_or_else(|| panic!("missing service plan row `{Name}`"))
@@ -1294,97 +1209,56 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 	for (Name, Domain, Tier, Host, Owner, Strategy_Key, Operation_Class) in [
 		(
 			"RemoteProcedureCall",
-
 			"Transport",
-
 			"gRPC",
-
 			"RustHost",
-
 			"Vine",
-
 			"rust-native-host-boundary",
-
 			"Relay.Request",
 		),
-
 		(
 			"HTTPProxy",
-
 			"Transport",
-
 			"HandRolled",
-
 			"StockTSNode",
-
 			"Wind",
-
 			"upstream-typescript-shim",
-
 			"Relay.Request",
 		),
-
 		(
 			"Logger",
-
 			"Diagnostics",
-
 			"Standard",
-
 			"StockTSNode",
-
 			"Mist",
-
 			"upstream-typescript-shim",
-
 			"Telemetry.RetryBase",
 		),
-
 		(
 			"FileSystem",
-
 			"Host",
-
 			"Layer2",
-
 			"RustHost",
-
 			"Mountain",
-
 			"rust-native-host-boundary",
-
 			"Rpc.Request",
 		),
-
 		(
 			"FindFiles",
-
 			"Workbench",
-
 			"Layer3",
-
 			"StockTSNode",
-
 			"Sky",
-
 			"upstream-typescript-shim",
-
 			"Rpc.Request",
 		),
-
 		(
 			"FileWatcher",
-
 			"Host",
-
 			"Layer4",
-
 			"StockTSNode",
-
 			"Mountain",
-
 			"upstream-typescript-shim",
-
 			"Rpc.Request",
 		),
 	] {
@@ -1400,34 +1274,31 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 
 		assert_eq!(
 			Row.OwnerCrate,
-
 			format!("Library{Owner}"),
-
 			"{Name} owner crate"
 		);
 
 		assert_eq!(Row.Strategy, Strategy_Key, "{Name} strategy");
 
-		assert_eq!(Row.OperationClass, Operation_Class, "{Name} operation class");
+		assert_eq!(
+			Row.OperationClass, Operation_Class,
+			"{Name} operation class"
+		);
 
 		assert_eq!(
 			Row.FollowUp.starts_with("Rust-eligible:"),
-
 			Host == "RustHost",
-
 			"{Name} follow-up reflects the host"
 		);
 
 		if Host == "RustHost" {
 			assert!(
 				Service::Is_Rust_Owner(Row.Owner),
-
 				"{Name} RustHost capability must name a Rust owner"
 			);
 
 			assert_ne!(
 				Row.Owner, "Wind",
-
 				"{Name} must not name a TS shim as Rust host"
 			);
 		}
@@ -1436,127 +1307,93 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 	assert_eq!(
 		Service::Surface_Kind_Of(
 			"RemoteProcedureCall",
-
 			"Transport",
-
 			"gRPC",
-
 			Strategy::RustNativeHostBoundary,
 		),
-
 		Common::Surface::Kind::Enum::ExternalProtocol
 	);
 
 	assert_eq!(
 		Service::Surface_Kind_Of(
 			"HTTPProxy",
-
 			"Transport",
-
 			"HandRolled",
-
 			Strategy::UpstreamTypeScriptShim,
 		),
-
 		Common::Surface::Kind::Enum::HostBoundaryIPC
 	);
 
 	assert_eq!(
 		Service::Surface_Kind_Of(
 			"FileSystem",
-
 			"Host",
-
 			"Layer2",
-
 			Strategy::RustNativeHostBoundary,
 		),
-
 		Common::Surface::Kind::Enum::WorkbenchService
 	);
 
 	assert_eq!(
 		Service::Pattern_Of(
 			"RemoteProcedureCall",
-
 			"Transport",
-
 			"gRPC",
-
 			Strategy::RustNativeHostBoundary,
 		),
-
 		Common::Surface::Pattern::Enum::RequestResponse
 	);
 
 	assert_eq!(
 		Service::Pattern_Of(
 			"HTTPProxy",
-
 			"Transport",
-
 			"HandRolled",
-
 			Strategy::UpstreamTypeScriptShim,
 		),
-
 		Common::Surface::Pattern::Enum::Command
 	);
 
 	assert_eq!(
 		Service::Pattern_Of(
 			"Logger",
-
 			"Diagnostics",
-
 			"Standard",
-
 			Strategy::UpstreamTypeScriptShim,
 		),
-
 		Common::Surface::Pattern::Enum::Notification
 	);
 
 	// Negative controls: a Rust host boundary never resolves to the Wind shim,
-	// while a stock transport shim resolves to Wind and an external tier to External.
+	// while a stock transport shim resolves to Wind and an external tier to
+	// External.
 	assert_eq!(
 		Service::Owner_For_Value("Transport", "Mountain", "RustHost"),
-
 		"Mountain"
 	);
 
 	assert_eq!(
 		Service::Owner_For_Value("Transport", "HandRolled", "StockTSNode"),
-
 		"Wind"
 	);
 
 	assert_eq!(
 		Service::Owner_For_Value("Transport", "Node", "ExternalService"),
-
 		"External"
 	);
 
 	for Strategy_Value in [
 		Strategy::UpstreamTypeScriptShim,
-
 		Strategy::RustNativeHostBoundary,
-
 		Strategy::RustNativePerformance,
-
 		Strategy::Cocoon,
-
 		Strategy::Extension,
-
 		Strategy::TauriCommand,
-
 		Strategy::OS,
 	] {
 		assert_eq!(
 			Service::Strategy_Parse(Strategy_Value.Key()),
-
 			Some(Strategy_Value),
-
 			"strategy key round-trip"
 		);
 	}

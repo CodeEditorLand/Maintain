@@ -12,8 +12,7 @@
 
 /// Triage every unclaimed mined motif: record an `Ignore` decision for each and
 /// claim it.
-pub fn Fn(Why:String, Store:Option<String>) -> ErrorResultType<()> {
-
+pub fn Fn(Why: String, Store: Option<String>) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	let Store = Store.unwrap_or_else(|| {
@@ -30,10 +29,11 @@ pub fn Fn(Why:String, Store:Option<String>) -> ErrorResultType<()> {
 			Ok(())
 		},
 
-		Err(Why) => Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why)),
+		Err(Why) => {
+			Err(::Generator::Runtime::Error::RuntimeErrorEnum::Knowledge(Why))
+		},
 	}
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

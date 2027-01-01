@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Plan(LandRoot, Target, Active, Input_Digest) -> ErrorResultType<Plan>`: probe the
-//!   shared stage cache for the tree's content address; a current hit returns
-//!   `Plan::Current` and emits its stage record; a miss returns
+//! - `Plan(LandRoot, Target, Active, Input_Digest) -> ErrorResultType<Plan>`:
+//!   probe the shared stage cache for the tree's content address; a current hit
+//!   returns `Plan::Current` and emits its stage record; a miss returns
 //!   `Plan::Affected` without building or recording a build outcome.
-//! - `Finish(LandRoot, Target, Decision, Build_Tree) -> ErrorResultType<Outcome>`: on
-//!   `Plan::Current` return the outcome unchanged; on `Plan::Affected` run
-//!   `Build_Tree`, record the doc directory digest on exit code zero, and emit
-//!   the `Maintain.Documentation.<tree>` stage record with `Cache`/`Why` and
-//!   input/output digests.
-//! - `Fn(LandRoot, Target, Active, Input_Digest, Build_Tree) -> ErrorResultType<Outcome>`:
-//!   `Plan` followed by `Finish` for one tree.
+//! - `Finish(LandRoot, Target, Decision, Build_Tree) ->
+//!   ErrorResultType<Outcome>`: on `Plan::Current` return the outcome
+//!   unchanged; on `Plan::Affected` run `Build_Tree`, record the doc directory
+//!   digest on exit code zero, and emit the `Maintain.Documentation.<tree>`
+//!   stage record with `Cache`/`Why` and input/output digests.
+//! - `Fn(LandRoot, Target, Active, Input_Digest, Build_Tree) ->
+//!   ErrorResultType<Outcome>`: `Plan` followed by `Finish` for one tree.
 //! - `MUST` treat cache I/O as best effort; a cache failure never fails a
 //!   rendered tree.
 //!
@@ -23,17 +23,18 @@
 
 /// One tree's incremental render step: `Plan` then `Finish`.
 pub fn Fn<F>(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
-	Input_Digest:&str,
-	Build_Tree:F,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
+	Input_Digest: &str,
+	Build_Tree: F,
 ) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
 where
 	F: Fn(
 		&Path,
 		&DocumentationScope,
-	) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
+	)
+		-> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
 	let Decision = Plan(LandRoot, Target, Active, Input_Digest)?;
 
 	Finish(LandRoot, Target, Decision, Build_Tree)
@@ -41,10 +42,10 @@ where
 
 /// Probe one tree and classify it as current or affected.
 pub fn Plan(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
-	Input_Digest:&str,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
+	Input_Digest: &str,
 ) -> ErrorResultType<crate::Documentation::Render::Plan::Enum> {
 	let Stage = format!("Maintain.Documentation.{}", Target.Name);
 
@@ -67,23 +68,23 @@ pub fn Plan(
 
 			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Probe {
 				let Outcome = crate::Documentation::Render::Outcome::Struct {
-					Name:Target.Name.clone(),
+					Name: Target.Name.clone(),
 
-					Code:0,
+					Code: 0,
 
-					Stdout:String::new(),
+					Stdout: String::new(),
 
-					Stderr:String::new(),
+					Stderr: String::new(),
 
-					Cache:Cache_Status::Hit,
+					Cache: Cache_Status::Hit,
 
-					Why:Why_Rebuilt::Current,
+					Why: Why_Rebuilt::Current,
 
-					Input_Digest:Input_Digest.to_string(),
+					Input_Digest: Input_Digest.to_string(),
 
-					Output_Digest:Some(Marker.Output_Digest.clone()),
+					Output_Digest: Some(Marker.Output_Digest.clone()),
 
-					Changed:false,
+					Changed: false,
 				};
 
 				return Ok(crate::Documentation::Render::Plan::Enum::Current(
@@ -94,11 +95,11 @@ pub fn Plan(
 			Ok(crate::Documentation::Render::Plan::Enum::Affected {
 				Identity,
 
-				Cache:Probe.Cache(),
+				Cache: Probe.Cache(),
 
-				Why:Probe.Why(),
+				Why: Probe.Why(),
 
-				Input_Digest:Input_Digest.to_string(),
+				Input_Digest: Input_Digest.to_string(),
 			})
 		},
 	);
@@ -143,16 +144,17 @@ pub fn Plan(
 
 /// Build an affected tree, or return a current tree unchanged.
 pub fn Finish<F>(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Decision:crate::Documentation::Render::Plan::Enum,
-	Build_Tree:F,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Decision: crate::Documentation::Render::Plan::Enum,
+	Build_Tree: F,
 ) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
 where
 	F: Fn(
 		&Path,
 		&DocumentationScope,
-	) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
+	)
+		-> ErrorResultType<crate::Documentation::Render::Outcome::Struct>, {
 	let (Identity, Cache, Why, Input_Digest) = match Decision {
 		crate::Documentation::Render::Plan::Enum::Current(Outcome) => {
 			return Ok(Outcome);
@@ -267,7 +269,6 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-
 use ::DocumentationCore::Scope::DocumentationScope;
 
 use crate::Documentation::Render::{Identity, Location};

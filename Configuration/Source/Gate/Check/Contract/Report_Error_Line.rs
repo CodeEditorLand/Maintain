@@ -13,7 +13,6 @@
 /// Require `Evidential::Record::Error_Line::Fn` to format the tab-separated
 /// error line.
 pub fn Fn() -> Result<(), String> {
-
 	let Line =
 		Evidential::Record::Error_Line::Fn("E1", "gate-fail", "gate", "detail");
 

@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Rust(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: sort the keys of
-//!   `json!({ ... })` maps in one Rust file and return the outcome.
-//! - `TypeScript(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: sort the
-//!   keys of object literals in one script file and return the outcome.
+//! - `Rust(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`: sort
+//!   the keys of `json!({ ... })` maps in one Rust file and return the outcome.
+//! - `TypeScript(Target:&Target::Struct) -> Type<Outcome::FormatOutcomeRow>`:
+//!   sort the keys of object literals in one script file and return the
+//!   outcome.
 //! - `Transform_Rust(Source:&str, _Path:&Path) -> String`: the sorted Rust
 //!   text, or the source unchanged when it does not parse.
 //! - `MUST` delegate the TypeScript transform and the shared slot-preserving
@@ -40,8 +41,6 @@ mod Exclude;
 mod Keep;
 
 pub use Style::Keys::{
-
 	Collect::Transform_TypeScript::Fn as Transform_TypeScript,
-
 	Rule::{Is_Script::Fn as Is_Script, Own_Line::Fn as Own_Line},
 };

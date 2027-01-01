@@ -11,4 +11,4 @@
 //!   contract.
 
 /// How many leading bytes are inspected before a file is called binary.
-pub const Const:usize = 8000;
+pub const Const: usize = 8000;

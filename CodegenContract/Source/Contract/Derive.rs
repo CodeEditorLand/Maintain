@@ -26,9 +26,8 @@ use super::{
 	Render,
 };
 
-fn Contract_Count(Types:&[super::Model::Type_Def]) -> usize {
-
-	let mut Names:Vec<&str> = Vec::new();
+fn Contract_Count(Types: &[super::Model::Type_Def]) -> usize {
+	let mut Names: Vec<&str> = Vec::new();
 
 	for Type in Types {
 		if !Names.contains(&Type.Contract.as_str()) {
@@ -44,39 +43,36 @@ fn Contract_Count(Types:&[super::Model::Type_Def]) -> usize {
 /// # Errors
 ///
 /// Returns a refusal when the authored schema is structurally invalid.
-pub fn Fn(Root:&Path) -> Result<Output, String> {
-
+pub fn Fn(Root: &Path) -> Result<Output, String> {
 	let Types = Facts::Types();
 
 	let Source_Digest = Facts::Schema_Digest(&Types);
 
-	let mut Checks:Vec<::Generator::Validate::CheckRow> = Vec::new();
+	let mut Checks: Vec<::Generator::Validate::CheckRow> = Vec::new();
 
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	let Schema_Problems = Facts::Validate_Schema(&Types);
 
 	if Schema_Problems.is_empty() {
 		Checks.push(::Generator::Validate::CheckRow {
-			Check:String::from("Schema"),
+			Check: String::from("Schema"),
 
-			Detail:format!(
+			Detail: format!(
 				"types={} contracts={}",
-
 				Types.len(),
-
 				Contract_Count(&Types)
 			),
 
-			Level:String::from("pass"),
+			Level: String::from("pass"),
 		});
 	} else {
 		Checks.push(::Generator::Validate::CheckRow {
-			Check:String::from("Schema"),
+			Check: String::from("Schema"),
 
-			Detail:Schema_Problems.join("; "),
+			Detail: Schema_Problems.join("; "),
 
-			Level:String::from("error"),
+			Level: String::from("error"),
 		});
 
 		Problems.extend(Schema_Problems);
@@ -91,15 +87,15 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 	}
 
 	Ok(Output {
-		Schema:String::from(Output_Schema),
+		Schema: String::from(Output_Schema),
 
 		Source_Digest,
 
 		Types,
 
-		TypeScript_Path:String::from(Render::TypeScript_Path),
+		TypeScript_Path: String::from(Render::TypeScript_Path),
 
-		Rust_Path:String::from(Render::Rust_Path),
+		Rust_Path: String::from(Render::Rust_Path),
 
 		Checks,
 

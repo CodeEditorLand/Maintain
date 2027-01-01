@@ -15,8 +15,8 @@
 //!   hand-maintained validator/gate coverage list exists, so a newly registered
 //!   validator or derivation gate is covered the moment it is registered. The
 //!   derivation-gate descriptors own their anchors, so no authored
-//!   derivation-gate row exists beside them. Every packaged conformance scenario
-//!   is a probe and every probe names at least one negative control.
+//!   derivation-gate row exists beside them. Every packaged conformance
+//!   scenario is a probe and every probe names at least one negative control.
 //! - `Evaluate`: the pure projection of the authored rows into the matrix,
 //!   coverage counts and findings. It fails an invariant with no check
 //!   (`InvariantWithoutCheck`) and a probe without a negative control
@@ -58,68 +58,72 @@ mod Tests;
 /// Descriptor rows for every registered validator and derivation gate in
 /// registry order.
 fn Descriptors() -> &'static [Gate_Descriptor] {
+	static CELL: std::sync::OnceLock<Vec<Gate_Descriptor>> =
+		std::sync::OnceLock::new();
 
-	static CELL: std::sync::OnceLock<Vec<Gate_Descriptor>> = std::sync::OnceLock::new();
+	CELL.get_or_init(|| {
+		let mut Out: Vec<Gate_Descriptor> = Vec::new();
 
-	CELL
-		.get_or_init(|| {
-			let mut Out: Vec<Gate_Descriptor> = Vec::new();
+		for Row in crate::Registry::Validators() {
+			Out.push(Gate_Descriptor {
+				Reference: Gate_Reference {
+					Kind: Gate_Kind::Validator,
+					Name: Row.Name,
+				},
+				Kind: Row.Kind,
+				Suite: "Maintain.Validate",
+				Description: Row.Description,
+				Source: Row.Source,
+				Unit_Tests: Row.Unit_Tests,
+				Vitest_Tests: Row.Vitest_Tests,
+				Negative_Controls: Row.Negative_Controls,
+			});
+		}
 
-			for Row in crate::Registry::Validators() {
-				Out.push(Gate_Descriptor {
-					Reference: Gate_Reference {
-						Kind: Gate_Kind::Validator,
-						Name: Row.Name,
-					},
-					Kind: Row.Kind,
-					Suite: "Maintain.Validate",
-					Description: Row.Description,
-					Source: Row.Source,
-					Unit_Tests: Row.Unit_Tests,
-					Vitest_Tests: Row.Vitest_Tests,
-					Negative_Controls: Row.Negative_Controls,
-				});
-			}
+		for Row in crate::Registry::Derivation_Gates() {
+			Out.push(Gate_Descriptor {
+				Reference: Gate_Reference {
+					Kind: Gate_Kind::Gate,
+					Name: Row.Name,
+				},
+				Kind: Row.Kind,
+				Suite: "Maintain.Gate",
+				Description: Row.Description,
+				Source: Row.Source,
+				Unit_Tests: Row.Unit_Tests,
+				Vitest_Tests: Row.Vitest_Tests,
+				Negative_Controls: Row.Negative_Controls,
+			});
+		}
 
-			for Row in crate::Registry::Derivation_Gates() {
-				Out.push(Gate_Descriptor {
-					Reference: Gate_Reference {
-						Kind: Gate_Kind::Gate,
-						Name: Row.Name,
-					},
-					Kind: Row.Kind,
-					Suite: "Maintain.Gate",
-					Description: Row.Description,
-					Source: Row.Source,
-					Unit_Tests: Row.Unit_Tests,
-					Vitest_Tests: Row.Vitest_Tests,
-					Negative_Controls: Row.Negative_Controls,
-				});
-			}
-
-			Out
-		})
-		.as_slice()
+		Out
+	})
+	.as_slice()
 }
 
 /// The full verification matrix rows: the authored invariant rows plus one
 /// generated coverage row per registered validator and derivation gate
 /// descriptor.
 pub fn Rows() -> &'static [Row] {
-
 	static CELL: std::sync::OnceLock<Vec<Row>> = std::sync::OnceLock::new();
 
-	CELL
-		.get_or_init(|| {
-			let mut Out: Vec<Row> = Vec::new();
+	CELL.get_or_init(|| {
+		let mut Out: Vec<Row> = Vec::new();
 
-			Out.extend_from_slice(::VerificationMatrix::Registry::Rows());
+		Out.extend_from_slice(::VerificationMatrix::Registry::Rows());
 
-			Out.extend(::VerificationMatrix::Registry::Generated_Rows(Descriptors()));
+		Out.extend(::VerificationMatrix::Registry::Generated_Rows(
+			Descriptors(),
+		));
 
-			Out
-		})
-		.as_slice()
+		Out
+	})
+	.as_slice()
 }
 
-use ::VerificationMatrix::Model::{Gate_Descriptor, Gate_Kind, Gate_Reference, Row};
+use ::VerificationMatrix::Model::{
+	Gate_Descriptor,
+	Gate_Kind,
+	Gate_Reference,
+	Row,
+};

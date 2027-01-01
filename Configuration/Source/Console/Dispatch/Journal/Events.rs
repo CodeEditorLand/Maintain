@@ -12,13 +12,12 @@
 
 /// Event rows: service, name, module:line (optional service filter).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Filter = M!(Words.get(1).map(|Each| Each.to_lowercase()) |> Default);
 
 	let mut Count = 0usize;
@@ -29,7 +28,6 @@ pub(crate) fn Fn(
 
 			println!(
 				"{} {}:{} {}",
-
 				Each.Service, Each.Name, Each.Module, Each.Line
 			);
 		}

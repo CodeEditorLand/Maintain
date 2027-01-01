@@ -2,18 +2,17 @@
 
 /// Run one command and record what it did, or that it stopped the run.
 pub(crate) fn Fn(
-	Label:&str,
+	Label: &str,
 
-	Program:&str,
+	Program: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	CWD:&Path,
+	CWD: &Path,
 
-	Out:&mut Outcome::RunOutcomeRowType,
+	Out: &mut Outcome::RunOutcomeRowType,
 ) -> ErrorResultType<bool> {
-
-	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
+	let Borrowed: Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
 	let Done = ::Runtime::Command::Run::Fn(Program, &Borrowed, CWD)?;
 
@@ -37,10 +36,6 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Manifest::Kind;
 
-use crate::Update::Planning::Plan::{
-	Run::Outcome,
-	PlanningPlanRow,
-};
+use crate::Update::Planning::Plan::{PlanningPlanRow, Run::Outcome};

@@ -11,9 +11,9 @@
 
 /// One tree: current renderer, and the policy in force.
 pub fn Fn(
-	Target:&DocumentationScope,
-	Active:&str,
-	Wanted:&str,
+	Target: &DocumentationScope,
+	Active: &str,
+	Wanted: &str,
 ) -> Result<(), String> {
 	let Doc = Target.Directory.join(Tree::Path).join("doc");
 
@@ -42,7 +42,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::DocumentationCore::{
-	Scope::DocumentationScope,
-	Tree,
-};
+use ::DocumentationCore::{Scope::DocumentationScope, Tree};

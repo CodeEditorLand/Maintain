@@ -3,26 +3,24 @@
 /// Run one program through the command seam, masking each secret argument in
 /// the printed command line and in dry runs.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Program:&str,
+	Program: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	Secrets:&[String],
+	Secrets: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
+	let Borrowed: Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
-	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
-
-	let Printed:Vec<String> = Args
+	let Printed: Vec<String> = Args
 		.iter()
 		.map(|Each| {
 			match Secrets
 				.iter()
 				.any(|Secret| !Secret.is_empty() && Secret == Each)
-
 			{
 				true => String::from("***"),
 
@@ -45,9 +43,7 @@ pub(crate) fn Fn(
 				_ => {
 					Err(RuntimeErrorEnum::Command(format!(
 						"{}: {}",
-
 						Program,
-
 						Done.Stderr.trim()
 					)))
 				},
@@ -58,9 +54,5 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command;

@@ -1,8 +1,7 @@
 //! # Build::Resolution::Variant::Resolution::Print: Print the resolved variant, its entry points, tier table and flavor digest.
 
 /// Print the resolved variant, its entry points, tier table and flavor digest.
-pub fn Fn(Resolution:&Resolution) {
-
+pub fn Fn(Resolution: &Resolution) {
 	println!("\nResolved Variant: {}", Resolution.Variant);
 
 	println!("Shell: {}", Resolution.Shell);
@@ -11,7 +10,6 @@ pub fn Fn(Resolution:&Resolution) {
 
 	println!(
 		"Flavor: {}",
-
 		(match Resolution.Flavor.is_empty() {
 			true => "Default".to_string(),
 
@@ -28,10 +26,5 @@ pub fn Fn(Resolution:&Resolution) {
 	}
 }
 
-use crate::Build::Resolution::Variant::{
-	Resolution::{
-		Resolution::ResolutionResolutionRow as Resolution,
-	},
-};
-
+use crate::Build::Resolution::Variant::Resolution::Resolution::ResolutionResolutionRow as Resolution;
 use self::Fn as Print;

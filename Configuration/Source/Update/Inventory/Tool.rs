@@ -44,8 +44,11 @@ pub mod Install;
 pub mod Inventory;
 
 /// The `Tools` operation: install what was asked for, then report.
-pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> ErrorResultType<()> {
-
+pub fn Fn(
+	LandRoot: &Path,
+	Provision: bool,
+	DryRun: bool,
+) -> ErrorResultType<()> {
 	let Require =
 		crate::Update::Inventory::Tool::Inventory::Load::Fn(LandRoot)?;
 
@@ -53,15 +56,12 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> ErrorResultType<()> {
 		for Each in &Require.Packages {
 			println!(
 				"\t{}\t{}@{}",
-
 				crate::Update::Inventory::Tool::Check::Word::Fn(
 					crate::Update::Inventory::Tool::Install::Install::Fn(
 						Each, LandRoot, DryRun
 					)?
 				),
-
 				Each.Name,
-
 				Each.Version
 			);
 		}
@@ -79,13 +79,9 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> ErrorResultType<()> {
 
 		println!(
 			"\t{}\t{}\t{}\t{}",
-
 			crate::Update::Inventory::Tool::Check::Word::Fn(Each.Present),
-
 			Each.Name,
-
 			Each.Version,
-
 			Each.Why
 		);
 
@@ -97,20 +93,15 @@ pub fn Fn(LandRoot:&Path, Provision:bool, DryRun:bool) -> ErrorResultType<()> {
 	match Missing {
 		0 => Ok(()),
 
-		Count => Err(RuntimeErrorEnum::Refused(format!("{} tool(s) missing", Count))),
+		Count => {
+			Err(RuntimeErrorEnum::Refused(format!("{} tool(s) missing", Count)))
+		},
 	}
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
-
-use ::Runtime::{
-	Command,
-	Pool,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
+use ::Runtime::{Command, Pool};
 
 use crate::Update::Inventory::Require::Kind;

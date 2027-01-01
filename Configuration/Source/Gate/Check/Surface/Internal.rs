@@ -6,9 +6,8 @@
 //!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Codegen_Check`,
 //!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`,
 //!   `Template_Check`, `Profile_Matrix_Check`, `Variant_Coverage_Check`,
-//!   `Knowledge_DCE_Services_Check`,
-//!   `Knowledge_DCE_Profile_Check`, `Knowledge_DCE_Route_Check`; each is read
-//!   from `Surface/<Child>.rs`.
+//!   `Knowledge_DCE_Services_Check`, `Knowledge_DCE_Profile_Check`,
+//!   `Knowledge_DCE_Route_Check`; each is read from `Surface/<Child>.rs`.
 //!
 //! ## Limits
 //!

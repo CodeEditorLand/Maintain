@@ -2,27 +2,25 @@
 
 /// Plan the registry pin or the range expansion one entry needs.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Target:&::Manifest::ManifestManifest,
+	Target: &::Manifest::ManifestManifest,
 
-	Entry:&Cargo::Entry::CargoEntryRow,
+	Entry: &Cargo::Entry::CargoEntryRow,
 
-	Version:&str,
+	Version: &str,
 
-	Versions:&BBTreeMap<String, String>,
+	Versions: &BBTreeMap<String, String>,
 
-	Rewrite:bool,
+	Rewrite: bool,
 
-	Out:&mut PlanningPlanRow,
+	Out: &mut PlanningPlanRow,
 ) {
-
 	if Resolved
 		.Registry
 		.Chain
 		.iter()
 		.any(|Each| Each.as_str() == Entry.Name.as_str())
-
 	{
 		crate::Update::Planning::Plan::Run::Build::Manifest::Cargo::Governed::Fn(Resolved, Target, Entry, Version, Rewrite, Out);
 
@@ -32,7 +30,6 @@ pub(crate) fn Fn(
 	if !Rewrite
 		|| !Resolved.Cargo.ExpandVersions
 		|| !crate::Update::Planning::Plan::Run::Build::Util::Need::Fn(Version)
-
 	{
 		return;
 	}
@@ -44,33 +41,24 @@ pub(crate) fn Fn(
 	}
 
 	Out.Actions.push(Action::ModelActionEnum::Write {
-		Ecosystem:Kind::ManifestKindEnum::Cargo,
-		Exact:false,
-		File:Target.Path.clone(),
-		From:Version.to_string(),
-		Label:format!("{} {} -> {} (expand)", Entry.Name, Version, Locked),
-		Name:Entry.Name.clone(),
-		Section:Entry.Section.clone(),
-		To:Locked.clone(),
+		Ecosystem: Kind::ManifestKindEnum::Cargo,
+		Exact: false,
+		File: Target.Path.clone(),
+		From: Version.to_string(),
+		Label: format!("{} {} -> {} (expand)", Entry.Name, Version, Locked),
+		Name: Entry.Name.clone(),
+		Section: Entry.Section.clone(),
+		To: Locked.clone(),
 	});
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::RuntimeErrorEnum;
-
-use ::Manifest::{
-	Bare,
-	Cargo,
-	Kind,
-};
+use ::Manifest::{Bare, Cargo, Kind};
 
 use crate::Update::{
 	Contract::Ecosystem,
-	Planning::Plan::{
-		Model::Action,
-		PlanningPlanRow,
-	},
+	Planning::Plan::{Model::Action, PlanningPlanRow},
 };

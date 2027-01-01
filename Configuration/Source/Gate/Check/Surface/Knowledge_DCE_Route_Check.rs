@@ -38,7 +38,6 @@
 /// Returns one joined message listing every routing disagreement, or the
 /// ingest error when the authored facts cannot be read.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -51,7 +50,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let Values = &Ingested.Values;
 
-	let mut Findings:Vec<String> = Vec::new();
+	let mut Findings: Vec<String> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		let Dispatch = &Decision.RouteDispatch;
@@ -60,7 +59,6 @@ pub fn Fn() -> Result<(), String> {
 			.ChannelRouteTier
 			.keys()
 			.chain(Values.MountainOwnedRoutes.iter())
-
 		{
 			if !Dispatch.contains_key(Prefix) {
 				Findings.push(format!(
@@ -107,7 +105,6 @@ pub fn Fn() -> Result<(), String> {
 			.Defines
 			.get("__LAND_ROUTE_DISPATCH__")
 			.and_then(|Each| Each.as_deref())
-
 			!= Some(
 				::Generator::KnowledgeDCE::JSON::Compact(
 					&::Generator::KnowledgeDCE::JSON::StrMap(Dispatch),
@@ -121,7 +118,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		if Decision.NodePrefixes != {
-			let Eliminated:Vec<String> = Dispatch
+			let Eliminated: Vec<String> = Dispatch
 				.iter()
 				.filter(|(_, Each)| {
 					Each.as_str() == "Node" || Each.as_str() == "NodeDeferred"
@@ -138,7 +135,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		if Decision.WebSocketPrefixes != {
-			let Eliminated:Vec<String> = Dispatch
+			let Eliminated: Vec<String> = Dispatch
 				.iter()
 				.filter(|(_, Each)| Each.as_str() == "WebSocket")
 				.map(|(Prefix, _)| Prefix.clone())
@@ -155,7 +152,7 @@ pub fn Fn() -> Result<(), String> {
 		let Row = crate::KnowledgeDCE::Plan::IPC_Tiers(Decision);
 
 		if {
-			let Eliminated:Vec<String> = Row
+			let Eliminated: Vec<String> = Row
 				.get("ReachableRoutePrefixes")
 				.and_then(|Each| Each.as_array())
 				.map(|Each| {
@@ -167,7 +164,7 @@ pub fn Fn() -> Result<(), String> {
 
 			Eliminated
 		} != {
-			let Eliminated:Vec<String> = Dispatch
+			let Eliminated: Vec<String> = Dispatch
 				.iter()
 				.filter(|(_, Each)| {
 					::Generator::KnowledgeDCE::Contract::HostTiers
@@ -184,10 +181,10 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Dispatch_Keys:Vec<String> = Dispatch.keys().cloned().collect();
+		let Dispatch_Keys: Vec<String> = Dispatch.keys().cloned().collect();
 
 		if {
-			let Eliminated:Vec<String> = Row
+			let Eliminated: Vec<String> = Row
 				.get("Prefixes")
 				.and_then(|Each| Each.as_array())
 				.map(|Each| {
@@ -206,14 +203,12 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Fallback:BBTreeSet<&str> =
+		let Fallback: BBTreeSet<&str> =
 			Decision.FallbackPrefixes.iter().map(String::as_str).collect();
 
 		for Prefix in &Values.ChannelPrefixes {
 			if !Dispatch.contains_key(Prefix)
-
 				&& !Fallback.contains(Prefix.as_str())
-
 			{
 				Findings.push(format!(
 					"profile `{Name}`: channel prefix `{Prefix}` is neither \
@@ -225,7 +220,6 @@ pub fn Fn() -> Result<(), String> {
 
 	let Expected = crate::KnowledgeDCE::Render::RouteDispatch(
 		&Ingested.Values,
-
 		&Ingested.Digests,
 	);
 
@@ -258,9 +252,7 @@ pub fn Fn() -> Result<(), String> {
 	} else {
 		Err(format!(
 			"{} route-dispatch disagreement(s): {}",
-
 			Findings.len(),
-
 			Findings.join("; ")
 		))
 	}

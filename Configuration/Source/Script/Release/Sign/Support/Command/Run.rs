@@ -2,24 +2,19 @@
 
 /// Run one program through the command seam, or print it in a dry run.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Program:&str,
+	Program: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	crate::Script::Release::Sign::Support::Command::Run_Redacted::Fn(
 		LandRoot,
-
 		Program,
-
 		Args,
-
 		&[],
-
 		DryRun,
 	)
 }
@@ -27,5 +22,4 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Command;

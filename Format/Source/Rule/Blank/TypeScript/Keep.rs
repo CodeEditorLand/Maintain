@@ -10,13 +10,11 @@
 //!   shared contract.
 
 /// Whether the pass may rewrite `At`.
-pub fn Fn(At:&Path) -> bool {
-
+pub fn Fn(At: &Path) -> bool {
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {
 				if ::Runtime::Walk::Skip::Directory::Fn(&Name.to_string_lossy())
-
 				{
 					return false;
 				}
@@ -28,9 +26,7 @@ pub fn Fn(At:&Path) -> bool {
 
 	if ::Runtime::Walk::Skip::GeneratedStem::Fn(&M!(Take_Some_Or(
 		At.file_stem().and_then(|Each| Each.to_str()),
-
 		Stem,
-
 		return false
 	))) {
 		return false;
@@ -39,7 +35,4 @@ pub fn Fn(At:&Path) -> bool {
 	true
 }
 
-use std::path::{
-	Component,
-	Path,
-};
+use std::path::{Component, Path};

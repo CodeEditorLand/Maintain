@@ -10,24 +10,25 @@
 /// derived refresh, settle, receipt, reduction or key refresh fails, or when
 /// the fold refused.
 pub fn Fn(
-	Knowledge:&Path,
+	Knowledge: &Path,
 
-	Steps:&[Store::Workflow::Step::Type],
+	Steps: &[Store::Workflow::Step::Type],
 
-	Outcome:Result<(), String>,
+	Outcome: Result<(), String>,
 
-	Present:bool,
+	Present: bool,
 
-	Settle:&Settle<'_>,
+	Settle: &Settle<'_>,
 ) -> Result<String, RuntimeErrorEnum> {
-
 	let Name = Settle.Name;
 
 	let Scope = Settle.Scope;
 
 	if Present {
 		Store::Workflow::Step::Write(Knowledge, Steps).map_err(|Cause| {
-			RuntimeErrorEnum::Refused(format!("{Name} steps for {Scope}: {Cause}"))
+			RuntimeErrorEnum::Refused(format!(
+				"{Name} steps for {Scope}: {Cause}"
+			))
 		})?;
 
 		// A refused fold leaves the rows behind too, so the derived tables and
@@ -44,9 +45,7 @@ pub fn Fn(
 		Ok(()) => {
 			let Receipt_ID = format!(
 				"{}-{}",
-
 				Settle.Receipt_Prefix,
-
 				&Store::Workflow::Procedure::Plan_Digest::Fn(Steps)[..12]
 			);
 
@@ -83,11 +82,8 @@ pub fn Fn(
 
 				Store::Flow::Reduction::Append::Fn(
 					Knowledge,
-
 					Settle.Procedure,
-
 					&Receipt.Output,
-
 					&[],
 				)
 				.map_err(|Cause| {
@@ -110,7 +106,10 @@ pub fn Fn(
 		},
 
 		Err(Cause) => {
-			Err(RuntimeErrorEnum::Refused(format!("{Name} {}: {Cause}", Settle.Subject)))
+			Err(RuntimeErrorEnum::Refused(format!(
+				"{Name} {}: {Cause}",
+				Settle.Subject
+			)))
 		},
 	}
 }
@@ -124,5 +123,4 @@ use crate::Build::Driver::Procedure::{
 	Run::Fn as Run,
 	Settle::ProcedureSettle as Settle,
 };
-
 use self::Fn as Finish;

@@ -16,17 +16,16 @@
 
 /// Run one profile through the canonical plan.
 pub(crate) fn Fn(
-	Argument:&ContractArgumentRow,
+	Argument: &ContractArgumentRow,
 
-	Name:&str,
+	Name: &str,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	HotReload:bool,
+	HotReload: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	// The same explicit override pairs `Maintain Build` hands the canonical
@@ -56,13 +55,9 @@ pub(crate) fn Fn(
 	// paths, and validates the generated artifacts and manual overrides.
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,
-
 		Name,
-
 		&Plan_Overrides,
-
 		&[],
-
 		Config,
 	)?;
 
@@ -80,13 +75,9 @@ pub(crate) fn Fn(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 			Entry,
-
 			Config,
-
 			Argument.MergeEnvironment,
-
 			&Argument.EnvironmentOverride,
-
 			crate::Run::Setup::CLI::Resolve::Relevant::Fn,
 		);
 
@@ -100,13 +91,9 @@ pub(crate) fn Fn(
 	let mut EnvironmentVariables =
 		crate::Configuration::Profile::CLI::Merge::Overrides::Fn(
 			EnvironmentVariables,
-
 			&Argument.Workbench,
-
 			&Argument.NodeVersion,
-
 			&Argument.Environment,
-
 			&Argument.Dependency,
 		);
 
@@ -115,9 +102,7 @@ pub(crate) fn Fn(
 	// `Build` supplies, without overriding a profile, template or CLI value.
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		&Resolved,
-
 		Entry.Features.is_some(),
-
 		&mut EnvironmentVariables,
 	);
 
@@ -131,9 +116,7 @@ pub(crate) fn Fn(
 	// profiles cannot start with ambient test staging.
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Resolved,
-
 		Context.Plan.Release,
-
 		&mut EnvironmentVariables,
 	)
 	.map_err(RuntimeErrorEnum::Refused)?;
@@ -144,11 +127,8 @@ pub(crate) fn Fn(
 	// reach the child.
 	::RunSwitch::Apply::Fn(
 		&mut EnvironmentVariables,
-
 		HotReload,
-
 		Argument.Watch,
-
 		Argument.LiveReloadPort,
 	);
 
@@ -156,7 +136,6 @@ pub(crate) fn Fn(
 	if Argument.Verbose || DryRun {
 		crate::Configuration::Profile::CLI::Present::Print::Fn(
 			&EnvironmentVariables,
-
 			" ",
 		);
 	}
@@ -175,21 +154,14 @@ pub(crate) fn Fn(
 	// Execute the run.
 	crate::Run::Setup::CLI::Launch::Execute::Fn(
 		&Resolved,
-
 		Config,
-
 		&EnvironmentVariables,
-
 		&Argument.RunArgs,
 	)
 }
 
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
 	CLI::Run::Contract::Argument::ContractArgumentRow,

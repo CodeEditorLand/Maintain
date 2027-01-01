@@ -11,7 +11,7 @@
 
 /// Print one block per tree, in plan order, and count what each was.
 pub fn Fn(
-	Done:&[crate::Documentation::Render::Outcome::Struct],
+	Done: &[crate::Documentation::Render::Outcome::Struct],
 ) -> (usize, usize, usize) {
 	let mut Rendered = 0usize;
 

@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Aggregate_URL`: the aggregate index host
-//!   (`https://rust.documentation.editor.land/`).
+//! - `Aggregate_URL`: the aggregate index host (`https://rust.documentation.editor.land/`).
 //! - `Fn(Name) -> String`: the base URL for one tree: the aggregate host for
 //!   `aggregate`, otherwise `https://rust.documentation.<lowercase-name>.editor.land/`
 //!   (for example `rust.documentation.water.editor.land`,
@@ -18,23 +17,25 @@
 //! - One host per tree; no path mapping, redirects or Cloudflare project ids.
 
 /// The aggregate index host.
-pub const Aggregate_URL:&str = "https://rust.documentation.editor.land/";
+pub const Aggregate_URL: &str = "https://rust.documentation.editor.land/";
 
 /// The published base URL for one tree.
-pub fn Fn(Name:&str) -> String {
+pub fn Fn(Name: &str) -> String {
 	match Name == crate::Documentation::Render::Aggregate::Const {
 		true => Aggregate_URL.to_string(),
 
-		false => format!(
-			"https://rust.documentation.{}.editor.land/",
-			Name.to_ascii_lowercase()
-		),
+		false => {
+			format!(
+				"https://rust.documentation.{}.editor.land/",
+				Name.to_ascii_lowercase()
+			)
+		},
 	}
 }
 
 /// Validate that `URL` is exactly the published base URL of `Name` on the
 /// editor.land host.
-pub fn Validate(Name:&str, URL:&str) -> Result<(), String> {
+pub fn Validate(Name: &str, URL: &str) -> Result<(), String> {
 	let Valid_Edges = Name
 		.as_bytes()
 		.first()
@@ -45,9 +46,9 @@ pub fn Validate(Name:&str, URL:&str) -> Result<(), String> {
 			.is_some_and(|Each| Each.is_ascii_alphanumeric());
 
 	if Name.is_empty()
-		|| Name
-			.chars()
-			.any(|Each| !(Each.is_ascii_alphanumeric() || Each == '-' || Each == '_'))
+		|| Name.chars().any(|Each| {
+			!(Each.is_ascii_alphanumeric() || Each == '-' || Each == '_')
+		})
 		|| !Valid_Edges
 	{
 		return Err(format!("invalid publish tree name: {Name}"));

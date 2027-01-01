@@ -1,9 +1,8 @@
 //! # Update::Execution::Apply::Carry::Tail: Print the last lines a failing program wrote.
 
 /// Print the last lines a failing program wrote.
-pub(crate) fn Fn(Done:&Output::CommandOutputRow) {
-
-	let Lines:Vec<&str> =
+pub(crate) fn Fn(Done: &Output::CommandOutputRow) {
+	let Lines: Vec<&str> =
 		Done.Stdout.lines().chain(Done.Stderr.lines()).collect();
 
 	let Skip = Lines.len().saturating_sub(20);
@@ -14,7 +13,6 @@ pub(crate) fn Fn(Done:&Output::CommandOutputRow) {
 }
 
 use ::Runtime::Command::Output;
-
 use ::Manifest::Kind;
 
 use crate::Update::Planning::Plan::PlanningPlanRow;

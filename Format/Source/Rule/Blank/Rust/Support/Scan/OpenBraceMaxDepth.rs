@@ -14,4 +14,4 @@
 /// One covers `impl`, `enum` and `struct`; the `if`, `for` and `match`
 /// bodies inside one are left alone. A `mod` body is fenced separately
 /// because `rustfmt` does not re-collapse a blank line there.
-pub const Const:usize = 1;
+pub const Const: usize = 1;

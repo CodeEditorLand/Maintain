@@ -10,15 +10,18 @@
 //!   contract.
 
 /// Hand each file to the program that owns its language.
-pub fn Fn(LandRoot:&Path, Targets:&[Target::Struct]) -> ErrorResultType<()> {
+pub fn Fn(LandRoot: &Path, Targets: &[Target::Struct]) -> ErrorResultType<()> {
+	let Shells =
+		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Shell);
 
-	let Shells = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Shell);
+	let Scripts =
+		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Prettier);
 
-	let Scripts = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Prettier);
+	let Pythons =
+		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Python);
 
-	let Pythons = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Python);
-
-	let Crates = crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Rust);
+	let Crates =
+		crate::Model::Run::Collect::Fn(Targets, Kind::FormatKindEnum::Rust);
 
 	Shell::Fn(LandRoot, &Shells)?;
 
@@ -35,11 +38,6 @@ use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::{
 	Kind,
-	Program::{
-		Python,
-		Rust,
-		Shell,
-		TypeScript,
-	},
+	Program::{Python, Rust, Shell, TypeScript},
 	Target,
 };

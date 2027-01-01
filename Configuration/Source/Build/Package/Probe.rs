@@ -34,55 +34,53 @@
 //!   digest mismatch, missing manifest).
 
 /// The hardened package probe report schema identifier.
-pub const Probe_Schema_ID:&str = "land.package-probe/1";
+pub const Probe_Schema_ID: &str = "land.package-probe/1";
 
 /// The `land.package-probe/1` result of probing one package and its verify
 /// report.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Probe_Outcome {
-
 	/// The probe report schema identifier.
 	#[serde(rename = "schema")]
-	pub Schema:String,
+	pub Schema: String,
 
 	/// The probed package root.
 	#[serde(rename = "packageRoot")]
-	pub Package_Root:String,
+	pub Package_Root: String,
 
 	/// Whether every hardened check passed.
 	#[serde(rename = "passed")]
-	pub Passed:bool,
+	pub Passed: bool,
 
 	/// The SHA-256 measured from the packaged `BUILD.json` bytes.
 	#[serde(rename = "packagedManifestSha256")]
-	pub Packaged_Manifest_SHA256:Option<String>,
+	pub Packaged_Manifest_SHA256: Option<String>,
 
 	/// The `buildJson.sha256` carried by the captured verify report.
 	#[serde(rename = "reportedManifestSha256")]
-	pub Reported_Manifest_SHA256:Option<String>,
+	pub Reported_Manifest_SHA256: Option<String>,
 
 	/// Whether the packaged and reported manifest digests agree.
 	#[serde(rename = "manifestDigestMatched")]
-	pub Manifest_Digest_Matched:bool,
+	pub Manifest_Digest_Matched: bool,
 
 	/// Whether the captured report says `verified: true`.
 	#[serde(rename = "reportVerified")]
-	pub Report_Verified:bool,
+	pub Report_Verified: bool,
 
 	/// Whether a fresh `Verify::Verify_Package` says `verified: true`.
 	#[serde(rename = "freshVerified")]
-	pub Fresh_Verified:bool,
+	pub Fresh_Verified: bool,
 
 	/// Every failed check, in deterministic check order.
 	#[serde(rename = "findings")]
-	pub Findings:Vec<String>,
+	pub Findings: Vec<String>,
 }
 
 /// Compare one package with a captured `Maintain Build Package Verify --JSON`
 /// report and require both the report and a fresh verification to pass.
-pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
-
-	let mut Findings:Vec<String> = Vec::new();
+pub fn Probe_Package(Package_Root: &Path, Verify_JSON: &str) -> Probe_Outcome {
+	let mut Findings: Vec<String> = Vec::new();
 
 	let Verify_JSON =
 		Verify_JSON.strip_prefix('\u{feff}').unwrap_or(Verify_JSON);
@@ -95,7 +93,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		Err(Why) => {
 			Findings.push(format!(
 				"packaged {Manifest_File} unreadable at {}: {Why}",
-
 				Manifest_Path.display()
 			));
 
@@ -113,7 +110,7 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		},
 	};
 
-	let mut Reported:Option<String> = None;
+	let mut Reported: Option<String> = None;
 
 	let mut Report_Verified = false;
 
@@ -121,7 +118,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Schema != Verify_Schema_ID {
 			Findings.push(format!(
 				"verify report schema '{}' != '{Verify_Schema_ID}'",
-
 				Report.Schema
 			));
 		}
@@ -174,7 +170,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Bad > 0 {
 			Findings.push(format!(
 				"verify report checksum mismatches: {}",
-
 				Report.Sums.Bad
 			));
 		}
@@ -182,7 +177,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Missing > 0 {
 			Findings.push(format!(
 				"verify report missing checksum entries: {}",
-
 				Report.Sums.Missing
 			));
 		}
@@ -190,7 +184,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Unreadable > 0 {
 			Findings.push(format!(
 				"verify report unreadable checksum entries: {}",
-
 				Report.Sums.Unreadable
 			));
 		}
@@ -198,7 +191,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Malformed > 0 {
 			Findings.push(format!(
 				"verify report malformed checksum lines: {}",
-
 				Report.Sums.Malformed
 			));
 		}
@@ -206,7 +198,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Duplicate > 0 {
 			Findings.push(format!(
 				"verify report duplicate checksum entries: {}",
-
 				Report.Sums.Duplicate
 			));
 		}
@@ -214,7 +205,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Unlisted > 0 {
 			Findings.push(format!(
 				"verify report unlisted package files: {}",
-
 				Report.Sums.Unlisted
 			));
 		}
@@ -222,7 +212,6 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 		if Report.Sums.Extra > 0 {
 			Findings.push(format!(
 				"verify report extra checksum entries: {}",
-
 				Report.Sums.Extra
 			));
 		}
@@ -261,15 +250,15 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 	let Passed = Findings.is_empty();
 
 	Probe_Outcome {
-		Schema:Probe_Schema_ID.to_string(),
+		Schema: Probe_Schema_ID.to_string(),
 
-		Package_Root:Package_Root.display().to_string(),
+		Package_Root: Package_Root.display().to_string(),
 
 		Passed,
 
-		Packaged_Manifest_SHA256:Packaged,
+		Packaged_Manifest_SHA256: Packaged,
 
-		Reported_Manifest_SHA256:Reported,
+		Reported_Manifest_SHA256: Reported,
 
 		Manifest_Digest_Matched,
 
@@ -283,17 +272,10 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 
 use std::path::Path;
 
-use serde::{
-	Deserialize,
-	Serialize,
-};
+use serde::{Deserialize, Serialize};
 
 use super::{
-	Schema::{
-		Manifest_File,
-		Verify_Report,
-		Verify_Schema_ID,
-	},
+	Schema::{Manifest_File, Verify_Report, Verify_Schema_ID},
 	Verify,
 };
 

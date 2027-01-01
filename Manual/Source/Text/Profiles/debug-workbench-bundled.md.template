@@ -10,7 +10,7 @@
 
 ## When to use this build
 
-Use this when you want the bundled workbench layout with Tauri IPC and [Cocoon][Cocoon] 🦋.
+Use this when you want the bundled workbench layout with Tauri IPC and [`Cocoon`][Cocoon] 🦋.
 
 This profile selects the **{{Preset}}** preset and resolves to the `{{Variant}}` shell with the **{{IconLabel}}** icon (`{{IconKey}}`). Its shell default flavor list is {{DefaultFlavor}}, while this profile-only build uses the resolved environment recorded below. It builds with the `{{CargoProfile}}` Cargo profile and the `{{Product}}` [`Rest`][Rest] ⛱️ product.
 

@@ -14,11 +14,11 @@
 /// # Errors
 ///
 /// Returns `Err` when the file cannot be read or written.
-pub fn Fn(Target:&Target::Struct) -> ErrorResultType<Outcome::FormatOutcomeRow> {
-
+pub fn Fn(
+	Target: &Target::Struct,
+) -> ErrorResultType<Outcome::FormatOutcomeRow> {
 	crate::Rule::Keys::Apply::Fn(
 		Target,
-
 		Style::Keys::Collect::Transform_TypeScript::Fn,
 	)
 }

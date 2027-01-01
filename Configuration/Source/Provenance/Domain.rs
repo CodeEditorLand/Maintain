@@ -29,7 +29,6 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -44,23 +43,21 @@ pub struct Domain;
 /// The domain input: the Land root to fingerprint.
 #[derive(Debug, Clone)]
 pub struct Input {
-
 	/// Land repository root.
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Domain_Trait for Domain {
-
 	type Input = Input;
 
 	type Output = ::Generator::Provenance::Model::Manifest::ModelManifest;
 
-	const ID:&'static str = ::Generator::Provenance::Contract::Domain_ID;
+	const ID: &'static str = ::Generator::Provenance::Contract::Domain_ID;
 
-	const VERSION:&'static str =
+	const VERSION: &'static str =
 		::Generator::Provenance::Contract::Domain_Version;
 
-	fn Fingerprint(Input:&Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Input) -> Result<Fingerprint, Error> {
 		let Manifest = super::Manifest::Build(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
@@ -77,20 +74,20 @@ impl Domain_Trait for Domain {
 	}
 
 	fn Derive(
-		Input:&Input,
+		Input: &Input,
 
-		_Context:&Context<'_>,
+		_Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		super::Manifest::Build(&Input.Root)
 			.map_err(|Why| Error::Fn(Self::ID, Why))
 	}
 
 	fn Provenance(
-		_Input:&Input,
+		_Input: &Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Certificate.Generator =
 			::Generator::Provenance::Contract::Generator.to_string();
@@ -103,15 +100,13 @@ impl Domain_Trait for Domain {
 		Certificate.Outputs = Vec::new();
 
 		Certificate.Invariants = vec![Hosted::Certificate::Invariant {
-			ID:String::from("Entries"),
+			ID: String::from("Entries"),
 
-			Ok:!Output.Generators.is_empty() || !Output.Artifacts.is_empty(),
+			Ok: !Output.Generators.is_empty() || !Output.Artifacts.is_empty(),
 
-			Detail:format!(
+			Detail: format!(
 				"generators={} artifacts={}",
-
 				Output.Generators.len(),
-
 				Output.Artifacts.len()
 			),
 		}];
@@ -120,32 +115,29 @@ impl Domain_Trait for Domain {
 
 		Metadata.insert(
 			String::from("Generators"),
-
 			serde_json::json!(Output.Generators.len()),
 		);
 
 		Metadata.insert(
 			String::from("Artifacts"),
-
 			serde_json::json!(Output.Artifacts.len()),
 		);
 
 		Metadata.insert(
 			String::from("Schema"),
-
 			serde_json::Value::String(Output.Schema.clone()),
 		);
 
 		Certificate.Metadata = Metadata;
 	}
 
-	fn Artifacts(Input:&Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Input, Output: &Self::Output) -> Vec<Artifact> {
 		let _ = (Input, Output);
 
 		Vec::new()
 	}
 
-	fn Output_Identity(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Output_Identity(Output: &Self::Output) -> Option<Vec<u8>> {
 		super::Manifest::JSON(Output).ok().map(String::into_bytes)
 	}
 }

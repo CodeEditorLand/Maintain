@@ -144,7 +144,7 @@ changes through October-December 2025.
   `3eb3bcc`, 2025-06-20).
 - **Node.js sidecar version bundling support** (`a1fe1f2`, 2025-06-23) -
   [Maintain][Maintain] 💪🏻 now stamps the bundled Node version into the build
-  manifest so [Cocoon][Cocoon] 🦋 and the workbench agree on which runtime
+  manifest so [`Cocoon`][Cocoon] 🦋 and the workbench agree on which runtime
   they're loading.
 
 ## [v1.1] - Architecture Buildout (Build System Rewrite, May 2025)

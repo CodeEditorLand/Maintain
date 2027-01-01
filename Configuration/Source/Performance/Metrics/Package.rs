@@ -11,11 +11,10 @@
 //!   `Snapshot`, `Clear`); `Shared()` is the one process-local instance the
 //!   package stage publishes into, and `Record_Copy`/`Record_Stage` are the
 //!   best-effort convenience wrappers.
-//! - `Fold_Stage_Row`: folds one `Maintain.Package` or
-//!   `Maintain.Package.Copy` `Hosted::Stage::Record` row into the same `Row`
-//!   for trace-only reports where the process-local
-//!   collector is absent; `Performance::Metrics::Build` uses the collector row
-//!   when present and never double-counts stage rows.
+//! - `Fold_Stage_Row`: folds one `Maintain.Package` or `Maintain.Package.Copy`
+//!   `Hosted::Stage::Record` row into the same `Row` for trace-only reports
+//!   where the process-local collector is absent; `Performance::Metrics::Build`
+//!   uses the collector row when present and never double-counts stage rows.
 //! - `Snapshot` returns `None` when no package event was recorded, so absent
 //!   telemetry stays absent/incomparable rather than zero.
 //! - `MUST` be pure counters plus one process-local mutex: no timers, files,
@@ -25,101 +24,101 @@
 //!
 //! - Process-local snapshot of one process; cross-process comparisons pair
 //!   reports from the same run class.
-//! - Copy wall time is the copy materialization measurement; stage wall time
-//!   is the full package stage measurement (which includes the copy), so the
-//!   two are intentionally separate rows.
+//! - Copy wall time is the copy materialization measurement; stage wall time is
+//!   the full package stage measurement (which includes the copy), so the two
+//!   are intentionally separate rows.
 
 /// Package copy and full-stage cache, reuse, copy and wall metrics.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct Row {
-
 	/// Copy-stage cache hits.
-	pub Copy_Hits:u64,
+	pub Copy_Hits: u64,
 
 	/// Copy-stage cache repairs.
-	pub Copy_Repairs:u64,
+	pub Copy_Repairs: u64,
 
 	/// Copy-stage cache misses.
-	pub Copy_Misses:u64,
+	pub Copy_Misses: u64,
 
 	/// Copy-stage cache skips.
-	pub Copy_Skips:u64,
+	pub Copy_Skips: u64,
 
 	/// Copy-stage uncached runs.
-	pub Copy_Uncached:u64,
+	pub Copy_Uncached: u64,
 
 	/// Full-stage cache hits.
-	pub Stage_Hits:u64,
+	pub Stage_Hits: u64,
 
 	/// Full-stage cache repairs.
-	pub Stage_Repairs:u64,
+	pub Stage_Repairs: u64,
 
 	/// Full-stage cache misses.
-	pub Stage_Misses:u64,
+	pub Stage_Misses: u64,
 
 	/// Full-stage cache skips.
-	pub Stage_Skips:u64,
+	pub Stage_Skips: u64,
 
 	/// Full-stage uncached runs.
-	pub Stage_Uncached:u64,
+	pub Stage_Uncached: u64,
 
 	/// Unchanged `app/` files reused from the previous package tree.
-	pub Reused:u64,
+	pub Reused: u64,
 
 	/// Changed or new `app/` files copied from the package source.
-	pub Copied:u64,
+	pub Copied: u64,
 
 	/// Previous `app/` files dropped by the swap.
-	pub Removed:u64,
+	pub Removed: u64,
 
 	/// Bytes of reused `app/` files.
-	pub Reused_Bytes:u64,
+	pub Reused_Bytes: u64,
 
 	/// Bytes of copied `app/` files.
-	pub Copied_Bytes:u64,
+	pub Copied_Bytes: u64,
 
 	/// Total copy materialization wall milliseconds.
-	pub Copy_Wall_Millis:u64,
+	pub Copy_Wall_Millis: u64,
 
 	/// Maximum copy materialization wall milliseconds of one run.
-	pub Copy_Wall_Millis_Max:u64,
+	pub Copy_Wall_Millis_Max: u64,
 
 	/// Total full package stage wall milliseconds.
-	pub Stage_Wall_Millis:u64,
+	pub Stage_Wall_Millis: u64,
 
 	/// Maximum full package stage wall milliseconds of one run.
-	pub Stage_Wall_Millis_Max:u64,
+	pub Stage_Wall_Millis_Max: u64,
 
 	/// Copy runs that changed an output.
-	pub Copy_Changed:u64,
+	pub Copy_Changed: u64,
 
 	/// Full-stage runs that changed an output.
-	pub Stage_Changed:u64,
+	pub Stage_Changed: u64,
 
 	/// Copy-stage why-rebuilt histogram sorted by reason.
-	pub Copy_Why:Vec<super::Why_Row>,
+	pub Copy_Why: Vec<super::Why_Row>,
 
 	/// Full-stage why-rebuilt histogram sorted by reason.
-	pub Stage_Why:Vec<super::Why_Row>,
+	pub Stage_Why: Vec<super::Why_Row>,
 }
 
 impl Row {
-
 	/// Whether no package event has been recorded.
 	pub fn Is_Empty(&self) -> bool { self == &Row::default() }
 
 	/// Merge one copy why-rebuilt histogram into this row.
-	pub fn Merge_Copy_Why(&mut self, Why:&[super::Why_Row]) {
+	pub fn Merge_Copy_Why(&mut self, Why: &[super::Why_Row]) {
 		super::Merge_Why(&mut self.Copy_Why, Why);
 	}
 
 	/// Merge one full-stage why-rebuilt histogram into this row.
-	pub fn Merge_Stage_Why(&mut self, Why:&[super::Why_Row]) {
+	pub fn Merge_Stage_Why(&mut self, Why: &[super::Why_Row]) {
 		super::Merge_Why(&mut self.Stage_Why, Why);
 	}
 
 	/// Fold one `Maintain.Package*` stage row into this package row.
-	pub fn Fold_Stage_Row(&mut self, Copy:bool, Stage:&super::Stage_Row) {
+	pub fn Fold_Stage_Row(&mut self, Copy: bool, Stage: &super::Stage_Row) {
 		if Copy {
 			self.Copy_Hits += Stage.Hits;
 
@@ -165,33 +164,31 @@ impl Row {
 /// Pure accumulator for package copy and full-stage events.
 #[derive(Clone, Debug, Default)]
 pub struct Collector {
-
-	Row:Row,
+	Row: Row,
 }
 
 impl Collector {
-
 	/// Record one copy materialization decision and its per-file counts.
 	pub fn Record_Copy(
 		&mut self,
 
-		Cache:Hosted::Stage::Cache_Status,
+		Cache: Hosted::Stage::Cache_Status,
 
-		Why:Hosted::Stage::Why_Rebuilt,
+		Why: Hosted::Stage::Why_Rebuilt,
 
-		Changed:bool,
+		Changed: bool,
 
-		Reused:u64,
+		Reused: u64,
 
-		Copied:u64,
+		Copied: u64,
 
-		Removed:u64,
+		Removed: u64,
 
-		Reused_Bytes:u64,
+		Reused_Bytes: u64,
 
-		Copied_Bytes:u64,
+		Copied_Bytes: u64,
 
-		Wall_Millis:u64,
+		Wall_Millis: u64,
 	) {
 		match Cache {
 			Hosted::Stage::Cache_Status::Hit => self.Row.Copy_Hits += 1,
@@ -202,7 +199,9 @@ impl Collector {
 
 			Hosted::Stage::Cache_Status::Skip => self.Row.Copy_Skips += 1,
 
-			Hosted::Stage::Cache_Status::Uncached => self.Row.Copy_Uncached += 1,
+			Hosted::Stage::Cache_Status::Uncached => {
+				self.Row.Copy_Uncached += 1
+			},
 		}
 
 		self.Row.Reused += Reused;
@@ -225,9 +224,9 @@ impl Collector {
 		}
 
 		self.Row.Merge_Copy_Why(&[super::Why_Row {
-			Reason:Why.As_Str().to_string(),
+			Reason: Why.As_Str().to_string(),
 
-			Count:1,
+			Count: 1,
 		}]);
 	}
 
@@ -235,13 +234,13 @@ impl Collector {
 	pub fn Record_Stage(
 		&mut self,
 
-		Cache:Hosted::Stage::Cache_Status,
+		Cache: Hosted::Stage::Cache_Status,
 
-		Why:Hosted::Stage::Why_Rebuilt,
+		Why: Hosted::Stage::Why_Rebuilt,
 
-		Changed:bool,
+		Changed: bool,
 
-		Wall_Millis:u64,
+		Wall_Millis: u64,
 	) {
 		match Cache {
 			Hosted::Stage::Cache_Status::Hit => self.Row.Stage_Hits += 1,
@@ -252,7 +251,9 @@ impl Collector {
 
 			Hosted::Stage::Cache_Status::Skip => self.Row.Stage_Skips += 1,
 
-			Hosted::Stage::Cache_Status::Uncached => self.Row.Stage_Uncached += 1,
+			Hosted::Stage::Cache_Status::Uncached => {
+				self.Row.Stage_Uncached += 1
+			},
 		}
 
 		self.Row.Stage_Wall_Millis += Wall_Millis;
@@ -265,9 +266,9 @@ impl Collector {
 		}
 
 		self.Row.Merge_Stage_Why(&[super::Why_Row {
-			Reason:Why.As_Str().to_string(),
+			Reason: Why.As_Str().to_string(),
 
-			Count:1,
+			Count: 1,
 		}]);
 	}
 
@@ -285,71 +286,59 @@ impl Collector {
 }
 
 fn Shared() -> &'static std::sync::Mutex<Collector> {
-
-	static SHARED:std::sync::OnceLock<std::sync::Mutex<Collector>> =
+	static SHARED: std::sync::OnceLock<std::sync::Mutex<Collector>> =
 		std::sync::OnceLock::new();
 
 	SHARED.get_or_init(|| std::sync::Mutex::new(Collector::default()))
 }
 
 fn Lock() -> std::sync::MutexGuard<'static, Collector> {
-
 	Shared().lock().unwrap_or_else(|Poisoned| Poisoned.into_inner())
 }
 
 /// Record one package copy materialization decision in the shared collector.
 pub fn Record_Copy(
-	Cache:Hosted::Stage::Cache_Status,
+	Cache: Hosted::Stage::Cache_Status,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Changed:bool,
+	Changed: bool,
 
-	Reused:u64,
+	Reused: u64,
 
-	Copied:u64,
+	Copied: u64,
 
-	Removed:u64,
+	Removed: u64,
 
-	Reused_Bytes:u64,
+	Reused_Bytes: u64,
 
-	Copied_Bytes:u64,
+	Copied_Bytes: u64,
 
-	Wall_Millis:u64,
+	Wall_Millis: u64,
 ) {
-
 	Lock().Record_Copy(
 		Cache,
-
 		Why,
-
 		Changed,
-
 		Reused,
-
 		Copied,
-
 		Removed,
-
 		Reused_Bytes,
-
 		Copied_Bytes,
-
 		Wall_Millis,
 	);
 }
 
 /// Record one full package stage decision in the shared collector.
 pub fn Record_Stage(
-	Cache:Hosted::Stage::Cache_Status,
+	Cache: Hosted::Stage::Cache_Status,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Changed:bool,
+	Changed: bool,
 
-	Wall_Millis:u64,
+	Wall_Millis: u64,
 ) {
-
 	Lock().Record_Stage(Cache, Why, Changed, Wall_Millis);
 }
 
@@ -371,61 +360,39 @@ mod Test {
 
 		Collector.Record_Copy(
 			Hosted::Stage::Cache_Status::Miss,
-
 			Hosted::Stage::Why_Rebuilt::Cold,
-
 			true,
-
 			3,
-
 			2,
-
 			1,
-
 			30,
-
 			20,
-
 			5,
 		);
 
 		Collector.Record_Copy(
 			Hosted::Stage::Cache_Status::Hit,
-
 			Hosted::Stage::Why_Rebuilt::Current,
-
 			false,
-
 			4,
-
 			0,
-
 			0,
-
 			40,
-
 			0,
-
 			2,
 		);
 
 		Collector.Record_Stage(
 			Hosted::Stage::Cache_Status::Miss,
-
 			Hosted::Stage::Why_Rebuilt::Input_Changed,
-
 			true,
-
 			9,
 		);
 
 		Collector.Record_Stage(
 			Hosted::Stage::Cache_Status::Hit,
-
 			Hosted::Stage::Why_Rebuilt::Current,
-
 			false,
-
 			1,
 		);
 
@@ -465,7 +432,9 @@ mod Test {
 
 		assert!(Row.Copy_Why.iter().any(|Each| Each.Reason == "current"));
 
-		assert!(Row.Stage_Why.iter().any(|Each| Each.Reason == "input-changed"));
+		assert!(
+			Row.Stage_Why.iter().any(|Each| Each.Reason == "input-changed")
+		);
 
 		Collector.Clear();
 

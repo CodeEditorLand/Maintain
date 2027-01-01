@@ -45,27 +45,16 @@ const Extensions: &[&str] =
 /// Path fragments never rewritten by this generator.
 const Excluded: &[&str] = &[
 	"/Target/",
-
 	"/target/",
-
 	"/node_modules/",
-
 	"/.git/",
-
 	"/.notes/",
-
 	"/Dependency/",
-
 	"/Documentation/",
-
 	"/dist/",
-
 	"/Ontology/Migration/",
-
 	"/VerificationMatrix/",
-
 	"/Generated/",
-
 	"/Source/Types/Rest/Generated/",
 ];
 
@@ -75,7 +64,6 @@ const Generic_Inner: &[&str] = &["Struct", "Enum", "Type", "Trait"];
 /// One manifest rename row selected by this generator.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Selected {
-
 	/// Manifest entry identity.
 	pub ID: String,
 
@@ -95,7 +83,6 @@ pub struct Selected {
 /// One generator run report.
 #[derive(Debug, Clone)]
 pub struct Report {
-
 	/// Verified rename batch (fails closed on residual).
 	pub Batch: Common::Notice::Migration::Rename::RenameBatch,
 
@@ -119,13 +106,11 @@ pub struct Report {
 }
 
 fn Is_Identifier_Byte(Byte: u8) -> bool {
-
 	Byte.is_ascii_alphanumeric() || Byte == b'_'
 }
 
 /// Counts identifier-boundary occurrences of one name in text.
 pub fn Count_Token(Text: &str, Name: &str) -> u64 {
-
 	if Name.is_empty() {
 		return 0;
 	}
@@ -143,7 +128,6 @@ pub fn Count_Token(Text: &str, Name: &str) -> u64 {
 			let Before = Index == 0 || !Is_Identifier_Byte(Bytes[Index - 1]);
 
 			let After = Index + Needle.len() == Bytes.len()
-
 				|| !Is_Identifier_Byte(Bytes[Index + Needle.len()]);
 
 			if Before && After {
@@ -164,7 +148,6 @@ pub fn Count_Token(Text: &str, Name: &str) -> u64 {
 /// Replaces identifier-boundary occurrences of one old name with its canonical
 /// name.
 pub fn Replace_Token(Text: &str, Old: &str, New: &str) -> (String, u64) {
-
 	if Old.is_empty() || Old == New {
 		return (Text.to_string(), 0);
 	}
@@ -186,7 +169,6 @@ pub fn Replace_Token(Text: &str, Old: &str, New: &str) -> (String, u64) {
 			let Before = Index == 0 || !Is_Identifier_Byte(Bytes[Index - 1]);
 
 			let After = Index + Needle.len() == Bytes.len()
-
 				|| !Is_Identifier_Byte(Bytes[Index + Needle.len()]);
 
 			if Before && After {
@@ -213,7 +195,6 @@ pub fn Replace_Token(Text: &str, Old: &str, New: &str) -> (String, u64) {
 }
 
 fn Eligible(Relative: &str) -> bool {
-
 	if !Extensions.iter().any(|Each| Relative.ends_with(Each)) {
 		return false;
 	}
@@ -224,7 +205,6 @@ fn Eligible(Relative: &str) -> bool {
 }
 
 fn Collect(Root: &Path, Directory: &Path, Out: &mut Vec<PathBuf>) {
-
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -253,7 +233,6 @@ fn Collect(Root: &Path, Directory: &Path, Out: &mut Vec<PathBuf>) {
 
 /// Scans every eligible first-party source file under one repository root.
 pub fn Files(Root: &Path) -> Vec<PathBuf> {
-
 	let mut Out: Vec<PathBuf> = Vec::new();
 
 	for Name in Roots {
@@ -272,7 +251,6 @@ pub fn Files(Root: &Path) -> Vec<PathBuf> {
 /// Selects the renamed non-generic, non-pinned manifest rows this generator
 /// owns.
 pub fn Selected_Rows() -> Vec<Selected> {
-
 	let Pins = Common::Notice::Migration::Rename::Upstream_Pins();
 
 	let mut Out: Vec<Selected> = Vec::new();
@@ -290,9 +268,7 @@ pub fn Selected_Rows() -> Vec<Selected> {
 
 		if Common::Notice::Migration::Rename::Is_Pinned(
 			&Pins,
-
 			Entry.OldPath,
-
 			OldName,
 		) {
 			continue;
@@ -322,7 +298,6 @@ pub fn Selected_Rows() -> Vec<Selected> {
 /// rename pass (task-262).
 pub fn Generic_Rows() -> Vec<Common::Notice::Migration::Rename::PropagationMap>
 {
-
 	let Pins = Common::Notice::Migration::Rename::Upstream_Pins();
 
 	let mut Out: Vec<Common::Notice::Migration::Rename::PropagationMap> =
@@ -341,9 +316,7 @@ pub fn Generic_Rows() -> Vec<Common::Notice::Migration::Rename::PropagationMap>
 
 		if Common::Notice::Migration::Rename::Is_Pinned(
 			&Pins,
-
 			Entry.OldPath,
-
 			OldName,
 		) {
 			continue;
@@ -360,7 +333,6 @@ fn Generic_Verify(
 
 	Generic: &[Common::Notice::Migration::Rename::PropagationMap],
 ) -> Result<(u64, u64), String> {
-
 	let mut Tokens = 0u64;
 
 	let mut Residual = 0u64;
@@ -387,7 +359,6 @@ fn Count_Selected(
 
 	Canonical: bool,
 ) -> u64 {
-
 	let mut Total = 0u64;
 
 	for Path in Files {
@@ -417,7 +388,6 @@ fn Finish(
 
 	Changed: Vec<String>,
 ) -> Result<Report, String> {
-
 	let Propagation = Common::Notice::Migration::Rename::Propagation_Map();
 
 	Common::Notice::Migration::Rename::Verify_Propagation(&Propagation)?;
@@ -451,7 +421,6 @@ fn Finish(
 /// Verifies the manifest renames against the tree without writing; fails closed
 /// on residual tokens.
 pub fn Verify(Root: &Path, Batch: &str) -> Result<Report, String> {
-
 	let Selected = Selected_Rows();
 
 	let Files = Files(Root);
@@ -470,7 +439,6 @@ pub fn Verify(Root: &Path, Batch: &str) -> Result<Report, String> {
 /// Applies the manifest renames to eligible files and emits the verified batch,
 /// certificate and statuses.
 pub fn Apply(Root: &Path, Batch: &str) -> Result<Report, String> {
-
 	let Selected = Selected_Rows();
 
 	let Files = Files(Root);
@@ -549,24 +517,15 @@ pub fn Apply(Root: &Path, Batch: &str) -> Result<Report, String> {
 
 /// Renders one deterministic one-line summary of a rename report.
 pub fn Summary(Report: &Report) -> String {
-
 	format!(
 		"rename batch `{}`: entries={} files={} tokens={} residual={} verified={} changed={} propagation={}",
-
 		Report.Batch.Body.Batch,
-
 		Report.Batch.Body.Entries,
-
 		Report.Batch.Body.Files,
-
 		Report.Batch.Body.Tokens,
-
 		Report.Batch.Body.Residual,
-
 		Report.Batch.Body.Verified,
-
 		Report.Changed.len(),
-
 		Report.Propagation.len(),
 	)
 }

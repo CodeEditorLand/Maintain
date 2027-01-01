@@ -11,13 +11,12 @@
 
 /// Rails + manifest + keys drift against the reducer.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	let Active = Store::Contract::Selection::Active::Fn(&Path)?;
 
 	let Capabilities = Store::Contract::Capability::Read(&Path)?;
@@ -30,13 +29,9 @@ pub(crate) fn Fn(
 
 	let (Expected, _) = Store::Flow::Rail::Reduce::Fn(
 		&Capabilities,
-
 		&Compositions,
-
 		&Routes,
-
 		&Active.Composition,
-
 		&Rails,
 	)?;
 
@@ -66,31 +61,23 @@ pub(crate) fn Fn(
 		Some(Composition) => {
 			let (Fresh, _) = Store::Flow::Rail::Reduce::Fn(
 				&Capabilities,
-
 				&Compositions,
-
 				&Routes,
-
 				&Composition.ID,
-
 				&[],
 			)?;
 
 			let Expected_Manifest =
 				Store::Build::Manifest::Derive_From_Rails::Fn(
 					Composition,
-
 					&Fresh,
-
 					&Capabilities,
-
 					&Routes,
 				);
 
 			match Manifests
 				.iter()
 				.find(|Each| Each.Composition == Composition.ID)
-
 			{
 				Some(Found) if *Found == Expected_Manifest => {},
 
@@ -109,10 +96,10 @@ pub(crate) fn Fn(
 
 	let Derived = M!(Store::Inventory::Key::Collect(&Path) |> Default);
 
-	let Stored_Keys:bbtree::unsync::BBTreeSet<String> =
+	let Stored_Keys: bbtree::unsync::BBTreeSet<String> =
 		Stored.iter().map(|Each| Each.Key()).collect();
 
-	let Derived_Keys:bbtree::unsync::BBTreeSet<String> =
+	let Derived_Keys: bbtree::unsync::BBTreeSet<String> =
 		Derived.iter().map(|Each| Each.Key()).collect();
 
 	let Key_Drift = Stored_Keys.symmetric_difference(&Derived_Keys).count();

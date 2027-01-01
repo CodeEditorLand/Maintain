@@ -12,13 +12,12 @@
 
 /// Capability -> VSCode type aliases used by feature derivation.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for (Capability, Types) in Store::Contract::Feature::Type_Aliases::Const {
 		println!("{:<16} → {}", Capability, Types.join(", "));
 	}

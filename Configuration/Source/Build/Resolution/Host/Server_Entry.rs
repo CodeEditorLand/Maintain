@@ -4,7 +4,6 @@
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`
 /// host entries.
 pub fn Fn() -> String {
-
 	Common::Bundle::ResourceTable::Collect::From_Host("Tauri-Server")
 		.Rows
 		.into_iter()
@@ -13,8 +12,5 @@ pub fn Fn() -> String {
 		.unwrap_or_default()
 }
 
-use crate::Build::Resolution::Host::{
-	Resolution::HostResolution as Resolution,
-};
-
+use crate::Build::Resolution::Host::Resolution::HostResolution as Resolution;
 use self::Fn as Server_Entry;

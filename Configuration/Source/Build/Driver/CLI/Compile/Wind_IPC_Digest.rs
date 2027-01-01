@@ -12,30 +12,27 @@
 
 /// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
 /// channel-registry change rebuilds the tree.
-pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
-
+pub(crate) fn Fn(Root: &std::path::Path) -> Result<String, String> {
 	let IPC = Root.join("Element/Wind/Target/IPC");
 
-	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+	let mut Paths: Vec<std::path::PathBuf> = Vec::new();
 
 	super::Collect_Rewrite_Sources::Fn(&IPC, &mut Paths)?;
 
 	if Paths.is_empty() {
 		return Err(format!(
 			"wind IPC output directory is empty: {}",
-
 			IPC.display()
 		));
 	}
 
-	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
+	let mut Entries: Vec<(String, std::path::PathBuf)> = Paths
 		.into_iter()
 		.map(|Path| -> Result<(String, std::path::PathBuf), String> {
-			let Relative = Hosted::Path::Relative::Fn(&IPC, &Path)
-				.ok_or_else(|| {
+			let Relative =
+				Hosted::Path::Relative::Fn(&IPC, &Path).ok_or_else(|| {
 					format!(
 						"relative path {}: prefix not found",
-
 						Path.display()
 					)
 				})?;
@@ -76,16 +73,9 @@ use ::Runtime::Command::Stream;
 
 use crate::{
 	Build::Driver::CLI::{
-		Compile::{
-			Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
-		},
-		Resolve::{
-			Build::Fn as Build,
-		},
+		Compile::Collect_Rewrite_Sources::Fn as Collect_Rewrite_Sources,
+		Resolve::Build::Fn as Build,
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-	},
+	CLI::Build::Argument::BuildArgumentRow,
 };
-
 use self::Fn as Wind_IPC_Digest;

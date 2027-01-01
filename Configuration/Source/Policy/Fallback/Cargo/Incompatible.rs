@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// Whether a pass may move across an incompatible version bound.
-pub const Const:bool = true;
+pub const Const: bool = true;

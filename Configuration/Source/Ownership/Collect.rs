@@ -37,23 +37,21 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Derive the ownership map for one Land root.
-pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
-
+pub fn Build(Root: &Path) -> Result<super::Model::Map, String> {
 	Build_From(Root, &crate::Registry::Ledger::Fn())
 }
 
 /// Derive the ownership map for one Land root from an explicit ledger view.
 pub fn Build_From(
-	Root:&Path,
+	Root: &Path,
 
-	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
+	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Result<super::Model::Map, String> {
-
 	Hosted::Scan::Cache::Bind(Root);
 
 	let Producers = Collect_Producers(Ledger);
 
-	let mut Artifacts:BBTreeMap<String, super::Model::Artifact> =
+	let mut Artifacts: BBTreeMap<String, super::Model::Artifact> =
 		BBTreeMap::new();
 
 	for Producer in &Producers {
@@ -62,7 +60,7 @@ pub fn Build_From(
 
 	Collect_Runtime(Root, &mut Artifacts);
 
-	let mut Disk:Vec<String> = Vec::new();
+	let mut Disk: Vec<String> = Vec::new();
 
 	for File in Generated_Files(&Root.join(".config/land/generated"), true) {
 		Disk.push(Hosted::Path::Relative_Or::Fn(Root, &File));
@@ -72,11 +70,8 @@ pub fn Build_From(
 
 	Collect_Element_Generated(
 		&Root.join("Element"),
-
 		Root,
-
 		&Excluded,
-
 		&mut Disk,
 	);
 
@@ -91,22 +86,21 @@ pub fn Build_From(
 
 		Artifacts.insert(
 			Relative.clone(),
-
 			super::Model::Artifact {
-				Path:Relative.clone(),
-				Kind:String::from("Unowned"),
-				Owner:String::new(),
-				Crate:String::new(),
+				Path: Relative.clone(),
+				Kind: String::from("Unowned"),
+				Owner: String::new(),
+				Crate: String::new(),
 				Host,
-				Producer:String::new(),
-				Consumers:Vec::new(),
+				Producer: String::new(),
+				Consumers: Vec::new(),
 				Storage,
-				Format:String::new(),
-				Freshness:String::from("none"),
-				Certificate:String::new(),
-				Gate:String::new(),
-				Declared:false,
-				Exists:true,
+				Format: String::new(),
+				Freshness: String::from("none"),
+				Certificate: String::new(),
+				Gate: String::new(),
+				Declared: false,
+				Exists: true,
 			},
 		);
 	}
@@ -116,7 +110,7 @@ pub fn Build_From(
 	}
 
 	for Row in Artifacts.values_mut() {
-		let mut Consumers:BBTreeSet<String> = BBTreeSet::new();
+		let mut Consumers: BBTreeSet<String> = BBTreeSet::new();
 
 		if !Row.Host.is_empty() {
 			Consumers.insert(Row.Host.clone());
@@ -137,7 +131,6 @@ pub fn Build_From(
 				.Inputs
 				.iter()
 				.any(|Input| Input_Matches(Input, &Row.Path))
-
 			{
 				Consumers.insert(Producer.ID.clone());
 
@@ -151,15 +144,15 @@ pub fn Build_From(
 	}
 
 	let mut Map = super::Model::Map {
-		Schema:super::Contract::Schema.to_string(),
+		Schema: super::Contract::Schema.to_string(),
 
-		Generator:super::Contract::Generator.to_string(),
+		Generator: super::Contract::Generator.to_string(),
 
 		Producers,
 
-		Artifacts:Artifacts.into_values().collect(),
+		Artifacts: Artifacts.into_values().collect(),
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 	};
 
 	super::Check::Audit(Root, &mut Map);
@@ -169,10 +162,9 @@ pub fn Build_From(
 
 /// Convert the ledger's generator and artifact rows into producer rows.
 fn Collect_Producers(
-	Ledger:&crate::Registry::Ledger::RegistryLedgerRow,
+	Ledger: &crate::Registry::Ledger::RegistryLedgerRow,
 ) -> Vec<super::Model::Producer> {
-
-	let mut Producers:Vec<super::Model::Producer> = Vec::new();
+	let mut Producers: Vec<super::Model::Producer> = Vec::new();
 
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
@@ -180,39 +172,39 @@ fn Collect_Producers(
 		}
 
 		Producers.push(super::Model::Producer {
-			ID:Row.ID.clone(),
-			Kind:String::from("Generator"),
-			Owner:Row.Owner.clone(),
-			Crate:super::Contract::Owner_Crate(&Row.Owner),
-			Producer:Row.Producer.clone(),
-			Source:Row.Source.clone(),
-			Version:Row.Version.clone(),
-			Schema:Row.Schema.clone(),
-			Certificate:Row.Certificate.clone(),
-			Gate:Row.Gate.clone(),
-			Regen:Row.Regen.clone(),
-			Policy:Row.Policy.clone(),
-			Inputs:Row.Inputs.clone(),
-			Outputs:Row.Outputs.clone(),
+			ID: Row.ID.clone(),
+			Kind: String::from("Generator"),
+			Owner: Row.Owner.clone(),
+			Crate: super::Contract::Owner_Crate(&Row.Owner),
+			Producer: Row.Producer.clone(),
+			Source: Row.Source.clone(),
+			Version: Row.Version.clone(),
+			Schema: Row.Schema.clone(),
+			Certificate: Row.Certificate.clone(),
+			Gate: Row.Gate.clone(),
+			Regen: Row.Regen.clone(),
+			Policy: Row.Policy.clone(),
+			Inputs: Row.Inputs.clone(),
+			Outputs: Row.Outputs.clone(),
 		});
 	}
 
 	for Row in &Ledger.Artifacts {
 		Producers.push(super::Model::Producer {
-			ID:Row.ID.clone(),
-			Kind:String::from("Artifact"),
-			Owner:Row.Domain.clone(),
-			Crate:super::Contract::Owner_Crate(&Row.Domain),
-			Producer:Row.Producer.clone(),
-			Source:Row.Source.clone(),
-			Version:Row.Version.clone(),
-			Schema:Row.Schema.clone(),
-			Certificate:Row.Certificate.clone(),
-			Gate:Row.Gate.clone(),
-			Regen:Row.Regen.clone(),
-			Policy:Row.Policy.clone(),
-			Inputs:Row.Inputs.clone(),
-			Outputs:Row.Outputs.clone(),
+			ID: Row.ID.clone(),
+			Kind: String::from("Artifact"),
+			Owner: Row.Domain.clone(),
+			Crate: super::Contract::Owner_Crate(&Row.Domain),
+			Producer: Row.Producer.clone(),
+			Source: Row.Source.clone(),
+			Version: Row.Version.clone(),
+			Schema: Row.Schema.clone(),
+			Certificate: Row.Certificate.clone(),
+			Gate: Row.Gate.clone(),
+			Regen: Row.Regen.clone(),
+			Policy: Row.Policy.clone(),
+			Inputs: Row.Inputs.clone(),
+			Outputs: Row.Outputs.clone(),
 		});
 	}
 
@@ -223,14 +215,13 @@ fn Collect_Producers(
 
 /// Expand one producer's declared outputs into artifact rows.
 fn Collect_Declared(
-	Root:&Path,
+	Root: &Path,
 
-	Producer:&super::Model::Producer,
+	Producer: &super::Model::Producer,
 
-	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
+	Artifacts: &mut BBTreeMap<String, super::Model::Artifact>,
 ) {
-
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Raw in &Producer.Outputs {
 		let Trimmed = Raw.trim();
@@ -248,13 +239,9 @@ fn Collect_Declared(
 		if Relative.starts_with("Target/Knowledge.redb#") {
 			Insert_Declared(
 				Artifacts,
-
 				&Relative,
-
 				Producer,
-
 				"RuntimeStore",
-
 				Root.join(Common::Profile::Layout::Build::StoreFile::Const)
 					.is_file(),
 			);
@@ -280,13 +267,9 @@ fn Collect_Declared(
 			if Files.is_empty() {
 				Insert_Declared(
 					Artifacts,
-
 					&Relative,
-
 					Producer,
-
 					"Directory",
-
 					true,
 				);
 
@@ -296,13 +279,9 @@ fn Collect_Declared(
 			for File in Files {
 				Insert_Declared(
 					Artifacts,
-
 					&Hosted::Path::Relative_Or::Fn(Root, &File),
-
 					Producer,
-
 					"File",
-
 					true,
 				);
 			}
@@ -317,20 +296,15 @@ fn Collect_Declared(
 		}
 
 		if super::Contract::Storage(&Relative)
-
 			== super::Contract::Storage_CheckedIn
 		{
 			Insert_Declared(Artifacts, &Relative, Producer, "Missing", false);
 		} else {
 			Insert_Declared(
 				Artifacts,
-
 				&Relative,
-
 				Producer,
-
 				"BuildOutput",
-
 				false,
 			);
 		}
@@ -339,17 +313,16 @@ fn Collect_Declared(
 
 /// Insert one declared artifact row, keeping the first producer on a collision.
 fn Insert_Declared(
-	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
+	Artifacts: &mut BBTreeMap<String, super::Model::Artifact>,
 
-	Relative:&str,
+	Relative: &str,
 
-	Producer:&super::Model::Producer,
+	Producer: &super::Model::Producer,
 
-	Kind:&str,
+	Kind: &str,
 
-	Exists:bool,
+	Exists: bool,
 ) {
-
 	if Artifacts.contains_key(Relative) {
 		return;
 	}
@@ -364,7 +337,6 @@ fn Insert_Declared(
 
 	let Certificate = if Relative == Producer.Certificate
 		|| super::Contract::Is_Certificate(Relative)
-
 	{
 		Producer.Certificate.clone()
 	} else {
@@ -375,21 +347,20 @@ fn Insert_Declared(
 
 	Artifacts.insert(
 		Relative.to_string(),
-
 		super::Model::Artifact {
-			Path:Relative.to_string(),
-			Kind:Kind.to_string(),
-			Owner:Producer.Owner.clone(),
-			Crate:Producer.Crate.clone(),
-			Host:super::Contract::Host(Relative),
-			Producer:Producer.ID.clone(),
-			Consumers:Vec::new(),
+			Path: Relative.to_string(),
+			Kind: Kind.to_string(),
+			Owner: Producer.Owner.clone(),
+			Crate: Producer.Crate.clone(),
+			Host: super::Contract::Host(Relative),
+			Producer: Producer.ID.clone(),
+			Consumers: Vec::new(),
 			Storage,
-			Format:String::new(),
+			Format: String::new(),
 			Freshness,
 			Certificate,
-			Gate:Producer.Gate.clone(),
-			Declared:true,
+			Gate: Producer.Gate.clone(),
+			Declared: true,
 			Exists,
 		},
 	);
@@ -397,11 +368,10 @@ fn Insert_Declared(
 
 /// Add one runtime redb row per `Store::Derived::Kind`.
 fn Collect_Runtime(
-	Root:&Path,
+	Root: &Path,
 
-	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
+	Artifacts: &mut BBTreeMap<String, super::Model::Artifact>,
 ) {
-
 	let Store_Exists =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
 
@@ -417,27 +387,26 @@ fn Collect_Runtime(
 		Artifacts.entry(Path.clone()).or_insert_with(|| {
 			super::Model::Artifact {
 				Path,
-				Kind:String::from("RuntimeStore"),
-				Crate:super::Contract::Owner_Crate(&Owner),
+				Kind: String::from("RuntimeStore"),
+				Crate: super::Contract::Owner_Crate(&Owner),
 				Owner,
-				Host:String::from("Runtime"),
-				Producer:Producer.to_string(),
-				Consumers:Vec::new(),
-				Storage:super::Contract::Storage_RuntimeRedb.to_string(),
-				Format:String::from("Binary"),
-				Freshness:String::from("redb"),
-				Certificate:String::new(),
-				Gate:String::from("derived-store"),
-				Declared:true,
-				Exists:Store_Exists,
+				Host: String::from("Runtime"),
+				Producer: Producer.to_string(),
+				Consumers: Vec::new(),
+				Storage: super::Contract::Storage_RuntimeRedb.to_string(),
+				Format: String::from("Binary"),
+				Freshness: String::from("redb"),
+				Certificate: String::new(),
+				Gate: String::from("derived-store"),
+				Declared: true,
+				Exists: Store_Exists,
 			}
 		});
 	}
 }
 
 /// Classify an artifact's format from its path and kind.
-pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
-
+pub fn Classify_Format(Path: &str, Kind: &str) -> &'static str {
 	if Kind == "RuntimeStore" {
 		return "Binary";
 	}
@@ -461,9 +430,7 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 			|| Name == "product.json"
 			|| Name == "tauri.conf.json"
 			|| Name.starts_with("tauri.conf.")
-
 			|| Path.starts_with("Element/Mountain/capabilities/")
-
 		{
 			return "JSONAllowed";
 		}
@@ -471,7 +438,6 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 		for Rule in crate::Validate::Check::JSON_Boundary::Rules {
 			if crate::Validate::Check::JSON_Boundary::Pattern_Matches(
 				Rule.Pattern,
-
 				Path,
 			) {
 				return match Rule.Class {
@@ -493,13 +459,9 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 	}
 
 	if Lower.ends_with(".ts")
-
 		|| Lower.ends_with(".tsx")
-
 		|| Lower.ends_with(".mts")
-
 		|| Lower.ends_with(".cts")
-
 	{
 		return "TypedTypeScript";
 	}
@@ -517,11 +479,8 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 	}
 
 	if Lower.ends_with(".bin")
-
 		|| Lower.ends_with(".wasm")
-
 		|| Lower.ends_with(".redb")
-
 	{
 		return "Binary";
 	}
@@ -530,8 +489,7 @@ pub fn Classify_Format(Path:&str, Kind:&str) -> &'static str {
 }
 
 /// Whether a producer input declares the given artifact path.
-pub fn Input_Matches(Input:&str, Path:&str) -> bool {
-
+pub fn Input_Matches(Input: &str, Path: &str) -> bool {
 	let Input = Input.trim();
 
 	if Input.is_empty() {
@@ -560,36 +518,35 @@ pub fn Input_Matches(Input:&str, Path:&str) -> bool {
 /// Every artifact file below one generated tree through the shared
 /// `Hosted::Scan::Files` walker: transient staging directories, `.fact.lock`
 /// and the historical generated-tree prune names are skipped.
-fn Generated_Files(Directory:&Path, Skip_Test:bool) -> Vec<PathBuf> {
-
-	let Skip:&[&str] = if Skip_Test {
+fn Generated_Files(Directory: &Path, Skip_Test: bool) -> Vec<PathBuf> {
+	let Skip: &[&str] = if Skip_Test {
 		&["Documentation", "Target", "node_modules", ".git", "Test"]
 	} else {
 		&["Documentation", "Target", "node_modules", ".git"]
 	};
 
-	let Skip_File = |Name:&str| Is_Transient_File(Name);
+	let Skip_File = |Name: &str| Is_Transient_File(Name);
 
 	let Options = Hosted::Scan::Options::ScanOptionsRow {
-		Extensions:&[],
+		Extensions: &[],
 
-		Suffixes:&[],
+		Suffixes: &[],
 
-		Skip_Directories:Skip,
+		Skip_Directories: Skip,
 
-		Skip_Directory_Prefix:&[".staging-"],
+		Skip_Directory_Prefix: &[".staging-"],
 
-		Skip_File:Some(&Skip_File),
+		Skip_File: Some(&Skip_File),
 
-		Excluded:&[],
+		Excluded: &[],
 
-		Root:None,
+		Root: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 
-		Follow_Links:false,
+		Follow_Links: false,
 
-		Refuse_Errors:false,
+		Refuse_Errors: false,
 	};
 
 	Hosted::Scan::Files::Fn(Directory, &Options)
@@ -600,15 +557,14 @@ fn Generated_Files(Directory:&Path, Skip_Test:bool) -> Vec<PathBuf> {
 /// shared scanner; authored `Generated` module/declaration trees stay owned by
 /// their authored module.
 fn Collect_Element_Generated(
-	Directory:&Path,
+	Directory: &Path,
 
-	Root:&Path,
+	Root: &Path,
 
-	Excluded:&[String],
+	Excluded: &[String],
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 ) {
-
 	for Path in Hosted::Walk::Entries::Fn(Directory) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
@@ -629,10 +585,8 @@ fn Collect_Element_Generated(
 
 		if matches!(
 			Name.as_str(),
-
 			"Documentation" | "Target" | "node_modules" | ".git" | "Test"
 		) || Is_Transient_Directory(Name.as_str())
-
 		{
 			continue;
 		}
@@ -661,12 +615,10 @@ fn Collect_Element_Generated(
 /// `.d.ts`-only declaration tree. Such files are owned by their authored
 /// module, not by a generator row. Banner probes are cached parsed metadata
 /// keyed by file stamp.
-fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
-
+fn Is_Authored_Generated(Directory: &Path, Files: &[PathBuf]) -> bool {
 	let Module_Dir = Directory.with_file_name("Generated.rs").is_file();
 
 	let Declaration_Only = !Files.is_empty()
-
 		&& Files.iter().all(|File| {
 			File.file_name()
 				.map(|Name| Name.to_string_lossy().ends_with(".d.ts"))
@@ -680,9 +632,7 @@ fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
 	!Files.iter().any(|File| {
 		Hosted::Scan::File::Parsed(
 			"ownership-provenance-banner",
-
 			File,
-
 			|Text| {
 				Text.lines()
 					.take(64)
@@ -695,7 +645,7 @@ fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
 }
 
 /// Whether a directory name is transient write staging, never an artifact.
-fn Is_Transient_Directory(Name:&str) -> bool { Name.starts_with(".staging-") }
+fn Is_Transient_Directory(Name: &str) -> bool { Name.starts_with(".staging-") }
 
 /// Whether a file name is transient generation lock state, never an artifact.
-fn Is_Transient_File(Name:&str) -> bool { Name == ".fact.lock" }
+fn Is_Transient_File(Name: &str) -> bool { Name == ".fact.lock" }

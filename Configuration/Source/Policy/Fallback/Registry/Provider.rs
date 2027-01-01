@@ -15,4 +15,4 @@
 //! value Land has always used.
 
 /// The organisations that own the forks in the chain.
-pub const Const:[&str; 2] = ["CodeEditorLand", "tauri-apps"];
+pub const Const: [&str; 2] = ["CodeEditorLand", "tauri-apps"];

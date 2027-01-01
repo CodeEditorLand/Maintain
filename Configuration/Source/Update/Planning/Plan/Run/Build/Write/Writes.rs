@@ -2,17 +2,16 @@
 
 /// Plan every write Land performs itself.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::ManifestManifest],
+	Targets: &[::Manifest::ManifestManifest],
 
-	Locked:&BBTreeMap<String, String>,
+	Locked: &BBTreeMap<String, String>,
 
-	Ecosystem:Option<Kind::ManifestKindEnum>,
+	Ecosystem: Option<Kind::ManifestKindEnum>,
 
-	Out:&mut PlanningPlanRow,
+	Out: &mut PlanningPlanRow,
 ) {
-
 	let Rewrite = Resolved.Mode == Mode::PolicyModeEnum::Latest;
 
 	crate::Update::Planning::Plan::Run::Build::Write::CargoSide::Fn(
@@ -25,9 +24,8 @@ pub(crate) fn Fn(
 
 	if !Rewrite {
 		Out.Notes.push(Note::ModelNote {
-			Text:concat!(
+			Text: concat!(
 				"mode defined: npm is untouched - ",
-
 				"`--mode latest` is the only path to a rewrite"
 			)
 			.to_string(),
@@ -38,7 +36,6 @@ pub(crate) fn Fn(
 
 	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-
 		Kind::ManifestKindEnum::NPM,
 	) {
 		crate::Update::Planning::Plan::Run::Build::Manifest::Ecosystem::NPMWrites::Fn(Resolved, Target, Out);
@@ -46,21 +43,13 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::RuntimeErrorEnum;
-
-use ::Manifest::{
-	Kind,
-	NPM,
-};
+use ::Manifest::{Kind, NPM};
 
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
-		Planning::Plan::{
-			Model::Note,
-			PlanningPlanRow,
-		},
+		Planning::Plan::{Model::Note, PlanningPlanRow},
 	},
 };

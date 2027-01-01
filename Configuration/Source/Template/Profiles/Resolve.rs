@@ -4,58 +4,57 @@
 /// environment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Resolved {
+	pub Name: String,
 
-	pub Name:String,
+	pub Base: String,
 
-	pub Base:String,
+	pub Reactor: bool,
 
-	pub Reactor:bool,
+	pub Cargo_Profile: String,
 
-	pub Cargo_Profile:String,
+	pub Preset: String,
 
-	pub Preset:String,
+	pub Shell: String,
 
-	pub Shell:String,
+	pub Workbench: String,
 
-	pub Workbench:String,
+	pub ExtensionHost: String,
 
-	pub ExtensionHost:String,
+	pub Transport: String,
 
-	pub Transport:String,
+	pub Preset_Compile: String,
 
-	pub Preset_Compile:String,
+	pub LandRoute: String,
 
-	pub LandRoute:String,
+	pub Variant: String,
 
-	pub Variant:String,
+	pub Pack: String,
 
-	pub Pack:String,
+	pub Boot: bool,
 
-	pub Boot:bool,
+	pub Product: String,
 
-	pub Product:String,
+	pub Flavor: String,
 
-	pub Flavor:String,
+	pub Icon: String,
 
-	pub Icon:String,
+	pub Route_Features: Vec<&'static str>,
 
-	pub Route_Features:Vec<&'static str>,
+	pub DevLog: bool,
 
-	pub DevLog:bool,
-
-	pub Features:Vec<String>,
+	pub Features: Vec<String>,
 
 	/// The Cargo package the generated alias builds: `Mountain` for the Tauri
 	/// shell and the legacy Electron-compat shell labels (both Tauri-built),
 	/// and `Rest` for the Rest-kind Browser/Node shells.
-	pub Alias_Package:String,
+	pub Alias_Package: String,
 
 	/// The features the generated alias passes to `Alias_Package`. Rest-kind
 	/// profiles keep only the features Rest declares (`RestReactorBuild` for a
 	/// Reactor variation); every other profile passes its full feature list.
-	pub Alias_Features:Vec<String>,
+	pub Alias_Features: Vec<String>,
 
-	pub Environment:BBTreeMap<String, String>,
+	pub Environment: BBTreeMap<String, String>,
 }
 
 /// Resolve every route profile named by the authored pairings.
@@ -66,22 +65,20 @@ pub struct Resolved {
 /// route profile has no authored pairing, an authored pairing names no route
 /// profile, or one profile's environment cannot be resolved.
 pub fn All(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	Pairings:&BBTreeMap<String, Pairing>,
+	Pairings: &BBTreeMap<String, Pairing>,
 ) -> Result<Vec<Resolved>, String> {
-
 	let Rows = M!((All_Profiles(LandRoot)) |> Context("route profiles"))?;
 
-	let mut Out:Vec<Resolved> = Vec::new();
+	let mut Out: Vec<Resolved> = Vec::new();
 
 	for Row in &Rows {
 		let Pairing = Pairings.get(&Row.Profile).ok_or_else(|| {
 			format!(
 				"{}: route profile {} has no [pair.{}] entry",
-
 				SourcePath, Row.Profile, Row.Profile
 			)
 		})?;
@@ -98,7 +95,6 @@ pub fn All(
 		if !Rows.iter().any(|Row| Row.Profile == *Name) {
 			return Err(format!(
 				"{}: [pair.{Name}] names no route profile",
-
 				SourcePath
 			));
 		}
@@ -111,18 +107,17 @@ pub fn All(
 
 /// Resolve one route profile's Cargo profile and environment.
 fn One(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Config:&Configuration::MaintainConfigurationRow,
+	Config: &Configuration::MaintainConfigurationRow,
 
-	Row:&Route_Row,
+	Row: &Route_Row,
 
-	Cargo_Profile:&str,
+	Cargo_Profile: &str,
 
-	Reactor:bool,
+	Reactor: bool,
 ) -> Result<Resolved, String> {
-
-	let Route_Environment:BBTreeMap<String, String> =
+	let Route_Environment: BBTreeMap<String, String> =
 		Route_Environment_Pairs(Row)
 			.into_iter()
 			.map(|(Key, Value)| (Key.to_string(), Value))
@@ -131,17 +126,16 @@ fn One(
 	let Entry =
 		Config.Profiles.get(&Row.Profile).cloned().unwrap_or_else(|| {
 			Profile_Entry {
-				Description:Some(format!(
+				Description: Some(format!(
 					"Route profile for preset {} (single Route record)",
-
 					Row.Preset
 				)),
 
-				Workbench:Some(Row.Variant.clone()),
+				Workbench: Some(Row.Variant.clone()),
 
-				Environment:Some(Route_Environment.clone()),
+				Environment: Some(Route_Environment.clone()),
 
-				Features:None,
+				Features: None,
 			}
 		});
 
@@ -149,18 +143,15 @@ fn One(
 
 	let Base = Resolve_Map(
 		LandRoot,
-
 		crate::Configuration::Profile::Kind::Is_Release(
 			&Row.Profile,
-
 			Profile_Environment.get("NODE_ENV").map(String::as_str),
 		),
-
 		|_| false,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
-	let mut Environment:BBTreeMap<String, String> = Base.into_iter().collect();
+	let mut Environment: BBTreeMap<String, String> = Base.into_iter().collect();
 
 	Environment.extend(Profile_Environment);
 
@@ -174,9 +165,7 @@ fn One(
 
 	Featureless_Defaults(
 		&Row.Profile,
-
 		Entry.Features.is_some(),
-
 		&mut Environment,
 	);
 
@@ -194,13 +183,9 @@ fn One(
 	// cannot drift from the build's resolved feature list.
 	let Features = crate::Build::Resolution::Route::Output::Cargo_Features::Fn(
 		LandRoot,
-
 		&Row.Profile,
-
 		Some(Row.Preset.as_str()),
-
 		Reactor,
-
 		None,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
@@ -208,7 +193,6 @@ fn One(
 	let Rest_Kind =
 		crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 			LandRoot,
-
 			&Row.Preset,
 		)
 		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
@@ -252,7 +236,6 @@ fn One(
 		if IconVariant != ::Icon::Variant::IconVariant::Default {
 			Environment.insert(
 				String::from("IconVariant"),
-
 				IconVariant.Key().to_string(),
 			);
 		}
@@ -270,14 +253,12 @@ fn One(
 
 	let Preset_Row = crate::Build::Resolution::Route::Preset::Preset_Row::Fn(
 		LandRoot,
-
 		&Row.Preset,
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?
 	.ok_or_else(|| {
 		format!(
 			"profile {}: preset `{}` is missing from the Route record",
-
 			Row.Profile, Row.Preset
 		)
 	})?;
@@ -289,7 +270,6 @@ fn One(
 	// `ExtensionHostGrove` feature in Mountain.
 	Environment.insert(
 		String::from(Common::Domain::Route::Environment::ExtensionHost),
-
 		Preset_Row.ExtensionHost.clone(),
 	);
 
@@ -302,26 +282,38 @@ fn One(
 	// the wired pure Node server route R1; R33 is `Headless` only). Without
 	// these fields a `debug-vine-grpc` build resolved `Transport=TauriIPC` and
 	// never selected the gRPC renderer bridge.
-	Environment.insert(String::from(Common::Domain::Route::Environment::Shell), Preset_Row.Shell.clone());
+	Environment.insert(
+		String::from(Common::Domain::Route::Environment::Shell),
+		Preset_Row.Shell.clone(),
+	);
 
-	Environment
-		.insert(String::from(Common::Domain::Route::Environment::Workbench), Preset_Row.Workbench.clone());
+	Environment.insert(
+		String::from(Common::Domain::Route::Environment::Workbench),
+		Preset_Row.Workbench.clone(),
+	);
 
-	Environment
-		.insert(String::from(Common::Domain::Route::Environment::Transport), Preset_Row.Transport.clone());
+	Environment.insert(
+		String::from(Common::Domain::Route::Environment::Transport),
+		Preset_Row.Transport.clone(),
+	);
 
-	Environment.insert(String::from(Common::Domain::Route::Environment::Compile), Preset_Row.Compile.clone());
+	Environment.insert(
+		String::from(Common::Domain::Route::Environment::Compile),
+		Preset_Row.Compile.clone(),
+	);
 
-	Environment.insert(String::from(Common::Domain::Route::Environment::Profile), Row.Profile.clone());
+	Environment.insert(
+		String::from(Common::Domain::Route::Environment::Profile),
+		Row.Profile.clone(),
+	);
 
-	// Route-conditioned capability policy: the baked `Tier<Capability>` values of
-	// the stock ServerNode extension host, the stock ServerWS server transport
-	// and the Vine gRPC relay follow the resolved route dimensions, so the
-	// generated profile environment agrees with the FeatureCore snapshot and the
-	// runtime tier resolver applies the same route-conditioned values.
+	// Route-conditioned capability policy: the baked `Tier<Capability>` values
+	// of the stock ServerNode extension host, the stock ServerWS server
+	// transport and the Vine gRPC relay follow the resolved route dimensions,
+	// so the generated profile environment agrees with the FeatureCore snapshot
+	// and the runtime tier resolver applies the same route-conditioned values.
 	for (Key, Value) in crate::FeatureCore::RoutePolicy::Environment_Pairs(
 		&Preset_Row.ExtensionHost,
-
 		&Preset_Row.Transport,
 	) {
 		Environment.insert(Key.to_string(), Value.to_string());
@@ -331,11 +323,12 @@ fn One(
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
 			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
-	let Icon =
-		::Icon::Variant::IconVariant::Of_Environment(&Environment).Key().to_string();
+	let Icon = ::Icon::Variant::IconVariant::Of_Environment(&Environment)
+		.Key()
+		.to_string();
 
 	Ok(Resolved {
-		Name:match Reactor {
+		Name: match Reactor {
 			true => {
 				format!("{}{}", Row.Profile, Route_Features::Reactor_Suffix)
 			},
@@ -343,41 +336,41 @@ fn One(
 			false => Row.Profile.clone(),
 		},
 
-		Base:Row.Profile.clone(),
+		Base: Row.Profile.clone(),
 
 		Reactor,
 
-		Cargo_Profile:Cargo_Profile.to_string(),
+		Cargo_Profile: Cargo_Profile.to_string(),
 
-		Preset:Row.Preset.clone(),
+		Preset: Row.Preset.clone(),
 
-		Shell:Preset_Row.Shell,
+		Shell: Preset_Row.Shell,
 
-		Workbench:Preset_Row.Workbench,
+		Workbench: Preset_Row.Workbench,
 
-		ExtensionHost:Preset_Row.ExtensionHost,
+		ExtensionHost: Preset_Row.ExtensionHost,
 
-		Transport:Preset_Row.Transport,
+		Transport: Preset_Row.Transport,
 
-		Preset_Compile:Preset_Row.Compile,
+		Preset_Compile: Preset_Row.Compile,
 
-		LandRoute:Row.LandRoute.clone(),
+		LandRoute: Row.LandRoute.clone(),
 
-		Variant:Row.Variant.clone(),
+		Variant: Row.Variant.clone(),
 
-		Pack:Row.Pack.clone(),
+		Pack: Row.Pack.clone(),
 
-		Boot:Row.Boot,
+		Boot: Row.Boot,
 
-		Product:Row.Rest.clone(),
+		Product: Row.Rest.clone(),
 
-		Flavor:Environment.get("ProductFlavor").cloned().unwrap_or_default(),
+		Flavor: Environment.get("ProductFlavor").cloned().unwrap_or_default(),
 
 		Icon,
 
-		Route_Features:Route_Feature_List,
+		Route_Features: Route_Feature_List,
 
-		DevLog:Route_Features::DevLog(&Row.Profile),
+		DevLog: Route_Features::DevLog(&Row.Profile),
 
 		Features,
 
@@ -389,10 +382,8 @@ fn One(
 	})
 }
 
-
 /// Validates one Resolved row: Name is required.
-pub fn Validate_Resolved(Body:&Resolved) -> Result<(), String> {
-
+pub fn Validate_Resolved(Body: &Resolved) -> Result<(), String> {
 	if Body.Name.trim().is_empty() {
 		return Err(String::from("ConfigurationResolved: Name is required"));
 	}
@@ -403,13 +394,33 @@ pub fn Validate_Resolved(Body:&Resolved) -> Result<(), String> {
 // Canonical ConfigurationResolved Container kind (`Body = Resolved`).
 Common::Define_Notice_Kind!(
 	ResolvedKind,
-
 	"ConfigurationResolved",
-
 	Resolved,
-
-	Columns = ["Name", "Base", "Reactor", "Cargo_Profile", "Preset", "Shell", "Workbench", "ExtensionHost", "Transport", "Preset_Compile", "LandRoute", "Variant", "Pack", "Boot", "Product", "Flavor", "Icon", "Route_Features", "DevLog", "Features", "Alias_Package", "Alias_Features", "Environment"],
-
+	Columns = [
+		"Name",
+		"Base",
+		"Reactor",
+		"Cargo_Profile",
+		"Preset",
+		"Shell",
+		"Workbench",
+		"ExtensionHost",
+		"Transport",
+		"Preset_Compile",
+		"LandRoute",
+		"Variant",
+		"Pack",
+		"Boot",
+		"Product",
+		"Flavor",
+		"Icon",
+		"Route_Features",
+		"DevLog",
+		"Features",
+		"Alias_Package",
+		"Alias_Features",
+		"Environment"
+	],
 	Validate = Validate_Resolved
 );
 
@@ -417,17 +428,18 @@ Common::Define_Notice_Kind!(
 pub type ResolvedContainer = Common::Notice::Row<ResolvedKind>;
 
 impl Resolved {
-
 	/// Wraps this Resolved row as one canonical Container row.
 	pub fn As_Container(&self) -> ResolvedContainer {
-		ResolvedContainer::From_Body(format!("ConfigurationResolved:{}", self.Name), self.clone())
+		ResolvedContainer::From_Body(
+			format!("ConfigurationResolved:{}", self.Name),
+			self.clone(),
+		)
 	}
 }
 
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
 use Compositional::Environment::Resolve::Resolve_Map::Fn as Resolve_Map;
 
 use crate::{
@@ -455,5 +467,4 @@ use crate::{
 		ConfigurationProfileRow as Profile_Entry,
 	},
 };
-
 use super::Source::{Pairing, SourcePath};

@@ -30,13 +30,11 @@
 //!   configuration inputs when the resolved environment enables hot reload or
 //!   watch mode, refreshing `Target/Run/reload.signal` on a change and
 //!   restarting the development child on the debounced change generation
-//!   (mechanism:
-//!   `RunWatcher::Attach` and
+//!   (mechanism: `RunWatcher::Attach` and
 //!   `Runtime::Command::Stream::Supervised`).
 //! - `MUST` pass `--HotReload`, `--Watch` and `--LiveReloadPort` to the child
 //!   as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`, overriding template,
-//!   shell, profile and `--Env` layers (mechanism:
-//!   `RunSwitch::Apply::Fn`).
+//!   shell, profile and `--Env` layers (mechanism: `RunSwitch::Apply::Fn`).
 //! - `MUST` build the Sky pages and materialize the embedded frontend
 //!   (`Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn`) before
 //!   `pnpm tauri dev`, so Tauri's `frontendDist` validation sees the same
@@ -69,15 +67,20 @@ pub mod Launch;
 pub mod Resolve;
 
 /// Run one configuration-driven development run, or one of its subcommands.
-pub fn Fn(Argument:&ContractArgumentRow, Subcommand:Option<Verb>) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Argument: &ContractArgumentRow,
+	Subcommand: Option<Verb>,
+) -> ErrorResultType<()> {
 	let ConfigPath = Argument
 		.Config
 		.clone()
 		.unwrap_or_else(|| PathBuf::from(".vscode/land-config.json"));
 
 	let Config = Configuration::Load::Fn(&ConfigPath).map_err(|Cause| {
-		RuntimeErrorEnum::Refused(format!("Failed to load configuration: {}", Cause))
+		RuntimeErrorEnum::Refused(format!(
+			"Failed to load configuration: {}",
+			Cause
+		))
 	})?;
 
 	match &Subcommand {
@@ -94,13 +97,9 @@ pub fn Fn(Argument:&ContractArgumentRow, Subcommand:Option<Verb>) -> ErrorResult
 		Some(Name) => {
 			return crate::Run::Setup::CLI::Launch::Run::Fn(
 				Argument,
-
 				Name,
-
 				&Config,
-
 				Argument.DryRun,
-
 				Argument.HotReload,
 			);
 		},
@@ -111,7 +110,6 @@ pub fn Fn(Argument:&ContractArgumentRow, Subcommand:Option<Verb>) -> ErrorResult
 	Err(RuntimeErrorEnum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to run or ",
-
 			"--help for usage."
 		)
 		.to_string(),
@@ -121,13 +119,14 @@ pub fn Fn(Argument:&ContractArgumentRow, Subcommand:Option<Verb>) -> ErrorResult
 use std::path::PathBuf;
 
 use colored::Colorize;
-
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
-
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Command::Stream;
 
 use crate::{
-	CLI::Run::Contract::{Argument::ContractArgumentRow, Verb::ContractVerbEnumType as Verb},
+	CLI::Run::Contract::{
+		Argument::ContractArgumentRow,
+		Verb::ContractVerbEnumType as Verb,
+	},
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

@@ -36,7 +36,6 @@
 /// Returns one joined message listing every mismatch, or the ingest/graph
 /// error when the authored facts cannot be read.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
@@ -47,20 +46,19 @@ pub fn Fn() -> Result<(), String> {
 	let Decisions =
 		crate::KnowledgeDCE::Decide::DecideProfiles(&Graph, &Ingested.Values);
 
-	let mut Findings:Vec<String> = Vec::new();
+	let mut Findings: Vec<String> = Vec::new();
 
 	for (Name, Decision) in &Decisions.Profiles {
 		let Some(Env) = Ingested.Values.ProfileEnvs.get(Name) else {
 			Findings.push(format!(
 				"profile `{Name}` has no resolved environment in {}",
-
 				::Generator::KnowledgeDCE::Contract::ProfileEnvDirectory
 			));
 
 			continue;
 		};
 
-		let mut Environment:bbtree::unsync::BBTreeMap<String, String> =
+		let mut Environment: bbtree::unsync::BBTreeMap<String, String> =
 			Default::default();
 
 		for (Key, Value) in Env {
@@ -69,7 +67,6 @@ pub fn Fn() -> Result<(), String> {
 
 		let Resolution = match crate::Build::Resolution::Host::Resolve::Fn(
 			&Environment,
-
 			"Mountain",
 		) {
 			Ok(Each) => Each,
@@ -110,7 +107,6 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		let URL = Resolution.FrontendDist.starts_with("http://")
-
 			|| Resolution.FrontendDist.starts_with("https://");
 
 		if Decision.Host == "Tauri-Server" {
@@ -160,9 +156,7 @@ pub fn Fn() -> Result<(), String> {
 	} else {
 		Err(format!(
 			"{} profile host/embedded disagreement(s): {}",
-
 			Findings.len(),
-
 			Findings.join("; ")
 		))
 	}

@@ -2,25 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - Canonical owner: `Substrate/Carrier/Source/Ontology/Framework.rs` holds the
-//!   `FrameworkDescriptor` rows, the closed `FrameworkStatus` family and
+//! - Canonical owner: `Substrate/Carrier/Source/Ontology/Framework.rs` holds
+//!   the `FrameworkDescriptor` rows, the closed `FrameworkStatus` family and
 //!   `Validate_Register`.
-//! - `Check_Register` enforces the register laws over typed rows: unique framework
-//!   names (one owner per framework), closed status, non-empty owner/consumers/
-//!   migration/acceptance slots, canonical owner/consumer references, resolved
-//!   relation targets and coverage of every required concept in `Seed_Names`.
+//! - `Check_Register` enforces the register laws over typed rows: unique
+//!   framework names (one owner per framework), closed status, non-empty
+//!   owner/consumers/ migration/acceptance slots, canonical owner/consumer
+//!   references, resolved relation targets and coverage of every required
+//!   concept in `Seed_Names`.
 //! - `Run` validates `Seed_Descriptors()` and checks the rendered
 //!   `Documentation/GitHub/FrameworkRegister.md` equals
-//!   `CodegenFramework::Framework::Render()` (fresh, generated from the one owner).
+//!   `CodegenFramework::Framework::Render()` (fresh, generated from the one
+//!   owner).
 //!
 //! ## Limits
 //!
-//! - Static register algebra and rendered-document freshness only; no compile or
-//!   runtime probe.
+//! - Static register algebra and rendered-document freshness only; no compile
+//!   or runtime probe.
 
 /// Enforces the framework register laws over typed rows.
-pub fn Check_Register(Rows:&[Common::Ontology::Framework::FrameworkDescriptor]) -> Vec<String> {
-
+pub fn Check_Register(
+	Rows: &[Common::Ontology::Framework::FrameworkDescriptor],
+) -> Vec<String> {
 	match Common::Ontology::Framework::Validate_Register(Rows) {
 		Ok(()) => Vec::new(),
 
@@ -28,9 +31,9 @@ pub fn Check_Register(Rows:&[Common::Ontology::Framework::FrameworkDescriptor]) 
 	}
 }
 
-/// Runs the framework register laws over the canonical owner and rendered document.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+/// Runs the framework register laws over the canonical owner and rendered
+/// document.
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("framework-register");
@@ -87,7 +90,8 @@ mod Test {
 	use super::*;
 
 	#[test]
-	fn NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters() {
+	fn NegativeControlRejectsDuplicateOwnerlessUnresolvedAndUncoveredRegisters()
+	{
 		let Good = Common::Ontology::Framework::Seed_Descriptors();
 
 		assert!(Check_Register(&Good).is_empty());
@@ -112,11 +116,19 @@ mod Test {
 
 		let mut Unresolved = Good.clone();
 
-		Unresolved[0].Body.Relations.push(Common::Ontology::Framework::Relation_Row("MissingFramework", Common::Notice::RelationKind::Enum::Provides));
+		Unresolved[0].Body.Relations.push(
+			Common::Ontology::Framework::Relation_Row(
+				"MissingFramework",
+				Common::Notice::RelationKind::Enum::Provides,
+			),
+		);
 
 		assert!(!Check_Register(&Unresolved).is_empty());
 
-		let Uncovered:Vec<Common::Ontology::Framework::FrameworkDescriptor> = Good.into_iter().filter(|Each| Each.Body.Name != "SelfSolution").collect();
+		let Uncovered: Vec<Common::Ontology::Framework::FrameworkDescriptor> =
+			Good.into_iter()
+				.filter(|Each| Each.Body.Name != "SelfSolution")
+				.collect();
 
 		assert!(!Check_Register(&Uncovered).is_empty());
 	}

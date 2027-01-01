@@ -46,74 +46,68 @@
 //!   trades that walk for skipping the stage body.
 
 /// Semantic stage id of the regeneration checkpoint outcomes.
-pub const Stage_ID:&str = "Maintain.Regenerate";
+pub const Stage_ID: &str = "Maintain.Regenerate";
 
 /// Namespace of Regenerate checkpoint slots in `Hosted::Stage::Cache`.
-pub const Namespace:&str = "maintain-regenerate";
+pub const Namespace: &str = "maintain-regenerate";
 
 /// Checkpoint schema folded into every configuration digest.
-pub const Schema:&str = "land.regenerate-checkpoint/1";
+pub const Schema: &str = "land.regenerate-checkpoint/1";
 
 /// Explicit semantic identity digests of one checkpointed stage.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Digests {
-
 	/// Digest of the stage's semantic inputs.
-	pub Input:String,
+	pub Input: String,
 
 	/// Digest of the stage owner's semantic identity (owner roots, generator
 	/// and version).
-	pub Owner:String,
+	pub Owner: String,
 
 	/// Semantic generator identity (readable stage/version id, never a binary
 	/// stamp).
-	pub Generator:String,
+	pub Generator: String,
 
 	/// Digest of the relevant configuration and environment.
-	pub Configuration:String,
+	pub Configuration: String,
 }
 
 impl Digests {
-
 	/// Build one digest set; every field must be non-empty for a cacheable
 	/// checkpoint.
 	pub fn New(
-		Input:&str,
+		Input: &str,
 
-		Owner:&str,
+		Owner: &str,
 
-		Generator:&str,
+		Generator: &str,
 
-		Configuration:&str,
+		Configuration: &str,
 	) -> Self {
 		Digests {
-			Input:Input.to_string(),
+			Input: Input.to_string(),
 
-			Owner:Owner.to_string(),
+			Owner: Owner.to_string(),
 
-			Generator:Generator.to_string(),
+			Generator: Generator.to_string(),
 
-			Configuration:Configuration.to_string(),
+			Configuration: Configuration.to_string(),
 		}
 	}
 
 	/// Whether every semantic digest is present.
 	pub fn Valid(&self) -> bool {
 		!self.Input.is_empty()
-
 			&& !self.Owner.is_empty()
-
 			&& !self.Generator.is_empty()
-
 			&& !self.Configuration.is_empty()
 	}
 }
 
 /// Configuration digest for one checkpoint slot; folds the schema and options
 /// through the shared verification configuration owner.
-pub fn Configuration_Digest(Key:&str, Options:&[(&str, &str)]) -> String {
-
-	let mut Pairs:Vec<(&str, &str)> = vec![("checkpoint", Schema)];
+pub fn Configuration_Digest(Key: &str, Options: &[(&str, &str)]) -> String {
+	let mut Pairs: Vec<(&str, &str)> = vec![("checkpoint", Schema)];
 
 	Pairs.extend_from_slice(Options);
 
@@ -122,11 +116,10 @@ pub fn Configuration_Digest(Key:&str, Options:&[(&str, &str)]) -> String {
 
 /// Identity of one checkpoint slot in the shared verification ledger.
 pub fn Identity(
-	Key:&str,
+	Key: &str,
 
-	Digests:&Digests,
+	Digests: &Digests,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
-
 	if Key.is_empty() || Key.contains('\0') {
 		return Err(String::from("a checkpoint stage key is required"));
 	}
@@ -137,30 +130,23 @@ pub fn Identity(
 
 	crate::Validate::Incremental::Identity_From_Digests(
 		Namespace,
-
 		Stage_ID,
-
 		Key,
-
 		&Digests.Input,
-
 		&Digests.Owner,
-
 		&Digests.Generator,
-
 		&Digests.Configuration,
 	)
 }
 
 /// Probe the shared ledger for a completed pass of `Key` under `Digests`.
 pub fn Probe(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Key:&str,
+	Key: &str,
 
-	Digests:&Digests,
+	Digests: &Digests,
 ) -> Hosted::Stage::Cache::Probe {
-
 	match Identity(Key, Digests) {
 		Ok(Identity) => {
 			crate::Validate::Incremental::Probe(Root, &Identity, Stage_ID, Key)
@@ -168,24 +154,26 @@ pub fn Probe(
 
 		Err(_) => {
 			Hosted::Stage::Cache::Probe::Miss {
-				Cache:Hosted::Stage::Cache_Status::Uncached,
+				Cache: Hosted::Stage::Cache_Status::Uncached,
 
-				Why:Hosted::Stage::Why_Rebuilt::Uncacheable,
+				Why: Hosted::Stage::Why_Rebuilt::Uncacheable,
 			}
 		},
 	}
 }
 
 /// Whether the stage completed with a passing outcome under `Digests`.
-pub fn Is_Current(Root:&std::path::Path, Key:&str, Digests:&Digests) -> bool {
-
+pub fn Is_Current(
+	Root: &std::path::Path,
+	Key: &str,
+	Digests: &Digests,
+) -> bool {
 	Probe(Root, Key, Digests).Is_Hit()
 }
 
 /// Record a completed passing outcome for `Key` under `Digests`; a failed
 /// stage never calls this.
-pub fn Record(Root:&std::path::Path, Key:&str, Digests:&Digests) -> bool {
-
+pub fn Record(Root: &std::path::Path, Key: &str, Digests: &Digests) -> bool {
 	match Identity(Key, Digests) {
 		Ok(Identity) => {
 			crate::Validate::Incremental::Record(Root, &Identity, Stage_ID, Key)
@@ -196,31 +184,28 @@ pub fn Record(Root:&std::path::Path, Key:&str, Digests:&Digests) -> bool {
 }
 
 /// The virtual pass-outcome row selector for `Key`.
-pub fn Outcome_At(Key:&str) -> String {
-
+pub fn Outcome_At(Key: &str) -> String {
 	crate::Validate::Incremental::Outcome_At(Stage_ID, Key)
 }
 
 /// The canonical pass-outcome digest for `Key`.
-pub fn Outcome_Digest(Key:&str) -> String {
-
+pub fn Outcome_Digest(Key: &str) -> String {
 	crate::Validate::Incremental::Outcome_Digest(Stage_ID, Key)
 }
 
 /// Run `Work` only when the checkpoint is not current; record the passing
 /// outcome after `Work` succeeds. Returns whether the stage was resumed.
 pub fn Resume_Or_Run<E, F>(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Key:&str,
+	Key: &str,
 
-	Digests:&Digests,
+	Digests: &Digests,
 
-	Work:F,
+	Work: F,
 ) -> Result<bool, E>
 where
 	F: FnOnce() -> Result<(), E>, {
-
 	if Is_Current(Root, Key, Digests) {
 		return Ok(true);
 	}

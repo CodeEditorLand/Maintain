@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractActionEnum`: the five `Profile` actions: `List`, `Show`, `Validate`,
-//!   `Workbenches` and `Features`.
+//! - `ContractActionEnum`: the five `Profile` actions: `List`, `Show`,
+//!   `Validate`, `Workbenches` and `Features`.
 //! - `MUST` accept only these five command words; an unknown word is a clap
 //!   parse error because there is no catch-all variant.
 //! - `MUST` expose every variant under its PascalCase `#[value(name)]`, so the
@@ -18,7 +18,6 @@
 /// One operation the `Profile` script runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ContractActionEnum {
-
 	/// List every build profile.
 	#[value(name = "List")]
 	List,

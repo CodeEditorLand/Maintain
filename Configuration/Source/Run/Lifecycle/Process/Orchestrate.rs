@@ -36,8 +36,8 @@
 //! - `MUST` start Maintain's own polling watcher over the existing
 //!   configuration inputs when `HotReload` or `Watch` is enabled, refreshing
 //!   `Target/Run/reload.signal` on a change and restarting the development
-//!   child on the debounced change generation (mechanism:
-//!   `RunWatcher::Attach` and `Runtime::Command::Supervise::Fn`).
+//!   child on the debounced change generation (mechanism: `RunWatcher::Attach`
+//!   and `Runtime::Command::Supervise::Fn`).
 //! - `MUST` keep the plain wait when neither switch is enabled: no watcher is
 //!   attached and no supervisor is started (mechanism: the `Reload` `Option` in
 //!   `Fn` and the `None` arm of `Launch::Execute::Fn`).
@@ -47,11 +47,9 @@
 //! - Does not time out or kill the child on its own; it waits for the child to
 //!   exit. A detected configuration change restarts it under the bounded
 //!   supervision policy while `HotReload` or `Watch` is enabled.
-//! - Does not validate the environment itself;
-//!   `RunMerge::Validate` owns the messages and any
-//!   message stops the run.
-//! - Does not merge the environment itself;
-//!   `RunResolve` owns the four layers.
+//! - Does not validate the environment itself; `RunMerge::Validate` owns the
+//!   messages and any message stops the run.
+//! - Does not merge the environment itself; `RunResolve` owns the four layers.
 //!
 //! Implementation detail: `Setup::Header::Fn`, `Setup::Determine::Fn`,
 //! `Setup::Tauri_Dev::Fn`, `RunWatcher::Attach` and
@@ -69,19 +67,16 @@ pub mod Setup;
 /// problem or when the Route record or the Tauri config override cannot be
 /// resolved, `Enum::ProcessStart` when the command is empty or cannot be
 /// spawned, and `Enum::ProcessExit` when the child exits non-zero.
-pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
-
+pub fn Fn(Argument: &Argument) -> RunErrorResultType<()> {
 	let mut EnvironmentVariables = Resolve::Fn(
 		&Profile {
-			Description:None,
-			Environment:None,
-			Name:Argument.Profile.clone(),
-			RunConfig:None,
-			Workbench:Argument.Workbench.clone(),
+			Description: None,
+			Environment: None,
+			Name: Argument.Profile.clone(),
+			RunConfig: None,
+			Workbench: Argument.Workbench.clone(),
 		},
-
 		true,
-
 		&Argument.Environment,
 	)?;
 
@@ -89,11 +84,8 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// write them into the child environment instead of only printing them.
 	::RunSwitch::Apply::Fn(
 		&mut EnvironmentVariables,
-
 		Argument.HotReload,
-
 		Argument.Watch,
-
 		Argument.LiveReloadPort,
 	);
 
@@ -107,20 +99,21 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// `TauriConfigOverride` selects the host from `LandPreset`/`Variant`/
 	// `Product`/`TierSchemeAssets`, so the dev child must receive the same
 	// route environment the build does.
-	let LandRoot = ::Runtime::Root::Fn::Fn()
-		.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("route: {Cause}")))?;
+	let LandRoot = ::Runtime::Root::Fn::Fn().map_err(|Cause| {
+		RunErrorRunError::InvalidConfig(format!("route: {Cause}"))
+	})?;
 
 	let Route = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		&LandRoot,
-
 		&Argument.Profile,
 	)
-	.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("route: {Cause}")))?;
+	.map_err(|Cause| {
+		RunErrorRunError::InvalidConfig(format!("route: {Cause}"))
+	})?;
 
 	if let Some(Row) = &Route {
 		for (Key, Value) in
 			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
-
 		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
@@ -131,9 +124,7 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// or `--Env` override.
 	crate::Build::Driver::CLI::Environment::Featureless_Defaults::Fn(
 		&Argument.Profile,
-
 		false,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -146,7 +137,6 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 		) {
 		crate::Build::Resolution::Profile_Descriptor::Apply(
 			Descriptor,
-
 			&mut EnvironmentVariables,
 		);
 	}
@@ -171,9 +161,7 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// the dev child and Sky, as `Build` does.
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		&Argument.Profile,
-
 		Route.as_ref(),
-
 		&EnvironmentVariables,
 	)
 	.map_err(|Cause| {
@@ -182,7 +170,6 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 
 	for (Key, Value) in
 		crate::Build::Contract::Decision::Environment_Pairs::Fn(&Decision)
-
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}
@@ -192,12 +179,12 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// allowed.
 	crate::Build::Driver::CLI::Environment::Test_Build::Publish(
 		&Argument.Profile,
-
 		Decision.Release,
-
 		&mut EnvironmentVariables,
 	)
-	.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("test build: {Cause}")))?;
+	.map_err(|Cause| {
+		RunErrorRunError::InvalidConfig(format!("test build: {Cause}"))
+	})?;
 
 	let Config = RunConfig::New(Argument, EnvironmentVariables.clone());
 
@@ -211,7 +198,6 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 		true => {
 			Report::Line(
 				Word::Note,
-
 				&["Dry run mode - showing configuration without executing"],
 			);
 
@@ -231,7 +217,6 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// resolve the same cache keys and defines.
 	crate::Build::Driver::CLI::Environment::Publish_Environment::Fn(
 		&LandRoot,
-
 		&mut EnvironmentVariables,
 	);
 
@@ -239,12 +224,13 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// Tauri uses, including routes that do not start a Tauri child.
 	::Icon::Workbench::Publish(
 		&LandRoot,
-
 		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
 			&EnvironmentVariables,
 		),
 	)
-	.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("workbench icon: {Cause}")))?;
+	.map_err(|Cause| {
+		RunErrorRunError::InvalidConfig(format!("workbench icon: {Cause}"))
+	})?;
 
 	// Tauri reads the authored `tauri.conf.json`. Pass the same per-host
 	// `--config` override `Build` passes, so a dev route that falls back to the
@@ -256,10 +242,11 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 		Command.extend(
 			crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
 				&LandRoot,
-
 				&EnvironmentVariables,
 			)
-			.map_err(|Cause| RunErrorRunError::InvalidConfig(format!("{Cause}")))?,
+			.map_err(|Cause| {
+				RunErrorRunError::InvalidConfig(format!("{Cause}"))
+			})?,
 		);
 
 		// `pnpm tauri dev` reads `--features` from the command line, not the
@@ -268,9 +255,7 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 		// paths, leaving a caller-supplied `--features`/`-f` untouched.
 		crate::Build::Driver::CLI::Stage::Tauri_Command::Forward_Cargo_Features(
 			&mut Command,
-
 			"dev",
-
 			EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 		);
 	}
@@ -282,20 +267,14 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 	// switch is enabled no watcher is attached and the child is waited on
 	// exactly as before.
 	let Reload = match Config.HotReload || Config.Watch {
-		true => Some(
-	::RunWatcher::Attach(
-				&LandRoot,
-			)?,
-		),
+		true => Some(::RunWatcher::Attach(&LandRoot)?),
 
 		false => None,
 	};
 
 	crate::Run::Lifecycle::Process::Orchestrate::Launch::Execute::Fn(
 		&Command,
-
 		&EnvironmentVariables,
-
 		Reload.as_ref().map(|Each| &Each.Generation),
 	)
 }
@@ -303,25 +282,11 @@ pub fn Fn(Argument:&Argument) -> RunErrorResultType<()> {
 use std::process::Stdio;
 
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;
-
-use ::RunError::{
-	RunErrorRunError,
-	Result::RunErrorResultType,
-};
-
+use ::RunError::{Result::RunErrorResultType, RunErrorRunError};
 use ::RunMerge::Validate;
-
 use ::RunResolve as Resolve;
-
 use ::RunProfileModel::Entry::RunProfileModelEntryRow as Profile;
-
-use ::RunLog::Status::{
-	HotReload,
-	Watch,
-};
-
+use ::RunLog::Status::{HotReload, Watch};
 use ::RunConfig::RunConfiguration as RunConfig;
-
 use ::RunArgument::RunArgumentRunArgument as Argument;

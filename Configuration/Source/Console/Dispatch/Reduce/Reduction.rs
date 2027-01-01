@@ -11,20 +11,19 @@
 
 /// Reductions for one reducer (seq, digest, touches).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: reduction <reducer>");
 
 		return Ok(());
 	}
 
-	let Rows:Vec<_> = Store::Flow::Reduction::Read(&Path)?
+	let Rows: Vec<_> = Store::Flow::Reduction::Read(&Path)?
 		.into_iter()
 		.filter(|Each| Each.Reducer == Words[1])
 		.collect();
@@ -34,19 +33,14 @@ pub(crate) fn Fn(
 	}
 
 	for Each in Rows.iter().rev().take(8) {
-		let Short:String = Each.Output_Digest.chars().take(12).collect();
+		let Short: String = Each.Output_Digest.chars().take(12).collect();
 
 		println!(
 			"{} #{} digest={} touches={} [{}]",
-
 			Each.Reducer,
-
 			Each.Seq,
-
 			Short,
-
 			Each.Touches.len(),
-
 			Each.Touches.iter().take(4).cloned().collect::<Vec<_>>().join(", ")
 		);
 	}

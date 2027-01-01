@@ -2,18 +2,17 @@
 
 /// One entry's presence, version and installer, asked of the seam.
 pub(crate) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	Why:&str,
+	Why: &str,
 
-	Installers:&BBTreeMap<String, String>,
+	Installers: &BBTreeMap<String, String>,
 ) -> Status::RequireStatusRow {
-
 	let Program = crate::Update::Inventory::Tool::Check::Head::Fn(Args);
 
-	let Rest:Vec<&str> =
+	let Rest: Vec<&str> =
 		Args.iter().skip(1).map(|Each| Each.as_str()).collect();
 
 	let Present = Command::Has::Fn(Program);
@@ -25,25 +24,22 @@ pub(crate) fn Fn(
 	};
 
 	Status::RequireStatusRow {
-		Install:crate::Update::Inventory::Tool::Install::Preset::Fn(Installers)
-			.to_string(),
+		Install: crate::Update::Inventory::Tool::Install::Preset::Fn(
+			Installers,
+		)
+		.to_string(),
 
-		Name:Name.to_string(),
+		Name: Name.to_string(),
 
 		Present,
 
 		Version,
 
-		Why:Why.to_string(),
+		Why: Why.to_string(),
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Runtime::Command;
 
-use crate::Update::Inventory::Require::{
-	Kind,
-	Status,
-	InventoryRequire,
-};
+use crate::Update::Inventory::Require::{InventoryRequire, Kind, Status};

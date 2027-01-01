@@ -30,37 +30,33 @@ use Hosted::Derivation::{
 	Error,
 	Fingerprint,
 };
+use ::LanguageAssociations::{Compute, Facts};
 
 use super::Render;
-
-use ::LanguageAssociations::{Compute, Facts};
 
 /// Input of the language-association domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// The language-association derivation domain.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
-
 	type Input = Input;
 
 	type Output = ::LanguageAssociations::Model::Output;
 
-	const ID:&'static str = "Maintain.LanguageAssociations";
+	const ID: &'static str = "Maintain.LanguageAssociations";
 
-	const VERSION:&'static str = "language-associations/1";
+	const VERSION: &'static str = "language-associations/1";
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
 		let Contribution_Value = Store::Upstream::Contribution::Value(
@@ -73,29 +69,23 @@ impl DerivationDomain for Domain {
 
 		let Parts = [
 			Part::Text(Self::ID),
-
 			Part::Text(Self::VERSION),
-
 			Part::Text(&Contribution_Text),
-
 			Part::Bare(Input.Root.join(Facts::Supplemental_Path)),
 		];
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Facts =
 			Facts::Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -112,11 +102,8 @@ impl DerivationDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Each.Subject.as_deref(),
 			);
 		}
@@ -125,24 +112,24 @@ impl DerivationDomain for Domain {
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp_Provenance(Input, Output, Certificate);
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		Render::Artifacts(Input, Output)
 	}
 }
@@ -150,17 +137,23 @@ impl DerivationDomain for Domain {
 /// Derive the language-association tables through the shared catalog machine
 /// without writing artifacts.
 pub fn Derive(
-	Root:&Path,
-) -> Result<Hosted::Derivation::Outcome<::LanguageAssociations::Model::Output>, Error> {
-
+	Root: &Path,
+) -> Result<
+	Hosted::Derivation::Outcome<::LanguageAssociations::Model::Output>,
+	Error,
+> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
 
 /// Derive and write changed artifacts write-if-changed through the shared
 /// catalog machine.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<::LanguageAssociations::Model::Output>, Error> {
-
+pub fn Emit(
+	Root: &Path,
+) -> Result<
+	Hosted::Derivation::Emission<::LanguageAssociations::Model::Output>,
+	Error,
+> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

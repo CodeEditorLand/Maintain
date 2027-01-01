@@ -7,8 +7,8 @@
 //!   domain-neutral and delegates editor vocabulary to the Elements.
 //! - The token scan reads identifiers and decoded string literals; comments and
 //!   `#[doc = ...]` attributes are dropped by the shared
-//!   `crate::Validate::Rust_Source` tokenizer, so documentation prose that names
-//!   the upstream API never counts as Store code.
+//!   `crate::Validate::Rust_Source` tokenizer, so documentation prose that
+//!   names the upstream API never counts as Store code.
 //! - Every identifier or string occurrence is an `Error` naming the relative
 //!   path, line, token and domain name; a source that fails to lex is an
 //!   `Error` naming the file.
@@ -21,31 +21,37 @@
 //! - Occurrences constructed at runtime by concatenation are not detected.
 
 /// Report editor domain names found in Store source tokens.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("store-domain-names");
 
 	let Settings = Walk_Options {
-		Extensions:Some(&[".rs"]),
+		Extensions: Some(&[".rs"]),
 
-		Ignore_Directories:&[
-			"Target", "Dependency", "node_modules", "Documentation", "dist", "build",
-
-			".git", ".turbo", ".astro", "coverage",
+		Ignore_Directories: &[
+			"Target",
+			"Dependency",
+			"node_modules",
+			"Documentation",
+			"dist",
+			"build",
+			".git",
+			".turbo",
+			".astro",
+			"coverage",
 		],
 
-		Ignore_File:None,
+		Ignore_File: None,
 
-		Max_Bytes:None,
+		Max_Bytes: None,
 	};
 
 	let mut Scanned = 0usize;
 
-	let mut Hits:Vec<String> = Vec::new();
+	let mut Hits: Vec<String> = Vec::new();
 
-	let mut Failures:Vec<String> = Vec::new();
+	let mut Failures: Vec<String> = Vec::new();
 
 	for File in Walk(&Root.join("Substrate/Store/Source"), &Settings) {
 		let Relative = Relative_To(&Root, &File);
@@ -75,7 +81,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		for Token in &Tokens {
 			if !matches!(
 				Token.Kind,
-
 				crate::Validate::Rust_Source::Token_Kind::Ident
 					| crate::Validate::Rust_Source::Token_Kind::String
 			) {
@@ -86,12 +91,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 				if Token.Text.contains(Domain.Name) {
 					Hits.push(format!(
 						"{Relative}:{}: domain name `{}` in Store source; {}",
-
-						Token.Line,
-
-						Domain.Name,
-
-						Domain.Why
+						Token.Line, Domain.Name, Domain.Why
 					));
 				}
 			}
@@ -109,8 +109,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Hits.is_empty() {
 		Out.Pass(
 			"domain-name",
-
-			&format!("{Scanned} Store source file(s) scanned; no editor domain names"),
+			&format!(
+				"{Scanned} Store source file(s) scanned; no editor domain names"
+			),
 		);
 	}
 
@@ -119,27 +120,23 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 
 /// One forbidden editor domain name.
 struct Domain_Name {
-
 	/// Literal token substring to reject.
-	Name:&'static str,
+	Name: &'static str,
 
 	/// Why the Store substrate must not name it.
-	Why:&'static str,
+	Why: &'static str,
 }
 
-const Domain_Names:&[Domain_Name] = &[
+const Domain_Names: &[Domain_Name] = &[
 	Domain_Name {
+		Name: "createDecorator",
 
-		Name:"createDecorator",
-
-		Why:"the decorator binding is editor service vocabulary owned by the Elements and derivations, not the Store substrate",
+		Why: "the decorator binding is editor service vocabulary owned by the Elements and derivations, not the Store substrate",
 	},
-
 	Domain_Name {
+		Name: "registerChannel",
 
-		Name:"registerChannel",
-
-		Why:"the channel registration is editor service vocabulary owned by the Elements and derivations, not the Store substrate",
+		Why: "the channel registration is editor service vocabulary owned by the Elements and derivations, not the Store substrate",
 	},
 ];
 

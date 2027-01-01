@@ -3,15 +3,14 @@
 /// Run one verification program and refuse a non-zero exit, naming the
 /// setting that asked for the check.
 pub(crate) fn Fn(
-	Context:&Context,
+	Context: &Context,
 
-	Setting:&str,
+	Setting: &str,
 
-	Program:&str,
+	Program: &str,
 
-	Args:&[&str],
+	Args: &[&str],
 ) -> Result<(), String> {
-
 	let Done = ::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
 		.map_err(|Cause| {
 			format!("{Setting} but {Program} could not run: {Cause}")
@@ -20,11 +19,8 @@ pub(crate) fn Fn(
 	if Done.Code != 0 {
 		return Err(format!(
 			"{Setting} but `{Program} {}` exited {}: {}",
-
 			Args.join(" "),
-
 			Done.Code,
-
 			Done.Stderr.trim()
 		));
 	}
@@ -32,16 +28,9 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use crate::Build::Driver::{
-	Export::{
-		Contract::Context::ContractContextRowType as Context,
-		Hook::{
-			Build::Fn as Build,
-		},
-		Pipeline::{
-			Run::Fn as Run,
-		},
-	},
+use crate::Build::Driver::Export::{
+	Contract::Context::ContractContextRowType as Context,
+	Hook::Build::Fn as Build,
+	Pipeline::Run::Fn as Run,
 };
-
 use self::Fn as Verify_Command;

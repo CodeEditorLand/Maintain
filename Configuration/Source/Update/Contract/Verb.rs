@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ContractVerbEnumType`: the seven `ValueEnum` operations `Plan`, `Apply`, `Install`,
-//!   `Pin`, `Verify`, `Tools` and `Scopes`.
+//! - `ContractVerbEnumType`: the seven `ValueEnum` operations `Plan`, `Apply`,
+//!   `Install`, `Pin`, `Verify`, `Tools` and `Scopes`.
 //! - `MUST` accept only these PascalCase command values (mechanism:
 //!   `#[value(name = ...)]` on every variant under clap's `ValueEnum`).
 //! - `MUST` be matched exhaustively by the dispatcher (mechanism: `match` in
@@ -17,7 +17,6 @@
 /// One update operation the `Update` command dispatches.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ContractVerbEnumType {
-
 	/// Print the plan and change nothing.
 	#[value(name = "Plan")]
 	Plan,

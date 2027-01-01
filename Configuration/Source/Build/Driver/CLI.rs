@@ -14,19 +14,20 @@
 //!   every generated TS mirror is derived by the build itself.
 //! - `Prepare` computes the Wind input and output digests (`Compile_Wind`) and
 //!   `Rest_Rewrite_Digest` before compiling, and keys the `Rest/Tree` reuse
-//!   marker on
-//!   `Product|LandBundleMode|wind-input=<Wind input>|wind-output=<Wind output>|<Rest rewrite>|test=<identity>`
-//!   so an unchanged tree with current Wind/Target/IPC outputs skips
-//!   `Compile_Wind` and the Rest producer, while a changed Wind source or
-//!   stale/missing Wind output rebuilds; `<identity>` is the normalized
+//!   marker on `Product|LandBundleMode|wind-input=<Wind
+//!   input>|wind-output=<Wind output>|<Rest rewrite>|test=<identity>` so an
+//!   unchanged tree with current Wind/Target/IPC outputs skips `Compile_Wind`
+//!   and the Rest producer, while a changed Wind source or stale/missing Wind
+//!   output rebuilds; `<identity>` is the normalized
 //!   `LandTestMode`/`LandTestRoots`/`LandTestHarness` contract
 //!   (`Environment::Test_Build`), so the Rest tree always bundles the current
 //!   Wind channel tables, the current Rewrite program/polyfill sources and the
 //!   explicit test selection.
-//! - `Execute(&str, &Configuration::MaintainConfigurationRow, &BBTreeMap<String, String>,
-//!   &[String]) -> Type<()>`: builds Cocoon (`Compile_Cocoon`) when the route
-//!   spawns the Cocoon extension host, then starts the `Maintain` binary with
-//!   `Legacy -- <command>` and the resolved environment.
+//! - `Execute(&str, &Configuration::MaintainConfigurationRow,
+//!   &BBTreeMap<String, String>, &[String]) -> Type<()>`: builds Cocoon
+//!   (`Compile_Cocoon`) when the route spawns the Cocoon extension host, then
+//!   starts the `Maintain` binary with `Legacy -- <command>` and the resolved
+//!   environment.
 //! - `MUST` a dry run stop before the child process and write no store rows or
 //!   receipts.
 //! - `MUST` the profile environment be merged in layer order: compiler default,
@@ -79,8 +80,10 @@
 /// subcommand or profile is missing or unknown, or a constraint, plan, store
 /// write, settle, receipt, junction or child build fails; `Enum::Command` when
 /// the current directory or child process cannot be resolved.
-pub fn Fn(Argument:&BuildArgumentRow, Subcommand:Option<Verb>) -> ErrorResultType<()> {
-
+pub fn Fn(
+	Argument: &BuildArgumentRow,
+	Subcommand: Option<Verb>,
+) -> ErrorResultType<()> {
 	let ConfigPath = Argument
 		.Config
 		.clone()
@@ -93,32 +96,31 @@ pub fn Fn(Argument:&BuildArgumentRow, Subcommand:Option<Verb>) -> ErrorResultTyp
 			// The Route record is the single source of profiles; a missing
 			// legacy land-config.json is an empty root, not a build refusal.
 			Configuration::MaintainConfigurationRow {
-				Version:String::new(),
+				Version: String::new(),
 
-				Workbench:None,
+				Workbench: None,
 
-				Features:None,
+				Features: None,
 
-				Binary:None,
+				Binary: None,
 
-				Profiles:BBTreeMap::new(),
+				Profiles: BBTreeMap::new(),
 
-				Templates:None,
+				Templates: None,
 
-				EnvironmentPrefixes:None,
+				EnvironmentPrefixes: None,
 
-				BuildCommands:None,
+				BuildCommands: None,
 
-				EnvironmentVariables:None,
+				EnvironmentVariables: None,
 
-				CLI:None,
+				CLI: None,
 			}
 		},
 
 		Err(Cause) => {
 			return Err(RuntimeErrorEnum::Refused(format!(
 				"Failed to load configuration: {}",
-
 				Cause
 			)));
 		},
@@ -160,7 +162,6 @@ pub fn Fn(Argument:&BuildArgumentRow, Subcommand:Option<Verb>) -> ErrorResultTyp
 	Err(RuntimeErrorEnum::Refused(
 		concat!(
 			"No command specified. Use --Profile <name> to build or ",
-
 			"--help for usage."
 		)
 		.to_string(),
@@ -182,11 +183,7 @@ pub mod Producer;
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::{
 	Build::Driver::CLI::{
@@ -208,9 +205,7 @@ use crate::{
 			Dispatch::Fn as Dispatch,
 			VariantBuild::Fn as VariantBuild,
 		},
-		Size::{
-			Size::Fn as Size,
-		},
+		Size::Size::Fn as Size,
 		Stage::{
 			Execute::Fn as Execute,
 			Prepare::Fn as Prepare,
@@ -218,10 +213,7 @@ use crate::{
 			TauriConfigOverride::Fn as TauriConfigOverride,
 		},
 	},
-	CLI::Build::{
-		Argument::BuildArgumentRow,
-		Verb::BuildVerbEnum as Verb,
-	},
+	CLI::Build::{Argument::BuildArgumentRow, Verb::BuildVerbEnum as Verb},
 	Configuration,
 	Configuration::Profile::ConfigurationProfileRow as Profile,
 };

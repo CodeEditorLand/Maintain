@@ -8,21 +8,19 @@
 /// tree is absent, Rest exits non-zero, or the manifest fails schema, file,
 /// hash or entry validation.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Plan:&Decision::ContractDecisionRow,
+	Plan: &Decision::ContractDecisionRow,
 
-	Environment:&mut BBTreeMap<String, String>,
+	Environment: &mut BBTreeMap<String, String>,
 
-	Rest:&str,
+	Rest: &str,
 
-	Release:bool,
+	Release: bool,
 ) -> ErrorResultType<Handoff> {
-
 	if Plan.Mode != "bundled" {
 		return Err(RuntimeErrorEnum::Refused(format!(
 			"Bundle::Ensure requires mode=bundled; profile {} resolved mode={}",
-
 			Plan.Profile, Plan.Mode
 		)));
 	}
@@ -40,50 +38,50 @@ pub fn Fn(
 	let Source_Digest = Source_Digest(LandRoot)?;
 
 	let mut Request = Request {
-		Base_URL:Plan.Base.clone(),
+		Base_URL: Plan.Base.clone(),
 
-		Build_ID:Plan.BuildID.clone(),
+		Build_ID: Plan.BuildID.clone(),
 
-		Cache_Key:String::new(),
+		Cache_Key: String::new(),
 
-		Defines:Plan.Defines.clone(),
+		Defines: Plan.Defines.clone(),
 
-		Entry:Plan.Entry.clone(),
+		Entry: Plan.Entry.clone(),
 
-		Externals:Plan.Externals.clone(),
+		Externals: Plan.Externals.clone(),
 
-		Mode:Plan.Mode.clone(),
+		Mode: Plan.Mode.clone(),
 
-		Out_Directory:String::from("Element/Rest/Target/Bundle"),
+		Out_Directory: String::from("Element/Rest/Target/Bundle"),
 
-		Overlays:Plan.Overlays.clone(),
+		Overlays: Plan.Overlays.clone(),
 
-		Profile:Plan.Profile.clone(),
+		Profile: Plan.Profile.clone(),
 
-		Route:Plan.Route.clone(),
+		Route: Plan.Route.clone(),
 
-		Schema:String::from(REQUEST_SCHEMA),
+		Schema: String::from(REQUEST_SCHEMA),
 
-		Shims:Plan.Shims.clone(),
+		Shims: Plan.Shims.clone(),
 
 		Source_Digest,
 
-		Variant:Plan.Variant.clone(),
+		Variant: Plan.Variant.clone(),
 	};
 
 	Request.Cache_Key = Cache_Key(&Request);
 
 	Hosted::File::WriteChanged::Fn(
 		&Request_Path,
-
 		&(serde_json::to_string_pretty(&Request).map_err(|Cause| {
-			RuntimeErrorEnum::Refused(format!("bundle request serialise: {Cause}"))
+			RuntimeErrorEnum::Refused(format!(
+				"bundle request serialise: {Cause}"
+			))
 		})? + "\n"),
 	)
 	.map_err(|Cause| {
 		RuntimeErrorEnum::Refused(format!(
 			"bundle request {}: {Cause}",
-
 			Request_Path.display()
 		))
 	})?;
@@ -98,31 +96,26 @@ pub fn Fn(
 		false => Rest.to_string(),
 	};
 
-	let Pairs:Vec<(&str, &str)> = Environment
+	let Pairs: Vec<(&str, &str)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
 	let Args_Owned = Rest::CLI::Parser::Registry::Command(
 		Rest::CLI::Parser::Registry::WorkbenchBundle,
-
 		&[
 			(
 				Rest::CLI::Parser::Registry::Request.Name,
-
 				Some(Request_Rel.as_str()),
 			),
-
-			(
-				Rest::CLI::Parser::Registry::Out.Name,
-
-				Some(Out_Rel.as_str()),
-			),
+			(Rest::CLI::Parser::Registry::Out.Name, Some(Out_Rel.as_str())),
 		],
 	)
-	.map_err(|Cause| RuntimeErrorEnum::Refused(format!("Rest WorkbenchBundle: {Cause}")))?;
+	.map_err(|Cause| {
+		RuntimeErrorEnum::Refused(format!("Rest WorkbenchBundle: {Cause}"))
+	})?;
 
-	let Args:Vec<&str> = Args_Owned.iter().map(String::as_str).collect();
+	let Args: Vec<&str> = Args_Owned.iter().map(String::as_str).collect();
 
 	let Manifest_Path = Out_Directory.join("manifest.json");
 
@@ -134,17 +127,11 @@ pub fn Fn(
 	// directly and touches no cache file.
 	let Manifest_Digest = crate::Build::Transaction::Bundle::Cache::Run::Fn(
 		LandRoot,
-
 		&Request,
-
 		&Out_Directory,
-
 		&Out_Rel,
-
 		Some(Path::new(&Program)),
-
 		&*Environment,
-
 		|| {
 			let Code = ::Runtime::Command::Stream::Fn(
 				&Program, &Args, LandRoot, &Pairs,
@@ -158,14 +145,12 @@ pub fn Fn(
 			if Code != 0 {
 				return Err(RuntimeErrorEnum::Refused(format!(
 					"Rest WorkbenchBundle exited {Code} for buildID {}",
-
 					Plan.BuildID
 				)));
 			}
 
 			Validate_Manifest(&Out_Directory, &Manifest_Path, Plan)
 		},
-
 		|| Validate_Manifest(&Out_Directory, &Manifest_Path, Plan),
 	)?;
 
@@ -188,7 +173,6 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LAND_REST_BUNDLE_BUILD_ID"),
-
 		Plan.BuildID.clone(),
 	);
 
@@ -202,41 +186,34 @@ pub fn Fn(
 
 	Environment.insert(
 		String::from("LandBundleManifestDigest"),
-
 		Manifest_Digest.clone(),
 	);
 
 	Ok(Handoff {
-		Base:Plan.Base.clone(),
+		Base: Plan.Base.clone(),
 
-		Build_ID:Plan.BuildID.clone(),
+		Build_ID: Plan.BuildID.clone(),
 
-		Cache_Key:Request.Cache_Key,
+		Cache_Key: Request.Cache_Key,
 
-		Dir:Out_Directory,
+		Dir: Out_Directory,
 
-		Manifest:Manifest_Path,
+		Manifest: Manifest_Path,
 
 		Manifest_Digest,
 
-		Mode:Plan.Mode.clone(),
+		Mode: Plan.Mode.clone(),
 
-		Request:Request_Path,
+		Request: Request_Path,
 
-		Variant:Plan.Variant.clone(),
+		Variant: Plan.Variant.clone(),
 	})
 }
 
-use std::path::{
-	Path,
-};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 
 use crate::Build::{
 	Contract::Decision,
@@ -253,5 +230,4 @@ use crate::Build::{
 		},
 	},
 };
-
 use self::Fn as Ensure;

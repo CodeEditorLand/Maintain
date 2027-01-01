@@ -2,21 +2,20 @@
 
 /// The desktop copy the shell made when `CopyToDesktop` was set.
 pub(crate) fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Entitlements:&Path,
+	Entitlements: &Path,
 
-	App:&Path,
+	App: &Path,
 
-	AppName:&str,
+	AppName: &str,
 
-	Identity:&str,
+	Identity: &str,
 
-	HardenedRuntime:bool,
+	HardenedRuntime: bool,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let At =
 		PathBuf::from(M!(Hosted::Environment::Read::String("HOME") |> Default))
 			.join("Desktop")
@@ -44,15 +43,10 @@ pub(crate) fn Fn(
 
 	match crate::Script::Release::Sign::Verify::Sign::Fn(
 		LandRoot,
-
 		Entitlements,
-
 		&At,
-
 		Identity,
-
 		HardenedRuntime,
-
 		DryRun,
 	) {
 		Ok(()) => {},
@@ -67,13 +61,7 @@ pub(crate) fn Fn(
 
 use std::{
 	fs,
-	path::{
-		Path,
-		PathBuf,
-	},
+	path::{Path, PathBuf},
 };
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

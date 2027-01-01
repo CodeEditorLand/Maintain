@@ -12,9 +12,8 @@
 //!   capabilities or values are rejected).
 //! - `Check(Root)`: derive the core and return every failing invariant as a
 //!   problem string, then append the `Tier_Agreement(Root)` findings for the
-//!   Mountain tier resolver, the `MountainIPCInvoke` tier gates and the
-//!   Hosted environment-registry Tier rows (used by the `FeatureCoreCheck`
-//!   gate row).
+//!   Mountain tier resolver, the `MountainIPCInvoke` tier gates and the Hosted
+//!   environment-registry Tier rows (used by the `FeatureCoreCheck` gate row).
 //! - `MUST` collect every finding before returning; nothing is short-circuited.
 //!
 //! ## Limits
@@ -23,7 +22,6 @@
 //!   `Fn`.
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use ::FeatureCore::{
 	Model::{
 		CapabilityRow,
@@ -38,14 +36,13 @@ use ::FeatureCore::{
 	Registry,
 };
 
-fn Checked(ID:&str, Problems:Vec<String>, Ok_Detail:String) -> InvariantRow {
-
+fn Checked(ID: &str, Problems: Vec<String>, Ok_Detail: String) -> InvariantRow {
 	InvariantRow {
-		ID:ID.to_string(),
+		ID: ID.to_string(),
 
-		Ok:Problems.is_empty(),
+		Ok: Problems.is_empty(),
 
-		Detail:match Problems.is_empty() {
+		Detail: match Problems.is_empty() {
 			true => Ok_Detail,
 
 			false => Problems.join("; "),
@@ -55,32 +52,31 @@ fn Checked(ID:&str, Problems:Vec<String>, Ok_Detail:String) -> InvariantRow {
 
 /// Evaluate every invariant and gap of the unified feature core.
 pub fn Fn(
-	Features:&[FeatureRow],
+	Features: &[FeatureRow],
 
-	Capabilities:&[CapabilityRow],
+	Capabilities: &[CapabilityRow],
 
-	Profiles:&[FeatureSnapshot],
+	Profiles: &[FeatureSnapshot],
 
-	Manifests:&BBTreeMap<String, Vec<String>>,
+	Manifests: &BBTreeMap<String, Vec<String>>,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
+	let mut Invariants: Vec<InvariantRow> = Vec::new();
 
-	let mut Invariants:Vec<InvariantRow> = Vec::new();
+	let mut Gaps: Vec<GapRow> = Vec::new();
 
-	let mut Gaps:Vec<GapRow> = Vec::new();
-
-	let Feature_IDs:BBTreeSet<&str> =
+	let Feature_IDs: BBTreeSet<&str> =
 		Features.iter().map(|Each| Each.ID).collect();
 
-	let Capability_Names:BBTreeSet<&str> =
+	let Capability_Names: BBTreeSet<&str> =
 		Capabilities.iter().map(|Each| Each.Name).collect();
 
 	// 1. Unique, non-empty IDs per owning crate. A Cargo feature name is scoped
 	//    to its crate, so `MistDNS` (Mountain + Air) and `TestStage` (Rest +
 	//    Maintain) are distinct rows keyed `Owner::ID`; within one owner an ID
 	//    is unique.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
-	let mut Seen:BBTreeSet<(&str, &str)> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<(&str, &str)> = BBTreeSet::new();
 
 	for Row in Features {
 		if Row.ID.is_empty() {
@@ -90,7 +86,6 @@ pub fn Fn(
 		if !Seen.insert((Row.Owner, Row.ID)) {
 			Problems.push(format!(
 				"duplicate feature ID `{}` in owner `{}`",
-
 				Row.ID, Row.Owner
 			));
 		}
@@ -98,13 +93,12 @@ pub fn Fn(
 		if Row.Owner.is_empty() || Row.Domain.is_empty() {
 			Problems.push(format!(
 				"feature `{}` has an empty owner or domain",
-
 				Row.ID
 			));
 		}
 	}
 
-	let mut Seen_Capabilities:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen_Capabilities: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in Capabilities {
 		if Row.Name.is_empty() {
@@ -131,18 +125,15 @@ pub fn Fn(
 	));
 
 	// 2. Every requirement resolves to a known feature or capability.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Row in Features {
 		for Requirement in Row.Requires {
 			if !Feature_IDs.contains(*Requirement)
-
 				&& !Requirement.starts_with("Tier.")
-
 			{
 				Problems.push(format!(
 					"{}: requirement `{Requirement}` names no registered feature",
-
 					Row.ID
 				));
 			}
@@ -151,9 +142,7 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"requires-resolve",
-
 		Problems,
-
 		"every feature requirement names a registered feature".to_string(),
 	));
 
@@ -161,7 +150,7 @@ pub fn Fn(
 	//     every `Capability=Value` tier requirement, every tier-feature row and
 	//     every snapshot capability key must name a declared capability, and
 	//     every required/resolved value must be one of its allowed values.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Row in Features {
 		for Requirement in Row.Requires {
@@ -169,7 +158,6 @@ pub fn Fn(
 				if !Capability_Names.contains(Name) {
 					Problems.push(format!(
 						"{}: requirement `{Requirement}` names no registered capability",
-
 						Row.ID
 					));
 				}
@@ -193,7 +181,6 @@ pub fn Fn(
 						None => {
 							Problems.push(format!(
 								"{}: tier requirement `{Requirement}` names no registered capability",
-
 								Row.ID
 							))
 						},
@@ -203,7 +190,6 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: tier requirement `{Requirement}` is not Capability=Value",
-
 						Row.ID
 					))
 				},
@@ -219,7 +205,6 @@ pub fn Fn(
 						if !Capability.Values.contains(&Row.Value) {
 							Problems.push(format!(
 								"tier-feature row `{}={}` is not an allowed value of `{Name}`",
-
 								Row.Key, Row.Value
 							));
 						}
@@ -228,7 +213,6 @@ pub fn Fn(
 					None => {
 						Problems.push(format!(
 							"tier-feature row key `{}` names no registered capability",
-
 							Row.Key
 						))
 					},
@@ -238,7 +222,6 @@ pub fn Fn(
 			None => {
 				Problems.push(format!(
 					"tier-feature row key `{}` is not a Tier<Capability> key",
-
 					Row.Key
 				))
 			},
@@ -252,7 +235,6 @@ pub fn Fn(
 					if !Capability.Values.contains(&Value.as_str()) {
 						Problems.push(format!(
 							"{}: capability {Name}={Value} is not an allowed value",
-
 							Snapshot.Profile
 						));
 					}
@@ -261,7 +243,6 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: capability `{Name}` is not a registered capability",
-
 						Snapshot.Profile
 					))
 				},
@@ -283,7 +264,7 @@ pub fn Fn(
 
 	// 3. Every row carries non-empty non-reactor and reactor implementations
 	//    and a summary; every capability default is one of its values.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Row in Features {
 		if Row.NonReactor.trim().is_empty() {
@@ -304,7 +285,6 @@ pub fn Fn(
 		if Row.NonReactor.trim().is_empty() {
 			Problems.push(format!(
 				"{}: empty non-reactor implementation",
-
 				Row.Name
 			));
 		}
@@ -317,7 +297,6 @@ pub fn Fn(
 		if !Row.Values.contains(&Row.Default) {
 			Problems.push(format!(
 				"{}: default `{}` is not one of its values",
-
 				Row.Name, Row.Default
 			));
 		}
@@ -335,10 +314,10 @@ pub fn Fn(
 	// 4. Registry/manifest parity: every registry row is declared in its owning
 	//    crate's [features] table and every declared feature is in the
 	//    registry.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for (Owner, Relative) in Registry::Owner_Manifests {
-		let Declared:&Vec<String> = match Manifests.get(*Owner) {
+		let Declared: &Vec<String> = match Manifests.get(*Owner) {
 			Some(Declared) => Declared,
 
 			None => {
@@ -353,7 +332,6 @@ pub fn Fn(
 			if !Declared.iter().any(|Each| Each.as_str() == Row.ID) {
 				Problems.push(format!(
 					"{Owner}: registry feature `{}` is not declared in {Relative}",
-
 					Row.ID
 				));
 			}
@@ -372,19 +350,16 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"declared-features",
-
 		Problems,
-
 		format!(
 			"{} owning manifests match the registry feature-for-feature",
-
 			Registry::Owner_Manifests.len()
 		),
 	));
 
 	// 5. ReactorBackend umbrella membership is owned by the registry and agrees
 	//    with the Reactor* rows.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	match Registry::Find_Feature("ReactorBackend") {
 		Some(Umbrella) => {
@@ -414,7 +389,6 @@ pub fn Fn(
 				if Row.Owner != "Mountain"
 					|| !matches!(
 						Row.Policy,
-
 						Policy::Reactor | Policy::BuildOnly
 					) {
 					Problems.push(format!(
@@ -441,9 +415,7 @@ pub fn Fn(
 		Each.Owner == "Mountain" && Each.Policy == Policy::Reactor
 	}) {
 		if !Registry::Reactor_Umbrella_Members.contains(&Row.ID)
-
 			&& !Registry::Reactor_Not_Umbrella.contains(&Row.ID)
-
 		{
 			Problems.push(format!(
 				"{}: Reactor* slice is neither an umbrella member nor a documented not-yet member",
@@ -487,7 +459,7 @@ pub fn Fn(
 
 	// 6. Upstream TypeScript shim is the default strategy; every Rust-native
 	//    row is explicitly documented.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	if Strategy::DEFAULT != Strategy::UpstreamTypeScriptShim {
 		Problems.push(String::from(
@@ -497,12 +469,10 @@ pub fn Fn(
 
 	for Row in Features {
 		if Row.Strategy.Is_Native()
-
 			&& (Row.Summary.trim().is_empty()
 				|| !Row.Reactor.to_ascii_lowercase().contains("rust-native")
 					&& !Row.Reactor.to_ascii_lowercase().contains("reactor")
 					&& !Row.Reactor.contains("Reactor"))
-
 		{
 			Problems.push(format!(
 				"{}: Rust-native strategy needs a documented host-boundary/reactor implementation",
@@ -514,33 +484,28 @@ pub fn Fn(
 
 	for Row in Capabilities {
 		if Row.Strategy.Is_Native()
-
 			&& (Row.Summary.trim().is_empty() || Row.Reactor.trim().is_empty())
-
 		{
 			Problems.push(format!(
 				"{}: Rust-native capability needs a documented implementation",
-
 				Row.Name
 			));
 		}
 	}
 
-	let Upstream:usize = Features
+	let Upstream: usize = Features
 		.iter()
 		.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
 		.count()
-
 		+ Capabilities
 			.iter()
 			.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
 			.count();
 
-	let Native:usize = Features
+	let Native: usize = Features
 		.iter()
 		.filter(|Each| Each.Strategy.Is_Native())
 		.count()
-
 		+ Capabilities.iter().filter(|Each| Each.Strategy.Is_Native()).count();
 
 	if Upstream == 0 {
@@ -562,16 +527,16 @@ pub fn Fn(
 	// 6b. Capability strategy and tier default agree: a capability routed to
 	//     Mountain by default is Rust-native at the host boundary, a capability
 	//     routed to Node by default is the upstream TypeScript shim (or another
-	//     non-native strategy); a NodeDeferred default or any exception needs an
-	//     explicit typed TierRationale. TierGate and the MountainIPCInvoke gate
-	//     agreement are checked by Tier_Agreement(Root).
-	let mut Problems:Vec<String> = Vec::new();
+	//     non-native strategy); a NodeDeferred default or any exception needs
+	// an     explicit typed TierRationale. TierGate and the MountainIPCInvoke
+	// gate     agreement are checked by Tier_Agreement(Root).
+	let mut Problems: Vec<String> = Vec::new();
 
-	let mut Mountain_Native:usize = 0;
+	let mut Mountain_Native: usize = 0;
 
-	let mut Node_Upstream:usize = 0;
+	let mut Node_Upstream: usize = 0;
 
-	let mut Rationales:usize = 0;
+	let mut Rationales: usize = 0;
 
 	for Row in Capabilities {
 		if !Row.TierRationale.trim().is_empty() {
@@ -611,7 +576,6 @@ pub fn Fn(
 				if Row.TierRationale.trim().is_empty() {
 					Problems.push(format!(
 						"{}: NodeDeferred default requires an explicit TierRationale",
-
 						Row.Name
 					));
 				}
@@ -633,16 +597,15 @@ pub fn Fn(
 
 	// 7. Every generated profile is covered: base and `-reactor` variation for
 	//    every base, and every snapshot resolves every registry row.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
-	let Names:BBTreeSet<&str> =
+	let Names: BBTreeSet<&str> =
 		Profiles.iter().map(|Each| Each.Profile.as_str()).collect();
 
 	for Snapshot in Profiles {
 		if !Names.contains(Snapshot.Base.as_str()) {
 			Problems.push(format!(
 				"{}: base profile `{}` has no snapshot",
-
 				Snapshot.Profile, Snapshot.Base
 			));
 		}
@@ -650,7 +613,6 @@ pub fn Fn(
 		if !Names.contains(format!("{}-reactor", Snapshot.Base).as_str()) {
 			Problems.push(format!(
 				"{}: base `{}` has no -reactor snapshot",
-
 				Snapshot.Profile, Snapshot.Base
 			));
 		}
@@ -658,11 +620,8 @@ pub fn Fn(
 		if Snapshot.Features.len() != Features.len() {
 			Problems.push(format!(
 				"{}: {} feature rows resolved, expected {}",
-
 				Snapshot.Profile,
-
 				Snapshot.Features.len(),
-
 				Features.len()
 			));
 		}
@@ -670,12 +629,10 @@ pub fn Fn(
 		for Feature in &Snapshot.Features {
 			if !Features.iter().any(|Each| {
 				Each.ID == Feature.ID.as_str()
-
 					&& Each.Owner == Feature.Owner.as_str()
 			}) {
 				Problems.push(format!(
 					"{}: snapshot row `{}` ({}) is not in the registry",
-
 					Snapshot.Profile, Feature.ID, Feature.Owner
 				));
 			}
@@ -683,7 +640,6 @@ pub fn Fn(
 			if Feature.Enabled && !Feature.Reachable {
 				Problems.push(format!(
 					"{}: enabled feature `{}` is not reachable",
-
 					Snapshot.Profile, Feature.ID
 				));
 			}
@@ -693,7 +649,6 @@ pub fn Fn(
 			if !Features.iter().any(|Each| Each.ID == Cargo_Feature.as_str()) {
 				Problems.push(format!(
 					"{}: Cargo feature `{Cargo_Feature}` is not in the registry",
-
 					Snapshot.Profile
 				));
 			}
@@ -718,7 +673,7 @@ pub fn Fn(
 
 	// 8. Non-reactor/reactor parity: reactor profiles select ReactorBackend and
 	//    reactor slices; base profiles never select a Reactor* feature.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Snapshot in Profiles {
 		if Snapshot.Reactor
@@ -726,11 +681,9 @@ pub fn Fn(
 				.CargoFeatures
 				.iter()
 				.any(|Each| Each.as_str() == "ReactorBackend")
-
 		{
 			Problems.push(format!(
 				"{}: -reactor profile does not select ReactorBackend",
-
 				Snapshot.Profile
 			));
 		}
@@ -738,12 +691,10 @@ pub fn Fn(
 		if !Snapshot.Reactor {
 			for Feature in &Snapshot.CargoFeatures {
 				if Feature.starts_with("Reactor")
-
 					|| Feature == "RestReactorBuild"
 				{
 					Problems.push(format!(
 						"{}: base profile selects reactor feature `{Feature}`",
-
 						Snapshot.Profile
 					));
 				}
@@ -758,14 +709,12 @@ pub fn Fn(
 			if let Some(Def) = Registry::Find_Feature(&Row.ID) {
 				let Reactor_Row = matches!(
 					Def.Policy,
-
 					Policy::Reactor | Policy::ReactorUmbrella
 				) || Def.Domain == "Reactor";
 
 				if Reactor_Row && !Snapshot.Reactor {
 					Problems.push(format!(
 						"{}: base profile enables reactor row `{}`",
-
 						Snapshot.Profile, Row.ID
 					));
 				}
@@ -773,11 +722,8 @@ pub fn Fn(
 				if Reactor_Row && Row.Availability.Key() != "Reactor" {
 					Problems.push(format!(
 						"{}: enabled reactor row `{}` has availability {}",
-
 						Snapshot.Profile,
-
 						Row.ID,
-
 						Row.Availability.Key()
 					));
 				}
@@ -785,7 +731,6 @@ pub fn Fn(
 				if !Reactor_Row && Row.Availability.Key() == "Reactor" {
 					Problems.push(format!(
 						"{}: non-reactor row `{}` resolved as Reactor",
-
 						Snapshot.Profile, Row.ID
 					));
 				}
@@ -803,7 +748,7 @@ pub fn Fn(
 	));
 
 	// 9. Every capability resolves in every snapshot to an allowed value.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Snapshot in Profiles {
 		for Capability in Capabilities {
@@ -813,15 +758,11 @@ pub fn Fn(
 						.Values
 						.iter()
 						.any(|Each| *Each == Value.as_str())
-
 					{
 						Problems.push(format!(
 							"{}: {}={Value} not in [{}]",
-
 							Snapshot.Profile,
-
 							Capability.Name,
-
 							Capability.Values.join(",")
 						));
 					}
@@ -830,7 +771,6 @@ pub fn Fn(
 				None => {
 					Problems.push(format!(
 						"{}: capability {} unresolved",
-
 						Snapshot.Profile, Capability.Name
 					))
 				},
@@ -840,29 +780,24 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"capabilities-resolved",
-
 		Problems,
-
 		format!(
 			"every profile resolves all {} capabilities to an allowed value",
-
 			Capabilities.len()
 		),
 	));
 
 	// 10. Tier/flag-derived Cargo features are registered and keyed by a
 	//     declared capability.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Row in Registry::Tier_Feature_Rows() {
 		if !Features
 			.iter()
 			.any(|Each| Each.Owner == "Mountain" && Each.ID == Row.Feature)
-
 		{
 			Problems.push(format!(
 				"derived feature `{}` is not a registered Mountain feature",
-
 				Row.Feature
 			));
 		}
@@ -872,7 +807,6 @@ pub fn Fn(
 				if !Capability_Names.contains(Name) {
 					Problems.push(format!(
 						"derived row key `{}` names no registered capability",
-
 						Row.Key
 					));
 				}
@@ -881,7 +815,6 @@ pub fn Fn(
 			None => {
 				Problems.push(format!(
 					"derived row key `{}` is not a Tier<Capability> key",
-
 					Row.Key
 				))
 			},
@@ -899,7 +832,7 @@ pub fn Fn(
 
 	// 11. Conformance hooks: every row declares at least one hook and every
 	//     snapshot carries one hook per enabled feature.
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
 	for Row in Features {
 		if Row.TestHooks.is_empty() {
@@ -914,15 +847,13 @@ pub fn Fn(
 	}
 
 	for Snapshot in Profiles {
-		let Enabled:usize =
+		let Enabled: usize =
 			Snapshot.Features.iter().filter(|Each| Each.Enabled).count();
 
 		if Snapshot.Conformance.len() != Enabled {
 			Problems.push(format!(
 				"{}: {} conformance hooks for {Enabled} enabled features",
-
 				Snapshot.Profile,
-
 				Snapshot.Conformance.len()
 			));
 		}
@@ -939,9 +870,9 @@ pub fn Fn(
 
 	// 12. Report order: the diagnostics presentation order names every Mountain
 	//     feature exactly once (DebugREPL-first wire order preserved).
-	let mut Problems:Vec<String> = Vec::new();
+	let mut Problems: Vec<String> = Vec::new();
 
-	let mut Seen_Report:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen_Report: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Name in Registry::REPORT_ORDER {
 		if !Seen_Report.insert(*Name) {
@@ -951,7 +882,6 @@ pub fn Fn(
 		if !Features
 			.iter()
 			.any(|Each| Each.Owner == "Mountain" && Each.ID == *Name)
-
 		{
 			Problems.push(format!(
 				"report-order name `{Name}` is not a registered Mountain feature"
@@ -963,7 +893,6 @@ pub fn Fn(
 		if !Seen_Report.contains(Row.ID) {
 			Problems.push(format!(
 				"{}: Mountain feature missing from the report order",
-
 				Row.ID
 			));
 		}
@@ -971,19 +900,16 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"report-order-complete",
-
 		Problems,
-
 		format!(
 			"the diagnostics report order names all {} Mountain features exactly once",
-
 			Features.iter().filter(|Each| Each.Owner == "Mountain").count()
 		),
 	));
 
 	// --- Non-fatal gaps -----------------------------------------------------
 
-	let Opt_In:Vec<String> = Features
+	let Opt_In: Vec<String> = Features
 		.iter()
 		.filter(|Each| {
 			Each.Policy == Policy::OptIn
@@ -1000,13 +926,12 @@ pub fn Fn(
 
 	if !Opt_In.is_empty() {
 		Gaps.push(GapRow {
-			ID:"opt-in-features-unselected".to_string(),
-			Detail:format!(
+			ID: "opt-in-features-unselected".to_string(),
+			Detail: format!(
 				"{} opt-in feature(s) are compiled only when an explicit \
 				 `--features`/CargoFeatures opt-in names them; no generated \
 				 profile selects them: {}",
 				Opt_In.len(),
-
 				Opt_In.join(", ")
 			),
 		});
@@ -1014,8 +939,8 @@ pub fn Fn(
 
 	if !Registry::Reactor_Not_Umbrella.is_empty() {
 		Gaps.push(GapRow {
-			ID:"reactor-not-umbrella".to_string(),
-			Detail:format!(
+			ID: "reactor-not-umbrella".to_string(),
+			Detail: format!(
 				"declared Reactor* slices intentionally outside ReactorBackend \
 				 until their focused tests pass: {}",
 				Registry::Reactor_Not_Umbrella.join(", ")
@@ -1024,8 +949,8 @@ pub fn Fn(
 	}
 
 	Gaps.push(GapRow {
-		ID:"native-strategies".to_string(),
-		Detail:format!(
+		ID: "native-strategies".to_string(),
+		Detail: format!(
 			"{Native} row(s) use a Rust-native strategy at the host boundary, \
 			 build/control plane or performance path; {Upstream} rows default \
 			 to the upstream TypeScript shim"
@@ -1038,27 +963,25 @@ pub fn Fn(
 /// Mountain IPC dispatcher relative to the Land root; its
 /// `TierRoutesToNode` calls are the tier gates checked against
 /// `TierGate::Routed`.
-pub const Tier_Routing_Source:&str =
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
+pub const Tier_Routing_Source: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
 
 /// Tier resolver relative to the Land root; it must derive the fallback from
 /// the generated FeatureCore capability default.
-pub const Tier_Resolver_Source:&str =
-	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tier/Routing/ResolveRouteTier.rs";
+pub const Tier_Resolver_Source: &str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tier/Routing/ResolveRouteTier.rs";
 
 /// Hosted environment registry relative to the Land root; its `tier!` rows
 /// carry a default copy that must agree with the capability default.
-pub const Tier_Environment_Registry_Source:&str =
+pub const Tier_Environment_Registry_Source: &str =
 	"Substrate/Hosted/Source/Environment/Registry.rs";
 
 /// Extract the capability names gated by `FamilyRoutesToNode("<prefix>")`
-/// calls (mapped through the single authored `Common::IPC::Channel::Route::Tier`
-/// prefix table) and legacy `TierRoutesToNode("Tier<Name>")` calls. Comment
-/// lines are skipped; a non-literal or unknown prefix is rejected. A capability
-/// may be gated at several call sites; the agreement check deduplicates names.
-pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
-
-	let mut Out:Vec<&str> = Vec::new();
+/// calls (mapped through the single authored
+/// `Common::IPC::Channel::Route::Tier` prefix table) and legacy
+/// `TierRoutesToNode("Tier<Name>")` calls. Comment lines are skipped; a
+/// non-literal or unknown prefix is rejected. A capability may be gated at
+/// several call sites; the agreement check deduplicates names.
+pub fn Gated_Capabilities(Source: &str) -> Result<Vec<&str>, String> {
+	let mut Out: Vec<&str> = Vec::new();
 
 	for Line in Source.lines() {
 		let Trimmed = Line.trim();
@@ -1075,11 +998,15 @@ pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 			let Rest = Trimmed[At + Marker.len()..].trim_start();
 
 			let Some(Quoted) = Rest.strip_prefix('"') else {
-				return Err(format!("{Marker} must pass a literal key: {Trimmed}"));
+				return Err(format!(
+					"{Marker} must pass a literal key: {Trimmed}"
+				));
 			};
 
 			let Some(End) = Quoted.find('"') else {
-				return Err(format!("{Marker} has an unterminated key literal: {Trimmed}"));
+				return Err(format!(
+					"{Marker} has an unterminated key literal: {Trimmed}"
+				));
 			};
 
 			let Key = &Quoted[..End];
@@ -1088,14 +1015,13 @@ pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 				match Common::IPC::Channel::Route::Tier
 					.iter()
 					.find(|(Prefix, _)| *Prefix == Key)
-
 				{
 					Some((_, Capability)) => Out.push(*Capability),
 
 					None => {
 						return Err(format!(
 							"FamilyRoutesToNode prefix `{Key}` is not a Route::Tier prefix"
-						))
+						));
 					},
 				}
 			} else {
@@ -1113,13 +1039,10 @@ pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 	Ok(Out)
 }
 
-
-
 /// Extract the `tier!("Tier<Name>" | ReadTierName | "<Default>" | ...)` rows
 /// of the Hosted environment registry.
-pub fn Tier_Environment_Defaults(Source:&str) -> Vec<(String, String)> {
-
-	let mut Out:Vec<(String, String)> = Vec::new();
+pub fn Tier_Environment_Defaults(Source: &str) -> Vec<(String, String)> {
+	let mut Out: Vec<(String, String)> = Vec::new();
 
 	let mut Rest = Source;
 
@@ -1132,7 +1055,7 @@ pub fn Tier_Environment_Defaults(Source:&str) -> Vec<(String, String)> {
 
 		let Invocation = &Body[..End];
 
-		let Quoted:Vec<&str> = Invocation
+		let Quoted: Vec<&str> = Invocation
 			.split('"')
 			.enumerate()
 			.filter_map(|(Index, Part)| (Index % 2 == 1).then_some(Part))
@@ -1157,24 +1080,23 @@ pub fn Tier_Environment_Defaults(Source:&str) -> Vec<(String, String)> {
 /// Check the tier gate, Hosted environment default and resolver agreement
 /// against the capability rows. Pure over its inputs for unit tests.
 pub fn Tier_Agreement_Problems(
-	Capabilities:&[CapabilityRow],
+	Capabilities: &[CapabilityRow],
 
-	Gated:&[&str],
+	Gated: &[&str],
 
-	Environment_Defaults:&[(String, String)],
+	Environment_Defaults: &[(String, String)],
 
-	Resolver:&str,
+	Resolver: &str,
 ) -> Vec<String> {
+	let mut Problems: Vec<String> = Vec::new();
 
-	let mut Problems:Vec<String> = Vec::new();
-
-	let Routed:BBTreeSet<&str> = Capabilities
+	let Routed: BBTreeSet<&str> = Capabilities
 		.iter()
 		.filter(|Each| Each.TierGate == TierGate::Routed)
 		.map(|Each| Each.Name)
 		.collect();
 
-	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&str> = BBTreeSet::new();
 
 	for Name in Gated {
 		if !Seen.insert(*Name) {
@@ -1186,7 +1108,6 @@ pub fn Tier_Agreement_Problems(
 				if Row.TierGate != TierGate::Routed {
 					Problems.push(format!(
 						"tier gate names capability `{Name}` whose TierGate is {}",
-
 						Row.TierGate.Key()
 					));
 				}
@@ -1198,9 +1119,11 @@ pub fn Tier_Agreement_Problems(
 				}
 			},
 
-			None => Problems.push(format!(
-				"tier gate names unknown capability `{Name}`"
-			)),
+			None => {
+				Problems.push(format!(
+					"tier gate names unknown capability `{Name}`"
+				))
+			},
 		}
 	}
 
@@ -1232,11 +1155,9 @@ pub fn Tier_Agreement_Problems(
 		if !Environment_Defaults
 			.iter()
 			.any(|(Name, _)| Name.as_str() == Row.Name)
-
 		{
 			Problems.push(format!(
 				"Hosted environment registry has no Tier{} row for capability `{}`",
-
 				Row.Name, Row.Name
 			));
 		}
@@ -1248,7 +1169,8 @@ pub fn Tier_Agreement_Problems(
 		));
 	}
 
-	for Required in ["ServicePlan", "TierGate", "Runtime::Capability::Resolve"] {
+	for Required in ["ServicePlan", "TierGate", "Runtime::Capability::Resolve"]
+	{
 		if !Resolver.contains(Required) {
 			Problems.push(format!(
 				"ResolveRouteTier must read the descriptor/FeatureCore policy ({Required} missing)"
@@ -1266,9 +1188,8 @@ pub fn Tier_Agreement_Problems(
 ///
 /// Returns a message naming the source when it cannot be read or a gate call
 /// is not a literal `Tier<Capability>` key.
-pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
-
-	let Read = |Relative:&str| -> Result<String, String> {
+pub fn Tier_Agreement(Root: &std::path::Path) -> Result<Vec<String>, String> {
+	let Read = |Relative: &str| -> Result<String, String> {
 		Hosted::Scan::File::Text(&Root.join(Relative))
 			.map(|Text| Text.as_ref().to_string())
 			.map_err(|Cause| format!("{Relative}: {Cause}"))
@@ -1286,11 +1207,8 @@ pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
 
 	Ok(Tier_Agreement_Problems(
 		Registry::Capabilities(),
-
 		&Gated,
-
 		&Environment_Defaults,
-
 		&Resolver,
 	))
 }
@@ -1302,11 +1220,10 @@ pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
 ///
 /// Returns a message when the core cannot be derived or a tier source cannot
 /// be read.
-pub fn Check(Root:&std::path::Path) -> Result<Vec<String>, String> {
-
+pub fn Check(Root: &std::path::Path) -> Result<Vec<String>, String> {
 	let Core = super::Derive::Fn(Root)?;
 
-	let mut Problems:Vec<String> = Core
+	let mut Problems: Vec<String> = Core
 		.Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)

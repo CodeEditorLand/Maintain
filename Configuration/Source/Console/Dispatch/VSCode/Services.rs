@@ -11,13 +11,12 @@
 
 /// Derived VSCode services.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	crate::Console::Support::List_Services::Fn(&Path, Words.get(1).copied())?;
 
 	Ok(())

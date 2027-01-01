@@ -22,8 +22,8 @@
 
 /// How many trees one render builds at once from measured resources.
 pub fn Resolve(
-	Resources:Hosted::Execution::Worker::Resources,
-	Override:Option<u64>,
+	Resources: Hosted::Execution::Worker::Resources,
+	Override: Option<u64>,
 ) -> usize {
 	Hosted::Execution::Worker::Resolve(
 		Hosted::Execution::Worker::Workload::Cargo,

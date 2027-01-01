@@ -14,29 +14,29 @@
 #[derive(Clone)]
 pub struct Struct {
 	/// The Element's name, or `aggregate` for the workspace tree.
-	pub Name:String,
+	pub Name: String,
 
 	/// The builder's exit code; zero on success.
-	pub Code:i32,
+	pub Code: i32,
 
 	/// Captured standard output of the tree builder.
-	pub Stdout:String,
+	pub Stdout: String,
 
 	/// Captured standard error of the tree builder.
-	pub Stderr:String,
+	pub Stderr: String,
 
 	/// Cache outcome of this tree.
-	pub Cache:Hosted::Stage::Cache_Status,
+	pub Cache: Hosted::Stage::Cache_Status,
 
 	/// Why this tree was built or reused.
-	pub Why:Hosted::Stage::Why_Rebuilt,
+	pub Why: Hosted::Stage::Why_Rebuilt,
 
 	/// SHA-256 of the tree's input digest.
-	pub Input_Digest:String,
+	pub Input_Digest: String,
 
 	/// SHA-256 of the recorded doc tree output, when produced.
-	pub Output_Digest:Option<String>,
+	pub Output_Digest: Option<String>,
 
 	/// Whether this pass changed the tree.
-	pub Changed:bool,
+	pub Changed: bool,
 }

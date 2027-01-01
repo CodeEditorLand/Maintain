@@ -19,364 +19,192 @@ pub const Digest: &str =
 /// Shared baseline entry string pool.
 const STRINGS: &[&str] = &[
 	"generated-rust",
-
 	"Common.Build.Projections",
-
 	"Maintain.AssetTables",
-
 	"Maintain.Build.Mountain.Agent",
-
 	"Maintain.Build.Mountain.Commands",
-
 	"Maintain.Build.Mountain.Constants",
-
 	"Maintain.Build.Mountain.EditorModel",
-
 	"Maintain.Build.Mountain.EffectClaims",
-
 	"Maintain.Build.Mountain.Environment",
-
 	"Maintain.Build.Mountain.ExpandedRegistries",
-
 	"Maintain.Build.Mountain.Lifecycle",
-
 	"Maintain.Build.Mountain.MainThreadOwnership",
-
 	"Maintain.Build.Mountain.Registries",
-
 	"Maintain.Build.Mountain.TauriConfig",
-
 	"Maintain.Build.Mountain.TrackModel",
-
 	"Maintain.Codegen.DTO",
-
 	"Maintain.Codegen.DirectoryFence",
-
 	"Maintain.Codegen.Endpoint",
-
 	"Maintain.Codegen.EnvironmentRegistry",
-
 	"Maintain.Codegen.Identity",
-
 	"Maintain.Codegen.LanguageFeatureSurface",
-
 	"Maintain.Codegen.ObjectOwnership",
-
 	"Maintain.Codegen.Protocol",
-
 	"Maintain.Codegen.Services",
-
 	"Maintain.Codegen.Surface",
-
 	"Maintain.Codegen.Sync",
-
 	"Maintain.Codegen.TerminalRegistry",
-
 	"Maintain.Codegen.Transport",
-
 	"Maintain.Codegen.URISchemeRegistry",
-
 	"Maintain.Codegen.ValueConverters",
-
 	"Maintain.CommandWire",
-
 	"Maintain.ContributionGraph",
-
 	"Maintain.DecisionPolicy",
-
 	"Maintain.Derive.FactKeys",
-
 	"Maintain.FeatureCore",
-
 	"Maintain.LanguageAssociations",
-
 	"Maintain.Template",
-
 	"Maintain.Tools.TauriSurface",
-
 	"Rest.Fact.Upstream.Contribution",
-
 	"Rest.Fact.Upstream.VSCodeSchema",
-
 	"tools.nls",
-
 	"generated-typescript",
-
 	"Maintain.Codegen.Contract",
-
 	"Maintain.Codegen.DiagnosticRegistry",
-
 	"Maintain.Codegen.EnvironmentDescriptor",
-
 	"Maintain.Codegen.MainThreadProtocol",
-
 	"Maintain.Codegen.PathLayout",
-
 	"Maintain.Codegen.Reverse",
-
 	"Maintain.Codegen.SkyBridgeAdapters",
-
 	"Maintain.Codegen.Tier",
-
 	"Maintain.KnowledgeDCE",
-
 	"Maintain.StateAuthority",
-
 	"manifest",
-
 	"Cargo.toml",
-
 	"Element/Air/Cargo.toml",
-
 	"Element/Cache/Cargo.toml",
-
 	"Element/Cocoon/package.json",
-
 	"Element/Cocoon/tsconfig.json",
-
 	"Element/Cocoon/vitest.config.ts",
-
 	"Element/Common/Cargo.toml",
-
 	"Element/Common/package.json",
-
 	"Element/Common/tsconfig.base.json",
-
 	"Element/Common/tsconfig.json",
-
 	"Element/Echo/Cargo.toml",
-
 	"Element/Echo/package.json",
-
 	"Element/Echo/tsconfig.base.json",
-
 	"Element/Exchange/Cargo.toml",
-
 	"Element/Grove/Cargo.toml",
-
 	"Element/Maintain/Cargo.toml",
-
 	"Element/Maintain/Compile/Cargo.toml",
-
 	"Element/Maintain/Derive/Cargo.toml",
-
 	"Element/Maintain/FeatureCore/Cargo.toml",
-
 	"Element/Maintain/Generator/Cargo.toml",
-
 	"Element/Maintain/Grammar/Cargo.toml",
-
 	"Element/Maintain/Implementation/Cargo.toml",
-
 	"Element/Maintain/Intake/Cargo.toml",
-
 	"Element/Maintain/Knowledge/Cargo.toml",
-
 	"Element/Maintain/Runtime/Cargo.toml",
-
 	"Element/Mist/Cargo.toml",
-
 	"Element/Mountain/Cargo.toml",
-
 	"Element/Mountain/Lower/Cargo.toml",
-
 	"Element/Rest/Cargo.toml",
-
 	"Element/Rest/package.json",
-
 	"Element/SideCar/Cargo.toml",
-
 	"Element/Sky/astro.config.ts",
-
 	"Element/Sky/package.json",
-
 	"Element/Sky/tsconfig.json",
-
 	"Element/Sky/vitest.config.ts",
-
 	"Element/Vine/Cargo.toml",
-
 	"Element/Wind/package.json",
-
 	"Element/Wind/tsconfig.json",
-
 	"Element/Wind/vitest.config.ts",
-
 	"Element/Worker/package.json",
-
 	"Element/Worker/tsconfig.base.json",
-
 	"Maintain.Build.Mountain.Tauri",
-
 	"Maintain.Codegen.Product",
-
 	"Maintain.Conformance",
-
 	"Maintain.FeatureConformance",
-
 	"Maintain.FeatureMatrix",
-
 	"Maintain.Ownership",
-
 	"Maintain.TestBuildContract",
-
 	"Store.Freeze.Platform",
-
 	"Substrate/Composite/Cargo.toml",
-
 	"Substrate/Compositional/Cargo.toml",
-
 	"Substrate/Connective/Cargo.toml",
-
 	"Substrate/Console/Cargo.toml",
-
 	"Substrate/Constructive/Cargo.toml",
-
 	"Substrate/Eliminate/Cargo.toml",
-
 	"Substrate/Evidential/Cargo.toml",
-
 	"Substrate/Fact/Cargo.toml",
-
 	"Substrate/Factory/Cargo.toml",
-
 	"Substrate/Factory/Lexeme/Cargo.toml",
-
 	"Substrate/Hosted/Cargo.toml",
-
 	"Substrate/Identity/Cargo.toml",
-
 	"Substrate/Kernel/Cargo.toml",
-
 	"Substrate/Lexical/Cargo.toml",
-
 	"Substrate/Operational/Cargo.toml",
-
 	"Substrate/Projective/Cargo.toml",
-
 	"Substrate/Pulse/Cargo.toml",
-
 	"Substrate/Rail/Cargo.toml",
-
 	"Substrate/Reactive/Cargo.toml",
-
 	"Substrate/Reactor/Cargo.toml",
-
 	"Substrate/Spatial/Cargo.toml",
-
 	"Substrate/Store/Cargo.toml",
-
 	"Substrate/Style/Cargo.toml",
-
 	"Substrate/Syntactic/Cargo.toml",
-
 	"Substrate/Tabular/Cargo.toml",
-
 	"Substrate/TestSupport/Cargo.toml",
-
 	"package.json",
-
 	"package",
-
 	"rest/extensions",
-
 	"rest/node_modules",
-
 	"rest/out",
-
 	"database",
-
 	"SharedCache/fact-cache",
-
 	"Target/Knowledge.redb",
-
 	"Target/Knowledge/Plan/IPC.redb",
-
 	"cache",
-
 	"SharedCache/emit-cache",
-
 	"SharedCache/registry-cache",
-
 	"SharedCache/rest-build-cache",
-
 	"SharedCache/stage-cache",
 ];
 
 /// Packed column CATEGORY in row order.
 const CATEGORY: &[u16] = &[
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 41, 41, 41, 41, 41, 41,
-
 	41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41, 41,
-
 	41, 41, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52,
-
 	52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52,
-
 	52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52,
-
 	52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52,
-
 	52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 129, 129, 129, 133,
-
 	133, 133, 137, 137, 137, 137,
 ];
 
 /// Packed column ID in row order.
 const ID: &[u16] = &[
 	1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-
 	22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-
 	1, 2, 42, 15, 43, 17, 44, 18, 19, 45, 21, 46, 47, 23, 48, 25, 26, 49, 27,
-
 	28, 29, 31, 32, 34, 50, 51, 38, 40, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62,
-
 	63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81,
-
 	82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 2, 94, 15, 19, 95, 22, 30,
-
 	96, 31, 33, 97, 34, 98, 50, 35, 99, 36, 100, 37, 101, 102, 103, 104, 105,
-
 	106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
-
 	121, 122, 123, 124, 125, 126, 127, 128, 130, 131, 132, 134, 135, 136, 138,
-
 	139, 140, 141,
 ];
 
 /// Packed column BYTES in row order.
 const BYTES: &[u64] = &[
 	114742, 16139, 8114, 253227, 2434, 4601, 48426, 5090, 7620, 572, 85086,
-
 	666459, 561, 46610, 67574, 2266, 4328, 34531, 51427, 8611, 1878, 441910,
-
 	29946, 147935, 97437, 11609, 1475630, 4327, 16060, 51588, 25685, 3413,
-
 	4542, 259646, 36389, 188756, 37406, 134736, 52976, 344861, 185261, 8288,
-
 	762, 88451, 34516, 4677, 7781, 27484, 44562, 686286, 11256, 12789, 223147,
-
 	67115, 94235, 81105, 37924, 9067, 607219, 20858, 23728, 26743, 4595, 72619,
-
 	1624, 18996, 987, 377363, 30509, 3906, 1427, 1429, 1908, 1383, 2807, 1286,
-
 	2218, 376, 2215, 807, 2218, 1522, 3893, 10452, 738, 2009, 1040, 1840, 768,
-
 	1721, 873, 928, 1399, 2668, 17428, 1021, 8017, 5922, 2320, 48540, 1462,
-
 	1384, 1301, 3591, 1221, 2973, 1504, 1038, 2218, 5414, 4043, 98678, 19061,
-
 	3723, 21834, 2924, 2776, 4557, 1361, 147846, 31446, 1930585, 7273, 2105,
-
 	333427, 369149, 4906, 455660, 3789, 1210, 862, 1126, 923, 1274, 1158, 604,
-
 	693, 995, 710, 3014, 736, 1256, 926, 809, 913, 656, 650, 594, 1029, 693,
-
 	5750, 644, 2021, 1437, 680, 5474, 373234749, 358725675, 139847331,
-
 	824184832, 784994304, 73728, 118248, 1929429, 344880472, 14983552,
 ];
 
@@ -387,23 +215,18 @@ const fn Text(
 
 	Index: usize,
 ) -> &'static str {
-
 	Pool[Column[Index] as usize]
 }
 
 const fn Build_Entries() -> [(&'static str, &'static str, u64); 166] {
-
-	let mut Rows: [(&'static str, &'static str, u64); 166] =
-		[("", "", 0); 166];
+	let mut Rows: [(&'static str, &'static str, u64); 166] = [("", "", 0); 166];
 
 	let mut Index = 0usize;
 
 	while Index < 166 {
 		Rows[Index] = (
 			Text(STRINGS, CATEGORY, Index),
-
 			Text(STRINGS, ID, Index),
-
 			BYTES[Index],
 		);
 

@@ -14,7 +14,6 @@
 /// the generation ledger type-checks through the shared tsrs gate at its real
 /// path.
 pub fn Fn() -> Result<(), String> {
-
 	crate::Gate::Generation::At::TypeScript_Validity_Check_At::Fn(
 		&crate::Gate::Generation::Discover::Generation_Root::Fn()?,
 	)

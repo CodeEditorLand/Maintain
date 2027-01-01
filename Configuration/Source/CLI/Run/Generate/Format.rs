@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Only>, <DryRun>, <Check>) -> Type<()>`: the `Format` verb: Format the tree:
-//!   line endings, Markdown tables and four programs.
+//! - `Fn(<Only>, <DryRun>, <Check>) -> Type<()>`: the `Format` verb: Format the
+//!   tree: line endings, Markdown tables and four programs.
 //! - `Check=true` verifies the generated exclusion mirrors (`.prettierignore`,
 //!   `rustfmt.toml`, `.vscode/settings.json`) through
 //!   `Format::Exclusion::Project::Fn(&LandRoot, true)` and refuses with the
-//!   regeneration command when any mirror differs; it writes nothing and does not
-//!   list format targets. `DryRun` keeps its existing target-listing behavior.
+//!   regeneration command when any mirror differs; it writes nothing and does
+//!   not list format targets. `DryRun` keeps its existing target-listing
+//!   behavior.
 //!
 //! ## Limits
 //!
@@ -20,13 +21,12 @@
 
 /// Format the tree: line endings, Markdown tables and four programs.
 pub fn Fn(
-	Only:Option<Vec<::Format::Kind::FormatKindEnum>>,
+	Only: Option<Vec<::Format::Kind::FormatKindEnum>>,
 
-	DryRun:bool,
+	DryRun: bool,
 
-	Check:bool,
+	Check: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Check {
@@ -34,9 +34,13 @@ pub fn Fn(
 			.map_err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused)?;
 
 		if Stale {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(String::from(
-				"exclusion mirrors differ from the one Format::Exclusion descriptor (.prettierignore, rustfmt.toml, .vscode/settings.json): run `Maintain Format` (or `Maintain Template`) to regenerate, then `Maintain Format --Check` to confirm"
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					String::from(
+						"exclusion mirrors differ from the one Format::Exclusion descriptor (.prettierignore, rustfmt.toml, .vscode/settings.json): run `Maintain Format` (or `Maintain Template`) to regenerate, then `Maintain Format --Check` to confirm",
+					),
+				),
+			);
 		}
 
 		return Ok(());
@@ -46,5 +50,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

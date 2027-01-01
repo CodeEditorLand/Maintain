@@ -18,15 +18,13 @@
 /// `SourceSHA256`, every `FactMember` exists in its upstream schema, and no
 /// interface or bag key repeats.
 pub fn Fn() -> Result<(), String> {
-
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn();
 
-	let (Services, Schemas) =
-		::CodegenServices::Services::Facts::Fn(&LandRoot)
-			.map_err(|Each| Each.to_string())?;
+	let (Services, Schemas) = ::CodegenServices::Services::Facts::Fn(&LandRoot)
+		.map_err(|Each| Each.to_string())?;
 
 	::CodegenServices::Services::Check::Validate::Fn(
 		&Manifest, &Services, &Schemas,
@@ -37,19 +35,18 @@ pub fn Fn() -> Result<(), String> {
 			format!("services parity {}: {Each}", Manifest.Source)
 		})?;
 
-	let Declared =
-		::CodegenServices::Services::Inspect::Interfaces::Fn(&Text);
+	let Declared = ::CodegenServices::Services::Inspect::Interfaces::Fn(&Text);
 
 	let Keys = ::CodegenServices::Services::Inspect::BagKeys::Fn(&Text);
 
-	let mut Manifest_Names:bbtree::unsync::BBTreeMap<&str, usize> =
+	let mut Manifest_Names: bbtree::unsync::BBTreeMap<&str, usize> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for Row in &Manifest.Interfaces {
 		*Manifest_Names.entry(Row.Name.as_str()).or_default() += 1;
 	}
 
-	let mut File_Names:bbtree::unsync::BBTreeMap<&str, usize> =
+	let mut File_Names: bbtree::unsync::BBTreeMap<&str, usize> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for Name in &Declared {
@@ -92,14 +89,14 @@ pub fn Fn() -> Result<(), String> {
 		.find(|Each| Each.Kind == "Bag")
 		.ok_or_else(|| String::from("manifest has no bag row"))?;
 
-	let mut Bag_Manifest:bbtree::unsync::BBTreeMap<&str, usize> =
+	let mut Bag_Manifest: bbtree::unsync::BBTreeMap<&str, usize> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for Key in &Bag.BagKeys {
 		*Bag_Manifest.entry(Key.Name.as_str()).or_default() += 1;
 	}
 
-	let mut Bag_File:bbtree::unsync::BBTreeMap<&str, usize> =
+	let mut Bag_File: bbtree::unsync::BBTreeMap<&str, usize> =
 		bbtree::unsync::BBTreeMap::new();
 
 	for Key in &Keys {
@@ -141,9 +138,7 @@ pub fn Fn() -> Result<(), String> {
 		LandRoot.join(::ServiceGraph::Constants::DefaultAccessorSource);
 
 	if let Ok(Accessor_Text) = Hosted::Scan::File::Text(&Accessor) {
-		for Key in ::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text)
-
-		{
+		for Key in ::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text) {
 			if Bag_Manifest.get(Key.as_str()).copied() != Some(1) {
 				return Err(format!(
 					"CELExposeAccessor populates {Key} but the Services manifest declares no row for it"

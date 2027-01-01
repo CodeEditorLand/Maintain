@@ -1,8 +1,7 @@
 //! # Script::Build::Marker::Directory::Create: Create one directory, when it is absent.
 
 /// Create one directory, when it is absent.
-pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
-
+pub(crate) fn Fn(At: &Path, DryRun: bool) -> ErrorResultType<()> {
 	println!("marker\tcreate\t{}", At.display());
 
 	match DryRun {
@@ -14,4 +13,4 @@ pub(crate) fn Fn(At:&Path, DryRun:bool) -> ErrorResultType<()> {
 
 use std::{fs, path::Path};
 
-use ::Generator::Runtime::Error::{RuntimeErrorEnum, Result::ErrorResultType};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

@@ -12,19 +12,21 @@
 //!   - the configuration digest over the active rustdoc version and the
 //!     `_headers` policy bytes, so a toolchain or policy change invalidates it.
 //! - `MUST` return `Err` when the tree's input cannot be fingerprinted or a
-//!   verified output file cannot be read, so the caller runs the uncached check.
+//!   verified output file cannot be read, so the caller runs the uncached
+//!   check.
 //!
 //! ## Limits
 //!
-//! - Output fingerprint walks the tree's own `doc/` directory through the shared
-//!   tree-digest owner; it never touches another tree or a cargo target dir.
+//! - Output fingerprint walks the tree's own `doc/` directory through the
+//!   shared tree-digest owner; it never touches another tree or a cargo target
+//!   dir.
 
 /// Build one tree's verification cache identity.
 pub fn Fn(
-	LandRoot:&Path,
-	Target:&DocumentationScope,
-	Active:&str,
-	Wanted:&str,
+	LandRoot: &Path,
+	Target: &DocumentationScope,
+	Active: &str,
+	Wanted: &str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
 	let Input = match Target.Name.as_str() {
 		crate::Documentation::Render::Aggregate::Const => {
@@ -35,10 +37,8 @@ pub fn Fn(
 	}
 	.map_err(|Why| Why.to_string())?;
 
-	let Doc = Target
-		.Directory
-		.join(::DocumentationCore::Tree::Path)
-		.join("doc");
+	let Doc =
+		Target.Directory.join(::DocumentationCore::Tree::Path).join("doc");
 
 	let (Files_Digest, _) = Hosted::Digest::Tree::Directory(&Doc)
 		.map_err(|Why| format!("doc tree: {Why}"))?;
@@ -55,10 +55,7 @@ pub fn Fn(
 	let Configuration = Incremental::Configuration_Digest(
 		Stage,
 		&Target.Name,
-		&[
-			("rustdoc", Active),
-			("policy", Policy_Digest.as_str()),
-		],
+		&[("rustdoc", Active), ("policy", Policy_Digest.as_str())],
 	);
 
 	let Generator = Incremental::Generator_Digest(Stage, &Target.Name, &[]);

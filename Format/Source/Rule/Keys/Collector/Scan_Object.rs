@@ -10,10 +10,9 @@
 //!   shared contract.
 
 impl<'a> KeysCollector<'a> {
-
 	/// Split one brace group's tokens into `key: value` entries.
-	pub(super) fn Scan_Object(&mut self, Tokens:&proc_macro2::TokenStream) {
-		let mut Groups:Vec<Vec<TokenTree>> = vec![Vec::new()];
+	pub(super) fn Scan_Object(&mut self, Tokens: &proc_macro2::TokenStream) {
+		let mut Groups: Vec<Vec<TokenTree>> = vec![Vec::new()];
 
 		for Tree in Tokens.clone() {
 			match Tree {
@@ -31,7 +30,7 @@ impl<'a> KeysCollector<'a> {
 			}
 		}
 
-		let mut Entries:Vec<KeysEntryRow> = Vec::new();
+		let mut Entries: Vec<KeysEntryRow> = Vec::new();
 
 		for Each in Groups {
 			match Each.is_empty() {
@@ -80,12 +79,11 @@ impl<'a> KeysCollector<'a> {
 
 					None => return,
 				},
-
 				self.Source,
 			) {
 				Some((Start, End)) => {
 					Entries.push(KeysEntryRow {
-						Comment:None,
+						Comment: None,
 
 						End,
 
@@ -109,6 +107,10 @@ impl<'a> KeysCollector<'a> {
 	}
 }
 
-use Style::Keys::{Collect::Literal_Key, Object_Literal::KeysObject_Literal, Entry::KeysEntryRow};
+use Style::Keys::{
+	Collect::Literal_Key,
+	Entry::KeysEntryRow,
+	Object_Literal::KeysObject_Literal,
+};
 
 use super::KeysCollector;

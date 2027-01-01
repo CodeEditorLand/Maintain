@@ -11,11 +11,11 @@
 
 /// The Element trees, and the workspace tree when the pass covers it.
 pub fn Fn(
-	Targets:&[DocumentationScope],
+	Targets: &[DocumentationScope],
 ) -> (Vec<DocumentationScope>, Option<DocumentationScope>) {
-	let mut Elements:Vec<DocumentationScope> = Vec::new();
+	let mut Elements: Vec<DocumentationScope> = Vec::new();
 
-	let mut Alone:Option<DocumentationScope> = None;
+	let mut Alone: Option<DocumentationScope> = None;
 
 	for Each in Targets {
 		match Each.Name.as_str() {

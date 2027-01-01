@@ -30,110 +30,101 @@ use super::{
 };
 
 /// Stable domain id, also the generation-ledger generator id.
-pub const Domain_ID:&str = "Maintain.CommandWire";
+pub const Domain_ID: &str = "Maintain.CommandWire";
 
 /// Semantic version of the command-wire derivation.
-pub const Domain_Version:&str = "command-wire/1";
+pub const Domain_Version: &str = "command-wire/1";
 
 /// Producer stamped into the generated banner and the certificate.
-pub const Generator:&str = "Maintain CommandWire";
+pub const Generator: &str = "Maintain CommandWire";
 
 /// Exact regeneration command recorded in the certificate and ledger.
-pub const Regen:&str = "cargo run -q -p Maintain -- CommandWire";
+pub const Regen: &str = "cargo run -q -p Maintain -- CommandWire";
 
 /// Repository-relative path of the generated Rust module.
-pub const Rust_Path:&str =
+pub const Rust_Path: &str =
 	"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs";
 
 /// Repository-relative path of the generated certificate.
-pub const Certificate_Path:&str =
+pub const Certificate_Path: &str =
 	"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json";
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
-
 	Hosted::Provenance::Emit::Generator::New(
 		Generator,
-
 		Domain_Version,
-
 		Domain_ID,
-
 		Regen,
 	)
 }
 
 /// Static description of one rendered command table.
 struct Table_Spec {
+	Name: &'static str,
 
-	Name:&'static str,
+	Enum_Name: &'static str,
 
-	Enum_Name:&'static str,
+	Rows_Name: &'static str,
 
-	Rows_Name:&'static str,
+	Wires_Name: &'static str,
 
-	Wires_Name:&'static str,
+	Build_Name: &'static str,
 
-	Build_Name:&'static str,
+	Impl_Path: &'static str,
 
-	Impl_Path:&'static str,
+	Feature: &'static str,
 
-	Feature:&'static str,
-
-	Label:&'static str,
+	Label: &'static str,
 }
 
 /// The two command tables in canonical order (file first, then non-file).
-const Specs:[Table_Spec; 2] = [
+const Specs: [Table_Spec; 2] = [
 	Table_Spec {
+		Name: "ReactorCommands",
 
-		Name:"ReactorCommands",
+		Enum_Name: "FileCommand",
 
-		Enum_Name:"FileCommand",
+		Rows_Name: "FILE_ROWS",
 
-		Rows_Name:"FILE_ROWS",
+		Wires_Name: "FILE_WIRES",
 
-		Wires_Name:"FILE_WIRES",
+		Build_Name: "Build_File_Rows",
 
-		Build_Name:"Build_File_Rows",
+		Impl_Path: "crate::IPC::CommandRuntime::Command::File::Enum",
 
-		Impl_Path:"crate::IPC::CommandRuntime::Command::File::Enum",
+		Feature: "ReactorCommands",
 
-		Feature:"ReactorCommands",
-
-		Label:"file",
+		Label: "file",
 	},
-
 	Table_Spec {
+		Name: "ReactorDomainCommands",
 
-		Name:"ReactorDomainCommands",
+		Enum_Name: "DomainCommand",
 
-		Enum_Name:"DomainCommand",
+		Rows_Name: "DOMAIN_ROWS",
 
-		Rows_Name:"DOMAIN_ROWS",
+		Wires_Name: "DOMAIN_WIRES",
 
-		Wires_Name:"DOMAIN_WIRES",
+		Build_Name: "Build_Domain_Rows",
 
-		Build_Name:"Build_Domain_Rows",
+		Impl_Path: "crate::IPC::CommandRuntime::Command::Domain::Enum",
 
-		Impl_Path:"crate::IPC::CommandRuntime::Command::Domain::Enum",
+		Feature: "ReactorDomainCommands",
 
-		Feature:"ReactorDomainCommands",
-
-		Label:"non-file domain",
+		Label: "non-file domain",
 	},
 ];
 
 /// Module header of the generated Rust file.
-const Header:&str = include_str!("Render/Header.template");
+const Header: &str = include_str!("Render/Header.template");
 
 /// Rust string literal for one wire or variant name.
-fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
+fn Rust_Str(Text: &str) -> String { format!("{:?}", Text) }
 
 /// Render one table's wire enum, accessors, row table, const assertions and
 /// `wire()` dispatch into `Out`.
-fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
-
+fn Render_Table(Out: &mut String, Spec: &Table_Spec, Table: &Table) {
 	let Enum_Name = Spec.Enum_Name;
 
 	let Rows_Name = Spec.Rows_Name;
@@ -145,13 +136,9 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 	for Row in &Table.Rows {
 		let _ = write!(
 			Variants,
-
 			"\n\t/// `{}`\n\t#[serde(rename = {})]\n\t{},\n",
-
 			Row.Wire,
-
 			Rust_Str(&Row.Wire),
-
 			Row.Variant
 		);
 	}
@@ -170,11 +157,11 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 		let _ = write!(Wires, "\t{},\n", Rust_Str(&Row.Wire));
 	}
 
-	let mut Pool:Vec<&str> = Vec::new();
+	let mut Pool: Vec<&str> = Vec::new();
 
-	let mut Variant_Column:Vec<u16> = Vec::new();
+	let mut Variant_Column: Vec<u16> = Vec::new();
 
-	let mut Channel_Column:Vec<u16> = Vec::new();
+	let mut Channel_Column: Vec<u16> = Vec::new();
 
 	for Row in &Table.Rows {
 		Variant_Column.push(Intern(&mut Pool, &Row.Variant));
@@ -201,12 +188,9 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 
 		Wire_Arms.push_str(&::Generator::Render::Template::Fill(
 			include_str!("Render/Wire_Arm.template"),
-
 			&[
 				("PATTERN", Pattern.as_str()),
-
 				("ENUM_NAME", Enum_Name),
-
 				("VARIANT", Row.Variant.as_str()),
 			],
 		));
@@ -214,54 +198,33 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 
 	Out.push_str(&::Generator::Render::Template::Fill(
 		include_str!("Render/Table.template"),
-
 		&[
 			("LABEL", Label),
-
 			("TABLE_NAME", Spec.Name),
-
 			("FEATURE", Spec.Feature),
-
 			("IMPL_PATH", Spec.Impl_Path),
-
 			("ENUM_NAME", Enum_Name),
-
 			("ROWS_NAME", Rows_Name),
-
 			("WIRES_CONST", Spec.Wires_Name),
-
 			("WIRES", Wires.as_str()),
-
 			("BUILD_NAME", Spec.Build_Name),
-
 			("ROW_COUNT", Row_Count.as_str()),
-
 			("ROW_POOL_NAME", format!("{Rows_Name}_STRINGS").as_str()),
-
 			("ROW_VARIANT_NAME", format!("{Rows_Name}_VARIANT").as_str()),
-
 			("ROW_CHANNEL_NAME", format!("{Rows_Name}_CHANNEL").as_str()),
-
 			("ROW_STRINGS", Row_Strings.as_str()),
-
 			("ROW_VARIANT", &Column_Text(&Variant_Column)),
-
 			("ROW_CHANNEL", &Column_Text(&Channel_Column)),
-
 			("VARIANTS", Variants.as_str()),
-
 			("ALL", All.as_str()),
-
 			("COUNT", Count.as_str()),
-
 			("WIRE_ARMS", Wire_Arms.as_str()),
 		],
 	));
 }
 
 /// Intern one string into the table pool and return its `u16` index.
-fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
-
+fn Intern<'a>(Pool: &mut Vec<&'a str>, Value: &'a str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}
@@ -272,8 +235,7 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 }
 
 /// Format one `u16` column, sixteen values per line.
-fn Column_Text(Values:&[u16]) -> String {
-
+fn Column_Text(Values: &[u16]) -> String {
 	let mut Out = String::new();
 
 	for Chunk in Values.chunks(16) {
@@ -294,8 +256,7 @@ fn Column_Text(Values:&[u16]) -> String {
 }
 
 /// Render the generated Rust command-wire module.
-pub fn Rust(Output:&Output) -> String {
-
+pub fn Rust(Output: &Output) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(Header);
@@ -303,14 +264,12 @@ pub fn Rust(Output:&Output) -> String {
 	for Spec in &Specs {
 		let Some(Table) =
 			Output.Tables.iter().find(|Each| Each.Name == Spec.Name)
-
 		else {
 			continue;
 		};
 
 		Render_Table(&mut Out, Spec, Table);
 	}
-
 
 	Out.push_str(&Render_Containers());
 
@@ -324,7 +283,6 @@ pub fn Rust(Output:&Output) -> String {
 
 /// Render the canonical Container projection of both command-wire tables.
 fn Render_Containers() -> String {
-
 	r##"
 /// Canonical Container projection of the generated command-wire rows.
 pub mod Containers {
@@ -452,61 +410,53 @@ pub mod Containers {
 }
 
 /// Number of check rows at one level.
-fn Count(Output:&Output, Level:&str) -> usize {
-
+fn Count(Output: &Output, Level: &str) -> usize {
 	Output.Checks.iter().filter(|Each| Each.Level == Level).count()
 }
 
 /// Computed structural invariants of the typed tables.
-pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
-
+pub fn Invariants(Output: &Output) -> Vec<Hosted::Certificate::Invariant> {
 	use Hosted::Certificate::Invariant;
 
 	let Errors = Count(Output, "error");
 
 	let Pass = Count(Output, "pass");
 
-	let Rows:usize = Output.Tables.iter().map(|Each| Each.Row_Count).sum();
+	let Rows: usize = Output.Tables.iter().map(|Each| Each.Row_Count).sum();
 
 	let Shapes_Ok = Output.Schema == Output_Schema
 		&& Output.Tables.len() == 2
 		&& Output.Tables.iter().all(|Each| {
 			Each.Row_Count == Each.Rows.len() && !Each.Rows.is_empty()
 		})
-
 		&& Output.Tables.iter().flat_map(|Each| Each.Rows.iter()).all(|Row| {
 			!Row.Variant.is_empty()
-
 				&& !Row.Channel.is_empty()
-
 				&& !Row.Wire.is_empty()
 		});
 
 	vec![
 		Invariant {
-			ID:String::from("Schema"),
+			ID: String::from("Schema"),
 
-			Ok:Output.Schema == Output_Schema,
+			Ok: Output.Schema == Output_Schema,
 
-			Detail:Output.Schema.clone(),
+			Detail: Output.Schema.clone(),
 		},
-
 		Invariant {
-			ID:String::from("Tables"),
+			ID: String::from("Tables"),
 
-			Ok:Shapes_Ok,
+			Ok: Shapes_Ok,
 
-			Detail:format!("tables={} rows={Rows}", Output.Tables.len()),
+			Detail: format!("tables={} rows={Rows}", Output.Tables.len()),
 		},
-
 		Invariant {
-			ID:String::from("Checks"),
+			ID: String::from("Checks"),
 
-			Ok:Errors == 0,
+			Ok: Errors == 0,
 
-			Detail:format!(
+			Detail: format!(
 				"pass={Pass} errors={Errors} warnings={}",
-
 				Count(Output, "warning")
 			),
 		},
@@ -515,15 +465,14 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 /// Fill the canonical provenance fields from the typed output.
 pub fn Stamp(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 
-	Rust_Text:&str,
+	Rust_Text: &str,
 
-	Certificate:&mut Hosted::Derivation::Certificate,
+	Certificate: &mut Hosted::Derivation::Certificate,
 ) {
-
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Facts::Inputs
@@ -541,23 +490,20 @@ pub fn Stamp(
 
 	Certificate.Invariants = Invariants(Output);
 
-	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
+	let mut Metadata: BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Checks"),
-
 		serde_json::json!(Count(Output, "pass")),
 	);
 
 	Metadata.insert(
 		String::from("Errors"),
-
 		serde_json::json!(Count(Output, "error")),
 	);
 
 	Metadata.insert(
 		String::from("RowCounts"),
-
 		serde_json::json!(
 			Output
 				.Tables
@@ -574,13 +520,11 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("Schema"),
-
 		serde_json::Value::String(Output.Schema.clone()),
 	);
 
 	Metadata.insert(
 		String::from("Warnings"),
-
 		serde_json::json!(Count(Output, "warning")),
 	);
 
@@ -589,13 +533,12 @@ pub fn Stamp(
 
 /// Render the canonical `Land.Certificate/1` provenance document.
 pub fn Certificate_Text(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 
-	Rust_Text:&str,
+	Rust_Text: &str,
 ) -> String {
-
 	let Key = Hosted::Derivation::Machine::New()
 		.Key_Of::<Domain>(Input)
 		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
@@ -611,27 +554,26 @@ pub fn Certificate_Text(
 
 /// Fill the engine certificate with the same fields as the committed one.
 pub fn Stamp_Provenance(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 
-	Certificate:&mut Hosted::Derivation::Certificate,
+	Certificate: &mut Hosted::Derivation::Certificate,
 ) {
-
 	let Rust_Text = Rust(Output);
 
 	Stamp(Input, Output, &Rust_Text, Certificate);
 }
 
 /// Declared `COUNT` values of the generated wire enums, in table order.
-pub fn Declared_Counts(Text:&str) -> Vec<usize> {
-
-	let mut Out:Vec<usize> = Vec::new();
+pub fn Declared_Counts(Text: &str) -> Vec<usize> {
+	let mut Out: Vec<usize> = Vec::new();
 
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 
-		let Some(Rest) = Trimmed.strip_prefix("pub const COUNT:usize = ") else {
+		let Some(Rest) = Trimmed.strip_prefix("pub const COUNT:usize = ")
+		else {
 			continue;
 		};
 
@@ -647,12 +589,12 @@ pub fn Declared_Counts(Text:&str) -> Vec<usize> {
 	Out
 }
 
-/// Refuse a committed generated module whose declared enum counts drift from the derived tables.
-pub fn Drift(Output:&Output, Committed:&str) -> Result<(), String> {
-
+/// Refuse a committed generated module whose declared enum counts drift from
+/// the derived tables.
+pub fn Drift(Output: &Output, Committed: &str) -> Result<(), String> {
 	let Declared = Declared_Counts(Committed);
 
-	let Derived:Vec<usize> =
+	let Derived: Vec<usize> =
 		Output.Tables.iter().map(|Each| Each.Row_Count).collect();
 
 	if Declared != Derived {
@@ -666,11 +608,10 @@ pub fn Drift(Output:&Output, Committed:&str) -> Result<(), String> {
 
 /// Build the generated Rust module and certificate under `Input.Root`.
 pub fn Artifacts(
-	Input:&super::Derive::Input,
+	Input: &super::Derive::Input,
 
-	Output:&Output,
+	Output: &Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
-
 	let Rust_Text = Rust(Output);
 
 	let Certificate_Text = Certificate_Text(Input, Output, &Rust_Text);
@@ -678,13 +619,10 @@ pub fn Artifacts(
 	vec![
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Rust_Path),
-
 			Rust_Text,
 		),
-
 		Hosted::Derivation::Artifact::New(
 			Input.Root.join(Certificate_Path),
-
 			Certificate_Text,
 		),
 	]

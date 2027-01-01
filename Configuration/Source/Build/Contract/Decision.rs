@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractDecisionRow`: the resolved plan row: `Profile`, `Route`, `LandRoute`, `Mode`,
-//!   `Variant`, `Entry`, `Base`, `Shims`, `Overlays`, `BuildID`, `Release`,
-//!   `Defines` and `Externals`.
+//! - `ContractDecisionRow`: the resolved plan row: `Profile`, `Route`,
+//!   `LandRoute`, `Mode`, `Variant`, `Entry`, `Base`, `Shims`, `Overlays`,
+//!   `BuildID`, `Release`, `Defines` and `Externals`.
 //! - `Resolve(Profile, Row, Environment) -> Type<Struct>`: resolves the profile
 //!   and Route row into the one plan row. `production`/`release` profiles and
 //!   `*bundled*` profiles (plus a production `NODE_ENV` on a bundled Route row)
@@ -40,45 +40,44 @@
 /// The one resolved plan row a build runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContractDecisionRow {
-
 	/// The resolved profile name.
-	pub Profile:String,
+	pub Profile: String,
 
 	/// The Route record's route/preset name (`Bundled`, `Sidecar`, ...).
-	pub Route:String,
+	pub Route: String,
 
 	/// The Wind route id (`R1`..`R43`).
-	pub LandRoute:String,
+	pub LandRoute: String,
 
 	/// `bundled` or `modules`.
-	pub Mode:String,
+	pub Mode: String,
 
 	/// `electron`, `browser`, `workbench` or `sessions`.
-	pub Variant:String,
+	pub Variant: String,
 
 	/// The logical Rest entry name (`workbench`).
-	pub Entry:String,
+	pub Entry: String,
 
 	/// The URL base the Sky page and manifest use (`/RestBundle/<variant>/`).
-	pub Base:String,
+	pub Base: String,
 
 	/// The Rest shim names for the variant, in application order.
-	pub Shims:Vec<String>,
+	pub Shims: Vec<String>,
 
 	/// The Sky overlay names for the variant, in application order.
-	pub Overlays:Vec<String>,
+	pub Overlays: Vec<String>,
 
 	/// The deterministic plan build id (`<profile>-<digest12>`).
-	pub BuildID:String,
+	pub BuildID: String,
 
 	/// Whether this profile is a production/release build.
-	pub Release:bool,
+	pub Release: bool,
 
 	/// Build defines carried by the request.
-	pub Defines:BBTreeMap<String, String>,
+	pub Defines: BBTreeMap<String, String>,
 
 	/// Module specifiers the bundle deliberately leaves external.
-	pub Externals:Vec<String>,
+	pub Externals: Vec<String>,
 }
 
 pub mod Resolve;
@@ -94,10 +93,7 @@ pub mod Normalize_Variant;
 pub mod Variant_Plan;
 
 use bbtree::unsync::BBTreeMap;
-
-use ::Generator::Runtime::Error::{
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
 use crate::Build::Contract::Decision::{
 	Environment_Pairs::Fn as Environment_Pairs,

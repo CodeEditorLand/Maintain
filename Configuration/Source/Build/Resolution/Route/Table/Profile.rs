@@ -3,16 +3,10 @@
 /// One profile -> preset row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableProfile {
+	pub Name: String,
 
-	pub Name:String,
-
-	pub Preset:String,
+	pub Preset: String,
 }
 
-use crate::Build::Resolution::Route::{
-	Table::{
-		Preset::TablePreset as Preset,
-	},
-};
-
+use crate::Build::Resolution::Route::Table::Preset::TablePreset as Preset;
 use self::TableProfile as Profile;

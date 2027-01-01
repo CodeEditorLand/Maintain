@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Resolved>, <Target>, <Name>, <Parsed>) -> Option<Refusal::ModelRefusal>`:
-//!   decides whether one write to one entry is refused, in order: vendored
-//!   boundary, unreadable manifest, policy reject list.
+//! - `Fn(<Resolved>, <Target>, <Name>, <Parsed>) ->
+//!   Option<Refusal::ModelRefusal>`: decides whether one write to one entry is
+//!   refused, in order: vendored boundary, unreadable manifest, policy reject
+//!   list.
 //! - `MUST` refuse a manifest inside `Dependency/` unless
 //!   `dangerous.dependents` is true, before any entry is judged (mechanism:
 //!   first branch returning `Some`).
@@ -35,29 +36,28 @@ pub mod Rule;
 /// manifest that would not parse cannot be planned against at all, so the
 /// whole file is refused under the name `*`.
 pub fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Target:&ManifestManifest,
+	Target: &ManifestManifest,
 
-	Name:&str,
+	Name: &str,
 
-	Parsed:bool,
+	Parsed: bool,
 ) -> Option<Refusal::ModelRefusal> {
-
 	if Target.Dependent && !Resolved.Dangerous.Dependents {
 		return Some(Refusal::ModelRefusal {
-			File:Target.Path.clone(),
-			Name:Name.to_string(),
-			Reason:"inside Dependency/ - needs dangerous.dependents"
+			File: Target.Path.clone(),
+			Name: Name.to_string(),
+			Reason: "inside Dependency/ - needs dangerous.dependents"
 				.to_string(),
 		});
 	}
 
 	if !Parsed {
 		return Some(Refusal::ModelRefusal {
-			File:Target.Path.clone(),
-			Name:Name.to_string(),
-			Reason:crate::Update::Planning::Refuse::Rule::Unreadable::Fn(
+			File: Target.Path.clone(),
+			Name: Name.to_string(),
+			Reason: crate::Update::Planning::Refuse::Rule::Unreadable::Fn(
 				&Target.Kind,
 			)
 			.to_string(),
@@ -66,17 +66,14 @@ pub fn Fn(
 
 	if !crate::Update::Planning::Refuse::Rule::Permits::Fn(
 		Resolved,
-
 		&Target.Kind,
-
 		Name,
 	) {
 		return Some(Refusal::ModelRefusal {
-			File:Target.Path.clone(),
-			Name:Name.to_string(),
-			Reason:format!(
+			File: Target.Path.clone(),
+			Name: Name.to_string(),
+			Reason: format!(
 				"rejected by {}",
-
 				crate::Update::Planning::Refuse::Rule::Rejected::Fn(
 					&Target.Kind
 				)
@@ -89,6 +86,4 @@ pub fn Fn(
 
 use ::Manifest::{Kind, ManifestManifest};
 
-use crate::{
-	Update::Planning::Plan::Model::Refusal,
-};
+use crate::Update::Planning::Plan::Model::Refusal;

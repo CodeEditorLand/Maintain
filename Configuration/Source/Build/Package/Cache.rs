@@ -13,16 +13,17 @@
 //! - `Cross_Owner_Prefixes` / `Cross_Owner_Changed(Changed) -> bool`: the
 //!   product (`Element/Sky/Public/product.json`), profile/plan/configuration
 //!   (`Build/Resolution`, `Configuration`, `.config/land`), package
-//!   source/generator (`Build/Package`, `Build/Contract`, `Element/Mountain/Cargo.toml`,
-//!   `Element/SideCar/Cache.json`) and output (`built`) paths whose changes
-//!   invalidate every package cache entry; unrelated paths return false.
+//!   source/generator (`Build/Package`, `Build/Contract`,
+//!   `Element/Mountain/Cargo.toml`, `Element/SideCar/Cache.json`) and output
+//!   (`built`) paths whose changes invalidate every package cache entry;
+//!   unrelated paths return false.
 //! - `Prune(Root, Keep, Max_Entries)` / `Prune_With_Dead(.., Extra)`: one
 //!   bounded collection pass over the package namespaces: corrupt/undecodable
 //!   or shape-invalid markers (schema/output-digest/stage/output-shape
 //!   mismatch), markers whose referenced object is corrupt, markers outside
-//!   `Keep` (active package roots), markers whose package output root is gone or
-//!   whose `BUILD.json`/`SHA256SUMS.txt` bytes no longer match their recorded
-//!   digests, owner-supplied `Extra` dead rows and oldest entries over
+//!   `Keep` (active package roots), markers whose package output root is gone
+//!   or whose `BUILD.json`/`SHA256SUMS.txt` bytes no longer match their
+//!   recorded digests, owner-supplied `Extra` dead rows and oldest entries over
 //!   `Max_Entries` (`0` = no cap) are evicted; valid unselected markers are
 //!   kept. Corrupt envelope files are removed by the shared manager collection
 //!   and counted. Returns `Prune_Report` and emits one
@@ -65,101 +66,80 @@
 //!   predicate, `Keep`/cap ordering and package telemetry.
 
 /// Cache namespace of the package copy stage (`Maintain.Package.Copy`).
-pub const Copy_Namespace:&str = "maintain-package-copy";
+pub const Copy_Namespace: &str = "maintain-package-copy";
 
 /// Cache namespace of the full package stage (`Maintain.Package.Stage`).
-pub const Stage_Namespace:&str = "maintain-package-stage";
+pub const Stage_Namespace: &str = "maintain-package-stage";
 
 /// Every cache namespace owned by the package stage.
-pub const Namespaces:&[&str] = &[Copy_Namespace, Stage_Namespace];
+pub const Namespaces: &[&str] = &[Copy_Namespace, Stage_Namespace];
 
 /// Default bounded package cache entry cap used by prune/maintain callers.
-pub const Maximum_Entries:usize = 256;
+pub const Maximum_Entries: usize = 256;
 
 /// Cross-owner paths whose changes invalidate every package cache entry.
-pub const Cross_Owner_Prefixes:&[&str] = &[
+pub const Cross_Owner_Prefixes: &[&str] = &[
 	"Element/Sky/Public/product.json",
-
 	"Element/Maintain/Configuration/Source/Build/Resolution",
-
 	"Element/Maintain/Configuration/Source/Build/Resolution.rs",
-
 	"Element/Maintain/Configuration/Source/Build/Package",
-
 	"Element/Maintain/Configuration/Source/Build/Contract",
-
 	"Element/Maintain/Configuration/Source/Configuration",
-
 	"Element/Maintain/Configuration/Source/Configuration.rs",
-
 	"Element/Maintain/ConfigurationCore/Source",
-
 	"Element/Maintain/ConfigurationCore/Cargo.toml",
-
 	"Element/Maintain/BuildTarget/Source",
-
 	"Element/Maintain/BuildTarget/Cargo.toml",
-
 	"Element/Mountain/Cargo.toml",
-
 	"Element/SideCar/Cache.json",
-
 	".config/land",
-
 	"built",
 ];
 
 /// Counts and reclaimed bytes of one bounded package-cache prune pass.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(
+	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct Prune_Report {
-
 	/// Package cache entries inspected (payload-corrupt entries included).
-	pub Scanned:u64,
+	pub Scanned: u64,
 
 	/// Valid package cache entries kept.
-	pub Kept:u64,
+	pub Kept: u64,
 
-	/// Valid stale entries selected for eviction (Keep, Extra, stale output, cap).
-	pub Pruned:u64,
+	/// Valid stale entries selected for eviction (Keep, Extra, stale output,
+	/// cap).
+	pub Pruned: u64,
 
 	/// Corrupt/invalid markers or envelope files removed.
-	pub Corrupt:u64,
+	pub Corrupt: u64,
 
 	/// Intended evictions refused by leases, locks or filesystem failures.
-	pub Failed:u64,
+	pub Failed: u64,
 
 	/// Unreferenced content objects and directory manifests swept by the pass.
-	pub Objects_Removed:u64,
+	pub Objects_Removed: u64,
 
 	/// Cache entry bytes reclaimed by the pass.
-	pub Reclaimed_Bytes:u64,
+	pub Reclaimed_Bytes: u64,
 
 	/// Cross-owner invalidation entries evicted since the previous prune pass.
 	#[serde(default)]
-	pub Invalidated:u64,
+	pub Invalidated: u64,
 }
 
 impl Prune_Report {
-
 	/// One-line deterministic summary.
 	pub fn Summary(&self) -> String {
 		format!(
 			"package-cache-prune scanned={} kept={} pruned={} corrupt={} failed={} objects-removed={} reclaimed-bytes={} invalidated={}",
-
 			self.Scanned,
-
 			self.Kept,
-
 			self.Pruned,
-
 			self.Corrupt,
-
 			self.Failed,
-
 			self.Objects_Removed,
-
 			self.Reclaimed_Bytes,
-
 			self.Invalidated
 		)
 	}
@@ -180,14 +160,13 @@ impl Prune_Report {
 	}
 }
 
-static PENDING_INVALIDATED:std::sync::atomic::AtomicU64 =
+static PENDING_INVALIDATED: std::sync::atomic::AtomicU64 =
 	std::sync::atomic::AtomicU64::new(0);
 
-static LAST_PRUNE:std::sync::Mutex<Option<Prune_Report>> =
+static LAST_PRUNE: std::sync::Mutex<Option<Prune_Report>> =
 	std::sync::Mutex::new(None);
 
-fn Normalize_Changed(Text:&str) -> String {
-
+fn Normalize_Changed(Text: &str) -> String {
 	let mut Out = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Out.starts_with("./") {
@@ -199,29 +178,24 @@ fn Normalize_Changed(Text:&str) -> String {
 
 /// Whether any changed path is a package profile/config/product/source/output
 /// cross-owner input whose change invalidates every package cache entry.
-pub fn Cross_Owner_Changed(Changed:&[String]) -> bool {
-
+pub fn Cross_Owner_Changed(Changed: &[String]) -> bool {
 	Changed.iter().any(|Each| {
 		let File = Normalize_Changed(Each);
 
 		!File.is_empty()
-
 			&& Cross_Owner_Prefixes.iter().any(|Prefix| {
 				File == *Prefix
 					|| File.starts_with(&format!("{Prefix}/"))
-
 					|| Prefix.starts_with(&format!("{File}/"))
 			})
 	})
 }
 
-fn Is_Package_Namespace(Namespace:&str) -> bool {
-
+fn Is_Package_Namespace(Namespace: &str) -> bool {
 	Namespaces.iter().any(|Each| *Each == Namespace)
 }
 
-fn Normalize_Path(Root:&Path, Text:&str) -> String {
-
+fn Normalize_Path(Root: &Path, Text: &str) -> String {
 	let mut Raw = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Raw.starts_with("./") {
@@ -243,26 +217,27 @@ fn Normalize_Path(Root:&Path, Text:&str) -> String {
 
 /// Validated package marker shape with its package root and output paths.
 enum Shape {
-
-	Copy { Package_Root:PathBuf, App:PathBuf },
+	Copy {
+		Package_Root: PathBuf,
+		App: PathBuf,
+	},
 
 	Stage {
-		Package_Root:PathBuf,
+		Package_Root: PathBuf,
 
-		App:PathBuf,
+		App: PathBuf,
 
-		Manifest:PathBuf,
+		Manifest: PathBuf,
 
-		Sums:PathBuf,
+		Sums: PathBuf,
 
-		Manifest_Digest:String,
+		Manifest_Digest: String,
 
-		Sums_Digest:String,
+		Sums_Digest: String,
 	},
 }
 
 impl Shape {
-
 	fn Package_Root(&self) -> &Path {
 		match self {
 			Shape::Copy { Package_Root, .. } => Package_Root,
@@ -306,17 +281,13 @@ impl Shape {
 }
 
 fn Marker_Shape(
-	Namespace:&str,
+	Namespace: &str,
 
-	Marker:&Hosted::Stage::Cache::Marker,
+	Marker: &Hosted::Stage::Cache::Marker,
 ) -> Option<Shape> {
-
 	if Marker.Generator.is_empty()
-
 		|| Marker.Input_Digest.is_empty()
-
 		|| Marker.Configuration_Digest.is_empty()
-
 	{
 		return None;
 	}
@@ -325,14 +296,15 @@ fn Marker_Shape(
 		.Outputs
 		.iter()
 		.any(|Each| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest))
-
 	{
 		return None;
 	}
 
 	match Namespace {
 		Copy_Namespace => {
-			if Marker.Stage != "Maintain.Package.Copy" || Marker.Outputs.len() != 1 {
+			if Marker.Stage != "Maintain.Package.Copy"
+				|| Marker.Outputs.len() != 1
+			{
 				return None;
 			}
 
@@ -352,15 +324,17 @@ fn Marker_Shape(
 		},
 
 		Stage_Namespace => {
-			if Marker.Stage != "Maintain.Package.Stage" || Marker.Outputs.len() != 3 {
+			if Marker.Stage != "Maintain.Package.Stage"
+				|| Marker.Outputs.len() != 3
+			{
 				return None;
 			}
 
-			let mut Manifest:Option<(PathBuf, String)> = None;
+			let mut Manifest: Option<(PathBuf, String)> = None;
 
-			let mut Sums:Option<(PathBuf, String)> = None;
+			let mut Sums: Option<(PathBuf, String)> = None;
 
-			let mut App:Option<PathBuf> = None;
+			let mut App: Option<PathBuf> = None;
 
 			for Each in &Marker.Outputs {
 				let At = PathBuf::from(&Each.At);
@@ -403,9 +377,7 @@ fn Marker_Shape(
 			let Package_Root = Manifest.parent()?.to_path_buf();
 
 			if Package_Root.as_os_str().is_empty()
-
 				|| Sums.parent() != Some(Package_Root.as_path())
-
 			{
 				return None;
 			}
@@ -413,9 +385,7 @@ fn Marker_Shape(
 			let Expected_App = Package_Root.join("app");
 
 			if Hosted::Path::Slash::Fn(&Expected_App.to_string_lossy())
-
 				!= Hosted::Path::Slash::Fn(&App.to_string_lossy())
-
 			{
 				return None;
 			}
@@ -435,19 +405,21 @@ fn Marker_Shape(
 }
 
 fn Has_Corrupt_Object(
-	Manager:&Hosted::Cache::Manager::Manager,
+	Manager: &Hosted::Cache::Manager::Manager,
 
-	Marker:&Hosted::Stage::Cache::Marker,
+	Marker: &Hosted::Stage::Cache::Marker,
 ) -> bool {
-
 	for Each in &Marker.Outputs {
-		let Some(Path) = Hosted::Stage::Cache::Object_Path(Manager, &Each.Digest)
-
+		let Some(Path) =
+			Hosted::Stage::Cache::Object_Path(Manager, &Each.Digest)
 		else {
 			continue;
 		};
 
-		if Path.is_file() && Hosted::Stage::Cache::Read_Object(Manager, &Each.Digest).is_none() {
+		if Path.is_file()
+			&& Hosted::Stage::Cache::Read_Object(Manager, &Each.Digest)
+				.is_none()
+		{
 			return true;
 		}
 	}
@@ -460,13 +432,12 @@ fn Has_Corrupt_Object(
 /// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
 /// the default report without scanning or evicting entries.
 pub fn Prune(
-	Root:&Path,
+	Root: &Path,
 
-	Keep:Option<&[String]>,
+	Keep: Option<&[String]>,
 
-	Max_Entries:usize,
+	Max_Entries: usize,
 ) -> Prune_Report {
-
 	Prune_With_Dead(Root, Keep, Max_Entries, None)
 }
 
@@ -475,15 +446,14 @@ pub fn Prune(
 /// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
 /// the default report without scanning or evicting entries.
 pub fn Prune_With_Dead(
-	Root:&Path,
+	Root: &Path,
 
-	Keep:Option<&[String]>,
+	Keep: Option<&[String]>,
 
-	Max_Entries:usize,
+	Max_Entries: usize,
 
-	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
+	Extra: Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
 ) -> Prune_Report {
-
 	if crate::Validate::Incremental::Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -495,7 +465,7 @@ pub fn Prune_With_Dead(
 
 		let Before = Manager.Stats();
 
-		let Active:Option<BBTreeSet<String>> = Keep.map(|Paths| {
+		let Active: Option<BBTreeSet<String>> = Keep.map(|Paths| {
 			Paths.iter().map(|Each| Normalize_Path(Root, Each)).collect()
 		});
 
@@ -505,10 +475,11 @@ pub fn Prune_With_Dead(
 
 		let mut Corrupt = 0u64;
 
-		let mut Victims:BBTreeSet<(String, String, String, String)> =
+		let mut Victims: BBTreeSet<(String, String, String, String)> =
 			BBTreeSet::new();
 
-		let mut Survivors:Vec<(u64, String, String, String, String)> = Vec::new();
+		let mut Survivors: Vec<(u64, String, String, String, String)> =
+			Vec::new();
 
 		for Entry in Manager.Entries() {
 			if !Is_Package_Namespace(&Entry.Namespace) {
@@ -517,11 +488,8 @@ pub fn Prune_With_Dead(
 
 			let Identity = (
 				Entry.Namespace.clone(),
-
 				Entry.Name.clone(),
-
 				Entry.Producer.clone(),
-
 				Entry.Source.clone(),
 			);
 
@@ -531,12 +499,12 @@ pub fn Prune_With_Dead(
 
 			let Marker = match Decoded {
 				Ok(Marker)
-
 					if Marker.Schema == Hosted::Stage::Cache::Schema
 						&& !Marker.Outputs.is_empty()
-
 						&& Marker.Output_Digest
-							== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs) =>
+							== Hosted::Stage::Cache::Digest_Outputs(
+								&Marker.Outputs,
+							) =>
 				{
 					Marker
 				},
@@ -580,11 +548,8 @@ pub fn Prune_With_Dead(
 				continue;
 			}
 
-			let Package_Root = Normalize_Path(
-				Root,
-
-				&Shape.Package_Root().to_string_lossy(),
-			);
+			let Package_Root =
+				Normalize_Path(Root, &Shape.Package_Root().to_string_lossy());
 
 			if let Some(Active) = &Active {
 				if !Active.contains(&Package_Root) {
@@ -606,13 +571,9 @@ pub fn Prune_With_Dead(
 
 			Survivors.push((
 				Entry.Updated,
-
 				Entry.Namespace.clone(),
-
 				Entry.Name.clone(),
-
 				Entry.Producer.clone(),
-
 				Entry.Source.clone(),
 			));
 		}
@@ -624,7 +585,6 @@ pub fn Prune_With_Dead(
 
 			for (_, Namespace, Name, Producer, Source) in
 				Survivors.into_iter().take(Excess)
-
 			{
 				Pruned += 1;
 
@@ -632,14 +592,11 @@ pub fn Prune_With_Dead(
 			}
 		}
 
-		let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+		let Dead = |Entry: &Hosted::Cache::Entry::Entry| {
 			Victims.contains(&(
 				Entry.Namespace.clone(),
-
 				Entry.Name.clone(),
-
 				Entry.Producer.clone(),
-
 				Entry.Source.clone(),
 			))
 		};
@@ -651,13 +608,14 @@ pub fn Prune_With_Dead(
 
 		let Corrupt = Corrupt + Collected.Corrupt_Removed;
 
-		let Kept = Scanned.saturating_sub(Pruned + (Corrupt - Collected.Corrupt_Removed));
+		let Kept = Scanned
+			.saturating_sub(Pruned + (Corrupt - Collected.Corrupt_Removed));
 
 		let Reclaimed_Bytes =
 			Before.Bytes.saturating_sub(Collected.Snapshot.Bytes);
 
-		let Invalidated = PENDING_INVALIDATED
-			.swap(0, std::sync::atomic::Ordering::Relaxed);
+		let Invalidated =
+			PENDING_INVALIDATED.swap(0, std::sync::atomic::Ordering::Relaxed);
 
 		Prune_Report {
 			Scanned,
@@ -665,7 +623,7 @@ pub fn Prune_With_Dead(
 			Pruned,
 			Corrupt,
 			Failed,
-			Objects_Removed:Collected.Objects_Removed,
+			Objects_Removed: Collected.Objects_Removed,
 			Reclaimed_Bytes,
 			Invalidated,
 		}
@@ -677,7 +635,6 @@ pub fn Prune_With_Dead(
 
 	let mut Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
-
 		Hosted::Stage::Why_Rebuilt::Always_Run,
 	)
 	.With_Success(Report.Failed == 0)
@@ -695,15 +652,10 @@ pub fn Prune_With_Dead(
 
 	let Output = Hosted::Stage::Digest_Parts(&[
 		"land.package-cache-prune/1",
-
 		Scanned.as_str(),
-
 		Kept.as_str(),
-
 		Pruned.as_str(),
-
 		Corrupt.as_str(),
-
 		Failed.as_str(),
 	]);
 
@@ -711,11 +663,8 @@ pub fn Prune_With_Dead(
 
 	::Generator::Stage::Record(
 		"Maintain.Package.CachePrune",
-
 		"Element/Maintain/Configuration/Source/Build/Package/Cache.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -727,8 +676,7 @@ pub fn Prune_With_Dead(
 /// Full/Release bypass scope clears only the process-local `Last_Prune`
 /// snapshot (pending invalidation counts stay intact) and returns 0 without
 /// removing entries.
-pub fn Invalidate(Root:&Path) -> usize {
-
+pub fn Invalidate(Root: &Path) -> usize {
 	if crate::Validate::Incremental::Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -737,14 +685,15 @@ pub fn Invalidate(Root:&Path) -> usize {
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+	let Dead = |Entry: &Hosted::Cache::Entry::Entry| {
 		Is_Package_Namespace(&Entry.Namespace)
 	};
 
 	let Removed =
 		Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead;
 
-	PENDING_INVALIDATED.fetch_add(Removed, std::sync::atomic::Ordering::Relaxed);
+	PENDING_INVALIDATED
+		.fetch_add(Removed, std::sync::atomic::Ordering::Relaxed);
 
 	Removed as usize
 }
@@ -754,8 +703,7 @@ pub fn Invalidate(Root:&Path) -> usize {
 /// Full/Release bypass scope clears only the process-local `Last_Prune`
 /// snapshot (pending invalidation counts stay intact) and returns 0 without
 /// removing entries.
-pub fn Invalidate_Cross_Owner(Root:&Path, Changed:&[String]) -> usize {
-
+pub fn Invalidate_Cross_Owner(Root: &Path, Changed: &[String]) -> usize {
 	if crate::Validate::Incremental::Bypass_Active() {
 		Clear_Last_Prune();
 
@@ -773,8 +721,7 @@ pub fn Invalidate_Cross_Owner(Root:&Path, Changed:&[String]) -> usize {
 /// bounded prune; `DryRun` is a no-op, and an active Full/Release bypass scope
 /// clears only the process-local `Last_Prune` snapshot (pending invalidation
 /// counts stay intact) and returns the default report without removing entries.
-pub fn Maintain(Root:&Path, Changed:&[String], DryRun:bool) -> Prune_Report {
-
+pub fn Maintain(Root: &Path, Changed: &[String], DryRun: bool) -> Prune_Report {
 	if DryRun {
 		return Prune_Report::default();
 	}
@@ -793,13 +740,11 @@ pub fn Maintain(Root:&Path, Changed:&[String], DryRun:bool) -> Prune_Report {
 /// Last completed package cache prune report in this process (telemetry
 /// snapshot for `Performance::Metrics`; no second cache or store).
 pub fn Last_Prune() -> Option<Prune_Report> {
-
 	LAST_PRUNE.lock().ok().and_then(|Guard| Guard.clone())
 }
 
 /// Pending cross-owner invalidation count not yet folded into a prune report.
 pub fn Last_Invalidated() -> u64 {
-
 	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
@@ -807,7 +752,6 @@ pub fn Last_Invalidated() -> u64 {
 /// invalidation counts intact) so a caller can tell whether its own invocation
 /// produced a fresh package prune report.
 pub fn Clear_Last_Prune() {
-
 	if let Ok(mut Guard) = LAST_PRUNE.lock() {
 		*Guard = None;
 	}
@@ -815,15 +759,11 @@ pub fn Clear_Last_Prune() {
 
 /// Reset process-local prune/invalidation snapshots for test isolation.
 pub fn Reset_Prune_State() {
-
 	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
 
 	Clear_Last_Prune();
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;

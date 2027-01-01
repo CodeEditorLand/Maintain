@@ -26,37 +26,33 @@ use Hosted::Derivation::{
 	Error,
 	Fingerprint,
 };
+use ::ContributionGraph::{Facts, Model::Graph};
 
 use super::{Compute, Liveness, Render};
-
-use ::ContributionGraph::{Facts, Model::Graph};
 
 /// Input of the contribution graph domain.
 #[derive(Clone, Debug, Default)]
 pub struct Input {
-
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 }
 
 impl Input {
-
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root: impl Into<PathBuf>) -> Self { Input { Root: Root.into() } }
 }
 
 /// The contribution graph derivation domain.
 pub struct Domain;
 
 impl DeriveDomain for Domain {
-
 	type Input = Input;
 
 	type Output = Graph;
 
-	const ID:&'static str = Render::Domain_ID;
+	const ID: &'static str = Render::Domain_ID;
 
-	const VERSION:&'static str = Render::Domain_Version;
+	const VERSION: &'static str = Render::Domain_Version;
 
-	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+	fn Fingerprint(Input: &Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
 		let Profiles = Liveness::Profiles();
@@ -64,12 +60,11 @@ impl DeriveDomain for Domain {
 		let Profile_Bytes = serde_json::to_vec(&Profiles).map_err(|Why| {
 			Error::Fn(
 				Self::ID,
-
 				format!("contribution profile fingerprint: {Why}"),
 			)
 		})?;
 
-		let mut Parts:Vec<Part> = Vec::with_capacity(
+		let mut Parts: Vec<Part> = Vec::with_capacity(
 			Facts::FactPaths.len() + Facts::Store_Tables.len() + 1,
 		);
 
@@ -88,19 +83,16 @@ impl DeriveDomain for Domain {
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
 			Self::ID,
-
 			Self::VERSION,
-
 			&Input.Root.to_string_lossy(),
-
 			&Parts,
 		)
 	}
 
 	fn Derive(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Context:&Context<'_>,
+		Context: &Context<'_>,
 	) -> Result<Self::Output, Error> {
 		let Facts =
 			Facts::Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
@@ -118,11 +110,8 @@ impl DeriveDomain for Domain {
 
 					_ => Hosted::Derivation::Severity::Note,
 				},
-
 				Each.Code.as_str(),
-
 				Each.Message.as_str(),
-
 				Each.Subject.as_deref(),
 			);
 		}
@@ -131,24 +120,24 @@ impl DeriveDomain for Domain {
 	}
 
 	fn Provenance(
-		Input:&Self::Input,
+		Input: &Self::Input,
 
-		Output:&Self::Output,
+		Output: &Self::Output,
 
-		Certificate:&mut Hosted::Derivation::Certificate,
+		Certificate: &mut Hosted::Derivation::Certificate,
 	) {
 		Render::Stamp_Provenance(Input, Output, Certificate);
 	}
 
-	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+	fn Encode(Output: &Self::Output) -> Option<Vec<u8>> {
 		serde_json::to_vec(Output).ok()
 	}
 
-	fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+	fn Decode(Bytes: &[u8]) -> Option<Self::Output> {
 		serde_json::from_slice(Bytes).ok()
 	}
 
-	fn Artifacts(Input:&Self::Input, Output:&Self::Output) -> Vec<Artifact> {
+	fn Artifacts(Input: &Self::Input, Output: &Self::Output) -> Vec<Artifact> {
 		Render::Artifacts(Input, Output)
 	}
 }
@@ -156,16 +145,16 @@ impl DeriveDomain for Domain {
 /// Derive the graph through the shared catalog machine without writing
 /// artifacts. The shared machine carries the facts prelude, so Rest facts are
 /// refreshed before the key is computed and memoization survives across calls.
-pub fn Derive(Root:&Path) -> Result<Hosted::Derivation::Outcome<Graph>, Error> {
-
+pub fn Derive(
+	Root: &Path,
+) -> Result<Hosted::Derivation::Outcome<Graph>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
 
 /// Derive the graph through the shared catalog machine and write changed
 /// artifacts write-if-changed.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Graph>, Error> {
-
+pub fn Emit(Root: &Path) -> Result<Hosted::Derivation::Emission<Graph>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

@@ -23,32 +23,29 @@
 pub mod Plan;
 
 /// Render one plan as the lines the verb prints.
-pub fn Fn(Plan:&PlanningPlanRow) {
-
+pub fn Fn(Plan: &PlanningPlanRow) {
 	println!("{}", Plan.Summary);
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::ModelActionEnum::Command { Ecosystem, Label, CWD, .. } => {
+			Action::ModelActionEnum::Command {
+				Ecosystem, Label, CWD, ..
+			} => {
 				println!(
 					"  {}\tcommand\t{}\t{}",
-
 					crate::Update::Execution::Show::Plan::Word::Fn(Ecosystem),
-
 					Label,
-
 					CWD.display()
 				)
 			},
 
-			Action::ModelActionEnum::Write { Ecosystem, Label, File, .. } => {
+			Action::ModelActionEnum::Write {
+				Ecosystem, Label, File, ..
+			} => {
 				println!(
 					"  {}\twrite\t{}\t{}",
-
 					crate::Update::Execution::Show::Plan::Word::Fn(Ecosystem),
-
 					Label,
-
 					File.display()
 				)
 			},
@@ -58,11 +55,8 @@ pub fn Fn(Plan:&PlanningPlanRow) {
 	for Each in &Plan.Refusals {
 		println!(
 			"  refuse\t{}\t{}\t{}",
-
 			Each.Name,
-
 			Each.Reason,
-
 			Each.File.display()
 		);
 	}
@@ -74,6 +68,4 @@ pub fn Fn(Plan:&PlanningPlanRow) {
 
 use ::Manifest::Kind;
 
-use crate::{
-	Update::Planning::Plan::{Model::Action, PlanningPlanRow},
-};
+use crate::Update::Planning::Plan::{Model::Action, PlanningPlanRow};

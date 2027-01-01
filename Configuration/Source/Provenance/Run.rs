@@ -21,8 +21,8 @@
 //! - `Outcome` exposes the typed manifest, its rendered text, the shared
 //!   Deriver's `Key`, `Input_Key` and `Certificate` so callers never parse a
 //!   projection; `Outcome.Shards` carries the per-shard verification results
-//!   (`Provenance::Shard::Verify`) on a check run so callers and reports surface
-//!   them beside the findings.
+//!   (`Provenance::Shard::Verify`) on a check run so callers and reports
+//!   surface them beside the findings.
 //! - `Prune_Outcomes(Root)`: one bounded `Prune_With_Dead_Except` pass over the
 //!   provenance verification namespaces (`maintain-provenance-shard`,
 //!   `maintain-provenance-check`, `maintain-provenance-certificate`): active
@@ -40,7 +40,6 @@
 use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::Certificate;
-
 use ::Generator::Provenance::Model::Manifest::ModelManifest as Manifest;
 
 use super::Check::Finding;
@@ -48,69 +47,62 @@ use super::Check::Finding;
 /// One provenance run result.
 #[derive(Debug, Clone)]
 pub struct Outcome {
-
 	/// Land repository root.
-	pub Root:PathBuf,
+	pub Root: PathBuf,
 
 	/// Typed manifest value.
-	pub Manifest:Manifest,
+	pub Manifest: Manifest,
 
 	/// Rendered manifest text.
-	pub Text:String,
+	pub Text: String,
 
 	/// Whether the write run changed the manifest on disk.
-	pub Changed:bool,
+	pub Changed: bool,
 
 	/// Findings from the check run; empty after a write run.
-	pub Findings:Vec<Finding>,
+	pub Findings: Vec<Finding>,
 
 	/// Final shared-Deriver key.
-	pub Key:String,
+	pub Key: String,
 
 	/// Base shared-Deriver input key.
-	pub Input_Key:String,
+	pub Input_Key: String,
 
 	/// Shared-Deriver certificate for this run.
-	pub Certificate:Certificate,
+	pub Certificate: Certificate,
 
 	/// Whether this was a check run.
-	pub Check:bool,
+	pub Check: bool,
 
 	/// Per-shard verification results from `Provenance::Shard::Verify` on a
 	/// check run (empty on a write run and when the store file is absent).
-	pub Shards:Vec<super::Shard::Shard_Result>,
+	pub Shards: Vec<super::Shard::Shard_Result>,
 }
 
-fn Groups(Manifest:&Manifest) -> usize {
-
+fn Groups(Manifest: &Manifest) -> usize {
 	Manifest.Generators.len() + Manifest.Artifacts.len()
 }
 
 /// Stage-cache namespace of the provenance write stage.
-pub const Stage_Namespace:&str = "maintain-provenance";
+pub const Stage_Namespace: &str = "maintain-provenance";
 
 /// Stage-cache slot name of the provenance write stage.
-pub const Stage_Name:&str = "write";
+pub const Stage_Name: &str = "write";
 
 /// Declared section outputs of the provenance write stage.
-pub const Stage_Outputs:&[&str] =
+pub const Stage_Outputs: &[&str] =
 	&[Contract::Manifest_Relative, Contract::Ledger_Relative];
 
 /// Generator identity of the provenance write stage.
 pub fn Stage_Generator() -> String {
-
 	format!("{}@{}", Contract::Domain_ID, Contract::Domain_Version)
 }
 
 type Run_Result = (
 	Result<Outcome, String>,
-
 	Hosted::Stage::Cache_Status,
-
 	Hosted::Stage::Why_Rebuilt,
-
 	Option<String>,
-
 	Option<String>,
 );
 
@@ -131,8 +123,7 @@ type Run_Result = (
 /// `Validate::Incremental` pass-outcome ledger when the fresh base key, stored
 /// manifest digest and authority/checker identity match a prior pass with no
 /// findings, and a passing check records that outcome in the same ledger.
-pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
-
+pub fn Fn(Root: &Path, Check: bool) -> Result<Outcome, String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| Run_Inner(Root, Check));
 
@@ -155,7 +146,6 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 		Err(_) => {
 			let mut Detail = Hosted::Stage::Detail::New(
 				Cache,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
 			.With_Success(false);
@@ -178,11 +168,8 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 			false => "Maintain.Provenance",
 		},
-
 		"Element/Maintain/Configuration/Source/Provenance/Run.rs",
-
 		Measured,
-
 		Detail,
 	);
 
@@ -202,8 +189,7 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 /// verification namespaces are left to their owning callers. An active
 /// Full/Release bypass scope is a no-op: any prior process snapshot is cleared
 /// (pending invalidation counts stay intact) and no row is pruned.
-pub fn Prune_Outcomes(Root:&Path) {
-
+pub fn Prune_Outcomes(Root: &Path) {
 	if crate::Validate::Incremental::Bypass_Active() {
 		crate::Validate::Incremental::Clear_Last_Prune();
 
@@ -214,7 +200,7 @@ pub fn Prune_Outcomes(Root:&Path) {
 
 	let Check_Name = String::from("check");
 
-	let Certificate_Names:Vec<String> = crate::Registry::Ledger::Fn()
+	let Certificate_Names: Vec<String> = crate::Registry::Ledger::Fn()
 		.Generators
 		.iter()
 		.filter(|Each| !Each.Certificate.is_empty())
@@ -234,11 +220,12 @@ pub fn Prune_Outcomes(Root:&Path) {
 		"Maintain.Provenance.Check",
 	);
 
-	let Certificate_Namespace = crate::Validate::Incremental::Namespace_For_Stage(
-		"Maintain.Provenance.Certificate",
-	);
+	let Certificate_Namespace =
+		crate::Validate::Incremental::Namespace_For_Stage(
+			"Maintain.Provenance.Certificate",
+		);
 
-	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+	let Extra = |Entry: &Hosted::Cache::Entry::Entry| {
 		if Entry.Namespace.as_str() == Shard_Namespace.as_str() {
 			return crate::Provenance::Shard::Removed(&Entry.Name, &Shards);
 		}
@@ -256,38 +243,33 @@ pub fn Prune_Outcomes(Root:&Path) {
 		false
 	};
 
-	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+	let Extra_Ref: &dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
 
-	let Excluded:Vec<&str> = crate::Validate::Incremental::Verification_Namespaces
-		.iter()
-		.copied()
-		.filter(|Each| {
-			!matches!(
-				*Each,
-				"maintain-provenance-shard"
-					| "maintain-provenance-check"
-					| "maintain-provenance-certificate"
-			)
-		})
-		.collect();
+	let Excluded: Vec<&str> =
+		crate::Validate::Incremental::Verification_Namespaces
+			.iter()
+			.copied()
+			.filter(|Each| {
+				!matches!(
+					*Each,
+					"maintain-provenance-shard"
+						| "maintain-provenance-check"
+						| "maintain-provenance-certificate"
+				)
+			})
+			.collect();
 
 	let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
-
 		"",
-
 		None,
-
 		crate::Validate::Incremental::Maximum_Entries,
-
 		Some(Extra_Ref),
-
 		&Excluded,
 	);
 }
 
-fn Run_Inner(Root:&Path, Check:bool) -> Run_Result {
-
+fn Run_Inner(Root: &Path, Check: bool) -> Run_Result {
 	Hosted::Scan::Cache::Bind(Root);
 
 	if Check {
@@ -297,11 +279,10 @@ fn Run_Inner(Root:&Path, Check:bool) -> Run_Result {
 	Run_Write(Root)
 }
 
-fn Run_Check(Root:&Path) -> Run_Result {
-
+fn Run_Check(Root: &Path) -> Run_Result {
 	let Machine = Hosted::Derivation::Machine::New();
 
-	let Input = super::Domain::Input { Root:Root.to_path_buf() };
+	let Input = super::Domain::Input { Root: Root.to_path_buf() };
 
 	let mut Cached_Pass = false;
 
@@ -324,25 +305,23 @@ fn Run_Check(Root:&Path) -> Run_Result {
 		let Ledger = crate::Registry::Ledger::Fn();
 
 		// Per-shard verification runs once through the shared outcome ledger;
-		// unchanged shards replay a prior pass and only changed shards recompute.
+		// unchanged shards replay a prior pass and only changed shards
+		// recompute.
 		let (Shard_Input, Shards) = match super::Shard::Verify(Root, true) {
 			Ok(Shards) => (Some(Shards.clone()), Shards),
 
 			Err(_) => (None, Vec::new()),
 		};
 
-		let Shard_Roots:Vec<(String, String)> = Shards
+		let Shard_Roots: Vec<(String, String)> = Shards
 			.iter()
 			.map(|Each| (Each.Shard.clone(), Each.Root.clone()))
 			.collect();
 
 		let Context_Digest = super::Check::Context_Digest_With(
 			Root,
-
 			&Ledger,
-
 			Snapshot.as_ref(),
-
 			&Shard_Roots,
 		);
 
@@ -371,57 +350,40 @@ fn Run_Check(Root:&Path) -> Run_Result {
 
 		let Check_Input = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-check-input/1",
-
 			Derived.Input.0.as_str(),
-
 			Stored_Digest.as_str(),
-
 			Context_Digest.as_str(),
 		]);
 
 		let Check_Owner = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-check-owner/1",
-
 			Contract::Domain_ID,
-
 			Contract::Domain_Version,
-
 			Contract::Manifest_Schema,
 		]);
 
 		let Check_Generator = Hosted::Stage::Digest_Parts(&[
 			"land.provenance-check-generator/1",
-
 			Hosted::Certificate::Schema,
-
 			Hosted::Derivation::MachineVersion,
-
 			crate::Validate::Incremental::Schema,
 		]);
 
 		let Check_Configuration =
 			crate::Validate::Incremental::Configuration_Digest(
 				Stage,
-
 				Name,
-
 				&[("check", "provenance")],
 			);
 
 		let Check_Identity =
 			crate::Validate::Incremental::Identity_From_Digests(
 				&crate::Validate::Incremental::Namespace_Of(Stage),
-
 				Stage,
-
 				Name,
-
 				&Check_Input,
-
 				&Check_Owner,
-
 				&Check_Generator,
-
 				&Check_Configuration,
 			);
 
@@ -441,11 +403,8 @@ fn Run_Check(Root:&Path) -> Run_Result {
 		} else {
 			let mut Findings = super::Check::Fn_From_With_Shards(
 				Root,
-
 				&Ledger,
-
 				Snapshot.as_ref(),
-
 				Shard_Input,
 			)?
 			.0;
@@ -456,13 +415,13 @@ fn Run_Check(Root:&Path) -> Run_Result {
 						Each.Kind == super::Check::Kind::MissingManifest
 					}) {
 					Findings.push(Finding {
-						ID:String::from("Manifest"),
-						Kind:super::Check::Kind::ManifestStale,
-						Path:Contract::Manifest_Relative.to_string(),
-						Detail:String::from(
+						ID: String::from("Manifest"),
+						Kind: super::Check::Kind::ManifestStale,
+						Path: Contract::Manifest_Relative.to_string(),
+						Detail: String::from(
 							"stored manifest rows differ from a fresh derivation",
 						),
-						Regen:Contract::Regen_Command.to_string(),
+						Regen: Contract::Regen_Command.to_string(),
 					});
 				}
 			}
@@ -485,15 +444,15 @@ fn Run_Check(Root:&Path) -> Run_Result {
 		};
 
 		Ok(Outcome {
-			Root:Root.to_path_buf(),
+			Root: Root.to_path_buf(),
 			Manifest,
 			Text,
-			Changed:false,
+			Changed: false,
 			Findings,
-			Key:Derived.Key.0.clone(),
-			Input_Key:Derived.Input.0.clone(),
-			Certificate:Derived.Certificate.clone(),
-			Check:true,
+			Key: Derived.Key.0.clone(),
+			Input_Key: Derived.Input.0.clone(),
+			Certificate: Derived.Certificate.clone(),
+			Check: true,
 			Shards,
 		})
 	})();
@@ -506,16 +465,12 @@ fn Run_Check(Root:&Path) -> Run_Result {
 
 			(
 				Ok(Outcome),
-
 				match Cached_Pass {
 					true => Hosted::Stage::Cache_Status::Hit,
 					false => Hosted::Stage::Cache_Status::Miss,
 				},
-
 				Hosted::Stage::Why_Rebuilt::Current,
-
 				Some(Input),
-
 				Some(Output),
 			)
 		},
@@ -523,24 +478,19 @@ fn Run_Check(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			(
 				Err(Why),
-
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
-
 				None,
-
 				None,
 			)
 		},
 	}
 }
 
-fn Run_Write(Root:&Path) -> Run_Result {
-
+fn Run_Write(Root: &Path) -> Run_Result {
 	let Machine = Hosted::Derivation::Machine::New();
 
-	let Input = super::Domain::Input { Root:Root.to_path_buf() };
+	let Input = super::Domain::Input { Root: Root.to_path_buf() };
 
 	let Input_Key = match Machine.Key_Of::<super::Domain::Domain>(&Input) {
 		Ok(Key) => Key,
@@ -548,13 +498,9 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why.to_string()),
-
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
-
 				None,
-
 				None,
 			);
 		},
@@ -564,18 +510,14 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 	let Identity = Hosted::Stage::Cache::Identity::New(
 		Stage_Namespace,
-
 		Stage_Name,
-
 		&Stage_Generator(),
 	)
 	.With_Input(&Input_Digest)
 	.With_Configuration(
 		&::Generator::Provenance::Digest::Configuration_Digest(&[
 			("stage", Stage_Namespace),
-
 			("schema", Contract::Manifest_Schema),
-
 			("domain", Contract::Domain_ID),
 		]),
 	);
@@ -584,17 +526,13 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 	let Decision = Hosted::Stage::Cache::Probe_Restore_With(
 		&Manager,
-
 		Root,
-
 		&Identity,
-
 		|Outputs| {
 			::Generator::Provenance::Digest::Declared_Outputs_Current(
 				Root, Outputs,
 			)
 		},
-
 		|Output, Bytes| {
 			::Generator::Provenance::Digest::Restore_Stage_Section(
 				Root, Output, Bytes,
@@ -609,37 +547,37 @@ fn Run_Write(Root:&Path) -> Run_Result {
 					Hosted::Derivation::Machine::Fold_Key(&Input_Key, &[]);
 
 				let mut Certificate = Certificate {
-					Schema:Hosted::Certificate::Schema.to_string(),
+					Schema: Hosted::Certificate::Schema.to_string(),
 
-					Machine:Machine.Version().to_string(),
+					Machine: Machine.Version().to_string(),
 
-					Domain:Contract::Domain_ID.to_string(),
+					Domain: Contract::Domain_ID.to_string(),
 
-					Generator:String::new(),
+					Generator: String::new(),
 
-					Version:Contract::Domain_Version.to_string(),
+					Version: Contract::Domain_Version.to_string(),
 
-					Input:Input_Key.clone(),
+					Input: Input_Key.clone(),
 
-					Key:Key.clone(),
+					Key: Key.clone(),
 
-					Dependencies:Vec::new(),
+					Dependencies: Vec::new(),
 
-					Stages:Vec::new(),
+					Stages: Vec::new(),
 
-					Inputs:Vec::new(),
+					Inputs: Vec::new(),
 
-					Outputs:Vec::new(),
+					Outputs: Vec::new(),
 
-					Findings:Vec::new(),
+					Findings: Vec::new(),
 
-					Invariants:Vec::new(),
+					Invariants: Vec::new(),
 
-					Regen:String::new(),
+					Regen: String::new(),
 
-					Policy:String::new(),
+					Policy: String::new(),
 
-					Metadata:Default::default(),
+					Metadata: Default::default(),
 				};
 
 				<super::Domain::Domain as Hosted::Derivation::Domain>::Provenance(
@@ -647,36 +585,32 @@ fn Run_Write(Root:&Path) -> Run_Result {
 				);
 
 				let Outcome = Outcome {
-					Root:Root.to_path_buf(),
+					Root: Root.to_path_buf(),
 
 					Manifest,
 
 					Text,
 
-					Changed:false,
+					Changed: false,
 
-					Findings:Vec::new(),
+					Findings: Vec::new(),
 
-					Key:Key.0.clone(),
+					Key: Key.0.clone(),
 
-					Input_Key:Input_Key.0.clone(),
+					Input_Key: Input_Key.0.clone(),
 
 					Certificate,
 
-					Check:false,
+					Check: false,
 
-					Shards:Vec::new(),
+					Shards: Vec::new(),
 				};
 
 				return (
 					Ok(Outcome),
-
 					Hosted::Stage::Cache_Status::Hit,
-
 					Hosted::Stage::Why_Rebuilt::Current,
-
 					Some(Input_Digest),
-
 					Some(Marker.Output_Digest.clone()),
 				);
 			}
@@ -687,7 +621,6 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Hosted::Stage::Cache::Probe::Hit(_) => {
 			(
 				Hosted::Stage::Cache_Status::Miss,
-
 				Hosted::Stage::Why_Rebuilt::Output_Missing,
 			)
 		},
@@ -701,13 +634,9 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why.to_string()),
-
 				Cache,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
-
 				Some(Input_Digest),
-
 				None,
 			);
 		},
@@ -719,13 +648,9 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why),
-
 				Cache,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
-
 				Some(Input_Digest),
-
 				None,
 			);
 		},
@@ -737,13 +662,9 @@ fn Run_Write(Root:&Path) -> Run_Result {
 	if let Err(Why) = crate::Registry::Projection::Publish(Root) {
 		return (
 			Err(Why),
-
 			Cache,
-
 			Hosted::Stage::Why_Rebuilt::Unknown,
-
 			Some(Input_Digest),
-
 			None,
 		);
 	}
@@ -759,13 +680,9 @@ fn Run_Write(Root:&Path) -> Run_Result {
 		Err(Why) => {
 			return (
 				Err(Why),
-
 				Cache,
-
 				Hosted::Stage::Why_Rebuilt::Unknown,
-
 				Some(Input_Digest),
-
 				None,
 			);
 		},
@@ -778,54 +695,47 @@ fn Run_Write(Root:&Path) -> Run_Result {
 
 	let Marker = Hosted::Stage::Cache::Marker::New(
 		"Maintain.Provenance",
-
 		&Identity,
-
 		&Output_Digest,
-
 		Outputs,
 	);
 
 	let _ = Hosted::Stage::Cache::Record_With(
 		&Manager,
-
 		Root,
-
 		&Identity,
-
 		&Marker,
-
 		|Output| {
 			::Generator::Provenance::Digest::Read_Stage_Section(Root, Output)
 		},
 	);
 
 	let Outcome = Outcome {
-		Root:Root.to_path_buf(),
+		Root: Root.to_path_buf(),
 
-		Manifest:Emitted.Value,
+		Manifest: Emitted.Value,
 
 		Text,
 
 		Changed,
 
-		Findings:Vec::new(),
+		Findings: Vec::new(),
 
-		Key:Emitted.Key.0.clone(),
+		Key: Emitted.Key.0.clone(),
 
-		Input_Key:Emitted.Certificate.Input.0.clone(),
+		Input_Key: Emitted.Certificate.Input.0.clone(),
 
-		Certificate:Emitted.Certificate,
+		Certificate: Emitted.Certificate,
 
-		Check:false,
+		Check: false,
 
-		Shards:Vec::new(),
+		Shards: Vec::new(),
 	};
 
 	(Ok(Outcome), Cache, Why, Some(Input_Digest), Some(Output_Digest))
 }
 
 /// Number of generator/artifact groups in one outcome.
-pub fn Group_Count(Outcome:&Outcome) -> usize { Groups(&Outcome.Manifest) }
+pub fn Group_Count(Outcome: &Outcome) -> usize { Groups(&Outcome.Manifest) }
 
 use ::Generator::Provenance::Contract;

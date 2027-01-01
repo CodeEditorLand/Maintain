@@ -1,16 +1,15 @@
 //! # Test::Telemetry::Match::Hits: The forbidden names one byte sequence contains.
 
 /// The forbidden names one byte sequence contains.
-pub(crate) fn Fn(Bytes:&[u8]) -> Vec<String> {
-
+pub(crate) fn Fn(Bytes: &[u8]) -> Vec<String> {
 	let Text = String::from_utf8_lossy(Bytes);
 
 	let Folded = Text.to_lowercase();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for (Pattern, Case) in crate::Test::Telemetry::Config::Patterns::Const {
-		let Haystack:&str = match Case {
+		let Haystack: &str = match Case {
 			true => Folded.as_str(),
 
 			false => Text.as_ref(),

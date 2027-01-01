@@ -22,8 +22,7 @@
 //! validator keeps them aligned with the one typed manifest.
 
 /// Run the dependency-pin drift check.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	::Dependency::Check::Run(&Options.Root_Path())
 }
 

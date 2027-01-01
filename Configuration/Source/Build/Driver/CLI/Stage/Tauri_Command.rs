@@ -1,12 +1,9 @@
 //! # Build::Driver::CLI::Stage::Tauri_Command: one policy for Tauri CLI command lines
 
 /// Whether `Command` is a `pnpm tauri <Verb>` invocation.
-pub(crate) fn Is(Command:&[String], Verb:&str) -> bool {
-
+pub(crate) fn Is(Command: &[String], Verb: &str) -> bool {
 	Command.first().map(String::as_str) == Some("pnpm")
-
 		&& Command.get(1).map(String::as_str) == Some("tauri")
-
 		&& Command.get(2).map(String::as_str) == Some(Verb)
 }
 
@@ -17,13 +14,12 @@ pub(crate) fn Is(Command:&[String], Verb:&str) -> bool {
 /// appended when the caller already supplied `--features` or `-f`. Returns the
 /// forwarded feature list when a pair was appended, otherwise `None`.
 pub(crate) fn Forward_Cargo_Features(
-	Command:&mut Vec<String>,
+	Command: &mut Vec<String>,
 
-	Verb:&str,
+	Verb: &str,
 
-	Features:Option<&str>,
+	Features: Option<&str>,
 ) -> Option<String> {
-
 	if !Is(Command, Verb) {
 		return None;
 	}
@@ -49,7 +45,7 @@ pub(crate) fn Forward_Cargo_Features(
 mod Tests {
 	use super::{Forward_Cargo_Features, Is};
 
-	fn Command(Items:&[&str]) -> Vec<String> {
+	fn Command(Items: &[&str]) -> Vec<String> {
 		Items.iter().map(|Each| (*Each).to_string()).collect()
 	}
 
@@ -59,12 +55,9 @@ mod Tests {
 
 		assert_eq!(
 			Some("RouteWindow,DevLog".to_string()),
-
 			Forward_Cargo_Features(
 				&mut Build,
-
 				"build",
-
 				Some(" RouteWindow,DevLog ")
 			)
 		);
@@ -72,16 +65,11 @@ mod Tests {
 		assert_eq!(
 			Command(&[
 				"pnpm",
-
 				"tauri",
-
 				"build",
-
 				"--features",
-
 				"RouteWindow,DevLog"
 			]),
-
 			Build
 		);
 
@@ -89,7 +77,6 @@ mod Tests {
 
 		assert_eq!(
 			None,
-
 			Forward_Cargo_Features(&mut Dev, "build", Some("DevLog"))
 		);
 
@@ -102,13 +89,11 @@ mod Tests {
 
 		assert_eq!(
 			None,
-
 			Forward_Cargo_Features(&mut Explicit, "dev", Some("DevLog"))
 		);
 
 		assert_eq!(
 			Command(&["pnpm", "tauri", "dev", "-f", "Custom"]),
-
 			Explicit
 		);
 
@@ -116,7 +101,6 @@ mod Tests {
 
 		assert_eq!(
 			None,
-
 			Forward_Cargo_Features(&mut Blank, "dev", Some("   "))
 		);
 

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `PolicyModeEnum`: the three answers: `Defined` (the manifests), `Outdated` (the
-//!   committed tree) and `Latest` (the registry).
+//! - `PolicyModeEnum`: the three answers: `Defined` (the manifests), `Outdated`
+//!   (the committed tree) and `Latest` (the registry).
 //! - `MUST` round-trip one spelling per surface: serde keeps `defined`,
 //!   `outdated` and `latest` (`lowercase`), the CLI spells `Defined`,
 //!   `Outdated` and `Latest` (`#[value(name = ...)]`), and `Display` writes the

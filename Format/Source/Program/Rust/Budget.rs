@@ -15,4 +15,4 @@
 /// `rustfmt` resolves to a native `.exe` and is spawned directly, so the
 /// command line is bounded by `CreateProcess`'s 32,767 characters; 30,000
 /// leaves headroom for the resolved program path, the fixed flags and quoting.
-pub const Const:usize = 30000;
+pub const Const: usize = 30000;

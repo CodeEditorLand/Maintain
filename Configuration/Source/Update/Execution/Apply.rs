@@ -39,21 +39,28 @@ pub mod Carry;
 ///
 /// Returns `Err` when a command cannot be started or a manifest writer or
 /// parser fails through `?`.
-pub fn Fn(Plan:&PlanningPlanRow) -> ErrorResultType<Outcome::RunOutcomeRowType> {
-
+pub fn Fn(
+	Plan: &PlanningPlanRow,
+) -> ErrorResultType<Outcome::RunOutcomeRowType> {
 	let mut Out = Outcome::RunOutcomeRowType {
-		Failed:None,
+		Failed: None,
 
-		Ran:Vec::new(),
+		Ran: Vec::new(),
 
-		Skipped:Vec::new(),
+		Skipped: Vec::new(),
 
-		Written:Vec::new(),
+		Written: Vec::new(),
 	};
 
 	for Each in &Plan.Actions {
 		match Each {
-			Action::ModelActionEnum::Command { Label, Program, Args, CWD, .. } => {
+			Action::ModelActionEnum::Command {
+				Label,
+				Program,
+				Args,
+				CWD,
+				..
+			} => {
 				if !crate::Update::Execution::Apply::Carry::Run::Fn(
 					Label, Program, Args, CWD, &mut Out,
 				)? {
@@ -98,15 +105,10 @@ pub fn Fn(Plan:&PlanningPlanRow) -> ErrorResultType<Outcome::RunOutcomeRowType> 
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
-use ::Manifest::{
-	Cargo,
-	Kind,
-	NPM,
-};
+use ::Manifest::{Cargo, Kind, NPM};
 
 use crate::Update::Planning::Plan::{
 	Model::Action,
-	Run::Outcome,
 	PlanningPlanRow,
+	Run::Outcome,
 };

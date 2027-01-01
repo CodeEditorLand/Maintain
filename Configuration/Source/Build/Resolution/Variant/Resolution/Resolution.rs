@@ -3,27 +3,26 @@
 /// One resolved variant, ready for the build to consume.
 #[derive(Debug, Clone)]
 pub struct ResolutionResolutionRow {
-
 	/// The canonical shell name.
-	pub Variant:String,
+	pub Variant: String,
 
 	/// The shell page relative to the Land root.
-	pub Shell:String,
+	pub Shell: String,
 
 	/// The workbench entry relative to the Land root.
-	pub Workbench:String,
+	pub Workbench: String,
 
 	/// The selected flavor overlays, in application order.
-	pub Flavor:Vec<String>,
+	pub Flavor: Vec<String>,
 
 	/// The resolved environment the build receives.
-	pub Environment:BBTreeMap<String, String>,
+	pub Environment: BBTreeMap<String, String>,
 
 	/// The resolved `Tier*` table, sorted by key.
-	pub Tiers:BBTreeMap<String, String>,
+	pub Tiers: BBTreeMap<String, String>,
 
 	/// The stable digest of the resolved flavor.
-	pub Digest:String,
+	pub Digest: String,
 }
 
 use bbtree::unsync::BBTreeMap;

@@ -2,9 +2,8 @@
 
 /// The `compile` hook: run `Rest server` with the profile environment, then
 /// resolve the `Rest/Tree` junction against the store.
-pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-
-	let Pairs:Vec<(&str, &str)> = Context
+pub(crate) fn Fn(Context: &Context) -> Result<Outcome, String> {
+	let Pairs: Vec<(&str, &str)> = Context
 		.Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
@@ -36,50 +35,49 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		println!("note: compile store absent; Rest/Tree junction not checked");
 
 		return Ok(Outcome {
-			Command:format!("{} {}", Context.Rest, Rest::CLI::Parser::Registry::Server),
+			Command: format!(
+				"{} {}",
+				Context.Rest,
+				Rest::CLI::Parser::Registry::Server
+			),
 
-			Digest:Projective::File::Digest_Of::Fn(&format!(
+			Digest: Projective::File::Digest_Of::Fn(&format!(
 				"compile|store-absent|{Variant}"
 			)),
 
-			Gate:String::from("store absent (R17): junction not checked"),
+			Gate: String::from("store absent (R17): junction not checked"),
 
-			Receipt:String::new(),
+			Receipt: String::new(),
 		});
 	}
 
 	let Digest = crate::Build::Driver::CLI::Producer::Require_Closed::Fn(
 		&Context.Knowledge,
-
 		Variant,
-
 		"compile",
 	)?;
 
 	Ok(Outcome {
-		Command:format!("{} {}", Context.Rest, Rest::CLI::Parser::Registry::Server),
+		Command: format!(
+			"{} {}",
+			Context.Rest,
+			Rest::CLI::Parser::Registry::Server
+		),
 
 		Digest,
 
-		Gate:String::from("junction Rest/Tree closed"),
+		Gate: String::from("junction Rest/Tree closed"),
 
-		Receipt:String::new(),
+		Receipt: String::new(),
 	})
 }
 
 use crate::Build::Driver::{
 	Export::{
 		Contract::Context::ContractContextRowType as Context,
-		Hook::{
-			Build::Fn as Build,
-		},
-		Store::{
-			Absent::Fn as Absent,
-		},
+		Hook::Build::Fn as Build,
+		Store::Absent::Fn as Absent,
 	},
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 };
-
 use self::Fn as Compile;

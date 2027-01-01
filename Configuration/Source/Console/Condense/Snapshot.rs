@@ -11,28 +11,25 @@
 
 /// Digest every `Model/*.md` file that can exist before the run.
 pub(in crate::Console) fn Fn(
-	Dir:&Path,
+	Dir: &Path,
 
-	Element:&str,
+	Element: &str,
 
-	Root:&Path,
+	Root: &Path,
 ) -> BBTreeMap<PathBuf, String> {
-
-	let mut Out:BBTreeMap<PathBuf, String> = BBTreeMap::new();
+	let mut Out: BBTreeMap<PathBuf, String> = BBTreeMap::new();
 
 	match Element {
 		"all" | "All" => {
 			for Each in Hosted::Workspace::Element_Directories(Root) {
 				crate::Console::Condense::Snapshot_Dir::Fn(
 					&Each.join("Model"),
-
 					&mut Out,
 				);
 			}
 
 			crate::Console::Condense::Snapshot_Dir::Fn(
 				&Root.join("Substrate").join("Store").join("Model"),
-
 				&mut Out,
 			);
 		},
@@ -40,7 +37,6 @@ pub(in crate::Console) fn Fn(
 		_ => {
 			crate::Console::Condense::Snapshot_Dir::Fn(
 				&Dir.join("Model"),
-
 				&mut Out,
 			);
 		},

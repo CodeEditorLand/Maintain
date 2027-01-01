@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At:&Path) -> Option<Kind::FormatKindEnum>`: the pass that owns the file's
-//!   extension, matched case-insensitively, or `None` when no row claims it.
-//! - `MUST` map each extension to exactly one `Kind::FormatKindEnum` through the
-//!   `Owned::Const` table (mechanism: one `(extension, pass)` row per
+//! - `Fn(At:&Path) -> Option<Kind::FormatKindEnum>`: the pass that owns the
+//!   file's extension, matched case-insensitively, or `None` when no row claims
+//!   it.
+//! - `MUST` map each extension to exactly one `Kind::FormatKindEnum` through
+//!   the `Owned::Const` table (mechanism: one `(extension, pass)` row per
 //!   extension).
 //! - `MUST NOT` open the file; the decision reads the extension only
 //!   (mechanism: `Path::extension`).
@@ -23,8 +24,7 @@
 mod Owned;
 
 /// The pass that owns `At`, or none when no formatter claims it.
-pub fn Fn(At:&Path) -> Option<Kind::FormatKindEnum> {
-
+pub fn Fn(At: &Path) -> Option<Kind::FormatKindEnum> {
 	let Extension = {
 		let Extension = At.extension()?;
 

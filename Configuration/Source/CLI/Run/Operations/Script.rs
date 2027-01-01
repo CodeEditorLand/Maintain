@@ -13,38 +13,30 @@
 
 /// Run one environment or release script over the tree.
 pub fn Fn(
-	Operation:crate::Script::Contract::Verb::ContractVerbEnumType,
+	Operation: crate::Script::Contract::Verb::ContractVerbEnumType,
 
-	Action:Option<crate::Script::Contract::Action::ContractActionEnum>,
+	Action: Option<crate::Script::Contract::Action::ContractActionEnum>,
 
-	Name:Option<String>,
+	Name: Option<String>,
 
-	Event:Option<String>,
+	Event: Option<String>,
 
-	Property:Vec<String>,
+	Property: Vec<String>,
 
-	DryRun:bool,
+	DryRun: bool,
 ) -> ErrorResultType<()> {
-
 	let LandRoot = Root::Fn::Fn()?;
 
 	crate::Script::Command::Run::Fn(
 		&LandRoot,
-
 		Operation,
-
 		Action,
-
 		Name.as_deref(),
-
 		Event.as_deref(),
-
 		&Property,
-
 		DryRun,
 	)
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

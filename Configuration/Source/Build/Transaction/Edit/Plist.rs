@@ -28,19 +28,17 @@
 /// Returns `Enum::IO` when the root is not a dictionary, and an `Enum`
 /// conversion when the file cannot be read, parsed or written.
 pub fn Fn(
-	File:&Path,
+	File: &Path,
 
-	EnvironmentVariables:&BBTreeMap<String, String>,
+	EnvironmentVariables: &BBTreeMap<String, String>,
 ) -> Result<bool, BuildError> {
-
 	let Handle = std::fs::File::open(File)?;
 
-	let mut Root:Value = plist::from_reader(Handle)?;
+	let mut Root: Value = plist::from_reader(Handle)?;
 
 	let Dict = Root.as_dictionary_mut().ok_or_else(|| {
 		BuildError::IO(std::io::Error::new(
 			std::io::ErrorKind::InvalidData,
-
 			"Root plist is not a dictionary",
 		))
 	})?;
@@ -73,7 +71,6 @@ pub fn Fn(
 		true => {
 			Report::Detail(
 				Word::Changed,
-
 				&[&format!("Updated LSEnvironment in {}", File.display())],
 			);
 		},
@@ -94,11 +91,8 @@ mod Tests {
 
 	#[test]
 	fn parses_large_plist_and_reports_changes() {
-		let Root = std::env::temp_dir().join(format!(
-			"land-edit-plist-{}",
-
-			std::process::id()
-		));
+		let Root = std::env::temp_dir()
+			.join(format!("land-edit-plist-{}", std::process::id()));
 
 		let _ = std::fs::remove_dir_all(&Root);
 
@@ -122,7 +116,7 @@ mod Tests {
 
 		let Written = std::fs::read(&Config).expect("written plist");
 
-		let Parsed:plist::Value =
+		let Parsed: plist::Value =
 			plist::from_bytes(&Written).expect("parse written");
 
 		let Values = Parsed
@@ -133,7 +127,6 @@ mod Tests {
 
 		assert_eq!(
 			Values.get("LAND_TRACE").and_then(plist::Value::as_string),
-
 			Some("1")
 		);
 
@@ -148,21 +141,12 @@ mod Tests {
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
-
-use plist::{
-	Dictionary,
-	Value,
-};
-
+use plist::{Dictionary, Value};
 use Evidential::Record::Word::Enum::RecordWord as Word;
-
 use ::Runtime::Report;
-
 use ::BuildError::BuildError;
 
-use crate::Build::{
-	Transaction::Edit::Plist::{
-		BuildEnvironmentDict::Fn as BuildEnvironmentDict,
-		WritePlist::Fn as WritePlist,
-	},
+use crate::Build::Transaction::Edit::Plist::{
+	BuildEnvironmentDict::Fn as BuildEnvironmentDict,
+	WritePlist::Fn as WritePlist,
 };

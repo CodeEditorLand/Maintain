@@ -1,8 +1,7 @@
 //! # Script::Command::Profile::Tables::Header: The three-line heading every table opens with.
 
 /// The three-line heading every table opens with.
-pub(crate) fn Fn(Title:&str) {
-
+pub(crate) fn Fn(Title: &str) {
 	println!("========================================");
 
 	println!("{}", Title);

@@ -10,13 +10,10 @@
 //!   the shared contract.
 
 /// Whether `Line` is a comment or a comment continuation.
-pub fn Fn(Line:&str) -> bool {
-
+pub fn Fn(Line: &str) -> bool {
 	let Trimmed = Line.trim_start();
 
 	Trimmed.starts_with("//")
-
 		|| Trimmed.starts_with("/*")
-
 		|| Trimmed.starts_with('*')
 }

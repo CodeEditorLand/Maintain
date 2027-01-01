@@ -23,12 +23,9 @@ use std::path::Path;
 
 /// Whether `Path` is a checked-in code or Markdown output that carries a
 /// banner.
-pub fn Applies(Path:&str) -> bool {
-
+pub fn Applies(Path: &str) -> bool {
 	!Path.contains('#')
-
 		&& !::Generator::Provenance::Contract::Is_Build_Only(Path)
-
 		&& (Path.ends_with(".rs")
 			|| Path.ends_with(".ts")
 			|| Path.ends_with(".md"))
@@ -36,15 +33,14 @@ pub fn Applies(Path:&str) -> bool {
 
 /// Require the producer banner on one generated output.
 pub fn Fn(
-	Root:&Path,
+	Root: &Path,
 
-	Path:&str,
+	Path: &str,
 
-	Producer:&str,
+	Producer: &str,
 
-	Version:&str,
+	Version: &str,
 ) -> Result<(), String> {
-
 	if !Applies(Path) {
 		return Ok(());
 	}
@@ -70,16 +66,13 @@ pub fn Fn(
 	let mut Found = false;
 
 	for Line in std::io::BufRead::lines(std::io::BufReader::new(File)).take(64)
-
 	{
 		let Ok(Line) = Line else {
 			return Ok(());
 		};
 
 		if Hosted::Provenance::Match::Fn(&Line, Producer, Version)
-
 			|| Hosted::Provenance::Match::Fn(&Line, Producer, None)
-
 		{
 			Found = true;
 

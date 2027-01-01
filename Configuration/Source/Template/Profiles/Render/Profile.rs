@@ -5,8 +5,7 @@
 /// # Errors
 ///
 /// Returns an error when the TOML document cannot be rendered.
-pub fn Fn(Profile:&Resolved) -> Result<String, String> {
-
+pub fn Fn(Profile: &Resolved) -> Result<String, String> {
 	let mut Document = DocumentMut::new();
 
 	let mut Build = Table::new();
@@ -17,7 +16,7 @@ pub fn Fn(Profile:&Resolved) -> Result<String, String> {
 
 	let mut Environment = Table::new();
 
-	let mut Keys:Vec<&String> = Profile.Environment.keys().collect();
+	let mut Keys: Vec<&String> = Profile.Environment.keys().collect();
 
 	Keys.sort();
 
@@ -43,9 +42,7 @@ pub fn Fn(Profile:&Resolved) -> Result<String, String> {
 		 # Shell environment wins over [env] unless a key uses force = true.\n\
 		 {Host_Note}\n",
 		Provenance().Hash_Banner(),
-
 		Profile.Name,
-
 		Profile.Cargo_Profile,
 	);
 

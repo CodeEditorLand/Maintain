@@ -11,21 +11,19 @@
 
 /// Round rows: round, input digest, state hash, settled.
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	for Each in Store::Flow::Round::Read(&Path)? {
-		let Input:String = Each.Input.chars().take(12).collect();
+		let Input: String = Each.Input.chars().take(12).collect();
 
-		let State:String = Each.State.chars().take(12).collect();
+		let State: String = Each.State.chars().take(12).collect();
 
 		println!(
 			"round {} input={Input} state={State} settled={}",
-
 			Each.Round, Each.Settled
 		);
 	}

@@ -27,9 +27,9 @@
 
 /// The build command template declared for one profile.
 pub fn Fn(
-	Configuration:&crate::Configuration::MaintainConfigurationRow,
+	Configuration: &crate::Configuration::MaintainConfigurationRow,
 
-	Name:&str,
+	Name: &str,
 ) -> Option<String> {
 	Configuration.BuildCommands.as_ref()?.get(Name).cloned()
 }

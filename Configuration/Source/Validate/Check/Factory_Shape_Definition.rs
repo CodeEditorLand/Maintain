@@ -7,9 +7,9 @@
 //!   the compiled-in shared lexicon through `Factory::Global::Compile::Fn`.
 //! - Every shape name declared on disk MUST equal the compiled shared lexicon's
 //!   shape names exactly: a declared shape missing from the compiled table or a
-//!   compiled shape the authored definition does not declare is an `Error`.
-//!   The authored block MUST be the shared block (not `local`), declare a
-//!   non-empty unique shape set, and compile without error.
+//!   compiled shape the authored definition does not declare is an `Error`. The
+//!   authored block MUST be the shared block (not `local`), declare a non-empty
+//!   unique shape set, and compile without error.
 //! - The comparison uses typed `Factory`/`Lexical` compiled table rows, not a
 //!   line scan; an unreadable file or a lexeme compile failure is reported with
 //!   the relative path.
@@ -24,8 +24,7 @@
 
 /// Report authored Definition.rs shapes that differ from the compiled shared
 /// lexicon.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-
+pub fn Run(Options: &Options::ValidateModelOptionsRow) -> Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("factory-shape-definition");
@@ -55,8 +54,9 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Authored.Body.Local {
 		Out.Error(
 			"definition",
-
-			&format!("{Relative} declares a local `L!` block; it must hold the shared lexicon"),
+			&format!(
+				"{Relative} declares a local `L!` block; it must hold the shared lexicon"
+			),
 		);
 	}
 
@@ -70,16 +70,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		},
 	};
 
-	let Declared:Vec<String> =
+	let Declared: Vec<String> =
 		Authored.Body.Shape.iter().map(|Each| Each.Name.clone()).collect();
 
-	let Compiled_Names:Vec<String> =
+	let Compiled_Names: Vec<String> =
 		Compiled.Body.Shape.iter().map(|Each| Each.Name.clone()).collect();
 
 	if Declared.is_empty() {
 		Out.Error(
 			"shape-definition",
-
 			&format!("{Relative} declares no shapes"),
 		);
 	}
@@ -93,7 +92,6 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Unique.len() != Declared.len() {
 		Out.Error(
 			"shape-definition",
-
 			&format!("{Relative} declares duplicate shapes"),
 		);
 	}
@@ -123,10 +121,8 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	if Out.Results.iter().all(|Each| Each.Level != Report::Level::Error) {
 		Out.Pass(
 			"shape-definition",
-
 			&format!(
 				"{} authored shape(s) in {Relative} equal the compiled shared lexicon",
-
 				Declared.len()
 			),
 		);

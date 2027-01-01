@@ -11,16 +11,16 @@
 
 /// Read one Rust line, reporting only the delimiters that are code.
 pub fn Fn(
-	Line:&str,
+	Line: &str,
 
-	Mid:crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid,
+	Mid: crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid,
 ) -> (Scan::BlankScan, crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid) {
-
-	let Chars:Vec<char> = Line.chars().collect();
+	let Chars: Vec<char> = Line.chars().collect();
 
 	let Length = Chars.len();
 
-	let mut Scanned = Scan::BlankScan { Block:Mid.Block, ..Default::default() };
+	let mut Scanned =
+		Scan::BlankScan { Block: Mid.Block, ..Default::default() };
 
 	let mut Position = 0usize;
 
@@ -267,12 +267,11 @@ pub fn Fn(
 
 	(
 		Scanned,
-
 		crate::Rule::Blank::Rust::Support::Scan::Mid::ScanMid {
 			Block,
 			Depth,
-			Double:InDouble,
-			Raw:if InRaw { Some(RawHash) } else { None },
+			Double: InDouble,
+			Raw: if InRaw { Some(RawHash) } else { None },
 		},
 	)
 }

@@ -10,8 +10,9 @@
 //!   the shared contract.
 
 /// Print the feature set of one workbench.
-pub fn Fn(Found:&crate::Configuration::Workbench::Feature::WorkbenchFeatureRow) {
-
+pub fn Fn(
+	Found: &crate::Configuration::Workbench::Feature::WorkbenchFeatureRow,
+) {
 	match &Found.Coverage {
 		Some(Coverage) => {
 			println!("  Coverage: {}", Coverage);

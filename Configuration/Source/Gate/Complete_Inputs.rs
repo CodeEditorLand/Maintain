@@ -24,22 +24,19 @@
 //!   directory-manifest reuse.
 
 /// Complete semantic input digest of a broad-read Gate check.
-pub fn Digest(Root:&std::path::Path, Entries:&[&str]) -> String {
-
+pub fn Digest(Root: &std::path::Path, Entries: &[&str]) -> String {
 	Hosted::Scan::Cache::Bind(Root);
 
-	let mut Parts:Vec<String> =
+	let mut Parts: Vec<String> =
 		vec![String::from("land.gate-complete-inputs/1")];
 
 	for Entry in Entries {
 		let Row = if Entry.starts_with("Target/Knowledge.redb#") {
-			let Input = ::Generator::Provenance::Digest::Input_With(
-				Root, Entry, None,
-			);
+			let Input =
+				::Generator::Provenance::Digest::Input_With(Root, Entry, None);
 
 			format!(
 				"{Entry}\t{}\t{}\t{}",
-
 				Input.Kind, Input.SHA256, Input.Bytes
 			)
 		} else if Entry.contains('*') || Entry.contains('?') {
@@ -77,7 +74,7 @@ pub fn Digest(Root:&std::path::Path, Entries:&[&str]) -> String {
 		Parts.push(Row);
 	}
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
 }

@@ -2,8 +2,7 @@
 
 /// The Tauri updater target string of one host triple, e.g.
 /// `x86_64-apple-darwin` to `darwin-x86_64`.
-pub(crate) fn Fn(Triple:&str) -> ErrorResultType<String> {
-
+pub(crate) fn Fn(Triple: &str) -> ErrorResultType<String> {
 	let Architecture = match Triple.split('-').next() {
 		Some("x86_64") => "x86_64",
 
@@ -39,7 +38,4 @@ pub(crate) fn Fn(Triple:&str) -> ErrorResultType<String> {
 	Ok(format!("{System}-{Architecture}"))
 }
 
-use ::Generator::Runtime::Error::{
-	RuntimeErrorEnum,
-	Result::ErrorResultType,
-};
+use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};

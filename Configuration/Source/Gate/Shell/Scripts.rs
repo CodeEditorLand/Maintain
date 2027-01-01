@@ -9,8 +9,7 @@
 //! - One leaf of `Gate::Shell`; the parent module owns the shared contract.
 
 /// Collect every `.sh` under the owned trees.
-pub fn Fn(LandRoot:&Path) -> Vec<std::path::PathBuf> {
-
+pub fn Fn(LandRoot: &Path) -> Vec<std::path::PathBuf> {
 	let mut Out = Vec::new();
 
 	let Excluded = Hosted::Workspace::Exclude_List(LandRoot);
@@ -18,9 +17,7 @@ pub fn Fn(LandRoot:&Path) -> Vec<std::path::PathBuf> {
 	for Root in ["Element", "Substrate"] {
 		for File in Hosted::Walk::FilesAnySkipping::Fn(
 			&LandRoot.join(Root),
-
 			&["sh"],
-
 			crate::Gate::Shell::Skip::Const,
 		) {
 			if Hosted::Workspace::Excludes_Path(LandRoot, &Excluded, &File) {

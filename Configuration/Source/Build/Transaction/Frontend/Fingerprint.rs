@@ -1,11 +1,11 @@
 //! # Build::Transaction::Frontend::Fingerprint: content digest over the frontend stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-frontend/4";
+const TAG: &str = "maintain-frontend/4";
 
 /// Semantic identity of the Maintain pages generator folded into the key.
 /// Bump when pages generation semantics change (never on a rebuild).
-pub(crate) const GENERATOR:&str = "Maintain.Frontend.Pages@1";
+pub(crate) const GENERATOR: &str = "Maintain.Frontend.Pages@1";
 
 /// Environment variables that shape the Sky pages build: the frontend-specific
 /// route selection and Rest-bundle handoff keys, followed by every define key
@@ -14,26 +14,16 @@ pub(crate) const GENERATOR:&str = "Maintain.Frontend.Pages@1";
 /// excluded: the manifest digest and request key already identify their
 /// content.
 fn Env_Names() -> Vec<&'static str> {
-
-	let mut Names:Vec<&'static str> = vec![
+	let mut Names: Vec<&'static str> = vec![
 		"Variant",
-
 		Common::Domain::Route::Environment::Route,
-
 		"Pack",
-
 		"ProductFlavor",
-
 		"__LAND_DEFINES__",
-
 		"LAND_REST_BUNDLE_VARIANT",
-
 		"LAND_REST_BUNDLE_BASE",
-
 		"LAND_REST_BUNDLE_MODE",
-
 		"LandBundleCacheKey",
-
 		"LandBundleManifestDigest",
 	];
 
@@ -53,13 +43,12 @@ fn Env_Names() -> Vec<&'static str> {
 /// is the semantic `GENERATOR` version, not executable size or modification
 /// time.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 
-	_Generator:Option<&std::path::Path>,
+	_Generator: Option<&std::path::Path>,
 ) -> Option<String> {
-
 	let Effective = Effective_Env(Env);
 
 	if Volatile(&Effective) {
@@ -77,7 +66,7 @@ pub(crate) fn Fn(
 		Err(_) => return None,
 	};
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(b"land-frontend-cache-key/1\0");
 
@@ -109,11 +98,8 @@ pub(crate) fn Fn(
 	// Wind's configuration module is imported by Sky's astro.config.ts.
 	Hash_Tree(
 		&mut Material,
-
 		"wind",
-
 		&Root.join("Element/Wind/Source"),
-
 		&Test_Excluded,
 	)?;
 
@@ -121,11 +107,8 @@ pub(crate) fn Fn(
 	// materialization step.
 	Hash_Tree(
 		&mut Material,
-
 		"worker",
-
 		&Root.join("Element/Worker/Target"),
-
 		&Never_Excluded,
 	)?;
 
@@ -176,9 +159,8 @@ pub(crate) fn Fn(
 
 /// The effective child environment: the driver's process environment with the
 /// resolved `Env` pairs overriding it, matching `Command::envs` inheritance.
-fn Effective_Env(Env:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
-
-	let mut Out:BBTreeMap<String, String> =
+fn Effective_Env(Env: &BBTreeMap<String, String>) -> BBTreeMap<String, String> {
+	let mut Out: BBTreeMap<String, String> =
 		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	for (Key, Value) in Env {
@@ -190,9 +172,8 @@ fn Effective_Env(Env:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
 
 /// Whether the pages embed a value that changes on every run: the time-based
 /// development `Increment` (`Common::Build::Increment::Resolve`).
-fn Volatile(Env:&BBTreeMap<String, String>) -> bool {
-
-	let Set = |Name:&str| {
+fn Volatile(Env: &BBTreeMap<String, String>) -> bool {
+	let Set = |Name: &str| {
 		Env.get(Name).map(|Value| !Value.trim().is_empty()).unwrap_or(false)
 	};
 
@@ -207,21 +188,18 @@ fn Volatile(Env:&BBTreeMap<String, String>) -> bool {
 /// frontend names, the presence of `LAND_REST_BUNDLE_MANIFEST` (mode switch
 /// only; its path carries the per-build id), and every `Tier*` value the
 /// Astro config mirrors into `import.meta.env`.
-fn Env_Factors(Env:&BBTreeMap<String, String>) -> Vec<(String, String)> {
-
-	let mut Out:Vec<(String, String)> = Vec::new();
+fn Env_Factors(Env: &BBTreeMap<String, String>) -> Vec<(String, String)> {
+	let mut Out: Vec<(String, String)> = Vec::new();
 
 	for Name in Env_Names() {
 		Out.push((
 			Name.to_string(),
-
 			Env.get(Name).cloned().unwrap_or_else(|| String::from("<unset>")),
 		));
 	}
 
 	Out.push((
 		String::from("LAND_REST_BUNDLE_MANIFEST"),
-
 		match Env
 			.get("LAND_REST_BUNDLE_MANIFEST")
 			.map(|Value| !Value.trim().is_empty())
@@ -244,11 +222,9 @@ fn Env_Factors(Env:&BBTreeMap<String, String>) -> Vec<(String, String)> {
 
 /// Directories under `Element/Sky` that are generated, installed, tool or
 /// test trees rather than frontend source inputs.
-fn Sky_Excluded(Name:&str) -> bool {
-
+fn Sky_Excluded(Name: &str) -> bool {
 	matches!(
 		Name,
-
 		"Target"
 			| "node_modules"
 			| ".astro"
@@ -260,26 +236,25 @@ fn Sky_Excluded(Name:&str) -> bool {
 }
 
 /// Test trees are not source inputs of the Wind configuration module.
-fn Test_Excluded(Name:&str) -> bool { Name == "Test" || Name == "Tests" }
+fn Test_Excluded(Name: &str) -> bool { Name == "Test" || Name == "Tests" }
 
 /// Nothing under `Element/Worker/Target` is excluded.
-fn Never_Excluded(_:&str) -> bool { false }
+fn Never_Excluded(_: &str) -> bool { false }
 
 /// SHA-256 over the sorted relative path and content digest of every file
 /// under `Root`, skipping excluded directory names. A missing root still
 /// contributes its label and a `missing` marker so it differs from an empty
 /// tree. Paths are normalized to forward slashes so the digest is the same on
 /// Windows and POSIX checkouts.
-fn Hash_Tree<F:Fn(&str) -> bool>(
-	Material:&mut Vec<u8>,
+fn Hash_Tree<F: Fn(&str) -> bool>(
+	Material: &mut Vec<u8>,
 
-	Label:&str,
+	Label: &str,
 
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Excluded:&F,
+	Excluded: &F,
 ) -> Option<()> {
-
 	Material.extend_from_slice(b"tree\0");
 
 	Material.extend_from_slice(Label.as_bytes());
@@ -292,7 +267,7 @@ fn Hash_Tree<F:Fn(&str) -> bool>(
 		return Some(());
 	}
 
-	let mut Files:Vec<String> = Vec::new();
+	let mut Files: Vec<String> = Vec::new();
 
 	Collect(Root, Root, Excluded, &mut Files);
 
@@ -314,16 +289,15 @@ fn Hash_Tree<F:Fn(&str) -> bool>(
 }
 
 /// Collect file paths relative to `Root`, skipping excluded directory names.
-fn Collect<F:Fn(&str) -> bool>(
-	Root:&std::path::Path,
+fn Collect<F: Fn(&str) -> bool>(
+	Root: &std::path::Path,
 
-	Dir:&std::path::Path,
+	Dir: &std::path::Path,
 
-	Excluded:&F,
+	Excluded: &F,
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 ) {
-
 	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Name = Path
 			.file_name()

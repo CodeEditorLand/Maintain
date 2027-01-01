@@ -23,8 +23,7 @@
 //! - Exit status is 1 on a stale `--Check` (via `Enum::Refused`).
 
 /// Derive, emit or check the feature coverage artifacts.
-pub fn Fn(Check:bool) -> ErrorResultType<()> {
-
+pub fn Fn(Check: bool) -> ErrorResultType<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Check {
@@ -54,15 +53,20 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 			crate::Derivation::Catalog::Check_One(ID, Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+					::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+						Why.to_string(),
+					)
 				})?;
 
 		if !Stale.is_empty() {
-			return Err(::Generator::Runtime::Error::RuntimeErrorEnum::Refused(format!(
-				"feature coverage artifacts are stale: {}",
-
-				Stale.join("; ")
-			)));
+			return Err(
+				::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+					format!(
+						"feature coverage artifacts are stale: {}",
+						Stale.join("; ")
+					),
+				),
+			);
 		}
 
 		println!("feature coverage: current");
@@ -73,7 +77,9 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(Missing)?
 		.map_err(|Why| {
-			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(Why.to_string())
+			::Generator::Runtime::Error::RuntimeErrorEnum::Refused(
+				Why.to_string(),
+			)
 		})?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -84,5 +90,4 @@ pub fn Fn(Check:bool) -> ErrorResultType<()> {
 }
 
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
 use ::Runtime::Root;

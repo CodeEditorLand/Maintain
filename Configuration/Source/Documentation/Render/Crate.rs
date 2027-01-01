@@ -6,8 +6,8 @@
 //!   package (`Lib` or `Bin`), with its crate name (rustdoc output directory),
 //!   kind, root source file relative to the Element directory, and cargo
 //!   target-selection flags (`--lib`, `--bin <name>`).
-//! - `Targets(Directory) -> ErrorResultType<Vec<Target>>`: the crate targets of one
-//!   Element's `Cargo.toml`: explicit `[lib]` and `[[bin]]` entries plus
+//! - `Targets(Directory) -> ErrorResultType<Vec<Target>>`: the crate targets of
+//!   one Element's `Cargo.toml`: explicit `[lib]` and `[[bin]]` entries plus
 //!   Cargo's default `src/lib.rs`, `src/main.rs` and `src/bin/*` discovery when
 //!   autobins are enabled; sorted by name.
 //! - `Digest(LandRoot, Element, Crate, Active, Library_Digest) ->
@@ -69,18 +69,18 @@
 //!   completeness check falls back to a full clean + all-target render when a
 //!   crate name is missing from the merged metadata.
 //! - The per-tree content-addressed object store mirrors the tree's own doc
-//!   output under the gitignored `Documentation/Rust/debug/doc-cache`; its
-//!   size is bounded by that tree's doc directories, so the manager disables
-//!   entry, byte and age eviction for this dedicated root.
+//!   output under the gitignored `Documentation/Rust/debug/doc-cache`; its size
+//!   is bounded by that tree's doc directories, so the manager disables entry,
+//!   byte and age eviction for this dedicated root.
 
 /// Semantic generator identity of the per-crate rustdoc stage; bump when
 /// crate rendering semantics change (never on an unrelated package-version
 /// bump).
-pub const Generator:&str = "Maintain.Documentation.Crate@1";
+pub const Generator: &str = "Maintain.Documentation.Crate@1";
 
 /// Shared metadata marker suffix below `<tree>.`; contains a dot so it can
 /// never collide with a crate target name (crate target names have no dots).
-pub(crate) const Shared_Suffix:&str = "shared.metadata";
+pub(crate) const Shared_Suffix: &str = "shared.metadata";
 
 /// Kind of one documented crate target.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,13 +96,13 @@ pub enum Kind {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Target {
 	/// Crate name as rustdoc spells its output directory.
-	pub Name:String,
+	pub Name: String,
 
 	/// Library or binary target.
-	pub Kind:Kind,
+	pub Kind: Kind,
 
 	/// Root source file, forward-slashed relative to the Element directory.
-	pub Root:String,
+	pub Root: String,
 }
 
 impl Target {
@@ -125,7 +125,7 @@ impl Target {
 	}
 }
 
-const SKIP_TOP:&[&str] = &[
+const SKIP_TOP: &[&str] = &[
 	"Documentation",
 	"Test",
 	"tests",
@@ -140,13 +140,13 @@ const SKIP_TOP:&[&str] = &[
 	"out",
 ];
 
-const SKIP_NESTED:&[&str] =
+const SKIP_NESTED: &[&str] =
 	&["Target", "target", "node_modules", ".git", ".github", "dist", "out"];
 
-const SHARED_DIRECTORIES:&[&str] =
+const SHARED_DIRECTORIES: &[&str] =
 	&["src", "static.files", "search.index", "trait.impl", "type.impl"];
 
-const SHARED_FILES:&[&str] = &[
+const SHARED_FILES: &[&str] = &[
 	"crates.js",
 	"help.html",
 	"index.html",
@@ -157,7 +157,7 @@ const SHARED_FILES:&[&str] = &[
 ];
 
 /// The crate targets of one Element package.
-pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
+pub fn Targets(Directory: &Path) -> ErrorResultType<Vec<Target>> {
 	let Manifest = Directory.join("Cargo.toml");
 
 	// TypeScript-only Elements (no Cargo.toml) have no Rust crates to document.
@@ -166,11 +166,19 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 	}
 
 	let Text = Hosted::File::Read::Fn(&Manifest).map_err(|Why| {
-		RuntimeErrorEnum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
+		RuntimeErrorEnum::Refused(format!(
+			"documentation: {}: {}",
+			Manifest.display(),
+			Why
+		))
 	})?;
 
-	let Value:toml::Value = toml::from_str(&Text).map_err(|Why| {
-		RuntimeErrorEnum::Refused(format!("documentation: {}: {}", Manifest.display(), Why))
+	let Value: toml::Value = toml::from_str(&Text).map_err(|Why| {
+		RuntimeErrorEnum::Refused(format!(
+			"documentation: {}: {}",
+			Manifest.display(),
+			Why
+		))
 	})?;
 
 	let Package = Value.get("package").and_then(|Each| Each.as_table());
@@ -188,7 +196,7 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 		.and_then(|Each| Each.as_bool())
 		.unwrap_or(true);
 
-	let mut Out:Vec<Target> = Vec::new();
+	let mut Out: Vec<Target> = Vec::new();
 
 	match Value.get("lib").and_then(|Each| Each.as_table()) {
 		Some(Table) => {
@@ -204,17 +212,17 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 				.unwrap_or("src/lib.rs")
 				.replace('\\', "/");
 
-			Out.push(Target { Name, Kind:Kind::Lib, Root });
+			Out.push(Target { Name, Kind: Kind::Lib, Root });
 		},
 
 		None => {
 			if Directory.join("src/lib.rs").is_file() {
 				Out.push(Target {
-					Name:Default_Name.clone(),
+					Name: Default_Name.clone(),
 
-					Kind:Kind::Lib,
+					Kind: Kind::Lib,
 
-					Root:"src/lib.rs".to_string(),
+					Root: "src/lib.rs".to_string(),
 				});
 			}
 		},
@@ -256,7 +264,7 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 				.iter()
 				.any(|Each| Each.Kind == Kind::Bin && Each.Name == Name)
 			{
-				Out.push(Target { Name, Kind:Kind::Bin, Root });
+				Out.push(Target { Name, Kind: Kind::Bin, Root });
 			}
 		}
 	}
@@ -268,11 +276,11 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 				.any(|Each| Each.Kind == Kind::Bin && Each.Name == Package_Name)
 		{
 			Out.push(Target {
-				Name:Package_Name.clone(),
+				Name: Package_Name.clone(),
 
-				Kind:Kind::Bin,
+				Kind: Kind::Bin,
 
-				Root:"src/main.rs".to_string(),
+				Root: "src/main.rs".to_string(),
 			});
 		}
 
@@ -306,7 +314,7 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 						.iter()
 						.any(|Each| Each.Kind == Kind::Bin && Each.Name == Name)
 					{
-						Out.push(Target { Name, Kind:Kind::Bin, Root });
+						Out.push(Target { Name, Kind: Kind::Bin, Root });
 					}
 				}
 			}
@@ -320,13 +328,13 @@ pub fn Targets(Directory:&Path) -> ErrorResultType<Vec<Target>> {
 
 /// Semantic source digest of one crate target.
 pub fn Digest(
-	LandRoot:&Path,
-	Element:&DocumentationScope,
-	Crate:&Target,
-	Active:&str,
-	Library_Digest:&str,
+	LandRoot: &Path,
+	Element: &DocumentationScope,
+	Crate: &Target,
+	Active: &str,
+	Library_Digest: &str,
 ) -> ErrorResultType<String> {
-	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
+	let mut Rows: Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
 	for Relative in [
 		"Cargo.toml",
@@ -339,7 +347,9 @@ pub fn Digest(
 		if At.is_file() {
 			let mut Row =
 				Hosted::Certificate::DigestRow::From_File(LandRoot, Relative)
-					.map_err(|Why| RuntimeErrorEnum::IO(std::io::Error::other(Why)))?;
+					.map_err(|Why| {
+					RuntimeErrorEnum::IO(std::io::Error::other(Why))
+				})?;
 
 			Row.Path = format!("workspace/{Relative}");
 
@@ -380,7 +390,7 @@ pub fn Digest(
 					))
 				})?;
 
-			let Parts:Vec<String> = Relative
+			let Parts: Vec<String> = Relative
 				.components()
 				.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
 				.collect();
@@ -415,8 +425,11 @@ pub fn Digest(
 }
 
 /// The per-Element target-dir cache manager.
-pub fn Manager(Element:&DocumentationScope) -> Hosted::Cache::Manager::Manager {
-	let mut Limits = Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Stage);
+pub fn Manager(
+	Element: &DocumentationScope,
+) -> Hosted::Cache::Manager::Manager {
+	let mut Limits =
+		Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Stage);
 
 	// This root is dedicated to one Element's rustdoc output: its objects and
 	// entries are bounded by that tree's own doc directories, so entry, byte
@@ -436,10 +449,10 @@ pub fn Manager(Element:&DocumentationScope) -> Hosted::Cache::Manager::Manager {
 
 /// Content address of one crate's rendered doc output.
 pub fn Identity(
-	Element:&DocumentationScope,
-	Crate:&Target,
-	Active:&str,
-	Input_Digest:&str,
+	Element: &DocumentationScope,
+	Crate: &Target,
+	Active: &str,
+	Input_Digest: &str,
 ) -> Hosted::Stage::Cache::Identity {
 	let Kind_Name = match Crate.Kind {
 		Kind::Lib => "lib",
@@ -467,8 +480,8 @@ pub fn Identity(
 
 /// Content address of one tree's shared rustdoc files.
 pub fn Shared_Identity(
-	Element:&DocumentationScope,
-	Active:&str,
+	Element: &DocumentationScope,
+	Active: &str,
 ) -> Hosted::Stage::Cache::Identity {
 	let Input = Hosted::Stage::Digest_Parts(&[
 		"documentation-shared/1",
@@ -493,17 +506,17 @@ pub fn Shared_Identity(
 
 /// Existing owned doc-tree outputs of one crate target as `(At, path)` pairs.
 fn Crate_Paths(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 
-	Crate:&Target,
+	Crate: &Target,
 ) -> Vec<(String, PathBuf)> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Prefix = Element_Prefix(LandRoot, Element);
 
-	let mut Out:Vec<(String, PathBuf)> = Vec::new();
+	let mut Out: Vec<(String, PathBuf)> = Vec::new();
 
 	for Relative in [Crate.Name.clone(), format!("src/{}", Crate.Name)] {
 		let At = Doc.join(&Relative);
@@ -532,24 +545,21 @@ fn Crate_Paths(
 
 /// Existing shared rustdoc outputs of one tree as `(At, path)` pairs.
 fn Shared_Paths(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 ) -> Vec<(String, PathBuf)> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Prefix = Element_Prefix(LandRoot, Element);
 
-	let mut Out:Vec<(String, PathBuf)> = Vec::new();
+	let mut Out: Vec<(String, PathBuf)> = Vec::new();
 
 	for Name in SHARED_FILES {
 		let At = Doc.join(Name);
 
 		if At.is_file() {
-			Out.push((
-				format!("{}/{}/doc/{}", Prefix, Tree::Path, Name),
-				At,
-			));
+			Out.push((format!("{}/{}/doc/{}", Prefix, Tree::Path, Name), At));
 		}
 	}
 
@@ -557,10 +567,7 @@ fn Shared_Paths(
 		let At = Doc.join(Name);
 
 		if At.is_dir() {
-			Out.push((
-				format!("{}/{}/doc/{}", Prefix, Tree::Path, Name),
-				At,
-			));
+			Out.push((format!("{}/{}/doc/{}", Prefix, Tree::Path, Name), At));
 		}
 	}
 
@@ -568,7 +575,9 @@ fn Shared_Paths(
 }
 
 /// Hash existing owned output paths into stage-cache output rows.
-fn Digest_Paths(Paths:Vec<(String, PathBuf)>) -> Vec<Hosted::Stage::Cache::Output> {
+fn Digest_Paths(
+	Paths: Vec<(String, PathBuf)>,
+) -> Vec<Hosted::Stage::Cache::Output> {
 	Paths
 		.into_iter()
 		.filter_map(|(At, Path)| {
@@ -587,20 +596,20 @@ fn Digest_Paths(Paths:Vec<(String, PathBuf)>) -> Vec<Hosted::Stage::Cache::Outpu
 
 /// One crate's owned doc directory rows.
 pub fn Outputs(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 
-	Crate:&Target,
+	Crate: &Target,
 ) -> Vec<Hosted::Stage::Cache::Output> {
 	Digest_Paths(Crate_Paths(LandRoot, Element, Crate))
 }
 
 /// One tree's shared rustdoc output rows.
 pub fn Shared_Outputs(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 ) -> Vec<Hosted::Stage::Cache::Output> {
 	Digest_Paths(Shared_Paths(LandRoot, Element))
 }
@@ -608,15 +617,16 @@ pub fn Shared_Outputs(
 /// Existing owned doc-tree output paths (`At`) for one crate or shared entry,
 /// without hashing, so GC can require markers to list every current output.
 pub(crate) fn Existing_Outputs(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 
-	Entry_Name:&str,
+	Entry_Name: &str,
 
-	Targets:&[Target],
+	Targets: &[Target],
 ) -> Vec<String> {
-	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name)) else {
+	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name))
+	else {
 		return Vec::new();
 	};
 
@@ -628,10 +638,12 @@ pub(crate) fn Existing_Outputs(
 	}
 
 	match Targets.iter().find(|Crate| Crate.Name == Suffix) {
-		Some(Crate) => Crate_Paths(LandRoot, Element, Crate)
-			.into_iter()
-			.map(|(At, _)| At)
-			.collect(),
+		Some(Crate) => {
+			Crate_Paths(LandRoot, Element, Crate)
+				.into_iter()
+				.map(|(At, _)| At)
+				.collect()
+		},
 
 		None => Vec::new(),
 	}
@@ -648,12 +660,12 @@ pub enum Decision {
 
 /// Probe one crate's cache and restore verified outputs when missing.
 pub fn Probe(
-	Manager:&Hosted::Cache::Manager::Manager,
-	LandRoot:&Path,
-	Element:&DocumentationScope,
-	Crate:&Target,
-	Active:&str,
-	Input_Digest:&str,
+	Manager: &Hosted::Cache::Manager::Manager,
+	LandRoot: &Path,
+	Element: &DocumentationScope,
+	Crate: &Target,
+	Active: &str,
+	Input_Digest: &str,
 ) -> Decision {
 	let Identity = Identity(Element, Crate, Active, Input_Digest);
 
@@ -674,12 +686,12 @@ pub fn Probe(
 /// Record one rendered crate's verified doc directories in the target-dir
 /// cache.
 pub fn Record(
-	Manager:&Hosted::Cache::Manager::Manager,
-	LandRoot:&Path,
-	Element:&DocumentationScope,
-	Crate:&Target,
-	Active:&str,
-	Input_Digest:&str,
+	Manager: &Hosted::Cache::Manager::Manager,
+	LandRoot: &Path,
+	Element: &DocumentationScope,
+	Crate: &Target,
+	Active: &str,
+	Input_Digest: &str,
 ) -> bool {
 	let Outputs = Outputs(LandRoot, Element, Crate);
 
@@ -704,14 +716,17 @@ pub fn Record(
 	Hosted::Stage::Cache::Record(Manager, LandRoot, &Identity, &Marker)
 }
 
-pub(crate) fn Element_Prefix(LandRoot:&Path, Element:&DocumentationScope) -> String {
+pub(crate) fn Element_Prefix(
+	LandRoot: &Path,
+	Element: &DocumentationScope,
+) -> String {
 	let Relative = match Element.Directory.strip_prefix(LandRoot) {
 		Ok(Relative) => Relative.to_path_buf(),
 
 		Err(_) => std::path::PathBuf::from("Element").join(&Element.Name),
 	};
 
-	let Parts:Vec<String> = Relative
+	let Parts: Vec<String> = Relative
 		.components()
 		.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
 		.collect();
@@ -722,21 +737,19 @@ pub(crate) fn Element_Prefix(LandRoot:&Path, Element:&DocumentationScope) -> Str
 /// Whether `At` is one of the doc-tree outputs owned by the crate or shared
 /// stage named by `Entry_Name` (`<tree>.<crate>` or `<tree>.shared.metadata`).
 pub(crate) fn Output_Owned(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 
-	Entry_Name:&str,
+	Entry_Name: &str,
 
-	At:&str,
+	At: &str,
 ) -> bool {
-	let Doc_Prefix = format!(
-		"{}/{}/doc/",
-		Element_Prefix(LandRoot, Element),
-		Tree::Path,
-	);
+	let Doc_Prefix =
+		format!("{}/{}/doc/", Element_Prefix(LandRoot, Element), Tree::Path,);
 
-	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name)) else {
+	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name))
+	else {
 		return false;
 	};
 
@@ -756,19 +769,17 @@ pub(crate) fn Output_Owned(
 /// directory for a crate target, or the required shared rustdoc metadata files
 /// and directories for `<tree>.shared.metadata`.
 pub(crate) fn Required_Outputs(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Element:&DocumentationScope,
+	Element: &DocumentationScope,
 
-	Entry_Name:&str,
+	Entry_Name: &str,
 ) -> Vec<String> {
-	let Doc_Prefix = format!(
-		"{}/{}/doc/",
-		Element_Prefix(LandRoot, Element),
-		Tree::Path,
-	);
+	let Doc_Prefix =
+		format!("{}/{}/doc/", Element_Prefix(LandRoot, Element), Tree::Path,);
 
-	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name)) else {
+	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name))
+	else {
 		return Vec::new();
 	};
 
@@ -788,7 +799,7 @@ pub(crate) fn Required_Outputs(
 	vec![format!("{Doc_Prefix}{Suffix}")]
 }
 
-fn Stale_Crates(Element:&DocumentationScope, Targets:&[Target]) -> bool {
+fn Stale_Crates(Element: &DocumentationScope, Targets: &[Target]) -> bool {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	if !Doc.is_dir() {
@@ -817,7 +828,10 @@ fn Stale_Crates(Element:&DocumentationScope, Targets:&[Target]) -> bool {
 	false
 }
 
-fn Clean_Crate(Element:&DocumentationScope, Crate:&Target) -> ErrorResultType<()> {
+fn Clean_Crate(
+	Element: &DocumentationScope,
+	Crate: &Target,
+) -> ErrorResultType<()> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	for At in [Doc.join(&Crate.Name), Doc.join("src").join(&Crate.Name)] {
@@ -829,16 +843,22 @@ fn Clean_Crate(Element:&DocumentationScope, Crate:&Target) -> ErrorResultType<()
 	Ok(())
 }
 
-/// Whether one Element tree's shared rustdoc metadata is complete for its current crate targets.
-pub fn Shared_Complete(Element:&DocumentationScope) -> bool {
+/// Whether one Element tree's shared rustdoc metadata is complete for its
+/// current crate targets.
+pub fn Shared_Complete(Element: &DocumentationScope) -> bool {
 	match Targets(&Element.Directory) {
-		Ok(Targets) if !Targets.is_empty() => Shared_Complete_For(Element, &Targets),
+		Ok(Targets) if !Targets.is_empty() => {
+			Shared_Complete_For(Element, &Targets)
+		},
 
 		_ => false,
 	}
 }
 
-fn Shared_Complete_For(Element:&DocumentationScope, Targets:&[Target]) -> bool {
+fn Shared_Complete_For(
+	Element: &DocumentationScope,
+	Targets: &[Target],
+) -> bool {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Crates = match std::fs::read_to_string(Doc.join("crates.js")) {
@@ -871,17 +891,21 @@ fn Shared_Complete_For(Element:&DocumentationScope, Targets:&[Target]) -> bool {
 	}
 
 	let Search_Files = match Search.join("crateNames").is_dir() {
-		true => Hosted::Walk::FilesAnySkipping::Fn(
-			&Search.join("crateNames"),
-			&["js"],
-			&[],
-		),
+		true => {
+			Hosted::Walk::FilesAnySkipping::Fn(
+				&Search.join("crateNames"),
+				&["js"],
+				&[],
+			)
+		},
 
-		false => Hosted::Walk::FilesAnySkipping::Fn(
-			&Search,
-			&["js"],
-			&["crateNames"],
-		),
+		false => {
+			Hosted::Walk::FilesAnySkipping::Fn(
+				&Search,
+				&["js"],
+				&["crateNames"],
+			)
+		},
 	};
 
 	if Search_Files.is_empty() {
@@ -898,10 +922,7 @@ fn Shared_Complete_For(Element:&DocumentationScope, Targets:&[Target]) -> bool {
 		}
 	}
 
-	if !Targets
-		.iter()
-		.all(|Crate| Search_Text.contains(Crate.Name.as_str()))
-	{
+	if !Targets.iter().all(|Crate| Search_Text.contains(Crate.Name.as_str())) {
 		return false;
 	}
 
@@ -931,17 +952,17 @@ fn Shared_Complete_For(Element:&DocumentationScope, Targets:&[Target]) -> bool {
 	true
 }
 struct Pass {
-	Outcome:crate::Documentation::Render::Outcome::Struct,
+	Outcome: crate::Documentation::Render::Outcome::Struct,
 
-	Cache:Hosted::Stage::Cache_Status,
+	Cache: Hosted::Stage::Cache_Status,
 
-	Why:Hosted::Stage::Why_Rebuilt,
+	Why: Hosted::Stage::Why_Rebuilt,
 
-	Input_Digest:String,
+	Input_Digest: String,
 
-	Output_Digest:Option<String>,
+	Output_Digest: Option<String>,
 
-	Changed:bool,
+	Changed: bool,
 }
 
 fn Base_Arguments() -> Vec<String> {
@@ -958,38 +979,41 @@ fn Base_Arguments() -> Vec<String> {
 }
 
 fn Execute_Pass<F>(
-	LandRoot:&Path,
-	Element:&DocumentationScope,
-	Active:&str,
-	Execute:&F,
+	LandRoot: &Path,
+	Element: &DocumentationScope,
+	Active: &str,
+	Execute: &F,
 ) -> ErrorResultType<Pass>
 where
-	F: Fn(&Path, &[String]) -> ErrorResultType<::Runtime::Command::Output::CommandOutputRow>, {
+	F: Fn(
+		&Path,
+		&[String],
+	) -> ErrorResultType<::Runtime::Command::Output::CommandOutputRow>, {
 	let Targets = Targets(&Element.Directory)?;
 
 	// TypeScript-only Elements (no Cargo.toml, no Rust crates): skip entirely.
 	if Targets.is_empty() {
 		return Ok(Pass {
-			Outcome:crate::Documentation::Render::Outcome::Struct {
-				Name:Element.Name.clone(),
-				Code:0,
-				Stdout:String::new(),
-				Stderr:String::new(),
-				Cache:Hosted::Stage::Cache_Status::Uncached,
-				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
-				Input_Digest:String::new(),
-				Output_Digest:None,
-				Changed:false,
+			Outcome: crate::Documentation::Render::Outcome::Struct {
+				Name: Element.Name.clone(),
+				Code: 0,
+				Stdout: String::new(),
+				Stderr: String::new(),
+				Cache: Hosted::Stage::Cache_Status::Uncached,
+				Why: Hosted::Stage::Why_Rebuilt::Always_Run,
+				Input_Digest: String::new(),
+				Output_Digest: None,
+				Changed: false,
 			},
-			Cache:Hosted::Stage::Cache_Status::Uncached,
-			Why:Hosted::Stage::Why_Rebuilt::Always_Run,
-			Input_Digest:String::new(),
-			Output_Digest:None,
-			Changed:false,
+			Cache: Hosted::Stage::Cache_Status::Uncached,
+			Why: Hosted::Stage::Why_Rebuilt::Always_Run,
+			Input_Digest: String::new(),
+			Output_Digest: None,
+			Changed: false,
 		});
 	}
 
-	let mut Digests:Vec<String> = vec![String::new(); Targets.len()];
+	let mut Digests: Vec<String> = vec![String::new(); Targets.len()];
 
 	let mut Library_Digest = String::new();
 
@@ -1010,13 +1034,13 @@ where
 		}
 	}
 
-	let Parts:Vec<String> = Targets
+	let Parts: Vec<String> = Targets
 		.iter()
 		.zip(Digests.iter())
 		.map(|(Crate, Digest)| format!("{}:{}", Crate.Name, Digest))
 		.collect();
 
-	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	let Combined = Hosted::Stage::Digest_Parts(&Refs);
 
@@ -1042,7 +1066,7 @@ where
 
 	let Full = !Shared_Current || Stale || !Complete;
 
-	let mut Missed:Vec<usize> = Vec::new();
+	let mut Missed: Vec<usize> = Vec::new();
 
 	if Full {
 		for Index in 0..Targets.len() {
@@ -1082,43 +1106,40 @@ where
 		}
 
 		if Missed.is_empty() {
-			::DocumentationCore::Header::Fn(
-				LandRoot,
-				&Element.Directory,
-			)?;
+			::DocumentationCore::Header::Fn(LandRoot, &Element.Directory)?;
 
 			let Outcome = crate::Documentation::Render::Outcome::Struct {
-				Name:Element.Name.clone(),
+				Name: Element.Name.clone(),
 
-				Code:0,
+				Code: 0,
 
-				Stdout:String::new(),
+				Stdout: String::new(),
 
-				Stderr:String::new(),
+				Stderr: String::new(),
 
-				Cache:Hosted::Stage::Cache_Status::Hit,
+				Cache: Hosted::Stage::Cache_Status::Hit,
 
-				Why:Hosted::Stage::Why_Rebuilt::Current,
+				Why: Hosted::Stage::Why_Rebuilt::Current,
 
-				Input_Digest:Combined.clone(),
+				Input_Digest: Combined.clone(),
 
-				Output_Digest:Shared_Output_Digest.clone(),
+				Output_Digest: Shared_Output_Digest.clone(),
 
-				Changed:false,
+				Changed: false,
 			};
 
 			return Ok(Pass {
 				Outcome,
 
-				Cache:Hosted::Stage::Cache_Status::Hit,
+				Cache: Hosted::Stage::Cache_Status::Hit,
 
-				Why:Hosted::Stage::Why_Rebuilt::Current,
+				Why: Hosted::Stage::Why_Rebuilt::Current,
 
-				Input_Digest:Combined,
+				Input_Digest: Combined,
 
-				Output_Digest:Shared_Output_Digest,
+				Output_Digest: Shared_Output_Digest,
 
-				Changed:false,
+				Changed: false,
 			});
 		}
 	}
@@ -1143,37 +1164,37 @@ where
 
 	if Done.Code != 0 {
 		let Outcome = crate::Documentation::Render::Outcome::Struct {
-			Name:Element.Name.clone(),
+			Name: Element.Name.clone(),
 
-			Code:Done.Code,
+			Code: Done.Code,
 
-			Stdout:Done.Stdout,
+			Stdout: Done.Stdout,
 
-			Stderr:Done.Stderr,
+			Stderr: Done.Stderr,
 
-			Cache:Hosted::Stage::Cache_Status::Miss,
+			Cache: Hosted::Stage::Cache_Status::Miss,
 
-			Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+			Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-			Input_Digest:Combined.clone(),
+			Input_Digest: Combined.clone(),
 
-			Output_Digest:None,
+			Output_Digest: None,
 
-			Changed:false,
+			Changed: false,
 		};
 
 		return Ok(Pass {
 			Outcome,
 
-			Cache:Hosted::Stage::Cache_Status::Miss,
+			Cache: Hosted::Stage::Cache_Status::Miss,
 
-			Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+			Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-			Input_Digest:Combined,
+			Input_Digest: Combined,
 
-			Output_Digest:None,
+			Output_Digest: None,
 
-			Changed:false,
+			Changed: false,
 		});
 	}
 
@@ -1181,7 +1202,7 @@ where
 
 	let mut Stderr = Done.Stderr;
 
-	let mut Rendered:Vec<usize> = Missed;
+	let mut Rendered: Vec<usize> = Missed;
 
 	if !Full && !Shared_Complete_For(Element, &Targets) {
 		crate::Documentation::Render::Clean::Fn(&Element.Directory)?;
@@ -1194,37 +1215,37 @@ where
 
 		if Full_Done.Code != 0 {
 			let Outcome = crate::Documentation::Render::Outcome::Struct {
-				Name:Element.Name.clone(),
+				Name: Element.Name.clone(),
 
-				Code:Full_Done.Code,
+				Code: Full_Done.Code,
 
 				Stdout,
 
 				Stderr,
 
-				Cache:Hosted::Stage::Cache_Status::Miss,
+				Cache: Hosted::Stage::Cache_Status::Miss,
 
-				Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+				Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-				Input_Digest:Combined.clone(),
+				Input_Digest: Combined.clone(),
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			};
 
 			return Ok(Pass {
 				Outcome,
 
-				Cache:Hosted::Stage::Cache_Status::Miss,
+				Cache: Hosted::Stage::Cache_Status::Miss,
 
-				Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+				Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-				Input_Digest:Combined,
+				Input_Digest: Combined,
 
-				Output_Digest:None,
+				Output_Digest: None,
 
-				Changed:false,
+				Changed: false,
 			});
 		}
 
@@ -1261,14 +1282,17 @@ where
 
 	let Shared_Outputs_Value = Shared_Outputs(LandRoot, Element);
 
-	let mut Output_Digest:Option<String> = None;
+	let mut Output_Digest: Option<String> = None;
 
 	if !Shared_Outputs_Value.is_empty() {
 		let Digest_Value =
 			Hosted::Stage::Cache::Digest_Outputs(&Shared_Outputs_Value);
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
-			&format!("Maintain.Documentation.Crate.{}.{}", Element.Name, Shared_Suffix),
+			&format!(
+				"Maintain.Documentation.Crate.{}.{}",
+				Element.Name, Shared_Suffix
+			),
 			&Shared_Identity_Value,
 			&Digest_Value,
 			Shared_Outputs_Value,
@@ -1285,50 +1309,53 @@ where
 	}
 
 	let Outcome = crate::Documentation::Render::Outcome::Struct {
-		Name:Element.Name.clone(),
+		Name: Element.Name.clone(),
 
-		Code:0,
+		Code: 0,
 
 		Stdout,
 
 		Stderr,
 
-		Cache:Hosted::Stage::Cache_Status::Miss,
+		Cache: Hosted::Stage::Cache_Status::Miss,
 
-		Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+		Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-		Input_Digest:Combined.clone(),
+		Input_Digest: Combined.clone(),
 
-		Output_Digest:Output_Digest.clone(),
+		Output_Digest: Output_Digest.clone(),
 
-		Changed:true,
+		Changed: true,
 	};
 
 	Ok(Pass {
 		Outcome,
 
-		Cache:Hosted::Stage::Cache_Status::Miss,
+		Cache: Hosted::Stage::Cache_Status::Miss,
 
-		Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+		Why: Hosted::Stage::Why_Rebuilt::Input_Changed,
 
-		Input_Digest:Combined,
+		Input_Digest: Combined,
 
 		Output_Digest,
 
-		Changed:true,
+		Changed: true,
 	})
 }
 
 /// Run one incremental per-crate render pass with an injected command
 /// executor.
 pub fn Run<F>(
-	LandRoot:&Path,
-	Element:&DocumentationScope,
-	Active:&str,
-	Execute:F,
+	LandRoot: &Path,
+	Element: &DocumentationScope,
+	Active: &str,
+	Execute: F,
 ) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct>
 where
-	F: Fn(&Path, &[String]) -> ErrorResultType<::Runtime::Command::Output::CommandOutputRow>, {
+	F: Fn(
+		&Path,
+		&[String],
+	) -> ErrorResultType<::Runtime::Command::Output::CommandOutputRow>, {
 	let Stage = format!("Maintain.Documentation.Crate.{}", Element.Name);
 
 	let Owner =
@@ -1386,13 +1413,14 @@ where
 
 /// Render one Element tree incrementally through the per-crate cache.
 pub fn Fn(
-	LandRoot:&Path,
-	Element:&DocumentationScope,
+	LandRoot: &Path,
+	Element: &DocumentationScope,
 ) -> ErrorResultType<crate::Documentation::Render::Outcome::Struct> {
 	let Active = ::DocumentationCore::Active::Fn()?;
 
 	Run(LandRoot, Element, &Active, |Directory, Arguments| {
-		let Borrowed:Vec<&str> = Arguments.iter().map(String::as_str).collect();
+		let Borrowed: Vec<&str> =
+			Arguments.iter().map(String::as_str).collect();
 
 		::Runtime::Command::Run::Fn("cargo", &Borrowed, Directory)
 	})
@@ -1403,5 +1431,4 @@ use std::path::{Path, PathBuf};
 use Evidential::Record::Word::Enum::RecordWord as Word;
 use ::Generator::Runtime::Error::{Result::ErrorResultType, RuntimeErrorEnum};
 use ::Runtime::Report;
-
 use ::DocumentationCore::{Scope::DocumentationScope, Tree};

@@ -37,71 +37,65 @@
 //!   and hashed through its target file, matching a copied portable tree.
 
 /// Uppercase SHA-256 hex of raw bytes.
-pub fn Digest(Bytes:&[u8]) -> String {
-
+pub fn Digest(Bytes: &[u8]) -> String {
 	Hosted::Digest::Bytes::Fn(Bytes).to_ascii_uppercase()
 }
 
 /// Uppercase SHA-256 hex of one file's raw bytes.
-pub fn Hash_File(Path:&Path) -> Result<String, String> {
-
+pub fn Hash_File(Path: &Path) -> Result<String, String> {
 	Hosted::Digest::File::Fn(Path).map(|Hex| Hex.to_ascii_uppercase())
 }
 
 /// One checksum row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Checksum_Row {
-
 	/// The forward-slashed path relative to the package root.
-	pub Path:String,
+	pub Path: String,
 
 	/// The uppercase SHA-256 hex of the file.
-	pub SHA256:String,
+	pub SHA256: String,
 
 	/// The file byte length.
-	pub Bytes:u64,
+	pub Bytes: u64,
 }
 
 /// One parsed checksum line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Checksum_Entry {
-
 	/// The forward-slashed relative path.
-	pub Path:String,
+	pub Path: String,
 
 	/// The uppercase SHA-256 hex from the line.
-	pub SHA256:String,
+	pub SHA256: String,
 }
 
 /// The result of parsing one checksum file.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Parse_Result {
-
 	/// Valid rows in file order.
-	pub Rows:Vec<Checksum_Entry>,
+	pub Rows: Vec<Checksum_Entry>,
 
 	/// Malformed non-empty line samples, bounded to the first ten.
-	pub Malformed:Vec<String>,
+	pub Malformed: Vec<String>,
 
 	/// Total malformed non-empty line count.
-	pub Malformed_Count:u64,
+	pub Malformed_Count: u64,
 
 	/// Duplicate path samples, bounded to the first ten.
-	pub Duplicates:Vec<String>,
+	pub Duplicates: Vec<String>,
 
 	/// Total duplicate path entry count.
-	pub Duplicate_Count:u64,
+	pub Duplicate_Count: u64,
 
 	/// Whether valid rows are in strictly increasing ordinal path order.
-	pub Sorted:bool,
+	pub Sorted: bool,
 
 	/// Non-empty line count, including malformed lines.
-	pub Lines:u64,
+	pub Lines: u64,
 }
 
 /// Count every file, directory and byte below `Root`.
-pub fn Count(Root:&Path) -> Result<Counts, String> {
-
+pub fn Count(Root: &Path) -> Result<Counts, String> {
 	let mut Totals = Counts::default();
 
 	Count_Visit(Root, &mut Totals)?;
@@ -109,8 +103,7 @@ pub fn Count(Root:&Path) -> Result<Counts, String> {
 	Ok(Totals)
 }
 
-fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
-
+fn Count_Visit(At: &Path, Totals: &mut Counts) -> Result<(), String> {
 	let Entries = std::fs::read_dir(At)
 		.map_err(|Why| format!("read directory {}: {Why}", At.display()))?;
 
@@ -123,7 +116,6 @@ fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
 		if std::fs::symlink_metadata(&Path)
 			.map_err(|Why| format!("stat {}: {Why}", Path.display()))?
 			.is_dir()
-
 		{
 			Totals.Directories += 1;
 
@@ -141,8 +133,7 @@ fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
 }
 
 /// The canonical sorted relative paths covered by `SHA256SUMS.txt`.
-pub fn Collect_Coverage(Package_Root:&Path) -> Result<Vec<String>, String> {
-
+pub fn Collect_Coverage(Package_Root: &Path) -> Result<Vec<String>, String> {
 	let Manifest_Path = Package_Root.join(Manifest_File);
 
 	if !Manifest_Path.is_file() {
@@ -155,11 +146,11 @@ pub fn Collect_Coverage(Package_Root:&Path) -> Result<Vec<String>, String> {
 		return Err(format!("app root absent: {}", App_Root.display()));
 	}
 
-	let mut Files:Vec<(String, PathBuf)> = Vec::new();
+	let mut Files: Vec<(String, PathBuf)> = Vec::new();
 
 	Visit_Files(&App_Root, &App_Root, &mut Files)?;
 
-	let mut Paths:Vec<String> = Vec::with_capacity(Files.len() + 1);
+	let mut Paths: Vec<String> = Vec::with_capacity(Files.len() + 1);
 
 	Paths.push(Manifest_File.to_string());
 
@@ -173,17 +164,16 @@ pub fn Collect_Coverage(Package_Root:&Path) -> Result<Vec<String>, String> {
 }
 
 fn Visit_Files(
-	Base:&Path,
+	Base: &Path,
 
-	At:&Path,
+	At: &Path,
 
-	Out:&mut Vec<(String, PathBuf)>,
+	Out: &mut Vec<(String, PathBuf)>,
 ) -> Result<(), String> {
-
 	let Entries = std::fs::read_dir(At)
 		.map_err(|Why| format!("read directory {}: {Why}", At.display()))?;
 
-	let mut Paths:Vec<PathBuf> = Vec::new();
+	let mut Paths: Vec<PathBuf> = Vec::new();
 
 	for Entry in Entries {
 		let Entry = Entry
@@ -201,11 +191,10 @@ fn Visit_Files(
 		if Meta.is_dir() {
 			Visit_Files(Base, &Path, Out)?;
 		} else {
-			let Relative = Hosted::Path::Relative::Fn(Base, &Path)
-				.ok_or_else(|| {
+			let Relative =
+				Hosted::Path::Relative::Fn(Base, &Path).ok_or_else(|| {
 					format!(
 						"relative path {}: prefix not found",
-
 						Path.display()
 					)
 				})?;
@@ -218,11 +207,10 @@ fn Visit_Files(
 }
 
 /// Hash every covered path of one package.
-pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
-
+pub fn Collect_Rows(Package_Root: &Path) -> Result<Vec<Checksum_Row>, String> {
 	let Paths = Collect_Coverage(Package_Root)?;
 
-	let mut Out:Vec<Checksum_Row> = Vec::with_capacity(Paths.len());
+	let mut Out: Vec<Checksum_Row> = Vec::with_capacity(Paths.len());
 
 	for Relative in Paths {
 		let Absolute = Package_Root.join(&Relative);
@@ -231,9 +219,9 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 			.map_err(|Why| format!("stat {}: {Why}", Absolute.display()))?;
 
 		Out.push(Checksum_Row {
-			Path:Relative,
-			SHA256:Hash_File(&Absolute)?,
-			Bytes:Meta.len(),
+			Path: Relative,
+			SHA256: Hash_File(&Absolute)?,
+			Bytes: Meta.len(),
 		});
 	}
 
@@ -243,16 +231,15 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 /// Hash every covered path of one package, reusing known app-file digests and
 /// the rendered manifest digest for `BUILD.json`.
 pub(super) fn Collect_Rows_Known(
-	Package_Root:&Path,
+	Package_Root: &Path,
 
-	Known_App:&BBTreeMap<String, String>,
+	Known_App: &BBTreeMap<String, String>,
 
-	Manifest_SHA256:&str,
+	Manifest_SHA256: &str,
 ) -> Result<Vec<Checksum_Row>, String> {
-
 	let Paths = Collect_Coverage(Package_Root)?;
 
-	let mut Out:Vec<Checksum_Row> = Vec::with_capacity(Paths.len());
+	let mut Out: Vec<Checksum_Row> = Vec::with_capacity(Paths.len());
 
 	for Relative in Paths {
 		let Absolute = Package_Root.join(&Relative);
@@ -276,15 +263,14 @@ pub(super) fn Collect_Rows_Known(
 			}
 		};
 
-		Out.push(Checksum_Row { Path:Relative, SHA256, Bytes:Meta.len() });
+		Out.push(Checksum_Row { Path: Relative, SHA256, Bytes: Meta.len() });
 	}
 
 	Ok(Out)
 }
 
 /// Render the canonical checksum file text.
-pub fn Render_Lines(Rows:&[Checksum_Row]) -> String {
-
+pub fn Render_Lines(Rows: &[Checksum_Row]) -> String {
 	let mut Text = String::new();
 
 	for Row in Rows {
@@ -301,19 +287,18 @@ pub fn Render_Lines(Rows:&[Checksum_Row]) -> String {
 }
 
 /// Parse one checksum file text.
-pub fn Parse(Text:&str) -> Parse_Result {
+pub fn Parse(Text: &str) -> Parse_Result {
+	let mut Out = Parse_Result { Sorted: true, ..Parse_Result::default() };
 
-	let mut Out = Parse_Result { Sorted:true, ..Parse_Result::default() };
-
-	let mut Raw_Lines:Vec<&str> = Text.split('\n').collect();
+	let mut Raw_Lines: Vec<&str> = Text.split('\n').collect();
 
 	if Raw_Lines.last() == Some(&"") {
 		Raw_Lines.pop();
 	}
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Previous:Option<String> = None;
+	let mut Previous: Option<String> = None;
 
 	for Raw in Raw_Lines {
 		let Line = Raw.strip_suffix('\r').unwrap_or(Raw);
@@ -366,8 +351,7 @@ pub fn Parse(Text:&str) -> Parse_Result {
 	Out
 }
 
-fn Parse_Line(Line:&str) -> Option<(String, String)> {
-
+fn Parse_Line(Line: &str) -> Option<(String, String)> {
 	if Line.as_bytes().len() < 64 + 2 + 1 {
 		return None;
 	}
@@ -395,8 +379,7 @@ fn Parse_Line(Line:&str) -> Option<(String, String)> {
 	Some((Hex.to_ascii_uppercase(), Path.to_string()))
 }
 
-fn Safe_Relative(Path:&str) -> bool {
-
+fn Safe_Relative(Path: &str) -> bool {
 	if Path.is_empty() || Path.contains('\\') || Path.contains(':') {
 		return false;
 	}
@@ -406,13 +389,12 @@ fn Safe_Relative(Path:&str) -> bool {
 	}
 
 	if {
-		let Eliminated:Vec<&str> = Path.split('/').collect();
+		let Eliminated: Vec<&str> = Path.split('/').collect();
 
 		Eliminated
 	}
 	.iter()
 	.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
-
 	{
 		return false;
 	}
@@ -420,17 +402,8 @@ fn Safe_Relative(Path:&str) -> bool {
 	Path == Manifest_File || Path.starts_with("app/")
 }
 
-use std::path::{
-	Path,
-	PathBuf,
-};
+use std::path::{Path, PathBuf};
 
-use bbtree::unsync::{
-	BBTreeMap,
-	BBTreeSet,
-};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use super::Schema::{
-	Counts,
-	Manifest_File,
-};
+use super::Schema::{Counts, Manifest_File};

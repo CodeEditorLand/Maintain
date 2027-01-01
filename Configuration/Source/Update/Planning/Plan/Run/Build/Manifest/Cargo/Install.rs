@@ -2,17 +2,16 @@
 
 /// Plan the install the committed tree or the manifests decide.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::ManifestManifest],
+	Targets: &[::Manifest::ManifestManifest],
 
-	Ecosystem:Option<Kind::ManifestKindEnum>,
+	Ecosystem: Option<Kind::ManifestKindEnum>,
 
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	mut Out:PlanningPlanRow,
+	mut Out: PlanningPlanRow,
 ) -> PlanningPlanRow {
-
 	let Frozen = Resolved.Mode == Mode::PolicyModeEnum::Outdated;
 
 	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::NPM, Ecosystem) {
@@ -25,23 +24,20 @@ pub(crate) fn Fn(
 		};
 
 		Out.Actions.push(Action::ModelActionEnum::Command {
-			Label:format!("pnpm {}", Args.join(" ")),
+			Label: format!("pnpm {}", Args.join(" ")),
 			Args,
-			CWD:LandRoot.to_path_buf(),
-			Ecosystem:Kind::ManifestKindEnum::NPM,
-			Program:"pnpm".to_string(),
+			CWD: LandRoot.to_path_buf(),
+			Ecosystem: Kind::ManifestKindEnum::NPM,
+			Program: "pnpm".to_string(),
 		});
 	}
 
 	if Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem)
-
 		&& !crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 			Targets,
-
 			Kind::ManifestKindEnum::Cargo,
 		)
 		.is_empty()
-
 	{
 		let Args = match Frozen {
 			true => vec!["fetch".to_string(), "--locked".to_string()],
@@ -50,11 +46,11 @@ pub(crate) fn Fn(
 		};
 
 		Out.Actions.push(Action::ModelActionEnum::Command {
-			Label:format!("cargo {}", Args.join(" ")),
+			Label: format!("cargo {}", Args.join(" ")),
 			Args,
-			CWD:LandRoot.to_path_buf(),
-			Ecosystem:Kind::ManifestKindEnum::Cargo,
-			Program:"cargo".to_string(),
+			CWD: LandRoot.to_path_buf(),
+			Ecosystem: Kind::ManifestKindEnum::Cargo,
+			Program: "cargo".to_string(),
 		});
 	}
 
@@ -72,20 +68,12 @@ pub(crate) fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::RuntimeErrorEnum;
-
-use ::Manifest::{
-	Cargo,
-	Kind,
-	NPM,
-};
+use ::Manifest::{Cargo, Kind, NPM};
 
 use crate::{
 	Policy::Mode,
 	Update::{
 		Contract::Ecosystem,
-		Planning::Plan::{
-			Model::Action,
-			PlanningPlanRow,
-		},
+		Planning::Plan::{Model::Action, PlanningPlanRow},
 	},
 };

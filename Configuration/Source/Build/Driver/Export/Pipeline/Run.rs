@@ -18,17 +18,15 @@
 /// `Err`. Returns the steps folded so far and the first refusal, or `Ok(())`
 /// when every step ran.
 pub fn Fn(
-	Plan:&[Store::Workflow::Step::Type],
+	Plan: &[Store::Workflow::Step::Type],
 
-	Context:&Context,
+	Context: &Context,
 ) -> (Vec<Store::Workflow::Step::Type>, Result<(), String>) {
-
 	#[cfg(feature = "Reactor")]
 	{
 		if crate::Build::Coordinator::Requested() {
 			if let Some(Outcome) =
 				crate::Build::Coordinator::Run_Export(Plan, Context)
-
 			{
 				return Outcome;
 			}
@@ -37,11 +35,8 @@ pub fn Fn(
 
 	crate::Build::Driver::Procedure::Run::Fn(
 		Plan,
-
 		Context,
-
 		Handler_For,
-
 		"export",
 	)
 }
@@ -49,14 +44,9 @@ pub fn Fn(
 use crate::Build::Driver::{
 	Export::{
 		Contract::Context::ContractContextRowType as Context,
-		Hook::{
-			Build::Fn as Build,
-		},
+		Hook::Build::Fn as Build,
 		Pipeline::Handler_For::Fn as Handler_For,
 	},
-	Procedure::{
-		Outcome::ProcedureOutcomeRow as Outcome,
-	},
+	Procedure::Outcome::ProcedureOutcomeRow as Outcome,
 };
-
 use self::Fn as Run;

@@ -2,26 +2,24 @@
 
 /// Plan the Cargo half of the writes one intent performs.
 pub(crate) fn Fn(
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 
-	Targets:&[::Manifest::ManifestManifest],
+	Targets: &[::Manifest::ManifestManifest],
 
-	Locked:&BBTreeMap<String, String>,
+	Locked: &BBTreeMap<String, String>,
 
-	Ecosystem:Option<Kind::ManifestKindEnum>,
+	Ecosystem: Option<Kind::ManifestKindEnum>,
 
-	Write:bool,
+	Write: bool,
 
-	Out:&mut PlanningPlanRow,
+	Out: &mut PlanningPlanRow,
 ) {
-
 	if !Ecosystem::Keep::Fn(Kind::ManifestKindEnum::Cargo, Ecosystem) {
 		return;
 	}
 
 	for Target in crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
-
 		Kind::ManifestKindEnum::Cargo,
 	) {
 		crate::Update::Planning::Plan::Run::Build::Write::CargoWrites::Fn(
@@ -31,15 +29,7 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Generator::Runtime::Error::RuntimeErrorEnum;
+use ::Manifest::{Cargo, Kind};
 
-use ::Manifest::{
-	Cargo,
-	Kind,
-};
-
-use crate::Update::{
-	Contract::Ecosystem,
-	Planning::Plan::PlanningPlanRow,
-};
+use crate::Update::{Contract::Ecosystem, Planning::Plan::PlanningPlanRow};

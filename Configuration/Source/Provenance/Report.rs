@@ -17,47 +17,41 @@ use super::Check::Finding;
 
 /// Render the line-oriented report.
 pub fn Text(
-	Findings:&[Finding],
+	Findings: &[Finding],
 
-	Groups:usize,
+	Groups: usize,
 
-	Changed:bool,
+	Changed: bool,
 
-	Check:bool,
+	Check: bool,
 ) -> String {
-
 	Text_With(Findings, Groups, Changed, Check, &[])
 }
 
 /// Render the line-oriented report with per-shard verification rows.
 pub fn Text_With(
-	Findings:&[Finding],
+	Findings: &[Finding],
 
-	Groups:usize,
+	Groups: usize,
 
-	Changed:bool,
+	Changed: bool,
 
-	Check:bool,
+	Check: bool,
 
-	Shards:&[super::Shard::Shard_Result],
+	Shards: &[super::Shard::Shard_Result],
 ) -> String {
-
 	let mut Out = String::new();
 
 	let _ = write!(
 		Out,
-
 		"provenance: {Groups} generator/artifact group(s), {} finding(s)\n",
-
 		Findings.len()
 	);
 
 	for Each in Findings {
 		let _ = write!(
 			Out,
-
 			"[{}] {} {}: {}\n  regen: {}\n",
-
 			Each.Kind, Each.ID, Each.Path, Each.Detail, Each.Regen
 		);
 	}
@@ -75,22 +69,15 @@ pub fn Text_With(
 	for Each in Shards {
 		let _ = write!(
 			Out,
-
 			"shard {} {} cache={} root={} digest={} members={}\n",
-
 			Each.Shard,
-
 			match Each.Passed {
 				true => "ok",
 				false => "failed",
 			},
-
 			Each.Cache.As_Str(),
-
 			Each.Root,
-
 			Each.Digest,
-
 			Each.Members
 		);
 	}
@@ -100,27 +87,25 @@ pub fn Text_With(
 
 /// Render the `--JSON` report.
 pub fn JSON(
-	Findings:&[Finding],
+	Findings: &[Finding],
 
-	Groups:usize,
+	Groups: usize,
 
-	Changed:bool,
+	Changed: bool,
 ) -> serde_json::Value {
-
 	JSON_With(Findings, Groups, Changed, &[])
 }
 
 /// Render the `--JSON` report with per-shard verification rows.
 pub fn JSON_With(
-	Findings:&[Finding],
+	Findings: &[Finding],
 
-	Groups:usize,
+	Groups: usize,
 
-	Changed:bool,
+	Changed: bool,
 
-	Shards:&[super::Shard::Shard_Result],
+	Shards: &[super::Shard::Shard_Result],
 ) -> serde_json::Value {
-
 	if Shards.is_empty() {
 		return serde_json::json!({
 			"changed": Changed,

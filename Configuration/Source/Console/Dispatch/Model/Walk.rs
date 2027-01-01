@@ -11,13 +11,12 @@
 
 /// Meaning walk over Schema (type -> members/extends -> types).
 pub(crate) fn Fn(
-	Path:&Path,
+	Path: &Path,
 
-	Words:&[&str],
+	Words: &[&str],
 
-	Watched:&mut usize,
+	Watched: &mut usize,
 ) -> Result<(), String> {
-
 	if Words.len() < 2 {
 		println!("usage: walk <Name>");
 
@@ -26,9 +25,7 @@ pub(crate) fn Fn(
 
 	crate::Code::Entry::Eval::Fn(
 		&Path,
-
 		&format!("walk {}", Words[1..].join(" ")),
-
 		Watched,
 	)?;
 

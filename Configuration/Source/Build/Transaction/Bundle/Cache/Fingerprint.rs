@@ -1,33 +1,25 @@
 //! # Build::Transaction::Bundle::Cache::Fingerprint: content digest over the workbench bundle stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-bundle/4";
+const TAG: &str = "maintain-bundle/4";
 
 /// Semantic identity of the Rest workbench bundler folded into the key.
 /// Bump when bundler semantics change (never on a rebuild).
-pub(crate) const GENERATOR:&str = "Rest.WorkbenchBundle@1";
+pub(crate) const GENERATOR: &str = "Rest.WorkbenchBundle@1";
 
 /// Environment variables that shape the Rest workbench bundle beyond the
 /// request document itself: the bundle-specific switches followed by every
 /// define key `Common::Build::Define::Environment::Keys` derives from the
 /// shared define table and its `Dev` / `Increment` resolvers.
 fn Env_Names() -> Vec<&'static str> {
-
-	let mut Names:Vec<&'static str> = vec![
+	let mut Names: Vec<&'static str> = vec![
 		"Minify",
-
 		"Product",
-
 		"ProductFlavor",
-
 		"Variant",
-
 		"LandPreset",
-
 		Common::Domain::Route::Environment::Route,
-
 		"Clean",
-
 		"SourceMaps",
 	];
 
@@ -46,15 +38,14 @@ fn Env_Names() -> Vec<&'static str> {
 /// modification time are never part of the key, which carries the semantic
 /// `GENERATOR` version instead.
 pub(crate) fn Fn(
-	Request:&Request,
+	Request: &Request,
 
-	Out_Rel:&str,
+	Out_Rel: &str,
 
-	Generator:Option<&Path>,
+	Generator: Option<&Path>,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 ) -> Option<String> {
-
 	let Meta = std::fs::metadata(Generator?).ok()?;
 
 	if !Meta.is_file() {
@@ -71,7 +62,7 @@ pub(crate) fn Fn(
 		Err(_) => return None,
 	};
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Material: Vec<u8> = Vec::new();
 
 	Material.extend_from_slice(b"land-bundle-cache-key/1\0");
 
@@ -137,8 +128,7 @@ pub(crate) fn Fn(
 }
 
 /// Append one labelled, NUL-terminated factor to `Material`.
-fn Push(Material:&mut Vec<u8>, Label:&str, Value:&str) {
-
+fn Push(Material: &mut Vec<u8>, Label: &str, Value: &str) {
 	Material.extend_from_slice(Label.as_bytes());
 
 	Material.push(0);

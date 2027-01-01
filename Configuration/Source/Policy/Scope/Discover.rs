@@ -42,11 +42,10 @@ mod Support;
 /// Returns an error only if the pool fails to map the walk results;
 /// `Record::Fn` returns `None` for a path it cannot classify.
 pub fn Fn(
-	LandRoot:&Path,
+	LandRoot: &Path,
 
-	Resolved:&crate::Policy::MaintainPolicy,
+	Resolved: &crate::Policy::MaintainPolicy,
 ) -> ErrorResultType<Vec<ManifestManifest>> {
-
 	let Fences =
 		crate::Policy::Scope::Discover::Support::Walk::Fences::WalkFences::Fn(
 			Resolved,
@@ -66,21 +65,21 @@ pub fn Fn(
 
 	let Walked = Crawl::Fn(
 		&Request,
-
-		|Each:&Entry| Fences.Enter(Each),
-
-		|Each:&Entry| {
+		|Each: &Entry| Fences.Enter(Each),
+		|Each: &Entry| {
 			crate::Policy::Scope::Discover::Support::Walk::Keep::Fn(
 				Each, &Roots,
 			)
 		},
 	);
 
-	let mut Found:Vec<ManifestManifest> = ::Runtime::Pool::Ordered::Fn::Fn(
+	let mut Found: Vec<ManifestManifest> = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Walked.Paths,
-
-		|At:&std::path::PathBuf| {
-			Ok::<Option<ManifestManifest>, ::Generator::Runtime::Error::RuntimeErrorEnum>(
+		|At: &std::path::PathBuf| {
+			Ok::<
+				Option<ManifestManifest>,
+				::Generator::Runtime::Error::RuntimeErrorEnum,
+			>(
 				crate::Policy::Scope::Discover::Support::Walk::Record::Fn(
 					LandRoot, At,
 				),
@@ -101,15 +100,7 @@ use std::path::Path;
 use prun::Crawl::{
 	self,
 	Entry::Struct as Entry,
-	Request::{
-		Respect,
-		Struct as Request,
-	},
+	Request::{Respect, Struct as Request},
 };
-
 use ::Generator::Runtime::Error::Result::ErrorResultType;
-
-use ::Manifest::{
-	Kind,
-	ManifestManifest,
-};
+use ::Manifest::{Kind, ManifestManifest};

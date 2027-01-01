@@ -36,13 +36,12 @@ use super::Model::Flavor;
 ///
 /// Returns a message when the shell or extension host is unknown.
 pub fn Classify(
-	Shell:&str,
+	Shell: &str,
 
-	Workbench:&str,
+	Workbench: &str,
 
-	ExtensionHost:&str,
+	ExtensionHost: &str,
 ) -> Result<Flavor, String> {
-
 	if Workbench == "None" {
 		return Ok(Flavor::Headless);
 	}
@@ -87,8 +86,7 @@ pub fn Classify(
 /// # Errors
 ///
 /// Returns a message naming the unknown label.
-pub fn Parse(Label:&str) -> Result<Flavor, String> {
-
+pub fn Parse(Label: &str) -> Result<Flavor, String> {
 	Flavor::Parse(Label)
 		.ok_or_else(|| format!("unknown conformance flavor `{Label}`"))
 }

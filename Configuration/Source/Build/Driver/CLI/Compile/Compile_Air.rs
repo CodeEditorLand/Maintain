@@ -12,13 +12,12 @@
 /// (`Target/<profile>/Air[.exe]`), where `AirStart::LaunchAndConnectAir`
 /// resolves it.
 pub(crate) fn Fn(
-	Root:&std::path::Path,
+	Root: &std::path::Path,
 
-	Environment:&BBTreeMap<String, String>,
+	Environment: &BBTreeMap<String, String>,
 
-	Release:bool,
+	Release: bool,
 ) -> ErrorResultType<()> {
-
 	let Features =
 		Environment.get("AirFeatures").map(|Each| Each.as_str()).unwrap_or("");
 
@@ -32,26 +31,22 @@ pub(crate) fn Fn(
 
 	super::Cargo::Fn(
 		Root,
-
 		&Cargo_Arguments,
-
 		Environment,
-
 		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Air.rs",
 	)
 }
 
 /// The Cargo argument list for one Air sidecar build; empty when the profile
 /// selects no Air features (base and Rest-kind profiles).
-fn Arguments(Features:&str, Release:bool) -> Vec<String> {
-
+fn Arguments(Features: &str, Release: bool) -> Vec<String> {
 	let Features = Normalize_Features(Features);
 
 	if Features.is_empty() {
 		return Vec::new();
 	}
 
-	let mut Arguments:Vec<String> = ["build", "-p", "Air", "--bin", "Air"]
+	let mut Arguments: Vec<String> = ["build", "-p", "Air", "--bin", "Air"]
 		.into_iter()
 		.map(str::to_string)
 		.collect();
@@ -68,13 +63,11 @@ fn Arguments(Features:&str, Release:bool) -> Vec<String> {
 }
 
 /// Trim, drop empties and deduplicate a comma-separated feature list.
-fn Normalize_Features(Features:&str) -> String {
-
-	let mut Out:Vec<&str> = Vec::new();
+fn Normalize_Features(Features: &str) -> String {
+	let mut Out: Vec<&str> = Vec::new();
 
 	for Feature in
 		Features.split(',').map(str::trim).filter(|Each| !Each.is_empty())
-
 	{
 		if !Out.contains(&Feature) {
 			Out.push(Feature);
@@ -100,58 +93,33 @@ mod Tests {
 		assert_eq!(
 			vec![
 				"build".to_string(),
-
 				"-p".to_string(),
-
 				"Air".to_string(),
-
 				"--bin".to_string(),
-
 				"Air".to_string(),
-
 				"--features".to_string(),
-
 				"ReactorIndexing".to_string(),
 			],
-
 			Arguments(" ReactorIndexing, ReactorIndexing ", false)
 		);
 
 		assert_eq!(
 			vec![
 				"build".to_string(),
-
 				"-p".to_string(),
-
 				"Air".to_string(),
-
 				"--bin".to_string(),
-
 				"Air".to_string(),
-
 				"--release".to_string(),
-
 				"--features".to_string(),
-
 				"ReactorIndexing".to_string(),
 			],
-
 			Arguments("ReactorIndexing", true)
 		);
 	}
 }
 
 use bbtree::unsync::BBTreeMap;
+use ::Generator::Runtime::Error::Result::ErrorResultType;
 
-use ::Generator::Runtime::Error::{
-	Result::ErrorResultType,
-};
-
-use crate::{
-	Build::Driver::CLI::{
-		Resolve::{
-			Build::Fn as Build,
-		},
-	},
-	Configuration,
-};
+use crate::{Build::Driver::CLI::Resolve::Build::Fn as Build, Configuration};
