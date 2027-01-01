@@ -6575,7 +6575,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs: &[
 					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
-					"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",

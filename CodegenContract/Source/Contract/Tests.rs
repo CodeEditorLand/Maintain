@@ -422,6 +422,7 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 			> Last_Item,
 		"file-level use block must follow all items"
 	);
+}
 
 #[test]
 fn Cross_Family_References_Stay_In_The_Shared_Module() {

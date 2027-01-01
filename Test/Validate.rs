@@ -1184,6 +1184,7 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 
 	assert!(Alias_Rows.keys().all(|Each| !Each.is_empty()));
 
+	let Permissions = Parse::TOML(
 		&Read("Element/Mountain/permissions/default.toml"),
 
 		"permissions/default.toml",
