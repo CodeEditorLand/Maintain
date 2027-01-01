@@ -227,7 +227,11 @@ fn Effective_Providers(
 ///
 /// Returns a message when the knowledge store, a required fact, a required
 /// derived row kind or the gap register is absent or unreadable.
-pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
+pub(super) fn Document(
+	Root:&Path,
+	Core:Option<&::FeatureCore::Model::Core>,
+	Service_Plan:Option<&[::FeatureCore::ServicePlan::ServicePlanRow]>,
+) -> Result<Rendered, String> {
 	use Common::Surface::State::{Implementation, Verification};
 
 	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -312,10 +316,8 @@ pub(super) fn Document(Root:&Path) -> Result<Rendered, String> {
 	let Effect_Claims = Store::Upstream::EffectClaim::Read(&Store_Path)
 		.map_err(|Why| format!("upstream EffectClaim rows: {Why}"))?;
 
-	let Core = ::FeatureCore::Derive::Fn(Root)
-		.map_err(|Why| format!("FeatureCore derive: {Why}"))?;
-
-	let Service_Plan = ::FeatureCore::ServicePlan::Rows(&Core);
+	let Core = Core.ok_or_else(|| String::from("FeatureCore Core not provided; call from Maintain with Evaluate_With_Core"))?;
+	let Service_Plan = Service_Plan.ok_or_else(|| String::from("FeatureCore ServicePlan not provided; call from Maintain with Evaluate_With_Core"))?;
 
 	let Gap_Rows = super::GapRegister::Derive(Root)
 		.map_err(|Why| format!("gap register: {Why}"))?

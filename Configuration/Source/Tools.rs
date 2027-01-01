@@ -198,7 +198,12 @@ pub fn Fn(
 		},
 
 		Verb::CoverageMatrix { Fix, Matrix } => {
-			let Code = ::ToolsCore::CoverageMatrix::Run(&Root, Matrix, Fix);
+			let Core = super::FeatureCore::Derive::Fn(&Root)
+				.map_err(|Why| format!("FeatureCore derive: {Why}"))?;
+
+			let Service_Plan = super::FeatureCore::ServicePlan::Rows(&Core);
+
+			let Code = ::ToolsCore::CoverageMatrix::Run_With_Core(&Root, Matrix, Fix, &Core, &Service_Plan);
 
 			if Code != 0 {
 				std::process::exit(Code);

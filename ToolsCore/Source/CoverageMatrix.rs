@@ -196,8 +196,14 @@ pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
 	Ok((Evaluation.Operations, Evaluation.Groups))
 }
 
-/// Run the `CoverageMatrix` operation; returns the process exit code.
-pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
+/// Run the `CoverageMatrix` operation with pre-computed FeatureCore Core and ServicePlan; returns the process exit code.
+pub fn Run_With_Core(
+	Root:&Path,
+	Matrix:Option<PathBuf>,
+	Fix:bool,
+	Core:&::FeatureCore::Model::Core,
+	Service_Plan:&[::FeatureCore::ServicePlan::ServicePlanRow],
+) -> i32 {
 	let Path = match Matrix {
 		Some(Path) => {
 			if Path.is_absolute() {
@@ -265,7 +271,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		}
 	}
 
-	let Evaluation = Evaluate_At(Root, &Path);
+	let Evaluation = Evaluate_With_Core(Root, &Path, Core, Service_Plan);
 
 	if !Evaluation.Errors.is_empty() {
 		for Error in &Evaluation.Errors {
