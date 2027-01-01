@@ -9,10 +9,10 @@
 //!   transport manifest entries and channels, derived `MainThreadProtocol`
 //!   rows, EffectClaims rows, derived `Surface` rows, `ProviderRegistration`
 //!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
-//!   nodes, `VSCodeDTSSurface` declarations plus the typed `VSCodeAPI`
-//!   signatures for keys without an exported dts pair (so every typed API key
-//!   has a canonical `ExtensionAPI` / family `VSCodeAPI` row, never an
-//!   API-only routing descriptor), the Air daemon gRPC
+//!   nodes, `VSCodeDTSSurface` declarations plus the typed `VSCodeAPI` rows for
+//!   keys without an exported dts pair (so every typed API key has a canonical
+//!   `ExtensionAPI` / family `VSCodeAPI` row, never an API-only routing
+//!   descriptor), the Air daemon gRPC
 //!   `AirService` RPCs parsed from `Element/Air/Proto/Air.proto` (ExternalProtocol
 //!   / RequestResponse rows; no hand table) and one capability `Service` row per
 //!   FeatureCore capability classified by the one `FeatureCore::Service` owner
