@@ -1059,11 +1059,11 @@ fn Arm_Of(Tokens:&[proc_macro2::TokenTree], Vocabulary:&BBTreeMap<String, String
 	while Index < Pattern.len() {
 		match &Pattern[Index] {
 			Flat::Str(Value) => {
-				if Value.contains(':')
-					|| Value.chars().next().is_some_and(|Each| Each.is_ascii_uppercase())
-				{
-					Arm.Exact.push(Value.clone());
-				}
+				// Every string literal is a candidate exact wire; `Classify`
+				// compares against the Common wire strings, so a literal that is
+				// not a wire (a tag, a field name, a snake_case command such as
+				// `mountain_get_status`) never matches anything.
+				Arm.Exact.push(Value.clone());
 			}
 
 			Flat::Ident(Name) if Name == "IPC" => {
