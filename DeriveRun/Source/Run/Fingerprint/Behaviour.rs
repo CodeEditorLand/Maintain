@@ -32,11 +32,8 @@ pub fn Fn(Type:&[Type]) -> u64 {
 }
 
 use ::DeriveEditor::Editor::Project::{
-	Contract::{
-		Fingerprint::ContractFingerprint as Fingerprint,
-		Span::ContractSpan as Span,
-	},
+	Contract::Span::ContractSpan as Span,
 	Model::Type::ProjectModelRow as Type,
 };
 
-use crate::Run::Fingerprint::Digest::Fn;
+use crate::Run::Fingerprint::Digest::Fn as Digest;

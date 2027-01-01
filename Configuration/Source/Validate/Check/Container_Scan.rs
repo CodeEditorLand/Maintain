@@ -6,9 +6,13 @@
 //!   repository-relative path passes the caller filter, skipping generated output,
 //!   build directories and documentation; unreadable files return `Err`.
 //! - `Defines`/`Reexports`: recognize public canonical definitions and `pub use`
-//!   re-exports of one symbol; `Has_Closed_Enum_Helpers` recognizes the closed-enum
+//!   re-exports of one symbol, including the canonical `Carrier` glob re-export;
+//!   `Has_Closed_Enum_Helpers` recognizes the closed-enum
 //!   `ALL`/`As_Str`/`From_Str` contract; `Has_Stringly_Map` detects
 //!   `HashMap<String, String>` property bags.
+//! - Closed families and canonical typed slots are checked through the Carrier
+//!   closed-enum `ALL`/`As_Str` families and typed row proofs, never by scanning
+//!   source text for enum labels or field tokens.
 //! - `Is_Generated`/`Is_Test_Path`: skip generated outputs and test-only paths.
 //! - This module is a helper, not a validator: it is not registered in
 //!   `Registry::Validators`.
@@ -202,59 +206,33 @@ pub fn Any_Contains(Files:&[SourceFile], Token:&str) -> bool {
 		.any(|Each| !Is_Generated(&Each.Text) && Each.Text.contains(Token))
 }
 
-use ::ValidateModel::Repository::{Is_Directory, Read_Text, Relative_To, Walk, Walk_Options};
-/// Extracts the string labels declared inside one closed enum module body (`pub mod <Module>`).
-pub fn Enum_Labels(Files:&[SourceFile], Module:&str) -> Vec<String> {
-	let Needle = format!("pub mod {Module}");
+#[cfg(test)]
+mod Test {
+	use super::*;
 
-	let mut Out:Vec<String> = Vec::new();
+	#[test]
+	fn NegativeControlRejectsNonReexportAndAcceptsCarrierGlobReexport() {
+		assert!(Reexports("pub use ::Carrier::*;", "ContainerMeasurement"));
 
-	for File in Files {
-		if Is_Generated(&File.Text) {
-			continue;
-		}
+		assert!(Reexports("pub use Carrier::*;", "ContainerMeasurement"));
 
-		let Some(Start) = File.Text.find(&Needle) else {
-			continue;
-		};
+		assert!(Reexports("pub use crate::Carrier::*;", "ContainerMeasurement"));
 
-		let Rest = &File.Text[Start..];
+		assert!(Reexports(
+			"pub use Carrier::{ContainerCount, ContainerMeasurement};",
+			"ContainerMeasurement"
+		));
 
-		let End = Rest[1..]
-			.find("\npub mod ")
-			.map(|At| At + 1)
-			.unwrap_or(Rest.len().min(6000));
+		assert!(!Reexports(
+			"pub struct ContainerMeasurement;",
+			"ContainerMeasurement"
+		));
 
-		let Region = &Rest[..End.min(Rest.len())];
-
-		let mut Chars = Region.chars().peekable();
-
-		while let Some(Ch) = Chars.next() {
-			if Ch != '"' {
-				continue;
-			}
-
-			let mut Label = String::new();
-
-			for Next in Chars.by_ref() {
-				if Next == '"' {
-					break;
-				}
-
-				Label.push(Next);
-			}
-
-			if !Label.is_empty()
-				&& Label.chars().all(|Each| Each.is_ascii_alphanumeric())
-			{
-				Out.push(Label);
-			}
-		}
+		assert!(!Reexports(
+			"pub use Other::{Unrelated};",
+			"ContainerMeasurement"
+		));
 	}
-
-	Out.sort();
-
-	Out.dedup();
-
-	Out
 }
+
+use ::ValidateModel::Repository::{Is_Directory, Read_Text, Relative_To, Walk, Walk_Options};

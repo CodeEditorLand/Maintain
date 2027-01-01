@@ -16,13 +16,13 @@
 //!   semantics, and returns a typed `Output`. It never writes and never runs a
 //!   behavioural suite.
 //! - Validation enforces the Reactor conformance rules on the recorded rows:
-//!   rows are sorted by raw `(surface, family)` and at most one row exists per
-//!   ASCII case-insensitive `(surface, family)` group (duplicate spellings that
+//!   rows are sorted by raw `(endpoint, family)` and at most one row exists per
+//!   ASCII case-insensitive `(endpoint, family)` group (duplicate spellings that
 //!   differ only in letter case are rejected); `exact` only for a `Behavioural`
 //!   certificate with at least one check and every check passed (`failed ==
 //!   unsupported == gaps == 0`); `fidelity` is `Exact` only when `exact`;
-//!   structural certificates are never `Exact`; `exactSurfaces` equals the
-//!   surfaces whose every certificate passed and which have at least one
+//!   structural certificates are never `Exact`; `exactEndpoints` equals the
+//!   endpoints whose every certificate passed and which have at least one
 //!   behavioural certificate; `families`, `counts` and the report
 //!   totals/fidelity agree with the certificate rows.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields: generator
@@ -62,7 +62,7 @@ pub const Domain_ID:&str = "Maintain.Conformance";
 
 /// Derivation version; bump when the validated shape or emitted certificate
 /// can change.
-pub const Domain_Version:&str = "conformance/2";
+pub const Domain_Version:&str = "conformance/3";
 
 /// Producer recorded in the certificate and generation ledger.
 pub const Generator:&str = "Maintain Conformance";
@@ -98,7 +98,7 @@ pub const Summary_Key:&str = "Report";
 pub const Certificate_Relative:&str = "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json";
 
 /// Recorded manifest schema version understood by this domain.
-pub const Manifest_Schema_Version:u32 = 1;
+pub const Manifest_Schema_Version:u32 = 2;
 
 /// Stable producer name recorded inside the summary row.
 pub const Manifest_Generator:&str =
@@ -150,8 +150,8 @@ pub struct Output {
 	/// Recorded rows with `oracle == "Structural"`.
 	pub Structural_Certificates:usize,
 
-	/// Recorded exact surfaces.
-	pub Exact_Surfaces:usize,
+	/// Recorded exact endpoints.
+	pub Exact_Endpoints:usize,
 
 	/// Recorded certificate families.
 	pub Families:usize,
@@ -202,7 +202,7 @@ struct Manifest {
 
 	Families:Vec<String>,
 
-	Exact_Surfaces:Vec<String>,
+	Exact_Endpoints:Vec<String>,
 
 	Certificates:Vec<Certificate_Row>,
 }
@@ -232,7 +232,7 @@ struct Counts {
 
 	Exact_Certificates:usize,
 
-	Exact_Surfaces:usize,
+	Exact_Endpoints:usize,
 
 	Families:usize,
 }
@@ -257,7 +257,7 @@ struct Certificate_Row {
 
 	Suite:String,
 
-	Surface:String,
+	Endpoint:String,
 
 	Unsupported:usize,
 }
@@ -426,14 +426,14 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 				"ExactCertificateCount",
 			)?,
 
-			Exact_Surfaces:Unsigned_Column(Summary, "ExactSurfaceCount")?,
+			Exact_Endpoints:Unsigned_Column(Summary, "ExactEndpointCount")?,
 
 			Families:Unsigned_Column(Summary, "FamilyCount")?,
 		},
 
 		Families:List_Column(Summary, "Families")?,
 
-		Exact_Surfaces:List_Column(Summary, "ExactSurfaces")?,
+		Exact_Endpoints:List_Column(Summary, "ExactEndpoints")?,
 
 		Certificates:Vec::new(),
 	};
@@ -462,7 +462,7 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 
 			Suite:Text_Column(Row, "Suite")?,
 
-			Surface:Text_Column(Row, "Surface")?,
+			Endpoint:Text_Column(Row, "Endpoint")?,
 
 			Unsupported:Unsigned_Column(Row, "Unsupported")?,
 		});
@@ -525,7 +525,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 	let mut Derived_Families:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Surface_State:BBTreeMap<String, (bool, bool)> = BBTreeMap::new();
+	let mut Endpoint_State:BBTreeMap<String, (bool, bool)> = BBTreeMap::new();
 
 	let mut Exact_Certificates = 0usize;
 
@@ -545,19 +545,19 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 	for (Index, Row) in Manifest.Certificates.iter().enumerate() {
 		let Label =
-			format!("certificates[{Index}] ({} / {})", Row.Surface, Row.Family);
+			format!("certificates[{Index}] ({} / {})", Row.Endpoint, Row.Family);
 
 		if !Seen_Pairs.insert((
-			Row.Surface.to_ascii_lowercase(),
+			Row.Endpoint.to_ascii_lowercase(),
 			Row.Family.to_ascii_lowercase(),
 		)) {
 			Problems.push(format!(
-				"{Label}: duplicate (surface, family) certificate row"
+				"{Label}: duplicate (endpoint, family) certificate row"
 			));
 		}
 
-		if Row.Surface.is_empty() {
-			Problems.push(format!("{Label}: empty surface"));
+		if Row.Endpoint.is_empty() {
+			Problems.push(format!("{Label}: empty endpoint"));
 		}
 
 		if Row.Family.is_empty() {
@@ -569,12 +569,12 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		}
 
 		match &Previous {
-			Some((Surface, Family)) => {
-				if (Row.Surface.as_str(), Row.Family.as_str())
-					< (Surface.as_str(), Family.as_str())
+			Some((Endpoint, Family)) => {
+				if (Row.Endpoint.as_str(), Row.Family.as_str())
+					< (Endpoint.as_str(), Family.as_str())
 				{
 					Problems.push(format!(
-						"{Label}: certificates are not sorted by surface then family"
+						"{Label}: certificates are not sorted by endpoint then family"
 					));
 				}
 			},
@@ -582,7 +582,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 			None => {},
 		}
 
-		Previous = Some((Row.Surface.clone(), Row.Family.clone()));
+		Previous = Some((Row.Endpoint.clone(), Row.Family.clone()));
 
 		if !matches!(Row.Oracle.as_str(), "Behavioural" | "Structural") {
 			Problems.push(format!(
@@ -659,7 +659,7 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		Derived_Families.insert(Row.Family.clone());
 
 		let State =
-			Surface_State.entry(Row.Surface.clone()).or_insert((true, false));
+			Endpoint_State.entry(Row.Endpoint.clone()).or_insert((true, false));
 
 		State.0 &= All_Passed;
 
@@ -677,19 +677,19 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		));
 	}
 
-	let Derived_Exact_Surfaces:Vec<String> = Surface_State
+	let Derived_Exact_Endpoints:Vec<String> = Endpoint_State
 		.into_iter()
 		.filter(|(_, (All_Passed, Behavioural))| *All_Passed && *Behavioural)
-		.map(|(Surface, _)| Surface)
+		.map(|(Endpoint, _)| Endpoint)
 		.collect();
 
-	if Manifest.Exact_Surfaces != Derived_Exact_Surfaces {
+	if Manifest.Exact_Endpoints != Derived_Exact_Endpoints {
 		Problems.push(format!(
-			"exact-surfaces: recorded {} entries, derived {} sorted unique \
-			 surfaces whose every certificate passed with at least one \
+			"exact-endpoints: recorded {} entries, derived {} sorted unique \
+			 endpoints whose every certificate passed with at least one \
 			 behavioural certificate",
-			Manifest.Exact_Surfaces.len(),
-			Derived_Exact_Surfaces.len()
+			Manifest.Exact_Endpoints.len(),
+			Derived_Exact_Endpoints.len()
 		));
 	}
 
@@ -708,11 +708,11 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		));
 	}
 
-	if Manifest.Counts.Exact_Surfaces != Manifest.Exact_Surfaces.len() {
+	if Manifest.Counts.Exact_Endpoints != Manifest.Exact_Endpoints.len() {
 		Problems.push(format!(
-			"counts-exact-surfaces: recorded {}, rows {}",
-			Manifest.Counts.Exact_Surfaces,
-			Manifest.Exact_Surfaces.len()
+			"counts-exact-endpoints: recorded {}, rows {}",
+			Manifest.Counts.Exact_Endpoints,
+			Manifest.Exact_Endpoints.len()
 		));
 	}
 
@@ -911,7 +911,7 @@ impl DerivationDomain for Domain {
 
 			Structural_Certificates,
 
-			Exact_Surfaces:Manifest.Exact_Surfaces.len(),
+			Exact_Endpoints:Manifest.Exact_Endpoints.len(),
 
 			Families:Manifest.Families.len(),
 
@@ -1005,11 +1005,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 
 			Detail:format!(
 				"problems={} certificates={} exactCertificates={} \
-				 exactSurfaces={} families={}",
+				 exactEndpoints={} families={}",
 				Output.Problems.len(),
 				Output.Certificates,
 				Output.Exact_Certificates,
-				Output.Exact_Surfaces,
+				Output.Exact_Endpoints,
 				Output.Families
 			),
 		},
@@ -1093,8 +1093,8 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 	);
 
 	Metadata.insert(
-		String::from("ExactSurfaces"),
-		serde_json::json!(Output.Exact_Surfaces),
+		String::from("ExactEndpoints"),
+		serde_json::json!(Output.Exact_Endpoints),
 	);
 
 	Metadata

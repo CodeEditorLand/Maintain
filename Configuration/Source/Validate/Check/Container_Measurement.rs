@@ -33,9 +33,12 @@
 //!   Quota/Score/Metric/RateRow/Counter/Counts/Counters/Report/Snapshot/Stats/Selection) and
 //!   fails closed on any raw usize/u64/u32 counter field except the explicitly typed
 //!   `Mechanism_Snapshot_Rows` mechanism/wire snapshot allowlist (each with rationale).
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
-//!   VerificationMatrix row `contract.container-measurement` with the negative control
-//!   `NegativeControlRejectsInvalidMeasurementRows`.
+//! - Closed dimensions are checked through the canonical `ContainerDimension::Enum::ALL`
+//!   family and the single Container unit; no lexical enum-label scan exists.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by the
+//!   generated VerificationMatrix coverage row `container-measurement`; negative controls
+//!   live in the module tests (`NegativeControlRejectsInvalidMeasurementRows`,
+//!   `NegativeControlRejectsAdHocCounterRowAndViolatedLaw`).
 //!
 //! ## Limits
 //!
@@ -93,24 +96,6 @@ pub const Required_Symbols:&[&str] = &[
 	"MeasurementRowFields",
 ];
 
-/// Closed `ContainerDimension` labels.
-pub const Closed_Dimensions:&[&str] = &[
-	"Count",
-	"Weight",
-	"Coverage",
-	"Fulfillment",
-	"Impact",
-	"Progress",
-	"Capacity",
-	"Budget",
-	"Quota",
-	"Cost",
-	"Score",
-	"Rate",
-	"Span",
-	"Delta",
-];
-
 /// Maximum canonical measurement symbol count before the capacity gate fails.
 const Capacity_Allowance:u64 = 512;
 
@@ -146,6 +131,43 @@ pub struct CounterRow {
 
 	/// Raw field type.
 	pub Type:String,
+}
+
+/// Validates one CounterRow: path, struct, field and type are required.
+pub fn Validate_Counter_Row(Body:&CounterRow) -> Result<(), String> {
+	if Body.Path.trim().is_empty()
+		|| Body.Struct.trim().is_empty()
+		|| Body.Field.trim().is_empty()
+		|| Body.Type.trim().is_empty()
+	{
+		return Err(String::from(
+			"measurement-counter-row: Path, Struct, Field and Type are required",
+		));
+	}
+
+	Ok(())
+}
+
+/// Canonical MeasurementCounterRow Container kind (`Body = CounterRow`).
+Common::Notice::Define_Notice_Kind!(
+	CounterRowKind,
+	"MeasurementCounterRow",
+	CounterRow,
+	Columns = ["Path", "Struct", "Field", "Type"],
+	Validate = Validate_Counter_Row
+);
+
+/// Canonical Container row for one measurement counter finding.
+pub type CounterRowContainer = Common::Notice::Row<CounterRowKind>;
+
+impl CounterRow {
+	/// Wraps this counter finding as one canonical Container row.
+	pub fn As_Container(&self) -> CounterRowContainer {
+		CounterRowContainer::From_Body(
+			format!("MeasurementCounterRow:{}:{}:{}", self.Path, self.Struct, self.Field),
+			self.clone(),
+		)
+	}
 }
 
 /// Enforces that measurement-like row structs outside the canonical owner use ContainerCount/ContainerMeasure.
@@ -263,6 +285,19 @@ fn Measurement_Like(Name:&str) -> bool {
 	.any(|Token| Name.contains(Token))
 }
 
+/// One explicitly classified mechanism/wire snapshot row: path, struct and rationale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Mechanism_Snapshot_Row {
+	/// Repository-relative source path.
+	pub Path:&'static str,
+
+	/// Struct name.
+	pub Struct:&'static str,
+
+	/// Why this row is an operational mechanism projection, not a measurement Container.
+	pub Rationale:&'static str,
+}
+
 /// Mechanism/wire snapshot rows explicitly classified as operational mechanism projections, not
 /// Container measurement rows. Every other measurement-like struct with a raw usize/u64/u32
 /// counter fails closed; an unclassified new row must be converted to ContainerCount or added
@@ -278,36 +313,36 @@ fn Measurement_Like(Name:&str) -> bool {
 ///   cumulative lifecycle counters stay owned by the single-owner mechanism state.
 /// - Mountain runtime/UI/CLI snapshot rows and `ValidateModel`/`Scenario` report counts and
 ///   `Store::Upstream::FactSnapshot` are wire/UI/CLI projections over mechanism state.
-pub const Mechanism_Snapshot_Rows:&[(&str, &str)] = &[
-	("Substrate/Hosted/Source/Cache/Metrics.rs", "Snapshot"),
-	("Substrate/Hosted/Source/Cache/Metrics.rs", "Shard_Snapshot"),
-	("Substrate/Hosted/Source/Cache/Stats.rs", "Snapshot"),
-	("Substrate/Hosted/Source/Scan/Metrics.rs", "Snapshot"),
-	("Substrate/Hosted/Source/Execution/Metrics.rs", "LaneSnapshot"),
-	("Substrate/Hosted/Source/Execution/Metrics.rs", "Snapshot"),
-	("Substrate/Hosted/Source/Debounce/Stats.rs", "Stats"),
-	("Element/Maintain/Configuration/Source/Performance/Metrics.rs", "Selection"),
-	("Element/Maintain/Configuration/Source/Performance/Metrics.rs", "Selection_Row"),
-	("Element/Maintain/Configuration/Source/Performance/Metrics.rs", "Test_Selection"),
-	("Substrate/Reactor/Source/Job/Snapshot.rs", "Snapshot"),
-	("Substrate/Reactor/Source/Routing/ObservationReport.rs", "ObservationReport"),
-	("Substrate/Reactor/Source/Routing/EndpointStats.rs", "EndpointStats"),
-	("Substrate/Reactor/Source/Routing/PlanReport.rs", "PlanReport"),
-	("Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/Reactor/PendingSnapshot.rs", "PendingSnapshot"),
-	("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Process/Snapshot.rs", "Snapshot"),
-	("Element/Mountain/Configuration/Source/RunTime/Lifecycle/Snapshot.rs", "Snapshot"),
-	("Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/State/SearchReactor/Snapshot.rs", "Snapshot"),
-	("Element/Mountain/Configuration/Source/IPC/ReactorObservation/Report.rs", "Report"),
-	("Element/Maintain/ValidateModel/Source/Report.rs", "Counts"),
-	("Element/Maintain/Scenario/Source/Report.rs", "Report"),
-	("Substrate/Store/Source/Upstream/FactSnapshot.rs", "FactSnapshotTable"),
+pub const Mechanism_Snapshot_Rows:&[Mechanism_Snapshot_Row] = &[
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Cache/Metrics.rs", Struct:"Snapshot", Rationale:"Hosted cache mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Cache/Metrics.rs", Struct:"Shard_Snapshot", Rationale:"Hosted cache shard mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Cache/Stats.rs", Struct:"Snapshot", Rationale:"Hosted cache statistics mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Scan/Metrics.rs", Struct:"Snapshot", Rationale:"Hosted scan mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Execution/Metrics.rs", Struct:"LaneSnapshot", Rationale:"Hosted execution lane mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Execution/Metrics.rs", Struct:"Snapshot", Rationale:"Hosted execution mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Hosted/Source/Debounce/Stats.rs", Struct:"Stats", Rationale:"Hosted debounce mechanism statistics" },
+	Mechanism_Snapshot_Row { Path:"Element/Maintain/Configuration/Source/Performance/Metrics.rs", Struct:"Selection", Rationale:"Performance selection JSON/JSONL wire report projection" },
+	Mechanism_Snapshot_Row { Path:"Element/Maintain/Configuration/Source/Performance/Metrics.rs", Struct:"Selection_Row", Rationale:"Performance selection row wire report projection" },
+	Mechanism_Snapshot_Row { Path:"Element/Maintain/Configuration/Source/Performance/Metrics.rs", Struct:"Test_Selection", Rationale:"Performance test selection wire report projection" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Job/Snapshot.rs", Struct:"Snapshot", Rationale:"Reactor job broker point-in-time mechanism view" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Routing/ObservationReport.rs", Struct:"ObservationReport", Rationale:"Reactor routing observation point-in-time mechanism view" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Routing/EndpointStats.rs", Struct:"EndpointStats", Rationale:"Reactor routing endpoint point-in-time mechanism view" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Reactor/Source/Routing/PlanReport.rs", Struct:"PlanReport", Rationale:"Reactor routing plan point-in-time mechanism view" },
+	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/Reactor/PendingSnapshot.rs", Struct:"PendingSnapshot", Rationale:"Mountain debug reactor pending mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Process/Snapshot.rs", Struct:"Snapshot", Rationale:"Mountain source-control process mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Snapshot.rs", Struct:"Snapshot", Rationale:"Mountain runtime lifecycle mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/State/SearchReactor/Snapshot.rs", Struct:"Snapshot", Rationale:"Mountain search reactor mechanism snapshot" },
+	Mechanism_Snapshot_Row { Path:"Element/Mountain/Configuration/Source/IPC/ReactorObservation/Report.rs", Struct:"Report", Rationale:"Mountain reactor observation CLI report projection" },
+	Mechanism_Snapshot_Row { Path:"Element/Maintain/ValidateModel/Source/Report.rs", Struct:"Counts", Rationale:"ValidateModel report counts wire projection" },
+	Mechanism_Snapshot_Row { Path:"Element/Maintain/Scenario/Source/Report.rs", Struct:"Report", Rationale:"Scenario runner report wire projection" },
+	Mechanism_Snapshot_Row { Path:"Substrate/Store/Source/Upstream/FactSnapshot.rs", Struct:"FactSnapshotTable", Rationale:"Store upstream fact snapshot wire projection" },
 ];
 
 /// Whether one struct is a typed mechanism/wire snapshot projection excluded from the Container measurement rule.
 pub fn Is_Mechanism_Snapshot(Path:&str, Struct:&str) -> bool {
 	Mechanism_Snapshot_Rows
 		.iter()
-		.any(|(Each_Path, Each_Struct)| *Each_Path == Path && *Each_Struct == Struct)
+		.any(|Each| Each.Path == Path && Each.Struct == Struct)
 }
 
 /// Records one validated canonical measurement row or reports its algebra refusal.
@@ -390,17 +425,15 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let Dimension_Labels = Enum_Labels(&Files, "ContainerDimension");
+	let Closed_Dimensions_Hold = ContainerDimension::Enum::ALL
+		.iter()
+		.all(|Dimension| Dimension.Unit() == ContainerUnit::One());
 
-	for Dimension in Closed_Dimensions {
-		if !Dimension_Labels.iter().any(|Each| Each == Dimension) {
-			Out.Error(
-				"closed-dimension",
-				&format!(
-					"ContainerDimension enum body is missing the closed dimension label `{Dimension}`"
-				),
-			);
-		}
+	if !Closed_Dimensions_Hold {
+		Out.Error(
+			"closed-dimension",
+			"every closed ContainerDimension must use the single Container unit (1 C)",
+		);
 	}
 
 	let Common_Notice = Files.iter().any(|Each| {
@@ -426,10 +459,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.filter(|Symbol| Defined.contains(*Symbol) || Reexported.contains(*Symbol))
 		.count() as u64;
 
-	let Affected_Count = Required_Symbols
-		.iter()
-		.filter(|Symbol| Any_Contains(&Files, Symbol))
-		.count() as u64;
+	let Affected_Count = Covered_Count;
 
 	let Required_Containers = ContainerCount::New(Required_Count);
 
@@ -532,7 +562,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.unwrap_or_else(|Why| Violate_Law(Why.Law, &Why.Detail)),
 		Evaluate_Law(
 			LawKind::Enum::GraphMeasurementAdditivity,
-			Row_Errors.is_empty(),
+			Row_Errors.is_empty() && Closed_Dimensions_Hold,
 			"closed dimensions, Container units and additive counts",
 		)
 		.unwrap_or_else(|Why| Violate_Law(Why.Law, &Why.Detail)),
@@ -617,6 +647,21 @@ mod Test {
 
 		assert!(!Check_Counter_Rows(&Bad).is_empty());
 
+		let Bad_Container = Bad[0].As_Container();
+
+		assert!(Bad_Container.Validate().is_ok());
+
+		assert!(Bad_Container.NoticeID.starts_with("MeasurementCounterRow:"));
+
+		let Empty = CounterRow {
+			Path:String::new(),
+			Struct:String::new(),
+			Field:String::new(),
+			Type:String::new(),
+		};
+
+		assert!(Empty.As_Container().Validate().is_err());
+
 		let Laws = vec![
 			Hold_Law(LawKind::Enum::GraphAbsenceLaw, "witness"),
 			Violate_Law(LawKind::Enum::GraphMeasurementAdditivity, "over-covered"),
@@ -691,9 +736,11 @@ use bbtree::unsync::BBTreeSet;
 
 use Common::Notice::{
 	ContainerCount,
+	ContainerDimension,
 	ContainerMeasurement,
 	ContainerMeasureError,
 	ContainerScore,
+	ContainerUnit,
 	ContainerWeight,
 	Evaluate_Law,
 	Evaluate_Law_Rows,
@@ -716,9 +763,7 @@ use Common::Notice::{
 use ::ValidateModel::{Options, Report};
 
 use super::Container_Scan::{
-	Any_Contains,
 	Any_Reexports,
-	Enum_Labels,
 	Is_Generated,
 	Is_Test_Path,
 	Owners_Of,

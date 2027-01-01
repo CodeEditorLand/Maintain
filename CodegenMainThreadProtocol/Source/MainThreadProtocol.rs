@@ -1753,6 +1753,8 @@ fn Derived_Rows(
 		);
 	}
 
+	drop(Raw_Method_Rows);
+
 	// --- object coherence and provider namespace uniqueness --------------
 	let mut Object_Owners: BBTreeMap<String, BBTreeSet<String>> =
 		BBTreeMap::new();
@@ -2474,7 +2476,7 @@ fn Parameter_Text(
 
 	Text.push(':');
 
-	Text.push_str(ErrorResultType);
+	Text.push_str(Type);
 
 	if Optional {
 		Text.push('?');

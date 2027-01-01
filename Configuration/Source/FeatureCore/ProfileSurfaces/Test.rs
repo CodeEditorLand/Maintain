@@ -73,13 +73,13 @@ fn Capability_Name_Resolves_Tier_Prefix_And_Family() {
 	let Capabilities:&[CapabilityRow] = Registry::Capabilities();
 
 	assert_eq!(
-		Capability_Name(&Row("TierIPC", "IPC", "Transport"), Capabilities),
-		Some("IPC")
+		Capability_Name(&Row("TierLogger", "Diagnostics", "Host"), Capabilities),
+		Some("Logger")
 	);
 
 	assert_eq!(
-		Capability_Name(&Row("", "Terminal", "Terminal"), Capabilities),
-		Some("Terminal")
+		Capability_Name(&Row("", "Logger", "Diagnostics"), Capabilities),
+		Some("Logger")
 	);
 
 	assert_eq!(

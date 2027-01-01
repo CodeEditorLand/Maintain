@@ -20,6 +20,13 @@
 //!   `Support_Score`, `Disabled`) from `Functionality::Measure()`; every quantity is
 //!   `ContainerCount`/`ContainerRatio`/`ContainerScore` and the ratio denominators equal the
 //!   measured Container count.
+//! - Covers the persisted `Store::Derived::Kind::FunctionalityRegistry` projection owned by
+//!   `Derivation::Functionality`: the declared v2 schema (`Producer Maintain.Functionality`,
+//!   canonical slot set and descriptors), every canonical derived row (schema, row, typed
+//!   rebuild, duplicate key, `Codec` encode/decode round trip), the row-count equality with
+//!   `Functionality::Catalog`, and, when `Target/Knowledge.redb` exists, equality of the
+//!   persisted rows with the fresh derivation (publish idempotence is exercised by the Store
+//!   `Derived` test and by the write-if-changed `Publish_Rows` owner).
 //! - Registered in `Validate/Check.rs` and `Registry::Validators` as `functionality-registry`;
 //!   the Gate row `FunctionalityRegistryCheck` in `Registry::Derivation_Gates` runs `Gate`, so the
 //!   validator is reachable from `Maintain Validate` and `Gate::Fn`.
@@ -319,9 +326,128 @@ pub fn Check_Functionality_Rows(
 	Errors
 }
 
+/// Validates the canonical FunctionalityRegistry derived rows and declaration.
+pub fn Check_Derived_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<String> {
+	let mut Errors:Vec<String> = Vec::new();
+	let Kind = Store::Derived::Kind::DerivedKindEnum::FunctionalityRegistry;
+	let Declaration = Store::Derived::Schema::For::Fn(Kind);
+	if Declaration.Producer != "Maintain.Functionality" {
+		Errors.push(format!(
+			"functionality-registry: derived declaration producer `{}` is not `Maintain.Functionality`",
+			Declaration.Producer
+		));
+	}
+	if Declaration.Version < 2 {
+		Errors.push(format!(
+			"functionality-registry: derived declaration version {} is behind canonical slot v2",
+			Declaration.Version
+		));
+	}
+	let Slots = Store::Derived::Schema::All::Slot_Set(Kind);
+	for Required in [
+		Slot::Enum::Identity,
+		Slot::Enum::Body,
+		Slot::Enum::Status,
+		Slot::Enum::Origin,
+	] {
+		if !Slots.contains(&Required) {
+			Errors.push(format!(
+				"functionality-registry: derived declaration slot set omits {Required:?}"
+			));
+		}
+	}
+	if Declaration.Slot_Descriptors().is_empty() {
+		Errors.push(String::from(
+			"functionality-registry: derived declaration declares no slot descriptors",
+		));
+	}
+	let mut Seen:BBTreeMap<String, ()> = BBTreeMap::new();
+	for Row in Rows {
+		if Row.Kind != Kind {
+			Errors.push(format!(
+				"functionality-registry: derived row `{}` belongs to kind `{}`",
+				Row.Key,
+				Row.Kind.Name()
+			));
+		}
+		if let Err(Why) = Row.Validate() {
+			Errors.push(format!("functionality-registry: derived row `{}`: {Why}", Row.Key));
+		}
+		if let Err(Why) = Store::Derived::Schema::Validate::Fn(Row) {
+			Errors.push(format!(
+				"functionality-registry: derived row `{}` schema: {Why}",
+				Row.Key
+			));
+		}
+		if let Err(Why) = crate::Derivation::Functionality::Functionality_From_Row(Row) {
+			Errors.push(format!("functionality-registry: derived row `{}`: {Why}", Row.Key));
+		}
+		if Seen.insert(Row.Key.clone(), ()).is_some() {
+			Errors.push(format!(
+				"functionality-registry: duplicate derived row key `{}`",
+				Row.Key
+			));
+		}
+		match Store::Derived::Codec::Encode(Row) {
+			Ok(Encoded) => match Store::Derived::Codec::Decode(&Encoded) {
+				Ok(Decoded) if Decoded == *Row => {},
+				Ok(_) => Errors.push(format!(
+					"functionality-registry: derived row `{}` does not round-trip through the row codec",
+					Row.Key
+				)),
+				Err(Why) => Errors.push(format!(
+					"functionality-registry: derived row `{}` decode: {Why}",
+					Row.Key
+				)),
+			},
+			Err(Why) => Errors.push(format!(
+				"functionality-registry: derived row `{}` encode: {Why}",
+				Row.Key
+			)),
+		}
+	}
+	Errors
+}
+
+/// Compares persisted FunctionalityRegistry derived rows with the fresh derivation rows.
+pub fn Check_Persisted_Rows(
+	Store_Path:&Path,
+	Expected:&[Store::Derived::Row::DerivedRowType],
+) -> Vec<String> {
+	match Store::Derived::Read::Fn(
+		Store_Path,
+		Store::Derived::Kind::DerivedKindEnum::FunctionalityRegistry,
+	) {
+		Ok(Stored) => {
+			let mut Missing:Vec<String> = Vec::new();
+			let mut Mutated:Vec<String> = Vec::new();
+			for Row in Expected {
+				match Stored.iter().find(|Each| Each.Key == Row.Key) {
+					None => Missing.push(Row.Key.clone()),
+					Some(Stored_Row) if Stored_Row != Row => Mutated.push(Row.Key.clone()),
+					Some(_) => {},
+				}
+			}
+			let Extra:Vec<String> = Stored
+				.iter()
+				.filter(|Row| !Expected.iter().any(|Each| Each.Key == Row.Key))
+				.map(|Row| Row.Key.clone())
+				.collect();
+			if Missing.is_empty() && Mutated.is_empty() && Extra.is_empty() {
+				Vec::new()
+			} else {
+				vec![format!(
+					"functionality-registry: persisted derived rows differ from the fresh derivation (missing={Missing:?}, extra={Extra:?}, mutated={Mutated:?})"
+				)]
+			}
+		},
+		Err(Why) => vec![format!("functionality-registry: persisted derived rows: {Why}")],
+	}
+}
+
 /// Runs the Functionality Catalog/Validate/Measure and claim-anchor gates.
 pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-	let _Root = Options.Root_Path();
+	let Root = Options.Root_Path();
 
 	let mut Out = Report::Report::New("functionality-registry");
 
@@ -387,6 +513,25 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 	}
 
 	Errors.extend(Check_Functionality_Rows(&Rows, &Placeholders));
+
+	match crate::Derivation::Functionality::Rows() {
+		Ok(Derived_Rows) => {
+			if Derived_Rows.len() != Rows.len() {
+				Errors.push(format!(
+					"functionality-registry: {} derived rows do not equal the {} catalog rows",
+					Derived_Rows.len(),
+					Rows.len()
+				));
+			}
+			Errors.extend(Check_Derived_Rows(&Derived_Rows));
+			let Store_Path =
+				Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+			if Store_Path.is_file() {
+				Errors.extend(Check_Persisted_Rows(&Store_Path, &Derived_Rows));
+			}
+		},
+		Err(Why) => Errors.push(format!("functionality-registry: derived rows: {Why}")),
+	}
 
 	if let Err(Why) = crate::Functionality::Validate() {
 		Errors.push(format!("functionality-registry: validate: {Why}"));
@@ -578,6 +723,27 @@ mod Test {
 	}
 
 	#[test]
+	fn NegativeControlRejectsInvalidDerivedRows() {
+		let Good = vec![crate::Derivation::Functionality::Row_Of(&Row("Functionality:A"))];
+
+		assert!(Check_Derived_Rows(&Good).is_empty(), "valid derived row passes: {:?}", Check_Derived_Rows(&Good));
+
+		let mut Wrong_Key = Good[0].clone();
+
+		Wrong_Key.Key = String::from("Functionality:Other");
+
+		assert!(!Check_Derived_Rows(&[Wrong_Key]).is_empty());
+
+		let mut Wrong_Kind = Good[0].clone();
+
+		Wrong_Kind.Kind = Store::Derived::Kind::DerivedKindEnum::TypeDescriptor;
+
+		assert!(!Check_Derived_Rows(&[Wrong_Kind]).is_empty());
+
+		assert!(!Check_Derived_Rows(&[Good[0].clone(), Good[0].clone()]).is_empty());
+	}
+
+	#[test]
 	fn NegativeControlRejectsInvalidClosedLabels() {
 		assert!(Check_Closed_Labels().is_empty());
 
@@ -591,6 +757,8 @@ mod Test {
 	}
 }
 
+use std::path::Path;
+
 use bbtree::unsync::BBTreeMap;
 
 use Common::Notice::{
@@ -603,6 +771,7 @@ use Common::Notice::{
 	Placeholder,
 	PlaceholderFields,
 	PlaceholderState,
+	Slot,
 };
 
 use ::ValidateModel::{Options, Report};

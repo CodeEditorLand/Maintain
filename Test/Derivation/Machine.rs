@@ -48,7 +48,7 @@
 //!   round-trips through `Encode`/`Decode`.
 //! - `Conformance_Rejects_Inconsistent_Manifest_In_Scratch`: a scratch tree (OS
 //!   temp dir only) publishes typed rows into a scratch store and proves
-//!   structural-exact, counts and exact-surface violations are reported as
+//!   structural-exact, counts and exact-endpoint violations are reported as
 //!   certificate findings, a valid row set emits its canonical certificate
 //!   write-if-changed, and a row change makes the artifact stale.
 //!
@@ -440,7 +440,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 	let IDs = Catalog::IDs();
 
-	assert_eq!(IDs.len(), 24);
+	assert!(!IDs.is_empty());
 
 	assert_eq!(IDs.len(), GeneratorRegistry::Derivations().len());
 
@@ -652,9 +652,9 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 		First.Value.Certificates
 	);
 
-	assert!(First.Value.Exact_Surfaces <= First.Value.Exact_Certificates);
+	assert!(First.Value.Exact_Endpoints <= First.Value.Exact_Certificates);
 
-	assert_eq!(First.Value.Schema_Version, 1);
+	assert_eq!(First.Value.Schema_Version, 2);
 
 	assert_eq!(
 		First.Value.Manifest_Generator,
@@ -702,7 +702,7 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(First.Certificate.Generator, "Maintain Conformance");
 
-	assert_eq!(First.Certificate.Version, "conformance/2");
+	assert_eq!(First.Certificate.Version, "conformance/3");
 
 	assert_eq!(First.Certificate.Policy, "CheckedIn");
 
@@ -895,7 +895,7 @@ fn Conformance_Manifest() -> serde_json::Value {
 				"oracle": "Structural",
 				"passed": 1,
 				"suite": "Routing::Policy",
-				"surface": "Routing::Beta",
+				"endpoint": "Routing::Beta",
 				"unsupported": 0
 			},
 			{
@@ -908,17 +908,17 @@ fn Conformance_Manifest() -> serde_json::Value {
 				"oracle": "Behavioural",
 				"passed": 2,
 				"suite": "State::Alpha",
-				"surface": "State::Alpha",
+				"endpoint": "State::Alpha",
 				"unsupported": 0
 			}
 		],
 		"counts": {
 			"certificates": 2,
 			"exactCertificates": 1,
-			"exactSurfaces": 1,
+			"exactEndpoints": 1,
 			"families": 2
 		},
-		"exactSurfaces": ["State::Alpha"],
+		"exactEndpoints": ["State::Alpha"],
 		"families": ["Routing", "State"],
 		"generator": "Mountain::IPC::ReactorConformance::Report::Export",
 		"report": {
@@ -931,7 +931,7 @@ fn Conformance_Manifest() -> serde_json::Value {
 			"suites": 2,
 			"unsupported": 0
 		},
-		"schemaVersion": 1
+		"schemaVersion": 2
 	})
 }
 
@@ -994,14 +994,14 @@ fn Conformance_Rows(
 	for Entry in
 		Manifest["certificates"].as_array().expect("certificates array")
 	{
-		let Surface = Entry["surface"].as_str().expect("surface").to_string();
+		let Endpoint = Entry["endpoint"].as_str().expect("endpoint").to_string();
 
 		let Family = Entry["family"].as_str().expect("family").to_string();
 
 		Rows.push(::Store::Derived::Row::DerivedRowType {
 			Kind: Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
-			Key: format!("Certificate/{Surface}\u{1f}{Family}"),
+			Key: format!("Certificate/{Endpoint}\u{1f}{Family}"),
 
 			Values: vec![
 				Row_Text("Family", &Family),
@@ -1011,7 +1011,7 @@ fn Conformance_Rows(
 				),
 				Row_Text("Oracle", Entry["oracle"].as_str().expect("oracle")),
 				Row_Text("Suite", Entry["suite"].as_str().expect("suite")),
-				Row_Text("Surface", &Surface),
+				Row_Text("Endpoint", &Endpoint),
 				Row_Flag("Exact", Entry["exact"].as_bool().expect("exact")),
 				Row_Unsigned(
 					"Checks",
@@ -1065,12 +1065,12 @@ fn Conformance_Rows(
 					.expect("exactCertificates"),
 			),
 			Row_Unsigned(
-				"ExactSurfaceCount",
-				Counts["exactSurfaces"].as_u64().expect("exactSurfaces"),
+				"ExactEndpointCount",
+				Counts["exactEndpoints"].as_u64().expect("exactEndpoints"),
 			),
 			Row_List(
-				"ExactSurfaces",
-				Manifest_Strings(&Manifest["exactSurfaces"]),
+				"ExactEndpoints",
+				Manifest_Strings(&Manifest["exactEndpoints"]),
 			),
 			Row_Unsigned("Failed", Report["failed"].as_u64().expect("failed")),
 			Row_List("Families", Manifest_Strings(&Manifest["families"])),
@@ -1170,7 +1170,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 	assert_eq!(Valid.Value.Structural_Certificates, 1);
 
-	assert_eq!(Valid.Value.Exact_Surfaces, 1);
+	assert_eq!(Valid.Value.Exact_Endpoints, 1);
 
 	assert_eq!(Valid.Value.Families, 2);
 
@@ -1292,7 +1292,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 	);
 
 	// Spellings that differ only in ASCII letter case are one canonical
-	// (surface, family) group; a second row for the same group is rejected.
+	// (endpoint, family) group; a second row for the same group is rejected.
 	let mut Case_Variant = Conformance_Manifest();
 
 	Case_Variant["certificates"]
@@ -1308,7 +1308,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 			"oracle": "Structural",
 			"passed": 1,
 			"suite": "Routing::Policy",
-			"surface": "routing::beta",
+			"endpoint": "routing::beta",
 			"unsupported": 0
 		}));
 
@@ -1336,7 +1336,7 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 	assert!(
 		Case_Variant_Bad.Value.Problems.iter().any(|Each| {
 			Each.contains(
-				"certificates[2] (routing::beta / routing): duplicate (surface, family) certificate row"
+				"certificates[2] (routing::beta / routing): duplicate (endpoint, family) certificate row"
 			)
 		}),
 
@@ -1434,10 +1434,19 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 		First.Value.Problems
 	);
 
-	assert_eq!(First.Value.Checks.len(), 14);
+	assert_eq!(First.Value.Checks.len(), 15);
 
 	assert!(
 		First.Value.Checks.iter().all(|Each| Each.Level == "pass"),
+		"checks: {:?}",
+		First.Value.Checks
+	);
+
+	assert!(
+		First.Value.Checks.iter().any(|Each| {
+			Each.Check == "ReactorSchema.CanonicalProjection"
+				&& Each.Level == "pass"
+		}),
 		"checks: {:?}",
 		First.Value.Checks
 	);

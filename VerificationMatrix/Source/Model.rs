@@ -8,6 +8,10 @@
 //!   `bug-class-rule`.
 //! - `Gate_Reference`: a structural gate by `Validator` name
 //!   (`Validate::Registry::Validators`) or `Gate` name (`Gate::Fn`).
+//! - `Gate_Descriptor`: one registered validator or derivation-gate
+//!   descriptor (reference, registry description, owning registry source) from
+//!   which the matrix generator derives its coverage row; no hand-maintained
+//!   validator/gate mapping table exists beside the registry.
 //! - `Gate_Input`: explicit inputs (files/owners/digests) for a named
 //!   `Gate::Fn` gate that is not a `Registry::Derivation_Gates` row, so
 //!   change-impact selection can map changed files and generator rows to it.
@@ -98,6 +102,20 @@ pub struct Gate_Reference {
 
 	/// Registered validator or named gate name.
 	pub Name: &'static str,
+}
+
+/// One registered validator or derivation-gate descriptor: the reference, the
+/// registered one-line statement and the owning registry source.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Gate_Descriptor {
+	/// Registered gate reference (validator or derivation gate).
+	pub Reference: Gate_Reference,
+
+	/// Registered one-line invariant statement (the registry description).
+	pub Description: &'static str,
+
+	/// Owning source file of the registered descriptor.
+	pub Source: &'static str,
 }
 
 /// One named `Gate::Fn` gate and its explicit input declarations.
@@ -654,6 +672,44 @@ impl Gate_Reference {
 	pub fn As_Container(&self) -> Gate_ReferenceContainer {
 		Gate_ReferenceContainer::From_Body(
 			format!("VerificationMatrixGate_Reference:{}", self.Name),
+			self.clone(),
+		)
+	}
+}
+
+/// Validates one Gate_Descriptor row: Name, Description and Source are
+/// required so its generated coverage row is a real invariant.
+pub fn Validate_Gate_Descriptor(Body: &Gate_Descriptor) -> Result<(), String> {
+	if Body.Reference.Name.trim().is_empty()
+		|| Body.Description.trim().is_empty()
+		|| Body.Source.trim().is_empty()
+	{
+		return Err(format!(
+			"VerificationMatrixGate_Descriptor `{}`: Name, Description and Source are required",
+			Body.Reference.Name
+		));
+	}
+
+	Ok(())
+}
+
+// Canonical VerificationMatrixGate_Descriptor Container kind (`Body =
+// Gate_Descriptor`).
+Carrier::Define_Container_Kind!(
+	Gate_DescriptorKind,
+	"VerificationMatrixGate_Descriptor",
+	Gate_Descriptor,
+	Columns = ["Reference", "Description", "Source"],
+	Validate = Validate_Gate_Descriptor
+);
+/// Canonical Container row for one Gate_Descriptor.
+pub type Gate_DescriptorContainer = Carrier::Row<Gate_DescriptorKind>;
+
+impl Gate_Descriptor {
+	/// Wraps this Gate_Descriptor row as one canonical Container row.
+	pub fn As_Container(&self) -> Gate_DescriptorContainer {
+		Gate_DescriptorContainer::From_Body(
+			format!("VerificationMatrixGate_Descriptor:{}", self.Reference.Name),
 			self.clone(),
 		)
 	}

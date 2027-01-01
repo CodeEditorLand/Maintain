@@ -26,6 +26,8 @@ pub mod Carrier_Knowledge;
 
 pub mod Certificate_Literals;
 
+pub mod Connective_Match_Arms;
+
 pub mod Container_Catalog;
 
 pub mod Container_Measurement;
@@ -55,6 +57,8 @@ pub mod Duplicate_Identity;
 pub mod Environment_Registry;
 
 pub mod Execution_Spawn;
+
+pub mod Factory_Shape_Definition;
 
 pub mod Fact_Derived_Keys;
 
@@ -113,6 +117,14 @@ pub mod Shared_Framework;
 pub mod Silent_Failure;
 
 pub mod Stage_Descriptors;
+
+pub mod Store_Domain_Names;
+
+pub mod Store_Seal_Scratch;
+
+pub mod Store_Terminal_Defaults;
+
+pub mod Tabular_Template_Lexeme;
 
 pub mod Tauri_Config;
 

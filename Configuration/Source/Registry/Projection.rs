@@ -5,8 +5,10 @@
 //! - `Rows()`: projects the typed `Registry` tables into
 //!   `Store::Derived::Kind::Enum::GenerationRegistry` rows: a `Header` row
 //!   (`Schema:Generation_Schema`), `Owner/<Name>`, `Generator/<ID>`,
-//!   `Artifact/<ID>`, `Finding/<ID>`, `Overlap/<Path>` and `SpliceAllow/<Path>`
-//!   rows. Every row carries `Provenance:"Maintain.Registry@Land.Generation/1"`
+//!   `Artifact/<ID>`, `Finding/<ID>`, `Overlap/<Path>`,
+//!   `EmissionExemption/<Source>:<Pattern>` and
+//!   `EmissionBaseline/<Source>:<Pattern>` rows. Every row carries
+//!   `Provenance:"Maintain.Registry@Land.Generation/1"`
 //!   and an empty `Source_Digest`; `Order` preserves committed ledger order.
 //! - `From_Rows(&[Row])`: rebuilds the owned `Registry::Ledger::Struct` view
 //!   from published rows for drift checks; missing columns decode as empty.
@@ -73,6 +75,9 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 				Text("Renderer", Value.Renderer),
 				Text("Effect", Value.Effect),
 				Text("Gate", Value.Gate),
+				List("Renderers", Value.Renderers),
+				Text("Mechanism", Value.Mechanism.Label()),
+				Text("Language", Value.Language.Label()),
 			],
 		));
 	}
@@ -113,6 +118,9 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 				Text("Gate", Value.Gate),
 				List("Inputs", Value.Inputs),
 				List("Outputs", Value.Outputs),
+				List("Renderers", Value.Renderers),
+				Text("Mechanism", Value.Mechanism.Label()),
+				Text("Language", Value.Language.Label()),
 			],
 		));
 	}
@@ -143,14 +151,42 @@ pub fn Rows() -> Vec<Store::Derived::Row::DerivedRowType> {
 	}
 
 	for (Order, Value) in
-		::GeneratorRegistry::Splice_Allow().iter().enumerate()
+		::GeneratorRegistry::Emission_Exemptions().iter().enumerate()
 	{
 		Out.push(Row(
-			&format!("SpliceAllow/{Value}"),
+			&format!(
+				"EmissionExemption/{}:{}",
+				Value.Source,
+				Value.Pattern.Label()
+			),
 			vec![
-				Text("Kind", "SpliceAllow"),
+				Text("Kind", "EmissionExemption"),
 				Unsigned("Order", Order + 1),
-				Text("Path", Value),
+				Text("Source", Value.Source),
+				Text("Pattern", Value.Pattern.Label()),
+				Text("EmissionKind", Value.Kind.Label()),
+				Text("Reason", Value.Reason),
+				Text("Owner", Value.Owner),
+				Text("Task", Value.Task),
+			],
+		));
+	}
+	
+	for (Order, Value) in
+		::GeneratorRegistry::Emission_Baseline().iter().enumerate()
+	{
+		Out.push(Row(
+			&format!(
+				"EmissionBaseline/{}:{}",
+				Value.Source,
+				Value.Pattern.Label()
+			),
+			vec![
+				Text("Kind", "EmissionBaseline"),
+				Unsigned("Order", Order + 1),
+				Text("Source", Value.Source),
+				Text("Pattern", Value.Pattern.Label()),
+				Unsigned("Count", Value.Count),
 			],
 		));
 	}
@@ -173,7 +209,9 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> super::Ledger::
 
 	let mut Overlaps:Vec<(usize, String)> = Vec::new();
 
-	let mut SpliceAllow:Vec<(usize, String)> = Vec::new();
+	let mut EmissionExemptions:Vec<(usize, super::Ledger::Emission_Exemption::LedgerEmissionExemptionRow)> = Vec::new();
+
+	let mut EmissionBaseline:Vec<(usize, super::Ledger::Emission_Baseline::LedgerEmissionBaselineRow)> = Vec::new();
 
 	for Each in Rows {
 		match Each.Column_Text("Kind").as_str() {
@@ -229,6 +267,12 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> super::Ledger::
 						Effect:Each.Column_Text("Effect"),
 
 						Gate:Each.Column_Text("Gate"),
+
+						Renderers:Each.Column_List("Renderers"),
+
+						Mechanism:Each.Column_Text("Mechanism"),
+
+						Language:Each.Column_Text("Language"),
 					},
 				))
 			},
@@ -262,6 +306,12 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> super::Ledger::
 						CertificatePolicy:Each.Column_Text("CertificatePolicy"),
 
 						Gate:Each.Column_Text("Gate"),
+
+						Renderers:Each.Column_List("Renderers"),
+
+						Mechanism:Each.Column_Text("Mechanism"),
+
+						Language:Each.Column_Text("Language"),
 					},
 				))
 			},
@@ -288,10 +338,35 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> super::Ledger::
 				))
 			},
 
-			"SpliceAllow" => {
-				SpliceAllow.push((
+			"EmissionExemption" => {
+				EmissionExemptions.push((
 					Each.Column_Unsigned("Order"),
-					Each.Column_Text("Path"),
+					super::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
+						Source:Each.Column_Text("Source"),
+
+						Pattern:Each.Column_Text("Pattern"),
+
+						Kind:Each.Column_Text("EmissionKind"),
+
+						Reason:Each.Column_Text("Reason"),
+
+						Owner:Each.Column_Text("Owner"),
+
+						Task:Each.Column_Text("Task"),
+					},
+				))
+			},
+
+			"EmissionBaseline" => {
+				EmissionBaseline.push((
+					Each.Column_Unsigned("Order"),
+					super::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
+						Source:Each.Column_Text("Source"),
+
+						Pattern:Each.Column_Text("Pattern"),
+
+						Count:Each.Column_Unsigned("Count"),
+					},
 				))
 			},
 
@@ -309,11 +384,15 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::DerivedRowType]) -> super::Ledger::
 
 	Overlaps.sort_by_key(|(Order, _)| *Order);
 
-	SpliceAllow.sort_by_key(|(Order, _)| *Order);
+	EmissionExemptions.sort_by_key(|(Order, _)| *Order);
+
+	EmissionBaseline.sort_by_key(|(Order, _)| *Order);
 
 	Out.Overlaps = Overlaps.into_iter().map(|(_, Value)| Value).collect();
 
-	Out.SpliceAllow = SpliceAllow.into_iter().map(|(_, Value)| Value).collect();
+	Out.EmissionExemptions = EmissionExemptions.into_iter().map(|(_, Value)| Value).collect();
+
+	Out.EmissionBaseline = EmissionBaseline.into_iter().map(|(_, Value)| Value).collect();
 
 	Out.Owners = Owners.into_iter().map(|(_, Value)| Value).collect();
 

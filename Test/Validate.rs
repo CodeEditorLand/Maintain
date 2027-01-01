@@ -12918,4 +12918,489 @@ fn shape_exhaustiveness_fails_closed_without_facts() {
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
+#[test]
+fn store_seal_scratch_ratchet_flags_hand_rolled_patterns() {
+	use Check::Store_Seal_Scratch::Run;
+
+	let Fixture = Scratch("store-seal-scratch");
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/FieldLoop.rs",
+		"pub fn Check(Fields:&[(&str, &str)]) -> Result<(), String> {\n\tfor (Field, Value) in Fields {\n\t\tif Field.is_empty() { return Err(Value.to_string()); }\n\t}\n\tOk(())\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Compare.rs",
+		"pub fn Check(Stored:&str, Computed:&str) -> bool {\n\tStored != Computed\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Digest.rs",
+		"pub fn Digest(Rows:&[&str]) -> String {\n\tModel::Digest_Of(&format!(\"{}\", Rows.len()))\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Lookup.rs",
+		"pub fn Lookup(Store:&std::path::Path, ID:&str) -> bool {\n\tS!(crate::Foundation::Family::Has_Row(Store, ID))\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Foundation/Seal.rs",
+		"pub fn Check(Stored:&str, Computed:&str) -> bool {\n\tStored != Computed\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Documentation.rs",
+		"//! The canonical code writes `for (Field, Value) in`, `!= Computed`,\n//! `Model::Digest_Of(&format!` and `S!(crate::Foundation::Family::Has_Row`.\npub fn Clean() -> bool { true }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Test/Scratch.rs",
+		"pub fn Dir() -> std::path::PathBuf {\n\tstd::env::temp_dir().join(\"probe\")\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Test/Support/Shared/Scratch.rs",
+		"pub fn Dir() -> std::path::PathBuf {\n\tstd::env::temp_dir().join(\"probe\")\n}\n",
+	);
+
+	let Validate_Options = Options::ValidateModelOptionsRow {
+		Root:Some(Fixture.clone()),
+
+		..Options::ValidateModelOptionsRow::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	let Errors:Vec<&str> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| Each.Detail.as_str())
+		.collect();
+
+	for Name in [
+		"Substrate/Store/Source/FieldLoop.rs",
+		"Substrate/Store/Source/Compare.rs",
+		"Substrate/Store/Source/Digest.rs",
+		"Substrate/Store/Source/Lookup.rs",
+		"Substrate/Store/Test/Scratch.rs",
+	] {
+		assert!(
+			Errors.iter().any(|Detail| Detail.contains(Name)),
+			"missing finding for {Name}: {Errors:?}"
+		);
+	}
+
+	for Name in [
+		"Substrate/Store/Source/Foundation/Seal.rs",
+		"Substrate/Store/Source/Documentation.rs",
+		"Substrate/Store/Test/Support/Shared/Scratch.rs",
+	] {
+		assert!(
+			!Errors.iter().any(|Detail| Detail.contains(Name)),
+			"unexpected finding for {Name}: {Errors:?}"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn store_domain_names_flags_tokens_not_comments() {
+	use Check::Store_Domain_Names::Run;
+
+	let Fixture = Scratch("store-domain-names");
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Probe.rs",
+		"pub fn Wire() -> String {\n\tlet Name = \"createDecorator\";\n\tlet registerChannel = 1usize;\n\tformat!(\"{Name}:{registerChannel}\")\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Store/Source/Documentation.rs",
+		"//! The upstream `registerChannel('id', ...)` and `createDecorator<T>` names belong to the Elements.\npub fn Clean() -> bool { true }\n",
+	);
+
+	let Validate_Options = Options::ValidateModelOptionsRow {
+		Root:Some(Fixture.clone()),
+
+		..Options::ValidateModelOptionsRow::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "domain-name"
+				&& Each.Detail.contains("Substrate/Store/Source/Probe.rs")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		!Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Detail.contains("Substrate/Store/Source/Documentation.rs")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn connective_match_arms_refuses_duplicate_and_accepts_declared_rows() {
+	use Check::Connective_Match_Arms::Find_Duplicates;
+
+	let Duplicates = Find_Duplicates(
+		r#"
+fn Route(k: &str) -> i32 {
+    Compositional::Lookup! {
+        Match: k,
+        Rows: { "x" => 1, "y" => 2 },
+        Fallback: 0,
+    }
+}
+
+fn Hand(k: &str) -> i32 {
+    match k {
+        "x" => 1,
+        "z" | "y" => 3,
+        _ => 0,
+    }
+}
+"#,
+	)
+	.expect("tokenize duplicate fixture");
+
+	assert_eq!(Duplicates.len(), 2, "{Duplicates:?}");
+
+	assert!(Duplicates.iter().any(|Each| Each.Literal == "x"));
+
+	assert!(Duplicates.iter().any(|Each| Each.Literal == "y"));
+
+	let Clean = Find_Duplicates(
+		r#"
+fn Route(k: &str) -> i32 {
+    Compositional::Trigger! {
+        Match: k,
+        Rows: { "x" => 1, "y" if k.len() > 1 => 2 },
+        Fallback: 0,
+    }
+}
+
+fn Hand(k: &str) -> i32 {
+    match k {
+        "z" => 1,
+        _ => 0,
+    }
+}
+"#,
+	)
+	.expect("tokenize clean fixture");
+
+	assert!(Clean.is_empty(), "{Clean:?}");
+
+	let Doc_Only = Find_Duplicates(
+		r#"
+/// `"x" => 1` is only documentation.
+fn Hand(k: &str) -> i32 {
+    match k {
+        "z" => 1,
+        _ => 0,
+    }
+}
+"#,
+	)
+	.expect("tokenize doc fixture");
+
+	assert!(Doc_Only.is_empty(), "{Doc_Only:?}");
+}
+
+#[test]
+fn connective_match_arms_run_scans_substrate_and_element_fixtures() {
+	use Check::Connective_Match_Arms::Run;
+
+	let Fixture = Scratch("connective-match-arms");
+
+	let Duplicated = r#"
+fn Route(k: &str) -> i32 {
+    Compositional::Lookup! {
+        Match: k,
+        Rows: { "x" => 1, "y" => 2 },
+        Fallback: 0,
+    }
+}
+
+fn Hand(k: &str) -> i32 {
+    match k {
+        "x" => 1,
+        _ => 0,
+    }
+}
+"#;
+
+	Write_Fixture(&Fixture, "Substrate/Probe/Source/Duplicate.rs", Duplicated);
+
+	Write_Fixture(&Fixture, "Element/Probe/Source/Clean.rs", "fn Hand(k: &str) -> i32 {\n    match k {\n        \"z\" => 1,\n        _ => 0,\n    }\n}\n");
+
+	Write_Fixture(&Fixture, "Substrate/Documentation/Duplicate.rs", Duplicated);
+
+	let Validate_Options = Options::ValidateModelOptionsRow {
+		Root:Some(Fixture.clone()),
+
+		..Options::ValidateModelOptionsRow::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "match-arm-duplicate"
+				&& Each.Detail.contains("Substrate/Probe/Source/Duplicate.rs")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		!Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& (Each.Detail.contains("Element/Probe/Source/Clean.rs")
+					|| Each.Detail.contains("Documentation/Duplicate.rs"))
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn tabular_template_lexeme_accepts_only_local_s() {
+	use Check::Tabular_Template_Lexeme::Run;
+
+	let Fixture = Scratch("tabular-template-lexeme");
+
+	let Relative = "Substrate/Tabular/Source/Template.rs";
+
+	let Validate_Options = Options::ValidateModelOptionsRow {
+		Root:Some(Fixture.clone()),
+
+		..Options::ValidateModelOptionsRow::default()
+	};
+
+	Write_Fixture(
+		&Fixture,
+		Relative,
+		"//! local lexeme\n\nL! {\n\tlocal S\n}\n\nuse Lexeme::L;\n",
+	);
+
+	let Good = Run(&Validate_Options);
+
+	assert!(
+		Good.Results.iter().all(|Each| Each.Level != Report::Level::Error),
+		"{:?}",
+		Good.Results
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Relative,
+		"L! {\n\tlocal S\n\tatom Probe = quote { #Input };\n}\n\nuse Lexeme::L;\n",
+	);
+
+	let Bad_Atom = Run(&Validate_Options);
+
+	assert!(
+		Bad_Atom.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "lexeme-atom"
+		}),
+		"{:?}",
+		Bad_Atom.Results
+	);
+
+	Write_Fixture(&Fixture, Relative, "L! {\n\tlocal T\n}\n\nuse Lexeme::L;\n");
+
+	let Bad_Name = Run(&Validate_Options);
+
+	assert!(
+		Bad_Name.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "lexeme-name"
+		}),
+		"{:?}",
+		Bad_Name.Results
+	);
+
+	Write_Fixture(&Fixture, Relative, "L! {\n\tlocal S\n}\nL! {\n\tlocal S\n}\n");
+
+	let Bad_Blocks = Run(&Validate_Options);
+
+	assert!(
+		Bad_Blocks.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "lexeme-blocks"
+		}),
+		"{:?}",
+		Bad_Blocks.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn store_terminal_defaults_checks_live_exit_lines() {
+	use Check::Store_Terminal_Defaults::{Check_Rows, Run};
+
+	let Fixture = Scratch("store-terminal-defaults");
+
+	let Relative = "Element/Probe/Source/Exit.rs";
+
+	Write_Fixture(
+		&Fixture,
+		Relative,
+		"pub fn First() {\n\tstd::process::exit(1);\n}\n\npub fn Clean() -> usize {\n\t1\n}\n",
+	);
+
+	let Row = |ID:&str, Trigger:&str| Store::Lifecycle::Terminal::Type {
+		ID:String::from(ID),
+
+		Owner:String::from("Probe"),
+
+		Kind:String::from("ExitCode"),
+
+		Trigger:String::from(Trigger),
+
+		Code:String::from("1"),
+
+		Cleanup:vec![],
+
+		Gate:String::from("cargo test -p Build"),
+	};
+
+	let Live = format!("{Relative}:2");
+
+	let Valid = Check_Rows(&Fixture, &[Row("ProbeExit", &Live)]);
+
+	assert!(Valid.is_empty(), "{Valid:?}");
+
+	let Not_Exit = Check_Rows(&Fixture, &[Row("ProbeExit", &format!("{Relative}:6"))]);
+
+	assert!(
+		Not_Exit.iter().any(|Each| Each.contains("not exit-shaped")),
+		"{Not_Exit:?}"
+	);
+
+	let Blank = Check_Rows(&Fixture, &[Row("ProbeExit", &format!("{Relative}:4"))]);
+
+	assert!(Blank.iter().any(|Each| Each.contains("blank line")), "{Blank:?}");
+
+	let Missing = Check_Rows(&Fixture, &[Row("ProbeExit", "Element/Probe/Source/Absent.rs:1")]);
+
+	assert!(
+		Missing.iter().any(|Each| Each.contains("does not resolve")),
+		"{Missing:?}"
+	);
+
+	let Duplicate = Check_Rows(&Fixture, &[Row("ProbeExit", &Live), Row("ProbeExit", &Live)]);
+
+	assert!(
+		Duplicate.iter().any(|Each| Each.contains("duplicate terminal default id")),
+		"{Duplicate:?}"
+	);
+
+	let Boundary = Check_Rows(&Fixture, &[Row("HardKillCocoon", &format!("{Relative}:6"))]);
+
+	assert!(Boundary.is_empty(), "{Boundary:?}");
+
+	let Validate_Options = Options::ValidateModelOptionsRow {
+		Root:Some(Fixture.clone()),
+
+		..Options::ValidateModelOptionsRow::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "terminal-defaults"
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn factory_shape_definition_checks_authored_parity() {
+	use Check::Factory_Shape_Definition::Run;
+
+	let Fixture = Scratch("factory-shape-definition");
+
+	let Relative = "Substrate/Factory/Source/Definition.rs";
+
+	let Real = std::fs::read_to_string(Root().join(Relative)).expect("read Definition.rs");
+
+	Write_Fixture(&Fixture, Relative, &Real);
+
+	let Validate_Options = Options::ValidateModelOptionsRow {
+		Root:Some(Fixture.clone()),
+
+		..Options::ValidateModelOptionsRow::default()
+	};
+
+	let Good = Run(&Validate_Options);
+
+	assert!(
+		Good.Results.iter().all(|Each| Each.Level != Report::Level::Error),
+		"{:?}",
+		Good.Results
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Relative,
+		"L! {\n\tatom Bare = quote { #Input };\n\tshape Probe(Value) = quote { #Value };\n}\n",
+	);
+
+	let Bad = Run(&Validate_Options);
+
+	assert!(
+		Bad.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "shape-definition"
+		}),
+		"{:?}",
+		Bad.Results
+	);
+
+	Write_Fixture(&Fixture, Relative, "L! {\n\tshape\n}\n");
+
+	let Malformed = Run(&Validate_Options);
+
+	assert!(
+		Malformed.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "definition"
+		}),
+		"{:?}",
+		Malformed.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
 use std::fmt::Write as _;

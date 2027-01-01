@@ -53,6 +53,15 @@ pub struct LedgerArtifactRow {
 
 	/// Gate or validator that owns this family's semantic freshness.
 	pub Gate:String,
+
+	/// Every renderer or helper source file of this artifact family.
+	pub Renderers:Vec<String>,
+
+	/// Canonical emission mechanism of this artifact family.
+	pub Mechanism:String,
+
+	/// Emitted source language of this artifact family.
+	pub Language:String,
 }
 
 /// Validates one declared artifact-family row: ID and Domain are required.
@@ -86,6 +95,9 @@ Common::Define_Notice_Kind!(
 		"Policy",
 		"CertificatePolicy",
 		"Gate",
+		"Renderers",
+		"Mechanism",
+		"Language",
 	],
 	Validate = Validate_Artifact
 );

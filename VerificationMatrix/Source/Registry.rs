@@ -2,14 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Rows()`: the single authored verification matrix. It maps every
-//!   registered `Validate::Registry::Validators` row (including the
-//!   `verification-matrix` validator itself) and every registered
-//!   `Registry::Derivation_Gates` row to an ownership invariant, contract
-//!   invariant or bug-class rule, maps the Rest fact families and the generated
-//!   VS Code absorption consumers (Rest.Fact.* and Mountain.Consumer.* ledger
-//!   rows) to their facts/derivations gates, and maps every packaged
-//!   conformance/probe scenario to its evidence and negative control.
+//! - `Rows()`: the authored invariant rows. Each one maps an ownership
+//!   invariant, contract invariant or bug-class rule to the structural gates,
+//!   tests, packaged probes, evidence and negative controls that verify it;
+//!   rows also cover the Rest fact families and the generated VS Code
+//!   absorption consumers (Rest.Fact.* and Mountain.Consumer.* ledger rows).
+//! - `Generated_Rows(Descriptors)`: the procedural coverage rows for every
+//!   registered validator and derivation gate, derived from the canonical
+//!   registry descriptors (`::Validate::Registry::Validators` and
+//!   `::Validate::Registry::Derivation_Gates` through Maintain's
+//!   `VerificationMatrix::Rows`). Coverage never depends on a hand-maintained
+//!   validator/gate list: a new registered validator or derivation gate is
+//!   covered the moment it is registered.
 //! - `Gate_Inputs()`: explicit input declarations (files, owners, digests) for
 //!   every named `Gate::Fn` gate referenced by the matrix rows or ledger gates,
 //!   so change-impact selection maps changed files and generator rows to those
@@ -3004,7 +3008,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind: Invariant_Kind::Contract_Invariant,
 
-			Statement: "Reactor descriptor metadata derivation parses the canonical Mountain IPC::CommandDescriptor FileRows (12 file rows) and DomainRows (158 non-file rows), derives provenance labels CommandDescriptor::File / CommandDescriptor::Domain with ReactorParity = [ReactorSchema] (Legacy fallback removed), and reports no problems.",
+			Statement: "Reactor descriptor metadata derivation parses the canonical Mountain IPC::CommandDescriptor FileRows (12 file rows) and DomainRows (158 non-file rows), derives provenance labels CommandDescriptor::File / CommandDescriptor::Domain with ReactorParity = [ReactorSchema] (Legacy fallback removed), proves the ReactorSchema routing schema sources project canonical SurfaceDescriptor rows through the single From_SurfaceDescriptor owner (dts/effect/reverse collectors, typed VSCodeAPI enrichment, registration order), and reports no problems.",
 
 			Source: "Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 
@@ -3765,9 +3769,182 @@ pub fn Rows() -> &'static [Row] {
 				),
 			],
 		},
+		Row {
+			ID: "contract.carrier-law-model",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "The closed stratified algebra law family C1-C6/L1-L14/N1-N8/A1-A8 carries unique canonical codes, names, statements and families; law rows hold or violate with typed violations and coverage measures distinct held laws over the closed law set.",
+
+			Source: "Substrate/Carrier/Source/LawModel.rs",
+
+			Structural_Gates: &[],
+
+			Unit_Tests: &[
+				Test(
+					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs",
+					"Fn",
+				),
+				Test(
+					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs",
+					"Fn",
+				),
+			],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[
+				Unit_Control(
+					"Substrate/Carrier/Test/Law/LawKind_Families_Round_Trip_And_Classify.rs#Fn",
+				),
+				Unit_Control(
+					"Substrate/Carrier/Test/Law/LawRows_Hold_Violate_Evaluate_And_Coverage.rs#Fn",
+				),
+			],
+		},
+		Row {
+			ID: "contract.carrier-term-model",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "Term syntax interprets closed constructors onto Carrier Entity semantics, Reify_Entity inverts them and Round_Trip holds; open and compound terms have no interpretation, and Algebra/IdentityMorphism preserve the carrier signature.",
+
+			Source: "Substrate/Carrier/Source/TermModel.rs",
+
+			Structural_Gates: &[],
+
+			Unit_Tests: &[
+				Test(
+					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs",
+					"Fn",
+				),
+				Test(
+					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs",
+					"Fn",
+				),
+			],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[
+				Unit_Control(
+					"Substrate/Carrier/Test/Law/Term_Interpret_Reify_Round_Trips_Closed_Terms.rs#Fn",
+				),
+				Unit_Control(
+					"Substrate/Carrier/Test/Law/Algebra_And_IdentityMorphism_Contract.rs#Fn",
+				),
+			],
+		},
+		Row {
+			ID: "contract.carrier-measure-row-model",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "Canonical measurement Container rows are built only through the validated New_* constructors; coverage/fulfillment/capacity/cost/score laws refuse zero denominators, numerator overflow, usage overflow, zero weight and out-of-range scores with closed error kinds.",
+
+			Source: "Substrate/Carrier/Source/MeasureRowModel.rs",
+
+			Structural_Gates: &[],
+
+			Unit_Tests: &[
+				Test(
+					"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs",
+					"Fn",
+				),
+				Test(
+					"Substrate/Carrier/Source/Test.rs",
+					"Measurement_Algebra_Is_Typed_And_Validated",
+				),
+			],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[Unit_Control(
+				"Substrate/Carrier/Test/Law/Measurement_Row_Refusals_And_Coverage_Monotonicity.rs#Fn",
+			)],
+		},
+		Row {
+			ID: "contract.carrier-schema-model",
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: "Expanded generic Container kinds (measurement, operation, boundary, runtime, collection, instrument, atom, nest, universe) keep one typed row body and validate through the shared measurement algebra.",
+
+			Source: "Substrate/Carrier/Source/SchemaModel.rs",
+
+			Structural_Gates: &[],
+
+			Unit_Tests: &[
+				Test(
+					"Substrate/Carrier/Source/Test.rs",
+					"Expanded_Measurement_Rows_Project_From_ContainerMeasure",
+				),
+				Test(
+					"Substrate/Carrier/Source/Test.rs",
+					"Expanded_Operation_Boundary_Runtime_Collection_Rows_Validate",
+				),
+			],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[Unit_Control(
+				"Substrate/Carrier/Source/Test.rs#Expanded_Measurement_Rows_Project_From_ContainerMeasure",
+			)],
+		},
 	];
 
 	ROWS
+}
+
+/// Generates one coverage row per registered validator or derivation-gate
+/// descriptor: the row identity is the registered name, the statement is the
+/// registry description, the source is the owning registry file and the one
+/// structural gate is the descriptor's own reference. Descriptors keep
+/// registry order.
+pub fn Generated_Rows(Descriptors: &'static [Gate_Descriptor]) -> Vec<Row> {
+	let mut Out: Vec<Row> = Vec::with_capacity(Descriptors.len());
+
+	for Descriptor in Descriptors {
+		Out.push(Row {
+			ID: Descriptor.Reference.Name,
+
+			Kind: Invariant_Kind::Contract_Invariant,
+
+			Statement: Descriptor.Description,
+
+			Source: Descriptor.Source,
+
+			Structural_Gates: std::slice::from_ref(&Descriptor.Reference),
+
+			Unit_Tests: &[],
+
+			Vitest_Tests: &[],
+
+			Packaged_Probes: &[],
+
+			Evidence: &[],
+
+			Negative_Controls: &[],
+		});
+	}
+
+	Out
 }
 
 /// Explicit inputs for named `Gate::Fn` gates referenced by the matrix or
@@ -4074,6 +4251,7 @@ use super::Model::{
 	Control_Kind,
 	Evidence_Reference,
 	Gap,
+	Gate_Descriptor,
 	Gate_Input,
 	Gate_Kind,
 	Gate_Reference,

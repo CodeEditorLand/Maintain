@@ -61,6 +61,15 @@ pub struct LedgerRowRow {
 
 	/// The gate that checks this generator's output.
 	pub Gate:String,
+
+	/// Every renderer or helper source file of this generator.
+	pub Renderers:Vec<String>,
+
+	/// Canonical emission mechanism of this generator.
+	pub Mechanism:String,
+
+	/// Emitted source language of this generator.
+	pub Language:String,
 }
 
 /// Validates one ledger generator row: ID and Owner are required.
@@ -80,7 +89,7 @@ Common::Define_Notice_Kind!(
 	LedgerGeneratorKind,
 	"LedgerGenerator",
 	LedgerRowRow,
-	Columns = ["ID", "Owner", "Producer", "Source", "Version", "Schema", "Certificate", "Regen", "Policy", "CertificatePolicy", "Status", "Model", "Inputs", "Outputs", "Renderer", "Effect", "Gate"],
+	Columns = ["ID", "Owner", "Producer", "Source", "Version", "Schema", "Certificate", "Regen", "Policy", "CertificatePolicy", "Status", "Model", "Inputs", "Outputs", "Renderer", "Effect", "Gate", "Renderers", "Mechanism", "Language"],
 	Validate = Validate_Generator
 );
 

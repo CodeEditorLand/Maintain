@@ -256,9 +256,9 @@ fn CardCacheSkipsUnchangedIndexSectionsAndRepairsCardObject() {
 
 	assert!(Rendered.contains("## Reference Links"));
 
-	assert!(Rendered.contains("[Air]: https://GitHub.Com/CodeEditorLand/Air"));
+	assert!(Rendered.contains("[Air]: https://github.com/CodeEditorLand/Air"));
 
-	assert!(Rendered.contains("https://GitHub.Com/CodeEditorLand/Air"));
+	assert!(Rendered.contains("https://github.com/CodeEditorLand/Air"));
 
 	assert!(Object.is_file(), "the missing card object is restored");
 }
@@ -335,7 +335,7 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 
 	let Names = crate::Template::Registry::Names;
 
-	let Repo = "https://GitHub.Com/CodeEditorLand";
+	let Repo = "https://github.com/CodeEditorLand";
 
 	let mut Elements: Vec<String> =
 		Names.iter().map(|Name| (*Name).to_string()).collect();
@@ -365,7 +365,7 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	}
 
 	Index.push_str(&format!(
-		"[Land]: {Repo}/Land\n[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor\n\n"
+		"[Land]: {Repo}/Land\n[Editor]: https://github.com/DependencyCodeEditorLand/Editor\n\n"
 	));
 
 	for Name in Names {
@@ -1646,7 +1646,7 @@ fn DocsVerificationSkipsWorkspaceExcludedElement() {
 
 	let Names = crate::Template::Registry::Names;
 
-	let Repo = "https://GitHub.Com/CodeEditorLand";
+	let Repo = "https://github.com/CodeEditorLand";
 
 	for Name in Names {
 		let Dir = Root.join("Element").join(Name);
@@ -1685,7 +1685,7 @@ fn DocsVerificationSkipsWorkspaceExcludedElement() {
 	}
 
 	Index.push_str(&format!(
-		"[Land]: {Repo}/Land\n[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor\n\n"
+		"[Land]: {Repo}/Land\n[Editor]: https://github.com/DependencyCodeEditorLand/Editor\n\n"
 	));
 
 	for Name in Names {

@@ -9,29 +9,14 @@
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` with
 //!   `Declare_File`/`Declare_Owner`/`Declare_Digest`, `CLI_Kind`/`CLI_Verb`,
 //!   and the committed tables `Owners()`, `Findings()`, `Overlaps()`,
-//!   `Splice_Allow()`, `Generators()`, `Derivations()`, `Other_Artifacts()`,
-//!   `Find_Derivation()` and `CLI_Verbs()`. A `Section::Generators` derivation
-//!   row carries no authored ledger copy: `Derivations()` resolves its `Ledger`
-//!   projection from the single `Generators()` row with the same id, so
-//!   generator ledger data is authored once.
-//! - `MUST` stay pure data: no Maintain type, function pointer, gate,
-//!   validator, codegen dispatch or validation logic. Maintain's `Registry`
-//!   owns `Codegen_Verb`/`Gate`/`Validator` rows, `Codegen_Verbs()`,
-//!   `Derivation_Gates()`, `Validators()` and `Validate()`.
-//! - `MUST` keep every row a declaration: paths, ids, versions, schemas, inputs
-//!   and outputs are data; `Maintain` owns the runner bodies.
-//! - `MUST` stay below `Generator` and `Maintain`: this leaf declares no crate
-//!   dependency beyond `std`, so the bulk generation-registry data compiles
-//!   once without the `Generator` support logic or any Maintain context, and
-//!   consumers reach the tables through the external crate path
-//!   (`::GeneratorRegistry::*`) with no re-export facade.
-//!
-//! ## Limits
-//!
-//! - Data rows only: no runner, validator, gate or CLI dispatch pointer lives
-//!   here; those stay in Maintain's `Registry`.
-//! - Behaviour stays typed in its owner; this crate is the single metadata
-//!   source for generation-ledger rows.
+//!   `Emission_Exemptions()`, `Emission_Baseline()`, `Generators()`, `Derivations()`,
+//!   `Other_Artifacts()`, `Find_Derivation()` and `CLI_Verbs()`. Generator and
+//!   ledger rows carry `Renderers`, `Mechanism` and `Language` metadata; typed
+//!   `Emission_Exemption` and `Emission_Baseline` rows drive the generation
+//!   emission gate. A `Section::Generators` derivation row carries no authored
+//!   ledger copy: `Derivations()` resolves its `Ledger` projection from the
+//!   single `Generators()` row with the same id, so generator ledger data is
+//!   authored once.
 
 #![allow(
 	non_snake_case,
@@ -124,6 +109,15 @@ pub struct Ledger_Row {
 	pub Policy: &'static str,
 
 	pub Gate: &'static str,
+
+	/// Every renderer or helper source file this row owns.
+	pub Renderers: &'static [&'static str],
+
+	/// Canonical emission mechanism of this row.
+	pub Mechanism: Mechanism,
+
+	/// Emitted source language of this row.
+	pub Language: Language,
 }
 
 /// Placeholder ledger projection for `Section::Generators` derivation rows;
@@ -155,6 +149,12 @@ const Empty_Ledger: Ledger_Row = Ledger_Row {
 	Policy: "",
 
 	Gate: "",
+
+	Renderers: &[],
+
+	Mechanism: Mechanism::Config,
+
+	Language: Language::Other,
 };
 
 /// One generator row in the generation ledger (`Generators[]`).
@@ -199,6 +199,15 @@ pub struct Generator {
 	/// `Maintain::Registry::Ledger_ID` derives the `Codegen_Verb` ledger id
 	/// from it.
 	pub Verb: &'static str,
+
+	/// Every renderer or helper source file this generator owns.
+	pub Renderers: &'static [&'static str],
+
+	/// Canonical emission mechanism of this generator.
+	pub Mechanism: Mechanism,
+
+	/// Emitted source language of this generator.
+	pub Language: Language,
 }
 
 /// One catalog derivation domain and its ledger projection.
@@ -234,6 +243,269 @@ pub struct Extra_Artifact {
 	pub Order: u8,
 
 	pub Ledger: Ledger_Row,
+}
+
+/// One emission mechanism of a generation-ledger row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mechanism {
+	/// Rust tokens built by `quote!` and printed by `Hosted::Code::Pretty`.
+	Quote,
+
+	/// TypeScript AST built by `Syntactic::TypeScript` and rendered by its machine.
+	Syntactic,
+
+	/// Compile-time macro or proc-macro expansion.
+	Macro,
+
+	/// Template text explicitly exempt from AST emission checks.
+	TemplateExempt,
+
+	/// Human-readable report or certificate text.
+	Report,
+
+	/// Configuration or wire data.
+	Config,
+}
+
+impl Mechanism {
+	/// The wire spelling of this mechanism.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::Quote => "Quote",
+
+			Self::Syntactic => "Syntactic",
+
+			Self::Macro => "Macro",
+
+			Self::TemplateExempt => "TemplateExempt",
+
+			Self::Report => "Report",
+
+			Self::Config => "Config",
+		}
+	}
+
+	/// Parses the wire spelling of a mechanism.
+	pub fn From_Label(Text: &str) -> Option<Self> {
+		match Text {
+			"Quote" => Some(Self::Quote),
+
+			"Syntactic" => Some(Self::Syntactic),
+
+			"Macro" => Some(Self::Macro),
+
+			"TemplateExempt" => Some(Self::TemplateExempt),
+
+			"Report" => Some(Self::Report),
+
+			"Config" => Some(Self::Config),
+
+			_ => None,
+		}
+	}
+}
+
+/// One emitted source language of a generation-ledger row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Language {
+	Rust,
+
+	TypeScript,
+
+	Proto,
+
+	Other,
+}
+
+impl Language {
+	/// The wire spelling of this language.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::Rust => "Rust",
+
+			Self::TypeScript => "TypeScript",
+
+			Self::Proto => "Proto",
+
+			Self::Other => "Other",
+		}
+	}
+
+	/// Parses the wire spelling of a language.
+	pub fn From_Label(Text: &str) -> Option<Self> {
+		match Text {
+			"Rust" => Some(Self::Rust),
+
+			"TypeScript" => Some(Self::TypeScript),
+
+			"Proto" => Some(Self::Proto),
+
+			"Other" => Some(Self::Other),
+
+			_ => None,
+		}
+	}
+}
+
+/// One manual emission pattern checked by the generation emission gate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Emission_Pattern {
+	Fmt,
+
+	PushStr,
+
+	Replace,
+
+	Find,
+
+	Write,
+
+	Template,
+}
+
+impl Emission_Pattern {
+	/// The wire spelling of this pattern.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::Fmt => "Fmt",
+
+			Self::PushStr => "PushStr",
+
+			Self::Replace => "Replace",
+
+			Self::Find => "Find",
+
+			Self::Write => "Write",
+
+			Self::Template => "Template",
+		}
+	}
+
+	/// Parses the wire spelling of a pattern.
+	pub fn From_Label(Text: &str) -> Option<Self> {
+		match Text {
+			"Fmt" => Some(Self::Fmt),
+
+			"PushStr" => Some(Self::PushStr),
+
+			"Replace" => Some(Self::Replace),
+
+			"Find" => Some(Self::Find),
+
+			"Write" => Some(Self::Write),
+
+			"Template" => Some(Self::Template),
+
+			_ => None,
+		}
+	}
+}
+
+/// Why one emission pattern occurrence is exempt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Emission_Kind {
+	RefusalText,
+
+	Path,
+
+	RowLookup,
+
+	Report,
+
+	Config,
+
+	Doc,
+
+	Test,
+
+	ShellTemplate,
+
+	PrinterInternals,
+}
+
+impl Emission_Kind {
+	/// The wire spelling of this exemption kind.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::RefusalText => "RefusalText",
+
+			Self::Path => "Path",
+
+			Self::RowLookup => "RowLookup",
+
+			Self::Report => "Report",
+
+			Self::Config => "Config",
+
+			Self::Doc => "Doc",
+
+			Self::Test => "Test",
+
+			Self::ShellTemplate => "ShellTemplate",
+
+			Self::PrinterInternals => "PrinterInternals",
+		}
+	}
+
+	/// Parses the wire spelling of an exemption kind.
+	pub fn From_Label(Text: &str) -> Option<Self> {
+		match Text {
+			"RefusalText" => Some(Self::RefusalText),
+
+			"Path" => Some(Self::Path),
+
+			"RowLookup" => Some(Self::RowLookup),
+
+			"Report" => Some(Self::Report),
+
+			"Config" => Some(Self::Config),
+
+			"Doc" => Some(Self::Doc),
+
+			"Test" => Some(Self::Test),
+
+			"ShellTemplate" => Some(Self::ShellTemplate),
+
+			"PrinterInternals" => Some(Self::PrinterInternals),
+
+			_ => None,
+		}
+	}
+}
+
+/// One typed exemption of a non-source emission pattern occurrence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Emission_Exemption {
+	/// Registered generator, artifact or renderer source path.
+	pub Source: &'static str,
+
+	/// The emission pattern the exemption covers.
+	pub Pattern: Emission_Pattern,
+
+	/// Why the occurrence is legitimate.
+	pub Kind: Emission_Kind,
+
+	/// Human-readable reason tied to the occurrence kind.
+	pub Reason: &'static str,
+
+	/// Owning owner name.
+	pub Owner: &'static str,
+
+	/// Sharing task that owns the exemption until it is removed.
+	pub Task: &'static str,
+}
+
+/// One committed per-source/per-pattern manual-emission baseline count.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Emission_Baseline {
+	/// Registered generator, artifact or renderer source path.
+	pub Source: &'static str,
+
+	/// Pattern whose manual-emission sites are baselined.
+	pub Pattern: Emission_Pattern,
+
+	/// Exact current count of flagged sites for this source and pattern.
+	pub Count: usize,
 }
 
 /// How one declared validator or gate input is matched.
@@ -349,77 +621,1318 @@ pub fn Findings() -> &'static [Ledger_Finding] {
 /// input digest the fact snapshot records.
 pub fn Overlaps() -> &'static [&'static str] { &[] }
 
-/// Sources whose splice calls are allowlisted; every current splicing source
-/// is listed explicitly and must name a registered generator source.
-///
-/// Each entry records why its pattern is legitimate: refusal-message text
-/// (`format!`), deterministic rendering of typed owner rows, static template
-/// fragments, or `.find(`/`.replace(` inside generated TypeScript text and
-/// row-field lookups. No entry duplicates another owner's knowledge.
-pub fn Splice_Allow() -> &'static [&'static str] {
-	&[
-		// Reverse: `format!` in the policy-read refusal message only.
-		"Element/Maintain/CodegenReverse/Source/Reverse/Fn.rs",
-		// EffectClaims: refusal text plus the compact generated Rust table
-		// (static header/tail fragments and row literals) rendered from the
-		// typed EffectClaim store rows.
-		"Element/Mountain/Composition/Configuration/Source/Fact/EffectClaims/Fn.rs",
-		// MainThreadOwnership: refusal text, the compact generated ownership
-		// table rendered from the derived MainThreadProtocol rows, and
-		// `.find(` row-field lookups.
-		"Element/Mountain/Composition/Configuration/Source/Fact/MainThreadOwnership/Fn.rs",
-		// Commands: `format!` in the store-read refusal messages only; the
-		// command table text is rendered by
-		// Store::Build::Emit::Command_Registry.
-		"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
-		// DTO: `format!` in the derivation refusal messages only; declarations
-		// are rendered by the typed DTO renderers.
-		"Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
-		// MainThreadProtocol: validation and refusal text, derived-row and
-		// canonical digest rendering, and `.find(` data lookups.
-		"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
-		// Protocol: `format!` in the fact, policy and derived-store refusal
-		// messages only.
-		"Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
-		// Surface: `format!` in the fact, policy and derived-store refusal
-		// messages only.
-		"Element/Maintain/CodegenTransport/Source/Surface/Fn.rs",
-		// LanguageFeatureSurface: `format!` in the fact, source and derived
-		// refusal messages only.
-		"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
-		// Endpoint: refusal text, rendered endpoint rows and addresses, static
-		// generated TypeScript template fragments, and `.find(` in the
-		// generated TypeScript lookup.
-		"Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
-		// SkyBridgeAdapters: refusal text, generated TypeScript row and module
-		// rendering, static template fragments, `.replace(` inside the
-		// generated TypeScript text, and `.find(` data lookups.
-		"Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
-		// EnvironmentRegistry: `format!` builds the per-owner output path
-		// only; the bytes are rendered by Hosted::Environment::Render.
-		"Element/Maintain/CodegenEnvironmentRegistry/Source/EnvironmentRegistry.rs",
-		// URISchemeRegistry: refusal text, rendered scheme rows, static
-		// generated TypeScript template fragments, and `.find(` inside the
-		// generated TypeScript lookup.
-		"Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
-		// TerminalRegistry: refusal text, rendered terminal rows, static
-		// generated TypeScript template fragments, `.find(` inside the
-		// generated TypeScript lookup, and `.find(` row lookups.
-		"Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
-		// ValueConverters: refusal text, rendered Rust and TypeScript
-		// converter expressions, static template fragments, the helper-export
-		// rewrite, and `.find(` DTO lookups.
-		"Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
-		// ObjectOwnership: `format!` in the table and runtime-registry refusal
-		// messages only.
-		"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
-		// PathLayout: `format!` in the table-validation refusal message only.
-		"Element/Maintain/CodegenPathLayout/Source/PathLayout.rs",
-		// Route: `format!` in the route-table refusal message only.
-		"Element/Maintain/CodegenRoute/Source/Route.rs",
-		// Framework: `format!` in the framework-register refusal message only.
-		"Element/Maintain/CodegenFramework/Source/Framework.rs",
-	]
+/// Typed exemptions of non-source emission pattern occurrences. Every entry
+/// names a registered ledger source and must match at least one occurrence in
+/// that source; exempt sources are still scanned and counted.
+pub fn Emission_Exemptions() -> &'static [Emission_Exemption] {
+	static ROWS: &[Emission_Exemption] = &[
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Fn.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal and validation message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Mountain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Validation and refusal message text.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::RowLookup,
+
+			Reason: "Row-field lookup over derived protocol rows.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::RowLookup,
+
+			Reason: "Row-field lookup in generated endpoint data.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::RowLookup,
+
+			Reason: "Row-field lookup over bridge rows.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenEnvironmentRegistry/Source/EnvironmentRegistry.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text; projection bytes live in Hosted::Environment::Render.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::RowLookup,
+
+			Reason: "Row-field lookup in generated URI scheme data.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::RowLookup,
+
+			Reason: "Row-field lookup in generated terminal data.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Kind: Emission_Kind::RowLookup,
+
+			Reason: "Row-field lookup over converter rows.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenPathLayout/Source/PathLayout.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenRoute/Source/Route.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+		Emission_Exemption {
+			Source: "Element/Maintain/CodegenFramework/Source/Framework.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Kind: Emission_Kind::RefusalText,
+
+			Reason: "Refusal message text only.",
+
+			Owner: "Maintain",
+
+			Task: "task-115",
+		},
+	];
+
+	ROWS
+}
+
+/// Committed per-source/per-pattern manual-emission baseline counts. The
+/// emission gate fails on a new source, a new pattern, an increased count or
+/// a stale count; burn the rows down to empty as emitters convert.
+pub fn Emission_Baseline() -> &'static [Emission_Baseline] {
+	static ROWS: &[Emission_Baseline] = &[
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 32,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 13,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 97,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 22,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 7,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 17,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/Route/Project.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 8,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Provider/Registration.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 25,
+		},
+		Emission_Baseline {
+			Source: "Element/Common/Configuration/Source/Provider/Registration.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenContract/Source/Contract/Render.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 10,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenContract/Source/Contract/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenContract/Source/Contract/Render.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenDirectoryFence/Source/DirectoryFence/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 7,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Render/Rust.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Render/Rust.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 13,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 9,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenProtocol/Source/Protocol/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenReverse/Source/Reverse/RenderAdapters.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenReverse/Source/Reverse/RenderProtocol.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 7,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenServices/Source/Services/Registry/RenderTypeScript.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 8,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 15,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 13,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Registry/Channel/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Registry/Channel/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Define/Render.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Handler/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 7,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Handler/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 10,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 8,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 9,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 13,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 11,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 12,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 10,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/CommandWire/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 49,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 9,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Tools/Derive.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 8,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DecisionPolicy/Source/Render.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DecisionPolicy/Source/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 17,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DecisionPolicy/Source/Render.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveFactKeys/Source/FactKeys/Render.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 9,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 20,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 22,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 8,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/Implementation/Source/Implementation/Derive/Fn.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 16,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/StateAuthority/Source/Library.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 40,
+		},
+		Emission_Baseline {
+			Source: "Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 28,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 6,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 7,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 22,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 26,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+
+			Pattern: Emission_Pattern::Write,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 19,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 2,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Environment/Render.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 11,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Environment/Render.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 3,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/Environment/Render.rs",
+
+			Pattern: Emission_Pattern::Template,
+
+			Count: 17,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/ErrorTaxonomy.rs",
+
+			Pattern: Emission_Pattern::Find,
+
+			Count: 11,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/ErrorTaxonomy.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 29,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Hosted/Source/ErrorTaxonomy.rs",
+
+			Pattern: Emission_Pattern::Replace,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Identity/Source/BuildInfo/Render/Rust.rs",
+
+			Pattern: Emission_Pattern::Fmt,
+
+			Count: 1,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Identity/Source/BuildInfo/Render/Rust.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 5,
+		},
+		Emission_Baseline {
+			Source: "Substrate/Identity/Source/BuildInfo/Render/TypeScript.rs",
+
+			Pattern: Emission_Pattern::PushStr,
+
+			Count: 4,
+		},
+	];
+
+	ROWS
 }
 
 /// Every `Generators[]` row in committed ledger order.
@@ -491,6 +2004,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Product",
+
+			Renderers: &[
+				"Element/Maintain/CodegenProduct/Source/Product.rs",
+				"Element/Rest/Configuration/Source/Bundle/Manifest/Schema.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Identity",
@@ -571,6 +2093,22 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Identity",
+
+			Renderers: &[
+				"Element/Maintain/CodegenIdentity/Source/Identity/Fn.rs",
+				"Element/Maintain/CodegenIdentity/Source/Identity/Vocabulary/Render.rs",
+				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Render.rs",
+				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Rust.rs",
+				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Pretty.rs",
+				"Element/Maintain/CodegenIdentity/Source/Identity/Render/Constant.rs",
+				"Element/Maintain/CodegenIdentity/Source/Identity/BuildInfo/Emit.rs",
+				"Substrate/Identity/Source/BuildInfo/Render/Rust.rs",
+				"Substrate/Identity/Source/BuildInfo/Render/TypeScript.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Sync",
@@ -642,6 +2180,22 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Sync",
+
+			Renderers: &[
+				"Element/Maintain/CodegenSync/Source/Sync.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Mirror/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/WireOwner/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Handler/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Discard/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Vocabulary/Define/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Registry/Channel/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Registry/ChannelEvent/Render.rs",
+				"Element/Maintain/CodegenSync/Source/Sync/Registry/SkyChannel/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Contract",
@@ -685,6 +2239,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Contract",
+
+			Renderers: &[
+				"Element/Maintain/CodegenEngine/Source/Engine/Contract.rs",
+				"Element/Maintain/CodegenContract/Source/Contract/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Tier",
@@ -725,6 +2288,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Tier",
+
+			Renderers: &[
+				"Element/Maintain/CodegenTier/Source/Output/Tier.rs",
+				"Element/Maintain/CodegenTier/Source/Output/Tier/Render.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.DirectoryFence",
@@ -771,6 +2343,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "DirectoryFence",
+
+			Renderers: &[
+				"Element/Maintain/CodegenDirectoryFence/Source/DirectoryFence/Fn.rs",
+				"Element/Maintain/CodegenDirectoryFence/Source/DirectoryFence/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Reverse",
@@ -818,6 +2399,18 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Reverse",
+
+			Renderers: &[
+				"Element/Maintain/CodegenReverse/Source/Reverse/Fn.rs",
+				"Element/Maintain/CodegenReverse/Source/Reverse/Render.rs",
+				"Element/Maintain/CodegenReverse/Source/Reverse/RenderAdapters.rs",
+				"Element/Maintain/CodegenReverse/Source/Reverse/RenderProtocol.rs",
+				"Element/Maintain/CodegenReverse/Source/Reverse/RenderPolicy.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Services",
@@ -864,6 +2457,17 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Services",
+
+			Renderers: &[
+				"Element/Maintain/CodegenServices/Source/Services/Run.rs",
+				"Element/Maintain/CodegenServices/Source/Services/Render.rs",
+				"Element/Maintain/CodegenServices/Source/Services/Registry/RenderRust.rs",
+				"Element/Maintain/CodegenServices/Source/Services/Registry/RenderTypeScript.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Transport",
@@ -927,6 +2531,80 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Transport",
+
+			Renderers: &[
+				"Element/Maintain/CodegenTransport/Source/Output/Transport.rs",
+				"Element/Maintain/CodegenTransport/Source/Output/Transport/Rust/RenderRust.rs",
+				"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+				"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceGraph.rs",
+				"Element/Maintain/DeriveTransport/Source/Transport/Project/Process.rs",
+				"Element/Maintain/DeriveTransport/Source/Transport/Project/TypeShape.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
+		},
+		Generator {
+			ID: "Maintain.Functionality",
+
+			Owner: "Maintain",
+
+			Producer: "Maintain Functionality",
+
+			Source: "Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
+
+			Version: "functionality/1",
+
+			Schema: "Land.Derived.FunctionalityRegistry/2",
+
+			Certificate: "",
+
+			Regen: "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Functionality",
+
+			Policy: "Mixed",
+
+			Certificate_Policy: "GateOnly",
+
+			Status: "Registered",
+
+			Model: "Maintain::Functionality::Catalog projected into canonical FunctionalityRegistry Container rows, typed Rust/TypeScript projections and Store::Derived::FunctionalityRegistry publication",
+
+			Inputs: &[
+				"Element/Maintain/Configuration/Source/Functionality.rs",
+				"Element/Maintain/Configuration/Source/Functionality",
+				"Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
+				"Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
+				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				"Element/Maintain/VerificationMatrix/Source/Registry.rs",
+				"Substrate/Carrier/Source/FunctionalityModel.rs",
+				"Substrate/Carrier/Source/ContractModel.rs",
+			],
+
+			Outputs: &[
+				"Element/Maintain/Configuration/Generated/FunctionalityRegistry.rs",
+				"Element/Maintain/Configuration/Generated/FunctionalityRegistry.ts",
+				"Target/Knowledge.redb#DerivedFunctionalityRegistry",
+			],
+
+			Renderer: "quote!",
+
+			Effect: "Emit the typed Rust and TypeScript FunctionalityRegistry projections and publish the canonical FunctionalityRegistry derived rows when their bytes differ",
+
+			Gate: "FunctionalityRegistryCheck",
+
+			Verb: "",
+
+			Renderers: &[
+				"Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs",
+				"Element/Maintain/Configuration/Source/Derivation/Functionality.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Environment",
@@ -983,6 +2661,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Config/Environment.rs",
+			],
+
+			Mechanism: Mechanism::Config,
+
+			Language: Language::Other,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.EditorModel",
@@ -1026,6 +2712,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Model.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.TrackModel",
@@ -1070,6 +2764,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "TrackModelCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Model.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Cfg",
@@ -1118,6 +2820,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Config/Cfg.rs",
+			],
+
+			Mechanism: Mechanism::Config,
+
+			Language: Language::Other,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Agent",
@@ -1163,6 +2873,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Fact/Agent/Fn.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Constants",
@@ -1202,6 +2920,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Fact/Constants/Fn.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.TauriConfig",
@@ -1241,6 +2967,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Fact/TauriConfig/Fn.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Lifecycle",
@@ -1280,6 +3014,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Fact/Lifecycle/Fn.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.ExpandedRegistries",
@@ -1322,6 +3064,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Registry.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Registries",
@@ -1424,6 +3174,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Registry.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Commands",
@@ -1463,6 +3221,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Build.Mountain.Tauri",
@@ -1516,6 +3282,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "MountainSourceGeneratedCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
+			],
+
+			Mechanism: Mechanism::Config,
+
+			Language: Language::Other,
 		},
 		Generator {
 			ID: "Maintain.Derive.Implementation",
@@ -1623,6 +3397,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "ImplementationStateCheck",
 
 			Verb: "",
+
+			Renderers: &[
+				"Element/Maintain/Implementation/Source/Library.rs",
+				"Element/Maintain/Implementation/Source/Implementation/Derive/Fn.rs",
+			],
+
+			Mechanism: Mechanism::Macro,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.DTO",
@@ -1749,6 +3532,17 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "DTOParity",
 
 			Verb: "DTO",
+
+			Renderers: &[
+				"Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
+				"Element/Maintain/CodegenDTO/Source/Generator/DTO/RenderRust.rs",
+				"Element/Maintain/CodegenDTO/Source/Generator/DTO/RenderTs.rs",
+				"Element/Maintain/CodegenDTO/Source/Generator/DTO/Alias/Tokens.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.MainThreadProtocol",
@@ -1793,6 +3587,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "MainThreadProtocol",
+
+			Renderers: &[
+				"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Protocol",
@@ -1843,6 +3645,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Protocol",
+
+			Renderers: &[
+				"Element/Maintain/CodegenProtocol/Source/Protocol/Fn.rs",
+				"Element/Maintain/CodegenProtocol/Source/Protocol/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.LanguageFeatureSurface",
@@ -1888,6 +3699,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "LanguageFeatureSurface",
+
+			Renderers: &[
+				"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Fn.rs",
+				"Element/Maintain/CodegenLanguageFeatureSurface/Source/LanguageFeatureSurface/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Endpoint",
@@ -1933,6 +3753,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Endpoint",
+
+			Renderers: &[
+				"Element/Maintain/CodegenEndpoint/Source/Endpoint.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.SkyBridgeAdapters",
@@ -1993,6 +3821,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "SkyBridgeAdapters",
+
+			Renderers: &[
+				"Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.DiagnosticRegistry",
@@ -2037,6 +3873,16 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "DiagnosticRegistry",
+
+			Renderers: &[
+				"Element/Maintain/CodegenDiagnosticRegistry/Source/DiagnosticRegistry.rs",
+				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
+				"Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.EnvironmentRegistry",
@@ -2098,6 +3944,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "EnvironmentRegistry",
+
+			Renderers: &[
+				"Element/Maintain/CodegenEnvironmentRegistry/Source/EnvironmentRegistry.rs",
+				"Substrate/Hosted/Source/Environment/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.URISchemeRegistry",
@@ -2143,6 +3998,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "URISchemeRegistry",
+
+			Renderers: &[
+				"Element/Maintain/CodegenURISchemeRegistry/Source/URISchemeRegistry.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.TerminalRegistry",
@@ -2194,6 +4057,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "TerminalRegistry",
+
+			Renderers: &[
+				"Element/Maintain/CodegenTerminalRegistry/Source/TerminalRegistry.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.ValueConverters",
@@ -2312,6 +4183,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "ValueConverters",
+
+			Renderers: &[
+				"Element/Maintain/CodegenValueConverters/Source/ValueConverters.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.ObjectOwnership",
@@ -2379,6 +4258,16 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "ObjectOwnership",
+
+			Renderers: &[
+				"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
+				"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership/Families.rs",
+				"Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+			],
+
+			Mechanism: Mechanism::Quote,
+
+			Language: Language::Rust,
 		},
 		Generator {
 			ID: "Maintain.Codegen.PathLayout",
@@ -2418,6 +4307,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "PathLayout",
+
+			Renderers: &[
+				"Element/Maintain/CodegenPathLayout/Source/PathLayout.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.EnvironmentDescriptor",
@@ -2468,6 +4365,15 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "EnvironmentDescriptor",
+
+			Renderers: &[
+				"Element/Maintain/CodegenEnvironmentDescriptor/Source/EnvironmentDescriptor.rs",
+				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Route",
@@ -2521,6 +4427,16 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Route",
+
+			Renderers: &[
+				"Element/Maintain/CodegenRoute/Source/Route.rs",
+				"Element/Common/Configuration/Source/Domain/Route/Project.rs",
+				"Element/Common/Configuration/Source/Domain/RouteShell/Project.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Framework",
@@ -2561,6 +4477,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Framework",
+
+			Renderers: &[
+				"Element/Maintain/CodegenFramework/Source/Framework.rs",
+			],
+
+			Mechanism: Mechanism::Report,
+
+			Language: Language::Other,
 		},
 		Generator {
 			ID: "Maintain.Codegen.Alembic",
@@ -2607,6 +4531,14 @@ pub fn Generators() -> &'static [Generator] {
 			Gate: "CodegenCheck",
 
 			Verb: "Alembic",
+
+			Renderers: &[
+				"Element/Maintain/CodegenFramework/Source/AlembicRegister.rs",
+			],
+
+			Mechanism: Mechanism::Syntactic,
+
+			Language: Language::TypeScript,
 		},
 	];
 
@@ -2711,6 +4643,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "fact-keys",
+
+				Renderers: &[
+					"Element/Maintain/DeriveFactKeys/Source/FactKeys/Compute.rs",
+					"Element/Maintain/DeriveFactKeys/Source/FactKeys/Render.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -2768,6 +4709,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "knowledge-dce",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/KnowledgeDCE/Run.rs",
+					"Element/Maintain/Configuration/Source/KnowledgeDCE/Render.rs",
+				],
+
+				Mechanism: Mechanism::Syntactic,
+
+				Language: Language::TypeScript,
 			},
 		},
 		Derivation {
@@ -2817,6 +4767,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "service-graph",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Derivation/ServiceGraph.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -2872,6 +4830,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "FeatureMatrixCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/FeatureMatrix/Derive.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -2943,6 +4909,17 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "FeatureCoreCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
+					"Element/Maintain/Configuration/Source/FeatureCore/Render.rs",
+					"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces.rs",
+					"Element/Maintain/Configuration/Source/FeatureCore/ServicePlan.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3000,6 +4977,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "FeatureConformanceGate",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/FeatureConformance/Derive.rs",
+					"Element/Maintain/Configuration/Source/FeatureConformance/Render.rs",
+				],
+
+				Mechanism: Mechanism::Report,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3045,6 +5031,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "derivations",
+
+				Renderers: &[
+					"Substrate/Store/Source/Build/Freeze/Platform/Derivation.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3112,6 +5106,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "tauri-surface",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3160,6 +5162,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "build-config",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3214,6 +5224,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "nls",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
+					"Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3261,6 +5280,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "provenance",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Provenance/Domain.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3302,6 +5329,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "facts",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Derivation/RestFacts.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3356,6 +5391,16 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "ContributionGraphCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/ContributionGraph/Derive.rs",
+					"Element/Maintain/Configuration/Source/ContributionGraph/Render.rs",
+					"Element/Maintain/Configuration/Source/ContributionGraph/DCE/Render.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3405,6 +5450,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "ConformanceGate",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
+				],
+
+				Mechanism: Mechanism::Report,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3452,6 +5505,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "LanguageAssociationsGate",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/LanguageAssociations/Derive.rs",
+					"Element/Maintain/Configuration/Source/LanguageAssociations/Render.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3512,6 +5574,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "AssetTablesGate",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/AssetTables/Derive.rs",
+					"Element/Maintain/Configuration/Source/AssetTables/Render.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3530,11 +5601,26 @@ pub fn Derivations() -> &'static [Derivation] {
 			Ledger: Empty_Ledger,
 		},
 		Derivation {
+			ID: "Maintain.Functionality",
+
+			Version: "functionality/1",
+
+			Description: "Canonical FunctionalityRegistry rows, typed Rust/TypeScript projections and Store::Derived publication",
+
+			Verb: "Derivations",
+
+			Section: Section::Generators,
+
+			Artifact_Order: None,
+
+			Ledger: Empty_Ledger,
+		},
+		Derivation {
 			ID: "Maintain.ReactorDescriptors",
 
-			Version: "1",
+			Version: "2",
 
-			Description: "Derive and validate ReactorCommands/ReactorDomainCommands descriptor metadata from Common channel, Store vocabulary and authored row policy",
+			Description: "Derive and validate ReactorCommands/ReactorDomainCommands descriptor metadata from Common channel, Store vocabulary and authored row policy and prove the ReactorSchema routing projection consumes canonical SurfaceDescriptor rows",
 
 			Verb: "Gate",
 
@@ -3551,7 +5637,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Source: "Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
 
-				Version: "1",
+				Version: "2",
 
 				Schema: "Land.Certificate/1",
 
@@ -3563,6 +5649,12 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Substrate/Store/Source/Foundation/Vocabulary.rs",
 					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
 					"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Canonical.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Projection.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/VSCodeDts.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/VSCodeAPI.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/EffectClaim.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Reverse.rs",
 				],
 
 				Outputs: &[],
@@ -3574,6 +5666,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "ReactorDescriptorsCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3626,6 +5726,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "Canonical",
 
 				Gate: "CommandWireCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/CommandWire/Derive.rs",
+					"Element/Maintain/Configuration/Source/CommandWire/Render.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3685,6 +5794,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "TestBuildContractCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Derivation/TestBuild.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3733,6 +5850,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "DecisionPolicyCheck",
+
+				Renderers: &[
+					"Element/Maintain/DecisionPolicy/Source/Derive.rs",
+					"Element/Maintain/DecisionPolicy/Source/Render.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Derivation {
@@ -3784,6 +5910,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "StateAuthorityCheck",
+
+				Renderers: &[
+					"Element/Maintain/StateAuthority/Source/Library.rs",
+				],
+
+				Mechanism: Mechanism::Syntactic,
+
+				Language: Language::TypeScript,
 			},
 		},
 		Derivation {
@@ -3833,6 +5967,16 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "ownership",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Ownership.rs",
+					"Element/Maintain/Configuration/Source/Ownership/Render.rs",
+					"Element/Maintain/Configuration/Source/Ownership/Size/Render.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3898,6 +6042,15 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "WorkspaceTopologyCheck",
+
+				Renderers: &[
+					"Element/Maintain/WorkspaceTopology/Source/Library.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Render.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Derivation {
@@ -3947,6 +6100,14 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "SelfSolutionCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Derivation/SelfSolution.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 	];
@@ -4003,6 +6164,12 @@ fn Generator_Ledger(ID: &str) -> Ledger_Row {
 				Policy: Generator.Policy,
 
 				Gate: Generator.Gate,
+
+			Renderers: Generator.Renderers,
+
+			Mechanism: Generator.Mechanism,
+
+			Language: Generator.Language,
 			}
 		},
 
@@ -4061,6 +6228,17 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "TemplateCheck",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Template/Run/Fn.rs",
+					"Element/Maintain/Configuration/Source/Template/Profiles/Render/Descriptors.rs",
+					"Element/Maintain/Format/Source/Exclusion/Render.rs",
+					"Element/Maintain/Configuration/Source/Template/EnvironmentLayerDescriptor/Render.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Extra_Artifact {
@@ -4092,6 +6270,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "derivations",
+
+				Renderers: &[
+					"Element/Rest/Configuration/Source/Fact/Upstream/TauriConfig.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Extra_Artifact {
@@ -4142,6 +6328,18 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "ownership",
+
+				Renderers: &[
+					"Element/Common/Configuration/Build.rs",
+					"Substrate/Hosted/Source/ErrorTaxonomy.rs",
+					"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+					"Element/Common/Configuration/Source/Provider/Registration.rs",
+					"Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Extra_Artifact {
@@ -4156,9 +6354,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Source: "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
 
-				Version: "2",
+				Version: "3",
 
-				Schema: "Land.Derived.ReactorConformanceCertificate/1",
+				Schema: "Land.Derived.ReactorConformanceCertificate/2",
 
 				Certificate: "",
 
@@ -4179,6 +6377,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "ownership",
+
+				Renderers: &[
+					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Extra_Artifact {
@@ -4219,6 +6425,15 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "facts",
+
+				Renderers: &[
+					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
+					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution/ConfigurationModel.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Extra_Artifact {
@@ -4262,6 +6477,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "ownership",
+
+				Renderers: &[
+					"Element/Mountain/Configuration/Source/Library.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Extra_Artifact {
@@ -4296,6 +6519,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "ownership",
+
+				Renderers: &[
+					"Element/Mountain/Configuration/Source/Command/Registry.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Extra_Artifact {
@@ -4330,6 +6561,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "DirectiveOnly",
 
 				Gate: "ownership",
+
+				Renderers: &[
+					"Element/Mountain/Configuration/Source/Environment/Language/ReactorProviders/Providers/Catalog.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 		Extra_Artifact {
@@ -4369,6 +6608,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "facts",
+
+				Renderers: &[
+					"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+				],
+
+				Mechanism: Mechanism::Quote,
+
+				Language: Language::Rust,
 			},
 		},
 		Extra_Artifact {
@@ -4405,6 +6652,14 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate_Policy: "GateOnly",
 
 				Gate: "derivations",
+
+				Renderers: &[
+					"Element/Maintain/Configuration/Source/Registry/Projection.rs",
+				],
+
+				Mechanism: Mechanism::Config,
+
+				Language: Language::Other,
 			},
 		},
 	];
@@ -4607,7 +6862,10 @@ Carrier::Define_Container_Kind!(
 		"Outputs",
 		"Regen",
 		"Policy",
-		"Gate"
+		"Gate",
+		"Renderers",
+		"Mechanism",
+		"Language"
 	],
 	Validate = Validate_Ledger_Row
 );
@@ -4637,7 +6895,10 @@ Carrier::Define_Container_Kind!(
 		"Renderer",
 		"Effect",
 		"Gate",
-		"Verb"
+		"Verb",
+		"Renderers",
+		"Mechanism",
+		"Language"
 	],
 	Validate = Validate_Generator
 );
@@ -4755,5 +7016,74 @@ impl CLI_Verb {
 	/// Wraps this CLI verb row as one canonical Container row.
 	pub fn As_Container(&self) -> CLIVerbRow {
 		CLIVerbRow::From_Body(format!("CLIVerb/{}", self.Name), *self)
+	}
+}
+
+/// Validates one typed emission exemption: Source, Reason, Owner and Task are required.
+pub fn Validate_Emission_Exemption(Body: &Emission_Exemption) -> Result<(), String> {
+	if Body.Source.trim().is_empty()
+		|| Body.Reason.trim().is_empty()
+		|| Body.Owner.trim().is_empty()
+		|| Body.Task.trim().is_empty()
+	{
+		return Err(String::from(
+			"generator-registry emission exemption: Source, Reason, Owner and Task are required",
+		));
+	}
+
+	Ok(())
+}
+
+/// Validates one emission baseline row: Source is required and Count is positive.
+pub fn Validate_Emission_Baseline(Body: &Emission_Baseline) -> Result<(), String> {
+	if Body.Source.trim().is_empty() || Body.Count == 0 {
+		return Err(format!(
+			"generator-registry emission baseline `{}`: Source is required and Count must be positive",
+			Body.Source
+		));
+	}
+
+	Ok(())
+}
+
+// Canonical emission-exemption Container kind (`Body = Emission_Exemption`).
+Carrier::Define_Container_Kind!(
+	EmissionExemptionKind,
+	"GeneratorRegistryEmissionExemption",
+	Emission_Exemption,
+	Columns = ["Source", "Pattern", "Kind", "Reason", "Owner", "Task"],
+	Validate = Validate_Emission_Exemption
+);
+/// Canonical Container row for one typed emission exemption.
+pub type EmissionExemptionRow = Carrier::Row<EmissionExemptionKind>;
+
+// Canonical emission-baseline Container kind (`Body = Emission_Baseline`).
+Carrier::Define_Container_Kind!(
+	EmissionBaselineKind,
+	"GeneratorRegistryEmissionBaseline",
+	Emission_Baseline,
+	Columns = ["Source", "Pattern", "Count"],
+	Validate = Validate_Emission_Baseline
+);
+/// Canonical Container row for one emission baseline row.
+pub type EmissionBaselineRow = Carrier::Row<EmissionBaselineKind>;
+
+impl Emission_Exemption {
+	/// Wraps this exemption row as one canonical Container row.
+	pub fn As_Container(&self) -> EmissionExemptionRow {
+		EmissionExemptionRow::From_Body(
+			format!("EmissionExemption/{}:{}", self.Source, self.Pattern.Label()),
+			*self,
+		)
+	}
+}
+
+impl Emission_Baseline {
+	/// Wraps this baseline row as one canonical Container row.
+	pub fn As_Container(&self) -> EmissionBaselineRow {
+		EmissionBaselineRow::From_Body(
+			format!("EmissionBaseline/{}:{}", self.Source, self.Pattern.Label()),
+			*self,
+		)
 	}
 }

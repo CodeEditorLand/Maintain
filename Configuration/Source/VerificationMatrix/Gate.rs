@@ -3,9 +3,12 @@
 //! ## Contract
 //!
 //! - `Check(<LandRoot>) -> Result<(), String>`:
-//!   - derives the matrix through `Evaluate::Derive` and fails every
-//!     `InvariantWithoutCheck`, `ProbeWithoutNegativeControl` and
-//!     `DuplicateRowID` finding;
+//!   - derives the matrix through `Evaluate::Derive` over
+//!     `crate::VerificationMatrix::Rows` (the authored invariant rows plus the
+//!     procedurally generated coverage row of every registered validator and
+//!     derivation gate) and fails every `InvariantWithoutCheck`,
+//!     `ProbeWithoutNegativeControl` and `DuplicateRowID` finding, plus any
+//!     `Model::Validate_Matrix` schema violation;
 //!   - fails a structural gate reference that is not a registered
 //!     `Validate::Registry::Validators` row or a named `Gate::Fn` /
 //!     `Gate::Derivation::Fn` row;
@@ -16,11 +19,15 @@
 //!   - fails a negative-control scenario without an `Expect = "fail"` step or a
 //!     missing negative-control test anchor;
 //!   - fails when any registered validator or derivation gate is not mapped by
-//!     a matrix row;
-//!   - fails when any validator, derivation gate or named gate has no explicit
-//!     input declaration, when an owner or digest input names an unregistered
-//!     owner or unknown ledger selector, or when a named gate input declaration
-//!     is repeated or unreferenced;
+//!     a matrix row (the generated rows cover every registered row by
+//!     construction; this check fails if generation ever drops one);
+//!   - resolves a named `Gate::Fn` gate through `Gate::Checks::Find` and its
+//!     declared inputs through the canonical `Gate::Checks::Inputs` owner (the
+//!     leaf `Registry::Gate_Inputs` declaration or the check row's own
+//!     declaration), fails when any validator, derivation gate or named gate
+//!     has no explicit input declaration, when an owner or digest input names an
+//!     unregistered owner or unknown ledger selector, or when a named gate input
+//!     declaration is repeated or unreferenced;
 //!   - fails when any built-in scenario other than the selftest and the
 //!     negative control is not mapped as a packaged probe, or when
 //!     `runner-negative-control` is not referenced.
@@ -36,7 +43,7 @@
 
 /// Run the verification matrix gate against the tree.
 pub fn Check(Root:&Path) -> Result<(), String> {
-	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
+	let Matrix = Evaluate::Derive(crate::VerificationMatrix::Rows(), Registry::Gaps());
 
 	let mut Errors:Vec<String> = Matrix
 		.Findings
@@ -50,6 +57,10 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 			)
 		})
 		.collect();
+
+	if let Err(Why) = Validate_Matrix(&Matrix) {
+		Errors.push(Why);
+	}
 
 	for Row in &Matrix.Rows {
 		Validate_Row(Root, Row, &mut Errors);
@@ -107,17 +118,12 @@ fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
 		},
 
 		Gate_Kind::Gate => {
-			let Needle = format!("\"{}\"", Gate.Name);
-
 			let Registered = crate::Registry::Derivation_Gates()
 				.iter()
-				.any(|Each| Each.Name == Gate.Name);
+				.any(|Each| Each.Name == Gate.Name)
+				|| crate::Gate::Checks::Find(Gate.Name).is_some();
 
-			if !(Registered
-				|| include_str!("../Gate.rs").contains(&Needle)
-				|| include_str!("../Gate/Checks.rs").contains(&Needle)
-				|| include_str!("../Gate/Derivation.rs").contains(&Needle))
-			{
+			if !Registered {
 				Errors.push(format!(
 					"gate `{}` referenced by the matrix is not a named Gate::Fn or Gate::Derivation::Fn row",
 
@@ -206,6 +212,7 @@ use ::VerificationMatrix::{
 		Probe_Reference,
 		Row,
 		Test_Reference,
+		Validate_Matrix,
 	},
 	Registry,
 };
@@ -348,7 +355,7 @@ fn Validate_Test_Reference(
 	}
 }
 
-fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+pub(super) fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	let Mapped:BBTreeSet<&str> = Matrix
 		.Rows
 		.iter()
@@ -559,10 +566,27 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	}
 
 	for Name in &Named {
-		if !Declared.contains(Name) {
+		if Declared.contains(Name) {
+			continue;
+		}
+
+		let Inputs = crate::Gate::Checks::Inputs(Name);
+
+		if Inputs.is_empty() {
 			Errors
 				.push(format!("named gate `{Name}` has no input declaration"));
+
+			continue;
 		}
+
+		Validate_Declared_Inputs(
+			"named gate",
+			Name,
+			Inputs,
+			&Owners,
+			&Selectors,
+			Errors,
+		);
 	}
 
 	for Name in &Declared {

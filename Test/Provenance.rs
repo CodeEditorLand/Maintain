@@ -220,6 +220,8 @@ fn Ledger(Root: &Path) -> LibraryMaintain::Registry::Ledger::RegistryLedgerRow {
 				Effect: String::from("test effect"),
 
 				Gate: String::from("TestGate"),
+
+				..Default::default()
 			},
 		],
 

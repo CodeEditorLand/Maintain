@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Run(&Options::Struct) -> Report::Report`: derives the typed verification
-//!   matrix from `VerificationMatrix::Registry`, runs
+//!   matrix from `crate::VerificationMatrix::Rows` (the authored invariant rows
+//!   plus the generated validator/derivation-gate coverage rows), runs
 //!   `VerificationMatrix::Gate::Check` against the selected root and reports
 //!   every coverage/reference failure as an `Error` row.
 //! - On success it emits one `Pass` row carrying the coverage summary (`rows`,
@@ -29,7 +30,7 @@ pub fn Run(
 	let Root = Options.Root_Path();
 
 	let Matrix = ::VerificationMatrix::Evaluate::Derive(
-		::VerificationMatrix::Registry::Rows(),
+		crate::VerificationMatrix::Rows(),
 		::VerificationMatrix::Registry::Gaps(),
 	);
 

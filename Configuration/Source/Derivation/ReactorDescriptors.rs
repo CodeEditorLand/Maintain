@@ -7,7 +7,9 @@
 //!   match (`Channel.rs`, `Priority/Priority.rs`), `Store::Foundation::
 //!   Vocabulary`'s `IPC` wire constants (`Vocabulary.rs`), and the compact
 //!   `FileRows::ROWS` / `DomainRows::ROWS` policy tables of the canonical
-//!   `IPC::CommandDescriptor` owner.
+//!   `IPC::CommandDescriptor` owner, plus the canonical routing projection
+//!   sources of Mountain `IPC::ReactorSchema` (`Canonical`, `Projection`,
+//!   `VSCodeDts`, `VSCodeAPI`, `EffectClaim`, `Reverse`).
 //! - `Derive` parses those sources with `syn` (never pattern-matching source
 //!   text) and independently derives, for every authored row, the columns the
 //!   Mountain compile-time expansion produces: `wire` from `channel.AsStr()`,
@@ -21,7 +23,13 @@
 //!   channels and wires, capability policy agreement, non-empty target and
 //!   result layout, argument-shape validity (positional order, non-empty unique
 //!   names, no required argument after an optional one), and `context`/
-//!   `contract` closed vocabularies for both slices.
+//!   `contract` closed vocabularies for both slices; and `CanonicalProjection`
+//!   proves the routing schema sources project canonical generated
+//!   `SurfaceDescriptor` rows through the single `From_SurfaceDescriptor` owner
+//!   (dts, effect and reverse collectors call the projection and construct no
+//!   descriptor literal or duplicate embedded dts table; `VSCodeAPI` enriches
+//!   with typed signatures; `Canonical::Compile` registers dts before
+//!   enrichment, effect before RPC and reverse last).
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields with
 //!   `Generator = "Maintain ReactorDescriptors"`, the `Gate` regeneration
 //!   command and policy `DirectiveOnly` (no artifacts are emitted; the
@@ -41,6 +49,11 @@
 //!   capability text is checked against the naming policy.
 //! - Sources are read as authored Rust; a source that does not parse is a typed
 //!   `Error::Fn` refusal, never a silent zero-row success.
+//! - The projection check is structural wiring validation over the authored
+//!   ReactorSchema sources; row equality with the canonical generated rows is
+//!   enforced by the Mountain `ReactorSchema::Test::ProjectionConsistency`
+//!   contract, and the canonical rows themselves are certified by the
+//!   CodegenTransport provenance gate.
 
 use std::path::{Path, PathBuf};
 
@@ -59,7 +72,7 @@ pub const Domain_ID:&str = "Maintain.ReactorDescriptors";
 
 /// Semantic version of the derivation output; bump when the derived inventory
 /// or check set can change.
-pub const Domain_Version:&str = "1";
+pub const Domain_Version:&str = "2";
 
 /// Provenance generator name.
 pub const Generator:&str = "Maintain ReactorDescriptors";
@@ -74,6 +87,12 @@ pub const Inputs:&[&str] = &[
 	"Substrate/Store/Source/Foundation/Vocabulary.rs",
 	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/FileRows.rs",
 	"Element/Mountain/Configuration/Source/IPC/CommandDescriptor/DomainRows.rs",
+	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Canonical.rs",
+	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Projection.rs",
+	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/VSCodeDts.rs",
+	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/VSCodeAPI.rs",
+	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/EffectClaim.rs",
+	"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Reverse.rs",
 ];
 
 /// Input of the Reactor descriptor derivation.
@@ -380,6 +399,18 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 
 	let Domain_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[4])?;
 
+	let Canonical_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[5])?;
+
+	let Projection_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[6])?;
+
+	let Dts_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[7])?;
+
+	let API_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[8])?;
+
+	let Effect_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[9])?;
+
+	let Reverse_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[10])?;
+
 	let Channels:Vec<Channel_Entry> = Parse_Channels(&Channel_Source)?;
 
 	let mut Channel_Wires:BBTreeMap<String, String> = BBTreeMap::new();
@@ -431,8 +462,27 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 		&Facts,
 	)?;
 
-	let Checks:Vec<::Generator::Validate::CheckRow> =
+	let mut Checks:Vec<::Generator::Validate::CheckRow> =
 		File_Checks.into_iter().chain(Domain_Checks).collect();
+
+	let Projection_Violations = Projection_Problems(
+		&Canonical_Source,
+		&Projection_Source,
+		&Dts_Source,
+		&API_Source,
+		&Effect_Source,
+		&Reverse_Source,
+	);
+
+	crate::CommandWire::Compute::Push_Check(
+		&mut Checks,
+		"ReactorSchema",
+		"CanonicalProjection",
+		&Projection_Violations,
+		String::from(
+			"routing schema sources project canonical SurfaceDescriptor rows through the single From_SurfaceDescriptor owner",
+		),
+	);
 
 	let Problems:Vec<String> = Checks
 		.iter()
@@ -452,6 +502,287 @@ struct Table_Facts<'a> {
 	Default_Lane:&'a str,
 
 	Vocabulary_By_Wire:&'a BBTreeMap<String, String>,
+}
+
+/// Structural scan of one authored routing projection source.
+#[derive(Default)]
+struct Source_Scan {
+	Calls:Vec<String>,
+
+	Paths:Vec<String>,
+
+	Functions:Vec<String>,
+
+	Descriptor_Literals:usize,
+}
+
+impl<'ast> syn::visit::Visit<'ast> for Source_Scan {
+	fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+		self.Functions.push(Node.sig.ident.to_string());
+
+		syn::visit::visit_item_fn(self, Node);
+	}
+
+	fn visit_expr_call(&mut self, Node:&'ast syn::ExprCall) {
+		if let syn::Expr::Path(Path) = &*Node.func {
+			self.Calls.push(Path_Text(&Path.path));
+		}
+
+		syn::visit::visit_expr_call(self, Node);
+	}
+
+	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
+		self.Calls.push(Node.method.to_string());
+
+		syn::visit::visit_expr_method_call(self, Node);
+	}
+
+	fn visit_path(&mut self, Node:&'ast syn::Path) {
+		self.Paths.push(Path_Text(Node));
+
+		syn::visit::visit_path(self, Node);
+	}
+
+	fn visit_expr_struct(&mut self, Node:&'ast syn::ExprStruct) {
+		if Path_Last(&Path_Text(&Node.path)) == "Descriptor" {
+			self.Descriptor_Literals += 1;
+		}
+
+		syn::visit::visit_expr_struct(self, Node);
+	}
+}
+
+/// Dotted path text of one parsed path.
+fn Path_Text(Path:&syn::Path) -> String {
+	Path
+		.segments
+		.iter()
+		.map(|Segment| Segment.ident.to_string())
+		.collect::<Vec<_>>()
+		.join("::")
+}
+
+/// Last segment of one dotted path text.
+fn Path_Last(Path:&str) -> &str { Path.rsplit("::").next().unwrap_or(Path) }
+
+/// Parse and scan one projection source.
+fn Scan_Source(Label:&str, Source:&str) -> Result<Source_Scan, String> {
+	let File =
+		syn::parse_file(Source).map_err(|Why| format!("{Label}: {Why}"))?;
+
+	let mut Scan = Source_Scan::default();
+
+	syn::visit::Visit::visit_file(&mut Scan, &File);
+
+	Ok(Scan)
+}
+
+/// Require one projected collector to call the single projection owner.
+fn Require_Projection(
+	Scan:&Source_Scan,
+
+	Label:&str,
+
+	Problems:&mut Vec<String>,
+) {
+	if !Scan
+		.Calls
+		.iter()
+		.any(|Call| Call == "From_SurfaceDescriptor" || Call.ends_with("::From_SurfaceDescriptor"))
+	{
+		Problems.push(format!(
+			"{Label}: does not call Projection::From_SurfaceDescriptor"
+		));
+	}
+
+	if Scan.Descriptor_Literals > 0 {
+		Problems.push(format!(
+			"{Label}: constructs routing descriptors outside the single projection owner"
+		));
+	}
+}
+
+/// Refuse a duplicate fact table path in a projected collector.
+fn Reject_Path(
+	Scan:&Source_Scan,
+
+	Label:&str,
+
+	Name:&str,
+
+	Problems:&mut Vec<String>,
+) {
+	if Scan.Paths.iter().any(|Path| Path_Last(Path) == Name) {
+		Problems.push(format!(
+			"{Label}: reads duplicate `{Name}` rows instead of canonical SurfaceDescriptor rows"
+		));
+	}
+}
+
+/// Violations of the canonical routing projection wiring contract.
+fn Projection_Problems(
+	Canonical_Source:&str,
+
+	Projection_Source:&str,
+
+	Dts_Source:&str,
+
+	API_Source:&str,
+
+	Effect_Source:&str,
+
+	Reverse_Source:&str,
+) -> Vec<String> {
+	let mut Problems:Vec<String> = Vec::new();
+
+	let Projection = Scan_Source("ReactorSchema/Projection.rs", Projection_Source);
+
+	let Canonical = Scan_Source("ReactorSchema/Canonical.rs", Canonical_Source);
+
+	let Dts = Scan_Source("ReactorSchema/VSCodeDts.rs", Dts_Source);
+
+	let API = Scan_Source("ReactorSchema/VSCodeAPI.rs", API_Source);
+
+	let Effect = Scan_Source("ReactorSchema/EffectClaim.rs", Effect_Source);
+
+	let Reverse = Scan_Source("ReactorSchema/Reverse.rs", Reverse_Source);
+
+	match &Projection {
+		Ok(Scan) => {
+			if !Scan
+				.Functions
+				.iter()
+				.any(|Name| Name == "From_SurfaceDescriptor")
+			{
+				Problems.push(String::from(
+					"Projection.rs: missing From_SurfaceDescriptor projection owner"
+				));
+			}
+
+			if Scan.Descriptor_Literals == 0 {
+				Problems.push(String::from(
+					"Projection.rs: constructs no routing descriptors"
+				));
+			}
+
+			if !Scan
+				.Paths
+				.iter()
+				.any(|Path| Path_Last(Path) == "SurfaceDescriptor")
+			{
+				Problems.push(String::from(
+					"Projection.rs: does not take a canonical Common::Notice::SurfaceDescriptor row"
+				));
+			}
+
+			for Family in ["ExtensionAPI", "Effect", "ExternalProtocol"] {
+				if !Scan
+					.Paths
+					.iter()
+					.any(|Path| Path_Last(Path) == Family)
+				{
+					Problems.push(format!(
+						"Projection.rs: missing canonical {Family} projection arm"
+					));
+				}
+			}
+		},
+
+		Err(Why) => Problems.push(Why.clone()),
+	}
+
+	match &Dts {
+		Ok(Scan) => {
+			Require_Projection(Scan, "VSCodeDts.rs", &mut Problems);
+
+			Reject_Path(
+				Scan,
+				"VSCodeDts.rs",
+				"Generated_Fact_VSCodeDts",
+				&mut Problems,
+			);
+		},
+
+		Err(Why) => Problems.push(Why.clone()),
+	}
+
+	match &Effect {
+		Ok(Scan) => Require_Projection(Scan, "EffectClaim.rs", &mut Problems),
+
+		Err(Why) => Problems.push(Why.clone()),
+	}
+
+	match &Reverse {
+		Ok(Scan) => Require_Projection(Scan, "Reverse.rs", &mut Problems),
+
+		Err(Why) => Problems.push(Why.clone()),
+	}
+
+	match &API {
+		Ok(Scan) => {
+			if !Scan.Functions.iter().any(|Name| Name == "Enrich") {
+				Problems.push(String::from(
+					"VSCodeAPI.rs: missing Enrich signature enrichment owner"
+				));
+			}
+
+			if !Scan.Calls.iter().any(|Call| Call == "get_mut") {
+				Problems.push(String::from(
+					"VSCodeAPI.rs: does not enrich an existing canonical projection entry"
+				));
+			}
+
+			Reject_Path(
+				Scan,
+				"VSCodeAPI.rs",
+				"Generated_Fact_VSCodeDts",
+				&mut Problems,
+			);
+		},
+
+		Err(Why) => Problems.push(Why.clone()),
+	}
+
+	match &Canonical {
+		Ok(Scan) => {
+			let Ordered = [
+				"VSCodeDts::Collect",
+				"VSCodeAPI::Enrich",
+				"EffectClaim::Collect",
+				"Reverse::Collect",
+			];
+
+			let mut Previous:Option<usize> = None;
+
+			for Required in Ordered {
+				let Position = Scan.Calls.iter().position(|Call| {
+					Call == Required || Call.ends_with(&format!("::{Required}"))
+				});
+
+				match Position {
+					Some(Index) => {
+						if let Some(Before) = Previous {
+							if Index <= Before {
+								Problems.push(format!(
+									"Canonical.rs: {Required} is registered out of order"
+								));
+							}
+						}
+
+						Previous = Some(Index);
+					},
+
+					None => Problems.push(format!(
+						"Canonical.rs: missing {Required} registration"
+					)),
+				}
+			}
+		},
+
+		Err(Why) => Problems.push(Why.clone()),
+	}
+
+	Problems
 }
 
 /// Parse the `DefineChannels! { Variant => "wire", ... }` table.

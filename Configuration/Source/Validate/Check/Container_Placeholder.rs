@@ -17,9 +17,12 @@
 //!   unresolved allowance (zero for completed scopes).
 //! - Legacy `NoticeGap` is not a Placeholder owner; the one-owner validator rejects
 //!   parallel gap/placeholder roots.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
-//!   VerificationMatrix row `contract.container-placeholder` with the negative
-//!   control `NegativeControlRejectsInvalidPlaceholderRows`.
+//! - Closed states come from the canonical `PlaceholderState::Enum::ALL` family and
+//!   the typed `PlaceholderFields::Struct` slots are proven at compile time; no lexical
+//!   enum-label or field-token scan exists.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by the
+//!   generated VerificationMatrix coverage row `container-placeholder`; negative
+//!   controls live in the module tests.
 //!
 //! ## Limits
 //!
@@ -33,18 +36,6 @@ const Canonical_Roots:&[&str] =
 /// Required canonical Placeholder symbols.
 pub const Required_Symbols:&[&str] =
 	&["Placeholder", "PlaceholderKind", "PlaceholderState", "PlaceholderFields"];
-
-/// Closed `PlaceholderState` labels.
-pub const Closed_States:&[&str] = &[
-	"Reserved",
-	"Planned",
-	"Missing",
-	"Stub",
-	"Unresolved",
-	"Deferred",
-	"FallbackOnly",
-	"Resolved",
-];
 
 /// States counted as unresolved holes by the gate.
 const Unresolved_States:&[&str] = &["Missing", "Stub", "Unresolved"];
@@ -91,7 +82,10 @@ pub fn Check_Placeholder_Rows(
 			Errors.push(String::from("container-placeholder: Placeholder row has an empty Slot"));
 		}
 
-		if !Closed_States.contains(&Row.State) {
+		if !PlaceholderState::Enum::ALL
+			.iter()
+			.any(|Each| Each.As_Str() == Row.State)
+		{
 			Errors.push(format!(
 				"container-placeholder: `{}` state `{}` is not a closed PlaceholderState",
 				Row.Slot, Row.State
@@ -257,39 +251,32 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		}
 	}
 
-	let State_Labels = Enum_Labels(&Files, "PlaceholderState");
+	let States_Closed = PlaceholderState::Enum::ALL
+		.iter()
+		.all(|State| PlaceholderState::Enum::From_Str(State.As_Str()) == Some(*State));
 
-	for State in Closed_States {
-		if !State_Labels.iter().any(|Each| Each == State) {
-			Rows.push(PlaceholderRow {
-				Slot:format!("PlaceholderState::{State}"),
-				State:"Unresolved",
-				Required:true,
-				Expected:format!("PlaceholderState::{State}"),
-				ExpectedContainer:String::from("PlaceholderState"),
-				Resolution:String::new(),
-				Fallback:String::new(),
-				Link_Target:String::new(),
-			});
-		}
+	if !States_Closed {
+		Out.Error(
+			"closed-state",
+			"every closed PlaceholderState must round-trip its canonical label",
+		);
 	}
 
-	for Field in [
-		"Slot",
-		"Expected",
-		"ExpectedContainer",
-		"State",
-		"Resolution",
-		"Fallback",
-		"Required",
-	] {
-		if !Any_Contains(&Files, &format!("pub {Field}:")) {
-			Out.Error(
-				"placeholder-field",
-				&format!("PlaceholderFields is missing the typed field `{Field}`"),
-			);
-		}
-	}
+	let Typed = PlaceholderFields::Struct::default();
+
+	let _ = (
+		&Typed.Slot,
+		&Typed.Expected,
+		&Typed.ExpectedContainer,
+		&Typed.State,
+		&Typed.Resolution,
+		&Typed.Fallback,
+		&Typed.Required,
+		&Typed.Cardinality,
+		&Typed.Constraints,
+		&Typed.Origin,
+		&Typed.Provenance,
+	);
 
 	for Symbol in ["LinkRow", "RelationRow", "ContainerGraph"] {
 		if Owners_Of(&Files, Symbol).is_empty() {
@@ -419,10 +406,10 @@ mod Test {
 
 use ::ValidateModel::{Options, Report};
 
+use Common::Notice::{PlaceholderFields, PlaceholderState};
+
 use super::Container_Scan::{
-	Any_Contains,
 	Any_Reexports,
-	Enum_Labels,
 	Is_Test_Path,
 	Owners_Of,
 	Read_Tree,

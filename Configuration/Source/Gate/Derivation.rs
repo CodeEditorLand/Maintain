@@ -15,8 +15,8 @@
 //!     checked-in canonical certificate match a fresh derivation.
 //!   - `FeatureConformanceGate`: `FeatureConformance::Gate::Check` derives the
 //!     feature x strategy x flavor matrix and checks invariants/freshness.
-//!   - `ReactorDescriptorsCheck`: the descriptor metadata derivation reports no
-//!     `Problems` row.
+//!   - `ReactorDescriptorsCheck`: the descriptor metadata and canonical routing
+//!     projection derivation reports no `Problems` row.
 //!   - `TestBuildContractCheck`: the static test-build contract derivation
 //!     reports no `Problems` row.
 //!   - `LanguageAssociationsGate`: `LanguageAssociations::Gate::Check`.
@@ -117,8 +117,9 @@ pub(crate) fn Feature_Conformance_Gate(
 	crate::FeatureConformance::Gate::Check(Root)
 }
 
-/// `Maintain.ReactorDescriptors`: derive the descriptor inventory and fail on
-/// any reported problem (the domain emits no artifact).
+/// `Maintain.ReactorDescriptors`: derive the descriptor inventory and canonical
+/// routing projection checks and fail on any reported problem (the domain emits
+/// no artifact).
 pub(crate) fn Reactor_Descriptors_Check(
 	Root:&std::path::Path,
 ) -> Result<(), String> {

@@ -247,7 +247,7 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 			continue;
 		}
 
-		let Surface = Cell(Row, "Surface").unwrap_or_default();
+		let Endpoint = Cell(Row, "Endpoint").unwrap_or_default();
 
 		let Family = Cell(Row, "Family").unwrap_or_default();
 
@@ -259,10 +259,10 @@ pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
 
 		Rows.push(Row_Of(
 			"Conformance",
-			format!("Conformance/{Surface}/{Family}"),
+			format!("Conformance/{Endpoint}/{Family}"),
 			"Partial",
 			format!(
-				"reactor conformance certificate `{Family}` for `{Surface}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
+				"reactor conformance certificate `{Family}` for `{Endpoint}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
 			),
 		));
 	}

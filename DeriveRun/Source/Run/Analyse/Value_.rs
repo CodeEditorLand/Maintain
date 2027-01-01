@@ -117,9 +117,4 @@ pub fn Fn(Expression:&Expression, Into:&mut Vec<String>) {
 	}
 }
 
-use ::DeriveEditor::Editor::Project::{
-	Expression::Expression::ExpressionExpression,
-	Model::Type::ProjectModelRow as Type,
-};
-
-use crate::Run::Entry::Record::Fn;
+use ::DeriveEditor::Editor::Project::Expression::Expression::ExpressionExpression as Expression;

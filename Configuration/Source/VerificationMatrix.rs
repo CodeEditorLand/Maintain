@@ -6,9 +6,14 @@
 //!   (`Land.VerificationMatrix/1`): one row per ownership invariant, contract
 //!   invariant or bug-class rule with its structural gates, unit/vitest tests,
 //!   packaged probes/scenarios, evidence artifacts and negative controls.
-//! - `Registry`: the one authored matrix table. Every registered validator is
-//!   mapped, every packaged conformance scenario is a probe, and every probe
-//!   names at least one negative control.
+//! - `Rows()`: the one full matrix row set. It is the authored invariant rows
+//!   (`::VerificationMatrix::Registry::Rows`) plus one procedurally generated
+//!   coverage row per registered `Registry::Validators` row and per registered
+//!   `Registry::Derivation_Gates` row, derived from their descriptors
+//!   (`Descriptors()`); no hand-maintained validator/gate coverage list
+//!   exists, so a newly registered validator or derivation gate is covered the
+//!   moment it is registered. Every packaged conformance scenario is a probe
+//!   and every probe names at least one negative control.
 //! - `Evaluate`: the pure projection of the authored rows into the matrix,
 //!   coverage counts and findings. It fails an invariant with no check
 //!   (`InvariantWithoutCheck`) and a probe without a negative control
@@ -46,3 +51,60 @@ pub mod Gate;
 
 #[cfg(test)]
 mod Tests;
+
+/// Descriptor rows for every registered validator and derivation gate in
+/// registry order.
+fn Descriptors() -> &'static [Gate_Descriptor] {
+	static CELL: std::sync::OnceLock<Vec<Gate_Descriptor>> = std::sync::OnceLock::new();
+
+	CELL
+		.get_or_init(|| {
+			let mut Out: Vec<Gate_Descriptor> = Vec::new();
+
+			for Row in crate::Registry::Validators() {
+				Out.push(Gate_Descriptor {
+					Reference: Gate_Reference {
+						Kind: Gate_Kind::Validator,
+						Name: Row.Name,
+					},
+					Description: Row.Description,
+					Source: "Element/Maintain/Configuration/Source/Registry.rs",
+				});
+			}
+
+			for Row in crate::Registry::Derivation_Gates() {
+				Out.push(Gate_Descriptor {
+					Reference: Gate_Reference {
+						Kind: Gate_Kind::Gate,
+						Name: Row.Name,
+					},
+					Description: Row.Description,
+					Source: "Element/Maintain/Configuration/Source/Registry.rs",
+				});
+			}
+
+			Out
+		})
+		.as_slice()
+}
+
+/// The full verification matrix rows: the authored invariant rows plus one
+/// generated coverage row per registered validator and derivation gate
+/// descriptor.
+pub fn Rows() -> &'static [Row] {
+	static CELL: std::sync::OnceLock<Vec<Row>> = std::sync::OnceLock::new();
+
+	CELL
+		.get_or_init(|| {
+			let mut Out: Vec<Row> = Vec::new();
+
+			Out.extend_from_slice(::VerificationMatrix::Registry::Rows());
+
+			Out.extend(::VerificationMatrix::Registry::Generated_Rows(Descriptors()));
+
+			Out
+		})
+		.as_slice()
+}
+
+use ::VerificationMatrix::Model::{Gate_Descriptor, Gate_Kind, Gate_Reference, Row};

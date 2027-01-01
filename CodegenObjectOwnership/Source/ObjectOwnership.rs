@@ -98,7 +98,7 @@ pub fn Fn(LandRoot: &Path, DryRun: bool) -> ErrorResultType<bool> {
 		],
 	)?;
 
-	Ok(Emitted.Changed || Tables_Changed)
+	Ok(Emitted || Tables_Changed)
 }
 
 /// Verifies every runtime registry named by the table exists and contains its

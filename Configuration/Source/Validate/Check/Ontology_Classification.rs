@@ -25,11 +25,14 @@
 //!   `Notify`, `Announce`, `Transform`, `Separate`, `Generate`, `Observe`,
 //!   `Reference`).
 //! - The migration manifest is typed (no JSON manifest under the Ontology owner).
+//! - Closed classification labels are read from the canonical `MetaType`, `TypeFamily`,
+//!   `TypeRole`, `Capability` and `TypeRelation` closed families and Link-based relations
+//!   are proven through the typed `TypeLink<R>` alias; no lexical label or `Link<`
+//!   token scan exists.
 //! - `Check_Classification_Rows` enforces closed classification labels, non-empty
 //!   families/roles/capabilities, Link-based relations, no stringly properties and
-//!   no inheritance tree; covered by VerificationMatrix row
-//!   `contract.ontology-classification` with negative control
-//!   `NegativeControlRejectsStringlyPropertiesAndInheritanceTree`.
+//!   no inheritance tree; covered by the generated VerificationMatrix coverage row
+//!   `ontology-classification`; negative controls live in the module tests.
 //!
 //! ## Limits
 //!
@@ -58,76 +61,6 @@ pub const Required_Symbols:&[&str] = &[
 	"TypeFamily",
 	"TypeCategory",
 	"UniversalType",
-];
-
-/// Closed `MetaType` labels.
-pub const Closed_Meta_Types:&[&str] = &[
-	"Entity",
-	"Process",
-	"State",
-	"Event",
-	"Relation",
-	"Property",
-	"Structure",
-	"Function",
-	"Constraint",
-	"Modality",
-	"Information",
-	"Semantic",
-	"Cognitive",
-];
-
-/// Closed `TypeRole` labels.
-pub const Closed_Roles:&[&str] = &[
-	"Container",
-	"Contained",
-	"Origin",
-	"Manifestation",
-	"Observer",
-	"Communicator",
-	"Recipient",
-	"Actor",
-	"Subject",
-];
-
-/// Closed `Capability` labels.
-pub const Closed_Capabilities:&[&str] = &[
-	"Contain",
-	"Store",
-	"Organize",
-	"Notify",
-	"Announce",
-	"Transform",
-	"Separate",
-	"Generate",
-	"Observe",
-	"Reference",
-];
-
-/// Closed `TypeRelation` marker labels.
-pub const Closed_Relations:&[&str] = &[
-	"IsA",
-	"InstanceOf",
-	"DerivedFrom",
-	"EmanatesFrom",
-	"Contains",
-	"PartOf",
-	"TransformsInto",
-	"DependsOn",
-	"EquivalentTo",
-	"Opposes",
-	"References",
-	"RefersTo",
-	"Issues",
-	"Describes",
-	"StoredIn",
-	"Notifies",
-	"Provides",
-	"Requires",
-	"MapsTo",
-	"Generates",
-	"Checks",
-	"Resolves",
 ];
 
 /// One classification row for a type descriptor.
@@ -161,9 +94,34 @@ pub struct ClassificationRow {
 	pub Inheritance_Depth:u32,
 }
 
+/// Compile-time proof that canonical ontology relations are `TypeLink<R> = Link<R>` edges.
+fn Relations_Are_Link_Based() -> bool {
+	let Link = TypeLink::<Contains>::New(
+		String::from("Type:A"),
+		String::from("Type:B"),
+		String::from("relation"),
+	);
+
+	let _ = Link.Relation_Of();
+
+	true
+}
+
 /// Enforces the Canonical Type Ontology classification laws over typed rows.
 pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 	let mut Errors:Vec<String> = Vec::new();
+
+	let Meta_Type_Labels:Vec<&'static str> =
+		MetaType::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
+
+	let Family_Labels:Vec<&'static str> =
+		TypeFamily::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
+
+	let Role_Labels:Vec<&'static str> =
+		TypeRole::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
+
+	let Capability_Labels:Vec<&'static str> =
+		Capability::Enum::ALL.iter().map(|Each| Each.As_Str()).collect();
 
 	for Row in Rows {
 		if Row.TypeName.trim().is_empty() {
@@ -172,7 +130,7 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 			continue;
 		}
 
-		if !Closed_Meta_Types.contains(&Row.Meta_Type.as_str()) {
+		if !Meta_Type_Labels.contains(&Row.Meta_Type.as_str()) {
 			Errors.push(format!(
 				"ontology-classification: `{}` MetaType `{}` is not closed",
 				Row.TypeName, Row.Meta_Type
@@ -187,7 +145,7 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		}
 
 		for Family in &Row.Families {
-			if !Closed_Meta_Types.contains(&Family.as_str()) {
+			if !Family_Labels.contains(&Family.as_str()) {
 				Errors.push(format!(
 					"ontology-classification: `{}` TypeFamily `{Family}` is not closed",
 					Row.TypeName
@@ -210,7 +168,7 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		}
 
 		for Role in &Row.Roles {
-			if !Closed_Roles.contains(&Role.as_str()) {
+			if !Role_Labels.contains(&Role.as_str()) {
 				Errors.push(format!(
 					"ontology-classification: `{}` TypeRole `{Role}` is not closed",
 					Row.TypeName
@@ -226,7 +184,7 @@ pub fn Check_Classification_Rows(Rows:&[ClassificationRow]) -> Vec<String> {
 		}
 
 		for Capability in &Row.Capabilities {
-			if !Closed_Capabilities.contains(&Capability.as_str()) {
+			if !Capability_Labels.contains(&Capability.as_str()) {
 				Errors.push(format!(
 					"ontology-classification: `{}` Capability `{Capability}` is not closed",
 					Row.TypeName
@@ -300,7 +258,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.filter(|Each| !Is_Generated(&Each.Text) && Has_Stringly_Map(&Each.Text))
 		.collect();
 
-	let Link_Based = Any_Contains(&Files, "Link<");
+	let Link_Based = Relations_Are_Link_Based();
 
 	for Symbol in Required_Symbols {
 		let Owners = Owners_Of(&Files, Symbol);
@@ -338,40 +296,31 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		});
 	}
 
-	for Label in Closed_Meta_Types {
-		if !Any_Contains(&Files, Label) {
-			Out.Error(
-				"closed-metatype",
-				&format!("MetaType is missing the closed label `{Label}`"),
-			);
-		}
-	}
+	let Closed_Families_Hold = [
+		MetaType::Enum::ALL
+			.iter()
+			.all(|Each| MetaType::Enum::From_Str(Each.As_Str()) == Some(*Each)),
+		TypeFamily::Enum::ALL
+			.iter()
+			.all(|Each| TypeFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)),
+		TypeRole::Enum::ALL
+			.iter()
+			.all(|Each| TypeRole::Enum::From_Str(Each.As_Str()) == Some(*Each)),
+		Capability::Enum::ALL
+			.iter()
+			.all(|Each| Capability::Enum::From_Str(Each.As_Str()) == Some(*Each)),
+		TypeRelation::Enum::ALL
+			.iter()
+			.all(|Each| TypeRelation::Enum::From_Str(Each.As_Str()) == Some(*Each)),
+	]
+	.iter()
+	.all(|Each| *Each);
 
-	for Label in Closed_Roles {
-		if !Any_Contains(&Files, Label) {
-			Out.Error(
-				"closed-role",
-				&format!("TypeRole is missing the closed label `{Label}`"),
-			);
-		}
-	}
-
-	for Label in Closed_Capabilities {
-		if !Any_Contains(&Files, Label) {
-			Out.Error(
-				"closed-capability",
-				&format!("Capability is missing the closed label `{Label}`"),
-			);
-		}
-	}
-
-	for Label in Closed_Relations {
-		if !Any_Contains(&Files, Label) {
-			Out.Error(
-				"closed-relation",
-				&format!("TypeRelation is missing the closed marker `{Label}`"),
-			);
-		}
+	if !Closed_Families_Hold {
+		Out.Error(
+			"closed-family",
+			"every closed ontology classification family must round-trip its canonical label",
+		);
 	}
 
 	for File in &Stringly_Files {
@@ -744,8 +693,17 @@ use ::ValidateModel::{Options, Report};
 
 use ::ValidateModel::Repository::{Is_Directory, Relative_To, Walk, Walk_Options};
 
+use Common::Notice::{
+	Capability,
+	Contains,
+	MetaType,
+	TypeFamily,
+	TypeLink,
+	TypeRelation,
+	TypeRole,
+};
+
 use super::Container_Scan::{
-	Any_Contains,
 	Any_Reexports,
 	Has_Stringly_Map,
 	Ignore_Directories,

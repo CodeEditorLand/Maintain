@@ -7,24 +7,34 @@
 //!   extension from `Store::Upstream::ContributionExtension` (identity, version,
 //!   enabled API proposals, extension dependencies/pack) and one row per
 //!   marketplace built-in pinned by upstream `product.json` `builtInExtensions`.
-//! - The shipping decision comes from the single typed owner
-//!   `Rest::Exclude::BuiltIn::Entries` (directory, decision, capability,
-//!   reason); a directory absent from that owner is `Shipped`. Withheld
-//!   built-ins are `Implementation::Disabled` (`State::Owned`,
+//! - The shipping decision comes from the two typed policy owners:
+//!   `Rest::Exclude::BuiltIn::Entries` (product-tree omissions: directory,
+//!   decision, capability, reason) and
+//!   `Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const` (test-only
+//!   directories that stay staged for the `Test` switch and are withheld from
+//!   the default product inventory). A directory named by neither owner is
+//!   `Shipped`; a product-tree omission keeps its `BuiltIn` decision and a
+//!   staged test-only directory is `TestOnly` with the `test` capability.
+//!   Withheld rows are `Implementation::Disabled` (`State::Owned`,
 //!   `Verification::None`, proposals `withheld`); shipped built-ins are
 //!   `Implementation::Stock` (`Verification::Static`, proposals `granted`,
 //!   matching the product proposal-grant derivation in
-//!   `Maintain::CodegenProduct::Product::Merge::Collect_Proposals`).
+//!   `Maintain::CodegenProduct::Product::Merge::Collect_Proposals`). A staged
+//!   test-only directory keeps its product-tree staging and its `product.json`
+//!   proposal grant so the `Test` switch can admit it through
+//!   `Hosted::ExtensionManifest::IsIncludedBuiltin`; the descriptor row records
+//!   the default product-inventory decision.
 //! - `TypeSignature` and `EffectPolicy` carry the policy fields:
 //!   `decision=Shipped|TestOnly|Blocked(<dependency>)|Proprietary|PinnedMarketplace`,
 //!   `proposals=granted(<n>)|withheld(<n>)`, `autoUpdate=enabled|disabled`
 //!   (upstream `product.json` `builtInExtensionsEnabledWithAutoUpdates`) and
 //!   `packageClosure=shipped:deps=<n>;pack=<n>` / `withheld:<reason>` /
 //!   `marketplace-pin`.
-//! - `MUST` derive only from upstream facts/product.json and the typed Rest
-//!   shipping decision; no hand-maintained descriptor table exists in
-//!   Maintain. Missing or malformed upstream `product.json` yields no pins and
-//!   no auto-update names, never an error.
+//! - `MUST` derive only from upstream facts/product.json and the typed shipping
+//!   decisions (`Rest::Exclude::BuiltIn` and the shared `TestOnlyExtensions`
+//!   policy); no hand-maintained descriptor table exists in Maintain. Missing
+//!   or malformed upstream `product.json` yields no pins and no auto-update
+//!   names, never an error.
 //!
 //! ## Limits
 //!
@@ -32,7 +42,10 @@
 //!   test-only variant is recorded in the decision field (`TestOnly`, admitted
 //!   only by the opt-in `TestStage`/`Test` switch) rather than as a separate
 //!   per-profile row; the canonical `Build::Resolution::Plan` profile
-//!   projection remains the owner of variant selection.
+//!   projection remains the owner of variant selection. Whether the `Test`
+//!   switch admits a test-only directory is owned by
+//!   `Hosted::ExtensionManifest::IsIncludedBuiltin` (`IncludeTestOnly`), not by
+//!   this projection.
 //! - Package closure records the declared upstream extension dependency/pack
 //!   counts and the withheld dependency reason; the runtime package placement
 //!   closure itself stays with `Rest::Extension::Packages`.
@@ -71,7 +84,9 @@ pub fn Rows(
 
 		let Decision = Decision_Of(&Each.Directory);
 
-		let Withheld = Decision.is_some();
+		let Test_Only = Test_Only_Of(&Each.Directory);
+
+		let Withheld = Decision.is_some() || Test_Only;
 
 		let Auto_Update = Auto_Updates.iter().any(|Name| {
 			Name.eq_ignore_ascii_case(&ID)
@@ -81,17 +96,25 @@ pub fn Rows(
 		let Decision_Text = match Decision {
 			Some(Entry) => Decision_Key(&Entry.Decision),
 
+			None if Test_Only => String::from("TestOnly"),
+
 			None => String::from("Shipped"),
 		};
 
 		let Capability = match Decision {
 			Some(Entry) => Entry.Capability.to_string(),
 
+			None if Test_Only => String::from("test"),
+
 			None => String::from("ExtensionManagement"),
 		};
 
 		let Closure = match Decision {
 			Some(Entry) => format!("withheld:{}", Entry.Reason),
+
+			None if Test_Only => String::from(
+				"withheld:test-only extension withheld from the default product inventory by Common::Probe::ExtensionScan::Deny::TestOnlyExtensions until the Test switch admits it",
+			),
 
 			None => format!(
 				"shipped:deps={};pack={}",
@@ -209,7 +232,7 @@ fn Built_In_Row(
 
 	Out.Family = "BuiltInShippingPolicy".to_string();
 
-	Out.Source = "Store::Upstream::ContributionExtension + Rest::Exclude::BuiltIn + upstream product.json".to_string();
+	Out.Source = "Store::Upstream::ContributionExtension + Rest::Exclude::BuiltIn + Common::Probe::ExtensionScan::Deny::TestOnlyExtensions + upstream product.json".to_string();
 
 	Out.Tests = "Element/Rest/Test/Exclude/BuiltIn.rs;Element/Rest/Test/Accounts/accounts-auth-sync.selftest.mjs".to_string();
 
@@ -229,6 +252,14 @@ fn Decision_Of(Directory:&str) -> Option<&'static Rest::Exclude::BuiltIn::Entry>
 	Rest::Exclude::BuiltIn::Entries
 		.iter()
 		.find(|Each| Each.Directory == Directory)
+}
+
+/// Whether the shared test-only policy withholds one staged upstream extension
+/// directory from the default product inventory.
+fn Test_Only_Of(Directory:&str) -> bool {
+	Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const
+		.iter()
+		.any(|Each| *Each == Directory)
 }
 
 /// Stable key of one typed shipping decision.
@@ -326,7 +357,7 @@ fn Read_Product(Text:&str) -> (Vec<(String, String)>, Vec<String>) {
 
 #[cfg(test)]
 mod Test {
-	use super::{Decision_Key, Implementation_Of, Proposal_Grant, Read_Product, Verification_Of};
+	use super::{Decision_Key, Implementation_Of, Proposal_Grant, Read_Product, Test_Only_Of, Verification_Of};
 	use Common::Surface::State;
 	use Rest::Exclude::BuiltIn::Decision;
 
@@ -384,9 +415,31 @@ mod Test {
 
 		assert_eq!(Verification_Of(false), State::Verification::Enum::Static);
 	}
+
+	/// The shared test-only policy withholds staged directories such as the test
+	/// resolver without inventing a product-tree omission decision for them.
+	#[test]
+	fn staged_test_only_policy_withholds_without_product_tree_omission() {
+		use Common::Probe::ExtensionScan::Deny::TestOnlyExtensions;
+
+		assert!(Test_Only_Of("vscode-test-resolver"));
+
+		assert!(
+			!Rest::Exclude::BuiltIn::Entries
+				.iter()
+				.any(|Each| Each.Directory == "vscode-test-resolver"),
+			"the staged test resolver is not a product-tree omission"
+		);
+
+		for Name in TestOnlyExtensions::Const {
+			assert!(
+				Test_Only_Of(Name),
+				"{Name} must be derived from the test-only policy"
+			);
+		}
+	}
 }
 
 use std::path::Path;
 
 use Common::Surface::{Kind, Pattern, State};
-

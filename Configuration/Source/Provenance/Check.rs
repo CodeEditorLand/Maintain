@@ -1973,6 +1973,8 @@ mod Test {
 				Effect:String::from("Write"),
 
 				Gate:String::from("TestGate"),
+
+				..Default::default()
 			}],
 
 			Artifacts:Vec::new(),
@@ -1981,7 +1983,9 @@ mod Test {
 
 			Overlaps:Vec::new(),
 
-			SpliceAllow:Vec::new(),
+			EmissionExemptions:Vec::new(),
+
+			EmissionBaseline:Vec::new(),
 		}
 	}
 

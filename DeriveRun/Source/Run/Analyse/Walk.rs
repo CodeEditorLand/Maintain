@@ -58,9 +58,6 @@ pub fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
 	}
 }
 
-use ::DeriveEditor::Editor::Project::Expression::{
-	Expression::ExpressionExpression as Expression,
-	Instruction::ExpressionInstruction as Instruction,
-};
+use ::DeriveEditor::Editor::Project::Expression::Instruction::ExpressionInstruction as Instruction;
 
-use crate::Run::Analyse::Value_::Fn;
+use crate::Run::Analyse::Value_::Fn as Value_;

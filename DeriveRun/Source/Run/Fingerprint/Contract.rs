@@ -62,9 +62,6 @@ pub fn Fn(Type:&[Type]) -> u64 {
 	Digest(Written.Finish().as_bytes())
 }
 
-use ::DeriveEditor::Editor::Project::{
-	Contract::Fingerprint::ContractFingerprint,
-	Model::Type::ProjectModelRow as Type,
-};
+use ::DeriveEditor::Editor::Project::Model::Type::ProjectModelRow as Type;
 
-use crate::Run::Fingerprint::Digest::Fn;
+use crate::Run::Fingerprint::Digest::Fn as Digest;

@@ -33,8 +33,8 @@ pub fn Fn(Store_Path:&Path) -> Result<Derived, String> {
 	let API = Store::Upstream::VSCodeAPI::Read(Store_Path)
 		.map_err(|Why| format!("ownership families: API facts: {Why}"))?;
 	let Provenance = match Store::Upstream::FactSnapshot::Read_Manifest(Store_Path) {
-		Ok(Manifest) if !Manifest.UpstreamVersion.is_empty() || !Manifest.UpstreamDigest.is_empty() =>
-			format!("upstream={}@{}", Manifest.UpstreamVersion, Manifest.UpstreamDigest),
+		Ok(Manifest) if !Manifest.Upstream.Version.is_empty() || !Manifest.Upstream.Digest.is_empty() =>
+			format!("upstream={}@{}", Manifest.Upstream.Version, Manifest.Upstream.Digest),
 		_ => String::from("upstream=unknown"),
 	};
 	let mut Ownership = Vec::new();
@@ -508,6 +508,8 @@ fn Ownership_Row(Slug:&str) -> Option<Common::ObjectOwnership::Row::Row> {
 
 /// One derived provider-registration family row.
 fn Provider_Row(Slug:&str) -> Option<Common::Provider::Registration::Row> {
+	use Common::Provider::Registration::{Family, Key_Kind, Row};
+
 	Some(match Slug {
 		"language-provider" => Row {
 			Family:Family::LanguageFeatures,
@@ -783,3 +785,15 @@ impl Derived {
 }
 
 use std::path::Path;
+
+use Common::ObjectOwnership::Disposal::ObjectOwnershipDisposalEnum as Disposal;
+
+use Common::ObjectOwnership::Family::ObjectOwnershipFamilyEnumType as Family;
+
+use Common::ObjectOwnership::IDShape::ObjectOwnershipIDShapeEnum as IDShape;
+
+use Common::ObjectOwnership::OwnerRole::ObjectOwnershipOwnerRoleEnum as OwnerRole;
+
+use Common::ObjectOwnership::Registration::ObjectOwnershipRegistrationEnum as Registration;
+
+use Common::ObjectOwnership::Row::{Row, Runtime_Registry};

@@ -48,6 +48,7 @@ use std::{
 };
 
 use prun::Crawl::{
+	self,
 	Entry::Struct as Entry,
 	Request::{
 		Respect,

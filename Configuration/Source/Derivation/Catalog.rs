@@ -966,6 +966,44 @@ fn Behaviors() -> Vec<Behavior> {
 			// and Machine::Check still works for a concrete input.
 			Check:|_Machine, _Root| Ok(Vec::new()),
 		},
+		Behavior {
+			ID:"Maintain.Functionality",
+
+			Domain_ID:|| crate::Derivation::Functionality::Domain_ID,
+
+			Version:|| crate::Derivation::Functionality::Domain_Version,
+
+			Run:Run_Functionality,
+
+			Emit:|Machine, Root| {
+				let Emitted =
+					Emit_Domain::<crate::Derivation::Functionality::Domain>(
+						Root,
+						Machine,
+						&crate::Derivation::Functionality::Input {
+							Root:Root.to_path_buf(),
+						},
+					)?;
+
+				let Store_Path =
+					Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+				crate::Derivation::Functionality::Publish(&Store_Path)
+					.map_err(|Why| Error::Fn("Maintain.Functionality", Why))?;
+
+				Ok(Emitted)
+			},
+
+			Check:|Machine, Root| {
+				Check_Domain::<crate::Derivation::Functionality::Domain>(
+					Root,
+					Machine,
+					&crate::Derivation::Functionality::Input {
+						Root:Root.to_path_buf(),
+					},
+				)
+			},
+		},
 	]
 }
 
@@ -1189,6 +1227,14 @@ fn Run_TestBuildContract(
 fn Run_SelfSolution(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::SelfSolution::Domain>(
 		&crate::Derivation::SelfSolution::Input { Root:Root.to_path_buf() },
+	)?;
+
+	Ok(Outcome.Certificate)
+}
+
+fn Run_Functionality(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
+	let Outcome = Machine.Derive::<crate::Derivation::Functionality::Domain>(
+		&crate::Derivation::Functionality::Input { Root:Root.to_path_buf() },
 	)?;
 
 	Ok(Outcome.Certificate)

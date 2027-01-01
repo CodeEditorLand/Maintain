@@ -342,7 +342,7 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 
 	Canonical.insert(
 		String::from("Editor"),
-		String::from("https://GitHub.Com/DependencyCodeEditorLand/Editor"),
+		String::from(crate::Template::Run::Repository::Editor),
 	);
 
 	Check_Element_Index(LandRoot, &Canonical, &mut Out);

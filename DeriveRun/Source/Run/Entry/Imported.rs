@@ -78,6 +78,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::DeriveEditor::Editor::Extract;
-
-use crate::Run::Entry::Record::Fn;
+use crate::Run::Entry::Record::Fn as Record;

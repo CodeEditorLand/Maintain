@@ -28,5 +28,7 @@ Carrier = { workspace = true }
 CodegenOutput = { workspace = true }
 Common = { workspace = true }
 Generator = { workspace = true }
+Hosted = { workspace = true }
+Store = { workspace = true }
 
 # --- External crates ---

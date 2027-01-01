@@ -96,6 +96,8 @@ pub mod Incremental;
 
 pub mod Registry;
 
+pub mod Rust_Source;
+
 pub mod Select;
 
 pub mod Shard;

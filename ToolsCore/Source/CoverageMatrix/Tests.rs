@@ -315,7 +315,7 @@ fn Gap_Certificate() -> Store::Derived::Row::DerivedRowType {
 		Key:String::from("Certificate/ExtHostRPC/MainThreadInteractiveShape\u{1f}RPC"),
 
 		Values:vec![
-			Gap_Column("Surface", Store::Derived::Value::DerivedValueEnum::Text(String::from("ExtHostRPC/MainThreadInteractiveShape"))),
+			Gap_Column("Endpoint", Store::Derived::Value::DerivedValueEnum::Text(String::from("ExtHostRPC/MainThreadInteractiveShape"))),
 			Gap_Column("Family", Store::Derived::Value::DerivedValueEnum::Text(String::from("RPC"))),
 			Gap_Column("Checks", Store::Derived::Value::DerivedValueEnum::Unsigned(5)),
 			Gap_Column("Failed", Store::Derived::Value::DerivedValueEnum::Unsigned(1)),

@@ -11,7 +11,8 @@
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` and
 //!   `Declare_*`, `CLI_Kind`/`CLI_Verb`, `Owners()`, `Findings()`,
-//!   `Overlaps()`, `Splice_Allow()`, `Generators()`, `Derivations()`,
+//!   `Overlaps()`, `Emission_Exemptions()`, `Emission_Baseline()`,
+//!   `Generators()`, `Derivations()`,
 //!   `Other_Artifacts()`, `Find_Derivation()`, `CLI_Verbs()`) live in the
 //!   lower `::GeneratorRegistry` owner so the `Implementation` leaf crate and
 //!   every other lower consumer read them without Maintain.
@@ -353,7 +354,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 		Gate {
 			Name:"ReactorDescriptorsCheck",
 
-			Description:"ReactorCommands/ReactorDomainCommands descriptor metadata derivation reports no Problems",
+			Description:"ReactorCommands/ReactorDomainCommands descriptor metadata and ReactorSchema canonical projection derivation report no Problems",
 
 			Needs_Root:true,
 
@@ -363,6 +364,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs",
+				),
+				Declare_File(
+					"Element/Mountain/Configuration/Source/IPC/ReactorSchema",
 				),
 			],
 
@@ -672,7 +676,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 		Gate {
 			Name:"FunctionalityRegistryCheck",
 
-			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: no duplicate IDs or claims, required fields and evidence anchors present, closed family/plane/primitive labels, Missing/Stub/FallbackOnly rows as explicit Placeholder Containers, unresolved anchors refused and Container single-unit measurement consistent",
+			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: no duplicate IDs or claims, required fields and evidence anchors present, closed family/plane/primitive labels, Missing/Stub/FallbackOnly rows as explicit Placeholder Containers, unresolved anchors refused and Container single-unit measurement consistent; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
 
 			Needs_Root:true,
 
@@ -698,6 +702,14 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Checks.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
+				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
+				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
+				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
+				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"),
 			],
 
 			Run:crate::Validate::Check::Functionality_Registry::Gate,
@@ -2085,7 +2097,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"functionality-registry",
 
-			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: duplicate IDs/claims, empty owner/source/name/capability, invalid family/plane/primitive labels, Missing/Stub/FallbackOnly rows without explicit Placeholder Containers, missing evidence anchors and unresolved generator/derivation anchors fail closed; Container single-unit measurement (Count/Weight/Coverage/Fulfillment/Support_Score/Disabled) uses ContainerCount/ContainerRatio/ContainerScore; procedural Carrier::ContractModel coverage (closed families from Define_Closed_Module metadata, FunctionalityRegistry→TypeRegistry descriptor projection, absence/measurement/projection/coverage laws) is emitted and required complete",
+			Description:"Functionality::Catalog/Validate/Measure and Claims::Validate_All: duplicate IDs/claims, empty owner/source/name/capability, invalid family/plane/primitive labels, Missing/Stub/FallbackOnly rows without explicit Placeholder Containers, missing evidence anchors and unresolved generator/derivation anchors fail closed; Container single-unit measurement (Count/Weight/Coverage/Fulfillment/Support_Score/Disabled) uses ContainerCount/ContainerRatio/ContainerScore; procedural Carrier::ContractModel coverage (closed families from Define_Closed_Module metadata, FunctionalityRegistry→TypeRegistry descriptor projection, absence/measurement/projection/coverage laws) is emitted and required complete; persisted FunctionalityRegistry Derived rows (Producer Maintain.Functionality, v2 canonical slots, codec round trip, catalog count, persisted-row equality) validate through Derivation::Functionality::Rows/Publish",
 
 			Inputs:&[
 				Declare_File(
@@ -2108,6 +2120,15 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File("Element/Common/Configuration/Source/Notice.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Functionality/Projection.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Catalog.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
+				Declare_File("Substrate/Store/Source/Derived/Kind.rs"),
+				Declare_File("Substrate/Store/Source/Derived/Codec.rs"),
+				Declare_File("Substrate/Store/Source/Derived/Schema/All.rs"),
+				Declare_File("Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 			],
 
 			Run:crate::Validate::Check::Functionality_Registry::Run,
@@ -2186,6 +2207,90 @@ pub fn Validators() -> &'static [Validator] {
 			],
 
 			Run:crate::Validate::Check::Stage_Descriptors::Run,
+		},
+		Validator {
+			Name:"connective-match-arms",
+
+			Description:"Workspace-wide match-arm derivation ratchet: no hand-written match arm literal duplicates a Lookup!/Trigger!/Routes!/Keyed! Rows table literal across Substrate/Element; parser-backed token scan reports file, arm line, literal and row line",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Connective_Match_Arms.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+				Declare_File("Substrate"),
+				Declare_File("Element"),
+			],
+
+			Run:crate::Validate::Check::Connective_Match_Arms::Run,
+		},
+		Validator {
+			Name:"factory-shape-definition",
+
+			Description:"Factory Definition.rs shape declaration parity with the compiled shared lexicon: authored L! shape names compile through Factory::Global::Compile::Source and equal the compiled Factory::Global::Compile table, with no missing, extra, duplicate or empty declaration",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Factory_Shape_Definition.rs"),
+				Declare_File("Substrate/Factory/Source/Definition.rs"),
+				Declare_File("Substrate/Factory/Source/Global/Compile.rs"),
+				Declare_File("Substrate/Factory/Source/Global/Compile/Source.rs"),
+			],
+
+			Run:crate::Validate::Check::Factory_Shape_Definition::Run,
+		},
+		Validator {
+			Name:"store-domain-names",
+
+			Description:"Store source domain-name ratchet: no createDecorator/registerChannel identifier or string literal in Substrate/Store/Source; comments and doc attributes are ignored by the parser-backed token scan",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Domain_Names.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+				Declare_File("Substrate/Store/Source"),
+			],
+
+			Run:crate::Validate::Check::Store_Domain_Names::Run,
+		},
+		Validator {
+			Name:"store-seal-scratch",
+
+			Description:"Store seal/scratch architecture ratchets: no hand-rolled seal-check token sequences in Substrate/Store/Source outside the canonical owners and typed audit exceptions; no std::env::temp_dir in Substrate/Store/Test outside Support",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Seal_Scratch.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+				Declare_File("Substrate/Store/Source"),
+				Declare_File("Substrate/Store/Test"),
+			],
+
+			Run:crate::Validate::Check::Store_Seal_Scratch::Run,
+		},
+		Validator {
+			Name:"store-terminal-defaults",
+
+			Description:"Store terminal defaults live source-line resolution and exit-shape verification: typed Terminal::Defaults rows have unique non-empty ids and path:line triggers that resolve to non-blank exit-shaped source lines through Every_Exit_Is_Modelled::Is_Exit_Shaped (HardKillCocoon boundary row exempt)",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Store_Terminal_Defaults.rs"),
+				Declare_File("Substrate/Store/Source/Lifecycle/Terminal/Defaults_Decl.rs"),
+				Declare_File("Substrate/Store/Source/Build/Check/Run/Boundary/Every_Exit_Is_Modelled.rs"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Cocoon/Source"),
+				Declare_File("Element/SideCar/Configuration/Source"),
+			],
+
+			Run:crate::Validate::Check::Store_Terminal_Defaults::Run,
+		},
+		Validator {
+			Name:"tabular-template-lexeme",
+
+			Description:"Tabular template lexeme gate: Substrate/Tabular/Source/Template.rs declares exactly one local L! block named S with no crate-specific atoms or shapes, compiled through Factory::Local::Compile",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tabular_Template_Lexeme.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Rust_Source.rs"),
+				Declare_File("Substrate/Tabular/Source/Template.rs"),
+			],
+
+			Run:crate::Validate::Check::Tabular_Template_Lexeme::Run,
 		},
 			]
 		})
@@ -2289,6 +2394,21 @@ fn Compare_Generator(
 		("Renderer", Expected.Renderer.to_string(), Recorded.Renderer.clone()),
 		("Effect", Expected.Effect.to_string(), Recorded.Effect.clone()),
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
+		(
+			"Renderers",
+			Expected.Renderers.join(", "),
+			Recorded.Renderers.join(", "),
+		),
+		(
+			"Mechanism",
+			Expected.Mechanism.Label().to_string(),
+			Recorded.Mechanism.clone(),
+		),
+		(
+			"Language",
+			Expected.Language.Label().to_string(),
+			Recorded.Language.clone(),
+		),
 	] {
 		if Actual_Value != Expected_Value {
 			Push(
@@ -2334,6 +2454,21 @@ fn Compare_Artifact(
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
 		("Inputs", Expected.Inputs.join(", "), Recorded.Inputs.join(", ")),
 		("Outputs", Expected.Outputs.join(", "), Recorded.Outputs.join(", ")),
+		(
+			"Renderers",
+			Expected.Renderers.join(", "),
+			Recorded.Renderers.join(", "),
+		),
+		(
+			"Mechanism",
+			Expected.Mechanism.Label().to_string(),
+			Recorded.Mechanism.clone(),
+		),
+		(
+			"Language",
+			Expected.Language.Label().to_string(),
+			Recorded.Language.clone(),
+		),
 	] {
 		if Actual_Value != Expected_Value {
 			Push(
@@ -2451,9 +2586,25 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 		);
 	}
 
-	if Ledger.SpliceAllow != {
-		let Eliminated:Vec<String> =
-			Splice_Allow().iter().map(|Each| (*Each).to_string()).collect();
+
+	if Ledger.EmissionExemptions != {
+		let Eliminated:Vec<crate::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow> =
+			Emission_Exemptions()
+				.iter()
+				.map(|Row| crate::Registry::Ledger::Emission_Exemption::LedgerEmissionExemptionRow {
+					Source:Row.Source.to_string(),
+
+					Pattern:Row.Pattern.Label().to_string(),
+
+					Kind:Row.Kind.Label().to_string(),
+
+					Reason:Row.Reason.to_string(),
+
+					Owner:Row.Owner.to_string(),
+
+					Task:Row.Task.to_string(),
+				})
+				.collect();
 
 		Eliminated
 	} {
@@ -2461,8 +2612,34 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::DerivedRowType]) -> Vec<
 			&mut Findings,
 			"LedgerSectionDrift",
 			String::from(
-				"generation ledger section `SpliceAllow` differs from \
-				 Registry::Splice_Allow()",
+				"generation ledger section `EmissionExemptions` differs from \
+				 Registry::Emission_Exemptions()",
+			),
+			None,
+		);
+	}
+
+	if Ledger.EmissionBaseline != {
+		let Eliminated:Vec<crate::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow> =
+			Emission_Baseline()
+				.iter()
+				.map(|Row| crate::Registry::Ledger::Emission_Baseline::LedgerEmissionBaselineRow {
+					Source:Row.Source.to_string(),
+
+					Pattern:Row.Pattern.Label().to_string(),
+
+					Count:Row.Count,
+				})
+				.collect();
+
+		Eliminated
+	} {
+		Push(
+			&mut Findings,
+			"LedgerSectionDrift",
+			String::from(
+				"generation ledger section `EmissionBaseline` differs from \
+				 Registry::Emission_Baseline()",
 			),
 			None,
 		);
@@ -3629,3 +3806,17 @@ fn Run_Framework(Root:&Path, DryRun:bool) -> Type<bool> {
 fn Run_Alembic(Root:&Path, DryRun:bool) -> Type<bool> {
 	::CodegenFramework::AlembicRegister::Fn(Root, DryRun)
 }
+
+use ::GeneratorRegistry::{
+	Derivation_Source_Directories,
+	Derivations,
+	Emission_Baseline,
+	Emission_Exemptions,
+	Findings,
+	Generation_Schema,
+	Generator_Source_Directories,
+	Generators,
+	Other_Artifacts,
+	Overlaps,
+	Owners,
+};

@@ -26,6 +26,11 @@
 //! - Capability-level plan only: RPC method ownership stays with the generated
 //!   `MainThreadProtocol.ts`; feature-level rows stay in `FeatureCore` itself.
 //! - Pure text; writes nothing (the derivation engine writes artifacts).
+//! - One row per `Core.Capabilities` entry: a capability removed from
+//!   `FeatureCore::Registry::Capabilities` has no row here (for example the
+//!   stock TypeScript/Node Tasks service keeps no Rust-host capability). A
+//!   stale generated service-plan row is a projection freshness failure fixed
+//!   by regeneration, never an authored row here.
 
 /// Schema tag of the generated service-plan projections.
 pub const Schema:&str = "land.service-plan/1";

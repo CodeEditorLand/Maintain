@@ -376,6 +376,146 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		));
 	}
 
+	// 7. The persisted FunctionalityRegistry Derived kind, its Maintain derivation
+	//    domain, typed projections and validator coverage stay wired.
+	let Store_Kinds =
+		include_str!("../../../../../../Substrate/Store/Source/Derived/Kind.rs");
+
+	let Store_Codec =
+		include_str!("../../../../../../Substrate/Store/Source/Derived/Codec.rs");
+
+	let Store_Schema =
+		include_str!("../../../../../../Substrate/Store/Source/Derived/Schema/All.rs");
+
+	let Store_Tabular = include_str!(
+		"../../../../../../Substrate/Tabular/Source/Storage/Table/Derived/FunctionalityRegistry.rs"
+	);
+
+	let Generator_Registry =
+		include_str!("../../../../GeneratorRegistry/Source/Library.rs");
+
+	let Functionality_Derivation =
+		include_str!("../../Derivation/Functionality.rs");
+
+	let Functionality_Projection =
+		include_str!("../../Derivation/Functionality/Projection.rs");
+
+	let Functionality_Validator =
+		include_str!("../../Validate/Check/Functionality_Registry.rs");
+
+	for (Needle, Source, Missing) in [
+		(
+			"DerivedKindEnum::FunctionalityRegistry",
+			Store_Kinds,
+			"Store::Derived::Kind no longer declares FunctionalityRegistry",
+		),
+		(
+			"Tabular::Storage::Table::Derived::FunctionalityRegistry::Const",
+			Store_Kinds,
+			"Store::Derived::Kind::FunctionalityRegistry no longer maps to its redb table",
+		),
+		(
+			"Kind::DerivedKindEnum::FunctionalityRegistry => 24",
+			Store_Codec,
+			"Store::Derived::Codec no longer encodes FunctionalityRegistry as tag 24",
+		),
+		(
+			"24 => Ok(Kind::DerivedKindEnum::FunctionalityRegistry)",
+			Store_Codec,
+			"Store::Derived::Codec no longer decodes tag 24 as FunctionalityRegistry",
+		),
+		(
+			"Kind:Kind::DerivedKindEnum::FunctionalityRegistry",
+			Store_Schema,
+			"Store::Derived::Schema::All no longer declares the FunctionalityRegistry schema",
+		),
+		(
+			"Kind::DerivedKindEnum::FunctionalityRegistry => Slots_Full",
+			Store_Schema,
+			"Store::Derived::Schema::All::Slot_Set no longer binds the FunctionalityRegistry slot set",
+		),
+		(
+			"DerivedFunctionalityRegistry",
+			Store_Tabular,
+			"Tabular no longer owns the DerivedFunctionalityRegistry table",
+		),
+		(
+			"DerivedKindEnum::FunctionalityRegistry",
+			Functionality_Derivation,
+			"Derivation::Functionality no longer projects Kind::FunctionalityRegistry rows",
+		),
+		(
+			"Store::Derived::Publish::Fn",
+			Functionality_Derivation,
+			"Derivation::Functionality no longer publishes through Store::Derived::Publish",
+		),
+		(
+			"pub mod Projection",
+			Functionality_Derivation,
+			"Derivation::Functionality no longer owns its typed Rust/TS projections",
+		),
+		(
+			"Hosted::Code::Pretty::Fn",
+			Functionality_Projection,
+			"Derivation::Functionality::Projection no longer renders Rust through quote!/Hosted::Code::Pretty",
+		),
+		(
+			"Generator::Projection::TS_Container_Import",
+			Functionality_Projection,
+			"Derivation::Functionality::Projection no longer renders TypeScript through Generator::Projection",
+		),
+		(
+			"Check_Derived_Rows",
+			Functionality_Validator,
+			"FunctionalityRegistryCheck no longer validates the persisted Derived rows",
+		),
+		(
+			"Check_Persisted_Rows",
+			Functionality_Validator,
+			"FunctionalityRegistryCheck no longer compares persisted Derived rows",
+		),
+		(
+			"Derivation::Functionality::Rows",
+			Functionality_Validator,
+			"FunctionalityRegistryCheck no longer derives the expected FunctionalityRegistry rows",
+		),
+	] {
+		if !Source.contains(Needle) {
+			Problems.push(format!("{Missing} (`{Needle}` not found)"));
+		}
+	}
+
+	let Catalog_Entries = include_str!("../../Derivation/Catalog.rs");
+
+	for (Needle, Missing) in [
+		(
+			"ID:\"Maintain.Functionality\"",
+			"Derivation::Catalog no longer registers the Maintain.Functionality behavior row",
+		),
+		(
+			"Derivation::Functionality::Publish",
+			"Derivation::Catalog Maintain.Functionality Emit no longer publishes Derived rows",
+		),
+		(
+			"Derivation::Functionality::Domain",
+			"Derivation::Catalog Maintain.Functionality no longer runs the typed domain",
+		),
+	] {
+		if !Catalog_Entries.contains(Needle) {
+			Problems.push(format!("{Missing} (`{Needle}` not found)"));
+		}
+	}
+
+	let Functionality_Rows = Generator_Registry
+		.matches("ID: \"Maintain.Functionality\"")
+		.count();
+
+	if Functionality_Rows < 2 {
+		Problems.push(format!(
+			"GeneratorRegistry/Library.rs registers Maintain.Functionality {Functionality_Rows} time(s); its Generators and Derivations rows are both required"
+		));
+	}
+
 	if Problems.is_empty() {
 		return Ok(());
 	}

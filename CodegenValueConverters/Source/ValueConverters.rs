@@ -720,7 +720,7 @@ fn Render_TypeScript_Row_Body(
 
 		let Mark = if Optional { "?" } else { "" };
 
-		Out.push_str(&format!("\treadonly {}{Mark}: {Type};\n", Field.Wire));
+		Out.push_str(&format!("\treadonly {}{Mark}: {ErrorResultType};\n", Field.Wire));
 	}
 
 	for (_, Wire, Default) in Row.Defaults {
@@ -734,7 +734,7 @@ fn Render_TypeScript_Row_Body(
 
 		let Mark = if Optional { "?" } else { "" };
 
-		Out.push_str(&format!("\treadonly {Wire}{Mark}: {Type};\n"));
+		Out.push_str(&format!("\treadonly {Wire}{Mark}: {ErrorResultType};\n"));
 	}
 
 	Out.push_str("}\n\n");

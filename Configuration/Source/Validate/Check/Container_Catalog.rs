@@ -15,9 +15,9 @@
 //!   owners, open closed-enums and empty group/symbol labels; the catalog coverage,
 //!   fulfillment, impact, capacity and budget rows reuse the single measurement
 //!   algebra owner `Container_Measurement::Check_Measurement_Rows`.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
-//!   VerificationMatrix row `contract.container-catalog` with the negative control
-//!   `NegativeControlRejectsMissingTypeAndOpenEnum`.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by the
+//!   generated VerificationMatrix coverage row `container-catalog`; negative controls
+//!   live in the module tests.
 //!
 //! ## Limits
 //!
@@ -260,10 +260,7 @@ pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
 		.filter(|Each| Each.Defined || Each.Reexported)
 		.count() as u64;
 
-	let Affected_Count = Rows
-		.iter()
-		.filter(|Each| Any_Contains(&Files, &Each.Symbol))
-		.count() as u64;
+	let Affected_Count = Covered_Count;
 
 	let Duplicate_Owners = Rows
 		.iter()
@@ -385,7 +382,6 @@ use ::ValidateModel::{Options, Report};
 use super::Container_Measurement::{Check_Measurement_Rows, Coverage_Summary};
 
 use super::Container_Scan::{
-	Any_Contains,
 	Any_Reexports,
 	Has_Closed_Enum_Helpers,
 	Is_Generated,

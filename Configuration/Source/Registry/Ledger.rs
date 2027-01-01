@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct`: the `Land.Generation/1` ledger shape (`Schema`, `Owners`,
-//!   `Generators`, `Artifacts`, `Findings`, `Overlaps`, `SpliceAllow`).
+//!   `Generators`, `Artifacts`, `Findings`, `Overlaps`, `EmissionExemptions`,
+//!   `EmissionBaseline`).
 //! - `Fn()`: builds the view by decoding `Registry::Projection::Rows()` through
 //!   `Registry::Projection::From_Rows`, so the in-memory ledger and the
 //!   published `DerivedGenerationRegistry` rows share one projection path. No
@@ -22,6 +23,10 @@ pub mod Row;
 pub mod Artifact;
 
 pub mod Finding;
+
+pub mod Emission_Exemption;
+
+pub mod Emission_Baseline;
 
 /// The generation ledger view built from the typed registry tables.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -45,8 +50,11 @@ pub struct RegistryLedgerRow {
 	/// Output paths whose duplicate producer is allowlisted in report mode.
 	pub Overlaps:Vec<String>,
 
-	/// Sources whose splice calls are allowlisted.
-	pub SpliceAllow:Vec<String>,
+	/// Typed exemptions of non-source emission patterns.
+	pub EmissionExemptions:Vec<Emission_Exemption::LedgerEmissionExemptionRow>,
+
+	/// Committed per-source/per-pattern manual-emission baseline counts.
+	pub EmissionBaseline:Vec<Emission_Baseline::LedgerEmissionBaselineRow>,
 }
 
 /// Build the generation-ledger view from the typed registry tables.
@@ -68,7 +76,7 @@ Common::Define_Notice_Kind!(
 	RegistryLedgerRowKind,
 	"ConfigurationRegistryLedgerRow",
 	RegistryLedgerRow,
-	Columns = ["Schema", "Owners", "Generators", "Artifacts", "Findings", "Overlaps", "SpliceAllow"],
+	Columns = ["Schema", "Owners", "Generators", "Artifacts", "Findings", "Overlaps", "EmissionExemptions", "EmissionBaseline"],
 	Validate = Validate_RegistryLedgerRow
 );
 /// Canonical Container row for one RegistryLedgerRow.

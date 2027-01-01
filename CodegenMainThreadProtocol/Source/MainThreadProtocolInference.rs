@@ -2398,7 +2398,7 @@ pub fn Validate_Exception(Body: &Exception) -> Result<(), String> {
 	Ok(())
 }
 
-/// Canonical CodegenMainThreadProtocolException Container kind (`Body =
+// Canonical CodegenMainThreadProtocolException Container kind (`Body =
 // Exception`).
 Carrier::Define_Container_Kind!(
 	ExceptionKind,
@@ -2420,7 +2420,7 @@ impl Exception {
 	}
 }
 
-/// Canonical CodegenMainThreadProtocolInference Container kind (`Body =
+// Canonical CodegenMainThreadProtocolInference Container kind (`Body =
 // Inference`).
 Carrier::Define_Container_Kind!(
 	InferenceKind,
@@ -2462,7 +2462,7 @@ impl Inference {
 	}
 }
 
-/// Canonical CodegenMainThreadProtocolMountainIndex Container kind (`Body =
+// Canonical CodegenMainThreadProtocolMountainIndex Container kind (`Body =
 // MountainIndex`).
 Carrier::Define_Container_Kind!(
 	MountainIndexKind,

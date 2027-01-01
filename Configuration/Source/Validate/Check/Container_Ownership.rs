@@ -14,9 +14,10 @@
 //! - `Check_Ownership_Rows` enforces the typed ownership row laws: non-empty
 //!   concept/symbol, one owner per concept, a re-export from `Common::Notice`, no
 //!   parallel root and no legacy shim.
-//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by
-//!   VerificationMatrix row `contract.container-ownership` with the negative
-//!   control `NegativeControlRejectsParallelRootAndLegacyShim`.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators`; covered by the
+//!   generated VerificationMatrix coverage row `container-ownership`; the negative
+//!   control `NegativeControlRejectsParallelRootAndLegacyShim` lives in the module
+//!   tests.
 //!
 //! ## Limits
 //!

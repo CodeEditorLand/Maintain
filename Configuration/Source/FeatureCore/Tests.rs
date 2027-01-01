@@ -733,7 +733,7 @@ fn Render_Runtime_TS_Dedupes_Shared_Profile_Tables() {
 
 		First
 			.Capabilities
-			.insert(String::from("IPC"), String::from("Node"));
+			.insert(String::from("Logger"), String::from("Ring"));
 
 		First.Features[0].Enabled = !First.Features[0].Enabled;
 
@@ -968,14 +968,16 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	// fails unless an explicit typed rationale explains the exception.
 	let mut Broken:Vec<CapabilityRow> = Capabilities.to_vec();
 
-	let Search = Broken
+	let HTTPProxy = Broken
 		.iter_mut()
-		.find(|Each| Each.Name == "Search")
-		.expect("Search row");
+		.find(|Each| Each.Name == "HTTPProxy")
+		.expect("HTTPProxy row");
 
-	*Search = CapabilityRow {
+	*HTTPProxy = CapabilityRow {
+		Default:"Mountain",
+		Values:&["HandRolled", "Hyper", "Mountain"],
 		Strategy:Strategy::UpstreamTypeScriptShim,
-		..*Search
+		..*HTTPProxy
 	};
 
 	let (Invariants, _) =
@@ -987,22 +989,24 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 		.expect("capability-strategy-tier-alignment invariant");
 
 	assert!(
-		!Aligned.Ok && Aligned.Detail.contains("Search"),
+		!Aligned.Ok && Aligned.Detail.contains("HTTPProxy"),
 		"Mountain default with shim strategy must be rejected: {}",
 		Aligned.Detail
 	);
 
 	let mut Rationale:Vec<CapabilityRow> = Capabilities.to_vec();
 
-	let Search = Rationale
+	let HTTPProxy = Rationale
 		.iter_mut()
-		.find(|Each| Each.Name == "Search")
-		.expect("Search row");
+		.find(|Each| Each.Name == "HTTPProxy")
+		.expect("HTTPProxy row");
 
-	*Search = CapabilityRow {
+	*HTTPProxy = CapabilityRow {
+		Default:"Mountain",
+		Values:&["HandRolled", "Hyper", "Mountain"],
 		Strategy:Strategy::UpstreamTypeScriptShim,
 		TierRationale:"explicit typed exception for test",
-		..*Search
+		..*HTTPProxy
 	};
 
 	let (Invariants, _) = Validate::Fn(
@@ -1020,6 +1024,31 @@ fn Capability_Strategy_And_Tier_Default_Agree() {
 	assert!(
 		Aligned.Ok,
 		"explicit TierRationale must explain the exception: {}",
+		Aligned.Detail
+	);
+
+	// Source-side pin for the stale generated Tasks row: a capability with a
+	// Node tier default and a native strategy is rejected unless a typed
+	// rationale explains why a Rust host runs a Node-routed tier. The stock
+	// TypeScript/Node Tasks service keeps no capability row here.
+	let mut Tasks:Vec<CapabilityRow> = Capabilities.to_vec();
+
+	Tasks.push(
+		CapabilityRow::New("Tasks", "Host", "Node", &["Node"], "task execution host tier")
+			.Strategy(Strategy::RustNativeHostBoundary),
+	);
+
+	let (Invariants, _) =
+		Validate::Fn(Registry::Features(), &Tasks, &Profiles, &Manifests());
+
+	let Aligned = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capability-strategy-tier-alignment")
+		.expect("capability-strategy-tier-alignment invariant");
+
+	assert!(
+		!Aligned.Ok && Aligned.Detail.contains("Tasks"),
+		"a Node-default native capability must be rejected without a rationale: {}",
 		Aligned.Detail
 	);
 }
@@ -1051,15 +1080,15 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 	let Missing:Vec<&str> = Gated
 		.iter()
 		.copied()
-		.filter(|Name| *Name != "Search")
+		.filter(|Name| *Name != "FileSystem")
 		.collect();
 
 	let Problems =
 		Validate::Tier_Agreement_Problems(Capabilities, &Missing, &Environment, Resolver);
 
 	assert!(
-		Problems.iter().any(|Each| Each.contains("Search")),
-		"missing Search gate must be reported: {Problems:?}"
+		Problems.iter().any(|Each| Each.contains("FileSystem")),
+		"missing FileSystem gate must be reported: {Problems:?}"
 	);
 
 	// Negative control: a hand-authored fallback in the resolver.
@@ -1078,7 +1107,7 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 	// Negative control: Hosted environment registry default drift.
 	let mut Drifted = Environment.clone();
 
-	if let Some(Row) = Drifted.iter_mut().find(|(Name, _)| Name == "Storage") {
+	if let Some(Row) = Drifted.iter_mut().find(|(Name, _)| Name == "FileSystem") {
 		Row.1 = String::from("Node");
 	}
 
@@ -1086,7 +1115,7 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 		Validate::Tier_Agreement_Problems(Capabilities, &Gated, &Drifted, Resolver);
 
 	assert!(
-		Problems.iter().any(|Each| Each.contains("TierStorage")),
+		Problems.iter().any(|Each| Each.contains("TierFileSystem")),
 		"environment default drift must be reported: {Problems:?}"
 	);
 
@@ -1114,12 +1143,26 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 }
 
 #[test]
-fn Service_Plan_And_Surface_Classification_Agree_For_Transport_And_Storage() {
+fn Service_Plan_And_Surface_Classification_Agree_For_Current_Capabilities() {
 	use ::FeatureCore::Service;
 
 	let Core = Core_With_Profiles(Vec::new());
 
 	let Rows = super::ServicePlan::Rows(&Core);
+
+	assert_eq!(
+		Rows.iter().map(|Row| Row.Service.as_str()).collect::<Vec<_>>(),
+		Registry::Capabilities()
+			.iter()
+			.map(|Each| Each.Name)
+			.collect::<Vec<_>>(),
+		"one service plan row per declared capability, in registry order"
+	);
+
+	assert!(
+		!Rows.iter().any(|Row| Row.Service == "Tasks"),
+		"Tasks is owned by the stock TypeScript/Node Tasks service (MountainIPCInvoke.rs:5484-5490) and has no capability row"
+	);
 
 	let Row_Of = |Name:&str| {
 		Rows.iter()
@@ -1127,10 +1170,61 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Transport_And_Storage() {
 			.unwrap_or_else(|| panic!("missing service plan row `{Name}`"))
 	};
 
-	for (Name, Domain, Tier, Owner) in [
-		("RemoteProcedureCall", "Transport", "gRPC", "Vine"),
-		("IPC", "Transport", "Mountain", "Mountain"),
-		("Storage", "Host", "Mountain", "Mountain"),
+	for (Name, Domain, Tier, Host, Owner, Strategy_Key, Operation_Class) in [
+		(
+			"RemoteProcedureCall",
+			"Transport",
+			"gRPC",
+			"RustHost",
+			"Vine",
+			"rust-native-host-boundary",
+			"Relay.Request",
+		),
+		(
+			"HTTPProxy",
+			"Transport",
+			"HandRolled",
+			"StockTSNode",
+			"Wind",
+			"upstream-typescript-shim",
+			"Relay.Request",
+		),
+		(
+			"Logger",
+			"Diagnostics",
+			"Standard",
+			"StockTSNode",
+			"Mist",
+			"upstream-typescript-shim",
+			"Telemetry.RetryBase",
+		),
+		(
+			"FileSystem",
+			"Host",
+			"Layer2",
+			"RustHost",
+			"Mountain",
+			"rust-native-host-boundary",
+			"Rpc.Request",
+		),
+		(
+			"FindFiles",
+			"Workbench",
+			"Layer3",
+			"StockTSNode",
+			"Sky",
+			"upstream-typescript-shim",
+			"Rpc.Request",
+		),
+		(
+			"FileWatcher",
+			"Host",
+			"Layer4",
+			"StockTSNode",
+			"Mountain",
+			"upstream-typescript-shim",
+			"Rpc.Request",
+		),
 	] {
 		let Row = Row_Of(Name);
 
@@ -1138,9 +1232,9 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Transport_And_Storage() {
 
 		assert_eq!(Row.TierDefault, Tier, "{Name} tier default");
 
-		assert_eq!(Row.Host, "RustHost", "{Name} host");
+		assert_eq!(Row.Host, Host, "{Name} host");
 
-		assert_eq!(Row.Owner, Owner, "{Name} Rust host owner");
+		assert_eq!(Row.Owner, Owner, "{Name} owner");
 
 		assert_eq!(
 			Row.OwnerCrate,
@@ -1148,54 +1242,87 @@ fn Service_Plan_And_Surface_Classification_Agree_For_Transport_And_Storage() {
 			"{Name} owner crate"
 		);
 
+		assert_eq!(Row.Strategy, Strategy_Key, "{Name} strategy");
+
+		assert_eq!(Row.OperationClass, Operation_Class, "{Name} operation class");
+
 		assert_eq!(
-			Row.Strategy,
-			"rust-native-host-boundary",
-			"{Name} strategy"
+			Row.FollowUp.starts_with("Rust-eligible:"),
+			Host == "RustHost",
+			"{Name} follow-up reflects the host"
 		);
 
-		assert!(
-			Service::Is_Rust_Owner(Row.Owner),
-			"{Name} RustHost capability must name a Rust owner"
-		);
+		if Host == "RustHost" {
+			assert!(
+				Service::Is_Rust_Owner(Row.Owner),
+				"{Name} RustHost capability must name a Rust owner"
+			);
 
-		assert_ne!(Row.Owner, "Wind", "{Name} must not name a TS shim as Rust host");
-
-		assert!(Row.FollowUp.starts_with("Rust-eligible:"), "{Name} follow-up");
+			assert_ne!(
+				Row.Owner, "Wind",
+				"{Name} must not name a TS shim as Rust host"
+			);
+		}
 	}
 
-	assert_eq!(Row_Of("IPC").OperationClass, "Relay.Request");
-
-	assert_eq!(Row_Of("Storage").OperationClass, "Rpc.Request");
-
 	assert_eq!(
-		Service::Surface_Kind_Of("RemoteProcedureCall", "Transport", "gRPC", Strategy::RustNativeHostBoundary),
+		Service::Surface_Kind_Of(
+			"RemoteProcedureCall",
+			"Transport",
+			"gRPC",
+			Strategy::RustNativeHostBoundary,
+		),
 		Common::Surface::Kind::Enum::ExternalProtocol
 	);
 
 	assert_eq!(
-		Service::Surface_Kind_Of("IPC", "Transport", "Mountain", Strategy::RustNativeHostBoundary),
+		Service::Surface_Kind_Of(
+			"HTTPProxy",
+			"Transport",
+			"HandRolled",
+			Strategy::UpstreamTypeScriptShim,
+		),
 		Common::Surface::Kind::Enum::HostBoundaryIPC
 	);
 
 	assert_eq!(
-		Service::Surface_Kind_Of("Storage", "Host", "Mountain", Strategy::RustNativeHostBoundary),
-		Common::Surface::Kind::Enum::State
+		Service::Surface_Kind_Of(
+			"FileSystem",
+			"Host",
+			"Layer2",
+			Strategy::RustNativeHostBoundary,
+		),
+		Common::Surface::Kind::Enum::WorkbenchService
 	);
 
 	assert_eq!(
-		Service::Pattern_Of("RemoteProcedureCall", "Transport", "gRPC", Strategy::RustNativeHostBoundary),
+		Service::Pattern_Of(
+			"RemoteProcedureCall",
+			"Transport",
+			"gRPC",
+			Strategy::RustNativeHostBoundary,
+		),
 		Common::Surface::Pattern::Enum::RequestResponse
 	);
 
 	assert_eq!(
-		Service::Pattern_Of("IPC", "Transport", "Mountain", Strategy::RustNativeHostBoundary),
+		Service::Pattern_Of(
+			"HTTPProxy",
+			"Transport",
+			"HandRolled",
+			Strategy::UpstreamTypeScriptShim,
+		),
 		Common::Surface::Pattern::Enum::Command
 	);
 
 	assert_eq!(
-		Service::Pattern_Of("Storage", "Host", "Mountain", Strategy::RustNativeHostBoundary),
-		Common::Surface::Pattern::Enum::StateSnapshot
+		Service::Pattern_Of(
+			"Logger",
+			"Diagnostics",
+			"Standard",
+			Strategy::UpstreamTypeScriptShim,
+		),
+		Common::Surface::Pattern::Enum::Notification
 	);
 
 	// Negative controls: a Rust host boundary never resolves to the Wind shim,
