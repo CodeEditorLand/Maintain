@@ -120,38 +120,38 @@ fn Relation_Round_Trips<R:Common::Notice::Relation>(Expected:RelationKind::Enum)
 /// Every required canonical self-solution owner reference, each with its compile-time proof.
 pub fn Reference_Rows() -> Vec<SelfSolution_Reference_Row> {
 	vec![
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"System", Present:|| { Require_Type::<System>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SystemDescriptor", Present:|| { Require_Type::<SystemDescriptor>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realization", Present:|| { Require_Type::<Realization>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Solve", Present:|| { Require_Type::<Solve>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realize", Present:|| { Require_Type::<Realize>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"VerifyFixedPoint", Present:|| { Require_Type::<VerifyFixedPoint>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"FixedPoint", Present:|| { Require_Type::<FixedPoint>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Equivalence", Present:|| { Require_Type::<Equivalence>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Parity", Present:|| { Require_Type::<Parity>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Conformance", Present:|| { Require_Type::<Conformance>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Certificate", Present:|| { Require_Type::<Certificate>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Evidence", Present:|| { Require_Type::<Evidence>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SolutionScope", Present:|| { Require_Type::<SolutionScope>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SelfSolutionRegister", Present:|| { Require_Type::<SelfSolutionRegister>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"ExactnessReport", Present:|| { Require_Type::<ExactnessReport>(); true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Canonical_Register", Present:|| { let _ = Canonical_Register; true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Check_Exactness", Present:|| { let _ = Check_Exactness; true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Verify_Fixed_Point", Present:|| { let _ = Verify_Fixed_Point; true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Derive_Obligations", Present:|| { let _ = Derive_Obligations; true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Build_Conformance", Present:|| { let _ = Build_Conformance; true } },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationPlane", Present:|| RealizationPlane::Enum::ALL.iter().all(|Each| RealizationPlane::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationLanguage", Present:|| RealizationLanguage::Enum::ALL.iter().all(|Each| RealizationLanguage::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"CertificateFamily", Present:|| CertificateFamily::Enum::ALL.iter().all(|Each| CertificateFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"EvidenceFamily", Present:|| EvidenceFamily::Enum::ALL.iter().all(|Each| EvidenceFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"ConformanceCheckKind", Present:|| ConformanceCheckKind::Enum::ALL.iter().all(|Each| ConformanceCheckKind::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"EquivalentTo", Present:|| Relation_Round_Trips::<EquivalentTo>(RelationKind::Enum::EquivalentTo) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"MapsTo", Present:|| Relation_Round_Trips::<MapsTo>(RelationKind::Enum::MapsTo) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Implements", Present:|| Relation_Round_Trips::<Implements>(RelationKind::Enum::Implements) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Provides", Present:|| Relation_Round_Trips::<Provides>(RelationKind::Enum::Provides) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Generates", Present:|| Relation_Round_Trips::<Generates>(RelationKind::Enum::Generates) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Verifies", Present:|| Relation_Round_Trips::<Verifies>(RelationKind::Enum::Verifies) },
-		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Checks", Present:|| Relation_Round_Trips::<Checks>(RelationKind::Enum::Checks) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"System", Present: || { Require_Type::<System>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SystemDescriptor", Present: || { Require_Type::<SystemDescriptor>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realization", Present: || { Require_Type::<Realization>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Solve", Present: || { Require_Type::<Solve>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realize", Present: || { Require_Type::<Realize>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"VerifyFixedPoint", Present: || { Require_Type::<VerifyFixedPoint>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"FixedPoint", Present: || { Require_Type::<FixedPoint>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Equivalence", Present: || { Require_Type::<Equivalence>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Parity", Present: || { Require_Type::<Parity>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Conformance", Present: || { Require_Type::<Conformance>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Certificate", Present: || { Require_Type::<Certificate>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Evidence", Present: || { Require_Type::<Evidence>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SolutionScope", Present: || { Require_Type::<SolutionScope>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SelfSolutionRegister", Present: || { Require_Type::<SelfSolutionRegister>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"ExactnessReport", Present: || { Require_Type::<ExactnessReport>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Canonical_Register", Present: || { let _ = Canonical_Register; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Check_Exactness", Present: || { let _ = Check_Exactness; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Verify_Fixed_Point", Present: || { let _ = Verify_Fixed_Point; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Derive_Obligations", Present: || { let _ = Derive_Obligations; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Build_Conformance", Present: || { let _ = Build_Conformance; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationPlane", Present: || RealizationPlane::Enum::ALL.iter().all(|Each| RealizationPlane::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationLanguage", Present: || RealizationLanguage::Enum::ALL.iter().all(|Each| RealizationLanguage::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"CertificateFamily", Present: || CertificateFamily::Enum::ALL.iter().all(|Each| CertificateFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"EvidenceFamily", Present: || EvidenceFamily::Enum::ALL.iter().all(|Each| EvidenceFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"ConformanceCheckKind", Present: || ConformanceCheckKind::Enum::ALL.iter().all(|Each| ConformanceCheckKind::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"EquivalentTo", Present: || Relation_Round_Trips::<EquivalentTo>(RelationKind::Enum::EquivalentTo) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"MapsTo", Present: || Relation_Round_Trips::<MapsTo>(RelationKind::Enum::MapsTo) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Implements", Present: || Relation_Round_Trips::<Implements>(RelationKind::Enum::Implements) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Provides", Present: || Relation_Round_Trips::<Provides>(RelationKind::Enum::Provides) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Generates", Present: || Relation_Round_Trips::<Generates>(RelationKind::Enum::Generates) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Verifies", Present: || Relation_Round_Trips::<Verifies>(RelationKind::Enum::Verifies) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Checks", Present: || Relation_Round_Trips::<Checks>(RelationKind::Enum::Checks) },
 	]
 }
 
@@ -454,7 +454,7 @@ mod Test {
 
 			Name:"AbsentSymbol",
 
-			Present:|| false,
+			Present: || false,
 		};
 
 		let Problems = Check_References(&[Missing_Symbol]);
@@ -468,11 +468,11 @@ mod Test {
 		assert!(Problems[0].Detail.contains("missing or unreexported"));
 
 		let Problems = Check_References(&[
-			SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"AbsentFunction", Present:|| false },
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"AbsentFunction", Present: || false },
 
-			SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"AbsentFamily", Present:|| false },
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"AbsentFamily", Present: || false },
 
-			SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"AbsentRelation", Present:|| false },
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"AbsentRelation", Present: || false },
 		]);
 
 		assert_eq!(
@@ -496,9 +496,9 @@ mod Test {
 		assert!(RelationKind::Enum::From_Str("NotARelation").is_none());
 
 		let Problems = Check_References(&[
-			SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"NotAFamily", Present:|| RealizationPlane::Enum::From_Str("NotAFamily").is_some() },
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"NotAFamily", Present: || RealizationPlane::Enum::From_Str("NotAFamily").is_some() },
 
-			SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"NotARelation", Present:|| RelationKind::Enum::From_Str("NotARelation").is_some() },
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"NotARelation", Present: || RelationKind::Enum::From_Str("NotARelation").is_some() },
 		]);
 
 		assert_eq!(
@@ -506,7 +506,6 @@ mod Test {
 			vec!["self-solution-closed-family", "self-solution-relation"]
 		);
 	}
-
 }
 
 use ::ValidateModel::{Options, Report};

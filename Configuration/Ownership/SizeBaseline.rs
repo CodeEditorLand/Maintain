@@ -217,13 +217,13 @@ const fn Text(
 }
 
 const fn Build_Entries() -> [(&'static str, &'static str, u64); 166] {
-	let mut Entries: [(&'static str, &'static str, u64); 166] =
+	let mut Rows: [(&'static str, &'static str, u64); 166] =
 		[("", "", 0); 166];
 
 	let mut Index = 0usize;
 
 	while Index < 166 {
-		Entries[Index] = (
+		Rows[Index] = (
 			Text(STRINGS, CATEGORY, Index),
 			Text(STRINGS, ID, Index),
 			BYTES[Index],
@@ -232,7 +232,7 @@ const fn Build_Entries() -> [(&'static str, &'static str, u64); 166] {
 		Index += 1;
 	}
 
-	Entries
+	Rows
 }
 
 /// Every accepted size budget entry, sorted by category and id.

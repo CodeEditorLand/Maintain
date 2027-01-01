@@ -227,7 +227,7 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	let _ = writeln!(
 		Out,
-		"const fn Build_Cells() -> [{Row_Type}; {Count}] {{\n\tlet mut Cells: [{Row_Type}; {Count}] = [(\"\", \"\", Plan::Legacy, Flavor::Tauri, \"\", \"\", \"\"); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tCells[Index] = (\n\t\t\tText(STRINGS, KIND, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tPlan_Of(PLAN[Index]),\n\t\t\tFlavor_Of(FLAVOR[Index]),\n\t\t\tText(STRINGS, AVAILABILITY, Index),\n\t\t\tText(STRINGS, STRATEGY, Index),\n\t\t\tText(STRINGS, SELECTION, Index),\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tCells\n}}\n\n"
+		"const fn Build_Cells() -> [{Row_Type}; {Count}] {{\n\tlet mut Rows: [{Row_Type}; {Count}] = [(\"\", \"\", Plan::Legacy, Flavor::Tauri, \"\", \"\", \"\"); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = (\n\t\t\tText(STRINGS, KIND, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tPlan_Of(PLAN[Index]),\n\t\t\tFlavor_Of(FLAVOR[Index]),\n\t\t\tText(STRINGS, AVAILABILITY, Index),\n\t\t\tText(STRINGS, STRATEGY, Index),\n\t\t\tText(STRINGS, SELECTION, Index),\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
 	Out.push_str("/// Every accepted baseline cell, sorted by (Kind, ID, Plan, Flavor).\npub static Cells: &[(&str, &str, Plan, Flavor, &str, &str, &str)] = &Build_Cells();\n\n");

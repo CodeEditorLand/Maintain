@@ -794,7 +794,7 @@ const fn Build_Cells() -> [(
 	&'static str,
 	&'static str,
 ); 1824] {
-	let mut Cells: [(
+	let mut Rows: [(
 		&'static str,
 		&'static str,
 		Plan,
@@ -807,7 +807,7 @@ const fn Build_Cells() -> [(
 	let mut Index = 0usize;
 
 	while Index < 1824 {
-		Cells[Index] = (
+		Rows[Index] = (
 			Text(STRINGS, KIND, Index),
 			Text(STRINGS, ID, Index),
 			Plan_Of(PLAN[Index]),
@@ -820,7 +820,7 @@ const fn Build_Cells() -> [(
 		Index += 1;
 	}
 
-	Cells
+	Rows
 }
 
 /// Every accepted baseline cell, sorted by (Kind, ID, Plan, Flavor).

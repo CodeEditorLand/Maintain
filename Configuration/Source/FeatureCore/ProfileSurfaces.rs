@@ -884,8 +884,8 @@ pub fn Render_TS(Matrix:&Matrix) -> String {
 	Out
 }
 
-fn Invariant(ID:&str, Ok:bool, Detail:String) -> InvariantRow {
-	InvariantRow { ID:ID.to_string(), Ok, Detail }
+fn Invariant(ID:&str, Passed:bool, Detail:String) -> InvariantRow {
+	InvariantRow { ID:ID.to_string(), Ok:Passed, Detail }
 }
 
 #[cfg(test)]

@@ -108,7 +108,7 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 
 	let _ = writeln!(
 		Out,
-		"const fn Build_Entries() -> [(&'static str, &'static str, u64); {Count}] {{\n\tlet mut Entries: [(&'static str, &'static str, u64); {Count}] = [(\"\", \"\", 0); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tEntries[Index] = (\n\t\t\tText(STRINGS, CATEGORY, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tBYTES[Index],\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tEntries\n}}\n\n"
+		"const fn Build_Entries() -> [(&'static str, &'static str, u64); {Count}] {{\n\tlet mut Rows: [(&'static str, &'static str, u64); {Count}] = [(\"\", \"\", 0); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = (\n\t\t\tText(STRINGS, CATEGORY, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tBYTES[Index],\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
 	Out.push_str("/// Every accepted size budget entry, sorted by category and id.\npub static Entries: &[(&str, &str, u64)] = &Build_Entries();\n");
