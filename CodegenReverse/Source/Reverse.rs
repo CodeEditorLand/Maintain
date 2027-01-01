@@ -21,10 +21,10 @@
 //!   `ID`/`Interface`/`Name`/`Methods` columns plus positional numeric rows
 //!   decoded at load; exported interfaces, arrays, row order and values are
 //!   unchanged. `RenderAdapters::Fn(Rows:&[Route::Struct]) -> Type<String>`
-//!   renders `ReverseAdapters` the same way with a shared
-//!   `Key`/`Shape`/`Proxy`/`Parameters`/`Codecs` string pool, positional rows
-//!   and flat parameter/codec index arrays; the shared write stage gates each
-//!   changed `.ts` output once at its real path.
+//!   renders `ReverseAdapters` the same way for every derived row with a shared
+//!   `Key`/`Shape`/`Proxy`/`Parameters`/`Codecs`/`Mode` projection, positional
+//!   rows and flat parameter/codec index arrays; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and
 //!   the ExtHost protocol projection through
 //!   `DeriveReverse::Reverse::Fn::Derive`, render every output, write
@@ -50,9 +50,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not switch the runtime dispatcher to the generated rows; Phase 1a
-//!   keeps `Protocol/Reverse.ts` authoritative for handler behaviour and the
-//!   parity test proves the derived metadata still equals it.
+//! - The runtime registry consumes the generated rows as the dispatch surface:
+//!   generated adapter rows own the transparent `Arguments`/`Single`/`Codec`
+//!   default, hand-authored route modules own provider semantics and dynamic
+//!   selectors, and the emitted rows must be regenerated after a policy or
+//!   derivation change.
 //! - Does not verify that every route key has sender evidence; `Source` records
 //!   `HandTable` when no witness is found.
 //! - `RenderPolicy` rewrites only the `RouteFacts` declaration initialiser; a

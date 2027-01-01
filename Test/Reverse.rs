@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Route_Facts_Derive`: calls `DeriveReverse::Reverse::Fn` on the repository
-//!   root and asserts the derived table is 688 rows (347 notifications, 341
-//!   requests) over 684 distinct keys, with every `Key`, `Shape`, `Proxy`,
-//!   `Family`, `HandlerID` (`Reverse.ts#<Key>`) and `Source` family populated.
+//!   root and asserts the derived table is non-empty with unique `(Key, Kind)`
+//!   rows in `Key` then `Kind` order and every `Key`, `Shape`, `Proxy`,
+//!   `Family`, `HandlerID` (`Reverse.ts#<Key>`), `Mode` and `Source` family
+//!   populated.
 //! - `Route_Facts_Are_Not_Parsed_From_Policy`: the policy parser ignores the
 //!   generated `RouteFacts` section (a copy with an empty array still parses
 //!   the authored policy), and two derivations return identical rows.

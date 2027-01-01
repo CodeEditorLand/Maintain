@@ -18,12 +18,16 @@
 //!     Mountain actually sends and their kinds);
 //!   - the literal witness scan in `Sender::Fn::Fn` for `Source`.
 //!   `Rows` carries `Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID`,
-//!   `Parameters`, `Codecs` and `Source`, sorted by `Key` then `Kind`.
+//!   `Parameters`, `Codecs`, `Mode` and `Source`, sorted by `Key` then `Kind`.
+//!   `Mode` is the derived transparent marshalling contract: `Codec` when a DTO
+//!   codec is selected, `Single` when one non-primitive non-token parameter
+//!   accepts the whole payload DTO, otherwise `Arguments`; a selector union is
+//!   `Dynamic` and an absent signature is `Unresolved` (both stay hand-handled).
 //!   `Protocol` carries the `ExtHost*` proxy rows (`ID`, `Interface`) and the
 //!   `ExtHost*` interface shape rows (`Name`, unique `$` method names) of
 //!   `vs/workbench/api/common/extHost.protocol.ts`, sorted deterministically
-//!   with no inheritance resolution. The current table derives 688 rows (347
-//!   notifications, 341 requests) over 684 distinct keys.
+//!   with no inheritance resolution. The generated `ReverseRoutes.ts` exports
+//!   the row, distinct-key and kind counts derived from the same row list.
 //! - `Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>>`: the existing
 //!   row-only entry point; returns `Derive(LandRoot)?.Rows` so Maintain tests
 //!   keep one redb read and no duplicate loader.

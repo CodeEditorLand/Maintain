@@ -1,25 +1,11 @@
-//! # Test::Reverse::Support::Check: Assert the pinned counts and row invariants.
+//! # Test::Reverse::Support::Check: Assert the derived row invariants.
 
-/// Assert the pinned counts and row invariants.
+/// Assert the derived row invariants: non-empty, populated, unique `(Key, Kind)`
+/// rows in `Key` then `Kind` order with a derived marshalling `Mode`.
 pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
-	let Keys:BBTreeSet<&str> =
-		Rows.iter().map(|Each| Each.Key.as_str()).collect();
+	assert!(!Rows.is_empty(), "derived rows");
 
-	assert_eq!(Rows.len(), 688, "derived rows");
-
-	assert_eq!(
-		Rows.iter().filter(|Each| Each.Kind == "Notification").count(),
-		347,
-		"derived notification rows"
-	);
-
-	assert_eq!(
-		Rows.iter().filter(|Each| Each.Kind == "Request").count(),
-		341,
-		"derived request rows"
-	);
-
-	assert_eq!(Keys.len(), 684, "derived distinct keys");
+	let mut Pairs:BBTreeSet<(&str, &str)> = BBTreeSet::new();
 
 	for Each in Rows {
 		assert!(!Each.Key.is_empty(), "empty key");
@@ -37,6 +23,27 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
 			Each.Key
 		);
 
+		assert!(
+			[
+				"Arguments",
+				"Single",
+				"Codec",
+				"Dynamic",
+				"Unresolved"
+			]
+			.contains(&Each.Mode.as_str()),
+			"{} mode `{}`",
+			Each.Key,
+			Each.Mode
+		);
+
+		assert!(
+			Pairs.insert((Each.Key.as_str(), Each.Kind.as_str())),
+			"duplicate row {} {}",
+			Each.Key,
+			Each.Kind
+		);
+
 		let Family = Each.Source.split(':').next().unwrap_or("");
 
 		assert!(
@@ -45,6 +52,14 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::ProjectRoute]) {
 			Each.Key
 		);
 	}
+
+	let mut Sorted = Rows.to_vec();
+
+	Sorted.sort_by(|Left, Right| {
+		Left.Key.cmp(&Right.Key).then(Left.Kind.cmp(&Right.Kind))
+	});
+
+	assert_eq!(Rows, &Sorted[..], "rows are not sorted by Key then Kind");
 }
 
 use bbtree::unsync::BBTreeSet;

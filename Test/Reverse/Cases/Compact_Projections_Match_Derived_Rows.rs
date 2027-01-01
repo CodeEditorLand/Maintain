@@ -59,7 +59,7 @@ fn Fn() {
 
 	for Marker in [
 		"const ReverseAdapterStrings: readonly string[] = [",
-		"const ReverseAdapterValues: readonly (readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2])[] = [",
+		"const ReverseAdapterValues: readonly (readonly [number, 0 | 1, number, number, number, number, number, number, 0 | 1 | 2 | 3 | 4])[] = [",
 		"const ReverseAdapterParameters: readonly number[] = [",
 		"];\n\nconst ReverseAdapterCodecs: readonly number[] = [",
 		"const ReverseAdapterCodecs: readonly number[] = [",
@@ -89,7 +89,7 @@ fn Fn() {
 
 	assert_eq!(
 		Count_Rows(&Adapters, "const ReverseAdapterValues"),
-		ReverseCodegen::RenderAdapters::Adapter_Entries.len(),
+		Derived.Rows.len(),
 		"adapter row count"
 	);
 
@@ -114,6 +114,8 @@ fn Fn() {
 			vec![String::from("Value"), String::from("Token")],
 			"{Key} codecs"
 		);
+
+		assert_eq!(Row.Mode, "Single", "{Key} marshalling mode");
 	}
 }
 

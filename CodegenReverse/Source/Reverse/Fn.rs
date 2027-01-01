@@ -33,9 +33,11 @@
 //!
 //! ## Limits
 //!
-//! - Does not switch the runtime dispatcher to the generated rows; Phase 1a
-//!   keeps `Protocol/Reverse.ts` authoritative for handler behaviour and the
-//!   parity test proves the derived metadata still equals it.
+//! - The runtime registry consumes the generated rows as the dispatch surface:
+//!   generated adapter rows own the transparent `Arguments`/`Single`/`Codec`
+//!   default, hand-authored route modules own provider semantics and dynamic
+//!   selectors, and the emitted rows must be regenerated after a policy or
+//!   derivation change.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //! - `ReversePolicy.ts` is authored except for the generated `RouteFacts`
