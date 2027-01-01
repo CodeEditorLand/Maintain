@@ -76,7 +76,7 @@ pub(in crate::Demand) fn Fn(
 			// complete `Known` set; projecting it again as a dependency would
 			// leave two types with the demanded name and make the reply look
 			// ambiguous. The module's other imported types still project here.
-			if Each.Path == Locator && Name.as_str() == Symbol.as_str() {
+			if Each.Path == *Locator && Name.as_str() == Symbol.as_str() {
 				continue;
 			}
 
