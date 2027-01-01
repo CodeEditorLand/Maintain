@@ -9,7 +9,8 @@
 //!   policy's `ExcludedShapes`, emits one handler row per shape (side from the
 //!   shape prefix, tile `<TilePrefix>/<Surface>`, match/state/provider from the
 //!   policy), one method row per `$` method of each resolved shape in
-//!   `Inventory.ShapeMethods`, one dispatch row per `MainThread*Shape` method
+//!   `Facts::Effective_Shape_Methods` (declared or inherited through upstream
+//!   interface heritage), one dispatch row per `MainThread*Shape` method
 //!   and one gap row per resolved `MainThread*Shape` without dispatch rows
 //!   (`MissingShapeMethods`, `EmptyShapeMethods` or `NoDispatchRows`).
 //! - `Digest_*`: deterministic SHA-256 hex digest over each table's `|`-joined
@@ -165,25 +166,38 @@ pub fn Derive(
 	for Shape in &Shapes {
 		let Side = Side_Of(Shape);
 
-		let mut Names:BBTreeSet<String> = BBTreeSet::new();
-
-		if let Some(List) = Facts.Inventory.ShapeMethods.get(Shape) {
-			for Name in List {
-				if !Name.starts_with('$') {
-					continue;
-				}
-
-				if !Valid_Method(Name) {
-					return Err(format!(
-						"protocol: upstream method `{Name}` on shape `{Shape}` is not a valid $ method name"
-					));
-				}
-
-				Names.insert(Name.clone());
-			}
-		}
+		let Names:BBTreeSet<String> = if Facts
+			.Shapes
+			.iter()
+			.any(|Each| Each.Name.as_str() == Shape.as_str())
+		{
+			Facts
+				.Effective_Shape_Methods(Shape)
+				.into_iter()
+				.map(|Each| Each.Method.clone())
+				.collect()
+		} else {
+			Facts
+				.Inventory
+				.ShapeMethods
+				.get(Shape)
+				.cloned()
+				.unwrap_or_default()
+				.into_iter()
+				.collect()
+		};
 
 		for Name in Names {
+			if !Name.starts_with('$') {
+				continue;
+			}
+
+			if !Valid_Method(&Name) {
+				return Err(format!(
+					"protocol: upstream method `{Name}` on shape `{Shape}` is not a valid $ method name"
+				));
+			}
+
 			let Surface = format!("ExtHostRPC/{Shape}/{Name}");
 
 			if Hosted::ExtHostRPC::Split::Fn(&Surface).is_none() {

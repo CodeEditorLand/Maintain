@@ -9,7 +9,8 @@
 //!     `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames`) against the
 //!     typed `Store::Upstream::VSCodeProtocol` rows and the generated
 //!     `MainThreadProtocol.ts` inventory (`MainThreadMethodRows`); every
-//!     canonical shape/method with methods must have an ownership row and an
+//!     canonical shape with its effective (declared or heritage-inherited)
+//!     methods must have an ownership row and an
 //!     explicit generated wire row, every non-canonical table row must be an
 //!     explicit generated legacy row, and every stripped name shared by several
 //!     shapes must be classified by an explicit row or
@@ -89,7 +90,8 @@ struct Canonical_Shape {
 	Shapes:BBTreeMap<String, BBTreeSet<String>>,
 }
 
-/// Read the typed channel shapes and their method names.
+/// Read the typed channel shapes and their effective (declared or inherited)
+/// method names.
 fn Read_Canonical(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 ) -> Canonical_Shape {
@@ -102,8 +104,8 @@ fn Read_Canonical(
 
 		let Set = Shapes.entry(Channel.Shape.clone()).or_default();
 
-		for Method in &Channel.Methods {
-			Set.insert(Method.clone());
+		for Method in Facts.Effective_Shape_Methods(&Channel.Shape) {
+			Set.insert(Method.Method.clone());
 		}
 	}
 
