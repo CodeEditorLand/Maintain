@@ -412,14 +412,24 @@ fn Record_Fix(
 }
 
 /// Evaluate one matrix file: structural errors only, without a root.
-fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path) }
+fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path, None, None) }
 
 /// Evaluate one matrix against the Rest facts and Maintain derived rows.
 fn Evaluate_At(Root:&Path, Path:&Path) -> Evaluation {
-	Evaluate_Inner(Some(Root), Path)
+	Evaluate_Inner(Some(Root), Path, None, None)
 }
 
-fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
+/// Evaluate with pre-computed FeatureCore Core and ServicePlan.
+pub fn Evaluate_With_Core(Root:&Path, Path:&Path, Core:&::FeatureCore::Model::Core, Service_Plan:&[::FeatureCore::ServicePlan::ServicePlanRow]) -> Evaluation {
+	Evaluate_Inner(Some(Root), Path, Some(Core), Some(Service_Plan))
+}
+
+fn Evaluate_Inner(
+	Root:Option<&Path>,
+	Path:&Path,
+	Core:Option<&::FeatureCore::Model::Core>,
+	Service_Plan:Option<&[::FeatureCore::ServicePlan::ServicePlanRow]>,
+) -> Evaluation {
 	let mut Evaluation = Evaluation {
 		Path:Path.to_path_buf(),
 
@@ -514,7 +524,7 @@ fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 		return Evaluation;
 	};
 
-	match Render::Document(Root) {
+	match Render::Document(Root, Core, Service_Plan) {
 		Ok(Document) => {
 			Evaluation.Operations = Document.Operations;
 
