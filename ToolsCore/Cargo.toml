@@ -26,6 +26,8 @@ path = "Source/Library.rs"
 # --- Workspace crates ---
 Carrier = { workspace = true }
 Common = { workspace = true }
+FeatureCore = { workspace = true }
+FeatureCoverage = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 PerformanceDocumentation = { workspace = true }
