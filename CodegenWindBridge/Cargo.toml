@@ -1,0 +1,31 @@
+# CodegenWindBridge - the Wind bridge tile and redirect projection generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenWindBridge - the Wind bridge tile and redirect projection generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenWindBridge"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenWindBridge"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---

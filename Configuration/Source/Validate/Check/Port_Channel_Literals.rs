@@ -160,11 +160,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"Rest CELExposeAccessor producer template text; the producer owns the published bag keys, not a generated consumer",
 	),
 	(
-		"Element/Wind/Source/Registry/Tiles/Value/WindTiles.ts",
-		1,
-		"Wind tile diagnostic description string mentioning cocoon:request; not a channel wire",
-	),
-	(
 		"Substrate/Store/Source/Foundation/Vocabulary.rs",
 		1,
 		"Store vocabulary authored source row naming the canonical cocoon channel; owner-side vocabulary",

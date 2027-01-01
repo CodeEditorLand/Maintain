@@ -6,7 +6,8 @@
 //!   rejects a contradictory Reactor, feature, route-gate, host or Electron
 //!   mapping with a named reason instead of passing silently.
 //! - `Mountain_Umbrella_And_Route_Gates_Are_Enforced`: removing a route gate or
-//!   a Reactor umbrella member from the Mountain feature table is refused.
+//!   a Reactor umbrella member or the build-dependency forward from the
+//!   Mountain feature table is refused, and an undeclared forward is refused.
 //! - `Host_Facts_Apply_Only_To_Tauri_Shells`: a capability or plugin fact
 //!   failure names every Tauri-shell profile and leaves Electron/Browser/Node
 //!   profiles alone.
@@ -258,6 +259,44 @@ fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 		Reasons.iter().any(|Each| {
 			Each.contains("FeatureCore") && Each.contains("RouteEmbedded")
 		}),
+		"{Reasons:?}"
+	);
+
+	// The Reactor plan forwards the build-script leaf's Reactor feature: the
+	// live manifest passes, removing the forward is refused, and an undeclared
+	// forward is refused.
+	let Live = Features_Of("Element/Mountain/Cargo.toml");
+
+	let Reasons = Invariants::Check_Mountain_Features(&Live);
+
+	assert!(Reasons.is_empty(), "{Reasons:?}");
+
+	let mut Missing_Forward = Live.clone();
+
+	if let Some(Umbrella) = Missing_Forward.get_mut("ReactorBackend") {
+		Umbrella.retain(|Each| Each != "MountainComposition/Reactor");
+	}
+
+	let Reasons = Invariants::Check_Mountain_Features(&Missing_Forward);
+
+	assert!(
+		Reasons.iter().any(|Each| {
+			Each.contains("ReactorBackend")
+				&& Each.contains("MountainComposition/Reactor")
+		}),
+		"{Reasons:?}"
+	);
+
+	let mut Stray_Forward = Live;
+
+	if let Some(Umbrella) = Stray_Forward.get_mut("ReactorBackend") {
+		Umbrella.push(String::from("Other/Feature"));
+	}
+
+	let Reasons = Invariants::Check_Mountain_Features(&Stray_Forward);
+
+	assert!(
+		Reasons.iter().any(|Each| Each.contains("Other/Feature")),
 		"{Reasons:?}"
 	);
 }

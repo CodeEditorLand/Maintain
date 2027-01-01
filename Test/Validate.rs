@@ -4541,38 +4541,7 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 // Template::Profiles::Validate folded Presets/Icon checks
 // ---------------------------------------------------------------------------
 
-fn Write_Profile_Source_Tables(Root:&std::path::Path, Preset_Count:usize) {
-	let mut Presets = String::from(
-		"pub const Const:[(&str, &str, &str, &str, &str, &str); 23] = [\n",
-	);
-
-	for Index in 0..Preset_Count {
-		let _ = write!(
-			Presets,
-			"\t(\"Preset{Index}\", \"Tauri\", \"Static\", \"CocoonNode\", \"TauriIPC\", \"Static\"),\n"
-		);
-	}
-
-	Presets.push_str("];\n");
-
-	Write_Fixture(
-		Root,
-		"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
-		&Presets,
-	);
-
-	Write_Fixture(
-		Root,
-		"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
-		"pub const Const:[(&str, &str); 0] = [];\n",
-	);
-
-	Write_Fixture(
-		Root,
-		"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
-		"pub const Const:[(&str, &str); 0] = [];\n",
-	);
-
+fn Write_Profile_Icon_Art(Root:&std::path::Path) {
 	Write_Fixture(Root, "Element/Mountain/app-icon.svg", "<svg></svg>\n");
 
 	Write_Fixture(
@@ -4584,14 +4553,18 @@ fn Write_Profile_Source_Tables(Root:&std::path::Path, Preset_Count:usize) {
 
 #[test]
 fn template_profile_validation_folds_the_preset_and_icon_checks() {
-	use LibraryMaintain::Template::Profiles::Validate::{
-		Validate_Cargo_Profile,
-		Validate_Source_Tables,
+	use LibraryMaintain::{
+		Build::Resolution::Route::Table::Preset::TablePreset,
+		Template::Profiles::Validate::{
+			Validate_Cargo_Profile,
+			Validate_Preset_Rows,
+			Validate_Source_Tables,
+		},
 	};
 
 	let Fixture = Scratch("template-profile-sources");
 
-	Write_Profile_Source_Tables(&Fixture, 23);
+	Write_Profile_Icon_Art(&Fixture);
 
 	Validate_Source_Tables(&Fixture)
 		.expect("23 presets, 7 icon keys and both icon art files");
@@ -4604,14 +4577,43 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 
 	assert!(Missing_Art.contains("app-icon-reactor.svg"), "{Missing_Art}");
 
-	Write_Profile_Source_Tables(&Fixture, 22);
+	let Row = |Name:String| TablePreset {
+		Name,
+
+		Shell:String::from("Tauri"),
+
+		Workbench:String::from("Static"),
+
+		ExtensionHost:String::from("CocoonNode"),
+
+		Transport:String::from("TauriIPC"),
+
+		Compile:String::from("Static"),
+	};
+
+	let mut Presets:Vec<TablePreset> =
+		(0..22).map(|Index| Row(format!("Preset{Index}"))).collect();
 
 	let Missing_Preset =
-		Validate_Source_Tables(&Fixture).expect_err("22 presets are refused");
+		Validate_Preset_Rows(&Presets).expect_err("22 presets are refused");
 
 	assert!(
 		Missing_Preset.contains("22") && Missing_Preset.contains("23"),
 		"{Missing_Preset}"
+	);
+
+	Presets.push(Row(String::from("Preset22")));
+
+	Validate_Preset_Rows(&Presets).expect("23 unique presets are accepted");
+
+	Presets[0].Name = Presets[1].Name.clone();
+
+	let Duplicate_Preset = Validate_Preset_Rows(&Presets)
+		.expect_err("a duplicate preset name is refused");
+
+	assert!(
+		Duplicate_Preset.contains("declared more than once"),
+		"{Duplicate_Preset}"
 	);
 
 	let Cargo_Profiles:BBTreeSet<String> =

@@ -5,6 +5,41 @@
 /// `Const` array length is the same policy literal).
 pub const Expected_Preset_Count:usize = 23;
 
+/// Validate the preset rows: exactly `Expected_Preset_Count` rows with
+/// non-empty unique names.
+///
+/// The route-preset table is owned by `Common::Domain::Route::Presets::Const`
+/// and projected by `Build::Resolution::Route::Parse::Tables`; this predicate
+/// is the pure check the source-table validator and its negative controls use.
+///
+/// # Errors
+///
+/// Returns a message naming the preset count or the offending preset row.
+pub fn Validate_Preset_Rows(
+	Presets:&[crate::Build::Resolution::Route::Table::Preset::TablePreset],
+) -> Result<(), String> {
+	if Presets.len() != Expected_Preset_Count {
+		return Err(format!(
+			"profile matrix: Presets.rs exposes {} named route presets; expected {Expected_Preset_Count}",
+			Presets.len()
+		));
+	}
+
+	let mut Seen_Presets:BBTreeSet<&str> = BBTreeSet::new();
+
+	for Preset in Presets {
+		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str())
+		{
+			return Err(format!(
+				"profile matrix: route preset `{}` is empty or declared more than once in Presets.rs",
+				Preset.Name
+			));
+		}
+	}
+
+	Ok(())
+}
+
 /// Validate the authored source tables the generated profile matrix derives
 /// from: the named route presets, the stable icon variant keys and the
 /// authored icon art files.
@@ -25,24 +60,7 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 		format!("profile matrix: route tables: {Cause}")
 	})?;
 
-	if Tables.Presets.len() != Expected_Preset_Count {
-		return Err(format!(
-			"profile matrix: Presets.rs exposes {} named route presets; expected {Expected_Preset_Count}",
-			Tables.Presets.len()
-		));
-	}
-
-	let mut Seen_Presets:BBTreeSet<&str> = BBTreeSet::new();
-
-	for Preset in &Tables.Presets {
-		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str())
-		{
-			return Err(format!(
-				"profile matrix: route preset `{}` is empty or declared more than once in Presets.rs",
-				Preset.Name
-			));
-		}
-	}
+	Validate_Preset_Rows(&Tables.Presets)?;
 
 	let mut Seen_Icons:BBTreeSet<&str> = BBTreeSet::new();
 

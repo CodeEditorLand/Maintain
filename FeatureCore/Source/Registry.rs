@@ -14,6 +14,10 @@
 //! - `Reactor_Umbrella_Members` / `Reactor_Not_Umbrella`: the canonical
 //!   `ReactorBackend` membership; `Reactor_Not_Umbrella` names the slices that
 //!   are declared and gate code but are intentionally not umbrella members yet.
+//! - `Reactor_Umbrella_Forward`: build-dependency features the `ReactorBackend`
+//!   umbrella forwards as `<Dependency>/<Feature>` entries in the Mountain
+//!   `[features]` table; `Profile_Descriptor::Invariants` checks the authored
+//!   manifest against it.
 //! - `Read_Manifests(Root)`: the owning Cargo `[features]` tables, used only to
 //!   prove the authored manifests agree with this registry (the registry is the
 //!   canonical owner; manifests stay authored until parity is verified).
@@ -153,6 +157,13 @@ pub const Reactor_Umbrella_Members:&[&str] = &[
 /// slice is an umbrella member; the list stays as the registry's explicit
 /// classification point for any future slice that must remain opt-in.
 pub const Reactor_Not_Umbrella:&[&str] = &[];
+
+/// Build-dependency features the `ReactorBackend` umbrella forwards as
+/// `<Dependency>/<Feature>` entries in the Mountain `[features]` table.
+/// Profiles select only `ReactorBackend`; each forward compiles the owning
+/// build-script leaf's feature in -reactor builds and never in base builds.
+pub const Reactor_Umbrella_Forward:&[(&str, &str)] =
+	&[("MountainComposition", "Reactor")];
 
 /// The presentation order of Mountain features for diagnostics/reporting
 /// (`Manifest::REPORT_ORDER`, `Manifest::Reported()`): the historical DebugREPL

@@ -944,8 +944,9 @@ pub fn Check_All_Declared(
 /// `FeatureCore::Registry`: `FeatureCore` declares and implies every
 /// `FeatureCore` requirement (the five route gates), `ReactorBackend` implies
 /// exactly the registry's umbrella members and none of its intentionally
-/// opt-in `Reactor_Not_Umbrella` slices, and every declared `Reactor*` slice is
-/// classified by the registry.
+/// opt-in `Reactor_Not_Umbrella` slices, forwards every
+/// `Reactor_Umbrella_Forward` build-dependency feature and nothing else, and
+/// every declared `Reactor*` slice is classified by the registry.
 pub fn Check_Mountain_Features(
 	Features:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<String> {
@@ -999,6 +1000,35 @@ pub fn Check_Mountain_Features(
 				if Umbrella.iter().any(|Each| Each == Name) {
 					Findings.push(format!(
 						"Mountain Cargo.toml: `ReactorBackend` must not imply `{Name}`; it stays opt-in until its focused tests pass"
+					));
+				}
+			}
+
+			let Forward:&[(&str, &str)] =
+				::FeatureCore::Registry::Reactor_Umbrella_Forward;
+
+			for (Dependency, Feature) in Forward {
+				let Token = format!("{Dependency}/{Feature}");
+
+				if !Umbrella.iter().any(|Each| Each == &Token) {
+					Findings.push(format!(
+						"Mountain Cargo.toml: `ReactorBackend` does not forward `{Token}`; -reactor profiles would compile without the build-dependency feature"
+					));
+				}
+			}
+
+			for Token in Umbrella {
+				if !Token.contains('/') {
+					continue;
+				}
+
+				let Forwarded = Forward.iter().any(|(Dependency, Feature)| {
+					Token == &format!("{Dependency}/{Feature}")
+				});
+
+				if !Forwarded {
+					Findings.push(format!(
+						"Mountain Cargo.toml: `ReactorBackend` forwards undeclared dependency feature `{Token}`; add it to FeatureCore::Registry::Reactor_Umbrella_Forward"
 					));
 				}
 			}

@@ -80,6 +80,7 @@ CodegenProduct = { workspace = true }
 CodegenProtocol = { workspace = true }
 CodegenReverse = { workspace = true }
 CodegenRoute = { workspace = true }
+CodegenWindBridge = { workspace = true }
 CodegenServices = { workspace = true }
 CodegenSkyBridgeAdapters = { workspace = true }
 CodegenSync = { workspace = true }

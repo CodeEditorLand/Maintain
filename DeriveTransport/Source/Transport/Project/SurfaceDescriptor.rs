@@ -3141,7 +3141,13 @@ fn Entry_Kind(ID:&str, Manifest_Kind:Common::Transport::Manifest::Entry::Kind) -
 	}
 
 	if ID.starts_with("Reverse/") {
-		return (Kind::Enum::ExternalProtocol, PatternValue);
+		let ReversePattern = match Manifest_Kind {
+			Common::Transport::Manifest::Entry::Kind::Event
+			| Common::Transport::Manifest::Entry::Kind::ChannelEvent => Pattern::Enum::Notification,
+			_ => PatternValue,
+		};
+
+		return (Kind::Enum::ExternalProtocol, ReversePattern);
 	}
 
 	if ID.starts_with("Protocol/Dispatch/") {
