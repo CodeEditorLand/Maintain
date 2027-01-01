@@ -349,8 +349,8 @@ impl Plan {
 			println!("TEST-IMPACT  artifact {Artifact}");
 		}
 
-		for Stage in &self.Impact.Stages {
-			println!("TEST-IMPACT  stage {Stage}");
+		for Stage_Name in &self.Impact.Stages {
+			println!("TEST-IMPACT  stage {Stage_Name}");
 		}
 
 		for Shard in &self.Impact.Shards {
@@ -405,25 +405,25 @@ pub struct Summary {
 }
 
 /// Canonical Container kind for one incremental test request (`Body = Request`).
-Common::Notice::Define_Notice_Kind!(TestImpactRequestKind, "TestImpactRequest", Request);
+Common::Define_Notice_Kind!(TestImpactRequestKind, "TestImpactRequest", Request);
 
 /// Canonical Container row for one incremental test request.
 pub type TestImpactRequest = Common::Notice::Row<TestImpactRequestKind>;
 
 /// Canonical Container kind for one selected test suite (`Body = Suite`).
-Common::Notice::Define_Notice_Kind!(TestImpactSuiteKind, "TestImpactSuite", Suite);
+Common::Define_Notice_Kind!(TestImpactSuiteKind, "TestImpactSuite", Suite);
 
 /// Canonical Container row for one selected test suite.
 pub type TestImpactSuite = Common::Notice::Row<TestImpactSuiteKind>;
 
 /// Canonical Container kind for one deterministic test-impact plan (`Body = Plan`).
-Common::Notice::Define_Notice_Kind!(TestImpactPlanKind, "TestImpactPlan", Plan);
+Common::Define_Notice_Kind!(TestImpactPlanKind, "TestImpactPlan", Plan);
 
 /// Canonical Container row for one deterministic test-impact plan.
 pub type TestImpactPlan = Common::Notice::Row<TestImpactPlanKind>;
 
 /// Canonical Container kind for one incremental test run summary (`Body = Summary`).
-Common::Notice::Define_Notice_Kind!(TestImpactSummaryKind, "TestImpactSummary", Summary);
+Common::Define_Notice_Kind!(TestImpactSummaryKind, "TestImpactSummary", Summary);
 
 /// Canonical Container row for one incremental test run summary.
 pub type TestImpactSummary = Common::Notice::Row<TestImpactSummaryKind>;
@@ -1407,7 +1407,7 @@ pub fn Execute(
 /// emitting test owner source path.
 #[allow(clippy::too_many_arguments)]
 pub fn Record_Telemetry(
-	Stage:&str,
+	Stage_Name:&str,
 
 	Owner:&str,
 
@@ -1437,7 +1437,7 @@ pub fn Record_Telemetry(
 		Detail = Detail.With_Output(Digest);
 	}
 
-	::Generator::Stage::Record(Stage, Owner, Measured, Detail);
+	::Generator::Stage::Record(Stage_Name, Owner, Measured, Detail);
 }
 
 /// Canonical pass-outcome digest of one suite outcome row.
