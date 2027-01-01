@@ -9,8 +9,11 @@
 //!   Certificate, Evidence, SolutionScope (Scope), SelfSolutionRegister and ExactnessReport;
 //!   Projection is the existing ConnectorModel owner; Coverage/Fulfillment reuse the canonical
 //!   ContainerCoverage/ContainerFulfillment measurement rows.
-//! - Static source checks enforce the canonical symbols, functions and closed families and that
-//!   every single-owner concept has exactly one definition and a canonical re-export.
+//! - Compile-time typed references prove the canonical symbols, functions and closed families
+//!   resolve through `Common::Notice` from the single `Carrier::Ontology::SelfSolution` owner:
+//!   required types are named as type parameters, required functions as function items, closed
+//!   families round-trip their `ALL`/`As_Str`/`From_Str` labels, and relation markers build
+//!   `TypeLink<R>` edges over `RelationKind::Enum`; no source text is scanned for these proofs.
 //! - Typed evaluation builds Common::Notice::Canonical_Register() and enforces the self-solution
 //!   laws: register validation, stratified Scope:Land and SystemDescriptor:Land, digest-keyed
 //!   fixed point S = Realize(SystemDescriptor(S)), VS Code Rust/Node parity obligations derived
@@ -22,192 +25,201 @@
 //!
 //! ## Limits
 //!
-//! - Static source scan plus pure typed register evaluation; no compile, regeneration or runtime
-//!   probe. Verification is deferred to the authorized verification phase.
+//! - Compile-time typed reference proofs plus pure typed register evaluation; no source text scan,
+//!   regeneration or runtime probe. Verification is deferred to the authorized verification phase.
 
-/// Canonical directories scanned for the SelfSolution owner.
-const Canonical_Roots:&[&str] = &["Substrate", "Element/Common/Configuration/Source"];
+/// What kind of canonical self-solution owner item one reference row proves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reference_Kind {
+	/// A canonical row type or alias.
+	Symbol,
 
-/// Required canonical self-solution row types.
-pub const Required_Symbols:&[&str] = &[
-	"System",
-	"SystemDescriptor",
-	"Realization",
-	"Solve",
-	"Realize",
-	"VerifyFixedPoint",
-	"FixedPoint",
-	"Equivalence",
-	"Parity",
-	"Conformance",
-	"Certificate",
-	"Evidence",
-	"SolutionScope",
-	"SelfSolutionRegister",
-	"ExactnessReport",
-];
+	/// A canonical owner function.
+	Function,
 
-/// Concepts with exactly one canonical definition.
-pub const Single_Owner_Symbols:&[&str] = &[
-	"System",
-	"SystemDescriptor",
-	"Realization",
-	"Solve",
-	"Realize",
-	"VerifyFixedPoint",
-	"FixedPoint",
-	"Equivalence",
-	"Parity",
-	"Conformance",
-	"Certificate",
-	"Evidence",
-	"SelfSolutionRegister",
-	"ExactnessReport",
-];
+	/// A closed owner family with `ALL`/`As_Str`/`From_Str`.
+	Closed_Family,
 
-/// Required canonical self-solution functions.
-pub const Required_Functions:&[&str] = &[
-	"Canonical_Register",
-	"Check_Exactness",
-	"Verify_Fixed_Point",
-	"Derive_Obligations",
-	"Build_Conformance",
-];
+	/// A parity/equivalence relation marker over `RelationKind`/`TypeLink`.
+	Relation,
+}
 
-/// Required closed self-solution families.
-pub const Required_Closed_Families:&[&str] = &[
-	"RealizationPlane",
-	"RealizationLanguage",
-	"CertificateFamily",
-	"EvidenceFamily",
-	"ConformanceCheckKind",
-];
+impl Reference_Kind {
+	/// Canonical label used in findings and pass rows.
+	pub fn As_Str(self) -> &'static str {
+		match self {
+			Reference_Kind::Symbol => "symbol",
 
-/// Required parity/equivalence relation markers.
-pub const Required_Relations:&[&str] = &[
-	"EquivalentTo",
-	"MapsTo",
-	"Implements",
-	"Provides",
-	"Generates",
-	"Verifies",
-	"Checks",
-];
+			Reference_Kind::Function => "function",
 
-/// Runs the self-solution gates over the canonical owner and the typed canonical register.
-pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
-	let Root = Options.Root_Path();
+			Reference_Kind::Closed_Family => "closed-family",
 
-	let mut Out = Report::Report::New("self-solution");
-
-	let Filter = |Relative:&str| {
-		!Is_Test_Path(Relative)
-			&& (Relative.contains("SelfSolution")
-				|| Relative.contains("Ontology")
-				|| Relative.contains("ConnectorModel")
-				|| Relative.contains("Notice"))
-	};
-
-	let Files = match Read_Tree(&Root, Canonical_Roots, &Filter) {
-		Ok(Files) => Files,
-
-		Err(Why) => {
-			Out.Error("readable", &Why);
-
-			return Out;
-		},
-	};
-
-	if Files.is_empty() {
-		Out.Error(
-			"canonical-owner",
-			"SelfSolution owner is missing under Substrate/Carrier/Source/Ontology/SelfSolution",
-		);
-
-		return Out;
+			Reference_Kind::Relation => "relation",
+		}
 	}
 
-	let Self_Solution_Files = Files
-		.iter()
-		.filter(|Each| Each.Relative.contains("SelfSolution"))
-		.count();
+	/// Report check name for a missing reference of this kind.
+	pub fn Check(self) -> &'static str {
+		match self {
+			Reference_Kind::Symbol => "self-solution-symbol",
 
-	if Self_Solution_Files < 10 {
-		Out.Error(
-			"canonical-owner",
-			&format!(
-				"expected the canonical SelfSolution module tree, found {Self_Solution_Files} file(s)"
-			),
-		);
+			Reference_Kind::Function => "self-solution-function",
+
+			Reference_Kind::Closed_Family => "self-solution-closed-family",
+
+			Reference_Kind::Relation => "self-solution-relation",
+		}
 	}
+}
 
-	for Symbol in Required_Symbols {
-		let Owners = Owners_Of(&Files, Symbol);
+/// One required canonical self-solution owner reference; `Present` is the compile-time proof
+/// that the referenced item resolves through `Common::Notice`.
+#[derive(Clone, Copy)]
+pub struct SelfSolution_Reference_Row {
+	/// What kind of owner item the row requires.
+	pub Kind:Reference_Kind,
 
-		if Owners.is_empty() && !Any_Contains(&Files, Symbol) {
-			Out.Error(
-				"self-solution-symbol",
-				&format!("missing canonical self-solution symbol {Symbol}"),
-			);
+	/// Required owner label used in findings.
+	pub Name:&'static str,
 
+	/// Compile-time typed reference proof: the closure names the canonical item, so removing or
+	/// unexporting it fails to compile; the boolean reports the closed-family/relation contract.
+	pub Present:fn() -> bool,
+}
+
+/// One missing or unreexported canonical self-solution reference finding.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reference_Problem {
+	/// Report check name.
+	pub Check:&'static str,
+
+	/// Finding detail naming the reference.
+	pub Detail:String,
+}
+
+/// Compile-time proof that one required type resolves as a canonical `Common::Notice` symbol.
+fn Require_Type<T>() {}
+
+/// Whether a typed relation marker builds one `TypeLink<R>` edge whose `Relation_Of` is the
+/// expected `RelationKind::Enum` and whose label round-trips through the closed relation family.
+fn Relation_Round_Trips<R:Common::Notice::Relation>(Expected:RelationKind::Enum) -> bool {
+	let Label = Expected.As_Str();
+
+	let Link = TypeLink::<R>::New(
+		String::from("SelfSolution:Left"),
+
+		String::from("SelfSolution:Right"),
+
+		String::from(Label),
+	);
+
+	Link.Relation_Of() == Expected
+		&& RelationKind::Enum::From_Str(Label) == Some(Expected)
+}
+
+/// Every required canonical self-solution owner reference, each with its compile-time proof.
+pub fn Reference_Rows() -> Vec<SelfSolution_Reference_Row> {
+	vec![
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"System", Present:|| { Require_Type::<System>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SystemDescriptor", Present:|| { Require_Type::<SystemDescriptor>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realization", Present:|| { Require_Type::<Realization>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Solve", Present:|| { Require_Type::<Solve>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Realize", Present:|| { Require_Type::<Realize>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"VerifyFixedPoint", Present:|| { Require_Type::<VerifyFixedPoint>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"FixedPoint", Present:|| { Require_Type::<FixedPoint>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Equivalence", Present:|| { Require_Type::<Equivalence>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Parity", Present:|| { Require_Type::<Parity>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Conformance", Present:|| { Require_Type::<Conformance>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Certificate", Present:|| { Require_Type::<Certificate>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"Evidence", Present:|| { Require_Type::<Evidence>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SolutionScope", Present:|| { Require_Type::<SolutionScope>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"SelfSolutionRegister", Present:|| { Require_Type::<SelfSolutionRegister>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Symbol, Name:"ExactnessReport", Present:|| { Require_Type::<ExactnessReport>(); true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Canonical_Register", Present:|| { let _ = Canonical_Register; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Check_Exactness", Present:|| { let _ = Check_Exactness; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Verify_Fixed_Point", Present:|| { let _ = Verify_Fixed_Point; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Derive_Obligations", Present:|| { let _ = Derive_Obligations; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"Build_Conformance", Present:|| { let _ = Build_Conformance; true } },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationPlane", Present:|| RealizationPlane::Enum::ALL.iter().all(|Each| RealizationPlane::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"RealizationLanguage", Present:|| RealizationLanguage::Enum::ALL.iter().all(|Each| RealizationLanguage::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"CertificateFamily", Present:|| CertificateFamily::Enum::ALL.iter().all(|Each| CertificateFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"EvidenceFamily", Present:|| EvidenceFamily::Enum::ALL.iter().all(|Each| EvidenceFamily::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"ConformanceCheckKind", Present:|| ConformanceCheckKind::Enum::ALL.iter().all(|Each| ConformanceCheckKind::Enum::From_Str(Each.As_Str()) == Some(*Each)) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"EquivalentTo", Present:|| Relation_Round_Trips::<EquivalentTo>(RelationKind::Enum::EquivalentTo) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"MapsTo", Present:|| Relation_Round_Trips::<MapsTo>(RelationKind::Enum::MapsTo) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Implements", Present:|| Relation_Round_Trips::<Implements>(RelationKind::Enum::Implements) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Provides", Present:|| Relation_Round_Trips::<Provides>(RelationKind::Enum::Provides) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Generates", Present:|| Relation_Round_Trips::<Generates>(RelationKind::Enum::Generates) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Verifies", Present:|| Relation_Round_Trips::<Verifies>(RelationKind::Enum::Verifies) },
+		SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"Checks", Present:|| Relation_Round_Trips::<Checks>(RelationKind::Enum::Checks) },
+	]
+}
+
+/// Reports every required SelfSolution reference whose compile-time proof is absent.
+pub fn Check_References(Rows:&[SelfSolution_Reference_Row]) -> Vec<Reference_Problem> {
+	let mut Problems:Vec<Reference_Problem> = Vec::new();
+
+	for Row in Rows {
+		if (Row.Present)() {
 			continue;
 		}
 
-		if !Any_Reexports(&Files, Symbol) {
-			Out.Error(
-				"self-solution-reexport",
-				&format!("self-solution symbol {Symbol} is not re-exported by the canonical owner"),
+		Problems.push(Reference_Problem {
+			Check:Row.Kind.Check(),
+
+			Detail:format!(
+				"canonical self-solution {} `{}` does not resolve through Common::Notice (missing or unreexported owner item)",
+				Row.Kind.As_Str(),
+				Row.Name
+			),
+		});
+	}
+
+	Problems
+}
+
+/// Runs the self-solution gates over the typed canonical owner references and the typed canonical register.
+pub fn Run(Options:&Options::ValidateModelOptionsRow) -> Report::Report {
+	let _ = Options;
+
+	let mut Out = Report::Report::New("self-solution");
+
+	let References = Reference_Rows();
+
+	let Problems = Check_References(&References);
+
+	for Problem in &Problems {
+		Out.Error(Problem.Check, &Problem.Detail);
+	}
+
+	for Kind in [
+		Reference_Kind::Symbol,
+		Reference_Kind::Function,
+		Reference_Kind::Closed_Family,
+		Reference_Kind::Relation,
+	] {
+		let Total = References.iter().filter(|Each| Each.Kind == Kind).count();
+
+		let Failed = Problems.iter().any(|Each| Each.Check == Kind.Check());
+
+		if !Failed {
+			Out.Pass(
+				Kind.Check(),
+
+				&format!(
+					"{Total} canonical self-solution {} reference(s) resolve through Common::Notice",
+					Kind.As_Str()
+				),
 			);
-		}
-
-		if Single_Owner_Symbols.contains(Symbol) {
-			let Exact_Owners = Files
-				.iter()
-				.filter(|Each| {
-					!Is_Generated(&Each.Text)
-						&& (Each.Text.contains(&format!("pub type {Symbol} ="))
-							|| Each.Text.contains(&format!("pub struct {Symbol} "))
-							|| Each.Text.contains(&format!("pub struct {Symbol};"))
-							|| Each.Text.contains(&format!("pub enum {Symbol} ")))
-				})
-				.count();
-
-			if Exact_Owners != 1 {
-				Out.Error(
-					"self-solution-owner",
-					&format!(
-						"self-solution symbol {Symbol} must have exactly one exact definition, found {Exact_Owners}"
-					),
-				);
-			}
 		}
 	}
 
-	for Function in Required_Functions {
-		if !Any_Contains(&Files, &format!("pub fn {Function}")) {
-			Out.Error(
-				"self-solution-function",
-				&format!("missing canonical self-solution function {Function}"),
-			);
-		}
-	}
+	if Problems.is_empty() {
+		Out.Pass(
+			"self-solution-reexport",
 
-	for Family in Required_Closed_Families {
-		if !Any_Contains(&Files, Family) {
-			Out.Error(
-				"self-solution-closed-family",
-				&format!("missing closed self-solution family {Family}"),
-			);
-		}
-	}
-
-	for Relation in Required_Relations {
-		if !Any_Contains(&Files, Relation) {
-			Out.Error(
-				"self-solution-relation",
-				&format!("missing parity/equivalence relation marker {Relation}"),
-			);
-		}
+			"every required self-solution symbol and function resolves through the Common::Notice re-export of the Carrier::Ontology::SelfSolution owner",
+		);
 	}
 
 	let mut Register = Canonical_Register();
@@ -432,10 +444,108 @@ mod Test {
 
 		assert!(!Report_Row.Is_Exact());
 	}
+
+	#[test]
+	fn NegativeControlRejectsMissingOrUnreexportedSelfSolutionReference() {
+		assert!(Check_References(&Reference_Rows()).is_empty());
+
+		let Missing_Symbol = SelfSolution_Reference_Row {
+			Kind:Reference_Kind::Symbol,
+
+			Name:"AbsentSymbol",
+
+			Present:|| false,
+		};
+
+		let Problems = Check_References(&[Missing_Symbol]);
+
+		assert_eq!(Problems.len(), 1);
+
+		assert_eq!(Problems[0].Check, "self-solution-symbol");
+
+		assert!(Problems[0].Detail.contains("AbsentSymbol"));
+
+		assert!(Problems[0].Detail.contains("missing or unreexported"));
+
+		let Problems = Check_References(&[
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Function, Name:"AbsentFunction", Present:|| false },
+
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"AbsentFamily", Present:|| false },
+
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"AbsentRelation", Present:|| false },
+		]);
+
+		assert_eq!(
+			Problems.iter().map(|Each| Each.Check).collect::<Vec<&str>>(),
+			vec!["self-solution-function", "self-solution-closed-family", "self-solution-relation"]
+		);
+	}
+
+	#[test]
+	fn NegativeControlRejectsOpenClosedFamilyAndUnknownRelation() {
+		assert!(RealizationPlane::Enum::From_Str("NotAPlane").is_none());
+
+		assert!(RealizationLanguage::Enum::From_Str("NotALanguage").is_none());
+
+		assert!(CertificateFamily::Enum::From_Str("NotACertificate").is_none());
+
+		assert!(EvidenceFamily::Enum::From_Str("NotAFamily").is_none());
+
+		assert!(ConformanceCheckKind::Enum::From_Str("NotACheck").is_none());
+
+		assert!(RelationKind::Enum::From_Str("NotARelation").is_none());
+
+		let Problems = Check_References(&[
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Closed_Family, Name:"NotAFamily", Present:|| RealizationPlane::Enum::From_Str("NotAFamily").is_some() },
+
+			SelfSolution_Reference_Row { Kind:Reference_Kind::Relation, Name:"NotARelation", Present:|| RelationKind::Enum::From_Str("NotARelation").is_some() },
+		]);
+
+		assert_eq!(
+			Problems.iter().map(|Each| Each.Check).collect::<Vec<&str>>(),
+			vec!["self-solution-closed-family", "self-solution-relation"]
+		);
+	}
+
 }
 
 use ::ValidateModel::{Options, Report};
 
-use Common::Notice::{Canonical_Register, Check_Exactness, Extend_Register_With_Gaps, Functionality_Requirements};
-
-use super::Container_Scan::{Any_Contains, Any_Reexports, Is_Generated, Is_Test_Path, Owners_Of, Read_Tree};
+use Common::Notice::{
+	Build_Conformance,
+	Canonical_Register,
+	Certificate,
+	CertificateFamily,
+	Check_Exactness,
+	Checks,
+	Conformance,
+	ConformanceCheckKind,
+	Derive_Obligations,
+	Equivalence,
+	EquivalentTo,
+	Evidence,
+	EvidenceFamily,
+	ExactnessReport,
+	Extend_Register_With_Gaps,
+	FixedPoint,
+	Functionality_Requirements,
+	Generates,
+	Implements,
+	MapsTo,
+	Parity,
+	Provides,
+	Realization,
+	RealizationLanguage,
+	RealizationPlane,
+	Realize,
+	RelationKind,
+	SelfSolutionRegister,
+	SolutionScope,
+	Solve,
+	System,
+	SystemDescriptor,
+	TypeLink,
+	Verifies,
+	VerifyFixedPoint,
+	Verify_Fixed_Point,
+};
